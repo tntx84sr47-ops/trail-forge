@@ -84,3 +84,39 @@ test('G1: the O1 story card also waits while Fire is held', async () => {
   await page.screenshot({ path: 'docs/shots/lead-g1-o1-card-after-release-956x440.png' });
   await browser.close();
 });
+
+test('cards: a toast never covers an open story card (956x440)', async () => {
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.waitForFunction(() => !!(window as unknown as W).__tf?.state?.quests, null, { timeout: 60_000 });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    const s = (window as unknown as { __tf: { state: any } }).__tf.state;
+    s.quests.scenes.length = 0;
+    s.story.chapter = Math.max(1, s.story.chapter);
+    s.story.card = null;
+    const m = s.story.sites.marta;
+    s.player.position.x = m.x + 1.2;
+    s.player.position.z = m.z + 1.2;
+  });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'action' }));
+  await expect.poll(() => page.evaluate(() => !(document.getElementById('storyCard') as HTMLElement).hidden), { timeout: 4000 }).toBe(true);
+  await page.evaluate(() => {
+    const st = document.getElementById('toastStack')!;
+    const el = document.createElement('div');
+    el.className = 'toast-item';
+    el.textContent = 'Village market: Menu → Market';
+    st.appendChild(el);
+  });
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => {
+    const a = document.querySelector('#toastStack .toast-item')!.getBoundingClientRect();
+    const text = document.querySelector('#storyCard .sc-text')!.getBoundingClientRect();
+    return { toastBottom: a.bottom, toastTop: a.top, textTop: text.top };
+  });
+  console.log('toast vs card text', JSON.stringify(r));
+  expect(r.toastBottom).toBeLessThanOrEqual(r.textTop);
+  expect(r.toastTop).toBeGreaterThan(40); // below the top bar / tutorial pill
+  await page.screenshot({ path: 'docs/shots/lead-toast-above-card-956x440.png' });
+  await browser.close();
+});
