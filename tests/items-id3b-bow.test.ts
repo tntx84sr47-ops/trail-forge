@@ -17,7 +17,7 @@ describe('I-D3b graded bow', () => {
   it('bow is holdable as an instance; the sling (COMBAT wear test) and ammo are not', () => {
     expect(isHoldable('bow')).toBe(true);
     expect(isHoldable('axe')).toBe(true);
-    expect(isHoldable('sling')).toBe(false);
+    expect(isHoldable('sling')).toBe(true); // ==== COMBAT ==== K9: the sling is graded gear now (ITEMS I-D3b invitation; COMBAT wear test b1-throw-wear unchanged)
     expect(isHoldable('arrow')).toBe(false);
   });
 

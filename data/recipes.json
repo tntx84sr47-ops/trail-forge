@@ -233,6 +233,25 @@
     }
   },
   {
+    "id": "craft_crossbow",
+    "output": "crossbow",
+    "qty": 1,
+    "cost": {
+      "plank": 2,
+      "iron_rod": 1,
+      "strap": 1,
+      "thread": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 8,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "tools",
+      "mode": "hardcore"
+    }
+  },
+  {
     "id": "craft_hammer",
     "output": "hammer",
     "qty": 1,

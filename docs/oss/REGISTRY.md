@@ -201,3 +201,7 @@
 | 2026-12-07 | WORLD | W8a draw calls (pier posts) | three.js BufferGeometryUtils.mergeGeometries (already a dependency) | MIT | 0 | READ | merged static pier posts; nothing new to adopt |
 | 2026-12-07 | LEAD | G3 phone-tier perf budget (draw calls / tris / fps in ?fps=1) | mrdoob/stats.js and Sketchfab/stats-gl (GPU/CPU panels) | MIT | ~10 KB | READ | they draw graphs, none judges against a per-tier budget; our meter already reads three's renderer.info, so a 60-line pure judge in shared/perf-budget.ts is smaller than an adapter. Revisit stats-gl if we want GPU-time panels on a real iPhone |
 | 2026-12-07 | COMBAT | K8c crossbow fire path | none: our own C-B3 closed-form ballistics + ranged.ts gate | n/a | 0 | READ | no game-crossbow library worth a dependency; ballistics npm packages are firearm-oriented (REJECT under the no-gunpowder rule, as in C-B3) |
+| 2026-12-07 | WORLD | W8b e2e audit (physics/NPC libs) | — (no physics or NPC library touched by the fixes; cannon-es/rapier/yuka rows already in the registry) | — | 0 | READ | audit only: nothing new to adopt |
+| 2026-12-07 | WORLD | W8c hero physics test | Jolt CharacterVirtual (already adopted) | MIT | 0 | READ | slide along walls is Jolt's design; test fixed, no new lib |
+| 2026-12-07 | ITEMS | I-E5 crossbow item + recipe | none: data + hand-drawn SVG, COMBAT K8c fires it | — | 0 | READ | no dependency |
+| 2026-12-07 | ITEMS | I-E6 repair bench from the odds screen | none: existing repair view preselect (key b:<uid>) | — | 0 | READ | no dependency |

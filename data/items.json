@@ -95,6 +95,11 @@
     },
     "sling": {
       "id": "sling",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 100
+      },
       "icon": "🏹",
       "stack": 1,
       "tool": true,
@@ -121,6 +126,18 @@
       "id": "blunt_arrow",
       "icon": "➵",
       "stack": 30
+    },
+    "crossbow": {
+      "id": "crossbow",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 120
+      },
+      "icon": "➳",
+      "stack": 1,
+      "tool": true,
+      "anim": "use_tool"
     },
     "hammer": {
       "id": "hammer",
