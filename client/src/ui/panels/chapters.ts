@@ -3,7 +3,9 @@
  * hud's own markup; this module only adds the tab bar and the chapter list to `#panel` while `panel === 'journal'`.
  */
 import type { Game } from '@shared/types.ts';
-import { chapterRows, stepText, titleOf, type ObjectiveCtx } from './q1-data.ts';
+import { chapterRows, type ObjectiveCtx } from './q1-data.ts';
+import { questLog, type LogEntry } from './quest-log-data.ts';
+import { recapList } from '../story-skip.ts';
 import { L, esc, loc, nameOf } from './text.ts';
 import { trophyCount, trophySlots } from './trophies-data.ts';
 import { assetUrl } from '../art';
@@ -61,7 +63,7 @@ export function mountChapters(panelEl: HTMLElement): ChaptersUi {
         villageName: (id) => game.state.villages.find((v) => v.id === id)?.name[l] ?? id,
       };
       const slots = trophySlots(game.state);
-      const next = `${tab}|${l}|${rows.map((r) => `${r.id}:${r.state}:${r.stepNo}`).join(',')}|${slots.map((s) => (s.filled ? 1 : 0)).join('')}`;
+      const next = `${tab}|${l}|${rows.map((r) => `${r.id}:${r.state}:${r.stepNo}`).join(',')}|${recapList().length}|${slots.map((s) => (s.filled ? 1 : 0)).join('')}`;
       if (next === sig) return;
       sig = next;
       const [bDiary, bCh, bTr] = Array.from(bar.children) as HTMLElement[];
@@ -71,7 +73,7 @@ export function mountChapters(panelEl: HTMLElement): ChaptersUi {
       bTr!.classList.toggle('on', tab === 'trophies');
       shelf.hidden = tab !== 'trophies';
       bDiary!.textContent = L('Дневник', 'Diary');
-      bCh!.textContent = L('Главы', 'Chapters');
+      bCh!.textContent = L('Квесты', 'Quests');
       bDiary!.classList.toggle('on', tab === 'diary');
       bCh!.classList.toggle('on', tab === 'chapters');
       for (const k of Array.from(scroll.children) as HTMLElement[]) {
@@ -91,19 +93,27 @@ export function mountChapters(panelEl: HTMLElement): ChaptersUi {
           });
       }
       if (tab !== 'chapters') return;
-      list.innerHTML = rows
-        .map((r) => {
-          const icon = r.state === 'done' ? '✓' : r.state === 'active' ? '▶' : '🔒';
-          const head = r.side ? L('Доп.', 'Side') : r.chapter === 0 ? L('Пролог', 'Prologue') : `${L('Глава', 'Chapter')} ${r.chapter}`;
-          const sub =
-            r.state === 'active' && r.step
-              ? `<small>${r.stepNo}/${r.stepCount} · ${esc(stepText(r.step, ctx))}</small>`
-              : r.state === 'done'
-                ? `<small>${L('пройдено', 'done')}</small>`
-                : `<small>${L('закрыто', 'locked')}</small>`;
-          return `<div class="q1-ch ${r.state}" data-quest="${r.id}"><span class="q1-ch-ico">${icon}</span><div><b>${head} · ${esc(titleOf(r.id, l))}</b>${sub}</div></div>`;
-        })
-        .join('');
+      const log = questLog(game.state, ctx);
+      const head = (e: LogEntry) => (e.kind === 'side' ? L('Доп.', 'Side') : e.chapter === 0 ? L('Пролог', 'Prologue') : `${L('Глава', 'Chapter')} ${e.chapter}`);
+      const rew = (e: LogEntry) => {
+        const bits = [e.reward.coins ? `${e.reward.coins} ${L('монет', 'coins')}` : '', ...e.reward.items.map(([id, n]) => `${nameOf(id)}${n > 1 ? ' ×' + n : ''}`)].filter(Boolean);
+        return bits.length ? `<div class="ql-rew">🎁 ${esc(bits.join(' · '))}</div>` : '';
+      };
+      const card = (e: LogEntry) => `<div class="q1-ch active ql-card" data-quest="${e.id}"><span class="q1-ch-ico">▶</span><div class="ql-body">
+        <b>${head(e)} · ${esc(e.title)} <em>${e.no}/${e.of}</em></b>
+        <div class="ql-now">${L('Сейчас', 'Now')}: ${esc(e.now)}</div>
+        ${e.why ? `<div class="ql-why">${esc(e.why)}</div>` : ''}
+        <ul class="ql-steps">${e.steps.map((st) => `<li class="${st.state}">${st.state === 'done' ? '✓' : st.state === 'now' ? '▶' : '○'} ${esc(st.text)}</li>`).join('')}</ul>
+        ${rew(e)}
+        ${e.target ? `<button type="button" class="ql-map" data-ql-map="${e.id}">📍 ${L('Показать на карте', 'Show on map')}</button>` : ''}
+      </div></div>`;
+      const doneRow = (e: LogEntry) => `<div class="q1-ch done" data-quest="${e.id}"><span class="q1-ch-ico">✓</span><div><b>${head(e)} · ${esc(e.title)}</b><small>${L('пройдено', 'done')}</small></div></div>`;
+      const recap = recapList();
+      list.innerHTML = `${log.active.map(card).join('') || `<p class="muted">${L('Сейчас нет открытых квестов', 'No open quests right now')}</p>`}
+        ${log.ahead ? `<p class="ql-ahead">${L('Впереди ещё', 'More ahead')}: ${log.ahead}</p>` : ''}
+        ${log.done.length ? `<details class="ql-done"><summary>${L('Пройдено', 'Done')} (${log.done.length})</summary>${log.done.map(doneRow).join('')}</details>` : ''}
+        ${recap.length ? `<details class="ql-recap"><summary>${L('Что было раньше', 'Story so far')} (${recap.length})</summary>${recap.slice(-30).reverse().map((r) => `<p><b>${esc(r.who)}</b> ${esc(r.text)}</p>`).join('')}</details>` : ''}`;
+      list.querySelectorAll('[data-ql-map]').forEach((b) => b.addEventListener('click', () => game.command({ type: 'openPanel', panel: 'craftmap' })));
     },
   };
 }

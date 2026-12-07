@@ -93,6 +93,17 @@
 .q1-ch { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
 .q1-ch.active { border-color: #c4a15a; background: rgba(196,161,90,.16); }
 .q1-ch.locked { opacity: .5; }
+.ql-card { flex-wrap: nowrap; } .ql-body { flex: 1; min-width: 0; }
+.ql-body b em { font-style: normal; font-weight: 600; opacity: .7; margin-left: 6px; font-size: 13px; }
+.ql-now { font-size: 15px; font-weight: 700; color: #f1d98f; margin: 2px 0 4px; }
+.ql-why { font-size: 13px; opacity: .85; margin-bottom: 4px; }
+.ql-steps { list-style: none; margin: 0 0 4px; padding: 0; font-size: 13px; line-height: 1.35; }
+.ql-steps li.done { opacity: .55; text-decoration: line-through; } .ql-steps li.now { font-weight: 700; } .ql-steps li.later { opacity: .75; }
+.ql-rew { font-size: 13px; margin: 2px 0 4px; }
+.ql-map { min-height: 44px; border-radius: 10px; border: 1px solid #c4a15a; background: rgba(196,161,90,.25); color: inherit; font: 600 14px Outfit, system-ui, sans-serif; padding: 4px 14px; }
+.ql-ahead { font-size: 13px; opacity: .7; margin: 6px 2px; }
+.ql-done summary, .ql-recap summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.ql-recap p { margin: 2px 0; font-size: 13px; }
 .q1-ch-ico { flex: none; width: 24px; text-align: center; font-size: 16px; }
 .q1-ch b { display: block; font-size: 15px; }
 .q1-ch small { display: block; font-size: 13px; opacity: .85; line-height: 1.3; }
