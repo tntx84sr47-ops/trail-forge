@@ -74,6 +74,19 @@ export interface MapV2 {
   readonly isOpen: boolean;
 }
 
+/**
+ * WQ4 A7 — "Show on map" from any panel (e.g. the quest log) without holding the map instance:
+ *   window.dispatchEvent(new CustomEvent(MAP_SHOW_EVENT, { detail: { x, z, label?, icon? } }))
+ * opens the v2 map with that pin (pulsing ring + label) until the map is closed. v1 worlds have no v2 map: ignored.
+ */
+export const MAP_SHOW_EVENT = 'tf:map-show';
+export interface MapShowDetail {
+  x: number;
+  z: number;
+  label?: string;
+  icon?: string;
+}
+
 export interface MapV2Opts {
   /** T-36 A4: the host (adult, offline) may switch between the family v1 world and the v2 world (separate saves). */
   canSwitchWorld?: () => boolean;
@@ -416,6 +429,28 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
       ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
     }
+    // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
+    canvas.dataset.pin = pin ? `${Math.round(pin.x)},${Math.round(pin.z)}` : '';
+    if (pin) {
+      const x = X(pin.x);
+      const z = Z(pin.z);
+      ctx.strokeStyle = '#c0392b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, z, 11 + 4 * Math.sin(t * 5), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#c0392b';
+      ctx.beginPath();
+      ctx.arc(x, z, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = `700 ${Math.round(side / 38)}px system-ui`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f6ecd2';
+      const txt = `${pin.icon ?? '📍'} ${pin.label ?? L('Здесь', 'Here')}`;
+      ctx.strokeText(txt, x, z - 20);
+      ctx.fillStyle = '#7a1f14';
+      ctx.fillText(txt, x, z - 20);
+    }
 
     // G199/G204/G218: trade-pack haul destination + trail; ring accents near/ready
     const haul = packDestMapPoint(st);
@@ -540,6 +575,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.ms = (performance.now() - t0).toFixed(2);
   }
 
+  let pin: MapShowDetail | null = null;
+  window.addEventListener(MAP_SHOW_EVENT, (e) => {
+    const d = (e as CustomEvent<MapShowDetail>).detail;
+    if (getGame().state.worldV !== 2 || !d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return;
+    pin = { x: d.x, z: d.z, label: typeof d.label === 'string' ? d.label.slice(0, 60) : undefined, icon: typeof d.icon === 'string' ? d.icon.slice(0, 4) : undefined };
+    api.open();
+  });
   const api: MapV2 = {
     get isOpen() {
       return !layer.hidden;
@@ -562,6 +604,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       timer = window.setInterval(draw, 250);
     },
     close() {
+      pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
       layer.hidden = true;
       layer.style.display = 'none';
       window.clearInterval(timer);
