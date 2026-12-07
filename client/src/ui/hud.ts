@@ -30,6 +30,8 @@ import { CART_CAPACITY, CART_REACH, cargoCount, traderWish } from '@shared/trade
 import { traderPriceMul, traderSat, TRADER_RECOVER_SEC } from '@shared/economy.ts'; // ==== GROK:traderMeter ====
 import { DAY_SEC } from '@shared/building.ts';
 import { hpOf, maxHp, isPlayerBuilt, LOCKABLE, OPENABLE } from '@shared/building.ts';
+import { inspectBlock, quoteBlockUpgrade, BUILD_UPGRADE_REACH } from '@shared/block-upgrade.ts';
+import { plainTotal } from '@shared/inventory.ts';
 import { roomLink, type TfClient, type NetMember } from '../net/tf-client.ts';
 import { SKILL_BRANCHES, SKILL_MAX_RANK, skillEffects, skillPointsFree, ranksOf } from '@shared/skills.ts';
 import { levelStats } from '@shared/balance.ts';
@@ -2872,6 +2874,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const mine = game.state.builds
         .filter((b) => isPlayerBuilt(b) && Math.hypot(b.x - me.x, b.z - me.z) <= 4.5)
         .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0];
+      const blockInfo = mine ? inspectBlock(mine) : null;
+      const targetMat = blockInfo?.nextMaterial;
+      const upgrade = mine && targetMat && mine.owner === game.state.activeId && Math.hypot(mine.x-me.x,mine.y-me.y,mine.z-me.z)<=BUILD_UPGRADE_REACH ? quoteBlockUpgrade(mine,targetMat) : null;
+      const upgradeCost = upgrade?.ok ? Object.entries(upgrade.cost) : [];
+      const affordable = upgrade?.ok && upgradeCost.every(([id,n])=>plainTotal(game.state.inventory,id)>=(n??0));
       const nearHtml = mine
         ? `<div class="build-near" data-uid="${mine.uid}">
             <b>${t('build.near')}: ${mine.id} · ${t('mat.' + mine.mat)}</b>
@@ -2879,6 +2886,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             <small>${t('build.hp')}: ${Math.ceil(hpOf(mine))}/${maxHp(mine.mat)}${mine.locked ? ' 🔒' : ''}</small>
             <div class="row">
               <button data-bn="repair">${t('build.repair')}</button>
+              ${upgrade?.ok && targetMat ? `<button data-bn="upgrade" ${affordable?'':'disabled'}>${getLocale()==='ru'?'Улучшить':'Upgrade'} → ${t('mat.'+targetMat)}<small> · ${upgradeCost.map(([id,n])=>`${esc(t('item.'+id))} ×${n}`).join(', ')} · ${Math.ceil(upgrade.hp)}/${upgrade.max} HP</small></button>` : ''}
               ${LOCKABLE.has(mine.id) ? `<button data-bn="lock">${t(mine.locked ? 'build.unlock' : 'build.lock')}</button>` : ''}
               ${OPENABLE.has(mine.id) ? `<button data-bn="toggle">${t('build.open')}</button>` : ''}
               <button data-bn="demolish">${t('build.demolish')}</button>
@@ -2926,6 +2934,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           const act = (b as HTMLElement).dataset.bn;
           const piece = game.state.builds.find((x) => x.uid === uid);
           if (act === 'repair') game.command({ type: 'buildRepair', uid });
+          else if (act === 'upgrade' && piece) { const mat = inspectBlock(piece).nextMaterial; if (mat) game.command({type:'buildUpgrade',uid,mat}); }
           else if (act === 'demolish') game.command({ type: 'buildDemolish', uid });
           else if (act === 'toggle') game.command({ type: 'buildToggle', uid });
           else if (act === 'lock') game.command({ type: 'buildLock', uid, on: !piece?.locked });
