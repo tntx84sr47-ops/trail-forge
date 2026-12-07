@@ -34,6 +34,7 @@ import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
 import { regionalFronts, sampleRegionalWeather } from '@shared/regional-weather.ts';
 import { PuddleView } from './render/puddles';
+import { FrontClouds } from './render/front-clouds';
 import { wireWorld } from './wire';
 import {
   createHeroStylized,
@@ -398,6 +399,8 @@ const weather = new WeatherFx();
 scene.add(weather.group);
 const puddles = new PuddleView();
 scene.add(puddles.mesh);
+const frontClouds = regionalWeatherPreview ? new FrontClouds() : null;
+if(frontClouds)scene.add(frontClouds.mesh);
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1506,7 +1509,9 @@ function frame(now: number) {
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
 
   // Opt-in visual preview only; server rules and legacy weather remain unchanged.
-  const localWeather = regionalWeatherPreview ? sampleRegionalWeather(regionalFronts(game.state.seed,game.state.simTime,game.state.season==='wet'),p.position.x,p.position.z) : undefined;
+  const fronts = regionalWeatherPreview ? regionalFronts(game.state.seed,game.state.simTime,game.state.season==='wet') : [];
+  const localWeather = regionalWeatherPreview ? sampleRegionalWeather(fronts,p.position.x,p.position.z) : undefined;
+  frontClouds?.update(fronts,character.root.position,atmosphereOn()&&!game.state.batterySaver);
   const visualWeather = localWeather?.kind ?? game.state.weather;
   const localEnvelope = localWeather ? {rain:localWeather.rain,cloud:localWeather.cloud,fog:localWeather.rain*.52,wind:localWeather.rain} : undefined;
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', visualWeather,localEnvelope?.cloud);
