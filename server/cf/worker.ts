@@ -11,6 +11,8 @@ interface Env {
   HUB: DurableObjectNamespace;
   /** Set at deploy time: wrangler deploy --var TF_COMMIT:<sha>. */
   TF_COMMIT?: string;
+  /** LEAD Q9: secret for /admin/* (set by the deploy workflow from the TF_ADMIN_TOKEN repo secret); unset = /admin is closed. */
+  ADMIN_TOKEN?: string;
 }
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': '*' };
@@ -68,6 +70,9 @@ export class TFHub implements DurableObject {
 
   async fetch(req: Request): Promise<Response> {
     if (req.headers.get('Upgrade') !== 'websocket') {
+      const ap = new URL(req.url); // ==== LEAD ==== Q9: admin calls arrive here only after the worker checked the token
+      if (ap.pathname === '/admin/copies') return adminJson(await this.hub.roomCopies(ap.searchParams.get('code') ?? ''));
+      if (ap.pathname === '/admin/restore' && req.method === 'POST') return adminJson(await this.hub.restoreRoom(ap.searchParams.get('code') ?? '', ap.searchParams.get('from') ?? ''));
       if (new URL(req.url).pathname === '/health') {
         const body = { ok: true, game: 'trail-frontier', protocol: PROTOCOL, commit: this.env.TF_COMMIT || 'dev', maxPlayers: MAX_MEMBERS, emptyRoomTtlHours: EMPTY_ROOM_TTL_MS / 3600000, ...this.hub.stats() };
         return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } });
@@ -119,6 +124,10 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/qa' || url.pathname.startsWith('/qa/')) return routeQa(req, env as Env & QaEnv); // ==== LIVEOPS ==== QA-INBOX-1
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    if (url.pathname.startsWith('/admin/')) { // ==== LEAD ==== Q9 world copies / restore
+      if (!env.ADMIN_TOKEN || !sameToken(req.headers.get('authorization') ?? '', 'Bearer ' + env.ADMIN_TOKEN)) return adminJson({ ok: false, err: 'bad_token' }, 403);
+      return env.HUB.get(env.HUB.idFromName('main')).fetch(req);
+    }
     if (url.pathname === '/health' && req.headers.get('Upgrade') !== 'websocket') {
       // LEAD: `commit` = the version of THIS Worker (what a deploy just shipped); `hubCommit` = the version the long-lived Durable Object runs.
       // The object keeps the env it started with while players are connected, so after a deploy it can report the old commit for a while —
@@ -137,3 +146,14 @@ export default {
     return new Response('not found', { status: 404 });
   },
 };
+
+// LEAD Q9: admin helpers
+function adminJson(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+}
+function sameToken(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
