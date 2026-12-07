@@ -11,6 +11,7 @@ import {art,nextGraphics,cellRandom,pointSegmentDistance,shadowSettings,fogTarge
 const terrainHooked=new WeakSet<THREE.Material>();
 const waterHooked=new WeakSet<THREE.Material>();
 const coverDew={value:0};
+const coverSun={value:new THREE.Vector3(0,1,0)};
 const LAND_MARK='vec3 col = grassC * b4.x + dirtC * b4.y + rockC * b4.z + sandC * b4.w;';
 /** Preserve original shader hooks and uniforms; no monkey-patch to shared geometry. */
 export function installTerrainArt(terrain:THREE.Mesh):void {
@@ -91,9 +92,9 @@ class GroundCover {
   const previous=m.onBeforeCompile,key=m.customProgramCacheKey();
   m.onBeforeCompile=function(shader,renderer){
    previous.call(this,shader,renderer);
-   shader.uniforms.tfCoverWet=fx.wet;shader.uniforms.tfCoverDay=fx.day;shader.uniforms.tfCoverDew=coverDew;
+   shader.uniforms.tfCoverWet=fx.wet;shader.uniforms.tfCoverDay=fx.day;shader.uniforms.tfCoverDew=coverDew;shader.uniforms.tfCoverSun=coverSun;
    shader.vertexShader='varying float tfCoverHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntfCoverHeight=position.y;');
-   shader.fragmentShader='varying float tfCoverHeight;\nuniform float tfCoverWet;\nuniform float tfCoverDay;\nuniform float tfCoverDew;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   shader.fragmentShader='varying float tfCoverHeight;\nuniform float tfCoverWet;\nuniform float tfCoverDay;\nuniform float tfCoverDew;\nuniform vec3 tfCoverSun;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
      float bladeTip=smoothstep(0.0,.38,tfCoverHeight);
      // Root occlusion gives clumps contact with the ground without another shadow pass.
      diffuseColor.rgb*=mix(.64,1.12,bladeTip);
@@ -101,9 +102,15 @@ class GroundCover {
    `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
      float leafMoisture=max(tfCoverWet,tfCoverDew);
      roughnessFactor=mix(roughnessFactor,.42,leafMoisture*smoothstep(.08,.32,tfCoverHeight));
+   `).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+     // Thin leaves transmit a bounded amount of sunlight when viewed against the sun.
+     vec3 leafLight=normalize((viewMatrix*vec4(tfCoverSun,0.0)).xyz);
+     float backlight=pow(max(0.0,-dot(normalize(vViewPosition),leafLight)),3.0);
+     float thinLeaf=smoothstep(.10,.37,tfCoverHeight);
+     totalEmissiveRadiance+=diffuseColor.rgb*vec3(.85,1.0,.48)*(.14*backlight*thinLeaf*tfCoverDay);
    `);
   };
-  m.customProgramCacheKey=()=>key+'|cover-root-ao-dew-v2';
+  m.customProgramCacheKey=()=>key+'|cover-root-ao-dew-transmission-v3';
   this.mesh=new THREE.InstancedMesh(g,m,8000);this.mesh.name='gfx-near-ground';this.mesh.count=0;this.mesh.frustumCulled=false;this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
  }
  update(game:Game,p:THREE.Vector3,q:Q,enabled:boolean){
@@ -171,6 +178,7 @@ export class GraphicsArt {
   const c=this.ctx;if(!c.enabled)return;if(grass)setGrassArt(grass,true);installTerrainArt(terrain);installWaterArt(water);
   const day=Math.max(0,Math.sin((c.game.state.timeOfDay-.25)*Math.PI*2)),night=1-Math.min(1,day/.1),t=art.common;
   // Retain original weather/flash/palette; adjust existing intensities, not replace weather.
+  coverSun.value.copy(c.sky.sun.position).sub(c.sky.sun.target.position).normalize();
   const phase=c.game.state.timeOfDay;
   coverDew.value=(1-THREE.MathUtils.smoothstep(Math.abs(phase-.25),.025,.13))*(.45+.55*fx.wet.value);
   const daylight=THREE.MathUtils.smoothstep(day,0,.18);
