@@ -177,6 +177,7 @@ let bodyScale = startProfile ? BODY_SCALE[bodyKind(decodeAppearance(startProfile
 if (!netWorld && !benchRequested()) {
   void restoreAutosave({ command: (c) => game.command(c) })
     .catch(() => false)
+    .then((loaded) => { if (!loaded && start.companion === false) game.command({ type: 'setCompanion', present: false }); }) // ==== LEAD ==== J1: a new solo world starts without her
     .finally(() => {
       applyStartProfile();
       startAutosave(() => game.state, 15_000);
@@ -246,7 +247,7 @@ async function openWardrobe() {
   const code = encodeAppearance(r.app);
   activeAppearance = r.app;
   if (startProfile) {
-    const kind = startProfile.kind === 'guest' ? 'guest' : (['adult', 'child', 'toddler'] as const)[r.app.body] ?? startProfile.kind;
+    const kind = startProfile.kind; // ==== LEAD ==== J1 #10: the wardrobe never changes adult / child (the age decides)
     startProfile = { ...startProfile, app: code, kind };
     saveBook(localStorage, upsertProfile(loadBook(localStorage), startProfile));
   }

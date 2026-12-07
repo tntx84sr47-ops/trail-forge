@@ -183,6 +183,8 @@ export interface TfClientOpts {
 }
 
 export interface CreateOpts {
+  /** J1: false = the room starts without the AI companion (default in the start flow). */
+  companion?: boolean;
   name?: string;
   map?: 'moontrail' | 'florida';
   /** 4-digit adult PIN; Hardcore requires one. */
@@ -415,6 +417,7 @@ export class TfClient {
         pin: p.opts.pin,
         ...(p.opts.temp ? { temp: true } : {}),
         ...(p.opts.worldV === 2 ? { worldV: 2 } : {}),
+        ...(p.opts.companion === false ? { companion: false } : {}),
       });
     } else this.rawSend({ t: 'joinRoom', code: p.code });
   }

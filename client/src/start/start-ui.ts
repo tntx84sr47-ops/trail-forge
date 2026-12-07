@@ -394,8 +394,10 @@ export interface NewWorld {
   map: 'moontrail' | 'florida';
   pin?: string;
   worldV?: 1 | 2;
+  /** J1: bring the companion (Jacqueline, AI) along. Default off: a new world starts solo. */
+  companion?: boolean;
 }
-export type NewWorldChoice = { k: 'create'; w: NewWorld } | { k: 'offline' } | { k: 'back' };
+export type NewWorldChoice = { k: 'create'; w: NewWorld } | { k: 'offline'; companion: boolean } | { k: 'back' };
 
 export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string }): Promise<NewWorldChoice> {
   return new Promise((res) => {
@@ -410,6 +412,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
     let mode: 'family' | 'hardcore' = 'family';
     let map: 'moontrail' | 'florida' = 'moontrail';
     let worldV: 1 | 2 = 1;
+    let companion = false; // J1: default off
     const group = <T extends string>(label: string, opts: [T, string, boolean][], on: (v: T) => void, attr: string) => {
       const f = el('div', 'st-field');
       f.appendChild(el('div', 'lb', label));
@@ -439,6 +442,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
     sc.append(
       nf,
       group('', [['family', tx('world.mode_family'), true], ['hardcore', tx('world.mode_hardcore'), o.adult]] as [typeof mode, string, boolean][], (v) => (mode = v), 'mode'),
+      group(L('Взять напарника?', 'Bring a companion?'), [['0', L('Нет, я один', 'No, just me'), true], ['1', L('Да, Жаклин пойдёт со мной', 'Yes, Jacqueline comes along'), true]] as [string, string, boolean][], (v) => (companion = v === '1'), 'comp'),
       group('', [['moontrail', tx('world.map_moontrail'), true], ['florida', tx('world.map_florida'), true]] as [typeof map, string, boolean][], (v) => (map = v), 'map'),
       ...(o.adult ? [group('', [['1', L('Мир v1 (как раньше)', 'World v1 (as before)'), true], ['2', L('Большой мир v2', 'Big world v2'), true]] as [string, string, boolean][], (v) => (worldV = v === '2' ? 2 : 1), 'wv')] : []),
       pinF,
@@ -449,7 +453,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
     s.appendChild(sc);
     const foot = el('div', 'st-foot');
     const off = btn(tx('world.offline'), 'ghost', 'wd-offline');
-    off.onclick = () => res({ k: 'offline' });
+    off.onclick = () => res({ k: 'offline', companion });
     const go = btn(tx('world.start'), 'primary', 'wd-start');
     go.onclick = () => {
       const p = pin.value;
@@ -462,7 +466,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
         err.textContent = tx('owner.pin_set');
         return;
       }
-      res({ k: 'create', w: { name: cleanName(name.value, tx('world.name_default')), mode, map, pin: p || undefined, ...(o.adult && worldV === 2 ? { worldV: 2 as const } : {}) } });
+      res({ k: 'create', w: { name: cleanName(name.value, tx('world.name_default')), mode, map, pin: p || undefined, ...(o.adult && worldV === 2 ? { worldV: 2 as const } : {}), companion } });
     };
     foot.append(off, go);
     s.appendChild(foot);
