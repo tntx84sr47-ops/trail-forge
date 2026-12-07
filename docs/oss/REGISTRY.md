@@ -130,3 +130,4 @@
 | 2026-12-07 | COMBAT | melee weapon roles (CQ3-3) | none adopted: role tables are data; looked at the 'weapon archetype' pattern in open-source action RPGs (e.g. Veloren, GPL-3.0 — licence not on our allowlist, READ only for ideas) | GPL-3.0 | — | REJECT (licence) | a 4-row role table plus 30 lines in strike.ts; no code reused |
 | 2026-12-07 | COMBAT | gameplay cue lines (CQ2/CQ3 cues) | none: 40-line pure module on the existing banner | — | 0 new | READ | nothing to adopt for three RU/EN banner lines |
 | 2026-12-07 | ITEMS | per-member ground-drop pickup in rooms | (none) | — | — | READ | 30-line loop over the existing withPlayer slice swap; no dependency |
+| 2026-12-07 | COMBAT | wildlife temperament (CQ2-f) | none: ~40 lines on existing tactic goals; no behaviour library needed (mistreevous BT already in for C-B1 if this grows) | — | 0 new | READ | daylight/group/provoked rules are three pure predicates |

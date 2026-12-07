@@ -5,6 +5,7 @@
  * - flank (wolf): the first wolf of a pack holds the player's eye at 3.5 m, the others run to the sides and bite
  *   from there.
  * - charge (boar): the attack is a real rush along its line (7 m); ending at a tree = stunned 3 s.
+ * - CQ2-f daylight temperament (temperament.ts): wolves shadow a group at 10 m; an unhit boar watches until you are close.
  * - steal (raven) / raid (raccoon): a raven pecks one resource out of the bag, a raccoon opens an unlocked crate at
  *   night; both run off and drop the loot where they land (or where they are calmed) — nothing is ever lost.
  * - dig (mole): digs under wooden foundations (Hardcore: damage through applyBuildingDamage; Family: only a mound).
@@ -23,6 +24,7 @@ import { hpOf } from '../building.ts';
 import { applyBuildingDamage } from '../rights.ts';
 import type { CombatEnv, CombatState, Light, MobDef, MobMode, MobState, Pl } from './mobs.ts';
 import { gentle } from './rules.ts';
+import { WOLF_SHADOW_R, boarWatches, wolfShy } from './temperament.ts';
 
 export interface TacCtx {
   state: GameState;
@@ -159,6 +161,11 @@ export const SKIRT_SEC = 2.5;
 export const TACTICS: Record<string, Tactic> = {
   flank: {
     goal(c, t) {
+      // CQ2-f: in daylight wolves shadow a group at 10 m, circling, and never close in
+      if (wolfShy(c.state, c.m, t, c.awake)) {
+        const a = Math.atan2(c.m.x - t.pos.x, c.m.z - t.pos.z) + c.dt * 0.25;
+        return { x: t.pos.x + Math.sin(a) * WOLF_SHADOW_R, z: t.pos.z + Math.cos(a) * WOLF_SHADOW_R, speed: c.def.walk, hold: true };
+      }
       const pack = (c.state.combat?.mobs ?? []).filter((o) => o.id === c.m.id && o.target === t.id && o.mode !== 'calmed' && o.mode !== 'flee').sort((a, b) => (a.uid < b.uid ? -1 : 1));
       const i = pack.indexOf(c.m);
       if (pack.length < 2 || i < 0) return null;
@@ -182,6 +189,8 @@ export const TACTICS: Record<string, Tactic> = {
     },
   },
   charge: {
+    // CQ2-f: in daylight an unprovoked boar stands its ground and watches until you come within 7 m
+    goal: (c, t, d) => (boarWatches(c.state, c.m, d) ? { x: t.pos.x, z: t.pos.z, speed: 0, hold: true } : null),
     attackDur: 0.5,
     attackStep: (c) => rush(c, 7, true),
     onStrike: (c) => void (mk(c.m).dash = 0),
