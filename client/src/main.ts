@@ -750,6 +750,7 @@ bossRender.bindShake((amp, dur) => camRig.shake(amp, dur));
 bossRender.bindDust((kind, x, y, z, n, k) => actionFx.burst(kind, x, y, z, n, k));
 bossRender.bindSteps((name, pos) => sfx.play(name as Parameters<Sfx['play']>[0], pos), () => game.waterLevel);
 bossRender.sling.bind((c) => game.command(c), () => hud.controls.fireHeld); // RANGED-1 R1 hold Fire = spin
+bossRender.bindBody(() => (net.room ? null : startProfile?.kind)); // J1 audit #6 child safety by the chosen player, not by Jacqueline
 // ==== COMBAT end ====
 const actionFx = new ActionFx(scene, camRig, sfx);
 const strips = new SpriteStrips(scene);

@@ -36,6 +36,7 @@ import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
+import { setSoloBody } from '@shared/combat/companions.ts';
 
 /** Particle kinds the boss view emits (a subset of the shared particle plan). */
 type FxKind = 'dust' | 'stone' | 'star' | 'firefly' | 'smoke' | 'spark';
@@ -124,6 +125,12 @@ export class BossRender {
     this.waterLevel = waterLevel;
   }
 
+  private bodyOf: () => string | null | undefined = () => undefined;
+  /** J1 audit #6: the phone's chosen player kind (null in a network room) → setSoloBody every frame (main.ts hook). */
+  bindBody(fn: () => string | null | undefined): void {
+    this.bodyOf = fn;
+  }
+
   /** B1 C4: light camera shake through the rig (main.ts hook). */
   bindShake(fn: (amp: number, dur: number) => void): void {
     bindCombatShake(fn);
@@ -159,6 +166,7 @@ export class BossRender {
   private readonly alive = new Set<string>();
 
   update(state: GameState, dt: number, cam: THREE.Camera): void {
+    setSoloBody(state, this.bodyOf()); // J1 audit #6: a child on her own character is never a target in Family / Classic
     const bosses = state.combat?.bosses ?? [];
     const alive = this.alive; // audit B: one Set reused every frame
     alive.clear();
