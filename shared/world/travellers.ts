@@ -5,6 +5,7 @@
  * and the world clock (state.simTime). So every client works out the same picture, nothing is saved, and old saves are
  * untouched. They are scenery: not attackable, not in any combat or quest list. v1 worlds have no roads: none.
  */
+import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
 import { hash01 } from './geom.ts';
 import { roadsideSights, type RoadsideSight } from './roadside.ts';
@@ -262,12 +263,15 @@ export interface TravellerRumour {
   dir: 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw';
 }
 
-/** A place worth a walk near the listener (x, z): one of the 3 nearest within 600 m, which one depends on the traveller. */
-export function travellerRumour(c: HeightContext, p: TravellerPlan, x: number, z: number): TravellerRumour | null {
+/**
+ * A place worth a walk near the listener (x, z): one of the 3 nearest within 600 m, which one depends on the traveller.
+ * `known` (A6): ids the family has already found (discovered poi:<id>) are skipped, so the rumour is news.
+ */
+export function travellerRumour(c: HeightContext, p: TravellerPlan, x: number, z: number, known?: ReadonlySet<string>): TravellerRumour | null {
   const w = c.world2;
   if (!w) return null;
   const near = w.poi
-    .filter((q) => (RUMOUR_KINDS as readonly string[]).includes(q.kind) && !q.dynamicAnchor)
+    .filter((q) => (RUMOUR_KINDS as readonly string[]).includes(q.kind) && !q.dynamicAnchor && !known?.has((q as { id: string }).id))
     .map((q) => ({ q, d: Math.hypot(q.x - x, q.z - z) }))
     .filter((e) => e.d > 25 && e.d <= 600)
     .sort((a, b) => a.d - b.d)
@@ -280,4 +284,33 @@ export function travellerRumour(c: HeightContext, p: TravellerPlan, x: number, z
   const dirs = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as const;
   const dir = dirs[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]!;
   return { id: (q as { id: string }).id, kind: q.kind as RumourKind, m: Math.max(10, Math.round(d / 10) * 10), dir };
+}
+
+/** WQ4 A6: the talk command — the host re-checks it and remembers the rumoured place for the map ('rumour:<poi>'). */
+export type TravellerCommand = { type: 'travellerTalk' };
+export const TALK_R = 4.5;
+
+/** Talk to the traveller beside you: the rumoured place (not yet found) goes into `discovered` as rumour:<id>. */
+export function travellerTalkCmd(state: GameState, events: GameEvent[], c: HeightContext): boolean {
+  const p = state.player.position;
+  let best: TravellerPlan | null = null, bd = TALK_R + 0.5; // a little slack for a moving traveller
+  for (const q of travellerPlans(c)) {
+    const pose = travellerAt(q, state.simTime ?? 0);
+    const d = Math.hypot(pose.x - p.x, pose.z - p.z);
+    if (d <= bd) [best, bd] = [q, d];
+  }
+  if (!best) return false;
+  const known = (state.discovered ??= ['camp']);
+  const r = travellerRumour(c, best, p.x, p.z, foundPois(state));
+  if (!r) return true;
+  if (!known.includes(`poi:${r.id}`) && !known.includes(`rumour:${r.id}`)) {
+    known.push(`rumour:${r.id}`);
+    events.push({ type: 'toast', key: 'toast.rumour_marked' });
+  }
+  return true;
+}
+
+/** Map places the family has already found (discovered poi:<id>). */
+export function foundPois(state: Pick<GameState, 'discovered'>): Set<string> {
+  return new Set((state.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
 }

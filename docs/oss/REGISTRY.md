@@ -181,3 +181,4 @@
 | 2026-12-07 | WORLD | WQ4 A5 traveller rumours (nearest POI, compass way) | none: 8-octant compass from atan2 on existing world-map POIs; no library needed | — | 0 | READ | pure function travellerRumour() in shared/world/travellers.ts |
 | 2026-12-07 | COMBAT | K6 boss pass (still / spam / fair per boss) | none fit: game-specific sim; harness = our balance sim + esbuild script | — | 0 | READ | no dependency |
 | 2026-12-07 | ITEMS | I-D5 family ledger | none: read-only totals over storageView; reference Stardew Valley shared money / Animal Crossing ABD balance views | — | 0 | READ | no dependency |
+| 2026-12-07 | WORLD | WQ4 A6 rumour marks (fog-of-war '?' on the v2 canvas map) | none: reuses state.discovered (rumour:<id>) and the existing map-v2 static layer | — | 0 | READ | no dependency |
