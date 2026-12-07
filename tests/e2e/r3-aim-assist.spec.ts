@@ -1,5 +1,5 @@
 /* COMBAT RANGED-1 R3 — touch aim assist at 956x440 (Classic, blowpipe).
-   1) friction: a slow look swipe sweeps the dot across a creature (from ~6° left to ~6° right); frames with look ×0.6 are counted;
+   1) friction: a slow look swipe sweeps the dot across a creature (from ~6° left to ~6° right); frames with look ×0.8 (K1; was ×0.6) are counted;
    2) run-and-shoot: a finger keeps Fire held with the dot on the creature: the blowpipe refires by itself at its reload
       cadence (more than one dart from one hold). Shot: docs/shots/r3-aim-assist-956x440.png (dot on the creature). */
 import { test, expect } from '@playwright/test';

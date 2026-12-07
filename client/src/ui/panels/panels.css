@@ -2337,4 +2337,5 @@ html[data-input="pad"] #padHint.on { display: block; }
 /* LEAD: second Fire button on the left, so a thumb on the stick or look pad does not have to leave for the right-hand Fire */
 #hud > .orb.fire2 { position: absolute; z-index: 9; pointer-events: auto; left: calc(env(safe-area-inset-left) + 24px); right: auto; top: auto; bottom: 84px; width: 54px; height: 54px; }
 #hud.left-hand > .orb.fire2 { left: auto; right: calc(env(safe-area-inset-right) + 24px); }
+#hud > .orb.fire2 { pointer-events: auto; } /* ==== COMBAT ==== K1: fire2 sits outside .combat, so it inherited #hud's pointer-events:none and a touch fell through to the stick zone */
 #hud.panel-open > .orb.fire2 { opacity: .35; pointer-events: none; }

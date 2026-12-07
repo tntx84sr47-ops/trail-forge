@@ -20,7 +20,8 @@ import { slingInput, type Cmd } from './sling-input';
 
 
 /** For tests / e2e (`__tfB1.sling`). */
-export const slingStats = { spinning: false, p: 0, perfect: false, throws: 0, spins: 0, frames: 0, drawing: false, d: 0, steady: 1, looses: 0, auto: 0, friction: 1, frictionFrames: 0, held: false, angle: -1 };
+export const slingStats = { spinning: false, p: 0, perfect: false, throws: 0, spins: 0, frames: 0, drawing: false, d: 0, steady: 1, looses: 0, auto: 0, friction: 1, frictionFrames: 0, held: false, angle: -1, assistOff: false };
+// K1: `assistOff` (e2e only) turns the touch assist off — no friction, no auto release / refire — to measure touch with vs without it.
 
 const SEG = 40;
 
@@ -77,7 +78,7 @@ export class SlingCharge {
 
   /** R3 (a): touch look multiplier this frame (main.ts scales the eased finger delta by it). */
   friction(state: GameState): number {
-    const f = aimFriction(state, 'touch');
+    const f = slingStats.assistOff ? 1 : aimFriction(state, 'touch');
     if (slingStats.held || f < 1) slingStats.angle = (targetAngle(state) * 180) / Math.PI; // degrees, for e2e
     slingStats.friction = f;
     if (f < 1) slingStats.frictionFrames++;
@@ -98,7 +99,7 @@ export class SlingCharge {
     // R3 (b) run-and-shoot: Fire kept held — let a charge go at its best moment and start the next one, or refire a
     // blowpipe / net at its cadence, while the dot is on a target (the server checks every shot as usual)
     this.autoCd = Math.max(0, this.autoCd - dt);
-    if (held && this.prevRaw && !cmds.length && this.autoCd <= 0 && !state.panel) {
+    if (held && this.prevRaw && !cmds.length && this.autoCd <= 0 && !state.panel && !slingStats.assistOff) {
       const auto: Cmd[] = sling && state.player.aiming && autoRelease(state) ? [{ type: 'fire' }, { type: 'aim', on: false }]
         : sling && canRecharge(state) ? [{ type: 'aim', on: true }]
         : !sling && autoRefire(state) ? [{ type: 'fire' }] : [];
