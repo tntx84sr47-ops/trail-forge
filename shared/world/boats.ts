@@ -49,6 +49,8 @@ export interface BoatState {
   boardedAt?: Record<string, string>;
   /** W6a ferry: riders who came aboard on horseback (the horse takes the room of a seat). */
   horses?: string[];
+  /** W6b ferry: the horses each rider brought aboard on their rope (horse ids). */
+  led?: Record<string, string[]>;
   /** WQ3 B2: the ferry carries its two piers (shore + moor points) so clients draw them and time the crossings. */
   piers?: import('./docks.ts').Pier[];
 }
