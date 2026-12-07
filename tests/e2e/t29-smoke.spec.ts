@@ -232,7 +232,9 @@ test('T29-tap-outside: craft, bag and pause close by a real tap on the world', a
         { x: innerWidth - 6, y: innerHeight / 2 },
         { x: innerWidth / 2, y: 6 },
       ];
-      return cands.find((c) => !(c.x >= r.left && c.x <= r.right && c.y >= r.top && c.y <= r.bottom)) ?? cands[0]!;
+      // LEAD: the LOADOUT strip sits at the left edge of the bag, so a candidate must not land on it
+      const onUi = (c: { x: number; y: number }) => !!document.elementFromPoint(c.x, c.y)?.closest('#tf-loadout, #tf-loadout-sheet');
+      return cands.find((c) => !onUi(c) && !(c.x >= r.left && c.x <= r.right && c.y >= r.top && c.y <= r.bottom)) ?? cands[0]!;
     });
     await tap(cdp, pt);
     await page.waitForFunction(() => (window as unknown as { __tf: TF }).__tf.state.panel === null, null, { timeout: 5000 });
