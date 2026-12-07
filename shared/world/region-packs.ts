@@ -156,6 +156,26 @@ export function findCount(state: GameState, c: HeightContext): { found: number; 
   return { found: all.filter((f) => known.has(findKey(f.id))).length, total: all.length };
 }
 
+/** T33e map screen: per region, how many finds it has and how many the family has claimed (empty = no finds here). */
+export function findsByRegion(state: GameState, c: HeightContext): Record<string, { found: number; total: number }> {
+  const out: Record<string, { found: number; total: number }> = {};
+  if (!findsOn(state)) return out;
+  const known = new Set(state.discovered ?? []);
+  for (const f of regionFinds(c)) {
+    const r = (out[f.region] ??= { found: 0, total: 0 });
+    r.total++;
+    if (known.has(findKey(f.id))) r.found++;
+  }
+  return out;
+}
+
+/** T33e map screen: the finds the family has claimed (the map marks only these; unclaimed ones stay a surprise). */
+export function findsClaimed(state: GameState, c: HeightContext): RegionFind[] {
+  if (!findsOn(state)) return [];
+  const known = new Set(state.discovered ?? []);
+  return regionFinds(c).filter((f) => known.has(findKey(f.id)));
+}
+
 /** Claim the find you stand at: once per world, for everyone in it. */
 export function regionFindClaim(state: GameState, events: GameEvent[], c: HeightContext): boolean {
   const p = state.player.position;

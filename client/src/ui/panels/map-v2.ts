@@ -7,6 +7,7 @@
 import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { mainTarget } from './q1-data';
+import { findsByRegion, findsClaimed } from '@shared/world/region-packs.ts';
 import { regionList, type World2Model } from '@shared/world/index.ts';
 import { trailRoute, type P2 } from '@shared/world/path.ts';
 import { world2Spaces } from '@shared/world/spaces.ts';
@@ -225,6 +226,17 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     return { dpr, side, k, X: (x: number) => (x + half) * k, Z: (z: number) => (z + half) * k };
   }
 
+  // T33e: one terrain context per world for the find survey (regionFinds caches on it)
+  let findCtxKey = '';
+  let findCtxVal: ReturnType<typeof createHeightContext> | null = null;
+  function findCtx(g: Game): ReturnType<typeof createHeightContext> {
+    const k = `${g.state.seed}|${g.state.mapId}`;
+    if (!findCtxVal || k !== findCtxKey) {
+      findCtxVal = createHeightContext(g.state.seed, g.state.mapId, 2);
+      findCtxKey = k;
+    }
+    return findCtxVal;
+  }
   function drawStatic(g: Game, w: World2Model, geo: ReturnType<typeof geometry>, found: Set<string>): void {
     const { dpr, side, k, X, Z } = geo;
     base.width = base.height = Math.round(side * dpr);
@@ -276,6 +288,43 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const n = r.name ?? { ru: REGION_NAME[r.id]?.[0] ?? r.id, en: REGION_NAME[r.id]?.[1] ?? r.id };
       ctx.fillText(L(n.ru, n.en), X(r.centre[0]), Z(r.centre[1]) - side / 40);
     }
+    // T33e: region finds — "Finds n / N" under each region name, a ribbon diamond on every claimed one (unclaimed stay a surprise)
+    const fc = findCtx(g);
+    const per = findsByRegion(g.state, fc);
+    ctx.font = `700 ${Math.round(side / 52)}px system-ui`;
+    for (const r of regionList()) {
+      const c = per[r.id];
+      if (!c) continue;
+      const tx = L(`Находки ${c.found} / ${c.total}`, `Finds ${c.found} / ${c.total}`);
+      const y = Z(r.centre[1]) - side / 40 - side / 34; // above the region name (the village icon sits below it)
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(246,236,210,.9)';
+      ctx.strokeText(tx, X(r.centre[0]), y);
+      ctx.fillStyle = c.found >= c.total ? '#2f6b2a' : '#8a4a12';
+      ctx.fillText(tx, X(r.centre[0]), y);
+    }
+    for (const f of findsClaimed(g.state, fc)) {
+      const x = X(f.x);
+      const z = Z(f.z);
+      ctx.fillStyle = '#e07b2a';
+      ctx.strokeStyle = '#f6ecd2';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, z - 4.5);
+      ctx.lineTo(x + 3.5, z);
+      ctx.lineTo(x, z + 4.5);
+      ctx.lineTo(x - 3.5, z);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    let ft = 0;
+    let ff = 0;
+    for (const c of Object.values(per)) {
+      ft += c.total;
+      ff += c.found;
+    }
+    canvas.dataset.finds = ft ? `${ff}/${ft}` : '';
     // places: only those the family has found (fog of war, `discovered` = poi:<id>)
     for (const p of w.poi) {
       if (!found.has(p.id)) continue;
