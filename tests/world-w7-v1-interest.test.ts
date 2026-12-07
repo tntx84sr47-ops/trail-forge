@@ -16,6 +16,7 @@ const IDS = ['ann', 'kid', 'max'];
 
 async function run(policy: 'aoi' | 'w9', spread: boolean, seconds: number) {
   const r = new RoomSim({ seed: 11 });
+  RoomSim.legacyAoi = policy === 'aoi'; // ==== COMBAT ==== W7: room-sim now uses W9 for every room; the AOI baseline is a test flag
   expect((r as unknown as { v2: boolean }).v2).toBe(false); // a v1 room
   if (policy === 'w9') (r as unknown as { v2: boolean }).v2 = true; // what the W7 switch does: the interest view for v1 too
   IDS.forEach((id, i) => r.join(id, { profile: i === 1 ? 'child' : 'adult', char: i === 1 ? 'jacqueline' : 'hero' }));
