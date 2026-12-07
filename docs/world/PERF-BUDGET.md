@@ -13,45 +13,45 @@ QUEUE-WORLD-3 (LEAD 2026-12-07), WORLD lane. Budget: `data/perf-budget.json` →
 
 ## Before → after (draw calls)
 
-Before = `main` at 2341a2c with the same spec. After = this stage.
+Before = `main` at 2341a2c with the same spec. After = this stage merged with `main` at 10a8631 (incl. T-33). The one cell that rose, v1 High road 60 → 106, is new T-33 content in that view (finds, region props) plus the camp in sight behind; it is not a batching regression.
 
 | world · quality | camp | village | road | lake | evening | night |
 |---|---|---|---|---|---|---|
-| v1 · low | 196 → **73** | 75 → **59** | 178 → **92** | 53 → **32** | 247 → **132** | 247 → **140** |
-| v1 · high | 210 → **84** | 141 → **81** | 60 → **49** | 76 → **42** | 147 → **148** | 276 → **138** |
-| v2 · low | 243 → **71** | 113 → **42** | 140 → **38** | 105 → **42** | 200 → **93** | 234 → **107** |
-| v2 · high | 252 → **111** | 134 → **53** | 144 → **88** | 95 → **51** | 191 → **124** | 284 → **101** |
+| v1 · low | 196 → **74** | 75 → **59** | 178 → **90** | 53 → **31** | 247 → **120** | 247 → **130** |
+| v1 · high | 210 → **87** | 141 → **81** | 60 → **106** | 76 → **42** | 147 → **108** | 276 → **138** |
+| v2 · low | 243 → **73** | 113 → **46** | 140 → **42** | 105 → **46** | 200 → **78** | 234 → **112** |
+| v2 · high | 252 → **148** | 134 → **62** | 144 → **93** | 95 → **58** | 191 → **127** | 284 → **100** |
 
-All 24 scene × quality × world cells are ≤ 150 (were 13 over). The tightest is v1 High evening (148): the deer / horses near the fire had not all been batched yet when it was measured (a rig is batched within ~0.25–0.75 s of appearing; `animals 33`). The spec fails if any cell goes over 150 (`W10_ENFORCE=0` to only record).
+All 24 scene × quality × world cells are ≤ 150 (were 13 over). Measured on the tree merged with main after T-33 (region trees, finds, region props). **The tightest is v2 High camp: 148** — it was 111 before T-33 landed; the camp view now also draws finds stakes / ribbons, region props, more signposts (10) and roadside sights, and 1.14M triangles. Next WORLD content near the camp must bring its own merge / instancing, or this cell goes red. Run-to-run spread is about ±10 calls (rig batching finishes 0.25–0.75 s after a rig appears; travellers and animals move). The spec fails if any cell goes over 150 (`W10_ENFORCE=0` to only record).
 
 ## Where the calls go now (top categories)
 
 | world · quality · scene | draws | tris | top parts (after) |
 |---|---|---|---|
-| v1 · low · camp | 73 | 283k | Mesh 16, heroes 15, camp-props 13, cover 10, trees 5, buildings 5 |
-| v1 · low · village | 59 | 179k | Mesh 26, cover 10, heroes 9, trees 5, water 4, creatures 4 |
-| v1 · low · road | 92 | 241k | Mesh 30, cover 10, heroes 9, glb-building 6, buildings 6, trees 5 |
-| v1 · low · lake | 32 | 238k | Mesh 10, cover 10, heroes 9, creatures 6, trees 5, animals 4 |
-| v1 · low · evening | 132 | 338k | Mesh 26, villagers 23, camp-props 18, heroes 15, buildings 10, cover 10 |
-| v1 · low · night | 140 | 343k | Mesh 31, villagers 23, camp-props 18, heroes 16, buildings 10, cover 10 |
-| v1 · high · camp | 84 | 777k | Mesh 16, heroes 15, camp-props 12, cover 11, trees 6, buildings 5 |
+| v1 · low · camp | 74 | 283k | Mesh 16, heroes 15, camp-props 14, cover 10, trees 5, buildings 5 |
+| v1 · low · village | 59 | 182k | Mesh 25, cover 10, heroes 9, trees 5, water 4, creatures 4 |
+| v1 · low · road | 90 | 242k | Mesh 29, cover 10, heroes 9, glb-building 6, buildings 6, trees 5 |
+| v1 · low · lake | 31 | 238k | Mesh 10, cover 10, heroes 9, creatures 6, trees 5, animals 4 |
+| v1 · low · evening | 120 | 327k | Mesh 27, camp-props 18, heroes 15, villagers 13, cover 10, buildings 9 |
+| v1 · low · night | 130 | 338k | Mesh 31, camp-props 18, heroes 16, villagers 13, buildings 10, cover 10 |
+| v1 · high · camp | 87 | 789k | Mesh 17, heroes 15, camp-props 13, cover 11, trees 6, buildings 5 |
 | v1 · high · village | 81 | 338k | Mesh 41, cover 11, heroes 9, trees 6, water 4, creatures 4 |
-| v1 · high · road | 49 | 521k | Mesh 12, cover 11, heroes 9, trees 6, creatures 4, water 2 |
-| v1 · high · lake | 42 | 212k | cover 11, Mesh 10, heroes 9, creatures 6, animals 6, trees 4 |
-| v1 · high · evening | 148 | 795k | animals 33, heroes 31, Mesh 23, camp-props 17, cover 11, trees 6 |
-| v1 · high · night | 138 | 779k | Mesh 28, camp-props 18, heroes 16, villagers 13, cover 11, buildings 10 |
-| v2 · low · camp | 71 | 317k | Mesh 16, heroes 15, camp-props 15, cover 10, trees 5, roadside 4 |
-| v2 · low · village | 42 | 269k | Mesh 14, cover 10, heroes 9, trees 5, creatures 4, glb-building 3 |
-| v2 · low · road | 38 | 261k | Mesh 15, cover 10, heroes 9, trees 5, creatures 4, terrain 3 |
-| v2 · low · lake | 42 | 265k | Mesh 15, cover 10, heroes 9, animals 6, trees 5, water 4 |
-| v2 · low · evening | 93 | 339k | Mesh 20, camp-props 18, heroes 15, villagers 12, cover 10, trees 5 |
-| v2 · low · night | 107 | 344k | Mesh 24, camp-props 18, heroes 16, villagers 12, cover 10, signposts 6 |
-| v2 · high · camp | 111 | 798k | Mesh 33, camp-props 17, heroes 15, cover 11, trees 6, animals 6 |
-| v2 · high · village | 53 | 260k | Mesh 18, cover 11, heroes 9, glb-building 6, sky 4, creatures 4 |
-| v2 · high · road | 88 | 496k | heroes 30, Mesh 18, cover 11, trees 6, travellers 5, sky 4 |
-| v2 · high · lake | 51 | 285k | Mesh 15, cover 11, heroes 9, animals 6, trees 4, sky 4 |
-| v2 · high · evening | 124 | 855k | heroes 31, Mesh 25, camp-props 17, cover 11, trees 6, sky 5 |
-| v2 · high · night | 101 | 836k | Mesh 22, camp-props 18, heroes 16, cover 11, trees 6, animals 5 |
+| v1 · high · road | 106 | 796k | Mesh 18, camp-props 17, heroes 15, cover 11, trees 6, animals 6 |
+| v1 · high · lake | 42 | 213k | cover 11, Mesh 10, heroes 9, creatures 6, animals 6, trees 4 |
+| v1 · high · evening | 108 | 764k | heroes 31, Mesh 19, camp-props 17, cover 11, trees 6, buildings 5 |
+| v1 · high · night | 138 | 777k | Mesh 27, camp-props 18, heroes 16, villagers 13, cover 11, buildings 10 |
+| v2 · low · camp | 73 | 454k | Mesh 16, heroes 15, camp-props 15, cover 10, trees 5, roadside 4 |
+| v2 · low · village | 46 | 377k | Mesh 14, cover 10, heroes 9, trees 5, creatures 4, glb-building 3 |
+| v2 · low · road | 42 | 246k | Mesh 15, cover 10, heroes 9, trees 5, creatures 4, terrain 3 |
+| v2 · low · lake | 46 | 324k | Mesh 15, cover 10, heroes 9, animals 6, trees 5, water 5 |
+| v2 · low · evening | 78 | 325k | Mesh 18, camp-props 17, heroes 15, cover 10, trees 5, creatures 4 |
+| v2 · low · night | 112 | 628k | Mesh 25, camp-props 18, heroes 16, villagers 12, cover 10, signposts 6 |
+| v2 · high · camp | 148 | 1141k | Mesh 38, camp-props 18, heroes 15, cover 11, signposts 10, roadside 7 |
+| v2 · high · village | 62 | 305k | Mesh 14, cover 11, heroes 9, trees 6, sky 6, creatures 4 |
+| v2 · high · road | 93 | 470k | heroes 30, Mesh 18, cover 11, trees 6, travellers 5, sky 4 |
+| v2 · high · lake | 58 | 333k | Mesh 15, cover 11, heroes 9, animals 6, trees 5, water 5 |
+| v2 · high · evening | 127 | 796k | heroes 31, Mesh 25, camp-props 17, cover 11, trees 6, sky 5 |
+| v2 · high · night | 100 | 702k | Mesh 19, camp-props 18, heroes 16, cover 11, trees 6, animals 6 |
 
 `Mesh` = unnamed single meshes (resource nodes, small props, markers); `cover` = grass / undergrowth chunks; `camp-props` = tent, fire, crates.
 
@@ -73,11 +73,11 @@ A/B in the same frame (v2 Low, camp): **181 → 67** draw calls — `docs/shots/
 
 ## Decision on the number
 
-**150 holds for Low and High on a phone; no change to `data/perf-budget.json`.** After batching the worst scene is the evening / night camp on High (fire light + shadows on), still under 150.
+**150 holds for Low and High on a phone; no change to `data/perf-budget.json`.** After batching the worst scene is the camp on High (v2, 148 after T-33), still under 150 — but with no margin left, see above.
 
 ## Still over budget: triangles (not changed in this stage)
 
-The lite triangle limit (200k) is exceeded in most scenes: Low 180–345k, High 210–860k (see table). The calls are under control; the triangle count is mostly trees + cover + terrain on High. Recommendation to LEAD: either set `lite.triangles` per quality (Low 300k / High 600k) or cut tree LOD distance on lite High — a separate stage, it needs a look on the real phone first.
+The lite triangle limit (200k) is exceeded in most scenes: Low 180–345k, High 210k–1.14M (see table). The calls are under control; the triangle count is mostly trees + cover + terrain on High. Recommendation to LEAD: either set `lite.triangles` per quality (Low 300k / High 600k) or cut tree LOD distance on lite High — a separate stage, it needs a look on the real phone first.
 
 ## Remaining offenders (not WORLD files — asked LEAD to route, `coord/inbox-claude.md`)
 
@@ -95,11 +95,13 @@ Spec: `tests/e2e/world-w11-first-hour.spec.ts` → `docs/world/first-hour-walk.j
 
 The walk: camp → nearest village → the first story site the HUD points at, steering with the real `look` + `move` commands (the same stick a thumb drives), sprinting when far, along the v2 trail route (`trailRoute`, like the map's route line), with a sidestep when stuck. Under webdriver the page loop only draws, so the sim walks by ticks (1 game second per step) and the frames in between are drawn for real at that spot. Every step records draw calls / triangles of the drawn frame (`__tf.stats`, what ?fps=1 shows) and every requestAnimationFrame gap over 100 ms. Limit: 3 minutes of real time.
 
-| world | route (map moontrail) | arrived (real s) | samples | draws p50 / p95 / max | tris p50 / p95 / max | page errors |
+| world | run | arrived (real s) | samples | draws p50 / p95 / max | tris p50 / p95 / max | page errors |
 |---|---|---|---|---|---|---|
-| v1 | camp → meadow → story lantern | 5, 14 | 21 | 99 / 128 / 148 | 139k / 159k / 174k | 0 |
-| v2 | camp → meadow → story lantern (trail route) | 54, 119 | 222 | 59 / 115 / **155** | 156k / 191k / 212k | 0 |
+| v1 | this stage, before T-33 merge | 5, 14 | 21 | 99 / 128 / 148 | 139k / 159k / 174k | 0 |
+| v1 | **merged with main (T-33)** | 5, 14 | 21 | 97 / 117 / 150 | 139k / 161k / 178k | 0 |
+| v2 | this stage, before T-33 merge | 54, 119 | 222 | 59 / 115 / 155 | 156k / 191k / 212k | 0 |
+| v2 | **merged with main (T-33)** | 60, 136 | 225 | 61 / 112 / 130 | **358k / 557k / 893k** | 0 |
 
-On Low the walk stays inside the triangle budget too (only the v2 peak touches 212k). One v2 sample went to 155 calls: near the lantern site (x −47, z −16) with the village behind, before newly visible rigs were batched; p95 115 is the number the spec holds. Fps p50 4–5 and long frames (> 100 ms: nearly every frame) are SwiftShader, recorded only as the trend baseline — the real phone number has to come from ?fps=1 on the iPhone.
+Route (map moontrail): camp → meadow village → story lantern (v2 along the trail route). Draw calls hold (p95 ≤ 128 in every run; single samples touch 150–155 for a moment, before rigs that just came into view are batched). **Triangles on v2 Low more than doubled with T-33's region trees** (p50 156k → 358k, peak 893k): on Low the walk is now far over the 200k lite triangle budget — flagged to LEAD and the T-33 author. Fps p50 3–5 and long frames (> 100 ms: nearly every frame) are SwiftShader, recorded only as the trend baseline — the real phone number has to come from ?fps=1 on the iPhone.
 
 Arrival shots: `docs/shots/world-w11-v{1,2}-leg{1,2}-956x440.png`. Asserts: no page errors, both legs reached, draws p95 ≤ 150. Fps and long frames are kept for the trend only (SwiftShader ≈ 4 fps), never judged.
