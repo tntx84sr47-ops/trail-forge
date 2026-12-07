@@ -13,6 +13,7 @@ import { questSites, questSitesV2 } from '../shared/quest-sites.ts';
 import { stableGate, stables } from '../shared/world/stables.ts';
 import { rails } from '../shared/world/horse-hitch.ts';
 import { piers } from '../shared/world/docks.ts';
+import { roadsideSights } from '../shared/world/roadside.ts';
 
 type T = { id: string; x: number; z: number };
 const WORLDS = [
@@ -40,6 +41,7 @@ describe('WQ4 A1 reach + density', () => {
         ...pp.map((q) => ({ id: `pier:${q.id}`, ...q.shore })),
         ...(w.worldV === 2 ? questSitesV2(w.seed, st.mapId) : questSites(1)).map((q) => ({ id: `quest:${q.id}`, x: q.x, z: q.z })),
         ...(c.world2 ? [...c.world2.nodes.values()].map((n) => ({ id: `node:${n.id}`, x: n.x, z: n.z })) : []),
+        ...roadsideSights(c).map((q) => ({ id: q.id, x: q.x, z: q.z })), // WQ4 A2
       ];
       const links: [{ x: number; z: number }, { x: number; z: number }][] = pp.length === 2 ? [[pp[0]!.shore, pp[1]!.shore]] : [];
       const reach = navReach(c, [st.camp], links);
@@ -83,7 +85,7 @@ describe('WQ4 A1 reach + density', () => {
       if (w.worldV === 2) {
         // density guards for the default map (numbers from the 2026-12-07 audit, with room): no long empty walk
         expect(nearI / km).toBeGreaterThan(8);
-        expect(longest).toBeLessThanOrEqual(300);
+        expect(longest).toBeLessThanOrEqual(120); // A2 roadside sights: was 150–160 m in A1
       }
       expect(missed, `unreachable in v${w.worldV} ${w.mapId} s${w.seed}`).toEqual([]);
     });

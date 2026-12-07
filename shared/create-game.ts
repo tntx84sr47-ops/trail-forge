@@ -210,6 +210,7 @@ import { horseLead, tickHorseLead } from './world/horse-lead.ts'; // WQ3 H5a lea
 import { horseCare, tickHorseCare } from './world/horse-care.ts'; // WQ3 H6a vet + farrier
 import { horseRetire, tickHorseRetire } from './world/horse-retire.ts'; // WQ3 H6b retirement
 import { hitchRider, horseHitch, tickHorseHitch } from './world/horse-hitch.ts'; // WQ3 H7 hitching rails
+import { roadsideUse } from './world/roadside.ts'; // WQ4 A2 roadside sights
 import { boatCommand, boatRide } from './world/boats.ts'; // WQ3 B1 rowing boats
 import { tickFerry } from './world/docks.ts'; // WQ3 B2 dock + ferry
 import { crocBed, keepOnBank, shoreR } from './world/croc-shore.ts'; // crocs on the real bank (LEAD request)
@@ -2206,6 +2207,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (cmd.type === 'horseCare') return horseCare(state, pending, cmd); // ==== WORLD ==== WQ3 H6a
       if (cmd.type === 'horseRetire') return horseRetire(state, pending, cmd, heightAt); // ==== WORLD ==== WQ3 H6b
       if (cmd.type === 'horseHitch') return horseHitch(state, pending, cmd, heightAt); // ==== WORLD ==== WQ3 H7
+      if (cmd.type === 'roadsideUse') return roadsideUse(state, pending, terrainCtx); // ==== WORLD ==== WQ4 A2
       if (cmd.type === 'boatBuild' || cmd.type === 'boatBoard' || cmd.type === 'boatLeave' || cmd.type === 'ferryBoard') return boatCommand(state, pending, cmd, terrainCtx); // ==== WORLD ==== WQ3 B1
       switch (cmd.type) {
         case 'move':
