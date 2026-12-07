@@ -1,0 +1,7 @@
+{
+  "_doc": "LIVEOPS VQ3 (COMBAT) room-server budgets, checked by tests/vq3-room-budgets.test.ts; measured 2026-12-07 (scripts/room-budgets-core.ts, docs/liveops/VQ3-ROOM-BUDGETS.md). Bytes +25 %, saves +40 %, time ratio x4 over measured; ms are hard ceilings. Raise a number only on purpose, with the reason in the PR.",
+  "family4": { "bytesPerSec": 20200, "saveBytes": 179000, "advRatio": 1.0, "advMs": 15 },
+  "hardcore-fight": { "bytesPerSec": 20500, "saveBytes": 181500, "advRatio": 1.0, "advMs": 15 },
+  "family-v2": { "bytesPerSec": 12500, "saveBytes": 430500, "advRatio": 3.1, "advMs": 40 },
+  "hub-4x2": { "bytesPerSec": 18900, "pumpRatio": 1.75, "pumpMs": 25, "autosaveMs": 120 }
+}
