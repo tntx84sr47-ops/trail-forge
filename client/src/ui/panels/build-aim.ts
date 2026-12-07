@@ -5,6 +5,7 @@
 import type { Game } from '@shared/types.ts';
 import { L } from './text.ts';
 import { t, has } from '../../i18n';
+import { armedKit } from './build-ext.ts'; // LEAD: a blueprint kit has its own bar
 
 export type GroundHit = (sx: number, sy: number) => { x: number; z: number } | null;
 
@@ -73,7 +74,9 @@ export function mountBuildAim(root: HTMLElement, getG: () => Game): BuildAimUi {
   return {
     update(g) {
       const b = g.state.build;
-      const active = !!b.selected && !g.state.panel;
+      // LEAD: while a kit (house, warehouse, ...) is armed the kit bar (#w1-kitbar) owns Place / Rotate / Cancel and sits in the same
+      // spot; this piece bar used to cover it, so Place put one foundation instead of the whole kit (found by g38)
+      const active = !!b.selected && !g.state.panel && !armedKit();
       bar.hidden = !active;
       hint.hidden = !active;
       if (!active) return;
