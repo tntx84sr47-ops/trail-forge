@@ -43,6 +43,7 @@ import { recipeShown } from '@shared/craft.ts'; // ==== ITEMS ==== RANGED-1 Hard
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
+import { loadoutHtml, bindLoadout } from './loadout-ui.ts'; // ==== LEAD ==== loadout
 import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
@@ -2602,13 +2603,15 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       card += itemsCard(sel, st); // ==== ITEMS ==== B4 grade frame + label, durability, repair / compare / odds
       panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3>
         <p class="muted inv-sum">🛡 ${t('inv.armor')} ${Math.min(60, gearSum('armor'))}% · 🔥 ${t('inv.warmth')} +${gearSum('warmth')} · 🎒 ${t('inv.slots')} ${st.inventory.length}/${cap}</p>
+        ${sel ? card : '' /* ==== LEAD ==== a picked item's card comes first: its In hand button must stay on screen at 956x440 */}
+        ${loadoutHtml(game) /* ==== LEAD ==== typed hand slots + presets, above the clothing row so the menu is on screen at 956x440 */}
         <div class="inv-gear">${slots
           .map((sl) => {
             const id = st.equipment?.[sl];
             return `<button type="button" class="gear-slot ${id ? 'on' : ''}" data-gear="${sl}" title="${t('slot.' + sl)}">${id ? itemIcon({ id, ...st.equipQ?.[sl] }, 32) /* ==== ITEMS ==== */ : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
           })
           .join('')}</div>
-        ${card /* ==== LEAD ==== the item card sits ABOVE the list: on a phone the list is long and the card (To slot / In hand) was off the bottom of the screen */}
+        ${sel ? '' : card /* ==== LEAD ==== the item card sits ABOVE the list: on a phone the list is long and the card (To slot / In hand) was off the bottom of the screen */}
         <div class="grid">${st.inventory
           .map((s2, i) => {
             // ==== GROK:bagSg begin ====
@@ -2617,6 +2620,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           })
           .join('')}</div>
         <button type="button" data-x="1">✕</button>`;
+      bindLoadout(panelEl, game, () => { lastHotbarSig = ''; renderPanel(); renderHotbar(true); }); // ==== LEAD ====
       panelEl.querySelectorAll('[data-inv]').forEach((el) =>
         el.addEventListener('click', () => {
           const i = Number((el as HTMLElement).dataset.inv);

@@ -23,6 +23,7 @@ export type GameCommand =
   | { type: 'setCameraMode'; mode: CameraMode }
   | { type: 'hotbar'; slot: number }
   | { type: 'setHotbarItem'; slot: number; itemId: ItemId | null }
+  | import('./loadout.ts').LoadoutCommand // ==== LEAD ==== loadout
   | { type: 'aim'; on: boolean }
   | { type: 'fire' }
   | { type: 'craft'; recipeId: string }
@@ -500,6 +501,7 @@ export const SLICE_KEYS = [
   'dialog',
   'walkTarget',
   'equipment', 'equipQ', // ==== ITEMS ==== I2: worn gear belongs to one member (was shared by the whole room)
+  'loadout', // ==== LEAD ==== loadout preferences belong to one member
 ] as const;
 export type SliceKey = (typeof SLICE_KEYS)[number];
 export type PlayerSlice = Pick<GameState, SliceKey> & {
@@ -623,6 +625,7 @@ export interface GameState {
   /** T-18: quality grade + durability of the worn piece per slot (absent = Standard, full). */
   equipQ?: Partial<Record<GearSlot, { g: 0 | 1 | 2 | 3 | 4; dur: number; uid?: string; by?: string; sg?: import('./quality.ts').Sidegrade }>>; // ==== ITEMS ==== I5b sg
   itemSeq?: number; // ==== ITEMS ==== T-18 uid counter
+  loadout?: import('./loadout.ts').LoadoutPrefs; // ==== LEAD ==== locked slots, presets, switch-on-interact (absent = defaults)
   bossPay?: Record<string, { t: number; c: number }>; // ==== ITEMS ==== OD-1b boss coin bucket per member (simTime, coins)
   /** Tool tier 1..5 (balance.gather.toolTiers): faster and bigger yields. */
   toolLevels: Partial<Record<ItemId, number>>;

@@ -31,6 +31,7 @@ import { mountMountPrompt } from './mount-prompt.ts';
 import { mountMurkTip } from './murk-tip.ts';
 import { mountXpPulse } from './xp-pulse.ts';
 import { mountGearStrip } from './gear-strip.ts';
+import { mountLoadoutChip } from '../loadout-ui.ts'; // ==== LEAD ====
 import { mountBuildAim } from './build-aim.ts';
 import { mountNearDock } from './near-dock.ts';
 import { mountHudWallet } from './hud-wallet.ts';
@@ -75,6 +76,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const murkTip = mountMurkTip(d.root);
   const xpPulse = mountXpPulse(d.root);
   const gearStrip = mountGearStrip(d.root, d.getGame);
+  const loadoutChip = mountLoadoutChip(d.root, d.getGame); // ==== LEAD ====
   const buildAim = mountBuildAim(d.root, d.getGame);
   const nearDock = mountNearDock(d.root);
   const wallet = mountHudWallet(d.root);
@@ -119,6 +121,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       murkTip.update(g);
       xpPulse.update(g);
       gearStrip.update(g);
+      loadoutChip.update(g); // ==== LEAD ====
       chatDock.update(g);
     },
   };
