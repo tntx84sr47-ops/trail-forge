@@ -15,13 +15,13 @@ const RAIN_VERT = /* glsl */ `
   uniform vec3 uCam;
   uniform vec3 uBox;
   uniform float uTime;
-  uniform float uSpeed;
+
   uniform float uRain;
   uniform float uLen;
   uniform vec2 uLean;
   varying float vAlpha;
   void main() {
-    float spd = uSpeed * (0.85 + 0.3 * aOff.w);
+    float spd = 0.85 + 0.3 * aOff.w;
     vec3 base = aOff.xyz * uBox;
     vec3 p;
     p.x = uCam.x + mod(base.x - uCam.x, uBox.x) - uBox.x * 0.5;
@@ -57,7 +57,7 @@ export class WeatherFx {
     uCam: { value: new THREE.Vector3() },
     uBox: { value: BOX },
     uTime: { value: 0 },
-    uSpeed: { value: 16 },
+
     uRain: { value: 0 },
     uLen: { value: 1.2 },
     uLean: { value: new THREE.Vector2() },
@@ -123,8 +123,8 @@ export class WeatherFx {
     this.group.add(this.rain, this.rainbow);
   }
 
-  update(dt: number, weather: string, cam: THREE.Vector3, wind: number, rainbowT = 0, streaks = 520, sunPosition?: THREE.Vector3) {
-    stepWeatherEnvelope(this.front, weather, dt);
+  update(dt: number, weather: string, cam: THREE.Vector3, wind: number, rainbowT = 0, streaks = 520, sunPosition?: THREE.Vector3, local?: Readonly<WeatherEnvelope>) {
+    stepWeatherEnvelope(this.front, weather, dt, local);
     fx.rain.value = this.front.rain;
     // G167: soak fast, dry slow; fog leaves dew; see wetness-model.ts
     fx.wet.value = wetApproach(fx.wet.value, Math.max(this.front.rain, rainWetTarget(weather) * (weather === 'fog' ? this.front.fog : this.front.rain)), dt);
@@ -142,8 +142,9 @@ export class WeatherFx {
     if (this.rain.visible) {
       const u = this.rainU;
       u.uCam.value.copy(cam);
-      u.uTime.value = fx.time.value;
-      u.uSpeed.value = 20 + 10 * this.front.wind;
+      // Integrated fall distance, independent of changes in speed.
+      // 280m would not preserve arbitrary per-drop speed phases, so do not wrap it.
+      u.uTime.value += Math.max(0,dt) * (20 + 10 * this.front.wind);
       u.uRain.value = this.front.rain;
       const lean = (0.12 + Math.max(0, wind) * 0.35 + .25 * this.front.wind) * windU.str.value * 1.6;
       u.uLean.value.set(windU.dir.value.x * lean, windU.dir.value.y * lean);
