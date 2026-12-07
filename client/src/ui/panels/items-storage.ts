@@ -10,7 +10,8 @@ import { storageView, type StorageView, type StoreLine, type StoreVillage } from
 import { villageMarket } from '@shared/market.ts';
 import { gi } from '../gicon';
 import { ensureItemsCss } from './items-art.ts';
-import { L, esc, nameOf, txId } from './text.ts';
+import { L, esc, memberName, nameOf, txId } from './text.ts';
+import { familyLedger } from '@shared/family-ledger.ts';
 
 const CSS = `
 #tf-storage[hidden], #tf-store-chip[hidden] { display: none !important; }
@@ -28,6 +29,13 @@ const CSS = `
 #tf-storage .st-kid span .gi, #tf-storage .st-kid span img { width: 36px; height: 36px; font-size: 32px; }
 #tf-storage.kid .st-vh button { min-height: 64px; min-width: 140px; font-size: 20px; border-radius: 16px; }
 #tf-storage .st-v.horse { border: 1px solid #c9a46a; }
+#tf-storage .st-fam { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: auto; }
+#tf-storage .st-fam th, #tf-storage .st-fam td { padding: 5px 4px; text-align: right; border-bottom: 1px solid rgba(255,255,255,.1); white-space: nowrap; }
+#tf-storage .st-fam th:first-child, #tf-storage .st-fam td:first-child { text-align: left; }
+#tf-storage .st-fam tr.me td { color: #f3dc9a; }
+#tf-storage .st-fam tr.tot td { font-weight: 700; border-top: 2px solid rgba(255,255,255,.25); }
+#tf-storage .tf-site-head .st-tab { min-height: 40px; padding: 2px 12px; border-radius: 10px; border: 1px solid #8fb5d9; background: #2b4a66; color: #f1f6fb; font-weight: 600; margin-left: 4px; margin-right: auto; }
+#tf-storage .tf-site-head .st-tab.on { background: #c4a15a; border-color: #e6c46e; color: #1b160a; }
 #tf-storage .st-send { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
 #tf-storage .st-send button { min-height: 44px; padding: 4px 12px; border-radius: 10px; border: 1px solid #8fb5d9; background: #2b4a66; color: #f1f6fb; font-weight: 600; font-size: 14px; }
 `;
@@ -75,6 +83,20 @@ function horseHtml(g: Game, v: StorageView): string {
   const take = b.near ? `<button type="button" data-st="horse">${kid ? '✋ ' : ''}${L('Забрать всё', 'Take all')}</button>` : '';
   const body = kid ? tiles(b.items) : `<p class="st-l" data-st-src="horse">${b.items.map((x) => `${gi(x.item)} ${esc(nameOf(x.item))} ×${x.qty}`).join(' · ')} <i>· ${b.kg}/${b.capKg} ${L('кг', 'kg')}</i></p>`;
   return `<div class="st-v horse${b.near ? ' near' : ''}" data-st-v="horse"><div class="st-vh"><b>🐴 ${L('Переметная сума', 'Saddlebag')}</b><small>${where}</small>${take}</div>${body}</div>`;
+}
+
+/** I-D5: the family ledger — per member and total: in hand, boxes, held in escrow, bag, saddlebag (read-only). */
+function familyHtml(g: Game): string {
+  const f = familyLedger(g.state);
+  const n = (x: number | null) => (x === null ? '—' : String(x));
+  const tr = (cls: string, who: string, r: { coins: number; boxCoins: number; held: number; worth: number; bag: number; gear: number; boxes: number; onSale: number; jobs: number; saddlebag: number | null }) =>
+    `<tr class="${cls}"><td>${who}</td><td>${r.coins}</td><td>${r.boxCoins}</td><td>${r.held}</td><td><b>${r.worth}</b></td><td>${r.bag}${r.gear ? ` +${r.gear}🗡` : ''}</td><td>${r.boxes}</td><td>${r.onSale}</td><td>${n(r.saddlebag)}</td><td>${r.jobs}</td></tr>`;
+  const th = (ico: string, ru: string, en: string) => `<th title="${L(ru, en)}">${ico}</th>`;
+  const head = `<tr><th>${L('Кто', 'Who')}</th>${th('🪙', 'в руках', 'in hand')}${th('📦🪙', 'монеты в ящиках', 'coins in boxes')}${th('🔒', 'в залоге', 'held')}${th('Σ🪙', 'всего монет', 'total coins')}${th('🎒', 'в сумке', 'bag')}${th('📦', 'ждёт в ящиках', 'waiting in boxes')}${th('🏷', 'на продаже', 'on sale')}${th('🐴', 'переметная сума', 'saddlebag')}${th('⚙️', 'работы', 'jobs')}</tr>`;
+  const rows = f.rows.map((r) => tr(r.me ? 'me' : '', `${r.child ? '🧒' : '🧑'} ${esc(memberName(g.state, r.pid))}${r.online ? '' : ' 💤'}`, r)).join('');
+  const tot = f.rows.length > 1 ? tr('tot', L('Семья', 'Family'), f.total) : '';
+  return `<div class="tf-site-scroll" data-st-fam="1"><table class="st-fam">${head}${rows}${tot}</table>
+    <p class="tf-site-muted">${L('🪙 в руках · 📦🪙 монеты в ящиках деревень · 🔒 в заявках и оплате обозов · Σ🪙 всего · 🎒 сумка (+🗡 снаряжение) · 📦 ждёт в ящиках · 🏷 на продаже · 🐴 переметная сума · ⚙️ работы в мастерских', '🪙 in hand · 📦🪙 coins in village boxes · 🔒 held for buy orders and freight pay · Σ🪙 total · 🎒 bag (+🗡 gear) · 📦 waiting in boxes · 🏷 on sale · 🐴 saddlebag · ⚙️ workshop jobs')}</p></div>`;
 }
 
 function villageHtml(g: Game, r: StoreVillage): string {
@@ -135,6 +157,7 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
   root.append(chip, sheet);
   let sig = '';
   let tick = 0;
+  let fam = false; // I-D5: family ledger tab
 
   const open = () => {
     sheet.hidden = false;
@@ -159,6 +182,7 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
       const r = storageView(g.state, g.state.activeId).villages.find((x) => x.v === el.dataset.v && x.near);
       for (const c of r?.claims ?? []) g.command({ ...c.cmd, txId: txId(g.state.activeId) } as never);
     }
+    if (el.dataset.st === 'fam') fam = !fam;
     if (el.dataset.st === 'horse') {
       const b = storageView(g.state, g.state.activeId).saddlebag;
       if (b?.near) for (const x of b.items) g.command({ type: 'horseBagTake', item: x.item, qty: x.qty } as never);
@@ -174,7 +198,8 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
 
   function render(g: Game): void {
     const v = storageView(g.state, g.state.activeId);
-    const next = JSON.stringify([v, L('ru', 'en'), !!g.state.childMode]);
+    const showFam = fam && !g.state.childMode;
+    const next = JSON.stringify([v, L('ru', 'en'), !!g.state.childMode, showFam, showFam ? familyLedger(g.state) : 0]);
     if (next === sig) return;
     sig = next;
     sheet.classList.toggle('kid', !!g.state.childMode);
@@ -184,9 +209,10 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
       <div class="tf-site-head">
         <h3>📦 ${L('Мои склады', 'My storage')}</h3>
         <span>${L('ждёт', 'waiting')} ${v.totals.waiting}${v.totals.coins ? ` · 🪙 ${v.totals.coins}` : ''}</span>
+        ${g.state.childMode ? '' : `<button type="button" class="st-tab${showFam ? ' on' : ''}" data-st="fam">👪 ${L('Семья', 'Family')}</button>`}
         <button type="button" class="tf-site-x" data-st="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
-      <div class="tf-site-scroll">${body}</div>
+      ${showFam ? familyHtml(g) : `<div class="tf-site-scroll">${body}</div>`}
       <p class="tf-site-muted">${L('Забрать можно только в той деревне, где лежит.', 'You can take things only in the village where they are.')}</p>`;
   }
 
