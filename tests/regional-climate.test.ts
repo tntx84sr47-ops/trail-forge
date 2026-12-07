@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {regionalFronts,sampleRegionalWeather,regionalWetness,regionalForecast,regionalLightning} from '../shared/regional-weather.ts';
+import {regionalFronts,sampleRegionalWeather,regionalWetness,regionalForecast,regionalLightning,routeWeatherForecast} from '../shared/regional-weather.ts';
 import {advanceSkyClock,normalizeSkyClock} from '../shared/world-climate.ts';
 import {puddleSite,puddleWater} from '../client/src/render/puddle-model.ts';
 import {stepWeatherEnvelope} from '../client/src/render/gfx/weather-envelope.ts';
@@ -45,5 +45,26 @@ describe('regional climate',()=>{
   expect(out.rain).toBeGreaterThan(0);expect(out.rain).toBeLessThan(1);
   const before=out.rain;stepWeatherEnvelope(out,'clear',1);
   expect(out.rain).toBeLessThan(before);
+ });
+});
+
+describe('trade route climate',()=>{
+ it('weights forecast by distance and rejects degenerate routes',()=>{
+   const path=[{x:10000,z:10000},{x:10034,z:10000}];
+   const f=routeWeatherForecast(42,600,true,path)!;
+   expect(f.travelSeconds).toBeCloseTo(10);
+   expect(f.rainShare).toBe(0);
+   expect(f.stormShare).toBe(0);
+   expect(routeWeatherForecast(42,600,true,[path[0]!,path[0]!])).toBeNull();
+   expect(routeWeatherForecast(42,600,true,path,0)).toBeNull();
+ });
+ it('repeats the same forecast and bounds all exposure shares',()=>{
+   const path=[{x:-900,z:-900},{x:0,z:0},{x:900,z:900}];
+   for(let t=0;t<3600;t+=300){
+     const f=routeWeatherForecast(42,t,true,path)!;
+     expect(f).toEqual(routeWeatherForecast(42,t,true,path));
+     expect(f.rainShare).toBeGreaterThanOrEqual(f.stormShare);
+     expect(f.rainShare).toBeLessThanOrEqual(1);
+   }
  });
 });
