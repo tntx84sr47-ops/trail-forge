@@ -33,6 +33,7 @@ import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
 import { regionalFronts, sampleRegionalWeather, regionalLightning } from '@shared/regional-weather.ts';
+import { morningMist } from '@shared/environment-response.ts';
 import { PuddleView } from './render/puddles';
 import { FrontClouds } from './render/front-clouds';
 import { wireWorld } from './wire';
@@ -1556,7 +1557,12 @@ function frame(now: number) {
     // Lighter fog so mid/far forest isn't clipped to black mush on phone
     f.density = 0.00085 + 0.00235 * weather.fogCover;
     // G167: dawn mist + blue hour + wet air via timeGrade.fogMul
-    if (atmosphereOn()) f.density *= timeGrade(game.state.timeOfDay, game.state.weather, weather.cloudCover).fogMul;
+    if (atmosphereOn()) {
+      f.density *= timeGrade(game.state.timeOfDay, visualWeather, weather.cloudCover).fogMul;
+      // Keep fog near the water band; no added full-screen pass.
+      const mist=morningMist(game.state.timeOfDay,Math.max(0,game.heightAt(p.position.x,p.position.z)-game.waterLevel),fx.wet.value);
+      f.density+=.0012*mist;
+    }
   }
   updateWind(now / 1000, game.state.wind, game.state.weather, gfx.p.windSway);
   {
