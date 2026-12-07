@@ -23,6 +23,8 @@ export interface DeviceProfile {
   app: string;
   controls: ProfileId;
   lang: 'ru' | 'en';
+  /** Age said at character creation (J1 #10). The profile kind (adult / child / toddler) follows it, never the body shape. */
+  age?: number;
 }
 
 export interface ProfileBook {
@@ -37,6 +39,17 @@ export const NAME_MAX = 16;
 
 const KIND_CONTROLS: Record<ProfileKind, ProfileId> = { adult: 'adventurer', child: 'explorer', toddler: 'little', guest: 'adventurer' };
 export const defaultControls = (k: ProfileKind): ProfileId => KIND_CONTROLS[k];
+
+/** Age limits: up to 4 toddler, up to 15 child (never Hardcore), 16 and over adult. */
+export const AGE_MIN = 1;
+export const AGE_MAX = 99;
+export const ADULT_AGE = 16;
+export const TODDLER_MAX_AGE = 4;
+export const cleanAge = (raw: unknown): number | undefined => {
+  const n = Math.round(Number(raw));
+  return Number.isFinite(n) && n >= AGE_MIN && n <= AGE_MAX ? n : undefined;
+};
+export const kindForAge = (age: number): Exclude<ProfileKind, 'guest'> => (age <= TODDLER_MAX_AGE ? 'toddler' : age < ADULT_AGE ? 'child' : 'adult');
 
 export const bodyOfKind = (k: ProfileKind): BodyKind => (k === 'guest' ? 'adult' : k);
 
@@ -63,6 +76,7 @@ function sanitizeProfile(raw: unknown): DeviceProfile | null {
     app: encodeAppearance(app),
     controls: isProfileId(r.controls) ? r.controls : defaultControls(kind),
     lang: r.lang === 'en' ? 'en' : 'ru',
+    ...(cleanAge(r.age) !== undefined ? { age: cleanAge(r.age) } : {}),
   };
 }
 
@@ -94,7 +108,8 @@ export function newProfileId(rng: () => number, taken: string[]): string {
   return id;
 }
 
-export function makeProfile(book: ProfileBook, o: { name: string; kind: ProfileKind; app?: Appearance; lang?: 'ru' | 'en'; controls?: ProfileId }, rng: () => number): DeviceProfile {
+export function makeProfile(book: ProfileBook, o: { name: string; kind: ProfileKind; app?: Appearance; lang?: 'ru' | 'en'; controls?: ProfileId; age?: number }, rng: () => number): DeviceProfile {
+  const age = cleanAge(o.age);
   return {
     id: newProfileId(rng, book.list.map((p) => p.id)),
     name: cleanName(o.name),
@@ -102,6 +117,7 @@ export function makeProfile(book: ProfileBook, o: { name: string; kind: ProfileK
     app: encodeAppearance(sanitizeAppearance(o.app ?? defaultAppearance(bodyOfKind(o.kind)), defaultAppearance(bodyOfKind(o.kind)))),
     controls: o.controls ?? defaultControls(o.kind),
     lang: o.lang ?? 'ru',
+    ...(age !== undefined ? { age } : {}),
   };
 }
 
@@ -146,7 +162,7 @@ export function lookOf(p: DeviceProfile) {
 
 /** Export code: the profile as one text line a person can copy to another phone. */
 export function exportProfile(p: DeviceProfile): string {
-  const json = JSON.stringify({ n: p.name, k: p.kind, a: p.app, c: p.controls, l: p.lang });
+  const json = JSON.stringify({ n: p.name, k: p.kind, a: p.app, c: p.controls, l: p.lang, ...(p.age !== undefined ? { g: p.age } : {}) });
   return 'TFP1.' + btoa(unescape(encodeURIComponent(json)));
 }
 
@@ -156,7 +172,7 @@ export function importProfile(code: string, book: ProfileBook, rng: () => number
   try {
     const j = JSON.parse(decodeURIComponent(escape(atob(m[1]!)))) as Record<string, unknown>;
     const kind: ProfileKind = j.k === 'child' || j.k === 'toddler' || j.k === 'guest' ? j.k : 'adult';
-    return makeProfile(book, { name: cleanName(j.n), kind, app: decodeAppearance(j.a) ?? undefined, lang: j.l === 'en' ? 'en' : 'ru', controls: isProfileId(j.c) ? j.c : undefined }, rng);
+    return makeProfile(book, { name: cleanName(j.n), kind, app: decodeAppearance(j.a) ?? undefined, lang: j.l === 'en' ? 'en' : 'ru', controls: isProfileId(j.c) ? j.c : undefined, age: cleanAge(j.g) }, rng);
   } catch {
     return null;
   }

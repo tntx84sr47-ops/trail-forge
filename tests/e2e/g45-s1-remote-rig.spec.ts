@@ -163,6 +163,7 @@ test('G45: two-client join vs remote rig isolation', async () => {
     await press(A, '#st-new');
     await A.page.waitForSelector('[data-preset="dad"]');
     await press(A, '[data-preset="dad"]');
+    await press(A, '#age-ok'); // J1 #10: the age screen comes before the creator
     await A.page.waitForSelector('#cr-save');
     await A.page.waitForTimeout(800);
     await press(A, '[data-f="skin"][data-v="6"]');
@@ -217,6 +218,7 @@ test('G45: two-client join vs remote rig isolation', async () => {
     await press(B, '#st-join');
     await B.page.waitForSelector('[data-preset="other"]');
     await press(B, '[data-preset="other"]');
+    await press(B, '#age-ok'); // J1 #10: the age screen comes before the creator
     await B.page.waitForSelector('#cr-save');
     await press(B, '[data-f="body"][data-v="1"]');
     await press(B, '[data-f="skin"][data-v="2"]');

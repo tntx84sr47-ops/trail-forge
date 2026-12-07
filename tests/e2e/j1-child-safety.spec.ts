@@ -26,6 +26,7 @@ async function scene(preset: 'jacqueline' | 'dad', shot: string | null) {
   await page.goto(APP + '?title=1&gpu=1&server=ws://127.0.0.1:1/tf-ws', { waitUntil: 'domcontentloaded' });
   await press('#st-new');
   await press(`[data-preset="${preset}"]`);
+  await press('#age-ok'); // J1 #10: the age screen comes before the creator
   await press('#cr-save');
   await press('#wd-offline');
   await page.waitForFunction(() => !!(window as any).__tf?.state?.player, null, { timeout: 120_000 });

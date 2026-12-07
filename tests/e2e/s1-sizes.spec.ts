@@ -53,6 +53,7 @@ for (const vp of SIZES) {
     await page.waitForSelector('[data-preset="dad"]');
     await check('who');
     await press('[data-preset="adam"]');
+    await press('#age-ok'); // J1 #10: the age screen comes before the creator
     await page.waitForSelector('#cr-save');
     await page.waitForTimeout(800);
     await check('creator');

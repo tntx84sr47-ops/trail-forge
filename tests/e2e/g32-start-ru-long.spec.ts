@@ -67,6 +67,7 @@ test('G32: start screens EN/RU worst-case input', async () => {
     await press('#st-new');
     await check('who', '[data-preset="dad"]');
     await press('[data-preset="other"]');
+    await press('#age-ok'); // J1 #10: the age screen comes before the creator
     await page.waitForSelector('#cr-name', { timeout: 90_000 });
     await page.fill('#cr-name', 'Aleksandrovich-XL'.slice(0, 16));
     await check('creator', '#cr-save');

@@ -36,6 +36,7 @@ test('G77: RU creator field labels', async () => {
   await page.goto(APP + '?title=1&gpu=1&server=ws://127.0.0.1:1/tf-ws', { waitUntil: 'domcontentloaded' });
   await press('#st-new');
   await press('[data-preset="other"]');
+  await press('#age-ok'); // J1 #10: the age screen comes before the creator
   await page.waitForSelector('#cr-save', { timeout: 60_000 });
   await page.waitForTimeout(400);
 

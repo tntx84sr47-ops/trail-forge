@@ -87,6 +87,7 @@ test('S1: new phone -> creator -> new world -> second phone joins by code -> bot
   await A.page.waitForSelector('[data-preset="dad"]');
   await A.page.screenshot({ path: join(SHOTS, '02-who-956x440.png') });
   await press(A, '[data-preset="dad"]');
+  await press(A, '#age-ok'); // J1 #10: the age screen comes before the creator
 
   // creator: live preview canvas, big buttons, name is the only typing
   await A.page.waitForSelector('#cr-canvas');
@@ -139,6 +140,7 @@ test('S1: new phone -> creator -> new world -> second phone joins by code -> bot
   await press(B, '#st-join');
   await B.page.waitForSelector('[data-preset="other"]');
   await press(B, '[data-preset="other"]');
+  await press(B, '#age-ok'); // J1 #10: the age screen comes before the creator
   await B.page.waitForSelector('#cr-save');
   await press(B, '[data-f="body"][data-v="1"]'); // child body
   await press(B, '[data-f="skin"][data-v="2"]');

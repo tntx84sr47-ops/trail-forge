@@ -10,6 +10,7 @@ import {
   exportProfile,
   identityOf,
   importProfile,
+  kindForAge,
   loadBook,
   makeProfile,
   migrateToDad,
@@ -27,6 +28,7 @@ import {
   L,
   mountShell,
   openCreator,
+  screenAge,
   screenJoin,
   screenNewWorld,
   screenProfiles,
@@ -176,7 +178,15 @@ export async function runStartFlow(): Promise<StartResult> {
   let notice = pending === 'kicked' ? L('Владелец убрал вас из мира', 'The owner removed you from the world') : pending === 'deleted' ? L('Мир удалён владельцем', 'The world was deleted by its owner') : undefined;
 
   const create = async (preset: 'dad' | 'jacqueline' | 'adam' | 'guest' | 'other'): Promise<DeviceProfile | null> => {
-    const kind: ProfileKind = preset === 'jacqueline' ? 'child' : preset === 'adam' ? 'toddler' : preset === 'guest' ? 'guest' : 'adult';
+    let kind: ProfileKind = preset === 'jacqueline' ? 'child' : preset === 'adam' ? 'toddler' : preset === 'guest' ? 'guest' : 'adult';
+    let age: number | undefined;
+    if (preset !== 'guest') {
+      // J1 #10 (owner): the age is asked at registration; it decides child / adult (Hardcore is adults only)
+      const a = await screenAge(sh, { start: preset === 'jacqueline' ? 9 : preset === 'adam' ? 3 : 30 });
+      if (a === null) return null;
+      age = a;
+      kind = kindForAge(a);
+    }
     const name = preset === 'other' ? '' : tx(`profiles.${preset}`);
     const base: Appearance = defaultAppearance(bodyOfKind(kind));
     if (preset === 'jacqueline') base.cast = 1;
@@ -187,7 +197,7 @@ export async function runStartFlow(): Promise<StartResult> {
     }
     const r = await openCreator(sh, { name, app: base, kind });
     if (!r) return null;
-    const p = makeProfile(book, { name: r.name, kind: (['adult', 'child', 'toddler'] as const)[r.app.body] ?? kind, app: r.app, lang: getLocale() }, rng);
+    const p = makeProfile(book, { name: r.name, kind, app: r.app, lang: getLocale(), age }, rng); // the kind follows the age, not the body shape
     commit(upsertProfile(book, p));
     return p;
   };
@@ -211,8 +221,7 @@ export async function runStartFlow(): Promise<StartResult> {
         if (!p) continue;
         const r = await openCreator(sh, { name: p.name, app: decodeAppearance(p.app) ?? defaultAppearance(), kind: p.kind });
         if (r) {
-          const kind: ProfileKind = p.kind === 'guest' ? 'guest' : (['adult', 'child', 'toddler'] as const)[r.app.body] ?? p.kind;
-          commit(upsertProfile(book, { ...p, name: r.name, app: encodeAppearance(r.app), kind }));
+          commit(upsertProfile(book, { ...p, name: r.name, app: encodeAppearance(r.app) })); // J1 #10: editing the look never changes the kind
         }
       } else {
         const p = await create(c.preset);
