@@ -1,4 +1,4 @@
-/** Cosmetic weather front envelope. No wall clock, no allocations per sample.
+/** Cosmetic weather front envelope. No wall clock.
  * Smooth asymmetric arrival/clearing; wetness is deliberately handled separately.
  */
 export interface WeatherEnvelope { rain: number; cloud: number; fog: number; wind: number }
@@ -12,8 +12,8 @@ const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 export function weatherApproach(current:number,target:number,dt:number,rise:number,fall:number):number {
   return clamp(target+(current-target)*Math.exp(-Math.max(0,dt)/(target>current?rise:fall)));
 }
-export function stepWeatherEnvelope(out:WeatherEnvelope,kind:string,dt:number):WeatherEnvelope {
-  const t=weatherTarget(kind);
+export function stepWeatherEnvelope(out:WeatherEnvelope,kind:string,dt:number,local?:Readonly<WeatherEnvelope>):WeatherEnvelope {
+  const t=local??weatherTarget(kind);
   out.cloud=weatherApproach(out.cloud,t.cloud,dt,12,22);
   out.wind=weatherApproach(out.wind,t.wind,dt,8,18);
   out.rain=weatherApproach(out.rain,t.rain,dt,20,9);
