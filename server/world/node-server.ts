@@ -8,6 +8,7 @@ import { activate, emitSignal, ensureQuests } from '../../shared/quests.ts';
 import { checkInvariants, ledger } from '../../shared/invariants.ts'; // ==== ITEMS ==== I2
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from './hub.ts';
 import { testGive } from './test-give.ts';
+import { testBoss } from './test-combat.ts'; // ==== COMBAT ==== CQ4 two-phone e2e
 import { preloadRoomPhys } from '../../shared/physics/room-phys.ts'; // ==== COMBAT ==== C-A4
 import { nodeQaInbox } from './qa-inbox-node.ts'; // ==== LIVEOPS ==== QA-INBOX-1
 
@@ -50,6 +51,7 @@ function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean 
   }
   const st = sim.game.state;
   const id = q.get('id') ?? '';
+  if (u.pathname === '/tf-test/boss') return res.end(JSON.stringify(testBoss(st, q))), true; // ==== COMBAT ==== CQ4: ?boss&bar
   if (u.pathname === '/tf-test/place' && st.players[id]) {
     const x = +(q.get('x') ?? 0);
     const z = +(q.get('z') ?? 0);
