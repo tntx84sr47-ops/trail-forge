@@ -149,6 +149,7 @@ export function mountWorkshops(root: HTMLElement, getGame: () => Game): { update
       <div class="tf-site-head">
         <h3>${KIND[kind]?.[0] ?? '🏭'} ${esc(kindName(kind))}</h3>
         <span>${L('Склад', 'Storage')} ${site.stored}/${site.outCap}</span>
+        <button type="button" class="tf-site-x" data-items-storage="1" aria-label="${L('Мои склады', 'My storage')}">📦</button>
         <button type="button" class="tf-site-x" data-ws="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
       <div class="tf-site-scroll">

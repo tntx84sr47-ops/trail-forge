@@ -275,6 +275,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
         <h3>📈 ${L('Биржа', 'Exchange')}</h3>
         <span class="${far ? 'bad' : 'ok'}">${far ? L('далеко', 'far') : L('на хабе', 'at hub')} · ${esc(hubName)}</span>
         ${liteBackBtn()}<!-- ITEMS I-A2 -->
+        <button type="button" class="tf-book-x" data-items-storage="1" aria-label="${L('Мои склады', 'My storage')}">📦</button><!-- ITEMS IP2 -->
         <button type="button" class="tf-book-x" data-bk="x" aria-label="close">✕</button>
       </div>
       <div class="tf-book-scroll">
