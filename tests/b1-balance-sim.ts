@@ -1,5 +1,5 @@
 /* B1 K5 — the combat balance simulator (used by tests/b1-balance.test.ts and scripts/sim-combat.mjs).
-   Headless fights of one boss (or one mob pack) against a cohort: 1–3 members at a level (stats from levelStats(),
+   Headless fights of one boss (or one mob pack) against a cohort: 1–4 members at a level (stats from levelStats(),
    melee ×meleeLevelMul(level)), Family rules (= Classic: calm, never health) or Hardcore (health, knock-outs).
    Only the combat systems tick (tickMobs + tickBosses at 20 Hz, simTime advanced for melee cooldowns), so a fight is
    milliseconds. Members are "fair players": they keep 2.4 m from the target, dodge a telegraph they stand in with
@@ -13,6 +13,7 @@ import { MOB_DEFS, hurtMob, inShapeAt, spawnMob, tickMobs, type MobState } from 
 import { MELEE_COOLDOWN, meleeStrike } from '../shared/combat/strike.ts';
 import { createRng } from '../shared/rng.ts';
 import { tickCompanions } from '../shared/combat/companions.ts';
+import type { TwistId } from '../shared/combat/rematch-twist.ts';
 
 export type Mode = 'family' | 'hardcore';
 export interface Cohort {
@@ -43,6 +44,10 @@ export interface Cohort {
   still?: boolean;
   /** K6 single exploit: skip the boss's puzzle stations; only the main tool (net / axe). */
   noStations?: boolean;
+  /** K19: a rematch twist on the boss (shared/combat/rematch-twist.ts); default none (a first meeting). */
+  twist?: TwistId;
+  /** K19: finishes before this meeting (rematch bar step, as the arena passes it); default 0. */
+  wins?: number;
 }
 export interface FightResult {
   id: string;
@@ -65,7 +70,7 @@ export const AXE = 18;
 /** A knocked-out member walks back from camp (and eats on the way): 30 s, back with 60 % health. */
 export const WALK_BACK = 30;
 export const BACK_HP = 0.6;
-const IDS = ['p1', 'p2', 'p3'];
+const IDS = ['p1', 'p2', 'p3', 'p4']; // K19: parties up to 4
 /** Stations that only show progress (Captain Soot's net marks): nothing to stand on. */
 const DISPLAY_ONLY = new Set(['net_mark']);
 
@@ -137,8 +142,9 @@ export function simBoss(id: string, c: Cohort): FightResult {
   const { g, ids, env } = setup(c);
   const st = g.state;
   const p0 = st.player.position;
-  const b = spawnBoss(st, id, p0.x + FIGHT_AT, p0.z, env, 0, c.members)!; // far from camp; bar scaled for the party as at an arena
+  const b = spawnBoss(st, id, p0.x + FIGHT_AT, p0.z, env, c.wins ?? 0, c.members)!; // far from camp; bar scaled for the party as at an arena
   if (!b) throw new Error(`no boss ${id}`);
+  if (c.twist) b.tw = c.twist; // K19
   return run(id, g, ids, env, c, () => b, (k, roll) => bossAct(g, ids, k, b, env, c, roll));
 }
 
