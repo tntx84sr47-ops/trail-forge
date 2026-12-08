@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3367** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2619** distinct after merging repeats (`map.tsv`)
+- **3370** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2622** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 98
-- next (P0) 1 · open 2434 · claimed 6 · done 140 · rejected 12 · dup 2
+- next (P0) 1 · open 2436 · claimed 6 · done 141 · rejected 12 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,7 +16,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 13:56 | LEAD S-3b396b9: tap a family member in My storage to see where their things are (read-only |
+| LEAD | 2026-12-08 14:06 | LEAD S-c4d0fad: chat peek no longer covers the profession rank chip (rides above it; waits |
 | WORLD | 2026-12-08 13:48 | WORLD claim: S-020bc54 mount-bar alert for broken horse gear (#713) |
 | COMBAT | 2026-12-08 14:03 | COMBAT S-f72b4e2: the aim arc brightens when the blowpipe is reloaded (#715) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
@@ -84,10 +84,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b14dc34 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a one-tap «make bolder» button in the banner itself (needs a hot-file hook) |
 | S-b59c3af | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a wake ring round a wading kid's legs pointing downstream |
 
-### WORLD (2)
+### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-55978ea | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
+| S-8d5ca8e | P1 | 7 | WORLD | open | 1 | 2026-12-08 | the world ring over the tree could turn grey with a 🔧 while the tool is broken |
 | S-b77514b | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD queue is empty: the Jolt hero default and earthworks wait for Viktor's answers |
 
 ### COMBAT (2)
@@ -96,12 +97,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e39a1e | P1 | 8 | COMBAT | open | 5 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-a9b3ec7 | P1 | 7 | COMBAT | open | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
 
-### ITEMS (18)
+### ITEMS (17)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-3d2022c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left) |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
-| S-98c591f | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS/COMBAT: the gather hint still says «Дерево · топор · Действие» with a broken axe — say «топор сломан — почините» there |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
@@ -183,9 +183,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 34 | 151 | 983 |
-| WORLD | 2 | 18 | 249 |
+| WORLD | 3 | 17 | 250 |
 | COMBAT | 2 | 14 | 209 |
-| ITEMS | 18 | 29 | 268 |
+| ITEMS | 17 | 30 | 269 |
 | ART | 1 | 11 | 110 |
 | AUDIO | 0 | 3 | 35 |
 | LIVEOPS | 1 | 1 | 45 |

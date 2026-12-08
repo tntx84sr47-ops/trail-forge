@@ -3366,3 +3366,6 @@ S-02d72e3	S-02d72e3	2026-12-08	COMBAT	coord/HANDOFF.md:2621	keep the aim held th
 S-1536c54	S-1536c54	2026-12-08	COMBAT	coord/HANDOFF.md:2621	the same bright rule for the crossbow reload in Hardcore
 S-e6036f6	S-e6036f6	2026-12-08	LEAD	coord/HANDOFF.md:2622	Grok: an unread dot on the chat button while the peek waits
 S-7506f03	S-7506f03	2026-12-08	LEAD	coord/HANDOFF.md:2622	one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column
+S-fd8b65d	S-fd8b65d	2026-12-08	LEAD	coord/HANDOFF.md:2623	S-aedfecc next: make that card a button that opens repair at the nearest workbench
+S-8d5ca8e	S-8d5ca8e	2026-12-08	LEAD	coord/HANDOFF.md:2623	the world ring over the tree could turn grey with a 🔧 while the tool is broken
+S-fdb81c4	S-fdb81c4	2026-12-08	LEAD	coord/HANDOFF.md:2623	Adam (toddler) could bring the repair kit when the axe breaks — a small companion moment
