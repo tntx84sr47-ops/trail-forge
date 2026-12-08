@@ -373,6 +373,10 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-site-go { flex: 1; min-height: 48px; border-radius: 10px; border: 1px solid #9ec27a; background: #3f6b3a; color: #f2f7ec; font: 700 15px Outfit, system-ui, sans-serif; }
 .tf-site-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
 .tf-site-go:disabled { opacity: .45; }
+#tf-sawmill .tf-site-tools { margin: 6px 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#tf-sawmill .tf-site-tools.worn { color: #ff9a8a; }
+#tf-sawmill .tf-site-tools button { min-height: 40px; padding: 2px 12px; border-radius: 8px; border: 1px solid #e8bd68; background: rgba(232,189,104,.14); color: var(--ink, #eef3ea); font: 600 13px Outfit, system-ui, sans-serif; }
+#tf-sawmill .tf-site-tools button:disabled { opacity: .5; }
 /* G329: phone — sawmill/site sheet compact padding */
 @media (max-width: 420px) {
   .tf-site {
