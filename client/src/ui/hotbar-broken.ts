@@ -22,9 +22,9 @@ export function brokenHotbarSlots(st: St): number[] {
 /** CSS for a marked hotbar button: the same red frame and word as the Worn slots, sized for a 42–48 px button. */
 export function hotbarBrokenCss(varName: string): string {
   return `
-.hb[data-broken] { border-color: #e0453a !important; box-shadow: 0 0 0 1px #e0453a, 0 0 8px rgba(224,69,58,.5) !important; }
+.hb[data-broken], .orb[data-broken] { border-color: #e0453a !important; box-shadow: 0 0 0 1px #e0453a, 0 0 8px rgba(224,69,58,.5) !important; }
 .hb[data-broken] > :first-child { filter: grayscale(.7) brightness(.85); }
-.hb[data-broken]::after { content: var(${varName}, "!"); position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2;
+.hb[data-broken]::after, .orb[data-broken]::after { content: var(${varName}, "!"); position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2;
   pointer-events: none; padding: 0 4px; border-radius: 5px; background: #e0453a; color: #fff; font: 700 8px/1.35 Outfit, sans-serif;
   white-space: nowrap; max-width: calc(100% + 10px); overflow: hidden; text-overflow: ellipsis; }
 `;
@@ -42,3 +42,12 @@ export function repairKeyOnTap(st: St & { hotbarIndex?: number }, slot: number, 
   const r = st.inventory.find((s) => s.id === id) as (Row & { uid?: string }) | undefined;
   return r?.uid ? 'u:' + r.uid : 't:' + id;
 }
+
+/** LIVEOPS S-a9b3ec7: the in-hand tool (the active hotbar slot) is broken — the Aim / Fire buttons of a bow, sling or
+ *  crossbow get the same mark, since that is where the thumb is while shooting. */
+export function activeToolBroken(st: St & { hotbarIndex?: number }): boolean {
+  return typeof st.hotbarIndex === 'number' && brokenHotbarSlots(st).includes(st.hotbarIndex);
+}
+
+/** The play buttons that act with the tool in hand (fire2 = the second, left-thumb Fire). */
+export const IN_HAND_BUTTONS = '[data-btn="aim"], [data-btn="fire"], [data-btn="fire2"]';

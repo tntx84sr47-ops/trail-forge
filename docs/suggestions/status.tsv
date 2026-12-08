@@ -311,4 +311,7 @@ date	id	status	by	target	note
 2026-12-08	S-1c8c657	claimed	COMBAT		claude5 batch 9
 2026-12-08	S-a9f217c	claimed	COMBAT		claude5 batch 9
 2026-12-08	S-55978ea	done	claude3	WORLD	W23 gate green again: all roadside sights baked into 1 mesh + 1 water mesh (7 → 2 calls at the v2 camp; WORLD 25 → 20 / 22)
+2026-12-08	S-913dac5	claimed	claude3	WORLD	W50 claude3 elegant-bell: tap a companion badge on the map to walk to them
+2026-12-08	S-a43e2ca	done	COMBAT		full calm ring on the Calmed line of big mobs
+2026-12-08	S-a9b3ec7	done	claude5-liveops	LIVEOPS	a broken bow / sling / crossbow in hand: Aim, Fire and the left-thumb Fire carry the red frame + Сломано/Broken tag; gone after repair
 2026-12-08	S-913dac5	done	claude3	WORLD	W50 claude3 elegant-bell: on the child map a tap on Adam's / Jacqueline's badge walks to stand beside them
