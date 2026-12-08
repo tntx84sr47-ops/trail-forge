@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2931** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2469** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2344 · claimed 2 · done 87 · rejected 7 · dup 1
+- **2938** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2474** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 23
+- next (P0) 4 · open 2342 · claimed 6 · done 89 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -41,11 +41,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-7384c65 | P0 | 9 | Grok | claimed | 2 | 2026-12-08 | Grok/LEAD: a small "this part has no support" hint in Family/Classic so kids still learn building |
+| S-42f44e9 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | the boss name card could say 'dizzy — now!' in Family |
+| S-6df79c1 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | the same dot arc for the sling in Family |
+| S-7de21a1 | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | a 'walk there' button for the child next to «Show on the map» (W27 Go) _(maybe done: 9c416e2)_ |
+| S-be00b74 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | a «show danger zones bolder» line in the first-fight hint |
+| S-4c02f7f | P0 | 6 | COMBAT | claimed | 1 | 2026-12-06 | the same table for Family calm (child L1 vs adult L60) |
 
 ## P1 by lane
 
-### LEAD (36)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
@@ -84,11 +88,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-48f8b2d | P1 | 7 | LEAD | open | 1 | 2026-12-05 | client perf owner (Grok): the same heightAt cost exists in the client's own tick for animals — the same far-rate rule would help the phone too |
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
+| S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
 
-### WORLD (3)
+### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-0d8c999 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | the adult v1 map could list villages as tap targets for the village panel |
 | S-5488549 | P1 | 7 | WORLD | open | 1 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
 
@@ -105,11 +109,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3d2022c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left) |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
+| S-142c33f | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | S-da47df0 next: tap a production hint to pin the workshop on the map (reuses the S-fef2336 pin) |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-43c97d3 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: hide the coins line, show only the chain hint |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
-| S-da47df0 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | tap a hint to set a map waypoint to that workshop |
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-59456e1 | P1 | 7 | ITEMS | open | 1 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
 | S-b4f15e6 | P1 | 7 | ITEMS | open | 1 | 2026-12-08 | ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back |
@@ -177,9 +181,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 36 | 130 | 944 |
-| WORLD | 3 | 23 | 235 |
-| COMBAT | 2 | 19 | 199 |
+| LEAD | 37 | 134 | 942 |
+| WORLD | 2 | 23 | 235 |
+| COMBAT | 2 | 15 | 199 |
 | ITEMS | 14 | 39 | 253 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 4 | 32 |

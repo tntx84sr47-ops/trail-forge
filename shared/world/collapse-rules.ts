@@ -64,7 +64,10 @@ export function settleBuilds(
   heightAt: (x: number, z: number) => number,
   events: GameEvent[],
 ): number {
-  if (!collapseAllowed(state)) return 0;
+  if (!collapseAllowed(state)) {
+    warnFloating(state, unsupported(state.builds), events); // S-7384c65: nothing falls, but the family learns why it would
+    return 0;
+  }
   let fallen = 0;
   for (let guard = 0; guard < 8; guard++) {
     const bad = unsupported(state.builds);
@@ -80,3 +83,25 @@ export function settleBuilds(
   if (fallen) events.push({ type: 'toast', key: 'toast.collapse', args: { n: fallen } } as GameEvent);
   return fallen;
 }
+
+/**
+ * S-7384c65 (board P1, tags WORLD/COMBAT): in Family / Classic nothing falls (W18), so kids never learned that a part
+ * needs something under it. When a removal or a break leaves pieces without support, each such piece gets a soft
+ * dust puff (fx 'nosupport') and one toast «this part has no support — in a Hardcore world it would fall». A piece is
+ * told about once; it is told again only after it was supported and then lost support again. Runtime only (not saved).
+ */
+const floatingTold = new WeakMap<GameState, Set<string>>();
+export function warnFloating(state: GameState, bad: readonly PlacedBuild[], events: GameEvent[]): number {
+  let told = floatingTold.get(state);
+  if (!told) floatingTold.set(state, (told = new Set()));
+  const now = new Set(bad.map((b) => b.uid));
+  for (const uid of told) if (!now.has(uid)) told.delete(uid); // supported again (or gone): may be told again later
+  const fresh = bad.filter((b) => !told!.has(b.uid));
+  for (const b of fresh) {
+    told.add(b.uid);
+    events.push({ type: 'fx', name: 'nosupport', x: b.x, y: b.y + 1, z: b.z } as GameEvent);
+  }
+  if (fresh.length) events.push({ type: 'toast', key: 'toast.floating', args: { n: fresh.length } } as GameEvent);
+  return fresh.length;
+}
+
