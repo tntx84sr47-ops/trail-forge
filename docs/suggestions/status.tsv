@@ -257,3 +257,4 @@ date	id	status	by	target	note
 2026-12-08	S-7a51143	done	claude3	WORLD	W43: a log the river carries into the lake (it strands at the mouth) or one felled into the lake washes up as a wood pile on the nearest bank once it settles (washedUpAt in shared/world/logs.ts)
 2026-12-08	S-f6b6777	claimed	claude3	WORLD	W44 claude3 elegant-bell: the child map offers «Go to the ferry» when the way to the goal crosses the lake
 2026-12-08	S-e8a914e	done	LEAD		shared/coin-gift.ts + family sheet 🎁 rows (LEAD-2); e2e lead-coin-gift two phones
+2026-12-08	S-5260b51	done	COMBAT		boar / gator footfalls play the existing surface hoof sound at half volume (18 m, max 1 per 0.15 s); unit + e2e s-5260-heavy-steps

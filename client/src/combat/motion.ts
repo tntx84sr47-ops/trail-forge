@@ -43,6 +43,8 @@ export interface BodyPose {
   dustFwd: number;
   /** …and metres to the right (a footfall lands under the left or the right foot in turn). */
   dustSide: number;
+  /** S-5260b51: a foot came down this frame (any walking body; mob-render plays it for the big beasts). */
+  foot?: boolean;
 }
 
 interface Rec {
@@ -251,6 +253,7 @@ export class Motion {
     o.dust = 0;
     o.dustFwd = 0;
     o.dustSide = 0;
+    o.foot = false;
     o.clip = null;
     o.clipSpeed = 1;
     o.dy = 0;
@@ -285,6 +288,7 @@ export class Motion {
       o.roll += Math.sin(r.gait) * (kind === 'boss' ? 0.045 : 0.03) * sp;
       o.roll += clamp(-r.yawRate * 0.06, -0.22, 0.22) * clamp(s / 2, 0, 1); // bank into turns
       if (mode === 'flee') o.lean += 0.08;
+      if (Math.floor(r.gait / Math.PI) > foot0) o.foot = true; // S-5260b51
       // a boss's heavy footfall (the lowest point of the dip) kicks up a little dust
       if (kind === 'boss' && Math.floor(r.gait / Math.PI) > foot0) {
         o.dust = Math.round(6 + 3 * amp * Math.min(1, sp));
