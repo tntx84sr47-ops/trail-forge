@@ -3212,6 +3212,13 @@ S-f72b4e2	S-f72b4e2	2026-12-08	COMBAT	coord/HANDOFF.md:2598	the same for the blo
 S-6b0a502	S-6b0a502	2026-12-08	LEAD	coord/HANDOFF.md:2599	COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS
 S-e5a0eb6	S-e5a0eb6	2026-12-08	LEAD	coord/HANDOFF.md:2599	Grok: a «Hints: seen 5 / 7, reset» line in the profile card, using hintsOf()
 S-f258e34	S-f258e34	2026-12-08	LEAD	coord/HANDOFF.md:2599	the toddler profile could skip text hints entirely (picture-only), keyed by the same scope
+S-df6cf0e	S-df6cf0e	2026-12-08	COMBAT	coord/HANDOFF.md:2599	a soft existing tick when it turns full
+S-f72b4e2	S-f72b4e2	2026-12-08	COMBAT	coord/HANDOFF.md:2599	the same for the blowpipe reload ready
+S-8b1ed2f	S-8b1ed2f	2026-12-08	COMBAT	coord/HANDOFF.md:2600	show the marksman rank next to the reticle while aiming (still open)
+S-210427c	S-210427c	2026-12-08	COMBAT	coord/HANDOFF.md:2600	the line could name the tool in hand only (sling or bow)
+S-f44d411	S-f44d411	2026-12-08	COMBAT	coord/HANDOFF.md:2600	a soft existing chime with the line (reuse the level-up sound, quieter)
+S-4b724ce	S-4b724ce	2026-12-08	COMBAT	coord/HANDOFF.md:2600	Family: the kid profile line in simpler words
+S-033cfa0	S-033cfa0	2026-12-08	COMBAT	coord/HANDOFF.md:2600	per-tool ranks would need per-tool lines (ITEMS)
 S-71c1610	S-71c1610	2026-12-03	ChatGPT	coord/inbox-claude.md:47	** optional quality contracts at markets
 S-035fb48	S-035fb48	2026-12-03	ChatGPT	coord/inbox-claude.md:47	personal maker signature for high-quality gear (not mandatory)
 S-0d31c22	S-0d31c22	2026-12-03	ChatGPT	coord/inbox-claude.md:47	museum display of first masterwork
@@ -3273,3 +3280,16 @@ S-3dbee4b	S-3dbee4b	2026-12-08	WORLD	coord/HANDOFF.md:2603	map test was red: 10 
 S-5001f72	S-5001f72	2026-12-08	WORLD	coord/HANDOFF.md:2603	in Family the Weapons tab shows only bow, blunt arrows, sling, lasso (docs/shots/items-ri1-bow-family-956x440.png, items-ie5-crossbow-ru-956x440.png)
 S-79c21cc	S-79c21cc	2026-12-08	WORLD	coord/HANDOFF.md:2603	S-e2eseed one shared e2e helper `seedPackRoute(from,to)` so pack specs stop drifting with the village sim
 S-830bc14	S-830bc14	2026-12-08	WORLD	coord/HANDOFF.md:2603	S-hdlclock a QA `tf.fastForward(sec)` hook for e2e instead of poking queue progress
+S-e761c72	S-e761c72	2026-12-05	LEAD	coord/inbox-grok.md:11	` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting
+S-90eb850	S-90eb850	2026-12-03	Grok	coord/inbox-grok.md:13	` at the end of each
+S-869f412	S-869f412	2026-12-03	Grok	coord/inbox-grok.md:60	separate browser correctness from thermal FPS
+S-fba0f03	S-fba0f03	2026-12-04	ChatGPT	coord/inbox-grok.md:96	G02 compare with existing 12-call rig and current A2 world, then return G04 per dependencies
+S-143480c	S-143480c	2026-12-06	COMBAT	coord/inbox-grok.md:286	on landscape phones narrow the card to `calc(100vw - 2 * 190px)`, or keep it left of the combat cluster (`right: 190px`), or raise the orbs above it while a ranged tool is held. Until then COMBAT e2e (b1-capture / coop-boss / dungeon) hide `.q1-scene`. Also noted for P0-6: `client/src/world/builds.ts` (G166) rebuilds a building mesh whenever `buildLodLevel(d)` changes band, with no hysteresis. A camera or player hovering at BUILD_LOD_NEAR / MID swaps full ↔ mid ↔ far every few frames. This is the likely cause of the "distant doors flicker" in the lead's P0 list (no mob or boss involved). Suggested fix: keep the current band until the distance passes the edge by ~10 %
+S-e1704c2	S-e1704c2	2026-12-06	ITEMS	coord/inbox-grok.md:291	a small "caravan" badge in the depth view like the G15 village badge
+S-47d16ba	S-47d16ba	2026-12-06	ITEMS	coord/inbox-grok.md:301	on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack"
+S-0e2821c	S-0e2821c	2026-12-08	WORLD	coord/HANDOFF.md:2603	tests/hint-scope.test.ts tsc TS2352 (cast via unknown)
+S-8b1ed2f	S-8b1ed2f	2026-12-08	COMBAT	coord/HANDOFF.md:2605	show the marksman rank next to the reticle while aiming (still open)
+S-210427c	S-210427c	2026-12-08	COMBAT	coord/HANDOFF.md:2605	the line could name the tool in hand only (sling or bow)
+S-f44d411	S-f44d411	2026-12-08	COMBAT	coord/HANDOFF.md:2605	a soft existing chime with the line (reuse the level-up sound, quieter)
+S-4b724ce	S-4b724ce	2026-12-08	COMBAT	coord/HANDOFF.md:2605	Family: the kid profile line in simpler words
+S-033cfa0	S-033cfa0	2026-12-08	COMBAT	coord/HANDOFF.md:2605	per-tool ranks would need per-tool lines (ITEMS)
