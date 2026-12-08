@@ -58,3 +58,20 @@ export function soleCorrection(soleY:number,groundY:number,contact:boolean,limit
  const safeLimit=Number.isFinite(limit)?clamp(limit,0,.2):.12;
  return clamp(groundY-soleY,-safeLimit,safeLimit);
 }
+
+/** Preferred integration with the existing Grounding: derive travel slope from the
+ * SAME visual ground surface used by the current IK, not root height (which can
+ * include interpolation, crouch and platform fixes). Never run two IK solvers. */
+export function travelSlope(heightAt:(x:number,z:number)=>number,x:number,z:number,dx:number,dz:number,span=.35):number{
+ const d=Math.hypot(dx,dz);
+ if(!Number.isFinite(d)||d<.0001||!Number.isFinite(span)||span<=0)return 0;
+ const ux=dx/d,uz=dz/d;
+ const a=heightAt(x-ux*span,z-uz*span),b=heightAt(x+ux*span,z+uz*span);
+ return Number.isFinite(a)&&Number.isFinite(b)?clamp((b-a)/(2*span),-.75,.75):0;
+}
+export function slopePoseModifiers(grade:number,moving:number){
+ const g=Number.isFinite(grade)?clamp(grade,-.75,.75):0;
+ const m=Number.isFinite(moving)?clamp(moving,0,1):0;
+ return {strideScale:1-m*(Math.max(0,-g)*.30+Math.max(0,g)*.12),
+ leanForward:clamp(g*.22,-.13,.16)*m, uphillLift:Math.max(0,g)*.09*m};
+}
