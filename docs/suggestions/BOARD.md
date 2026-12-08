@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3419** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2641** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 42
-- next (P0) 1 · open 2452 · claimed 5 · done 145 · rejected 12 · dup 2
+- **3429** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2646** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 99
+- next (P0) 1 · open 2457 · claimed 4 · done 146 · rejected 12 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -21,7 +21,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | COMBAT | 2026-12-08 14:15 | COMBAT S-210427c: the aim line names only the tool in hand (#720) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 13:56 | LIVEOPS: claim S-d911d1c; close S-0149952, S-ac843dd as already true (#716) |
-| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
+| Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -41,7 +41,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-d911d1c | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | tap on a broken hotbar slot could open the repair panel |
 | S-55978ea | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
 | S-69068fc | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child |
-| S-a94c516 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a small star per dizzy hit over the boss |
 
 ## P1 by lane
 
@@ -181,11 +180,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 151 | 992 |
+| LEAD | 37 | 151 | 995 |
 | WORLD | 1 | 16 | 253 |
-| COMBAT | 4 | 12 | 209 |
+| COMBAT | 4 | 12 | 210 |
 | ITEMS | 14 | 35 | 270 |
 | ART | 1 | 9 | 112 |
-| AUDIO | 0 | 3 | 35 |
+| AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 1 | 1 | 45 |
 | Grok | 2 | 13 | 145 |

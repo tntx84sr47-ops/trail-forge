@@ -54,6 +54,6 @@ describe('S-581f045 dizzy boss', () => {
     expect(dizzyStats.started).toBe(m0); // the mob counter is separate
     const src = readFileSync('client/src/combat/boss-render.ts', 'utf8');
     expect(src).toMatch(/this\.dizzy\.tick\(b\.uid, b\.mode === 'stagger' && bodyMode === 'stagger' && gentle\(state\), dt\)/);
-    expect(src).toMatch(/update\(b\.uid, v\.group, dz, Math\.max\(1, size \* 1\.6\), bdef\?\.height \?\? 3\)/);
+    expect(src).toMatch(/update\(b\.uid, v\.group, dz, Math\.max\(1, size \* 1\.6\), bdef\?\.height \?\? 3, this\.dizzyHits\.spell\(b\.uid\)\)/); // + S-a94c516 hit stars
   });
 });

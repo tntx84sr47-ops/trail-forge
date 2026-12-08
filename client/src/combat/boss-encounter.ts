@@ -13,7 +13,7 @@ export const MUSIC_OFF_R = 50;
 export const ROAR_SEC = 0.9;
 
 /** For tests / e2e (`__tfB1.encounter`). */
-export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0, dizzyCalls: 0, lastDizzy: '', intros: 0, lastIntro: '' };
+export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0, dizzyCalls: 0, lastDizzy: '', intros: 0, lastIntro: '', hitStars: 0 };
 
 export interface EncounterBoss {
   uid: string;
@@ -201,14 +201,27 @@ export class DizzyHits {
   private readonly n = new Map<string, number>();
   private readonly dizzy = new Set<string>();
 
+  /** S-a94c516: hits in the current dizzy spell (a small star each over the boss), from 0 at each new spell. */
+  private readonly spellN = new Map<string, number>();
+
   setDizzy(uid: string, on: boolean): void {
+    if (on && !this.dizzy.has(uid)) this.spellN.set(uid, 0);
+    if (!on) this.spellN.delete(uid);
     if (on) this.dizzy.add(uid);
     else this.dizzy.delete(uid);
   }
 
   /** A `boss hit` event. */
   hit(uid: string): void {
-    if (this.dizzy.has(uid)) this.n.set(uid, (this.n.get(uid) ?? 0) + 1);
+    if (!this.dizzy.has(uid)) return;
+    this.n.set(uid, (this.n.get(uid) ?? 0) + 1);
+    this.spellN.set(uid, (this.spellN.get(uid) ?? 0) + 1);
+    encounterStats.hitStars++;
+  }
+
+  /** S-a94c516: hits landed in this dizzy spell (0 when not dizzy). */
+  spell(uid: string): number {
+    return this.spellN.get(uid) ?? 0;
   }
 
   count(uid: string): number {
@@ -224,6 +237,7 @@ export class DizzyHits {
   keep(alive: ReadonlySet<string>): void {
     for (const uid of this.n.keys()) if (!alive.has(uid)) this.n.delete(uid);
     for (const uid of this.dizzy) if (!alive.has(uid)) this.dizzy.delete(uid);
+    for (const uid of this.spellN.keys()) if (!alive.has(uid)) this.spellN.delete(uid);
   }
 }
 
