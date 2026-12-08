@@ -21,6 +21,8 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
+import { mapTapToWorld, mapWalkAllowed } from '@shared/world/map-walk.ts';
+import { walkRoute } from '@shared/world/walk-v2.ts';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -382,6 +384,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (!w) return;
     const geo = geometry(w);
     const { dpr, side, X, Z } = geo;
+    canvas.dataset.half = String(Math.max(w.bounds.maxX, -w.bounds.minX, w.bounds.maxZ, -w.bounds.minZ)); // W22 e2e: world square half size
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
     const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}`; // WQ4 A6: rumours redraw too
@@ -404,7 +407,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    title.textContent = L('Карта мира', 'World map');
+    title.textContent = st.childMode ? L('Карта мира — нажми, куда идти', 'World map — tap where to go') : L('Карта мира', 'World map'); // W22
     // G132 Florida season — same copy as the HUD chip under the minimap
     if (st.mapId === 'florida') {
       const wet = st.season === 'wet';
@@ -600,6 +603,38 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText(L(`Игрок ${n}`, `Player ${n}`) + (m.online ? '' : L(' (не в сети)', ' (offline)')), X(p.x), Z(p.z) - 11);
     }
     canvas.dataset.others = String(others);
+    // W22: child mode — the walk the map tap started (route from the plan, flag at the goal)
+    const wt = st.walkTarget;
+    const wr = wt ? walkRoute(wt) : null;
+    const wg = wr && wr.length > 1 ? wr[wr.length - 1]! : wt;
+    canvas.dataset.walk = wg ? `${Math.round(wg.x)},${Math.round(wg.z)}` : '';
+    if (wg) {
+      if (wr && wr.length > 1) {
+        ctx.strokeStyle = 'rgba(192,40,30,.85)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(X(st.player.position.x), Z(st.player.position.z));
+        for (const q of wr) ctx.lineTo(X(q.x), Z(q.z));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const fx = X(wg.x);
+      const fz = Z(wg.z);
+      ctx.strokeStyle = '#4a3418';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(fx, fz);
+      ctx.lineTo(fx, fz - 18);
+      ctx.stroke();
+      ctx.fillStyle = '#e0402c';
+      ctx.beginPath();
+      ctx.moveTo(fx, fz - 18);
+      ctx.lineTo(fx + 12, fz - 13);
+      ctx.lineTo(fx, fz - 8);
+      ctx.closePath();
+      ctx.fill();
+    }
     const me = st.player;
     const px = X(me.position.x);
     const pz = Z(me.position.z);
@@ -697,6 +732,25 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.stopPropagation();
     if (e.target === layer) api.close();
   });
+  // W22 (S-415d853): in child mode a tap on the map walks there (route along trails, around water); the map shows the
+  // flag for a moment and closes so the child sees the walk. Adults keep the map as a map (no stray walks).
+  let walkClose = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    const g = getGame();
+    const w = getModel(g);
+    if (!w || !g.state.childMode || g.state.worldV !== 2) return;
+    const r = canvas.getBoundingClientRect();
+    const side = geometry(w).side;
+    const to = mapTapToWorld(w.bounds, side, ((e.clientX - r.left) * side) / Math.max(1, r.width), ((e.clientY - r.top) * side) / Math.max(1, r.height));
+    if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    g.command({ type: 'walkTo', x: to.x, z: to.z });
+    canvas.dataset.tap = `${Math.round(to.x)},${Math.round(to.z)}`;
+    draw();
+    window.clearTimeout(walkClose);
+    walkClose = window.setTimeout(() => api.close(), 700);
+  });
   // A transparent button laid exactly over the minimap opens this map: always in v2, in v1 only for the host who may
   // switch worlds and not at a village (there the minimap's own tap opens the village panel). Only the round minimap
   // canvas takes taps (style.css); the square's corners stay with the look pad.
@@ -732,7 +786,15 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     opener.style.display = show ? 'block' : 'none';
     if (!show || !mm) return;
     const r = mm.getBoundingClientRect();
-    Object.assign(opener.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    // W22: child mode hides the minimap (K5), so in v2 the child gets a visible map button under the top-right row
+    const kidBtn = g.state.worldV === 2 && !!g.state.childMode && r.width < 4;
+    opener.textContent = kidBtn ? '🗺️' : '';
+    opener.dataset.kid = kidBtn ? '1' : '';
+    if (kidBtn) {
+      Object.assign(opener.style, { left: `${window.innerWidth - 60}px`, top: '58px', width: '48px', height: '48px', background: 'rgba(40,28,14,.72)', border: '2px solid #e6c98a', font: '24px system-ui', lineHeight: '44px' });
+      return;
+    }
+    Object.assign(opener.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, background: 'transparent', border: '0' });
   };
   window.setInterval(place, 400);
   window.addEventListener('resize', place);
