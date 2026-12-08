@@ -218,3 +218,5 @@ date	id	status	by	target	note
 2026-12-08	S-f1ed640	claimed		WORLD	WORLD claude3 world-v2: child map horse button (call near / walk to far)
 2026-12-08	S-be00b74	done	COMBAT		one-time line after the first-fight hint on the first danger circle: Family & PIN → contrast shows them bolder; unit + e2e s-be00-bold-zones
 2026-12-08	S-521ec22	done		WORLD	W36: river current in shared/world/water.ts (wading pushed up to 0.25 m/s by depth; swimmers 0.5 m/s)
+2026-12-08	S-4c02f7f	done	COMBAT		Family calm table child L1 vs adult L60 (docs/combat/CQ3-GEAR.md stage 5): no level wall, aim counts, a pair is fastest; guards in tests/cq3-family-calm.test.ts
+2026-12-08	S-f1ed640	done		WORLD	WORLD claude3: child map horse button (call near / walk to far) + horse marker

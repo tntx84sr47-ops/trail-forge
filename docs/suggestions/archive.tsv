@@ -2955,3 +2955,13 @@ S-da941de	S-da941de	2026-12-08	COMBAT	coord/HANDOFF.md:2561	the same pointer for
 S-537b18f	S-537b18f	2026-12-08	WORLD	coord/HANDOFF.md:2562	a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows
 S-4b96e2b	S-4b96e2b	2026-12-08	WORLD	coord/HANDOFF.md:2562	logs could use riverFlow too (they follow the surface slope now, which is ~0 on flat reaches)
 S-5fcf810	S-5fcf810	2026-12-08	WORLD	coord/HANDOFF.md:2562	a deep pool (> 1.3 m) on one river for a real swim spot in summer
+S-c8555cf	S-c8555cf	2026-12-08	COMBAT	coord/HANDOFF.md:2564	let the simulator take per-member levels so a real child L1 + parent L60 pair can be measured
+S-65641fc	S-65641fc	2026-12-08	COMBAT	coord/HANDOFF.md:2564	the same table for Classic packs of mobs
+S-8b2a252	S-8b2a252	2026-12-08	COMBAT	coord/HANDOFF.md:2564	show the child her calm time vs her last try on the finish card
+S-cabfa51	S-cabfa51	2026-12-08	WORLD	coord/HANDOFF.md:2565	map; check:photos
+S-21f5c5c	S-21f5c5c	2026-12-08	WORLD	coord/HANDOFF.md:2565	the same button for the adult map (smaller)
+S-3c89c35	S-3c89c35	2026-12-08	WORLD	coord/HANDOFF.md:2565	show Adam / Jacqueline on the child map too
+S-0cde4b0	S-0cde4b0	2026-12-08	WORLD	coord/HANDOFF.md:2565	FYI items-i10 'corrupted input' timed out at 90 s on CI (26 s locally) on #652 — ITEMS may want a longer timeout
+S-67739de	S-67739de	2026-12-08	WORLD	coord/HANDOFF.md:2566	logs stuck at a bridge pile up — a gentle 'slip past the pier' nudge
+S-7a51143	S-7a51143	2026-12-08	WORLD	coord/HANDOFF.md:2566	a log that reaches the lake outlet could become a free wood pile at the next bank (a river delivers wood)
+S-fbf81c2	S-fbf81c2	2026-12-08	WORLD	coord/HANDOFF.md:2566	kids: a 'race the log' mini-goal along the river path
