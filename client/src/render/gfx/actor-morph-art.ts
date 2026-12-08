@@ -26,7 +26,9 @@ const weight=(m:Mesh,i:number,v:number)=>{if(m.morphTargetInfluences)m.morphTarg
 export class FaceMorphArt{
  private jaw:number;private smile:number;private brow:number;
  private blink:{m:Mesh;i:number}[]=[];
- constructor(private readonly skin:Mesh,eyes:readonly Mesh[]){
+ private readonly skin:Mesh;
+ constructor(skin:Mesh,eyes:readonly Mesh[]){
+   this.skin=skin;
    const front=(z:number)=>Math.max(0,Math.min(1,(z-.07)/.055));
    this.jaw=morph(skin,'artJaw',(x,y,z)=>[x,y-.008*front(z)*gauss(x,0,.085)*gauss(y,-.115,.048),z]);
    this.smile=morph(skin,'artSmile',(x,y,z)=>[x,y+.0025*front(z)*gauss(Math.abs(x),.039,.017)*gauss(y,-.082,.018),z]);
@@ -41,7 +43,9 @@ export class FaceMorphArt{
 export class GarmentMorphArt{
  private readonly spring=new ClothMotion();
  private readonly bend:number;private readonly twist:number;private readonly swing:number;
- constructor(private readonly mesh:Mesh){
+ private readonly mesh:Mesh;
+ constructor(mesh:Mesh){
+   this.mesh=mesh;
    // Only lower hem on standalone tunic; no deformation of armor or sockets.
    const mask=(y:number)=>Math.max(0,Math.min(1,(.26-y)/.22))**2;
    this.bend=morph(mesh,'artHemBend',(x,y,z)=>[x,y,z+.055*mask(y)]);
