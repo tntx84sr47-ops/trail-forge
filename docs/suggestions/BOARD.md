@@ -41,14 +41,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-422c7db | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbcount show «2» on the 🐎 button when two pieces are broken |
 | S-b4f15e6 | P0 | 8 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back |
 | S-b68972b | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too |
-| S-02d72e3 | P0 | 7 | COMBAT | claimed (COMBAT) | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
 | S-c194c36 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same per-hit stars for big mobs when dizzy |
 | S-5fcf810 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a deep pool (> 1.3 m) on one river for a real swim spot in summer |
 | S-ed05fea | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a tiny legend chip «white edge = moves soon» in the first fight |
 
 ## P1 by lane
 
-### LEAD (42)
+### LEAD (41)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -92,11 +91,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
 | S-9f3e97b | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: lines read aloud, no text |
 | S-a69ae8b | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the Fire button could fill like a clock during the reload |
-| S-a891a3c | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on |
 
-### COMBAT (2)
+### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-90dc1cf | P1 | 10 | COMBAT | open | 2 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 5 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 

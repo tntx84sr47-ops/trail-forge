@@ -2577,6 +2577,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.cameraMode = cmd.mode;
           break;
         case 'hotbar':
+          if (state.player.aiming && state.hotbar[((cmd.slot % 6) + 6) % 6] !== equipped()) { state.player.aiming = false; rangedAim(state, false); } // ==== COMBAT ==== S-02d72e3 a new tool ends the kept aim
           state.hotbarIndex = ((cmd.slot % 6) + 6) % 6;
           state.activeSlot = state.hotbarIndex;
           break;

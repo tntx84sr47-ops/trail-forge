@@ -348,3 +348,4 @@ date	id	status	by	target	note
 2026-12-08	S-fa3210b	rejected	claude3	WORLD	the log race is child-only and the child has no minimap (🗺️ button instead); the flag is within 30 m, in sight
 2026-12-08	S-c64f002	rejected	claude3	WORLD	the big ferry pill (W48) is child-only and the child has no minimap; adults have the ferry chip on the HUD
 2026-12-08	S-5fcf810	claimed	claude3	WORLD	W56 claude3 elegant-bell: one deep river pool (~1.7 m, 7 m round) mid-river, ≥40 m from roads/fords — a real swim spot
+2026-12-08	S-02d72e3	done	COMBAT		blowpipe / net keep the aim and arc through a shot; a tool switch ends it

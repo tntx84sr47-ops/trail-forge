@@ -38,6 +38,18 @@ describe('S-02d72e3 aim kept through a shot', () => {
     });
   }
 
+  it('switching to another tool ends the kept aim (gathering works again)', () => {
+    const g = armed('dart_rifle');
+    g.command({ type: 'aim', on: true });
+    g.tick(0.05);
+    g.command({ type: 'fire' });
+    expect(g.state.player.aiming).toBe(true);
+    g.command({ type: 'hotbar', slot: 2 }); // the same slot: still aiming
+    expect(g.state.player.aiming).toBe(true);
+    g.command({ type: 'hotbar', slot: 0 });
+    expect(g.state.player.aiming).toBe(false);
+  });
+
   it('the sling still ends the aim with the throw (a new spin each time)', () => {
     const g = armed('sling');
     g.command({ type: 'aim', on: true });
