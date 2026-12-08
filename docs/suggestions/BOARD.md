@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2650** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2279** distinct after merging repeats (`map.tsv`)
+- **2658** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2280** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 96
-- next (P0) 14 · open 2210 · claimed 3 · done 22 · rejected 5 · dup 1
+- next (P0) 14 · open 2211 · claimed 3 · done 22 · rejected 5 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -105,9 +105,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-f599e7d | P1 | 12 | COMBAT | open | 1 | 2026-12-07 | tell where the sling is (workbench, rope + leather) |
 | S-348ca5c | P1 | 9 | COMBAT | open | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
-| S-0d10310 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first-fight hint could mention amber in the same breath for players who never miss |
+| S-0d10310 | P1 | 8 | COMBAT | open | 3 | 2026-12-08 | the first-fight hint could mention amber in the same breath for players who never miss |
+| S-bec0ae1 | P1 | 8 | COMBAT | open | 3 | 2026-12-08 | a parent setting to reset all one-time hints (first fight, amber, turn tip) for a new child on the same tablet |
 | S-9085f3c | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | a calm-bar arc around the reticle in Family instead of numbers |
-| S-bec0ae1 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | a parent setting to reset all one-time hints (first fight, amber, turn tip) for a new child on the same tablet |
 | S-eb13f78 | P1 | 7 | COMBAT | open | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
 | S-ff70957 | P1 | 7 | COMBAT | open | 1 | 2026-12-05 | a HUD hint at dusk in Hardcore («Ночью Муть ищет тех, кто в темноте — разожги костёр» / "At night the Murk hunts those in the dark: light a fire") for the HUD owner |
@@ -192,11 +192,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 117 | 873 |
-| WORLD | 4 | 27 | 217 |
-| COMBAT | 8 | 27 | 183 |
+| LEAD | 32 | 116 | 875 |
+| WORLD | 4 | 28 | 216 |
+| COMBAT | 8 | 26 | 184 |
 | ITEMS | 10 | 34 | 244 |
-| ART | 2 | 8 | 103 |
+| ART | 2 | 9 | 102 |
 | AUDIO | 0 | 3 | 29 |
 | LIVEOPS | 2 | 5 | 44 |
 | Grok | 2 | 19 | 129 |
