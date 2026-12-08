@@ -539,7 +539,7 @@ S-0207fed	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	count drift per s
 S-033cfa0	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	per-tool ranks would need per-tool lines (ITEMS)		player x2 recent		coord/HANDOFF.md:2600 coord/HANDOFF.md:2605
 S-038d98b	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	same kept-levels idea for decorative region props if they rebuild on bands		player x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-07c4414	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	S-hbworn the same unseen-alert on the bag button when a worn clothing piece breaks		player x2 recent		coord/HANDOFF.md:2627 coord/HANDOFF.md:2628
-S-0a9153c	P0	5	work	WORLD	claimed	claude3	2	2026-12-08	2026-12-08	WORLD	a few leaves on the lake too, drifting slowly to the outflow		player x2 recent	W51 claude3 elegant-bell: a few autumn leaves drifting slowly on the lake toward the outflow	coord/HANDOFF.md:2607 coord/HANDOFF.md:2608
+S-0a9153c	-	5	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	a few leaves on the lake too, drifting slowly to the outflow		player x2 recent	W51 claude3 elegant-bell: a few leaves drift slowly on the lake toward the outflow (lake water shader)	coord/HANDOFF.md:2607 coord/HANDOFF.md:2608
 S-0ac23e8	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	roadside 7 calls on v2 High camp → one merged layer like signposts		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-0fca3cf	P3	5	work	ART	open		2	2026-12-08	2026-12-08	LEAD	ChatGPT/art: a soft light cookie (round falloff decal) under lamp posts on Medium, where no real light runs		player x2 recent		coord/HANDOFF.md:2596 coord/HANDOFF.md:2598
 S-109911f	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	the strip colour reads yellow on bright grass in v2 — a darker outline would keep it orange		player x2 recent		coord/HANDOFF.md:2555 coord/HANDOFF.md:2556
@@ -785,7 +785,9 @@ S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree folia
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
 S-01dad9c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	remember the last used tab per profile		player recent		coord/HANDOFF.md:2430
 S-023b53e	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a "talk animation + turn to the hero" NPC behaviour so world lines look alive (WORLD villager brain, one new leaf)		player recent		coord/HANDOFF.md:2639
+S-023ea1c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	leaves gather a little in the shallows near the outflow mouth		player recent		coord/HANDOFF.md:2646
 S-043d2e5	P3	4	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	run e1-market in CI with build:server so it cannot rot silently		process bug/save x2 recent		coord/HANDOFF.md:2522 coord/HANDOFF.md:2523
+S-059959c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	more leaves in the autumn season, none in winter (ice)		player recent		coord/HANDOFF.md:2646
 S-07bc333	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	near-dock chips as an icon-only column (36 px) with a long-press label on phones		player recent		coord/HANDOFF.md:2502
 S-0c57eb8	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	S-593d984 (worn tag → repair) can reuse the same opener		player recent		coord/HANDOFF.md:2633
 S-0d4f95d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	/admin/vitals (token) with the slow room codes for support		player recent		coord/HANDOFF.md:2474
@@ -2388,6 +2390,7 @@ S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor list
 S-5a9dd2c	P3	-4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	/health physSlowSteps from RoomPhysStats.stepUs		player terse recent		coord/HANDOFF.md:2485
 S-6b203ec	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	rename a world from My worlds		player terse recent		coord/HANDOFF.md:2433
 S-cb097c8	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	map green		player terse recent		coord/HANDOFF.md:2503
+S-ce2012a	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a duck that paddles among them		player terse recent		coord/HANDOFF.md:2646
 S-1ae910e	P3	-4	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK quest-ui defer while aiming		player terse recent		coord/HANDOFF.md:2224
 S-1ee930e	P3	-4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	LEAD-2: station staging + particles next		player terse recent		coord/HANDOFF.md:2432
 S-2d93d1a	P3	-4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a toast «Pick taken» (quiet today)		player terse recent		coord/HANDOFF.md:2274
