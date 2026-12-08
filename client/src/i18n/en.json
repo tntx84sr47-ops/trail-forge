@@ -138,6 +138,8 @@
   "toast.scrap_adam": "Scrap — Adam helped",
   "toast.gather_far": "Move closer to a resource",
   "toast.gather_cleared": "Depleted — will respawn",
+  "gather.broken": "{tool} is broken — repair it (workbench or repair kit)",
+  "gather.broken_family": "{tool} is broken — working by hand, slower. Repair it!",
   "gather.tree": "Tree · axe · Action",
   "gather.stone": "Stone · pick · Action",
   "gather.fiber": "Bush · sickle · Action",

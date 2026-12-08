@@ -2447,3 +2447,11 @@ html[data-input="pad"] #padHint.on { display: block; }
   .q1-choice, .q1-skip { min-height: 36px; padding: 3px 12px; font-size: 13px; }
   .q1-skip { min-width: 84px; }
 }
+
+/* ==== LEAD ==== S-c4d0fad: the «Chat · tap to open» peek and the profession rank chip («Woodcutter · rank 0/5», bottom 198 px)
+   shared the left corner while a node is near. The peek rides above the rank chip; on screens too low for both (844x390) it waits,
+   like it already does for the near-dock column (the chat button stays). */
+body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 226px); }
+@media (max-height: 420px) and (orientation: landscape) {
+  body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { display: none !important; }
+}
