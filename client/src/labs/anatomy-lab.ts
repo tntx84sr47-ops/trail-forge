@@ -3,7 +3,8 @@ import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
 import {createHorseMesh} from '../actors/fauna.ts';
 import {npcProfile} from '../mobs/npc-profiles.ts';
 import {defaultHeroLook,sanitizeHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
-import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,sculptedHorseMane,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
+import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,sculptedHorseMane,sculptedHorseTail,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
+import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
 import {BAY} from '../render/gfx/horse-anatomy-model.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
 /** QA-only recognition of exact legacy procedural meshes.
@@ -33,7 +34,10 @@ function horsePair(){
  b.add(sculptedHorseBody(BAY),sculptedHorseMane(BAY));
  for(const m of head.children)if(m instanceof THREE.Mesh&&!Array.isArray(m.material)&&m.material instanceof THREE.MeshStandardMaterial&&[0x8a5533,0x6a3e24].includes(m.material.color.getHex())&&m.position.y<.16)m.visible=false;
  for(const m of head.children)if(m instanceof THREE.Mesh&&m.position.x>.40&&m.position.y<.04)m.visible=false;
+ for(const m of head.children)if(m instanceof THREE.Mesh&&!Array.isArray(m.material)&&m.material instanceof THREE.MeshStandardMaterial&&m.material.color.getHex()===0xf5efe6)m.visible=false;
  head.add(sculptedHorseHead(BAY));
+ const tail=b.userData.motionTail as THREE.Mesh|undefined;
+ if(tail?.isMesh){const fresh=sculptedHorseTail(BAY),old=tail.geometry;tail.geometry=fresh.geometry;tail.material=fresh.material;old.dispose();}
  for(let i=0;i<legs.length;i++){const leg=legs[i]!;for(const c of leg.children)c.visible=false;leg.add(sculptedHorseLeg(i>=2,BAY));}
  return {a,b,dispose:()=>{disposeAnatomy(a);disposeAnatomy(b);}};
 }
@@ -76,6 +80,6 @@ export function mountAnatomyLab():()=>void{
  }
  const ro=new ResizeObserver(draw);ro.observe(canvas);pick.onchange=rebuild;turn.onclick=()=>{angle+=Math.PI/6;draw();};
  save.onclick=()=>{draw();const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='anatomy-before-after.png';a.click();};
- function finish(){if(closed)return;closed=true;ro.disconnect();release();renderer.dispose();renderer.forceContextLoss();root.remove();}
+ function finish(){if(closed)return;closed=true;ro.disconnect();release();releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();root.remove();}
  close.onclick=finish;rebuild();return finish;
 }
