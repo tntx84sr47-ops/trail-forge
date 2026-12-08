@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trail Frontier — Workshop Upgrade QA</title>
+<style>html,body{margin:0;width:100%;height:100%;background:#262d28;color:#fff;font:14px system-ui}#error{padding:12px;white-space:pre-wrap}</style>
+</head>
+<body>
+<div id="error" role="alert"></div>
+<script type="module">
+import { mountWorkshopUpgradeLab } from './workshop-upgrade-lab.ts';
+try { mountWorkshopUpgradeLab(); }
+catch(e) { document.getElementById('error').textContent = 'Workshop QA failed: '+String(e); throw e; }
+</script>
+</body>
+</html>
