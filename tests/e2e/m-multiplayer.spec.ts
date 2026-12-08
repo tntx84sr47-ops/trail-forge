@@ -128,6 +128,8 @@ test('M1/M2: two players see each other, poses < 300 ms, phrase bubble, offline 
   // Phrase: B taps "Hi!" in the chat panel (real tap), A sees a remote speech bubble
   await B.page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'chat' }));
   await B.page.waitForSelector('#panel [data-ph]');
+  // S-348ca5c: at 956x440 the phrase row is below the panel's fold — scroll it in like a player would, then tap
+  await B.page.locator('#panel .phrases [data-ph]').first().scrollIntoViewIfNeeded();
   await tap(B.cdp, await centerOf(B.page, '#panel .phrases [data-ph]'), 90);
   await A.page.waitForSelector('#speechLayer .speech-bubble.remote', { timeout: 20_000 });
   await B.page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
