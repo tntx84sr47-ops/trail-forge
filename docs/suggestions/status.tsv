@@ -232,3 +232,4 @@ date	id	status	by	target	note
 2026-12-08	S-317cbf1	done	COMBAT		Murk Guardian name card is followed by its rule: two lights (lantern + lit brazier, 2 s, or a friend lantern); unit + e2e s-317c-guardian-intro
 2026-12-08	S-3ca8d7b	done		WORLD	W38: the ferry on the world map (v1 + v2): piers, boat, next departure at each pier (pierTimes in shared/world/docks.ts)
 2026-12-08	S-8b2a252	done	COMBAT		finish time line compares with the last try on this device ("9 s faster than last time!"); unit + e2e s-8b2a-last-try
+2026-12-08	S-13a1ddc	done	COMBAT		finish banner counts the hits landed while the boss was dizzy ("· hits while dizzy: 3"); unit + e2e s-13a1-dizzy-hits

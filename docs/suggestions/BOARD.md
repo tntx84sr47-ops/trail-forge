@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2985** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2516** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2373 · claimed 3 · done 103 · rejected 8 · dup 1
+- **2988** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2519** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 97
+- next (P0) 4 · open 2376 · claimed 2 · done 104 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,11 +17,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 10:35 | WORLD W38 (S-3ca8d7b): the ferry on the world map (#669) |
+| WORLD | 2026-12-08 10:54 | WORLD W39: world map zoom 2× round you (both maps) (#673) |
 | COMBAT | 2026-12-08 10:45 | COMBAT S-8b2a252: finish time vs the last try on this device (#671) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 10:30 | LIVEOPS: d1-live + m5-online e2e walk with a real finger (online 'move' commands are overw |
-| Grok/Cursor | none in last 400 |  |
+| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -41,7 +41,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-13a1ddc | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | count the hits landed while dizzy for the end-of-fight card |
 | S-5ca9817 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | a thin arc on the boss name card |
 
 ## P1 by lane
@@ -178,10 +177,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 36 | 133 | 962 |
+| LEAD | 36 | 134 | 962 |
 | WORLD | 3 | 27 | 235 |
-| COMBAT | 2 | 14 | 204 |
-| ITEMS | 14 | 38 | 255 |
+| COMBAT | 2 | 14 | 206 |
+| ITEMS | 14 | 37 | 256 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |

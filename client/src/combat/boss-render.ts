@@ -43,7 +43,7 @@ import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
 import { BossMusic } from '../audio/a3-music';
 import { audioEngine } from '../audio/engine';
-import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine, introHint } from './boss-encounter';
+import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine, introHint, DizzyHits } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
@@ -100,6 +100,7 @@ export class BossRender {
   private readonly dizzy = new DizzyClock(bossDizzyStats); // S-581f045
   private dizzyStars: DizzyStars | null = null;
   private readonly dizzyCalls = new DizzyCalls(); // S-42f44e9
+  private readonly dizzyHits = new DizzyHits(); // S-13a1ddc
   private readonly boldZones = new BoldZonesTip(); // S-be00b74
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
@@ -181,6 +182,7 @@ export class BossRender {
     if (ev.type === 'mob' && ev.name === 'dodged') this.dodge.onDodge(ev.how, state.activeId, gentle(state), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // C-B1j
     this.cues.on(cueOf(ev as never, state.activeId), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1));
     if (ev.type !== 'boss') return;
+    if (ev.name === 'hit') this.dizzyHits.hit(ev.uid); // S-13a1ddc
     if (ev.name === 'time') { // CQ4-7: finish time vs the arena best, after the finish banner
       const tl = timeLine(ev, getLocale() === 'ru', gentle(state), typeof ev.sec === 'number' ? this.lastTries.swap(ev.boss, ev.sec) : undefined); // S-8b2a252 vs her last try
       if (tl) this.timeQ = tl;
@@ -262,6 +264,7 @@ export class BossRender {
       }
       // S-581f045: a staggered boss in a gentle world is dizzy (slow circling wobble + stars), as small creatures are
       const dz = this.dizzy.tick(b.uid, b.mode === 'stagger' && bodyMode === 'stagger' && gentle(state), dt);
+      this.dizzyHits.setDizzy(b.uid, dz >= 0); // S-13a1ddc
       if (this.dizzyCalls.call(b.uid, dz >= 0, this.banner.blocks(1))) { // S-42f44e9: «Tinnik: dizzy — now!»
         encounterStats.lastDizzy = dizzyLine(b.id, getLocale() === 'ru');
         encounterStats.dizzyCalls++;
@@ -294,7 +297,7 @@ export class BossRender {
       }
       applyBody(v.group, sp.yaw, pose);
       const fs = this.fin.step(b.uid, b.mode, b.t);
-      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode) + helpLine(state, b.uid, getLocale() === 'ru')); // SQ3 squire help count
+      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode) + helpLine(state, b.uid, getLocale() === 'ru') + this.dizzyHits.line(b.uid, getLocale() === 'ru')); // SQ3 squire help count; S-13a1ddc hits while dizzy
       const wait = this.finishWait.get(b.uid);
       if (wait && !this.banner.blocks(2)) {
         // the finish line waits while a dungeon line is up ("cleared" carries the dungeon's name) — never replaces it
@@ -320,6 +323,7 @@ export class BossRender {
     this.dizzyStars?.keep(alive);
     this.dizzy.sweep(alive);
     this.dizzyCalls.keep(alive); // S-42f44e9
+    this.dizzyHits.keep(alive); // S-13a1ddc
     this.motion.sweep();
     this.motion.tick(dt);
     this.enc.keep(alive);

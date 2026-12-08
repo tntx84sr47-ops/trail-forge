@@ -191,3 +191,38 @@ export function introHint(id: string, ru: boolean): string | null {
   const h = INTRO_HINTS[id];
   return h ? (ru ? h[0] : h[1]) : null;
 }
+
+/**
+ * S-13a1ddc — the finish banner counts the hits the team landed while the boss was dizzy (Family / Classic: a boss is
+ * dizzy only there): «Успокоили: Тинник · попаданий, пока кружилась голова: 7» / "Calmed: Tinnik · hits while dizzy: 7".
+ * Nothing when there were none.
+ */
+export class DizzyHits {
+  private readonly n = new Map<string, number>();
+  private readonly dizzy = new Set<string>();
+
+  setDizzy(uid: string, on: boolean): void {
+    if (on) this.dizzy.add(uid);
+    else this.dizzy.delete(uid);
+  }
+
+  /** A `boss hit` event. */
+  hit(uid: string): void {
+    if (this.dizzy.has(uid)) this.n.set(uid, (this.n.get(uid) ?? 0) + 1);
+  }
+
+  count(uid: string): number {
+    return this.n.get(uid) ?? 0;
+  }
+
+  line(uid: string, ru: boolean): string {
+    const k = this.count(uid);
+    if (k <= 0) return '';
+    return ru ? ` · попаданий, пока кружилась голова: ${k}` : ` · hits while dizzy: ${k}`;
+  }
+
+  keep(alive: ReadonlySet<string>): void {
+    for (const uid of this.n.keys()) if (!alive.has(uid)) this.n.delete(uid);
+    for (const uid of this.dizzy) if (!alive.has(uid)) this.dizzy.delete(uid);
+  }
+}
