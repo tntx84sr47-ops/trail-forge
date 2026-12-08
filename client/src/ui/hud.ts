@@ -2171,7 +2171,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       scroll.appendChild(k);
     }
     const foot = document.createElement('div');
-    foot.className = 'pn-foot';
+    foot.className = 'pn-foot pn-foot-x'; // ==== LEAD ==== WINDOWS-1: a footer that only repeats the header ✕ is hidden on phones (panels.css)
     const done = document.createElement('button');
     done.type = 'button';
     done.setAttribute('data-x', '1');

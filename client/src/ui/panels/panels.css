@@ -2424,3 +2424,9 @@ html[data-input="pad"] #padHint.on { display: block; }
 .cs-chain p { margin: 0 0 4px; color: #e8c46a; }
 .cs-chain ol { margin: 0; padding-left: 18px; }
 .cs-chainbtn { background: linear-gradient(#6b5320, #4a3a14) !important; }
+
+/* LEAD WINDOWS-1 (owner: "windows are unintuitive"): every window has the header ✕; the footer Close that only repeated it ate 60 px of a
+   phone-height window (Journal and Skills showed 1.5 rows). Windows with their own footer buttons (Resume, Send, ...) keep it. */
+@media (max-height: 520px) {
+  .pn-foot.pn-foot-x { display: none; }
+}
