@@ -59,7 +59,9 @@ for (const lang of ['ru', 'en'] as const) {
     await expect.poll(() => overlay(page), { timeout: 10_000 }).not.toBeNull();
     const ov = (await overlay(page))!;
     expect(ov.title).toBe(await page.evaluate(() => (window as any).__tf.t?.('items.repair_title') ?? document.querySelector('#itemsOv h3')!.textContent));
-    expect(ov.on).toBe(s.uid ? 'u:' + s.uid : 't:axe'); // the broken axe itself, also a starting one (starter-repair.ts)
+    expect(ov.on).toBe(s.uid ? 'u:' + s.uid : 't:axe'); // the broken axe itself, also a starting one (repair-panel.ts, LEAD S-aedfecc)
+    // listed once: LEAD S-aedfecc and LIVEOPS S-d911d1c both added starting tools the same day (the LIVEOPS copy is gone)
+    expect(await page.locator(`#itemsOv .rp-row[data-rp-target="${s.uid ? 'u:' + s.uid : 't:axe'}"]`).count()).toBe(1);
     await page.waitForTimeout(300);
     await page.screenshot({ path: `docs/shots/liveops-hotbar-repair-tap-${lang}-956x440.png` });
     await browser.close();

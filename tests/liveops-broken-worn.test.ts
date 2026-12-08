@@ -23,3 +23,12 @@ describe('LIVEOPS S-fdae4b7 broken worn slot', () => {
     expect(cssWord('a"b\\c\nd')).toBe('"a\\"b\\\\c d"');
   });
 });
+
+import { BROKEN_ICON_CSS } from '../client/src/ui/broken-worn-css.ts';
+describe('S-b4f15e6: the red slash of a broken icon stays red', () => {
+  it('no grayscale filter on the icon (it greyed its own ::before slash); a veil + red slash instead', () => {
+    expect(BROKEN_ICON_CSS).toContain('span.it-ico.broken { filter: none; }');
+    expect(BROKEN_ICON_CSS).toMatch(/span\.it-ico\.broken::before \{[^}]*#e0453a 44%, #e0453a 56%[^}]*rgba\(14,18,14,\.5\)/);
+    expect(brokenWornCss()).toContain(BROKEN_ICON_CSS);
+  });
+});

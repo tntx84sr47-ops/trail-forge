@@ -24,7 +24,8 @@ describe('S-f72b4e2 reload ready', () => {
       expect(reloadReady(g.state)).toBe(true);
       g.command({ type: 'fire' });
       expect(g.state.projectiles.length).toBe(1);
-      expect(reloadReady(g.state)).toBe(false); // a shot ends the aim
+      expect(g.state.player.aiming).toBe(true); // S-02d72e3: the blowpipe / net keep the aim through a shot
+      expect(reloadReady(g.state)).toBe(false);
       g.command({ type: 'aim', on: true }); // aim again at once: the arc shows, dashed, while it reloads
       expect(g.state.player.aiming).toBe(true);
       expect(reloadReady(g.state)).toBe(false);

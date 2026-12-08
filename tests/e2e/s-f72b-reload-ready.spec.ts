@@ -1,5 +1,5 @@
 /* S-f72b4e2 — real client 956x440, Family: aiming the blowpipe, the aim arc is bright (#aimPath.b1-full) while it is
-   reloaded; aimed again right after a shot it stays dashed until the reload ends, then brightens. No shot (thin arc,
+   reloaded; right after a shot (the aim is kept, S-02d72e3) it stays dashed until the reload ends, then brightens. No shot (thin arc,
    checked by class and computed stroke, as in S-37225f5). */
 import { test, expect } from '@playwright/test';
 import { launch } from './helpers/touch';
@@ -35,8 +35,10 @@ test('S-f72b4e2: the aim arc brightens when the blowpipe is reloaded', async () 
   expect(on.rr).toBe(true);
   if (on.stroke) expect(on.stroke).toBe('rgb(255, 242, 200)');
   await cmd({ type: 'fire' });
-  await cmd({ type: 'aim', on: true });
+  // S-02d72e3: no new Aim needed — the blowpipe keeps the aim, and the arc stays on screen through the shot
   const after = await look();
+  const shown = await page.evaluate(() => (document.getElementById('aimPath') as HTMLElement | null)?.style.display);
+  expect(shown).toBe('block');
   console.log('after shot', JSON.stringify(after));
   expect(after.aiming).toBe(true);
   await expect.poll(async () => (await look()).rr, { timeout: 5_000, intervals: [30] }).toBe(false);

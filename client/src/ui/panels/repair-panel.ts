@@ -11,7 +11,6 @@ import type { ItemId } from '@shared/data.ts';
 import { itemIco, esc } from '../gicon';
 import { t } from '../../i18n';
 import { durBar, gradeChip, itemIcon, rowMax } from './items-art.ts';
-import { starterRepairTargets } from '../starter-repair'; // ==== LIVEOPS ==== S-d911d1c
 
 export interface RepairTarget {
   key: string;
@@ -49,7 +48,6 @@ export function repairTargets(st: GameState): RepairTarget[] {
     if (!isStation(b) || Math.hypot(b.x - p.x, b.z - p.z) > STATION_NEAR) continue;
     out.push({ key: 'b:' + b.uid, ref: { build: b.uid }, id: b.id, g: 0, dur: stationDur(b), max: stationMax(b), where: 'station' });
   }
-  out.push(...starterRepairTargets(st)); // ==== LIVEOPS ==== S-d911d1c starting tools (toolDurability) are repairable too
   return out.sort((a, b) => a.dur / a.max - b.dur / b.max);
 }
 
