@@ -32,6 +32,8 @@ import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { TurnTip } from './turn-tip';
+import { DizzyClock, bossDizzyStats, dizzyPose } from './dizzy-pose';
+import { DizzyStars } from './dizzy-stars';
 import { DuskTip } from './dusk-tip';
 import { DodgePraise } from './dodge-praise';
 import { BehaviourCues, cueOf } from './behaviour-cues';
@@ -90,6 +92,8 @@ export class BossRender {
   /** C-B1h: Family tip the first time a pack takes turns on the player. */
   private readonly turnTip = new TurnTip();
   private readonly duskTip = new DuskTip(); // S-ff70957
+  private readonly dizzy = new DizzyClock(bossDizzyStats); // S-581f045
+  private dizzyStars: DizzyStars | null = null;
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
@@ -247,7 +251,16 @@ export class BossRender {
         const roar = (SOUNDS[b.id] ?? []).find((x) => x.endsWith('_phase_change') && isA3(x));
         if (roar && isA3(roar)) a3Player.play(roar, { position: { x: sp.x, y: sp.y + 1.5, z: sp.z } });
       }
-      const pose = this.motion.step(b.uid, 'boss', bodyMode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
+      // S-581f045: a staggered boss in a gentle world is dizzy (slow circling wobble + stars), as small creatures are
+      const dz = this.dizzy.tick(b.uid, b.mode === 'stagger' && bodyMode === 'stagger' && gentle(state), dt);
+      const pose = this.motion.step(b.uid, 'boss', dz >= 0 ? 'idle' : bodyMode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
+      if (dz >= 0) {
+        const w = dizzyPose(dz, size);
+        pose.roll += w.roll * 0.7; // a big body sways less
+        pose.lean += w.lean * 0.7;
+        pose.yawOff += w.yawOff;
+        pose.dy += w.dy;
+      }
       if (pose.dust > 0 && this.dustFn && air < 0.3) {
         // OD-2b: dust where the feet or the blow meet the ground (Squall in the air raises none)
         const sn = Math.sin(sp.yaw), cs = Math.cos(sp.yaw);
@@ -288,7 +301,10 @@ export class BossRender {
       v.setState(CLIP[b.mode] ?? 'idle');
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);
       v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
+      (this.dizzyStars ??= new DizzyStars(this.root)).update(b.uid, v.group, dz, Math.max(1, size * 1.6), bdef?.height ?? 3); // S-581f045
     }
+    this.dizzyStars?.keep(alive);
+    this.dizzy.sweep(alive);
     this.motion.sweep();
     this.motion.tick(dt);
     this.enc.keep(alive);

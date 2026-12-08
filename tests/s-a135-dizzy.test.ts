@@ -43,3 +43,17 @@ describe('S-a135b8e dizzy wobble', () => {
     expect(src).toMatch(/this\.dizzy\.tick\(m\.uid, m\.mode === 'stagger' && gentle\(state\), dt\)/);
   });
 });
+
+describe('S-581f045 dizzy boss', () => {
+  it('BossRender uses its own clock, only for a gentle stagger, with bigger stars', async () => {
+    const { DizzyClock, bossDizzyStats, dizzyStats } = await import('../client/src/combat/dizzy-pose.ts');
+    const c = new DizzyClock(bossDizzyStats);
+    const m0 = dizzyStats.started;
+    c.tick('boss1', true, 0.1);
+    expect(bossDizzyStats.started).toBeGreaterThan(0);
+    expect(dizzyStats.started).toBe(m0); // the mob counter is separate
+    const src = readFileSync('client/src/combat/boss-render.ts', 'utf8');
+    expect(src).toMatch(/this\.dizzy\.tick\(b\.uid, b\.mode === 'stagger' && bodyMode === 'stagger' && gentle\(state\), dt\)/);
+    expect(src).toMatch(/update\(b\.uid, v\.group, dz, Math\.max\(1, size \* 1\.6\), bdef\?\.height \?\? 3\)/);
+  });
+});

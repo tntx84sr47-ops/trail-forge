@@ -157,6 +157,7 @@ S-2f7e4ce	P1	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	LEAD: bench warm-up 
 S-35582aa	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	speak the village name (existing voice lines) when the child arrives		player family recent		coord/HANDOFF.md:2491
 S-3fd3982	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	shop level and tier (G-5): more shelves, more footfall, each level gated by the owner's profession rank		player owner recent		coord/HANDOFF.md:2450
 S-40dd5cd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	show 'grown-ups only' on the earthworks button for kids instead of a refusal		player family recent		coord/HANDOFF.md:2506
+S-42f44e9	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the boss name card could say 'dizzy — now!' in Family		player family recent		coord/HANDOFF.md:2519
 S-446a1c1	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	WORLD	on-device overlay: calls per owner in the QA panel (same split, no headless guess)		player owner recent		coord/HANDOFF.md:2498
 S-4a0ba38	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help		player ux recent		coord/HANDOFF.md:2449
 S-4bfccb9	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	per-profile keys (scopedStorage) so a child's profile learns tips on its own		player family recent		coord/HANDOFF.md:2436
@@ -165,7 +166,7 @@ S-507ba4a	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	quest goal star on 
 S-53be8cc	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	let the craft hint icons under the banner fade while it shows		player ux recent		coord/HANDOFF.md:2449
 S-556ad92	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)		player family recent		coord/HANDOFF.md:2450
 S-55978ea	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows		player phone recent		coord/HANDOFF.md:2509
-S-581f045	P0	6	work	COMBAT	claimed		1	2026-12-08	2026-12-08	COMBAT	the same dizzy look for a boss's Family stagger		player family recent	claude5 batch 3	coord/HANDOFF.md:2508
+S-581f045	-	6	work	COMBAT	done	COMBAT	1	2026-12-08	2026-12-08	COMBAT	the same dizzy look for a boss's Family stagger		player family recent	Family: a staggered boss wobbles dizzily with stars (client/src/combat/boss-render.ts)	coord/HANDOFF.md:2508
 S-5cf1fb6	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges		player owner recent		coord/HANDOFF.md:2437
 S-60084df	-	6	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules)		player owner recent	G-3 player stall v1 (shared/shops.ts, shop-ui.ts); graded goods = G-3b	coord/HANDOFF.md:2437
 S-7c0911d	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once		player ux recent		coord/HANDOFF.md:2517
@@ -183,7 +184,7 @@ S-e090f20	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	show the hint aga
 S-e37d1ba	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	Family dusk line: "time to head back to camp"		player family recent		coord/HANDOFF.md:2497
 S-e5464e6	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	adult v1 map from the kid base		player family recent		coord/HANDOFF.md:2496
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
-S-f1ed640	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	1) child map: '🐴 call the horse' button when it's far		player family recent		coord/HANDOFF.md:2519
+S-f1ed640	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	1) child map: '🐴 call the horse' button when it's far		player family recent		coord/HANDOFF.md:2520
 S-f7cdc21	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales		player family recent		coord/HANDOFF.md:2441
 S-f858bab	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a family board listing everyone's title so the child sees the parent's ladder and vice versa		player family recent		coord/HANDOFF.md:2441
 S-f993966	P2	6	work	AUDIO	open		1	2026-12-08	2026-12-08	LEAD	audio lane: a soft bellows / pot-simmer loop at the station (real recordings only, owner rule)		player owner recent		coord/HANDOFF.md:2464
@@ -430,7 +431,7 @@ S-a96cccb	P2	5	work	AUDIO	open		2	2026-12-08	2026-12-08	LIVEOPS	QA window: a 'so
 S-b7711da	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	SQ3 next: the chip + finish-card count		player x2 recent		coord/HANDOFF.md:2475 coord/HANDOFF.md:2476
 S-c27e85f	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	let the sim Hardcore members use the hammer poise break so stubborn is measured there too		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-c688c28	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	log refused commands per member for the QA probe		player x2 recent		coord/HANDOFF.md:2515 coord/HANDOFF.md:2516
-S-c875776	P2	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	hero (12k) and the horse rigs (census them next) may carry the same excess segments		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
+S-c875776	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	hero (12k) and the horse rigs (census them next) may carry the same excess segments		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-d2dcea7	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	one table of world-shaping commands with their allowed roles		player x2 recent		coord/HANDOFF.md:2515 coord/HANDOFF.md:2516
 S-e5148e2	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	BatchedMesh for rocks once multi_draw on iOS Safari is confirmed		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-ee7c519	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	a boss shakes off all its shafts at a phase change		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
@@ -617,6 +618,7 @@ S-79c4277	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	LEAD/Grok: put Adam
 S-79f3b46	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	gzip snapshots before the chunked DO put (CompressionStream is in Workers; JSON worlds compress ~5-8×) — 5 copies per room make it worth it		player recent		coord/HANDOFF.md:2477
 S-7a15a3a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	grass density by distance inside the camera pass (109k tris at camp, nothing casts from it)		player recent		coord/HANDOFF.md:2458
 S-7d91367	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a Master's mark on the piece for rank 4 smiths (G-1 ladder) so buyers know who made it		player recent		coord/HANDOFF.md:2499
+S-831e142	P3	4	work	AUDIO	open		1	2026-12-08	2026-12-08	COMBAT	a soft existing sound when the dizzy starts, only if a realistic one exists		player recent		coord/HANDOFF.md:2519
 S-84163d5	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	hub: pass the hello's guest flag to the sim explicitly		player recent		coord/HANDOFF.md:2506
 S-862654c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	same tab pattern for the Pause window (it has the same footer Close + strip problem)		player recent		coord/HANDOFF.md:2430
 S-87981ef	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the craft panel could open on the sling recipe when the line is tapped (ITEMS)		player recent		coord/HANDOFF.md:2488
@@ -639,6 +641,7 @@ S-bc0675a	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show «Party of 
 S-c1f573f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	a faint campfire icon on the minimap at dusk in Hardcore		player recent		coord/HANDOFF.md:2497
 S-c9aa539	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome)		player recent		coord/HANDOFF.md:2474
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
+S-cc5e354	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	brighter / bigger boss stars on Low graphics		player recent		coord/HANDOFF.md:2519
 S-d156857	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	K12+K17 could run nightly with a ±10 % diff alert		player recent		coord/HANDOFF.md:2446
 S-d64ed63	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	move the world plates (Hearth, Lakeside) to the top of the screen on landscape phones so the left rail stays clean		player recent		coord/HANDOFF.md:2502
 S-da55a3d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	camera lean amount as a Settings slider (0–25 %) for players who dislike camera movement		player recent		coord/HANDOFF.md:2464
