@@ -73,7 +73,7 @@ test('G70: RU quest scene and pin copy', async () => {
   });
   rec('scene open', scene.open, scene.text.slice(0, 60));
   if (scene.open) {
-    rec('Дальше', /Дальше/.test(scene.next), scene.next);
+    rec('Дальше', /Дальше|^\d+\/\d+$/.test(scene.next), scene.next); // LEAD D-1: a subtitle shows its line counter instead of 'Дальше'
     rec('Пропустить', /Пропустить/.test(scene.skip), scene.skip);
     rec('RU dialog', /[А-Яа-яЁё]/.test(scene.text), scene.text.slice(0, 80));
     await page.screenshot({ path: 'docs/shots/g70/956x440-ru-scene.png' });

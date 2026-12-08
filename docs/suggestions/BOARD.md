@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3539** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2716** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 100
-- next (P0) 1 · open 2502 · claimed 5 · done 169 · rejected 13 · dup 2
+- **3545** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2722** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 43
+- next (P0) 1 · open 2508 · claimed 5 · done 169 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
 | WORLD | 2026-12-08 16:45 | WORLD: claim S-5fcf810 (W56 river swim pool); reject 3 minimap ideas (#765) |
-| COMBAT | 2026-12-08 16:51 | COMBAT S-02d72e3: the blowpipe / net keep the aim through a shot (#766) |
+| COMBAT | 2026-12-08 17:02 | COMBAT S-c194c36: per-hit stars for big dizzy creatures (#772) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
@@ -63,6 +63,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
 | S-b3df4bc | P1 | 8 | LEAD | open | 2 | 2026-12-08 | red-free: the ring turns warm white in the perfect window |
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
+| S-dc15864 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a setting "reading speed: slow / normal / fast" (readMs factor) and a toggle for "tap to advance only" for kids who read slowly |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
@@ -88,7 +89,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 | S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 | S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
-| S-9f3e97b | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: lines read aloud, no text |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -173,11 +173,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 41 | 156 | 1026 |
+| LEAD | 41 | 156 | 1029 |
 | WORLD | 0 | 14 | 254 |
-| COMBAT | 3 | 14 | 209 |
-| ITEMS | 13 | 32 | 280 |
+| COMBAT | 3 | 14 | 210 |
+| ITEMS | 13 | 32 | 281 |
 | ART | 1 | 9 | 114 |
-| AUDIO | 0 | 3 | 36 |
+| AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 45 |
 | Grok | 2 | 11 | 147 |

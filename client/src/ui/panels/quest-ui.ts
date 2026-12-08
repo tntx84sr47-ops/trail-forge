@@ -4,6 +4,7 @@
  * the card is a bottom sheet, the co-op partner sees a small "reading…" chip.
  */
 import type { Game } from '@shared/types.ts';
+import { readMs } from '@shared/subtitle.ts'; // ==== LEAD ==== D-1
 import { ensureQuests, mainQuest, QUESTS } from '@shared/quests.ts';
 import {
   CHOICE_SIGNAL,
@@ -39,6 +40,9 @@ export interface QuestUi {
 
 const SENT_HOLD_MS = 2500;
 
+/** Scenes with no choice and no mandatory choice are subtitles; a decision keeps the card. */
+const isSubtitle = (id: string, sc: { choices?: unknown[] }): boolean => !(sc.choices?.length ?? 0) && !isMandatoryChoice(id);
+
 export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): QuestUi {
   const layer = document.createElement('div');
   layer.id = 'q1-layer';
@@ -68,6 +72,9 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   const closed = new Set<string>();
   let drainAt = 0;
   let cardSig = '';
+  // ==== LEAD ==== D-1 (owner idea 18): a scene without choices is a SUBTITLE — it advances by reading time, nothing to tap
+  let lineKey = '';
+  let lineAt = 0;
   let pinSig = '';
   let known: { active: Set<string>; done: Set<string> } | null = null;
   let bannerUntil = 0;
@@ -203,6 +210,8 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
     const name = speakerName(line.who, l, hero);
     const text = line[l].replace(/\{hero\}/g, hero);
     const choices = last && sc.choices?.length ? sc.choices : [];
+    const sub = isSubtitle(cur.id, sc);
+    card.classList.toggle('q1-sub', sub); // ==== LEAD ==== D-1
     const sig = `${cur.id}|${cur.idx}|${l}|${name}|${text}|${choices.length}`;
     if (sig === cardSig) return;
     cardSig = sig;
@@ -211,7 +220,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
       <p class="q1-text">${esc(text)}</p>
       <div class="q1-foot">
         ${choices.map((c) => `<button type="button" class="q1-choice" data-q1-choice="${esc(c.id)}">${esc(c[l])}</button>`).join('')}
-        ${choices.length ? '' : `<span class="q1-next">${last ? '✓' : L('Дальше', 'Next')} ▸</span>`}
+        ${choices.length ? '' : sub ? `<span class="q1-next q1-n">${cur.idx + 1}/${sc.lines.length}</span>` : `<span class="q1-next">${last ? '✓' : L('Дальше', 'Next')} ▸</span>`}
         ${skipAction(cur.id, sc.lines.length, cur.idx).kind === 'none' ? '' : `<button type="button" class="q1-skip" data-q1="skip">${L('Пропустить', 'Skip')}</button>`}
         ${choices.length || (sc.choices?.length ?? 0) || isMandatoryChoice(cur.id) ? '' : `<button type="button" class="q1-skip q1-skipall" data-q1="skipall">${L('Пропустить всё ⏭', 'Skip all ⏭')}</button>`}
       </div>`;
@@ -337,6 +346,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
       // story at once); it opens a moment after release. A card already on screen stays.
       if (blocked || !hold.mayOpen(card.hidden, st)) {
         card.hidden = true;
+        lineKey = ''; // the subtitle clock stops while the line is not on screen
         return;
       }
       if (!cur || cur.id !== pend.id) {
@@ -345,6 +355,18 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
       }
       card.hidden = false;
       renderCard(game);
+      // ==== LEAD ==== D-1 subtitle: the line leaves by itself after its reading time (the clock runs only while it is on screen)
+      const scNow = sceneById(cur.id);
+      if (scNow && isSubtitle(cur.id, scNow)) {
+        const k = `${cur.id}|${cur.idx}|${loc()}`;
+        if (k !== lineKey) {
+          lineKey = k;
+          lineAt = Date.now();
+        } else if (Date.now() - lineAt >= readMs(scNow.lines[Math.min(cur.idx, scNow.lines.length - 1)]![loc()].length)) {
+          lineKey = '';
+          advance(game);
+        }
+      } else lineKey = '';
     },
   };
 }

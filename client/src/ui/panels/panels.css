@@ -2458,3 +2458,14 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
 
 /* ==== LEAD ==== S-aedfecc: a broken tool turns the gather card into a «🔧 repair» button (opens the repair window) */
 #gatherBar .gather-card.gather-fix { pointer-events: auto; cursor: pointer; border-color: rgba(230, 160, 80, .75); background: rgba(48, 26, 10, .85); min-height: 40px; touch-action: manipulation; }
+
+/* ==== LEAD ==== D-1 (owner idea 18): a scene without choices is a SUBTITLE at the bottom: a translucent strip, no window,
+   it leaves by itself after its reading time; Skip stays one small tap. Decisions keep the card above. */
+.q1-scene.q1-sub { background: rgba(8, 12, 10, .72); border-color: rgba(255,255,255,.14); box-shadow: none; backdrop-filter: none; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 62px); }
+.q1-scene.q1-sub .q1-who i { display: none; }
+.q1-scene.q1-sub .q1-text { font-size: 16px; }
+.q1-scene.q1-sub .q1-n { opacity: .6; font-size: 11px; }
+.q1-scene.q1-sub .q1-skip { opacity: .75; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .q1-scene.q1-sub { bottom: calc(max(6px, env(safe-area-inset-bottom)) + 52px); }
+}
