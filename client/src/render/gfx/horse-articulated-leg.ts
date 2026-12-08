@@ -11,7 +11,9 @@ export class ArticulatedHorseLeg {
  private readonly upper=new THREE.Group();
  private readonly lower=new THREE.Group();
  private readonly foot=new THREE.Group();
- constructor(private readonly index:number,p:HorseAnatomyPalette=BAY){
+ private readonly index:number;
+ constructor(index:number,p:HorseAnatomyPalette=BAY){
+  this.index=index;
   const c=hexRGB(p.coat),deep=hexRGB(p.deep),hind=index>=2;
   const upper=loft([ring(0,-.58,0,.063,.072),ring(0,-.49,0,.075,.085),ring(.012,-.30,0,hind?.115:.092,hind?.13:.10),ring(0,-.08,0,hind?.15:.115,hind?.16:.12),ring(0,.08,0,.095,.10)],24,3,'human',c,undefined,(_v,t)=>blendRGB(c,deep,.27*(1-t)));
   const lower=loft([ring(0,-.55,0,.049,.055),ring(0,-.44,0,.047,.051),ring(0,-.20,0,.047,.05),ring(0,-.025,0,.065,.068),ring(0,.045,0,.052,.057)],20,3,'human',deep);
