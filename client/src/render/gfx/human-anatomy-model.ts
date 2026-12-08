@@ -1,7 +1,7 @@
 import {loft,ring,gauss,hexRGB,blendRGB,type Surface,type Vec3,type RGB} from './anatomy-surface.ts';
 /** +Z front, head origin matches hero-adult head pivot. Adult only.
  * Distinct mature NPC and youthful adult hero; no child rig scaling. */
-export interface HumanSculpt {skin:string;hair:string;top:string;bottom:string;build:number;female:boolean;age:'young'|'mature';}
+export interface HumanSculpt {skin:string;hair:string;top:string;bottom:string;build:number;female:boolean;age:'young'|'mature';hairStyle?:'short'|'buzz'|'long'|'bun'|'bald';beard?:'none'|'stubble'|'short'|'full';}
 export function humanFace(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
  const skin=hexRGB(o.skin),hair=hexRGB(o.hair),old=o.age==='mature',wide=(o.female?.93:1)*(old?1.045:1);
  const key=[
@@ -31,7 +31,7 @@ export function humanFace(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
   const front=Math.max(0,Math.sin(a))**4,x=Math.abs(p[0]),y=p[1];
   const flush=.14*front*gauss(x,.075,.046)*gauss(y,-.014,.045);
   const shade=.11*front*gauss(x,.057,.032)*gauss(y,.036,.025);
-  const mouth=front*gauss(x,0,.043)*gauss(y,-.080,.013);const crease=front*gauss(x,0,.035)*gauss(y,-.083,.004);const brow=front*gauss(x,.058,.033)*gauss(y,.069-.13*(x-.058),.0055);const nostril=front*gauss(x,.018,.007)*gauss(y,-.044,.005);let c=blendRGB(blendRGB(skin,[.62,.31,.24],flush),[.38,.29,.23],shade);c=blendRGB(c,[.49,.22,.18],.42*mouth);c=blendRGB(c,[.18,.09,.07],.72*crease+.40*nostril);return blendRGB(c,hair,.83*brow);
+  const mouth=front*gauss(x,0,.043)*gauss(y,-.080,.013);const crease=front*gauss(x,0,.035)*gauss(y,-.083,.004);const brow=front*gauss(x,.058,.033)*gauss(y,.069-.13*(x-.058),.0055);const nostril=front*gauss(x,.018,.007)*gauss(y,-.044,.005);let c=blendRGB(blendRGB(skin,[.62,.31,.24],flush),[.38,.29,.23],shade);c=blendRGB(c,[.49,.22,.18],.42*mouth);c=blendRGB(c,[.18,.09,.07],.72*crease+.40*nostril);c=blendRGB(c,hair,.83*brow);if(o.beard==='stubble'){const beardMask=front*gauss(y,-.109,.049)*(1-.72*gauss(x,0,.031)*gauss(y,-.080,.020));c=blendRGB(c,hair,.23*beardMask);}return c;
  };
  return loft(key,detail==='near'?64:32,detail==='near'?4:2,'human',skin,sculpt,tint);
 }
@@ -57,4 +57,38 @@ export function humanLimb(o:HumanSculpt,kind:'upperArm'|'forearm'|'thigh'|'shin'
  kind==='thigh'?[ring(0,-.40,0,.065*w,.062*w),ring(0,-.30,0,.076*w,.078*w),ring(0,-.15,.008,.092*w,.094*w),ring(0,.035,0,.092*w,.087*w)]:
  [ring(0,-.38,0,.048*w,.055*w),ring(0,-.25,-.012,.059*w,.070*w),ring(0,-.13,-.018,.073*w,.080*w),ring(0,-.015,0,.069*w,.065*w)];
  return loft(keys,s,3,'human',c,(p,t,a)=>{const d=.0035*Math.sin(a*6+t*22)*Math.sin(t*Math.PI);return[p[0]+Math.cos(a)*d,p[1],p[2]+Math.sin(a)*d];});
+}
+
+/** Hair follows the actual skull, with a shaped hairline clear of the eyes.
+ * The first two pilot styles replace the old intersecting sphere/capsule hair.
+ * Open outer shell, no need for artificial thickness inside the skull. */
+export function humanHair(o:HumanSculpt,face:Surface,detail:'near'|'mid'='near'):Surface|null{
+ const style=o.hairStyle??'short';if(style==='bald'||style==='bun')return null;
+ const n=detail==='near'?64:32,rows=detail==='near'?24:12,ringCount=(face.positions.length/3-2)/n;
+ const p:number[]=[],f:number[]=[],uv:number[]=[],colors:number[]=[],base=hexRGB(o.hair);
+ function skull(j:number,y:number):Vec3{
+  const k=j%n;for(let i=0;i<ringCount-1;i++){
+   const a=(i*n+k)*3,b=((i+1)*n+k)*3,ay=face.positions[a+1]!,by=face.positions[b+1]!;
+   if(y>=ay&&y<=by){const t=(y-ay)/Math.max(1e-7,by-ay);return [face.positions[a]!*(1-t)+face.positions[b]!*t,y,face.positions[a+2]!*(1-t)+face.positions[b+2]!*t];}
+  }
+  const i=y<-.151?k*3:((ringCount-1)*n+k)*3;return [face.positions[i]!,y,face.positions[i+2]!];
+ }
+ for(let i=0;i<=rows;i++)for(let j=0;j<n;j++){
+  const a=j/n*Math.PI*2,front=Math.max(0,Math.sin(a)),back=Math.max(0,-Math.sin(a)),t=i/rows;
+  const line=.035+.080*front-.105*back+(style==='long'?-.13*back:0)+.008*front*Math.sin(a*3);
+  const y=line+(.179-line)*t;
+  let v=skull(j,Math.min(.173,Math.max(-.135,y)));
+  if(y<-.135){const k=Math.min(1,(-.135-y)/.14);v=[v[0]*(1-k)+Math.cos(a)*.10*k,y,v[2]*(1-k)-.105*k];}
+  else v[1]=y;
+  const thickness=(style==='buzz'?.0035:.010)+.003*Math.sin(a*17+t*8)+.003*Math.sin(a*29-t*11);
+  const falloff=Math.sin(Math.PI*(.12+.80*t));const h=Math.max(.001,thickness)*falloff;
+  v[0]+=Math.cos(a)*h;v[2]+=Math.sin(a)*h;v[1]+=.009*t;
+  p.push(...v);uv.push(j/n,t);
+  const highlight=.08+.08*Math.sin(a*17+t*8)+.045*Math.sin(a*29-t*11);
+  colors.push(...blendRGB(base,[.62,.48,.32],highlight*(style==='buzz'?.4:1)));
+  if(i<rows){const q=i*n+j,b=i*n+(j+1)%n;f.push(q,q+n,b,b,q+n,b+n);}
+ }
+ const cap=p.length/3;p.push(0,.188,-.023);uv.push(.5,1);colors.push(...base);
+ for(let j=0;j<n;j++)f.push(cap,rows*n+(j+1)%n,rows*n+j);
+ return {positions:p,indices:f,uv,colors};
 }
