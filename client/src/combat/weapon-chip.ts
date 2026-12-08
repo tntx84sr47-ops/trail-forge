@@ -77,7 +77,7 @@ export class WeaponChip {
       Object.assign(this.el.style, {
         position: 'fixed', left: 'calc(12px + env(safe-area-inset-left))', top: '88px', zIndex: '60', pointerEvents: 'none',
         padding: '3px 10px', borderRadius: '12px', background: 'rgba(40,30,20,.7)', color: '#ffe9b8',
-        font: '600 12px system-ui, sans-serif', maxWidth: '46vw', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+        font: '600 calc(12px * var(--text-scale, 1)) system-ui, sans-serif', // K18 text scale maxWidth: '46vw', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
       });
       document.body.appendChild(this.el);
     }
