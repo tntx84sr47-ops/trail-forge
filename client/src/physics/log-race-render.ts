@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { createHeightContext, type HeightContext } from '../../../shared/terrain.ts';
 import { LogRacer, type LogRaceView } from '../../../shared/world/log-race.ts';
+import { RiverWoodNotice } from '../../../shared/world/river-wood-notice.ts';
 import { bridgeDeckAt, riverFlow, waterAt } from '../../../shared/world/water.ts';
 import { getLocale } from '../i18n';
 
@@ -18,6 +19,9 @@ export class LogRaceRender {
   private readonly flag = new THREE.Group();
   private readonly cloth: THREE.Mesh;
   private readonly chip: HTMLDivElement;
+  /** W49 (S-69068fc): «The river brought wood!» when a washed-up log lands near the child. */
+  readonly riverWood = new RiverWoodNotice();
+  private readonly woodChip: HTMLDivElement;
   private t = 0;
   private last: LogRaceView = { phase: 'none' };
   private readonly heightAt: (x: number, z: number) => number;
@@ -55,6 +59,10 @@ export class LogRaceRender {
       whiteSpace: 'nowrap',
     } satisfies Partial<CSSStyleDeclaration>);
     document.body.append(this.chip);
+    this.woodChip = this.chip.cloneNode() as HTMLDivElement;
+    this.woodChip.id = 'tf-river-wood';
+    Object.assign(this.woodChip.style, { top: '22%', background: 'rgba(40,150,70,.92)', border: '3px solid #fff3c4' });
+    document.body.append(this.woodChip);
   }
 
   /** QA / e2e: a mid-river spot (away from the lake and bridges, deep enough for a log to float), or null in v1. */
@@ -87,6 +95,10 @@ export class LogRaceRender {
       w = w2cache.ctx.world2;
     }
     const me = state.player.position;
+    // W49: wood washed up near the child — said once, for a few seconds
+    const wood = on ? this.riverWood.update(state.logs, state.drops, me.x, me.z, dt) : (this.riverWood.reset(), null);
+    if (wood) this.woodChip.textContent = getLocale() === 'ru' ? '🪵 Река принесла дрова!' : '🪵 The river brought wood!';
+    this.woodChip.hidden = !wood;
     // a running race needs the model even after the last log is picked up (it ends as 'off')
     if (!w && on && this.racer.race && w2cache) w = w2cache.ctx.world2;
     const v = on ? this.racer.update(state.logs, w, me.x, me.z, dt) : { phase: 'none' as const };
