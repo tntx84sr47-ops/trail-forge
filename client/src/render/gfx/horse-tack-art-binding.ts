@@ -14,7 +14,7 @@ export interface TackArtState{
  * An empty/missing snapshot must never invent installed equipment. */
 export class HorseTackArtBinding{
  private key='';private meshes:TackMeshMap=new Map();
- constructor(private readonly body:THREE.Group,private readonly head:THREE.Object3D,private readonly hooves:readonly THREE.Object3D[],private readonly legacyVisible:(on:boolean)=>void){}
+ private readonly body:THREE.Group;private readonly head:THREE.Object3D;private readonly hooves:readonly THREE.Object3D[];private readonly legacyVisible:(on:boolean)=>void;constructor(body:THREE.Group,head:THREE.Object3D,hooves:readonly THREE.Object3D[],legacyVisible:(on:boolean)=>void){this.body=body;this.head=head;this.hooves=hooves;this.legacyVisible=legacyVisible;}
  sync(state:TackArtState):void{
    const detail=tackDetail(state.distance,state.pressure,state.batterySaver);
    if(!state.proceduralVisible||!detail){this.clear();this.legacyVisible(state.tamed&&state.adult);return;}

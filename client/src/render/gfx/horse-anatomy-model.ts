@@ -1,4 +1,4 @@
-import {loft,ring,gauss,hexRGB,blendRGB,type Vec3,type RGB,type Surface} from './anatomy-surface.ts';
+import {loft,ring,gauss,hexRGB,blendRGB,type Surface} from './anatomy-surface.ts';
 export type HorseAnatomyPalette={coat:string;deep:string;mane:string;marking?:'blaze'|'none'};
 export const BAY:HorseAnatomyPalette={coat:'#8a5533',deep:'#6a3e24',mane:'#1a120c',marking:'blaze'};
 /** Root space: +X forward, Y up. The horse's ribcage, shoulder, neck and croup
@@ -9,12 +9,12 @@ export function horseBody(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):
  ring(-.67,1.28,0,.41,.455),ring(-.36,1.23,0,.405,.47),ring(-.06,1.24,0,.405,.48),
  ring(.22,1.30,0,.39,.44),ring(.45,1.40,0,.31,.36),ring(.62,1.57,0,.23,.31),
  ring(.78,1.77,0,.175,.245),ring(.94,1.98,0,.135,.17),ring(1.09,2.05,0,.115,.125)];
- return loft(key,detail==='near'?48:24,detail==='near'?4:2,'horse',base,(v,t,a)=>{
+ return loft(key,detail==='near'?48:24,detail==='near'?4:2,'horse',base,(v,_t,a)=>{
    const [x,y,z]=v, side=Math.abs(Math.cos(a));
    const shoulder=.025*gauss(x,.42,.24)*gauss(y,1.32,.24)*side;
    const flank=-.024*gauss(x,-.34,.19)*gauss(y,1.11,.17)*side;
    return [x,y,z+Math.sign(z)*(shoulder+flank)];
- },(v,t,a)=>blendRGB(base,deep,.10+.45*gauss(v[1],.95,.24)+.12*Math.abs(Math.cos(a))));
+ },(v,_t,a)=>blendRGB(base,deep,.10+.45*gauss(v[1],.95,.24)+.12*Math.abs(Math.cos(a))));
 }
 export function horseHead(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):Surface{
  const base=hexRGB(p.coat),deep=hexRGB(p.deep);
@@ -22,7 +22,7 @@ export function horseHead(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):
  ring(.04,.005,0,.155,.165),ring(.15,-.025,0,.128,.134),
  ring(.25,-.066,0,.097,.105),ring(.35,-.083,0,.091,.086),
  ring(.43,-.078,0,.077,.075),ring(.48,-.071,0,.035,.040)];
- return loft(key,detail==='near'?40:20,3,'horse',base,(v,t,a)=>{
+ return loft(key,detail==='near'?40:20,3,'horse',base,(v,_t,a)=>{
    const x=v[0],y=v[1],z=v[2];const jaw=.015*gauss(x,.09,.10)*gauss(y,-.12,.05)*Math.abs(Math.cos(a));
    return [x,y,z+Math.sign(z)*jaw];
  },v=>{const muzzle=gauss(v[0],.46,.085);const nostril=gauss(v[0],.40,.038)*gauss(v[1],-.055,.024)*gauss(Math.abs(v[2]),.076,.027);const coat=blendRGB(blendRGB(base,deep,.18+.56*gauss(v[0],.45,.15)),[.12,.085,.065],Math.min(.9,.50*muzzle+.70*nostril));const width=.025+.014*gauss(v[0],.13,.13)+.003*Math.sin(v[0]*85);const t=Math.max(0,Math.min(1,(width-Math.abs(v[2]))/.008))*Math.max(0,Math.min(1,(v[1]-.015)/.045))*gauss(v[0],.18,.28);return p.marking==='blaze'?blendRGB(coat,[.86,.81,.73],t):coat;});
@@ -48,7 +48,7 @@ export function horseMane(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):
  return loft(key,detail==='near'?24:12,4,'horse',base,(v,t,a)=>{
   const ripple=.007*Math.sin(a*7+t*26)*Math.sin(t*Math.PI);
   return [v[0],v[1]+ripple,v[2]+Math.cos(a)*ripple];
- },(v,t,a)=>blendRGB(base,[.29,.22,.16],.12+.11*Math.sin(a*7+t*26)));
+ },(_v,t,a)=>blendRGB(base,[.29,.22,.16],.12+.11*Math.sin(a*7+t*26)));
 }
 
 /** Local to the original rotating tail mesh (long axis is Y).

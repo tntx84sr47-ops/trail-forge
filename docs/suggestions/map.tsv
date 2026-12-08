@@ -332,7 +332,7 @@ S-556ad92	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members w
 S-57c4d19	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	ART	add distinct occupation wardrobe to NPC profiles through authoritative data owner		player owner recent		coord/HANDOFF.md:2717
 S-5cf1fb6	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges		player owner recent		coord/HANDOFF.md:2437
 S-60084df	-	6	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules)		player owner recent	G-3 player stall v1 (shared/shops.ts, shop-ui.ts); graded goods = G-3b	coord/HANDOFF.md:2437
-S-61580e9	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	ART	owner P0 actual NPC equipment sockets and ground/shadow alignment	f5f8450 ART: bind actual NPC and hero worn equipment to existing rig sockets without inv	player owner recent		coord/HANDOFF.md:2713
+S-61580e9	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	ART	owner P0 actual NPC equipment sockets and ground/shadow alignment		player owner recent		coord/HANDOFF.md:2713
 S-6423f94	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	WORLD: one new villager-brain leaf "Listen" - the speaker NPC walks to 3 m from the hero, faces them, plays the talk anim for the length of the subtitle (OD-2a NPC animation owner)		player owner recent		coord/HANDOFF.md:2682
 S-6526541	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	a 'more' fade on the right edge of the phrase row so kids see it scrolls		player family recent		coord/HANDOFF.md:2618
 S-672ab76	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ART	give each material family unique intermediate silhouette (generic pilot is only initial)		player family recent		coord/HANDOFF.md:2724
@@ -865,6 +865,7 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-e516391	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT hooks waiting for LEAD (his own list): installDungeonFinish(room.group,id) + buildDungeonRelief under ?gfx=1, createRidgeArtLantern(radius) for the ridge, horse tack binding with real WornGear slots - taken next by LEAD (new files / call sites only, gfx stays his)		player recent		coord/HANDOFF.md:2745
 S-01dad9c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	remember the last used tab per profile		player recent		coord/HANDOFF.md:2430
 S-020ba5a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	compare furnace with existing station particles and lighting on medium/high		player recent		coord/HANDOFF.md:2725
 S-023b53e	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a "talk animation + turn to the hero" NPC behaviour so world lines look alive (WORLD villager brain, one new leaf)		player recent		coord/HANDOFF.md:2639
@@ -1879,6 +1880,7 @@ S-eda9abb	P3	4	work	LEAD	open		2	2026-12-05	2026-12-05	WORLD	sleep inside the ho
 S-fffe22e	P3	4	work	AUDIO	open		2	2026-12-05	2026-12-05	WORLD	a soft greeting sound (realistic, quiet "hello" foley) could pair with the wave — Grok owns audio		player x2		coord/HANDOFF.md:620 coord/HANDOFF.md:728
 S-039090b	P3	4	work	ITEMS	open		2	2026-12-04	2026-12-04	COMBAT	ITEMS lane — bow/crossbow items can call rangedHit()		player x2		coord/HANDOFF.md:142 coord/HANDOFF.md:158
 S-98fc7af	ASK	4	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	Lead: decide the b1-dungeons RPC fix owner (main Tests stay red until then)		process bug/save owner		coord/HANDOFF.md:188
+S-28d3ced	P3	3	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	CI should run `npx tsc --noEmit -p client` on main so a type error is red at once (today only vitest)		process bug/save recent		coord/HANDOFF.md:2745
 S-1415f67	P3	3	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	e2e nightly (t29 + liveops QA) so red e2e also alarms		process bug/save recent		coord/HANDOFF.md:2480
 S-3d47afe	P3	3	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	a perf-budget row per actor (data/perf-budget.json) so a future 'denser meshes' change fails CI		process phone x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-8b63dc5	P3	3	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	a shared e2e helper 'skipIntro(page)' (tutorial + story card + Together panel) so every online spec starts the same		process ux x2 recent		coord/HANDOFF.md:2570 coord/HANDOFF.md:2571

@@ -3828,3 +3828,5 @@ S-8b466a5	S-8b466a5	2026-12-08	LEAD	coord/HANDOFF.md:2743	brand banner on the fa
 S-bb9d2d7	S-bb9d2d7	2026-12-08	LEAD	coord/HANDOFF.md:2743	G-6 village reputation per brand
 S-c342407	S-c342407	2026-12-08	LEAD	coord/HANDOFF.md:2743	colour-blind palette toggle
 S-b9adc34	S-b9adc34	2026-12-08	LEAD	coord/HANDOFF.md:2743	brand as a shared stall-name prefix on the village map
+S-28d3ced	S-28d3ced	2026-12-09	LEAD	coord/HANDOFF.md:2745	CI should run `npx tsc --noEmit -p client` on main so a type error is red at once (today only vitest)
+S-e516391	S-e516391	2026-12-09	LEAD	coord/HANDOFF.md:2745	ChatGPT hooks waiting for LEAD (his own list): installDungeonFinish(room.group,id) + buildDungeonRelief under ?gfx=1, createRidgeArtLantern(radius) for the ridge, horse tack binding with real WornGear slots - taken next by LEAD (new files / call sites only, gfx stays his)

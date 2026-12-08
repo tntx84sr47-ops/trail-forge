@@ -32,7 +32,7 @@ function disposeOwned(group:THREE.Object3D){
  */
 export class OutfitVisualBinding {
  private keys=new Map<string,string>();
- constructor(private readonly root:THREE.Object3D){}
+ private readonly root:THREE.Object3D;constructor(root:THREE.Object3D){this.root=root;}
  sync(snapshot:OutfitSnapshot){
    for(const slot of Object.keys(sockets) as VisualSlot[]){
      const item=snapshot.worn[slot];

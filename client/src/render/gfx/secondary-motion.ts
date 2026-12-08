@@ -10,7 +10,7 @@ export class SecondaryArtMotion{
  private state=new Map<Channel,{x:number;v:number}>(CHANNELS.map(k=>[k,{x:0,v:0}]));
  private rest:Partial<Record<keyof Bindings,Axis>>={};
  private phase=0;
- constructor(private readonly bindings:Bindings){
+ private readonly bindings:Bindings;constructor(bindings:Bindings){this.bindings=bindings;
   for(const k of ['hair','cloth','bag'] as const){const b=bindings[k];if(b)this.rest[k]={x:b.rotation.x,z:b.rotation.z};}
  }
  update(speed:number,accel:number,turn:number,wind:number,dt:number){

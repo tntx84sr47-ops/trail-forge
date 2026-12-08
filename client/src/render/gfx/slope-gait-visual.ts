@@ -14,7 +14,7 @@ export class SlopeGaitVisual {
  private phase=0;
  private moving=0;
  /** Nominal distance of one full left/right cycle, in world metres. */
- constructor(private readonly cycleDistance=.95) {}
+ private readonly cycleDistance:number;constructor(cycleDistance:number=.95) {this.cycleDistance=cycleDistance;}
  reset(){this.previous=undefined;this.speed=0;this.grade=0;this.phase=0;this.moving=0;}
  update(s:GaitSample):GaitOutput{
    if(![s.x,s.y,s.z,s.dt].every(Number.isFinite)||s.dt<=0) return this.output();

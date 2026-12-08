@@ -67,7 +67,7 @@ function make(id:WorkpieceId,stage:WorkpieceStage,grade:number):{mesh:THREE.Grou
  */
 export class CraftWorkpieceVisual {
  private current:{key:string;mesh:THREE.Group;cachedMaterials:boolean}|undefined;
- constructor(private readonly socket:THREE.Object3D){}
+ private readonly socket:THREE.Object3D;constructor(socket:THREE.Object3D){this.socket=socket;}
  sync(job:WorkpieceJob|null):void{
    const id=job&&workpieceId(job.recipeId);
    if(!job||!id){this.clear();return;}

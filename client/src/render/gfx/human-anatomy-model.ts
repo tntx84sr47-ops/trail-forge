@@ -47,7 +47,7 @@ export function humanTorso(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
  return loft(key,detail==='near'?48:24,3,'human',c,(p,t,a)=>{
   const f=.0045*Math.sin(a*7+t*13)*Math.sin(t*Math.PI)+.003*Math.sin(a*13-t*22)*gauss(t,.28,.19);
   return [p[0]+Math.cos(a)*f,p[1],p[2]+Math.sin(a)*f];
- },(p,t,a)=>blendRGB(c,[.15,.13,.10],.055+.045*Math.cos(a*7+t*13)+.045*gauss(t,.1,.10)));
+ },(_p,t,a)=>blendRGB(c,[.15,.13,.10],.055+.045*Math.cos(a*7+t*13)+.045*gauss(t,.1,.10)));
 }
 export function humanLimb(o:HumanSculpt,kind:'upperArm'|'forearm'|'thigh'|'shin',detail:'near'|'mid'='near'):Surface{
  const w=.88+o.build*.28,cloth=kind==='thigh'||kind==='shin'?o.bottom:o.top;
