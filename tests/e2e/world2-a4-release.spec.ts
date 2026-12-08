@@ -7,7 +7,7 @@ import path from 'node:path';
  * keep v1 so the other lanes' suites stay on v1):
  *  1. a brand-new device boots a v2 world and saves it in the v2 slot;
  *  2. a device with a family v1 save keeps booting v1 and its progress;
- *  3. the host taps the minimap -> card "The big world v2" -> "Open world v2" (real taps): a fresh v2 world;
+ *  3. the host taps the minimap -> v1 map -> "The big world v2" (W31) -> card "The big world v2" -> "Open world v2" (real taps): a fresh v2 world;
  *     the family save is untouched;
  *  4. from the v2 map the host taps "Family world v1" and gets the family world back as it was.
  */
@@ -81,6 +81,11 @@ test('world2-a4: new device -> v2; family v1 world stays v1; host switches to v2
   const cdp = await ctx.newCDPSession(page); // stays attached across the reloads below
   await page.waitForTimeout(600);
   await tap(cdp, await centerOf(page, '#minimapWrap'));
+  await page.waitForTimeout(600);
+  // W31: the host's v1 map opens first; its "The big world v2" button shows the switch card
+  expect(await page.evaluate(() => getComputedStyle(document.getElementById('mapV1ToV2')!).display)).not.toBe('none');
+  await page.screenshot({ path: 'docs/shots/world-w31-adult-v1-map.png' });
+  await tap(cdp, await centerOf(page, '#mapV1ToV2'));
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => getComputedStyle(document.getElementById('mapV2Switch')!).display)).toBe('block');
   await page.screenshot({ path: 'docs/shots/world2-a4-switch.png' });

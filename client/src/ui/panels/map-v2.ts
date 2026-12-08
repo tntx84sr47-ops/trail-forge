@@ -175,6 +175,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     font: '600 13px system-ui',
     color: '#4a3418',
   } satisfies Partial<CSSStyleDeclaration>);
+  // W31 (S-e5464e6): the v1 map (adult host) — "the big world v2" opens the switch card from the map
+  const toV2 = document.createElement('button');
+  toV2.type = 'button';
+  toV2.id = 'mapV1ToV2';
+  toV2.style.cssText = toV1.style.cssText;
+  let cardMode = false;
   // v1: a card that offers the new v2 world (host only); the family world stays as it is
   const goBtn = document.createElement('button'); // W27: child mode — walk to the quest goal
   goBtn.type = 'button';
@@ -209,7 +215,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const liveopsChip = document.createElement('div');
   liveopsChip.id = 'mapV2Liveops';
   liveopsChip.hidden = true;
-  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, goBtn, card);
+  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, toV2, goBtn, card);
   layer.append(frame);
   root.append(layer);
 
@@ -671,7 +677,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    title.textContent = L('Карта мира — нажми, куда идти', 'World map — tap where to go');
+    title.textContent = st.childMode ? L('Карта мира — нажми, куда идти', 'World map — tap where to go') : L('Карта мира', 'World map'); // W31: adults too
     const goal = mainTarget(st)?.target;
     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
@@ -775,13 +781,15 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       layer.hidden = false;
       layer.style.display = 'flex';
       const v2 = getGame().state.worldV === 2;
-      const asMap = v2 || !!getGame().state.childMode; // W23: a child in v1 gets the v1 map, not the world switch card
+      const asMap = !cardMode; // W23/W31: v1 opens on the v1 map too; its "big world v2" button shows the switch card
       canvas.style.display = asMap ? 'block' : 'none';
       title.style.display = asMap ? '' : 'none';
       card.style.display = asMap ? 'none' : 'block';
       goBtn.style.display = 'none'; // W27: draw() shows it again for a child with a goal
       toV1.style.display = v2 && canSwitch() ? '' : 'none';
       toV1.textContent = L('↩ Наш мир v1', '↩ Family world v1');
+      toV2.style.display = !v2 && asMap && !getGame().state.childMode && canSwitch() ? '' : 'none'; // W31
+      toV2.textContent = L('🌍 Большой мир v2', '🌍 The big world v2');
       window.clearInterval(timer);
       if (!asMap) {
         renderCard();
@@ -791,6 +799,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       timer = window.setInterval(draw, 250);
     },
     close() {
+      cardMode = false; // W31
       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
       layer.hidden = true;
       layer.style.display = 'none';
@@ -820,6 +829,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.stopPropagation();
     if (b.dataset.sw === 'go') goWorld(2);
     else api.close();
+  });
+  toV2.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cardMode = true; // W31: the map gives way to the switch card
+    api.open();
   });
   toV1.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -865,7 +880,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.stopPropagation();
     if (goGoal) startWalk(goGoal);
   });
-  // A transparent button laid exactly over the minimap opens this map: always in v2, in v1 only for the host who may
+  // A transparent button laid exactly over the minimap opens this map (W31: the v1 map too): always in v2, in v1 only for the host who may
   // switch worlds and not at a village (there the minimap's own tap opens the village panel). Only the round minimap
   // canvas takes taps (style.css); the square's corners stay with the look pad.
   const opener = document.createElement('button');
