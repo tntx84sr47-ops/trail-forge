@@ -53,6 +53,7 @@ for (const vp of SIZES) {
       // the Bag: all six typed slots, presets and the open menu are on screen and topmost
       await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
       await page.waitForTimeout(700);
+      await page.click('[data-inv-tab="gear"]'); // the Worn tab holds the doll and the hand slots
       await page.click('[data-ld="ranged"]');
       await page.waitForTimeout(400);
       const bag = await page.evaluate((h: number) => {
@@ -90,10 +91,12 @@ test('loadout flow: better items are highlighted (no chip); tap equips; low-ston
   await expect(page.locator('[data-act="bag"].ld-dot')).toHaveCount(1);
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
   await page.waitForTimeout(700);
+  await page.click('[data-inv-tab="items"]');
   await expect(page.locator('.cell.better').first()).toBeVisible();
   await expect(page.locator('[data-ld-only]')).toBeVisible();
   await page.screenshot({ path: 'docs/shots/lead-loadout-chip-956x440.png' });
   // tap the Ranged slot -> "best" equips the better sling (nothing swaps by itself)
+  await page.click('[data-inv-tab="gear"]');
   await page.click('[data-ld="ranged"]');
   await page.waitForTimeout(400);
   await page.click('[data-ld-best="ranged"]');
@@ -111,6 +114,7 @@ test('loadout flow: better items are highlighted (no chip); tap equips; low-ston
   await expect(page.locator('[data-act="bag"].ld-dot')).toHaveCount(1);
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
   await page.waitForTimeout(700);
+  await page.click('[data-inv-tab="items"]');
   await expect(page.locator('.cell.better').first()).toBeVisible();
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
   await page.evaluate(() => (window as any).__tf.command({ type: 'loadout', op: 'equip', slot: 'ranged', key: 's1' }));
@@ -120,6 +124,7 @@ test('loadout flow: better items are highlighted (no chip); tap equips; low-ston
   await page.screenshot({ path: 'docs/shots/lead-loadout-lowammo-956x440.png' });
   await page.evaluate(() => { (window as any).__tf.state.inventory.push({ id: 'sling', qty: 1, uid: 's2', g: 4, dur: 100 }); (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }); });
   await page.waitForTimeout(700);
+  await page.click('[data-inv-tab="gear"]');
   await page.click('[data-ld="ranged"]');
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'docs/shots/lead-loadout-menu-956x440.png' });

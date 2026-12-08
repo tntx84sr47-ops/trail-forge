@@ -52,7 +52,7 @@ test('G90: RU inventory panel copy', async () => {
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
   await page.waitForTimeout(500);
 
-  const inv = await page.evaluate(() => {
+  const read = () => page.evaluate(() => {
     const root = document.getElementById('panel') || document.querySelector('.panel');
     const h = root?.querySelector('h3')?.textContent ?? '';
     const sum = root?.querySelector('.inv-sum')?.textContent ?? '';
@@ -61,6 +61,13 @@ test('G90: RU inventory panel copy', async () => {
     const cells = [...(root?.querySelectorAll('[data-inv] small') ?? [])].map((e) => e.textContent ?? '');
     return { h, sum, hint, slots, cells, panel: (window as any).__tf.state.panel };
   });
+  const items = await read(); // Items tab (default): hint + bag cells
+  await page.locator('[data-inv-tab="gear"]').click();
+  await page.waitForTimeout(300);
+  const worn = await read(); // Worn tab: armour / warmth line + slot labels
+  const inv = { ...items, sum: worn.sum, slots: worn.slots };
+  await page.locator('[data-inv-tab="items"]').click();
+  await page.waitForTimeout(300);
   rec('panel inventory', inv.panel === 'inventory');
   rec('Рюкзак', /Рюкзак/.test(inv.h), inv.h);
   rec('Защита/Тепло/Ячейки', /Защита/.test(inv.sum) && /Тепло/.test(inv.sum) && /Ячейки/.test(inv.sum), inv.sum);

@@ -25,19 +25,16 @@ for (const loc of ['en', 'ru'] as const) {
     await page.waitForTimeout(800);
     if (loc === 'ru') await page.locator('[data-act="lang"]').first().click();
     await page.evaluate(() => (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'openPanel', panel: 'inventory' }));
-    await page.waitForSelector('#panel .inv-sum', { timeout: 10_000 });
-    await page.waitForSelector('#tf-gear:not([hidden])', { timeout: 10_000 });
+    await page.waitForSelector('#panel .inv-tabs', { timeout: 10_000 });
     await page.waitForTimeout(400);
-    const strip = await box(page, '#tf-gear');
+    // LEAD GEAR-UX: the clothing strip repeats the Worn tab, so it is hidden while the Backpack is open (nothing can overlap)
+    await expect(page.locator('#tf-gear')).toBeHidden();
     const title = await box(page, '#panel h3');
     const close = await box(page, '#panel .pn-head button, #panel [data-close], #panel .x');
     const pnl = await box(page, '#panel');
-    expect(hit(strip, pnl), `strip ${JSON.stringify(strip)} vs bag window ${JSON.stringify(pnl)}`).toBe(false);
-    expect(hit(strip, title), 'strip vs title').toBe(false);
-    expect(hit(strip, close), 'strip vs close').toBe(false);
     for (const b of [title, close]) expect(b.y + b.height).toBeLessThanOrEqual(VP.height);
     expect(pnl.y + pnl.height).toBeLessThanOrEqual(VP.height + 0.5);
-    expect(await page.locator('#panel [data-inv], #panel .inv-gear').count()).toBeGreaterThan(0);
+    expect(await page.locator('#panel [data-inv], #panel .inv-tabs').count()).toBeGreaterThan(0);
     expect(errs, errs.join('\n')).toEqual([]);
     await expect(page.locator('#panel h3').first()).toHaveText(loc === 'ru' ? /Рюкзак/ : /Backpack/);
     await page.screenshot({ path: `docs/shots/items-ic1a-bag-${loc}-956x440.png` });

@@ -1938,6 +1938,8 @@
   "story.mode_full": "Показывать",
   "story.mode_skip": "Пропускать (кроме выбора)",
   "ld.better_n": "лучше: {n}",
+  "inv.tab.items": "Вещи",
+  "inv.tab.gear": "Надето",
   "ld.all_best": "Всё лучшее",
   "ld.vs.better": "Лучше надетого",
   "ld.vs.worse": "Хуже надетого",
