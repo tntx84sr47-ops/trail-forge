@@ -2882,3 +2882,6 @@ S-01216e4	S-01216e4	2026-12-08	WORLD	coord/HANDOFF.md:2527	world2-w1-border coul
 S-c42cd6a	S-c42cd6a	2026-12-08	WORLD	coord/HANDOFF.md:2528	the same gate for v2 villagers far from everyone (npc tick)
 S-239c630	S-239c630	2026-12-08	WORLD	coord/HANDOFF.md:2528	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD
 S-a98c54e	S-a98c54e	2026-12-08	WORLD	coord/HANDOFF.md:2528	room-level: tick far zones at 1/4 rate instead of 0
+S-c42cd6a	S-c42cd6a	2026-12-08	WORLD	coord/HANDOFF.md:2530	the same gate for v2 villagers far from everyone (npc tick)
+S-239c630	S-239c630	2026-12-08	WORLD	coord/HANDOFF.md:2530	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD
+S-a98c54e	S-a98c54e	2026-12-08	WORLD	coord/HANDOFF.md:2530	room-level: tick far zones at 1/4 rate instead of 0
