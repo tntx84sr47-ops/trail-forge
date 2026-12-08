@@ -182,4 +182,13 @@ date	id	status	by	target	note
 2026-12-08	S-e5464e6	claimed	claude3	WORLD	W31 claude3 elegant-bell: adult v1 map from the kid base (map-v1-kid.ts + map-v2.ts)
 2026-12-08	S-fef2336	done		ITEMS	WORLD claude3: empty Market/Exchange = icon + one line + one action (map pin in v1+v2), no useless tabs, short card
 2026-12-08	S-e5464e6	done		WORLD	W31: the adult host v1 map (kid base) + big world v2 button
+2026-12-08	S-883adec	claimed	claude3	WORLD	W32 claude3 elegant-bell: v2 guest spawn camera not behind a bush
+2026-12-08	S-73dcffc	claimed		COMBAT	claude5 batch 4
+2026-12-08	S-c95c690	claimed		COMBAT	claude5 batch 4
+2026-12-08	S-84accb6	claimed		COMBAT	claude5 batch 4
+2026-12-08	S-ee7c519	claimed		COMBAT	claude5 batch 4
+2026-12-08	S-279a028	done	claude5-liveops	LEAD	hub tells online adults of a Hardcore room when a child is refused (once/10 min); auto-enter path covered by test
+2026-12-08	S-6df9835	claimed		ITEMS	WORLD claude3 world-v2: one shownInMode() for hotbar, loadout, item card, craft
+2026-12-08	S-73dcffc	done	COMBAT		boss name card shows the rematch tier ("Tinnik · rematch 2" / «реванш 2»); unit + e2e s-73dc-rematch-card
+2026-12-08	S-2388d1c	claimed	claude5-liveops	LEAD	K2 desync probe: hub sends probe every 4th frame on test hubs; client compares replica hash
 2026-12-08	S-883adec	done		WORLD	W32: shared/world/spawn-view.ts, v2 guests turn to a clear camera line on join

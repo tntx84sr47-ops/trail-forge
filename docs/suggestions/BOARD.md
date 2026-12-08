@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2899** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2437** distinct after merging repeats (`map.tsv`)
+- **2907** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2445** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 6 · open 2319 · claimed 2 · done 78 · rejected 7 · dup 1
+- next (P0) 5 · open 2322 · claimed 6 · done 80 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,9 +18,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 07:51 | WORLD W31 (S-e5464e6): the adult host's v1 map from the kid base (#626) |
-| COMBAT | 2026-12-08 06:44 | COMBAT S-a62305d: b1-family-fire green (wait in game time) (#616) |
+| COMBAT | 2026-12-08 08:12 | COMBAT S-73dcffc: rematch tier on the boss name card (#632) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 06:58 | LIVEOPS S-fdae4b7: red frame + Broken tag on worn / in-hand slots with a broken piece (#61 |
+| LIVEOPS | 2026-12-08 08:03 | LIVEOPS S-279a028: the hub tells a Hardcore room's grown-ups when a child is refused (#628 |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -38,12 +38,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-e8a914e | P0 | 14 | ITEMS | next | 1 | 2026-12-07 | per-person money: child piggy bank + parent wallet, each spends own, transfers both ways |
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
-| S-6df9835 | P0 | 7 | ITEMS | next | 1 | 2026-12-07 | one shared "weapons visible in this mode" function that menus, hotbar and crafting all use, so a non-violent rule cannot be missed in one list |
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-279a028 | P0 | 9 | LEAD | claimed (claude5-liveops) | 1 | 2026-12-07 | Hardcore rooms are adults-only so the badge is moot there; if a child ever joins a Hardcore room by a bug, show a red warning plate and tell the host |
+| S-6df9835 | P0 | 7 | ITEMS | claimed | 1 | 2026-12-07 | one shared "weapons visible in this mode" function that menus, hotbar and crafting all use, so a non-violent rule cannot be missed in one list |
+| S-2388d1c | P0 | 7 | LEAD | claimed (claude5-liveops) | 1 | 2026-12-04 | hub owner — send `probe` every 4th frame in dev builds (request "B1 K2") |
+| S-c95c690 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-06 | same finish banner/burst for big mobs captured in Family |
+| S-84accb6 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | the same arc for the lasso capture |
+| S-ee7c519 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | a boss shakes off all its shafts at a phase change |
 
 ## P1 by lane
 
@@ -56,6 +59,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-e17e9e9 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | per-child hint progress when profiles exist |
 | S-16fd1d5 | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD-2: fix the two HORSE-2 red files |
+| S-5951608 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
@@ -83,7 +87,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-d9b0859 | P1 | 7 | LEAD | open | 1 | 2026-12-06 | run the full suite after every rebase in remerge (a merge-time rebase let two green PRs combine into red) |
 | S-48f8b2d | P1 | 7 | LEAD | open | 1 | 2026-12-05 | client perf owner (Grok): the same heightAt cost exists in the client's own tick for animals — the same far-rate rule would help the phone too |
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
-| S-2388d1c | P1 | 7 | LEAD | open | 1 | 2026-12-04 | hub owner — send `probe` every 4th frame in dev builds (request "B1 K2") |
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
 | S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
 | S-12097b3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
@@ -179,11 +182,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 127 | 931 |
+| LEAD | 37 | 130 | 932 |
 | WORLD | 3 | 24 | 233 |
-| COMBAT | 2 | 22 | 192 |
-| ITEMS | 13 | 38 | 252 |
+| COMBAT | 2 | 19 | 192 |
+| ITEMS | 13 | 39 | 252 |
 | ART | 2 | 10 | 107 |
-| AUDIO | 0 | 5 | 31 |
-| LIVEOPS | 0 | 1 | 42 |
+| AUDIO | 0 | 4 | 32 |
+| LIVEOPS | 0 | 1 | 43 |
 | Grok | 3 | 13 | 140 |

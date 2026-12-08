@@ -238,7 +238,7 @@ export class BossRender {
       // B1 K11: first meeting → RU/EN name card; the first approach after it → an entrance roar (rear-up + phase sound)
       const me = state.player.position;
       if (this.enc.meet(b, me)) {
-        const line = titleLine(b.id, getLocale() === 'ru', gentle(state));
+        const line = titleLine(b.id, getLocale() === 'ru', gentle(state), b.tier ?? 0); // S-73dcffc rematch tier
         this.banner.say(line);
         encounterStats.cards++;
         encounterStats.lastCard = line;

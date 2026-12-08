@@ -79,6 +79,7 @@ export type NetEvent =
   | { k: 'frame'; frame: WireFrame }
   | { k: 'events'; list: Any[] }
   | { k: 'reject'; seq: number | null; reason: string }
+  | { k: 'notice'; code: string; name: string } // ==== LIVEOPS ==== S-279a028 hub notice to the room's adults
   | { k: 'error'; code: string };
 
 export interface PoseSample {
@@ -718,6 +719,7 @@ export class TfClient {
         }
         this.emit({ k: 'error', code: String(m.k) });
         break;
+      case 'notice': this.emit({ k: 'notice', code: String(m.k), name: String(m.name ?? '') }); break; // ==== LIVEOPS ==== S-279a028
       case 'pong':
         if (this.pingTimer) this.o.clearTimer(this.pingTimer);
         this.pingTimer = null;

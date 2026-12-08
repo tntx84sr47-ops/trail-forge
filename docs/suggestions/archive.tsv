@@ -2895,6 +2895,14 @@ S-7de21a1	S-7de21a1	2026-12-08	WORLD	coord/HANDOFF.md:2532	a 'walk there' button
 S-f7f82dc	S-f7f82dc	2026-12-08	WORLD	coord/HANDOFF.md:2533	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label
 S-0d8c999	S-0d8c999	2026-12-08	WORLD	coord/HANDOFF.md:2533	the adult v1 map could list villages as tap targets for the village panel
 S-ac75978	S-ac75978	2026-12-08	WORLD	coord/HANDOFF.md:2533	guests / non-hosts in v1 still get the collapse toggle, not the map — owner call
-S-291487e	S-291487e	2026-12-08	WORLD	coord/HANDOFF.md:2534	the g46 real-hub e2e should refresh its v2-guest shot (needs the hub server)
-S-df9d0b7	S-df9d0b7	2026-12-08	WORLD	coord/HANDOFF.md:2534	the client CameraRig could fade trunks on the camera line like fadeIfOccluding does for companions
-S-fa78fe8	S-fa78fe8	2026-12-08	WORLD	coord/HANDOFF.md:2534	the camp ring tree r1 stands 1.7 m from the host spot — a new-world-only nudge (v2) would give the first chop more room
+S-5951608	S-5951608	2026-12-08	LIVEOPS	coord/HANDOFF.md:2536	the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow
+S-ff90c36	S-ff90c36	2026-12-08	LIVEOPS	coord/HANDOFF.md:2536	list such refusals in the parent panel history
+S-557d4a8	S-557d4a8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2536	the Node room server (server/tf) could send the same notice if it is still used anywhere
+S-e3ad830	S-e3ad830	2026-12-08	LIVEOPS	coord/HANDOFF.md:2536	a 'kid wants to play' button in the notice that opens the host's family world list
+S-f61b453	S-f61b453	2026-12-08	LIVEOPS	coord/HANDOFF.md:2536	S-7480564 family goal bar needs a decision: horses are not sold for coins and the cart is built from materials
+S-79ec6c1	S-79ec6c1	2026-12-08	COMBAT	coord/HANDOFF.md:2538	show the tier as small pips on the boss bar too
+S-32697db	S-32697db	2026-12-08	COMBAT	coord/HANDOFF.md:2538	toddler profile: hide the number, keep "again!"
+S-337d093	S-337d093	2026-12-08	COMBAT	coord/HANDOFF.md:2538	rematch reward hint in the card ("+1 trophy")
+S-291487e	S-291487e	2026-12-08	WORLD	coord/HANDOFF.md:2540	the g46 real-hub e2e should refresh its v2-guest shot (needs the hub server)
+S-df9d0b7	S-df9d0b7	2026-12-08	WORLD	coord/HANDOFF.md:2540	the client CameraRig could fade trunks on the camera line like fadeIfOccluding does for companions
+S-fa78fe8	S-fa78fe8	2026-12-08	WORLD	coord/HANDOFF.md:2540	the camp ring tree r1 stands 1.7 m from the host spot — a new-world-only nudge (v2) would give the first chop more room

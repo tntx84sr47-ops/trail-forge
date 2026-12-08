@@ -1480,6 +1480,8 @@
   "load.over": "overloaded",
   "hud.kg": "kg",
   "items.broken": "Broken",
+  "liveops.notice_child_hardcore": "{name} (child profile) tried to enter this Hardcore world. It is adults-only — help them pick a family world",
+  "liveops.notice_someone": "Someone",
   "items.durability": "Durability",
   "items.station": "station",
   "items.where.bag": "in the bag",
