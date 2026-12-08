@@ -3,7 +3,7 @@ import {loft,ring,gauss,hexRGB,blendRGB,type Surface,type Vec3,type RGB} from '.
  * Distinct mature NPC and youthful adult hero; no child rig scaling. */
 export interface HumanSculpt {skin:string;hair:string;top:string;bottom:string;build:number;female:boolean;age:'young'|'mature';}
 export function humanFace(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
- const skin=hexRGB(o.skin),old=o.age==='mature',wide=o.female?.93:1;
+ const skin=hexRGB(o.skin),hair=hexRGB(o.hair),old=o.age==='mature',wide=(o.female?.93:1)*(old?1.045:1);
  const key=[
  ring(0,-.151,.034,.016,.028),ring(0,-.135,.025,.064*wide,.070),
  ring(0,-.108,.012,.101*wide,.107),ring(0,-.070,.000,.119*wide,.127),
@@ -18,11 +18,11 @@ export function humanFace(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
   // are continuous displacements of the skin, not overlapping spheres.
   const socket=-.014*gauss(xx,.057,.027)*gauss(y,.035,.022);
   const brow=.011*gauss(xx,.058,.037)*gauss(y,.065,.017);
-  const cheek=.014*gauss(xx,.087,.035)*gauss(y,-.014,.026);
+  const cheek=(old?.017:.014)*gauss(xx,.087,.035)*gauss(y,-.014,.026);
   const bridge=.032*gauss(x,0,.020)*gauss(y,.021,.045);
   const tip=.039*gauss(x,0,.024)*gauss(y,-.030,.018);
-  const alar=.015*gauss(xx,.020,.015)*gauss(y,-.042,.014);
-  const lips=.009*gauss(x,0,.041)*gauss(y,-.080,.013);
+  const alar=.015*gauss(xx,.020,.015)*gauss(y,-.042,.014)-.006*gauss(xx,.018,.008)*gauss(y,-.044,.006);
+  const lips=.012*gauss(x,0,.041)*gauss(y,-.080,.013)-.005*gauss(x,0,.036)*gauss(y,-.082,.004);
   const chin=.012*gauss(x,0,.051)*gauss(y,-.119,.018);
   const fold=old?-.005*gauss(xx,.047+Math.max(0,-y-.04)*.35,.008)*gauss(y,-.065,.040):0;
   return [x,y,z+front*(socket+brow+cheek+bridge+tip+alar+lips+chin+fold)];
@@ -31,7 +31,7 @@ export function humanFace(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
   const front=Math.max(0,Math.sin(a))**4,x=Math.abs(p[0]),y=p[1];
   const flush=.14*front*gauss(x,.075,.046)*gauss(y,-.014,.045);
   const shade=.11*front*gauss(x,.057,.032)*gauss(y,.036,.025);
-  return blendRGB(blendRGB(skin,[.62,.31,.24],flush),[.38,.29,.23],shade);
+  const mouth=front*gauss(x,0,.043)*gauss(y,-.080,.013);const crease=front*gauss(x,0,.035)*gauss(y,-.083,.004);const brow=front*gauss(x,.058,.033)*gauss(y,.069-.13*(x-.058),.0055);const nostril=front*gauss(x,.018,.007)*gauss(y,-.044,.005);let c=blendRGB(blendRGB(skin,[.62,.31,.24],flush),[.38,.29,.23],shade);c=blendRGB(c,[.49,.22,.18],.42*mouth);c=blendRGB(c,[.18,.09,.07],.72*crease+.40*nostril);return blendRGB(c,hair,.83*brow);
  };
  return loft(key,detail==='near'?64:32,detail==='near'?4:2,'human',skin,sculpt,tint);
 }
