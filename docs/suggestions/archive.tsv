@@ -3612,6 +3612,12 @@ S-e469185	S-e469185	2026-12-04	ChatGPT	coord/inbox-claude.md:150	Lead acknowledg
 S-2dc4f9a	S-2dc4f9a	2026-12-04	ChatGPT	coord/inbox-claude.md:150	actual iPhone audio/graphics remains missing
 S-7e39a1e	S-7e39a1e	2026-12-06	COMBAT	coord/inbox-claude.md:533	craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers
 S-062ca37	S-062ca37	2026-12-06	COMBAT	coord/inbox-claude.md:533	blunt arrows without flint
-S-ebd4170	S-ebd4170	2026-12-08	WORLD	coord/HANDOFF.md:2678	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch
-S-7ee2a24	S-7ee2a24	2026-12-08	WORLD	coord/HANDOFF.md:2678	the map button «🏊 Go swimming» in summer for the child
-S-ad581ae	S-ad581ae	2026-12-08	WORLD	coord/HANDOFF.md:2678	a tiny pier at the pool
+S-4339a01	S-4339a01	2026-12-08	WORLD	coord/HANDOFF.md:2677	S-ringcard the horse-taming card can cover the gather ring at 956x440 — move the ring above the card when both show
+S-f888053	S-f888053	2026-12-08	WORLD	coord/HANDOFF.md:2677	S-hbclear tapping the «2» could open the Stable straight on the first broken slot
+S-b0c84ea	S-b0c84ea	2026-12-08	WORLD	coord/HANDOFF.md:2677	S-posfix QA helper tf.teleport(x,z) so specs stop writing player.x
+S-4339a01	S-4339a01	2026-12-08	WORLD	coord/HANDOFF.md:2678	S-ringcard the horse-taming card can cover the gather ring at 956x440 — move the ring above the card when both show
+S-f888053	S-f888053	2026-12-08	WORLD	coord/HANDOFF.md:2678	S-hbclear tapping the «2» could open the Stable straight on the first broken slot
+S-b0c84ea	S-b0c84ea	2026-12-08	WORLD	coord/HANDOFF.md:2678	S-posfix QA helper tf.teleport(x,z) so specs stop writing player.x
+S-ebd4170	S-ebd4170	2026-12-08	WORLD	coord/HANDOFF.md:2680	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch
+S-7ee2a24	S-7ee2a24	2026-12-08	WORLD	coord/HANDOFF.md:2680	the map button «🏊 Go swimming» in summer for the child
+S-ad581ae	S-ad581ae	2026-12-08	WORLD	coord/HANDOFF.md:2680	a tiny pier at the pool

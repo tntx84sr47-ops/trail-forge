@@ -47,3 +47,33 @@ test('gather ring: grey with 🔧 while the axe is broken @956x440', async () =>
   expect(await stroke()).toBe(gold);
   await browser.close();
 });
+
+/* S-b68972b: the same grey ring + 🔧 for a broken pick on stone and a broken sickle on fibre (not only the axe on a tree). */
+test('gather ring: broken pick on stone, broken sickle on fibre @956x440', async () => {
+  test.setTimeout(150_000);
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => document.querySelectorAll('.q1-scene').forEach((e) => e.remove()), 150);
+    (window as any).__tf.state.familyMode = false;
+  });
+  for (const [kind, tool] of [['stone', 'pick'], ['fiber', 'sickle']] as const) {
+    const ok = await page.evaluate(([kind, tool]) => {
+      const s = (window as any).__tf.state;
+      const p = s.player.position;
+      const n = s.resources.filter((r: any) => r.kind === kind && r.hp > 0).sort((a: any, b: any) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+      if (!n || !s.hotbar.includes(tool)) return false;
+      p.x = n.x + 1.2; p.z = n.z; p.y = (window as any).__tf.game.heightAt(p.x, p.z) + 0.1;
+      s.hotbarIndex = s.hotbar.indexOf(tool);
+      for (const r of s.inventory) if (r.id === tool && r.uid) r.dur = 0;
+      s.toolDurability[tool] = 0;
+      return true;
+    }, [kind, tool]);
+    expect(ok, `${kind} node and ${tool} on the hotbar`).toBe(true);
+    await expect(page.locator('#worldPrompt .wp-ring.wp-broken')).toHaveCount(1, { timeout: 10_000 });
+    await expect(page.locator('#worldPrompt .wp-ico')).toHaveText('🔧');
+    await expect(page.locator('#gatherBar .gather-card b')).toContainText('broken');
+    await page.screenshot({ path: `docs/shots/world-s68972b-ring-${tool}-956x440.png` });
+  }
+  await browser.close();
+});
