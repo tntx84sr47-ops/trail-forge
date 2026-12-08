@@ -117,6 +117,7 @@ import { addPhoto, listPhotos, PHOTO_FRAMES, PHOTO_STICKERS } from '../save/phot
 import { crossbowLive, offeredHere } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only); K15 lists
 import { markCalming } from '../combat/aim-calm'; // ==== COMBAT ==== S-833d825 amber reticle over a calming creature
 import { resetCombatHints } from '../combat/hint-reset'; // ==== COMBAT ==== S-bec0ae1 parent reset of one-time hints
+import { drawMinimapHorse } from './minimap-horse.ts'; // ==== WORLD ==== W54 S-6ac8d5e
 
 declare const __TF_BUILD_SHA__: string;
 declare const __TF_VERSION__: string;
@@ -3665,6 +3666,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       ctx.arc(m.x, m.y, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
+    drawMinimapHorse(ctx, g, w, range); // ==== WORLD ==== W54 S-6ac8d5e: the tamed horse on the edge when out of range
 
     // Adam
     const ad = g.state.companion;

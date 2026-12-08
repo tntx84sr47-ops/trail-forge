@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3510** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2699** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2492 · claimed 7 · done 163 · rejected 10 · dup 2
+- **3513** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2702** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 28
+- next (P0) 1 · open 2495 · claimed 6 · done 164 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-08 16:11 | WORLD: claim S-6ac8d5e (W54 minimap horse) (#752) |
 | COMBAT | 2026-12-08 16:10 | COMBAT S-1536c54: the bright reload arc for the crossbow (Hardcore) (#748) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 16:15 | LIVEOPS S-679472b: ask a family member to bring an item (#750) |
+| LIVEOPS | 2026-12-08 16:19 | LIVEOPS: claim S-b4f15e6 (red slash on broken icons) (#753) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -42,7 +42,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b4f15e6 | P0 | 8 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back |
 | S-02d72e3 | P0 | 7 | COMBAT | claimed (COMBAT) | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
 | S-c194c36 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same per-hit stars for big mobs when dizzy |
-| S-6ac8d5e | P0 | 6 | WORLD | claimed (claude3) | 3 | 2026-12-07 | a horse icon on the minimap when it is out of sight |
 | S-ed05fea | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a tiny legend chip «white edge = moves soon» in the first fight |
 
 ## P1 by lane
@@ -175,8 +174,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 42 | 156 | 1017 |
-| WORLD | 0 | 14 | 256 |
+| LEAD | 42 | 154 | 1020 |
+| WORLD | 0 | 16 | 256 |
 | COMBAT | 2 | 13 | 209 |
 | ITEMS | 13 | 33 | 277 |
 | ART | 1 | 9 | 114 |

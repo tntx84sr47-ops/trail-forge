@@ -281,6 +281,7 @@ S-13a1ddc	-	6	work	COMBAT	done	COMBAT	3	2026-12-08	2026-12-08	COMBAT	count the h
 S-16fb601	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a parent setting for the child's starting purse		player family recent		coord/HANDOFF.md:2619
 S-17dc31a	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	mark wished-for goods in the bag and in the craft list ("Озёрная платит 21") so a child sees what to make		player family recent		coord/HANDOFF.md:2504
 S-1a0e4c3	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true		player family recent		coord/HANDOFF.md:2437
+S-1f9d48d	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	tap the 🐴 edge mark = Call my horse (when in call range)		player phone recent		coord/HANDOFF.md:2661
 S-2057214	ASK	6	owner-ask	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration		player owner recent		coord/HANDOFF.md:2473
 S-239c630	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
 S-24ee2fc	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the hint names the nearest own campfire distance		player ux recent		coord/HANDOFF.md:2497
@@ -322,6 +323,7 @@ S-a98038a	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	show the fer
 S-a98c54e	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
 S-b43970c	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a small splash/sparkle fx where the pile lands so kids notice		player family recent		coord/HANDOFF.md:2590
 S-b538deb	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	toddler: show only the item icon big, no text		player family recent		coord/HANDOFF.md:2659
+S-b65212b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far	f48a3c9 S-f1ed640: child map horse button — call it near, walk to it far; horse drawn on	player family recent		coord/HANDOFF.md:2661
 S-b9b3b18	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Jacqueline says it aloud when she is the one who netted it		player x3 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558 coord/HANDOFF.md:2559
 S-bc4f4a0	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	show the same line in the skills panel next to Marksman before it is learned		player x3 recent		coord/HANDOFF.md:2622 coord/HANDOFF.md:2625 coord/HANDOFF.md:2626
 S-bd42ad8	P2	6	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT/Grok: one shared 'left rail' layout owner (vitals, coins, dock, chat peek) so no chip needs its own pixel constants		player owner recent		coord/HANDOFF.md:2502
@@ -398,7 +400,7 @@ S-65b0b0e	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	the kid can row a s
 S-6934793	P2	6	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK: pushes/s line in the perf overlay from __tfB1.sep		player phone recent		coord/HANDOFF.md:2296
 S-6a08974	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a short haptic tick on own melee hit where the phone allows (a11y.vibrate already exists)		player phone recent		coord/HANDOFF.md:2302
 S-6a76672	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	bring earthworks Q1–Q5 answers to WORLD as soon as Viktor replies		player owner recent		coord/HANDOFF.md:2423
-S-6ac8d5e	P0	6	work	WORLD	claimed	claude3	3	2026-12-07	2026-12-07	LEAD	a horse icon on the minimap when it is out of sight		player x3 recent	W54 claude3 elegant-bell: 🐴 on the minimap edge pointing at the tamed horse when it is out of range	coord/HANDOFF.md:2412 coord/HANDOFF.md:2414 coord/HANDOFF.md:2415
+S-6ac8d5e	-	6	work	WORLD	done	claude3	3	2026-12-07	2026-12-07	LEAD	a horse icon on the minimap when it is out of sight		player x3 recent	W54 claude3 elegant-bell: 🐴 on the minimap edge (with an arrow) toward the tamed horse beyond the 180 m range	coord/HANDOFF.md:2412 coord/HANDOFF.md:2414 coord/HANDOFF.md:2415
 S-7480bb9	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	separation stats in the perf HUD (pushes per second) to spot crowding		player phone recent		coord/HANDOFF.md:2229
 S-74e7505	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	per-member loot ownership for a few seconds (the one who chopped gets first pick, then anyone) — fair for kids		player family recent		coord/HANDOFF.md:2194
 S-75c98f4	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	ITEMS: real loadout slots + auto-best + quick-swap (owner directive written into QUEUE-ITEMS-2026-12-07 'TOOL / WEAPON LOADOUT', top priority)		player owner recent		coord/HANDOFF.md:2258
@@ -487,8 +489,8 @@ S-6a87c2a	P2	6	work	LEAD	open		3	2026-12-06	2026-12-06	COMBAT	a real head bone t
 S-70b6684	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	a "put all that fits" button for touch too		player phone recent		coord/HANDOFF.md:2145
 S-77bde18	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	keep the Exchange / Haul chips off the craft sheet (they overlap it at 956x440 — Grok)		player phone recent		coord/HANDOFF.md:2046
 S-7a91b78	-	6	work	WORLD	done		1	2026-12-06	2026-12-06	WORLD	'falling tree' warning ring for the toddler profile		player family recent	W33: shared/world/fall-warn.ts + client/src/physics/fall-warn-render.ts, kids see where a tree falls	coord/HANDOFF.md:2086
-S-7ef45cf	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	audit other popups (toasts with buttons, banners) over the orbs at 956x440		player phone recent		coord/HANDOFF.md:2164
-S-839e9cb	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	phone cold start must be measured on the iPhone (wasm-compat 3.1 MB)		player phone recent		coord/HANDOFF.md:2045
+S-7ef45cf	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	audit other popups (toasts with buttons, banners) over the orbs at 956x440		player phone recent		coord/HANDOFF.md:2164
+S-839e9cb	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	phone cold start must be measured on the iPhone (wasm-compat 3.1 MB)		player phone recent		coord/HANDOFF.md:2045
 S-860a2dd	P3	6	work	COMBAT	open		1	2026-12-06	2026-12-06	Lead	a one-time hint card 'Click to capture the mouse, Esc to release' on first PC launch		player ux recent		coord/HANDOFF.md:2040
 S-88e9049	P3	6	work	Grok	open		1	2026-12-06	2026-12-06	ITEMS	Grok: apply the panels.css line (craft tabs on phone)		player phone recent		coord/HANDOFF.md:2088
 S-8ae6cbd	ASK	6	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	WORLD	Lead: should the lasso on a horse become +trust instead of an instant tame (owner's "humane, non-combat" rule)?		player owner recent		coord/HANDOFF.md:2153
@@ -915,6 +917,7 @@ S-ece69cf	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: bellows + gl
 S-ef41264	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LEAD	cloud/backup export per slot (the Q9 daily copy idea for solo worlds)		player recent		coord/HANDOFF.md:2433
 S-f1cafdd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	- one table in data/, shown on the upgrade button		player recent		coord/HANDOFF.md:2441
 S-f1dc345	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	same guard for v2 worlds once their villages fast-forward		player recent		coord/HANDOFF.md:2503
+S-f25db6f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the same edge mark for Adam when he wanders off		player recent		coord/HANDOFF.md:2661
 S-f4c33af	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	guard caravans keep trading over 20 days		player recent		coord/HANDOFF.md:2503
 S-f4d23e8	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	show the best village for an item on the map (where its wish pays most)		player recent		coord/HANDOFF.md:2504
 S-f7c5a8f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	"Duplicate" (Q9 daily copy) as a safer alternative to Delete when replacing		player recent		coord/HANDOFF.md:2431
