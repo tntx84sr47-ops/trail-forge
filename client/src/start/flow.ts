@@ -133,6 +133,7 @@ function deleteRemote(profile: DeviceProfile, store: StorageLike, code: string, 
       url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),
       identity: () => identityOf(profile),
       storage: store,
+      resume: false, // ==== LIVEOPS ==== S-017ac69: a delete connection must not enter the last room (the delete answer for another world was ignored → 15 s «no connection»)
     });
     let done = false;
     const end = (r: string) => {
@@ -173,7 +174,7 @@ const ERRORS: Record<string, () => string> = {
   host_only: () => L('Удалить мир может только его владелец', 'Only the world owner can delete it'),
   pin_wrong: () => L('Неверный PIN владельца', 'Wrong owner PIN'),
   join_slow: () => L('Подождите секунду и попробуйте снова', 'Wait a second and try again'),
-  world_cap: () => L(`У вас уже ${MAX_WORLDS} миров на сервере. Удалите один в «Мои миры» на телефоне, где он создан`, `You already host ${MAX_WORLDS} worlds on the server. Delete one in My worlds on the phone that made it`), // ==== LIVEOPS ==== S-225f37e
+  world_cap: () => L(`У вас уже ${MAX_WORLDS} миров на сервере — они снова в «Мои миры». Нажмите «Начать» ещё раз и выберите, какой заменить`, `You already host ${MAX_WORLDS} worlds — they are back in My worlds. Tap Start again to choose one to replace`), // ==== LIVEOPS ==== S-225f37e, S-017ac69
   timeout: () => L('Нет связи с сервером. Можно играть без интернета', 'No connection to the server. You can play offline'),
   unreachable: () => L('Нет связи с сервером. Можно играть без интернета', 'No connection to the server. You can play offline'),
 };

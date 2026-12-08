@@ -1,12 +1,12 @@
 /**
- * WORLD W23 — the child's map of a v1 (family) world. v1 has no authored world model, so the base is drawn from the
+ * WORLD W23 — the map of a v1 (family) world: the child's since W23, the adult host's since W31. v1 has no authored world model, so the base is drawn from the
  * terrain itself: shaded ground sampled from the game's heightAt (earthworks included), the lake (water level inside
  * the lake disc), every village with its name and the camp. Drawn once per world / size / language into the panel's
  * offscreen canvas; map-v2.ts blits it and adds the live marks (you, the walk route and its flag).
  */
 import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
-import { frameView, type MapView } from '@shared/world/map-walk.ts';
+import { frameView, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 
 /** The view of a v1 world: villages, camp and the lake with a margin (the whole ±800 play square is mostly empty). */
 export function kidV1View(g: Game): MapView {
@@ -103,4 +103,31 @@ export function drawKidV1Base(
   ctx.font = `${fs + 4}px system-ui`;
   ctx.fillText('⛺', X(st.camp.x), Z(st.camp.z));
   label(campLabel, X(st.camp.x), Z(st.camp.z) + fs + 1);
+}
+
+/**
+ * W34 (S-f7f82dc): the screen boxes of the camp and village icons + names drawn by drawKidV1Base (same metrics), so
+ * the live "You" label can keep off them.
+ */
+export function kidV1LabelBoxes(
+  g: Game,
+  view: MapView,
+  side: number,
+  villageName: (id: string) => string,
+  campLabel: string,
+): MapBox[] {
+  const st = g.state;
+  const k = side / (2 * view.half);
+  const X = (x: number) => (x - view.cx + view.half) * k;
+  const Z = (z: number) => (z - view.cz + view.half) * k;
+  const fs = Math.max(11, Math.round(side / 34));
+  const out: MapBox[] = [];
+  const add = (x: number, y: number, iconPx: number, text: string, dy: number) => {
+    out.push({ x0: x - iconPx / 2, y0: y - iconPx / 2, x1: x + iconPx / 2, y1: y + iconPx / 2 });
+    const w = text.length * fs * 0.62 + 6; // bold system-ui ≈ 0.6 em a letter, + the stroke
+    out.push({ x0: x - w / 2, y0: y + dy - fs / 2 - 2, x1: x + w / 2, y1: y + dy + fs / 2 + 2 });
+  };
+  for (const v of st.villages) add(X(v.center.x), Z(v.center.z), fs + 6, villageName(v.id), fs + 2);
+  add(X(st.camp.x), Z(st.camp.z), fs + 4, campLabel, fs + 1);
+  return out;
 }

@@ -1,6 +1,7 @@
 /** Items lying on the ground after a gather hit (state.drops): tossed out of the node, then a bobbing pile to walk over. */
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
+import { markPile, unmarkPile } from '../combat/pile-owner'; // ==== COMBAT ==== S-03cb5b1 another member's boss pile: dimmer + owner tag
 
 const GEO = {
   log: new THREE.CylinderGeometry(0.13, 0.13, 0.75, 8).rotateZ(Math.PI / 2),
@@ -61,6 +62,7 @@ export class DropRender {
         this.scene.add(v);
         this.views.set(d.id, v);
       }
+      markPile(v, d, state); // ==== COMBAT ==== S-03cb5b1
       const pd = d as typeof d & { vx?: number; rest?: boolean };
       if (pd.vx !== undefined) {
         // ITEMS I-B1: physical drop — the shared sim (server-authoritative) owns the position; ease toward it between snapshots
@@ -79,6 +81,7 @@ export class DropRender {
     }
     for (const [id, v] of this.views)
       if (!live.has(id)) {
+        unmarkPile(v); // ==== COMBAT ==== S-03cb5b1
         this.scene.remove(v);
         this.views.delete(id);
       }

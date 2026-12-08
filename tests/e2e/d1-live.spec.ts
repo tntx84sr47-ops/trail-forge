@@ -1,8 +1,10 @@
 /* D1 — Multiplayer Live: two phones against the Cloudflare worker (wrangler dev locally and in CI).
-   TF_SERVER=ws://127.0.0.1:8787/tf-ws npx playwright test tests/e2e/d1-live.spec.ts --workers=1 */
+   TF_SERVER=ws://127.0.0.1:8787/tf-ws npx playwright test tests/e2e/d1-live.spec.ts --workers=1
+   Needs a server on :8791 by default: wrangler dev, or `PORT=8791 TF_TEST=1 node server/dist/tf2.mjs` (npm run build:server). */
 import { test, expect } from '@playwright/test';
 import { chromium } from '@playwright/test';
 import { launch, tap, centerOf, SWIFT, APP } from './helpers/touch';
+import { fingerWalk } from './helpers/finger-walk'; // ==== LIVEOPS ==== online walking needs a real finger
 
 const SERVER = process.env.TF_SERVER ?? 'ws://127.0.0.1:8791/tf-ws';
 const HTTP = SERVER.replace(/^ws/, 'http').replace(/\/tf-ws$/, '');
@@ -87,13 +89,11 @@ test('D1: create room, join by link, see movement, claim Jacqueline, reconnect a
   const deadline = Date.now() + 90_000;
   let moved = 0;
   while (moved < 1.5) {
-    await tf(B.page, `(tf.command({ type: 'look', yaw: 0.6, pitch: 0 }), tf.command({ type: 'move', x: 0, z: 1 }))`);
-    await B.page.waitForTimeout(400);
+    await fingerWalk(B.page, B.cdp, null, 0, 1500); // a real finger on the stick (a scripted 'move' is overwritten online)
     const r = await tf(A.page, `(tf.remotePlayers().find(q => q.id === '${bId}') || null)`);
     if (r) moved = Math.hypot(r.x - p0.x, r.z - p0.z);
     expect(Date.now()).toBeLessThan(deadline);
   }
-  await tf(B.page, `tf.command({ type: 'move', x: 0, z: 0 })`);
 
   // B takes the Jacqueline role with a finger tap in the Together panel
   await openTogether(B);

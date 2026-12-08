@@ -120,3 +120,31 @@ describe('earthworks over the room wire', () => {
     expect(stoneOf('ann')).toBeLessThanOrEqual(annStone0);
   });
 });
+
+describe('S-98642e5: only the world\'s grown-ups may send earthwork in a room', () => {
+  it('a child, a toddler or a guest is refused before the bill runs (calm toast, ground unchanged); a grown-up member is not', () => {
+    const r = new RoomSim({ seed: 11, worldV: 2 });
+    r.join('ann', { profile: 'adult', char: 'hero' });
+    r.join('kid', { profile: 'child', char: 'jacqueline' });
+    r.join('tot', { profile: 'child', char: 'hero', kind: 'toddler' });
+    r.join('gus', { profile: 'adult', char: 'hero', kind: 'guest' });
+    r.advance(0.25);
+    r.takeEvents();
+    const p: Footprint = { x: 0, z: 0, yaw: 0, length: 10, width: 6, startY: 10, grade: 0, crossfall: 0 };
+    const cmd = { type: 'earthwork', p, hash: 'x', txId: 'deny-1' } as never;
+    for (const id of ['kid', 'tot', 'gus', 'stranger']) {
+      expect(r.command(id, cmd), id).toEqual({ ok: false, reason: 'denied' });
+    }
+    const ev = r.takeEvents();
+    for (const id of ['kid', 'tot', 'gus']) expect(ev.byPlayer[id]?.some((e) => (e as { key?: string }).key === 'toast.earth_family_only'), id).toBe(true);
+    expect(r.game.state.terrainDelta?.rev ?? 0).toBe(0);
+    // S-fa99062: restoring the ground is reshaping it too — the same members are refused
+    for (const id of ['kid', 'tot', 'gus', 'stranger']) expect(r.command(id, { type: 'earthRestore', x: 0, z: 0 } as never), id).toEqual({ ok: false, reason: 'denied' });
+    expect(r.command('ann', { type: 'earthRestore', x: 0, z: 0 } as never)).not.toEqual({ ok: false, reason: 'denied' });
+    // ann is the world's grown-up: her command reaches the game (refused there only by the bill / quote, never 'denied')
+    expect(r.command('ann', cmd)).not.toEqual({ ok: false, reason: 'denied' });
+    // a guest who later rejoins as a family grown-up is allowed again (the flag follows the latest hello)
+    r.join('gus', { profile: 'adult', char: 'hero' });
+    expect(r.command('gus', cmd)).not.toEqual({ ok: false, reason: 'denied' });
+  });
+});

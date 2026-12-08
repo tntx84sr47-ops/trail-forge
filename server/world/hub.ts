@@ -8,9 +8,10 @@ import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
-import { worldCapError } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap
+import { worldCapError, hostedList } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
 import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
 import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
+import { childRefusalNotice } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028
 import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
@@ -116,6 +117,10 @@ export class Hub {
   private rooms: Record<string, Room> = {};
   private sims = new Map<string, RoomSim>();
   private conns = new Set<Conn>();
+  private refusals = new Map<string, number>(); // ==== LIVEOPS ==== S-279a028 (room:child) → last notice time
+  private probeEvery = 0; private frameNo = 0; // ==== LIVEOPS ==== S-2388d1c K2 desync probe (0 = off; never on the Cloudflare hub)
+  /** ==== LIVEOPS ==== S-2388d1c: dev / test hubs only — after every `n`th frame each viewer also gets `{t:'probe', tick, hash, cmds}`. */
+  setProbe(n: number) { this.probeEvery = Math.max(0, n | 0); }
   private dirty = new Set<string>();
   private metaDirty = false;
   private lastPump = 0;
@@ -323,6 +328,7 @@ export class Hub {
     const r = this.rooms[code];
     const p = this.players[c.pid!]!;
     if (!r) return this.send(c, { t: 'error', k: 'no_room' });
+    { const n = childRefusalNotice(r, p, this.now(), this.refusals); if (n) for (const o of this.conns) if (o.room === r.code && o.pid !== p.id && this.players[o.pid!]?.profile === 'adult') this.send(o, n); } // ==== LIVEOPS ==== S-279a028 tell the adults
     if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
     if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
     if (p.room && p.room !== code) this.leave(c, p);
@@ -391,7 +397,7 @@ export class Hub {
       c.pid = p.id;
       this.metaDirty = true;
       for (const o of this.conns) if (o !== c && o.pid === p.id) try { o.sock.close(4000, 'replaced'); } catch { /* closed */ }
-      this.send(c, { t: 'welcome', token: p.token, playerId: p.id, protocol: PROTOCOL });
+      this.send(c, { t: 'welcome', token: p.token, playerId: p.id, protocol: PROTOCOL, hosted: hostedList(this.rooms, p.id, roomSeed) }); // ==== LIVEOPS ==== S-017ac69: the worlds this player hosts
       if (p.room && this.rooms[p.room] && m.resume !== false) await this.enter(c, p.room); // ==== LIVEOPS ==== S-225f37e: a create/join connection does not land in the last room first
       return;
     }
@@ -578,6 +584,7 @@ export class Hub {
     const doFrame = t - this.lastFrame >= FRAME_MS;
     const doPose = t - this.lastPose >= POSE_MS;
     if (doFrame) this.lastFrame = t;
+    if (doFrame) this.frameNo++; // ==== LIVEOPS ==== S-2388d1c
     if (doPose) this.lastPose = t;
     this.vitals.begin(); // ==== LIVEOPS ==== S-06d3063
     for (const [code, sim] of this.sims) {
@@ -593,6 +600,7 @@ export class Hub {
         for (const c of this.roomConns(code)) {
           const w = sim.frame(c.pid!);
           if (w) this.send(c, { t: 'frame', ...w });
+          if (w && this.probeEvery && this.frameNo % this.probeEvery === 0) this.send(c, { t: 'probe', ...sim.probe(c.pid!) }); // ==== LIVEOPS ==== S-2388d1c
         }
       }
       if (doPose) {

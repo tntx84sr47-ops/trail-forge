@@ -71,3 +71,37 @@ describe('W23 v1 child map view', () => {
     expect(frameView([]).half).toBe(800);
   });
 });
+
+describe('W28 (S-806503e) the horse carries the child along the same route', () => {
+  it('a mounted child rides the routed walk (v1, across the lake: round it, never through deep water) and stays mounted', async () => {
+    const { createHeightContext } = await import('../shared/terrain.ts');
+    const g = createGame({ seed: 7, mapId: 'moontrail' });
+    for (let i = 0; i < 5; i++) g.tick(0.1);
+    const s = g.state as any;
+    const c = createHeightContext(7, 'moontrail', 1);
+    const a = Math.atan2(c.camp.x - c.lake.x, c.camp.z - c.lake.z);
+    const from = { x: c.lake.x + Math.sin(a) * (c.lakeRadius + 12), z: c.lake.z + Math.cos(a) * (c.lakeRadius + 12) };
+    const to = { x: c.lake.x - Math.sin(a) * (c.lakeRadius + 12), z: c.lake.z - Math.cos(a) * (c.lakeRadius + 12) };
+    const p = s.player.position;
+    p.x = from.x;
+    p.z = from.z;
+    p.y = g.heightAt(p.x, p.z);
+    const h = s.horses[0];
+    Object.assign(h, { tamed: true, owner: s.activeId, summoned: true, x: p.x + 1, z: p.z });
+    g.command({ type: 'setChildMode', on: true });
+    g.command({ type: 'mount' });
+    expect(s.player.mounted).toBe(true);
+    g.command({ type: 'walkTo', x: to.x, z: to.z });
+    expect(s.walkTarget).not.toBeNull();
+    let deep = 0;
+    let ticks = 0;
+    while (s.walkTarget && ticks < 2400) {
+      g.tick(0.1);
+      ticks++;
+      if (Math.hypot(p.x - c.lake.x, p.z - c.lake.z) < c.lakeRadius && c.waterLevel - g.heightAt(p.x, p.z) > 0.5) deep++;
+    }
+    expect(deep).toBe(0);
+    expect(Math.hypot(p.x - to.x, p.z - to.z)).toBeLessThan(6);
+    expect(s.player.mounted).toBe(true);
+  }, 60_000);
+});

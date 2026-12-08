@@ -6,6 +6,7 @@
  * posts from the dry shore out to the mooring point, built once.
  * W23 (draw-call budget): a boat's hull, floor and thwart are baked into one mesh (oars stay separate: they move), and
  * all piers are baked into one mesh — a ferry and its two piers went from 9 draw calls to 4.
+ * W23b (elegant-bell's W25 draft): every oar of every boat is one InstancedMesh — n boats + piers = n + 2 calls.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -38,7 +39,43 @@ export class BoatView {
   private oar = new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6);
   private wood = new THREE.MeshStandardMaterial({ color: 0x7a4e2c, roughness: 0.9 });
   private plank = new THREE.MeshStandardMaterial({ color: 0xa8784a, roughness: 0.95 });
-  private items = new Map<string, { g: THREE.Group; oars: THREE.Mesh[] }>();
+  private items = new Map<string, { g: THREE.Group; oars: THREE.Object3D[] }>();
+  /** W23b (from elegant-bell's W25 draft): every oar of every boat is one instance of ONE InstancedMesh. */
+  private oarCap = 8;
+  private oarMesh = this.makeOars(8);
+  private m = new THREE.Matrix4();
+
+  private makeOars(cap: number): THREE.InstancedMesh {
+    const im = new THREE.InstancedMesh(this.oar, this.plank, cap);
+    im.name = 'boat-oars';
+    im.count = 0;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.group.add(im);
+    return im;
+  }
+
+  /** Oar instance i = boat transform × oar socket transform (both local to this.group). */
+  private writeOars(): void {
+    const need = this.items.size * 2;
+    if (need > this.oarCap) {
+      while (this.oarCap < need) this.oarCap *= 2;
+      this.group.remove(this.oarMesh);
+      this.oarMesh.dispose();
+      this.oarMesh = this.makeOars(this.oarCap);
+    }
+    let i = 0;
+    for (const it of this.items.values()) {
+      it.g.updateMatrix();
+      for (const o of it.oars) {
+        o.updateMatrix();
+        this.m.multiplyMatrices(it.g.matrix, o.matrix);
+        this.oarMesh.setMatrixAt(i++, this.m);
+      }
+    }
+    this.oarMesh.count = i;
+    this.oarMesh.instanceMatrix.needsUpdate = true;
+    if (i) this.oarMesh.computeBoundingSphere();
+  }
   private t = 0;
   private piersBuilt = false;
 
@@ -76,8 +113,9 @@ export class BoatView {
     this.stats.piers = pp?.length ?? 0;
   }
 
-  private make(): { g: THREE.Group; oars: THREE.Mesh[] } {
+  private make(id: string): { g: THREE.Group; oars: THREE.Object3D[] } {
     const g = new THREE.Group();
+    g.name = `boat-${id}`;
     const body = new THREE.Group();
     const hull = new THREE.Mesh(this.hull, this.wood);
     const floor = new THREE.Mesh(this.floor, this.plank);
@@ -87,9 +125,10 @@ export class BoatView {
     body.add(hull, floor, th);
     g.add(body);
     mergeStaticProp(body); // W23: hull + floor + thwart in one draw call (own geometry per boat)
-    const oars: THREE.Mesh[] = [];
+    // the oars are sockets only (their transform); the one instanced oar mesh draws them
+    const oars: THREE.Object3D[] = [];
     for (const side of [-1, 1]) {
-      const o = new THREE.Mesh(this.oar, this.plank);
+      const o = new THREE.Object3D();
       o.position.set(side * (W / 2 + 0.35), 0.25, 0.2);
       o.rotation.z = side * 1.25;
       g.add(o);
@@ -106,7 +145,7 @@ export class BoatView {
       seen.add(b.id);
       let it = this.items.get(b.id);
       if (!it) {
-        it = this.make();
+        it = this.make(b.id);
         if (b.owner.startsWith('village:')) it.g.scale.set(1.8, 1.3, 1.8);
         this.items.set(b.id, it);
       }
@@ -130,5 +169,6 @@ export class BoatView {
       this.items.delete(id);
     }
     this.stats.boats = this.items.size;
+    this.writeOars();
   }
 }

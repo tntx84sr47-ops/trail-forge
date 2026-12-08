@@ -1,0 +1,117 @@
+/**
+ * WORLD W41 (S-fbf81c2): kids «race the log» (shared/world/log-race.ts). A bright flag on the bank downstream of a
+ * floating log, and a calm chip: "Race the log to the flag! 24 m". Reaching it first → "You beat the log!"; the log
+ * first → "The log got there first — try again!". Child / toddler profiles only (the caller decides). Text, no sound.
+ */
+import * as THREE from 'three';
+import type { GameState } from '../../../shared/types.ts';
+import { createHeightContext, type HeightContext } from '../../../shared/terrain.ts';
+import { LogRacer, type LogRaceView } from '../../../shared/world/log-race.ts';
+import { bridgeDeckAt, riverFlow, waterAt } from '../../../shared/world/water.ts';
+import { getLocale } from '../i18n';
+
+let w2cache: { key: string; ctx: HeightContext } | null = null;
+
+export class LogRaceRender {
+  readonly racer = new LogRacer();
+  private readonly flag = new THREE.Group();
+  private readonly cloth: THREE.Mesh;
+  private readonly chip: HTMLDivElement;
+  private t = 0;
+  private last: LogRaceView = { phase: 'none' };
+  private readonly heightAt: (x: number, z: number) => number;
+
+  constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
+    this.heightAt = heightAt;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.6, 8), new THREE.MeshLambertMaterial({ color: 0x8a5a2b }));
+    pole.position.y = 1.3;
+    const shape = new THREE.BufferGeometry();
+    shape.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 2.55, 0, 0, 1.75, 0, 1.1, 2.15, 0]), 3));
+    shape.computeVertexNormals();
+    this.cloth = new THREE.Mesh(shape, new THREE.MeshBasicMaterial({ color: 0xffd21f, side: THREE.DoubleSide }));
+    this.flag.add(pole, this.cloth);
+    this.flag.name = 'log-race-flag';
+    this.flag.visible = false;
+    scene.add(this.flag);
+    this.chip = document.createElement('div');
+    this.chip.id = 'tf-log-race';
+    this.chip.hidden = true;
+    Object.assign(this.chip.style, {
+      position: 'fixed',
+      left: '50%',
+      top: '34%',
+      transform: 'translateX(-50%)',
+      zIndex: '29',
+      pointerEvents: 'none',
+      padding: '8px 16px',
+      borderRadius: '14px',
+      background: 'rgba(32,110,170,.9)',
+      border: '3px solid #e3f4ff',
+      color: '#fff',
+      font: '800 18px system-ui',
+      textShadow: '0 1px 2px rgba(0,0,0,.45)',
+      boxShadow: '0 3px 10px rgba(0,0,0,.35)',
+      whiteSpace: 'nowrap',
+    } satisfies Partial<CSSStyleDeclaration>);
+    document.body.append(this.chip);
+  }
+
+  /** QA / e2e: a mid-river spot (away from the lake and bridges, deep enough for a log to float), or null in v1. */
+  qaRiverSpot(state: GameState): { x: number; z: number; y: number; ux: number; uz: number; half: number } | null {
+    if (state.worldV !== 2) return null;
+    const c = createHeightContext(state.seed, state.mapId, 2);
+    for (const r of c.world2!.rivers) {
+      const sp = r.pts.slice(5, -12).find((p) => Math.hypot(p.x - c.lake.x, p.z - c.lake.z) > c.lakeRadius + 60 && !bridgeDeckAt(c, p.x, p.z) && waterAt(c, p.x, p.z, 1.3).depth > 0.6);
+      if (!sp) continue;
+      const f = riverFlow(r, sp.x, sp.z);
+      return { x: sp.x, z: sp.z, y: sp.surface, ux: f.ux, uz: f.uz, half: r.width / 2 };
+    }
+    return null;
+  }
+
+  /** The current race view (e2e / QA). */
+  get view(): LogRaceView {
+    return this.last;
+  }
+
+  update(state: GameState, dt: number, on: boolean): void {
+    this.t += dt;
+    let w;
+    if (on && state.worldV === 2 && state.logs?.length) {
+      const key = `${state.seed}|${state.mapId}`;
+      if (w2cache?.key !== key) w2cache = { key, ctx: createHeightContext(state.seed, state.mapId, 2) };
+      w = w2cache.ctx.world2;
+    }
+    const me = state.player.position;
+    // a running race needs the model even after the last log is picked up (it ends as 'off')
+    if (!w && on && this.racer.race && w2cache) w = w2cache.ctx.world2;
+    const v = on ? this.racer.update(state.logs, w, me.x, me.z, dt) : { phase: 'none' as const };
+    if (!on) this.racer.race = null;
+    this.last = v;
+    if (v.phase === 'none') {
+      this.flag.visible = false;
+      this.chip.hidden = true;
+      return;
+    }
+    this.flag.visible = true;
+    this.flag.position.set(v.fx, this.heightAt(v.fx, v.fz), v.fz);
+    // the flag flutters a little and turns to the viewer
+    this.flag.rotation.y = Math.atan2(me.x - v.fx, me.z - v.fz) + Math.PI / 2 + 0.25 * Math.sin(this.t * 3);
+    this.cloth.scale.x = 1 + 0.08 * Math.sin(this.t * 7);
+    const ru = getLocale() === 'ru';
+    this.chip.style.background = v.phase === 'won' ? 'rgba(40,150,70,.92)' : v.phase === 'lost' ? 'rgba(120,90,60,.9)' : 'rgba(32,110,170,.9)';
+    this.chip.textContent =
+      v.phase === 'run'
+        ? ru
+          ? `🪵 Обгони бревно до флажка! ${Math.round(v.dist)} м`
+          : `🪵 Race the log to the flag! ${Math.round(v.dist)} m`
+        : v.phase === 'won'
+          ? ru
+            ? '🏁 Ура, бревно позади!'
+            : '🏁 You beat the log!'
+          : ru
+            ? '🪵 Бревно приплыло первым — попробуй ещё!'
+            : '🪵 The log got there first — try again!';
+    this.chip.hidden = false;
+  }
+}

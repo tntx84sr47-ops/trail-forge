@@ -21,9 +21,11 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
-import { mapTapToWorld, mapWalkAllowed, viewTapToWorld, type MapView } from '@shared/world/map-walk.ts';
+import { mapTapToWorld, mapWalkAllowed, placeLabel, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
+import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { walkRoute } from '@shared/world/walk-v2.ts';
-import { drawKidV1Base, kidV1View } from './map-v1-kid';
+import { HORSE_CALL_MAX } from '@shared/travel.ts'; // S-f1ed640
+import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -81,7 +83,7 @@ export interface MapV2 {
 /**
  * WQ4 A7 — "Show on map" from any panel (e.g. the quest log) without holding the map instance:
  *   window.dispatchEvent(new CustomEvent(MAP_SHOW_EVENT, { detail: { x, z, label?, icon? } }))
- * opens the v2 map with that pin (pulsing ring + label) until the map is closed. v1 worlds have no v2 map: ignored.
+ * opens the map with that pin (pulsing ring + label) until the map is closed (v2 map, or the v1 map since S-fef2336).
  */
 export const MAP_SHOW_EVENT = 'tf:map-show';
 export interface MapShowDetail {
@@ -159,6 +161,34 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     font: '700 18px system-ui',
     color: '#4a3418',
   } satisfies Partial<CSSStyleDeclaration>);
+  // W39: zoom 2× round you (both maps). The canvas scales inside a clip box; taps still map through its on-screen rect.
+  const clip = document.createElement('div');
+  clip.id = 'mapV2Clip';
+  Object.assign(clip.style, { overflow: 'hidden', borderRadius: '6px' } satisfies Partial<CSSStyleDeclaration>);
+  clip.append(canvas);
+  let zoom = 1;
+  const zoomBtn = document.createElement('button');
+  zoomBtn.type = 'button';
+  zoomBtn.id = 'mapZoom';
+  zoomBtn.style.cssText = close.style.cssText;
+  zoomBtn.style.right = '56px';
+  zoomBtn.style.width = '58px';
+  zoomBtn.style.whiteSpace = 'nowrap';
+  zoomBtn.style.padding = '0';
+  zoomBtn.style.font = '700 16px system-ui';
+  const syncZoomBtn = () => {
+    zoomBtn.textContent = zoom > 1 ? '🔍−' : '🔍+';
+    zoomBtn.setAttribute('aria-label', zoom > 1 ? L('Уменьшить', 'Zoom out') : L('Приблизить', 'Zoom in'));
+    canvas.dataset.zoom = String(zoom);
+    if (zoom === 1) canvas.style.transform = '';
+  };
+  syncZoomBtn();
+  /** W39: keep the zoom centred on you (called where "You" is drawn, in CSS px of the canvas). */
+  function zoomAt(px: number, py: number): void {
+    if (zoom === 1) return;
+    canvas.style.transformOrigin = `${px.toFixed(1)}px ${py.toFixed(1)}px`;
+    canvas.style.transform = `scale(${zoom})`;
+  }
   // v2 map: "back to the family world" (host only)
   const toV1 = document.createElement('button');
   toV1.type = 'button';
@@ -175,7 +205,34 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     font: '600 13px system-ui',
     color: '#4a3418',
   } satisfies Partial<CSSStyleDeclaration>);
+  // W31 (S-e5464e6): the v1 map (adult host) — "the big world v2" opens the switch card from the map
+  const toV2 = document.createElement('button');
+  toV2.type = 'button';
+  toV2.id = 'mapV1ToV2';
+  toV2.style.cssText = toV1.style.cssText;
+  let cardMode = false;
   // v1: a card that offers the new v2 world (host only); the family world stays as it is
+  const goBtn = document.createElement('button'); // W27: child mode — walk to the quest goal
+  goBtn.type = 'button';
+  goBtn.id = 'mapGoGoal';
+  goBtn.style.display = 'none';
+  Object.assign(goBtn.style, {
+    position: 'absolute',
+    right: '10px',
+    bottom: '10px',
+    minHeight: '48px',
+    padding: '8px 16px',
+    borderRadius: '12px',
+    border: '2px solid #2f6a2a',
+    background: '#5f9c4e',
+    font: '800 16px system-ui',
+    color: '#fff',
+    boxShadow: '0 2px 6px rgba(0,0,0,.35)',
+  } satisfies Partial<CSSStyleDeclaration>);
+  // S-f1ed640: child map — «🐴 Call my horse» within call range (callHorse), «🐴 To my horse» (walk) beyond it
+  const horseBtn = goBtn.cloneNode() as HTMLButtonElement;
+  horseBtn.id = 'mapHorse';
+  Object.assign(horseBtn.style, { right: 'auto', left: '10px', border: '2px solid #6b4423', background: '#9a6a3c' } satisfies Partial<CSSStyleDeclaration>);
   const card = document.createElement('div');
   card.id = 'mapV2Switch';
   Object.assign(card.style, {
@@ -192,7 +249,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const liveopsChip = document.createElement('div');
   liveopsChip.id = 'mapV2Liveops';
   liveopsChip.hidden = true;
-  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, card);
+  frame.append(clip, title, seasonChip, liveopsChip, close, zoomBtn, toV1, toV2, goBtn, horseBtn, card); // W39: canvas inside its zoom clip
   layer.append(frame);
   root.append(layer);
 
@@ -221,7 +278,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let baseKey = '';
 
   function geometry(w: World2Model) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const b = w.bounds;
     const half = Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ);
@@ -475,40 +532,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.restore();
     }
-    if (goal) {
-      const x = X(goal.x);
-      const z = Z(goal.z);
-      ctx.strokeStyle = '#d9a400';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(x, z, 9 + 3 * Math.sin(t * 4), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#b38600';
-      ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
-      ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
-    }
+    if (goal) drawGoal(ctx, goal, X, Z, side, t);
+    syncGoBtn(st, goal); // W27
+    syncHorse(ctx, st, X, Z); // S-f1ed640
     // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
-    canvas.dataset.pin = pin ? `${Math.round(pin.x)},${Math.round(pin.z)}` : '';
-    if (pin) {
-      const x = X(pin.x);
-      const z = Z(pin.z);
-      ctx.strokeStyle = '#c0392b';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(x, z, 11 + 4 * Math.sin(t * 5), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#c0392b';
-      ctx.beginPath();
-      ctx.arc(x, z, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = `700 ${Math.round(side / 38)}px system-ui`;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#f6ecd2';
-      const txt = `${pin.icon ?? '📍'} ${pin.label ?? L('Здесь', 'Here')}`;
-      ctx.strokeText(txt, x, z - 20);
-      ctx.fillStyle = '#7a1f14';
-      ctx.fillText(txt, x, z - 20);
-    }
+    drawFerry(ctx, st, X, Z, side); // W38
+    drawPin(ctx, X, Z, side, t);
 
     // G199/G204/G218: trade-pack haul destination + trail; ring accents near/ready
     const haul = packDestMapPoint(st);
@@ -613,6 +642,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const me = st.player;
     const px = X(me.position.x);
     const pz = Z(me.position.z);
+    zoomAt(px, pz); // W39
     ctx.save();
     ctx.translate(px, pz);
     ctx.rotate(Math.PI - me.yaw);
@@ -637,8 +667,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   // W23: v1 child map — shaded ground, the lake, villages, camp, you, and the walk (route + flag)
   let v1Key = '';
   let v1View: MapView | null = null;
+  let v1Boxes: MapBox[] = []; // W34: camp / village labels on the v1 base
   function drawV1(g: Game): void {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const st = g.state;
     const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}`;
@@ -653,6 +684,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (key !== v1Key) {
       base.width = base.height = Math.round(side * dpr);
       drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'));
+      v1Boxes = kidV1LabelBoxes(g, vw, side, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp')); // W34
       v1Key = key;
       baseKey = ''; // the v2 base must redraw if the world switches
     }
@@ -664,9 +696,135 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    title.textContent = L('Карта мира — нажми, куда идти', 'World map — tap where to go');
+    title.textContent = st.childMode ? L('Карта мира — нажми, куда идти', 'World map — tap where to go') : L('Карта мира', 'World map'); // W31: adults too
+    const goal = mainTarget(st)?.target;
+    canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
+    if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
+    syncGoBtn(st, goal);
+    syncHorse(ctx, st, X, Z); // S-f1ed640
     drawWalk(ctx, st, X, Z);
-    drawMe(ctx, st, X, Z, side);
+    drawFerry(ctx, st, X, Z, side); // W38
+    drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
+    drawMe(ctx, st, X, Z, side, v1Boxes);
+  }
+  /** W38 (S-3ca8d7b): the Lakeside ferry — both piers, the boat where it is now, and when it next waits at each pier. */
+  function drawFerry(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
+    const f = st.boats?.find((b) => b.id === FERRY_ID);
+    if (!f?.piers) {
+      canvas.dataset.ferry = '';
+      return;
+    }
+    const fs = Math.max(10, Math.round(side / 44));
+    const marks = pierTimes(f.piers, st.simTime);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // the route: a dotted line between the piers
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = 'rgba(40,70,110,.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(X(marks[0]!.x), Z(marks[0]!.z));
+    for (const m of marks.slice(1)) ctx.lineTo(X(m.x), Z(m.z));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (const m of marks) {
+      // the pier: a plank from the shore to the mooring
+      ctx.strokeStyle = '#6a4a2a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(X(m.sx), Z(m.sz));
+      ctx.lineTo(X(m.x), Z(m.z));
+      ctx.stroke();
+      const txt = m.eta <= 0 ? `⛴ ${L('сейчас', 'now')}` : `⛴ ${m.eta} ${L('с', 's')}`;
+      ctx.font = `700 ${fs}px system-ui`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,248,230,.92)';
+      // past the mooring, over the water (village names sit on the land side)
+      const dx = X(m.x) - X(m.sx);
+      const dy = Z(m.z) - Z(m.sz);
+      const dl = Math.hypot(dx, dy) || 1;
+      const off = fs * 1.6 + ctx.measureText(txt).width * 0.35 * Math.abs(dx / dl);
+      const lx = X(m.x) + (dx / dl) * off;
+      const ly = Z(m.z) + (dy / dl) * off;
+      ctx.strokeText(txt, lx, ly);
+      ctx.fillStyle = m.eta <= 0 ? '#1f6a2a' : '#284670';
+      ctx.fillText(txt, lx, ly);
+    }
+    // the boat itself
+    ctx.font = `${fs + 4}px system-ui`;
+    ctx.fillText('⛴', X(f.x), Z(f.z));
+    ctx.restore();
+    canvas.dataset.ferry = marks.map((m) => `${m.id}:${m.eta}`).join(',');
+  }
+  /** WQ4 A7: the "Show on map" pin (pulsing red ring + label); v2 and, since S-fef2336, the v1 map too. */
+  function drawPin(ctx: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {
+    canvas.dataset.pin = pin ? `${Math.round(pin.x)},${Math.round(pin.z)}` : '';
+    if (pin) {
+      const x = X(pin.x);
+      const z = Z(pin.z);
+      ctx.strokeStyle = '#c0392b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, z, 11 + 4 * Math.sin(t * 5), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#c0392b';
+      ctx.beginPath();
+      ctx.arc(x, z, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = `700 ${Math.round(side / 38)}px system-ui`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f6ecd2';
+      const txt = `${pin.icon ?? '📍'} ${pin.label ?? L('Здесь', 'Here')}`;
+      ctx.strokeText(txt, x, z - 20);
+      ctx.fillStyle = '#7a1f14';
+      ctx.fillText(txt, x, z - 20);
+    }
+  }
+  /** Quest goal: a pulsing gold ring and "<icon> Goal" (v2 since W4c; the v1 child map since W27). */
+  function drawGoal(ctx: CanvasRenderingContext2D, goal: { x: number; z: number; icon: string }, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {
+    const x = X(goal.x);
+    const z = Z(goal.z);
+    ctx.strokeStyle = '#d9a400';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, z, 9 + 3 * Math.sin(t * 4), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#b38600';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
+    ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
+  }
+  /** W27 (S-4ca26a7): the child's big "go to the goal" button, shown when there is a goal a real walk away. */
+  let goGoal: { x: number; z: number } | null = null;
+  function syncGoBtn(st: Game['state'], quest: { x: number; z: number } | null | undefined): void {
+    const goal = pin ?? quest; // S-7de21a1: a «Show on the map» pin (e.g. the market's nearest village) wins over the quest goal
+    const show = !!goal && !!st.childMode && mapWalkAllowed(st, st.player.position, goal);
+    goGoal = show ? { x: goal!.x, z: goal!.z } : null;
+    goBtn.style.display = show ? '' : 'none';
+    goBtn.dataset.to = show && pin ? 'pin' : show ? 'goal' : '';
+    goBtn.textContent = pin ? L('⭐ Идти туда', '⭐ Walk there') : L('⭐ Идти к цели', '⭐ Go to the goal');
+  }
+  /** S-f1ed640: the child's horse on the map, and one button that always does something: call it (near) or walk to it (far). */
+  let horseAct: { call: true } | { x: number; z: number } | null = null;
+  function syncHorse(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
+    const h = st.childMode && !st.player.mounted ? st.horses.find((x) => x.tamed) : undefined;
+    horseAct = null;
+    if (h) {
+      const p = st.player.position;
+      const d = Math.hypot(h.x - p.x, h.z - p.z);
+      ctx.font = '20px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('🐴', X(h.x), Z(h.z) + 7);
+      if (d > 12) {
+        if (d <= HORSE_CALL_MAX) horseAct = { call: true };
+        else if (mapWalkAllowed(st, p, h)) horseAct = { x: h.x, z: h.z };
+      }
+    }
+    horseBtn.style.display = horseAct ? '' : 'none';
+    horseBtn.dataset.act = horseAct ? ('call' in horseAct ? 'call' : 'walk') : '';
+    horseBtn.textContent = horseAct && 'call' in horseAct ? L('🐴 Позвать лошадь', '🐴 Call my horse') : L('🐴 К лошади', '🐴 To my horse');
   }
   function drawWalk(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
     const wt = st.walkTarget;
@@ -700,10 +858,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.closePath();
     ctx.fill();
   }
-  function drawMe(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
+  function drawMe(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number, avoid: readonly MapBox[] = []): void {
     const me = st.player;
     const px = X(me.position.x);
     const pz = Z(me.position.z);
+    zoomAt(px, pz); // W39
     ctx.save();
     ctx.translate(px, pz);
     ctx.rotate(Math.PI - me.yaw);
@@ -723,13 +882,16 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `700 ${Math.round(side / 46)}px system-ui`;
-    ctx.fillText(L('Вы', 'You'), px, pz + 16);
+    const you = L('Вы', 'You');
+    const at = placeLabel(px, pz, ctx.measureText(you).width + 4, Math.round(side / 46) + 4, avoid); // W34: off the camp / village names
+    canvas.dataset.you = `${Math.round(at.x - px)},${Math.round(at.y - pz)}`;
+    ctx.fillText(you, at.x, at.y);
   }
 
   let pin: MapShowDetail | null = null;
   window.addEventListener(MAP_SHOW_EVENT, (e) => {
     const d = (e as CustomEvent<MapShowDetail>).detail;
-    if (getGame().state.worldV !== 2 || !d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return;
+    if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return; // S-fef2336: v1 shows the pin on its map too
     pin = { x: d.x, z: d.z, label: typeof d.label === 'string' ? d.label.slice(0, 60) : undefined, icon: typeof d.icon === 'string' ? d.icon.slice(0, 4) : undefined };
     api.open();
   });
@@ -741,12 +903,16 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       layer.hidden = false;
       layer.style.display = 'flex';
       const v2 = getGame().state.worldV === 2;
-      const asMap = v2 || !!getGame().state.childMode; // W23: a child in v1 gets the v1 map, not the world switch card
+      const asMap = !cardMode || !!pin; // W23/W31: v1 opens on the v1 map too (its "big world v2" button shows the switch card); S-fef2336: a pin always
       canvas.style.display = asMap ? 'block' : 'none';
       title.style.display = asMap ? '' : 'none';
+      zoomBtn.style.display = asMap ? '' : 'none'; // W39
       card.style.display = asMap ? 'none' : 'block';
+      goBtn.style.display = 'none'; // W27: draw() shows it again for a child with a goal
       toV1.style.display = v2 && canSwitch() ? '' : 'none';
       toV1.textContent = L('↩ Наш мир v1', '↩ Family world v1');
+      toV2.style.display = !v2 && asMap && !getGame().state.childMode && canSwitch() ? '' : 'none'; // W31
+      toV2.textContent = L('🌍 Большой мир v2', '🌍 The big world v2');
       window.clearInterval(timer);
       if (!asMap) {
         renderCard();
@@ -756,6 +922,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       timer = window.setInterval(draw, 250);
     },
     close() {
+      zoom = 1; // W39: the map opens whole again
+      syncZoomBtn();
+      cardMode = false; // W31
       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
       layer.hidden = true;
       layer.style.display = 'none';
@@ -785,6 +954,19 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.stopPropagation();
     if (b.dataset.sw === 'go') goWorld(2);
     else api.close();
+  });
+  zoomBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    zoom = zoom > 1 ? 1 : 2;
+    syncZoomBtn();
+    draw();
+  });
+  toV2.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cardMode = true; // W31: the map gives way to the switch card
+    api.open();
   });
   toV1.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -816,13 +998,31 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
     e.stopPropagation();
-    g.command({ type: 'walkTo', x: to.x, z: to.z });
+    startWalk(to);
+  });
+  function startWalk(to: { x: number; z: number }): void {
+    getGame().command({ type: 'walkTo', x: to.x, z: to.z });
     canvas.dataset.tap = `${Math.round(to.x)},${Math.round(to.z)}`;
     draw();
     window.clearTimeout(walkClose);
     walkClose = window.setTimeout(() => api.close(), 700);
+  }
+  horseBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!horseAct) return;
+    if ('call' in horseAct) {
+      getGame().command({ type: 'callHorse' });
+      window.clearTimeout(walkClose);
+      walkClose = window.setTimeout(() => api.close(), 700);
+    } else startWalk(horseAct);
   });
-  // A transparent button laid exactly over the minimap opens this map: always in v2, in v1 only for the host who may
+  goBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (goGoal) startWalk(goGoal);
+  });
+  // A transparent button laid exactly over the minimap opens this map (W31: the v1 map too): always in v2, in v1 only for the host who may
   // switch worlds and not at a village (there the minimap's own tap opens the village panel). Only the round minimap
   // canvas takes taps (style.css); the square's corners stay with the look pad.
   const opener = document.createElement('button');

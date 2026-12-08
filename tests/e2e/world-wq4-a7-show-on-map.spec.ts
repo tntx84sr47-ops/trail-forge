@@ -5,7 +5,8 @@ import { launch } from './helpers/touch';
 /**
  * WORLD WQ4 A7 in the real game: "Show on map" for other panels (LEAD QUEST-UX-1). In a v2 world
  * `window.dispatchEvent(new CustomEvent('tf:map-show', { detail: { x, z, label, icon } }))` opens the v2 map with a pin
- * there (canvas data-pin); closing the map drops the pin. In a v1 world the event is ignored (no v2 map).
+ * there (canvas data-pin); closing the map drops the pin. S-fef2336: a v1 world opens its v1 map with the pin too
+ * (the market's «Show on the map»); closing it drops the pin and the minimap opens the usual card again.
  * 956x440 emulated touch (not an iPhone). Shot: docs/shots/world-wq4-a7-show-on-map-956x440.png.
  */
 const quiet = (page: any) =>
@@ -43,12 +44,19 @@ test('v2: tf:map-show opens the map with a pin; close drops it', async () => {
   await browser.close();
 });
 
-test('v1: tf:map-show is ignored', async () => {
+test('v1: tf:map-show opens the v1 map with the pin (S-fef2336); close drops it', async () => {
   test.setTimeout(240_000);
   const { browser, page } = await launch({ width: 956, height: 440 });
   await expect.poll(() => page.evaluate(() => (window as any).__tf?.state?.worldV ?? 1)).toBe(1);
-  await show(page, { x: 10, z: 10, label: 'x' });
-  await page.waitForTimeout(500);
-  expect(await page.evaluate(() => !!document.getElementById('mapV2') && !(document.getElementById('mapV2') as HTMLElement).hidden)).toBe(false);
+  await page.evaluate(() => document.getElementById('tutSkip')?.click());
+  await quiet(page);
+  const v = (await page.evaluate(() => (window as any).__tf.state.villages[0].center)) as { x: number; z: number };
+  await show(page, { x: v.x, z: v.z, label: 'Village', icon: '🏘' });
+  await expect(page.locator('#mapV2')).toBeVisible();
+  await expect(page.locator('#mapV2Canvas')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (document.getElementById('mapV2Canvas') as HTMLCanvasElement).dataset.pin)).toBe(`${Math.round(v.x)},${Math.round(v.z)}`);
+  const x = (await page.locator('#mapV2Close').boundingBox())!;
+  await page.touchscreen.tap(x.x + x.width / 2, x.y + x.height / 2);
+  await expect(page.locator('#mapV2')).toBeHidden();
   await browser.close();
 });

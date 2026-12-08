@@ -13,7 +13,7 @@ export const MUSIC_OFF_R = 50;
 export const ROAR_SEC = 0.9;
 
 /** For tests / e2e (`__tfB1.encounter`). */
-export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0 };
+export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0, dizzyCalls: 0, lastDizzy: '', intros: 0, lastIntro: '' };
 
 export interface EncounterBoss {
   uid: string;
@@ -76,9 +76,10 @@ export const BOSS_TITLES: Readonly<Record<string, readonly [string, string]>> = 
  * The title line for a first meeting. Family / Classic say what to do (calm), Hardcore only names the boss —
  * the game never asks a child to fight.
  */
-export function titleLine(id: string, ru: boolean, gentle: boolean): string {
+export function titleLine(id: string, ru: boolean, gentle: boolean, tier = 0): string {
   const t = BOSS_TITLES[id];
-  const name = t ? (ru ? t[0] : t[1]) : id;
+  // S-73dcffc: a rematch says its tier, so a longer fight is expected ("Tinnik · rematch 2")
+  const name = (t ? (ru ? t[0] : t[1]) : id) + (tier > 0 ? (ru ? ` · реванш ${tier}` : ` · rematch ${tier}`) : '');
   if (!gentle) return name;
   return ru ? `${name} — успокой его вместе` : `${name} — calm it together`;
 }
@@ -129,3 +130,102 @@ export class Encounters {
     for (const uid of this.roar.keys()) if (!alive.has(uid)) this.roar.delete(uid);
   }
 }
+
+/** S-42f44e9: seconds between two «dizzy — now!» calls for one boss. */
+export const DIZZY_GAP = 6;
+
+/**
+ * S-42f44e9 — Family / Classic: when a boss turns dizzy the top line says «Тинник: голова кружится — давай, сейчас!» /
+ * "Tinnik: dizzy — now!" (the short name, before the comma; the "name: …" form needs no RU gender agreement).
+ */
+export function dizzyLine(id: string, ru: boolean): string {
+  const t = BOSS_TITLES[id];
+  const name = (t ? (ru ? t[0] : t[1]) : id).split(',')[0]!;
+  return ru ? `${name}: голова кружится — давай, сейчас!` : `${name}: dizzy — now!`;
+}
+
+/** S-42f44e9: says it on the step into dizzy, at most once per DIZZY_GAP s per boss. */
+export class DizzyCalls {
+  private now = 0;
+  private readonly last = new Map<string, number>();
+  private readonly was = new Set<string>();
+
+  /** Once per frame. */
+  tick(dt: number): void {
+    this.now += dt;
+  }
+
+  /** Per boss per frame: true when the call should be said now. `blocked` (the top line is busy) defers it while it lasts. */
+  call(uid: string, dizzy: boolean, blocked = false): boolean {
+    if (!dizzy) {
+      this.was.delete(uid);
+      return false;
+    }
+    if (this.was.has(uid) || blocked) return false;
+    this.was.add(uid);
+    const l = this.last.get(uid);
+    if (l !== undefined && this.now - l < DIZZY_GAP) return false;
+    this.last.set(uid, this.now);
+    return true;
+  }
+
+  keep(alive: ReadonlySet<string>): void {
+    for (const uid of this.last.keys()) if (!alive.has(uid)) this.last.delete(uid);
+    for (const uid of this.was) if (!alive.has(uid)) this.was.delete(uid);
+  }
+}
+
+/**
+ * S-317cbf1 — a second line after the name card for bosses whose rule is not guessable. The Murk Guardian
+ * (shared/combat/boss-murk-guardian.ts) is shielded by its mist unless two lights are on it: a solo Hardcore player
+ * used to chip at ×0.5 for minutes. Same line in every mode (Family is shielded harder, ×0.1).
+ */
+export const INTRO_HINTS: Readonly<Record<string, readonly [string, string]>> = {
+  boss_murk_guardian: [
+    'Страж боится света: нужно два огня — твой фонарь рядом и зажжённая жаровня (постой у неё 2 с) или фонарь друга',
+    "It fears light: two lights are needed — your lantern close by plus a lit brazier (stand by it 2 s) or a friend's lantern",
+  ],
+};
+
+export function introHint(id: string, ru: boolean): string | null {
+  const h = INTRO_HINTS[id];
+  return h ? (ru ? h[0] : h[1]) : null;
+}
+
+/**
+ * S-13a1ddc — the finish banner counts the hits the team landed while the boss was dizzy (Family / Classic: a boss is
+ * dizzy only there): «Успокоили: Тинник · попаданий, пока кружилась голова: 7» / "Calmed: Tinnik · hits while dizzy: 7".
+ * Nothing when there were none.
+ */
+export class DizzyHits {
+  private readonly n = new Map<string, number>();
+  private readonly dizzy = new Set<string>();
+
+  setDizzy(uid: string, on: boolean): void {
+    if (on) this.dizzy.add(uid);
+    else this.dizzy.delete(uid);
+  }
+
+  /** A `boss hit` event. */
+  hit(uid: string): void {
+    if (this.dizzy.has(uid)) this.n.set(uid, (this.n.get(uid) ?? 0) + 1);
+  }
+
+  count(uid: string): number {
+    return this.n.get(uid) ?? 0;
+  }
+
+  line(uid: string, ru: boolean): string {
+    const k = this.count(uid);
+    if (k <= 0) return '';
+    return ru ? ` · попаданий, пока кружилась голова: ${k}` : ` · hits while dizzy: ${k}`;
+  }
+
+  keep(alive: ReadonlySet<string>): void {
+    for (const uid of this.n.keys()) if (!alive.has(uid)) this.n.delete(uid);
+    for (const uid of this.dizzy) if (!alive.has(uid)) this.dizzy.delete(uid);
+  }
+}
+
+/** S-5ca9817: how far a boss is calmed, 0..1 (1 − bar / barMax), for the ring on its top-line card. */
+export const calmShare = (b: { bar: number; barMax: number }): number => (b.barMax > 0 ? Math.min(1, Math.max(0, 1 - b.bar / b.barMax)) : 0);

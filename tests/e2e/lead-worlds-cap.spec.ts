@@ -20,7 +20,8 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => srv?.kill());
 
-const onDisk = (code: string): boolean => readdirSync(DATA).some((f) => f.endsWith('.json') && (f.includes(code) || readFileSync(join(DATA, f), 'utf8').includes(`"${code}"`)));
+// the daily copy simday_<code>.json is kept on purpose after a delete (Q9, server/world/room-daily.ts) so support can restore a world
+const onDisk = (code: string): boolean => readdirSync(DATA).some((f) => f.endsWith('.json') && !f.startsWith('simday_') && (f.includes(code) || readFileSync(join(DATA, f), 'utf8').includes(`"${code}"`)));
 
 test('LEAD worlds: 5 kept, the 6th asks which to replace; confirm deletes the real one @956x440', async () => {
   test.setTimeout(420_000);

@@ -12,6 +12,8 @@ import type { GameState } from '../../../shared/types.ts';
 import { feelStats } from './feel';
 import { encounterStats } from './boss-encounter';
 import { finishStats } from './boss-finish';
+import { mobFinishStats } from './mob-finish'; // S-c95c690
+import { boldZonesStats } from './bold-zones-tip'; // S-be00b74
 import { fireRingStats } from './fire-ring';
 import { weaponChipStats } from './weapon-chip';
 import { bannerStats } from './dungeon-banner';
@@ -29,6 +31,8 @@ import { poiseChipStats } from './poise-chip';
 import { sepStats } from '../../../shared/combat/separation.ts';
 import { duskTipStats } from './dusk-tip';
 import { herdStats } from '../../../shared/combat/herd-separation.ts';
+import { bossDizzyStats, dizzyStats } from './dizzy-pose';
+import { pileOwnerStats } from './pile-owner';
 
 export const combatLayers: THREE.Object3D[] = [];
 
@@ -45,5 +49,5 @@ function dungeonGeometry(id: string, state: GameState) {
 
 export function registerCombatLayer(o: THREE.Object3D): void {
   combatLayers.push(o);
-  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats, amberHint: amberHintStats, frameDt: frameDtStats, squire: squireStats, squireChip: squireChipStats, dusk: duskTipStats };
+  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats, amberHint: amberHintStats, frameDt: frameDtStats, squire: squireStats, squireChip: squireChipStats, dusk: duskTipStats, dizzy: dizzyStats, bossDizzy: bossDizzyStats, piles: pileOwnerStats, mobFinish: mobFinishStats, boldZones: boldZonesStats };
 }

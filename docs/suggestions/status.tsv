@@ -146,3 +146,110 @@ date	id	status	by	target	note
 2026-12-08	S-0bb4166	done		WORLD	W26 guard: villages keep growing (tests/world-w26-villages-grow.test.ts)
 2026-12-08	S-945ea4e	done	LEAD	LEAD	G-4 village needs board (shared/village-needs.ts, board tab Needs)
 2026-12-08	S-6c67bd2	done	LEAD	LEAD	G-4: stalls sell wished-for non-trade goods to villagers
+2026-12-08	S-348ca5c	done	COMBAT		m-multiplayer green: the phrase button was below the fold in the room chat panel, spec scrolls it in (tests/e2e/m-multiplayer.spec.ts)
+2026-12-08	S-98642e5	done	COMBAT		room server refuses earthwork from a child, toddler or guest member (server/world/room-sim.ts)
+2026-12-08	S-017ac69	done	LIVEOPS		hosted worlds in welcome + delete/create connection fixes (this PR)
+2026-12-08	S-a135b8e	done	COMBAT		Family: staggered creatures wobble dizzily with small stars instead of the hit shake (client/src/combat/dizzy-pose.ts, dizzy-stars.ts)
+2026-12-08	S-328c038	done		LEAD	WORLD W15 #520: DELTA_MAX_TILES 1024 + DELTA_MAX_BYTES 900k check (shared/world/terrain-delta.ts); earthworks still OFF
+2026-12-08	S-5e32395	done		WORLD	WORLD W15 #520 + W16 #523: roads/quest/water/villages/finds protected, relax-only restore, saves capped; earthworks OFF until owner answers
+2026-12-08	S-f0a64b6	done		WORLD	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget
+2026-12-08	S-03cb5b1	done	COMBAT		another member's boss pile drawn dimmer with an owner tag (client/src/combat/pile-owner.ts)
+2026-12-08	S-f74251b	claimed	LIVEOPS		claude5 session 2: install hint says the Home Screen app keeps the worlds safe (RU/EN)
+2026-12-08	S-04e64ca	rejected	LIVEOPS		frames ride one WebSocket (TCP: ordered, no loss inside a connection) and every reconnect starts from a fresh snap; desync is already checked by COMBAT B1 K2 viewerHash (room-sim.ts) — reopen with a concrete lost-frame repro
+2026-12-08	S-0b39e72	claimed		ITEMS	WORLD claude3 world-v2: e1-market red — reproduce, find cause, minimal fix
+2026-12-08	S-fa99062	claimed		COMBAT	claude5 batch 3
+2026-12-08	S-581f045	claimed		COMBAT	claude5 batch 3
+2026-12-08	S-a62305d	claimed		COMBAT	claude5 batch 3
+2026-12-08	S-b38aec2	claimed		COMBAT	claude5 batch 3
+2026-12-08	S-010f6d8	done		WORLD	W23 #582: child map in v1 worlds (map-v1-kid.ts) + v1 routed tap-walk
+2026-12-08	S-9eecb66	open		LEAD	WORLD hands back: the mount bar (client/src/ui/panels/horse-aa-bar.ts) is HORSE-2 territory and stage 4 adds skills to it — one writer per file. Stable sheet already shows broken worn tack in red (stable-ui.ts st-dur)
+2026-12-08	S-507ba4a	claimed		WORLD	W27 elegant-bell: quest goal star on the child map (v1 + v2)
+2026-12-08	S-4ca26a7	claimed		WORLD	W27 elegant-bell: big walk-to-the-quest-goal button on the child map
+2026-12-08	S-fa99062	done	COMBAT		earthRestore refused from child/toddler/guest/non-member in rooms (server/world/room-sim.ts)
+2026-12-08	S-f74251b	done	LIVEOPS		install hint says it keeps the worlds safe; moved off the hotbar at 956x440 (this PR)
+2026-12-08	S-507ba4a	done		WORLD	W27: quest goal ring on the child map (v1 + v2)
+2026-12-08	S-4ca26a7	done		WORLD	W27: big Go-to-the-goal button on the child map starts the routed walk
+2026-12-08	S-581f045	done	COMBAT		Family: a staggered boss wobbles dizzily with stars (client/src/combat/boss-render.ts)
+2026-12-08	S-806503e	done		WORLD	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts
+2026-12-08	S-fdae4b7	claimed	claude5-liveops	LEAD	red Broken frame + word on worn/in-hand slots (ITEMS silent since 12-07)
+2026-12-08	S-0b39e72	done		ITEMS	WORLD claude3: e1-market green — spec funds destination villages (G141) + stock race fixed; test-only change
+2026-12-08	S-a62305d	done	COMBAT		b1-family-fire green: spec waits in game time for the sling draw/reload (tests/e2e/b1-family-fire.spec.ts)
+2026-12-08	S-b38aec2	done	COMBAT		already fixed in K7 #63 (clearDungeonAsync yields); b1-dungeons 19/19 in 15 s
+2026-12-08	S-fef2336	claimed		ITEMS	WORLD claude3 world-v2: empty Market/Exchange windows per LEAD spec
+2026-12-08	S-fdae4b7	done	claude5-liveops	LEAD	red frame + «Сломано»/Broken tag on worn bag/clothes and broken tool in hand; corners stay free for ▲ better badge
+2026-12-08	S-66e4f05	done		WORLD	W29: impostors culled (aTile/aSize packed with matrices); culler off-switch RangeError fixed; border e2e real
+2026-12-08	S-4baf90e	claimed		WORLD	W30 elegant-bell: v2 animals > 250 m from every player skip the wander step
+2026-12-08	S-279a028	claimed	claude5-liveops	LEAD	hub tells online adults when a child is refused at a Hardcore room; auto-enter path test
+2026-12-08	S-4baf90e	done		WORLD	W30: shared/world/animal-lod.ts, v2 host tick 2.4 -> 1.1 ms
+2026-12-08	S-e5464e6	claimed	claude3	WORLD	W31 claude3 elegant-bell: adult v1 map from the kid base (map-v1-kid.ts + map-v2.ts)
+2026-12-08	S-fef2336	done		ITEMS	WORLD claude3: empty Market/Exchange = icon + one line + one action (map pin in v1+v2), no useless tabs, short card
+2026-12-08	S-e5464e6	done		WORLD	W31: the adult host v1 map (kid base) + big world v2 button
+2026-12-08	S-883adec	claimed	claude3	WORLD	W32 claude3 elegant-bell: v2 guest spawn camera not behind a bush
+2026-12-08	S-73dcffc	claimed		COMBAT	claude5 batch 4
+2026-12-08	S-c95c690	claimed		COMBAT	claude5 batch 4
+2026-12-08	S-84accb6	claimed		COMBAT	claude5 batch 4
+2026-12-08	S-ee7c519	claimed		COMBAT	claude5 batch 4
+2026-12-08	S-279a028	done	claude5-liveops	LEAD	hub tells online adults of a Hardcore room when a child is refused (once/10 min); auto-enter path covered by test
+2026-12-08	S-6df9835	claimed		ITEMS	WORLD claude3 world-v2: one shownInMode() for hotbar, loadout, item card, craft
+2026-12-08	S-73dcffc	done	COMBAT		boss name card shows the rematch tier ("Tinnik · rematch 2" / «реванш 2»); unit + e2e s-73dc-rematch-card
+2026-12-08	S-2388d1c	claimed	claude5-liveops	LEAD	K2 desync probe: hub sends probe every 4th frame on test hubs; client compares replica hash
+2026-12-08	S-883adec	done		WORLD	W32: shared/world/spawn-view.ts, v2 guests turn to a clear camera line on join
+2026-12-08	S-7a91b78	claimed	claude3	WORLD	W33 claude3 elegant-bell: falling-tree warning strip for child/toddler profiles
+2026-12-08	S-c95c690	done	COMBAT		big calmed mobs (boar, gator, thug, drover) get the boss finish: banner, stars burst, sink-away before removal; unit + e2e s-c95c-mob-finish
+2026-12-08	S-2388d1c	done	claude5-liveops	LEAD	K2 probe on TF_PROBE hubs + client shadow replica (?desync=1): wire 58/58 + 34/34 identical; drift boats/horseLife/labor/player/slices reported
+2026-12-08	S-84accb6	done	COMBAT		lasso calm arc around the centre dot for the creature a throw would catch (same reach as the throw); unit + e2e s-84ac-lasso-arc
+2026-12-08	S-6df9835	done		ITEMS	WORLD claude3: shared/mode-items.ts shownInMode — offeredHere + recipeShown delegate (hotbar, loadout, item card, craft)
+2026-12-08	S-7384c65	claimed		Grok	WORLD claude3 world-v2: floating-part hint in Family/Classic (follows W18)
+2026-12-08	S-ee7c519	done	COMBAT		a boss entering a new phase shakes off every shaft in it (flung 0.9 m outward, nose-down, existing thud); unit + e2e s-ee7c-shake-off
+2026-12-08	S-dec47ba	open		Grok	WORLD claude3: companion is off (owner 12-07) and forced away with no way back — a «she is at home» line would mislead; with it on the menu already shows «Позвать Жаклин»
+2026-12-08	S-7a91b78	done		WORLD	W33: shared/world/fall-warn.ts + client/src/physics/fall-warn-render.ts, kids see where a tree falls
+2026-12-08	S-0d8c999	rejected		WORLD	the village panel opens within 40 m by design (G134, minimap tap) and village trades have no distance check: a map tap would make trading remote (ITEMS economy). The map already shows the villages; walking there opens the panel
+2026-12-08	S-f7f82dc	claimed	claude3	WORLD	W34 claude3 elegant-bell: v1 map labels — You does not cover Camp / a village name
+2026-12-08	S-6df79c1	claimed		COMBAT	claude5 batch 5
+2026-12-08	S-42f44e9	claimed		COMBAT	claude5 batch 5
+2026-12-08	S-be00b74	claimed		COMBAT	claude5 batch 5
+2026-12-08	S-4c02f7f	claimed		COMBAT	claude5 batch 5
+2026-12-08	S-7384c65	done		Grok	WORLD claude3: floating-part puff + toast in Family/Classic (Hardcore unchanged)
+2026-12-08	S-7de21a1	claimed		WORLD	WORLD claude3 world-v2: child Walk-there button for the map pin
+2026-12-08	S-da47df0	done		ITEMS	done by ITEMS I-D2: every chain-hint village is a ➜ button that starts the compass guide (items-workshops.ts data-ws=guide)
+2026-12-08	S-6df79c1	done	COMBAT		sling (no ring) gets the calm arc around the centre dot while aiming at a calming creature; unit + e2e s-6df7-sling-dot-arc
+2026-12-08	S-f7f82dc	done		WORLD	W34: placeLabel in shared/world/map-walk.ts, v1 map You keeps off Camp / village names
+2026-12-08	S-521ec22	claimed	claude3	WORLD	W36 claude3 elegant-bell: gentle river current for swimmers (v2, shared/world/water.ts)
+2026-12-08	S-42f44e9	done	COMBAT		a boss turning dizzy in Family / Classic: top line "Tinnik: dizzy — now!" (RU too), after the name card, once per 6 s; unit + e2e s-42f4-dizzy-now
+2026-12-08	S-7de21a1	done		WORLD	WORLD claude3: child map Walk-there to a Show-on-the-map pin (v1+v2)
+2026-12-08	S-f1ed640	claimed		WORLD	WORLD claude3 world-v2: child map horse button (call near / walk to far)
+2026-12-08	S-be00b74	done	COMBAT		one-time line after the first-fight hint on the first danger circle: Family & PIN → contrast shows them bolder; unit + e2e s-be00-bold-zones
+2026-12-08	S-521ec22	done		WORLD	W36: river current in shared/world/water.ts (wading pushed up to 0.25 m/s by depth; swimmers 0.5 m/s)
+2026-12-08	S-4c02f7f	done	COMBAT		Family calm table child L1 vs adult L60 (docs/combat/CQ3-GEAR.md stage 5): no level wall, aim counts, a pair is fastest; guards in tests/cq3-family-calm.test.ts
+2026-12-08	S-f1ed640	done		WORLD	WORLD claude3: child map horse button (call near / walk to far) + horse marker
+2026-12-08	S-8b2a252	claimed		COMBAT	claude5 batch 6
+2026-12-08	S-13a1ddc	claimed		COMBAT	claude5 batch 6
+2026-12-08	S-5ca9817	claimed		COMBAT	claude5 batch 6
+2026-12-08	S-317cbf1	claimed		COMBAT	claude5 batch 6
+2026-12-08	S-bec7719	done		WORLD	already in: map-v2 draws only the places the family has found (discovered poi:<id>, W2/W3) plus heard rumours as ? (WQ4 A6)
+2026-12-08	S-f9d04df	done		WORLD	already in: map-v2 shows discovered places only (W2/W3 fog of war)
+2026-12-08	S-6364a5d	done		WORLD	W30 #623 animal LOD: v2 animals > 250 m from every player skip wander + re-grounding (host tick 2.4 -> 1.1 ms)
+2026-12-08	S-43400d7	done		WORLD	W30 #623 (S-4baf90e, LEAD P0): the animal LOD is in, 2 WORLD lines in create-game
+2026-12-08	S-3ca8d7b	claimed	claude3	WORLD	W38 claude3 elegant-bell: the ferry on the map (piers, the boat, next departure at each pier), v1 + v2
+2026-12-08	S-317cbf1	done	COMBAT		Murk Guardian name card is followed by its rule: two lights (lantern + lit brazier, 2 s, or a friend lantern); unit + e2e s-317c-guardian-intro
+2026-12-08	S-3ca8d7b	done		WORLD	W38: the ferry on the world map (v1 + v2): piers, boat, next departure at each pier (pierTimes in shared/world/docks.ts)
+2026-12-08	S-8b2a252	done	COMBAT		finish time line compares with the last try on this device ("9 s faster than last time!"); unit + e2e s-8b2a-last-try
+2026-12-08	S-13a1ddc	done	COMBAT		finish banner counts the hits landed while the boss was dizzy ("· hits while dizzy: 3"); unit + e2e s-13a1-dizzy-hits
+2026-12-08	S-67739de	rejected		WORLD	no pile-up to fix: logs do not collide with bridges (they float under the deck; measured: logs float 30-230 m down v2 rivers past bridges and beach on bends, W37)
+2026-12-08	S-fbf81c2	claimed	claude3	WORLD	W41 claude3 elegant-bell: kids race a floating log down the river path (finish flag + cheer)
+2026-12-08	S-5ca9817	done	COMBAT		thin amber calm ring on the boss top-line card (name card, dizzy call, full on Calmed), Family / Classic; unit + e2e s-5ca9-card-arc
+2026-12-08	S-fbf81c2	done	claude3	WORLD	W41: a floating log near a kid puts a yellow flag ~30 m downstream on the kid's bank; reach it first → cheer, the log first → try again (shared/world/log-race.ts, client/src/physics/log-race-render.ts)
+2026-12-08	S-6d679bd	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-5260b51	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-37225f5	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-3f80030	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-f07b50e	claimed		ITEMS	WORLD claude3 world-v2: g141 + g143 red on main
+2026-12-08	S-59456e1	claimed		ITEMS	WORLD claude3 world-v2: items-ie5-crossbow + items-ri1-bow red on main
+2026-12-08	S-acce25c	done		ITEMS	done by #615 (spec funds destination villages)
+2026-12-08	S-142c33f	dup		ITEMS	dup of S-da47df0 (done by ITEMS I-D2 chain-hint compass guide)
+2026-12-08	S-700cfb2	claimed	claude5-liveops	LIVEOPS	broken tag on the play-mode hotbar slot
+2026-12-08	S-7a51143	claimed	claude3	WORLD	W43 claude3 elegant-bell: a log the river carries into the lake washes up as a wood pile on the nearest bank
+2026-12-08	S-6d679bd	done	COMBAT		boss shrugs (quick shoulder roll, 0.7 s) when it shakes its shafts off at a phase change; unit + e2e s-ee7c-shake-off
+2026-12-08	S-16fd1d5	done	LEAD		full vitest on main 3904/3904 green (12-08 17:10 UTC); the HORSE-2 reds were fixed earlier
+2026-12-08	S-e8a914e	claimed	LEAD		LEAD-2 takes it (ITEMS lane silent since 12-07): direct coin gift between family members + piggy bank / wallet labels
+2026-12-08	S-7480564	claimed	LEAD		LEAD-2 after S-e8a914e: family goal bar

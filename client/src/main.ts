@@ -19,6 +19,7 @@ import { MobRender } from './combat/mob-render';
 import { QuestSiteMarkers } from './render/gfx/quest-site-markers';
 import { BossRender } from './combat/boss-render';
 import { frameStart } from './combat/frame-dt'; // ==== COMBAT ==== S-e9a221b
+import { setPileNames } from './combat/pile-owner'; // ==== COMBAT ==== S-03cb5b1
 import { DropRender } from './world/drops';
 import './style.css';
 import { gameGround, setAnimationGround } from './actors/grounding';
@@ -79,6 +80,8 @@ import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { keepStorageAfterFirstTap } from './keep-storage'; // ==== LIVEOPS ==== KEEP-1
+import { installBrokenWorn } from './ui/broken-worn'; // ==== LIVEOPS ==== S-fdae4b7
+import { mountNoticeToasts } from './net/notice-toast'; // ==== LIVEOPS ==== S-279a028
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
@@ -105,6 +108,8 @@ import { cullVegetation, cullStats } from './render/world2/sector-cull';
 import { ensureTerrainVisible } from './render/terrain'; // ==== WORLD ==== W-A2
 import { createHeroPhys, physFlag } from './physics/hero-phys'; // ==== WORLD ==== W-A3
 import { LogRender } from './physics/logs-render'; // ==== WORLD ==== W-C1 felled trees
+import { FallWarnRender } from './physics/fall-warn-render'; // ==== WORLD ==== W33
+import { LogRaceRender } from './physics/log-race-render'; // ==== WORLD ==== W41
 import { RockBurst } from './physics/rock-burst'; // ==== WORLD ==== W-C3b mined-out rocks burst (three-pinata)
 import { setHorseCoatSource } from './render/world2/horse-coat'; // ==== WORLD ==== WQ3 H1a
 import { CrocRipples } from './render/world2/croc-ripple'; // ==== WORLD ==== croc dives
@@ -280,6 +285,8 @@ window.addEventListener('tf:s1', (e) => {
 registerServiceWorker(__TF_BUILD_SHA__);
 // ==== LIVEOPS begin ==== KEEP-1: ask the browser to keep this site's storage (offline worlds, world list, player key)
 keepStorageAfterFirstTap();
+installBrokenWorn(); // S-fdae4b7: red frame + «Сломано» tag on worn / in-hand slots with a broken piece
+mountNoticeToasts(net); // S-279a028: the hub tells a Hardcore room's adults when a child was refused
 // ==== LIVEOPS end ====
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),
@@ -429,6 +436,8 @@ let water = createWater(game, sky);
 const heroPhys = createHeroPhys(() => game, physFlag(location.search)); // ==== WORLD ==== W-A3 (off without ?phys=1)
 (window as unknown as { __tfPhys?: unknown }).__tfPhys = heroPhys.stats; // ==== WORLD ==== W-A3
 const logRender = new LogRender(scene); // ==== WORLD ==== W-C1
+const fallWarn = new FallWarnRender(scene, (x, z) => game.heightAt(x, z)); (window as unknown as { __tfFallWarn?: FallWarnRender }).__tfFallWarn = fallWarn; // ==== WORLD ==== W33
+const logRace = new LogRaceRender(scene, (x, z) => game.heightAt(x, z)); (window as unknown as { __tfLogRace?: LogRaceRender }).__tfLogRace = logRace; // ==== WORLD ==== W41
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -788,6 +797,7 @@ bossRender.bindDust((kind, x, y, z, n, k) => actionFx.burst(kind, x, y, z, n, k)
 bossRender.bindSteps((name, pos) => sfx.play(name as Parameters<Sfx['play']>[0], pos), () => game.waterLevel);
 bossRender.sling.bind((c) => game.command(c), () => hud.controls.fireHeld); // RANGED-1 R1 hold Fire = spin
 bossRender.bindBody(() => (net.room ? null : startProfile?.kind)); // J1 audit #6 child safety by the chosen player, not by Jacqueline
+setPileNames((id) => net.room?.members.find((m) => m.id === id)?.name ?? null); // S-03cb5b1 owner tag on another member's boss pile
 // ==== COMBAT end ====
 const actionFx = new ActionFx(scene, camRig, sfx);
 const strips = new SpriteStrips(scene);
@@ -1594,6 +1604,8 @@ function frame(now: number) {
   bossRender.update(game.state, dt, camRig.camera);
   dropRender.update(game.state, now / 1000);
   logRender.update(game.state); // ==== WORLD ==== W-C1
+  fallWarn.update(game.state, dt, startProfile?.kind === 'child' || startProfile?.kind === 'toddler' || !!game.state.childMode); // ==== WORLD ==== W33 S-7a91b78: where a tree will fall (kids)
+  logRace.update(game.state, dt, startProfile?.kind === 'child' || startProfile?.kind === 'toddler' || !!game.state.childMode); // ==== WORLD ==== W41 S-fbf81c2: race the log (kids)
   rockBurst.update(dt, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== W-C3b
   wallChunks.update(game.state, dt, (x, z) => game.heightAt(x, z), game.state.player.position); // ==== WORLD ==== W-C3c
   crocRipples.update(game.state.animals, game.waterLevel, dt); // ==== WORLD ==== a ring on the water where a croc slips in

@@ -8,6 +8,9 @@ import * as THREE from 'three';
  * Draw calls do not grow: one InstancedMesh stays one call, only its count and contents change.
  *
  * Works with meshes rewritten by others (ForestLOD near/far): a new instanceMatrix version means "capture again".
+ * W29 (S-66e4f05): every per-instance attribute is packed with the matrices (instanceColor and any InstancedBufferAttribute
+ * of the geometry), so the far tree impostors (ForestLOD: aTile / aSize) are culled too; they were drawn to the horizon
+ * all round the camera.
  */
 
 export interface CullOpts {
@@ -58,7 +61,8 @@ interface State {
   version: number;
   colorVersion: number;
   src: Float32Array;
-  srcColor: Float32Array | null;
+  /** W29: per-instance attributes packed with the matrices (instanceColor, aTile, aSize, ...) and their captured copies */
+  extra: { attr: THREE.BufferAttribute; size: number; src: Float32Array }[];
   cells: Cell[];
   key: string;
   total: number;
@@ -101,11 +105,21 @@ function installShadowLimit(mesh: THREE.InstancedMesh, st: State): void {
 }
 // ==== LEAD end ====
 
+/** W29: the per-instance attributes that must travel with an instance when the culler packs the buffer. */
+function instanceAttrs(mesh: THREE.InstancedMesh): THREE.BufferAttribute[] {
+  const out: THREE.BufferAttribute[] = [];
+  if (mesh.instanceColor) out.push(mesh.instanceColor);
+  for (const a of Object.values(mesh.geometry.attributes)) {
+    if ((a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute && (a as THREE.BufferAttribute).array instanceof Float32Array) out.push(a as THREE.BufferAttribute);
+  }
+  return out;
+}
+
 function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State {
   // grass keeps its full set in the buffer and only lowers count for density (userData.total = full size)
   const n = Math.min(mesh.instanceMatrix.count, (mesh.userData.total as number | undefined) ?? mesh.count);
   const arr = mesh.instanceMatrix.array as Float32Array;
-  const colors = mesh.instanceColor ? (mesh.instanceColor.array as Float32Array) : null;
+  const attrs = instanceAttrs(mesh);
   const buckets = new Map<string, number[]>();
   for (let i = 0; i < n; i++) {
     const x = arr[i * 16 + 12]!;
@@ -116,7 +130,7 @@ function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State
     b.push(i);
   }
   const src = new Float32Array(n * 16);
-  const srcColor = colors ? new Float32Array(n * 3) : null;
+  const extra = attrs.map((attr) => ({ attr, size: attr.itemSize, src: new Float32Array(n * attr.itemSize) }));
   const cells: Cell[] = [];
   let w = 0;
   for (const idx of buckets.values()) {
@@ -127,7 +141,7 @@ function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State
     let cz = 0;
     for (const i of idx) {
       src.set(arr.subarray(i * 16, i * 16 + 16), w * 16);
-      if (srcColor && colors) srcColor.set(colors.subarray(i * 3, i * 3 + 3), w * 3);
+      for (const e of extra) e.src.set((e.attr.array as Float32Array).subarray(i * e.size, (i + 1) * e.size), w * e.size);
       const y = arr[i * 16 + 13]!;
       minY = Math.min(minY, y);
       maxY = Math.max(maxY, y);
@@ -142,7 +156,7 @@ function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State
     const sphere = new THREE.Sphere(new THREE.Vector3(cx, (minY + maxY) / 2, cz), Math.hypot(r, (maxY - minY) / 2) + o.pad);
     cells.push({ start, n: idx.length, sphere });
   }
-  return { version: -1, colorVersion: -1, src, srcColor, cells, key: STALE, total: n, density, written: -1, nearW: n };
+  return { version: -1, colorVersion: -1, src, extra, cells, key: STALE, total: n, density, written: -1, nearW: n };
 }
 
 function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): void {
@@ -163,14 +177,13 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
   const visFar: number[] = [];
   for (let c = 0; c < st.cells.length; c++) {
     const s = st.cells[c]!.sphere;
-    if (cullStats.off) {
-      visFar.push(c);
-      continue;
-    }
     const edge = tmp.copy(s.center).sub(cam).setY(0).length() - s.radius;
     if (edge > o.maxDist) continue;
     // stored as c * 4 + stride (1 = every instance, 2 / 3 = thinned), so the key changes when a cell crosses a band
-    if (frustum.intersectsSphere(s)) (edge <= SHADOW_NEAR_M ? visNear : visFar).push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
+    // W29: `off` skips only the frustum test (the no-popping reference keeps the draw distance and thinning bands, which
+    // are deliberate). It used to push a bare `c`: decoded as the wrong cell, it wrote past the buffer (RangeError) and
+    // stopped the frame loop, so the "every cell" reference never drew.
+    if (cullStats.off || frustum.intersectsSphere(s)) (edge <= SHADOW_NEAR_M ? visNear : visFar).push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
   }
   const vis = visNear.concat(visFar); // LEAD
   cullStats.cells += st.cells.length;
@@ -179,7 +192,7 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
   const key = vis.join(',');
   if (key !== st.key) {
     const arr = mesh.instanceMatrix.array as Float32Array;
-    const colors = mesh.instanceColor ? (mesh.instanceColor.array as Float32Array) : null;
+    const extra = st.extra;
     let w = 0;
     let nearW = 0; // LEAD
     let vi = 0; // LEAD
@@ -193,13 +206,13 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
         for (let i = 0; i < take; i += stride) {
           const j = cell.start + i;
           arr.set(st.src.subarray(j * 16, j * 16 + 16), w * 16);
-          if (colors && st.srcColor) colors.set(st.srcColor.subarray(j * 3, j * 3 + 3), w * 3);
+          for (const e of extra) (e.attr.array as Float32Array).set(e.src.subarray(j * e.size, (j + 1) * e.size), w * e.size);
           w++;
         }
         continue;
       }
       arr.set(st.src.subarray(cell.start * 16, (cell.start + take) * 16), w * 16);
-      if (colors && st.srcColor) colors.set(st.srcColor.subarray(cell.start * 3, (cell.start + take) * 3), w * 3);
+      for (const e of extra) (e.attr.array as Float32Array).set(e.src.subarray(cell.start * e.size, (cell.start + take) * e.size), w * e.size);
       w += take;
     }
     if (visNear.length >= vis.length) nearW = w; // LEAD: no far cells
@@ -208,10 +221,10 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
     mesh.instanceMatrix.clearUpdateRanges();
     mesh.instanceMatrix.addUpdateRange(0, Math.max(1, w) * 16);
     mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) {
-      mesh.instanceColor.clearUpdateRanges();
-      mesh.instanceColor.addUpdateRange(0, Math.max(1, w) * 3);
-      mesh.instanceColor.needsUpdate = true;
+    for (const e of extra) {
+      e.attr.clearUpdateRanges();
+      e.attr.addUpdateRange(0, Math.max(1, w) * e.size);
+      e.attr.needsUpdate = true;
     }
     st.key = key;
     st.written = w;
@@ -240,7 +253,7 @@ export function cullVegetation(camera: THREE.Camera, roots: readonly THREE.Objec
     }
     root.traverse((obj) => {
       const m = obj as THREE.InstancedMesh;
-      if (!m.isInstancedMesh || m.name === 'tree-colliders' || m.name === 'tree-impostors' || !m.visible) return;
+      if (!m.isInstancedMesh || m.name === 'tree-colliders' || !m.visible) return; // W29: impostors are culled too (their aTile / aSize travel along)
       cullStats.meshes++;
       cullMesh(m, o, cam);
     });

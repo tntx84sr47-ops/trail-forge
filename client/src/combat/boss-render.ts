@@ -21,7 +21,7 @@ import { StrikeButton } from './strike-button';
 import { SlingCharge } from './sling-charge';
 import { decalFor } from './tele-shape';
 import { TeleAid } from './tele-aid'; // CQ4-6 a11y overlay
-import { RematchLines, timeLine } from './rematch-banner'; // CQ4-7
+import { RematchLines, timeLine, LastTries } from './rematch-banner'; // CQ4-7
 import { teleMul } from '../../../shared/combat/rematch-twist.ts';
 import { teleAidOn, teleDanger } from './tele-aid-rules';
 import { haptics } from '../feel/haptics';
@@ -32,6 +32,8 @@ import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { TurnTip } from './turn-tip';
+import { DizzyClock, bossDizzyStats, dizzyPose, shrugPose, SHRUG_SEC } from './dizzy-pose';
+import { DizzyStars } from './dizzy-stars';
 import { DuskTip } from './dusk-tip';
 import { DodgePraise } from './dodge-praise';
 import { BehaviourCues, cueOf } from './behaviour-cues';
@@ -41,9 +43,13 @@ import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
 import { BossMusic } from '../audio/a3-music';
 import { audioEngine } from '../audio/engine';
-import { Encounters, encounterStats, pickMusic, titleLine } from './boss-encounter';
+import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine, introHint, DizzyHits, calmShare } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
+import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
+import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
+import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
+import { t as i18nT } from '../i18n'; // S-be00b74
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
 import { setSoloBody } from '@shared/combat/companions.ts';
@@ -72,6 +78,8 @@ export class BossRender {
   private readonly aid: TeleAid;
   private readonly rematch = new RematchLines();
   private timeQ: string | null = null;
+  private introQ: string | null = null; // S-317cbf1
+  private readonly lastTries = new LastTries(); // S-8b2a252
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (heavy gait while approaching, rear-back, lunge, wobble, phase rear-up, settle / fall). */
@@ -90,6 +98,12 @@ export class BossRender {
   /** C-B1h: Family tip the first time a pack takes turns on the player. */
   private readonly turnTip = new TurnTip();
   private readonly duskTip = new DuskTip(); // S-ff70957
+  private readonly dizzy = new DizzyClock(bossDizzyStats); // S-581f045
+  private dizzyStars: DizzyStars | null = null;
+  private readonly dizzyCalls = new DizzyCalls(); // S-42f44e9
+  private readonly dizzyHits = new DizzyHits(); // S-13a1ddc
+  private readonly shrugs = new Map<string, number>(); // S-6d679bd
+  private readonly boldZones = new BoldZonesTip(); // S-be00b74
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
@@ -170,8 +184,9 @@ export class BossRender {
     if (ev.type === 'mob' && ev.name === 'dodged') this.dodge.onDodge(ev.how, state.activeId, gentle(state), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // C-B1j
     this.cues.on(cueOf(ev as never, state.activeId), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1));
     if (ev.type !== 'boss') return;
+    if (ev.name === 'hit') this.dizzyHits.hit(ev.uid); // S-13a1ddc
     if (ev.name === 'time') { // CQ4-7: finish time vs the arena best, after the finish banner
-      const tl = timeLine(ev, getLocale() === 'ru', gentle(state));
+      const tl = timeLine(ev, getLocale() === 'ru', gentle(state), typeof ev.sec === 'number' ? this.lastTries.swap(ev.boss, ev.sec) : undefined); // S-8b2a252 vs her last try
       if (tl) this.timeQ = tl;
       return;
     }
@@ -204,6 +219,9 @@ export class BossRender {
     const bosses = state.combat?.bosses ?? [];
     const alive = this.alive; // audit B: one Set reused every frame
     alive.clear();
+    this.dizzyCalls.tick(dt); // S-42f44e9
+    for (const uid of shakeQueue.splice(0)) { this.shrugs.set(uid, 0); shotStats.shrugs++; } // S-6d679bd
+    for (const [uid, t] of this.shrugs) if (t + dt >= SHRUG_SEC) this.shrugs.delete(uid); else this.shrugs.set(uid, t + dt);
     for (const b of bosses) {
       alive.add(b.uid);
       let v = this.views.get(b.uid);
@@ -234,10 +252,12 @@ export class BossRender {
       // B1 K11: first meeting → RU/EN name card; the first approach after it → an entrance roar (rear-up + phase sound)
       const me = state.player.position;
       if (this.enc.meet(b, me)) {
-        const line = titleLine(b.id, getLocale() === 'ru', gentle(state));
+        const line = titleLine(b.id, getLocale() === 'ru', gentle(state), b.tier ?? 0); // S-73dcffc rematch tier
         this.banner.say(line);
+        if (gentle(state)) this.banner.arc(calmShare(b)); // S-5ca9817 calm ring (none while untouched)
         encounterStats.cards++;
         encounterStats.lastCard = line;
+        this.introQ = introHint(b.id, getLocale() === 'ru'); // S-317cbf1: the rule line follows the card
       }
       const twl = this.banner.blocks(1) ? null : this.rematch.near(b, me, getLocale() === 'ru'); // CQ4-7: «Rematch: swift — …» once per boss, after the name card
       if (twl) this.banner.say(twl, 3, 1);
@@ -247,7 +267,25 @@ export class BossRender {
         const roar = (SOUNDS[b.id] ?? []).find((x) => x.endsWith('_phase_change') && isA3(x));
         if (roar && isA3(roar)) a3Player.play(roar, { position: { x: sp.x, y: sp.y + 1.5, z: sp.z } });
       }
-      const pose = this.motion.step(b.uid, 'boss', bodyMode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
+      // S-581f045: a staggered boss in a gentle world is dizzy (slow circling wobble + stars), as small creatures are
+      const dz = this.dizzy.tick(b.uid, b.mode === 'stagger' && bodyMode === 'stagger' && gentle(state), dt);
+      this.dizzyHits.setDizzy(b.uid, dz >= 0); // S-13a1ddc
+      if (this.dizzyCalls.call(b.uid, dz >= 0, this.banner.blocks(1))) { // S-42f44e9: «Tinnik: dizzy — now!»
+        encounterStats.lastDizzy = dizzyLine(b.id, getLocale() === 'ru');
+        encounterStats.dizzyCalls++;
+        this.banner.say(encounterStats.lastDizzy, 2.4, 1);
+        this.banner.arc(calmShare(b)); // S-5ca9817
+      }
+      const pose = this.motion.step(b.uid, 'boss', dz >= 0 ? 'idle' : bodyMode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
+      const sh = this.shrugs.get(b.uid); // S-6d679bd: shaking the shafts off
+      if (sh !== undefined) { const w = shrugPose(sh); pose.roll += w.roll; pose.yawOff += w.yawOff; }
+      if (dz >= 0) {
+        const w = dizzyPose(dz, size);
+        pose.roll += w.roll * 0.7; // a big body sways less
+        pose.lean += w.lean * 0.7;
+        pose.yawOff += w.yawOff;
+        pose.dy += w.dy;
+      }
       if (pose.dust > 0 && this.dustFn && air < 0.3) {
         // OD-2b: dust where the feet or the blow meet the ground (Squall in the air raises none)
         const sn = Math.sin(sp.yaw), cs = Math.cos(sp.yaw);
@@ -267,12 +305,13 @@ export class BossRender {
       }
       applyBody(v.group, sp.yaw, pose);
       const fs = this.fin.step(b.uid, b.mode, b.t);
-      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode) + helpLine(state, b.uid, getLocale() === 'ru')); // SQ3 squire help count
+      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode) + helpLine(state, b.uid, getLocale() === 'ru') + this.dizzyHits.line(b.uid, getLocale() === 'ru')); // SQ3 squire help count; S-13a1ddc hits while dizzy
       const wait = this.finishWait.get(b.uid);
       if (wait && !this.banner.blocks(2)) {
         // the finish line waits while a dungeon line is up ("cleared" carries the dungeon's name) — never replaces it
         this.finishWait.delete(b.uid);
         this.banner.say(wait, 4.5);
+        if (b.mode === 'calmed') this.banner.arc(1); // S-5ca9817: a full calm ring on Calmed
         finishStats.banners++;
         finishStats.last = wait;
       }
@@ -288,7 +327,12 @@ export class BossRender {
       v.setState(CLIP[b.mode] ?? 'idle');
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);
       v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
+      (this.dizzyStars ??= new DizzyStars(this.root)).update(b.uid, v.group, dz, Math.max(1, size * 1.6), bdef?.height ?? 3); // S-581f045
     }
+    this.dizzyStars?.keep(alive);
+    this.dizzy.sweep(alive);
+    this.dizzyCalls.keep(alive); // S-42f44e9
+    this.dizzyHits.keep(alive); // S-13a1ddc
     this.motion.sweep();
     this.motion.tick(dt);
     this.enc.keep(alive);
@@ -316,6 +360,7 @@ export class BossRender {
     this.stations.update(state, dt);
     this.banner.update(dt);
     if (this.timeQ && !this.banner.blocks(1)) { this.banner.say(this.timeQ, 3.2, 1); this.timeQ = null; } // CQ4-7
+    if (this.introQ && !this.banner.blocks(1)) { this.banner.say(this.introQ, 6, 1); encounterStats.intros++; encounterStats.lastIntro = this.introQ; this.introQ = null; } // S-317cbf1
     this.strike.update(state, dt);
     this.fireRing.update(state);
     this.sling.update(state, cam, dt);
@@ -329,6 +374,10 @@ export class BossRender {
     this.cues.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.duskTip.tick(state, getLocale() === 'ru', (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-ff70957
+    this.boldZones.tick(state, feelStats.telegraphs, getLocale() === 'ru', i18nT, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-be00b74
+    const mf = mobFinishes.drain(); // S-c95c690: big mobs calmed in a gentle world
+    for (const l of mf.lines) if (!this.banner.blocks(1)) { this.banner.say(l, 3.2, 1); mobFinishStats.banners++; mobFinishStats.last = l; }
+    for (const b of mf.bursts) { this.finishBurst(b.stage, true, b.x, b.z, b.size); mobFinishStats.bursts++; }
     this.tele.update(dt);
     this.aid.update(dt, teleAidOn(state.a11y));
   }

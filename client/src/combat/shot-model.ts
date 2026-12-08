@@ -12,6 +12,8 @@
  * - S-eb13f78: "drops off" is a real fall: after BODY_SEC (or when the creature is gone) the shaft lands nose-down on the
  *   ground under where it was, lies there like a ground shaft, and `drops` lists it for one frame so the renderer plays
  *   a small existing thud (switching Hardcore off still removes body shafts at once, silently);
+ * - S-ee7c519: a boss that enters a new phase shakes off every shaft in it at once — they fly SHAKE_FLING m outward
+ *   from its body and land nose-down (the same fall and thud as above);
  * - cosmetic only: never fed back into the rules.
  * C-B2b: a shot is drawn on its exact arc (shared ballistics `flight`) from its last sample, so it flies smoothly between
  * samples: local ticks come at 20 Hz against 60 fps, room frames at 4 Hz (a 20 m/s dart used to jump 5 m per frame on
@@ -63,6 +65,8 @@ export interface Stuck {
   lr?: number;
   ly?: number;
   lyaw?: number;
+  /** S-ee7c519: shaken off this frame (falls outward instead of straight down). */
+  shake?: 1;
 }
 
 /** C-B2c: the creature a shot hit (for a shaft to stick in, Hardcore only). `r` body radius, `h` body height (m). */
@@ -77,6 +81,8 @@ export interface Creature {
 }
 /** Seconds a shaft stays in a creature's body before it drops off (shorter than in wood). */
 export const BODY_SEC = 5;
+/** S-ee7c519: how far (m) a shaken-off shaft lands outward from where it stuck. */
+export const SHAKE_FLING = 0.9;
 
 export const STUCK_SEC = 8;
 export const FADE_SEC = 1.5;
@@ -148,7 +154,10 @@ function inBody(kind: ShotKind, l: { x: number; y: number; z: number; yaw: numbe
 }
 
 /** For tests / e2e (`__tfB1.shots`): shots seen in flight and shafts left stuck, by place. */
-export const shotStats = { flying: 0, flown: 0, tree: 0, ground: 0, body: 0, fell: 0, thuds: 0, drawn: 0, last: null as null | { x: number; y: number; z: number; where: string } };
+export const shotStats = { flying: 0, flown: 0, tree: 0, ground: 0, body: 0, fell: 0, thuds: 0, shaken: 0, shrugs: 0, drawn: 0, last: null as null | { x: number; y: number; z: number; where: string } };
+
+/** S-6d679bd: creatures that just shook shafts off, for the body shrug (boss-render drains it every frame). */
+export const shakeQueue: string[] = [];
 
 export class ShotModel {
   readonly flying: ShotPose[] = [];
@@ -159,6 +168,29 @@ export class ShotModel {
   private readonly seen = new Set<string>();
   /** Trunk hits from the rules this frame (fx stick), matched to the shot that vanished there. */
   private pending: { x: number; y: number; z: number; ttl: number }[] = [];
+  /** S-ee7c519: last seen mode per boss, to catch the step into a new phase. */
+  private readonly bossMode = new Map<string, string>();
+
+  /** S-ee7c519: every shaft in creature `uid` falls off on the next update, flung outward. Returns how many. */
+  shakeOff(uid: string): number {
+    let n = 0;
+    for (const s of this.stuck) if (s.where === 'body' && s.uid === uid && !s.shake) (s.shake = 1), n++;
+    shotStats.shaken += n;
+    if (n > 0) shakeQueue.push(uid); // S-6d679bd: the boss body shrugs (boss-render drains it)
+    return n;
+  }
+
+  /** S-ee7c519: once per frame with the bosses; a boss that steps into `phase` shakes off its shafts. */
+  watchBosses(bosses: readonly { uid: string; mode: string }[]): void {
+    const seen = new Set<string>();
+    for (const b of bosses) {
+      seen.add(b.uid);
+      const was = this.bossMode.get(b.uid);
+      if (b.mode === 'phase' && was !== undefined && was !== 'phase') this.shakeOff(b.uid);
+      this.bossMode.set(b.uid, b.mode);
+    }
+    for (const uid of this.bossMode.keys()) if (!seen.has(uid)) this.bossMode.delete(uid);
+  }
 
   /** Rules event `fx stick` (a shaft hit a tree trunk at x, y, z). */
   stickAt(x: number, y: number, z: number): void {
@@ -241,8 +273,16 @@ export class ShotModel {
         this.stuck.splice(i, 1); // Hardcore switched off: gone at once, no sound
         continue;
       }
-      const c = s.age < BODY_SEC ? bodyAt(s.uid!) : null;
+      const c = s.age < BODY_SEC && !s.shake ? bodyAt(s.uid!) : null;
       if (!c) {
+        if (s.shake) {
+          // S-ee7c519: flung outward from the body's centre (straight down if the body is gone)
+          const b = bodyAt(s.uid!);
+          const dx = b ? s.x - b.x : 0, dz = b ? s.z - b.z : 0;
+          const d = Math.hypot(dx, dz);
+          if (d > 1e-3) (s.x += (dx / d) * SHAKE_FLING), (s.z += (dz / d) * SHAKE_FLING);
+          delete s.shake;
+        }
         // S-eb13f78: it falls where it was, nose-down, and keeps its age (so it lies STUCK_SEC − age more, then fades)
         const g = heightAt(s.x, s.z);
         const pitch = Math.min(s.pitch, -0.35);

@@ -96,6 +96,13 @@ const state = (page: Page) =>
     };
   });
 
+/** S-a62305d: wait `sec` of GAME time (state.simTime). SwiftShader frames run ~5x slower than real time, so fixed
+ *  real-time waits left the sling's 0.4 s draw unfinished and the game (rightly) refused the throw. */
+async function waitGame(page: Page, sec: number) {
+  const t0 = await page.evaluate(() => ((window as unknown as W).__tf.state.simTime ?? 0) as number);
+  await page.waitForFunction((t) => ((window as unknown as W).__tf.state.simTime ?? 0) >= t, t0 + sec, { timeout: 30_000, polling: 50 });
+}
+
 /** Finger 1 holds Aim, finger 2 taps Fire `n` times, then both lift. */
 async function aimAndFire(page: Page, cdp: Parameters<typeof touch>[0], n: number) {
   const aim: Finger = { ...(await centerOf(page, '[data-btn="aim"]')), id: 1 };
@@ -109,10 +116,12 @@ async function aimAndFire(page: Page, cdp: Parameters<typeof touch>[0], n: numbe
       await touch(cdp, 'touchStart', [aim]);
       await page.waitForTimeout(700);
     } else await page.waitForTimeout(400);
+    await waitGame(page, 0.6); // the draw (sling 0.4 s) is done in game time, and the last shot's reload too
     await touch(cdp, 'touchStart', [aim, fire]);
     await page.waitForTimeout(70);
     await touch(cdp, 'touchEnd', [aim]);
     await page.waitForTimeout(1600);
+    await waitGame(page, 1.1); // sling reload 1.0 s of game time before the next throw
   }
   await touch(cdp, 'touchEnd', []);
   await page.waitForTimeout(300);

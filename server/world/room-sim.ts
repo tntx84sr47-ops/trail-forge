@@ -107,6 +107,8 @@ export class RoomSim {
   game: Game;
   private acc = 0;
   private hostId: string | null = null;
+  /** S-98642e5: members who may not reshape the ground here (a child, a toddler, a guest): earthworks are the world's grown-ups' only. */
+  private readonly noEarth = new Set<string>();
   /** True while the pre-created seed host slot has not been taken by a real member. */
   private seedFree = false;
   private readonly pendingOut: OutEvents = { world: [], byPlayer: {} };
@@ -203,6 +205,7 @@ export class RoomSim {
     if (!mayJoin(this.game.state, tier)) return false;
     const ok = this.timed(() => this.joinNow(id, o));
     if (ok) setTier(this.game.state, id, tier);
+    if (ok) this.noEarth[o.profile === 'child' || o.kind === 'guest' || o.kind === 'child' || o.kind === 'toddler' ? 'add' : 'delete'](id); // S-98642e5
     if (ok) setMemberKind(this.game.state, id, o.profile === 'child' ? o.kind : null); // K13: hello kind (toddler never a target); an adult rule profile never carries one
     // A stored world that could not be loaded is kept verbatim (load); tell whoever joins instead of a silent fresh world.
     if (ok && this.unloaded !== null) (this.pendingOut.byPlayer[id] ||= []).push({ type: 'toast', key: 'toast.room_not_loaded' });
@@ -255,6 +258,11 @@ export class RoomSim {
 
   command(id: string, cmd: GameCommand): CmdResult {
     if (DENIED.has(cmd.type)) return { ok: false, reason: 'denied' };
+    if ((cmd.type === 'earthwork' || (cmd.type as string) === 'earthRestore') && (this.noEarth.has(id) || !this.game.state.players[id])) { // S-fa99062: restoring the ground is reshaping it too
+      // S-98642e5: only the world's own grown-ups may reshape the ground (EARTHWORKS-RULES: adults only, family only)
+      (this.pendingOut.byPlayer[id] ||= []).push({ type: 'toast', key: 'toast.earth_family_only' });
+      return { ok: false, reason: 'denied' };
+    }
     this.log?.entries.push({ k: 'cmd', id, cmd: JSON.parse(JSON.stringify(cmd)) as GameCommand });
     this.lastCmds.push({ t: this.game.state.tickNo, id, type: cmd.type });
     if (this.lastCmds.length > PROBE_CMDS) this.lastCmds.shift();
