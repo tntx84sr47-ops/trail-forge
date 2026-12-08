@@ -1,0 +1,45 @@
+# ART — NPC / slope locomotion / starter armour / crafting (owner 2026-12-08)
+Status: owner request recorded; art production started; NOT integrated or play-tested. Base d1fa122be838df72569eac1ae1c337296b274c26. Follow coord/OWNERSHIP.md. No changes to game balance, saves, hot files or another lane's code. Historical styles below are artistic inspirations, not reconstructions.
+
+## Priority and acceptance
+P0: SLOPE-01 foot sliding/stutter on ascent and descent (owner observed); NPC-01 living, beautiful, equipment-readable character; ADAM-01 companion falls behind (WORLD/LEAD gameplay; ART motion only).
+P1: ARMOR-01 five starter craft tiers + quest armour band T2–T3; GEAR-01 full existing equipment and visible sling/bow/crossbow; CRAFT-ART-01 staged visual meshes/animation. Keep FOREST & ATMOSPHERE 08 follow-up (rivers/waterfalls) in queue; WORLD owns river simulation, ART only surface/foam/scene.
+Do not claim done until live Golden Scene and on-device QA.
+
+## NPC-01 — body and actual worn gear
+Use existing rig/appearance and equipment source of truth, not second inventory. Distinct facial silhouette, brows/nose/jaw, age and build, hair, neck/hands, warm believable skin and cloth, asymmetric wear, stitching, belt, pouches, profession props. Hero/NPC share socket conventions, not faces. Reconcile T-19/T-35 seven portraits with current canon (Jacqueline removed for now, keep data). Show outfit from equipped slots, not from bag; read actual held item; sheath/bow/quiver/pack only if appropriate. Refit by body scale; mirror paired pieces; check elbow/knee articulation, cloak/pack collision, ground origin and shadow. Use material atlas/cache, LOD and batchable parts, no per-frame geometry allocation. Keep Adam's recently reduced ~18k tris; do not undo optimization. At 48 px silhouette reads; at 956x440 close shot fine details read. Idle breathing, gaze, weight transfer, greet, work and talk gestures without exaggerated repetition. Family mode no combat glamour for toddler; Adam gear age-appropriate.
+
+## SLOPE-01 — visual contract + bug report
+Owner reports sliding and stutter up/down slopes and wrong animations. Reproduce on v1 and v2: flat→10/20/30 degree slopes, traverse diagonally, crest/descent, stop, reverse, step onto bridge, camera rotation; log actual displacement, terrain samples and animation phase. ART proposal: speed from measured horizontal displacement / dt (not input), damp speed and gait phase; sample ground at both feet, use contact-phase foot lock and bounded ankle IK/hip offset if rig supports it; keep root upright, modest body lean into travel slope; downhill shorter/braking steps vs uphill lifted knees; avoid double-applying terrain y, blend over discontinuities and reset on teleport/mount/swim. Never alter collision or authoritative physics in ART. WORLD/LEAD investigate terrain sampling, movement, slope/step thresholds and network correction if measured root itself slips. Acceptance: no visible planted-foot drift or rhythmic hitch at normal walk/run, consistent sole contact, no foot sinking, no idle creeping, no regressions on bridges/steps/mount/swim. Capture before/after videos, not just stills.
+
+## ADAM-01
+Owner asks acceleration, speed, endurance so Adam does not lag. WORLD/LEAD owns tuning (start with follower speed headroom ~15–25% while catching up, acceleration ramp, sustained catch-up stamina; proposed not final). Path around obstacles, avoid repeated teleport or snapping, retain Family safety and toddler proportions. ART: age-appropriate short stride, quicker cadence with actual ground speed, walk→run blend, smooth stops, breathing/rest; match measured motion instead of stretching legs. Test uphill/downhill, forest, bridge, parent sprint, stops, carry and follow; no change to toddler combat capability.
+
+## ARMOR-01 — starter crafting ladder (five tiers, all attainable in starting region over time)
+Tier != quality grade 0–4 already in game. No new item IDs until ITEMS approves mapping. Proposed visual families and example full-set GAME tuning ranges (not historical measurements or implemented stats). Coverage maps head/neck/torso/shoulder/upper arm/forearm/hand/hip/thigh/shin/foot separately; bare skin and joints remain obvious. Shield is separate if supported.
+| Tier | Visual family | Materials and silhouette | Illustrative mass | Relative slash / thrust / blunt |
+| --- | --- | --- | --- | --- |
+| T1 | Trail clothes | linen/wool tunic, patched knees, soft cap, leather boots, narrow belt | 2–4 kg | low / low / low |
+| T2 | Quilted scout | padded jacket, reinforced shoulder, leather bracers, lined boots, cap | 4–7 kg | medium / low / medium |
+| T3 | Riveted mail | mail shirt, padded underlayer, open helmet, belt, shin guards | 9–15 kg | high / medium / medium |
+| T4 | Lamellar guard | overlapping small plates, straps, reinforced helmet, arm and shin plates | 12–18 kg | high / high / medium |
+| T5 | Master armour | fitted composite mail/plate, articulated elbows/knees, quality lining, protected neck, modest edge engraving | 15–23 kg | high / high / high (relative, not invulnerability) |
+Cost ladder example relative to T1: 1x/2.5x/6x/14x/30x; ITEMS sets actual recipe/economy/weight/durability, COMBAT owns damage and coverage. Avoid magic glow, spikes, absurd shoulder size and gold rank repaint. Distinguish quality by stitching, material finish, fittings, repairs, maker's mark, not fantasy effects. T5 achievable at starter workshops through progressive skill/station upgrades, not immediately free.
+T1–T5 full set concept sheet: docs/art/starter-armor-lineup.svg. Design five individual worn pieces per family minimum; actual game slot mapping before asset names are committed.
+
+## Quest reward families (proposed T2.3–T2.8 performance band)
+Earn through distinct quest stories; below comparable T3 crafted sets, competitive with T2 in specific coverage/weight niches. No automatic superiority or exclusivity of all armour.
+- Roman-inspired auxiliary: mail-textured torso over tunic, open helmet with cheek pieces, belt, boots; exposed legs/arms; modest repairs and a scabbard. Stronger torso slash protection, less lower-limb coverage.
+- Greek-inspired guard: bronze/linen-style torso silhouette, open-faced helmet and greaves, short tunic. Less flank/arm coverage; mobile variant.
+- Byzantine-inspired frontier watch: modest lamellar torso and fabric layers, conical helmet, belt/boots, limited limb guards; more torso coverage at higher mass.
+- Early medieval road warden: quilted coat with small mail panel, iron cap, leather gloves and shin wraps; practical, affordable, less thrust protection.
+Use culture-specific construction cues rather than blending all motifs. Keep fictional world names and coherent materials; lightly stylize colour and fittings only. Quest gear should be repairable; optional dyes, no monetized stat edge. ITEMS/COMBAT decide numbers, quests, repair and migration.
+
+## GEAR-01 and CRAFT-ART-01
+Audit existing gear IDs vs builder registry, include field_hat, canvas_coat, waxed_boots, work_gloves, canvas_pack if still missing. Hook request to LEAD: equip mesh factory lookup for unknown registered visual IDs, per-side socket transforms; separate held props for sling (two cords + leather pouch), bow, crossbow, quiver. Pose hand grip and stow states in coordination with COMBAT; do not replace aiming behavior. No weapon realism that undermines Family mode.
+Craft-2 stages 3a–3c already exist; extend via visual-only progress from existing job events. Blank→shaped→finished stages at 0/33/66/100%; first 10: bow, sling, axe, vest, boots, gloves, pack, helmet, planks, metal plate. Art assets for furnace bellows, coals, stitching/woodwork props; station effects use existing emitters. Reveal existing grade and XP/rank, no second XP system, no fake result before completion. Quality-dependent material finish, brief subtle reveal, accessibility skip. Do not freeze gameplay or introduce mandatory minigame.
+ 
+## QA / handoff
+Golden Scene: hero + Adam + NPC, same camera/light/seed, five tiers/quest variants front/back, pose walk/run on slope, equip/remove/stow, forge and sew; screenshot 956x440 and 844x390, plus MacBook M2 8 GB. Real Safari/iPhone test required; emulation is not on-device proof. Maintain existing draw-call budget (150 target), cache materials/meshes, no hot-file edits. Profile 60fps target medium where supported, report p95 and before/after tri counts. Lead hooks and gameplay lane tasks must be explicit. This document is a design/acceptance artifact, not proof of a game fix.
+
+Suggestions: 1) equipment inspection in the same light with front/back view, actual coverage tint and mass from authoritative item stats 2) NPC occupation-specific outfits plus visible repair/patina rather than identical generic faces 3) slope Golden Scene with video and measured foot drift for both terrain versions 4) show maker's mark and existing mastery gain alongside completed craft without inventing new XP 5) optional material wear/cleanliness variants via shared atlas, never gold-only rarity repaint.
