@@ -3836,6 +3836,16 @@ S-3e7592e	S-3e7592e	2026-12-08	WORLD	coord/HANDOFF.md:2747	the river-surface air
 S-2e0e132	S-2e0e132	2026-12-08	WORLD	coord/HANDOFF.md:2747	a 🏊 hint on the map pin «warm»
 S-175b295	S-175b295	2026-12-09	COMBAT	coord/HANDOFF.md:2749	a bolt counter next to the arc
 S-17a5d94	S-17a5d94	2026-12-09	COMBAT	coord/HANDOFF.md:2749	spanning shown as a pie on the Fire button
-S-faf11be	S-faf11be	2026-12-08	WORLD	coord/HANDOFF.md:2750	LEAD: show «🪵 3» in the kid profile from the same key
-S-f57b40b	S-f57b40b	2026-12-08	WORLD	coord/HANDOFF.md:2750	toddler profile: keep only «Ура!» (no number) — S-32697db
-S-cd95697	S-cd95697	2026-12-08	WORLD	coord/HANDOFF.md:2750	a small wooden medal on the 10th log
+S-fee38d5	S-fee38d5	2026-12-09	LEAD	coord/HANDOFF.md:2747	ChatGPT: the dungeon art needs the game's real dungeon renderer to expose a room group - ask COMBAT where dungeons are drawn, then installDungeonFinish can be a one-liner
+S-f001da6	S-f001da6	2026-12-09	LEAD	coord/HANDOFF.md:2747	judge the tack on an iPhone profile (perf budget: <= 2 extra meshes on body/head, shoes only near) before ?gfx=1 becomes default
+S-0804de9	S-0804de9	2026-12-09	LEAD	coord/HANDOFF.md:2747	next seat: NPC faces / regional village buildings (755/756) at the villager builder in actors/npc-look.ts and village-solids
+S-fb10da1	S-fb10da1	2026-12-09	LEAD	coord/HANDOFF.md:2747	ride camera: the horse is rarely seen from the side - add a stable-sheet turntable (stable-ui) so the new tack is visible where the family looks at it
+S-f956523	S-c6f903c	2026-12-08	WORLD	coord/HANDOFF.md:2748	a flat stone on the bank to jump in from (splash)
+S-7f9aba0	S-7f9aba0	2026-12-08	WORLD	coord/HANDOFF.md:2748	a real summer/winter cycle so the hole can be cold in winter
+S-3e7592e	S-3e7592e	2026-12-08	WORLD	coord/HANDOFF.md:2748	the river-surface air test for the lake edge too (one rule for all water) in create-game by the hot-file owner
+S-2e0e132	S-2e0e132	2026-12-08	WORLD	coord/HANDOFF.md:2748	a 🏊 hint on the map pin «warm»
+S-175b295	S-175b295	2026-12-09	COMBAT	coord/HANDOFF.md:2750	a bolt counter next to the arc
+S-17a5d94	S-17a5d94	2026-12-09	COMBAT	coord/HANDOFF.md:2750	spanning shown as a pie on the Fire button
+S-faf11be	S-faf11be	2026-12-08	WORLD	coord/HANDOFF.md:2751	LEAD: show «🪵 3» in the kid profile from the same key
+S-f57b40b	S-f57b40b	2026-12-08	WORLD	coord/HANDOFF.md:2751	toddler profile: keep only «Ура!» (no number) — S-32697db
+S-cd95697	S-cd95697	2026-12-08	WORLD	coord/HANDOFF.md:2751	a small wooden medal on the 10th log

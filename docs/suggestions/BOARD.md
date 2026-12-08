@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3840** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2951** distinct after merging repeats (`map.tsv`)
+- **3850** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2955** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 29
-- next (P0) 1 · open 2726 · claimed 3 · done 182 · rejected 13 · dup 2
+- next (P0) 1 · open 2730 · claimed 3 · done 182 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-08 18:36 | Integrate ChatGPT #793; re-apply lost tsc fixes (main typechecks again) (#800) |
+| ChatGPT/art | 2026-12-08 18:50 | ChatGPT horse tack art on the live horse (?gfx=1) (#803) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -43,7 +43,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (39)
+### LEAD (38)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -84,7 +84,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 | S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
-| S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
+
+### WORLD (1)
+| id | prio | score | to | status | ×said | last | suggestion |
+|---|---|---|---|---|---|---|---|
+| S-2e0e132 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | a 🏊 hint on the map pin «warm» |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -171,11 +175,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 147 | 1117 |
-| WORLD | 0 | 17 | 284 |
+| LEAD | 38 | 147 | 1119 |
+| WORLD | 1 | 16 | 285 |
 | COMBAT | 2 | 14 | 219 |
 | ITEMS | 15 | 29 | 301 |
-| ART | 2 | 21 | 175 |
+| ART | 2 | 22 | 176 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 8 | 150 |
