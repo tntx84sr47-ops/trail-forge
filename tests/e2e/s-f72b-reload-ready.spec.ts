@@ -74,8 +74,8 @@ test('S-1536c54: the aim arc brightens when the crossbow is spanned (Hardcore)',
   await expect.poll(async () => (await look()).cls, { timeout: 20_000, intervals: [50] }).toBe(true);
   const n = (await look()).shots;
   await cmd({ type: 'fire' });
-  await cmd({ type: 'aim', on: true });
   expect((await look()).shots).toBeGreaterThan(n);
+  expect(await page.evaluate(() => (window as any).__tf.state.player.aiming)).toBe(true); // S-6944de1: the aim is kept
   await expect.poll(async () => (await look()).cls, { timeout: 5_000, intervals: [30] }).toBe(false); // spanning: dashed
   await expect.poll(async () => (await look()).cls, { timeout: 60_000, intervals: [50] }).toBe(true); // spanned: bright
   await browser.close();
