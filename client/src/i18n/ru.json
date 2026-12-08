@@ -801,6 +801,8 @@
   "craft.desc.plume": "Красиво, и конь гордо держит голову.",
   "toast.horse_gear_broken": "{item}: износ, почини в сумке",
   "toast.horse_gear_broken.kid": "{item}: надо починить — открой сумку",
+  "toast.horse_bond_up": "Связь с конём выросла до {n} уровня — смотри в Конюшне",
+  "toast.horse_bond_up.kid": "Вы с конём стали ближе: {n} уровень!",
   "craft.tab.tools": "Инструменты",
   "craft.tab.weapons": "Оружие",
   "craft.tab.horse": "Конь",

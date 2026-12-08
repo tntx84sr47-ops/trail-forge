@@ -7,6 +7,7 @@ import { t, getLocale } from '../i18n/index.ts';
 import { GEAR_SLOTS, HORSE_GEAR, HORSE_STATS, type GearSlot } from '../../../shared/horse-gear.ts';
 import { horseSheet, gearSlotOf, OWN_SLOTS } from '../../../shared/horse-gear-play.ts';
 import { tamedHorse } from '../../../shared/horse-aa.ts';
+import { bondInfo, ALL_SKILLS, WORKING_SKILLS } from '../../../shared/horse-bond.ts';
 import { GRADE_COLORS, ensureItemsCss } from './panels/items-art.ts';
 import type { Game } from '../../../shared/types.ts';
 
@@ -20,6 +21,10 @@ const STAT_NAME: Record<string, [string, string]> = {
   speed: ['Скорость', 'Speed'], accel: ['Разгон', 'Acceleration'], turn: ['Поворот', 'Turning'],
   stamina: ['Выносливость', 'Stamina'], carry: ['Груз', 'Carry'], courage: ['Смелость', 'Courage'],
 };
+const SKILL_NAME: Record<string, [string, string]> = {
+  call: ['Зов', 'Call'], follow: ['Следование', 'Follow'], sprint_plus: ['Рывок +1 с', 'Dash +1 s'], skid_stop: ['Торможение', 'Skid stop'],
+  drift_turn: ['Занос', 'Drift turn'], rear: ['Свечка', 'Rear'], instant_accel: ['Рывок −5 с отдыха', 'Dash cooldown −5 s'], piaffe: ['Пьяффе', 'Piaffe'],
+};
 /** bag item → which slot it fills (tack items map to their HORSE-2 slot) */
 const BAG_SLOT: Record<string, GearSlot> = { pack_saddle: 'saddlebags', horse_blanket: 'blanket' };
 const TACK_OF: Partial<Record<GearSlot, 'pack' | 'blanket'>> = { saddlebags: 'pack', blanket: 'blanket' };
@@ -28,6 +33,13 @@ const CSS = `
 body:has(#tf-horse-stable:not([hidden])) :is(#tf-horse-aa, #tf-horse-bag) { display: none !important; }
 #tf-horse-stable { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; background: rgba(6,9,7,.55); }
 #tf-horse-stable.on:not([hidden]) { display: grid; }
+#tf-horse-stable .st-bond { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; padding: 0 8px; font-size: 11px; line-height: 1.2; }
+#tf-horse-stable .st-bond .st-bar { flex: 0 0 90px; height: 5px; width: 90px; }
+#tf-horse-stable .st-sks { display: flex; flex-wrap: wrap; gap: 3px; flex: 1 1 auto; }
+#tf-horse-stable .st-sk { padding: 0 6px; border-radius: 8px; background: rgba(255,255,255,.08); font-size: 10px; white-space: nowrap; }
+#tf-horse-stable .st-sk.on { background: rgba(120,190,110,.28); }
+#tf-horse-stable .st-sk.soon { opacity: .75; }
+#tf-horse-stable .st-sk.lock { opacity: .45; }
 #tf-horse-stable .st-card { width: min(900px, 96vw); max-height: 94vh; overflow: auto; background: #0e140f; border: 1px solid #6b5a33; border-radius: 16px;
   padding: 10px 12px; color: #efe6cc; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
 #tf-horse-stable header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
@@ -103,7 +115,8 @@ export function mountStable(getGame: () => Game | null) {
     if (!h) { root.innerHTML = `<div class="st-card"><header><h3>🐎 ${L('Конюшня', 'Stable')}</h3><button data-stx="1">✕</button></header><p class="st-none">${L('Сначала приручи коня.', 'Tame a horse first.')}</p></div>`; return; }
     const s = horseSheet(h);
     const inv = g.state.inventory;
-    const key = JSON.stringify([sel, s.worn, inv.map((r) => r.id + (r.uid ?? '') + (r.dur ?? '')).join(','), getLocale()]);
+    const bi = bondInfo(h);
+    const key = JSON.stringify([sel, s.worn, bi.xp, inv.map((r) => r.id + (r.uid ?? '') + (r.dur ?? '')).join(','), getLocale()]);
     if (key === sig) return;
     sig = key;
     const name = (id: string) => { const k = 'item.' + id; const v = t(k); return v !== k ? v : (HORSE_GEAR[id] ? L(HORSE_GEAR[id]!.ru, HORSE_GEAR[id]!.en) : id); };
@@ -135,8 +148,16 @@ export function mountStable(getGame: () => Game | null) {
       : fits.length
         ? fits.slice(0, 8).map((r) => `<button type="button" data-put="${r.id}|${r.uid ?? ''}" style="--gc:${GRADE_COLORS[(r.g ?? 0) as 0]}">${name(r.id)} · ${t('grade.' + (r.g ?? 0))}${(r.dur ?? 1) <= 0 ? ' ⚠' : ''}</button>`).join('')
         : `<span class="st-none">${L('В сумке нет вещей для этого места — их делают во вкладке крафта «Конь».', 'Nothing for this slot in the bag — make it in the Craft → Horse tab.')}</span>`;
+    const bpct = bi.to ? Math.round(((bi.xp - bi.from) / (bi.to - bi.from)) * 100) : 100;
+    const chips = ALL_SKILLS.map((k) => {
+      const on = bi.skills.includes(k), live = WORKING_SKILLS.includes(k);
+      const [ru, en] = SKILL_NAME[k] ?? [k, k];
+      return `<span class="st-sk ${on ? (live ? 'on' : 'soon') : 'lock'}" title="${on && !live ? L('скоро: пока не влияет на езду', 'soon: no effect on riding yet') : ''}">${on ? (live ? '✓ ' : '· ') : '🔒 '}${L(ru, en)}</span>`;
+    }).join('');
+    const bond = `<div class="st-bond"><span class="st-bl">${L('Связь', 'Bond')} ${bi.level}/4</span><span class="st-bar"><i style="width:${bpct}%"></i></span><small>${bi.to ? `${bi.xp - bi.from}/${bi.to - bi.from}` : L('максимум', 'max')}</small><div class="st-sks">${chips}</div></div>`;
     root.innerHTML = `<div class="st-card">
       <header><h3>🐎 ${L('Конюшня', 'Stable')}${h.name ? ' · ' + h.name : ''}</h3><button data-stx="1" aria-label="close">✕</button></header>
+      ${bond}
       <div class="st-main"><div class="st-col">${left.map(slotHtml).join('')}</div>
         <div class="st-horse"><span>🐎</span><em>${L(SLOT_NAME[sel][1], SLOT_NAME[sel][2])}: ${L('что надеть', 'put on')}</em><div class="st-pick">${pick}</div></div>
         <div class="st-col">${right.map(slotHtml).join('')}</div></div>

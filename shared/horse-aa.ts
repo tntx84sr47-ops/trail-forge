@@ -12,6 +12,7 @@ import { HORSE_CALL_MAX } from './travel.ts';
 import { packSpeedMul } from './market.ts';
 import { itemQty, takeItem, addItem } from './inventory.ts';
 import { canPutInSaddlebag } from './horse-pack-split.ts';
+import { bondDashExtra, bondCdCut } from './horse-bond.ts'; // ==== LEAD ==== HORSE-2 stage 4a
 
 export type HorseFollowMode = 'follow' | 'stay';
 
@@ -208,8 +209,8 @@ export function startHorseDash(state: GameState): boolean {
   const h = riddenHorse(state)!;
   ensureHorseAa(h);
   h.stamina = Math.max(0, (h.stamina ?? 0) - AA_HORSE.staminaDashCost);
-  h.dashT = AA_HORSE.dashSec;
-  h.dashCd = AA_HORSE.dashCd;
+  h.dashT = AA_HORSE.dashSec + bondDashExtra(h); // ==== LEAD ==== HORSE-2 bond: sprint_plus
+  h.dashCd = AA_HORSE.dashCd - bondCdCut(h); // ==== LEAD ==== HORSE-2 bond: instant_accel
   return true;
 }
 

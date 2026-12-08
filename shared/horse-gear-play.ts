@@ -13,6 +13,7 @@
 import { GEAR_SLOTS, HORSE_GEAR, gearBonus, horseStats, type GearSlot, type WornGear, type Stats } from './horse-gear.ts';
 import { horseInReach, tackOf } from './horse-tack.ts';
 import { riddenHorse } from './horse-aa.ts';
+import { bondTick } from './horse-bond.ts';
 import { maxDurability, qualitySpec, type Grade } from './quality.ts';
 import type { GameEvent, GameState, HorseState, InvStack } from './types.ts';
 
@@ -115,6 +116,7 @@ const lastPos = new WeakMap<HorseState, { x: number; z: number; acc: Partial<Rec
 /** Wear by metres ridden (call every tick). Broken pieces stay on the horse with 0 condition. */
 export function gearTick(state: GameState, events: GameEvent[]): void {
   const h = riddenHorse(state) as GearHorse | undefined;
+  bondTick(h, events); // HORSE-2 stage 4a: riding the same horse builds the bond (horse-bond.ts)
   if (!h?.gear) return;
   const lp = lastPos.get(h);
   if (!lp) { lastPos.set(h, { x: h.x, z: h.z, acc: {} }); return; }
