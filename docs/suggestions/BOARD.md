@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2860** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2404** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 21
-- next (P0) 8 · open 2292 · claimed 5 · done 67 · rejected 7 · dup 1
+- **2863** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2407** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 95
+- next (P0) 8 · open 2295 · claimed 4 · done 68 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,11 +17,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 06:07 | WORLD claim W27 (S-507ba4a + S-4ca26a7: quest goal on the child map); board: S-010f6d8 don |
+| WORLD | 2026-12-08 06:22 | WORLD W27: quest goal on the child map + big Go-to-the-goal button (#611) |
 | COMBAT | 2026-12-08 06:13 | COMBAT S-fa99062: earthRestore only from the world's grown-ups in a room (#609) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 06:17 | LIVEOPS S-f74251b: install hint says it keeps the worlds safe; off the hotbar at 956x440 ( |
-| Grok/Cursor | none in last 400 |  |
+| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -45,9 +45,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-581f045 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | the same dizzy look for a boss's Family stagger |
 | S-a62305d | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | COMBAT: confirm b1-family-fire (standing child with sling) |
-| S-b38aec2 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-04 | COMBAT: apply ITEMS' exact b1-dungeons fix (await setTimeout every ~40 steps) — main stays red until then |
+| S-b38aec2 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-04 | COMBAT: apply ITEMS' exact b1-dungeons fix (await setTimeout every ~40 steps) — main stays red until then _(maybe done: a3ba519c)_ |
 | S-0b39e72 | P0 | -2 | ITEMS | claimed | 11 | 2026-12-05 | ITEMS e1-market if still red |
 
 ## P1 by lane
@@ -185,10 +184,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 41 | 125 | 918 |
-| WORLD | 1 | 28 | 229 |
-| COMBAT | 2 | 21 | 190 |
+| WORLD | 1 | 27 | 230 |
+| COMBAT | 2 | 22 | 191 |
 | ITEMS | 11 | 37 | 247 |
 | ART | 2 | 10 | 107 |
-| AUDIO | 0 | 5 | 30 |
+| AUDIO | 0 | 5 | 31 |
 | LIVEOPS | 0 | 1 | 41 |
 | Grok | 3 | 13 | 140 |

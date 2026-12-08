@@ -171,7 +171,7 @@ export class MobRender {
       v.update(combatFeel.frozen(m.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
       (this.dizzyStars ??= new DizzyStars(this.root)).update(m.uid, v.group, dz); // S-a135b8e
     }
-    for (const uid of [...this.views.keys()]) if (!alive.has(uid)) this.dizzyStars?.update(uid, this.root, -1);
+    this.dizzyStars?.keep(alive);
     this.dizzy.sweep(alive);
     this.motion.sweep();
     this.motion.tick(dt);
