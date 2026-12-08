@@ -14,6 +14,7 @@ import type { World2Model } from '@shared/world/index.ts';
 import { bakeGround, REGION_GROUND, SDF_PER_M, SURFACE_STEP } from './world2/ground-bake';
 import { createGradedTerrainGeometry } from './world2/terrain-stream';
 import { createRiverMeshes } from './world2/rivers-mesh';
+import { LAKE_LEAVES, lakeDriftDir } from '@shared/world/lake-leaves.ts'; // W51
 import { wantExtraTerrainNormals } from './terrain-normals.ts';
 
 const SIZE = 1600;
@@ -492,6 +493,7 @@ const WATER_FRAG = /* glsl */ `
   uniform float uFlash;
   uniform vec3 uShallow;
   uniform vec3 uDeep;
+  uniform vec2 uLeafDir;
   varying vec3 vW;
   #include <fog_pars_fragment>
   float wHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -573,12 +575,36 @@ const WATER_FRAG = /* glsl */ `
     foam += (1.0 - smoothstep(0.0, 0.07, depth)) * 0.8;
     foam += ring * 0.35 + uRain * 0.04 * smoothstep(0.6, 0.9, wNoise(vW.xz * 7.0 + t));
     foam = clamp(foam, 0.0, 1.0) * (uQ > 0.5 ? 1.0 : 0.6);
+    // W51 (S-0a9153c): a few leaves drift slowly toward the outflow (shared/world/lake-leaves.ts), one maybe per 8 m
+    // cell, turning a little; on the river (W46) they carry on downstream. Metres: along / across the drift.
+    float leaf = 0.0;
+    vec3 lcol = vec3(0.0);
+    if (dist < 120.0 && depth > 0.15) {
+      vec2 lp = vec2(dot(vW.xz, uLeafDir), dot(vW.xz, vec2(-uLeafDir.y, uLeafDir.x)));
+      lp.x -= t * ${LAKE_LEAVES.speed.toFixed(3)};
+      vec2 lc = floor(lp / 8.0);
+      float h1 = wHash(lc + 5.3);
+      if (h1 > 0.5) {
+        float h2 = wHash(lc + 11.9);
+        float h3 = wHash(lc + 23.1);
+        vec2 ctr = lc * 8.0 + vec2(1.5 + h2 * 5.0, 1.5 + h3 * 5.0) + 0.15 * vec2(sin(t * 0.5 + h2 * 9.0), cos(t * 0.4 + h3 * 7.0));
+        float ang = h2 * 6.2832 + 0.3 * sin(t * 0.25 + h3 * 5.0);
+        vec2 q = lp - ctr;
+        q = vec2(q.x * cos(ang) - q.y * sin(ang), q.x * sin(ang) + q.y * cos(ang));
+        float e = length(q / vec2(0.4, 0.7)); // a floating clump ~0.8 x 1.4 m: the lake is seen from farther than a river
+        leaf = (1.0 - smoothstep(0.75, 1.0, e)) * smoothstep(0.15, 0.6, depth) * (1.0 - smoothstep(80.0, 120.0, dist));
+        lcol = h1 > 0.83 ? vec3(0.86, 0.62, 0.16) : h1 > 0.66 ? vec3(0.78, 0.36, 0.12) : vec3(0.42, 0.58, 0.2);
+        lcol *= 0.35 + 0.75 * uDay;
+      }
+    }
+    col = mix(col, lcol, leaf);
     vec3 foamCol = mix(vec3(0.62, 0.7, 0.75), vec3(0.98, 1.0, 1.0), uDay) + uFlash * 0.2;
     col = mix(col, foamCol, foam);
 
     float alpha = mix(0.38, 0.95, smoothstep(0.0, 2.2, depth));
     alpha = max(alpha, fres * 0.9);
     alpha = max(alpha, foam * 0.9);
+    alpha = max(alpha, leaf * 0.97);
     alpha *= smoothstep(0.0, 0.22, depth);
     gl_FragColor = vec4(col, alpha);
     #include <tonemapping_fragment>
@@ -595,6 +621,9 @@ export function createWater(game: Game, sky?: SkyRig): THREE.Group {
   // Same surface the rules use for swimming/air (was a different formula → you could swim in mid-air)
   const y = game.waterLevel;
   const florida = game.state.mapId === 'florida';
+  // W51 (S-0a9153c): leaves drift toward the river that drains the lake (v2), else a gentle breeze
+  const hc = game.state.worldV === 2 ? createHeightContext(game.state.seed, game.state.mapId, 2) : null;
+  const leafDir = lakeDriftDir(hc?.world2?.rivers, lake, hc?.lakeRadius ?? 92);
 
   // Depth map of the basin: 8-bit, 0 = dry land, 255 = 12 m, filtered by the GPU so shores stay smooth.
   const HALF = 108;
@@ -630,6 +659,7 @@ export function createWater(game: Game, sky?: SkyRig): THREE.Group {
     uFlash: fx.flash,
     uShallow: { value: new THREE.Color(florida ? 0x3fd0c0 : 0x38b8a8).convertSRGBToLinear() },
     uDeep: { value: new THREE.Color(florida ? 0x07304a : 0x082a3a).convertSRGBToLinear() },
+    uLeafDir: { value: new THREE.Vector2(leafDir.x, leafDir.z) }, // W51
   };
   // Sky uniforms are shared by reference so the reflection follows the sky every frame; without a sky we stay flat.
   const fallback: Record<string, THREE.IUniform> = {
