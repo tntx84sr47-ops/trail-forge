@@ -11,12 +11,12 @@
     {
       "check": "hub board shows village NPC stock strip",
       "status": "PASS",
-      "note": "{\"present\":true,\"text\":\" Wood: on target · reserve · 10/24 Stone: on target · 12/24\"}"
+      "note": "{\"present\":true,\"text\":\" Wood: on target · reserve · 4/24 Stone: on target · 8/24\"}"
     },
     {
       "check": "Post escrows pay and lists order",
       "status": "PASS",
-      "note": "{\"coins\":160,\"orders\":1,\"esc\":40,\"item\":\"plank\",\"row\":true}"
+      "note": "{\"coins\":180,\"orders\":1,\"esc\":20,\"item\":\"plank\",\"row\":true}"
     },
     {
       "check": "Cancel refunds escrow",
