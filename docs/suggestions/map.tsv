@@ -143,7 +143,7 @@ S-1536c54	-	7	work	COMBAT	done	COMBAT	4	2026-12-08	2026-12-08	COMBAT	the same br
 S-1b2fa6e	P1	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	the ring colour by mode (Classic a cooler amber)		player x4 recent		coord/HANDOFF.md:2636 coord/HANDOFF.md:2638 coord/HANDOFF.md:2640 coord/HANDOFF.md:2639
 S-235ca06	-	7	work	LEAD	done	LEAD	2	2026-12-08	2026-12-08	LIVEOPS	LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age		player family x2 recent	main.ts applyStartProfile: the device profile age sets parental.profile at world start (LEAD-2); e2e lead-profile-age-rules	coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-23ab817	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	stars a touch larger on the Low graphics tier		player phone x2 recent		coord/HANDOFF.md:2508 coord/HANDOFF.md:2509
-S-2af7c87	P0	7	work	WORLD	claimed	claude3	2	2026-12-08	2026-12-08	WORLD	a cheer counter «бревна обогнаны: 3» in the kid's profile		player family x2 recent	W61 claude3 elegant-bell: a cheer counter of logs beaten in the log-race win chip (kept on the device)	coord/HANDOFF.md:2580 coord/HANDOFF.md:2581
+S-2af7c87	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	a cheer counter «бревна обогнаны: 3» in the kid's profile		player family x2 recent	W61 claude3 elegant-bell: the log-race win chip counts the logs beaten on this device (from the 2nd win)	coord/HANDOFF.md:2580 coord/HANDOFF.md:2581
 S-2b06733	P1	7	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the first fight could also slow telegraphs a little (Family already 1.2 s)		player family x2 recent		coord/HANDOFF.md:2647 coord/HANDOFF.md:2651
 S-32697db	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	toddler profile: hide the number, keep "again!"		player family x2 recent		coord/HANDOFF.md:2538 coord/HANDOFF.md:2539
 S-337d093	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	rematch reward hint in the card ("+1 trophy")		player ux x2 recent		coord/HANDOFF.md:2538 coord/HANDOFF.md:2539
@@ -398,11 +398,13 @@ S-ebd4170	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	dungeon-door
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
 S-f023f1f	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a tiny reload pie on the Fire button		player x3 recent		coord/HANDOFF.md:2657 coord/HANDOFF.md:2666 coord/HANDOFF.md:2667
 S-f0f9bea	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	LEAD	OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which become in-world actions, cutscenes, subtitles		player owner recent		coord/HANDOFF.md:2619
+S-f57b40b	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	toddler profile: keep only «Ура!» (no number) — S-32697db		player family recent		coord/HANDOFF.md:2750
 S-f72b4e2	-	6	work	COMBAT	done	COMBAT	3	2026-12-08	2026-12-08	COMBAT	the same for the blowpipe reload ready		player x3 recent	aim arc bright while the blowpipe / net is reloaded; dashed while aimed during the reload	coord/HANDOFF.md:2598 coord/HANDOFF.md:2599 coord/HANDOFF.md:2599
 S-f7cdc21	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales		player family recent		coord/HANDOFF.md:2441
 S-f7f82dc	-	6	work	WORLD	done		3	2026-12-08	2026-12-08	WORLD	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label		player x3 recent	W34: placeLabel in shared/world/map-walk.ts, v1 map You keeps off Camp / village names	coord/HANDOFF.md:2531 coord/HANDOFF.md:2533 coord/HANDOFF.md:2534
 S-f858bab	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a family board listing everyone's title so the child sees the parent's ladder and vice versa		player family recent		coord/HANDOFF.md:2441
 S-f993966	P2	6	work	AUDIO	open		1	2026-12-08	2026-12-08	LEAD	audio lane: a soft bellows / pot-simmer loop at the station (real recordings only, owner rule)		player owner recent		coord/HANDOFF.md:2464
+S-faf11be	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	LEAD: show «🪵 3» in the kid profile from the same key		player family recent		coord/HANDOFF.md:2750
 S-fc8df1c	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART capture identical golden-scene camera angles at 1440x900 MacBook and 844x390 iPhone for consistent quality review		player phone recent		coord/HANDOFF.md:2701
 S-fcb4a60	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "duplicate world" button as a safe alternative to Delete when the 6th asks		player family recent		coord/HANDOFF.md:2433
 S-fd8f8a5	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	ART	make the next gate actual Vite WebGL capture on iPhone and Mac before repeating across six remaining lanterns		player phone recent		coord/HANDOFF.md:2740
@@ -496,8 +498,8 @@ S-d43074b	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	warn when a child'
 S-d80cc8d	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Backpack paper-doll slots: bigger tap targets on 844x390		player phone recent		coord/HANDOFF.md:2400
 S-d916282	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a bench as a safe night spot in Family (sleep there)		player family recent		coord/HANDOFF.md:2270
 S-da0b940	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	use a touchscreen tap at its centre as world2-w3-map does		player phone recent		coord/HANDOFF.md:2308
-S-dc94c5e	P2	6	work	Grok	open		1	2026-12-07	2026-12-07	LEAD	GROK: show the chip's draw-call cost with ?fps=1 (none expected)		player phone recent		coord/HANDOFF.md:2273
-S-dd96008	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	t22-quest-ui owner (LEAD/QUEST): look at why the camera ignores swipes there		player owner recent		coord/HANDOFF.md:2411
+S-dc94c5e	P3	6	work	Grok	open		1	2026-12-07	2026-12-07	LEAD	GROK: show the chip's draw-call cost with ?fps=1 (none expected)		player phone recent		coord/HANDOFF.md:2273
+S-dd96008	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	t22-quest-ui owner (LEAD/QUEST): look at why the camera ignores swipes there		player owner recent		coord/HANDOFF.md:2411
 S-de81049	ASK	6	owner-ask	COMBAT	open		1	2026-12-07	2026-12-07	COMBAT	owner: sling lead cap 1.5° → 2.5° would bring the sling near 70 % on a walking animal (decision, not done)		player owner recent		coord/HANDOFF.md:2279
 S-ded805b	P3	6	work	COMBAT	open		1	2026-12-07	2026-12-07	WORLD	the kid can brush a retired horse for a small calm reward		player family recent		coord/HANDOFF.md:2212
 S-e21bb63	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	the market hint fires twice in a row near the village — pushToast should drop an identical text already on screen (GROK, hud.ts)		player ux recent		coord/HANDOFF.md:2266
@@ -1097,6 +1099,7 @@ S-ca5099e	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART use a compact 
 S-cab7774	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	keep labels inside the canvas (placeLabel with bounds) so a zoom crop never hides one		player recent		coord/HANDOFF.md:2683
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
 S-cd7c63d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	do not show the marker for a speaker who is off screen: show an edge arrow instead		player recent		coord/HANDOFF.md:2682
+S-cd95697	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a small wooden medal on the 10th log		player recent		coord/HANDOFF.md:2750
 S-d06bc6a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	add real task tool visibility via existing holdTool after WORLD supplies actual task state		player recent		coord/HANDOFF.md:2719
 S-d07f155	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	S-lakepeak v2/high/lake WORLD is 21/22 — look at water + lilies + blob shadows next		player recent		coord/HANDOFF.md:2636
 S-d086dd6	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	ART	verify paired pieces and no gear changes after repeated idle frames		player recent		coord/HANDOFF.md:2717
