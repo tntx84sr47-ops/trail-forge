@@ -41,13 +41,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-d911d1c | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | tap on a broken hotbar slot could open the repair panel |
 | S-020bc54 | P0 | 7 | WORLD | claimed (claude3) | 1 | 2026-12-08 | S-hbtoast the existing toast.horse_gear_broken could pulse the 🐎 mount-bar button red until the Stable is opened |
 | S-a98038a | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | show the ferry wait on the map pier labels in big text for kids (W38 has it small) |
-| S-f72b4e2 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same for the blowpipe reload ready |
 | S-210427c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the line could name the tool in hand only (sling or bow) |
 | S-a94c516 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a small star per dizzy hit over the boss |
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (35)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
