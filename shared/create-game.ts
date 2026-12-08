@@ -2660,7 +2660,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             trail: state.aimPath.slice(),
           });
           state.player.anim = tool === 'net_gun' ? 'throw_net' : 'aim_dart';
-          if (tool !== 'dart_rifle' && tool !== 'net_gun') { state.player.aiming = false; state.aimPath = []; } // ==== COMBAT ==== S-02d72e3 blowpipe / net keep the aim and the arc through a shot
+          if (tool !== 'dart_rifle' && tool !== 'net_gun' && !isCrossbow(tool)) { state.player.aiming = false; state.aimPath = []; } // ==== COMBAT ==== S-02d72e3 blowpipe / net keep the aim and the arc through a shot; S-6944de1 the crossbow too
           pending.push({ type: 'fx', name: 'throw', x: p.position.x, y: p.position.y + 1, z: p.position.z });
           break;
         }
