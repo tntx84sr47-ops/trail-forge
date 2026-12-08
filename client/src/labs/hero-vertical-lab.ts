@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
 import {defaultHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
 import {setAnimationGround} from '../actors/grounding.ts';
-import {createAuthoredHeroHead,disposeAuthoredHeroHead} from '../render/gfx/hero-authored-head.ts';
+import {createAuthoredHeroHead,disposeAuthoredHeroHead,updateAuthoredHeroFace,blinkAuthoredHero} from '../render/gfx/hero-authored-head.ts';
 import {mountHeroFullBody,type HeroBodyAnchors} from '../render/gfx/hero-fullbody-binding.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
+import type {HeroFaceMode} from '../render/gfx/hero-facial-performance.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
 /** Standalone adult hero comparison; neither factory is installed in production. */
 export function mountHeroVerticalLab():()=>void{
@@ -27,7 +28,10 @@ export function mountHeroVerticalLab():()=>void{
  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap';
  const mode=document.createElement('select');for(const s of ['Full body','Face','Right hand']){const x=document.createElement('option');x.textContent=s;mode.append(x);}
  const button=(s:string)=>{const x=document.createElement('button');x.textContent=s;return x;};const turn=button('Turn'),pause=button('Pause'),save=button('PNG'),close=button('Close'),gripButton=button('Grip: open');
- bar.append(mode,turn,pause,gripButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ const emotion=document.createElement('select');for(const value of ['quiet','focused','effort']){const opt=document.createElement('option');opt.value=value;opt.textContent='Face: '+value;emotion.append(opt);}
+ const blink=button('Blink');blink.onclick=()=>blinkAuthoredHero(authored);
+ const facial=button('Face motion: on');let faceOn=true;facial.onclick=()=>{faceOn=!faceOn;facial.textContent='Face motion: '+(faceOn?'on':'off');};
+ bar.append(mode,turn,pause,gripButton,emotion,blink,facial,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
  const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
@@ -37,6 +41,7 @@ export function mountHeroVerticalLab():()=>void{
  function draw(now:number){if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
  if(!stopped){time+=dt;const t=time%12,speed=t<2?0:t<6?1.6:t<10?3.4:0,anim=speed===0?'idle':speed<2?'walk':'run';
  for(const rig of [a,b]){rig.setAnim(anim);rig.root.position.z+=speed*dt;rig.update(dt);}phase+=speed*dt*5;body.update(dt,speed,dt>0?(speed-speed0)/dt:0,0,phase,grip);speed0=speed;}else body.update(dt,0,0,0,phase,grip);
+ if(faceOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
  const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);renderer.setSize(w,h,false);camera.aspect=half/h;
  const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2;
  target.set(0,portrait?1.76:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}
@@ -46,7 +51,7 @@ export function mountHeroVerticalLab():()=>void{
  renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);renderer.render(right,camera);renderer.setScissorTest(false);
  info.textContent='Same Poser/ground/camera | Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris';frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
- mode.onchange=()=>{if(mode.selectedIndex===2){stopped=true;pause.textContent='Play';}};
+ mode.onchange=()=>{if(mode.selectedIndex===1||mode.selectedIndex===2){stopped=true;pause.textContent='Play';}};
  turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
  function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
