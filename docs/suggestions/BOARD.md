@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2980** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2511** distinct after merging repeats (`map.tsv`)
+- **2985** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2516** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2368 · claimed 4 · done 102 · rejected 8 · dup 1
+- next (P0) 4 · open 2373 · claimed 3 · done 103 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 10:18 | WORLD W37: felled logs ride the river current (#665) |
-| COMBAT | 2026-12-08 10:25 | COMBAT S-317cbf1: Murk Guardian intro line explains its two lights (#668) |
+| WORLD | 2026-12-08 10:35 | WORLD W38 (S-3ca8d7b): the ferry on the world map (#669) |
+| COMBAT | 2026-12-08 10:45 | COMBAT S-8b2a252: finish time vs the last try on this device (#671) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 10:30 | LIVEOPS: d1-live + m5-online e2e walk with a real finger (online 'move' commands are overw |
 | Grok/Cursor | none in last 400 |  |
@@ -41,13 +41,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-8b2a252 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | show the child her calm time vs her last try on the finish card |
 | S-13a1ddc | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | count the hits landed while dizzy for the end-of-fight card |
 | S-5ca9817 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | a thin arc on the boss name card |
 
 ## P1 by lane
 
-### LEAD (35)
+### LEAD (36)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
@@ -60,6 +59,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-629cf59 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
+| S-fb5ceb8 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | clear tf.b1.lastTry with the parent hint reset for a new child |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-3b396b9 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | tap a member row → their storage list (parents help kids find things) |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
@@ -86,13 +86,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-48f8b2d | P1 | 7 | LEAD | open | 1 | 2026-12-05 | client perf owner (Grok): the same heightAt cost exists in the client's own tick for animals — the same far-rate rule would help the phone too |
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
 
-### WORLD (4)
+### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-67739de | P1 | 8 | WORLD | open | 2 | 2026-12-08 | logs stuck at a bridge pile up — a gentle 'slip past the pier' nudge |
 | S-5488549 | P1 | 7 | WORLD | open | 1 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-fbf81c2 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | kids: a 'race the log' mini-goal along the river path |
-| S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -179,11 +178,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 134 | 958 |
-| WORLD | 4 | 26 | 235 |
+| LEAD | 36 | 133 | 962 |
+| WORLD | 3 | 27 | 235 |
 | COMBAT | 2 | 14 | 204 |
 | ITEMS | 14 | 38 | 255 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 3 | 34 |
-| LIVEOPS | 0 | 1 | 44 |
+| LIVEOPS | 0 | 1 | 45 |
 | Grok | 3 | 14 | 141 |
