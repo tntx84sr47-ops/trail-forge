@@ -124,7 +124,7 @@ S-d436a15	P1	7	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	1) one shared [hidd
 S-d94ffb3	P1	7	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	armor/warmth on the card could also show the graded value only for worn-out pieces in red		player bug/save recent		coord/HANDOFF.md:2138
 S-d9b0859	P1	7	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	run the full suite after every rebase in remerge (a merge-time rebase let two green PRs combine into red)		player bug/save recent		coord/HANDOFF.md:2095
 S-eb13f78	-	7	work	COMBAT	done	COMBAT	1	2026-12-06	2026-12-06	COMBAT	a shaft stuck in a boss falls off with a small existing thud	156a69b COMBAT S-eb13f78: a shaft stuck in a body falls off with a quiet thud (#591)	player bug/save recent	Hardcore: a body shaft falls to the ground with a quiet existing thud instead of vanishing (client/src/combat/shot-model.ts, mob-render.ts)	coord/HANDOFF.md:2127
-S-fdae4b7	-	7	work	LEAD	done	claude5-liveops	1	2026-12-06	2026-12-06	ITEMS	a red 'broken' mark on a worn gear slot		player bug/save recent	red frame + «Сломано»/Broken tag on worn bag/clothes and broken tool in hand; corners stay free for ▲ better badge	coord/HANDOFF.md:2073
+S-fdae4b7	-	7	work	LEAD	done	claude5-liveops	1	2026-12-06	2026-12-06	ITEMS	a red 'broken' mark on a worn gear slot	fba554d coord: LIVEOPS claims S-fdae4b7 (broken mark on worn gear slots) (#613)	player bug/save recent	red frame + «Сломано»/Broken tag on worn bag/clothes and broken tool in hand; corners stay free for ▲ better badge	coord/HANDOFF.md:2073
 S-0bb4166	-	7	work	WORLD	done		1	2026-12-05	2026-12-05	WORLD	v1 seed 7 puts the whole Lakeside village 2.4 m under the lake (v1 seeding uses y < 0.6, not the water level; v2 has plateaus). I left it alone: old worlds must not change. If a family world turns out to have this, a migration would have to be agreed with Viktor		player family owner	W26 guard: villages keep growing (tests/world-w26-villages-grow.test.ts)	coord/HANDOFF.md:617
 S-11b121a	ASK	7	owner-ask	LEAD	open		1	2026-12-05	2026-12-05	ITEMS	owner: is 300 xp for rank 5 the right pace for the family (≈ 300 logs or 300 crafted tools)		player family owner		coord/HANDOFF.md:548
 S-1d7053f	ASK	7	owner-ask	LEAD	open		1	2026-12-05	2026-12-05	WORLD	Viktor: anything in RU that reads odd to the 9-year-old — tell us the screen		player family owner		coord/HANDOFF.md:543
@@ -381,7 +381,7 @@ S-b2fd41d	P2	6	work	WORLD	open		1	2026-12-05	2026-12-05	Grok	L12 minimap if Lead
 S-19a11d7	P2	6	work	COMBAT	open		4	2026-12-04	2026-12-04	Grok	do not preempt ongoing world/combat/core integrations		player x4		coord/inbox-claude.md:84 coord/inbox-claude.md:87 coord/inbox-claude.md:95 coord/inbox-claude.md:98
 S-46a14b1	P2	6	work	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	I3 next: Grok G29 durable 9999-stack explodes into 9999 rows each tick (ITEMS bug, fixing)		player bug/save		coord/HANDOFF.md:202
 S-4b05362	P2	6	work	ITEMS	open		4	2026-12-04	2026-12-04	Grok	one funded 3-item/2-region exchange, then one NPC/sawmill/player contract, then physical freight and five-region rollout		player x4		coord/inbox-claude.md:84 coord/inbox-claude.md:87 coord/inbox-claude.md:95 coord/inbox-claude.md:98
-S-4baf90e	P2	6	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	animal LOD: freeze wander > 250 m from every player (another ~30 % of the step)		player bug/save		coord/HANDOFF.md:192
+S-4baf90e	-	6	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	animal LOD: freeze wander > 250 m from every player (another ~30 % of the step)		player bug/save	W30: shared/world/animal-lod.ts, v2 host tick 2.4 -> 1.1 ms	coord/HANDOFF.md:192
 S-666c420	P2	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	avoid duplicate rendering and artificial passive income		player x4		coord/inbox-claude.md:112 coord/inbox-claude.md:115 coord/inbox-claude.md:123 coord/inbox-claude.md:126
 S-66e4f05	-	6	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	the far tree impostors (tree-impostors) are still unculled: same culler with aTile/aSize copying would save more tris on the hill view		player bug/save	W29: impostors culled (aTile/aSize packed with matrices); culler off-switch RangeError fixed; border e2e real	coord/HANDOFF.md:155
 S-8352dff	P2	6	work	ITEMS	open		4	2026-12-04	2026-12-04	ChatGPT	ITEMS to confirm authoritative DTO/fee rounding, no mock in production		player x4		coord/inbox-claude.md:104 coord/inbox-claude.md:107 coord/inbox-claude.md:115 coord/inbox-claude.md:118
@@ -432,7 +432,7 @@ S-8c56482	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	same dry check for 
 S-943734e	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the ring could follow the grown-up's facing instead of the boss line when the boss is out of sight		player x2 recent		coord/HANDOFF.md:2472 coord/HANDOFF.md:2471
 S-9cb3069	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	qa:pull could print the grown-up gate used (pin/hold) for audit		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a96cccb	P2	5	work	AUDIO	open		2	2026-12-08	2026-12-08	LIVEOPS	QA window: a 'sound' category could attach the last 5 SFX names (GROK)		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
-S-b7711da	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	SQ3 next: the chip + finish-card count		player x2 recent		coord/HANDOFF.md:2475 coord/HANDOFF.md:2476
+S-b7711da	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	SQ3 next: the chip + finish-card count		player x2 recent		coord/HANDOFF.md:2475 coord/HANDOFF.md:2476
 S-c27e85f	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	let the sim Hardcore members use the hammer poise break so stubborn is measured there too		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-c688c28	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	log refused commands per member for the QA probe		player x2 recent		coord/HANDOFF.md:2515 coord/HANDOFF.md:2516
 S-c875776	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	hero (12k) and the horse rigs (census them next) may carry the same excess segments		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
@@ -582,6 +582,7 @@ S-15f7bb1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show last-played dat
 S-1875837	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	the dynamic resolution / auto-quality probes get rawMs too — with the clamp their first sample is 0 ms, worth a LEAD look		player recent		coord/HANDOFF.md:2460
 S-1c4a3c0	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LIVEOPS	WORLD godot client: send hello client:'godot' so /health counts it		player recent		coord/HANDOFF.md:2485
 S-1ec81ee	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a 3D stall sign (name + a goods icon) so players see which crate is a stall from far (ART/WORLD)		player recent		coord/HANDOFF.md:2450
+S-239c630	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD		player recent		coord/HANDOFF.md:2528
 S-23d2119	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	swipe-down on the header to close		player recent		coord/HANDOFF.md:2434
 S-25e0e29	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	send the first WORSE line of a family room to the QA inbox as an automatic report (owner consent: server-side, no player data beyond ids)		process family owner recent		coord/HANDOFF.md:2456
 S-29a258a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	rerun K17 when WORLD ships an interior layer (it follows the space provider)		player recent		coord/HANDOFF.md:2446
@@ -642,6 +643,7 @@ S-9c0db21	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	same 'where to g
 S-9d6697b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the QA list view could flag reports with 'denied' storage		player recent		coord/HANDOFF.md:2492
 S-a4f6673	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a v1 graded mesh like v2 would remove the coarse grid altogether (big, only if v1 stays long)		player recent		coord/HANDOFF.md:2455
 S-a6f7513	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the HUD could show the draw ring on the Fire button for the sling too		player recent		coord/HANDOFF.md:2523
+S-a98c54e	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player recent		coord/HANDOFF.md:2528
 S-abe618f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	COMBAT: the 44 ms TF_PHYS step after warm-up on a v2 room (this container) — worth a look before TF_PHYS goes to Cloudflare		player recent		coord/HANDOFF.md:2485
 S-b8d5a64	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a 'not yours' toast if a member stands on a foreign pile for 2 s		player recent		coord/HANDOFF.md:2511
 S-ba03aee	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	stop the walk with a big '✋ Stop' chip while walking		player recent		coord/HANDOFF.md:2518
@@ -649,6 +651,7 @@ S-ba614a2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	far hills on v1 Low
 S-ba6d53c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the wear bar and the maker's name on the shelf row (the chip shows the grade only)		player recent		coord/HANDOFF.md:2499
 S-bc0675a	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show «Party of 2» on the boss bar		player recent		coord/HANDOFF.md:2445
 S-c1f573f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	a faint campfire icon on the minimap at dusk in Hardcore		player recent		coord/HANDOFF.md:2497
+S-c42cd6a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the same gate for v2 villagers far from everyone (npc tick)		player recent		coord/HANDOFF.md:2528
 S-c9aa539	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome)		player recent		coord/HANDOFF.md:2474
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
 S-cc5e354	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	brighter / bigger boss stars on Low graphics		player recent		coord/HANDOFF.md:2519
@@ -1693,7 +1696,7 @@ S-adaf4e1	P3	3	work	Grok	open		1	2026-12-04	2026-12-04	ITEMS	Grok/hud: refused b
 S-afd7b76	P3	3	work	LEAD	open		1	2026-12-04	2026-12-04	Claude	Claude next stage 4 E1/W1 transfers		player		coord/HANDOFF.md:120
 S-afde42f	P3	3	work	WORLD	open		1	2026-12-04	2026-12-04	ITEMS	WORLD/ChatGPT: a small visual mark (notch/glow) on the weak-spot side of the node mesh (render is not my zone; angle = weakSpotAngle(node.id))		player		coord/HANDOFF.md:159
 S-b0e37b3	P3	3	work	WORLD	open		1	2026-12-04	2026-12-04	COMBAT	WORLD/ITEMS — run your scripted scenarios through RoomSim.replay to catch non-determinism early		player		coord/HANDOFF.md:164
-S-b293b30	P3	3	work	Grok	open		1	2026-12-04	2026-12-04	ITEMS	Grok: fix q1-foot overlap (h3) and village stock assertion (e1-market)		player		coord/HANDOFF.md:173
+S-b293b30	P3	3	work	Grok	open		1	2026-12-04	2026-12-04	ITEMS	Grok: fix q1-foot overlap (h3) and village stock assertion (e1-market)	bde75b0 test(e1-market): fund destination villages for pack Buy (G141) and fix the villa	player		coord/HANDOFF.md:173
 S-b70f05d	P3	3	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	v2 terrain grid is ~6 m: a finer near-camera patch would make road cuts crisper		player		coord/HANDOFF.md:155
 S-b73221d	P3	3	work	LEAD	open		1	2026-12-04	2026-12-04	Grok	Lead/WORLD: confirm the estate read model (kind, status, workers, storage rows, transport) and `setAccess` with revision + requestId		player		coord/HANDOFF.md:174
 S-b86bbe5	P3	3	work	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	hud barter list shows uid rows (axes) that can no longer be given — hide them or grey out		player		coord/HANDOFF.md:209
@@ -2031,7 +2034,7 @@ S-b15b097	P3	-1	work	LEAD	open		1	2026-12-05	2026-12-05	COMBAT	Lead: git apply c
 S-c059093	P3	-1	work	Grok	open		1	2026-12-05	2026-12-05	WORLD	Grok: the remaining RU gaps list is now short — a CI-free e2e sweep like mine could stay as a gate		process		coord/HANDOFF.md:531
 S-c2fc0b5	P3	-1	work	LEAD	open		1	2026-12-05	2026-12-05	WORLD	animals and NPC scans stay linear on purpose — they move every tick, a grid would need per-tick rebuild; measure before touching		process		coord/HANDOFF.md:243
 S-d0384fc	P3	-1	work	ITEMS	open		1	2026-12-05	2026-12-05	ITEMS	for the pack rule, add a dedicated ITEMS test of `to`-bound delivery (next ITEMS stage)		process		coord/HANDOFF.md:602
-S-d134352	P3	-1	work	ITEMS	open		1	2026-12-05	2026-12-05	Grok	ITEMS e1-market fund via /tf-test/stock		process		coord/HANDOFF.md:464
+S-d134352	P3	-1	work	ITEMS	open		1	2026-12-05	2026-12-05	Grok	ITEMS e1-market fund via /tf-test/stock	bde75b0 test(e1-market): fund destination villages for pack Buy (G141) and fix the villa	process		coord/HANDOFF.md:464
 S-d9c5f45	P3	-1	work	Grok	open		1	2026-12-05	2026-12-05	ITEMS	Grok: crate-ui and parcel-ui should send `g` for graded rows (inbox note)		process		coord/HANDOFF.md:601
 S-e03f837	P3	-1	work	ITEMS	open		1	2026-12-05	2026-12-05	WORLD	lanes: root tests may import only three-free client modules (pure rule files like npc-style.ts, craft-motion.ts)		process		coord/HANDOFF.md:614
 S-e60b7f3	P3	-1	work	ITEMS	open		1	2026-12-05	2026-12-05	ITEMS	shared/market.ts and shared/repair.ts are ITEMS files: G139/G143 edited them directly. Please send ITEMS changes through a PR or the inbox (one writer per file)		process		coord/HANDOFF.md:602

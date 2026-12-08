@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2880** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2424** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 21
-- next (P0) 6 · open 2310 · claimed 2 · done 74 · rejected 7 · dup 1
+- **2883** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2427** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 23
+- next (P0) 6 · open 2312 · claimed 2 · done 75 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 06:29 | WORLD W28 (S-806503e): guard — a mounted child rides the routed walk round the lake (#612) |
+| WORLD | 2026-12-08 07:11 | WORLD claim W30 (S-4baf90e animal LOD) (#621) |
 | COMBAT | 2026-12-08 06:44 | COMBAT S-a62305d: b1-family-fire green (wait in game time) (#616) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 06:58 | LIVEOPS S-fdae4b7: red frame + Broken tag on worn / in-hand slots with a broken piece (#61 |
@@ -179,8 +179,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 125 | 926 |
-| WORLD | 2 | 26 | 231 |
+| LEAD | 39 | 126 | 928 |
+| WORLD | 2 | 25 | 231 |
 | COMBAT | 2 | 22 | 192 |
 | ITEMS | 12 | 38 | 252 |
 | ART | 2 | 10 | 107 |

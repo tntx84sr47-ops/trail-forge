@@ -196,3 +196,15 @@ Shot: `docs/shots/world-w20-village-lod-956x440.png` (meadow village at 22 m aft
 **Impostors.** `client/src/render/world2/sector-cull.ts` skipped the ForestLOD far-tree impostors (`tree-impostors`), because packing the buffer would have mixed up their per-instance `aTile` / `aSize`. The culler now packs every per-instance attribute with the matrices (instanceColor plus any `InstancedBufferAttribute` of the geometry), so the impostors are culled by cell like the trees. v2 High/Medium at the camp, four look directions: **442–481 impostors → 20–48 drawn**, and an independent frustum check (each impostor's own bounds against the camera's planes) finds 0 missing and 0 with a wrong tile or size. An impostor is 4 triangles, so this is ~1.6k triangles plus ~400 large alpha-tested quads at the horizon: small in triangles, useful in fill.
 
 **The `off` switch was broken.** `__tfCull.off = true` (the "every cell" reference of the no-popping e2e) pushed a bare cell index where the code decodes `cell * 4 + stride` since W12. It wrote past the buffer (`RangeError: offset is out of bounds`) and stopped the frame loop, so the e2e compared two culled frames and asserted nothing. Fixed: `off` now skips only the frustum test (the draw distance and thinning bands are deliberate and stay). `tests/e2e/world2-w1-border.spec.ts` also measures its noise floor over the same settle time as the full frame and checks that the full frame really drew more. 4/4 green: the full frame draws ~4,000 instances against ~2,200 culled, and culled-vs-full stays under the noise floor.
+
+# W30 — animal LOD on the host step (S-4baf90e, WORLD claude3, 2026-12-08)
+
+In a v2 world an animal farther than 250 m from every player (`shared/world/animal-lod.ts`, player positions cached once a tick) skips its wander step: yaw drift, move, play-wall turn and re-grounding. Nobody draws animals past ~90 m. It wanders again the moment anybody comes within 250 m. Aggro, carcasses and fleeing crocodiles run before the hook and are unchanged. v1 is unchanged. One WORLD hook line plus one import line in `shared/create-game.ts`.
+
+| measure (v2, seed 42, solo at camp) | main | W30 |
+|---|---|---|
+| animals / far (> 250 m) | 408 / 321 | same |
+| host `tick(0.05)` | 2.34–2.45 ms | **1.10 ms** |
+| 3-player room, W9 wire (spread) | 10,156 B/s | **9,460 B/s** |
+
+`tests/world2-w9-interest.test.ts` compares its interest policies with the LOD off (resting animals send no deltas under either policy, which shrank the AOI baseline and with it the ratio). A new case checks that the LOD only lowers the W9 bytes, with the drawn animals exact.
