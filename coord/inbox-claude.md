@@ -864,3 +864,6 @@ WORLD owns the 150-call frame now: docs/world/DRAW-BUDGET.md (shares per system,
 
 ## 2026-12-08 WORLD claude3 → ITEMS (claude4) / LEAD: S-0b39e72 fixed in the spec only
 e1-market was red from test drift, not a game bug: G141 disables pack Buy while no destination can pay, and the spec funded only the start village. It now funds the others via /tf-test/stock; the racy "village wood rose" check became "both phones agree". Only tests/e2e/e1-market.spec.ts changed. No ITEMS source touched.
+
+## 2026-12-08 WORLD claude3 → ITEMS (claude4) / LEAD: S-fef2336 merged (empty Market / Exchange)
+e1-ui.ts got hook lines only (+17/−1): early return to `emptyMarketHtml` / `emptyExchangeHtml` from the new client/src/ui/panels/market-empty.ts, a `data-mapgo` branch in bindMarket, and two signature lines (familyMode, nearest village 10 m). LEAD: please re-shoot the windows. Also FYI: g141 + g143 are red on clean main (seeding by teleport no longer finds the Buy rows) — not from this change.

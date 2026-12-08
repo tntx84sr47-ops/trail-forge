@@ -46,6 +46,7 @@ import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-c
 import { isHarvestTradeKey } from '@shared/liveops/seasonal-market.ts';
 import { packDestGuide } from '@shared/pack-dest-guide.ts';
 import { HASH0, hashInto } from './panels/items-sig.ts';
+import { emptyExchangeHtml, emptyMarketHtml, mapShowDetail, nearestVillage } from './panels/market-empty.ts'; // S-fef2336 (WORLD for ITEMS)
 
 type MarketTab = 'goods' | 'packs' | 'parcels';
 type ExchangeTab = 'players' | 'family';
@@ -115,6 +116,8 @@ export function e1Signature(game: GameApi): string {
   for (const k in s.players) h = hashInto(h, k);
   h = hashInto(h, exchangeCandidates(s));
   h = hashInto(h, s.player.mounted);
+  h = hashInto(h, s.familyMode ? 1 : 0); // S-fef2336: the Exchange tabs / Family store button follow family mode
+  if (!near) { const nv = nearestVillage(s); h = hashInto(hashInto(h, nv?.id), nv?.m); } // S-fef2336: «Nearest village: …, 230 m» stays true while walking
   // G226/G230/G231: liveops banner bits must refresh when the calendar flips
   const biasSig = seasonalBias(Date.now(), s.mapId);
   h = hashInto(h, biasSig.harvest ? 1 : 0);
@@ -155,6 +158,8 @@ export function marketHtml(game: GameApi): string {
     ],
     'data-mt',
   );
+  // S-fef2336: away from every village (and no pack to haul) — icon, nearest village, «Show on the map»; no tabs, no wallet, short card
+  if (!near && !s.market?.packs?.[s.activeId]) return `${head}<div class="mk-sheet mk-sheet-empty">${emptyMarketHtml(s, { t, esc, loc, fill })}</div>${close}`;
   let body = '';
   if (ui.mTab === 'packs') body = packsHtml(game, near?.id);
   else if (!near) body = `<p class="mk-note">${esc(t('market.none'))}</p>`;
@@ -351,7 +356,14 @@ export function bindMarket(panel: HTMLElement, game: GameApi, rerender: () => vo
       if (near && ui.parcelItem && ui.parcelTo)
         game.command({ type: 'parcelSend', villageId: near.id, to: ui.parcelTo, item: ui.parcelItem, qty: ui.qty, txId: tx(game) });
     } else if (d.pc) game.command({ type: 'parcelClaim', id: d.pc, txId: tx(game) });
-    else return;
+    else if (d.mapgo) {
+      // S-fef2336: «Show on the map» — close this window, the map opens with a pin on the nearest village
+      const v = nearestVillage(s);
+      if (!v) return;
+      game.command({ type: 'openPanel', panel: null });
+      window.dispatchEvent(new CustomEvent('tf:map-show', { detail: mapShowDetail(v, loc(v.name)) }));
+      return;
+    } else return;
     rerender();
   };
   sheet.onchange = (ev) => {
@@ -371,6 +383,10 @@ export function exchangeHtml(game: GameApi): string {
   const head = `<h3>${esc(t('exch.title'))}</h3>`;
   const close = `<button type="button" data-x="1">${esc(t('ui.close'))}</button>`;
   const x = exchangeOf(s, s.activeId);
+  // S-fef2336: nobody in reach on the Players tab — icon + one line + «Family store»; tabs only when the family store exists
+  const fam = !!s.familyMode; // same rule as the Family store tab (familyHtml); rights only grey its buttons
+  if (!x && ui.xTab !== 'family' && !exchangeCandidates(s).length)
+    return `${head}<div class="mk-sheet mk-sheet-empty">${fam ? tabs<ExchangeTab>(ui.xTab, [['players', t('exch.tab_players')], ['family', t('exch.tab_family')]], 'data-xt') : ''}${emptyExchangeHtml({ t, esc, loc, fill }, EXCHANGE_R, fam)}</div>${close}`;
   const bar = x
     ? ''
     : tabs<ExchangeTab>(

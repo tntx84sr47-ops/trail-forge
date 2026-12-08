@@ -55,12 +55,23 @@ test('G96: RU exchange shell copy', async () => {
   });
   rec('panel exchange', ex.panel === 'exchange');
   rec('Обмен', /Обмен/.test(ex.h), ex.h);
-  rec('tabs RU', ex.tabs.some((t) => /Игроки/.test(t)) && ex.tabs.some((t) => /Семейный склад/.test(t)), ex.tabs.join('|'));
+  // S-fef2336: solo (not family mode) with nobody near shows «Рядом нет игроков» and no tabs (the Family tab only said «family mode only»)
+  rec('tabs RU', (ex.tabs.some((t) => /Игроки/.test(t)) && ex.tabs.some((t) => /Семейный склад/.test(t))) || (ex.tabs.length === 0 && /Рядом нет игроков/.test(ex.text)), ex.tabs.join('|') || ex.text.slice(0, 80));
   rec('hint or none RU', ex.notes.some((t) => /подтверждают|Подойдите|обменяться/.test(t)), ex.notes.join('|'));
   await page.screenshot({ path: 'docs/shots/g96/956x440-ru-exchange.png' });
 
   // Family tab
-  await page.locator('[data-xt="family"]').click();
+  if (!ex.tabs.length) {
+    // S-fef2336: the Family tab exists in family mode — switch it on and reopen the window
+    await page.evaluate(() => {
+      const tf = (window as any).__tf;
+      tf.state.familyMode = true;
+      tf.command({ type: 'openPanel', panel: null });
+      tf.command({ type: 'openPanel', panel: 'exchange' });
+    });
+    await page.waitForTimeout(400);
+  }
+  await page.locator('[data-xt="family"]').first().click();
   await page.waitForTimeout(400);
   const fam = await page.evaluate(() => {
     const root = document.getElementById('panel') || document.querySelector('.panel');

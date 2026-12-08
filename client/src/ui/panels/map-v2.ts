@@ -81,7 +81,7 @@ export interface MapV2 {
 /**
  * WQ4 A7 — "Show on map" from any panel (e.g. the quest log) without holding the map instance:
  *   window.dispatchEvent(new CustomEvent(MAP_SHOW_EVENT, { detail: { x, z, label?, icon? } }))
- * opens the v2 map with that pin (pulsing ring + label) until the map is closed. v1 worlds have no v2 map: ignored.
+ * opens the map with that pin (pulsing ring + label) until the map is closed (v2 map, or the v1 map since S-fef2336).
  */
 export const MAP_SHOW_EVENT = 'tf:map-show';
 export interface MapShowDetail {
@@ -495,27 +495,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
     syncGoBtn(st, goal); // W27
     // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
-    canvas.dataset.pin = pin ? `${Math.round(pin.x)},${Math.round(pin.z)}` : '';
-    if (pin) {
-      const x = X(pin.x);
-      const z = Z(pin.z);
-      ctx.strokeStyle = '#c0392b';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(x, z, 11 + 4 * Math.sin(t * 5), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#c0392b';
-      ctx.beginPath();
-      ctx.arc(x, z, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = `700 ${Math.round(side / 38)}px system-ui`;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#f6ecd2';
-      const txt = `${pin.icon ?? '📍'} ${pin.label ?? L('Здесь', 'Here')}`;
-      ctx.strokeText(txt, x, z - 20);
-      ctx.fillStyle = '#7a1f14';
-      ctx.fillText(txt, x, z - 20);
-    }
+    drawPin(ctx, X, Z, side, t);
 
     // G199/G204/G218: trade-pack haul destination + trail; ring accents near/ready
     const haul = packDestMapPoint(st);
@@ -677,7 +657,32 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
     syncGoBtn(st, goal);
     drawWalk(ctx, st, X, Z);
+    drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
     drawMe(ctx, st, X, Z, side);
+  }
+  /** WQ4 A7: the "Show on map" pin (pulsing red ring + label); v2 and, since S-fef2336, the v1 map too. */
+  function drawPin(ctx: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {
+    canvas.dataset.pin = pin ? `${Math.round(pin.x)},${Math.round(pin.z)}` : '';
+    if (pin) {
+      const x = X(pin.x);
+      const z = Z(pin.z);
+      ctx.strokeStyle = '#c0392b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x, z, 11 + 4 * Math.sin(t * 5), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#c0392b';
+      ctx.beginPath();
+      ctx.arc(x, z, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = `700 ${Math.round(side / 38)}px system-ui`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f6ecd2';
+      const txt = `${pin.icon ?? '📍'} ${pin.label ?? L('Здесь', 'Here')}`;
+      ctx.strokeText(txt, x, z - 20);
+      ctx.fillStyle = '#7a1f14';
+      ctx.fillText(txt, x, z - 20);
+    }
   }
   /** Quest goal: a pulsing gold ring and "<icon> Goal" (v2 since W4c; the v1 child map since W27). */
   function drawGoal(ctx: CanvasRenderingContext2D, goal: { x: number; z: number; icon: string }, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {
@@ -763,7 +768,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let pin: MapShowDetail | null = null;
   window.addEventListener(MAP_SHOW_EVENT, (e) => {
     const d = (e as CustomEvent<MapShowDetail>).detail;
-    if (getGame().state.worldV !== 2 || !d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return;
+    if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return; // S-fef2336: v1 shows the pin on its map too
     pin = { x: d.x, z: d.z, label: typeof d.label === 'string' ? d.label.slice(0, 60) : undefined, icon: typeof d.icon === 'string' ? d.icon.slice(0, 4) : undefined };
     api.open();
   });
@@ -775,7 +780,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       layer.hidden = false;
       layer.style.display = 'flex';
       const v2 = getGame().state.worldV === 2;
-      const asMap = v2 || !!getGame().state.childMode; // W23: a child in v1 gets the v1 map, not the world switch card
+      const asMap = v2 || !!getGame().state.childMode || !!pin; // W23: a child in v1 gets the v1 map; S-fef2336: so does a pin
       canvas.style.display = asMap ? 'block' : 'none';
       title.style.display = asMap ? '' : 'none';
       card.style.display = asMap ? 'none' : 'block';
