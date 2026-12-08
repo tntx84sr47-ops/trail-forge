@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **3326** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2599** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2424 · claimed 8 · done 130 · rejected 10 · dup 2
+- next (P0) 1 · open 2424 · claimed 7 · done 131 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -40,7 +40,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-31860ac | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 3 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
 | S-5488549 | P0 | 8 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
-| S-3c89c35 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | show Adam / Jacqueline on the child map too |
 | S-6b0a502 | P0 | 7 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS |
 | S-f72b4e2 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same for the blowpipe reload ready |
 | S-210427c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the line could name the tool in hand only (sling or bow) |
