@@ -5,10 +5,14 @@
  * the nearest grown-up, on the side away from the boss. Nothing pulls the child there and nothing happens if she never
  * goes (LEAD (c): no timer, no "you failed" line); the client draws a soft ring and says one line. The child is already
  * never targeted in Family / Classic (companions.ts targetable), so the spot is a role, not extra protection.
- * Hand-over (SQ2) and the chip (SQ3) build on squireOf().
+ * SQ2 (below): the hand-over itself. SQ3: the chip.
  * Pure: recomputed from the state each call (host and guests agree; nothing saved).
  */
-import type { GameState } from '../types.ts';
+import type { GameEvent, GameState, InvStack } from '../types.ts';
+import { ITEMS } from '../data.ts';
+import { addItem, plainTotal, putUnique, rowsAfter, takePlain, takeUid } from '../inventory.ts';
+import { playerLoad, unitWeight } from '../weight.ts';
+import { levelStats } from '../balance.ts';
 import { BOSS_DEFS } from './bosses.ts';
 import { isChildMember } from './companions.ts';
 import { playersOf } from './mobs.ts';
@@ -76,4 +80,93 @@ export function atSquireSpot(state: GameState, pid: string, spot: SquireSpot | n
   if (!spot) return false;
   const p = playersOf(state).find((m) => m.id === pid);
   return !!p && Math.hypot(p.pos.x - spot.x, p.pos.z - spot.z) <= SQUIRE_SPOT_R;
+}
+
+// ---------------------------------------------------------------- SQ2: hand over (server-authoritative)
+
+/** How near (m) the grown-up must be for a hand-over. */
+export const SQUIRE_GIVE_R = 4;
+/** Ammo a gentle world really spends (sling stones, darts and nets are free in Family; arrows count). */
+export const SQUIRE_AMMO: readonly string[] = ['blunt_arrow', 'arrow', 'stone'];
+/** Food the grown-up can eat. */
+export const SQUIRE_FOOD: readonly string[] = ['meat', 'bread', 'jerky'];
+/** Most of one item per tap. */
+export const SQUIRE_MAX_QTY = 10;
+
+export type GiveRefusal = 'not_child' | 'no_fight' | 'far' | 'not_allowed' | 'none' | 'last_food' | 'in_hand' | 'full' | 'heavy';
+export interface GiveCmd {
+  to: string;
+  itemId: string;
+  qty?: number;
+  /** A tool: the exact row (its grade and wear go with it). */
+  uid?: string;
+}
+type GiveResult = { ok: true; qty: number } | { ok: false; why: GiveRefusal };
+
+const isTool = (id: string): boolean => !!(ITEMS as Record<string, { tool?: boolean } | undefined>)[id]?.tool;
+const countOf = (inv: readonly InvStack[], ids: readonly string[]): number => inv.reduce((n, r) => n + (ids.includes(r.id) ? (r.qty ?? 1) : 0), 0);
+
+/**
+ * The child (state.activeId: room commands run inside withPlayer) hands `qty` of `itemId` (or the tool row `uid`) to the
+ * grown-up `to`. Rules (LEAD 2026-12-08): only a child, only in a gentle boss fight, only within SQUIRE_GIVE_R m of that
+ * grown-up (online, at the same fight); ammo, food or a working tool only; never the child's last food or the only tool in
+ * her hand (refused, the chip shows why); refused when the grown-up's bag has no row for it or it would put him over his
+ * carry limit (ITEMS' own bag / weight functions, read only). Nothing is lost or created: the items move bag to bag.
+ */
+export function squireGive(state: GameState, cmd: GiveCmd, events: GameEvent[]): GiveResult {
+  const res = check(state, cmd);
+  const me = state.activeId;
+  if (res.ok === false) {
+    events.push({ type: 'toast', key: `toast.squire_${res.why}`, pid: me });
+    return res;
+  }
+  const adult = state.slices[cmd.to]!;
+  const id = cmd.itemId;
+  if (cmd.uid) {
+    const row = takeUid(state.inventory, cmd.uid)!;
+    putUnique(adult.inventory, row);
+  } else {
+    takePlain(state.inventory, id, res.qty);
+    addItem(adult.inventory, id as never, res.qty);
+  }
+  const c = state.combat!;
+  c.sqHelp = c.sqHelp ?? {};
+  c.sqHelp[me] = (c.sqHelp[me] ?? 0) + 1;
+  events.push({ type: 'toast', key: 'toast.squire_thanks', args: { item: id, qty: res.qty }, pid: cmd.to });
+  events.push({ type: 'toast', key: 'toast.squire_gave', args: { item: id, qty: res.qty }, pid: me });
+  events.push({ type: 'fx', name: 'squire:give', x: adult.player.position.x, y: adult.player.position.y + 1, z: adult.player.position.z, pid: me });
+  return res;
+}
+
+function check(state: GameState, cmd: GiveCmd): GiveResult {
+  const me = state.activeId;
+  if (!isChildMember(state, me)) return { ok: false, why: 'not_child' };
+  const spot = squireOf(state, me);
+  if (!spot) return { ok: false, why: 'no_fight' };
+  const adult = state.slices?.[cmd.to];
+  const at = playersOf(state).find((p) => p.id === cmd.to);
+  if (!adult || !at || isChildMember(state, cmd.to) || !squireSpots(state).some((s) => s.child === me)) return { ok: false, why: 'far' };
+  if (Math.hypot(at.pos.x - state.player.position.x, at.pos.z - state.player.position.z) > SQUIRE_GIVE_R) return { ok: false, why: 'far' };
+  const id = cmd.itemId;
+  const tool = isTool(id);
+  if (!tool && !SQUIRE_AMMO.includes(id) && !SQUIRE_FOOD.includes(id)) return { ok: false, why: 'not_allowed' };
+  const inv = state.inventory;
+  let qty = 1;
+  if (tool) {
+    const row = cmd.uid ? inv.find((r) => r.uid === cmd.uid && r.id === id) : undefined;
+    if (!row || ((row as { dur?: number }).dur ?? 1) <= 0) return { ok: false, why: 'none' };
+    const copies = inv.filter((r) => r.id === id).length;
+    if (state.hotbar[state.hotbarIndex] === id && copies <= 1) return { ok: false, why: 'in_hand' };
+  } else {
+    if (cmd.uid) return { ok: false, why: 'not_allowed' };
+    const have = plainTotal(inv, id);
+    qty = Math.max(1, Math.min(SQUIRE_MAX_QTY, Math.floor(cmd.qty ?? 1), have));
+    if (have <= 0) return { ok: false, why: 'none' };
+    if (SQUIRE_FOOD.includes(id) && countOf(inv, SQUIRE_FOOD) - qty <= 0) return { ok: false, why: 'last_food' };
+  }
+  const slots = levelStats(adult.vitals.level).bagSlots;
+  if (rowsAfter(adult.inventory, tool ? [] : [id], {}, tool ? 1 : 0) > slots) return { ok: false, why: 'full' };
+  const load = playerLoad({ ...state, ...adult } as GameState);
+  if (load.kg + unitWeight(id) * qty > load.cap) return { ok: false, why: 'heavy' };
+  return { ok: true, qty };
 }

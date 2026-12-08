@@ -118,6 +118,8 @@ export interface CombatState {
   bosses?: import('./bosses.ts').BossState[];
   /** C-B1: mob ids whose main step runs on the behaviour tree (mob-brain.ts) instead of the switch (unset = BT_DEFAULT). */
   bt?: string[];
+  /** SQ2 (squire.ts): hand-overs per child in the current boss fight (cleared when the fight ends; the finish card shows it). */
+  sqHelp?: Record<string, number>;
 }
 
 export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
