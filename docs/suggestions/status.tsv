@@ -107,4 +107,23 @@ date	id	status	by	target	note
 2026-12-08	S-3fd4737	done	COMBAT		child = squire SQ1-SQ3: squire spot + ring, squireGive hand-over, Hand over chip + squire help on the finish banner (SQ4 AI Jacqueline later, LEAD)
 2026-12-08	S-4f65d99	done	LIVEOPS		red-main alarm workflow: one issue per red workflow on main, closed by itself when green (this PR)
 2026-12-08	S-0bb4166	done		WORLD	W21 dryVillageCentre + sim stride clamp
+2026-12-08	S-2947528	done	LIVEOPS		covered by LEAD 42c8438 (Worker answers /health with its own commit + hubCommit): no Cloudflare health-check red on main since ff05113 (checked the last 100 deploy runs)
+2026-12-08	S-87227d0	done	LIVEOPS		same as S-2947528 (42c8438)
+2026-12-08	S-021239b	done	LIVEOPS		same as S-2947528 (42c8438); plus the red-main alarm (#568) skips a red run when a newer one is green
+2026-12-08	S-638d120	done	LIVEOPS		same as S-2947528 (42c8438)
+2026-12-08	S-9d2a22f	claimed	LIVEOPS		claude5 session 2: /health physics + engines (Jolt worlds used vs cap)
+2026-12-08	S-a7e5db5	claimed	LIVEOPS		with S-9d2a22f (rooms with a physics error, a count)
+2026-12-08	S-4b24883	claimed	LIVEOPS		with S-9d2a22f (tiers + worldV)
+2026-12-08	S-94906cd	claimed	LIVEOPS		with S-9d2a22f (hello client field counted)
+2026-12-08	S-c765836	claimed		WORLD	W23 claude3 world-v2: draw-call budget owner (census, DRAW-BUDGET.md, gate, cuts in WORLD renderers)
+2026-12-08	S-f599e7d	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-0d10310	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-bec0ae1	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-9085f3c	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-ff70957	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-eb13f78	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-9d2a22f	done	LIVEOPS		/health physWorlds / physCap (this PR)
+2026-12-08	S-a7e5db5	done	LIVEOPS		/health physErrorRooms (count, no codes)
+2026-12-08	S-4b24883	done	LIVEOPS		/health tiers, worldVs, worldVDefault, roomsV2
+2026-12-08	S-94906cd	done	LIVEOPS		hub counts hello client (web/godot/other) in /health clients; the Godot client itself must send client:godot (WORLD)
 2026-12-08	S-415d853	done		WORLD	W22 map-walk.ts + map-v2 child tap

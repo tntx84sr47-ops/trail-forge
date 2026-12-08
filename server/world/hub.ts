@@ -9,7 +9,7 @@ import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
 import { worldCapError } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap
-import { HubVitals } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health
+import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
 import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
 import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
@@ -301,6 +301,7 @@ export class Hub {
 
   private onClose(c: Conn) {
     this.conns.delete(c);
+    this.vitals.bye(c); // ==== LIVEOPS ==== S-94906cd
     if (!c.pid) return;
     const p = this.players[c.pid];
     if (p) {
@@ -379,6 +380,7 @@ export class Hub {
       p.kind = m.kind === 'child' || m.kind === 'toddler' || m.kind === 'guest' ? m.kind : 'adult'; // G5: never trusted for rules, only shown
       if (p.profile === 'adult' && (p.kind === 'child' || p.kind === 'toddler')) p.kind = 'adult'; // the rule profile wins over a stale label
       p.tier = tierOf(m.tier); // ==== COMBAT ==== C-A2
+      this.vitals.hello(c, m.client); // ==== LIVEOPS ==== S-94906cd engine count
       const app = decodeAppearance(m.app);
       p.app = encodeAppearance(app ?? (p.app ? decodeAppearance(p.app) ?? defaultAppearance() : defaultAppearance(p.profile === 'child' ? 'child' : 'adult')));
       if (p.room && this.rooms[p.room]?.jacBy === p.id) {
@@ -638,7 +640,7 @@ export class Hub {
   }
   // ==== LEAD end ====
   stats() {
-    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats(), ...this.vitals.stats() }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*, S-06d3063 pump*
+    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats(), ...this.vitals.stats(), ...hubShape(this.sims.values(), this.rooms) }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*, S-06d3063 pump*, S-9d2a22f shape
   }
 }
 

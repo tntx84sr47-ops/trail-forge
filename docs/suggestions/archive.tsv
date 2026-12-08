@@ -2708,3 +2708,15 @@ S-8aceefa	S-8aceefa	2026-12-08	LIVEOPS	coord/HANDOFF.md:2477	skip the daily copy
 S-659b567	S-659b567	2026-12-08	COMBAT	coord/HANDOFF.md:2479	SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD)
 S-99c75e3	S-99c75e3	2026-12-08	COMBAT	coord/HANDOFF.md:2479	the dad's phone could show a small 'squire nearby' icon
 S-d3fa14c	S-d3fa14c	2026-12-08	COMBAT	coord/HANDOFF.md:2479	let the chip offer the next need after a tap without waiting for the server echo
+S-45da20b	S-45da20b	2026-12-08	LIVEOPS	coord/HANDOFF.md:2480	in-game: the version chip shows 'update waiting' when /health commit ≠ the page's build commit for > 30 min
+S-9d82f5a	S-9d82f5a	2026-12-08	LIVEOPS	coord/HANDOFF.md:2480	add 'Red main alarm' itself to LEAD's daily check
+S-1415f67	S-1415f67	2026-12-08	LIVEOPS	coord/HANDOFF.md:2480	e2e nightly (t29 + liveops QA) so red e2e also alarms
+S-0e07a1d	S-0e07a1d	2026-12-08	COMBAT	coord/HANDOFF.md:2481	a CI check that fails on '<<<<<<< ' in coord/ and docs/ (it would have caught both)
+S-dd18e9a	S-dd18e9a	2026-12-08	WORLD	coord/HANDOFF.md:2482	village-day e2e: advance the sim with a debug step instead of real-time sleeps
+S-8c56482	S-8c56482	2026-12-08	WORLD	coord/HANDOFF.md:2482	same dry check for v2 quest sites near rivers
+S-ad193f1	S-ad193f1	2026-12-08	WORLD	coord/HANDOFF.md:2482	a vitest 'every seed 1–200: all villages develop in 20 days' guard
+S-37bd524	S-37bd524	2026-12-08	WORLD	coord/HANDOFF.md:2482	ITEMS: decide car<-npc stale-quote crosses
+S-dd18e9a	S-dd18e9a	2026-12-08	WORLD	coord/HANDOFF.md:2481	village-day e2e: advance the sim with a debug step instead of real-time sleeps
+S-8c56482	S-8c56482	2026-12-08	WORLD	coord/HANDOFF.md:2481	same dry check for v2 quest sites near rivers
+S-ad193f1	S-ad193f1	2026-12-08	WORLD	coord/HANDOFF.md:2481	a vitest 'every seed 1–200: all villages develop in 20 days' guard
+S-37bd524	S-37bd524	2026-12-08	WORLD	coord/HANDOFF.md:2481	ITEMS: decide car<-npc stale-quote crosses
