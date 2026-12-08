@@ -294,3 +294,5 @@ date	id	status	by	target	note
 2026-12-08	S-3b396b9	done	LEAD		client/src/ui/panels/member-storage.ts: tap a member row in My storage → Family → their bag / coins / village boxes, read-only (LEAD-2); e2e lead-member-storage
 2026-12-08	S-fb5ceb8	done	LEAD		tf.b1.lastTry joins hint-scope HINT_KEYS: per person, and the parent reset clears it (LEAD-2)
 2026-12-08	S-f72b4e2	done	COMBAT		aim arc bright while the blowpipe / net is reloaded; dashed while aimed during the reload
+2026-12-08	S-c4d0fad	done	LEAD		panels.css: chat peek rides above the rank chip, waits on 844x390 (LEAD-2); e2e lead-chat-peek-prof
+2026-12-08	S-2caeda6	done	LEAD		no migration needed: each member already keeps own coins (slices); gifts = S-e8a914e coin-gift.ts

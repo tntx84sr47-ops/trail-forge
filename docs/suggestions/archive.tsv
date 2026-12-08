@@ -3358,3 +3358,11 @@ S-a69ae8b	S-a69ae8b	2026-12-08	COMBAT	coord/HANDOFF.md:2618	the Fire button coul
 S-aa23f69	S-aa23f69	2026-12-08	COMBAT	coord/HANDOFF.md:2618	a soft existing click when the reload ends (reuse an existing UI tick, quiet)
 S-02d72e3	S-02d72e3	2026-12-08	COMBAT	coord/HANDOFF.md:2618	keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears
 S-1536c54	S-1536c54	2026-12-08	COMBAT	coord/HANDOFF.md:2618	the same bright rule for the crossbow reload in Hardcore
+S-e6036f6	S-e6036f6	2026-12-08	LEAD	coord/HANDOFF.md:2621	Grok: an unread dot on the chat button while the peek waits
+S-7506f03	S-7506f03	2026-12-08	LEAD	coord/HANDOFF.md:2621	one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column
+S-a69ae8b	S-a69ae8b	2026-12-08	COMBAT	coord/HANDOFF.md:2621	the Fire button could fill like a clock during the reload
+S-aa23f69	S-aa23f69	2026-12-08	COMBAT	coord/HANDOFF.md:2621	a soft existing click when the reload ends (reuse an existing UI tick, quiet)
+S-02d72e3	S-02d72e3	2026-12-08	COMBAT	coord/HANDOFF.md:2621	keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears
+S-1536c54	S-1536c54	2026-12-08	COMBAT	coord/HANDOFF.md:2621	the same bright rule for the crossbow reload in Hardcore
+S-e6036f6	S-e6036f6	2026-12-08	LEAD	coord/HANDOFF.md:2622	Grok: an unread dot on the chat button while the peek waits
+S-7506f03	S-7506f03	2026-12-08	LEAD	coord/HANDOFF.md:2622	one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column
