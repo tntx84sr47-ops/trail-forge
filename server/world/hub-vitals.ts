@@ -10,6 +10,10 @@
 export const SLOW_ROOM_MS = 30;
 export const SLOW_LOG_EVERY_MS = 10 * 60 * 1000;
 export const MAX_WINDOW_MS = 10 * 60 * 1000;
+/** S-159782a: stored copies per room — the live snapshot + 3 hourly backups (COMBAT room-backup.ts) + 1 daily copy (LEAD Q9). */
+export const COPIES_PER_ROOM = 5;
+/** One log line when a world snapshot passes this size (a world that keeps growing costs storage on every copy). */
+export const SNAP_WARN_BYTES = 4 * 1024 * 1024;
 /** A room's first steps build its world (tens of ms once): not counted as slow. */
 export const WARMUP_STEPS = 5;
 /** Pumps with live rooms and exactly 0 ms measured before we call the clock frozen. */
@@ -29,6 +33,10 @@ export interface VitalsStats {
   slowRoomMs: number;
   slowRooms: number;
   rosterRestored: boolean;
+  snapRooms: number;
+  snapMaxBytes: number;
+  snapTotalBytes: number;
+  estStoreBytes: number;
 }
 
 export class HubVitals {
@@ -49,6 +57,8 @@ export class HubVitals {
   private slowRoomAt = 0;
   private slowLogged = new Map<string, number>();
   private steps = new Map<string, number>();
+  private snaps = new Map<string, number>();
+  private bigLogged = new Set<string>();
   rosterRestored = false;
 
   constructor(
@@ -112,6 +122,23 @@ export class HubVitals {
     }
   }
 
+  /** S-159782a: after a room's snapshot is written — remember its size; returns the snapshot unchanged. */
+  snap(code: string, raw: string): string {
+    const bytes = raw.length; // UTF-16 code units: a close lower bound of the stored bytes (snapshots are mostly ASCII JSON)
+    this.snaps.set(code, bytes);
+    if (bytes >= SNAP_WARN_BYTES && !this.bigLogged.has(code)) {
+      this.bigLogged.add(code);
+      this.warn(`[tf2] big world ${code}: snapshot ${(bytes / 1048576).toFixed(1)} MB (x${COPIES_PER_ROOM} copies stored)`);
+    }
+    return raw;
+  }
+
+  /** A deleted room no longer counts. */
+  forget(code: string): void {
+    this.snaps.delete(code);
+    this.steps.delete(code);
+  }
+
   stats(): VitalsStats {
     const clock = this.livePumps === 0 ? 'idle' : this.livePumps >= FROZEN_AFTER && this.zeroLivePumps === this.livePumps ? 'frozen' : 'ok';
     return {
@@ -125,6 +152,17 @@ export class HubVitals {
       slowRoomMs: r1(this.slowRoomMs),
       slowRooms: this.slowLogged.size,
       rosterRestored: this.rosterRestored,
+      ...this.storage(),
     };
+  }
+
+  private storage() {
+    let max = 0;
+    let total = 0;
+    for (const b of this.snaps.values()) {
+      max = Math.max(max, b);
+      total += b;
+    }
+    return { snapRooms: this.snaps.size, snapMaxBytes: max, snapTotalBytes: total, estStoreBytes: total * COPIES_PER_ROOM };
   }
 }

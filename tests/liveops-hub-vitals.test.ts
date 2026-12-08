@@ -1,7 +1,7 @@
 /* ==== LIVEOPS ==== S-06d3063 + S-d5d2fa3 + S-d9e4140 + S-893717a: hub vitals in /health. */
 import { describe, it, expect } from 'vitest';
 import { Hub, PROTOCOL, type Store } from '../server/world/hub.ts';
-import { HubVitals, SLOW_ROOM_MS, SLOW_LOG_EVERY_MS, MAX_WINDOW_MS, WARMUP_STEPS } from '../server/world/hub-vitals.ts';
+import { HubVitals, SLOW_ROOM_MS, SLOW_LOG_EVERY_MS, MAX_WINDOW_MS, WARMUP_STEPS, COPIES_PER_ROOM, SNAP_WARN_BYTES } from '../server/world/hub-vitals.ts';
 import { META_KEY, META_BAK } from '../server/world/room-backup.ts';
 
 function memStore(): Store & { m: Map<string, string> } {
@@ -115,5 +115,46 @@ describe('hub vitals on a real Hub', () => {
     await b.init();
     expect((b.stats() as { rosterRestored: boolean; rooms: number }).rosterRestored).toBe(true);
     expect((b.stats() as { rooms: number }).rooms).toBe(1); // the copy opened, the world is there
+  });
+
+  it('S-159782a: /health shows snapshot sizes and the estimated store size; a deleted world stops counting', async () => {
+    let clock = 2_000_000;
+    const store = memStore();
+    const hub = new Hub(store, { now: () => clock });
+    await hub.init();
+    const msgs: Record<string, unknown>[] = [];
+    const h = hub.accept({ send: (d) => msgs.push(JSON.parse(d)), close: () => {} });
+    await h.message(JSON.stringify({ t: 'hello', v: PROTOCOL, name: 'Dad', profile: 'adult', char: 'hero' }));
+    await h.message(JSON.stringify({ t: 'createRoom', mode: 'family', name: 'F' }));
+    const code = (msgs.find((m) => m.t === 'room') as { room: { code: string } }).room.code;
+    clock += 50;
+    await hub.pump();
+    await hub.save();
+    const s = hub.stats() as unknown as Record<string, number>;
+    const stored = store.m.get('sim:' + code)!;
+    expect(s.snapRooms).toBe(1);
+    expect(s.snapMaxBytes).toBe(stored.length); // the value written is the snapshot itself, unchanged
+    expect(s.snapTotalBytes).toBe(stored.length);
+    expect(s.estStoreBytes).toBe(stored.length * COPIES_PER_ROOM);
+    await h.message(JSON.stringify({ t: 'deleteRoom', code, confirm: code }));
+    expect((hub.stats() as unknown as Record<string, number>).snapRooms).toBe(0);
+  });
+});
+
+describe('HubVitals snapshot sizes (pure)', () => {
+  it('logs a big world once, and returns the snapshot untouched', () => {
+    const logs: string[] = [];
+    const v = new HubVitals(() => 0, (m) => logs.push(m), () => 0);
+    const small = '{"a":1}';
+    expect(v.snap('AAAAAA', small)).toBe(small);
+    const big = 'x'.repeat(SNAP_WARN_BYTES + 1);
+    expect(v.snap('BBBBBB', big)).toBe(big);
+    v.snap('BBBBBB', big);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toContain('BBBBBB');
+    const s = v.stats();
+    expect(s.snapMaxBytes).toBe(big.length);
+    expect(s.snapTotalBytes).toBe(big.length + small.length);
+    expect(JSON.stringify(s)).not.toMatch(/AAAAAA|BBBBBB/);
   });
 });
