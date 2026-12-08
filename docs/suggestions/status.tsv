@@ -144,6 +144,8 @@ date	id	status	by	target	note
 2026-12-08	S-cf11b80	claimed	LEAD		LEAD-2 session: measuring overlap at 956x440 / 844x390
 2026-12-08	S-cf11b80	done	LEAD		ui/dock-offset.ts reads the real bottom of vitals + coins strip into --tf-dock-top; e2e lead-dock-vitals 956x440 + 844x390
 2026-12-08	S-0bb4166	done		WORLD	W26 guard: villages keep growing (tests/world-w26-villages-grow.test.ts)
+2026-12-08	S-945ea4e	done	LEAD	LEAD	G-4 village needs board (shared/village-needs.ts, board tab Needs)
+2026-12-08	S-6c67bd2	done	LEAD	LEAD	G-4: stalls sell wished-for non-trade goods to villagers
 2026-12-08	S-348ca5c	done	COMBAT		m-multiplayer green: the phrase button was below the fold in the room chat panel, spec scrolls it in (tests/e2e/m-multiplayer.spec.ts)
 2026-12-08	S-98642e5	done	COMBAT		room server refuses earthwork from a child, toddler or guest member (server/world/room-sim.ts)
 2026-12-08	S-017ac69	done	LIVEOPS		hosted worlds in welcome + delete/create connection fixes (this PR)
