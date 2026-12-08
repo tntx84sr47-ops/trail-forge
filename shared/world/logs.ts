@@ -9,7 +9,7 @@
  * Non-violent: a falling log never hurts anyone, it only pushes walkers aside.
  */
 import type { HeightContext } from '../terrain.ts';
-import { waterAt } from './water.ts';
+import { riverCurrentAt, waterAt } from './water.ts';
 
 export interface FelledLog {
   id: string;
@@ -180,9 +180,12 @@ function stepMove(l: FelledLog, dt: number, env: LogEnv): void {
     gz = sz1 === sz1 && sz0 === sz0 ? (sz1 - sz0) / (2 * e) : 0;
     l.vx -= gx * P.drift * dt;
     l.vz -= gz * P.drift * dt;
+    // W37: water drag pulls the log toward the river's own current (still water: toward rest), so a log rides the
+    // river downstream on flat reaches too
+    const cur = riverCurrentAt(env.ctx, l.x, l.z);
     const k = Math.exp(-P.floatFric * dt);
-    l.vx *= k;
-    l.vz *= k;
+    l.vx = cur.x + (l.vx - cur.x) * k;
+    l.vz = cur.z + (l.vz - cur.z) * k;
   } else {
     gx = (h(l.x + e, l.z) - h(l.x - e, l.z)) / (2 * e);
     gz = (h(l.x, l.z + e) - h(l.x, l.z - e)) / (2 * e);
