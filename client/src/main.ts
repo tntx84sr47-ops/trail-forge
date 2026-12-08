@@ -188,8 +188,11 @@ function applyStartProfile() {
   game.command({ type: 'setControlProfile', profile: startProfile.controls });
 }
 let bodyScale = startProfile ? BODY_SCALE[bodyKind(decodeAppearance(startProfile.app) ?? { body: 0 } as never)] : 1;
+// ==== GROK begin ====
+let restored: Promise<unknown> = Promise.resolve(); // online resume waits for the save restore (parental.profile)
+// ==== GROK end ====
 if (!netWorld && !benchRequested()) {
-  void restoreAutosave({ command: (c) => game.command(c) })
+  restored = restoreAutosave({ command: (c) => game.command(c) })
     .catch(() => false)
     .then((loaded) => { if (!loaded && start.companion === false) game.command({ type: 'setCompanion', present: false }); }) // ==== LEAD ==== J1: a new solo world starts without her
     .finally(() => {
@@ -206,7 +209,9 @@ const net = new TfClient({
   storage: start.store,
   identity: () => {
     if (startProfile) return identityOf(startProfile);
-    if (netWorld) {
+    // ==== GROK begin ====
+    if (netWorld || localStorage.getItem('tf_identity')) { // saved identity beats the not-yet-restored default 'child'
+    // ==== GROK end ====
       try {
         const saved = JSON.parse(localStorage.getItem('tf_identity') ?? 'null');
         if (saved?.name) return saved;
@@ -944,7 +949,9 @@ if (new URLSearchParams(location.search).has('room')) {
 if (inviteCode && !(netWorld && start.store.getItem('tf_room') === inviteCode)) {
   net.joinRoom(inviteCode);
   game.command({ type: 'openPanel', panel: 'together' });
-} else if (start.online) net.resume();
+// ==== GROK begin ====
+} else if (start.online) { if (netWorld) net.resume(); else void restored.catch(() => {}).then(() => net.resume()); }
+// ==== GROK end ====
 setInterval(() => net.heartbeat(), 10_000);
 setInterval(() => {
   if (!net.room) return;
