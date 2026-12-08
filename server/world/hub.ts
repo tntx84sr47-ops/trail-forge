@@ -11,7 +11,7 @@ import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5
 import { worldCapError, hostedList } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
 import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
 import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
-import { childRefusalNotice } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028
+import { childRefusalNotice, askBring } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028, S-679472b
 import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
@@ -118,6 +118,7 @@ export class Hub {
   private sims = new Map<string, RoomSim>();
   private conns = new Set<Conn>();
   private refusals = new Map<string, number>(); // ==== LIVEOPS ==== S-279a028 (room:child) → last notice time
+  private asks = new Map<string, number>(); // ==== LIVEOPS ==== S-679472b sender → last «ask to bring it»
   private probeEvery = 0; private frameNo = 0; // ==== LIVEOPS ==== S-2388d1c K2 desync probe (0 = off; never on the Cloudflare hub)
   /** ==== LIVEOPS ==== S-2388d1c: dev / test hubs only — after every `n`th frame each viewer also gets `{t:'probe', tick, hash, cmds}`. */
   setProbe(n: number) { this.probeEvery = Math.max(0, n | 0); }
@@ -562,6 +563,13 @@ export class Hub {
         this.metaDirty = true;
         return;
       }
+      case 'ask': { // ==== LIVEOPS ==== S-679472b «ask to bring it»: relay to one online member of the same room
+        const room = c.room ? this.rooms[c.room] : null, to = this.players[String(m.to ?? '')];
+        const online = !!room && !!to && this.roomConns(room.code).some((o) => o.pid === to.id);
+        const r = askBring(room, p, to ? { id: to.id, name: to.name, online } : null, m.item, this.now(), this.asks);
+        if (r.relay) for (const o of this.roomConns(room!.code)) if (o.pid === to!.id) this.send(o, r.relay);
+        return this.send(c, r.reply);
+      } // ==== LIVEOPS end ====
       case 'ping':
         return this.send(c, { t: 'pong', at: this.now() });
     }
