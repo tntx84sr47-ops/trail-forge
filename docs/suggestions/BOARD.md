@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3001** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3004** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2532** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2379 · claimed 7 · done 107 · rejected 9 · dup 2
+- next (P0) 4 · open 2378 · claimed 8 · done 107 · rejected 9 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -42,6 +42,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-59456e1 | P0 | 7 | ITEMS | claimed | 1 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
+| S-700cfb2 | P0 | 7 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | same tag on the hotbar slot of a broken tool in play mode |
 | S-f07b50e | P0 | 7 | ITEMS | claimed | 1 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
 | S-6d679bd | P0 | 4 | COMBAT | claimed | 1 | 2026-12-08 | the boss rolls its shoulders (motion.ts) at the shake |
 | S-37225f5 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | the sling arc preview brightens when fully drawn |
@@ -73,7 +74,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-235ca06 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
-| S-700cfb2 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | same tag on the hotbar slot of a broken tool in play mode |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 | S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
 | S-ef9a7b6 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | the offline save slots (S-455f725) can reuse screenWorlds for solo worlds |
@@ -93,6 +93,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
 | S-12097b3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
+| S-23ab817 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | stars a touch larger on the Low graphics tier |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -182,7 +183,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 40 | 134 | 965 |
+| LEAD | 40 | 134 | 964 |
 | WORLD | 3 | 26 | 237 |
 | COMBAT | 2 | 14 | 204 |
 | ITEMS | 10 | 38 | 256 |

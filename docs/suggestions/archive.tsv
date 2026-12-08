@@ -3000,3 +3000,6 @@ S-cdde6ef	S-cdde6ef	2026-12-08	WORLD	coord/HANDOFF.md:2580	the river delivers wo
 S-35639d3	S-35639d3	2026-12-08	WORLD	coord/HANDOFF.md:2583	a shared e2e helper `fastForward(page, s)` for sim-time waits
 S-e7861d9	S-e7861d9	2026-12-08	WORLD	coord/HANDOFF.md:2583	run the WORLD sweep nightly on one worker and post the failures to coord
 S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2583	npc-lab could also assert the rig batch is 1 draw per villager
+S-35639d3	S-35639d3	2026-12-08	WORLD	coord/HANDOFF.md:2584	a shared e2e helper `fastForward(page, s)` for sim-time waits
+S-e7861d9	S-e7861d9	2026-12-08	WORLD	coord/HANDOFF.md:2584	run the WORLD sweep nightly on one worker and post the failures to coord
+S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2584	npc-lab could also assert the rig batch is 1 draw per villager
