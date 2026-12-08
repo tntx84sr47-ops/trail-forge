@@ -323,7 +323,7 @@ S-a98038a	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	show the fer
 S-a98c54e	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
 S-b43970c	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a small splash/sparkle fx where the pile lands so kids notice		player family recent		coord/HANDOFF.md:2590
 S-b538deb	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	toddler: show only the item icon big, no text		player family recent		coord/HANDOFF.md:2659
-S-b65212b	P0	6	work	WORLD	claimed	claude3	1	2026-12-08	2026-12-08	WORLD	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far	f48a3c9 S-f1ed640: child map horse button — call it near, walk to it far; horse drawn on	player family recent	W55 claude3 elegant-bell: tiny 🐴 badge on the child 🗺️ map button when the tamed horse is far	coord/HANDOFF.md:2661
+S-b65212b	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far	f48a3c9 S-f1ed640: child map horse button — call it near, walk to it far; horse drawn on	player family recent	W55 claude3 elegant-bell: tiny 🐴 badge on the child 🗺️ map button when the tamed horse is beyond 180 m	coord/HANDOFF.md:2661
 S-b9b3b18	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Jacqueline says it aloud when she is the one who netted it		player x3 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558 coord/HANDOFF.md:2559
 S-bc4f4a0	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	show the same line in the skills panel next to Marksman before it is learned		player x3 recent		coord/HANDOFF.md:2622 coord/HANDOFF.md:2625 coord/HANDOFF.md:2626
 S-bd42ad8	P2	6	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT/Grok: one shared 'left rail' layout owner (vitals, coins, dock, chat peek) so no chip needs its own pixel constants		player owner recent		coord/HANDOFF.md:2502
@@ -883,6 +883,7 @@ S-87981ef	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the craft panel 
 S-8a583d2	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	show the worn items count on the Worn tab like the Items tab shows slots		player recent		coord/HANDOFF.md:2430
 S-8acdb54	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	QA report env: add tf.keep.v1 state so a 'my worlds vanished' report shows whether storage was persisted		player recent		coord/HANDOFF.md:2489
 S-8aceefa	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	skip the daily copy when it equals the newest hourly backup byte-for-byte		player recent		coord/HANDOFF.md:2477
+S-8b9b7b7	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the same badge for Adam when he wanders over 60 m		player recent		coord/HANDOFF.md:2663
 S-8ee6325	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	Workers Analytics Engine writeDataPoint per minute for a pump-gap graph		player recent		coord/HANDOFF.md:2474
 S-927ab5a	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	grey 🐴 when the horse is tired/hungry		player recent		coord/HANDOFF.md:2657
 S-93b63e3	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "Show tips again" button in Settings that clears tf.tip.*		player recent		coord/HANDOFF.md:2436
@@ -892,6 +893,7 @@ S-97a2fda	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	WORLD: W19 instanci
 S-9af3a4d	P3	4	work	ART	open		1	2026-12-08	2026-12-08	WORLD	the camp tent icon (goal marker) also covers «Camp» — feed it to placeLabel too		player recent		coord/HANDOFF.md:2653
 S-9c0db21	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	same 'where to get it' line for the net and blowpipe if a player ever loses them		player recent		coord/HANDOFF.md:2488
 S-9d6697b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the QA list view could flag reports with 'denied' storage		player recent		coord/HANDOFF.md:2492
+S-a0df0b1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a gentle pulse on the badge the first time it appears		player recent		coord/HANDOFF.md:2663
 S-a4f6673	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a v1 graded mesh like v2 would remove the coarse grid altogether (big, only if v1 stays long)		player recent		coord/HANDOFF.md:2455
 S-aa6a1a6	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	LEAD: the member list title shows «Игрок 408c» for a room member whose hub name is «Аня» — memberName could read the room's member names		player recent		coord/HANDOFF.md:2659
 S-abe618f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	COMBAT: the 44 ms TF_PHYS step after warm-up on a v2 room (this container) — worth a look before TF_PHYS goes to Cloudflare		player recent		coord/HANDOFF.md:2485
@@ -911,6 +913,7 @@ S-d64ed63	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	move the world plate
 S-d992676	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	villages earn steadily from their own trade so treasuries refill		player recent		coord/HANDOFF.md:2619
 S-da55a3d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	camera lean amount as a Settings slider (0–25 %) for players who dislike camera movement		player recent		coord/HANDOFF.md:2464
 S-db5d797	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let the treasury refill visibly (villagers' income) so wishes never stall in a poor village		player recent		coord/HANDOFF.md:2504
+S-e44983c	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the badge opens the map centred on the horse		player recent		coord/HANDOFF.md:2663
 S-ea78df2	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same grace for dungeon boss rooms (they use spawnBoss too — already covered when the arena tick runs; check the dungeon path in K19)		player recent		coord/HANDOFF.md:2445
 S-ebc7f14	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a world-economy health line in the QA panel (treasuries, CPI, coins per player) so balance is visible on a live server		player recent		coord/HANDOFF.md:2619
 S-ece69cf	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: bellows + glowing coals model on the furnace that reads the same beat (CRAFT-2 6.1.1 art)		player recent		coord/HANDOFF.md:2464

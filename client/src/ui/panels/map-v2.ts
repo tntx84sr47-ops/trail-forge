@@ -24,6 +24,7 @@ import { getLocale } from '../../i18n';
 import { mapTapToWorld, mapWalkAllowed, placeLabel, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
+import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { HORSE_CALL_MAX } from '@shared/travel.ts'; // S-f1ed640
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
@@ -1153,7 +1154,20 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const r = mm.getBoundingClientRect();
     // W22: child mode hides the minimap (K5), so the child gets a visible map button under the top-right row
     const kidBtn = !!g.state.childMode && r.width < 4; // W23: v1 children too
-    opener.textContent = kidBtn ? '🗺️' : '';
+    // W55 (S-b65212b): the child has no minimap — a tiny 🐴 on the 🗺️ button says the horse is far (the map shows where)
+    const far = kidBtn && horseFar(g.state);
+    const face = kidBtn ? (far ? 'far' : 'map') : '';
+    if (opener.dataset.face !== face) {
+      opener.dataset.face = face;
+      opener.textContent = kidBtn ? '🗺️' : '';
+      if (far) {
+        const b = document.createElement('span');
+        b.className = 'tf-map-horse-badge';
+        b.textContent = '🐴';
+        Object.assign(b.style, { position: 'absolute', right: '-6px', bottom: '-6px', width: '22px', height: '22px', borderRadius: '50%', background: '#fff8e1', border: '2px solid #6b4423', font: '13px/18px system-ui', textAlign: 'center', pointerEvents: 'none' } satisfies Partial<CSSStyleDeclaration>);
+        opener.append(b);
+      }
+    }
     opener.dataset.kid = kidBtn ? '1' : '';
     if (kidBtn) {
       Object.assign(opener.style, { left: `${window.innerWidth - 60}px`, top: '58px', width: '48px', height: '48px', background: 'rgba(40,28,14,.72)', border: '2px solid #e6c98a', font: '24px system-ui', lineHeight: '44px' });

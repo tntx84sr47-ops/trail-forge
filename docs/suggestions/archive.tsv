@@ -3512,3 +3512,6 @@ S-b538deb	S-b538deb	2026-12-08	LIVEOPS	coord/HANDOFF.md:2659	toddler: show only 
 S-f25db6f	S-f25db6f	2026-12-08	WORLD	coord/HANDOFF.md:2661	the same edge mark for Adam when he wanders off
 S-1f9d48d	S-1f9d48d	2026-12-08	WORLD	coord/HANDOFF.md:2661	tap the 🐴 edge mark = Call my horse (when in call range)
 S-b65212b	S-b65212b	2026-12-08	WORLD	coord/HANDOFF.md:2661	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far
+S-8b9b7b7	S-8b9b7b7	2026-12-08	WORLD	coord/HANDOFF.md:2663	the same badge for Adam when he wanders over 60 m
+S-a0df0b1	S-a0df0b1	2026-12-08	WORLD	coord/HANDOFF.md:2663	a gentle pulse on the badge the first time it appears
+S-e44983c	S-e44983c	2026-12-08	WORLD	coord/HANDOFF.md:2663	the badge opens the map centred on the horse
