@@ -23,7 +23,7 @@ import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-c
 import { getLocale } from '../../i18n';
 import { mapTapToWorld, mapWalkAllowed, placeLabel, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
-import { mapCompanions } from '@shared/world/map-companions.ts'; // W47
+import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { HORSE_CALL_MAX } from '@shared/travel.ts'; // S-f1ed640
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
@@ -711,12 +711,16 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     drawMe(ctx, st, X, Z, side, v1Boxes);
   }
   /** W47 (S-3c89c35): Adam and (AI-led) Jacqueline with their names, so a child can find them on the map. */
+  let companionHits: CompanionHit[] = [];
   function drawCompanions(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
     // one right beside the child is with them (and would hide the «You» arrow): only the ones to find are drawn
     const fs = Math.max(11, Math.round(side / 40));
     const me = st.player.position;
     const list = mapCompanions(st).filter((c) => Math.hypot(X(c.x) - X(me.x), Z(c.z) - Z(me.z)) > fs * 2);
     canvas.dataset.companions = list.map((c) => c.id).join(',');
+    // W50 (S-913dac5): a tap on a badge walks to that companion (a finger-sized target, the badge and its name)
+    companionHits = list.map((c) => ({ id: c.id, px: X(c.x), py: Z(c.z) + fs * 0.5, r: fs * 1.6, x: c.x, z: c.z }));
+    canvas.dataset.companionHits = companionHits.map((h) => `${h.id}:${Math.round(h.px)},${Math.round(h.py)}`).join(';'); // QA
     if (!list.length) return;
     ctx.save();
     ctx.textAlign = 'center';
@@ -1054,7 +1058,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
     const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
-    const to = w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
+    const me = g.state.player.position;
+    const pal = companionAtTap(companionHits, px, py); // W50: a companion's badge → walk to stand beside them
+    if (pal) canvas.dataset.companionTap = pal.id;
+    const to = pal ? besideCompanion(pal, me.x, me.z) : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
     e.stopPropagation();

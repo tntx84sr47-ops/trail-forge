@@ -318,3 +318,4 @@ date	id	status	by	target	note
 2026-12-08	S-0149952	done	claude5-liveops	LIVEOPS	already done before: tf_room / tf_token are per profile via scopedStorage (client/src/start/profiles.ts, tf.p.<profileId>.*)
 2026-12-08	S-ac843dd	done	claude5-liveops	LIVEOPS	already done before: hud.ts Together panel disables create-Hardcore for child profiles; a join by code is answered by the S-5951608 plate (#707)
 2026-12-08	S-79ec6c1	done	COMBAT		rematch tier as 1-3 amber pips inside the boss meter ring
+2026-12-08	S-913dac5	done	claude3	WORLD	W50 claude3 elegant-bell: on the child map a tap on Adam's / Jacqueline's badge walks to stand beside them
