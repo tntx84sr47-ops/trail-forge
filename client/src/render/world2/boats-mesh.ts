@@ -4,6 +4,8 @@
  * added / removed as boats appear; the boat sits on the water surface it was given (BoatState.y).
  * WQ3 B2: the village ferry is the same boat drawn 1.8× larger, and its two piers (BoatState.piers) are plank decks on
  * posts from the dry shore out to the mooring point, built once.
+ * W25: draw calls — a boat was 5 (hull, floor, thwart, 2 oars). Hull + floor + thwart are now ONE vertex-coloured mesh
+ * (same two colours), and every oar of every boat is one instance of ONE InstancedMesh: n boats = n + 1 calls.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -26,16 +28,54 @@ function hullGeo(): THREE.BufferGeometry {
   return g;
 }
 
+/** W25: hull (dark wood) + floor + thwart (plank) as one geometry with vertex colours (was 3 meshes). */
+export function bodyGeo(): THREE.BufferGeometry {
+  const paint = (g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry => {
+    const c = new THREE.Color(hex);
+    const n = g.getAttribute('position').count;
+    const a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    return g;
+  };
+  const hull = hullGeo();
+  const floor = new THREE.BoxGeometry(W * 0.7, 0.04, L * 0.7).toNonIndexed();
+  floor.translate(0, 0.08, 0);
+  const th = new THREE.BoxGeometry(W * 0.95, 0.06, 0.22).toNonIndexed();
+  th.translate(0, 0.28, 0.2);
+  const parts = [paint(hull.index ? hull.toNonIndexed() : hull, 0x7a4e2c), paint(floor, 0xa8784a), paint(th, 0xa8784a)];
+  for (const p of parts) for (const k of Object.keys(p.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) p.deleteAttribute(k);
+  const g = mergeGeometries(parts, false)!;
+  for (const p of parts) p.dispose();
+  return g;
+}
+
 export class BoatView {
   readonly group = new THREE.Group();
   readonly stats = { boats: 0, piers: 0 };
-  private hull = hullGeo();
-  private floor = new THREE.BoxGeometry(W * 0.7, 0.04, L * 0.7);
-  private thwart = new THREE.BoxGeometry(W * 0.95, 0.06, 0.22);
+  private body = bodyGeo();
+  private bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
   private oar = new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6);
   private wood = new THREE.MeshStandardMaterial({ color: 0x7a4e2c, roughness: 0.9 });
   private plank = new THREE.MeshStandardMaterial({ color: 0xa8784a, roughness: 0.95 });
-  private items = new Map<string, { g: THREE.Group; oars: THREE.Mesh[] }>();
+  private items = new Map<string, { g: THREE.Group; oars: THREE.Object3D[] }>();
+  /** W25: every oar of every boat (2 per boat), one draw call. */
+  private oarCap = 8;
+  private oars = this.makeOars(8);
+  private m = new THREE.Matrix4();
+
+  constructor() {
+    this.group.name = 'boats';
+  }
+
+  private makeOars(cap: number): THREE.InstancedMesh {
+    const im = new THREE.InstancedMesh(this.oar, this.plank, cap);
+    im.name = 'boat-oars';
+    im.count = 0;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.group.add(im);
+    return im;
+  }
   private t = 0;
   private piersBuilt = false;
 
@@ -69,17 +109,14 @@ export class BoatView {
     this.stats.piers = pp?.length ?? 0;
   }
 
-  private make(): { g: THREE.Group; oars: THREE.Mesh[] } {
+  private make(id: string): { g: THREE.Group; oars: THREE.Object3D[] } {
     const g = new THREE.Group();
-    const hull = new THREE.Mesh(this.hull, this.wood);
-    const floor = new THREE.Mesh(this.floor, this.plank);
-    floor.position.y = 0.08;
-    const th = new THREE.Mesh(this.thwart, this.plank);
-    th.position.set(0, 0.28, 0.2);
-    g.add(hull, floor, th);
-    const oars: THREE.Mesh[] = [];
+    g.name = `boat-${id}`;
+    g.add(new THREE.Mesh(this.body, this.bodyMat));
+    // the oars are sockets only (their transform); the instanced oar mesh draws them
+    const oars: THREE.Object3D[] = [];
     for (const side of [-1, 1]) {
-      const o = new THREE.Mesh(this.oar, this.plank);
+      const o = new THREE.Object3D();
       o.position.set(side * (W / 2 + 0.35), 0.25, 0.2);
       o.rotation.z = side * 1.25;
       g.add(o);
@@ -96,7 +133,7 @@ export class BoatView {
       seen.add(b.id);
       let it = this.items.get(b.id);
       if (!it) {
-        it = this.make();
+        it = this.make(b.id);
         if (b.owner.startsWith('village:')) it.g.scale.set(1.8, 1.3, 1.8);
         this.items.set(b.id, it);
       }
@@ -119,5 +156,29 @@ export class BoatView {
       this.items.delete(id);
     }
     this.stats.boats = this.items.size;
+    this.writeOars();
+  }
+
+  /** W25: oar instance i = boat transform × oar socket transform (both local to this.group). */
+  private writeOars(): void {
+    const need = this.items.size * 2;
+    if (need > this.oarCap) {
+      while (this.oarCap < need) this.oarCap *= 2;
+      this.group.remove(this.oars);
+      this.oars.dispose();
+      this.oars = this.makeOars(this.oarCap);
+    }
+    let i = 0;
+    for (const it of this.items.values()) {
+      it.g.updateMatrix();
+      for (const o of it.oars) {
+        o.updateMatrix();
+        this.m.multiplyMatrices(it.g.matrix, o.matrix);
+        this.oars.setMatrixAt(i++, this.m);
+      }
+    }
+    this.oars.count = i;
+    this.oars.instanceMatrix.needsUpdate = true;
+    if (i) this.oars.computeBoundingSphere();
   }
 }
