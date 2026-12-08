@@ -700,3 +700,8 @@ One-time and idempotent, a top-up that never takes anything: new worlds at creat
 
 `shared/standing.ts`. The family's relation with a village (0–100, already raised by trade, delivered goods and finished wishes) gets a name and perks; nothing new is saved. 0 Stranger · 20 Acquaintance · **40 Friend** (wishes pay +10 %) · **60 Trusted friend** (+20 % and a 4th wish) · **80 Elder's friend** (+20 % and a seat on the council: `needCouncil {villageId, item}` chooses the **first wish** of the current period from the village's pool, once per period, saved as `market.needs[v].c`; the choice lapses with the period and with the standing). The extra pay comes from the village's own treasury like every wish (nothing is minted). UI: a Standing bar (with the next perk) and, at 80+, the "Village council" row at the top of the board's Needs tab. Tests: `lead-village-needs` (+2), e2e `lead-village-needs` council tap.
 
+## Family brand (G-9b)
+- One trade name (≤ 20 chars, cleaned) and one of 8 colours for the whole family: `shopBrand {name, color}`, saved in `market.brand` (kept by `ensureMarket`, so old saves and Family worlds are untouched).
+- Any member who owns at least one shop may set it (a child too); an empty name clears it; the change log records who.
+- Cosmetic and bookkeeping only: it moves no coin and changes no price or walk-in (the I2 ledger test proves it). `familyLedger` adds up every member's shops (income, upgrades, tills, best sellers) with one line per member.
+- In the game: 📒 Ledger → 🏷 Family brand. The name and colour show on the shelf window, the Ledger head and the Stall chip of every family shop.
