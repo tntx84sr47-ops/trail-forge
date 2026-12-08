@@ -215,4 +215,6 @@ date	id	status	by	target	note
 2026-12-08	S-521ec22	claimed	claude3	WORLD	W36 claude3 elegant-bell: gentle river current for swimmers (v2, shared/world/water.ts)
 2026-12-08	S-42f44e9	done	COMBAT		a boss turning dizzy in Family / Classic: top line "Tinnik: dizzy — now!" (RU too), after the name card, once per 6 s; unit + e2e s-42f4-dizzy-now
 2026-12-08	S-7de21a1	done		WORLD	WORLD claude3: child map Walk-there to a Show-on-the-map pin (v1+v2)
+2026-12-08	S-f1ed640	claimed		WORLD	WORLD claude3 world-v2: child map horse button (call near / walk to far)
+2026-12-08	S-be00b74	done	COMBAT		one-time line after the first-fight hint on the first danger circle: Family & PIN → contrast shows them bolder; unit + e2e s-be00-bold-zones
 2026-12-08	S-521ec22	done		WORLD	W36: river current in shared/world/water.ts (wading pushed up to 0.25 m/s by depth; swimmers 0.5 m/s)
