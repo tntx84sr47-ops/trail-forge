@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {sculptedFaceGroup,sculptedHumanTorso,sculptedHumanLimb,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,disposeAnatomy} from './anatomy-mesh.ts';
+import {sculptedFaceGroup,sculptedHumanTorso,sculptedHumanLimb,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,sculptedHorseMane,disposeAnatomy} from './anatomy-mesh.ts';
 import type {HumanSculpt} from './human-anatomy-model.ts';
 import type {HorseAnatomyPalette} from './horse-anatomy-model.ts';
 
@@ -8,13 +8,13 @@ interface Replacement{parent:THREE.Object3D;old:readonly THREE.Object3D[];fresh:
  * material or positions. Existing clothes/gear, hair, head pivot and motion
  * remain owned by the actor factory. Do not batch during replacement. */
 export interface HumanAnatomyAnchors {
- head:THREE.Object3D;faceParts:readonly THREE.Object3D[];
+ head:THREE.Object3D;faceParts:readonly THREE.Object3D[];hairParts?:readonly THREE.Object3D[];
  torso:THREE.Object3D;torsoParts:readonly THREE.Object3D[];
  /** Only full-length clothed limbs in the initial adult pilot. */
  limbs?:readonly {pivot:THREE.Object3D;parts:readonly THREE.Object3D[];kind:Parameters<typeof sculptedHumanLimb>[1]}[];
 }
 export interface HorseAnatomyAnchors{
- body:THREE.Object3D;bodyParts:readonly THREE.Object3D[];
+ body:THREE.Object3D;bodyParts:readonly THREE.Object3D[];maneParts?:readonly THREE.Object3D[];
  head:THREE.Object3D;headParts:readonly THREE.Object3D[];
  legs:readonly {pivot:THREE.Object3D;parts:readonly THREE.Object3D[];hind:boolean}[];
 }
@@ -34,7 +34,7 @@ function replace(r:Replacement[],detach=false):()=>void{
  * Caller must supply exact replaceable primitive meshes, not head gear or sockets.
  * Return cleanup MUST run before owner disposal; never run on spirit/child rigs. */
 export function mountHumanAnatomy(a:HumanAnatomyAnchors,o:HumanSculpt,iris:string,detail:'near'|'mid'='near'){
- return replace([{parent:a.head,old:a.faceParts,fresh:sculptedFaceGroup(o,detail,iris)},
+ return replace([{parent:a.head,old:[...a.faceParts,...(a.hairParts??[])],fresh:sculptedFaceGroup(o,detail,iris,!!a.hairParts?.length)},
  {parent:a.torso,old:a.torsoParts,fresh:sculptedHumanTorso(o,detail)},
  ...(a.limbs??[]).map(l=>({parent:l.pivot,old:l.parts,fresh:sculptedHumanLimb(o,l.kind,detail)}))],true);
 }
@@ -45,5 +45,6 @@ export function mountHumanAnatomy(a:HumanAnatomyAnchors,o:HumanSculpt,iris:strin
 export function mountHorseAnatomy(a:HorseAnatomyAnchors,o:HorseAnatomyPalette,detail:'near'|'mid'='near'){
  return replace([{parent:a.body,old:a.bodyParts,fresh:sculptedHorseBody(o,detail)},
  {parent:a.head,old:a.headParts,fresh:sculptedHorseHead(o,detail)},
+ ...(a.maneParts?.length?[{parent:a.body,old:a.maneParts,fresh:sculptedHorseMane(o,detail)}]:[]),
  ...a.legs.map(l=>({parent:l.pivot,old:l.parts,fresh:sculptedHorseLeg(l.hind,o,detail)}))]);
 }
