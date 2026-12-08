@@ -23,6 +23,7 @@ import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-c
 import { getLocale } from '../../i18n';
 import { mapTapToWorld, mapWalkAllowed, placeLabel, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
+import { mapCompanions } from '@shared/world/map-companions.ts'; // W47
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { HORSE_CALL_MAX } from '@shared/travel.ts'; // S-f1ed640
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
@@ -638,6 +639,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText(L(`Игрок ${n}`, `Player ${n}`) + (m.online ? '' : L(' (не в сети)', ' (offline)')), X(p.x), Z(p.z) - 11);
     }
     canvas.dataset.others = String(others);
+    drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
     drawWalk(ctx, st, X, Z); // W22: the walk the map tap started (route + flag)
     const me = st.player;
     const px = X(me.position.x);
@@ -702,10 +704,44 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
     syncGoBtn(st, goal);
     syncHorse(ctx, st, X, Z); // S-f1ed640
+    drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
     drawWalk(ctx, st, X, Z);
     drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
     drawMe(ctx, st, X, Z, side, v1Boxes);
+  }
+  /** W47 (S-3c89c35): Adam and (AI-led) Jacqueline with their names, so a child can find them on the map. */
+  function drawCompanions(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
+    // one right beside the child is with them (and would hide the «You» arrow): only the ones to find are drawn
+    const fs = Math.max(11, Math.round(side / 40));
+    const me = st.player.position;
+    const list = mapCompanions(st).filter((c) => Math.hypot(X(c.x) - X(me.x), Z(c.z) - Z(me.z)) > fs * 2);
+    canvas.dataset.companions = list.map((c) => c.id).join(',');
+    if (!list.length) return;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const c of list) {
+      const x = X(c.x);
+      const z = Z(c.z);
+      ctx.fillStyle = 'rgba(255,248,225,.92)';
+      ctx.strokeStyle = c.id === 'adam' ? '#d98a1c' : '#b04a9a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, z, fs * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = `${fs}px system-ui`;
+      ctx.fillText(c.icon, x, z + 1);
+      ctx.font = `700 ${Math.round(fs * 0.8)}px system-ui`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,248,225,.95)';
+      const name = c.id === 'adam' ? L('Адам', 'Adam') : L('Жаклин', 'Jacqueline');
+      ctx.strokeText(name, x, z + fs * 1.45);
+      ctx.fillStyle = '#4a3010';
+      ctx.fillText(name, x, z + fs * 1.45);
+    }
+    ctx.restore();
   }
   /** W38 (S-3ca8d7b): the Lakeside ferry — both piers, the boat where it is now, and when it next waits at each pier. */
   function drawFerry(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
