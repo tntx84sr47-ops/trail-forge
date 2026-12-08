@@ -35,3 +35,29 @@ How it was measured:
   - fps on a real iPhone;
   - a real dungeon interior (the wave row uses the root_caves + soot_fort wave mobs on open sand).
 - **Owner:** to confirm on the phone, open `?fps=1` in a boss fight and read the budget line under the meter.
+
+## K17 — real dungeon spaces (QUEUE-COMBAT-3, 2026-12-08)
+
+- **There is no interior layer yet.** docs/world/SPACES.md defines a dungeon as a surface strip: boss room, 70 m corridor, door. So these rows are the real spaces at their real places in this world (world v1), not the open sand that K12's wave row used. Spec: `tests/e2e/k17-dungeon-perf.spec.ts`; numbers: `docs/combat/k17-dungeon-perf.json`.
+- **Calm:** 14 m outside the door, looking in. **Room 0:** stepping on the door starts the run, and the dungeon itself spawns its room-0 wave; measured at the first wind-up. **Boss room:** the run is moved to its last room, so the boss leaves its hold; measured at a wind-up.
+- The method is the same as K12: the worst of 4 frames, the combat layers shown minus hidden, and Δ against the calm door. Renderer: SwiftShader, not a phone.
+
+| scene | draws | tris | combat draws | combat tris | Δ draws | Δ tris | mobs | bosses |
+|---|---|---|---|---|---|---|---|---|
+| low-root_caves-calm-door | 24 | 33862 | 4 | 466 | — | — | 0 | 0 |
+| low-root_caves-room0-wave | 15 | 33690 | 5 | 482 | -9 | -172 | 3 | 0 |
+| low-root_caves-boss-room | 27 | 36276 | 7 | 2920 | 3 | 2414 | 0 | 1 |
+| low-soot_fort-calm-door | 22 | 34514 | 4 | 1246 | — | — | 0 | 1 |
+| low-soot_fort-room0-wave | 13 | 34668 | 4 | 1246 | -9 | 154 | 3 | 1 |
+| low-soot_fort-boss-room | 25 | 36434 | 7 | 3166 | 3 | 1920 | 0 | 2 |
+| high-root_caves-calm-door | 31 | 87182 | 5 | 1466 | — | — | 0 | 1 |
+| high-root_caves-room0-wave | 20 | 86946 | 5 | 1466 | -11 | -236 | 3 | 1 |
+| high-root_caves-boss-room | 34 | 89516 | 7 | 3904 | 3 | 2334 | 0 | 2 |
+| high-soot_fort-calm-door | 30 | 86806 | 4 | 1246 | — | — | 0 | 1 |
+| high-soot_fort-room0-wave | 21 | 86976 | 5 | 1262 | -9 | 170 | 3 | 1 |
+| high-soot_fort-boss-room | 32 | 88726 | 7 | 3166 | 2 | 1920 | 0 | 2 |
+
+- **Verdict:** every row is inside the lite budget (150 draws / 200000 tris). Worst: 34 draws (high-root_caves-boss-room), 89516 triangles (high-root_caves-boss-room). Combat adds at most 7 draws and about 4k triangles: a boss, its telegraph and the station/overlay layers. Nothing to fix.
+- **Room-0 frames draw fewer calls than the calm door.** The camera faces the room along the corridor, with fewer trees and props in view. The wave itself is one instanced batch per creature kind.
+- **Bosses column above 0 in calm/wave rows.** A nearby open-world arena boss (Captain Soot next to Soot Fort; the previous dungeon's boss on High) was already up. Its cost is inside these numbers, so they are a little pessimistic.
+- **When an interior layer lands (WORLD),** rerun this spec: it finds dungeons through `__tfB1.dg` (the space provider), so it follows the new geometry.
