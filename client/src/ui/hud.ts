@@ -3,6 +3,7 @@ import { planChain, chainCraftable, chainOutputs } from '../../../shared/craft-c
 import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // ==== LEAD ====
 import { installScrollFade, updateScrollFade } from './scroll-fade.ts'; // ==== LEAD ====
 import { installDockOffset } from './dock-offset.ts'; // ==== LEAD ====
+import { toolBroken } from '../../../shared/tool-broken.ts'; // ==== LEAD ==== S-98c591f
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { installQaTester } from './qa-tester.ts';
@@ -3508,7 +3509,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     // No hold-label here — it overlapped the thought cloud; ring+icon stay on the node
     gatherBar.innerHTML = `
       <div class="gather-card">
-        <b>${toolIco} ${esc(t('gather.' + n.kind))}</b>
+        <b>${toolBroken(game.state, tool) /* ==== LEAD ==== S-98c591f */ ? `🔧 ${esc(t(game.state.familyMode ? 'gather.broken_family' : 'gather.broken').replace('{tool}', t('item.' + tool)))}` : `${toolIco} ${esc(t('gather.' + n.kind))}`}</b>
         <div class="gather-hp"><i style="width:${pct}%"></i></div>
       </div>`;
     // World prompt above target (hold text only when clear of combat cluster)
