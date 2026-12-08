@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **2990** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2521** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2378 · claimed 2 · done 104 · rejected 8 · dup 1
+- next (P0) 4 · open 2377 · claimed 2 · done 104 · rejected 9 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 10:54 | WORLD W39: world map zoom 2× round you (both maps) (#673) |
+| WORLD | 2026-12-08 11:07 | WORLD W40: crisp map zoom (drawn at 2× resolution while zoomed) (#677) |
 | COMBAT | 2026-12-08 11:03 | COMBAT S-13a1ddc: finish banner counts hits landed while the boss was dizzy (#675) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 10:30 | LIVEOPS: d1-live + m5-online e2e walk with a real finger (online 'move' commands are overw |
@@ -88,9 +88,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-67739de | P1 | 8 | WORLD | open | 2 | 2026-12-08 | logs stuck at a bridge pile up — a gentle 'slip past the pier' nudge |
 | S-5488549 | P1 | 7 | WORLD | open | 1 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-fbf81c2 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | kids: a 'race the log' mini-goal along the river path |
+| S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -178,9 +178,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 36 | 134 | 963 |
-| WORLD | 3 | 27 | 235 |
+| WORLD | 3 | 26 | 235 |
 | COMBAT | 2 | 14 | 206 |
-| ITEMS | 14 | 37 | 257 |
+| ITEMS | 14 | 38 | 256 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |
