@@ -1,6 +1,6 @@
 /* T-22 (Q1) and T-23 (W1) client panels. Every layer is click-through; only buttons take touches (48 px targets). */
 #q1-layer, #w1-landmarks { position: fixed; inset: 0; pointer-events: none; z-index: 8; font-family: Outfit, system-ui, sans-serif; color: var(--ink, #eef3ea); }
-#q1-layer [hidden], #w1-landmarks [hidden], .w1-crate[hidden], .w1-crate-chip[hidden], .pn-toast[hidden] { display: none !important; }
+#q1-layer [hidden], #w1-landmarks [hidden], .w1-crate[hidden], .w1-crate-chip[hidden], .pn-toast[hidden], .tf-site[hidden], .tf-site-chip[hidden], .tf-site [hidden] { display: none !important; }
 
 .q1-pin { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(6px, env(safe-area-inset-bottom)) + 50px); z-index: 8; width: min(440px, calc(100vw - 420px)); box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 10px; border-radius: 14px; background: rgba(8,14,11,.78); border: 1px solid rgba(196,161,90,.55); font: 600 13px/1.15 Outfit, system-ui, sans-serif; text-shadow: 0 1px 2px #000; }
 .q1-pin { pointer-events: auto; cursor: pointer; touch-action: manipulation; }
