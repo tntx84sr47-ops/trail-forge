@@ -99,6 +99,7 @@ for (const lang of ['ru', 'en'] as const) {
       expect(rec.note).toContain(lang === 'ru' ? 'Марта' : 'Marta');
       expect(rec.lang).toBe(lang);
       expect(rec.text).toContain('TF QA REPORT');
+      expect(rec.text).toMatch(/storage kept: (granted|denied|unsupported|pending|not asked yet)/); // LIVEOPS KEEP-1
       expect(rec.tf).toMatch(/^TFREPORT1\./);
       const pos = await page.evaluate(() => (window as unknown as { __tf: { state: { player: { position: { x: number; z: number } } } } }).__tf.state.player.position);
       expect(Math.hypot(rec.pos!.x - pos.x, rec.pos!.z - pos.z)).toBeLessThan(5);
