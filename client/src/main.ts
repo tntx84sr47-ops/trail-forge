@@ -1,3 +1,4 @@
+import { setCaptureRenderer } from './render/capture.ts'; // ==== LEAD ====
 import { stationYaw, turnToward } from './actors/craft-stage.ts'; // ==== LEAD ====
 import { craftReveal } from './ui/craft-reveal.ts'; // ==== LEAD ====
 import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
@@ -313,10 +314,10 @@ let renderer: THREE.WebGLRenderer;
 try {
   renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: window.devicePixelRatio < 2, // ==== LEAD ==== perf: MSAA only on low-density screens (phones render at 2× already)
     powerPreference: 'high-performance',
     failIfMajorPerformanceCaveat: false,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false, // ==== LEAD ==== perf: iOS paid a full-screen copy per frame; captures render a fresh frame (render/capture.ts)
   });
 } catch (err) {
   console.warn('WebGL init failed, retrying soft', err);
@@ -324,7 +325,7 @@ try {
     canvas,
     antialias: false,
     powerPreference: 'low-power',
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false, // ==== LEAD ==== perf
   });
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -352,7 +353,8 @@ let contrastPass: ShaderPass | null = null;
 const drawGov = new DrawGovernor();
 const autoQ = new AutoQuality();
 let autoQChanging = false;
-let craftFace: number | null = null; // ==== LEAD ==== CRAFT-2 // ==== LEAD ==== owner 2026-12-07: automatic tier changes keep governed shadows off
+let craftFace: number | null = null; // ==== LEAD ==== CRAFT-2
+queueMicrotask(() => setCaptureRenderer(() => renderer.render(scene, camRig.camera))); // ==== LEAD ==== perf: screenshots render a fresh frame // ==== LEAD ==== owner 2026-12-07: automatic tier changes keep governed shadows off
 /** Frame-time auto tiers: not on software GL (already minimal) and not under automation unless asked (?autoq=1). */
 const autoQActive = !isSoftware && (!navigator.webdriver || new URLSearchParams(location.search).has('autoq'));
 let lastGovQuality = '';

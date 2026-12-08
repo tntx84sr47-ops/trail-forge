@@ -1,3 +1,4 @@
+import { renderForCapture } from './render/capture.ts'; // LEAD perf
 /**
  * P8 — phone-friendly bug report packs (no PII).
  * Produces a compressed base64 text code (target ≤6KB) + raw error log + optional PNG.
@@ -145,6 +146,7 @@ export async function captureCanvasShot(
     off.height = h;
     const ctx = off.getContext('2d');
     if (!ctx) return null;
+    renderForCapture(); // LEAD perf: the canvas does not keep frames any more
     ctx.drawImage(canvas, 0, 0, w, h);
     const dataUrl = off.toDataURL('image/jpeg', 0.55);
     const blob = await new Promise<Blob | null>((res) => off.toBlob((b) => res(b), 'image/jpeg', 0.7));
