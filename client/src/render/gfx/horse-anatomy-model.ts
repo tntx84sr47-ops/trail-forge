@@ -25,7 +25,7 @@ export function horseHead(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):
  return loft(key,detail==='near'?40:20,3,'horse',base,(v,t,a)=>{
    const x=v[0],y=v[1],z=v[2];const jaw=.015*gauss(x,.09,.10)*gauss(y,-.12,.05)*Math.abs(Math.cos(a));
    return [x,y,z+Math.sign(z)*jaw];
- },v=>blendRGB(base,deep,.18+.56*gauss(v[0],.45,.15)));
+ },v=>{const muzzle=gauss(v[0],.46,.085);const nostril=gauss(v[0],.40,.038)*gauss(v[1],-.055,.024)*gauss(Math.abs(v[2]),.076,.027);return blendRGB(blendRGB(base,deep,.18+.56*gauss(v[0],.45,.15)),[.12,.085,.065],Math.min(.9,.50*muzzle+.70*nostril));});
 }
 /** Leg joints local to existing motionLegs pivot; whole lower limb surface,
  * narrower cannon and defined fetlock/hoof. No change to hoof contact height. */
@@ -33,10 +33,20 @@ export function horseLeg(hind:boolean,p:HorseAnatomyPalette=BAY,detail:'near'|'m
  const coat=hexRGB(p.coat),deep=hexRGB(p.deep);
  const k=hind?[
  ring(.035,-1.13,0,.075,.086),ring(.035,-1.04,0,.071,.081),ring(.005,-.96,0,.048,.055),
- ring(-.035,-.72,0,.043,.050),ring(-.085,-.55,0,.078,.077),ring(.015,-.35,0,.115,.14),ring(.02,-.13,0,.15,.17),ring(0,.02,0,.13,.14)
+ ring(-.035,-.72,0,.043,.050),ring(-.085,-.55,0,.078,.077),ring(.015,-.35,0,.115,.14),ring(.02,-.13,0,.15,.17),ring(.01,.14,0,.13,.14)
  ]:[
  ring(.035,-1.13,0,.074,.083),ring(.035,-1.04,0,.070,.079),ring(.002,-.95,0,.047,.053),
- ring(-.01,-.69,0,.046,.052),ring(0,-.53,0,.068,.069),ring(.015,-.33,0,.084,.095),ring(0,-.12,0,.115,.115),ring(0,.02,0,.12,.13)
+ ring(-.01,-.69,0,.046,.052),ring(0,-.53,0,.068,.069),ring(.015,-.33,0,.084,.095),ring(0,-.12,0,.115,.115),ring(.01,.14,0,.12,.13)
  ];
  return loft(k,detail==='near'?28:16,3,'human',coat,undefined,v=>v[1]<-1.025?[.10,.08,.065]:blendRGB(coat,deep,.24+.62*gauss(v[1],-.83,.42)));
+}
+
+/** Crest along the curved neck, with narrow locks following its flow. */
+export function horseMane(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):Surface{
+ const base=hexRGB(p.mane);
+ const key=[ring(.18,1.71,0,.018,.012),ring(.36,1.77,0,.053,.047),ring(.52,1.87,0,.067,.066),ring(.70,2.01,0,.064,.061),ring(.87,2.14,0,.057,.057),ring(1.03,2.21,0,.044,.041),ring(1.12,2.22,0,.014,.019)];
+ return loft(key,detail==='near'?24:12,4,'horse',base,(v,t,a)=>{
+  const ripple=.007*Math.sin(a*7+t*26)*Math.sin(t*Math.PI);
+  return [v[0],v[1]+ripple,v[2]+Math.cos(a)*ripple];
+ },(v,t,a)=>blendRGB(base,[.29,.22,.16],.12+.11*Math.sin(a*7+t*26)));
 }
