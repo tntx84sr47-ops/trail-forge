@@ -36,26 +36,58 @@ function faceFront(s:Surface,segments:number,x:number,y:number):number{
  }
  return 0;
 }
-function faceEyes(face:Surface,detail:Detail,iris:string):THREE.Mesh{
- const positions:number[]=[],indices:number[]=[],uv:number[]=[],colors:number[]=[],seg=detail==='near'?64:32;
+/** Anatomically smaller eye aperture, separate glossy corneal surface and
+ * skin-toned eyelid rim. Iris detail is vertex-painted at near distance.
+ * No fake blinking or gaze state; those belong to facial animation later. */
+function faceEyes(face:Surface,detail:Detail,iris:string,skin:string,mature:boolean):THREE.Group{
+ const group=new THREE.Group(),seg=detail==='near'?64:32;
  const srgb=new THREE.Color(iris).convertLinearToSRGB();
+ const tone=new THREE.Color(skin).convertLinearToSRGB();
+ const white:Surface={positions:[],indices:[],uv:[],colors:[]},lids:Surface={positions:[],indices:[],uv:[],colors:[]};
+ const n=detail==='near'?40:20,m=detail==='near'?18:10;
+ const halfW=.0168,halfH=mature?.0062:.0075;
+ function put(s:Surface,x:number,y:number,z:number,c:number[],u:number,v:number){s.positions.push(x,y,z);s.colors.push(...c);s.uv.push(u,v);}
  for(const side of [-1,1]){
-   const start=positions.length/3,n=22,m=8;
+   const start=white.positions.length/3;
+   // Surface coordinates follow actual sampled face, with a small convex
+   // bulge for the wet exposed eyeball rather than two black spherical beads.
    for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
-     const u=i/n*2-1,v=j/m*2-1,x=side*.057+.028*u,y=.035+.0105*Math.sqrt(Math.max(0,1-u*u))*v;
-     const z=faceFront(face,seg,x,y)+.002+Math.max(0,1-u*u-v*v)*.003;
-     positions.push(x,y,z);uv.push(i/n,j/m);
-     const r=Math.hypot(u*.028,v*.0105*Math.sqrt(Math.max(0,1-u*u)));
-     const border=Math.abs(v)>.78||Math.abs(u)>.93;
-     const c=border?[.32,.20,.16]:r<.0045?[.06,.045,.038]:r<.009?[srgb.r,srgb.g,srgb.b]:[.83,.79,.72];colors.push(...c);
-     if(i<n&&j<m){const k=start+i*(m+1)+j;indices.push(k,k+m+1,k+1,k+1,k+m+1,k+m+2);}
+     const u=i/n*2-1,v=j/m*2-1,arc=Math.sqrt(Math.max(.0001,1-u*u));
+     const x=side*.057+halfW*u,y=.035+side*u*.0018+halfH*arc*v;
+     const z=faceFront(face,seg,x,y)+.0017+.0042*Math.max(0,1-u*u-v*v);
+     const dx=u*halfW,dy=v*halfH*arc,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+     const irisR=.0062,pupil=.0026;
+     const fibre=.12*Math.sin(a*31+r*1100)+.07*Math.cos(a*17-r*740);
+     let c:number[];
+     if(r<pupil)c=[.025,.021,.018];
+     else if(r<irisR){const border=r>irisR*.84?.65:1;const q=(.88+fibre)*border;c=[srgb.r*q,srgb.g*q,srgb.b*q];}
+     else{const corner=Math.abs(u)**5;c=[.86-.14*corner,.84-.23*corner,.79-.19*corner];}
+     put(white,x,y,z,c,i/n,j/m);
+     if(i<n&&j<m){const k=start+i*(m+1)+j;white.indices.push(k,k+m+1,k+1,k+1,k+m+1,k+m+2);}
+   }
+   for(const upper of [-1,1]){
+     const start=lids.positions.length/3;
+     for(let i=0;i<=n;i++){
+       const u=i/n*2-1,arc=Math.sqrt(Math.max(.0001,1-u*u)),x=side*.057+halfW*u;
+       const y0=.035+side*u*.0018+upper*halfH*arc;
+       for(let j=0;j<3;j++){
+         const t=j/2,y=y0+upper*t*(upper===1?.0040:.0028)*arc;
+         const z=faceFront(face,seg,x,y)+.0022+.0008*Math.sin(t*Math.PI)*arc;
+         const k=j===0?.58:j===1?.93:1;
+         const c=[tone.r*k,tone.g*k*(j===0?.85:1),tone.b*k*(j===0?.82:1)];
+         put(lids,x,y,z,c,i/n,t);
+       }
+       if(i<n)for(let j=0;j<2;j++){const k=start+i*3+j;if(upper===1)lids.indices.push(k,k+3,k+1,k+1,k+3,k+4);else lids.indices.push(k,k+1,k+3,k+1,k+4,k+3);}
+     }
    }
  }
- return anatomicalMesh({positions,indices,uv,colors},.43);
+ const eye=anatomicalMesh(white,.19),rim=anatomicalMesh(lids,.63);
+ eye.material.side=rim.material.side=THREE.DoubleSide;
+ eye.castShadow=false;rim.castShadow=false;group.add(eye,rim);return group;
 }
 export function sculptedFaceGroup(o:HumanSculpt,detail:Detail='near',iris='#56463c',withHair=false):THREE.Group{
  const g=new THREE.Group(),face=humanFace(o,detail);g.name='sculpted-face';
- g.add(anatomicalMesh(face,.62,'skin',detail),faceEyes(face,detail,iris));if(withHair){const hair=humanHair(o,face,detail);if(hair)g.add(anatomicalMesh(hair,.91,'hair',detail));}
+ g.add(anatomicalMesh(face,.62,'skin',detail),faceEyes(face,detail,iris,o.skin,o.age==='mature'));if(withHair){const hair=humanHair(o,face,detail);if(hair)g.add(anatomicalMesh(hair,.91,'hair',detail));}
  // Ears have a concave inner surface suggested by a smaller darker fold.
  for(const s of [-1,1]){
   const outer=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshStandardMaterial({color:o.skin,roughness:.67}));
