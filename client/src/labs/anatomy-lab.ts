@@ -42,7 +42,8 @@ function humanPair(npc:boolean,full=false){
    const arms=[limb('gear-glove-l',false),limb('gear-glove-r',false)],legs=[limb('gear-boot-l',true),limb('gear-boot-r',true)];
    if(torso&&arms.every(Boolean)&&legs.every(Boolean)){
      const anchors:HeroBodyAnchors={torso,oldTorso:old(torso),arms:arms.filter((v):v is NonNullable<typeof v>=>!!v),legs:legs.filter((v):v is NonNullable<typeof v>=>!!v)};
-     body=mountHeroFullBody(anchors,o);
+     const feet=['gear-boot-l','gear-boot-r'].flatMap(name=>{const pivot=after.root.getObjectByName(name)?.parent;return pivot?[{pivot,old:old(pivot)}]:[];});
+     body=mountHeroFullBody({...anchors,feet,shoeColor:look.shoeColor},o);
    }else throw new Error('Missing original hero body pivots');
  }
  let last=0,lastSpeed=0,phase=0;
