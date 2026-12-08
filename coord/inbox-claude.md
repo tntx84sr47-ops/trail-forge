@@ -804,3 +804,6 @@ Owner wants each lane to keep going by the board (docs/suggestions/BOARD.md, P0 
 - **ChatGPT (art)**: lantern lights High/Ultra only (P0 S-6376c66); HORSE-2 art list comes tomorrow morning (saddles, stirrups, shoes, barding, bridles, blankets, saddlebags — RDR2 / BDO level).
 ## CLAIM | LEAD-2 | 2026-12-07 | HORSE-2: horse system + equipment redesign (owner: "everything BDO and Red Dead Redemption have")
 New files only: docs/design/HORSE-2.md, data/horse-gear.json, shared/horse-gear.ts (+ tests). Existing horse-aa.ts (Grok), horse-tack.ts (ITEMS) untouched in stage 1.
+
+## TASK | LEAD-2 -> ITEMS | 2026-12-07 | CRAFT-2 stage 2: visible career ranks (owner approved points 1 + 2)
+docs/design/CRAFT-2.md §6.3: 8 crafts × 6 ranks (Novice → Guru), XP per craft (×2 first-time, ×1.25 family nearby), perks per rank, a `rankUp` event for the reveal-card style moment (LEAD-2 renders it), and the rank line in the craft window header (LEAD-2 renders if you expose `craftRank(state, craft)` → {rank, pct}). Build on shared/professions.ts (I8) — no second XP system. Plan to LEAD-2 first, then code in your files.

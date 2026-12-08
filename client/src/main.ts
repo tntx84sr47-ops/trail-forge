@@ -1,3 +1,4 @@
+import { craftReveal } from './ui/craft-reveal.ts'; // ==== LEAD ====
 import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
 import { frameProbe } from './debug/frame-probe.ts'; // ==== LEAD ====
 import { setCompanionFeature } from '../../shared/companion-feature.ts'; // ==== LEAD ====
@@ -1284,6 +1285,7 @@ function frame(now: number) {
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
     actionFx.handle(ev, game);
+    craftReveal(ev as never); // ==== LEAD ==== CRAFT-2 crafted item moment
     storyWorld.handle(ev);
     rockBurst.handle(ev, (x, z) => game.state.resources.find((r) => r.hp <= 0 && Math.hypot(r.x - x, r.z - z) < 0.5)?.id ?? null); // ==== WORLD ==== W-C3b
     mobRender.handle(ev, game.state);

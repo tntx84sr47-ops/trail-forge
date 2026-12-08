@@ -782,6 +782,7 @@
   "craft.tab.can": "Can make",
   "craft.chain.from_bag": "Can be made from what you carry:",
   "craft.chain.make_all": "Make the whole chain ({n})",
+  "craft.reveal.made": "Made",
   "craft.tab.tools": "Tools",
   "craft.tab.weapons": "Weapons",
   "craft.tab.horse": "Horse",
