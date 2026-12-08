@@ -74,3 +74,28 @@ describe('S-ed05fea first-fight legend', () => {
     expect(said).toHaveLength(1);
   });
 });
+
+describe('S-c6c3fc7 legend again after a hit', () => {
+  it('a hit after the legend → said once more (first fight only), never a third time; a hit before it changes nothing', async () => {
+    const { FirstFightLegend } = await import('../client/src/combat/first-fight-aid.ts');
+    const said: string[] = [];
+    const say = (x: string) => void said.push(x);
+    const l = new FirstFightLegend();
+    l.hit(); // before the legend: nothing
+    l.tick(true, 0, false, say, false);
+    l.tick(true, 1, false, say, false);
+    expect(said).toHaveLength(1);
+    expect(l.tick(true, 1, false, say, false)).toBeNull();
+    l.hit();
+    expect(l.tick(true, 1, false, say, true)).toBeNull(); // busy banner: waits
+    expect(l.tick(true, 1, false, say, false)).toMatch(/white line/);
+    l.hit();
+    expect(l.tick(true, 2, false, say, false)).toBeNull();
+    expect(said).toHaveLength(2);
+    const over = new FirstFightLegend();
+    over.tick(true, 0, false, say, false);
+    over.tick(true, 1, false, say, false);
+    over.hit();
+    expect(over.tick(false, 1, false, say, false)).toBeNull(); // the first fight ended: no repeat
+  });
+});
