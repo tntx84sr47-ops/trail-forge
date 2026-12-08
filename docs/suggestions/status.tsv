@@ -46,7 +46,7 @@ date	id	status	by	target	note
 2026-12-07	S-e8a914e	next		ITEMS	02 OWNER Q6: per-person money — child piggy bank, parent wallet, each spends own, give both ways
 2026-12-07	S-c0c1212	decided	Viktor		superseded by per-person money (Q6)
 2026-12-07	S-fe1c8bb	decided	Viktor		superseded by per-person money (Q6)
-2026-12-07	S-d2c2b7c	claimed		WORLD	02 OWNER Q7: Rust-like collapse only in Hardcore, items never deleted
+2026-12-07	S-d2c2b7c	done		WORLD	02 OWNER Q7: Rust-like collapse only in Hardcore, items never deleted
 2026-12-07	S-70eba38	decided	Viktor		collapse only in Hardcore (Q7)
 2026-12-07	S-3ec4b20	decided	Viktor	WORLD	fold into the earthworks rules doc (S-20275a6): cap 1024 + save-size check
 2026-12-07	S-3491474	decided	Viktor		earthworks cap 1024 with save-size check (Q8)

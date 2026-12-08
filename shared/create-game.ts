@@ -204,6 +204,7 @@ setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SP
 import { saveFitsWorld, snapshotFitsWorld } from './migrate/world-version.ts';
 import { createLiveTerrain } from './world/terrain-live.ts'; // T-36 WE10b
 import { runEarthRestore, runEarthwork, syncLiveTerrain } from './world/earthworks-hook.ts'; // T-36 WE10c, WE10d, W16
+import { decayFloor, keepCollapsePiles, settleBuilds, spillToGround } from './world/collapse-rules.ts'; // ==== WORLD ==== W18
 import { isAbed } from './world/village-day.ts'; // T-36 WQ2
 import { villagerWet } from './world/npc-water.ts'; // T-36 villagers keep dry feet
 import { unstickTick } from './world/unstick.ts'; // W-A4 auto-unstick
@@ -1088,20 +1089,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     if (i >= 0) state.builds.splice(i, 1);
   };
   /** Pieces that lost their support fall; repeats until the structure is stable. */
-  const settleStructures = (): number => {
-    let fallen = 0;
-    for (let guard = 0; guard < 8; guard++) {
-      const bad = unsupported(state.builds);
-      if (!bad.length) break;
-      for (const b of bad) {
-        pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z });
-        removeBuild(b.uid);
-        fallen++;
-      }
-    }
-    if (fallen) pending.push({ type: 'toast', key: 'toast.collapse', args: { n: fallen } });
-    return fallen;
-  };
+  const settleStructures = (): number => settleBuilds(state, unsupported, heightAt, pending); // ==== WORLD ==== W18: Hardcore only, contents spill
   /** A shot flies through the point under the centre dot: the camera ray (boom 5.5 m behind and above the hero),
    *  aimed at 35 m, with gravity compensated so the dot is where the dart lands at that range. */
   const shotFrom = (speed: number) => {
@@ -1205,6 +1193,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // ==== WORLD begin ====
       if (worldV === 2 && !(dt > 0)) return; // client's first rAF dt can be negative (-6 s on v2 load) = 110 m/s launch; v1 untouched
       if (worldV === 2) syncLiveTerrain(state, terrainLive); // T-36 WE10d: guest phone takes the room's newer ground
+      if (scope !== 'player') keepCollapsePiles(state); // W18: collapse piles never expire
       // ==== WORLD end ====
       const W = scope !== 'player';
       const P = scope !== 'world';
@@ -2107,7 +2096,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       for (const b of state.builds) {
         if (!isPlayerBuilt(b) || b.landmark) continue;
         const rate = decayRate(b.mat, inTerritory(state.ward, state.camp, b));
-        const floor = state.familyMode || state.childMode ? maxHp(b.mat) * 0.25 : 0;
+        const floor = decayFloor(state, b); // ==== WORLD ==== W18: no breaking by decay outside Hardcore
         const next = Math.max(floor, hpOf(b) - (maxHp(b.mat) * rate * dt) / DAY_SEC);
         b.hp = next;
         if (next <= 0) broken = true;
@@ -2115,6 +2104,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (broken) {
         for (const b of state.builds.filter((x) => isPlayerBuilt(x) && hpOf(x) <= 0)) {
           pending.push({ type: 'fx', name: 'collapse', x: b.x, y: b.y + 1, z: b.z });
+          spillToGround(state, b, heightAt); // ==== WORLD ==== W18: contents never vanish
           removeBuild(b.uid);
         }
         pending.push({ type: 'toast', key: 'toast.decayed' });
