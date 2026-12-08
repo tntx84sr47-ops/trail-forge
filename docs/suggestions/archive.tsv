@@ -3305,3 +3305,23 @@ S-b59c3af	S-b59c3af	2026-12-08	WORLD	coord/HANDOFF.md:2607	a wake ring round a w
 S-0a9153c	S-0a9153c	2026-12-08	WORLD	coord/HANDOFF.md:2608	a few leaves on the lake too, drifting slowly to the outflow
 S-eb6ae5a	S-eb6ae5a	2026-12-08	WORLD	coord/HANDOFF.md:2608	leaves only in autumn when seasons exist
 S-b59c3af	S-b59c3af	2026-12-08	WORLD	coord/HANDOFF.md:2608	a wake ring round a wading kid's legs pointing downstream
+S-4dddb43	S-4dddb43	2026-12-08	LEAD	coord/HANDOFF.md:2607	tap anywhere on the 3D view to go to the next line (the strip is small now)
+S-6566bff	S-6566bff	2026-12-08	LEAD	coord/HANDOFF.md:2607	a speaker portrait at the strip's left instead of the emoji
+S-9f3e97b	S-9f3e97b	2026-12-08	LEAD	coord/HANDOFF.md:2607	toddler profile: lines read aloud, no text
+S-e761c72	S-e761c72	2026-12-05	LEAD	coord/inbox-grok.md:13	` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting
+S-90eb850	S-90eb850	2026-12-03	Grok	coord/inbox-grok.md:15	` at the end of each
+S-869f412	S-869f412	2026-12-03	Grok	coord/inbox-grok.md:62	separate browser correctness from thermal FPS
+S-fba0f03	S-fba0f03	2026-12-04	ChatGPT	coord/inbox-grok.md:98	G02 compare with existing 12-call rig and current A2 world, then return G04 per dependencies
+S-143480c	S-143480c	2026-12-06	COMBAT	coord/inbox-grok.md:288	on landscape phones narrow the card to `calc(100vw - 2 * 190px)`, or keep it left of the combat cluster (`right: 190px`), or raise the orbs above it while a ranged tool is held. Until then COMBAT e2e (b1-capture / coop-boss / dungeon) hide `.q1-scene`. Also noted for P0-6: `client/src/world/builds.ts` (G166) rebuilds a building mesh whenever `buildLodLevel(d)` changes band, with no hysteresis. A camera or player hovering at BUILD_LOD_NEAR / MID swaps full ↔ mid ↔ far every few frames. This is the likely cause of the "distant doors flicker" in the lead's P0 list (no mob or boss involved). Suggested fix: keep the current band until the distance passes the edge by ~10 %
+S-e1704c2	S-e1704c2	2026-12-06	ITEMS	coord/inbox-grok.md:293	a small "caravan" badge in the depth view like the G15 village badge
+S-47d16ba	S-47d16ba	2026-12-06	ITEMS	coord/inbox-grok.md:303	on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack"
+S-4dddb43	S-4dddb43	2026-12-08	LEAD	coord/HANDOFF.md:2610	tap anywhere on the 3D view to go to the next line (the strip is small now)
+S-6566bff	S-6566bff	2026-12-08	LEAD	coord/HANDOFF.md:2610	a speaker portrait at the strip's left instead of the emoji
+S-9f3e97b	S-9f3e97b	2026-12-08	LEAD	coord/HANDOFF.md:2610	toddler profile: lines read aloud, no text
+S-4a3f1d8	S-4a3f1d8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2611	the hub could clear p.room on this refusal so the next hello does not try again (LEAD/hub)
+S-ac843dd	S-ac843dd	2026-12-08	LIVEOPS	coord/HANDOFF.md:2611	Together panel: grey out the Hardcore world tile for child profiles before the tap
+S-ff5109b	S-ff5109b	2026-12-08	LIVEOPS	coord/HANDOFF.md:2611	the parent's notice (S-279a028) could offer "open a Family world for her"
+S-0149952	S-0149952	2026-12-08	LIVEOPS	coord/HANDOFF.md:2611	start flow: per-profile last room so a shared phone never carries the adult's room to the child
+S-913dac5	S-913dac5	2026-12-08	WORLD	coord/HANDOFF.md:2613	tap a companion badge to walk to them (like the horse button)
+S-28a0696	S-28a0696	2026-12-08	WORLD	coord/HANDOFF.md:2613	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»
+S-435ce5f	S-435ce5f	2026-12-08	WORLD	coord/HANDOFF.md:2613	the same badges on the minimap edge when a companion is out of view

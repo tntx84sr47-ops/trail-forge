@@ -2434,3 +2434,16 @@ html[data-input="pad"] #padHint.on { display: block; }
 @media (max-height: 520px) {
   .pn-foot.pn-foot-x { display: none; }
 }
+
+/* ==== LEAD ==== S-629cf59: landscape phones (956x440, 844x390) — the first-minutes scene card was 143 px tall and up to
+   650 px wide, right over the hero. Here it is a low strip: two lines of text, the speaker and Skip on one row, narrower. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .q1-scene { max-width: min(560px, 58vw); min-width: 0; padding: 4px 14px 3px; gap: 1px; }
+  .q1-who { font-size: 11px; gap: 6px; }
+  .q1-ico { font-size: 15px; }
+  .q1-text { font-size: 15px; line-height: 1.3; max-height: 2.65em; }
+  .q1-foot { gap: 6px; }
+  .q1-next { font-size: 12px; }
+  .q1-choice, .q1-skip { min-height: 36px; padding: 3px 12px; font-size: 13px; }
+  .q1-skip { min-width: 84px; }
+}

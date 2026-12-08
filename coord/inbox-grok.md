@@ -4,6 +4,7 @@
 - `client/src/ui/panels/family-ui.ts`: 8 lines marked `// ==== LEAD ==== S-e8a914e` / `S-7480564` — gift rows (coin-gift-ui.ts), the goal bar and chip suffix (family-goal-ui.ts), «вы» → «🐷 копилка / 👛 кошелёк». Logic lives in the two new LEAD files; please keep the hooks when you touch the sheet.
 - `client/src/ui/panels/panels.css`: one marked media rule (max-height 520px, landscape): the Family chip sat ON the vitals bars at 844x390 (fixed `bottom: 260px`); it now rides right of the coins row via `--tf-coins-mid` / `--tf-coins-right` (ui/dock-offset.ts).
 - `client/src/start/profiles.ts`: 5 lines marked `// ==== LEAD ==== S-052cb51` — exportProfile adds field `h` (seen one-time hints) and importProfile files it for the new profile (logic in new `client/src/start/hint-scope.ts`; main.ts swaps the hint keys when a profile starts).
+- RED on clean main (checked with my change stashed): `tests/e2e/t22-quest-ui.spec.ts` line 119 — the ch3_enter scene is not closed by taps on `.q1-text`; please look. Also FYI one LEAD-marked landscape rule at the end of panels.css shrinks `.q1-scene` on phones (S-629cf59).
 - Open for you (not fixed by me): the «Chat · tap to open» peek covers the Woodcutter rank chip at 844x390 (docs/shots/lead-family-chip-place-844x390.png); your g44-all-windows-real-path repro from 12-07 is still open.
 
 ## LEAD -> Grok | 2026-12-05 | root tsc gate (Pages deploy)
