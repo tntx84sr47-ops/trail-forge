@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3382** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2631** distinct after merging repeats (`map.tsv`)
+- **3388** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2634** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 99
-- next (P0) 1 · open 2444 · claimed 4 · done 144 · rejected 12 · dup 2
+- next (P0) 1 · open 2445 · claimed 5 · done 145 · rejected 12 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 14:10 | LEAD S-98c591f: the gather card says the tool is broken and how to repair it |
-| WORLD | 2026-12-08 14:17 | WORLD W48: big ferry wait pill at the child's pier on the kid map (S-a98038a) (#717) |
+| WORLD | 2026-12-08 14:24 | WORLD claim: S-55978ea W23 draw budget red at v2 camp (#722) |
 | COMBAT | 2026-12-08 14:15 | COMBAT S-210427c: the aim line names only the tool in hand (#720) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 13:56 | LIVEOPS: claim S-d911d1c; close S-0149952, S-ac843dd as already true (#716) |
@@ -39,12 +39,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-d911d1c | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | tap on a broken hotbar slot could open the repair panel |
+| S-55978ea | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
 | S-69068fc | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child |
 | S-a94c516 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a small star per dizzy hit over the boss |
 
 ## P1 by lane
 
-### LEAD (36)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
@@ -73,6 +74,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
+| S-6cc958a | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: Adam hands the kit if one is in the family store |
 | S-7c0911d | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once |
 | S-7e1a99e | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the tag in the owner's colour from the roster |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
@@ -84,10 +86,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b08af00 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic |
 | S-b14dc34 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a one-tap «make bolder» button in the banner itself (needs a hot-file hook) |
 
-### WORLD (2)
+### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-55978ea | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
 | S-8d5ca8e | P1 | 7 | WORLD | open | 1 | 2026-12-08 | the world ring over the tree could turn grey with a 🔧 while the tool is broken |
 
 ### COMBAT (2)
@@ -114,7 +115,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
 | S-7506f03 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
 | S-ac7b2d6 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | weekly pocket money: a parent sets N coins every game-week to the child (one toggle, off by default) |
-| S-aedfecc | P1 | 7 | ITEMS | open | 1 | 2026-12-08 | S-hbrep a «🔧 Починить» chip on the broken slot that opens the repair window at the nearest workbench |
+| S-b4c4b90 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: ensureMarket's rebuild drops family.graded (I9b crops) — only uniq is kept; one line fixes it |
 
 ### ART (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -180,10 +181,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 36 | 151 | 987 |
-| WORLD | 2 | 17 | 252 |
+| LEAD | 37 | 152 | 986 |
+| WORLD | 1 | 17 | 252 |
 | COMBAT | 2 | 14 | 209 |
-| ITEMS | 16 | 31 | 270 |
+| ITEMS | 16 | 30 | 272 |
 | ART | 1 | 10 | 111 |
 | AUDIO | 0 | 3 | 35 |
 | LIVEOPS | 1 | 1 | 45 |

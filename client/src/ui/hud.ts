@@ -3,7 +3,7 @@ import { planChain, chainCraftable, chainOutputs } from '../../../shared/craft-c
 import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // ==== LEAD ====
 import { installScrollFade, updateScrollFade } from './scroll-fade.ts'; // ==== LEAD ====
 import { installDockOffset } from './dock-offset.ts'; // ==== LEAD ====
-import { toolBroken } from '../../../shared/tool-broken.ts'; // ==== LEAD ==== S-98c591f
+import { repairKeyFor, toolBroken } from '../../../shared/tool-broken.ts'; // ==== LEAD ==== S-98c591f
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { installQaTester } from './qa-tester.ts';
@@ -3507,11 +3507,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const tool = game.state.hotbar[game.state.hotbarIndex];
     const toolIco = gi(tool === 'pick' || tool === 'axe' || tool === 'sickle' ? tool : 'fist');
     // No hold-label here — it overlapped the thought cloud; ring+icon stay on the node
-    gatherBar.innerHTML = `
-      <div class="gather-card">
-        <b>${toolBroken(game.state, tool) /* ==== LEAD ==== S-98c591f */ ? `🔧 ${esc(t(game.state.familyMode ? 'gather.broken_family' : 'gather.broken').replace('{tool}', t('item.' + tool)))}` : `${toolIco} ${esc(t('gather.' + n.kind))}`}</b>
+    const broken = toolBroken(game.state, tool); // ==== LEAD ==== S-98c591f / S-aedfecc: a broken tool turns the card into a repair button
+    const gHtml = `
+      <div class="gather-card${broken ? ' gather-fix' : ''}"${broken ? ` role="button" data-items-repair="${esc(repairKeyFor(game.state, tool!))}"` : ''}>
+        <b>${broken ? `🔧 ${esc(t(game.state.familyMode ? 'gather.broken_family' : 'gather.broken').replace('{tool}', t('item.' + tool)))}` : `${toolIco} ${esc(t('gather.' + n.kind))}`}</b>
         <div class="gather-hp"><i style="width:${pct}%"></i></div>
       </div>`;
+    if (gatherBar.dataset.h !== gHtml) { gatherBar.dataset.h = gHtml; gatherBar.innerHTML = gHtml; } // ==== LEAD ==== same card is not rebuilt every frame (a tap needs a stable target)
     // World prompt above target (hold text only when clear of combat cluster)
     const pos = worldToHud(n.x, n.y + 1.4, n.z, game);
     if (pos.onScreen) {

@@ -3381,3 +3381,9 @@ S-c64f002	S-c64f002	2026-12-08	WORLD	coord/HANDOFF.md:2626	the same pill on the 
 S-3bed061	S-3bed061	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece
 S-07c4414	S-07c4414	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbworn the same unseen-alert on the bag button when a worn clothing piece breaks
 S-422c7db	S-422c7db	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbcount show «2» on the 🐎 button when two pieces are broken
+S-c1e670e	S-c1e670e	2026-12-08	LEAD	coord/HANDOFF.md:2624	ITEMS/WORLD: update items-b4 / items-b4-transfer to the current bag button
+S-e6ee08f	S-e6ee08f	2026-12-08	LEAD	coord/HANDOFF.md:2624	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin
+S-6cc958a	S-6cc958a	2026-12-08	LEAD	coord/HANDOFF.md:2624	Family: Adam hands the kit if one is in the family store
+S-c1e670e	S-c1e670e	2026-12-08	LEAD	coord/HANDOFF.md:2629	ITEMS/WORLD: update items-b4 / items-b4-transfer to the current bag button
+S-e6ee08f	S-e6ee08f	2026-12-08	LEAD	coord/HANDOFF.md:2629	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin
+S-6cc958a	S-6cc958a	2026-12-08	LEAD	coord/HANDOFF.md:2629	Family: Adam hands the kit if one is in the family store

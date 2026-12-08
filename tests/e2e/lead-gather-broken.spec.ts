@@ -23,5 +23,13 @@ test('LEAD gather card tells about a broken axe @956x440', async () => {
   });
   await expect(card).toContainText('broken', { timeout: 10_000 });
   await page.screenshot({ path: 'docs/shots/lead-gather-broken-956x440.png' });
+  // S-aedfecc: a real tap on the card opens the repair window
+  const { centerOf, tap } = await import('./helpers/touch');
+  const cdp = await page.context().newCDPSession(page);
+  await page.waitForTimeout(500);
+  await tap(cdp, await centerOf(page, '#gatherBar .gather-fix'), 80);
+  await expect(page.locator('#itemsOv:not([hidden])').first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#itemsOv .rp-row.on')).toContainText('Axe'); // the broken tool is the one selected
+  await page.screenshot({ path: 'docs/shots/lead-gather-repair-open-956x440.png' });
   await browser.close();
 });
