@@ -161,7 +161,7 @@ S-581f045	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same di
 S-593d984	P1	7	work	ITEMS	open		2	2026-12-08	2026-12-08	LIVEOPS	the tag could be a button to the repair panel (tap = go repair)		player phone x2 recent		coord/HANDOFF.md:2526 coord/HANDOFF.md:2527
 S-6069e54	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a client counter of geometry uploads in ?fps=1 to see hitches on the phone		player phone x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-65563a7	P1	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	a ring that fills while the boar calms, before the Calmed line		player x4 recent		coord/HANDOFF.md:2636 coord/HANDOFF.md:2638 coord/HANDOFF.md:2640 coord/HANDOFF.md:2639
-S-6729546	P0	7	work	WORLD	claimed	claude3	2	2026-12-08	2026-12-08	WORLD	warmer water in summer: no breath bar in Family there		player family x2 recent	W60 claude3 elegant-bell: warm swimming hole — in gentle worlds the air never runs low there, no breath bar	coord/HANDOFF.md:2671 coord/HANDOFF.md:2672
+S-6729546	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	warmer water in summer: no breath bar in Family there		player family x2 recent	W60 claude3 elegant-bell: the swimming hole is warm, still water — no breath bar there in gentle worlds; river air by the river surface	coord/HANDOFF.md:2671 coord/HANDOFF.md:2672
 S-69d3fb1	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	list which hints were seen in the parent panel		player family x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
 S-6b0a502	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	LEAD	COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS	c2fea6c2 COMBAT S-6b0a502: one list of one-time hint keys (#709)	player ux x2 recent	hint-reset derives its keys from hint-scope HINT_KEYS; guard test on every combat device key	coord/HANDOFF.md:2599 coord/HANDOFF.md:2600
 S-6df79c1	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same dot arc for the sling in Family		player family x2 recent	sling (no ring) gets the calm arc around the centre dot while aiming at a calming creature; unit + e2e s-6df7-sling-dot-arc	coord/HANDOFF.md:2544 coord/HANDOFF.md:2545
@@ -308,6 +308,7 @@ S-29d0da7	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a family goal: fill 
 S-2a51a56	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	npc-lab could also assert the rig batch is 1 draw per villager		player x3 recent		coord/HANDOFF.md:2583 coord/HANDOFF.md:2584 coord/HANDOFF.md:2585
 S-2a99656	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch		player owner recent		coord/HANDOFF.md:2461
 S-2bf93ec	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ART	only then move to lantern surface/silhouette polish (seven distinct lanterns already exist; preserve owner lighting constraints). Rebase preserve append-only journal; regenerate suggestions at integration		player owner recent		coord/HANDOFF.md:2738
+S-2e0e132	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a 🏊 hint on the map pin «warm»		player ux recent		coord/HANDOFF.md:2745
 S-2f7e4ce	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches		player owner recent		coord/HANDOFF.md:2458
 S-311c3f6	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	ChatGPT	WORLD use one combined frame-budget decision for existing grass and candidate habitat batches		player phone recent		coord/HANDOFF.md:2698
 S-33857ca	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	D-1 first: a non-blocking bottom subtitle layer with reading-time auto-advance, tap to skip and a short transcript log, keeping the q1 card only for the 3 decision scenes		player phone recent		coord/HANDOFF.md:2639
@@ -373,6 +374,7 @@ S-c1e670e	P2	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	ITEMS/WORLD: update
 S-c42cd6a	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	the same gate for v2 villagers far from everyone (npc tick)		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
 S-c688c28	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	log refused commands per member for the QA probe		player x3 recent		coord/HANDOFF.md:2515 coord/HANDOFF.md:2516 coord/HANDOFF.md:2517
 S-c6c3fc7	P2	6	work	COMBAT	open		3	2026-12-08	2026-12-08	COMBAT	repeat the legend once if the player is hit inside a circle in the first fight		player x3 recent		coord/HANDOFF.md:2671 coord/HANDOFF.md:2672 coord/HANDOFF.md:2673
+S-c6f903c	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	a flat stone on the bank to jump in from		player x3 recent		coord/HANDOFF.md:2671 coord/HANDOFF.md:2672 coord/HANDOFF.md:2745
 S-ca771a6	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	ART	use actual grade/durability metadata and current Family rules		player family recent		coord/HANDOFF.md:2723
 S-ccefe5d	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	ART	owner P0 diagnose root displacement vs foot drift on v1/v2 slopes, record videos		player owner recent		coord/HANDOFF.md:2713
 S-d1227c7	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	the gold stars could fly from the hit point to the ring		player x3 recent		coord/HANDOFF.md:2626 coord/HANDOFF.md:2631 coord/HANDOFF.md:2632
@@ -492,8 +494,8 @@ S-c765836	-	6	owner-ask	WORLD	done		1	2026-12-07	2026-12-07	LEAD	WORLD: the g-gr
 S-c98f009	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	tap the ⭐ row to open the full odds bars		player phone recent		coord/HANDOFF.md:2335
 S-d43074b	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	warn when a child's coins sit in escrow > 1 day		player family recent		coord/HANDOFF.md:2307
 S-d80cc8d	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Backpack paper-doll slots: bigger tap targets on 844x390		player phone recent		coord/HANDOFF.md:2400
-S-d916282	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a bench as a safe night spot in Family (sleep there)		player family recent		coord/HANDOFF.md:2270
-S-da0b940	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	use a touchscreen tap at its centre as world2-w3-map does		player phone recent		coord/HANDOFF.md:2308
+S-d916282	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a bench as a safe night spot in Family (sleep there)		player family recent		coord/HANDOFF.md:2270
+S-da0b940	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	use a touchscreen tap at its centre as world2-w3-map does		player phone recent		coord/HANDOFF.md:2308
 S-dc94c5e	P3	6	work	Grok	open		1	2026-12-07	2026-12-07	LEAD	GROK: show the chip's draw-call cost with ?fps=1 (none expected)		player phone recent		coord/HANDOFF.md:2273
 S-dd96008	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	t22-quest-ui owner (LEAD/QUEST): look at why the camera ignores swipes there		player owner recent		coord/HANDOFF.md:2411
 S-de81049	ASK	6	owner-ask	COMBAT	open		1	2026-12-07	2026-12-07	COMBAT	owner: sling lead cap 1.5° → 2.5° would bring the sling near 70 % on a walking animal (decision, not done)		player owner recent		coord/HANDOFF.md:2279
@@ -697,7 +699,6 @@ S-c1531ad	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	count calmed big c
 S-c27e85f	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	let the sim Hardcore members use the hammer poise break so stubborn is measured there too		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-c429796	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the tip could ask «keep them bold?» with a Yes button that turns contrast on		player x2 recent		coord/HANDOFF.md:2647 coord/HANDOFF.md:2651
 S-c64f002	-	5	work	WORLD	rejected	claude3	2	2026-12-08	2026-12-08	WORLD	the same pill on the minimap edge		player x2 recent	the big ferry pill (W48) is child-only and the child has no minimap; adults have the ferry chip on the HUD	coord/HANDOFF.md:2626 coord/HANDOFF.md:2627
-S-c6f903c	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a flat stone on the bank to jump in from		player x2 recent		coord/HANDOFF.md:2671 coord/HANDOFF.md:2672
 S-c875776	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	hero (12k) and the horse rigs (census them next) may carry the same excess segments		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-cc5e354	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	brighter / bigger boss stars on Low graphics		player x2 recent		coord/HANDOFF.md:2519 coord/HANDOFF.md:2520
 S-cdde6ef	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	the river delivers wood (S-7a51143) as the race's finish prize	5d4b6775 WORLD W43: the river delivers wood — lake logs wash up as wood piles on the bank	player x2 recent		coord/HANDOFF.md:2580 coord/HANDOFF.md:2581
@@ -1014,6 +1015,7 @@ S-7a7c11f	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART fit the unique
 S-7d91367	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a Master's mark on the piece for rank 4 smiths (G-1 ladder) so buyers know who made it		player recent		coord/HANDOFF.md:2499
 S-7e29c81	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add a shared UV convention for regional buildings so wood grain runs along beams and thatch follows roof pitch		player recent		coord/HANDOFF.md:2693
 S-7e40594	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART build a golden-scene capture around a lake footpath with fixed camera and wind settings to track visual regressions		player recent		coord/HANDOFF.md:2698
+S-7f9aba0	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a real summer/winter cycle so the hole can be cold in winter		player recent		coord/HANDOFF.md:2745
 S-7fccfeb	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART use regional house roof silhouettes as distant landmark identifiers at low graphics quality		player recent		coord/HANDOFF.md:2694
 S-818bc06	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	ART	gate compatibility by actual recipe and matching profession		player recent		coord/HANDOFF.md:2730
 S-81d522d	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ART	inspect clipping and silhouette at normal play camera		player recent		coord/HANDOFF.md:2737
@@ -2288,6 +2290,7 @@ S-a9a23c2	P3	3	work	ITEMS	open		1	?	?	?	Route climate overlay and regional econo
 S-c90d6c2	P3	3	work	WORLD	open		1	?	?	?	Material atlas and world-aligned texel density for architecture/terrain		player		coord/visual-01-production.md:23
 S-0e2821c	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	tests/hint-scope.test.ts tsc TS2352 (cast via unknown)		process ux recent		coord/HANDOFF.md:2603
 S-35639d3	P3	2	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	a shared e2e helper `fastForward(page, s)` for sim-time waits		process x3 recent		coord/HANDOFF.md:2583 coord/HANDOFF.md:2584 coord/HANDOFF.md:2585
+S-3e7592e	P3	2	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the river-surface air test for the lake edge too (one rule for all water) in create-game by the hot-file owner		process owner recent		coord/HANDOFF.md:2745
 S-591cd88	P3	2	work	WORLD	open		1	2026-12-08	2026-12-08	ART	measure NPC crowd and compare against 150 call target on iPhone and MacBook M2, add LOD/batching only where measured		process phone recent		coord/HANDOFF.md:2721
 S-59cfb4d	P3	2	work	LIVEOPS	open		3	2026-12-08	2026-12-08	COMBAT	e2e README: run build:server before room specs		process x3 recent		coord/HANDOFF.md:2504 coord/HANDOFF.md:2505 coord/HANDOFF.md:2506
 S-7958aa2	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a perf budget run on the iPhone profile before each wiring (docs/perf)		process phone recent		coord/HANDOFF.md:2741
