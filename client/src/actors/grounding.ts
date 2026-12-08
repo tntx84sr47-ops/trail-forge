@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import {advancePhase,angleDelta,buildGroundHeight,clamp,footAt,smooth,solveLegInto,stepLength,type FootSample,type IKResult} from './locomotion';
 import type {RigJoints,PoseVec} from './pose';
+import {groundFix} from '../render/mesh-ground';
+/** W17: the drawn ground mesh (createTerrain registers it) so feet plant on the triangles the player sees. */
+let drawnTerrain:THREE.Mesh|null=null;
+export function setDrawnTerrain(m:THREE.Mesh|null):void{drawnTerrain=m;}
 export interface GroundContext {
   heightAt(x:number,z:number):number;
   focus?:{x:number;z:number};
@@ -132,6 +136,7 @@ export function gameGround(game:GroundGame):GroundContext {
     for(const a of game.state.resources??[]){if(a.hp<=0)continue;const d=(a.x-x)**2+(a.z-z)**2;if(d>.5&&d<best){best=d;target=a;}}return target;
   },heightAt(x,z){
     let y=game.heightAt(x,z);
+    y+=groundFix(drawnTerrain,game.heightAt,x,z);// W17: feet on the DRAWN ground (v1 grid; 0 for the v2 graded mesh)
     for(const b of game.state.builds){
       if(b.native||(b.id!=='foundation'&&b.id!=='stairs'))continue;
       const dx=x-b.x,dz=z-b.z;if(Math.abs(dx)>1.5||Math.abs(dz)>1.5)continue;
