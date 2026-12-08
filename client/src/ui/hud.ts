@@ -3817,6 +3817,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         (window as unknown as { __tfPerfVerdict: unknown }).__tfPerfVerdict = v;
       }
       // ==== LEAD G3 end ====
+      // ==== GROK begin ==== village shown/total under the ?fps=1 meter (set by wire-village.ts)
+      const vc = (window as unknown as { __tfVillageCount?: { shown: number; total: number } }).__tfVillageCount;
+      if (fpsBigOn && stats && vc && vc.total > 0) {
+        fpsBig.insertAdjacentHTML('beforeend', `<small class="vil">village ${vc.shown}/${vc.total}</small>`);
+      }
+      // ==== GROK end ====
       if (!perfEnabled || !stats) {
         perfHud.hidden = true;
         return;
