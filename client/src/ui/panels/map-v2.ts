@@ -764,6 +764,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     for (const m of marks.slice(1)) ctx.lineTo(X(m.x), Z(m.z));
     ctx.stroke();
     ctx.setLineDash([]);
+    const me = st.player.position;
+    const nearPier = marks.reduce((a, b) => (Math.hypot(b.sx - me.x, b.sz - me.z) < Math.hypot(a.sx - me.x, a.sz - me.z) ? b : a)).id;
     for (const m of marks) {
       // the pier: a plank from the shore to the mooring
       ctx.strokeStyle = '#6a4a2a';
@@ -772,18 +774,39 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.moveTo(X(m.sx), Z(m.sz));
       ctx.lineTo(X(m.x), Z(m.z));
       ctx.stroke();
-      const txt = m.eta <= 0 ? `⛴ ${L('сейчас', 'now')}` : `⛴ ${m.eta} ${L('с', 's')}`;
-      ctx.font = `700 ${fs}px system-ui`;
+      // W48 (S-a98038a): on the child map the wait at the child's own (nearest) pier is big, on a pill, in words a
+      // child reads at a glance; the far pier keeps the small label (two pills would crowd the lake)
+      const kid = !!st.childMode && m.id === nearPier;
+      const lfs = kid ? Math.round((fs * 1.4) / Math.sqrt(zoom)) : fs; // grows a little when zoomed (W39 scales the canvas), not 2x
+      const txt = kid
+        ? m.eta <= 0
+          ? `⛴ ${L('сейчас!', 'now!')}`
+          : `⛴ ${L('через', 'in')} ${m.eta} ${L('с', 's')}`
+        : m.eta <= 0
+          ? `⛴ ${L('сейчас', 'now')}`
+          : `⛴ ${m.eta} ${L('с', 's')}`;
+      ctx.font = `700 ${lfs}px system-ui`;
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(255,248,230,.92)';
       // past the mooring, over the water (village names sit on the land side)
       const dx = X(m.x) - X(m.sx);
       const dy = Z(m.z) - Z(m.sz);
       const dl = Math.hypot(dx, dy) || 1;
-      const off = fs * 1.6 + ctx.measureText(txt).width * 0.35 * Math.abs(dx / dl);
+      const tw = ctx.measureText(txt).width;
+      const off = lfs * 1.6 + tw * 0.35 * Math.abs(dx / dl);
       const lx = X(m.x) + (dx / dl) * off;
       const ly = Z(m.z) + (dy / dl) * off;
-      ctx.strokeText(txt, lx, ly);
+      if (kid) {
+        const w = tw + lfs * 0.9;
+        const h = lfs * 1.5;
+        ctx.fillStyle = 'rgba(255,248,230,.95)';
+        ctx.strokeStyle = m.eta <= 0 ? '#2e8a3a' : '#3a5f90';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(lx - w / 2, ly - h / 2, w, h, h / 2);
+        else ctx.rect(lx - w / 2, ly - h / 2, w, h);
+        ctx.fill();
+        ctx.stroke();
+      } else ctx.strokeText(txt, lx, ly);
       ctx.fillStyle = m.eta <= 0 ? '#1f6a2a' : '#284670';
       ctx.fillText(txt, lx, ly);
     }
@@ -792,6 +815,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.fillText('⛴', X(f.x), Z(f.z));
     ctx.restore();
     canvas.dataset.ferry = marks.map((m) => `${m.id}:${m.eta}`).join(',');
+    canvas.dataset.ferryKid = st.childMode ? nearPier : ''; // W48: which pier has the big label
   }
   /** WQ4 A7: the "Show on map" pin (pulsing red ring + label); v2 and, since S-fef2336, the v1 map too. */
   function drawPin(ctx: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {

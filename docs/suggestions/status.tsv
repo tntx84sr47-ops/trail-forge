@@ -299,3 +299,4 @@ date	id	status	by	target	note
 2026-12-08	S-98c591f	done	LEAD		shared/tool-broken.ts + gather card says «{tool} сломан — почини» (LEAD-2); e2e lead-gather-broken
 2026-12-08	S-69068fc	claimed	claude3	WORLD	W49 claude3 elegant-bell: kid toast «The river brought wood!» when a washed-up log lands near a child
 2026-12-08	S-210427c	done	COMBAT		the aim-rank line names only the sling or the bow in hand
+2026-12-08	S-a98038a	done	claude3	WORLD	W48 claude3 elegant-bell: big ferry wait pill («⛴ in N s» / «now!») at the child's own pier on the child map

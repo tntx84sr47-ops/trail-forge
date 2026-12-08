@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3376** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2625** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 98
-- next (P0) 1 · open 2438 · claimed 6 · done 142 · rejected 12 · dup 2
+- **3379** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2628** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 25
+- next (P0) 1 · open 2441 · claimed 5 · done 143 · rejected 12 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,10 +18,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 14:10 | LEAD S-98c591f: the gather card says the tool is broken and how to repair it |
 | WORLD | 2026-12-08 14:11 | WORLD: claim S-69068fc (W49 river-wood kid toast) (#719) |
-| COMBAT | 2026-12-08 14:03 | COMBAT S-f72b4e2: the aim arc brightens when the blowpipe is reloaded (#715) |
+| COMBAT | 2026-12-08 14:15 | COMBAT S-210427c: the aim line names only the tool in hand (#720) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 13:56 | LIVEOPS: claim S-d911d1c; close S-0149952, S-ac843dd as already true (#716) |
-| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
+| Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -41,7 +41,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-d911d1c | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | tap on a broken hotbar slot could open the repair panel |
 | S-020bc54 | P0 | 7 | WORLD | claimed (claude3) | 1 | 2026-12-08 | S-hbtoast the existing toast.horse_gear_broken could pulse the 🐎 mount-bar button red until the Stable is opened |
 | S-69068fc | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child |
-| S-a98038a | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | show the ferry wait on the map pier labels in big text for kids (W38 has it small) |
 | S-a94c516 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a small star per dizzy hit over the boss |
 
 ## P1 by lane
@@ -182,8 +181,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 151 | 985 |
-| WORLD | 2 | 17 | 250 |
+| LEAD | 35 | 151 | 986 |
+| WORLD | 2 | 17 | 252 |
 | COMBAT | 2 | 14 | 209 |
 | ITEMS | 17 | 30 | 269 |
 | ART | 1 | 11 | 110 |
