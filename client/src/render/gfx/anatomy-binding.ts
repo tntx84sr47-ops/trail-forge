@@ -34,7 +34,8 @@ function replace(r:Replacement[],detach=false):()=>void{
  * Caller must supply exact replaceable primitive meshes, not head gear or sockets.
  * Return cleanup MUST run before owner disposal; never run on spirit/child rigs. */
 export function mountHumanAnatomy(a:HumanAnatomyAnchors,o:HumanSculpt,iris:string,detail:'near'|'mid'='near'){
- return replace([{parent:a.head,old:[...a.faceParts,...(a.hairParts??[])],fresh:sculptedFaceGroup(o,detail,iris,!!a.hairParts?.length)},
+ const replaceHair=!!a.hairParts?.length&&o.hairStyle!=='bun';
+ return replace([{parent:a.head,old:[...a.faceParts,...(replaceHair?a.hairParts??[]:[])],fresh:sculptedFaceGroup(o,detail,iris,replaceHair)},
  {parent:a.torso,old:a.torsoParts,fresh:sculptedHumanTorso(o,detail)},
  ...(a.limbs??[]).map(l=>({parent:l.pivot,old:l.parts,fresh:sculptedHumanLimb(o,l.kind,detail)}))],true);
 }
