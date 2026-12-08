@@ -161,6 +161,34 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     font: '700 18px system-ui',
     color: '#4a3418',
   } satisfies Partial<CSSStyleDeclaration>);
+  // W39: zoom 2× round you (both maps). The canvas scales inside a clip box; taps still map through its on-screen rect.
+  const clip = document.createElement('div');
+  clip.id = 'mapV2Clip';
+  Object.assign(clip.style, { overflow: 'hidden', borderRadius: '6px' } satisfies Partial<CSSStyleDeclaration>);
+  clip.append(canvas);
+  let zoom = 1;
+  const zoomBtn = document.createElement('button');
+  zoomBtn.type = 'button';
+  zoomBtn.id = 'mapZoom';
+  zoomBtn.style.cssText = close.style.cssText;
+  zoomBtn.style.right = '56px';
+  zoomBtn.style.width = '58px';
+  zoomBtn.style.whiteSpace = 'nowrap';
+  zoomBtn.style.padding = '0';
+  zoomBtn.style.font = '700 16px system-ui';
+  const syncZoomBtn = () => {
+    zoomBtn.textContent = zoom > 1 ? '🔍−' : '🔍+';
+    zoomBtn.setAttribute('aria-label', zoom > 1 ? L('Уменьшить', 'Zoom out') : L('Приблизить', 'Zoom in'));
+    canvas.dataset.zoom = String(zoom);
+    if (zoom === 1) canvas.style.transform = '';
+  };
+  syncZoomBtn();
+  /** W39: keep the zoom centred on you (called where "You" is drawn, in CSS px of the canvas). */
+  function zoomAt(px: number, py: number): void {
+    if (zoom === 1) return;
+    canvas.style.transformOrigin = `${px.toFixed(1)}px ${py.toFixed(1)}px`;
+    canvas.style.transform = `scale(${zoom})`;
+  }
   // v2 map: "back to the family world" (host only)
   const toV1 = document.createElement('button');
   toV1.type = 'button';
@@ -221,7 +249,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const liveopsChip = document.createElement('div');
   liveopsChip.id = 'mapV2Liveops';
   liveopsChip.hidden = true;
-  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, toV2, goBtn, horseBtn, card);
+  frame.append(clip, title, seasonChip, liveopsChip, close, zoomBtn, toV1, toV2, goBtn, horseBtn, card); // W39: canvas inside its zoom clip
   layer.append(frame);
   root.append(layer);
 
@@ -614,6 +642,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const me = st.player;
     const px = X(me.position.x);
     const pz = Z(me.position.z);
+    zoomAt(px, pz); // W39
     ctx.save();
     ctx.translate(px, pz);
     ctx.rotate(Math.PI - me.yaw);
@@ -833,6 +862,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const me = st.player;
     const px = X(me.position.x);
     const pz = Z(me.position.z);
+    zoomAt(px, pz); // W39
     ctx.save();
     ctx.translate(px, pz);
     ctx.rotate(Math.PI - me.yaw);
@@ -876,6 +906,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const asMap = !cardMode || !!pin; // W23/W31: v1 opens on the v1 map too (its "big world v2" button shows the switch card); S-fef2336: a pin always
       canvas.style.display = asMap ? 'block' : 'none';
       title.style.display = asMap ? '' : 'none';
+      zoomBtn.style.display = asMap ? '' : 'none'; // W39
       card.style.display = asMap ? 'none' : 'block';
       goBtn.style.display = 'none'; // W27: draw() shows it again for a child with a goal
       toV1.style.display = v2 && canSwitch() ? '' : 'none';
@@ -891,6 +922,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       timer = window.setInterval(draw, 250);
     },
     close() {
+      zoom = 1; // W39: the map opens whole again
+      syncZoomBtn();
       cardMode = false; // W31
       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
       layer.hidden = true;
@@ -921,6 +954,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.stopPropagation();
     if (b.dataset.sw === 'go') goWorld(2);
     else api.close();
+  });
+  zoomBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    zoom = zoom > 1 ? 1 : 2;
+    syncZoomBtn();
+    draw();
   });
   toV2.addEventListener('pointerdown', (e) => {
     e.preventDefault();
