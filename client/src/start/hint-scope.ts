@@ -20,6 +20,7 @@ export const HINT_KEYS: readonly string[] = [
   'tf.tip.turn.n',
   'tf.b1.duskHint.n',
   'tf.b1.boldZones',
+  'tf.b1.firstFightAid', // ==== COMBAT ==== S-a9f217c bold danger zones in the first fight
   'tf.cutscenes.seen',
   'tf.b1.lastTry', // S-fb5ceb8: «vs your last try» compares with THIS person's time, and the parent reset clears it for a new child
 ];

@@ -1,0 +1,88 @@
+/**
+ * S-a9f217c — the bold danger-zone overlay (CQ4-6 tele-aid: black-and-white outline, hatching, time front) is on by
+ * default during a person's first fight, so a new player learns the circles where they read best; afterwards it follows
+ * the contrast / colorblind switches as before. The first fight is over after FIGHT_GAP s with no creature fighting near
+ * the player (after at least one fight). Then a per-person key (hint-scope HINT_KEYS, so Dad and the daughter each get
+ * theirs; the parent hint reset brings it back) keeps it off. The «bolder danger zones» tip (S-be00b74) waits until then.
+ * Pure except localStorage: boss-render ticks it once per frame, mob-render and boss-render read `on`.
+ */
+import type { GameState } from '../../../shared/types.ts';
+import { hintEpoch } from './hint-reset';
+
+export const FIRST_AID_KEY = 'tf.b1.firstFightAid';
+export const FIGHT_GAP = 8;
+const MOB_R = 14;
+const BOSS_R = 30;
+const MOB_FIGHT = new Set(['notice', 'approach', 'telegraph', 'attack', 'recover']);
+const BOSS_FIGHT = new Set(['approach', 'telegraph', 'attack', 'recover', 'stagger', 'phase']);
+export const firstAidStats = { on: false, fought: false, ended: 0 };
+
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+const deviceStore = (): Store | null => {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+};
+
+/** Is a creature fighting near the local player right now? */
+export function inFight(state: Pick<GameState, 'combat' | 'player'>): boolean {
+  const p = state.player.position;
+  const near = (x: number, z: number, r: number) => Math.hypot(x - p.x, z - p.z) <= r;
+  for (const m of state.combat?.mobs ?? []) if (MOB_FIGHT.has(m.mode) && near(m.x, m.z, MOB_R)) return true;
+  for (const b of state.combat?.bosses ?? []) if (BOSS_FIGHT.has(b.mode) && near(b.x, b.z, BOSS_R)) return true;
+  return false;
+}
+
+export class FirstFightAid {
+  private done: boolean;
+  private fought = false;
+  private quiet = 0;
+  private epoch = hintEpoch.n;
+  private readonly store: Store | null;
+
+  constructor(store: Store | null = deviceStore()) {
+    this.store = store;
+    this.done = this.read();
+  }
+
+  private read(): boolean {
+    try {
+      return this.store?.getItem(FIRST_AID_KEY) === '1';
+    } catch {
+      return false; // unreadable: on for this session's first fight
+    }
+  }
+
+  /** The overlay is on by default now. */
+  get on(): boolean {
+    return !this.done;
+  }
+
+  /** Once per frame. Returns `on`. */
+  tick(state: Pick<GameState, 'combat' | 'player'>, dt: number): boolean {
+    if (this.epoch !== hintEpoch.n) { this.epoch = hintEpoch.n; this.done = false; this.fought = false; this.quiet = 0; } // S-bec0ae1 parent reset
+    else if (!this.done && this.read()) this.done = true; // another profile swap (hint-scope) put the key back
+    if (!this.done) {
+      if (inFight(state)) {
+        this.fought = true;
+        this.quiet = 0;
+      } else if (this.fought && (this.quiet += dt) >= FIGHT_GAP) {
+        this.done = true;
+        firstAidStats.ended++;
+        try {
+          this.store?.setItem(FIRST_AID_KEY, '1');
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    firstAidStats.on = !this.done;
+    firstAidStats.fought = this.fought;
+    return !this.done;
+  }
+}
+
+/** One per phone: boss-render ticks it, both renderers read it for the overlay. */
+export const firstFightAid = new FirstFightAid();
