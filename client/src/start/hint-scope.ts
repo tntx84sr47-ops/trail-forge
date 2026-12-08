@@ -21,6 +21,7 @@ export const HINT_KEYS: readonly string[] = [
   'tf.b1.duskHint.n',
   'tf.b1.boldZones',
   'tf.cutscenes.seen',
+  'tf.b1.lastTry', // S-fb5ceb8: «vs your last try» compares with THIS person's time, and the parent reset clears it for a new child
 ];
 const OWNER_KEY = 'tf.hints.owner';
 const boxKey = (id: string): string => `tf.p.${id}.hints`;

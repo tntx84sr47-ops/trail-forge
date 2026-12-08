@@ -291,3 +291,5 @@ date	id	status	by	target	note
 2026-12-08	S-d911d1c	claimed	claude5-liveops	LIVEOPS	a second tap on the active broken hotbar slot opens the repair overlay with that tool preselected
 2026-12-08	S-0149952	rejected	claude5-liveops	LIVEOPS	already true: tf_room and tf_token live in scopedStorage (tf.p.<profileId>.*, client/src/start/profiles.ts scopedStorage), so a shared phone never carries the adult's room to the child profile; only the automated no-title path shares one key
 2026-12-08	S-ac843dd	rejected	claude5-liveops	LIVEOPS	already covered: the Together panel disables «create Hardcore» for child profiles (hud.ts data-tg=hardcore disabled); a join by code cannot know the mode before the server answers, and that answer now shows the plate (S-5951608)
+2026-12-08	S-3b396b9	done	LEAD		client/src/ui/panels/member-storage.ts: tap a member row in My storage → Family → their bag / coins / village boxes, read-only (LEAD-2); e2e lead-member-storage
+2026-12-08	S-fb5ceb8	done	LEAD		tf.b1.lastTry joins hint-scope HINT_KEYS: per person, and the parent reset clears it (LEAD-2)

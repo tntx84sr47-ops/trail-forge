@@ -3340,3 +3340,13 @@ S-435ce5f	S-435ce5f	2026-12-08	WORLD	coord/HANDOFF.md:2614	the same badges on th
 S-aedfecc	S-aedfecc	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbrep a «🔧 Починить» chip on the broken slot that opens the repair window at the nearest workbench
 S-020bc54	S-020bc54	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbtoast the existing toast.horse_gear_broken could pulse the 🐎 mount-bar button red until the Stable is opened
 S-cceab73	S-cceab73	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbpick mark broken pieces in the Stable's «put on» list too
+S-5806a62	S-5806a62	2026-12-08	LEAD	coord/HANDOFF.md:2618	ITEMS: «🔎 find an item» box above the family table (which member / village has an axe)
+S-679472b	S-679472b	2026-12-08	LEAD	coord/HANDOFF.md:2618	a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор»)
+S-51d8e9f	S-51d8e9f	2026-12-08	LEAD	coord/HANDOFF.md:2618	show the member's worn gear in the same list
+S-e3eaa0f	S-e3eaa0f	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	m-multiplayer can drop its scrollIntoViewIfNeeded workaround now (COMBAT spec)
+S-358b7b3	S-358b7b3	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	the log could auto-scroll to the newest line on open
+S-6526541	S-6526541	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	a 'more' fade on the right edge of the phrase row so kids see it scrolls
+S-6076617	S-6076617	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	the room chat (S1 chat) could reuse the same phrase row
+S-5806a62	S-5806a62	2026-12-08	LEAD	coord/HANDOFF.md:2620	ITEMS: «🔎 find an item» box above the family table (which member / village has an axe)
+S-679472b	S-679472b	2026-12-08	LEAD	coord/HANDOFF.md:2620	a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор»)
+S-51d8e9f	S-51d8e9f	2026-12-08	LEAD	coord/HANDOFF.md:2620	show the member's worn gear in the same list
