@@ -35,6 +35,9 @@ test('real village: supper round the hearth at dusk, asleep indoors at night', a
     dusk = await page.evaluate(() => {
       const tf = (window as any).__tf;
       tf.state.timeOfDay = 0.8;
+      // W24: step the sim (5 s) as well as waiting — headless WebGL can run at ~2 fps, and with the 0.05 s frame cap
+      // real time alone gives the villagers ~0.1 sim-s per second, too little to reach the hearth
+      for (let k = 0; k < 50; k++) { tf.state.timeOfDay = 0.8; tf.tick(0.1); }
       const v = tf.state.villages.find((x: any) => x.id === 'meadow');
       const ms = tf.state.npcs.filter((n: any) => n.villageId === v.id);
       const seated = ms.filter((n: any) => String(n.taskTargetId).startsWith('day:supper:') && n.anim === 'idle').length;
@@ -90,6 +93,7 @@ test('real village: supper round the hearth at dusk, asleep indoors at night', a
     night = await page.evaluate(() => {
       const tf = (window as any).__tf;
       tf.state.timeOfDay = 0.96;
+      for (let k = 0; k < 50; k++) { tf.state.timeOfDay = 0.96; tf.tick(0.1); } // W24: step the sim too (see dusk)
       const v = tf.state.villages.find((x: any) => x.id === 'meadow');
       const ms = tf.state.npcs.filter((n: any) => n.villageId === v.id);
       const abed = ms.filter((n: any) => String(n.taskTargetId).startsWith('day:abed:'));
