@@ -344,3 +344,7 @@ date	id	status	by	target	note
 2026-12-08	S-422c7db	claimed	claude3	LEAD	WORLD claude3 world-v2 (own file horse-broken.ts): count on the 🐎 button when 2+ horse-gear pieces are broken
 2026-12-08	S-b68972b	claimed	claude3	LEAD	WORLD claude3 world-v2 (own file gather-ring-broken.ts): verify the grey ring for a broken pick on rock and sickle on fibre
 2026-12-08	S-b65212b	done	claude3	WORLD	W55 claude3 elegant-bell: tiny 🐴 badge on the child 🗺️ map button when the tamed horse is beyond 180 m
+2026-12-08	S-1f9d48d	rejected	claude3	WORLD	W54 edge mark shows only beyond 180 m, the horse call works only within 160 m (HORSE_CALL_MAX): a tap would always say «too far»; the map button (S-f1ed640/W53) already calls
+2026-12-08	S-fa3210b	rejected	claude3	WORLD	the log race is child-only and the child has no minimap (🗺️ button instead); the flag is within 30 m, in sight
+2026-12-08	S-c64f002	rejected	claude3	WORLD	the big ferry pill (W48) is child-only and the child has no minimap; adults have the ferry chip on the HUD
+2026-12-08	S-5fcf810	claimed	claude3	WORLD	W56 claude3 elegant-bell: one deep river pool (~1.7 m, 7 m round) mid-river, ≥40 m from roads/fords — a real swim spot
