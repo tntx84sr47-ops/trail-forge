@@ -118,6 +118,9 @@ export class Hub {
   private sims = new Map<string, RoomSim>();
   private conns = new Set<Conn>();
   private refusals = new Map<string, number>(); // ==== LIVEOPS ==== S-279a028 (room:child) → last notice time
+  private probeEvery = 0; private frameNo = 0; // ==== LIVEOPS ==== S-2388d1c K2 desync probe (0 = off; never on the Cloudflare hub)
+  /** ==== LIVEOPS ==== S-2388d1c: dev / test hubs only — after every `n`th frame each viewer also gets `{t:'probe', tick, hash, cmds}`. */
+  setProbe(n: number) { this.probeEvery = Math.max(0, n | 0); }
   private dirty = new Set<string>();
   private metaDirty = false;
   private lastPump = 0;
@@ -581,6 +584,7 @@ export class Hub {
     const doFrame = t - this.lastFrame >= FRAME_MS;
     const doPose = t - this.lastPose >= POSE_MS;
     if (doFrame) this.lastFrame = t;
+    if (doFrame) this.frameNo++; // ==== LIVEOPS ==== S-2388d1c
     if (doPose) this.lastPose = t;
     this.vitals.begin(); // ==== LIVEOPS ==== S-06d3063
     for (const [code, sim] of this.sims) {
@@ -596,6 +600,7 @@ export class Hub {
         for (const c of this.roomConns(code)) {
           const w = sim.frame(c.pid!);
           if (w) this.send(c, { t: 'frame', ...w });
+          if (w && this.probeEvery && this.frameNo % this.probeEvery === 0) this.send(c, { t: 'probe', ...sim.probe(c.pid!) }); // ==== LIVEOPS ==== S-2388d1c
         }
       }
       if (doPose) {
