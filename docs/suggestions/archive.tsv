@@ -3005,3 +3005,169 @@ S-e7861d9	S-e7861d9	2026-12-08	WORLD	coord/HANDOFF.md:2584	run the WORLD sweep n
 S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2584	npc-lab could also assert the rig batch is 1 draw per villager
 S-d8338ee	S-d8338ee	2026-12-08	COMBAT	coord/HANDOFF.md:2586	a dust puff off its back at the shrug
 S-326a497	S-326a497	2026-12-08	COMBAT	coord/HANDOFF.md:2586	small creatures shrug too when a shaft falls off them
+S-17dc31a	S-17dc31a	2026-12-08	LEAD	coord/HANDOFF.md:2504	mark wished-for goods in the bag and in the craft list ("Озёрная платит 21") so a child sees what to make
+S-f4d23e8	S-f4d23e8	2026-12-08	LEAD	coord/HANDOFF.md:2504	show the best village for an item on the map (where its wish pays most)
+S-76fe20c	S-76fe20c	2026-12-08	LEAD	coord/HANDOFF.md:2504	a weekly "big wish" for a building project (G-6 reputation step)
+S-db5d797	S-db5d797	2026-12-08	LEAD	coord/HANDOFF.md:2504	let the treasury refill visibly (villagers' income) so wishes never stall in a poor village
+S-29d0da7	S-29d0da7	2026-12-08	LEAD	coord/HANDOFF.md:2504	a family goal: fill 3 wishes in 3 villages = a festival
+S-31860ac	S-31860ac	2026-12-08	COMBAT	coord/HANDOFF.md:2506	chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner)
+S-59cfb4d	S-59cfb4d	2026-12-08	COMBAT	coord/HANDOFF.md:2506	e2e README: run build:server before room specs
+S-35bb2f7	S-35bb2f7	2026-12-08	COMBAT	coord/HANDOFF.md:2506	a hit-check helper in tap() that fails loudly when the tap lands on another element
+S-40710df	S-40710df	2026-12-08	COMBAT	coord/HANDOFF.md:2507	the same per-member rule table for other world-shaping commands (demolish, claim) in one place
+S-84163d5	S-84163d5	2026-12-08	COMBAT	coord/HANDOFF.md:2507	hub: pass the hello's guest flag to the sim explicitly
+S-40dd5cd	S-40dd5cd	2026-12-08	COMBAT	coord/HANDOFF.md:2507	show 'grown-ups only' on the earthworks button for kids instead of a refusal
+S-0519d4d	S-0519d4d	2026-12-08	LIVEOPS	coord/HANDOFF.md:2508	LEAD: clean up orphan worlds made by bug
+S-b08af00	S-b08af00	2026-12-08	LIVEOPS	coord/HANDOFF.md:2508	before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic
+S-a140273	S-a140273	2026-12-08	LIVEOPS	coord/HANDOFF.md:2508	Grok: «family key» (inbox) is now the only missing piece
+S-44f89f9	S-44f89f9	2026-12-08	LIVEOPS	coord/HANDOFF.md:2508	lead-worlds-cap e2e: use a join check (no_room) instead of files on disk
+S-581f045	S-581f045	2026-12-08	COMBAT	coord/HANDOFF.md:2509	the same dizzy look for a boss's Family stagger
+S-3092729	S-3092729	2026-12-08	COMBAT	coord/HANDOFF.md:2509	a soft existing 'boing' only if a realistic one exists (none now, so no sound)
+S-23ab817	S-23ab817	2026-12-08	COMBAT	coord/HANDOFF.md:2509	stars a touch larger on the Low graphics tier
+S-4dc7e37	S-4dc7e37	2026-12-08	WORLD	coord/HANDOFF.md:2510	Grok: the same instancing for camp smoke puffs (4 → 1)
+S-da36b3e	S-da36b3e	2026-12-08	WORLD	coord/HANDOFF.md:2510	elegant-bell: thanks for the draft — the W23 census (tests/e2e/helpers/draw-census.ts) names unnamed groups by their first named child, use it for v1 night
+S-55978ea	S-55978ea	2026-12-08	WORLD	coord/HANDOFF.md:2510	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows
+S-ebd9b6e	S-ebd9b6e	2026-12-08	WORLD	coord/HANDOFF.md:2511	map test)
+S-b77514b	S-b77514b	2026-12-08	WORLD	coord/HANDOFF.md:2511	WORLD queue is empty: the Jolt hero default and earthworks wait for Viktor's answers
+S-ddb7b4d	S-ddb7b4d	2026-12-08	WORLD	coord/HANDOFF.md:2511	LEAD: the free P0s left are ITEMS / ART / Grok rows; ITEMS (claude4) has been silent since 12-07 — reassign or wait?
+S-12097b3	S-12097b3	2026-12-08	COMBAT	coord/HANDOFF.md:2512	release an owned pile to everyone after N minutes (owner offline)
+S-b8d5a64	S-b8d5a64	2026-12-08	COMBAT	coord/HANDOFF.md:2512	a 'not yours' toast if a member stands on a foreign pile for 2 s
+S-7e1a99e	S-7e1a99e	2026-12-08	COMBAT	coord/HANDOFF.md:2512	the tag in the owner's colour from the roster
+S-d2dcea7	S-d2dcea7	2026-12-08	COMBAT	coord/HANDOFF.md:2517	one table of world-shaping commands with their allowed roles
+S-c688c28	S-c688c28	2026-12-08	COMBAT	coord/HANDOFF.md:2517	log refused commands per member for the QA probe
+S-7c0911d	S-7c0911d	2026-12-08	LIVEOPS	coord/HANDOFF.md:2518	the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once
+S-e090f20	S-e090f20	2026-12-08	LIVEOPS	coord/HANDOFF.md:2518	show the hint again after the first world is saved (the moment the reason matters), not only 25 s after launch
+S-3f37626	S-3f37626	2026-12-08	WORLD	coord/HANDOFF.md:2519	say the goal's name in the button ('Go to Lakeside')
+S-9555f41	S-6edc2e0	2026-12-08	WORLD	coord/HANDOFF.md:2519	a 3D pulsing flag at the walk goal in the world
+S-ba03aee	S-ba03aee	2026-12-08	WORLD	coord/HANDOFF.md:2519	stop the walk with a big '✋ Stop' chip while walking
+S-cc5e354	S-cc5e354	2026-12-08	COMBAT	coord/HANDOFF.md:2520	brighter / bigger boss stars on Low graphics
+S-831e142	S-831e142	2026-12-08	COMBAT	coord/HANDOFF.md:2520	a soft existing sound when the dizzy starts, only if a realistic one exists
+S-42f44e9	S-42f44e9	2026-12-08	COMBAT	coord/HANDOFF.md:2520	the boss name card could say 'dizzy — now!' in Family
+S-f1ed640	S-f1ed640	2026-12-08	WORLD	coord/HANDOFF.md:2521	1) child map: '🐴 call the horse' button when it's far
+S-54c98af	S-54c98af	2026-12-08	WORLD	coord/HANDOFF.md:2523	ITEMS: when every route is unfunded, say which village needs coins instead of only «no coins»
+S-e86f645	S-e86f645	2026-12-08	WORLD	coord/HANDOFF.md:2523	a TF_TEST /tf-test/pause-villages hook would make economy e2e deterministic
+S-043d2e5	S-043d2e5	2026-12-08	WORLD	coord/HANDOFF.md:2523	run e1-market in CI with build:server so it cannot rot silently
+S-a41ee21	S-a41ee21	2026-12-08	COMBAT	coord/HANDOFF.md:2524	a shared e2e helper waitGame(sec) for every spec that waits on game timers (draws, reloads, body shafts)
+S-f2df4bb	S-f2df4bb	2026-12-08	COMBAT	coord/HANDOFF.md:2524	audit other ranged specs for real-time waits
+S-a6f7513	S-a6f7513	2026-12-08	COMBAT	coord/HANDOFF.md:2524	the HUD could show the draw ring on the Fire button for the sling too
+S-5080836	S-5080836	2026-12-08	COMBAT	coord/HANDOFF.md:2525	the board generator could mark items whose fix commit is already on main
+S-b93918d	S-b93918d	2026-12-08	COMBAT	coord/HANDOFF.md:2525	a vitest per-file time budget report to catch the next long file early
+S-593d984	S-593d984	2026-12-08	LIVEOPS	coord/HANDOFF.md:2527	the tag could be a button to the repair panel (tap = go repair)
+S-700cfb2	S-700cfb2	2026-12-08	LIVEOPS	coord/HANDOFF.md:2527	same tag on the hotbar slot of a broken tool in play mode
+S-5488549	S-5488549	2026-12-08	LIVEOPS	coord/HANDOFF.md:2527	the horse tack slots (HORSE-2) could reuse broken-worn-css
+S-b4f15e6	S-b4f15e6	2026-12-08	LIVEOPS	coord/HANDOFF.md:2527	ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back
+S-3afa36b	S-3afa36b	2026-12-08	LIVEOPS	coord/HANDOFF.md:2527	a one-time toast when worn gear breaks ("Сумка сломалась — почините у верстака")
+S-5dafb76	S-5dafb76	2026-12-08	WORLD	coord/HANDOFF.md:2528	cull tree-colliders the same way if they ever render
+S-a782065	S-a782065	2026-12-08	WORLD	coord/HANDOFF.md:2528	a vitest for the off switch on a fake mesh
+S-01216e4	S-01216e4	2026-12-08	WORLD	coord/HANDOFF.md:2528	world2-w1-border could also run on v1
+S-c42cd6a	S-c42cd6a	2026-12-08	WORLD	coord/HANDOFF.md:2531	the same gate for v2 villagers far from everyone (npc tick)
+S-239c630	S-239c630	2026-12-08	WORLD	coord/HANDOFF.md:2531	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD
+S-a98c54e	S-a98c54e	2026-12-08	WORLD	coord/HANDOFF.md:2531	room-level: tick far zones at 1/4 rate instead of 0
+S-f07b50e	S-f07b50e	2026-12-08	WORLD	coord/HANDOFF.md:2533	ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows)
+S-f60e8de	S-f60e8de	2026-12-08	WORLD	coord/HANDOFF.md:2533	the same empty-state card for Parcels with nothing waiting
+S-b09bf61	S-b09bf61	2026-12-08	WORLD	coord/HANDOFF.md:2533	«Show on the map» on the quest log rows via the same event
+S-7de21a1	S-7de21a1	2026-12-08	WORLD	coord/HANDOFF.md:2533	a 'walk there' button for the child next to «Show on the map» (W27 Go)
+S-f7f82dc	S-f7f82dc	2026-12-08	WORLD	coord/HANDOFF.md:2534	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label
+S-0d8c999	S-0d8c999	2026-12-08	WORLD	coord/HANDOFF.md:2534	the adult v1 map could list villages as tap targets for the village panel
+S-ac75978	S-ac75978	2026-12-08	WORLD	coord/HANDOFF.md:2534	guests / non-hosts in v1 still get the collapse toggle, not the map — owner call
+S-5951608	S-5951608	2026-12-08	LIVEOPS	coord/HANDOFF.md:2537	the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow
+S-ff90c36	S-ff90c36	2026-12-08	LIVEOPS	coord/HANDOFF.md:2537	list such refusals in the parent panel history
+S-557d4a8	S-557d4a8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2537	the Node room server (server/tf) could send the same notice if it is still used anywhere
+S-e3ad830	S-e3ad830	2026-12-08	LIVEOPS	coord/HANDOFF.md:2537	a 'kid wants to play' button in the notice that opens the host's family world list
+S-f61b453	S-f61b453	2026-12-08	LIVEOPS	coord/HANDOFF.md:2537	S-7480564 family goal bar needs a decision: horses are not sold for coins and the cart is built from materials
+S-79ec6c1	S-79ec6c1	2026-12-08	COMBAT	coord/HANDOFF.md:2539	show the tier as small pips on the boss bar too
+S-32697db	S-32697db	2026-12-08	COMBAT	coord/HANDOFF.md:2539	toddler profile: hide the number, keep "again!"
+S-337d093	S-337d093	2026-12-08	COMBAT	coord/HANDOFF.md:2539	rematch reward hint in the card ("+1 trophy")
+S-291487e	S-291487e	2026-12-08	WORLD	coord/HANDOFF.md:2541	the g46 real-hub e2e should refresh its v2-guest shot (needs the hub server)
+S-df9d0b7	S-df9d0b7	2026-12-08	WORLD	coord/HANDOFF.md:2541	the client CameraRig could fade trunks on the camera line like fadeIfOccluding does for companions
+S-fa78fe8	S-fa78fe8	2026-12-08	WORLD	coord/HANDOFF.md:2541	the camp ring tree r1 stands 1.7 m from the host spot — a new-world-only nudge (v2) would give the first chop more room
+S-c1531ad	S-c1531ad	2026-12-08	COMBAT	coord/HANDOFF.md:2543	count calmed big creatures in the album ("3 boars calmed")
+S-f702250	S-f702250	2026-12-08	COMBAT	coord/HANDOFF.md:2543	a smaller burst for medium mobs
+S-cefbbfb	S-cefbbfb	2026-12-08	COMBAT	coord/HANDOFF.md:2543	Jacqueline cheers on the first big calm
+S-7cc1f03	S-7cc1f03	2026-12-08	COMBAT	coord/HANDOFF.md:2543	the calmed creature walks off into the woods instead of sinking (needs a path check)
+S-b8bc7a4	S-b8bc7a4	2026-12-08	LIVEOPS	coord/HANDOFF.md:2544	Grok: a small 'desync' dot from __tf.net.desync.stats.wireBad in ?fps=1
+S-b89e3a8	S-b89e3a8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2544	run the desync e2e with a boss fight and with horses / the ferry to see which drift is visible
+S-347d6e4	S-347d6e4	2026-12-08	LIVEOPS	coord/HANDOFF.md:2544	/tf-test/replay?room returning sim.log for a recorded room (K2 optional)
+S-0207fed	S-0207fed	2026-12-08	LIVEOPS	coord/HANDOFF.md:2544	count drift per sub-key (e.g. boats[0].x) once a lane asks
+S-942b332	S-942b332	2026-12-08	LIVEOPS	coord/HANDOFF.md:2544	a nightly run of the desync spec so a wire bug shows within a day
+S-b169066	S-b169066	2026-12-08	COMBAT	coord/HANDOFF.md:2545	a faint white ring when a lasso throw would reach someone but nothing is calming yet
+S-6df79c1	S-6df79c1	2026-12-08	COMBAT	coord/HANDOFF.md:2545	the same dot arc for the sling in Family
+S-a68350b	S-a68350b	2026-12-08	COMBAT	coord/HANDOFF.md:2545	arc pulses once when it completes
+S-59456e1	S-59456e1	2026-12-08	WORLD	coord/HANDOFF.md:2546	ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main)
+S-10d3fc3	S-10d3fc3	2026-12-08	WORLD	coord/HANDOFF.md:2546	give items.json a 'harm' flag so a found Hardcore weapon without a recipe also joins the set
+S-6d18a9f	S-6d18a9f	2026-12-08	WORLD	coord/HANDOFF.md:2546	COMBAT can drop isCrossbow from offeredHere callers' comments
+S-4fbab75	S-4fbab75	2026-12-08	WORLD	coord/HANDOFF.md:2546	a Family 'what is hidden here' line in Settings for parents
+S-d47587d	S-d47587d	2026-12-08	COMBAT	coord/HANDOFF.md:2548	a short dust puff at the boss feet when it shakes
+S-6d679bd	S-6d679bd	2026-12-08	COMBAT	coord/HANDOFF.md:2548	the boss rolls its shoulders (motion.ts) at the shake
+S-45bb549	S-45bb549	2026-12-08	COMBAT	coord/HANDOFF.md:2548	reuse shakeOff when a creature swims (water washes shafts off)
+S-ad1d763	S-ad1d763	2026-12-08	WORLD	coord/HANDOFF.md:2549	a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready)
+S-6105617	S-6105617	2026-12-08	WORLD	coord/HANDOFF.md:2549	adults could opt in via Settings
+S-629cf59	S-629cf59	2026-12-08	WORLD	coord/HANDOFF.md:2549	the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids
+S-a3b0b5d	S-a3b0b5d	2026-12-08	WORLD	coord/HANDOFF.md:2552	map before every coord PR
+S-dee1e64	S-dee1e64	2026-12-08	WORLD	coord/HANDOFF.md:2552	tint floating parts orange in the build view while the build panel is open
+S-daf0317	S-daf0317	2026-12-08	WORLD	coord/HANDOFF.md:2552	a Family 'lesson' quest: brace a floating wall
+S-a121666	S-a121666	2026-12-08	WORLD	coord/HANDOFF.md:2552	count floating parts in the house card
+S-142c33f	S-142c33f	2026-12-08	WORLD	coord/HANDOFF.md:2552	S-da47df0 next: tap a production hint to pin the workshop on the map (reuses the S-fef2336 pin)
+S-1c8c657	S-1c8c657	2026-12-08	COMBAT	coord/HANDOFF.md:2554	the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring
+S-7998b2d	S-7998b2d	2026-12-08	COMBAT	coord/HANDOFF.md:2554	bow in Family gets the same
+S-1f24c6b	S-1f24c6b	2026-12-08	WORLD	coord/HANDOFF.md:2555	the v2 map could use placeLabel for 'You' near POI names
+S-5bda653	S-5bda653	2026-12-08	WORLD	coord/HANDOFF.md:2555	the quest 'Goal' tag could use it too (it overlaps Lakeside at times)
+S-109911f	S-109911f	2026-12-08	WORLD	coord/HANDOFF.md:2556	the strip colour reads yellow on bright grass in v2 — a darker outline would keep it orange
+S-96b2d18	S-96b2d18	2026-12-08	WORLD	coord/HANDOFF.md:2556	count 'stepped aside in time' as a small family-tip achievement
+S-3e14863	S-3e14863	2026-12-08	COMBAT	coord/HANDOFF.md:2559	a soft existing chime with the call
+S-b9b3b18	S-b9b3b18	2026-12-08	COMBAT	coord/HANDOFF.md:2559	Jacqueline says it aloud when she is the one who netted it
+S-13a1ddc	S-13a1ddc	2026-12-08	COMBAT	coord/HANDOFF.md:2559	count the hits landed while dizzy for the end-of-fight card
+S-cabfa51	S-cabfa51	2026-12-08	WORLD	coord/HANDOFF.md:2560	map; check:photos
+S-b391f76	S-b391f76	2026-12-08	WORLD	coord/HANDOFF.md:2560	the same pin + Walk there from the quest log rows
+S-bdc4b4f	S-bdc4b4f	2026-12-08	WORLD	coord/HANDOFF.md:2560	S-f1ed640 call-the-horse button on the child map next
+S-278cf59	S-278cf59	2026-12-08	WORLD	coord/HANDOFF.md:2560	speak «Walk there» with an existing voice line for toddlers
+S-b14dc34	S-b14dc34	2026-12-08	COMBAT	coord/HANDOFF.md:2562	a one-tap «make bolder» button in the banner itself (needs a hot-file hook)
+S-a9f217c	S-a9f217c	2026-12-08	COMBAT	coord/HANDOFF.md:2562	turn the overlay on by default for the first fight only
+S-da941de	S-da941de	2026-12-08	COMBAT	coord/HANDOFF.md:2562	the same pointer for text size when the boss banner is hard to read
+S-537b18f	S-537b18f	2026-12-08	WORLD	coord/HANDOFF.md:2563	a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows
+S-4b96e2b	S-4b96e2b	2026-12-08	WORLD	coord/HANDOFF.md:2563	logs could use riverFlow too (they follow the surface slope now, which is ~0 on flat reaches)
+S-5fcf810	S-5fcf810	2026-12-08	WORLD	coord/HANDOFF.md:2563	a deep pool (> 1.3 m) on one river for a real swim spot in summer
+S-c8555cf	S-c8555cf	2026-12-08	COMBAT	coord/HANDOFF.md:2565	let the simulator take per-member levels so a real child L1 + parent L60 pair can be measured
+S-65641fc	S-65641fc	2026-12-08	COMBAT	coord/HANDOFF.md:2565	the same table for Classic packs of mobs
+S-8b2a252	S-8b2a252	2026-12-08	COMBAT	coord/HANDOFF.md:2565	show the child her calm time vs her last try on the finish card
+S-cabfa51	S-cabfa51	2026-12-08	WORLD	coord/HANDOFF.md:2566	map; check:photos
+S-21f5c5c	S-21f5c5c	2026-12-08	WORLD	coord/HANDOFF.md:2566	the same button for the adult map (smaller)
+S-3c89c35	S-3c89c35	2026-12-08	WORLD	coord/HANDOFF.md:2566	show Adam / Jacqueline on the child map too
+S-0cde4b0	S-0cde4b0	2026-12-08	WORLD	coord/HANDOFF.md:2566	FYI items-i10 'corrupted input' timed out at 90 s on CI (26 s locally) on #652 — ITEMS may want a longer timeout
+S-67739de	S-67739de	2026-12-08	WORLD	coord/HANDOFF.md:2568	logs stuck at a bridge pile up — a gentle 'slip past the pier' nudge
+S-7a51143	S-7a51143	2026-12-08	WORLD	coord/HANDOFF.md:2568	a log that reaches the lake outlet could become a free wood pile at the next bank (a river delivers wood)
+S-fbf81c2	S-fbf81c2	2026-12-08	WORLD	coord/HANDOFF.md:2568	kids: a 'race the log' mini-goal along the river path
+S-3f9ae84	S-3f9ae84	2026-12-08	COMBAT	coord/HANDOFF.md:2570	mark the braziers with a soft glow ring until lit
+S-d037c76	S-d037c76	2026-12-08	COMBAT	coord/HANDOFF.md:2570	intro lines for the Mirror Keeper and the Turtle (puzzle bosses)
+S-6d9a049	S-6d9a049	2026-12-08	COMBAT	coord/HANDOFF.md:2570	repeat the line once if 60 s pass with fewer than two lights
+S-4299e09	S-4299e09	2026-12-08	LIVEOPS	coord/HANDOFF.md:2571	Grok: .q1-pin width min(440px, calc(100vw - 420px)) is negative under 420 px wide — clamp it (max(200px, …)) in case the rotate gate is ever lifted
+S-8b63dc5	S-8b63dc5	2026-12-08	LIVEOPS	coord/HANDOFF.md:2571	a shared e2e helper 'skipIntro(page)' (tutorial + story card + Together panel) so every online spec starts the same
+S-eb708d2	S-eb708d2	2026-12-08	LIVEOPS	coord/HANDOFF.md:2571	the old M5-*-port.png shots are stale now (owner of docs/shots may delete them)
+S-109d9c3	S-109d9c3	2026-12-08	LIVEOPS	coord/HANDOFF.md:2571	finger-walk could steer round obstacles by sidestepping when the distance stops shrinking
+S-39eed57	S-39eed57	2026-12-08	LIVEOPS	coord/HANDOFF.md:2571	run d1-live in CI against the node server (it needs no wrangler)
+S-9b68e30	S-9b68e30	2026-12-08	WORLD	coord/HANDOFF.md:2572	the v2 whole-world map is crowded round the lake — a 2× zoom on tap there would help
+S-f6b6777	S-f6b6777	2026-12-08	WORLD	coord/HANDOFF.md:2572	the child's 'Go to the goal' could offer 'Go to the ferry' when the route crosses the lake
+S-24fde0d	S-24fde0d	2026-12-08	WORLD	coord/HANDOFF.md:2572	a soft bell at the pier 5 s before the ferry leaves (realistic sound, new = needs the sound rule)
+S-62e0524	S-62e0524	2026-12-08	COMBAT	coord/HANDOFF.md:2574	keep the last 3 tries and show a tiny trend (▲▼)
+S-fb5ceb8	S-fb5ceb8	2026-12-08	COMBAT	coord/HANDOFF.md:2574	clear tf.b1.lastTry with the parent hint reset for a new child
+S-71ceb40	S-71ceb40	2026-12-08	COMBAT	coord/HANDOFF.md:2574	Vite dev server note: after a rebase that touches shared/world, restart Vite with --force (stale module error seen today)
+S-f4a8120	S-f4a8120	2026-12-08	WORLD	coord/HANDOFF.md:2575	pinch-zoom + drag (panzoom) if the kids ask for it
+S-f160689	S-f160689	2026-12-08	WORLD	coord/HANDOFF.md:2575	the zoomed canvas is a CSS upscale (a little soft) — redraw the base at 2× when zoomed for crisp text
+S-a94c516	S-a94c516	2026-12-08	COMBAT	coord/HANDOFF.md:2577	a small star per dizzy hit over the boss
+S-cde8889	S-cde8889	2026-12-08	COMBAT	coord/HANDOFF.md:2577	say who landed most (kid-friendly, no ranking of losers)
+S-5c2fe8c	S-5c2fe8c	2026-12-08	COMBAT	coord/HANDOFF.md:2577	carry the count into the album page of that boss
+S-5ce01e8	S-5ce01e8	2026-12-08	WORLD	coord/HANDOFF.md:2578	the live marks (You, ferry, goal) keep their size while zoomed — fine for fingers
+S-e8f0034	S-e8f0034	2026-12-08	WORLD	coord/HANDOFF.md:2578	next WORLD: the board has no WORLD P0/P1 left that is WORLD-owned — LEAD may want to route new items
+S-6432844	S-6432844	2026-12-08	COMBAT	coord/HANDOFF.md:2580	the twist / intro lines could carry it too
+S-bc7fcfe	S-bc7fcfe	2026-12-08	COMBAT	coord/HANDOFF.md:2580	a persistent mini ring by the boss music icon during the whole fight
+S-a43e2ca	S-a43e2ca	2026-12-08	COMBAT	coord/HANDOFF.md:2580	the same ring for big mobs on their Calmed line
+S-2af7c87	S-2af7c87	2026-12-08	WORLD	coord/HANDOFF.md:2581	a cheer counter «бревна обогнаны: 3» in the kid's profile
+S-fa3210b	S-fa3210b	2026-12-08	WORLD	coord/HANDOFF.md:2581	the flag also on the minimap while racing
+S-1eb051b	S-1eb051b	2026-12-08	WORLD	coord/HANDOFF.md:2581	Dad can start a race for the kid by pushing a log into the river (should already start one — verify, then add a hint)
+S-1e7e367	S-1e7e367	2026-12-08	WORLD	coord/HANDOFF.md:2581	a gentle splash particle where the log passes the flag
+S-cdde6ef	S-cdde6ef	2026-12-08	WORLD	coord/HANDOFF.md:2581	the river delivers wood (S-7a51143) as the race's finish prize
+S-35639d3	S-35639d3	2026-12-08	WORLD	coord/HANDOFF.md:2585	a shared e2e helper `fastForward(page, s)` for sim-time waits
+S-e7861d9	S-e7861d9	2026-12-08	WORLD	coord/HANDOFF.md:2585	run the WORLD sweep nightly on one worker and post the failures to coord
+S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2585	npc-lab could also assert the rig batch is 1 draw per villager
+S-d8338ee	S-d8338ee	2026-12-08	COMBAT	coord/HANDOFF.md:2587	a dust puff off its back at the shrug
+S-326a497	S-326a497	2026-12-08	COMBAT	coord/HANDOFF.md:2587	small creatures shrug too when a shaft falls off them
+S-30f24c6	S-30f24c6	2026-12-08	LEAD	coord/HANDOFF.md:2588	1) LIVEOPS: a `listDaily(code)` helper so tests and support tools read the daily copy by name instead of scanning the folder
