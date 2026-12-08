@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3533** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2713** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2499 · claimed 6 · done 168 · rejected 13 · dup 2
+- **3539** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2716** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 100
+- next (P0) 1 · open 2502 · claimed 5 · done 169 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-08 16:45 | WORLD: claim S-5fcf810 (W56 river swim pool); reject 3 minimap ideas (#765) |
 | COMBAT | 2026-12-08 16:51 | COMBAT S-02d72e3: the blowpipe / net keep the aim through a shot (#766) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 16:19 | LIVEOPS: claim S-b4f15e6 (red slash on broken icons) (#753) |
+| LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -40,7 +40,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-422c7db | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbcount show «2» on the 🐎 button when two pieces are broken |
 | S-b68972b | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too |
-| S-c194c36 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same per-hit stars for big mobs when dizzy |
 | S-5fcf810 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a deep pool (> 1.3 m) on one river for a real swim spot in summer |
 | S-ed05fea | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a tiny legend chip «white edge = moves soon» in the first fight |
 
@@ -84,12 +83,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
 | S-7c0911d | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once |
 | S-7e1a99e | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the tag in the owner's colour from the roster |
+| S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 | S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 | S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
 | S-9f3e97b | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: lines read aloud, no text |
-| S-a69ae8b | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the Fire button could fill like a clock during the reload |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -174,10 +173,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 41 | 155 | 1024 |
+| LEAD | 41 | 156 | 1026 |
 | WORLD | 0 | 14 | 254 |
 | COMBAT | 3 | 14 | 209 |
-| ITEMS | 13 | 33 | 279 |
+| ITEMS | 13 | 32 | 280 |
 | ART | 1 | 9 | 114 |
 | AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 0 | 1 | 45 |

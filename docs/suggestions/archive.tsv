@@ -3532,3 +3532,9 @@ S-f023f1f	S-f023f1f	2026-12-08	COMBAT	coord/HANDOFF.md:2667	a tiny reload pie on
 S-90dc1cf	S-90dc1cf	2026-12-08	COMBAT	coord/HANDOFF.md:2667	release Aim automatically after 20 s idle to save battery
 S-26537b2	S-26537b2	2026-12-08	LIVEOPS	coord/HANDOFF.md:2668	ITEMS: drop the grayscale filter in items-art.ts itself when the lane is back (then the LIVEOPS override can go)
 S-9a1bebf	S-9a1bebf	2026-12-08	LIVEOPS	coord/HANDOFF.md:2668	LEAD + LIVEOPS: check git log of a file just before adding a hook to it — two lanes added the same list rows within an hour
+S-c10e78f	S-c10e78f	2026-12-08	COMBAT	coord/HANDOFF.md:2668	small creatures (wolf, fox) could get one star per hit too, smaller
+S-db14b02	S-db14b02	2026-12-08	COMBAT	coord/HANDOFF.md:2668	the stars could fly from the hit point
+S-83a9e86	S-83a9e86	2026-12-08	COMBAT	coord/HANDOFF.md:2668	a «3 in a row!» line at 3 stars for kids
+S-c10e78f	S-c10e78f	2026-12-08	COMBAT	coord/HANDOFF.md:2670	small creatures (wolf, fox) could get one star per hit too, smaller
+S-db14b02	S-db14b02	2026-12-08	COMBAT	coord/HANDOFF.md:2670	the stars could fly from the hit point
+S-83a9e86	S-83a9e86	2026-12-08	COMBAT	coord/HANDOFF.md:2670	a «3 in a row!» line at 3 stars for kids

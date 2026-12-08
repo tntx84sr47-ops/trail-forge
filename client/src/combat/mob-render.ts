@@ -29,7 +29,8 @@ import { DizzyStars } from './dizzy-stars';
 import { WaitVoices, WAIT_GAIN } from './wait-voice';
 import { Glances } from './glance';
 import { gentle } from '../../../shared/combat/rules.ts';
-import { mobFinishes } from './mob-finish'; // S-c95c690
+import { mobFinishes, BIG_CALM } from './mob-finish'; // S-c95c690
+import { DizzyHits } from './boss-encounter'; // S-c194c36
 import { heavySteps } from './heavy-steps'; // S-5260b51
 import { firstFightAid } from './first-fight-aid'; // S-a9f217c
 import { getLocale } from '../i18n';
@@ -60,6 +61,8 @@ export class MobRender {
   private thudCd = 0; // S-eb13f78
   readonly dizzy = new DizzyClock(); // S-a135b8e
   private dizzyStars: DizzyStars | null = null;
+  /** S-c194c36: hits on a dizzy big creature — a small gold star each, as on a boss (S-a94c516). */
+  private readonly dizzyHits = new DizzyHits();
   private readonly views = new Map<string, CreatureView>();
   private readonly tele: Telegraphs;
   private readonly aid: TeleAid;
@@ -99,6 +102,7 @@ export class MobRender {
     if (ev.type === 'mob' || (ev.type === 'fx' && ev.name === 'hurt')) feelEvent(ev, state); // B1 C4: hit reaction + light shake
     this.shots.handle(ev);
     if (ev.type !== 'mob') return;
+    if (ev.name === 'hit') this.dizzyHits.hit(ev.uid); // S-c194c36
     const pos = { x: ev.x, y: this.heightAt(ev.x, ev.z) + 0.8, z: ev.z };
     const snd = SOUNDS[ev.mob] ?? [];
     if (ev.name === 'telegraph' && ev.shape) {
@@ -183,10 +187,12 @@ export class MobRender {
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
       v.update(combatFeel.frozen(m.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
-      (this.dizzyStars ??= new DizzyStars(this.root)).update(m.uid, v.group, dz); // S-a135b8e
+      this.dizzyHits.setDizzy(m.uid, dz >= 0 && !!BIG_CALM[m.id]); // S-c194c36 big creatures only
+      (this.dizzyStars ??= new DizzyStars(this.root)).update(m.uid, v.group, dz, 1, undefined, this.dizzyHits.spell(m.uid)); // S-a135b8e; S-c194c36 a star per hit
     }
     this.dizzyStars?.keep(alive);
     mobFinishes.keep(alive); // S-c95c690
+    this.dizzyHits.keep(alive); // S-c194c36
     this.dizzy.sweep(alive);
     this.motion.sweep();
     this.motion.tick(dt);
