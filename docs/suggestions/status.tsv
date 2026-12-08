@@ -200,3 +200,5 @@ date	id	status	by	target	note
 2026-12-08	S-7384c65	claimed		Grok	WORLD claude3 world-v2: floating-part hint in Family/Classic (follows W18)
 2026-12-08	S-ee7c519	done	COMBAT		a boss entering a new phase shakes off every shaft in it (flung 0.9 m outward, nose-down, existing thud); unit + e2e s-ee7c-shake-off
 2026-12-08	S-dec47ba	open		Grok	WORLD claude3: companion is off (owner 12-07) and forced away with no way back — a «she is at home» line would mislead; with it on the menu already shows «Позвать Жаклин»
+2026-12-08	S-0d8c999	rejected		WORLD	the village panel opens within 40 m by design (G134, minimap tap) and village trades have no distance check: a map tap would make trading remote (ITEMS economy). The map already shows the villages; walking there opens the panel
+2026-12-08	S-f7f82dc	claimed	claude3	WORLD	W34 claude3 elegant-bell: v1 map labels — You does not cover Camp / a village name
