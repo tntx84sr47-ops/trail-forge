@@ -339,4 +339,8 @@ date	id	status	by	target	note
 2026-12-08	S-679472b	done	claude5-liveops	LIVEOPS	My storage → Family → member: tap a thing → their phone «Папа просит: Дерево», asker gets «Попросили Аня: …» / offline / slow; hub ask relay (hub-notice.ts askBring), works on the CF worker too (same Hub)
 2026-12-08	S-b4f15e6	claimed	claude5-liveops	LIVEOPS	cause: .it-ico.broken filter grayscale(.85) also greys its ::before slash; fix in LIVEOPS broken-worn CSS (dark veil instead of filter), items-art.ts untouched
 2026-12-08	S-6ac8d5e	done	claude3	WORLD	W54 claude3 elegant-bell: 🐴 on the minimap edge (with an arrow) toward the tamed horse beyond the 180 m range
+2026-12-08	S-b65212b	claimed	claude3	WORLD	W55 claude3 elegant-bell: tiny 🐴 badge on the child 🗺️ map button when the tamed horse is far
+2026-12-08	S-8d5ca8e	done	claude3	WORLD	gather ring over the node: grey track + 🔧 while the tool in hand is broken; «Broken» outside Family (client/src/ui/gather-ring-broken.ts, 2 hook lines in hud.ts)
+2026-12-08	S-422c7db	claimed	claude3	LEAD	WORLD claude3 world-v2 (own file horse-broken.ts): count on the 🐎 button when 2+ horse-gear pieces are broken
+2026-12-08	S-b68972b	claimed	claude3	LEAD	WORLD claude3 world-v2 (own file gather-ring-broken.ts): verify the grey ring for a broken pick on rock and sickle on fibre
 2026-12-08	S-b65212b	done	claude3	WORLD	W55 claude3 elegant-bell: tiny 🐴 badge on the child 🗺️ map button when the tamed horse is beyond 180 m
