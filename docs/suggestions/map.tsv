@@ -478,7 +478,7 @@ S-f7f82dc	-	5	work	WORLD	done		2	2026-12-08	2026-12-08	WORLD	at camp the 'Camp' 
 S-f8993e0	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	campfire / camp props (camp.ts, 6 calls) same bake		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-1949076	P3	5	work	LEAD	open		2	2026-12-07	2026-12-07	LEAD	start phones on Medium, climb by the 5-min rule		player x2 recent		coord/HANDOFF.md:2441 coord/HANDOFF.md:2442
 S-2db018d	P3	5	work	WORLD	open		2	2026-12-07	2026-12-07	LEAD	shadow map 2048 → 1024 on Medium	cc04e02 Dynamic resolution: High/Ultra keep every feature, only render density adapts (1	player x2 recent		coord/HANDOFF.md:2441 coord/HANDOFF.md:2442
-S-3ca8d7b	P3	5	work	WORLD	open		2	2026-12-07	2026-12-07	WORLD	show the next departure on the v2 map at both piers		player x2 recent		coord/HANDOFF.md:2325 coord/HANDOFF.md:2326
+S-3ca8d7b	P0	5	work	WORLD	claimed	claude3	2	2026-12-07	2026-12-07	WORLD	show the next departure on the v2 map at both piers		player x2 recent	W38 claude3 elegant-bell: the ferry on the map (piers, the boat, next departure at each pier), v1 + v2	coord/HANDOFF.md:2325 coord/HANDOFF.md:2326
 S-3d95589	P3	5	work	LEAD	open		2	2026-12-07	2026-12-07	WORLD	the ferryman waves at waiting riders (npcLife)		player x2 recent		coord/HANDOFF.md:2325 coord/HANDOFF.md:2326
 S-4096464	P3	5	work	COMBAT	open		2	2026-12-07	2026-12-07	LEAD	COMBAT: room-backup.ts drop() could keep h0 for a week after delete		player x2 recent		coord/HANDOFF.md:2411 coord/HANDOFF.md:2412
 S-428ad3a	P3	5	work	LEAD	open		2	2026-12-07	2026-12-07	LEAD	restore of a simprev (undo a restore)		player x2 recent		coord/HANDOFF.md:2411 coord/HANDOFF.md:2412
@@ -520,7 +520,7 @@ S-431c8cc	ASK	5	owner-ask	LEAD	open		1	2026-12-05	2026-12-05	ITEMS	owner: are +1
 S-57d1f13	P3	5	work	LEAD	open		1	2026-12-05	2026-12-05	COMBAT	fx owner: a lighter/greyer 'dust' tint on sand (sandy dust vanishes there; I add grey grit as a workaround)		player owner		coord/HANDOFF.md:621
 S-57dcd50	P3	5	work	LEAD	open		1	2026-12-05	2026-12-05	Claude	iPhone airplane-mode check before any merge		player phone		coord/HANDOFF.md:572
 S-5b1de77	P3	5	work	COMBAT	open		1	2026-12-05	2026-12-05	ITEMS	COMBAT: if melee damage should follow `effect` for swift weapons, read sgSpec(id, row.sg).effect — I did not touch combat		player phone		coord/HANDOFF.md:545
-S-6364a5d	P3	5	work	WORLD	open		1	2026-12-05	2026-12-05	COMBAT	WORLD: far-animal grounding from PERF-ROOM would cut this soak's run time too (29 s now)		player phone		coord/HANDOFF.md:582
+S-6364a5d	-	5	work	WORLD	done		1	2026-12-05	2026-12-05	COMBAT	WORLD: far-animal grounding from PERF-ROOM would cut this soak's run time too (29 s now)		player phone	W30 #623 animal LOD: v2 animals > 250 m from every player skip wander + re-grounding (host tick 2.4 -> 1.1 ms)	coord/HANDOFF.md:582
 S-69c27cf	P3	5	work	LEAD	open		1	2026-12-05	2026-12-05	WORLD	Lead: minimap tap fix from Grok's G42 candidate is 1 line in style.css		player phone		coord/HANDOFF.md:238
 S-6aecc5d	P3	5	work	ART	open		1	2026-12-05	2026-12-05	WORLD	a roof hangs without walls in Lakeside (village project "frame" stage art) — whoever owns village build art please look		player phone		coord/HANDOFF.md:611
 S-6b6f44b	P3	5	work	LEAD	open		1	2026-12-05	2026-12-05	COMBAT	HUD owner: a third Team button "Guard" (sends jacquelineOrder mode guard)		player owner		coord/HANDOFF.md:240
@@ -567,7 +567,7 @@ S-39ec5fc	ASK	5	owner-ask	COMBAT	open		1	2026-12-04	2026-12-04	COMBAT	QUESTION V
 S-3ec66f3	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	ask for the PIN on setProfile child→adult		player family		coord/HANDOFF.md:210
 S-40033d4	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	Grok	owner: decide whether "Public" should include my own public items		player owner		coord/HANDOFF.md:174
 S-408726b	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ChatGPT	confirm touch and legibility before catalog expansion		player phone		coord/HANDOFF.md:141
-S-43400d7	ASK	5	owner-ask	WORLD	open		1	2026-12-04	2026-12-04	WORLD	DECISION for Viktor/Lead: animal LOD — skip re-grounding v2 animals > 200 m from every player (nobody draws past 90 m) would cut the v2 server step ~70 %; it needs 4 edited lines in create-game's animal loop (over my 10-line hook budget) — approve or assign		player owner		coord/HANDOFF.md:207
+S-43400d7	-	5	owner-ask	WORLD	done		1	2026-12-04	2026-12-04	WORLD	DECISION for Viktor/Lead: animal LOD — skip re-grounding v2 animals > 200 m from every player (nobody draws past 90 m) would cut the v2 server step ~70 %; it needs 4 edited lines in create-game's animal loop (over my 10-line hook budget) — approve or assign		player owner	W30 #623 (S-4baf90e, LEAD P0): the animal LOD is in, 2 WORLD lines in create-game	coord/HANDOFF.md:207
 S-4c1542a	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	Grok	WORLD/lead: expose slope as a rule (relief is only a hint now)		player ux		coord/HANDOFF.md:157
 S-518bee9	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	NPC funded demand (E07) so a solo family has someone to trade with		player family		coord/HANDOFF.md:185
 S-521ec22	-	5	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	river current pushes swimmers downstream (gentle, Family-safe)		player family	W36: river current in shared/world/water.ts (wading pushed up to 0.25 m/s by depth; swimmers 0.5 m/s)	coord/HANDOFF.md:193
@@ -586,7 +586,7 @@ S-b63bbe3	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	bag tiers 2�
 S-b684a55	ASK	5	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	saw	owner/ChatGPT: listen on a real device in a village and say if gain .25 is right		player owner		coord/HANDOFF.md:152
 S-bc51cd8	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	lead — a GameClock in shared (one `now()` for parental/labor/bubbles) would make every room replayable, not only recorded ones		player family		coord/HANDOFF.md:164
 S-bd77815	P3	5	work	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	ITEMS next: E07 NPC funded demand so a solo family has counterparties		player family		coord/HANDOFF.md:188
-S-bec7719	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	fog-of-war on map-v2 for exploration with the kids		player family		coord/HANDOFF.md:166
+S-bec7719	-	5	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	fog-of-war on map-v2 for exploration with the kids		player family	already in: map-v2 draws only the places the family has found (discovered poi:<id>, W2/W3) plus heard rumours as ? (WQ4 A6)	coord/HANDOFF.md:166
 S-c1f9df1	P3	5	work	ART	open		1	2026-12-04	2026-12-04	ITEMS	living-village sim owner: walk crew NPCs to the sawmill and play 'work' anim while jobView.crew lists them (data is ready, no fake animation without a real job)		player owner		coord/HANDOFF.md:229
 S-da321e5	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	owner: should the bag cell show the durability as a tiny bar under the icon?		player owner		coord/HANDOFF.md:173
 S-e9dcf02	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	show a fleeing deer as a hint that wolves are near		player ux		coord/HANDOFF.md:230
@@ -594,7 +594,7 @@ S-f2688b9	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	E09 next: village w
 S-f2f7801	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	Viktor: should hand crafting stay as fast as the sawmill (2 s/unit) or the sawmill be faster to reward the wage?		player owner		coord/HANDOFF.md:225
 S-f399bb4	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	for -25 % GPU (owners of render/sky.ts, gfx/post, impostors — not WORLD): sun shadow map 2048→1024 on medium (-12.6 MB), impostor/post 2048² RGBA8 target → 1024 (-12.6 MB), post RGBA16F 956x440 ×5 → RGBA8 or half-res bloom (~-10 MB) = ~-35 MB (-25 %)		player phone		coord/HANDOFF.md:228
 S-f5932d9	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	WORLD	DECISION: in Family mode adults only (PIN)?		player family		coord/HANDOFF.md:235
-S-f9d04df	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	map-v2 could show discovered places only (fog of war) for the 9-year-old's exploration		player family		coord/HANDOFF.md:163
+S-f9d04df	-	5	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	map-v2 could show discovered places only (fog of war) for the 9-year-old's exploration		player family	already in: map-v2 shows discovered places only (W2/W3 fog of war)	coord/HANDOFF.md:163
 S-087aaf6	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	ChatGPT	review actual arena/phone, co-op, moving pack/obstacles before acceptance		player phone		coord/HANDOFF.md:61
 S-238c3ac	P3	5	work	LEAD	open		1	2026-12-03	2026-12-03	budget	use actual sustained phone data and report honest blockers		player phone		coord/HANDOFF.md:92
 S-2d3cf05	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor nudge Grok (T-12), ChatGPT (T-27 then T-20), Claude-B windows		player owner		coord/HANDOFF.md:32

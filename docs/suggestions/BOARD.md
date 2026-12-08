@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **2969** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2500** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2362 · claimed 5 · done 96 · rejected 8 · dup 1
+- next (P0) 4 · open 2357 · claimed 6 · done 100 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 09:58 | WORLD W36 (S-521ec22): a gentle river current in world v2 (#658) |
+| WORLD | 2026-12-08 10:18 | WORLD W37: felled logs ride the river current (#665) |
 | COMBAT | 2026-12-08 10:06 | COMBAT S-4c02f7f: Family calm table, child L1 vs adult L60 (#663) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 08:36 | LIVEOPS S-2388d1c: K2 desync probe on test hubs + client shadow replica (#638) |
@@ -44,6 +44,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8b2a252 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | show the child her calm time vs her last try on the finish card |
 | S-13a1ddc | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | count the hits landed while dizzy for the end-of-fight card |
 | S-5ca9817 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | a thin arc on the boss name card |
+| S-3ca8d7b | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-07 | show the next departure on the v2 map at both piers |
 | S-317cbf1 | P0 | 5 | COMBAT | claimed | 1 | 2026-12-04 | Murk Guardian solo Hardcore is very hard without its two lights — a hint in its intro line |
 
 ## P1 by lane
@@ -132,7 +133,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
 
-## Waiting for the owner (Viktor) — top 40 of 91
+## Waiting for the owner (Viktor) — top 40 of 90
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -181,7 +182,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 35 | 135 | 952 |
-| WORLD | 4 | 24 | 239 |
+| WORLD | 4 | 24 | 235 |
 | COMBAT | 2 | 14 | 203 |
 | ITEMS | 14 | 38 | 255 |
 | ART | 2 | 10 | 107 |
