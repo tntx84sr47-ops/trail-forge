@@ -2,6 +2,13 @@
 
 Owner ask (Viktor): "for professions and shops build a system like the game The Guild — that niche is opened up very well there. Look at how they did professions, crafting, economy, and make your own proposals." This is a **proposal for owner review, not code**. Nothing here changes the save or any rule; every stage is its own PR.
 
+## 0. Owner decisions (Viktor, 2026-12-08) — these replace the open questions below
+
+1. **Children may own a stall** (the parent's cap from S-fe1c8bb still applies).
+2. **Shop tier = the shop's own upgrade level**, and each upgrade also needs the owner's profession level (rank). Not village size.
+3. **Anyone learns everything**: no calling choice. The four callings in 4.1 become a descriptive grouping only; the visible part is the rank title (G-1, done).
+4. **No rent.** Players build their own shops (a real building: same building rules and materials as NPC shops), so there is no fee to the village treasury; the money sinks are the build materials and upgrades.
+
 ## 1. What The Guild does (sources and honesty)
 
 Public pages I could read through search snippets only (the fetch tool could not reach those hosts), plus general knowledge of The Guild 2. Fan-wiki details may differ between Guild 2 and Renaissance. Not verified: the full list of titles/ranks.
@@ -48,7 +55,7 @@ Apprentice (0–1) → Journeyman (2) → Master (4) → Grandmaster (5). Each s
 ### 4.3 Player shops (the missing core)
 - **Stall → Shop → Emporium** (like Bake Shop → Bakery → Pastry Shop). A shop is a real building with a real container as the shelf; items are listed at the owner's price, bounded to a band around the base value (anti-grief, no 1-coin / 9999-coin games).
 - NPCs and other players buy; **offline the shop keeps selling** (same pure-arithmetic catch-up as production jobs), coins go to a **till box**, claimed in person (nothing teleports).
-- **Fee**: rent into the village treasury (closed economy, also a money sink).
+- **No rent** (owner 2026-12-08): the shop is built by the player like any building; materials and upgrades are the sink.
 - **Upgrades** raise shelf slots and footfall ("appeal"); no debt, an upgrade is paid up front.
 - Family: a child's lemonade stall, capped by the parent (links S-fe1c8bb) and never shown to strangers outside the family world.
 
@@ -75,9 +82,9 @@ Shop name, sign and colours are the **family brand**; the shop and its title pas
 
 | # | Stage | Lane | Needs |
 |---|---|---|---|
-| G-1 | Career ladder: titles + unlock display (ranks already exist), RU/EN | ITEMS + LEAD UI | no save change |
+| G-1 | Career ladder: titles on the Skills window (ranks already exist), RU/EN — **DONE** (`shared/guild-titles.ts`) | LEAD | no save change |
 | G-2 | Chain viewer on item and recipe cards | ITEMS read model + LEAD UI | none |
-| G-3 | **Player stall** (1 slot, bounded price, till box, offline sales, rent) | ITEMS core + LEAD UI | owner OK on rules; save migration |
+| G-3 | **Player stall** (built by the player, 1 slot, bounded price, till box, offline sales, no rent; children may own one) | ITEMS core + LEAD UI | owner OK on rules; save migration |
 | G-4 | Village needs board + per-village prices | ITEMS + WORLD | E07 hooks |
 | G-5 | Shop tiers and upgrades; hired shelf worker | ITEMS | G-3 |
 | G-6 | Reputation and council seat | ITEMS + story | G-4 |
@@ -85,7 +92,9 @@ Shop name, sign and colours are the **family brand**; the shop and its title pas
 | G-8 | Cart cargo and route weather; Hardcore bandits | WORLD + COMBAT | v2 roads |
 | G-9 | Family brand and Ledger screen | LEAD | G-3 |
 
-## 6. Open owner questions
+## 6. Owner questions (answered, see section 0)
+
+Kept for the record:
 1. May children own a stall at all (capped by the parent), or only the parent's shop?
 2. Is a shop tier gated by village size (the Guild rule) or only by the owner's rank?
 3. Do we want a visible **calling choice**, or keep I8's "anyone learns everything" and show only titles?

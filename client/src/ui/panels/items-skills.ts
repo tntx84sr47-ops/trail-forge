@@ -5,6 +5,7 @@
  */
 import type { GameState } from '@shared/types.ts';
 import { PROFESSIONS, PROF_GATHER, profProgress, type Profession } from '@shared/professions.ts';
+import { headlineTitle, rankTitle } from '@shared/guild-titles.ts';
 import { SKILL_MAX_RANK, ranksOf, skillPointsFree } from '@shared/skills.ts';
 import { t } from '../../i18n';
 import { esc } from '../gicon';
@@ -19,6 +20,8 @@ const CSS = `
 .prof-card { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
 .prof-card .pi { grid-row: span 3; font-size: 22px; }
 .prof-card b { font-size: 13px; }
+.prof-ttl { color: #e8bd68; font-weight: 700; }
+.prof-box > .prof-head { opacity: 1; color: #e8bd68; }
 .prof-card small { font-size: 11px; opacity: .8; }
 .prof-bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
 .prof-bar i { display: block; height: 100%; background: #e8bd68; }
@@ -50,7 +53,9 @@ export function professionsHtml(st: GameState): string {
     const pr = profProgress(st, p);
     const pct = pr.next === null ? 100 : Math.round(((pr.xp - pr.from) / (pr.next - pr.from)) * 100);
     const lvl = pr.next === null ? t('skills.max') : `${pr.xp}/${pr.next}`;
-    return `<div class="prof-card" data-prof="${p}" data-rank="${pr.rank}"><span class="pi">${ICON[p]}</span><b>${esc(t('prof.' + p))} · ${esc(t('prof.rank'))} ${pr.rank}/5</b><div class="prof-bar"><i style="width:${pct}%"></i></div><small>${esc(lvl)} · ${esc(effect(p, pr.rank))}</small></div>`;
+    return `<div class="prof-card" data-prof="${p}" data-rank="${pr.rank}"><span class="pi">${ICON[p]}</span><b>${esc(t('prof.' + p))} · ${esc(t('prof.rank'))} ${pr.rank}/5</b><div class="prof-bar"><i style="width:${pct}%"></i></div><small><span class="prof-ttl" data-title="${rankTitle(pr.rank)}">${esc(t('prof.title.' + rankTitle(pr.rank)))}</span> · ${esc(lvl)} · ${esc(effect(p, pr.rank))}</small></div>`;
   }).join('');
-  return `${marksmanCardHtml(st)}<div class="prof-box" data-items-profs><h4>${esc(t('prof.title'))}</h4><small>${esc(t('prof.note'))}</small><div class="prof-list">${cards}</div></div>`;
+  const hl = headlineTitle(st);
+  const head = hl ? `<small class="prof-head" data-headline="${hl.title}"><b>${esc(t('prof.headline'))}:</b> ${esc(t('prof.title.' + hl.title))} · ${esc(t('prof.' + hl.prof))}</small>` : '';
+  return `${marksmanCardHtml(st)}<div class="prof-box" data-items-profs><h4>${esc(t('prof.title'))}</h4>${head}<small>${esc(t('prof.note'))}</small><div class="prof-list">${cards}</div></div>`;
 }
