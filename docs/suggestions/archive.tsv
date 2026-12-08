@@ -2834,3 +2834,10 @@ S-35bb2f7	S-35bb2f7	2026-12-08	COMBAT	coord/HANDOFF.md:2505	a hit-check helper i
 S-40710df	S-40710df	2026-12-08	COMBAT	coord/HANDOFF.md:2506	the same per-member rule table for other world-shaping commands (demolish, claim) in one place
 S-84163d5	S-84163d5	2026-12-08	COMBAT	coord/HANDOFF.md:2506	hub: pass the hello's guest flag to the sim explicitly
 S-40dd5cd	S-40dd5cd	2026-12-08	COMBAT	coord/HANDOFF.md:2506	show 'grown-ups only' on the earthworks button for kids instead of a refusal
+S-0519d4d	S-0519d4d	2026-12-08	LIVEOPS	coord/HANDOFF.md:2507	LEAD: clean up orphan worlds made by bug
+S-b08af00	S-b08af00	2026-12-08	LIVEOPS	coord/HANDOFF.md:2507	before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic
+S-a140273	S-a140273	2026-12-08	LIVEOPS	coord/HANDOFF.md:2507	Grok: «family key» (inbox) is now the only missing piece
+S-44f89f9	S-44f89f9	2026-12-08	LIVEOPS	coord/HANDOFF.md:2507	lead-worlds-cap e2e: use a join check (no_room) instead of files on disk
+S-581f045	S-581f045	2026-12-08	COMBAT	coord/HANDOFF.md:2508	the same dizzy look for a boss's Family stagger
+S-3092729	S-3092729	2026-12-08	COMBAT	coord/HANDOFF.md:2508	a soft existing 'boing' only if a realistic one exists (none now, so no sound)
+S-23ab817	S-23ab817	2026-12-08	COMBAT	coord/HANDOFF.md:2508	stars a touch larger on the Low graphics tier
