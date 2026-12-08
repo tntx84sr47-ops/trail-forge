@@ -119,14 +119,91 @@ function roleFromProfession(p: VillageProfession): NpcState['role'] {
   return 'migrant';
 }
 
+/** The drawn lake: a disc of `radius` around the lake centre at `level` (terrain.ts HeightContext). */
+export interface SeedWater {
+  level: number;
+  radius: number;
+}
+
+/** Ring the seed buildings stand on: centre + up to 8.8 m (see seedVillages), plus a step of margin. */
+const SEED_RING = [0, 4, 6.4, 8.8, 11] as const;
+
+/**
+ * WORLD W21 (P0 S-0bb4166): in v1 the Lakeside blueprint sits 75 m from the lake centre, inside the 92 m water disc;
+ * on ~13 % of seeds that ground is below the water plane and the whole village stood up to 4.6 m under the lake.
+ * A NEW v1 world moves such a centre straight away from the lake, 2 m at a time, until the centre and the ring its
+ * seed buildings stand on are dry (0.4 m above the water). Deterministic, no rng draw (NPC rolls stay the same).
+ * Saved worlds keep their villages: positions come from the save (save v2+), this only runs when a world is seeded.
+ */
+export function dryVillageCentre(
+  cx: number,
+  cz: number,
+  lake: { x: number; z: number },
+  heightAt: (x: number, z: number) => number,
+  water: SeedWater,
+  spots: ReadonlyArray<{ dx: number; dz: number }> = [{ dx: 0, dz: 0 }],
+): { x: number; z: number } {
+  // the new place must be dry with a margin (0.4 m above the plane, the ring + 2 m) so a barely dry shore is not picked
+  const wet = (x: number, z: number, margin: number, ring: readonly number[]) =>
+    ring.some((r) =>
+      [0, 1, 2, 3, 4, 5, 6, 7].some((k) => {
+        if (r === 0 && k > 0) return false;
+        const px = x + Math.cos((k * Math.PI) / 4) * r;
+        const pz = z + Math.sin((k * Math.PI) / 4) * r;
+        // the destination is above the water plane everywhere, not only inside the drawn disc (outside it a low dip
+        // would sit below the lake right next to it)
+        return margin > 0 ? heightAt(px, pz) < water.level + margin : Math.hypot(px - lake.x, pz - lake.z) < water.radius && heightAt(px, pz) < water.level;
+      }),
+    );
+  const under = spots.some((p) => {
+    const x = cx + p.dx;
+    const z = cz + p.dz;
+    return Math.hypot(x - lake.x, z - lake.z) < water.radius && heightAt(x, z) < water.level;
+  });
+  if (!under) return { x: cx, z: cz };
+  // candidates round the lake (±90° from the blueprint's bearing) and further out; the closest dry one wins, so the
+  // village stays a lakeside village and moves as little as the land allows
+  const d0 = Math.hypot(cx - lake.x, cz - lake.z) || 1;
+  const a0 = Math.atan2(cz - lake.z, cx - lake.x);
+  let best: { x: number; z: number; cost: number } | null = null;
+  for (let deg = -90; deg <= 90; deg += 6) {
+    const a = a0 + (deg * Math.PI) / 180;
+    for (let d = d0; d <= d0 + 100; d += 2) {
+      const x = lake.x + Math.cos(a) * d;
+      const z = lake.z + Math.sin(a) * d;
+      const cost = Math.hypot(x - cx, z - cz);
+      if (best && cost >= best.cost) break; // further out only costs more on this bearing
+      if (!wet(x, z, 0.4, SEED_RING)) {
+        best = { x, z, cost };
+        break;
+      }
+    }
+  }
+  if (best) return { x: best.x, z: best.z };
+  return { x: cx, z: cz };
+}
+
+/** Where seedVillages puts the i-th of n seed buildings, relative to the centre. */
+function seedSpot(i: number, n: number): { dx: number; dz: number; ang: number } {
+  const ang = (i / Math.max(1, n)) * Math.PI * 2;
+  const r = 4 + (i % 3) * 2.4;
+  return { dx: Math.cos(ang) * r, dz: Math.sin(ang) * r, ang };
+}
+
 export function seedVillages(
   camp: { x: number; z: number },
   lake: { x: number; z: number },
   heightAt: (x: number, z: number) => number,
   rng: Rng,
   worldV: 1 | 2 = 1,
+  water?: SeedWater,
 ): { villages: VillageState[]; npcs: NpcState[] } {
-  const bps = villageBlueprints(camp, lake, worldV);
+  const bps = villageBlueprints(camp, lake, worldV).map((bp) => {
+    if (worldV !== 1 || !water) return bp; // v2 levels a plateau under each village
+    const spots = [{ dx: 0, dz: 0 }, ...bp.seedBuildings.map((_, i) => seedSpot(i, bp.seedBuildings.length))];
+    const c = dryVillageCentre(bp.cx, bp.cz, lake, heightAt, water, spots);
+    return c.x === bp.cx && c.z === bp.cz ? bp : { ...bp, cx: c.x, cz: c.z };
+  });
   const villages: VillageState[] = [];
   const npcs: NpcState[] = [];
   let npcSeq = 0;
