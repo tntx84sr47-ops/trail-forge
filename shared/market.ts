@@ -174,6 +174,7 @@ export function ensureMarket(state: GameState): MarketState {
     ...((m as { needs?: unknown }).needs ? { needs: (m as { needs?: unknown }).needs } : {}), // ==== LEAD ==== G-4 village wish progress
     ...((m as { capital?: unknown }).capital ? { capital: (m as { capital?: unknown }).capital } : {}), // ==== LEAD ==== starting capital granted once
     ...((m as { goal?: unknown }).goal ? { goal: (m as { goal?: unknown }).goal } : {}), // ==== LEAD ==== S-7480564 family goal survives a rebuild
+    ...((m as { brand?: unknown }).brand ? { brand: (m as { brand?: unknown }).brand } : {}), // ==== LEAD ==== G-9b family brand survives a rebuild
   };
   (state as { market: MarketState }).market = out;
   return out;

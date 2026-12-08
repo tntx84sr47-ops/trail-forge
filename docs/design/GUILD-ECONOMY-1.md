@@ -90,7 +90,7 @@ Shop name, sign and colours are the **family brand**; the shop and its title pas
 | G-6 | Reputation and council seat — **DONE (LEAD)** `shared/standing.ts`: 5 standings from the relation, wish pay +10 / +20 %, a 4th wish at Trusted, the council seat chooses a wish at Elder's friend | LEAD | G-4 |
 | G-7 | Mentor mode (parent and child bench) | LEAD + ITEMS | none |
 | G-8 | Cart cargo and route weather; Hardcore bandits | WORLD + COMBAT | v2 roads |
-| G-9 | Family brand and Ledger screen | LEAD | G-3 |
+| G-9 | Family brand and Ledger screen — **Ledger G-9a DONE**; **brand G-9b DONE** (`shared/shop-brand.ts`: one family name + one of 8 colours, set by any member who owns a shop, shown on every family shop and in the Ledger; the family section adds up all members' shops; cosmetic, no price or coin effect) | LEAD | G-3 |
 
 ## 6. Owner questions (answered, see section 0)
 
