@@ -226,3 +226,6 @@ export class DizzyHits {
     for (const uid of this.dizzy) if (!alive.has(uid)) this.dizzy.delete(uid);
   }
 }
+
+/** S-5ca9817: how far a boss is calmed, 0..1 (1 − bar / barMax), for the ring on its top-line card. */
+export const calmShare = (b: { bar: number; barMax: number }): number => (b.barMax > 0 ? Math.min(1, Math.max(0, 1 - b.bar / b.barMax)) : 0);
