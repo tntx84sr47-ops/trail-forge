@@ -84,3 +84,9 @@ date	id	status	by	target	note
 2026-12-08	S-3fd4737	claimed		COMBAT	claude5: plan sent to LEAD (coord/proposals/COMBAT-SQUIRE.md), waiting
 2026-12-08	S-2007729	done	COMBAT		already shipped as C-B1j dodge praise (client/src/combat/dodge-praise.ts, tests/c-b1j-dodge.test.ts): Family / Classic «Увернулся!» / "Dodged!" on mob:dodged
 2026-12-08	S-3eb4dd5	done	COMBAT		first amber reticle explains itself once per device (client/src/combat/aim-calm.ts AmberHint)
+2026-12-08	S-b7e4cd5	done	LIVEOPS		#546 a2825bd: RoomWatch read-only invariants every 5 min, backups paused when a room gets worse
+2026-12-08	S-225f37e	done	LIVEOPS		#556 b4e4b6e: hub refuses a 6th hosted world (world_cap), nothing deleted; hello resume:false fix
+2026-12-08	S-06d3063	claimed	LIVEOPS		claude5 session 2: hub vitals in /health (pump ms, slowest room ms, slow-room log)
+2026-12-08	S-d5d2fa3	claimed	LIVEOPS		with S-06d3063
+2026-12-08	S-d9e4140	claimed	LIVEOPS		with S-06d3063
+2026-12-08	S-893717a	claimed	LIVEOPS		with S-06d3063 (rosterRestored in /health)
