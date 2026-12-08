@@ -188,6 +188,7 @@ export class Hub {
     this.sims.get(code)?.dispose(); // ==== COMBAT ==== C-A4 frees the room's physics worlds
     this.sims.delete(code);
     this.watch.forget(code); // ==== LIVEOPS ==== S-b7e4cd5
+    this.vitals.forget(code); // ==== LIVEOPS ==== S-159782a
     this.dirty.delete(code);
     await this.store.del?.('sim:' + code);
     await this.backups.drop(code); // COMBAT: backups go with the room
@@ -617,7 +618,7 @@ export class Hub {
     for (const code of [...this.dirty]) {
       this.dirty.delete(code);
       const sim = this.sims.get(code);
-      if (sim) await this.store.put('sim:' + code, sim.save());
+      if (sim) await this.store.put('sim:' + code, this.vitals.snap(code, sim.save())); // ==== LIVEOPS ==== S-159782a snapshot size (value unchanged)
       if (sim) this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family'); // ==== LIVEOPS ==== S-b7e4cd5 read-only check, never throws
       if (sim && this.watch.allowBackup(code)) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts); LIVEOPS: paused while the world is worse than at load
       if (sim) await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)
