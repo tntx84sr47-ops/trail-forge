@@ -634,6 +634,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // G133: COMBAT dungeon doors (8) — purple arch marks so the family can find a run
     ctx.font = `600 ${Math.round(side / 52)}px system-ui`;
     const doorBoxes: MapBox[] = []; // W52
+    const doorLabels: string[] = []; // W58
     for (const d of doors) {
       const x = X(d.x);
       const z = Z(d.z);
@@ -649,9 +650,15 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       const nm = DUNGEON_NAME[d.id];
       ctx.fillStyle = '#3d2860';
-      ctx.fillText(nm ? L(nm[0], nm[1]) : d.id, x, z + 14);
-      doorBoxes.push(textBox(ctx, nm ? L(nm[0], nm[1]) : d.id, x, z + 14)); // W52
+      // W58 (S-ebd4170): the name keeps off the village / camp / pool names and the doors already named (W34 placeLabel)
+      const label = nm ? L(nm[0], nm[1]) : d.id;
+      const lb = textBox(ctx, label, 0, 0);
+      const at = placeLabel(x, z, lb.x1 - lb.x0, lb.y1 - lb.y0, [...v2Boxes, ...doorBoxes], 14);
+      ctx.fillText(label, at.x, at.y);
+      doorBoxes.push({ x0: x - 6, y0: z - 6, x1: x + 6, y1: z + 6 }, textBox(ctx, label, at.x, at.y)); // W52 + W58: the arch too
+      doorLabels.push(`${d.id}:${Math.round(at.x - x)},${Math.round(at.y - z)}`);
     }
+    canvas.dataset.doorLabels = doorLabels.join(';'); // W58 QA
     canvas.dataset.doors = String(doors.length);
     canvas.dataset.doorIds = doors.map((d) => d.id).join(',');
 
