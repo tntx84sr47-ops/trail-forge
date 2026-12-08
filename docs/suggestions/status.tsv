@@ -241,3 +241,7 @@ date	id	status	by	target	note
 2026-12-08	S-5260b51	claimed		COMBAT	claude5 batch 7
 2026-12-08	S-37225f5	claimed		COMBAT	claude5 batch 7
 2026-12-08	S-3f80030	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-f07b50e	claimed		ITEMS	WORLD claude3 world-v2: g141 + g143 red on main
+2026-12-08	S-59456e1	claimed		ITEMS	WORLD claude3 world-v2: items-ie5-crossbow + items-ri1-bow red on main
+2026-12-08	S-acce25c	done		ITEMS	done by #615 (spec funds destination villages)
+2026-12-08	S-142c33f	dup		ITEMS	dup of S-da47df0 (done by ITEMS I-D2 chain-hint compass guide)
