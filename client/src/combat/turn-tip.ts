@@ -1,7 +1,7 @@
 /**
  * C-B1h — a one-line Family tip the first time a pack takes turns on the player (C-B1c): while one creature winds up
  * and another waits (`wt`), the banner says e.g. "Волки нападают по очереди — отойди, пока один замахивается".
- * Family / Classic only (gentle rules), RU / EN, at most MAX_TIPS times a session and never twice within GAP_SEC.
+ * Family / Classic only (gentle rules), RU / EN, at most MAX_TIPS times per device (kept across sessions) and never twice within GAP_SEC.
  * Pure (no DOM): boss-render passes the banner's `say` and whether a more important line holds the banner.
  */
 const LINES: Record<string, [string, string]> = {
@@ -18,6 +18,16 @@ const LINES: Record<string, [string, string]> = {
   artel_scout: ['Разведчики бьют по очереди — отойди, пока один замахивается', 'Scouts take turns — step back while one winds up'],
 };
 export const MAX_TIPS = 2;
+/** LEAD S-6b27e80: how many times the tip was shown on this device — kept, so a re-open never repeats a learned tip. */
+export const TIP_KEY = 'tf.tip.turn.n';
+type TipStore = Pick<Storage, 'getItem' | 'setItem'>;
+const deviceStore = (): TipStore | null => {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null; // private mode / blocked storage: the cap then holds per session only
+  }
+};
 export const GAP_SEC = 120;
 /** Seconds the take-turns scene must hold before the tip (so a passing overlap never triggers it). */
 export const HOLD_SEC = 1.5;
@@ -54,6 +64,18 @@ export class TurnTip {
   private since = Infinity;
   private hold = 0;
 
+  private readonly store: TipStore | null;
+
+  constructor(store: TipStore | null = deviceStore()) {
+    this.store = store;
+    try {
+      const n = Number(this.store?.getItem(TIP_KEY));
+      if (Number.isFinite(n) && n > 0) this.shown = Math.min(MAX_TIPS, Math.floor(n));
+    } catch {
+      /* unreadable: start from 0 */
+    }
+  }
+
   /** One frame. `say` shows a banner line; `blocked` = a more important line holds the banner now. */
   tick(mobs: readonly TipMob[], me: string, gentle: boolean, ru: boolean, dt: number, say: (text: string, sec: number) => void, blocked: boolean): void {
     this.since += dt;
@@ -64,6 +86,11 @@ export class TurnTip {
     if (!text) return;
     say(text, TIP_SEC);
     this.shown++;
+    try {
+      this.store?.setItem(TIP_KEY, String(this.shown));
+    } catch {
+      /* ignore */
+    }
     this.since = 0;
     this.hold = 0;
     turnTipStats.shown++;
