@@ -29,3 +29,14 @@ describe('WORLD S-020bc54 mount-bar alert for broken horse gear', () => {
     expect(horseAlertCss()).toContain('prefers-reduced-motion');
   });
 });
+
+describe('WORLD S-422c7db count of broken horse-gear pieces', () => {
+  it('no badge for 0 or 1, the number for 2+', async () => {
+    const { gearCountBadge, horseAlertCss } = await import('../client/src/ui/horse-broken');
+    expect(gearCountBadge(0)).toBe('');
+    expect(gearCountBadge(1)).toBe('');
+    expect(gearCountBadge(2)).toBe('2');
+    expect(gearCountBadge(8)).toBe('8');
+    expect(horseAlertCss()).toContain('attr(data-gear-count)');
+  });
+});

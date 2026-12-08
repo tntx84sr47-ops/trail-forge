@@ -74,7 +74,15 @@ export function horseAlertCss(): string {
 ${on} { border-color: #e0453a !important; color: #fff; background: rgba(150, 40, 32, .6); animation: tf-horse-gear-pulse 1.1s ease-in-out infinite; }
 @keyframes tf-horse-gear-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 69, 58, 0); } 50% { box-shadow: 0 0 0 4px rgba(224, 69, 58, .55); } }
 @media (prefers-reduced-motion: reduce) { ${on} { animation: none; } }
+.tf-horse-aa button[data-gear-count] { position: relative; }
+.tf-horse-aa button[data-gear-count]::after { content: attr(data-gear-count); position: absolute; top: -6px; right: -6px; min-width: 16px; height: 16px;
+  padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: #e0453a; color: #fff; font: 700 10px/16px Outfit, sans-serif; text-align: center; pointer-events: none; }
 `;
+}
+
+/** S-422c7db: the badge text for n broken pieces — nothing for 0 or 1 (the red frame already says one), «2»…«8» otherwise. */
+export function gearCountBadge(n: number): string {
+  return n >= 2 ? String(Math.min(n, 8)) : '';
 }
 
 const seenByHorse = new Map<string, Set<string>>();
@@ -93,7 +101,12 @@ export function markHorseGearAlert(bar: HTMLElement, horseId: string, worn: Para
   }
   let seen = seenByHorse.get(horseId);
   if (!seen) seenByHorse.set(horseId, (seen = new Set()));
-  const on = gearAlert(seen, brokenGearKeys(worn), stableOpen);
+  const keys = brokenGearKeys(worn);
+  const on = gearAlert(seen, keys, stableOpen);
+  // S-422c7db: «2» on the 🐎 button when two or more pieces are broken (stays after the Stable was opened: it is a count, not a call)
+  const st = bar.querySelector<HTMLElement>('[data-ha="stable"]');
+  const n = gearCountBadge(keys.length);
+  if (st && (st.getAttribute('data-gear-count') ?? '') !== n) { if (n) st.setAttribute('data-gear-count', n); else st.removeAttribute('data-gear-count'); }
   for (const sel of ['[data-ha="toggle"]', '[data-ha="stable"]']) {
     const b = bar.querySelector<HTMLElement>(sel);
     if (!b || b.hasAttribute('data-gear-broken') === on) continue;
