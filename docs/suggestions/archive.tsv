@@ -2937,3 +2937,5 @@ S-1c8c657	S-1c8c657	2026-12-08	COMBAT	coord/HANDOFF.md:2553	the dot could sit on
 S-7998b2d	S-7998b2d	2026-12-08	COMBAT	coord/HANDOFF.md:2553	bow in Family gets the same
 S-1f24c6b	S-1f24c6b	2026-12-08	WORLD	coord/HANDOFF.md:2554	the v2 map could use placeLabel for 'You' near POI names
 S-5bda653	S-5bda653	2026-12-08	WORLD	coord/HANDOFF.md:2554	the quest 'Goal' tag could use it too (it overlaps Lakeside at times)
+S-109911f	S-109911f	2026-12-08	WORLD	coord/HANDOFF.md:2555	the strip colour reads yellow on bright grass in v2 — a darker outline would keep it orange
+S-96b2d18	S-96b2d18	2026-12-08	WORLD	coord/HANDOFF.md:2555	count 'stepped aside in time' as a small family-tip achievement
