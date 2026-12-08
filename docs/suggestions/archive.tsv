@@ -3378,3 +3378,6 @@ S-bc4f4a0	S-bc4f4a0	2026-12-08	COMBAT	coord/HANDOFF.md:2625	show the same line i
 S-2e9b37e	S-2e9b37e	2026-12-08	WORLD	coord/HANDOFF.md:2626	feed the pill into placeLabel (W34) so it never covers «Flooded Shrine»
 S-3462777	S-3462777	2026-12-08	WORLD	coord/HANDOFF.md:2626	a soft chime when the counter hits «now!» while the map is open (existing ferry bell)
 S-c64f002	S-c64f002	2026-12-08	WORLD	coord/HANDOFF.md:2626	the same pill on the minimap edge
+S-3bed061	S-3bed061	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece
+S-07c4414	S-07c4414	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbworn the same unseen-alert on the bag button when a worn clothing piece breaks
+S-422c7db	S-422c7db	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbcount show «2» on the 🐎 button when two pieces are broken
