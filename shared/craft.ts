@@ -1,5 +1,5 @@
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
-import { hardcoreRules } from './combat/rules.ts';
+import { recipeInMode } from './mode-items.ts'; // S-6df9835 (was hardcoreRules; the rule now lives in mode-items)
 import { plainTotal } from './inventory.ts';
 import { QUALITY_GEAR } from './quality.ts';
 import type { GameState } from './types.ts';
@@ -45,7 +45,7 @@ export function recipeTime(r: Recipe): number {
  * Hardcore (same rule as COMBAT's `gentle`); Family and Classic never see or craft it.
  */
 export function recipeShown(state: GameState, r: Recipe): boolean {
-  return r.meta?.mode !== 'hardcore' || hardcoreRules(state);
+  return recipeInMode(state, r); // S-6df9835: one mode rule for craft, hotbar, loadout (shared/mode-items.ts)
 }
 
 export function recipeLocked(state: GameState, r: Recipe): boolean {

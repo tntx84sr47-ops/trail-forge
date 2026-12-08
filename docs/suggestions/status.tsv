@@ -196,3 +196,4 @@ date	id	status	by	target	note
 2026-12-08	S-c95c690	done	COMBAT		big calmed mobs (boar, gator, thug, drover) get the boss finish: banner, stars burst, sink-away before removal; unit + e2e s-c95c-mob-finish
 2026-12-08	S-2388d1c	done	claude5-liveops	LEAD	K2 probe on TF_PROBE hubs + client shadow replica (?desync=1): wire 58/58 + 34/34 identical; drift boats/horseLife/labor/player/slices reported
 2026-12-08	S-84accb6	done	COMBAT		lasso calm arc around the centre dot for the creature a throw would catch (same reach as the throw); unit + e2e s-84ac-lasso-arc
+2026-12-08	S-6df9835	done		ITEMS	WORLD claude3: shared/mode-items.ts shownInMode — offeredHere + recipeShown delegate (hotbar, loadout, item card, craft)
