@@ -10,3 +10,4 @@ Suggestions: 14) craft filter weapons vs tools (done: Weapons tab) 15) tell wher
 
 ## 2026-12-08
 Suggestions: 16) professions, shops and trade should work like the game The Guild: a visible career ladder, production chains, player shops, trade carts, reputation, an economy that reacts to the player (proposal: docs/design/GUILD-ECONOMY-1.md)
+Suggestions: 17) starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) 18) quests and dialogue: text only as subtitles at the bottom (a transcript); the story itself is told by cutscenes and, more often, by NPCs and the hero acting in the world — no dialogue windows

@@ -300,3 +300,14 @@ date	id	status	by	target	note
 2026-12-08	S-69068fc	done	claude3	WORLD	W49 claude3 elegant-bell: kid toast «Река принесла дрова! / The river brought wood!» when a washed-up log lands within 30 m of a child
 2026-12-08	S-210427c	done	COMBAT		the aim-rank line names only the sling or the bow in hand
 2026-12-08	S-a98038a	done	claude3	WORLD	W48 claude3 elegant-bell: big ferry wait pill («⛴ in N s» / «now!») at the child's own pier on the child map
+2026-12-08	S-020bc54	done	claude3	WORLD	broken horse gear → folded «🐴 Конь» chip + 🐎 Stable button pulse red until the Stable is opened (horse-broken.ts; 3 hook lines in horse-aa-bar.ts)
+2026-12-08	S-55978ea	claimed	claude3	WORLD	WORLD claude3 world-v2: the frame grew — W23 gate red (v2/high/camp WORLD 25/22 calls); find what grew, bake it back under budget
+2026-12-08	S-aedfecc	done	LEAD		broken tool → the gather card is a 🔧 button that opens repair with that tool selected; starting tools now listed in the repair window (LEAD-2)
+2026-12-08	S-a94c516	done	COMBAT		a small warm-gold star over the dizzy boss per hit in that spell (outer ring, up to 10)
+2026-12-08	S-d911d1c	done	claude5-liveops	LIVEOPS	second tap on the active broken hotbar slot opens Repair with that tool chosen; starting tools (toolDurability) now listed in the repair panel too
+2026-12-08	S-a9b3ec7	claimed	claude5-liveops	LIVEOPS	a broken bow / sling / crossbow in hand: the Aim and Fire buttons get the same red frame + Сломано/Broken tag
+2026-12-08	S-a43e2ca	claimed	COMBAT		claude5 batch 9
+2026-12-08	S-79ec6c1	claimed	COMBAT		claude5 batch 9
+2026-12-08	S-1c8c657	claimed	COMBAT		claude5 batch 9
+2026-12-08	S-a9f217c	claimed	COMBAT		claude5 batch 9
+2026-12-08	S-55978ea	done	claude3	WORLD	W23 gate green again: all roadside sights baked into 1 mesh + 1 water mesh (7 → 2 calls at the v2 camp; WORLD 25 → 20 / 22)

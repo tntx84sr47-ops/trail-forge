@@ -18,6 +18,8 @@ import { itemQty } from '@shared/inventory.ts';
 import { getLocale, t } from '../../i18n';
 import { L, esc } from './text.ts';
 import { mountHorseBagSheet } from './horse-bag-sheet.ts';
+import { markHorseGearAlert } from '../horse-broken.ts'; // ==== WORLD ==== S-020bc54
+import { wornOf } from '@shared/horse-gear-play.ts'; // ==== WORLD ==== S-020bc54
 
 export interface HorseAaBarUi {
   update(game: Game): void;
@@ -151,6 +153,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       }
       bagSheet.update(g);
       stable.update(); // LEAD HORSE-2
+      markHorseGearAlert(bar, h.id, wornOf(h), stable.open, t('items.broken')); // ==== WORLD ==== S-020bc54 broken gear → chip + 🐎 pulse red
       const dash = canHorseDash(g.state);
       const hp = Math.max(0, h.hp ?? AA_HORSE.maxHp);
       const maxHp = h.maxHp ?? AA_HORSE.maxHp;

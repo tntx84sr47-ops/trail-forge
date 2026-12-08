@@ -52,6 +52,11 @@ Owners peak at different spots, so the shares add to 150 while the worst real fr
 - Village stables (`render/world2/stables-mesh.ts`): all stables share one merged mesh: **2 → 1**.
 - WORLD peak: **26 → 22** (v2 lake: 26 → 20). Before W23 the gate fails on main (`WORLD 26 > 22`), after it passes. Shots: `docs/shots/world-w23-piers-{before,after}-956x440.png` (same view; the ferry and piers look the same).
 
+## S-55978ea (2026-12-08): the frame grew back — roadside sights baked world-wide
+- After W23 the v2 camp crept back to **WORLD 25 / 22** (gate red on main): every roadside sight within 140 m was its own call and each spring's water another, and more of them load as you travel (camp after visiting the village and the lake: 3 water pools + 4 sight bakes = 7 calls).
+- `render/world2/roadside-mesh.ts` now bakes **every sight of the world** into one mesh (posts, boards, benches, stone rings; ~12.6k vertices) plus one glossy water mesh: **7 → 2** wherever you stand; the e2e `world-wq4-a2-roadside` pins `calls === 2`.
+- Measured after: v2 WORLD camp 17 / 19 / 20, village 17 / 18 / 18, lake 17 / 18 / 21 (low / medium / high); gate green. Water colour unchanged (same pixel 48,109,130 in the A2 shot).
+
 ## Over their share now (sent to the owners, not changed here)
 - **characters 32 / 30** (camp, Medium+): `char-adam` alone draws **19 separate meshes** plus 4 rig-batch calls — Adam is not in the rig batch the hero and Jacqueline use. Folding him in would save ~17 (LEAD / Grok).
 - **vegetation up to 28 / 22** (camp, Medium): trees 10 incl. shadow, rocks 6, undergrowth 5, resource-node trees 3–4 (Grok g-graphics).
