@@ -1480,6 +1480,8 @@
   "load.over": "перегруз",
   "hud.kg": "кг",
   "items.broken": "Сломано",
+  "liveops.notice_child_hardcore": "{name} (детский профиль) пытается войти в этот Хардкор-мир. Вход только для взрослых — помогите выбрать семейный мир",
+  "liveops.notice_someone": "Кто-то",
   "items.durability": "Прочность",
   "items.station": "станок",
   "items.where.bag": "в рюкзаке",

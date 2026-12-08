@@ -81,6 +81,7 @@ import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { keepStorageAfterFirstTap } from './keep-storage'; // ==== LIVEOPS ==== KEEP-1
 import { installBrokenWorn } from './ui/broken-worn'; // ==== LIVEOPS ==== S-fdae4b7
+import { mountNoticeToasts } from './net/notice-toast'; // ==== LIVEOPS ==== S-279a028
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
@@ -283,6 +284,7 @@ registerServiceWorker(__TF_BUILD_SHA__);
 // ==== LIVEOPS begin ==== KEEP-1: ask the browser to keep this site's storage (offline worlds, world list, player key)
 keepStorageAfterFirstTap();
 installBrokenWorn(); // S-fdae4b7: red frame + «Сломано» tag on worn / in-hand slots with a broken piece
+mountNoticeToasts(net); // S-279a028: the hub tells a Hardcore room's adults when a child was refused
 // ==== LIVEOPS end ====
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),

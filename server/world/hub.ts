@@ -11,6 +11,7 @@ import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5
 import { worldCapError, hostedList } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
 import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
 import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
+import { childRefusalNotice } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028
 import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
@@ -116,6 +117,7 @@ export class Hub {
   private rooms: Record<string, Room> = {};
   private sims = new Map<string, RoomSim>();
   private conns = new Set<Conn>();
+  private refusals = new Map<string, number>(); // ==== LIVEOPS ==== S-279a028 (room:child) → last notice time
   private dirty = new Set<string>();
   private metaDirty = false;
   private lastPump = 0;
@@ -323,6 +325,7 @@ export class Hub {
     const r = this.rooms[code];
     const p = this.players[c.pid!]!;
     if (!r) return this.send(c, { t: 'error', k: 'no_room' });
+    { const n = childRefusalNotice(r, p, this.now(), this.refusals); if (n) for (const o of this.conns) if (o.room === r.code && o.pid !== p.id && this.players[o.pid!]?.profile === 'adult') this.send(o, n); } // ==== LIVEOPS ==== S-279a028 tell the adults
     if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
     if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
     if (p.room && p.room !== code) this.leave(c, p);
