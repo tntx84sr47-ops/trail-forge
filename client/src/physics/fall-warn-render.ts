@@ -3,10 +3,12 @@
  * stump to where the crown will land, with a pulsing edge. Child / toddler profiles only (the caller decides).
  * 'soon' (one chop or so left) pulses slowly; 'falling' is brighter and lingers ~1.2 s after the log lands.
  * A small pool of strips (4); each follows the ground (heightAt per segment), so slopes do not hide it.
+ * W35: a kid standing inside a strip gets a big, calm "Step aside — the tree falls here" chip (text, no sound).
  */
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
-import { fallZones, type FallZone } from '../../../shared/world/fall-warn.ts';
+import { fallZones, inFallZone, type FallZone } from '../../../shared/world/fall-warn.ts';
+import { getLocale } from '../i18n';
 
 const SEG = 10;
 const HALF_W = 1.1;
@@ -25,9 +27,33 @@ interface Strip {
 export class FallWarnRender {
   private readonly strips: Strip[] = [];
   private t = 0;
+  /** W35: the "step aside" chip, and how long ago the kid was last inside a strip. */
+  private readonly chip: HTMLDivElement;
+  private outside = 99;
   private readonly heightAt: (x: number, z: number) => number;
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
+    this.chip = document.createElement('div');
+    this.chip.id = 'tf-fall-aside';
+    this.chip.hidden = true;
+    Object.assign(this.chip.style, {
+      position: 'fixed',
+      left: '50%',
+      top: '22%',
+      transform: 'translateX(-50%)',
+      zIndex: '30',
+      pointerEvents: 'none',
+      padding: '10px 18px',
+      borderRadius: '14px',
+      background: 'rgba(255,122,0,.92)',
+      border: '3px solid #fff3e0',
+      color: '#fff',
+      font: '800 20px system-ui',
+      textShadow: '0 1px 2px rgba(0,0,0,.45)',
+      boxShadow: '0 3px 10px rgba(0,0,0,.35)',
+      whiteSpace: 'nowrap',
+    } satisfies Partial<CSSStyleDeclaration>);
+    document.body.append(this.chip);
     for (let i = 0; i < POOL; i++) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((SEG + 1) * 2 * 3), 3));
@@ -45,6 +71,11 @@ export class FallWarnRender {
     }
   }
 
+  /** W35: is the "step aside" chip up (e2e / QA). */
+  get aside(): boolean {
+    return !this.chip.hidden;
+  }
+
   /** How many strips are on screen (e2e / QA). */
   get shown(): number {
     return this.strips.filter((s) => s.mesh.visible).length;
@@ -53,6 +84,12 @@ export class FallWarnRender {
   update(state: GameState, dt: number, on: boolean): void {
     this.t += dt;
     const zones = on ? fallZones(state, state.player.position) : [];
+    // W35: inside a strip → the chip; it stays ~1 s after stepping out so it does not flicker at the edge
+    const me = state.player.position;
+    this.outside = zones.some((z) => inFallZone(z, me.x, me.z, HALF_W)) ? 0 : this.outside + dt;
+    const show = on && this.outside < 1;
+    if (show && this.chip.hidden) this.chip.textContent = getLocale() === 'ru' ? '🌲 Отойди в сторону — дерево упадёт сюда!' : '🌲 Step aside — the tree falls here!';
+    this.chip.hidden = !show;
     const want = new Map(zones.map((z) => [z.id, z]));
     // a tree that started falling keeps its strip (tree id → its log has another id): match by stump
     for (const s of this.strips) {

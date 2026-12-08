@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 09:00 | WORLD W33 (S-7a91b78): kids see where a tree will fall (#640) |
+| WORLD | 2026-12-08 09:26 | WORLD W34 (S-f7f82dc): the v1 map's 'You' keeps off the Camp / village names (#651) |
 | COMBAT | 2026-12-08 09:21 | COMBAT S-6df79c1: dot calm arc for the sling (#652) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 08:36 | LIVEOPS S-2388d1c: K2 desync probe on test hubs + client shadow replica (#638) |
