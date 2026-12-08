@@ -36,7 +36,6 @@ function faceFront(s:Surface,segments:number,x:number,y:number):number{
 }
 function faceEyes(face:Surface,detail:Detail,iris:string):THREE.Mesh{
  const positions:number[]=[],indices:number[]=[],uv:number[]=[],colors:number[]=[],seg=detail==='near'?64:32;
- const color=new THREE.Color(iris),rgb=[color.r,color.g,color.b]; // converted below from SRGB explicit
  const srgb=new THREE.Color(iris).convertLinearToSRGB();
  for(const side of [-1,1]){
    const start=positions.length/3,n=22,m=8;
