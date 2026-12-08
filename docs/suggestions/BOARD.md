@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2864** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2408** distinct after merging repeats (`map.tsv`)
+- **2867** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2411** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 21
-- next (P0) 8 · open 2295 · claimed 4 · done 69 · rejected 7 · dup 1
+- next (P0) 8 · open 2297 · claimed 4 · done 70 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 06:22 | WORLD W27: quest goal on the child map + big Go-to-the-goal button (#611) |
+| WORLD | 2026-12-08 06:29 | WORLD W28 (S-806503e): guard — a mounted child rides the routed walk round the lake (#612) |
 | COMBAT | 2026-12-08 06:26 | COMBAT S-581f045: the dizzy look for a boss's Family stagger (#614) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 06:17 | LIVEOPS S-f74251b: install hint says it keeps the worlds safe; off the hotbar at 956x440 ( |
@@ -183,7 +183,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 41 | 125 | 918 |
+| LEAD | 41 | 125 | 920 |
 | WORLD | 1 | 27 | 230 |
 | COMBAT | 2 | 22 | 191 |
 | ITEMS | 11 | 37 | 247 |

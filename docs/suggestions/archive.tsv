@@ -2863,3 +2863,6 @@ S-cc5e354	S-cc5e354	2026-12-08	COMBAT	coord/HANDOFF.md:2519	brighter / bigger bo
 S-831e142	S-831e142	2026-12-08	COMBAT	coord/HANDOFF.md:2519	a soft existing sound when the dizzy starts, only if a realistic one exists
 S-42f44e9	S-42f44e9	2026-12-08	COMBAT	coord/HANDOFF.md:2519	the boss name card could say 'dizzy — now!' in Family
 S-f1ed640	S-f1ed640	2026-12-08	WORLD	coord/HANDOFF.md:2520	1) child map: '🐴 call the horse' button when it's far
+S-5dafb76	S-5dafb76	2026-12-08	WORLD	coord/HANDOFF.md:2521	cull tree-colliders the same way if they ever render
+S-a782065	S-a782065	2026-12-08	WORLD	coord/HANDOFF.md:2521	a vitest for the off switch on a fake mesh
+S-01216e4	S-01216e4	2026-12-08	WORLD	coord/HANDOFF.md:2521	world2-w1-border could also run on v1

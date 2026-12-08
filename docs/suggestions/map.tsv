@@ -166,7 +166,7 @@ S-507ba4a	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	quest goal star on 
 S-53be8cc	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	let the craft hint icons under the banner fade while it shows		player ux recent		coord/HANDOFF.md:2449
 S-556ad92	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)		player family recent		coord/HANDOFF.md:2450
 S-55978ea	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows		player phone recent		coord/HANDOFF.md:2509
-S-581f045	-	6	work	COMBAT	done	COMBAT	1	2026-12-08	2026-12-08	COMBAT	the same dizzy look for a boss's Family stagger		player family recent	Family: a staggered boss wobbles dizzily with stars (client/src/combat/boss-render.ts)	coord/HANDOFF.md:2508
+S-581f045	-	6	work	COMBAT	done	COMBAT	1	2026-12-08	2026-12-08	COMBAT	the same dizzy look for a boss's Family stagger	323ec4d COMBAT S-581f045: the dizzy look for a boss's Family stagger (#614)	player family recent	Family: a staggered boss wobbles dizzily with stars (client/src/combat/boss-render.ts)	coord/HANDOFF.md:2508
 S-5cf1fb6	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges		player owner recent		coord/HANDOFF.md:2437
 S-60084df	-	6	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules)		player owner recent	G-3 player stall v1 (shared/shops.ts, shop-ui.ts); graded goods = G-3b	coord/HANDOFF.md:2437
 S-7c0911d	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once		player ux recent		coord/HANDOFF.md:2517
@@ -379,7 +379,7 @@ S-46a14b1	P2	6	work	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	I3 next: Grok G29 
 S-4b05362	P2	6	work	ITEMS	open		4	2026-12-04	2026-12-04	Grok	one funded 3-item/2-region exchange, then one NPC/sawmill/player contract, then physical freight and five-region rollout		player x4		coord/inbox-claude.md:84 coord/inbox-claude.md:87 coord/inbox-claude.md:95 coord/inbox-claude.md:98
 S-4baf90e	P2	6	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	animal LOD: freeze wander > 250 m from every player (another ~30 % of the step)		player bug/save		coord/HANDOFF.md:192
 S-666c420	P2	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	avoid duplicate rendering and artificial passive income		player x4		coord/inbox-claude.md:112 coord/inbox-claude.md:115 coord/inbox-claude.md:123 coord/inbox-claude.md:126
-S-66e4f05	P2	6	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	the far tree impostors (tree-impostors) are still unculled: same culler with aTile/aSize copying would save more tris on the hill view		player bug/save		coord/HANDOFF.md:155
+S-66e4f05	-	6	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	the far tree impostors (tree-impostors) are still unculled: same culler with aTile/aSize copying would save more tris on the hill view		player bug/save	W29: impostors culled (aTile/aSize packed with matrices); culler off-switch RangeError fixed; border e2e real	coord/HANDOFF.md:155
 S-8352dff	P2	6	work	ITEMS	open		4	2026-12-04	2026-12-04	ChatGPT	ITEMS to confirm authoritative DTO/fee rounding, no mock in production		player x4		coord/inbox-claude.md:104 coord/inbox-claude.md:107 coord/inbox-claude.md:115 coord/inbox-claude.md:118
 S-93fac5d	P2	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	prioritize first playable route, real device QA and treasury protection		player x4		coord/inbox-claude.md:120 coord/inbox-claude.md:123 coord/inbox-claude.md:131 coord/inbox-claude.md:134
 S-954136a	P2	6	work	LEAD	open		4	2026-12-04	2026-12-04	Grok	public budget escrow and installed capital accounting, then funded household demand		player x4		coord/inbox-claude.md:88 coord/inbox-claude.md:91 coord/inbox-claude.md:99 coord/inbox-claude.md:102
@@ -431,7 +431,7 @@ S-a96cccb	P2	5	work	AUDIO	open		2	2026-12-08	2026-12-08	LIVEOPS	QA window: a 'so
 S-b7711da	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	SQ3 next: the chip + finish-card count		player x2 recent		coord/HANDOFF.md:2475 coord/HANDOFF.md:2476
 S-c27e85f	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	let the sim Hardcore members use the hammer poise break so stubborn is measured there too		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-c688c28	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	log refused commands per member for the QA probe		player x2 recent		coord/HANDOFF.md:2515 coord/HANDOFF.md:2516
-S-c875776	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	hero (12k) and the horse rigs (census them next) may carry the same excess segments		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
+S-c875776	P2	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	hero (12k) and the horse rigs (census them next) may carry the same excess segments		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-d2dcea7	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	one table of world-shaping commands with their allowed roles		player x2 recent		coord/HANDOFF.md:2515 coord/HANDOFF.md:2516
 S-e5148e2	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	BatchedMesh for rocks once multi_draw on iOS Safari is confirmed		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-ee7c519	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	a boss shakes off all its shafts at a phase change		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
@@ -568,6 +568,7 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-01216e4	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	world2-w1-border could also run on v1		player recent		coord/HANDOFF.md:2521
 S-01dad9c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	remember the last used tab per profile		player recent		coord/HANDOFF.md:2430
 S-07bc333	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	near-dock chips as an icon-only column (36 px) with a long-press label on phones		player recent		coord/HANDOFF.md:2502
 S-0d4f95d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	/admin/vitals (token) with the slow room codes for support		player recent		coord/HANDOFF.md:2474
@@ -603,6 +604,7 @@ S-55bef75	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	sell sidegrade piece
 S-5666579	P3	4	work	Grok	open		1	2026-12-08	2026-12-08	LEAD	Grok: whistle range by bond (HORSE_CALL_MAX × 1 + 0.1 per level) and a brush / pat action that gives bond points (RDR2 care) — needs hooks in horse-aa		player recent		coord/HANDOFF.md:2473
 S-5b032aa	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a member who leaves in the first 5 s could also lower it (LEAD said never down — kept)		player recent		coord/HANDOFF.md:2445
 S-5c07cf5	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	suggest a price from what other stalls ask (G-4)		player recent		coord/HANDOFF.md:2499
+S-5dafb76	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	cull tree-colliders the same way if they ever render		player recent		coord/HANDOFF.md:2521
 S-5fd2ec7	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: decimate Adam's rig to ≤20k triangles keeping the face (he is 47k, the biggest single actor; ×2 with his shadow)		player recent		coord/HANDOFF.md:2458
 S-6110a83	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show hero look + play time on each row		player recent		coord/HANDOFF.md:2433
 S-63ff1e3	-	4	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3b graded and unique goods on the shelf (a smith sells tools; each piece keeps its grade, buyer sees it before paying)		player recent	G-3b graded and unique goods on the shelf	coord/HANDOFF.md:2450
@@ -1866,6 +1868,7 @@ S-4839415	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a 'all villages dev
 S-720d8e7	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	1) LEAD-2: run `npx vitest run` before a direct push to main (Tests are the only gate there)		process recent		coord/HANDOFF.md:2448
 S-77f6a2e	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	run the W23 gate nightly with the e2e subset		process recent		coord/HANDOFF.md:2498
 S-a64f097	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a CI check that fails on '<<<<<<< HEAD		process recent		coord/HANDOFF.md:2466
+S-a782065	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a vitest for the off switch on a fake mesh		process recent		coord/HANDOFF.md:2521
 S-ab712ce	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a shared lint test that fails when any new panel has two close controls		process recent		coord/HANDOFF.md:2434
 S-b0c248b	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the stale room banner when a test jumps rooms is a test artefact, but a real «room skipped» path should say the new room		process recent		coord/HANDOFF.md:2446
 S-b432090	P3	0	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	Fire orb rect check in a live fight (it is hidden outside combat in this spec)		process recent		coord/HANDOFF.md:2449
