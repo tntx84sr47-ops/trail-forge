@@ -40,4 +40,30 @@ describe('S-f72b4e2 reload ready', () => {
     g.command({ type: 'aim', on: true });
     expect(reloadReady(g.state)).toBe(false);
   });
+
+  it('S-1536c54: the crossbow in Hardcore — bright when spanned, dashed while it spans again; never in a gentle world', () => {
+    const g = createGame({ seed: 11 });
+    g.command({ type: 'setFamily', on: false });
+    g.state.parental.hardcoreUnlocked = true;
+    (g.state as typeof g.state & { hardcore?: boolean }).hardcore = true;
+    g.state.hotbar[g.state.hotbarIndex] = 'crossbow' as never;
+    g.state.player.pitch = 0.1;
+    g.command({ type: 'aim', on: true });
+    g.tick(0.05);
+    expect(reloadReady(g.state)).toBe(true);
+    const n = g.state.projectiles.length;
+    g.command({ type: 'fire' });
+    expect(g.state.projectiles.length).toBe(n + 1);
+    g.command({ type: 'aim', on: true });
+    expect(reloadReady(g.state)).toBe(false);
+    g.tick(RANGED.crossbow!.reload + 0.1);
+    g.command({ type: 'aim', on: true });
+    expect(reloadReady(g.state)).toBe(true);
+    const f = createGame({ seed: 11 });
+    f.state.familyMode = true;
+    f.state.hotbar[f.state.hotbarIndex] = 'crossbow' as never;
+    f.command({ type: 'aim', on: true });
+    f.state.player.aiming = true;
+    expect(reloadReady(f.state)).toBe(false);
+  });
 });
