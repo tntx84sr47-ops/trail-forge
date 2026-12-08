@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3622** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2745** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2526 · claimed 4 · done 175 · rejected 13 · dup 2
+- **3626** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2749** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 43
+- next (P0) 1 · open 2530 · claimed 4 · done 175 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 17:14 | LEAD: HANDOFF lines for G-5, G-5b, G-9a; TASKS T-40; S-7be257d done; board regenerated |
-| WORLD | 2026-12-08 17:37 | WORLD W57: 🏊 swimming hole on the v2 world map (S-e21ffd9) (#781) |
+| WORLD | 2026-12-08 17:37 | WORLD: claim S-ebd4170 (W58 dungeon names off other labels) (#782) |
 | COMBAT | 2026-12-08 17:12 | COMBAT S-ed05fea: a legend for the white line in the first fight (#776) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -176,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 157 | 1041 |
-| WORLD | 1 | 15 | 255 |
+| LEAD | 39 | 156 | 1045 |
+| WORLD | 1 | 16 | 255 |
 | COMBAT | 3 | 14 | 211 |
 | ITEMS | 13 | 31 | 283 |
 | ART | 2 | 9 | 115 |

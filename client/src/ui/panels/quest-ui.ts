@@ -5,6 +5,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { readMs } from '@shared/subtitle.ts'; // ==== LEAD ==== D-1
+import { speakerSpot } from '@shared/speaker-spot.ts'; // ==== LEAD ==== D-2
 import { ensureQuests, mainQuest, QUESTS } from '@shared/quests.ts';
 import {
   CHOICE_SIGNAL,
@@ -51,6 +52,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
     <div id="q1-banner" class="q1-banner" hidden aria-live="polite"></div>
     <div id="q1-ring" class="q1-ring" hidden><i class="q1-ring-ico">✨</i></div>
     <div id="q1-reading" class="q1-reading" hidden></div>
+    <div id="q1-talk" class="q1-talk" hidden aria-hidden="true">💬</div>
     <div id="q1-scene" class="q1-scene" hidden role="dialog"></div>`;
   root.appendChild(layer);
   const pin = layer.querySelector('#q1-pin') as HTMLElement;
@@ -64,6 +66,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   const ringIco = ring.querySelector('.q1-ring-ico') as HTMLElement;
   const reading = layer.querySelector('#q1-reading') as HTMLElement;
   const card = layer.querySelector('#q1-scene') as HTMLElement;
+  const talk = layer.querySelector('#q1-talk') as HTMLElement; // ==== LEAD ==== D-2 speech marker over the speaker in the world
 
   let cur: { id: string; idx: number; virtual: boolean } | null = null;
   const seenVirtual = new Set<string>();
@@ -226,6 +229,30 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
       </div>`;
   }
 
+  /** D-2: a speech marker floats over whoever is speaking the line on screen, so the world says it, not a window. */
+  function placeTalk(game: Game): void {
+    const sc = cur ? sceneById(cur.id) : undefined;
+    const pr = getProjector();
+    const line = sc?.lines[Math.min(cur?.idx ?? 0, (sc?.lines.length ?? 1) - 1)];
+    const spot = line && pr ? speakerSpot(game.state, line.who) : null;
+    if (!spot || !pr || !cur || !(sc && !sc.choices?.length)) {
+      talk.hidden = true;
+      return;
+    }
+    const gy = game.heightAt(spot.x, spot.z);
+    const pt = pr(spot.x, gy + spot.up, spot.z);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    if (pt.behind || pt.sx < 12 || pt.sx > W - 12 || pt.sy < 12 || pt.sy > H - 12) {
+      talk.hidden = true;
+      return;
+    }
+    talk.hidden = false;
+    talk.dataset.who = line!.who;
+    talk.style.left = `${pt.sx}px`;
+    talk.style.top = `${pt.sy}px`;
+  }
+
   function renderPin(game: Game): void {
     const st = game.state;
     const mq = mainQuest(st);
@@ -303,6 +330,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
         bannerUntil = 0;
       }
 
+      if (card.hidden) talk.hidden = true; // ==== LEAD ==== D-2 (placeTalk shows it again below while a line is on screen)
       const blocked = !!st.panel || !!st.story?.card;
       let pend = pendingScene(st, seenVirtual);
       if (pend && !pend.virtual && closed.has(pend.id)) {
@@ -355,6 +383,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
       }
       card.hidden = false;
       renderCard(game);
+      placeTalk(game); // ==== LEAD ==== D-2
       // ==== LEAD ==== D-1 subtitle: the line leaves by itself after its reading time (the clock runs only while it is on screen)
       const scNow = sceneById(cur.id);
       if (scNow && isSubtitle(cur.id, scNow)) {

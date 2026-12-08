@@ -3621,3 +3621,7 @@ S-b0c84ea	S-b0c84ea	2026-12-08	WORLD	coord/HANDOFF.md:2678	S-posfix QA helper tf
 S-ebd4170	S-ebd4170	2026-12-08	WORLD	coord/HANDOFF.md:2680	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch
 S-7ee2a24	S-7ee2a24	2026-12-08	WORLD	coord/HANDOFF.md:2680	the map button «🏊 Go swimming» in summer for the child
 S-ad581ae	S-ad581ae	2026-12-08	WORLD	coord/HANDOFF.md:2680	a tiny pier at the pool
+S-6423f94	S-6423f94	2026-12-08	LEAD	coord/HANDOFF.md:2682	WORLD: one new villager-brain leaf "Listen" - the speaker NPC walks to 3 m from the hero, faces them, plays the talk anim for the length of the subtitle (OD-2a NPC animation owner)
+S-0a15d75	S-0a15d75	2026-12-08	LEAD	coord/HANDOFF.md:2682	the marker colour per speaker (hero blue, Jacqueline pink, villagers neutral) so a child learns who is who
+S-cd7c63d	S-cd7c63d	2026-12-08	LEAD	coord/HANDOFF.md:2682	do not show the marker for a speaker who is off screen: show an edge arrow instead
+S-699d312	S-699d312	2026-12-08	LEAD	coord/HANDOFF.md:2682	D-3 cutscenes for the 21 long scenes

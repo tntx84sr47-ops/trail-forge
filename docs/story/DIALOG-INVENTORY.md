@@ -17,7 +17,7 @@ Every one of the 88 scenes (212 lines) opens the same blocking card (`q1` quest 
 
 ## Plan (each stage its own PR)
 1. **D-1 Subtitles layer** (UI) — **DONE (LEAD)**: every scene without choices is already a bottom subtitle strip (above the hotbar, translucent, no window) that advances by itself after its reading time (2 s + 65 ms per character, 2.5–12 s), a tap on it also advances, Skip / Skip all stay as small buttons; decision scenes keep the card (`shared/subtitle.ts`, `quest-ui.ts`). Original plan: a non-blocking bottom transcript (speaker, line, auto-advance by reading time, tap to skip, kept in a short log); `q1` card remains only for `decision`. Reuses the 6 existing cutscene subtitles.
-2. **D-2 World lines** (WORLD + COMBAT NPC code): triggers walk the NPC to the hero, turn, play a talk animation and emit the subtitle; the hero's lines come as a bubble / subtitle over the hero.
+2. **D-2 World lines** — **FIRST STEP DONE (LEAD)**: while a line is on screen a 💬 speech marker floats over the speaker in the world (`shared/speaker-spot.ts`: hero, Jacqueline, Adam, Marta, Iva, else the closest adult villager within 30 m), so the world says the line. Still open for WORLD: the NPC walks up, turns and plays a talk animation. Original plan (WORLD + COMBAT NPC code): triggers walk the NPC to the hero, turn, play a talk animation and emit the subtitle; the hero's lines come as a bubble / subtitle over the hero.
 3. **D-3 Cutscenes** (ART / story): author the 21 cutscenes (the g6 engine takes camera keys + lines) in chapter order; until one exists the scene falls back to subtitles.
 4. **D-4 Cleanup**: remove the blocking card path for non-decision scenes; Family/Classic/Hardcore all use it; RU and EN subtitles from the same JSON.
 
