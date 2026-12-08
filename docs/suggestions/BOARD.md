@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3203** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2562** distinct after merging repeats (`map.tsv`)
+- **3206** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2565** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 25
-- next (P0) 2 · open 2399 · claimed 7 · done 118 · rejected 10 · dup 2
+- next (P0) 2 · open 2402 · claimed 6 · done 119 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 12:37 | LEAD S-7480564: family goal bar (save for a horse / boat / cart / house / treat) + Family  |
-| WORLD | 2026-12-08 12:40 | WORLD W44: S-f6b6777 rejected after measuring (walking round the lake is as fast as the fe |
+| WORLD | 2026-12-08 12:41 | WORLD W45 claim: S-1eb051b push a log in to race; board cleanups (#697) |
 | COMBAT | 2026-12-08 12:32 | COMBAT S-5260b51: big beasts are heard walking (#694) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 12:32 | LIVEOPS: claim S-5951608 (adults-only plate on auto-enter refusal) (#692) |
@@ -39,7 +39,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-1eb051b | P0 | 9 | WORLD | claimed (claude3) | 2 | 2026-12-08 | Dad can start a race for the kid by pushing a log into the river (should already start one — verify, then add a hint) |
 | S-5951608 | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-59456e1 | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
 | S-f07b50e | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
@@ -180,8 +179,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 140 | 972 |
-| WORLD | 5 | 22 | 241 |
+| LEAD | 34 | 140 | 974 |
+| WORLD | 5 | 22 | 242 |
 | COMBAT | 1 | 14 | 207 |
 | ITEMS | 16 | 34 | 261 |
 | ART | 1 | 11 | 108 |

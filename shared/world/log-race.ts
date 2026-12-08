@@ -46,6 +46,8 @@ export interface LogRace {
 
 export type LogRaceView =
   | { phase: 'none' }
+  /** W45: a log lying at the river's edge next to the child — push it in and race it. */
+  | { phase: 'hint'; x: number; z: number }
   | { phase: 'run'; fx: number; fz: number; dist: number; logLeft: number }
   | { phase: 'won' | 'lost'; fx: number; fz: number };
 
@@ -121,6 +123,21 @@ export function startLogRace(logs: readonly RaceLog[] | undefined, w: World2Mode
   return { logId: l.id, riverId: river.id, fx, fz, fs, t: 0 };
 }
 
+/** W45 (S-1eb051b): a lying log within reach of the child whose centre is this close to floatable river water (m). */
+export const PUSH_HINT = { reachM: 3.5, waterM: 3, depth: 0.3 } as const;
+
+/** A log lying at the river's edge right next to the child at (px, pz), or null. */
+export function pushHintLog(logs: readonly RaceLog[] | undefined, w: World2Model, px: number, pz: number): RaceLog | null {
+  for (const l of logs ?? []) {
+    if ((l.phase !== 'ground' && l.phase !== 'rest') || !(Math.hypot(l.x - px, l.z - pz) < PUSH_HINT.reachM)) continue;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      if ((w.riverAt(l.x + Math.cos(a) * PUSH_HINT.waterM, l.z + Math.sin(a) * PUSH_HINT.waterM)?.depth ?? 0) > PUSH_HINT.depth) return l;
+    }
+  }
+  return null;
+}
+
 /** One step of a running race: 'run', 'won' (the child reached the flag first), 'lost' (the log did), 'off' (log gone / gave up). */
 export function stepLogRace(
   race: LogRace,
@@ -166,7 +183,10 @@ export class LogRacer {
       this.cool -= dt;
       if (this.cool > 0) return { phase: 'none' };
       this.race = startLogRace(logs, w, px, pz);
-      if (!this.race) return { phase: 'none' };
+      if (!this.race) {
+        const l = pushHintLog(logs, w, px, pz); // W45: no race yet — a log at the water's edge? push it in
+        return l ? { phase: 'hint', x: l.x, z: l.z } : { phase: 'none' };
+      }
     }
     const r = this.race;
     const step = stepLogRace(r, logs, w, px, pz, dt);
