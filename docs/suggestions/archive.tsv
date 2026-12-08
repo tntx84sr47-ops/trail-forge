@@ -3443,8 +3443,9 @@ S-bddc1b6	S-bddc1b6	2026-12-08	WORLD	coord/HANDOFF.md:2636	S-mergeempty static-m
 S-e3d17a8	S-e3d17a8	2026-12-08	WORLD	coord/HANDOFF.md:2637	a short sparkle over the new pile so the child sees where
 S-7fae96a	S-7fae96a	2026-12-08	WORLD	coord/HANDOFF.md:2637	count river wood in the kid's day summary
 S-17e33ff	S-17e33ff	2026-12-08	WORLD	coord/HANDOFF.md:2637	the same toast for the 2nd player in co-op when the pile lands near them
-S-33857ca	S-33857ca	2026-12-08	LEAD	coord/HANDOFF.md:2639	D-1 first: a non-blocking bottom subtitle layer with reading-time auto-advance, tap to skip and a short transcript log, keeping the q1 card only for the 3 decision scenes
-S-023b53e	S-023b53e	2026-12-08	LEAD	coord/HANDOFF.md:2639	a "talk animation + turn to the hero" NPC behaviour so world lines look alive (WORLD villager brain, one new leaf)
-S-645103c	S-645103c	2026-12-08	LEAD	coord/HANDOFF.md:2639	hero lines as a bubble over the hero, not a window
-S-3b138b6	S-3b138b6	2026-12-08	LEAD	coord/HANDOFF.md:2639	author the 21 cutscenes in chapter order with the g6 engine; until one exists the scene falls back to subtitles
-S-140b693	S-140b693	2026-12-08	LEAD	coord/HANDOFF.md:2639	review the 3 decision scenes with the story lane: can the choice be an in-world action (walk to the left or the right NPC) instead of a card
+S-65563a7	S-65563a7	2026-12-08	COMBAT	coord/HANDOFF.md:2636	a ring that fills while the boar calms, before the Calmed line
+S-1b2fa6e	S-1b2fa6e	2026-12-08	COMBAT	coord/HANDOFF.md:2636	the ring colour by mode (Classic a cooler amber)
+S-427ae86	S-427ae86	2026-12-08	COMBAT	coord/HANDOFF.md:2636	the ring could pulse once when it closes
+S-65563a7	S-65563a7	2026-12-08	COMBAT	coord/HANDOFF.md:2638	a ring that fills while the boar calms, before the Calmed line
+S-1b2fa6e	S-1b2fa6e	2026-12-08	COMBAT	coord/HANDOFF.md:2638	the ring colour by mode (Classic a cooler amber)
+S-427ae86	S-427ae86	2026-12-08	COMBAT	coord/HANDOFF.md:2638	the ring could pulse once when it closes

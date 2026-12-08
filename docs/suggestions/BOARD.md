@@ -42,7 +42,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-913dac5 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | tap a companion badge to walk to them (like the horse button) |
 | S-1c8c657 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring |
 | S-79ec6c1 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | show the tier as small pips on the boss bar too |
-| S-a43e2ca | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the same ring for big mobs on their Calmed line |
 | S-a9f217c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | turn the overlay on by default for the first fight only |
 
 ## P1 by lane
