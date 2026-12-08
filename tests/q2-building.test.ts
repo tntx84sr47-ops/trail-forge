@@ -62,8 +62,9 @@ describe('Q2 building', () => {
     expect(place(g, 'roof', x + 2, z + 2)).toBe(true);
   });
 
-  it('removing the foundation collapses what hangs on it', () => {
+  it('removing the foundation collapses what hangs on it (Hardcore only — owner Q7, W18)', () => {
     const g = rich();
+    g.state.parental.hardcoreUnlocked = true;
     const { x, z } = spot(g);
     place(g, 'foundation', x, z);
     place(g, 'wall', x + 2, z);
@@ -129,8 +130,9 @@ describe('Q2 building', () => {
     expect(1 - w2.hp! / MAT_HP.wood).toBeLessThan(lostW * 0.5);
   });
 
-  it('upkeep: pay, lapse, repair, and worn wood eventually falls', () => {
+  it('upkeep: pay, lapse, repair, and worn wood eventually falls (Hardcore only — owner Q7, W18)', () => {
     const g = rich();
+    g.state.parental.hardcoreUnlocked = true;
     const { x, z } = spot(g);
     g.command({ type: 'toggleWard' });
     const d0 = g.state.ward.upkeepDays;
