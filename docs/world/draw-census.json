@@ -1,0 +1,4602 @@
+{
+ "v1/low/camp": {
+  "total": 70,
+  "main": 70,
+  "shadow": 0,
+  "info": 70,
+  "shadowsOn": false,
+  "groups": {
+   "Group[resource-nodes]/resource-nodes:tree": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:4771",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3827",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:5902"
+    ]
+   },
+   "trees": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:142",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3827",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:500"
+    ]
+   },
+   "sky": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561"
+    ]
+   },
+   "Group[stables]/stables": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:stables:MeshStandardMaterial:BufferGeometry:2592"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "story-world/story-lantern": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:19",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Sprite:-:SpriteMaterial:BufferGeometry:4"
+    ]
+   },
+   "Group[npc-far]": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:81",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:64"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-adam/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:27480",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:915",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:8694",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2169"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1789",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:3619",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:308"
+    ]
+   },
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:6561"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:4225"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "undergrowth": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:48",
+     "Mesh:-:MeshBasicMaterial:SphereGeometry:30",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:46"
+    ]
+   },
+   "camp-props/tent-wall-r": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-r:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-wall-l": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-l:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-ends": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-ends:MeshStandardMaterial:BufferGeometry:9"
+    ]
+   },
+   "camp-props/tent-floor": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-floor:MeshStandardMaterial:BufferGeometry:42"
+    ]
+   },
+   "camp-props/camp-tent": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1704",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-bedding": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-bedding:MeshStandardMaterial:BufferGeometry:156"
+    ]
+   },
+   "camp-props/campfire": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:540"
+    ]
+   },
+   "char-adam": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:25"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "undergrowth/glb-rocks": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:glb-rocks:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:stone": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:stone:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "camp-props/flame": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:flame:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "camp-props/smoke-0": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-0:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-1:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-2": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-2:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-3": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-3:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "blob-shadow": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 15,
+   "fauna": 8,
+   "builds": 0,
+   "vegetation": 17,
+   "world": 11,
+   "camp": 13,
+   "sky": 1,
+   "story": 4,
+   "combat": 0,
+   "other": 1
+  },
+  "over": [
+   {
+    "owner": "camp",
+    "calls": 13,
+    "budget": 12
+   }
+  ]
+ },
+ "v1/low/village": {
+  "total": 67,
+  "main": 67,
+  "shadow": 0,
+  "info": 67,
+  "shadowsOn": false,
+  "groups": {
+   "Group[npc-far]/npc-far": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13050",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:12738",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13032"
+    ]
+   },
+   "Group[build-holder]/glb-building": {
+    "main": 9,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:108",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:180",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:36",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5526"
+    ]
+   },
+   "sky": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561"
+    ]
+   },
+   "boats": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14846",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13448",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14030",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "Group[build-holder]": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:64",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:516",
+     "Mesh:static-merge:static-merge:BufferGeometry:1368"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:6561"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:4225"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "reeds": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:34",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:56",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "camp-props": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[npc-far]": {
+    "main": 15,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488"
+    ]
+   },
+   "Group[build-holder]/build-holder": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Mesh:-:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 23,
+   "builds": 19,
+   "vegetation": 3,
+   "world": 10,
+   "camp": 1,
+   "sky": 1,
+   "story": 0,
+   "combat": 0,
+   "other": 1
+  },
+  "over": []
+ },
+ "v1/low/lake": {
+  "total": 26,
+  "main": 26,
+  "shadow": 0,
+  "info": 26,
+  "shadowsOn": false,
+  "groups": {
+   "sky": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561"
+    ]
+   },
+   "b1-bosses/b1-stations": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:b1-stations:MeshStandardMaterial:BufferGeometry:402"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:1368"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:6561"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:4225"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "reeds": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:34",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:56",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "b1-bosses/b1-station-rings": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:b1-station-rings:MeshBasicMaterial:RingGeometry:58"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 1,
+   "builds": 0,
+   "vegetation": 4,
+   "world": 7,
+   "camp": 0,
+   "sky": 1,
+   "story": 0,
+   "combat": 3,
+   "other": 1
+  },
+  "over": []
+ },
+ "v1/medium/camp": {
+  "total": 116,
+  "main": 106,
+  "shadow": 10,
+  "info": 116,
+  "shadowsOn": true,
+  "groups": {
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:signposts:MeshDepthMaterial:BufferGeometry:1440",
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "undergrowth": {
+    "main": 4,
+    "shadow": 1,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:SphereGeometry:48",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:48",
+     "Mesh:-:MeshBasicMaterial:SphereGeometry:30",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:46"
+    ]
+   },
+   "undergrowth/glb-rocks": {
+    "main": 3,
+    "shadow": 3,
+    "sample": [
+     "Mesh:glb-rocks:MeshDepthMaterial:BufferGeometry:960",
+     "Mesh:glb-rocks:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "trees": {
+    "main": 5,
+    "shadow": 5,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:3827",
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:142",
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:500"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:tree": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:4771",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3827"
+    ]
+   },
+   "Group[build-holder]/build-lod-mid": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:48"
+    ]
+   },
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[stables]/stables": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:stables:MeshStandardMaterial:BufferGeometry:2592"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[pasture]/pasture:stable:ridge": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:pasture:stable:ridge:MeshStandardMaterial:BufferGeometry:1448"
+    ]
+   },
+   "story-world/story-lantern": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:19",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Sprite:-:SpriteMaterial:BufferGeometry:4"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 9,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:3619",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13698",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13970",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1719"
+    ]
+   },
+   "char-adam/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:27480",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:915",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2169",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:8694"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:stone": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:stone:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:5329"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:14641"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "camp-props/tent-wall-r": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-r:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-wall-l": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-l:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-ends": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-ends:MeshStandardMaterial:BufferGeometry:9"
+    ]
+   },
+   "camp-props/tent-floor": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-floor:MeshStandardMaterial:BufferGeometry:42"
+    ]
+   },
+   "camp-props/camp-tent": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1704",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-bedding": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-bedding:MeshStandardMaterial:BufferGeometry:156"
+    ]
+   },
+   "camp-props/campfire": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:540"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "Group[npc-far]": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488"
+    ]
+   },
+   "Group[build-holder]/build-lod-far": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshBasicMaterial:BufferGeometry:8"
+    ]
+   },
+   "camp-props/flame": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:flame:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "camp-props/smoke-0": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-0:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-2": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-2:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-1:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-3": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-3:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "char-adam": {
+    "main": 19,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3228",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:378",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1608",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:414"
+    ]
+   },
+   "blob-shadow": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 32,
+   "fauna": 12,
+   "builds": 6,
+   "vegetation": 28,
+   "world": 13,
+   "camp": 13,
+   "sky": 7,
+   "story": 4,
+   "combat": 0,
+   "other": 1
+  },
+  "over": [
+   {
+    "owner": "vegetation",
+    "calls": 28,
+    "budget": 22
+   },
+   {
+    "owner": "characters",
+    "calls": 32,
+    "budget": 30
+   },
+   {
+    "owner": "camp",
+    "calls": 13,
+    "budget": 12
+   }
+  ]
+ },
+ "v1/medium/village": {
+  "total": 70,
+  "main": 70,
+  "shadow": 0,
+  "info": 70,
+  "shadowsOn": true,
+  "groups": {
+   "Group[npc-far]/npc-far": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13050",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:12738",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13032"
+    ]
+   },
+   "Group[build-holder]/glb-building": {
+    "main": 9,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:108",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:180",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:36",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5526"
+    ]
+   },
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "boats": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14846",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13448",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14030",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "Group[build-holder]": {
+    "main": 6,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:64",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Points:-:ShaderMaterial:BufferGeometry:36"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:516",
+     "Mesh:static-merge:static-merge:BufferGeometry:1368"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[build-holder]/build-holder": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Mesh:-:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:14641"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:5329"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "reeds": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:34",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:56",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "camp-props": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "Group[npc-far]": {
+    "main": 9,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 17,
+   "builds": 20,
+   "vegetation": 5,
+   "world": 10,
+   "camp": 1,
+   "sky": 7,
+   "story": 0,
+   "combat": 0,
+   "other": 1
+  },
+  "over": []
+ },
+ "v1/medium/lake": {
+  "total": 33,
+  "main": 33,
+  "shadow": 0,
+  "info": 33,
+  "shadowsOn": true,
+  "groups": {
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "b1-bosses/b1-stations": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:b1-stations:MeshStandardMaterial:BufferGeometry:402"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:1368"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:14641"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:5329"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "reeds": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:34",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:56",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "b1-bosses/b1-station-rings": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:b1-station-rings:MeshBasicMaterial:RingGeometry:58"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 1,
+   "builds": 0,
+   "vegetation": 5,
+   "world": 7,
+   "camp": 0,
+   "sky": 7,
+   "story": 0,
+   "combat": 3,
+   "other": 1
+  },
+  "over": []
+ },
+ "v1/high/camp": {
+  "total": 116,
+  "main": 111,
+  "shadow": 5,
+  "info": 116,
+  "shadowsOn": true,
+  "groups": {
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:signposts:MeshDepthMaterial:BufferGeometry:1440",
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "undergrowth": {
+    "main": 4,
+    "shadow": 1,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:SphereGeometry:48",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:48",
+     "Mesh:-:MeshBasicMaterial:SphereGeometry:30",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:46"
+    ]
+   },
+   "undergrowth/glb-rocks": {
+    "main": 3,
+    "shadow": 3,
+    "sample": [
+     "Mesh:glb-rocks:MeshDepthMaterial:BufferGeometry:960",
+     "Mesh:glb-rocks:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "trees": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:142",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3827",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:500"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:tree": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3827",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:4771"
+    ]
+   },
+   "Group[build-holder]/build-lod-mid": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:48"
+    ]
+   },
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[stables]/stables": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:stables:MeshStandardMaterial:BufferGeometry:2592"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[pasture]/pasture:stable:ridge": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:pasture:stable:ridge:MeshStandardMaterial:BufferGeometry:1448"
+    ]
+   },
+   "story-world/story-lantern": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:19",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Sprite:-:SpriteMaterial:BufferGeometry:4"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 8,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:3619",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13698",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13970",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1630"
+    ]
+   },
+   "char-adam/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:27480",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:915",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:8694",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2169"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:stone": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:stone:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:5329"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:32761"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "camp-props/tent-wall-r": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-r:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-wall-l": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-l:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-ends": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-ends:MeshStandardMaterial:BufferGeometry:9"
+    ]
+   },
+   "camp-props/tent-floor": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-floor:MeshStandardMaterial:BufferGeometry:42"
+    ]
+   },
+   "camp-props/camp-tent": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1704",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-bedding": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-bedding:MeshStandardMaterial:BufferGeometry:156"
+    ]
+   },
+   "camp-props/campfire": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:540"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "Group[npc-far]": {
+    "main": 9,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488"
+    ]
+   },
+   "Group[build-holder]/build-lod-far": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshBasicMaterial:BufferGeometry:8"
+    ]
+   },
+   "char-adam": {
+    "main": 19,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3228",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:25",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:378",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:315"
+    ]
+   },
+   "camp-props/flame": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:flame:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "camp-props/smoke-0": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-0:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-2": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-2:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-1:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-3": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-3:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "blob-shadow": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 32,
+   "fauna": 17,
+   "builds": 6,
+   "vegetation": 23,
+   "world": 13,
+   "camp": 13,
+   "sky": 7,
+   "story": 4,
+   "combat": 0,
+   "other": 1
+  },
+  "over": [
+   {
+    "owner": "characters",
+    "calls": 32,
+    "budget": 30
+   },
+   {
+    "owner": "vegetation",
+    "calls": 23,
+    "budget": 22
+   },
+   {
+    "owner": "camp",
+    "calls": 13,
+    "budget": 12
+   }
+  ]
+ },
+ "v1/high/village": {
+  "total": 80,
+  "main": 79,
+  "shadow": 1,
+  "info": 80,
+  "shadowsOn": true,
+  "groups": {
+   "undergrowth": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:SphereGeometry:48",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:48"
+    ]
+   },
+   "Group[npc-far]/npc-far": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:14046",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:12738",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13032"
+    ]
+   },
+   "Group[build-holder]/glb-building": {
+    "main": 9,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:108",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:180",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:36",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5526"
+    ]
+   },
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "boats": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13850",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13448",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14030",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "Group[build-holder]": {
+    "main": 6,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:64",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Points:-:ShaderMaterial:BufferGeometry:36"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:516",
+     "Mesh:static-merge:static-merge:BufferGeometry:1368"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[build-holder]/build-holder": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Mesh:-:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:32761"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:5329"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "reeds": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:34",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:56",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "camp-props": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "Group[npc-far]": {
+    "main": 17,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:270",
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:31"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 25,
+   "builds": 20,
+   "vegetation": 7,
+   "world": 10,
+   "camp": 1,
+   "sky": 7,
+   "story": 0,
+   "combat": 0,
+   "other": 1
+  },
+  "over": [
+   {
+    "owner": "fauna",
+    "calls": 25,
+    "budget": 24
+   }
+  ]
+ },
+ "v1/high/lake": {
+  "total": 33,
+  "main": 33,
+  "shadow": 0,
+  "info": 33,
+  "shadowsOn": true,
+  "groups": {
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "b1-bosses/b1-stations": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:b1-stations:MeshStandardMaterial:BufferGeometry:402"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:1368"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:PlaneGeometry:32761"
+    ]
+   },
+   "terrain/terrain-near": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain-near:MeshStandardMaterial:PlaneGeometry:5329"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "reeds": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:34",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:56",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "b1-bosses/b1-station-rings": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:b1-station-rings:MeshBasicMaterial:RingGeometry:58"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 1,
+   "builds": 0,
+   "vegetation": 5,
+   "world": 7,
+   "camp": 0,
+   "sky": 7,
+   "story": 0,
+   "combat": 3,
+   "other": 1
+  },
+  "over": []
+ },
+ "v2/low/camp": {
+  "total": 76,
+  "main": 76,
+  "shadow": 0,
+  "info": 76,
+  "shadowsOn": false,
+  "groups": {
+   "Group[resource-nodes]/resource-nodes:tree": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3827",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:4771",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:5902"
+    ]
+   },
+   "trees": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:142",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5776",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3827"
+    ]
+   },
+   "sky": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561"
+    ]
+   },
+   "Group[stables]/stables": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:stables:MeshStandardMaterial:BufferGeometry:2592"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[rs]/rs:camp~west_fork:1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:14"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[finds-stakes]/region-props:f:camp_fern_circle": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:f:camp_fern_circle:MeshStandardMaterial:BufferGeometry:588"
+    ]
+   },
+   "story-world/story-lantern": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:19",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Sprite:-:SpriteMaterial:BufferGeometry:4"
+    ]
+   },
+   "Group[rig-batch]": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-adam/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:27480",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:915",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:8694",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2169"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1789",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:3619"
+    ]
+   },
+   "Group[trav]/rig-batch": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13382",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:116",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:95"
+    ]
+   },
+   "Group[rs]/static-merge": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:540",
+     "Mesh:static-merge:static-merge:BufferGeometry:216"
+    ]
+   },
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:15129"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "undergrowth": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:48",
+     "Mesh:-:MeshBasicMaterial:SphereGeometry:30",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:46"
+    ]
+   },
+   "camp-props/tent-wall-r": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-r:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-wall-l": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-l:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-ends": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-ends:MeshStandardMaterial:BufferGeometry:9"
+    ]
+   },
+   "camp-props/tent-floor": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-floor:MeshStandardMaterial:BufferGeometry:42"
+    ]
+   },
+   "camp-props/camp-tent": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1704",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-bedding": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-bedding:MeshStandardMaterial:BufferGeometry:156"
+    ]
+   },
+   "camp-props/campfire": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:540"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "char-adam": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:25"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:stone": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:stone:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "undergrowth/glb-rocks": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:glb-rocks:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "camp-props/flame": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:flame:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "camp-props/smoke-0": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-0:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-1:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-2": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-2:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-3": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-3:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "blob-shadow": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 15,
+   "fauna": 7,
+   "builds": 0,
+   "vegetation": 17,
+   "world": 18,
+   "camp": 13,
+   "sky": 1,
+   "story": 4,
+   "combat": 0,
+   "other": 1
+  },
+  "over": [
+   {
+    "owner": "camp",
+    "calls": 13,
+    "budget": 12
+   }
+  ]
+ },
+ "v2/low/village": {
+  "total": 57,
+  "main": 57,
+  "shadow": 0,
+  "info": 57,
+  "shadowsOn": false,
+  "groups": {
+   "Group[npc-far]/npc-far": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:12738",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13032"
+    ]
+   },
+   "Group[build-holder]/glb-building": {
+    "main": 6,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:108",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:180",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5526",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:6906"
+    ]
+   },
+   "trees": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5776",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:728"
+    ]
+   },
+   "Group[build-holder]/village-house": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:48",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:288"
+    ]
+   },
+   "sky": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[finds-stakes]/region-props:v:lakeside": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:v:lakeside:MeshStandardMaterial:BufferGeometry:6132"
+    ]
+   },
+   "Group[finds-stakes]/region-props:f:marta_table": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:f:marta_table:MeshStandardMaterial:BufferGeometry:1572"
+    ]
+   },
+   "Group[finds-stakes]/region-props:f:lake_view": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:f:lake_view:MeshStandardMaterial:BufferGeometry:588"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14846",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13448",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14030",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1637"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "Group[build-holder]": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:64",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96"
+    ]
+   },
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:15129"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:fiber": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:fiber:MeshStandardMaterial:SphereGeometry:63"
+    ]
+   },
+   "Group[build-holder]/build-holder": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Mesh:-:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 6,
+   "builds": 20,
+   "vegetation": 5,
+   "world": 15,
+   "camp": 0,
+   "sky": 1,
+   "story": 0,
+   "combat": 0,
+   "other": 1
+  },
+  "over": []
+ },
+ "v2/low/lake": {
+  "total": 30,
+  "main": 30,
+  "shadow": 0,
+  "info": 30,
+  "shadowsOn": false,
+  "groups": {
+   "sky": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[finds-stakes]/region-props:v:lakeside": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:v:lakeside:MeshStandardMaterial:BufferGeometry:6132"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:1512"
+    ]
+   },
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:15129"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "reeds": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:34",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:56",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 1,
+   "builds": 0,
+   "vegetation": 4,
+   "world": 14,
+   "camp": 0,
+   "sky": 1,
+   "story": 0,
+   "combat": 0,
+   "other": 1
+  },
+  "over": []
+ },
+ "v2/medium/camp": {
+  "total": 122,
+  "main": 113,
+  "shadow": 9,
+  "info": 122,
+  "shadowsOn": true,
+  "groups": {
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:signposts:MeshDepthMaterial:BufferGeometry:1440",
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:world2-bridges:MeshDepthMaterial:BufferGeometry:17244",
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "undergrowth": {
+    "main": 4,
+    "shadow": 1,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:SphereGeometry:48",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:48",
+     "Mesh:-:MeshBasicMaterial:SphereGeometry:30",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:46"
+    ]
+   },
+   "undergrowth/glb-rocks": {
+    "main": 3,
+    "shadow": 3,
+    "sample": [
+     "Mesh:glb-rocks:MeshDepthMaterial:BufferGeometry:960",
+     "Mesh:glb-rocks:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "trees": {
+    "main": 4,
+    "shadow": 3,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:5776",
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:728",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3827"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:tree": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:5902",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:4771",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3827"
+    ]
+   },
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[stables]/stables": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:stables:MeshStandardMaterial:BufferGeometry:2592"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[rs]/rs:camp~west_fork:1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:14"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[finds-stakes]/region-props:f:camp_fern_circle": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:f:camp_fern_circle:MeshStandardMaterial:BufferGeometry:588"
+    ]
+   },
+   "story-world/story-lantern": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:19",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Sprite:-:SpriteMaterial:BufferGeometry:4"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:3619",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13698",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13970",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1630"
+    ]
+   },
+   "char-adam/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:27480",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:915",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2169",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:8694"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "Group[trav]/rig-batch": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13382",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:116",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:95"
+    ]
+   },
+   "Group[rs]/static-merge": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:216",
+     "Mesh:static-merge:static-merge:BufferGeometry:540"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:stone": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:stone:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:47089"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "camp-props/tent-wall-r": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-r:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-wall-l": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-l:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-ends": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-ends:MeshStandardMaterial:BufferGeometry:9"
+    ]
+   },
+   "camp-props/tent-floor": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-floor:MeshStandardMaterial:BufferGeometry:42"
+    ]
+   },
+   "camp-props/camp-tent": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1704",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-bedding": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-bedding:MeshStandardMaterial:BufferGeometry:156"
+    ]
+   },
+   "camp-props/campfire": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:540"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "Group[rig-batch]": {
+    "main": 9,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488"
+    ]
+   },
+   "camp-props/flame": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:flame:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "camp-props/smoke-0": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-0:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-2": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-2:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-1:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-3": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-3:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "char-adam": {
+    "main": 19,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3228",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:414",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:378",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1608"
+    ]
+   },
+   "blob-shadow": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 32,
+   "fauna": 19,
+   "builds": 0,
+   "vegetation": 26,
+   "world": 20,
+   "camp": 13,
+   "sky": 7,
+   "story": 4,
+   "combat": 0,
+   "other": 1
+  },
+  "over": [
+   {
+    "owner": "vegetation",
+    "calls": 26,
+    "budget": 22
+   },
+   {
+    "owner": "characters",
+    "calls": 32,
+    "budget": 30
+   },
+   {
+    "owner": "camp",
+    "calls": 13,
+    "budget": 12
+   }
+  ]
+ },
+ "v2/medium/village": {
+  "total": 67,
+  "main": 65,
+  "shadow": 2,
+  "info": 67,
+  "shadowsOn": true,
+  "groups": {
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:signposts:MeshDepthMaterial:BufferGeometry:1440",
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:world2-bridges:MeshDepthMaterial:BufferGeometry:17244",
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "Group[npc-far]/npc-far": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13050",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:12738",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13032"
+    ]
+   },
+   "Group[build-holder]/glb-building": {
+    "main": 6,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:108",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:180",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5526",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:6906"
+    ]
+   },
+   "trees": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:142",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3827"
+    ]
+   },
+   "Group[build-holder]/village-house": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:48",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:288"
+    ]
+   },
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[finds-stakes]/region-props:v:lakeside": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:v:lakeside:MeshStandardMaterial:BufferGeometry:6132"
+    ]
+   },
+   "Group[finds-stakes]/region-props:f:marta_table": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:f:marta_table:MeshStandardMaterial:BufferGeometry:1572"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14846",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13448",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14030",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1637"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "Group[build-holder]": {
+    "main": 6,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:64",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Points:-:ShaderMaterial:BufferGeometry:36"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:fiber": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:fiber:MeshStandardMaterial:SphereGeometry:63"
+    ]
+   },
+   "Group[build-holder]/build-holder": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Mesh:-:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:47089"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 8,
+   "builds": 21,
+   "vegetation": 5,
+   "world": 16,
+   "camp": 0,
+   "sky": 7,
+   "story": 0,
+   "combat": 0,
+   "other": 1
+  },
+  "over": []
+ },
+ "v2/medium/lake": {
+  "total": 29,
+  "main": 27,
+  "shadow": 2,
+  "info": 29,
+  "shadowsOn": true,
+  "groups": {
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:signposts:MeshDepthMaterial:BufferGeometry:1440",
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:world2-bridges:MeshDepthMaterial:BufferGeometry:17244",
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "sky": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561"
+    ]
+   },
+   "Group[stables]/stables": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:stables:MeshStandardMaterial:BufferGeometry:2592"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:1512"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:47089"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 1,
+   "builds": 0,
+   "vegetation": 1,
+   "world": 16,
+   "camp": 0,
+   "sky": 1,
+   "story": 0,
+   "combat": 0,
+   "other": 1
+  },
+  "over": []
+ },
+ "v2/high/camp": {
+  "total": 124,
+  "main": 117,
+  "shadow": 7,
+  "info": 124,
+  "shadowsOn": true,
+  "groups": {
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:signposts:MeshDepthMaterial:BufferGeometry:1440",
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:world2-bridges:MeshDepthMaterial:BufferGeometry:17244",
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "undergrowth": {
+    "main": 4,
+    "shadow": 1,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:SphereGeometry:48",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:48",
+     "Mesh:-:MeshBasicMaterial:SphereGeometry:30",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:46"
+    ]
+   },
+   "undergrowth/glb-rocks": {
+    "main": 3,
+    "shadow": 3,
+    "sample": [
+     "Mesh:glb-rocks:MeshDepthMaterial:BufferGeometry:960",
+     "Mesh:glb-rocks:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "trees": {
+    "main": 4,
+    "shadow": 1,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5776",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3827"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:tree": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3827",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:5902",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:3464",
+     "Mesh:resource-nodes:tree:MeshStandardMaterial:BufferGeometry:4771"
+    ]
+   },
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[stables]/stables": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:stables:MeshStandardMaterial:BufferGeometry:2592"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[rs]/rs:camp~south_fork:1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:14"
+    ]
+   },
+   "Group[rs]/rs:camp~west_fork:1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:14"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[finds-stakes]/region-props:f:camp_fern_circle": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:f:camp_fern_circle:MeshStandardMaterial:BufferGeometry:588"
+    ]
+   },
+   "story-world/story-lantern": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:19",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Sprite:-:SpriteMaterial:BufferGeometry:4"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 8,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:3619",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13698",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13970",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1630"
+    ]
+   },
+   "char-adam/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:27480",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:915",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2169",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:8694"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "Group[trav]/rig-batch": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13382",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:116",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:95"
+    ]
+   },
+   "Group[rs]/static-merge": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:540",
+     "Mesh:static-merge:static-merge:BufferGeometry:216"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:stone": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:stone:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:58081"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "camp-props/tent-wall-r": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-r:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-wall-l": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-l:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-ends": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-ends:MeshStandardMaterial:BufferGeometry:9"
+    ]
+   },
+   "camp-props/tent-floor": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-floor:MeshStandardMaterial:BufferGeometry:42"
+    ]
+   },
+   "camp-props/camp-tent": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1704",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-bedding": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-bedding:MeshStandardMaterial:BufferGeometry:156"
+    ]
+   },
+   "camp-props/campfire": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:540"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "Group[rig-batch]": {
+    "main": 9,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:32",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1488"
+    ]
+   },
+   "camp-props/flame": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:flame:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "camp-props/smoke-0": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-0:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-2": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-2:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-3": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-3:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-1:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "char-adam": {
+    "main": 19,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3228",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:378",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:414",
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:315"
+    ]
+   },
+   "blob-shadow": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 32,
+   "fauna": 20,
+   "builds": 0,
+   "vegetation": 25,
+   "world": 22,
+   "camp": 13,
+   "sky": 7,
+   "story": 4,
+   "combat": 0,
+   "other": 1
+  },
+  "over": [
+   {
+    "owner": "vegetation",
+    "calls": 25,
+    "budget": 22
+   },
+   {
+    "owner": "characters",
+    "calls": 32,
+    "budget": 30
+   },
+   {
+    "owner": "camp",
+    "calls": 13,
+    "budget": 12
+   }
+  ]
+ },
+ "v2/high/village": {
+  "total": 70,
+  "main": 67,
+  "shadow": 3,
+  "info": 70,
+  "shadowsOn": true,
+  "groups": {
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:signposts:MeshDepthMaterial:BufferGeometry:1440",
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:world2-bridges:MeshDepthMaterial:BufferGeometry:17244",
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "trees": {
+    "main": 5,
+    "shadow": 1,
+    "sample": [
+     "Mesh:-:MeshDepthMaterial:BufferGeometry:3464",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:142",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3827",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:3464"
+    ]
+   },
+   "Group[npc-far]/npc-far": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13050",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:12738",
+     "Mesh:npc-far:MeshStandardMaterial:BufferGeometry:13032"
+    ]
+   },
+   "Group[build-holder]/glb-building": {
+    "main": 6,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:108",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:180",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:5526",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:6906"
+    ]
+   },
+   "Group[build-holder]/village-house": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:48",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:288"
+    ]
+   },
+   "sky": {
+    "main": 7,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561",
+     "Mesh:-:MeshBasicMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "Group[finds-stakes]/region-props:v:lakeside": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:v:lakeside:MeshStandardMaterial:BufferGeometry:6132"
+    ]
+   },
+   "Group[finds-stakes]/region-props:f:marta_table": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:region-props:f:marta_table:MeshStandardMaterial:BufferGeometry:1572"
+    ]
+   },
+   "Group[npc-far]/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14846",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:13448",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:14030",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:1637"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "Group[build-holder]": {
+    "main": 6,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:64",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Points:-:ShaderMaterial:BufferGeometry:36"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "Group[resource-nodes]/resource-nodes:fiber": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:resource-nodes:fiber:MeshStandardMaterial:SphereGeometry:63"
+    ]
+   },
+   "Group[build-holder]/build-holder": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:96",
+     "Mesh:-:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:58081"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "blob-shadow": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 9,
+   "fauna": 7,
+   "builds": 21,
+   "vegetation": 9,
+   "world": 16,
+   "camp": 0,
+   "sky": 7,
+   "story": 0,
+   "combat": 0,
+   "other": 1
+  },
+  "over": []
+ },
+ "v2/high/lake": {
+  "total": 77,
+  "main": 75,
+  "shadow": 2,
+  "info": 77,
+  "shadowsOn": true,
+  "groups": {
+   "Group[signposts]/signposts": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:signposts:MeshDepthMaterial:BufferGeometry:1440",
+     "Mesh:signposts:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "terrain/world2-bridges": {
+    "main": 1,
+    "shadow": 1,
+    "sample": [
+     "Mesh:world2-bridges:MeshDepthMaterial:BufferGeometry:17244",
+     "Mesh:world2-bridges:MeshStandardMaterial:BufferGeometry:17244"
+    ]
+   },
+   "sky": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:ShaderMaterial:SphereGeometry:561"
+    ]
+   },
+   "Group[stables]/stables": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:stables:MeshStandardMaterial:BufferGeometry:2592"
+    ]
+   },
+   "Group[rail]/rails": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:rails:MeshStandardMaterial:BufferGeometry:1440"
+    ]
+   },
+   "boats": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-stakes": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-stakes:MeshStandardMaterial:CylinderGeometry:40"
+    ]
+   },
+   "Group[finds-stakes]/finds-ribbons": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:finds-ribbons:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "story-world/story-lantern": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:19",
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:52",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24",
+     "Sprite:-:SpriteMaterial:BufferGeometry:4"
+    ]
+   },
+   "Group[rig-batch]/rig-batch": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2651"
+    ]
+   },
+   "char-jacqueline-ai/rig-batch": {
+    "main": 5,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:126294",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:4399",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:39468",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2868"
+    ]
+   },
+   "char-hero-adult/rig-batch": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:34976",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:72"
+    ]
+   },
+   "char-adam/rig-batch": {
+    "main": 4,
+    "shadow": 0,
+    "sample": [
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:27480",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:915",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:8694",
+     "SkinnedMesh:rig-batch:rig-batch:BufferGeometry:2169"
+    ]
+   },
+   "boats/static-merge": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:static-merge:static-merge:BufferGeometry:516",
+     "Mesh:static-merge:static-merge:BufferGeometry:1512"
+    ]
+   },
+   "char-jacqueline-ai": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:396"
+    ]
+   },
+   "char-adam": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:25"
+    ]
+   },
+   "undergrowth/glb-rocks": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:glb-rocks:MeshStandardMaterial:BufferGeometry:960"
+    ]
+   },
+   "terrain": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:terrain:MeshStandardMaterial:BufferGeometry:58081"
+    ]
+   },
+   "lake": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CircleGeometry:12"
+    ]
+   },
+   "grass": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:grass:MeshStandardMaterial:PlaneGeometry:6"
+    ]
+   },
+   "reeds": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:CylinderGeometry:34",
+     "Mesh:-:MeshStandardMaterial:CapsuleGeometry:56",
+     "Mesh:-:MeshStandardMaterial:PlaneGeometry:4"
+    ]
+   },
+   "undergrowth": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:48",
+     "Mesh:-:MeshBasicMaterial:SphereGeometry:30",
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:23"
+    ]
+   },
+   "camp-props/tent-wall-r": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-r:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-wall-l": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-wall-l:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-ends": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-ends:MeshStandardMaterial:BufferGeometry:9"
+    ]
+   },
+   "camp-props/tent-floor": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-floor:MeshStandardMaterial:BufferGeometry:42"
+    ]
+   },
+   "camp-props/camp-tent": {
+    "main": 2,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:1704",
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/tent-bedding": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tent-bedding:MeshStandardMaterial:BufferGeometry:156"
+    ]
+   },
+   "camp-props": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BoxGeometry:24"
+    ]
+   },
+   "camp-props/campfire": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:BufferGeometry:540"
+    ]
+   },
+   "trees/tree-impostors": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:tree-impostors:ShaderMaterial:InstancedBufferGeometry:8"
+    ]
+   },
+   "Group[rig-batch]": {
+    "main": 10,
+    "shadow": 0,
+    "sample": [
+     "Mesh:-:MeshStandardMaterial:SphereGeometry:270",
+     "Mesh:-:MeshStandardMaterial:ConeGeometry:31"
+    ]
+   },
+   "camp-props/flame": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:flame:MeshBasicMaterial:ConeGeometry:27"
+    ]
+   },
+   "camp-props/smoke-0": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-0:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-3": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-3:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-1": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-1:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "camp-props/smoke-2": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:smoke-2:MeshBasicMaterial:SphereGeometry:42"
+    ]
+   },
+   "blob-shadow": {
+    "main": 3,
+    "shadow": 0,
+    "sample": [
+     "Mesh:blob-shadow:MeshBasicMaterial:CircleGeometry:22"
+    ]
+   },
+   "lake/water-surface": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:water-surface:ShaderMaterial:PlaneGeometry:2401"
+    ]
+   },
+   "terrain/world2-rivers": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:world2-rivers:ShaderMaterial:BufferGeometry:880"
+    ]
+   },
+   "Points[?]": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Points:-:ShaderMaterial:BufferGeometry:1460"
+    ]
+   },
+   "Group[signposts]/signpost-ghost": {
+    "main": 1,
+    "shadow": 0,
+    "sample": [
+     "Mesh:signpost-ghost:MeshBasicMaterial:BufferGeometry:1440"
+    ]
+   }
+  },
+  "byOwner": {
+   "characters": 15,
+   "fauna": 11,
+   "builds": 0,
+   "vegetation": 11,
+   "world": 20,
+   "camp": 14,
+   "sky": 1,
+   "story": 4,
+   "combat": 0,
+   "other": 1
+  },
+  "over": [
+   {
+    "owner": "camp",
+    "calls": 14,
+    "budget": 12
+   }
+  ]
+ }
+}
