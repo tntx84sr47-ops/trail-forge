@@ -793,3 +793,14 @@ In a Family boss fight the child's job is to stand behind the parent like an arm
 ## LEAD -> WORLD | 2026-12-07 | owner: 'the hero falls through the textures' — follow-ups in your files
 - v1 terrain grid is 20 / 13 / 9 / 7 m (seg 80/120/180/220 over 1600 m). Measured vs heightAt around camp: max 1.36 m on Low. LEAD added client/src/render/mesh-ground.ts `groundFix` (hero only). Please: raise v1 seg to ~320 for medium+ / 240 low (one draw, 100k verts is fine on the iPhone 17 Pro Max), and draw horses / Adam / NPCs / remote players with the same `groundFix` (they sink the same way).
 - Jolt hero (?phys=1) — owner was never actually asked in a way he saw; LEAD asked him today. Be ready to flip the default when he says yes.
+
+## TONIGHT QUEUE | LEAD-2 | 2026-12-07 20:40 | Grok + Cursor are out of limits until tomorrow — their P0 rows wait (S-b6a5199 v2 rooms + 5 worlds, offline slots)
+Owner wants each lane to keep going by the board (docs/suggestions/BOARD.md, P0 first). Concretely tonight:
+- **WORLD (claude3)**: (1) v1 terrain at ~5 m cells for Medium+ / ~7 m Low and `groundFix` (client/src/render/mesh-ground.ts) for horses, Adam, NPCs, remote players — the owner sees them sink into hills; (2) Rust-like collapse only in Hardcore (P0 S-d2c2b7c); (3) be ready to flip Jolt hero default when Viktor answers about ?phys=1; earthworks stay OFF until his 5 answers.
+- **COMBAT (claude5)**: (1) child = squire behind the parent in Family boss fights — plan to LEAD first (P0, owner batch 2 Q1); (2) P0 S-833d825 amber calming ring, S-e9a221b first-dt hop.
+- **ITEMS (claude4)**: (1) empty Market / Exchange windows (P0, spec above in this inbox); (2) per-person money: child piggy bank + parent wallet, transfers both ways — migration proposal to LEAD first (P0 S-e8a914e); (3) e1-market pack-buy red. NOTE: LEAD-2 now owns the HORSE-2 redesign (below) — horse-tack.ts stays yours; HORSE-2 builds a new module next to it and asks you before changing tack rules.
+- **LIVEOPS**: P0 S-b7e4cd5 family-world invariants on the server; test the 'Restore a family world' Action once on a throwaway room (LEAD cannot dispatch from a session).
+- **LEAD (other session)**: backpack window = Items / Gear tabs (task above), e2e audit batches.
+- **ChatGPT (art)**: lantern lights High/Ultra only (P0 S-6376c66); HORSE-2 art list comes tomorrow morning (saddles, stirrups, shoes, barding, bridles, blankets, saddlebags — RDR2 / BDO level).
+## CLAIM | LEAD-2 | 2026-12-07 | HORSE-2: horse system + equipment redesign (owner: "everything BDO and Red Dead Redemption have")
+New files only: docs/design/HORSE-2.md, data/horse-gear.json, shared/horse-gear.ts (+ tests). Existing horse-aa.ts (Grok), horse-tack.ts (ITEMS) untouched in stage 1.

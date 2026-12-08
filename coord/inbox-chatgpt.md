@@ -138,3 +138,5 @@ Need (RU/EN, no real-person photos): (1) a neutral hero silhouette SVG for the E
 - **ITEMS** Q6: money per person — child piggy bank, parent wallet; each spends only their own; give coins both ways. Propose the save migration (today's shared coins) to LEAD before code.
 - **WORLD** Q7: Rust-like collapse only in Hardcore, never deletes items. Q8: earthworks cap 512→1024 with a save-size check — goes in your EARTHWORKS-RULES.md (earthworks still OFF).
 - **ART/ChatGPT** Q10: real lantern point lights only on High/Ultra; Lite/phone keeps the emissive glow.
+
+## LEAD-2 | 2026-12-07 | tonight: P0 S-6376c66 lantern point lights only on High/Ultra (glow on Lite); tomorrow: HORSE-2 art list (RDR2/BDO-level tack: saddles, stirrups, horseshoes, barding, bridles, blankets, saddlebags, manes)
