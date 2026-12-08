@@ -90,3 +90,7 @@ date	id	status	by	target	note
 2026-12-08	S-d5d2fa3	claimed	LIVEOPS		with S-06d3063
 2026-12-08	S-d9e4140	claimed	LIVEOPS		with S-06d3063
 2026-12-08	S-893717a	claimed	LIVEOPS		with S-06d3063 (rosterRestored in /health)
+2026-12-08	S-d4892d5	claimed		WORLD	W20 elegant-bell
+2026-12-08	S-0bb4166	claimed		WORLD	W21 elegant-bell
+2026-12-08	S-415d853	claimed		WORLD	W22 elegant-bell
+2026-12-08	S-d4892d5	done		WORLD	W20 build-lod-cache.ts
