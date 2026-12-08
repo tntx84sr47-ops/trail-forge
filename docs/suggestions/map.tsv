@@ -190,7 +190,7 @@ S-7de21a1	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	a 'walk there' butt
 S-7e1a99e	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the tag in the owner's colour from the roster		player owner recent		coord/HANDOFF.md:2511
 S-7e87e08	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day		player family recent		coord/HANDOFF.md:2450
 S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry the child along the same route when mounted		player family recent	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts	coord/HANDOFF.md:2487
-S-8b2a252	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show the child her calm time vs her last try on the finish card		player family recent		coord/HANDOFF.md:2564
+S-8b2a252	P0	6	work	COMBAT	claimed		1	2026-12-08	2026-12-08	COMBAT	show the child her calm time vs her last try on the finish card		player family recent	claude5 batch 6	coord/HANDOFF.md:2564
 S-96b2d18	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	count 'stepped aside in time' as a small family-tip achievement		player family recent		coord/HANDOFF.md:2555
 S-99c75e3	P2	6	work	ART	open		1	2026-12-08	2026-12-08	COMBAT	the dad's phone could show a small 'squire nearby' icon		player phone recent		coord/HANDOFF.md:2479
 S-9c535e8	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's		player family recent		coord/HANDOFF.md:2449
@@ -347,7 +347,7 @@ S-3540643	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	Family: parent cap 
 S-359b412	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	stall message "the village has no coins today" in Family		player family recent		coord/HANDOFF.md:2143
 S-3b674d0	P2	6	work	COMBAT	open		1	2026-12-06	2026-12-06	?	Establish a fixed camera capture manifest and compare P95 frame time and draw calls for identical scenes		player phone recent		coord/visual-01-production.md:37
 S-47d16ba	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack"		player phone recent		coord/inbox-grok.md:296
-S-4c02f7f	-	6	work	COMBAT	done	COMBAT	1	2026-12-06	2026-12-06	COMBAT	the same table for Family calm (child L1 vs adult L60)	b2fc4925 COMBAT S-4c02f7f: Family calm table, child L1 vs adult L60	player family recent	Family calm table child L1 vs adult L60 (docs/combat/CQ3-GEAR.md stage 5): no level wall, aim counts, a pair is fastest; guards in tests/cq3-family-calm.test.ts	coord/HANDOFF.md:2175
+S-4c02f7f	-	6	work	COMBAT	done	COMBAT	1	2026-12-06	2026-12-06	COMBAT	the same table for Family calm (child L1 vs adult L60)	628e2cd3 COMBAT S-4c02f7f: Family calm table, child L1 vs adult L60 (#663)	player family recent	Family calm table child L1 vs adult L60 (docs/combat/CQ3-GEAR.md stage 5): no level wall, aim counts, a pair is fastest; guards in tests/cq3-family-calm.test.ts	coord/HANDOFF.md:2175
 S-6633d87	ASK	6	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	owner check — is level 30 meant to be the last step to 75 %? (level weight 0.1)		player owner recent		coord/HANDOFF.md:2137
 S-680931a	P2	6	work	WORLD	open		1	2026-12-06	2026-12-06	COMBAT	WORLD: one Jolt world per room for players and mobs (share the heightfield) would halve memory — I can take a PhysWorld in MobPhysics		player phone recent		coord/HANDOFF.md:2061
 S-69d28a3	P2	6	work	Grok	open		1	2026-12-06	2026-12-06	ITEMS	Grok: crate footer hint 'Shift+click: whole stack' on PC		player ux recent		coord/HANDOFF.md:2049
@@ -436,7 +436,7 @@ S-fa63de1	P2	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0)
 S-fd03b20	P2	6	work	COMBAT	open		4	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x4		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70
 S-038d98b	P2	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	same kept-levels idea for decorative region props if they rebuild on bands		player x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-0ac23e8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	roadside 7 calls on v2 High camp → one merged layer like signposts		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
-S-13a1ddc	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	count the hits landed while dizzy for the end-of-fight card		player x2 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
+S-13a1ddc	P0	5	work	COMBAT	claimed		2	2026-12-08	2026-12-08	COMBAT	count the hits landed while dizzy for the end-of-fight card		player x2 recent	claude5 batch 6	coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
 S-1e31130	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	WORLD,COMBAT	COMBAT: Hardcore raid damage could use spillToGround too		player x2 recent		coord/HANDOFF.md:2467 coord/HANDOFF.md:2466
 S-239c630	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
 S-2902dfa	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	cap the rematch bar step for parties of 4 (they are already fast; tier only adds length)		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
@@ -447,10 +447,10 @@ S-3e14863	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	a soft existing ch
 S-426df53	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	resources.ts / starter-shelter.ts back to unowned (LEAD OWNERSHIP)		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-4e5f6a8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	remote players' rigs: shared geometry cache so two phones do not build duplicates		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-57a22c2	P2	5	work	AUDIO	open		2	2026-12-08	2026-12-08	COMBAT	a soft tick when the arc completes (existing sound)		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
-S-5ca9817	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	a thin arc on the boss name card		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
-S-5e62d18	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	same amber for an animal being captured (ITEMS/animals lane)		player x2 recent		coord/HANDOFF.md:2454 coord/HANDOFF.md:2459
-S-6edc2e0	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x2 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2518
-S-70df0ca	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the reset also re-arms the squire line		player x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
+S-5ca9817	P0	5	work	COMBAT	claimed		2	2026-12-08	2026-12-08	COMBAT	a thin arc on the boss name card		player x2 recent	claude5 batch 6	coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
+S-5e62d18	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	same amber for an animal being captured (ITEMS/animals lane)		player x2 recent		coord/HANDOFF.md:2454 coord/HANDOFF.md:2459
+S-6edc2e0	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x2 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2518
+S-70df0ca	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the reset also re-arms the squire line		player x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
 S-73dcffc	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	show the rematch tier on the boss name card ("rematch 2") so a longer fight is expected	504a590a COMBAT S-73dcffc: rematch tier on the boss name card (#632)	player x2 recent	boss name card shows the rematch tier ("Tinnik · rematch 2" / «реванш 2»); unit + e2e s-73dc-rematch-card	coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-8022f97	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	surface-aware thud (step-wood on planks)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
 S-81b0f7a	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	villagers in rig-batch: census per type and trim the same way		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
@@ -558,7 +558,7 @@ S-2723dfb	P3	5	work	ART	open		1	2026-12-04	2026-12-04	COMBAT	ChatGPT — a cheap
 S-27db567	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	owner to confirm level-30 stamina 390→311 and bag 30→28 (disclosed)		player owner		coord/HANDOFF.md:156
 S-2a2e66f	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	WORLD	show the world version on the room card ("Мир v1 / v2") so the family knows which world they join		player family		coord/HANDOFF.md:182
 S-2b54789	ASK	5	owner-ask	COMBAT	open		1	2026-12-04	2026-12-04	ITEMS	DECISION for Lead/Viktor: may ITEMS patch b1-dungeons (make clearDungeon async) if COMBAT is busy?		player owner		coord/HANDOFF.md:187
-S-317cbf1	P3	5	work	COMBAT	open		1	2026-12-04	2026-12-04	COMBAT	Murk Guardian solo Hardcore is very hard without its two lights — a hint in its intro line		player ux		coord/HANDOFF.md:180
+S-317cbf1	P0	5	work	COMBAT	claimed		1	2026-12-04	2026-12-04	COMBAT	Murk Guardian solo Hardcore is very hard without its two lights — a hint in its intro line		player ux	claude5 batch 6	coord/HANDOFF.md:180
 S-39ec5fc	ASK	5	owner-ask	COMBAT	open		1	2026-12-04	2026-12-04	COMBAT	QUESTION Viktor: should a cleared dungeon be replayable at once (now: yes, boss after the 5-min rematch) or once per day?		player owner		coord/HANDOFF.md:177
 S-3ec66f3	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	ask for the PIN on setProfile child→adult		player family		coord/HANDOFF.md:210
 S-40033d4	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	Grok	owner: decide whether "Public" should include my own public items		player owner		coord/HANDOFF.md:174
