@@ -639,6 +639,33 @@ Tests: `tests/lead-shops.test.ts` (9, incl. a 100 sim-hour soak: ledger exact), 
 
 A shelf row is one of three kinds: a **plain stack**, a **graded stack** (crops with a grade, `item@g`) or **one unique piece** (`u:<uid>`: tools, gear). The catalog value of a unit is `itemPrice × gradeValue[g] × condition share` (`resale.ts`: the same scale traders use, so a Masterwork axe lists for more than a Standard one and a worn one for less); the owner's price band is 0.5×–2× of that value, per row. `shopBuy` / `shopPrice` take `g` (graded stack) or `itemUid` (unique piece). A unique piece is sold as itself: **uid, grade, wear and maker survive** the move to the buyer's bag, its price key is dropped, a duplicate uid is refused. Villagers still buy only plain trade goods (never a unique piece). Tests: `tests/lead-shops.test.ts` (+4), the I2 fuzzer buys unique rows, e2e `lead-shop-stall` (axe with grade chip bought by a real tap).
 
+### G-5 — shop tiers and upgrades (LEAD, taken from ITEMS: lane silent)
+
+Owner decision 2026-12-08: the tier is the **shop's own upgrade level**, and each upgrade also needs the **owner's profession rank**; no rent, the sinks are materials and the upgrade. `shared/shops.ts` (`SHOP_TIERS`, `shopUpgrade`, `upgradeQuote`), command `{ type: 'shopUpgrade', uid, txId }`, UI: the stall window's **⬆ Upgrade** card.
+
+| tier | shelves | villagers walking in | reach from the village edge | owner rank (best craft) | cost |
+|---|---|---|---|---|---|
+| 🏪 Stall | 12 | ×1 | 60 m | — | the crate |
+| 🏬 Shop | 16 | ×1.5 | 90 m | 2 Journeyman | 30 plank, 10 stone, 6 rope, 60 coins |
+| 🏛️ Emporium | 20 | ×2 | 120 m | 4 Master | 40 plank, 20 brick, 6 iron rod, 4 cloth, 150 coins |
+
+- Paid up front, no debt. Materials leave the owner's bag (`takePlain`, all plain rows); the coins go to the **treasury of the village** whose people reach the stall (its carpenters build the shelves): nothing is minted or burned, the ledger sees only the materials leave. No village in reach → refused (`toast.shop_novillage`), there would be no customers anyway.
+- The level is stored on the **building** (`PlacedBuild.shopLvl`), not on the open stall: closing and reopening keeps the shelves that were paid for. `container.ts slotsOf(b)` is the shelf cap everywhere (moves in, unique / graded moves, load path `migrateBuilds`), so an upgraded shelf never loses a row on load.
+- Walk-ins: `tickShops` multiplies the demand accumulator by the tier's `foot`; the village is found within `radius + range` of the tier. Same ceilings as G-3 (never above the catalog / counter price), so a bigger shop sells more often, never dearer.
+- Rank = `headlineTitle` (the member's best I8 profession), so a child with a Journeyman craft may upgrade her own stall too.
+- Owner only, at the stall, on an open stall, txId once. Tests: `tests/lead-shop-tiers.test.ts` (8), the I2 fuzzer sends `shopUpgrade` (a sink, replay-checked), e2e `tests/e2e/lead-shop-tiers.spec.ts` (EN + RU: ✗ on the missing rope, Build off; rope added → Build on; real tap → Shop, 140 coins, village +60, crate window 1/16). Balancing numbers are proposals: tune after the owner plays.
+
+### G-5b — the hired shopkeeper (LEAD)
+
+`shared/shops.ts` (`shopHire`, `shopFire`, `keeperCandidate`, upkeep in `tickShops`), `shared/shop-keeper.ts` (the body: `isKeeper`, `keeperStep`), UI: the owner's **⚙ Manage** card (upgrade + shopkeeper + Close stall in one place, so the shelf view keeps only selling).
+
+- Who: an adult of the village whose people reach the shop, by the E09 crew rules — never a child, an elder or a guard; not on a player's errand (`hiredT`), not knocked out, not hostile; a **trader** first, then porter / farmer / fisher / forager / builder / hunter / lumberjack / mason, by NPC id (deterministic). One person keeps one shop.
+- Where: only a **Shop or an Emporium** (a plain stall has no counter: `toast.shop_keeper_tier`).
+- What he does: **×1.5 walk-ins** (on top of the tier). His wage is **10 % of what villagers pay** (`KEEPER_CUT`), which simply stays with his village (his household): the village pays the till only the other 90 %. The till never pays out, so a child's shop can never go into debt; nothing is minted (ledger exact). Player purchases are not cut.
+- In the world: he walks to 1.3 m in front of the crate (`keeperSpot`) and stands facing the street, with a short serving motion every ~9 s of sim time (no random numbers). The village sim leaves him to the host game like a hired helper (`villages/sim.ts`: no council task, no profession rebalance, never picked to emigrate); production crews skip him (`production.ts canWork`: no second shift).
+- He leaves (toast to the owner `toast.shop_keeper_left`) when he is knocked out, turns hostile, is hired by a player, moves village, or the shop closes / is no longer a Shop; "Let him go" sends him home (back to his village life). Every NPC flag points at a shop that really employs him (stale flags are cleared on the next tick).
+- Tests: `tests/lead-shop-keeper.test.ts` (6: rules and preference, no double shift, ×1.5 and the 10 % share with an exact ledger, walking to the counter inside a real RoomSim tick, leaving / stale flags, read model), e2e `tests/e2e/lead-shop-keeper.spec.ts` (EN + RU: real tap Hire → he heads to the counter and stands there; the keeper row fits above the footer at 956×440; Let him go).
+
 ## G-4 — village needs board (LEAD)
 
 `shared/village-needs.ts`, UI: the **Needs** tab of the village board (`client/src/ui/panels/needs-ui.ts`, first tab, with the open count). Every village wishes for **3 goods it cannot make**: the outputs of workshops it does not have (`data/production.json where`), never one of the seven village trade goods (the counter already trades those; a premium here would let a player buy at the counter and give the same unit back for more). Prices therefore differ by village: rope is wanted where there is no ropewalk.
