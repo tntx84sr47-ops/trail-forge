@@ -3,16 +3,35 @@
  * floating log, and a calm chip: "Race the log to the flag! 24 m". Reaching it first → "You beat the log!"; the log
  * first → "The log got there first — try again!". Child / toddler profiles only (the caller decides). Text, no sound.
  * W45: a log lying at the river's edge next to the child: "Push the log into the river — then race it!".
+ * W61 (S-2af7c87): the win chip counts the logs beaten on this device («Обогнано брёвен: 3»), kept in localStorage.
  */
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { createHeightContext, type HeightContext } from '../../../shared/terrain.ts';
-import { LogRacer, type LogRaceView } from '../../../shared/world/log-race.ts';
+import { LogRacer, wonLine, type LogRaceView } from '../../../shared/world/log-race.ts';
 import { RiverWoodNotice } from '../../../shared/world/river-wood-notice.ts';
 import { bridgeDeckAt, riverFlow, waterAt } from '../../../shared/world/water.ts';
 import { getLocale } from '../i18n';
 
 let w2cache: { key: string; ctx: HeightContext } | null = null;
+
+/** W61: logs beaten on this device (all worlds) — a cheer number only, never a reward. */
+const WINS_KEY = 'tf.logRaceWins.v1';
+function readWins(): number {
+  try {
+    const n = Number(globalThis.localStorage?.getItem(WINS_KEY));
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  } catch {
+    return 0;
+  }
+}
+function saveWins(n: number): void {
+  try {
+    globalThis.localStorage?.setItem(WINS_KEY, String(n));
+  } catch {
+    /* private mode: the count lives for this session only */
+  }
+}
 
 export class LogRaceRender {
   readonly racer = new LogRacer();
@@ -24,6 +43,8 @@ export class LogRaceRender {
   private readonly woodChip: HTMLDivElement;
   private t = 0;
   private last: LogRaceView = { phase: 'none' };
+  /** W61: logs beaten on this device (localStorage), shown in the win chip. */
+  wins = readWins();
   private readonly heightAt: (x: number, z: number) => number;
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
@@ -101,7 +122,9 @@ export class LogRaceRender {
     this.woodChip.hidden = !wood;
     // a running race needs the model even after the last log is picked up (it ends as 'off')
     if (!w && on && this.racer.race && w2cache) w = w2cache.ctx.world2;
+    const wonBefore = this.racer.won;
     const v = on ? this.racer.update(state.logs, w, me.x, me.z, dt) : { phase: 'none' as const };
+    if (this.racer.won > wonBefore) saveWins(++this.wins); // W61
     if (!on) this.racer.race = null;
     this.last = v;
     if (v.phase === 'none') {
@@ -130,9 +153,7 @@ export class LogRaceRender {
           ? `🪵 Обгони бревно до флажка! ${Math.round(v.dist)} м`
           : `🪵 Race the log to the flag! ${Math.round(v.dist)} m`
         : v.phase === 'won'
-          ? ru
-            ? '🏁 Ура, бревно позади!'
-            : '🏁 You beat the log!'
+          ? wonLine(this.wins, ru)
           : ru
             ? '🪵 Бревно приплыло первым — попробуй ещё!'
             : '🪵 The log got there first — try again!';

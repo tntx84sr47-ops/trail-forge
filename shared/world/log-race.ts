@@ -160,6 +160,16 @@ export function stepLogRace(
   return 'run';
 }
 
+/**
+ * W61 (S-2af7c87): the win line with the cheer counter — how many logs this child has beaten (kept on the device by the
+ * client). The first win stays the plain «Ура!»; from the second on the count is added.
+ */
+export function wonLine(total: number, ru: boolean): string {
+  const head = ru ? '🏁 Ура, бревно позади!' : '🏁 You beat the log!';
+  if (!(total > 1)) return head;
+  return ru ? `${head} Обогнано брёвен: ${total}` : `${head} Logs beaten: ${total}`;
+}
+
 /** The viewer's race: starts, steps and ends races and keeps the result on screen a moment. */
 export class LogRacer {
   race: LogRace | null = null;
