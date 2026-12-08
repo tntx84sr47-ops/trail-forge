@@ -16,6 +16,7 @@ import { getLocale } from '../i18n';
 import { installQaRepro } from './qa-repro';
 import { askGrownUp, gateFor } from './qa-grownup.ts'; // ==== LIVEOPS ==== QA-INBOX-2 child gate
 import { scrubContacts } from '@shared/report-gate.ts'; // ==== LIVEOPS ==== QA-INBOX-2
+import { readKeep } from '../keep-storage'; // ==== LIVEOPS ==== KEEP-1
 
 const K_DEVICE = 'tf-qa-device';
 const K_OUTBOX = 'tf-qa-outbox';
@@ -206,7 +207,7 @@ export function qaPayload(ctx: QaSendCtx, note: string, shot: string | null): Qa
   const s = ctx.game.state;
   const p = s.player?.position;
   const st = s as unknown as { worldV?: number; familyMode?: boolean; parental?: { hardcoreUnlocked?: boolean }; netRoom?: string };
-  const text = ctx.text(note);
+  const text = ctx.text(note) + `\nstorage kept: ${readKeep(localStorage)?.state ?? 'not asked yet'}`; // ==== LIVEOPS ==== KEEP-1: a 'my worlds vanished' report shows whether the phone kept its storage
   const tf = /TFREPORT1\.[A-Za-z0-9+/=]+/.exec(text)?.[0] ?? '';
   return {
     v: QA_VERSION,
