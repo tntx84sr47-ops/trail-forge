@@ -42,6 +42,7 @@ const DYNAMIC: Record<string, string[]> = {
   'items.where.': [],
   'load.': ['light', 'heavy', 'over'].map((k) => `load.${k}`),
   'prof.': PROFESSIONS.map((p) => `prof.${p}`),
+  'prof.title.': ['novice', 'apprentice', 'journeyman', 'expert', 'master', 'grandmaster'].map((k) => `prof.title.${k}`),
   'prof.fx.': ['smith', 'tailor', 'gather'].map((k) => `prof.fx.${k}`),
   'market.': [],
   'toast.crop_': CROP_GRADES.map((g) => `toast.crop_${g}`),

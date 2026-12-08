@@ -1,3 +1,6 @@
+import { DynRes } from './render/dyn-res.ts'; // ==== LEAD ====
+import { setCensus } from './debug/tri-census.ts'; // ==== LEAD ====
+import { setCaptureRenderer } from './render/capture.ts'; // ==== LEAD ====
 import { stationYaw, turnToward } from './actors/craft-stage.ts'; // ==== LEAD ====
 import { craftReveal } from './ui/craft-reveal.ts'; // ==== LEAD ====
 import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
@@ -313,10 +316,10 @@ let renderer: THREE.WebGLRenderer;
 try {
   renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: window.devicePixelRatio < 2, // ==== LEAD ==== perf: MSAA only on low-density screens (phones render at 2× already)
     powerPreference: 'high-performance',
     failIfMajorPerformanceCaveat: false,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false, // ==== LEAD ==== perf: iOS paid a full-screen copy per frame; captures render a fresh frame (render/capture.ts)
   });
 } catch (err) {
   console.warn('WebGL init failed, retrying soft', err);
@@ -324,7 +327,7 @@ try {
     canvas,
     antialias: false,
     powerPreference: 'low-power',
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false, // ==== LEAD ==== perf
   });
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -352,7 +355,10 @@ let contrastPass: ShaderPass | null = null;
 const drawGov = new DrawGovernor();
 const autoQ = new AutoQuality();
 let autoQChanging = false;
-let craftFace: number | null = null; // ==== LEAD ==== CRAFT-2 // ==== LEAD ==== owner 2026-12-07: automatic tier changes keep governed shadows off
+const dynRes = new DynRes(Math.min(window.devicePixelRatio, 2)); // ==== LEAD ==== owner: better quality, not worse — keep High, move only density
+let craftFace: number | null = null; // ==== LEAD ==== CRAFT-2
+queueMicrotask(() => setCaptureRenderer(() => renderer.render(scene, camRig.camera))); // ==== LEAD ==== perf: screenshots render a fresh frame
+if (/[?&](probe|census)=1\b/.test(location.search) || navigator.webdriver) queueMicrotask(() => setCensus(scene, camRig.camera)); // ==== LEAD ==== perf census (measurement only) // ==== LEAD ==== owner 2026-12-07: automatic tier changes keep governed shadows off
 /** Frame-time auto tiers: not on software GL (already minimal) and not under automation unless asked (?autoq=1). */
 const autoQActive = !isSoftware && (!navigator.webdriver || new URLSearchParams(location.search).has('autoq'));
 let lastGovQuality = '';
@@ -387,12 +393,17 @@ function applyQuality() {
   if (renderer.shadowMap.enabled) renderer.shadowMap.type = THREE.PCFShadowMap;
   sky.sun.shadow.radius = p.atmosphere ? 4.5 : 2.5;
   sky.sun.shadow.blurSamples = p.atmosphere ? 16 : 8;
+  { // ==== LEAD ==== owner bench 2026-12-07: Medium p95 27 ms — the shadow pass redraws the scene; Medium gets a 1024 map
+    const want = p.q === 'medium' ? 1024 : 2048;
+    if (sky.sun.shadow.mapSize.x !== want) { sky.sun.shadow.mapSize.set(want, want); sky.sun.shadow.map?.dispose(); (sky.sun.shadow as { map: unknown }).map = null; }
+  }
   baseExposure = q === 'low' ? 1.12 : q === 'medium' ? 1.16 : q === 'ultra' ? 1.22 : 1.2;
   const tierKey = (p.soft ? 'low' : q) as keyof typeof artDirection.tiers;
   const artTier = artDirection.tiers[tierKey] ?? artDirection.tiers.high;
   const pixelRatio = graphicsRequested(location.search) ? Math.min(p.pixelRatio, artTier.dpr) : p.pixelRatio;
-  renderer.setPixelRatio(pixelRatio);
-  if (graphicsRequested(location.search)) composer?.setPixelRatio(pixelRatio);
+  dynRes.setCap(pixelRatio); // ==== LEAD ==== dynamic resolution: the tier's ratio is the ceiling
+  renderer.setPixelRatio(dynRes.current);
+  if (graphicsRequested(location.search)) composer?.setPixelRatio(dynRes.current);
   if (ssaoPass) ssaoPass.enabled = p.bloom && !!composer && !!bloomPass;
   if (bloomPass) bloomPass.enabled = p.bloom && !!composer && !!ssaoPass;
   // G170: mild contrast on medium+ (independent of bloom spam)
@@ -1190,6 +1201,7 @@ function frame(now: number) {
   const dt = Math.min(0.05, rawMs / 1000);
   last = now;
 
+  if (autoQActive && !bench && !game.state.batterySaver) { const nr = dynRes.frame(now, rawMs); if (nr !== null) { renderer.setPixelRatio(nr); if (graphicsRequested(location.search)) composer?.setPixelRatio(nr); } } // ==== LEAD ==== dynamic resolution
   if (autoQActive && !bench && game.state.panel !== 'menu' && !game.state.batterySaver && getGfxMode() === 'auto') {
     const next = autoQ.frame(now, rawMs, game.state.quality);
     if (next) {

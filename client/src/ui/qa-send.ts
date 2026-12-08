@@ -7,6 +7,7 @@
  * Offline: the report waits in an outbox (max 3) and goes out on the next start or when the network returns.
  * Own DOM inside the QA overlay; no game panels, no hot files.
  */
+import { renderForCapture } from '../render/capture.ts'; // LEAD perf
 import { checkQaSubmit, normalizeQaCode, QA_LIMITS, QA_VERSION, type QaSubmit } from '@shared/qa-inbox.ts';
 import type { Game } from '@shared/index.ts';
 import { serverUrl } from '../net/tf-client';
@@ -87,6 +88,7 @@ export function qaCanvasShot(canvas: HTMLCanvasElement | null): string | null {
     off.height = Math.max(36, Math.round(canvas.height * scale));
     const ctx = off.getContext('2d');
     if (!ctx) return null;
+    renderForCapture(); // LEAD perf: the canvas does not keep frames any more
     ctx.drawImage(canvas, 0, 0, off.width, off.height);
     for (const q of [0.72, 0.55, 0.4, 0.28]) {
       const b64 = off.toDataURL('image/jpeg', q).replace(/^data:image\/jpeg;base64,/, '');

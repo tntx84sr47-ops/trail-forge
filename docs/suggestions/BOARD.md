@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2468** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2202** distinct after merging repeats (`map.tsv`)
+- **2487** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2217** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 36
-- next (P0) 19 · open 2137 · claimed 1 · done 16 · rejected 5 · dup 1
+- next (P0) 15 · open 2149 · claimed 6 · done 17 · rejected 5 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,11 +16,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-07 21:57 | LEAD: offline save slots — named solo worlds, My worlds, 6th asks which to replace (S-455f |
-| WORLD | 2026-12-07 17:22 | WORLD W16: earthworks keep-out for quest sites / finds / props, restore ground (earthResto |
+| LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
+| WORLD | 2026-12-07 23:05 | WORLD: claim W17 (v1 ground grid + groundFix for actors) and W18 (collapse Hardcore only)  |
 | COMBAT | 2026-12-07 12:09 | COMBAT CQ4-7: boss rematch twists (timing only) and the arena best time; fix b1-boss-finis |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-07 10:36 | LIVEOPS: close duplicate VQ3 report transport (#494) in favour of #495; hand over two gaps |
+| LIVEOPS | 2026-12-07 22:57 | LIVEOPS: claim QA-INBOX-2 (child gate, Pause send, note scrub) (#533) |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -36,9 +36,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ## P0 — take now (LEAD picks + claimed), in this order
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-3fd4737 | P0 | 14 | COMBAT | next | 1 | 2026-12-07 | 13) Family boss fight: the child is the parent's squire — stands behind, hands over ammo / tools / food, never punished for not dodging |
 | S-e8a914e | P0 | 14 | ITEMS | next | 1 | 2026-12-07 | per-person money: child piggy bank + parent wallet, each spends own, transfers both ways |
-| S-d2c2b7c | P0 | 12 | WORLD | next | 1 | 2026-12-07 | Rust-like collapse only in Hardcore, items never deleted |
+| S-d2c2b7c | P0 | 12 | WORLD | claimed | 1 | 2026-12-07 | Rust-like collapse only in Hardcore, items never deleted |
 | S-cf11b80 | P0 | 8 | LEAD | next | 1 | 2026-12-07 | at 956x440 with the vitals panel open, the left near-dock chips (waymarker/Drink) overlap the vitals bars, which the owner of #tf-near-dock (Grok/ITEMS) could push below  |
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
 | S-fef2336 | P0 | 12 | ITEMS | next | 1 | 2026-12-07 | 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control |
@@ -49,13 +48,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-415d853 | P0 | 7 | WORLD | next | 1 | 2026-12-04 | map tap → walkTo in child mode (route is ready for 1 km walks: budget 40k cells) |
 | S-0bb4166 | P0 | 7 | WORLD | next | 1 | 2026-12-05 | v1 seed 7 puts the whole Lakeside village 2.4 m under the lake (v1 seeding uses y < 0.6, not the water level; v2 has plateaus). I left it alone: old worlds must not chang |
 | S-d4892d5 | P0 | 9 | WORLD | next | 1 | 2026-12-06 | keep the three levels built per building (LOD children) instead of rebuild-on-switch, which saves GC and hitches on the phone |
-| S-833d825 | P0 | 9 | COMBAT | next | 1 | 2026-12-06 | a soft amber ring (not red) over a creature that is already calming in Family |
-| S-e9a221b | P0 | 7 | COMBAT | next | 1 | 2026-12-04 | main.ts owner: clamp frame dt to >= 0 (v1 first tick is -0.45 s, a small hop; t29-aim is tuned on it) |
 | S-2007729 | P0 | 7 | COMBAT | next | 2 | 2026-12-06 | a short "well dodged!" line when the child steps out of a wolf telegraph in Family |
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-b7e4cd5 | P0 | 8 | LIVEOPS | next | 1 | 2026-12-04 | run checkInvariants in the server every N minutes and log (not crash) issues for live family worlds |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
+| S-3fd4737 | P0 | 14 | COMBAT | claimed | 1 | 2026-12-07 | 13) Family boss fight: the child is the parent's squire — stands behind, hands over ammo / tools / food, never punished for not dodging |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-833d825 | P0 | 9 | COMBAT | claimed | 1 | 2026-12-06 | a soft amber ring (not red) over a creature that is already calming in Family |
+| S-e9a221b | P0 | 7 | COMBAT | claimed | 1 | 2026-12-04 | main.ts owner: clamp frame dt to >= 0 (v1 first tick is -0.45 s, a small hop; t29-aim is tuned on it) |
+| S-60084df | P0 | 6 | LEAD | claimed (LEAD) | 1 | 2026-12-08 | G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules) |
 
 ## P1 by lane
 
@@ -72,7 +73,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3b396b9 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | tap a member row → their storage list (parents help kids find things) |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
-| S-96de286 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | show the career ladder with titles on the profile and shop sign (G-1, no save change, ranks 0-5 already exist) |
 | S-ef9a7b6 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | the offline save slots (S-455f725) can reuse screenWorlds for solo worlds |
 | S-400cd7a | P1 | 7 | LEAD | open | 1 | 2026-12-07 | split g27 per window group (28 min today) so a red window is found in one minute |
 | S-9590f0d | P1 | 7 | LEAD | open | 1 | 2026-12-07 | swarm blocks the view (screen haze when inside it) so it stops playing like the guardian |
@@ -89,10 +89,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 | S-4bfccb9 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | per-profile keys (scopedStorage) so a child's profile learns tips on its own |
 | S-5cf1fb6 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges |
-| S-60084df | P1 | 6 | LEAD | open | 1 | 2026-12-08 | G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules) |
+| S-f858bab | P1 | 6 | LEAD | open | 1 | 2026-12-08 | a family board listing everyone's title so the child sees the parent's ladder and vice versa |
 | S-fcb4a60 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | a "duplicate world" button as a safe alternative to Delete when the 6th asks |
 | S-0c21865 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | LEAD: put section 9 (5 yes/no) to Viktor |
 | S-103401e | P1 | 6 | LEAD | open | 1 | 2026-12-07 | I left the current behaviour, which feels natural on a phone |
+| S-1360df7 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | kid mode: the guide chip as a big arrow only |
 
 ### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -119,13 +120,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
-| S-c8f176a | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | 16) professions, shops and trade should work like the game The Guild: a visible career ladder, production chains, player shops, trade carts, reputation, an economy that r |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-43c97d3 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: hide the coins line, show only the chain hint |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
 | S-da47df0 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | tap a hint to set a map waypoint to that workshop |
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-acce25c | P1 | 7 | ITEMS | open | 1 | 2026-12-07 | ITEMS: e1-market still red on the pack buy (same funded-destination cause as g24/g28, fix = `stock.coins` on the other villages) |
+| S-f7cdc21 | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales |
 
 ### ART (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -195,11 +196,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 112 | 838 |
-| WORLD | 4 | 30 | 208 |
+| LEAD | 31 | 112 | 845 |
+| WORLD | 4 | 32 | 208 |
 | COMBAT | 7 | 24 | 178 |
-| ITEMS | 10 | 33 | 236 |
-| ART | 2 | 9 | 98 |
-| AUDIO | 0 | 4 | 27 |
+| ITEMS | 10 | 33 | 238 |
+| ART | 2 | 8 | 100 |
+| AUDIO | 0 | 3 | 28 |
 | LIVEOPS | 3 | 7 | 40 |
 | Grok | 3 | 21 | 126 |

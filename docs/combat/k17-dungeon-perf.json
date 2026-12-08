@@ -1,0 +1,175 @@
+{
+  "budget": {
+    "drawCalls": 150,
+    "triangles": 200000,
+    "minFps": 30
+  },
+  "viewport": {
+    "width": 956,
+    "height": 440
+  },
+  "world": {
+    "v": 1,
+    "map": "moontrail"
+  },
+  "renderer": "Chromium SwiftShader (not a phone)",
+  "note": "no interior layer exists yet (docs/world/SPACES.md): real surface dungeon spaces",
+  "rows": [
+    {
+      "scene": "low-root_caves-calm-door",
+      "draws": 24,
+      "tris": 33862,
+      "combatDraws": 4,
+      "combatTris": 466,
+      "mobs": 0,
+      "bosses": 0,
+      "quality": "low",
+      "at": "-322,-339"
+    },
+    {
+      "scene": "low-root_caves-room0-wave",
+      "draws": 15,
+      "tris": 33690,
+      "combatDraws": 5,
+      "combatTris": 482,
+      "mobs": 3,
+      "bosses": 0,
+      "quality": "low",
+      "at": "-331,-349",
+      "room": 0,
+      "deltaDraws": -9,
+      "deltaTris": -172
+    },
+    {
+      "scene": "low-root_caves-boss-room",
+      "draws": 27,
+      "tris": 36276,
+      "combatDraws": 7,
+      "combatTris": 2920,
+      "mobs": 0,
+      "bosses": 1,
+      "quality": "low",
+      "at": "-373,-393",
+      "room": 3,
+      "deltaDraws": 3,
+      "deltaTris": 2414
+    },
+    {
+      "scene": "low-soot_fort-calm-door",
+      "draws": 22,
+      "tris": 34514,
+      "combatDraws": 4,
+      "combatTris": 1246,
+      "mobs": 0,
+      "bosses": 1,
+      "quality": "low",
+      "at": "655,214"
+    },
+    {
+      "scene": "low-soot_fort-room0-wave",
+      "draws": 13,
+      "tris": 34668,
+      "combatDraws": 4,
+      "combatTris": 1246,
+      "mobs": 3,
+      "bosses": 1,
+      "quality": "low",
+      "at": "668,218",
+      "room": 0,
+      "deltaDraws": -9,
+      "deltaTris": 154
+    },
+    {
+      "scene": "low-soot_fort-boss-room",
+      "draws": 25,
+      "tris": 36434,
+      "combatDraws": 7,
+      "combatTris": 3166,
+      "mobs": 0,
+      "bosses": 2,
+      "quality": "low",
+      "at": "725,237",
+      "room": 3,
+      "deltaDraws": 3,
+      "deltaTris": 1920
+    },
+    {
+      "scene": "high-root_caves-calm-door",
+      "draws": 31,
+      "tris": 87182,
+      "combatDraws": 5,
+      "combatTris": 1466,
+      "mobs": 0,
+      "bosses": 1,
+      "quality": "high",
+      "at": "-322,-339"
+    },
+    {
+      "scene": "high-root_caves-room0-wave",
+      "draws": 20,
+      "tris": 86946,
+      "combatDraws": 5,
+      "combatTris": 1466,
+      "mobs": 3,
+      "bosses": 1,
+      "quality": "high",
+      "at": "-331,-349",
+      "room": 0,
+      "deltaDraws": -11,
+      "deltaTris": -236
+    },
+    {
+      "scene": "high-root_caves-boss-room",
+      "draws": 34,
+      "tris": 89516,
+      "combatDraws": 7,
+      "combatTris": 3904,
+      "mobs": 0,
+      "bosses": 2,
+      "quality": "high",
+      "at": "-373,-393",
+      "room": 3,
+      "deltaDraws": 3,
+      "deltaTris": 2334
+    },
+    {
+      "scene": "high-soot_fort-calm-door",
+      "draws": 30,
+      "tris": 86806,
+      "combatDraws": 4,
+      "combatTris": 1246,
+      "mobs": 0,
+      "bosses": 1,
+      "quality": "high",
+      "at": "655,214"
+    },
+    {
+      "scene": "high-soot_fort-room0-wave",
+      "draws": 21,
+      "tris": 86976,
+      "combatDraws": 5,
+      "combatTris": 1262,
+      "mobs": 3,
+      "bosses": 1,
+      "quality": "high",
+      "at": "668,218",
+      "room": 0,
+      "deltaDraws": -9,
+      "deltaTris": 170
+    },
+    {
+      "scene": "high-soot_fort-boss-room",
+      "draws": 32,
+      "tris": 88726,
+      "combatDraws": 7,
+      "combatTris": 3166,
+      "mobs": 0,
+      "bosses": 2,
+      "quality": "high",
+      "at": "725,237",
+      "room": 3,
+      "deltaDraws": 2,
+      "deltaTris": 1920
+    }
+  ]
+}

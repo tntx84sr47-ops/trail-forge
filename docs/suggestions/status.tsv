@@ -46,7 +46,7 @@ date	id	status	by	target	note
 2026-12-07	S-e8a914e	next		ITEMS	02 OWNER Q6: per-person money — child piggy bank, parent wallet, each spends own, give both ways
 2026-12-07	S-c0c1212	decided	Viktor		superseded by per-person money (Q6)
 2026-12-07	S-fe1c8bb	decided	Viktor		superseded by per-person money (Q6)
-2026-12-07	S-d2c2b7c	next		WORLD	02 OWNER Q7: Rust-like collapse only in Hardcore, items never deleted
+2026-12-07	S-d2c2b7c	claimed		WORLD	02 OWNER Q7: Rust-like collapse only in Hardcore, items never deleted
 2026-12-07	S-70eba38	decided	Viktor		collapse only in Hardcore (Q7)
 2026-12-07	S-3ec4b20	decided	Viktor	WORLD	fold into the earthworks rules doc (S-20275a6): cap 1024 + save-size check
 2026-12-07	S-3491474	decided	Viktor		earthworks cap 1024 with save-size check (Q8)
@@ -72,3 +72,9 @@ date	id	status	by	target	note
 2026-12-07	S-b6a5199	done	LEAD		worlds list (5 kept), 6th asks which to replace + confirm, new worlds v2 (client/src/start/worlds.ts, #526)
 2026-12-08	S-455f725	done	LEAD		offline save slots: named solo worlds, My worlds, 6th asks which to replace (client/src/save/solo-slots.ts)
 2026-12-08	S-6b27e80	done	LEAD		turn-tip count kept on the device (tf.tip.turn.n), no hot-file hook needed (client/src/combat/turn-tip.ts)
+2026-12-08	S-c8f176a	decided	Viktor		The Guild-style economy: children may own a stall; shop tier = the shop upgrade level + owner rank; anyone learns everything (no calling choice); no rent, players build their own shops (docs/design/GUILD-ECONOMY-1.md section 0)
+2026-12-08	S-60084df	claimed	LEAD	LEAD	G-3 player stall next after G-1 (titles, done)
+2026-12-08	S-96de286	done	LEAD		G-1 career ladder titles in the Skills window (shared/guild-titles.ts); shop sign part comes with G-3
+2026-12-08	S-833d825	claimed		COMBAT	claude5 after QUEUE-COMBAT-3
+2026-12-08	S-e9a221b	claimed		COMBAT	claude5 after QUEUE-COMBAT-3
+2026-12-08	S-3fd4737	claimed		COMBAT	claude5: plan to LEAD first

@@ -102,3 +102,13 @@ Tests: tests/cq4-rewards.test.ts, 3 tests, all red without the fixes:
   lines. e2e `tests/e2e/cq4-rematch-twist.spec.ts`: Tinnik's rematch shows its twist line, a real Strike tap finishes it and
   the banner reads «0:04 — new best! (was 3:05)» (SwiftShader game time). Shots `docs/shots/cq4-rematch-twist-956x440.png`,
   `docs/shots/cq4-rematch-time-956x440.png`.
+
+## K16 — party grace window for boss bars (QUEUE-COMBAT-3, from the CQ4-5 finding)
+- Before: a Hardcore boss bar was scaled for the members inside the arena on its spawn tick only. In the two-phone e2e
+  the host walked in a moment before the guest, so Tinnik had 2280 hp for two (3420 is the party-of-two bar).
+- Now (`shared/combat/bosses.ts` `partyRescale`, `PARTY_GRACE_SEC = 5`; `arenas.ts`): members who walk into the arena
+  within 5 s of the boss's arrival still count. The bar grows once per new member, by the same points as its max (damage
+  already done stays done), never down, never after the window, never in Family/Classic (LEAD's rule; puzzle bosses
+  have no party scaling). `b.pt` keeps the party the bar is scaled for (server only).
+- Tests: `tests/k16-party-grace.test.ts` (pure function + room server: in the window ×1.5, after it unchanged, Family
+  unchanged); e2e `tests/e2e/cq4-coop-reconnect.spec.ts` now walks the guest in after the host and checks 2280 → 3420.
