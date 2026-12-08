@@ -304,3 +304,4 @@ date	id	status	by	target	note
 2026-12-08	S-55978ea	claimed	claude3	WORLD	WORLD claude3 world-v2: the frame grew — W23 gate red (v2/high/camp WORLD 25/22 calls); find what grew, bake it back under budget
 2026-12-08	S-aedfecc	done	LEAD		broken tool → the gather card is a 🔧 button that opens repair with that tool selected; starting tools now listed in the repair window (LEAD-2)
 2026-12-08	S-a94c516	done	COMBAT		a small warm-gold star over the dizzy boss per hit in that spell (outer ring, up to 10)
+2026-12-08	S-d911d1c	done	claude5-liveops	LIVEOPS	second tap on the active broken hotbar slot opens Repair with that tool chosen; starting tools (toolDurability) now listed in the repair panel too

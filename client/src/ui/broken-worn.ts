@@ -1,7 +1,7 @@
 /** LIVEOPS S-fdae4b7: installs broken-worn-css.ts and keeps the tag's word in the current language. */
 import { t } from '../i18n';
 import { BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
-import { brokenHotbarSlots, hotbarBrokenCss } from './hotbar-broken';
+import { brokenHotbarSlots, hotbarBrokenCss, repairKeyOnTap } from './hotbar-broken';
 import { CHAT_FOLD_CSS_ID, chatFoldCss } from './chat-fold-css';
 
 function setWord(root: HTMLElement) {
@@ -46,6 +46,28 @@ export function watchHotbarBroken(getState: () => Parameters<typeof brokenHotbar
     const bar = doc.getElementById('hotbar');
     if (!bar) return void setTimeout(hook, 500);
     new MutationObserver(apply).observe(bar, { childList: true });
+    // S-d911d1c: a second tap on the active broken slot opens the repair overlay (items-ui listens for [data-items-repair]).
+    // Capture phase: pointerdown runs before the hud's own handler picks the slot, so "was it already active" is still
+    // true there; the window opens on that tap's click (opening at pointerdown let the trailing click hit the backdrop).
+    let pending: string | null = null;
+    bar.addEventListener('pointerdown', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.hb[data-h]');
+      const s = getState() as (Parameters<typeof repairKeyOnTap>[0] & { hotbarIndex?: number }) | null | undefined;
+      pending = b && s ? repairKeyOnTap(s, Number(b.dataset.h), s.hotbarIndex === Number(b.dataset.h)) : null;
+    }, true);
+    bar.addEventListener('click', () => {
+      const key = pending;
+      pending = null;
+      if (key === null) return;
+      setTimeout(() => {
+        const opener = doc.createElement('button');
+        opener.hidden = true;
+        opener.dataset.itemsRepair = key;
+        (bar.parentElement ?? doc.body).appendChild(opener);
+        opener.click();
+        opener.remove();
+      }, 0);
+    }, true);
     apply();
   };
   hook();
