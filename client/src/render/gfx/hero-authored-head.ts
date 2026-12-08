@@ -3,6 +3,7 @@ import asset from '../../../../data/art-manifest/hero-authored-head.json';
 import shape from '../../../../data/art-manifest/hero-authored-morphs.json';
 import eyeTexture from '../../../../data/art-manifest/hero-authored-eye-texture.json';
 import {actorSurfaceMaterial} from './actor-surface-material.ts';
+import {installAuthoredFaceTargets,applyFaceSample,weldFaceNormals,HeroFaceClock,type HeroFaceMode} from './hero-facial-performance.ts';
 type MeshData={positions:number[];uv:number[];indices:number[];sourceMap:number[]};
 /** CC0 authored MakeHuman topology. Fixed adult male pilot, not the age-14
  * model. Preserve original UVs and weld smooth normals by source vertex. */
@@ -19,18 +20,33 @@ function geometry(data:MeshData,delta:number[]):THREE.BufferGeometry{
  const p=data.positions.map((v,i)=>v+(delta[i]??0)-OFFSET[i%3]!);
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(data.uv,2));g.setIndex(data.indices);g.computeVertexNormals();
- const n=g.getAttribute('normal'),sum=new Map<number,THREE.Vector3>();
- for(let i=0;i<n.count;i++){const id=data.sourceMap[i]!;let v=sum.get(id);if(!v){v=new THREE.Vector3();sum.set(id,v);}v.x+=n.getX(i);v.y+=n.getY(i);v.z+=n.getZ(i);}
- for(let i=0;i<n.count;i++){const v=sum.get(data.sourceMap[i]!)!.clone().normalize();n.setXYZ(i,v.x,v.y,v.z);}
+ weldFaceNormals(g,data.sourceMap);
  g.computeBoundingSphere();return g;
 }
+const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[]}>();
+export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
+ const p=performances.get(root);if(p)applyFaceSample(p.head,p.eyes,p.clock.update(dt,mode,speed));
+}
+export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.clock.blink();}
 export function createAuthoredHeroHead(skin:string,hair:string):THREE.Group{
  const root=new THREE.Group();root.name='art-authored-hero-head';
  const g=geometry(asset.head,shape.head),mat=actorSurfaceMaterial('skin','near');mat.vertexColors=false;mat.color.set(skin);
  const head=new THREE.Mesh(g,mat);head.name='authored-head';head.castShadow=true;root.add(head);
  const tex=new THREE.TextureLoader().load('data:image/png;base64,'+eyeTexture.data);
  tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=true;
- const eyes=new THREE.Mesh(geometry(asset.eyes,shape.eyes),new THREE.MeshStandardMaterial({map:tex,roughness:.25}));eyes.name='authored-eyes';root.add(eyes);
+ const eyeGeo=geometry(asset.eyes,shape.eyes),ep=eyeGeo.getAttribute('position'),ei=eyeGeo.index!;
+ const eyeMat=new THREE.MeshStandardMaterial({map:tex,roughness:.25}),eyes:THREE.Mesh[]=[];
+ for(const sign of [-1,1]){
+  const ids:number[]=[],center=new THREE.Vector3(),box=new THREE.Box3();
+  for(let i=0;i<ei.count;i+=3){const tri=[ei.getX(i),ei.getX(i+1),ei.getX(i+2)];
+   if(!tri.every(j=>ep.getX(j)*sign>0))continue;
+   ids.push(...tri);for(const j of tri)box.expandByPoint(new THREE.Vector3().fromBufferAttribute(ep,j));}
+  if(!ids.length)continue;
+  box.getCenter(center);
+  const eg=eyeGeo.clone();eg.setIndex(ids);eg.translate(-center.x,-center.y,-center.z);eg.computeBoundingSphere();
+  const eye=new THREE.Mesh(eg,eyeMat);eye.position.copy(center);eye.name='authored-eye';root.add(eye);eyes.push(eye);
+ }
+ eyeGeo.dispose();
  // Hair cap follows the imported skull. No legacy sphere intersecting eyes.
  // This is a short cropped pilot, not an authored strand hairstyle.
  const pos=g.getAttribute('position'),idx=g.index!,hairIdx:number[]=[];
@@ -42,9 +58,13 @@ export function createAuthoredHeroHead(skin:string,hair:string):THREE.Group{
  cap.setIndex(hairIdx);cap.computeBoundingSphere();
  const hm=actorSurfaceMaterial('hair','near');hm.vertexColors=false;hm.color.set(hair);
  const scalp=new THREE.Mesh(cap,hm);scalp.name='authored-scalp-pilot';root.add(scalp);
+ installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
+ performances.set(root,{clock:new HeroFaceClock(),head,eyes});
  return root;
 }
 /** Each head owns only its eye texture; shared microdetail maps survive. */
 export function disposeAuthoredHeroHead(root:THREE.Group):void{
- root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material as THREE.MeshStandardMaterial;if(o.name==='authored-eyes')m.map?.dispose();m.dispose();}});root.removeFromParent();
+ const materials=new Set<THREE.Material>();const textures=new Set<THREE.Texture>();
+ root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material as THREE.MeshStandardMaterial;materials.add(m);if(o.name==='authored-eye'&&m.map)textures.add(m.map);}});
+ for(const t of textures)t.dispose();for(const m of materials)m.dispose();performances.delete(root);root.removeFromParent();
 }
