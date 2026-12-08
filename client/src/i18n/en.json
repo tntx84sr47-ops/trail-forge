@@ -1938,6 +1938,8 @@
   "story.mode_full": "Show",
   "story.mode_skip": "Skip (except choices)",
   "ld.better_n": "{n} better",
+  "inv.tab.items": "Items",
+  "inv.tab.gear": "Worn",
   "ld.all_best": "Best on",
   "ld.vs.better": "Better than worn",
   "ld.vs.worse": "Worse than worn",

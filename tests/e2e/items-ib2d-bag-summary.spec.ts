@@ -20,6 +20,7 @@ test('I-B2d: backpack summary uses graded gear totals', async () => {
     st.inventory = [{ id: 'wood', qty: 3 }];
     tf.command({ type: 'openPanel', panel: 'inventory' });
   });
+  await page.locator('[data-inv-tab="gear"]').click(); // armour / warmth line lives on the Worn tab
   const sum = page.locator('.inv-sum');
   await expect(sum).toBeVisible();
   await expect(sum).toContainText(/Armor 18\.3%/);

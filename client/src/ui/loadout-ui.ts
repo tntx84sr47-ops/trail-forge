@@ -24,7 +24,7 @@ import { itemMax } from '@shared/repair.ts';
 const nm = (id: string): string => { const k = 'item.' + id; const v = t(k); return v && v !== k ? v : id; };
 
 /** Module UI state (not game state). */
-const ui = { menu: null as LoadoutSlot | null, save: false, only: false };
+const ui = { menu: null as LoadoutSlot | null, save: false, only: false, tab: 'items' as 'items' | 'gear' };
 
 const CSS = `
 .panel .eq-doll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(70px, .8fr) repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(54px, auto); gap: 5px; margin: 4px 0 4px; align-items: stretch; }
@@ -36,6 +36,22 @@ const CSS = `
 .panel .eq-doll > [data-ld="main"] { grid-column: 4; grid-row: 1; } .panel .eq-doll > [data-ld="off"] { grid-column: 5; grid-row: 1; }
 .panel .eq-doll > [data-ld="ranged"] { grid-column: 4; grid-row: 2; } .panel .eq-doll > [data-ld="tool1"] { grid-column: 5; grid-row: 2; }
 .panel .eq-doll > [data-ld="tool2"] { grid-column: 4; grid-row: 3; } .panel .eq-doll > [data-ld="ammo"] { grid-column: 5; grid-row: 3; }
+.inv-tabs { display: flex; gap: 6px; margin: 2px 0 6px; align-items: stretch; }
+.inv-tabs button { flex: 1 1 0; min-height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #eef3ea; font: 700 14px Outfit, system-ui, sans-serif; touch-action: manipulation; position: relative; }
+.inv-tabs button[aria-selected="true"] { background: #3d6b4a; border-color: #9fe08a; color: #fff; }
+.inv-tabs button.only { flex: 0 0 auto; background: rgba(46,139,62,.25); border-color: #6fd36f; }
+.inv-tabs button.only.on { background: #2e8b3e; }
+.inv-tabs .ld-up { top: -5px; right: -3px; }
+body:has(.panel .inv-tabs) .tf-gear, body:has(.panel .inv-tabs) .tf-gear-sheet { display: none !important; }
+.panel:has(.inv-tabs) .pn-foot { display: none; }
+@media (max-height: 520px) {
+  #hud:has(#tf-gear:not([hidden])) #panel.panel:has(.inv-sum):has(.inv-tabs), #hud:has(#tf-gear) #panel.panel:has(.inv-tabs), .panel:has(.inv-tabs) { top: 6px !important; bottom: auto !important; max-height: calc(100vh - 12px) !important; max-height: calc(100dvh - 12px) !important; } /* the clothing strip is hidden here: no 80 px gap for it */
+  .panel:has(.inv-tabs) .eq-doll { grid-auto-rows: minmax(44px, auto); gap: 4px; margin: 2px 0; }
+  .panel:has(.inv-tabs) .eq-doll .gear-slot, .panel:has(.inv-tabs) .eq-doll .ld-cell { min-height: 44px; }
+  .panel:has(.inv-tabs) .inv-sum { margin: 0 0 4px; font-size: 12px; }
+  .panel:has(.inv-tabs) .inv-tabs { margin: 0 0 4px; }
+  .panel:has(.inv-tabs) .eq-hero svg { height: 70px; }
+}
 .eq-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.14); font: 600 10px Outfit, system-ui, sans-serif; text-align: center; padding: 2px; }
 .eq-hero svg { width: 46px; height: 92px; opacity: .8; }
 .eq-hero button { min-height: 44px; padding: 0 8px; border-radius: 10px; font-weight: 800; background: #2e5a2a; color: #fff; border: 1px solid #6fb35a; touch-action: manipulation; }
@@ -180,6 +196,17 @@ export function betterIdx(game: Game): Map<number, Compare> {
 }
 /** Whether the "▲ better" filter is on. */
 export const onlyBetter = (): boolean => ui.only;
+export const bagTab = (): 'items' | 'gear' => ui.tab;
+
+/** The two tabs of the Backpack window: Items (the bag grid, default) and Worn (paper doll + hand slots). One ✕, no strip, no footer Close. */
+export function bagTabsHtml(game: Game, used: number, cap: number): string {
+  ensureItemsCss('ld-css', CSS);
+  const total = upgrades(game.state).length;
+  const tab = (id: 'items' | 'gear', label: string, extra = ''): string =>
+    `<button type="button" role="tab" data-inv-tab="${id}" aria-selected="${ui.tab === id}">${esc(label)}${extra}</button>`;
+  const only = ui.tab === 'items' && total > 0 ? `<button type="button" class="only${ui.only ? ' on' : ''}" data-ld-only="1" aria-pressed="${ui.only}">▲ ${esc(betterN(total))}</button>` : '';
+  return `<div class="inv-tabs" role="tablist">${tab('items', `${t('inv.tab.items')} ${used}/${cap}`)}${tab('gear', t('inv.tab.gear'), ui.tab === 'items' ? upBadge(total) : '')}${only}</div>`;
+}
 /** Badge for a bag cell that is better than what is worn. */
 export const cellBadge = (better: boolean): string => (better ? upBadge(1) : '');
 
@@ -258,6 +285,7 @@ export function bindLoadout(host: HTMLElement, game: Game, rerender: () => void)
       rerender();
     }),
   );
+  host.querySelectorAll<HTMLElement>('[data-inv-tab]').forEach((el) => el.addEventListener('click', () => { ui.tab = el.dataset.invTab === 'gear' ? 'gear' : 'items'; ui.menu = null; rerender(); }));
   host.querySelector<HTMLElement>('[data-ld-save]')?.addEventListener('click', () => { ui.save = !ui.save; rerender(); });
   host.querySelector<HTMLElement>('[data-ld-only]')?.addEventListener('click', () => { ui.only = !ui.only; rerender(); });
 }

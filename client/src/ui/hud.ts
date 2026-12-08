@@ -52,7 +52,7 @@ import { recipeShown } from '@shared/craft.ts'; // ==== ITEMS ==== RANGED-1 Hard
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
-import { dollExtrasHtml, dollToolbarHtml, compareHtml, betterIdx, onlyBetter, cellBadge, wearBadge, wearUpClass, bindLoadout } from './loadout-ui.ts'; // ==== LEAD ==== loadout / GEAR-UX-1
+import { dollExtrasHtml, dollToolbarHtml, compareHtml, betterIdx, onlyBetter, cellBadge, wearBadge, wearUpClass, bindLoadout, bagTab, bagTabsHtml } from './loadout-ui.ts'; // ==== LEAD ==== loadout / GEAR-UX-1
 import { currentStoryMode, setStoryMode } from './story-skip.ts'; // ==== LEAD ==== QUEST-UX-1
 import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
@@ -2631,24 +2631,24 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }
       card += itemsCard(sel, st); // ==== ITEMS ==== B4 grade frame + label, durability, repair / compare / odds
       panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3>
-        <p class="muted inv-sum">🛡 ${t('inv.armor')} ${Math.min(60, gearSum('armor'))}% · 🔥 ${t('inv.warmth')} +${gearSum('warmth')} · 🎒 ${t('inv.slots')} ${st.inventory.length}/${cap}</p>
-        ${sel ? card : '' /* ==== LEAD ==== a picked item's card comes first: its In hand button must stay on screen at 956x440 */}
-        <div class="inv-gear eq-doll">${slots
+        ${bagTab() === 'gear' ? `<p class="muted inv-sum">🛡 ${t('inv.armor')} ${Math.min(60, gearSum('armor'))}% · 🔥 ${t('inv.warmth')} +${gearSum('warmth')} · 🎒 ${t('inv.slots')} ${st.inventory.length}/${cap}</p>` : ''} <!-- ==== LEAD ==== armour / warmth belong to the Worn tab; the Items tab label already shows the slots -->
+        ${bagTabsHtml(game, st.inventory.length, cap) /* ==== LEAD ==== Backpack tabs: Items (bag grid first) / Worn (doll) */}
+        ${sel && bagTab() === 'items' ? card : '' /* ==== LEAD ==== a picked item's card comes first: its In hand button must stay on screen at 956x440 */}
+        ${bagTab() === 'gear' ? `<div class="inv-gear eq-doll">${slots
           .map((sl) => {
             const id = st.equipment?.[sl];
             return `<button type="button" class="gear-slot ${id ? 'on' : ''}${wearUpClass(game, sl)}" data-gear="${sl}" title="${t('slot.' + sl)}">${wearBadge(game, sl)}${id ? itemIcon({ id, ...st.equipQ?.[sl] }, 32) /* ==== ITEMS ==== */ : '＋'}<small>${id ? t('inv.unequip') : t('slot.' + sl)}</small></button>`;
           })
-          .join('')}${dollExtrasHtml(game) /* ==== LEAD ==== GEAR-UX-1 paper doll: hands + hero in the same grid */}</div>
-        ${dollToolbarHtml(game)}
-        ${sel ? '' : card /* ==== LEAD ==== the item card sits ABOVE the list: on a phone the list is long and the card (To slot / In hand) was off the bottom of the screen */}
-        <div class="grid">${st.inventory
+          .join('')}${dollExtrasHtml(game) /* ==== LEAD ==== GEAR-UX-1 paper doll: hands + hero in the same grid */}</div>${dollToolbarHtml(game)}` : ''}
+        ${sel || bagTab() !== 'items' ? '' : card /* ==== LEAD ==== the item card sits ABOVE the list: on a phone the list is long and the card (To slot / In hand) was off the bottom of the screen */}
+        ${bagTab() === 'items' ? `<div class="grid">${st.inventory
           .map((s2, i) => {
             // ==== GROK:bagSg begin ====
             if (onlyBetter() && !ups.has(i)) return ''; // ==== LEAD ==== GEAR-UX-1 "▲ better" filter
             return `<button type="button" class="cell ${invPick === i ? 'picked' : ''}${ups.has(i) ? ' better' : ''}" data-inv="${i}" title="${nm(s2.id)}">${cellBadge(ups.has(i))}${itemIcon(s2, 32) /* ==== ITEMS ==== */}<b>${s2.qty}</b><small>${nm(s2.id)}${bagStackMarks(s2)}</small></button>`;
             // ==== GROK:bagSg end ====
           })
-          .join('')}</div>
+          .join('')}</div>` : ''}
         <button type="button" data-x="1">✕</button>`;
       bindLoadout(panelEl, game, () => { lastHotbarSig = ''; renderPanel(); renderHotbar(true); }); // ==== LEAD ====
       panelEl.querySelectorAll('[data-inv]').forEach((el) =>

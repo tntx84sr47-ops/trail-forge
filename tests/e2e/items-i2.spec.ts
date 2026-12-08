@@ -79,6 +79,7 @@ test('ITEMS-I2: the child puts on boots; they are the child\'s, not the father\'
   await tapSel(B, `[data-inv="${idx}"]`);
   await tapSel(B, '[data-wear="1"]');
   await when(B.page, `tf.state.equipment.feet === 'trail_boots' && tf.state.equipQ?.feet?.uid === ${JSON.stringify(boots.uid)}`, 60_000); // slow SwiftShader in a series: 30 s flaked once (E04 run)
+  await tapSel(B, '[data-inv-tab="gear"]');
   await expect(B.page.locator('[data-gear="feet"].on')).toBeVisible();
 
   // A (father phone): his feet slot stays empty, and unequip there cannot take the child's boots
@@ -86,6 +87,8 @@ test('ITEMS-I2: the child puts on boots; they are the child\'s, not the father\'
   await A.page.waitForFunction(() => (window as any).__tf.state.panel === 'inventory');
   await A.page.waitForTimeout(800);
   expect(await ev(A.page, 'tf.state.equipment.feet ?? null')).toBeNull();
+  await tapSel(A, '[data-inv-tab="gear"]');
+  await expect(A.page.locator('[data-gear="feet"]')).toHaveCount(1);
   await expect(A.page.locator('[data-gear="feet"].on')).toHaveCount(0);
   await ev(A.page, `tf.command({ type: 'unequip', slot: 'feet' })`);
   await A.page.waitForTimeout(1200);

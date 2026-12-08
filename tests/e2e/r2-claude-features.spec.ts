@@ -68,7 +68,7 @@ test('R2b: backpack — wear clothing, eat meat (real taps)', async () => {
   });
 
   await tapEl(page, cdp, '[data-act="bag"]');
-  await page.waitForSelector('#panel .inv-gear');
+  await page.waitForSelector('#panel .inv-tabs'); // Backpack: Items tab first (the bag grid), the doll is on the Worn tab
   const cell = async (id: string) =>
     page.evaluate((id: string) => {
       const t = (window as any).__tf;
@@ -82,7 +82,6 @@ test('R2b: backpack — wear clothing, eat meat (real taps)', async () => {
   await page.screenshot({ path: 'docs/shots/R2-backpack-card-land.png' });
   await tapEl(page, cdp, '#panel [data-wear]');
   await expect.poll(() => tf(page, 'tf.state.equipment.chest')).toBe('hide_vest');
-  await expect(page.locator('#panel .gear-slot.on[data-gear="chest"]')).toHaveCount(1);
 
   const meat0 = await tf(page, "tf.state.inventory.find((i) => i.id === 'meat').qty");
   const hunger0 = await tf(page, 'tf.state.vitals.hunger');
@@ -95,7 +94,9 @@ test('R2b: backpack — wear clothing, eat meat (real taps)', async () => {
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'docs/shots/R2-backpack-worn-land.png' });
 
-  // take it off again with a real tap on the worn slot
+  // take it off again with a real tap on the worn slot (Worn tab)
+  await tapEl(page, cdp, '#panel [data-inv-tab="gear"]');
+  await expect(page.locator('#panel .gear-slot.on[data-gear="chest"]')).toHaveCount(1);
   await tapEl(page, cdp, '#panel .gear-slot.on[data-gear="chest"]');
   await expect.poll(() => tf(page, 'tf.state.equipment.chest ?? null')).toBe(null);
   await browser.close();
