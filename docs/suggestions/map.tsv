@@ -189,6 +189,7 @@ S-7de21a1	P0	6	work	WORLD	claimed		1	2026-12-08	2026-12-08	WORLD	a 'walk there' 
 S-7e1a99e	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the tag in the owner's colour from the roster		player owner recent		coord/HANDOFF.md:2511
 S-7e87e08	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day		player family recent		coord/HANDOFF.md:2450
 S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry the child along the same route when mounted		player family recent	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts	coord/HANDOFF.md:2487
+S-96b2d18	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	count 'stepped aside in time' as a small family-tip achievement		player family recent		coord/HANDOFF.md:2555
 S-99c75e3	P2	6	work	ART	open		1	2026-12-08	2026-12-08	COMBAT	the dad's phone could show a small 'squire nearby' icon		player phone recent		coord/HANDOFF.md:2479
 S-9c535e8	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's		player family recent		coord/HANDOFF.md:2449
 S-a93a92b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD next: rest-stop bakes across stops (−2 at camp) if the frame grows		player phone recent		coord/HANDOFF.md:2498
@@ -448,7 +449,7 @@ S-8022f97	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	surface-aware thud
 S-81b0f7a	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	villagers in rig-batch: census per type and trim the same way		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-84accb6	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same arc for the lasso capture		player x2 recent	lasso calm arc around the centre dot for the creature a throw would catch (same reach as the throw); unit + e2e s-84ac-lasso-arc	coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
 S-8c56482	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	same dry check for v2 quest sites near rivers		player x2 recent		coord/HANDOFF.md:2482 coord/HANDOFF.md:2481
-S-943734e	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the ring could follow the grown-up's facing instead of the boss line when the boss is out of sight		player x2 recent		coord/HANDOFF.md:2472 coord/HANDOFF.md:2471
+S-943734e	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the ring could follow the grown-up's facing instead of the boss line when the boss is out of sight		player x2 recent		coord/HANDOFF.md:2472 coord/HANDOFF.md:2471
 S-9cb3069	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	qa:pull could print the grown-up gate used (pin/hold) for audit		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a96cccb	P3	5	work	AUDIO	open		2	2026-12-08	2026-12-08	LIVEOPS	QA window: a 'sound' category could attach the last 5 SFX names (GROK)		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a98c54e	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
@@ -557,7 +558,7 @@ S-408726b	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ChatGPT	confirm touch and
 S-43400d7	ASK	5	owner-ask	WORLD	open		1	2026-12-04	2026-12-04	WORLD	DECISION for Viktor/Lead: animal LOD — skip re-grounding v2 animals > 200 m from every player (nobody draws past 90 m) would cut the v2 server step ~70 %; it needs 4 edited lines in create-game's animal loop (over my 10-line hook budget) — approve or assign		player owner		coord/HANDOFF.md:207
 S-4c1542a	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	Grok	WORLD/lead: expose slope as a rule (relief is only a hint now)		player ux		coord/HANDOFF.md:157
 S-518bee9	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	NPC funded demand (E07) so a solo family has someone to trade with		player family		coord/HANDOFF.md:185
-S-521ec22	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	river current pushes swimmers downstream (gentle, Family-safe)		player family		coord/HANDOFF.md:193
+S-521ec22	P0	5	work	WORLD	claimed	claude3	1	2026-12-04	2026-12-04	WORLD	river current pushes swimmers downstream (gentle, Family-safe)		player family	W36 claude3 elegant-bell: gentle river current for swimmers (v2, shared/world/water.ts)	coord/HANDOFF.md:193
 S-5520bbb	P3	5	work	ITEMS	open		1	2026-12-04	2026-12-04	WORLD	ITEMS: new-game starter kit is 55.5 kg vs 35 kg capacity -> every new player walks at the 0.7 overload floor (2.66 m/s)		player ux		coord/HANDOFF.md:146
 S-58648b4	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	a world chooser on the title screen (v1 family / v2 big world) instead of only the minimap card		player family		coord/HANDOFF.md:166
 S-6a5ed0a	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	'you overpay' hint when give ≫ take		player ux		coord/HANDOFF.md:209
@@ -599,6 +600,7 @@ S-01dad9c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	remember the last us
 S-0207fed	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	count drift per sub-key (e.g. boats[0].x) once a lane asks		player recent		coord/HANDOFF.md:2543
 S-07bc333	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	near-dock chips as an icon-only column (36 px) with a long-press label on phones		player recent		coord/HANDOFF.md:2502
 S-0d4f95d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	/admin/vitals (token) with the slow room codes for support		player recent		coord/HANDOFF.md:2474
+S-109911f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the strip colour reads yellow on bright grass in v2 — a darker outline would keep it orange		player recent		coord/HANDOFF.md:2555
 S-10cd88f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	craftmap's ✕ is 26 px when opened via openPanel (data-cmap CSS does not apply) - give it the 44 px rule		player recent		coord/HANDOFF.md:2434
 S-10d3fc3	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	WORLD	give items.json a 'harm' flag so a found Hardcore weapon without a recipe also joins the set		player recent		coord/HANDOFF.md:2545
 S-15e1cc8	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	show the bond level next to the horse name on the mount bar		player recent		coord/HANDOFF.md:2473

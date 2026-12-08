@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2938** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2476** distinct after merging repeats (`map.tsv`)
+- **2940** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2478** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 23
-- next (P0) 4 · open 2344 · claimed 5 · done 90 · rejected 8 · dup 1
+- next (P0) 4 · open 2345 · claimed 6 · done 90 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 09:26 | WORLD W34 (S-f7f82dc): the v1 map's 'You' keeps off the Camp / village names (#651) |
+| WORLD | 2026-12-08 09:31 | WORLD W35: a kid inside a fall strip is told to step aside (#653) |
 | COMBAT | 2026-12-08 09:21 | COMBAT S-6df79c1: dot calm arc for the sling (#652) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 08:36 | LIVEOPS S-2388d1c: K2 desync probe on test hubs + client shadow replica (#638) |
@@ -45,6 +45,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7de21a1 | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | a 'walk there' button for the child next to «Show on the map» (W27 Go) _(maybe done: 9600a4a)_ |
 | S-be00b74 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | a «show danger zones bolder» line in the first-fight hint |
 | S-4c02f7f | P0 | 6 | COMBAT | claimed | 1 | 2026-12-06 | the same table for Family calm (child L1 vs adult L60) |
+| S-521ec22 | P0 | 5 | WORLD | claimed (claude3) | 1 | 2026-12-04 | river current pushes swimmers downstream (gentle, Family-safe) |
 
 ## P1 by lane
 
@@ -180,9 +181,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 134 | 942 |
-| WORLD | 2 | 22 | 236 |
-| COMBAT | 2 | 16 | 200 |
+| LEAD | 37 | 135 | 943 |
+| WORLD | 2 | 22 | 235 |
+| COMBAT | 2 | 15 | 201 |
 | ITEMS | 14 | 39 | 253 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 4 | 32 |
