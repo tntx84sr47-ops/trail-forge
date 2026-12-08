@@ -266,6 +266,7 @@ export async function runStartFlow(): Promise<StartResult> {
   const pending = sessionStorage.getItem(NOTICE_KEY);
   sessionStorage.removeItem(NOTICE_KEY);
   let notice = pending === 'kicked' ? L('Владелец убрал вас из мира', 'The owner removed you from the world') : pending === 'deleted' ? L('Мир удалён владельцем', 'The world was deleted by its owner') : undefined;
+  if (pending === 'hardcore_adults_only') notice = ERRORS.hardcore_adults_only(); // ==== LIVEOPS ==== S-5951608: refused on auto-enter → the same plate here
 
   const create = async (preset: 'dad' | 'jacqueline' | 'adam' | 'guest' | 'other'): Promise<DeviceProfile | null> => {
     let kind: ProfileKind = preset === 'jacqueline' ? 'child' : preset === 'adam' ? 'toddler' : preset === 'guest' ? 'guest' : 'adult';

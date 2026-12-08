@@ -84,6 +84,7 @@ import { registerServiceWorker, mountInstallHint } from './pwa';
 import { keepStorageAfterFirstTap } from './keep-storage'; // ==== LIVEOPS ==== KEEP-1
 import { installBrokenWorn, watchHotbarBroken } from './ui/broken-worn'; // ==== LIVEOPS ==== S-fdae4b7, S-700cfb2
 import { mountNoticeToasts } from './net/notice-toast'; // ==== LIVEOPS ==== S-279a028
+import { watchAdultsOnly } from './net/adults-only-plate'; // ==== LIVEOPS ==== S-5951608
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
@@ -292,6 +293,7 @@ keepStorageAfterFirstTap();
 installBrokenWorn(); // S-fdae4b7: red frame + «Сломано» tag on worn / in-hand slots with a broken piece
 watchHotbarBroken(() => game.state); // S-700cfb2: the same tag on a hotbar slot whose tool is broken
 mountNoticeToasts(net); // S-279a028: the hub tells a Hardcore room's adults when a child was refused
+watchAdultsOnly(net, { inNetWorld: () => !!netWorld, panel: () => game.state.panel, store: start.store, noticeKey: NOTICE_KEY, leave: leaveOnlineWorld }); // S-5951608
 // ==== LIVEOPS end ====
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),
