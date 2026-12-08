@@ -23,6 +23,10 @@ export const CONTAINER_IDS: ReadonlySet<string> = new Set(['crate']);
 export type MoveResult = { ok: true } | { ok: false; reason: 'no_container' | 'far' | 'denied' | 'bad_item' | 'missing' | 'full' | 'dup' };
 
 export const isContainer = (b: PlacedBuild): boolean => CONTAINER_IDS.has(b.id);
+// ==== LEAD begin ==== G-5 shop tiers: an upgraded stall has more shelves (+4 per tier, kept on the build after the stall closes)
+export const SHELF_EXTRA = [0, 4, 8] as const;
+export const slotsOf = (b: PlacedBuild): number => CONTAINER_SLOTS + (SHELF_EXTRA[Math.max(0, Math.min(2, Math.floor(Number((b as { shopLvl?: number }).shopLvl) || 0)))] ?? 0);
+// ==== LEAD end ====
 
 export function storeOf(b: PlacedBuild): Container {
   const s = (b.store ??= { slots: [] });
@@ -35,14 +39,14 @@ export function contentsOf(b: PlacedBuild): InvStack[] {
 
 const plainRow = (r: InvStack) => r.uid === undefined && r.g === undefined && r.dur === undefined;
 
-function put(c: Container, id: ItemId, qty: number): boolean {
+function put(c: Container, id: ItemId, qty: number, cap: number = CONTAINER_SLOTS): boolean {
   const row = c.slots.find((r) => r.id === id && plainRow(r));
   if (row) {
     if (row.qty + qty > CONTAINER_STACK_MAX) return false;
     row.qty += qty;
     return true;
   }
-  if (c.slots.length >= CONTAINER_SLOTS || qty > CONTAINER_STACK_MAX) return false;
+  if (c.slots.length >= cap || qty > CONTAINER_STACK_MAX) return false;
   c.slots.push({ id, qty });
   return true;
 }
@@ -76,10 +80,10 @@ export function moveIn(state: GameState, uid: string, item: string, qty: number,
   const c = storeOf(r.b);
   // Dry run so a full container never loses the items.
   const probe: Container = { slots: c.slots.map((s) => ({ ...s })) };
-  if (!put(probe, item as ItemId, n)) return { ok: false, reason: 'full' };
+  if (!put(probe, item as ItemId, n, slotsOf(r.b))) return { ok: false, reason: 'full' }; // ==== LEAD ==== G-5 cap
   claimTx(state, txId);
   takeItem(state.inventory, item as ItemId, n);
-  put(c, item as ItemId, n);
+  put(c, item as ItemId, n, slotsOf(r.b));
   if (r.b.owner && r.b.owner !== state.activeId) logChange(state, state.activeId, 'put', r.b.id, `${item}×${n}`);
   return { ok: true };
 }
@@ -114,7 +118,7 @@ export function migrateBuilds(state: GameState): void {
           s.qty = s.uid !== undefined ? 1 : Math.min(CONTAINER_STACK_MAX, Math.floor(s.qty));
         }
         return ok;
-      }).slice(0, CONTAINER_SLOTS);
+      }).slice(0, slotsOf(b)); // ==== LEAD ==== G-5 an upgraded shelf keeps its extra rows on load
       if (!isContainer(b) && !b.store.slots.length) delete b.store;
     }
   }
@@ -140,7 +144,7 @@ export function moveInUid(state: GameState, uid: string, itemUid: string, txId?:
   const row = findUid(state.inventory, itemUid);
   if (!row) return { ok: false, reason: 'missing' };
   const c = storeOf(r.b);
-  if (c.slots.length >= CONTAINER_SLOTS) return { ok: false, reason: 'full' };
+  if (c.slots.length >= slotsOf(r.b)) return { ok: false, reason: 'full' }; // ==== LEAD ==== G-5 cap
   if (c.slots.some((s) => s.uid === itemUid)) return { ok: false, reason: 'dup' };
   claimTx(state, txId);
   const moved = takeUid(state.inventory, itemUid)!;
@@ -177,7 +181,7 @@ export function moveInGraded(state: GameState, uid: string, item: string, g: unk
   if (gradedTotal(state.inventory, item, g) < n) return { ok: false, reason: 'missing' };
   const c = storeOf(r.b);
   const have = gradedTotal(c.slots, item, g);
-  if (have + n > CONTAINER_STACK_MAX || (!have && c.slots.length >= CONTAINER_SLOTS)) return { ok: false, reason: 'full' };
+  if (have + n > CONTAINER_STACK_MAX || (!have && c.slots.length >= slotsOf(r.b))) return { ok: false, reason: 'full' }; // ==== LEAD ==== G-5 cap
   claimTx(state, txId);
   takeGradedStack(state.inventory, item, g, n);
   addGradedStack(c.slots, item, g, n);

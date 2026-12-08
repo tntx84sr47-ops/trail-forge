@@ -199,6 +199,7 @@ import { stepCroc } from './croc-flee.ts'; // ==== LEAD ====
 import { coinGift } from './coin-gift.ts'; // ==== LEAD ==== S-e8a914e
 import { familyGoalCommand } from './family-goal.ts'; // ==== LEAD ==== S-7480564
 import { grantStartCapital, regrantVillages } from './start-capital.ts'; // ==== LEAD ==== starting capital
+import { keeperStep } from './shop-keeper.ts'; // ==== LEAD ==== G-5b shopkeeper stands at the shop
 import { walkPathTick } from './world/walk-v2.ts';
 import { animalResting } from './world/animal-lod.ts'; // ==== WORLD ==== W30
 import { faceClearView } from './world/spawn-view.ts'; // ==== WORLD ==== W32
@@ -1812,6 +1813,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           n.y = heightAt(n.x, n.z);
           continue;
         }
+        if (keeperStep(state, n, dt, heightAt)) continue; // ==== LEAD ==== G-5b a hired shopkeeper stands at the player's shop
         if (n.hiredT > 0) {
           n.hiredT = Math.max(0, n.hiredT - dt);
           if (n.hiredT <= 0) {

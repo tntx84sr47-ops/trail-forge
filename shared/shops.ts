@@ -16,11 +16,15 @@
  *    buying at the counter to resell to a stall cannot make coins.
  *
  * Plain goods only in v1 (graded / unique pieces wait for G-3b). Saved with the build, counted by the ledger (`shop:<uid>` coins).
+ *
+ * G-5 tiers: Stall → Shop → Emporium (`shopUpgrade`, SHOP_TIERS): more shelf rows, more villagers walking in, from farther away.
+ * G-5b shopkeeper (`shopHire` / `shopFire`): a villager stands at a Shop / Emporium; ×1.5 walk-ins for a 10 % share of them.
  */
-import type { GameEvent, GameState, InvStack, PlacedBuild } from './types.ts';
+import type { GameEvent, GameState, InvStack, NpcState, PlacedBuild } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
-import { addGradedStack, addItem, putUnique } from './inventory.ts';
-import { CONTAINER_REACH, isContainer, storeOf } from './container.ts';
+import { addGradedStack, addItem, plainTotal, putUnique, takePlain } from './inventory.ts';
+import { CONTAINER_REACH, isContainer, slotsOf, storeOf } from './container.ts';
+import { headlineTitle } from './guild-titles.ts';
 import { can, logChange } from './rights.ts';
 import { itemPrice } from './economy.ts';
 import { GRADE_VALUE, condShare } from './resale.ts';
@@ -39,8 +43,75 @@ export interface Shop {
   acc: Record<string, number>;
   /** Sim time of the last tick (catch-up clock). */
   t: number;
+  /** G-5b: the hired shopkeeper (a village NPC id), if any. */
+  keeper?: string;
+  /** G-9: the shop's book (what came in, what went out), for the Ledger screen. Counters only; the coins themselves are elsewhere. */
+  book?: ShopBook;
 }
-export type ShopBuild = PlacedBuild & { shop?: Shop };
+/** G-9 ledger counters of one shop, since it opened (or since G-9 for older shops). */
+export interface ShopBook {
+  /** Coins villagers paid into the till / units they took. */
+  npc: number;
+  npcN: number;
+  /** Coins other members paid / units they bought. */
+  fam: number;
+  famN: number;
+  /** The shopkeeper's share (stayed with his village). */
+  cut: number;
+  /** Coins paid for upgrades and the materials used. */
+  up: number;
+  upMat: Record<string, number>;
+  /** Units sold per item id (plain id; graded / unique goods count under their item id). */
+  items: Record<string, number>;
+}
+const bookOf = (shop: Shop): ShopBook => (shop.book ??= { npc: 0, npcN: 0, fam: 0, famN: 0, cut: 0, up: 0, upMat: {}, items: {} });
+const tally = (shop: Shop, item: string, n: number) => {
+  const b = bookOf(shop);
+  b.items[item] = (b.items[item] ?? 0) + n;
+};
+/** `shopLvl` (G-5): the upgrade level of the building's shelves (0 stall, 1 shop, 2 emporium). It belongs to the BUILDING, so it
+ *  stays when the stall is closed and comes back when it is reopened (the shelves were paid for). */
+export type ShopBuild = PlacedBuild & { shop?: Shop; shopLvl?: number };
+
+/**
+ * G-5 shop tiers (owner decision 2026-12-08: the tier is the shop's own upgrade level, and each upgrade also needs the owner's
+ * profession rank; no rent — the sinks are materials and the upgrade itself). Paid up front, no debt: the materials leave the
+ * owner's bag, the coins go to the nearby village's treasury (its carpenters build the shelves; nothing is minted or burned).
+ *  - slots: shelf rows (container cap), foot: how many villagers walk in (×), range: how far from a village they still come.
+ */
+export interface ShopTier {
+  key: 'stall' | 'shop' | 'emporium';
+  slots: number;
+  foot: number;
+  range: number;
+  /** The owner's best profession rank needed to build this tier (I8 ranks 0..5: 2 = Journeyman, 4 = Master). */
+  rank: number;
+  cost: Readonly<Record<string, number>>;
+  coins: number;
+}
+export const SHOP_TIERS: readonly ShopTier[] = [
+  { key: 'stall', slots: 12, foot: 1, range: 60, rank: 0, cost: {}, coins: 0 },
+  { key: 'shop', slots: 16, foot: 1.5, range: 90, rank: 2, cost: { plank: 30, stone: 10, rope: 6 }, coins: 60 },
+  { key: 'emporium', slots: 20, foot: 2, range: 120, rank: 4, cost: { plank: 40, brick: 20, iron_rod: 6, cloth: 4 }, coins: 150 },
+];
+export const SHOP_MAX_TIER = SHOP_TIERS.length - 1;
+/**
+ * G-5b shopkeeper: an adult of the nearby village (E09 crew rules: never a child, an elder or a guard; not on a player's
+ * errand, not knocked out, not hostile) stands at a Shop or an Emporium. More villagers stop (`KEEPER_FOOT`); his wage is a share
+ * of what villagers pay (`KEEPER_CUT`), which simply stays with his village (his household): the till never pays out more
+ * than it took in, a child cannot go into debt, nothing is minted. Not on a plain stall (a Shop needs a counter to stand at).
+ */
+export const KEEPER_FOOT = 1.5;
+export const KEEPER_CUT = 0.1;
+export const KEEPER_MIN_TIER = 1;
+/** Who is asked first (traders know the trade); anyone else adult and free after them, by NPC id (deterministic). */
+const KEEPER_PREF = ['trader', 'porter', 'farmer', 'fisher', 'forager', 'builder', 'hunter', 'lumberjack', 'mason'];
+type KeeperNpc = NpcState & { shopKeep?: string };
+const freeAdult = (n: NpcState): boolean =>
+  n.role !== 'child' && n.role !== 'elder' && KEEPER_PREF.includes(n.profession) && !(n.hiredT > 0) && !(n.knockedOutT > 0) && !n.hostile;
+export const tierOf = (b: PlacedBuild | undefined): number => Math.max(0, Math.min(SHOP_MAX_TIER, Math.floor(Number((b as ShopBuild | undefined)?.shopLvl) || 0)));
+/** The owner's rank that counts for a shop: their best profession (anyone learns everything, no calling choice). */
+export const ownerRank = (state: GameState, pid: string): number => headlineTitle(state, pid)?.rank ?? 0;
 
 export const SHOP_MAX_PER_MEMBER = 3;
 export const SHOP_NAME_MAX = 24;
@@ -55,12 +126,15 @@ export const MAX_CATCHUP = 3600;
 
 export type ShopCommand =
   | { type: 'shopOpen'; uid: string; name?: string; txId?: string }
+  | { type: 'shopUpgrade'; uid: string; txId?: string }
+  | { type: 'shopHire'; uid: string; txId?: string }
+  | { type: 'shopFire'; uid: string; txId?: string }
   | { type: 'shopClose'; uid: string; txId?: string }
   | { type: 'shopRename'; uid: string; name: string }
   | { type: 'shopPrice'; uid: string; item: string; g?: number; itemUid?: string; price: number }
   | { type: 'shopBuy'; uid: string; item: string; qty: number; price: number; g?: number; itemUid?: string; txId?: string }
   | { type: 'shopTill'; uid: string; txId?: string };
-export type ShopResult = 'ok' | 'dup' | 'bad' | 'far' | 'denied' | 'self' | 'need' | 'stale' | 'full' | 'limit' | 'empty';
+export type ShopResult = 'ok' | 'dup' | 'bad' | 'far' | 'denied' | 'self' | 'need' | 'stale' | 'full' | 'limit' | 'empty' | 'rank' | 'max' | 'novillage' | 'tier' | 'nobody' | 'has';
 
 interface Env {
   events: GameEvent[];
@@ -146,6 +220,7 @@ export function shopClose(state: GameState, env: Env, cmd: Extract<ShopCommand, 
   if (!reach(state, b)) return 'far';
   if (!claimTx(state, cmd.txId)) return 'dup';
   state.coins += b.shop.till; // the till always goes home with the owner
+  release(state, b); // G-5b: the keeper goes home with the closed shop
   delete b.shop;
   toast(env, 'toast.shop_closed', undefined, pid);
   return 'ok';
@@ -228,6 +303,9 @@ export function shopBuy(state: GameState, env: Env, cmd: Extract<ShopCommand, { 
   state.coins -= total;
   b.shop.till += total;
   b.shop.sold += cmd.qty;
+  bookOf(b.shop).fam += total; // G-9
+  bookOf(b.shop).famN += cmd.qty;
+  tally(b.shop, row.id, cmd.qty);
   toast(env, 'toast.shop_bought', { n: cmd.qty, item: cmd.item, coins: total }, pid);
   if (b.owner) toast(env, 'toast.shop_sold', { n: cmd.qty, item: cmd.item, coins: total }, b.owner);
   return 'ok';
@@ -248,19 +326,152 @@ export function shopTill(state: GameState, env: Env, cmd: Extract<ShopCommand, {
   return 'ok';
 }
 
+/** What the next upgrade needs and what the owner has (read model for the window; `null` at the top tier). */
+export function upgradeQuote(state: GameState, b: PlacedBuild, pid: string) {
+  const lvl = tierOf(b);
+  const next = SHOP_TIERS[lvl + 1];
+  if (!next) return null;
+  const inv = pid === state.activeId ? state.inventory : ((state.slices?.[pid] as unknown as GameState | undefined)?.inventory ?? []);
+  const coins = pid === state.activeId ? state.coins : ((state.slices?.[pid] as unknown as GameState | undefined)?.coins ?? 0);
+  const rank = ownerRank(state, pid);
+  const items = Object.entries(next.cost).map(([item, need]) => ({ item, need, have: plainTotal(inv, item) }));
+  const village = villageFor(state, b);
+  const ok = rank >= next.rank && coins >= next.coins && items.every((x) => x.have >= x.need) && !!village;
+  return { tier: lvl + 1, key: next.key, rank: next.rank, haveRank: rank, coins: next.coins, haveCoins: coins, items, village, ok };
+}
+
+/** G-5: build the next tier of the owner's open stall: profession rank gate, materials from the bag, coins to the village treasury. */
+export function shopUpgrade(state: GameState, env: Env, cmd: Extract<ShopCommand, { type: 'shopUpgrade' }>): ShopResult {
+  const pid = state.activeId;
+  const b = stallAt(state, cmd.uid);
+  if (!b?.shop || !state.players[pid]) return 'bad';
+  if (!ownerOf(b, pid)) return 'denied';
+  if (!reach(state, b)) return 'far';
+  if (txSeen(state, cmd.txId)) return 'dup';
+  const q = upgradeQuote(state, b, pid);
+  if (!q) return 'max';
+  if (q.haveRank < q.rank) {
+    toast(env, `toast.shop_rank_${q.rank}`, undefined, pid); // shop_rank_2 (Journeyman) / shop_rank_4 (Master)
+    return 'rank';
+  }
+  const m = q.village ? villageMarket(state, q.village) : null;
+  if (!m) {
+    toast(env, 'toast.shop_novillage', undefined, pid);
+    return 'novillage';
+  }
+  if (q.haveCoins < q.coins || q.items.some((x) => x.have < x.need)) {
+    toast(env, 'toast.need', undefined, pid);
+    return 'need';
+  }
+  claimTx(state, cmd.txId);
+  for (const x of q.items) takePlain(state.inventory, x.item, x.need);
+  state.coins -= q.coins;
+  m.stock.coins += q.coins; // the village's carpenters built the shelves
+  b.shopLvl = q.tier;
+  const bk = bookOf(b.shop); // G-9
+  bk.up += q.coins;
+  for (const x of q.items) bk.upMat[x.item] = (bk.upMat[x.item] ?? 0) + x.need;
+  logChange(state, pid, 'shopUpgrade', b.id, SHOP_TIERS[q.tier]!.key);
+  toast(env, `toast.shop_up_${SHOP_TIERS[q.tier]!.key}`, { slots: slotsOf(b) }, pid);
+  return 'ok';
+}
+
+/** The villager who would take the job at this shop now (null: nobody free). Busy keepers of other shops are skipped. */
+export function keeperCandidate(state: GameState, b: PlacedBuild): NpcState | null {
+  const vid = villageFor(state, b);
+  if (!vid) return null;
+  const pool = state.npcs.filter((n) => n.villageId === vid && freeAdult(n) && !(n as KeeperNpc).shopKeep);
+  pool.sort((a, c) => KEEPER_PREF.indexOf(a.profession) - KEEPER_PREF.indexOf(c.profession) || (a.id < c.id ? -1 : a.id > c.id ? 1 : 0));
+  return pool[0] ?? null;
+}
+
+/** G-5b: hire a shopkeeper (owner, at a Shop or Emporium, nobody hired yet, someone free in the village). */
+export function shopHire(state: GameState, env: Env, cmd: Extract<ShopCommand, { type: 'shopHire' }>): ShopResult {
+  const pid = state.activeId;
+  const b = stallAt(state, cmd.uid);
+  if (!b?.shop || !state.players[pid]) return 'bad';
+  if (!ownerOf(b, pid)) return 'denied';
+  if (!reach(state, b)) return 'far';
+  if (txSeen(state, cmd.txId)) return 'dup';
+  if (tierOf(b) < KEEPER_MIN_TIER) {
+    toast(env, 'toast.shop_keeper_tier', undefined, pid);
+    return 'tier';
+  }
+  if (b.shop.keeper && state.npcs.some((n) => n.id === b.shop!.keeper)) return 'has';
+  const n = keeperCandidate(state, b);
+  if (!n) {
+    toast(env, 'toast.shop_keeper_none', undefined, pid);
+    return 'nobody';
+  }
+  claimTx(state, cmd.txId);
+  b.shop.keeper = n.id;
+  (n as KeeperNpc).shopKeep = b.uid;
+  logChange(state, pid, 'shopHire', b.id, n.id);
+  toast(env, 'toast.shop_keeper_hired', undefined, pid);
+  return 'ok';
+}
+
+/** G-5b: let the shopkeeper go home (owner, at the shop). */
+export function shopFire(state: GameState, env: Env, cmd: Extract<ShopCommand, { type: 'shopFire' }>): ShopResult {
+  const pid = state.activeId;
+  const b = stallAt(state, cmd.uid);
+  if (!b?.shop?.keeper) return 'bad';
+  if (!ownerOf(b, pid)) return 'denied';
+  if (!reach(state, b)) return 'far';
+  if (!claimTx(state, cmd.txId)) return 'dup';
+  release(state, b);
+  toast(env, 'toast.shop_keeper_fired', undefined, pid);
+  return 'ok';
+}
+
+/** The keeper goes home: back to his village life (the village sim picks him up again). */
+function release(state: GameState, b: ShopBuild): void {
+  const id = b.shop?.keeper;
+  if (b.shop) delete b.shop.keeper;
+  const n = id ? (state.npcs.find((x) => x.id === id) as KeeperNpc | undefined) : undefined;
+  if (n && n.shopKeep === b.uid) {
+    delete n.shopKeep;
+    n.tx = n.homeX;
+    n.tz = n.homeZ;
+    n.anim = 'idle';
+  }
+}
+
+/**
+ * Keepers stay valid: a keeper who is gone, knocked out, hostile, on a player's errand, or whose shop closed / fell below a Shop /
+ * lost its village leaves the job (one toast to the owner). Every NPC flag points at a shop that really employs him.
+ */
+function keepKeepers(state: GameState, env: Env): void {
+  const employs = new Map<string, string>(); // npc id → shop uid
+  for (const b of state.builds as ShopBuild[]) {
+    const id = b.shop?.keeper;
+    if (!id) continue;
+    const n = state.npcs.find((x) => x.id === id) as KeeperNpc | undefined;
+    const ok = !!n && tierOf(b) >= KEEPER_MIN_TIER && !(n.knockedOutT > 0) && !n.hostile && !(n.hiredT > 0) && n.villageId === villageFor(state, b) && !employs.has(id) && (n.shopKeep === undefined || n.shopKeep === b.uid);
+    if (!ok) {
+      release(state, b);
+      if (b.owner) toast(env, 'toast.shop_keeper_left', undefined, b.owner);
+      continue;
+    }
+    n.shopKeep = b.uid;
+    employs.set(id, b.uid);
+  }
+  for (const n of state.npcs as KeeperNpc[]) if (n.shopKeep !== undefined && employs.get(n.id) !== n.shopKeep) delete n.shopKeep;
+}
+
 /**
  * The most a village pays a stall for one unit now: never above the catalog price AND never above what the village itself
  * would charge for that good at its counter (so buying at the counter and reselling to a stall cannot make coins).
  */
 export const npcCeiling = (m: VillageMarket, key: TradeKey): number => Math.max(1, Math.min(fairPrice(STOCK_ITEM[key]), Math.floor(buyQuote(m, key, 1))));
 
-/** The village whose people can reach this stall (nearest market whose circle + NPC_RANGE covers it), or null. */
+/** The village whose people can reach this stall (nearest market whose circle + the tier's range — NPC_RANGE for a plain stall — covers it), or null. */
 function villageFor(state: GameState, b: PlacedBuild): string | null {
   let best: string | null = null;
   let bd = Infinity;
   for (const v of state.villages) {
     const d = Math.hypot(v.center.x - b.x, v.center.z - b.z);
-    if (d <= v.radius + NPC_RANGE && d < bd) {
+    if (d <= v.radius + SHOP_TIERS[tierOf(b)]!.range && d < bd) {
       bd = d;
       best = v.id;
     }
@@ -270,6 +481,7 @@ function villageFor(state: GameState, b: PlacedBuild): string | null {
 
 /** World tick: walk-in villagers buy the village trade goods from every open stall. Pure arithmetic on sim time. */
 export function tickShops(state: GameState, env: Env): void {
+  keepKeepers(state, env); // G-5b
   for (const b of state.builds as ShopBuild[]) {
     const shop = b.shop;
     if (!shop) continue;
@@ -282,6 +494,8 @@ export function tickShops(state: GameState, env: Env): void {
     for (const k of Object.keys(shop.prices)) if (k.startsWith('u:') && !storeOf(b).slots.some((r) => r.uid === k.slice(2))) delete shop.prices[k]; // a piece left the shelf
     let coins = 0;
     let units = 0;
+    const foot = SHOP_TIERS[tierOf(b)]!.foot * (shop.keeper ? KEEPER_FOOT : 1); // G-5: a bigger shop draws more villagers; G-5b: a keeper calls them in
+    const cutOf = (paid: number): number => (shop.keeper ? Math.floor(paid * KEEPER_CUT) : 0); // G-5b wage: stays with his village
     for (const key of TRADE_KEYS as readonly TradeKey[]) {
       const item = STOCK_ITEM[key];
       const row = storeOf(b).slots.find((r) => r.id === item && plainRow(r));
@@ -296,20 +510,26 @@ export function tickShops(state: GameState, env: Env): void {
         delete shop.acc[item]; // villagers never pay above the ceiling
         continue;
       }
-      let acc = (shop.acc[item] ?? 0) + ((1 + (1 - ratio)) * dt) / NPC_PERIOD;
+      let acc = (shop.acc[item] ?? 0) + ((1 + (1 - ratio)) * dt * foot) / NPC_PERIOD;
       const room = Math.max(0, Math.floor(m.cap - (m.stock[key] ?? 0)));
       const afford = Math.floor(m.stock.coins / price);
       const n = Math.min(Math.floor(acc), row.qty, room, afford);
       if (n > 0) {
         row.qty -= n;
         if (row.qty <= 0) storeOf(b).slots.splice(storeOf(b).slots.indexOf(row), 1);
+        const cut = cutOf(n * price);
         m.stock[key] += n;
-        m.stock.coins -= n * price;
-        shop.till += n * price;
+        m.stock.coins -= n * price - cut;
+        shop.till += n * price - cut;
         shop.sold += n;
-        coins += n * price;
+        coins += n * price - cut;
         units += n;
         acc -= n;
+        const bk = bookOf(shop); // G-9
+        bk.npc += n * price - cut;
+        bk.npcN += n;
+        bk.cut += cut;
+        tally(shop, item, n);
       }
       shop.acc[item] = Math.min(acc, 2); // a blocked shelf (empty treasury, full village) never saves up a burst
     }
@@ -328,18 +548,24 @@ export function tickShops(state: GameState, env: Env): void {
         delete shop.acc[row.id];
         continue;
       }
-      let acc = (shop.acc[row.id] ?? 0) + ((1 + (1 - ratio)) * dt) / NPC_PERIOD;
+      let acc = (shop.acc[row.id] ?? 0) + ((1 + (1 - ratio)) * dt * foot) / NPC_PERIOD;
       const n = Math.min(Math.floor(acc), row.qty, w.qty - w.got, Math.floor(m.stock.coins / price));
       if (n > 0) {
         row.qty -= n;
         if (row.qty <= 0) storeOf(b).slots.splice(storeOf(b).slots.indexOf(row), 1);
-        m.stock.coins -= n * price;
-        shop.till += n * price;
+        const cut = cutOf(n * price);
+        m.stock.coins -= n * price - cut;
+        shop.till += n * price - cut;
         shop.sold += n;
-        coins += n * price;
+        coins += n * price - cut;
         units += n;
         acc -= n;
         needFill(state, m.id, row.id, n);
+        const bk = bookOf(shop); // G-9
+        bk.npc += n * price - cut;
+        bk.npcN += n;
+        bk.cut += cut;
+        tally(shop, row.id, n);
       }
       shop.acc[row.id] = Math.min(acc, 2);
     }
@@ -367,5 +593,42 @@ export function shopView(state: GameState, pid: string, uid: string) {
     const key = rowKey(r);
     return { k: key, item: r.id, ...(r.g !== undefined ? { g: r.g } : {}), ...(r.uid !== undefined ? { u: r.uid } : {}), row: { ...r }, qty: r.qty, price: rowPrice(shop, r), fair: rowFair(r), lo, hi, custom: shop.prices[key] !== undefined, npc: plainRow(r) ? npcMax(state, b, r.id) : 0 };
   });
-  return { uid, name: shop.name, mine, owner: b.owner ?? '', till: mine ? shop.till : 0, sold: shop.sold, rows, village: villageFor(state, b) };
+  const lvl = tierOf(b);
+  const t = SHOP_TIERS[lvl]!;
+  return { uid, name: shop.name, mine, owner: b.owner ?? '', till: mine ? shop.till : 0, sold: shop.sold, rows, village: villageFor(state, b), tier: lvl, tierKey: t.key, slots: slotsOf(b), foot: t.foot * (shop.keeper ? KEEPER_FOOT : 1), upgrade: mine ? upgradeQuote(state, b, pid) : null,
+    keeper: shop.keeper ? { id: shop.keeper, profession: state.npcs.find((n) => n.id === shop.keeper)?.profession ?? '' } : null,
+    canHire: mine && !shop.keeper && lvl >= KEEPER_MIN_TIER ? !!keeperCandidate(state, b) : false };
+}
+
+/**
+ * G-9 — the one-tap LEDGER for the family brand: every shop a member owns, in plain words. Income (villagers, family), costs
+ * (shopkeeper's share, upgrades and their materials), what sold best, coins waiting in the tills. Read-only.
+ */
+export function shopLedger(state: GameState, pid: string) {
+  const shops = shopsOf(state, pid);
+  const sum = { npc: 0, npcN: 0, fam: 0, famN: 0, cut: 0, up: 0, till: 0, sold: 0 };
+  const upMat: Record<string, number> = {};
+  const items: Record<string, number> = {};
+  const rows = shops.map((b) => {
+    const sh = b.shop!;
+    const bk = sh.book ?? { npc: 0, npcN: 0, fam: 0, famN: 0, cut: 0, up: 0, upMat: {}, items: {} };
+    sum.npc += bk.npc;
+    sum.npcN += bk.npcN;
+    sum.fam += bk.fam;
+    sum.famN += bk.famN;
+    sum.cut += bk.cut;
+    sum.up += bk.up;
+    sum.till += sh.till;
+    sum.sold += sh.sold;
+    for (const [k, v] of Object.entries(bk.upMat)) upMat[k] = (upMat[k] ?? 0) + v;
+    for (const [k, v] of Object.entries(bk.items)) items[k] = (items[k] ?? 0) + v;
+    return { uid: b.uid, name: sh.name, tier: tierOf(b), till: sh.till, sold: sh.sold, income: bk.npc + bk.fam, keeper: !!sh.keeper, village: villageFor(state, b) };
+  });
+  const top = Object.entries(items)
+    .sort((a, c) => c[1] - a[1] || (a[0] < c[0] ? -1 : 1))
+    .slice(0, 3)
+    .map(([item, n]) => ({ item, n }));
+  /** Before G-9 a shop kept only `sold`: units sold before the book started are shown as "earlier". */
+  const earlier = Math.max(0, sum.sold - sum.npcN - sum.famN);
+  return { shops: rows, income: sum.npc + sum.fam, ...sum, upMat, top, earlier, net: sum.npc + sum.fam - sum.up };
 }

@@ -29,6 +29,7 @@ import { yardKindOf, yardSpot } from '../world/village-yard.ts';
 import { arriveRadius, SOLID_LOOK_M, villageSolids } from '../world/village-solids.ts';
 import { applyDayErrand, dayErrand, tickDayErrand, type Weather } from '../world/village-day.ts'; // T-36 WQ2 the villagers' day, weather
 import { jobBrain } from './brain.ts'; // W-C2b villagers' job decisions on a behaviour tree
+import { isKeeper } from '../shop-keeper.ts'; // ==== LEAD ==== G-5b
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -702,7 +703,7 @@ export const JOB_LEAVES: Record<JobLeaf, (J: JobCtx) => boolean> = {
 
 function assignCouncil(v: VillageState, npcs: NpcState[], resources: ResourceNode[], ctx: VillageTickCtx, idSeq: { n: number }, tod = 0.38, weather: Weather = 'clear') {
   recomputeCaps(v);
-  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && n.hiredT <= 0);
+  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && n.hiredT <= 0 && !isKeeper(n)); // ==== LEAD ==== G-5b keepers get no council task
   if (!members.length) return;
 
   rebalanceProfessions(v, members, ctx.rng, villageShore(v, ctx));
@@ -724,7 +725,7 @@ function tickNpcNear(
     n.anim = 'idle';
     return;
   }
-  if (n.hiredT > 0) return; // handled by host game for player helpers
+  if (n.hiredT > 0 || isKeeper(n)) return; // handled by host game for player helpers (==== LEAD ==== G-5b: and shopkeepers)
 
   // T-36: someone standing in the water with nowhere to go (spawned there in old v1 worlds) walks out toward the
   // centre — only when the centre is dry (some v1 seeds put a whole village in the lake: left as it is)
@@ -1008,7 +1009,7 @@ function growthTick(v: VillageState, npcs: NpcState[], ctx: VillageTickCtx, idSe
   // Emigration only in deep famine (keeps villages ≥ ~70% start pop in normal runs)
   const famineRate = v.stock.food <= 0 ? 0.05 : 0.008;
   if (v.foodDays < 0.6 && v.population.length > 4 && ctx.rng.next() < dt * famineRate) {
-    const leavers = npcs.filter((n) => n.villageId === v.id && n.profession !== 'child' && n.hiredT <= 0);
+    const leavers = npcs.filter((n) => n.villageId === v.id && n.profession !== 'child' && n.hiredT <= 0 && !isKeeper(n)); // ==== LEAD ==== G-5b
     const leave = leavers[Math.floor(ctx.rng.next() * leavers.length)];
     if (leave) {
       const idx = npcs.indexOf(leave);

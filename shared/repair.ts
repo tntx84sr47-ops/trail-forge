@@ -18,7 +18,7 @@ import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
 import { lotBuy, lotCancel, lotClaim, lotList, lotReq, lotReqCancel, lotWatch } from './orderbook-lots.ts';
 import { jobCancel, jobClaim, jobStart, siteRepair } from './production.ts';
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
-import { shopBuy, shopClose, shopOpen, shopPrice, shopRename, shopTill } from './shops.ts'; // ==== LEAD ==== G-3
+import { shopBuy, shopClose, shopFire, shopHire, shopOpen, shopPrice, shopRename, shopTill, shopUpgrade } from './shops.ts'; // ==== LEAD ==== G-3 / G-5
 import { needDeliver } from './village-needs.ts'; // ==== LEAD ==== G-4
 import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
 import { frPostBox } from './box-freight.ts';
@@ -589,6 +589,12 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return shopBuy(state, env, cmd as never) === 'ok';
     case 'shopTill':
       return shopTill(state, env, cmd as never) === 'ok';
+    case 'shopUpgrade': // ==== LEAD ==== G-5 shop tiers
+      return shopUpgrade(state, env, cmd as never) === 'ok';
+    case 'shopHire': // ==== LEAD ==== G-5b shopkeeper
+      return shopHire(state, env, cmd as never) === 'ok';
+    case 'shopFire':
+      return shopFire(state, env, cmd as never) === 'ok';
     case 'needDeliver': // G-4 village needs board
       return needDeliver(state, env, cmd as never) === 'ok';
     // ==== LEAD end ====

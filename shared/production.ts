@@ -14,6 +14,7 @@ import { RECIPES, type ItemId } from './data.ts';
 import { addItem, plainTotal, takePlain } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
 import { itemPrice } from './economy.ts'; // I-E10 smith fee (value of the repair materials)
+import { isKeeper } from './shop-keeper.ts'; // ==== LEAD ==== G-5b
 import productionJson from '../data/production.json';
 import { crewFed, fedMul, siteCond, siteRepairCost, siteSpeedMul, smithRepairCoins, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7 / I-E8 / I-E10
 
@@ -271,6 +272,7 @@ export function jobClaim(state: GameState, env: Env, cmd: Extract<JobCommand, { 
  */
 export function canWork(n: NpcState): boolean {
   if (n.role === 'child' || n.role === 'elder' || n.profession === 'child' || n.profession === 'elder') return false;
+  if (isKeeper(n)) return false; // ==== LEAD ==== G-5b a shopkeeper works one job: no second shift at a site
   return !(n.hiredT > 0) && !(n.knockedOutT > 0) && !n.hostile;
 }
 export interface CrewMember {

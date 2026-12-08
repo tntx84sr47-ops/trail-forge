@@ -102,7 +102,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 51); // 44..49: G-3 stalls, 50: G-4 village needs
+  const k = Math.floor(R() * 52); // 44..49: G-3 stalls, 50: G-4 village needs, 51: G-5 shop upgrade
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -273,6 +273,8 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       const w = villageNeeds(s, v.id)[Math.floor(R() * 3)];
       return w ? any({ type: 'needDeliver', villageId: v.id, item: R() < 0.1 ? 'axe' : w.item, qty: n, txId: tx() }) : null;
     }
+    case 51: // LEAD G-5: upgrade the stall (a sink: materials used up, coins to the village treasury); refused without rank / goods
+      return R() < 0.3 ? any({ type: 'shopUpgrade', uid: 'fz_crate', txId: tx() }) : null;
     case 38: // I9: eat a graded vegetable (or the lowest grade)
       return any(R() < 0.5 ? { type: 'eatCrop', g: Math.floor(R() * 3) } : { type: 'useItem', itemId: 'vegetables' });
     case 39: // I9: fertilize the plot next to the village (refused when far / ripe / done / no charcoal)
@@ -391,7 +393,7 @@ function runSeed(seed: number, steps: number): string[] {
       r.command(who, c as GameCommand);
       const d = ledgerDiff(a, ledger(r.game.state));
       if (d.length) fail(step, `replay ${c.type} changed ledger: ${d.join(', ')}`);
-      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'frPostBox', 'siteRepair', 'shopOpen', 'shopClose', 'shopBuy', 'shopTill'].includes(c.type))
+      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'frPostBox', 'siteRepair', 'shopOpen', 'shopClose', 'shopBuy', 'shopTill', 'shopUpgrade'].includes(c.type))
         fail(step, `replay ${JSON.stringify(c)} changed state: ${jsonDiff(JSON.parse(before0), r.toJson()).slice(0, 4).join('; ')}`);
       continue;
     }
