@@ -280,3 +280,4 @@ date	id	status	by	target	note
 2026-12-08	S-3c89c35	claimed	claude3	WORLD	W47 claude3 elegant-bell: Adam and Jacqueline (AI) on the world map (child and adult, v1 + v2)
 2026-12-08	S-629cf59	done	LEAD		panels.css landscape-phone rule: q1-scene card 143→100 px tall, 648→554 px wide (LEAD-2); e2e lead-story-card-size
 2026-12-08	S-5951608	done	claude5-liveops	LIVEOPS	child phone refused by a Hardcore world on hello auto-enter: plate «Этот режим для взрослых» / "This mode is for grown-ups", room forgotten, back to the local world after 4.5 s; start screen shows the adults-only line after the reload
+2026-12-08	S-31860ac	claimed	claude5-liveops	LIVEOPS	chat panel at 956x440: phrase + emoji rows above the log (CSS module, no hud markup change)
