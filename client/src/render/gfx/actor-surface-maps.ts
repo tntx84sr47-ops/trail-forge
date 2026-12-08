@@ -42,7 +42,7 @@ export function microSample(kind:ActorSurfaceKind,u:number,v:number){
 export function makeActorSurfaceMaps(kind:ActorSurfaceKind,size=128):ActorSurfaceMaps{
  if(![64,128,256].includes(size))throw new Error('actor surface size must be 64, 128 or 256');
  const n=size*size*4,albedo=new Uint8Array(n),normal=new Uint8Array(n),roughness=new Uint8Array(n);
- const step=1/size,strength=kind==='skin'?.12:kind==='linen'?.22:.16;
+ const step=1/size,strength=kind==='skin'?.48:kind==='linen'?.85:.68;
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const u=(x+.5)*step,v=(y+.5)*step,s=microSample(kind,u,v),i=(y*size+x)*4;
   const dx=(microSample(kind,u+step,v).h-microSample(kind,u-step,v).h)*strength;
