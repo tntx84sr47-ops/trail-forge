@@ -50,6 +50,23 @@ describe('S-02d72e3 aim kept through a shot', () => {
     expect(g.state.player.aiming).toBe(false);
   });
 
+  it('S-6944de1: the crossbow in Hardcore keeps the aim through a bolt too', () => {
+    const g = createGame({ seed: 11 });
+    g.command({ type: 'setFamily', on: false });
+    g.state.parental.hardcoreUnlocked = true;
+    (g.state as typeof g.state & { hardcore?: boolean }).hardcore = true;
+    g.state.hotbar[g.state.hotbarIndex] = 'crossbow' as never;
+    g.state.player.pitch = 0.1;
+    g.command({ type: 'aim', on: true });
+    g.tick(0.05);
+    const n = g.state.projectiles.length;
+    g.command({ type: 'fire' });
+    expect(g.state.projectiles.length).toBe(n + 1);
+    expect(g.state.player.aiming).toBe(true);
+    g.tick(0.05);
+    expect(g.state.aimPath.length).toBeGreaterThan(2);
+  });
+
   it('the sling still ends the aim with the throw (a new spin each time)', () => {
     const g = armed('sling');
     g.command({ type: 'aim', on: true });

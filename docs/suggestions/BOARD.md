@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3835** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2946** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 29
-- next (P0) 1 · open 2721 · claimed 5 · done 180 · rejected 13 · dup 2
+- **3837** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2948** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 102
+- next (P0) 1 · open 2723 · claimed 4 · done 181 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -40,7 +40,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-90dc1cf | P0 | 11 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
 | S-2af7c87 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a cheer counter «бревна обогнаны: 3» in the kid's profile |
-| S-6944de1 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same kept aim for the crossbow in Hardcore |
 | S-c6c3fc7 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | repeat the legend once if the player is hit inside a circle in the first fight |
 
 ## P1 by lane
@@ -173,7 +172,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 146 | 1113 |
+| LEAD | 39 | 146 | 1115 |
 | WORLD | 0 | 17 | 284 |
 | COMBAT | 2 | 14 | 219 |
 | ITEMS | 15 | 29 | 301 |
