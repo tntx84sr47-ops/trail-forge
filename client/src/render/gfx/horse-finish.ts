@@ -55,6 +55,7 @@ export function hairRig(a:HorseAnatomy,shape:HorseShape,style:HairStyle):HairRig
  const rig={mane,tail,tailTip,style};hairRigs.set(a,rig);return rig;
 }
 const cache=new WeakMap<HorseAnatomy,string>();
+const bindPositions=new WeakMap<THREE.BufferGeometry,Float32Array>();
 /** Vertex colour markings follow the mesh and never mutate other horses' materials. */
 export function paintHorseFinish(a:HorseAnatomy,shape:HorseShape,f:HorseFinish){
  const d=horseDimensions(shape),c=finishColors(f),seed=hash(f.seed);
@@ -72,9 +73,15 @@ export function paintHorseFinish(a:HorseAnatomy,shape:HorseShape,f:HorseFinish){
  a.root.traverse(o=>{
   if(!(o instanceof THREE.Mesh)||(o.material!==a.coat&&o.material!==a.points))return;
   const g=o.geometry,p=g.getAttribute('position'),colors=new Float32Array(p.count*3);
-  const mat=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+  let bind=bindPositions.get(g);
+  if(!bind){
+   bind=new Float32Array(p.count*3);
+   const mat=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(mat);bind.set([v.x,v.y,v.z],i*3);}
+   bindPositions.set(g,bind);
+  }
   for(let i=0;i<p.count;i++){
-   v.fromBufferAttribute(p,i).applyMatrix4(mat);
+   v.fromArray(bind,i*3);
    // markings use bind-pose positions; geometry is painted only on finish changes.
    const x=v.x/d.height,y=v.y/d.height,z=v.z/d.height,n=noise(x,y,z,seed);
    base.setHex(o.material===a.coat?c.body:c.point);
