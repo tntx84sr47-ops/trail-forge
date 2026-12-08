@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { brokenWornCss, cssWord, SLOT_SELECTORS, BROKEN_VAR, HAND_BROKEN } from '../client/src/ui/broken-worn-css';
+import ru from '../client/src/i18n/ru.json';
+import en from '../client/src/i18n/en.json';
+
+describe('LIVEOPS S-fdae4b7 broken worn slot', () => {
+  it('frames and tags every worn / in-hand slot kind that holds a broken icon', () => {
+    const css = brokenWornCss();
+    for (const s of SLOT_SELECTORS) {
+      expect(css).toContain(`${s}:has(.it-ico.broken)`);
+      expect(css).toContain(`${s}:has(.it-ico.broken)::after`);
+    }
+    expect(css).toContain(`${HAND_BROKEN}::after`); // a broken starting tool in hand
+    expect(css).toContain(`content: var(${BROKEN_VAR}`);
+    expect(css).toContain('pointer-events: none'); // the tag never steals the tap (tap = take off)
+  });
+  it('the tag word is a word in both languages, not colour only', () => {
+    expect((ru as Record<string, string>)['items.broken']).toBe('Сломано');
+    expect((en as Record<string, string>)['items.broken']).toBe('Broken');
+  });
+  it('cssWord makes a safe CSS string', () => {
+    expect(cssWord('Сломано')).toBe('"Сломано"');
+    expect(cssWord('a"b\\c\nd')).toBe('"a\\"b\\\\c d"');
+  });
+});

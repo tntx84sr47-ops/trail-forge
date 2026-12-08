@@ -123,10 +123,11 @@ test('E1: market buy/sell, trade pack, and a two-phone exchange on the server @9
   await tapSel(A, '[data-ms="wood"]');
   await when(A.page, `tf.state.coins > ${coin0}`, 30_000);
   expect(await qty(A, 'wood')).toBe(wood0 - 5);
-  // Village may consume wood during the slow e2e (ITEMS audit note) — only require a net rise vs pre-sale.
-  const stock1 = await stockOf(A, v0.id, 'wood');
-  expect(stock1, `stock after sell ${stock1} vs before ${stock0}`).toBeGreaterThan(stock0);
-  await when(B.page, `tf.state.villages.find(v => v.id === '${v0.id}').stock.wood > ${stock0}`, 30_000);
+  // S-0b39e72: village stock moves in lumps on its own (builds, production: 10 -> 19.5 -> 10.6 within seconds in one run),
+  // so "stock rose by the sale" was racy. The sale is proven by coins/inventory above; here both phones must agree on the server stock.
+  await expect
+    .poll(async () => Math.abs((await stockOf(A, v0.id, 'wood')) - (await stockOf(B, v0.id, 'wood'))), { timeout: 30_000 })
+    .toBeLessThan(0.5);
 
   // a request repeated with the same id (reconnect replay, double delivery) changes nothing
   const coin1 = await coins(A);
@@ -139,6 +140,9 @@ test('E1: market buy/sell, trade pack, and a two-phone exchange on the server @9
   expect(await qty(A, 'wood')).toBe(wood0 - 6);
 
   // ---- trade pack: buy at v0 with a tap, other phone cannot take it in Family
+  // G141: Buy stays disabled ("no coins") while no destination village can pay the payout; fund them like v0 above.
+  for (const v of vs) if (v.id !== v0.id) await api(`stock?room=${code}&village=${v.id}&key=coins&n=500`);
+  await when(A.page, `tf.state.villages.filter(v => v.id !== '${v0.id}').every(v => (v.stock?.coins ?? 0) >= 400)`, 30_000);
   await tapSel(A, '[data-mt="packs"]');
   await expect(A.page.locator('.mk-best')).toBeVisible();
   await A.page.screenshot({ path: 'docs/e1/market-packs-956x440.png' });
