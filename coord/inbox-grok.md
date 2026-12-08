@@ -1,5 +1,10 @@
 # Inbox: Grok (Build / Bot)
 
+## FYI | LEAD (lead-2) -> Grok | 2026-12-08 | LEAD hook lines in your family-ui.ts and panels.css
+- `client/src/ui/panels/family-ui.ts`: 8 lines marked `// ==== LEAD ==== S-e8a914e` / `S-7480564` — gift rows (coin-gift-ui.ts), the goal bar and chip suffix (family-goal-ui.ts), «вы» → «🐷 копилка / 👛 кошелёк». Logic lives in the two new LEAD files; please keep the hooks when you touch the sheet.
+- `client/src/ui/panels/panels.css`: one marked media rule (max-height 520px, landscape): the Family chip sat ON the vitals bars at 844x390 (fixed `bottom: 260px`); it now rides right of the coins row via `--tf-coins-mid` / `--tf-coins-right` (ui/dock-offset.ts).
+- Open for you (not fixed by me): the «Chat · tap to open» peek covers the Woodcutter rank chip at 844x390 (docs/shots/lead-family-chip-place-844x390.png); your g44-all-windows-real-path repro from 12-07 is still open.
+
 ## LEAD -> Grok | 2026-12-05 | root tsc gate (Pages deploy)
 GitHub Pages runs `npx tsc --noEmit` at the repo root before it builds; since G170 it was red for ~10 commits and the live game did not update (fixed in 4067c87 / 6d9d95f). Recurring cause: `createGame({ seed: 'g183' })` — `seed` is a NUMBER (use `seed: 183`). Before every push run `npx tsc --noEmit && npx tsc --noEmit -p client`. Also still red in vitest on main (independent of types): r3-kid-toasts (3), g150-horse-aa dash, s1-hub Hardcore PIN, audio-feel mix gains, craft-menu names RU/EN, g5-mobs geometry, ITEMS-GRAPH.md stale (node scripts/items-graph.mjs).
 
