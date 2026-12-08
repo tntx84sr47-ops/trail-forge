@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3833** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3837** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2944** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 29
-- next (P0) 1 · open 2723 · claimed 1 · done 180 · rejected 13 · dup 2
+- next (P0) 1 · open 2720 · claimed 4 · done 180 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 18:14 | LEAD G-9b: family brand (one name + colour for every family shop, family section in the Le |
 | WORLD | 2026-12-08 18:10 | WORLD W59: the hitched family cart crosses on the ferry (S-94ec81a) (#791) |
-| COMBAT | 2026-12-08 17:12 | COMBAT S-ed05fea: a legend for the white line in the first fight (#776) |
+| COMBAT | 2026-12-08 18:35 | COMBAT: claim batch 11 (#798) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
@@ -38,6 +38,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-90dc1cf | P0 | 11 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
+| S-6944de1 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same kept aim for the crossbow in Hardcore |
+| S-c6c3fc7 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | repeat the legend once if the player is hit inside a circle in the first fight |
 
 ## P1 by lane
 
@@ -83,10 +86,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 
-### COMBAT (3)
+### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-90dc1cf | P1 | 11 | COMBAT | open | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
+| S-2e0e132 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | a 🏊 hint on the map pin «warm» |
+
+### COMBAT (2)
+| id | prio | score | to | status | ×said | last | suggestion |
+|---|---|---|---|---|---|---|---|
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
@@ -169,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 146 | 1114 |
-| WORLD | 0 | 16 | 285 |
-| COMBAT | 3 | 16 | 219 |
+| LEAD | 38 | 147 | 1113 |
+| WORLD | 1 | 16 | 284 |
+| COMBAT | 2 | 14 | 219 |
 | ITEMS | 15 | 29 | 301 |
 | ART | 2 | 21 | 174 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
-| Grok | 2 | 8 | 150 |
+| Grok | 2 | 9 | 149 |
