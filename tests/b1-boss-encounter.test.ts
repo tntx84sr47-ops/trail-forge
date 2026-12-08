@@ -57,6 +57,10 @@ describe('B1 K11: name card and entrance roar', () => {
     expect(titleLine('boss_tinnik', true, true)).toBe('Тинник, хозяин тины — успокой его вместе');
     expect(titleLine('boss_tinnik', false, true)).toBe('Tinnik, keeper of the mud — calm it together');
     expect(titleLine('boss_tinnik', false, false)).toBe('Tinnik, keeper of the mud');
+    // S-73dcffc: a rematch names its tier
+    expect(titleLine('boss_tinnik', true, true, 2)).toBe('Тинник, хозяин тины · реванш 2 — успокой его вместе');
+    expect(titleLine('boss_tinnik', false, false, 1)).toBe('Tinnik, keeper of the mud · rematch 1');
+    expect(titleLine('boss_tinnik', false, false, 0)).toBe('Tinnik, keeper of the mud');
   });
   it('the first approach after meeting plays the rear-up for 0.9 s, once per spawn', () => {
     const e = new Encounters();
