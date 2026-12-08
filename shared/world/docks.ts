@@ -10,12 +10,16 @@
  * you ride off still in the saddle. W6b: the horses on your rope (H5a) come aboard with you too, FERRY.horseFare each:
  * they stand on the deck instead of wading after you into the lake (and slipping the rope), and at the other pier they
  * step ashore still on your rope. At most FERRY.horses horses a crossing, ridden and led together.
+ * W59 (S-94ec81a): ride the horse that tows the family cart onto the ferry and the cart comes too — it stands on the
+ * fore deck (FERRY.cartRoom horse places, FERRY.cartFare more) and rolls ashore behind you at the other pier, still
+ * hitched. The cart never ends up in the lake.
  */
 import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
 import { waterAt } from './water.ts';
 import type { BoatState } from './boats.ts';
 import { leadOf } from './horse-lead.ts';
+import { placeCart } from './cart-tow.ts';
 
 export const FERRY = {
   fare: 1,
@@ -29,6 +33,12 @@ export const FERRY = {
   horseFare: 1,
   /** W6a/W6b: horses a crossing, ridden and led together (they stand on the fore deck, apart from the rider seats). */
   horses: 3,
+  /** W59: the hitched cart takes this many horse places on the fore deck… */
+  cartRoom: 2,
+  /** …and costs this much more. */
+  cartFare: 2,
+  /** W59: the cart comes aboard when it is within this of the rider (it trails ~3.5 m behind the horse). */
+  cartReach: 8,
   /** W6a: deck height over the water where a horse stands. */
   deckY: 0.35,
   /** Board from this far from the pier's water end. */
@@ -161,6 +171,7 @@ export function tickFerry(state: GameState, c: HeightContext, events: GameEvent[
     if (h) h.y = c.waterLevel + FERRY.deckY;
   }
   stowLed(state, f, c);
+  stowCart(state, f, c);
   if (pos.at && f.riders!.length) {
     const pier = pp.find((q) => q.id === pos.at)!;
     // riders who boarded at this pier stay for the trip; everyone else has arrived
@@ -186,6 +197,18 @@ export function tickFerry(state: GameState, c: HeightContext, events: GameEvent[
         h.yaw = pier.yaw;
       }
       if (f.led) delete f.led[pid];
+      // W59: the cart rolls onto the pier behind its horse, still hitched (the tow picks it up from there)
+      if (f.cart === pid) {
+        // beside the rider just inland, on dry ground (behind would be the pier); first tow tick takes it from there
+        let cx = pier.shore.x + dx * 2 + dz * 2.5;
+        let cz = pier.shore.z + dz * 2 - dx * 2.5;
+        if (c.heightAt(cx, cz) <= c.waterLevel + 0.2) {
+          cx = pier.shore.x + dx * 4.5;
+          cz = pier.shore.z + dz * 4.5;
+        }
+        placeCart(state, cx, cz, c.heightAt(cx, cz), dx, dz);
+        delete f.cart;
+      }
       delete stay[pid];
       events.push({ type: 'toast', key: 'toast.ferry_arrived', pid });
     }
@@ -227,6 +250,33 @@ function stowLed(state: GameState, f: BoatState, c: HeightContext): void {
   }
 }
 
+/** W59: the family cart comes aboard with you: you ride the horse that tows it and it is close behind. */
+export function cartComes(state: GameState): boolean {
+  const c = state.cart;
+  if (!c?.hitchedHorseId || !state.player.mounted) return false;
+  const h = state.horses.find((q) => q.id === c.hitchedHorseId);
+  const p = state.player.position;
+  return !!h?.mounted && Math.hypot(c.x - p.x, c.z - p.z) <= FERRY.cartReach;
+}
+
+/** W59: what boarding now would buy (the same numbers ferryBoard charges and the pier chip shows). */
+export function ferryTicket(state: GameState): { horses: number; cart: boolean; fare: number } {
+  const horses = ferryHorses(state);
+  const cart = cartComes(state);
+  return { horses, cart, fare: ferryFare(horses) + (cart ? FERRY.cartFare : 0) };
+}
+
+/** W59: the cart aboard stands on the fore deck, facing the way the ferry goes. */
+function stowCart(state: GameState, f: BoatState, c: HeightContext): void {
+  if (!f.cart) return;
+  if (!state.cart || !f.riders?.includes(f.cart)) {
+    delete f.cart;
+    return;
+  }
+  const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw);
+  placeCart(state, f.x + fx * 1.4, f.z + fz * 1.4, c.waterLevel + FERRY.deckY, fx, fz);
+}
+
 /** Buy a ticket and board the ferry waiting at the pier you stand at. */
 export function ferryBoard(state: GameState, events: GameEvent[], c: HeightContext): boolean {
   const pp = piers(state, c);
@@ -243,15 +293,17 @@ export function ferryBoard(state: GameState, events: GameEvent[], c: HeightConte
   const f = ferryBoat(state);
   const horse = !!state.player.mounted;
   const led = leadOf(state).filter((hid) => state.horses.some((q) => q.id === hid && !q.mounted));
-  const need = (horse ? 1 : 0) + led.length;
+  const cart = cartComes(state); // W59
+  const need = (horse ? 1 : 0) + led.length + (cart ? FERRY.cartRoom : 0);
   f.horses = (f.horses ?? []).filter((q) => f.riders!.includes(q));
   for (const pid of Object.keys(f.led ?? {})) if (!f.riders!.includes(pid)) delete f.led![pid];
-  const aboard = f.horses.length + Object.values(f.led ?? {}).reduce((n, l) => n + l.length, 0);
+  if (f.cart && !f.riders!.includes(f.cart)) delete f.cart;
+  const aboard = f.horses.length + Object.values(f.led ?? {}).reduce((n, l) => n + l.length, 0) + (f.cart ? FERRY.cartRoom : 0);
   if (f.riders!.length >= FERRY.seats || (need > 0 && aboard + need > FERRY.horses)) {
     events.push({ type: 'toast', key: need > 0 && f.riders!.length < FERRY.seats ? 'toast.ferry_full_horse' : 'toast.ferry_full' });
     return false;
   }
-  const fare = ferryFare(need);
+  const fare = ferryFare((horse ? 1 : 0) + led.length) + (cart ? FERRY.cartFare : 0);
   if ((state.coins ?? 0) < fare) {
     events.push({ type: 'toast', key: 'toast.ferry_coins', args: { n: fare } });
     return false;
@@ -265,8 +317,12 @@ export function ferryBoard(state: GameState, events: GameEvent[], c: HeightConte
     (f.led ??= {})[me] = led;
     stowLed(state, f, c); // aboard at once, so the rope never stretches over the water
   }
+  if (cart) {
+    f.cart = me;
+    stowCart(state, f, c);
+  }
   (f.boardedAt ??= {})[me] = pier.id;
-  events.push({ type: 'toast', key: need > 1 || led.length ? 'toast.ferry_board_horses' : horse ? 'toast.ferry_board_horse' : 'toast.ferry_board', args: { n: fare } });
+  events.push({ type: 'toast', key: cart ? 'toast.ferry_board_cart' : need > 1 || led.length ? 'toast.ferry_board_horses' : horse ? 'toast.ferry_board_horse' : 'toast.ferry_board', args: { n: fare } });
   return true;
 }
 

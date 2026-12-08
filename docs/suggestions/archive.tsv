@@ -3628,3 +3628,6 @@ S-699d312	S-699d312	2026-12-08	LEAD	coord/HANDOFF.md:2682	D-3 cutscenes for the 
 S-cab7774	S-cab7774	2026-12-08	WORLD	coord/HANDOFF.md:2683	keep labels inside the canvas (placeLabel with bounds) so a zoom crop never hides one
 S-167f4fa	S-167f4fa	2026-12-08	WORLD	coord/HANDOFF.md:2683	region names as soft boxes
 S-fecb9e8	S-fecb9e8	2026-12-08	WORLD	coord/HANDOFF.md:2683	POI finds counters («Finds 0 / 6») into the same boxes
+S-6bdb736	S-6bdb736	2026-12-08	WORLD	coord/HANDOFF.md:2685	a led horse could pull the cart aboard too (not only the ridden one)
+S-e0031c1	S-e0031c1	2026-12-08	WORLD	coord/HANDOFF.md:2685	a «🛒 on board» line in the ferry chip while crossing
+S-40bc1c8	S-40bc1c8	2026-12-08	WORLD	coord/HANDOFF.md:2685	the camera eases out a little on the ferry so the deck shows

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3629** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2752** distinct after merging repeats (`map.tsv`)
+- **3632** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2755** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2532 · claimed 4 · done 176 · rejected 13 · dup 2
+- next (P0) 1 · open 2535 · claimed 3 · done 177 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 17:14 | LEAD: HANDOFF lines for G-5, G-5b, G-9a; TASKS T-40; S-7be257d done; board regenerated |
-| WORLD | 2026-12-08 17:53 | WORLD W58: v2 map dungeon names keep off other names (S-ebd4170) (#785) |
+| WORLD | 2026-12-08 17:54 | WORLD: claim S-94ec81a (W59 cart on the ferry) (#787) |
 | COMBAT | 2026-12-08 17:12 | COMBAT S-ed05fea: a legend for the white line in the first fight (#776) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -40,7 +40,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-f888053 | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbclear tapping the «2» could open the Stable straight on the first broken slot |
 | S-4339a01 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | S-ringcard the horse-taming card can cover the gather ring at 956x440 — move the ring above the card when both show |
-| S-94ec81a | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-07 | a cart on the ferry (H8) as freight |
 
 ## P1 by lane
 
@@ -176,8 +175,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 156 | 1047 |
-| WORLD | 1 | 16 | 255 |
+| LEAD | 39 | 156 | 1049 |
+| WORLD | 1 | 16 | 256 |
 | COMBAT | 3 | 14 | 211 |
 | ITEMS | 13 | 31 | 283 |
 | ART | 2 | 9 | 115 |
