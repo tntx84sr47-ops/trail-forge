@@ -624,25 +624,25 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
   };
 
   const hips = new THREE.Group();
-  // Toddler proportions with denser meshes
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.32, 21, 42), mats.shirt);
+  // Toddler proportions; segment counts sized for a ~150 px tall figure at DPR 3 (smooth shading hides the rest)
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.32, 10, 32), mats.shirt);
   torso.position.y = 1.05;
   torso.castShadow = true;
-  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.2, 42, 31), mats.shirt);
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 22), mats.shirt);
   chest.position.set(0, 1.12, 0.02);
   chest.scale.set(1.15, 0.7, 0.9);
-  const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 31, 24), mats.shirt);
+  const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), mats.shirt);
   const shoulderR = shoulderL.clone();
   shoulderL.position.set(-0.26, 1.18, 0);
   shoulderR.position.set(0.26, 1.18, 0);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.1, 31, 5), mats.skin);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.1, 22, 2), mats.skin);
   neck.position.y = 1.32;
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 48, 38), mats.skin);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 40, 30), mats.skin);
   head.position.y = 1.5;
   head.castShadow = true;
-  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 24, 21), mats.skin);
+  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), mats.skin);
   const earR = earL.clone();
   earL.position.set(-0.185, 1.5, 0);
   earR.position.set(0.185, 1.5, 0);
@@ -659,63 +659,63 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
       alphaTest: 0.12,
       depthWrite: false,
     });
-    const faceFront = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.36, 17, 21), faceMat);
+    const faceFront = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.36, 4, 4), faceMat);
     faceFront.position.set(0, 1.5, 0.185);
     hips.add(faceFront);
     const billMat = faceMat.clone();
     billMat.side = THREE.DoubleSide;
-    faceBillboard = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.4, 17, 21), billMat);
+    faceBillboard = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.4, 4, 4), billMat);
     faceBillboard.position.set(0, 1.55, 0);
     faceBillboard.renderOrder = 2;
     root.add(faceBillboard);
   }
 
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.205, 45, 35), mats.hair);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.205, 36, 26), mats.hair);
   hair.position.set(0, 1.54, -0.01);
   hair.scale.set(1.05, 0.78, 1.05);
-  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.09, 31, 24), mats.hair);
+  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), mats.hair);
   tuft.position.set(0.02, 1.7, 0.06);
   tuft.scale.set(1.1, 0.85, 0.9);
-  const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.07, 28, 21), mats.hair);
+  const fringe = new THREE.Mesh(new THREE.SphereGeometry(0.07, 18, 12), mats.hair);
   fringe.position.set(0.04, 1.62, 0.12);
   fringe.scale.set(1.2, 0.55, 0.7);
-  const hairSide = new THREE.Mesh(new THREE.SphereGeometry(0.08, 28, 21), mats.hair);
+  const hairSide = new THREE.Mesh(new THREE.SphereGeometry(0.08, 18, 12), mats.hair);
   hairSide.position.set(-0.12, 1.55, 0.02);
   hairSide.scale.set(0.9, 0.7, 0.85);
 
-  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.18, 35, 28), mats.pants);
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.18, 26, 18), mats.pants);
   pelvis.position.y = 0.82;
   pelvis.scale.set(1.15, 0.5, 0.9);
 
-  const thighL = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.18, 17, 31), mats.pants);
+  const thighL = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.18, 8, 22), mats.pants);
   const thighR = thighL.clone();
   thighL.position.set(-0.1, 0.55, 0);
   thighR.position.set(0.1, 0.55, 0);
-  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.16, 17, 31), mats.pants);
+  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.16, 8, 22), mats.pants);
   const legR = legL.clone();
   legL.position.set(-0.1, 0.3, 0);
   legR.position.set(0.1, 0.3, 0);
 
-  const sockL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.065, 0.12, 28, 5), mats.sock);
+  const sockL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.065, 0.12, 20, 2), mats.sock);
   const sockR = sockL.clone();
   sockL.position.set(-0.1, 0.08, 0.02);
   sockR.position.set(0.1, 0.08, 0.02);
-  const shoeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.08, 14, 24), mats.sock);
+  const shoeL = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.08, 6, 16), mats.sock);
   const shoeR = shoeL.clone();
   shoeL.rotation.x = Math.PI / 2;
   shoeR.rotation.x = Math.PI / 2;
   shoeL.position.set(-0.1, 0.03, 0.04);
   shoeR.position.set(0.1, 0.03, 0.04);
 
-  const upperL = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.09, 17, 28), mats.skin);
+  const upperL = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.09, 8, 20), mats.skin);
   const upperR = upperL.clone();
   upperL.position.set(-0.29, 1.07, 0);
   upperR.position.set(0.29, 1.07, 0);
-  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.1, 17, 28), mats.skin);
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.1, 8, 20), mats.skin);
   const armR = armL.clone();
   armL.position.set(-0.29, 0.87, 0);
   armR.position.set(0.29, 0.87, 0);
-  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 28, 21), mats.skin);
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 18, 12), mats.skin);
   const handR = handL.clone();
   handL.position.set(-0.29, 0.76, 0.02);
   handR.position.set(0.29, 0.76, 0.02);
