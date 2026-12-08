@@ -53,6 +53,23 @@ test('S-fdae4b7: broken worn / in-hand pieces are marked in words', async () => 
   expect(bag?.inScreen).toBe(true);
   const chest = await tagOf(page, '.gear-slot[data-gear="chest"]');
   expect(chest?.content).toBe('none'); // healthy worn piece: no tag
+  // S-b4f15e6: the 32 px icon's red slash is really red on screen (items-art's grayscale filter used to grey it out)
+  const ico = await page.evaluate(() => { const r = document.querySelector('.gear-slot[data-gear="bag"] .it-ico.broken')!.getBoundingClientRect(); return { x: r.left + 2, y: r.top + 8, width: r.width - 4, height: r.height - 10 }; });
+  const png = (await page.screenshot({ clip: ico })).toString('base64');
+  const red = await page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + b64;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d')!;
+    x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 170 && d[i + 1] < 110 && d[i + 2] < 100) n++;
+    return n;
+  }, png);
+  expect(red).toBeGreaterThanOrEqual(60); // measured: 148 with the fix, 0 before it (the slash was grey, R−G ≤ 19); the clip starts below the «Сломано» tag
   const axe = await page.evaluate(() => {
     const c = [...document.querySelectorAll('.ld-cell')].find((e) => /Топор|Axe/.test((e as HTMLElement).innerText));
     c?.setAttribute('data-probe', 'axe');
