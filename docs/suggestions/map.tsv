@@ -208,6 +208,7 @@ S-b8bc7a4	P2	6	work	Grok	open		1	2026-12-08	2026-12-08	LIVEOPS	Grok: a small 'de
 S-bd42ad8	P2	6	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT/Grok: one shared 'left rail' layout owner (vitals, coins, dock, chat peek) so no chip needs its own pixel constants		player owner recent		coord/HANDOFF.md:2502
 S-bdc4b4f	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	S-f1ed640 call-the-horse button on the child map next	f48a3c9 S-f1ed640: child map horse button — call it near, walk to it far; horse drawn on	player family recent		coord/HANDOFF.md:2559
 S-c8555cf	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	let the simulator take per-member levels so a real child L1 + parent L60 pair can be measured		player family recent		coord/HANDOFF.md:2564
+S-cde8889	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	say who landed most (kid-friendly, no ranking of losers)		player family recent		coord/HANDOFF.md:2576
 S-d3fa14c	P2	6	work	LIVEOPS	open		1	2026-12-08	2026-12-08	COMBAT	let the chip offer the next need after a tap without waiting for the server echo		player phone recent		coord/HANDOFF.md:2479
 S-daf0317	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a Family 'lesson' quest: brace a floating wall		player family recent		coord/HANDOFF.md:2551
 S-e090f20	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	show the hint again after the first world is saved (the moment the reason matters), not only 25 s after launch		player ux recent		coord/HANDOFF.md:2517
@@ -443,13 +444,13 @@ S-fa63de1	P2	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0)
 S-fd03b20	P2	6	work	COMBAT	open		4	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x4		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70
 S-038d98b	P2	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	same kept-levels idea for decorative region props if they rebuild on bands		player x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-0ac23e8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	roadside 7 calls on v2 High camp → one merged layer like signposts		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
-S-13a1ddc	P0	5	work	COMBAT	claimed		2	2026-12-08	2026-12-08	COMBAT	count the hits landed while dizzy for the end-of-fight card		player x2 recent	claude5 batch 6	coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
+S-13a1ddc	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	count the hits landed while dizzy for the end-of-fight card		player x2 recent	finish banner counts the hits landed while the boss was dizzy ("· hits while dizzy: 3"); unit + e2e s-13a1-dizzy-hits	coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
 S-1e31130	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	WORLD,COMBAT	COMBAT: Hardcore raid damage could use spillToGround too		player x2 recent		coord/HANDOFF.md:2467 coord/HANDOFF.md:2466
 S-239c630	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
 S-2902dfa	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	cap the rematch bar step for parties of 4 (they are already fast; tier only adds length)		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-34ebe97	P2	5	work	ART	open		2	2026-12-08	2026-12-08	LEAD	ChatGPT: check Adam's new head silhouette on a real 3x screen next to the hero (if a facet shows, raise only the head to 48x36)		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-37bd524	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	ITEMS: decide car<-npc stale-quote crosses		player x2 recent		coord/HANDOFF.md:2482 coord/HANDOFF.md:2481
-S-3cf9c0d	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	pick up a fallen arrow (ITEMS: recover ammo)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
+S-3cf9c0d	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	pick up a fallen arrow (ITEMS: recover ammo)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
 S-3e14863	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	a soft existing chime with the call		player x2 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
 S-426df53	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	resources.ts / starter-shelter.ts back to unowned (LEAD OWNERSHIP)		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-4e5f6a8	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	remote players' rigs: shared geometry cache so two phones do not build duplicates		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
@@ -665,6 +666,8 @@ S-5666579	P3	4	work	Grok	open		1	2026-12-08	2026-12-08	LEAD	Grok: whistle range 
 S-5b032aa	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a member who leaves in the first 5 s could also lower it (LEAD said never down — kept)		player recent		coord/HANDOFF.md:2445
 S-5bda653	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the quest 'Goal' tag could use it too (it overlaps Lakeside at times)		player recent		coord/HANDOFF.md:2554
 S-5c07cf5	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	suggest a price from what other stalls ask (G-4)		player recent		coord/HANDOFF.md:2499
+S-5c2fe8c	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	carry the count into the album page of that boss		player recent		coord/HANDOFF.md:2576
+S-5ce01e8	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the live marks (You, ferry, goal) keep their size while zoomed — fine for fingers		player recent		coord/HANDOFF.md:2577
 S-5dafb76	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	cull tree-colliders the same way if they ever render		player recent		coord/HANDOFF.md:2527
 S-5fcf810	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a deep pool (> 1.3 m) on one river for a real swim spot in summer		player recent		coord/HANDOFF.md:2562
 S-5fd2ec7	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: decimate Adam's rig to ≤20k triangles keeping the face (he is 47k, the biggest single actor; ×2 with his shadow)		player recent		coord/HANDOFF.md:2458
@@ -706,6 +709,7 @@ S-9d6697b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the QA list view 
 S-a121666	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	count floating parts in the house card		player recent		coord/HANDOFF.md:2551
 S-a4f6673	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a v1 graded mesh like v2 would remove the coarse grid altogether (big, only if v1 stays long)		player recent		coord/HANDOFF.md:2455
 S-a6f7513	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the HUD could show the draw ring on the Fire button for the sling too		player recent		coord/HANDOFF.md:2523
+S-a94c516	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	a small star per dizzy hit over the boss		player recent		coord/HANDOFF.md:2576
 S-a9f217c	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	turn the overlay on by default for the first fight only		player recent		coord/HANDOFF.md:2561
 S-abe618f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	COMBAT: the 44 ms TF_PHYS step after warm-up on a v2 room (this container) — worth a look before TF_PHYS goes to Cloudflare		player recent		coord/HANDOFF.md:2485
 S-b09bf61	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	«Show on the map» on the quest log rows via the same event		player recent		coord/HANDOFF.md:2532
@@ -731,6 +735,7 @@ S-da941de	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same pointer
 S-ddb7b4d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	LEAD: the free P0s left are ITEMS / ART / Grok rows; ITEMS (claude4) has been silent since 12-07 — reassign or wait?		player recent		coord/HANDOFF.md:2510
 S-dee1e64	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	tint floating parts orange in the build view while the build panel is open		player recent		coord/HANDOFF.md:2551
 S-df9d0b7	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the client CameraRig could fade trunks on the camera line like fadeIfOccluding does for companions		player recent		coord/HANDOFF.md:2540
+S-e8f0034	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	WORLD	next WORLD: the board has no WORLD P0/P1 left that is WORLD-owned — LEAD may want to route new items		player recent		coord/HANDOFF.md:2577
 S-ea78df2	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same grace for dungeon boss rooms (they use spawnBoss too — already covered when the arena tick runs; check the dungeon path in K19)		player recent		coord/HANDOFF.md:2445
 S-ece69cf	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: bellows + glowing coals model on the furnace that reads the same beat (CRAFT-2 6.1.1 art)		player recent		coord/HANDOFF.md:2464
 S-ef41264	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LEAD	cloud/backup export per slot (the Q9 daily copy idea for solo worlds)		player recent		coord/HANDOFF.md:2433
