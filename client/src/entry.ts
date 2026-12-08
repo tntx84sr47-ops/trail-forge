@@ -26,6 +26,8 @@ if (new URLSearchParams(location.search).get('gfxlab') === '1') {
   (await import('./labs/surface-art')).mountSurfaceArtLab();
 } else if (new URLSearchParams(location.search).get('biomeartlab') === '1') {
   (await import('./labs/living-biomes')).mountLivingBiomesLab();
+} else if (new URLSearchParams(location.search).get('interiorartlab') === '1') {
+  (await import('./labs/interior-art')).mountInteriorArtLab();
 } else {
   await import('./main');
 }
