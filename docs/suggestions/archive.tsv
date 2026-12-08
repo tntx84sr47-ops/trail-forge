@@ -2982,3 +2982,5 @@ S-24fde0d	S-24fde0d	2026-12-08	WORLD	coord/HANDOFF.md:2571	a soft bell at the pi
 S-62e0524	S-62e0524	2026-12-08	COMBAT	coord/HANDOFF.md:2573	keep the last 3 tries and show a tiny trend (▲▼)
 S-fb5ceb8	S-fb5ceb8	2026-12-08	COMBAT	coord/HANDOFF.md:2573	clear tf.b1.lastTry with the parent hint reset for a new child
 S-71ceb40	S-71ceb40	2026-12-08	COMBAT	coord/HANDOFF.md:2573	Vite dev server note: after a rebase that touches shared/world, restart Vite with --force (stale module error seen today)
+S-f4a8120	S-f4a8120	2026-12-08	WORLD	coord/HANDOFF.md:2574	pinch-zoom + drag (panzoom) if the kids ask for it
+S-f160689	S-f160689	2026-12-08	WORLD	coord/HANDOFF.md:2574	the zoomed canvas is a CSS upscale (a little soft) — redraw the base at 2× when zoomed for crisp text
