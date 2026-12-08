@@ -7,7 +7,7 @@
 import { SegGrid, smoothstep, type P2 } from './geom.ts';
 import { WORLD_MAP, type MapNode, type MapPoi, type RegionId, type Surface } from './map-data.ts';
 import { overlayAt, regionAt, type RegionHit } from './regions.ts';
-import { buildRivers, channelHeight, riverReach, type River } from './rivers.ts';
+import { buildRivers, channelHeight, pickRiverPool, poolExtra, riverReach, type River, type RiverPool } from './rivers.ts';
 import { buildRoads, keepsWater, type Bridge, type Road } from './roads.ts';
 
 export interface World2Env {
@@ -80,6 +80,8 @@ export interface World2Model {
   readonly roads: readonly Road[];
   readonly bridges: readonly Bridge[];
   readonly rivers: readonly River[];
+  /** W56: the one deep swim pool in a river (null when no river qualifies). */
+  readonly pool: RiverPool | null;
   readonly villages: readonly Anchor[];
   readonly poi: readonly PoiAnchor[];
   readonly dungeons: readonly DungeonAnchor[];
@@ -158,6 +160,9 @@ export function createWorld2Model(seed: number, env: World2Env): World2Model {
 
   const rivers = buildRivers(WORLD_MAP.rivers, { baseHeightAt: levelled, lake: env.lake, lakeRadius: env.lakeRadius, waterLevel: env.waterLevel, stream: env.stream });
   const { roads, bridges } = buildRoads(nodes, WORLD_MAP.trailGraph.edges, { seed, baseHeightAt: levelled, lake: env.lake, lakeRadius: env.lakeRadius, rivers });
+  // W56 (S-5fcf810): one deep swim pool mid-river, far from every road / ford (the bed only)
+  const pool = pickRiverPool(rivers, roads, WORLD_MAP.villages.map((v) => ({ x: v.centre[0], z: v.centre[1], radius: v.radius })), env.lake, env.lakeRadius);
+  const poolRiver = pool ? rivers.findIndex((r) => r.id === pool.river) : -1;
 
   // Segment grids: id = owner index * 4096 + segment index.
   const riverGrid = new SegGrid(GRID);
@@ -238,7 +243,8 @@ export function createWorld2Model(seed: number, env: World2Env): World2Model {
     if (!scanRiver(x, z)) return h;
     const river = rivers[rvI]!;
     const reach = riverReach(river);
-    const cut = Math.min(h, channelHeight(river, rvS, rvD));
+    let cut = Math.min(h, channelHeight(river, rvS, rvD));
+    if (rvI === poolRiver) cut -= poolExtra(pool!, river, Math.hypot(x - pool!.x, z - pool!.z), rvD); // W56
     return cut + (h - cut) * smoothstep(reach - 4, reach, rvD);
   };
 
@@ -329,6 +335,7 @@ export function createWorld2Model(seed: number, env: World2Env): World2Model {
     nodes,
     roads,
     bridges,
+    pool,
     rivers,
     villages,
     poi,

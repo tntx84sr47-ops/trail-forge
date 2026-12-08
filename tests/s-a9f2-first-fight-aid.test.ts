@@ -54,3 +54,23 @@ describe('S-a9f217c bold zones in the first fight', () => {
     expect(a.tick(st(), 0.1)).toBe(false);
   });
 });
+
+describe('S-ed05fea first-fight legend', () => {
+  it('once, at a new danger circle while the first-fight overlay is on; waits for a busy banner; RU / EN', async () => {
+    const { FirstFightLegend, legendLine } = await import('../client/src/combat/first-fight-aid.ts');
+    expect(legendLine(false)).toBe('The white line runs to the edge — when it gets there, the hit comes. Step out!');
+    expect(legendLine(true)).toMatch(/^Белая линия бежит к краю круга/);
+    const said: string[] = [];
+    const say = (x: string) => void said.push(x);
+    const l = new FirstFightLegend();
+    expect(l.tick(true, 0, false, say, false)).toBeNull(); // first frame reads the count
+    expect(l.tick(true, 0, false, say, false)).toBeNull(); // no circle yet
+    expect(l.tick(true, 1, false, say, true)).toBeNull(); // banner busy: waits
+    expect(l.tick(true, 1, false, say, false)).toMatch(/white line/);
+    expect(l.tick(true, 2, false, say, false)).toBeNull(); // once
+    const off = new FirstFightLegend();
+    off.tick(false, 0, false, say, false);
+    expect(off.tick(false, 1, false, say, false)).toBeNull(); // the first fight is over: never
+    expect(said).toHaveLength(1);
+  });
+});

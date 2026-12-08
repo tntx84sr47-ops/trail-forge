@@ -86,3 +86,32 @@ export class FirstFightAid {
 
 /** One per phone: boss-render ticks it, both renderers read it for the overlay. */
 export const firstFightAid = new FirstFightAid();
+
+/**
+ * S-ed05fea — a one-line legend for the bold zones, once per session while the first-fight overlay is on, at the first
+ * danger circle that shows: what the white line means. Waits while the banner is busy (the first-fight hint first).
+ */
+export const legendStats = { shown: 0, last: '' };
+
+export function legendLine(ru: boolean): string {
+  return ru ? 'Белая линия бежит к краю круга — когда дойдёт, будет удар. Выйди из круга!' : 'The white line runs to the edge — when it gets there, the hit comes. Step out!';
+}
+
+export class FirstFightLegend {
+  private told = false;
+  private seen = -1;
+  private due = false;
+
+  /** Every frame. `telegraphs`: running count of danger circles drawn (feelStats.telegraphs). */
+  tick(aidOn: boolean, telegraphs: number, ru: boolean, say: (text: string, sec: number) => void, blocked: boolean): string | null {
+    if (this.seen >= 0 && telegraphs > this.seen) this.due = true;
+    this.seen = telegraphs;
+    if (this.told || !aidOn || !this.due || blocked) return null;
+    this.told = true;
+    const line = legendLine(ru);
+    legendStats.shown++;
+    legendStats.last = line;
+    say(line, 5);
+    return line;
+  }
+}

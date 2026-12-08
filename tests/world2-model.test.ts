@@ -107,6 +107,11 @@ describe('world v2 model (T-36 A1)', () => {
       for (const p of r.pts) {
         const depth = p.surface - ctx.heightAt(p.x, p.z);
         if (nearBridge(p.x, p.z)) continue;
+        if (w.pool && Math.hypot(p.x - w.pool.x, p.z - w.pool.z) < w.pool.r) {
+          expect(depth, 'W56 the one swim pool').toBeLessThan(w.pool.depth + 0.05); // W56: the only place deeper than wading
+          wetN++;
+          continue;
+        }
         expect(depth, `${r.id} dry at ${p.x.toFixed(0)},${p.z.toFixed(0)}`).toBeGreaterThan(0.2);
         expect(depth, `${r.id} too deep`).toBeLessThan(BALANCE.swim.swimDepth);
         wetN++;
