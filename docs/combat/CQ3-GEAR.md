@@ -88,3 +88,36 @@ Before, every tool swung the same: 0.6 s, 2.6 m, 120°. Only the damage number d
 - **e2e** `tests/e2e/cq3-hammer-poise.spec.ts`: six real Strike taps with the hammer break Tinnik's poise. The chip counts 1→5, then the banner line shows.
   - Shot `docs/shots/cq3-hammer-poise-956x440.png`: the banner line, the `Poise — steadying` chip, Tinnik behind a tree.
   - Breakwood was dropped from the e2e because it staggers itself on trees.
+
+## Stage 5 — Family calm: a child at L1 vs an adult at L60 (S-4c02f7f; tests/cq3-family-calm.test.ts)
+
+This is the Family / Classic twin of Stage 2. Nobody is harmed here: the bar is calm, filled by nets.
+
+Set-up (K5 simulator):
+- solo, dodging 50 %, mean of 8 seeds. Three seeds were too noisy, because the simulator's RNG also takes the level;
+- "child" = level 1, half of the nets land;
+- "adult" = level 60, 80 % land;
+- "pair" = two members, both L1 (the simulator gives one level to a whole cohort), aim 65 %, which is between the child's 50 % and the adult's 80 %.
+
+| boss | child L1, aim 50 %, s | L60 same aim, s | adult L60, aim 80 %, s | pair L1, aim 65 %, s |
+|---|---|---|---|---|
+| boss_tinnik | 44 | 38 | 27 | 23 |
+| boss_breakwood | 42 | 37 | 23 | 21 |
+| boss_thorn_queen | 36 | 33 | 23 | 17 |
+| boss_murk_guardian | 24 | 26 | 17 | 15 |
+| boss_artel_golem | 40 | 44 | 25 | 23 |
+| boss_python_king | 42 | 37 | 23 | 21 |
+| boss_squall | 42 | 37 | 23 | 21 |
+
+**Verdict:**
+- **No level wall in Family.** At the same aim, L60 calms only 0–14 % faster, and sometimes slower (seed noise).
+- **Aim is what counts.** An adult's 80 % finishes in about 55–71 % of the child's time, but never trivialises a boss.
+- **A pair is fastest.** The kids playing together beat even the lone adult.
+- A child alone calms every fighting boss in 24–44 s.
+- No balance change is needed.
+
+**Guards:**
+- L60 at the same aim takes at least 80 % of the child's time;
+- the adult takes at least 45 % of it;
+- the child alone always finishes;
+- a pair is never slower than the child alone.
