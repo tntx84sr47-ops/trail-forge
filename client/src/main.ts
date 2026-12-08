@@ -78,6 +78,7 @@ import { defaultHeroLook } from '@shared/hero-look.ts';
 import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
+import { keepStorageAfterFirstTap } from './keep-storage'; // ==== LIVEOPS ==== KEEP-1
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
@@ -277,6 +278,9 @@ window.addEventListener('tf:s1', (e) => {
   else if (what === 'wardrobe') void openWardrobe();
 });
 registerServiceWorker(__TF_BUILD_SHA__);
+// ==== LIVEOPS begin ==== KEEP-1: ask the browser to keep this site's storage (offline worlds, world list, player key)
+keepStorageAfterFirstTap();
+// ==== LIVEOPS end ====
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),
   busy: () => game.state.panel !== null || game.state.dialog !== null || !document.getElementById('tutorial')?.hidden,
