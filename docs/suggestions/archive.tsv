@@ -3460,3 +3460,15 @@ S-427ae86	S-427ae86	2026-12-08	COMBAT	coord/HANDOFF.md:2640	the ring could pulse
 S-6b586dc	S-6b586dc	2026-12-08	LIVEOPS	coord/HANDOFF.md:2641	a tap on a marked Aim/Fire could say «праща сломана — нажми её ещё раз внизу, чтобы починить» once (S-d911d1c)
 S-d002f2c	S-d002f2c	2026-12-08	LIVEOPS	coord/HANDOFF.md:2641	COMBAT: firing a broken sling could give a soft 'twang' + no shot instead of silence
 S-fbe03f1	S-fbe03f1	2026-12-08	LIVEOPS	coord/HANDOFF.md:2641	the crafted-instance vs first-bag-row rule (loadout candOf vs repair toolHolder eq===1) could be one shared helper so marks never disagree
+S-65563a7	S-65563a7	2026-12-08	COMBAT	coord/HANDOFF.md:2639	a ring that fills while the boar calms, before the Calmed line
+S-1b2fa6e	S-1b2fa6e	2026-12-08	COMBAT	coord/HANDOFF.md:2639	the ring colour by mode (Classic a cooler amber)
+S-427ae86	S-427ae86	2026-12-08	COMBAT	coord/HANDOFF.md:2639	the ring could pulse once when it closes
+S-edf2905	S-edf2905	2026-12-08	COMBAT	coord/HANDOFF.md:2640	the pips could light one by one as the card appears
+S-700d8ec	S-700d8ec	2026-12-08	COMBAT	coord/HANDOFF.md:2640	the toddler profile: hide pips (the card says «again!»)
+S-59470df	S-59470df	2026-12-08	COMBAT	coord/HANDOFF.md:2640	a gold pip at the max tier
+S-bea2e11	S-bea2e11	2026-12-08	COMBAT	coord/HANDOFF.md:2640	the same pips on the boss album page
+S-c905439	S-c905439	2026-12-08	LIVEOPS	coord/HANDOFF.md:2642	I had skipped that step in my earlier PRs)
+S-edf2905	S-edf2905	2026-12-08	COMBAT	coord/HANDOFF.md:2643	the pips could light one by one as the card appears
+S-700d8ec	S-700d8ec	2026-12-08	COMBAT	coord/HANDOFF.md:2643	the toddler profile: hide pips (the card says «again!»)
+S-59470df	S-59470df	2026-12-08	COMBAT	coord/HANDOFF.md:2643	a gold pip at the max tier
+S-bea2e11	S-bea2e11	2026-12-08	COMBAT	coord/HANDOFF.md:2643	the same pips on the boss album page
