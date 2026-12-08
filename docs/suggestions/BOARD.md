@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3458** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2664** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 42
-- next (P0) 1 · open 2469 · claimed 6 · done 150 · rejected 12 · dup 2
+- **3461** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2667** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 26
+- next (P0) 1 · open 2471 · claimed 6 · done 153 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-08 14:59 | WORLD: claim S-913dac5 (W50 tap a companion on the map) (#731) |
 | COMBAT | 2026-12-08 15:06 | COMBAT S-a43e2ca: the full calm ring on a big mob's Calmed line (#730) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 14:42 | LIVEOPS: claim S-a9b3ec7 (broken ranged tool on the Aim button) (#727) |
+| LIVEOPS | 2026-12-08 15:06 | LIVEOPS S-a9b3ec7: broken ranged tool marked on Aim and Fire (#732) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -38,7 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-a9b3ec7 | P0 | 7 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
+| S-90283dc | P0 | 7 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | LIVEOPS: report-gate can now drop its device-profile special case and read parental.profile like every other rule |
 | S-913dac5 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | tap a companion badge to walk to them (like the horse button) |
 | S-1c8c657 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring |
 | S-79ec6c1 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | show the tier as small pips on the boss bar too |
@@ -100,7 +100,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-02d72e3 | P1 | 7 | COMBAT | open | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
 | S-1536c54 | P1 | 7 | COMBAT | open | 4 | 2026-12-08 | the same bright rule for the crossbow reload in Hardcore |
 
-### ITEMS (14)
+### ITEMS (15)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-3d2022c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left) |
@@ -117,16 +117,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-124bfe4 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: show the last 5 gifts in the family sheet from the change log |
 | S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
+| S-ac7b2d6 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | weekly pocket money: a parent sets N coins every game-week to the child (one toggle, off by default) |
 
 ### ART (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-07c7e30 | P1 | 9 | ART | open | 5 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
-
-### LIVEOPS (1)
-| id | prio | score | to | status | ×said | last | suggestion |
-|---|---|---|---|---|---|---|---|
-| S-90283dc | P1 | 7 | LIVEOPS | open | 2 | 2026-12-08 | LIVEOPS: report-gate can now drop its device-profile special case and read parental.profile like every other rule |
 
 ### Grok (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -184,9 +180,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 |---|---|---|---|
 | LEAD | 38 | 155 | 1002 |
 | WORLD | 1 | 15 | 255 |
-| COMBAT | 3 | 13 | 205 |
-| ITEMS | 14 | 32 | 276 |
+| COMBAT | 3 | 15 | 205 |
+| ITEMS | 15 | 31 | 277 |
 | ART | 1 | 9 | 113 |
 | AUDIO | 0 | 3 | 36 |
-| LIVEOPS | 1 | 1 | 45 |
-| Grok | 2 | 12 | 146 |
+| LIVEOPS | 0 | 1 | 45 |
+| Grok | 2 | 11 | 147 |

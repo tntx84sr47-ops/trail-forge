@@ -314,3 +314,6 @@ date	id	status	by	target	note
 2026-12-08	S-913dac5	claimed	claude3	WORLD	W50 claude3 elegant-bell: tap a companion badge on the map to walk to them
 2026-12-08	S-a43e2ca	done	COMBAT		full calm ring on the Calmed line of big mobs
 2026-12-08	S-a9b3ec7	done	claude5-liveops	LIVEOPS	a broken bow / sling / crossbow in hand: Aim, Fire and the left-thumb Fire carry the red frame + Сломано/Broken tag; gone after repair
+2026-12-08	S-90283dc	claimed	claude5-liveops	LIVEOPS	reportGate reads parental.profile only (LEAD S-235ca06 made it follow the device profile; parental is a per-phone LOCAL_KEY online too)
+2026-12-08	S-0149952	done	claude5-liveops	LIVEOPS	already done before: tf_room / tf_token are per profile via scopedStorage (client/src/start/profiles.ts, tf.p.<profileId>.*)
+2026-12-08	S-ac843dd	done	claude5-liveops	LIVEOPS	already done before: hud.ts Together panel disables create-Hardcore for child profiles; a join by code is answered by the S-5951608 plate (#707)
