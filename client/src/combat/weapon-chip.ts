@@ -14,7 +14,9 @@ import { heldGradeMul } from '../../../shared/combat/gear-grade.ts';
 import { isBow } from '../../../shared/combat/bow-draw.ts';
 import { crossbowLive } from '../../../shared/combat/crossbow.ts';
 import { getLocale, t } from '../i18n';
+import { SlingWhere } from './sling-where';
 
+const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 export const FOE_NEAR_R = 12;
 export const FIRST_FIGHT_R = 15;
 const HINT_KEY = 'tf.b1.firstFightHint';
@@ -34,6 +36,8 @@ const nearestFoe = (state: GameState): number => {
 export class WeaponChip {
   private el: HTMLDivElement | null = null;
   private hinted: boolean;
+  private readonly slingWhere = new SlingWhere(); // S-f599e7d
+  private hintAt = -Infinity; // when the first-fight hint was said (the sling line waits for it to end)
 
   constructor() {
     let seen = false;
@@ -53,6 +57,7 @@ export class WeaponChip {
     if (!this.hinted && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy) {
       this.hinted = true;
       weaponChipStats.hints++;
+      this.hintAt = now();
       say(firstFightHint(ru, isGentle), 7);
       try {
         localStorage.setItem(HINT_KEY, '1');
@@ -60,6 +65,8 @@ export class WeaponChip {
         /* ignore */
       }
     }
+    // S-f599e7d: after the first-fight hint, once per device: where the sling comes from (no sling yet)
+    if (this.hinted && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy && now() - this.hintAt > 7500) this.slingWhere.maybe(state, ru, t, say);
     const tool = state.hotbar[state.hotbarIndex] ?? null;
     const canShoot = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso' || tool === 'sling' || isBow(tool) || crossbowLive(state, tool); // RANGED-1: sling + bow in every mode; K8c crossbow Hardcore
     const info = weaponInfo(tool, !isGentle, heldGradeMul(state, tool)); // CQ3: grade-scaled hit
@@ -77,7 +84,7 @@ export class WeaponChip {
       Object.assign(this.el.style, {
         position: 'fixed', left: 'calc(12px + env(safe-area-inset-left))', top: '88px', zIndex: '60', pointerEvents: 'none',
         padding: '3px 10px', borderRadius: '12px', background: 'rgba(40,30,20,.7)', color: '#ffe9b8',
-        font: '600 calc(12px * var(--text-scale, 1)) system-ui, sans-serif', // K18 text scale maxWidth: '46vw', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+        font: '600 calc(12px * var(--text-scale, 1)) system-ui, sans-serif', maxWidth: '46vw', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', // K18 text scale
       });
       document.body.appendChild(this.el);
     }
