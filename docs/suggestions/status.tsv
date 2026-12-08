@@ -9,7 +9,7 @@ date	id	status	by	target	note
 2026-12-07	S-fdae4b7	next		ITEMS	08 LEAD pick: broken gear visible
 2026-12-07	S-fe1c8bb	next		ITEMS	09 LEAD pick: parent cap on kid sales
 2026-12-07	S-7480564	next		ITEMS	10 LEAD pick: family goal bar
-2026-12-07	S-415d853	next		WORLD	11 LEAD pick: map tap -> walk, child mode
+2026-12-08	S-415d853	done		WORLD	11 LEAD pick: map tap -> walk, child mode (WORLD claude3: big child Map button + tap → walkTo)
 2026-12-07	S-0bb4166	next		WORLD	12 LEAD pick: village under the lake (seed 7)
 2026-12-07	S-d4892d5	next		WORLD	13 LEAD pick: LOD hitches on phone
 2026-12-07	S-833d825	next		COMBAT	14 LEAD pick: amber ring = calming

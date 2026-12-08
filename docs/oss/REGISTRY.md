@@ -238,3 +238,4 @@
 | 2026-12-08 | WORLD | W19 same need, 3 rock shapes in one call | three.js BatchedMesh (core, multi-draw) | MIT | 0 | READ | saves 2 calls; needs WEBGL_multi_draw on iOS Safari checked first |
 | 2026-12-08 | WORLD | v1 ground near detail (actors sinking) | THREE.Terrain (MIT) / CDLOD & geometry clipmaps (papers) | 0 | READ | a camera-following 5 m patch over the coarse grid is the minimal clipmap; no dependency |
 | 2026-12-08 | WORLD | collapse Hardcore only + contents spill | (none: existing build-stability + drops) | — | 0 | READ | no library needed |
+| 2026-12-08 | WORLD | child map tap → walk | (none: reuses W4 A* route + walkTo) | — | 0 | READ | no library needed |

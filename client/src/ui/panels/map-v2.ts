@@ -394,6 +394,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.found = String(found.size);
     canvas.dataset.heard = String((st.discovered ?? []).filter((d) => d.startsWith('rumour:') && !found.has(d.slice(7))).length); // WQ4 A6
     canvas.dataset.lang = getLocale();
+    { const b = w.bounds; canvas.dataset.half = String(Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ)); } // S-415d853: e2e maps world → screen
     if (canvas.width !== base.width) {
       canvas.style.width = canvas.style.height = `${side}px`;
       canvas.width = canvas.height = base.width;
@@ -405,6 +406,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     title.textContent = L('Карта мира', 'World map');
+    // S-415d853: in child mode a tap on the map walks the hero there (the route follows the trails)
+    if (st.childMode) title.textContent += L(' · нажми — пойдём туда', ' · tap a spot to walk there');
     // G132 Florida season — same copy as the HUD chip under the minimap
     if (st.mapId === 'florida') {
       const wet = st.season === 'wet';
@@ -697,6 +700,19 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.stopPropagation();
     if (e.target === layer) api.close();
   });
+  // S-415d853 (child mode): tap a spot on the map → the hero walks there on the planned route (shared/world/walk-v2.ts),
+  // the map closes so the walk is not cancelled by an open panel. Adults keep the map as a map.
+  canvas.addEventListener('pointerdown', (e) => {
+    const g = getGame();
+    const w = getModel(g);
+    if (!w || !g.state.childMode) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const at = mapToWorld(w, canvas.getBoundingClientRect(), e.clientX, e.clientY);
+    canvas.dataset.walkTo = `${at.x.toFixed(1)},${at.z.toFixed(1)}`;
+    api.close();
+    g.command({ type: 'walkTo', x: at.x, z: at.z });
+  });
   // A transparent button laid exactly over the minimap opens this map: always in v2, in v1 only for the host who may
   // switch worlds and not at a village (there the minimap's own tap opens the village panel). Only the round minimap
   // canvas takes taps (style.css); the square's corners stay with the look pad.
@@ -716,6 +732,35 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     touchAction: 'none',
   } satisfies Partial<CSSStyleDeclaration>);
   (document.getElementById('minimapWrap')?.parentElement ?? root).append(opener);
+  // S-415d853: child mode hides the minimap (style.css K5), so a child gets one big Map button in its place
+  const kidMap = document.createElement('button');
+  kidMap.type = 'button';
+  kidMap.id = 'mapV2Kid';
+  Object.assign(kidMap.style, {
+    position: 'fixed',
+    top: 'calc(env(safe-area-inset-top, 0px) + 64px)',
+    right: 'calc(env(safe-area-inset-right, 0px) + 18px)',
+    width: '76px',
+    height: '76px',
+    borderRadius: '50%',
+    border: '3px solid #7a5a32',
+    background: '#efe3c4',
+    boxShadow: '0 3px 10px rgba(0,0,0,.45)',
+    font: '800 13px system-ui',
+    color: '#4a3418',
+    zIndex: '40',
+    pointerEvents: 'auto',
+    display: 'none',
+    touchAction: 'none',
+    lineHeight: '1.1',
+    padding: '0',
+  } satisfies Partial<CSSStyleDeclaration>);
+  root.append(kidMap);
+  kidMap.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    api.open();
+  });
   opener.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -729,7 +774,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const sv = g.state.worldV === 2 ? undefined : g.state.villages.find((x) => x.id === g.state.selectedVillageId);
     const atVillage = !!sv && Math.hypot(sv.center.x - g.state.player.position.x, sv.center.z - g.state.player.position.z) < 40;
     const show = !!mm && (g.state.worldV === 2 || (canSwitch() && !atVillage)) && !!hud?.classList.contains('playing') && !g.state.panel && layer.hidden;
-    opener.style.display = show ? 'block' : 'none';
+    const kid = g.state.worldV === 2 && !!g.state.childMode && !!hud?.classList.contains('playing') && !g.state.panel && layer.hidden;
+    kidMap.style.display = kid ? 'block' : 'none';
+    if (kid) kidMap.innerHTML = `<span style="font-size:30px;display:block">🗺</span>${L('Карта', 'Map')}`;
+    opener.style.display = show && !g.state.childMode ? 'block' : 'none';
     if (!show || !mm) return;
     const r = mm.getBoundingClientRect();
     Object.assign(opener.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
@@ -738,6 +786,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   window.addEventListener('resize', place);
   place();
   return api;
+}
+
+/** S-415d853: a point on the drawn map (client px) → world metres; the inverse of `geometry`'s X / Z. */
+export function mapToWorld(w: Pick<World2Model, 'bounds'>, rect: { left: number; top: number; width: number; height: number }, cx: number, cy: number): { x: number; z: number } {
+  const b = w.bounds;
+  const half = Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ);
+  return { x: ((cx - rect.left) / Math.max(1, rect.width)) * 2 * half - half, z: ((cy - rect.top) / Math.max(1, rect.height)) * 2 * half - half };
 }
 
 function star(ctx: CanvasRenderingContext2D, x: number, z: number, r: number): void {
