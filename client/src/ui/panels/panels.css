@@ -1989,6 +1989,10 @@ body:has(#gatherBar:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(sa
 
 /* G17 family store */
 .tf-family-chip { pointer-events: auto; position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 260px); z-index: 8; min-height: 48px; padding: 6px 18px; border-radius: 999px; border: 1px solid #9ec27a; background: #2a3a28; color: #e8f5e0; font: 700 16px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
+/* ==== LEAD ==== S-7480564: landscape phones — the chip sat on the vitals bars (fixed bottom: 260px); it now rides to the right of the coins row (ui/dock-offset.ts) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tf-family-chip { bottom: auto; top: calc(var(--tf-coins-mid, 132px) - 18px); left: calc(var(--tf-coins-right, 170px) + 8px); min-height: 36px; padding: 3px 12px; font-size: 13px; white-space: nowrap; }
+}
 /* G310/G785: phone — family chip clears look pad / orbs */
 @media (max-width: 420px) {
   .tf-family-chip {

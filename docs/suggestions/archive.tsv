@@ -3189,5 +3189,16 @@ S-969211c	S-969211c	2026-12-08	LEAD	coord/HANDOFF.md:2592	S-7480564 next (LEAD):
 S-ac7b2d6	S-ac7b2d6	2026-12-08	LEAD	coord/HANDOFF.md:2592	weekly pocket money: a parent sets N coins every game-week to the child (one toggle, off by default)
 S-dd988c4	S-dd988c4	2026-12-08	LEAD	coord/HANDOFF.md:2592	member names: memberName() shows «Player f9e6» for the hero — use the nickname so the gift row says «Папа» / «Дочка»
 S-124bfe4	S-124bfe4	2026-12-08	LEAD	coord/HANDOFF.md:2592	ITEMS: show the last 5 gifts in the family sheet from the change log
-S-db59e38	S-db59e38	2026-12-08	WORLD	coord/HANDOFF.md:2593	a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids
-S-a98038a	S-a98038a	2026-12-08	WORLD	coord/HANDOFF.md:2593	show the ferry wait on the map pier labels in big text for kids (W38 has it small)
+S-4f01261	S-4f01261	2026-12-08	COMBAT	coord/HANDOFF.md:2593	Murk Guardian (boss) footfalls deeper: pitch 0.8
+S-74eb333	S-74eb333	2026-12-08	COMBAT	coord/HANDOFF.md:2593	the boar charge could get a faster patter
+S-6a3c134	S-6a3c134	2026-12-08	COMBAT	coord/HANDOFF.md:2593	a soft splash for the gator entering water
+S-b4c4b90	S-b4c4b90	2026-12-08	LEAD	coord/HANDOFF.md:2593	ITEMS: ensureMarket's rebuild drops family.graded (I9b crops) — only uniq is kept; one line fixes it
+S-257962c	S-257962c	2026-12-08	LEAD	coord/HANDOFF.md:2593	a goal reached could offer «Buy now» straight to the horse market / boat recipe
+S-c4d0fad	S-c4d0fad	2026-12-08	LEAD	coord/HANDOFF.md:2593	Grok: the «Chat · tap to open» peek sits on the Woodcutter rank chip at 844x390 (shot lead-family-chip-place-844x390)
+S-f024830	S-f024830	2026-12-08	LEAD	coord/HANDOFF.md:2593	a toddler-friendly goal: picture only, the bar fills with 🪙 icons instead of numbers
+S-b4c4b90	S-b4c4b90	2026-12-08	LEAD	coord/HANDOFF.md:2595	ITEMS: ensureMarket's rebuild drops family.graded (I9b crops) — only uniq is kept; one line fixes it
+S-257962c	S-257962c	2026-12-08	LEAD	coord/HANDOFF.md:2595	a goal reached could offer «Buy now» straight to the horse market / boat recipe
+S-c4d0fad	S-c4d0fad	2026-12-08	LEAD	coord/HANDOFF.md:2595	Grok: the «Chat · tap to open» peek sits on the Woodcutter rank chip at 844x390 (shot lead-family-chip-place-844x390)
+S-f024830	S-f024830	2026-12-08	LEAD	coord/HANDOFF.md:2595	a toddler-friendly goal: picture only, the bar fills with 🪙 icons instead of numbers
+S-db59e38	S-db59e38	2026-12-08	WORLD	coord/HANDOFF.md:2596	a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids
+S-a98038a	S-a98038a	2026-12-08	WORLD	coord/HANDOFF.md:2596	show the ferry wait on the map pier labels in big text for kids (W38 has it small)

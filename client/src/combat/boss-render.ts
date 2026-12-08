@@ -49,6 +49,7 @@ import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-fini
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
+import { heavySteps, heavyStepStats, HEAVY_GAIN } from './heavy-steps'; // S-5260b51
 import { t as i18nT } from '../i18n'; // S-be00b74
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
@@ -375,6 +376,13 @@ export class BossRender {
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.duskTip.tick(state, getLocale() === 'ru', (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-ff70957
     this.boldZones.tick(state, feelStats.telegraphs, getLocale() === 'ru', i18nT, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-be00b74
+    for (const f of heavySteps.drain()) { // S-5260b51: big beasts' footfalls, the boss hoof hook at half volume
+      const gy = this.heightAt(f.x, f.z);
+      const wl = this.waterLevel();
+      const slope = Math.max(Math.abs(this.heightAt(f.x + 1, f.z) - gy), Math.abs(this.heightAt(f.x, f.z + 1) - gy));
+      const surf = clientSurface({ x: f.x, z: f.z, inWater: gy < wl, height: gy, waterLevel: wl, slope, weather: state.weather ?? 'clear', builds: state.builds ?? [] });
+      if (audioEngine.play(`hoof-${surf}` as Parameters<typeof audioEngine.play>[0], { x: f.x, y: gy, z: f.z }, HEAVY_GAIN)) heavyStepStats.played++;
+    }
     const mf = mobFinishes.drain(); // S-c95c690: big mobs calmed in a gentle world
     for (const l of mf.lines) if (!this.banner.blocks(1)) { this.banner.say(l, 3.2, 1); mobFinishStats.banners++; mobFinishStats.last = l; }
     for (const b of mf.bursts) { this.finishBurst(b.stage, true, b.x, b.z, b.size); mobFinishStats.bursts++; }

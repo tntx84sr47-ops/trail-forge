@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3192** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2555** distinct after merging repeats (`map.tsv`)
+- **3203** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2562** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 25
-- next (P0) 2 · open 2396 · claimed 7 · done 114 · rejected 10 · dup 2
+- next (P0) 2 · open 2402 · claimed 6 · done 116 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,11 +16,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 12:25 | LEAD S-e8a914e: per-person money — give your own coins to a family member (piggy bank / wa |
+| LEAD | 2026-12-08 12:37 | LEAD S-7480564: family goal bar (save for a horse / boat / cart / house / treat) + Family  |
 | WORLD | 2026-12-08 12:25 | WORLD W44 claim: S-f6b6777 child map Go to the ferry (#691) |
-| COMBAT | 2026-12-08 12:13 | COMBAT S-6d679bd: the boss shrugs when it shakes its shafts off (#687) |
+| COMBAT | 2026-12-08 12:32 | COMBAT S-5260b51: big beasts are heard walking (#694) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 12:23 | LIVEOPS S-700cfb2: broken tool marked on the play-mode hotbar (#689) |
+| LIVEOPS | 2026-12-08 12:32 | LIVEOPS: claim S-5951608 (adults-only plate on auto-enter refusal) (#692) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -39,22 +39,20 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-7480564 | P0 | 9 | ITEMS | claimed (LEAD) | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
+| S-5951608 | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-59456e1 | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
 | S-f07b50e | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
 | S-37225f5 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | the sling arc preview brightens when fully drawn |
 | S-3f80030 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | a short 'your aim improved' toast at each rank |
-| S-5260b51 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | big mobs (boar, Murk Guardian) could use the same footfall hook at half volume |
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (33)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-31860ac | P1 | 10 | LEAD | open | 3 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-052cb51 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | put the learned-tips set into the cloud save so a new phone does not repeat them |
-| S-5951608 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-629cf59 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-e17e9e9 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | per-child hint progress when profiles exist |
@@ -126,9 +124,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-07c7e30 | P1 | 8 | ART | open | 4 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 
-### Grok (2)
+### Grok (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-c4d0fad | P1 | 9 | Grok | open | 2 | 2026-12-08 | Grok: the «Chat · tap to open» peek sits on the Woodcutter rank chip at 844x390 (shot lead-family-chip-place-844x390) |
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
@@ -180,11 +179,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 140 | 972 |
-| WORLD | 7 | 23 | 240 |
-| COMBAT | 1 | 14 | 206 |
-| ITEMS | 15 | 34 | 260 |
-| ART | 1 | 10 | 108 |
+| LEAD | 33 | 138 | 975 |
+| WORLD | 7 | 23 | 241 |
+| COMBAT | 1 | 14 | 207 |
+| ITEMS | 15 | 35 | 261 |
+| ART | 1 | 11 | 108 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |
-| Grok | 2 | 15 | 141 |
+| Grok | 3 | 15 | 141 |

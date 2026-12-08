@@ -8,6 +8,7 @@ import { gi } from '../gicon';
 import { ensureItemsCss, gradeChip, gradeName } from './items-art.ts';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 import { giftClick, giftRowsHtml, giftSig, myPurseLabel } from './coin-gift-ui.ts'; // ==== LEAD ==== S-e8a914e
+import { goalCheer, goalChipSuffix, goalClick, goalHtml, goalSig } from './family-goal-ui.ts'; // ==== LEAD ==== S-7480564
 
 export interface FamilyUi {
   update(game: Game): void;
@@ -66,6 +67,7 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
     const act = el.dataset.fm!;
     if (act === 'x') return close();
     if (act === 'gift') { giftClick(el, g); sig = ''; return render(g); } // ==== LEAD ==== S-e8a914e
+    if (act === 'goal') { goalClick(el, g); sig = ''; return render(g); } // ==== LEAD ==== S-7480564
     if (act === 'qty') {
       qty = Math.max(1, Math.min(50, Number(el.dataset.n) || qty));
       sig = '';
@@ -115,6 +117,7 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
       canTake,
       canPut,
       gift: giftSig(s), // ==== LEAD ==== S-e8a914e
+      goal: goalSig(s), // ==== LEAD ==== S-7480564
     });
     if (next === sig) return;
     sig = next;
@@ -178,6 +181,7 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
         <button type="button" class="tf-family-x" data-fm="x" aria-label="close">✕</button>
       </div>
       <div class="tf-family-scroll">
+        ${goalHtml(s) /* ==== LEAD ==== S-7480564 */}
         ${coinsRow}
         ${giftRowsHtml(s) /* ==== LEAD ==== S-e8a914e */}
         <div class="tf-family-row">
@@ -194,7 +198,8 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
   return {
     update(g) {
       const show = !!g.state.familyMode;
-      chip.textContent = L('Семья', 'Family');
+      chip.textContent = L('Семья', 'Family') + (show ? goalChipSuffix(g.state) : ''); // ==== LEAD ==== S-7480564 goal on the chip
+      if (show) goalCheer(g.state); // ==== LEAD ==== S-7480564
       chip.hidden = !(show && sheet.hidden);
       if (open) {
         if (!g.state.familyMode) close();
