@@ -29,7 +29,7 @@ const LIT: [string, string] = ['Знак горит', 'The sign glows'];
 const FREED: [string, string] = ['Пленник свободен', 'A captive is free'];
 const RESUME: [string, string] = ['Продолжаем с того места, где остановились', 'Picking up where you left off'];
 
-export const bannerStats = { shown: 0, last: '' };
+export const bannerStats = { shown: 0, last: '', arc: 0 };
 /** K18: base size of the banner text (px at text scale 1) and its width limit (clear of the top-right buttons). */
 export const BANNER_PX = 16;
 export const BANNER_MAX_W = 'max(240px, calc(100vw - 2 * (290px + env(safe-area-inset-right))))';
@@ -92,6 +92,25 @@ export class DungeonBanner {
     this.prio = prio;
     bannerStats.shown++;
     bannerStats.last = text;
+  }
+
+  /**
+   * S-5ca9817: a thin amber calm ring before the line just said (a boss's calm, 0..1); nothing for 0 / null. The next
+   * `say` clears it (it replaces the text). Amber = the calm colour of the aim ring (aim-calm.ts CALM_AMBER).
+   */
+  arc(p: number | null): void {
+    bannerStats.arc = 0;
+    if (!this.el || p === null || !(p > 0)) return;
+    const v = Math.min(1, p);
+    const r = document.createElement('span');
+    r.className = 'b1-banner-arc';
+    Object.assign(r.style, {
+      display: 'inline-block', width: '0.95em', height: '0.95em', marginRight: '6px', verticalAlign: '-0.12em', borderRadius: '50%',
+      background: `conic-gradient(#f9ba57 ${(v * 360).toFixed(1)}deg, rgba(255,255,255,.22) 0)`,
+      WebkitMask: 'radial-gradient(circle, transparent 52%, #000 54%)', mask: 'radial-gradient(circle, transparent 52%, #000 54%)',
+    });
+    this.el.prepend(r);
+    bannerStats.arc = v;
   }
 
   /** True while a line of priority >= `prio` is on screen (lower lines wait for it: LEAD P0-1 finish, P0-3 hint). */

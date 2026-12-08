@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2995** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2526** distinct after merging repeats (`map.tsv`)
+- **2998** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2529** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2381 · claimed 2 · done 105 · rejected 9 · dup 1
+- next (P0) 4 · open 2384 · claimed 1 · done 106 · rejected 9 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 11:10 | WORLD W41 claim: S-fbf81c2 race the log (#679) |
-| COMBAT | 2026-12-08 11:03 | COMBAT S-13a1ddc: finish banner counts hits landed while the boss was dizzy (#675) |
+| COMBAT | 2026-12-08 11:15 | COMBAT S-5ca9817: thin calm ring on the boss top-line card (#680) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 10:30 | LIVEOPS: d1-live + m5-online e2e walk with a real finger (online 'move' commands are overw |
 | Grok/Cursor | none in last 400 |  |
@@ -41,11 +41,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-5ca9817 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | a thin arc on the boss name card |
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (36)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
@@ -53,7 +52,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-31860ac | P1 | 9 | LEAD | open | 2 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-e17e9e9 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | per-child hint progress when profiles exist |
-| S-05b30a5 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | Dad can start a race for the kid by pushing a log in (already works — add a hint) |
 | S-16fd1d5 | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD-2: fix the two HORSE-2 red files |
 | S-5951608 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-629cf59 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids |
@@ -86,9 +84,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-48f8b2d | P1 | 7 | LEAD | open | 1 | 2026-12-05 | client perf owner (Grok): the same heightAt cost exists in the client's own tick for animals — the same far-rate rule would help the phone too |
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
 
-### WORLD (2)
+### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-1eb051b | P1 | 8 | WORLD | open | 1 | 2026-12-08 | Dad can start a race for the kid by pushing a log into the river (should already start one — verify, then add a hint) |
 | S-5488549 | P1 | 7 | WORLD | open | 1 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
 
@@ -177,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 135 | 964 |
-| WORLD | 2 | 26 | 237 |
-| COMBAT | 2 | 14 | 206 |
+| LEAD | 36 | 135 | 965 |
+| WORLD | 3 | 26 | 237 |
+| COMBAT | 2 | 14 | 208 |
 | ITEMS | 14 | 37 | 257 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 3 | 34 |
