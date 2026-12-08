@@ -13,7 +13,7 @@ export const MUSIC_OFF_R = 50;
 export const ROAR_SEC = 0.9;
 
 /** For tests / e2e (`__tfB1.encounter`). */
-export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0, dizzyCalls: 0, lastDizzy: '' };
+export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0, dizzyCalls: 0, lastDizzy: '', intros: 0, lastIntro: '' };
 
 export interface EncounterBoss {
   uid: string;
@@ -173,4 +173,21 @@ export class DizzyCalls {
     for (const uid of this.last.keys()) if (!alive.has(uid)) this.last.delete(uid);
     for (const uid of this.was) if (!alive.has(uid)) this.was.delete(uid);
   }
+}
+
+/**
+ * S-317cbf1 — a second line after the name card for bosses whose rule is not guessable. The Murk Guardian
+ * (shared/combat/boss-murk-guardian.ts) is shielded by its mist unless two lights are on it: a solo Hardcore player
+ * used to chip at ×0.5 for minutes. Same line in every mode (Family is shielded harder, ×0.1).
+ */
+export const INTRO_HINTS: Readonly<Record<string, readonly [string, string]>> = {
+  boss_murk_guardian: [
+    'Страж боится света: нужно два огня — твой фонарь рядом и зажжённая жаровня (постой у неё 2 с) или фонарь друга',
+    "It fears light: two lights are needed — your lantern close by plus a lit brazier (stand by it 2 s) or a friend's lantern",
+  ],
+};
+
+export function introHint(id: string, ru: boolean): string | null {
+  const h = INTRO_HINTS[id];
+  return h ? (ru ? h[0] : h[1]) : null;
 }

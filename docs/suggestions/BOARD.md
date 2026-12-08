@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2969** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2500** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2357 · claimed 6 · done 100 · rejected 8 · dup 1
+- **2972** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2503** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 97
+- next (P0) 4 · open 2360 · claimed 5 · done 101 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -21,7 +21,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | COMBAT | 2026-12-08 10:06 | COMBAT S-4c02f7f: Family calm table, child L1 vs adult L60 (#663) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 08:36 | LIVEOPS S-2388d1c: K2 desync probe on test hubs + client shadow replica (#638) |
-| Grok/Cursor | none in last 400 |  |
+| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -45,7 +45,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-13a1ddc | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | count the hits landed while dizzy for the end-of-fight card |
 | S-5ca9817 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | a thin arc on the boss name card |
 | S-3ca8d7b | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-07 | show the next departure on the v2 map at both piers |
-| S-317cbf1 | P0 | 5 | COMBAT | claimed | 1 | 2026-12-04 | Murk Guardian solo Hardcore is very hard without its two lights — a hint in its intro line |
 
 ## P1 by lane
 
@@ -181,9 +180,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 135 | 952 |
+| LEAD | 35 | 135 | 954 |
 | WORLD | 4 | 24 | 235 |
-| COMBAT | 2 | 14 | 203 |
+| COMBAT | 2 | 14 | 204 |
 | ITEMS | 14 | 38 | 255 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 4 | 32 |
