@@ -28,11 +28,11 @@ export function finishLine(id: string, ru: boolean, mode: 'calmed' | 'defeated')
   return ru ? `Победа: ${name}` : `Defeated: ${name}`;
 }
 
-/** Body scale over the finish (1 until FADE_FROM, eased to 0 at FADE_TO). */
-export function finishScale(t: number): number {
-  if (t <= FADE_FROM) return 1;
-  if (t >= FADE_TO) return 0;
-  const f = (t - FADE_FROM) / (FADE_TO - FADE_FROM);
+/** Body scale over the finish (1 until `from`, eased to 0 at `to`; boss timings by default). */
+export function finishScale(t: number, from = FADE_FROM, to = FADE_TO): number {
+  if (t <= from) return 1;
+  if (t >= to) return 0;
+  const f = (t - from) / (to - from);
   return 1 - f * f * (3 - 2 * f);
 }
 
@@ -52,6 +52,14 @@ const NONE: FinishStep = { banner: false, burst: null, scale: 1 };
 /** Per-phone finish memory: each boss spawn announces its finish once and bursts once per stage. */
 export class Finishes {
   private readonly done = new Map<string, number>();
+  private readonly from: number;
+  private readonly to: number;
+
+  /** S-c95c690: big mobs reuse the sequence on their shorter clock. */
+  constructor(from = FADE_FROM, to = FADE_TO) {
+    this.from = from;
+    this.to = to;
+  }
 
   step(uid: string, mode: string, t: number): FinishStep {
     if (!isFinish(mode)) {
@@ -59,16 +67,16 @@ export class Finishes {
       return NONE;
     }
     const stage = this.done.get(uid);
-    const scale = finishScale(t);
+    const scale = finishScale(t, this.from, this.to);
     if (stage === undefined) {
       this.done.set(uid, 0);
       return { banner: true, burst: 'start', scale };
     }
-    if (stage === 0 && t >= FADE_FROM) {
+    if (stage === 0 && t >= this.from) {
       this.done.set(uid, 1);
       return { banner: false, burst: 'fade', scale };
     }
-    if (stage === 1 && t >= FADE_TO) {
+    if (stage === 1 && t >= this.to) {
       this.done.set(uid, 2);
       return { banner: false, burst: 'end', scale };
     }

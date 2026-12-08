@@ -46,6 +46,7 @@ import { audioEngine } from '../audio/engine';
 import { Encounters, encounterStats, pickMusic, titleLine } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
+import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
 import { setSoloBody } from '@shared/combat/companions.ts';
@@ -345,6 +346,9 @@ export class BossRender {
     this.cues.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.duskTip.tick(state, getLocale() === 'ru', (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-ff70957
+    const mf = mobFinishes.drain(); // S-c95c690: big mobs calmed in a gentle world
+    for (const l of mf.lines) if (!this.banner.blocks(1)) { this.banner.say(l, 3.2, 1); mobFinishStats.banners++; mobFinishStats.last = l; }
+    for (const b of mf.bursts) { this.finishBurst(b.stage, true, b.x, b.z, b.size); mobFinishStats.bursts++; }
     this.tele.update(dt);
     this.aid.update(dt, teleAidOn(state.a11y));
   }

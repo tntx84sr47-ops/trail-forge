@@ -2906,3 +2906,7 @@ S-337d093	S-337d093	2026-12-08	COMBAT	coord/HANDOFF.md:2538	rematch reward hint 
 S-291487e	S-291487e	2026-12-08	WORLD	coord/HANDOFF.md:2540	the g46 real-hub e2e should refresh its v2-guest shot (needs the hub server)
 S-df9d0b7	S-df9d0b7	2026-12-08	WORLD	coord/HANDOFF.md:2540	the client CameraRig could fade trunks on the camera line like fadeIfOccluding does for companions
 S-fa78fe8	S-fa78fe8	2026-12-08	WORLD	coord/HANDOFF.md:2540	the camp ring tree r1 stands 1.7 m from the host spot — a new-world-only nudge (v2) would give the first chop more room
+S-c1531ad	S-c1531ad	2026-12-08	COMBAT	coord/HANDOFF.md:2542	count calmed big creatures in the album ("3 boars calmed")
+S-f702250	S-f702250	2026-12-08	COMBAT	coord/HANDOFF.md:2542	a smaller burst for medium mobs
+S-cefbbfb	S-cefbbfb	2026-12-08	COMBAT	coord/HANDOFF.md:2542	Jacqueline cheers on the first big calm
+S-7cc1f03	S-7cc1f03	2026-12-08	COMBAT	coord/HANDOFF.md:2542	the calmed creature walks off into the woods instead of sinking (needs a path check)
