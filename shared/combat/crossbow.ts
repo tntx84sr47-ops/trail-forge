@@ -17,6 +17,7 @@ import type { GameEvent, GameState, Projectile } from '../types.ts';
 import { HIT_AMOUNT } from './bosses.ts';
 import type { CombatEnv } from './mobs.ts';
 import { gentle } from './rules.ts';
+import { shownInMode } from '../mode-items.ts'; // S-6df9835 (WORLD for ITEMS)
 import { SHOT_H, SHOT_R, STONE_FEAR_ARROW, moveSpread, sweepHit } from './sling-spin.ts';
 import { rangedHit } from './strike.ts';
 import { heldGradeMul } from './gear-grade.ts';
@@ -34,7 +35,7 @@ export const crossbowLive = (state: GameState, tool: string | null | undefined):
  * K15: is this item offered in this world's weapon lists (hotbar, "to hotbar", loadout, set-hotbar)? A crossbow only
  * harms, so a gentle world (Family / Classic) never offers it; it stays in the bag untouched (never deleted).
  */
-export const offeredHere = (state: GameState, id: string | null | undefined): boolean => !(isCrossbow(id) && gentle(state));
+export const offeredHere = (state: GameState, id: string | null | undefined): boolean => shownInMode(state, id); // S-6df9835: every Hardcore-only item, not just the crossbow
 
 /** Bolts carried; Infinity while ITEMS has no `bolt` item yet. */
 export function boltsOf(state: GameState): number {
