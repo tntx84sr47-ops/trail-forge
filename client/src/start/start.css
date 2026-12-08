@@ -59,3 +59,12 @@
   .st-col { width: 86vw; }
   .st-creator { grid-template-columns: 1fr; grid-template-rows: 34% 1fr; }
 }
+
+/* LEAD S-b6a5199: my worlds / replace a world */
+.st-worlds { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.st-wrow { display: flex; align-items: center; gap: 10px; text-align: left; background: rgba(10,16,12,.78); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 8px 10px; color: inherit; font: inherit; min-height: 56px; touch-action: manipulation; }
+.st-wrow.active { outline: 3px solid var(--accent); }
+.st-wrow .st-winfo { flex: 1 1 auto; min-width: 0; }
+.st-wrow .nm { font: 700 18px Outfit, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-wrow .kd { font-size: 13px; color: var(--muted); }
+.st-wrow .st-btn { min-height: 44px; flex: 0 0 auto; }
