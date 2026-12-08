@@ -709,11 +709,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   }
   /** W27 (S-4ca26a7): the child's big "go to the goal" button, shown when there is a goal a real walk away. */
   let goGoal: { x: number; z: number } | null = null;
-  function syncGoBtn(st: Game['state'], goal: { x: number; z: number } | null | undefined): void {
+  function syncGoBtn(st: Game['state'], quest: { x: number; z: number } | null | undefined): void {
+    const goal = pin ?? quest; // S-7de21a1: a «Show on the map» pin (e.g. the market's nearest village) wins over the quest goal
     const show = !!goal && !!st.childMode && mapWalkAllowed(st, st.player.position, goal);
     goGoal = show ? { x: goal!.x, z: goal!.z } : null;
     goBtn.style.display = show ? '' : 'none';
-    goBtn.textContent = L('⭐ Идти к цели', '⭐ Go to the goal');
+    goBtn.dataset.to = show && pin ? 'pin' : show ? 'goal' : '';
+    goBtn.textContent = pin ? L('⭐ Идти туда', '⭐ Walk there') : L('⭐ Идти к цели', '⭐ Go to the goal');
   }
   function drawWalk(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
     const wt = st.walkTarget;
