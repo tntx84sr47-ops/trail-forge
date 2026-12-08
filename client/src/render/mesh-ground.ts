@@ -9,6 +9,8 @@ import type * as THREE from 'three';
 type Plane = { type: string; parameters?: { width: number; height: number; widthSegments: number; heightSegments: number } };
 
 export function groundFix(terrain: THREE.Mesh | null | undefined, heightAt: (x: number, z: number) => number, x: number, z: number): number {
+  const near = (terrain?.userData as { groundAt?: (x: number, z: number) => number | null } | undefined)?.groundAt?.(x, z); // W17: v1 near patch (render/near-patch.ts)
+  if (near != null) return near - heightAt(x, z);
   const g = terrain?.geometry as unknown as Plane | undefined;
   if (!g || g.type !== 'PlaneGeometry' || !g.parameters) return 0;
   const { width, height, widthSegments: sx, heightSegments: sz } = g.parameters;

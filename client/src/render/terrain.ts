@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { setDrawnTerrain } from '../actors/grounding';
+import { attachNearPatch } from './near-patch';
 import type { Game } from '@shared/index.ts';
 import { attachGlbRocks } from './rocks.ts';
 import { fx } from './fx.ts';
@@ -47,12 +49,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
   const w2: World2Model | undefined = v2 ? createHeightContext(game.state.seed, game.state.mapId, 2).world2 : undefined;
   const tints = new Float32Array(pos.count * 3).fill(1);
   if (w2 && !graded) paintWorld2(game, w2, pos, seg, colors, tints);
-  for (let i = 0; i < (w2 || graded ? 0 : pos.count); i++) {
-    const x = pos.getX(i);
-    const z = pos.getZ(i);
-    const y = game.heightAt(x, z);
-    pos.setY(i, y);
-    const n = game.heightAt(x + 1.5, z) - game.heightAt(x - 1.5, z);
+  /** v1 splat weights at (x, z) with ground y and the 3 m height difference n across x (W17: shared with the near patch). */
+  const paintV1 = (x: number, z: number, y: number, n: number, out: Float32Array, i: number): void => {
     const slope = Math.min(1, Math.abs(n) * 0.18);
     const lakeD = Math.hypot(x - lake.x, z - lake.z);
     // Grass-first meadow; sand only on lake shore / beach fringe (not whole map).
@@ -80,9 +78,16 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     grass /= sum;
     dirt /= sum;
     rock /= sum;
-    colors[i * 3] = grass;
-    colors[i * 3 + 1] = dirt;
-    colors[i * 3 + 2] = rock;
+    out[i * 3] = grass;
+    out[i * 3 + 1] = dirt;
+    out[i * 3 + 2] = rock;
+  };
+  for (let i = 0; i < (w2 || graded ? 0 : pos.count); i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const y = game.heightAt(x, z);
+    pos.setY(i, y);
+    paintV1(x, z, y, game.heightAt(x + 1.5, z) - game.heightAt(x - 1.5, z), colors, i);
   }
   // Custom splat weights — NOT vertexColors (Three would multiply albedo by weights and crush brightness).
   if (!graded) {
@@ -139,6 +144,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     groundTex.wrapS = groundTex.wrapT = THREE.ClampToEdgeWrapping;
     groundTex.needsUpdate = true;
   }
+  const holeRect = new THREE.Vector4(1e6, 1e6, -1e6, -1e6); // W17: empty until the near patch is placed
   mat.onBeforeCompile = (shader) => {
     THREE.Material.prototype.onBeforeCompile.call(mat, shader, undefined as never);
     shader.uniforms.uDirt = { value: dirtMap };
@@ -153,6 +159,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     shader.uniforms.uDetail = fx.groundDetail;
     shader.uniforms.uWaterY = { value: game.waterLevel };
     shader.uniforms.uPath = { value: pathVecs };
+    shader.uniforms.uTfHole = { value: holeRect };
     if (groundTex) {
       shader.uniforms.uGround = { value: groundTex };
       shader.uniforms.uGroundHalf = { value: groundHalf };
@@ -163,6 +170,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         `#include <common>
         attribute vec3 splat;
         attribute vec3 tint;
+        attribute float tfPatch;
+        varying float vTfPatch;
         varying vec3 vTint;
         varying vec3 vSplat;
         varying vec3 vTfPos;
@@ -172,6 +181,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vSplat = splat;
+        vTfPatch = tfPatch;
         vTint = tint;
         vTfPos = position;
         vTfN = normal;`,
@@ -183,6 +193,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         #define TF_PATHS ${PATHS}
         ${groundTex ? '#define TF_W2 1' : ''}
         varying vec3 vTint;
+        varying float vTfPatch;
+        uniform vec4 uTfHole;
         #ifdef TF_W2
         uniform sampler2D uGround;
         uniform float uGroundHalf;
@@ -232,6 +244,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
       .replace(
         '#include <map_fragment>',
         `
+        // W17: the coarse v1 grid is not drawn under the 5 m near patch (the patch draws there)
+        if (vTfPatch < 0.5 && vTfPos.x > uTfHole.x && vTfPos.x < uTfHole.z && vTfPos.z > uTfHole.y && vTfPos.z < uTfHole.w) discard;
         vec2 wp = vTfPos.xz;
         vec3 nn = normalize(vTfN);
         float far = smoothstep(90.0, 300.0, vFogDepth);
@@ -376,6 +390,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   mesh.name = 'terrain';
+  if (!graded) geo.setAttribute('tfPatch', new THREE.BufferAttribute(new Float32Array(pos.count), 1));
+  if (!v2) attachNearPatch(mesh, game, size, seg, mat, holeRect, paintV1);
   graded?.attach(mesh);
   if (w2) {
     // Rivers and bridges ride along with the terrain (rebuilt with it); they never block camera rays.
@@ -383,6 +399,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     water.traverse((o) => (o.raycast = () => {}));
     mesh.add(water);
   }
+  setDrawnTerrain(mesh); // W17: foot IK plants on the drawn triangles (actors/grounding.ts)
   return mesh;
 }
 
