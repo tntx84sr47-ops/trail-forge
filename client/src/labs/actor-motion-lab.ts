@@ -28,10 +28,10 @@ export function mountActorMotionLab():()=>void{
     const x=i<2?.4:-.5,c=i%2?'#786e5c':'#d4a174';
     const hip=xy(x,1.12+offset);
     if(after){
-     const q=hoofTrack(phase,i,g,stride),down=.90-q.lift,j=equineLegIK(q.forward,down,.58,.55,i<2?1:-1);
+     const q=hoofTrack(phase,i,g,stride),down=.99-q.lift,j=equineLegIK(q.forward,down,.58,.55,i<2?-1:1);
      const knee=xy(x+.58*Math.sin(j.upper),1.12-.58*Math.cos(j.upper));
      const ankle=xy(x+.58*Math.sin(j.upper)+.55*Math.sin(j.upper+j.lower),1.12-.58*Math.cos(j.upper)-.55*Math.cos(j.upper+j.lower));
-     line(hip,knee,c,7);line(knee,ankle,c,5);line(ankle,[ankle[0]!+8,ankle[1]!+px*.22],q.stance?'#a6c89c':'#dbb274',4);
+     line(hip,knee,c,7);line(knee,ankle,c,5);line(ankle,[ankle[0]!,ankle[1]!+px*.13],q.stance?'#a6c89c':'#dbb274',4);
     }else{
      const a=[old.leg0,old.leg1,old.leg2,old.leg3][i]!;
      const foot=xy(x+1.12*Math.sin(a),1.12+offset-1.12*Math.cos(a));line(hip,foot,c,7);
