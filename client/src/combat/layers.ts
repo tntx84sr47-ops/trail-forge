@@ -3,6 +3,7 @@
  * `window.__tfB1.layers()` (and `feel`: shake / reaction counters) so an e2e can count the draw calls combat adds in the very same frame (hide, render, show).
  * B1 K4: `dg(id, state)` = a dungeon's door / rooms / stations in world metres, `banner` = dungeon banner counters.
  */
+import { aimCalmStats } from './aim-calm'; // S-833d825
 import type * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { feelStats } from './feel';
@@ -40,5 +41,5 @@ function dungeonGeometry(id: string, state: GameState) {
 
 export function registerCombatLayer(o: THREE.Object3D): void {
   combatLayers.push(o);
-  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats };
+  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats };
 }

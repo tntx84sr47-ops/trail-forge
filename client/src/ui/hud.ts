@@ -113,6 +113,7 @@ import {
 } from '../bug-report';
 import { addPhoto, listPhotos, PHOTO_FRAMES, PHOTO_STICKERS } from '../save/photo-album';
 import { crossbowLive, offeredHere } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only); K15 lists
+import { markCalming } from '../combat/aim-calm'; // ==== COMBAT ==== S-833d825 amber reticle over a calming creature
 
 declare const __TF_BUILD_SHA__: string;
 declare const __TF_VERSION__: string;
@@ -4143,6 +4144,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       centerDot.hidden = !!g.state.panel || !!g.state.dialog;
       centerDot.classList.toggle('aiming', g.state.player.aiming);
       centerDot.classList.toggle('on-target', !!g.state.aimTargetId);
+      markCalming(g.state, reticle, centerDot); // ==== COMBAT ==== S-833d825 Family: amber, not red, over a creature already calming
       if (shooter) {
         reticle.style.left = '50%';
         reticle.style.top = '50%';

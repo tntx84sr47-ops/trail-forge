@@ -2501,6 +2501,7 @@ S-9c535e8	S-9c535e8	2026-12-08	COMBAT	coord/HANDOFF.md:2449	one shared HUD 'safe
 S-4a0ba38	S-4a0ba38	2026-12-08	COMBAT	coord/HANDOFF.md:2449	at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help
 S-b432090	S-b432090	2026-12-08	COMBAT	coord/HANDOFF.md:2449	Fire orb rect check in a live fight (it is hidden outside combat in this spec)
 S-53be8cc	S-53be8cc	2026-12-08	COMBAT	coord/HANDOFF.md:2449	let the craft hint icons under the banner fade while it shows
+<<<<<<< Updated upstream
 S-63ff1e3	S-63ff1e3	2026-12-08	LEAD	coord/HANDOFF.md:2450	G-3b graded and unique goods on the shelf (a smith sells tools; each piece keeps its grade, buyer sees it before paying)
 S-1ec81ee	S-1ec81ee	2026-12-08	LEAD	coord/HANDOFF.md:2450	a 3D stall sign (name + a goods icon) so players see which crate is a stall from far (ART/WORLD)
 S-556ad92	S-556ad92	2026-12-08	LEAD	coord/HANDOFF.md:2450	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)
@@ -2509,3 +2510,20 @@ S-3fd3982	S-3fd3982	2026-12-08	LEAD	coord/HANDOFF.md:2450	shop level and tier (G
 S-458e71c	S-458e71c	2026-12-08	LEAD	coord/HANDOFF.md:2450	show a "sold while you were away" line on login (the toast fires only while online)
 S-9554508	S-9554508	2026-12-08	LEAD	coord/HANDOFF.md:2450	price hint chip: "other stalls here ask N" so a child learns to compare
 S-7e87e08	S-7e87e08	2026-12-08	LEAD	coord/HANDOFF.md:2450	a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day
+=======
+S-f8993e0	S-f8993e0	2026-12-08	WORLD	coord/HANDOFF.md:2450	campfire / camp props (camp.ts, 6 calls) same bake
+S-e5148e2	S-e5148e2	2026-12-08	WORLD	coord/HANDOFF.md:2450	BatchedMesh for rocks once multi_draw on iOS Safari is confirmed
+S-0ac23e8	S-0ac23e8	2026-12-08	WORLD	coord/HANDOFF.md:2450	roadside 7 calls on v2 High camp → one merged layer like signposts
+S-426df53	S-426df53	2026-12-08	WORLD	coord/HANDOFF.md:2450	resources.ts / starter-shelter.ts back to unowned (LEAD OWNERSHIP)
+S-235ca06	S-235ca06	2026-12-08	LIVEOPS	coord/HANDOFF.md:2451	LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age
+S-16fd1d5	S-16fd1d5	2026-12-08	LIVEOPS	coord/HANDOFF.md:2451	LEAD-2: fix the two HORSE-2 red files
+S-a96cccb	S-a96cccb	2026-12-08	LIVEOPS	coord/HANDOFF.md:2451	QA window: a 'sound' category could attach the last 5 SFX names (GROK)
+S-9cb3069	S-9cb3069	2026-12-08	LIVEOPS	coord/HANDOFF.md:2451	qa:pull could print the grown-up gate used (pin/hold) for audit
+S-c27e85f	S-c27e85f	2026-12-08	COMBAT	coord/HANDOFF.md:2453	let the sim Hardcore members use the hammer poise break so stubborn is measured there too
+S-73dcffc	S-73dcffc	2026-12-08	COMBAT	coord/HANDOFF.md:2453	show the rematch tier on the boss name card ("rematch 2") so a longer fight is expected
+S-2902dfa	S-2902dfa	2026-12-08	COMBAT	coord/HANDOFF.md:2453	cap the rematch bar step for parties of 4 (they are already fast; tier only adds length)
+S-b680e34	S-b680e34	2026-12-08	COMBAT	coord/HANDOFF.md:2453	run k19 in CI nightly only if it ever grows past 10 s
+S-3eb4dd5	S-3eb4dd5	2026-12-08	COMBAT	coord/HANDOFF.md:2454	the first-fight hint says 'aim until the ring turns red' — add 'amber = it is calming, keep going' the first time the amber shows
+S-5e62d18	S-5e62d18	2026-12-08	COMBAT	coord/HANDOFF.md:2454	same amber for an animal being captured (ITEMS/animals lane)
+S-9085f3c	S-9085f3c	2026-12-08	COMBAT	coord/HANDOFF.md:2454	a calm-bar arc around the reticle in Family instead of numbers
+>>>>>>> Stashed changes
