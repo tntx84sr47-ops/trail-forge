@@ -2910,3 +2910,11 @@ S-c1531ad	S-c1531ad	2026-12-08	COMBAT	coord/HANDOFF.md:2542	count calmed big cre
 S-f702250	S-f702250	2026-12-08	COMBAT	coord/HANDOFF.md:2542	a smaller burst for medium mobs
 S-cefbbfb	S-cefbbfb	2026-12-08	COMBAT	coord/HANDOFF.md:2542	Jacqueline cheers on the first big calm
 S-7cc1f03	S-7cc1f03	2026-12-08	COMBAT	coord/HANDOFF.md:2542	the calmed creature walks off into the woods instead of sinking (needs a path check)
+S-b8bc7a4	S-b8bc7a4	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	Grok: a small 'desync' dot from __tf.net.desync.stats.wireBad in ?fps=1
+S-b89e3a8	S-b89e3a8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	run the desync e2e with a boss fight and with horses / the ferry to see which drift is visible
+S-347d6e4	S-347d6e4	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	/tf-test/replay?room returning sim.log for a recorded room (K2 optional)
+S-0207fed	S-0207fed	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	count drift per sub-key (e.g. boats[0].x) once a lane asks
+S-942b332	S-942b332	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	a nightly run of the desync spec so a wire bug shows within a day
+S-b169066	S-b169066	2026-12-08	COMBAT	coord/HANDOFF.md:2544	a faint white ring when a lasso throw would reach someone but nothing is calming yet
+S-6df79c1	S-6df79c1	2026-12-08	COMBAT	coord/HANDOFF.md:2544	the same dot arc for the sling in Family
+S-a68350b	S-a68350b	2026-12-08	COMBAT	coord/HANDOFF.md:2544	arc pulses once when it completes
