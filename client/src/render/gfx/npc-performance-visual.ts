@@ -23,7 +23,7 @@ export class NpcPerformanceVisual {
  private clock=0;
  private weight=0;
  private readonly seed:number;
- constructor(id:string,private readonly style:NpcArtRecipe['posture']){this.seed=seedFor(id);}
+ private readonly style:NpcArtRecipe['posture'];constructor(id:string,style:NpcArtRecipe['posture']){this.style=style;this.seed=seedFor(id);}
  apply(pose:PoseVec,dt:number,anim:string,isSpeaking:boolean,actionOverlay=false):void{
    if(!Number.isFinite(dt)||dt<=0)return;
    dt=Math.min(dt,.1);this.clock=(this.clock+dt)%3600;

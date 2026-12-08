@@ -14,7 +14,7 @@ export class HabitatArtView{
  private key='';private disposed=false;
  private readonly dummy=new THREE.Object3D();
  private readonly color=new THREE.Color();
- constructor(private readonly cap=LIMITS.ultra){this.root.name='habitat-art-candidate';}
+ private readonly cap:number;constructor(cap:number=LIMITS.ultra){this.cap=cap;this.root.name='habitat-art-candidate';}
  rebuild(key:string,input:HabitatInput){
   if(this.disposed||this.key===key)return;
   const start=performance.now(),points=habitatPatch(input).slice(0,this.cap),groups=new Map<PlantKind,HabitatPoint[]>();

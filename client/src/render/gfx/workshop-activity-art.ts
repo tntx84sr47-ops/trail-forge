@@ -16,7 +16,7 @@ export class WorkshopActivityArt {
  private readonly origin=new THREE.Vector3();
  private blend=0;
  private heat=0;
- constructor(private readonly id:WorkshopId,private readonly mode:WorkshopMode){
+ private readonly id:WorkshopId;private readonly mode:WorkshopMode;constructor(id:WorkshopId,mode:WorkshopMode){this.id=id;this.mode=mode;
    const [w,h,d]=WORKSHOP_SPEC[id].size;
    const parts:THREE.BufferGeometry[]=[];
    const box=(x:number,y:number,z:number,sx:number,sy:number,sz:number)=>{

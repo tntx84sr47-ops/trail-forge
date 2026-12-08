@@ -35,7 +35,8 @@ function box(a:Part[],m:THREE.Material,x:number,y:number,z:number,w:number,h:num
 function cylinder(a:Part[],m:THREE.Material,x:number,y:number,z:number,rt:number,rb:number,h:number,sx=1,sz=1){
  add(a,new THREE.CylinderGeometry(rt,rb,h,14),m,x,y,z,sx,1,sz);
 }
-function ring(a:Part[],m:THREE.Material,x:number,y:number,z:number,r:number,t:number,rx=0){
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function ring(a:Part[],m:THREE.Material,x:number,y:number,z:number,r:number,t:number,rx=0){
  add(a,new THREE.TorusGeometry(r,t,4,8),m,x,y,z,1,1,1,rx);
 }
 /** All temporary geometry is merged per material; no per-plate draw calls.
