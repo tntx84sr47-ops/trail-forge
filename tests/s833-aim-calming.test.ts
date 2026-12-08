@@ -41,3 +41,24 @@ describe('S-833d825 amber reticle over a calming creature', () => {
     expect(aimCalming(f.st, 'mob:nope')).toBe(false);
   });
 });
+
+describe('S-3eb4dd5 the first amber explains itself once', () => {
+  it('says the line the first time the aim is on a calming creature, then never again (stored per device)', async () => {
+    const store: Record<string, string> = {};
+    (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => (store[k] = v) };
+    const { AmberHint, AMBER_HINT } = await import('../client/src/combat/aim-calm.ts');
+    const { st, m } = world(true);
+    const said: string[] = [];
+    const say = (t: string) => said.push(t);
+    const h = new AmberHint();
+    st.aimTargetId = `mob:${m.uid}`;
+    expect(h.update(st, false, say, false)).toBeNull(); // full bar: no amber, no line
+    m.bar = m.barMax - 5;
+    expect(h.update(st, false, say, true)).toBeNull(); // banner busy: waits
+    expect(h.update(st, false, say, false)).toBe(AMBER_HINT[1]);
+    expect(h.update(st, false, say, false)).toBeNull();
+    expect(new AmberHint().update(st, true, say, false)).toBeNull(); // a new session on the same device: already told
+    expect(said).toEqual([AMBER_HINT[1]]);
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  });
+});
