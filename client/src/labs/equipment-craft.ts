@@ -41,7 +41,7 @@ export function mountEquipmentCraftLab(){
  function craft(id:string){
   if(s.craftQueue?.length)return;
   mode='craft';currentRecipe=id;lastReceipt='';lastEvent='';piece.hide();
-  game.command({type:'craft',recipeId:id} as never);
+  game.command({type:'craftQueue',recipeId:id,qty:1} as never);
  }
  function resize(){const max=device?2304000:950000;renderer.setPixelRatio(Math.min(devicePixelRatio,device?2:1.5,Math.sqrt(max/Math.max(1,innerWidth*innerHeight))));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();}
  const panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:5px;left:5px;right:5px;background:#17261fed;color:white;padding:7px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font:12px system-ui';document.body.append(panel);
@@ -51,6 +51,9 @@ export function mountEquipmentCraftLab(){
  for(const id of ['craft_sling','craft_bow','craft_canvas_coat','craft_hide_vest','craft_hammer'])btn(id,()=>craft(id));
  btn('Mac / iPhone',()=>{device=!device;resize();});btn('Orbit',()=>{angle+=Math.PI/4;});
  const status=document.createElement('div');status.style.cssText='position:fixed;bottom:8px;left:8px;right:8px;z-index:99999;background:#17261fed;color:#f6e9cc;padding:9px;font:14px system-ui;white-space:pre-wrap';document.body.append(status);
+ const bars=document.createElement('div');bars.style.cssText='position:fixed;z-index:99999;right:12px;top:100px;display:grid;gap:6px;background:#17261fed;color:#f6e9cc;padding:9px;border-radius:8px;width:min(190px,30vw);font:12px system-ui';document.body.append(bars);
+ const makeBar=(label:string)=>{const l=document.createElement('label'),b=document.createElement('progress');l.textContent=label;b.max=1;b.value=0;b.style.cssText='width:100%;accent-color:#c5a47c';l.append(b);bars.append(l);return b;};
+ const jobBar=makeBar('Изготовление'),xpBar=makeBar('Опыт персонажа'),profBar=makeBar('Опыт профессии');
  const report={mode,device:'',grade,held,recipe:'',receipt:'',event:'',calls:0,triangles:0,p95:0,progression:craftProgressView(s)};
  (window as unknown as {__tfEquipmentCraftLab:unknown}).__tfEquipmentCraftLab=report;
  btn('Copy report',()=>{void navigator.clipboard?.writeText(JSON.stringify(report,null,2));});
@@ -75,10 +78,11 @@ export function mountEquipmentCraftLab(){
   rig.update(dt,cam);renderer.render(scene,cam);
   if(now-lastReport>300){lastReport=now;const sorted=[...times].sort((a,b)=>a-b);
    Object.assign(report,{mode,device:device?'macbook-m2':'iphone',grade,held,recipe:currentRecipe,receipt:lastReceipt,event:lastEvent,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,p95:sorted[Math.floor((sorted.length-1)*.95)]??0,progression:view});
+   jobBar.value=view.progress;xpBar.value=view.levelFraction;profBar.value=view.professionFraction??0;profBar.parentElement!.hidden=view.professionFraction===null;
    const prof=view.profession;status.textContent='ЛАБОРАТОРИЯ · локальная симуляция, тестовые материалы\n'+(mode==='gear'?'Экипировка '+(advanced?'II':'I')+' · '+held+' · качество '+grade:currentRecipe+' · '+Math.round(view.progress*100)+'% · '+(lastReceipt||lastEvent))+'\nУровень '+view.level+' · XP '+view.xp+' / '+view.xpToNext+(prof?' · '+view.professionName+' '+prof.rank+' ('+prof.xp+' / '+(prof.next??'MAX')+')':'')+' · очки навыков '+view.freeSkillPoints+' · стрелок '+view.marksmanRank;
   }
   raf=requestAnimationFrame(frame);
  }
- addEventListener('pagehide',()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);piece.dispose();floor.geometry.dispose();floor.material.dispose();bench.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});wood.dispose();renderer.dispose();panel.remove();status.remove();},{once:true});
+ addEventListener('pagehide',()=>{cancelAnimationFrame(raf);removeEventListener('resize',resize);piece.dispose();floor.geometry.dispose();floor.material.dispose();bench.traverse(o=>{if(o instanceof THREE.Mesh)o.geometry.dispose();});wood.dispose();renderer.dispose();panel.remove();status.remove();bars.remove();},{once:true});
  dismissBoot();afterFirstFrame();raf=requestAnimationFrame(frame);
 }
