@@ -2928,3 +2928,5 @@ S-45bb549	S-45bb549	2026-12-08	COMBAT	coord/HANDOFF.md:2547	reuse shakeOff when 
 S-ad1d763	S-ad1d763	2026-12-08	WORLD	coord/HANDOFF.md:2548	a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready)
 S-6105617	S-6105617	2026-12-08	WORLD	coord/HANDOFF.md:2548	adults could opt in via Settings
 S-629cf59	S-629cf59	2026-12-08	WORLD	coord/HANDOFF.md:2548	the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids
+S-1f24c6b	S-1f24c6b	2026-12-08	WORLD	coord/HANDOFF.md:2549	the v2 map could use placeLabel for 'You' near POI names
+S-5bda653	S-5bda653	2026-12-08	WORLD	coord/HANDOFF.md:2549	the quest 'Goal' tag could use it too (it overlaps Lakeside at times)

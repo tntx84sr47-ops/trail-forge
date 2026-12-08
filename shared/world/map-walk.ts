@@ -71,3 +71,33 @@ export function frameView(discs: readonly { x: number; z: number; r: number }[],
   const cz = Math.min(limit - half, Math.max(-limit + half, (z0 + z1) / 2));
   return { cx, cz, half };
 }
+
+/** A screen rectangle (px) a map label or icon covers. */
+export interface MapBox {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/**
+ * W34 (S-f7f82dc): where to put a w×h label (its centre) next to a marker at (px, py) so it covers none of `boxes`:
+ * below, above, right, left, then twice as far below / above; the first free spot wins, else "below" as before.
+ */
+export function placeLabel(px: number, py: number, w: number, h: number, boxes: readonly MapBox[], gap = 16): { x: number; y: number } {
+  const tries: [number, number][] = [
+    [0, gap],
+    [0, -gap],
+    [gap + w / 2, 0],
+    [-(gap + w / 2), 0],
+    [0, 2 * gap],
+    [0, -2 * gap],
+  ];
+  for (const [dx, dy] of tries) {
+    const x = px + dx;
+    const y = py + dy;
+    const hit = boxes.some((b) => x - w / 2 < b.x1 && x + w / 2 > b.x0 && y - h / 2 < b.y1 && y + h / 2 > b.y0);
+    if (!hit) return { x, y };
+  }
+  return { x: px, y: py + gap };
+}
