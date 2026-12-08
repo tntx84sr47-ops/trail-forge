@@ -154,7 +154,10 @@ function inBody(kind: ShotKind, l: { x: number; y: number; z: number; yaw: numbe
 }
 
 /** For tests / e2e (`__tfB1.shots`): shots seen in flight and shafts left stuck, by place. */
-export const shotStats = { flying: 0, flown: 0, tree: 0, ground: 0, body: 0, fell: 0, thuds: 0, shaken: 0, drawn: 0, last: null as null | { x: number; y: number; z: number; where: string } };
+export const shotStats = { flying: 0, flown: 0, tree: 0, ground: 0, body: 0, fell: 0, thuds: 0, shaken: 0, shrugs: 0, drawn: 0, last: null as null | { x: number; y: number; z: number; where: string } };
+
+/** S-6d679bd: creatures that just shook shafts off, for the body shrug (boss-render drains it every frame). */
+export const shakeQueue: string[] = [];
 
 export class ShotModel {
   readonly flying: ShotPose[] = [];
@@ -173,6 +176,7 @@ export class ShotModel {
     let n = 0;
     for (const s of this.stuck) if (s.where === 'body' && s.uid === uid && !s.shake) (s.shake = 1), n++;
     shotStats.shaken += n;
+    if (n > 0) shakeQueue.push(uid); // S-6d679bd: the boss body shrugs (boss-render drains it)
     return n;
   }
 
