@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3491** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2686** distinct after merging repeats (`map.tsv`)
+- **3499** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2690** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2487 · claimed 3 · done 159 · rejected 10 · dup 2
+- next (P0) 1 · open 2487 · claimed 6 · done 160 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
 | WORLD | 2026-12-08 15:42 | WORLD: claim S-1f24c6b (W52 v2 map You label) (#742) |
-| COMBAT | 2026-12-08 15:28 | COMBAT S-1c8c657: a ring where the sling stone lands (#738) |
+| COMBAT | 2026-12-08 15:52 | COMBAT: claim batch 10 (#744) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 15:36 | LIVEOPS: claim S-679472b (ask a family member to bring an item) (#741) |
 | Grok/Cursor | none in last 400 |  |
@@ -39,11 +39,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-679472b | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 3 | 2026-12-08 | a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор») |
-| S-a9f217c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | turn the overlay on by default for the first fight only |
+| S-02d72e3 | P0 | 7 | COMBAT | claimed (COMBAT) | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
+| S-1536c54 | P0 | 7 | COMBAT | claimed (COMBAT) | 4 | 2026-12-08 | the same bright rule for the crossbow reload in Hardcore |
+| S-c194c36 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same per-hit stars for big mobs when dizzy |
+| S-ed05fea | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a tiny legend chip «white edge = moves soon» in the first fight |
 
 ## P1 by lane
 
-### LEAD (39)
+### LEAD (40)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -85,18 +88,18 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 | S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
+| S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
 
 ### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-8d5ca8e | P1 | 8 | WORLD | open | 2 | 2026-12-08 | the world ring over the tree could turn grey with a 🔧 while the tool is broken |
 
-### COMBAT (3)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-7e39a1e | P1 | 8 | COMBAT | open | 5 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
-| S-02d72e3 | P1 | 7 | COMBAT | open | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
-| S-1536c54 | P1 | 7 | COMBAT | open | 4 | 2026-12-08 | the same bright rule for the crossbow reload in Hardcore |
+| S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
 ### ITEMS (14)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -175,10 +178,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 156 | 1015 |
+| LEAD | 40 | 156 | 1015 |
 | WORLD | 1 | 15 | 254 |
-| COMBAT | 3 | 14 | 207 |
-| ITEMS | 14 | 31 | 278 |
+| COMBAT | 2 | 13 | 208 |
+| ITEMS | 14 | 32 | 277 |
 | ART | 1 | 9 | 114 |
 | AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 0 | 1 | 45 |

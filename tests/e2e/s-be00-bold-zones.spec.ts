@@ -20,6 +20,7 @@ test('S-be00b74: the first danger circle points to the contrast switch', async (
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
     localStorage.setItem('tf.b1.firstFightHint', '1'); // the first-fight hint was already given on this device
+    localStorage.setItem('tf.b1.firstFightAid', '1'); // S-a9f217c: the first fight (bold by default) is over
     localStorage.removeItem('tf.b1.boldZones');
     const p = st.player.position;
     p.x += 40; p.z -= 25; p.y = tf.heightAt(p.x, p.z) + 0.1;

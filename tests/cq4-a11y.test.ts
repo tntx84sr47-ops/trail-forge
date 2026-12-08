@@ -29,7 +29,7 @@ describe('CQ4-6 telegraph overlay follows the existing accessibility switches', 
       const src = readFileSync(f, 'utf8');
       expect(src).toContain('this.tele.spawn(spec);');
       expect(src).toContain('this.aid.spawn(spec);');
-      expect(src).toContain('this.aid.update(dt, teleAidOn(state.a11y));');
+      expect(src).toMatch(/this\.aid\.update\(dt, teleAidOn\(state\.a11y\)( \|\| firstFightAid\.(on|tick\(state, dt\)))?\);/); // + S-a9f217c first fight
       expect(src).toMatch(/teleDanger\([^)]*\)\) haptics\.pulse\('hit'\)/);
       expect(src).not.toContain('navigator.vibrate'); // the switch, battery saver and reduced motion live in haptics
     }

@@ -51,6 +51,7 @@ test('CQ4-6: contrast switch draws the colour-free telegraph overlay @956x440', 
     st.timeOfDay = 0.5;
     Object.assign(st.companions.jacqueline, { controller: 'ai', mode: 'wait' });
     st.combat.mobs.length = 0;
+    localStorage.setItem('tf.b1.firstFightAid', '1'); // S-a9f217c: a returning player (the first fight is bold by default)
     (st.combat.arenas ??= {}).boss_tinnik = { wins: 1, doneAt: -1e9 };
     const p = st.player.position;
     p.x = x - 12;

@@ -51,6 +51,7 @@ import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
 import { TierPips } from './tier-pips'; // S-79ec6c1
 import { LandMarker } from './land-marker'; // S-1c8c657
+import { firstFightAid } from './first-fight-aid'; // S-a9f217c
 import { rangedRank } from '../../../shared/skills.ts'; // S-3f80030
 import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
 import { heavySteps, heavyStepStats, HEAVY_GAIN } from './heavy-steps'; // S-5260b51
@@ -389,7 +390,7 @@ export class BossRender {
     this.cues.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.duskTip.tick(state, getLocale() === 'ru', (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-ff70957
-    this.boldZones.tick(state, feelStats.telegraphs, getLocale() === 'ru', i18nT, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-be00b74
+    this.boldZones.tick(state, feelStats.telegraphs, getLocale() === 'ru', i18nT, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1) || firstFightAid.on); // S-be00b74; S-a9f217c waits for the end of the first fight
     this.aimRank.tick(state, rangedRank(state, state.activeId, 'sling'), getLocale() === 'ru', (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-3f80030
     for (const f of heavySteps.drain()) { // S-5260b51: big beasts' footfalls, the boss hoof hook at half volume
       const gy = this.heightAt(f.x, f.z);
@@ -402,7 +403,7 @@ export class BossRender {
     for (const l of mf.lines) if (!this.banner.blocks(1)) { this.banner.say(l, 3.2, 1); this.banner.arc(1); mobFinishStats.banners++; mobFinishStats.last = l; } // S-a43e2ca: the full calm ring on a big mob's Calmed line too (gentle worlds only make these lines)
     for (const b of mf.bursts) { this.finishBurst(b.stage, true, b.x, b.z, b.size); mobFinishStats.bursts++; }
     this.tele.update(dt);
-    this.aid.update(dt, teleAidOn(state.a11y));
+    this.aid.update(dt, teleAidOn(state.a11y) || firstFightAid.tick(state, dt)); // S-a9f217c: bold in the first fight
   }
 
   /** LEAD P0-1: calmed → stars and fireflies; defeated → dust and smoke (the shared particle pool). */
