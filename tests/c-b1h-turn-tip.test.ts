@@ -1,6 +1,6 @@
 // C-B1h: Family tip the first time a pack takes turns on the player (client/src/combat/turn-tip.ts, pure).
 import { describe, it, expect } from 'vitest';
-import { GAP_SEC, HOLD_SEC, MAX_TIPS, TurnTip, turnScene, turnTipText, type TipMob } from '../client/src/combat/turn-tip.ts';
+import { GAP_SEC, HOLD_SEC, MAX_TIPS, TIP_KEY, TurnTip, turnScene, turnTipText, type TipMob } from '../client/src/combat/turn-tip.ts';
 import { MOB_DEFS } from '../shared/combat/mobs.ts';
 
 const scene = (id = 'touched_wolf', me = 'p1'): TipMob[] => [
@@ -43,5 +43,24 @@ describe('C-B1h take-turns tip', () => {
     const tip = new TurnTip();
     expect(run(tip, scene(), 5, true, true)).toEqual([]);
     expect(run(tip, scene(), 0.2)).toHaveLength(1); // shows as soon as the banner is free
+  });
+
+  it('LEAD S-6b27e80: the shown count is kept on the device — a re-open does not repeat learned tips', () => {
+    const mem = new Map<string, string>();
+    const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    const a = new TurnTip(store);
+    expect(run(a, scene(), 5)).toHaveLength(1);
+    expect(mem.get(TIP_KEY)).toBe('1');
+    const b = new TurnTip(store); // app re-opened: one tip left
+    expect(run(b, scene(), 5)).toHaveLength(1);
+    expect(mem.get(TIP_KEY)).toBe('2');
+    expect(run(new TurnTip(store), scene(), GAP_SEC * 3)).toEqual([]); // cap reached for good
+  });
+
+  it('broken or garbage storage never throws and falls back to the per-session cap', () => {
+    const bad = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+    expect(run(new TurnTip(bad), scene(), 5)).toHaveLength(1);
+    expect(run(new TurnTip({ getItem: () => 'abc', setItem: () => undefined }), scene(), 5)).toHaveLength(1);
+    expect(run(new TurnTip({ getItem: () => '99', setItem: () => undefined }), scene(), 5)).toEqual([]);
   });
 });

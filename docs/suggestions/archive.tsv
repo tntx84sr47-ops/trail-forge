@@ -2417,3 +2417,43 @@ S-1228efe	S-1228efe	2026-12-07	LEAD	coord/HANDOFF.md:2426	still open for owners:
 S-05b81ac	S-05b81ac	2026-12-07	LEAD	coord/HANDOFF.md:2427	ITEMS: a 'Horse' craft tab (saddle, pack saddle, blanket, horseshoe)
 S-ecffb67	S-ecffb67	2026-12-07	LEAD	coord/HANDOFF.md:2427	a first-hour quest step 'make a sling at the workbench'
 S-7c5fa33	S-7c5fa33	2026-12-07	LEAD	coord/HANDOFF.md:2427	craft tiles show the station badge text ('workbench') on phones, not only an icon
+S-8ef4859	S-8ef4859	2026-12-07	LEAD	coord/HANDOFF.md:2428	stage 2 hook lines in horse-aa.ts (Grok) + horse-tack.ts (ITEMS) — agree tomorrow
+S-65cb927	S-65cb927	2026-12-07	LEAD	coord/HANDOFF.md:2428	stage 3 Stable window at 956x440
+S-494242a	S-494242a	2026-12-07	LEAD	coord/HANDOFF.md:2428	ChatGPT art list for 3 sets × 8 slots
+S-49ccd7d	S-49ccd7d	2026-12-07	LEAD	coord/HANDOFF.md:2428	bond XP from riding with care
+S-e31ff59	S-e31ff59	2026-12-07	LEAD	coord/HANDOFF.md:2429	ITEMS: career ranks visible in the window (CRAFT-2 stage
+S-0ca076c	S-0ca076c	2026-12-07	LEAD	coord/HANDOFF.md:2429	2) LEAD-2: craft-in-the-world animation stage 3 with ChatGPT art
+S-01b2eb1	S-01b2eb1	2026-12-07	LEAD	coord/HANDOFF.md:2429	chain step labels in the queue ('for: crate')
+S-f0f05aa	S-f0f05aa	2026-12-07	LEAD	coord/HANDOFF.md:2429	per-member craftChain slice for rooms
+S-862654c	S-862654c	2026-12-08	LEAD	coord/HANDOFF.md:2430	same tab pattern for the Pause window (it has the same footer Close + strip problem)
+S-01dad9c	S-01dad9c	2026-12-08	LEAD	coord/HANDOFF.md:2430	remember the last used tab per profile
+S-2da3fee	S-2da3fee	2026-12-08	LEAD	coord/HANDOFF.md:2430	long-press an item = quick "Wear / In hand" without opening the card
+S-8a583d2	S-8a583d2	2026-12-08	LEAD	coord/HANDOFF.md:2430	show the worn items count on the Worn tab like the Items tab shows slots
+S-4cb610e	S-4cb610e	2026-12-08	LEAD	coord/HANDOFF.md:2430	ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks)
+S-225f37e	S-225f37e	2026-12-08	LEAD	coord/HANDOFF.md:2431	server-side cap per owner (hub: refuse a 6th hosted room, so a second phone cannot bypass it)
+S-39c4702	S-39c4702	2026-12-08	LEAD	coord/HANDOFF.md:2431	LIVEOPS: `ROOM_WORLD_V` server default is still v1 for clients that do not send worldV: flip when old clients are gone
+S-15f7bb1	S-15f7bb1	2026-12-08	LEAD	coord/HANDOFF.md:2431	show last-played date and a mini preview on each world row
+S-f7c5a8f	S-f7c5a8f	2026-12-08	LEAD	coord/HANDOFF.md:2431	"Duplicate" (Q9 daily copy) as a safer alternative to Delete when replacing
+S-ef9a7b6	S-ef9a7b6	2026-12-08	LEAD	coord/HANDOFF.md:2431	the offline save slots (S-455f725) can reuse screenWorlds for solo worlds
+S-a92de34	S-a92de34	2026-12-07	LEAD	coord/HANDOFF.md:2432	ITEMS: ranks stage 2 (task in inbox)
+S-1ee930e	S-1ee930e	2026-12-07	LEAD	coord/HANDOFF.md:2432	LEAD-2: station staging + particles next
+S-403c59a	S-403c59a	2026-12-07	LEAD	coord/HANDOFF.md:2432	ChatGPT: 3-step 'piece grows' meshes for bow, vest, axe
+S-2a61589	S-2a61589	2026-12-07	LEAD	coord/HANDOFF.md:2432	hide the duplicate 'Done: X' toast when the reveal card shows
+S-ef41264	S-ef41264	2026-12-08	LEAD	coord/HANDOFF.md:2433	cloud/backup export per slot (the Q9 daily copy idea for solo worlds)
+S-6b203ec	S-6b203ec	2026-12-08	LEAD	coord/HANDOFF.md:2433	rename a world from My worlds
+S-6110a83	S-6110a83	2026-12-08	LEAD	coord/HANDOFF.md:2433	show hero look + play time on each row
+S-fcb4a60	S-fcb4a60	2026-12-08	LEAD	coord/HANDOFF.md:2433	a "duplicate world" button as a safe alternative to Delete when the 6th asks
+S-3976a45	S-3976a45	2026-12-08	LEAD	coord/HANDOFF.md:2433	one shared rows component for the Pause > Together world list
+S-10cd88f	S-10cd88f	2026-12-08	LEAD	coord/HANDOFF.md:2434	craftmap's ✕ is 26 px when opened via openPanel (data-cmap CSS does not apply) - give it the 44 px rule
+S-3a6a68d	S-3a6a68d	2026-12-08	LEAD	coord/HANDOFF.md:2434	Pause window still has tabs + footer - same single-close pattern
+S-23d2119	S-23d2119	2026-12-08	LEAD	coord/HANDOFF.md:2434	swipe-down on the header to close
+S-338eca1	S-338eca1	2026-12-08	LEAD	coord/HANDOFF.md:2434	ESC / hardware back closes the top window everywhere
+S-ab712ce	S-ab712ce	2026-12-08	LEAD	coord/HANDOFF.md:2434	a shared lint test that fails when any new panel has two close controls
+S-33a0046	S-33a0046	2026-12-07	LEAD	coord/HANDOFF.md:2435	station props react (bellows, bubbling pot) — ChatGPT/WORLD
+S-98fc852	S-98fc852	2026-12-07	LEAD	coord/HANDOFF.md:2435	camera craft lean
+S-45f1dc2	S-45f1dc2	2026-12-07	LEAD	coord/HANDOFF.md:2435	piece-grows meshes
+S-c3e9006	S-c3e9006	2026-12-07	LEAD	coord/HANDOFF.md:2435	HORSE-2 stage 2 hooks tomorrow with Grok/ITEMS
+S-ecc160d	S-ecc160d	2026-12-08	LEAD	coord/HANDOFF.md:2436	one tiny `tipOnce(key)` helper so weapon-chip, turn-tip and the cutscene SEEN_KEY share the same storage handling
+S-93b63e3	S-93b63e3	2026-12-08	LEAD	coord/HANDOFF.md:2436	a "Show tips again" button in Settings that clears tf.tip.*
+S-4bfccb9	S-4bfccb9	2026-12-08	LEAD	coord/HANDOFF.md:2436	per-profile keys (scopedStorage) so a child's profile learns tips on its own
+S-052cb51	S-052cb51	2026-12-08	LEAD	coord/HANDOFF.md:2436	put the learned-tips set into the cloud save so a new phone does not repeat them
