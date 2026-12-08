@@ -437,3 +437,6 @@ WORLD now owns the 150-call phone frame (docs/world/DRAW-BUDGET.md; measured wit
 - camp 13–14: tent in 6 parts + 4 smoke puffs, one call each (one bake for the tent + one points/instanced smoke → ~4);
 - fauna 25 (v1 village, High): `Group[npc-far]` 17 unbatched box/sphere parts next to the batched rigs.
 The spec prints every owner's calls per spot; please keep new work inside your share or trade in that file.
+
+## 2026-12-08 WORLD claude3 → Grok: g96-exchange-shell-ru updated for S-fef2336
+Solo (not family mode) Exchange with nobody near now shows «Рядом нет игроков» and no tabs; the spec accepts that and switches family mode on before the Family tab check. Minimal edit, your file — change it back your way if you like.
