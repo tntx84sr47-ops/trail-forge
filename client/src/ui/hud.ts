@@ -1,4 +1,5 @@
 import { scheduleClearHud } from './hud-clear.ts'; // ==== LEAD ====
+import { planChain, chainCraftable, chainOutputs } from '../../../shared/craft-chain.ts'; // ==== LEAD ====
 import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // ==== LEAD ====
 import { installScrollFade, updateScrollFade } from './scroll-fade.ts'; // ==== LEAD ====
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
@@ -2254,10 +2255,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       focusScroll = true;
     }
     const views = RECIPES.filter((r) => recipeShown(game.state, r)).map(craftView); // ==== ITEMS ==== RANGED-1
+    const chainIds = new Set(chainCraftable(st).filter((c) => !c.farStations.length).map((c) => c.recipeId)); // ==== LEAD ==== CRAFT-2 ⛓
+    const canOrChain = (v: CraftView) => v.can || chainIds.has(v.r.id); // ==== LEAD ====
     const inTab = (v: CraftView) =>
-      craftTab === 'all' ? true : craftTab === 'can' ? v.can : recipeCat(v.r) === craftTab;
-    // ready first, then closest to ready, locked last
-    const rank = (v: CraftView) => (v.locked ? 3 : v.can ? 0 : v.stationOk ? 1 + v.missing * 0.01 : 2);
+      craftTab === 'all' ? true : craftTab === 'can' ? canOrChain(v) : recipeCat(v.r) === craftTab;
+    // ready first, then makeable through a chain, then closest to ready, locked last
+    const rank = (v: CraftView) => (v.locked ? 3 : v.can ? 0 : chainIds.has(v.r.id) ? 0.5 : v.stationOk ? 1 + v.missing * 0.01 : 2);
     const list = views.filter(inTab).sort((a, b) => rank(a) - rank(b));
     if (!craftSel || !views.some((v) => v.r.id === craftSel)) craftSel = (list[0] ?? views[0])!.r.id;
     const sel = views.find((v) => v.r.id === craftSel)!;
@@ -2278,7 +2281,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
     const tabs = (['all', 'can', ...CRAFT_CATS] as const)
       .map((k) => {
-        const n = views.filter((v) => (k === 'all' ? true : k === 'can' ? v.can : recipeCat(v.r) === k)).length;
+        const n = views.filter((v) => (k === 'all' ? true : k === 'can' ? canOrChain(v) : recipeCat(v.r) === k)).length;
         const ready = views.filter((v) => v.can && (k === 'all' || k === 'can' || recipeCat(v.r) === k)).length;
         return `<button type="button" class="cs-tab ${craftTab === k ? 'on' : ''}" data-ctab="${k}">${t('craft.tab.' + k)}${
           k === 'can' ? ` <b>${n}</b>` : ready ? ` <i class="cs-dot">${ready}</i>` : ''
@@ -2294,10 +2297,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
               ? '🔒'
               : v.can
                 ? '✓'
-                : !v.stationOk
+                : chainIds.has(v.r.id)
+                  ? '⛓'
+                  : !v.stationOk
                   ? STATION_ICON[st0] ?? '✗'
                   : `−${v.missing}`;
-            const cls = v.locked ? 'locked' : v.can ? 'can' : 'miss';
+            const cls = v.locked ? 'locked' : v.can ? 'can' : chainIds.has(v.r.id) ? 'can chain' : 'miss';
             return `<button type="button" class="cs-tile ${cls} ${v.r.id === craftSel ? 'sel' : ''}" data-rid="${v.r.id}">
               <span class="cs-ico">${recipePic(v.r.id, 'cs-tpic') || ico(v.icon)}</span>
               <span class="cs-nm">${v.name}</span>
@@ -2351,6 +2356,15 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             ? t('craft.cant.queue')
             : '';
     const canMake = !reason;
+    // ==== LEAD begin ==== CRAFT-2: not enough, but the bag holds what makes it → show the chain and one button for all of it
+    const chainPlan = !canMake && !sel.locked ? planChain(st, sel.r.id, craftQty) : null;
+    const chainOk = !!chainPlan?.ok && chainPlan.steps.length > 1;
+    const chainHtml = chainOk
+      ? `<div class="cs-chain"><p>⛓ ${t('craft.chain.from_bag')}</p><ol>${chainOutputs(chainPlan!).map((x) => `<li>${ico(ITEMS[x.out as keyof typeof ITEMS]?.icon ?? '•')} ${itemName(x.out)} ×${x.qty}</li>`).join('')}</ol>${
+          chainPlan!.farStations.length ? `<small class="cs-why">${fmt('craft.cant.station', { station: chainPlan!.farStations[0]! })}</small>` : ''
+        }</div>`
+      : '';
+    // ==== LEAD end ====
     const goalId = sel.r.meta?.goalId ? String(sel.r.meta.goalId) : sel.r.id.replace(/^craft_/, '');
     const isGoal = st.craftGoalId === goalId;
     const outN = sel.r.qty > 0 ? sel.r.qty * craftQty : 1;
@@ -2372,11 +2386,13 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         sel.r.qty > 0 ? `<span>${fmt('craft.makes', { n: outN })}</span>` : ''
       }</div>
       ${reason ? `<p class="cs-why">${reason}</p>` : ''}
+      ${chainHtml /* ==== LEAD ==== CRAFT-2 */}
       </div>
       <div class="cs-dfoot">
       ${qtyRow}
       <div class="cs-actions">
-        <button type="button" class="cs-make" data-make="1" ${canMake ? '' : 'disabled'}>${gi('hammer')} ${
+        ${chainOk && !canMake ? `<button type="button" class="cs-make cs-chainbtn" data-chain="1" ${chainPlan!.farStations.length ? 'disabled' : ''}>⛓ ${fmt('craft.chain.make_all', { n: chainPlan!.steps.length })}</button>` : '' /* ==== LEAD ==== CRAFT-2 */}
+        <button type="button" class="cs-make" data-make="1" ${canMake ? '' : 'disabled'} ${chainOk && !canMake ? 'hidden' : ''}>${gi('hammer')} ${
           single ? (sel.r.meta?.place || sel.r.meta?.farm ? t('craft.make_place') : t('craft.make')) : fmt('craft.make_n', { n: craftQty })
         }</button>
         <button type="button" class="cs-goal ${isGoal ? 'on' : ''}" data-goal="1" title="${isGoal ? t('craft.goal_on') : t('craft.goal')}">${gi('pin')}</button>
@@ -2462,6 +2478,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         renderCraftPanel();
       }),
     );
+    panelEl.querySelector('[data-chain]')?.addEventListener('click', () => { game.command({ type: 'craftChain', recipeId: craftSel, qty: craftQty } as never); craftSig = ''; }); // ==== LEAD ==== CRAFT-2
     panelEl.querySelector('[data-make]')?.addEventListener('click', () => {
       game.command({ type: 'craftQueue', recipeId: sel.r.id, qty: craftQty });
       const hero = panelEl.querySelector('.cs-hero');

@@ -1,5 +1,6 @@
 /** Shared game core — no DOM. */
 import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
+import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
@@ -1460,6 +1461,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
 
       itemsTick(state, dt, pending); // ==== ITEMS ==== saddle wear by distance ridden, instance upkeep
+      chainTick(state, pending); // ==== LEAD ==== CRAFT-2 queue the next chain step when its inputs arrive
       // Vitals: stamina fuels sprint; regen when walking/idle; soft HP threats
       const v = state.vitals;
       const lvl = levelStats(v.level);
@@ -2211,6 +2213,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (playerId !== state.activeId) return withPlayer(playerId, () => api.command(cmd, playerId));
       }
       { const ir = itemsCommand(state, cmd as never, { events: pending, bagCap }); if (ir !== undefined) return ir; } // ==== ITEMS ====
+      if ((cmd as { type: string }).type === 'craftChain') return startChain(state, cmd as never, pending); // ==== LEAD ==== CRAFT-2 one-tap chain
       { const lr = loadoutCommand(state, cmd as never, pending); if (lr !== undefined) return lr; } // ==== LEAD ==== loadout
       if (cmd.type === 'stable') return stableCommand(state, cmd, pending, heightAt); // ==== WORLD ==== WQ3 H1c stable panel
       if (cmd.type === 'horseBreed') return breedHorses(state, pending, cmd.mare, cmd.sire); // ==== WORLD ==== WQ3 H3 breeding
