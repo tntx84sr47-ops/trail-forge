@@ -2469,3 +2469,9 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
 @media (max-height: 520px) and (orientation: landscape) {
   .q1-scene.q1-sub { bottom: calc(max(6px, env(safe-area-inset-bottom)) + 52px); }
 }
+
+/* ==== LEAD ==== D-2: the speech marker over the speaker in the world */
+.q1-talk { position: fixed; z-index: 7; transform: translate(-50%, -100%); font-size: 22px; line-height: 1; padding: 3px 7px; border-radius: 14px; background: rgba(255,255,255,.92); box-shadow: 0 2px 6px rgba(0,0,0,.4); pointer-events: none; animation: q1-talk-bob 1.1s ease-in-out infinite; }
+.q1-talk[hidden] { display: none !important; }
+@keyframes q1-talk-bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -4px; } }
+@media (prefers-reduced-motion: reduce) { .q1-talk { animation: none; } }
