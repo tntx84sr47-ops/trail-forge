@@ -43,7 +43,7 @@ import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
 import { BossMusic } from '../audio/a3-music';
 import { audioEngine } from '../audio/engine';
-import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine, introHint, DizzyHits } from './boss-encounter';
+import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine, introHint, DizzyHits, calmShare } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
@@ -250,6 +250,7 @@ export class BossRender {
       if (this.enc.meet(b, me)) {
         const line = titleLine(b.id, getLocale() === 'ru', gentle(state), b.tier ?? 0); // S-73dcffc rematch tier
         this.banner.say(line);
+        if (gentle(state)) this.banner.arc(calmShare(b)); // S-5ca9817 calm ring (none while untouched)
         encounterStats.cards++;
         encounterStats.lastCard = line;
         this.introQ = introHint(b.id, getLocale() === 'ru'); // S-317cbf1: the rule line follows the card
@@ -269,6 +270,7 @@ export class BossRender {
         encounterStats.lastDizzy = dizzyLine(b.id, getLocale() === 'ru');
         encounterStats.dizzyCalls++;
         this.banner.say(encounterStats.lastDizzy, 2.4, 1);
+        this.banner.arc(calmShare(b)); // S-5ca9817
       }
       const pose = this.motion.step(b.uid, 'boss', dz >= 0 ? 'idle' : bodyMode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
       if (dz >= 0) {
@@ -303,6 +305,7 @@ export class BossRender {
         // the finish line waits while a dungeon line is up ("cleared" carries the dungeon's name) — never replaces it
         this.finishWait.delete(b.uid);
         this.banner.say(wait, 4.5);
+        if (b.mode === 'calmed') this.banner.arc(1); // S-5ca9817: a full calm ring on Calmed
         finishStats.banners++;
         finishStats.last = wait;
       }
