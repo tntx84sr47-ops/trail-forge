@@ -30,8 +30,9 @@ test('R-I1: bow + blunt arrows in Family, broadheads only in Hardcore (956x440)'
     st.dialog = null;
     tf.command({ type: 'openPanel', panel: 'craft' });
   });
-  await page.waitForSelector('#panel [data-ctab="tools"]', { timeout: 15_000 });
-  await page.locator('#panel [data-ctab="tools"]').click();
+  // S-59456e1: c23a544f moved bow / arrows / crossbow from Tools into the Weapons tab
+  await page.waitForSelector('#panel [data-ctab="weapons"]', { timeout: 15_000 });
+  await page.locator('#panel [data-ctab="weapons"]').click();
   await expect(page.locator('#panel [data-rid="craft_bow"]')).toBeVisible();
   await expect(page.locator('#panel [data-rid="craft_blunt_arrow"]')).toHaveCount(1);
   await expect(page.locator('#panel [data-rid="craft_arrow"]')).toHaveCount(0);
@@ -52,8 +53,8 @@ test('R-I1: bow + blunt arrows in Family, broadheads only in Hardcore (956x440)'
     tf.command({ type: 'openPanel', panel: null });
     tf.command({ type: 'openPanel', panel: 'craft' });
   });
-  await page.waitForSelector('#panel [data-ctab="tools"]', { timeout: 15_000 });
-  await page.locator('#panel [data-ctab="tools"]').click();
+  await page.waitForSelector('#panel [data-ctab="weapons"]', { timeout: 15_000 });
+  await page.locator('#panel [data-ctab="weapons"]').click();
   await expect(page.locator('#panel [data-rid="craft_arrow"]')).toHaveCount(1);
   expect(errs).toEqual([]);
   await browser.close();

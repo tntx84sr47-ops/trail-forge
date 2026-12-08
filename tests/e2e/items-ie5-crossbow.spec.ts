@@ -42,6 +42,12 @@ test('I-E5: crossbow in the Hardcore craft window only', async () => {
   await expect(page.locator('.craft-sheet [data-craft-quality]')).toHaveCount(1);
   await page.screenshot({ path: 'docs/shots/items-ie5-crossbow-en-956x440.png' });
   await page.locator('.craft-sheet [data-make]').click({ timeout: 10_000 });
+  // S-59456e1: main.ts clamps a frame to 0.05 s, so at headless ~3 fps the 8 s craft took ~50 s of wall time (> the poll).
+  // Skip to the job's last moment; the real queue still finishes it (graded crossbow with a uid).
+  await page.evaluate(() => {
+    const q = (window as unknown as { __tf: G }).__tf.state.craftQueue as { progress: number; duration: number }[];
+    if (q[0]) q[0].progress = Math.max(q[0].progress, q[0].duration - 0.2);
+  });
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __tf: G }).__tf.state.inventory.some((r: { id: string; uid?: string }) => r.id === 'crossbow' && !!r.uid)), { timeout: 30_000 })
     .toBe(true);

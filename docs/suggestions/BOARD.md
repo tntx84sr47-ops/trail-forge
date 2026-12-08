@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3273** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2576** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 25
-- next (P0) 1 · open 2411 · claimed 5 · done 123 · rejected 10 · dup 2
+- **3278** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2581** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 26
+- next (P0) 1 · open 2414 · claimed 5 · done 125 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -39,8 +39,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-5951608 | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
-| S-59456e1 | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
-| S-f07b50e | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
+| S-5488549 | P0 | 8 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
+| S-537b18f | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows |
 | S-3f80030 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | a short 'your aim improved' toast at each rank |
 
 ## P1 by lane
@@ -81,14 +81,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b08af00 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic |
 | S-b14dc34 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a one-tap «make bolder» button in the banner itself (needs a hot-file hook) |
 
-### WORLD (5)
+### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-969211c | P1 | 10 | WORLD | open | 2 | 2026-12-08 | S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store _(maybe done: 2a44604)_ |
-| S-5488549 | P1 | 8 | WORLD | open | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-3c89c35 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | show Adam / Jacqueline on the child map too |
-| S-537b18f | P1 | 7 | WORLD | open | 2 | 2026-12-08 | a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows |
 | S-55978ea | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
+| S-b77514b | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD queue is empty: the Jolt hero default and earthworks wait for Viktor's answers |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -122,12 +121,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-07c7e30 | P1 | 9 | ART | open | 5 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 
-### Grok (3)
+### Grok (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-c4d0fad | P1 | 9 | Grok | open | 2 | 2026-12-08 | Grok: the «Chat · tap to open» peek sits on the Woodcutter rank chip at 844x390 (shot lead-family-chip-place-844x390) |
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
+| S-b8bc7a4 | P1 | 7 | Grok | open | 2 | 2026-12-08 | Grok: a small 'desync' dot from __tf.net.desync.stats.wireBad in ?fps=1 |
 
 ## Waiting for the owner (Viktor) — top 40 of 90
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 145 | 974 |
-| WORLD | 5 | 21 | 245 |
-| COMBAT | 3 | 14 | 207 |
-| ITEMS | 16 | 31 | 264 |
+| LEAD | 32 | 145 | 977 |
+| WORLD | 4 | 20 | 246 |
+| COMBAT | 3 | 14 | 208 |
+| ITEMS | 16 | 32 | 263 |
 | ART | 1 | 11 | 109 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |
-| Grok | 3 | 14 | 143 |
+| Grok | 4 | 14 | 142 |

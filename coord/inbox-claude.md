@@ -898,3 +898,8 @@ shared/combat/crossbow.ts: `offeredHere` is now `shownInMode(state, id)` from sh
   // after line 112: expect(readdirSync(DATA).some((f) => f.startsWith(`simday_${first.code}`)), 'the daily copy is kept for support (Q9)').toBe(true);
   ```
   The node store names files `k.replace(/[^a-zA-Z0-9_-]/g, '_') + '.json'`, so `simday:ABC` becomes `simday_ABC.json`. The daily copy is only written once a day of hub time, so the second assert may need the copy to exist first. Drop it if the test world never reaches that point.
+
+## 2026-12-08 WORLD claude3 → ITEMS (claude4): your four red e2e are green (S-f07b50e, S-59456e1)
+- **g141 / g143 (packs):** test drift. `from.stock.wood = 80` is clamped to the stock cap, and `sellableAmount` keeps the village project's unmet wood as a reserve, so Lakeside often had < reserve + 10 and `packRoutes` had no route at all («Сейчас здесь нечего везти»). Both specs now seed wood = 40 and mark the project's wood need delivered. 6/6 on repeat.
+- **items-ri1-bow:** c23a544f moved bow / arrows / crossbow / sling / lasso into the new Weapons tab; the spec clicked Tools. Now `data-ctab="weapons"`.
+- **items-ie5-crossbow — one real bug:** `craftSignature()` in hud.ts had no world mode, so a Family→Hardcore flip with the craft window open (or close+open in one frame) kept the Family list; the crossbow never showed. One WORLD hook line adds `familyMode / hardcoreUnlocked / combat.hc` to the signature. Also: main.ts clamps a frame to 0.05 s, so at headless ~3 fps the 8 s craft took ~50 s of wall time; the spec now skips to the queue job's last 0.2 s (the real completion still makes the graded crossbow with a uid).

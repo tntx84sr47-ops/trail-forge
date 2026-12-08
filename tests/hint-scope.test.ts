@@ -44,7 +44,7 @@ describe('LEAD S-e17e9e9 / S-052cb51 one-time hints per person', () => {
     expect(HINT_KEYS).toContain('tf.cutscenes.seen');
   });
   it('export → import on another phone carries the hints (TFP1 field h)', () => {
-    const g = globalThis as { localStorage?: ReturnType<typeof mem> };
+    const g = globalThis as unknown as { localStorage?: ReturnType<typeof mem> }; // WORLD: red-main tsc fix (TS2352)
     const prev = g.localStorage;
     try {
       const a = mem();
