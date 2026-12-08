@@ -130,6 +130,11 @@ export function squireGive(state: GameState, cmd: GiveCmd, events: GameEvent[]):
     addItem(adult.inventory, id as never, res.qty);
   }
   const c = state.combat!;
+  const boss = squireOf(state, me)?.boss;
+  if (boss && c.sqBoss !== boss) {
+    c.sqHelp = {}; // SQ3: a new fight counts from 0 (the last fight's count stays until then, for its finish card)
+    c.sqBoss = boss;
+  }
   c.sqHelp = c.sqHelp ?? {};
   c.sqHelp[me] = (c.sqHelp[me] ?? 0) + 1;
   events.push({ type: 'toast', key: 'toast.squire_thanks', args: { item: id, qty: res.qty }, pid: cmd.to });

@@ -2699,3 +2699,12 @@ S-8ee6325	S-8ee6325	2026-12-08	LIVEOPS	coord/HANDOFF.md:2474	Workers Analytics E
 S-c9aa539	S-c9aa539	2026-12-08	LIVEOPS	coord/HANDOFF.md:2474	client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome)
 S-b7711da	S-b7711da	2026-12-08	COMBAT	coord/HANDOFF.md:2475	SQ3 next: the chip + finish-card count
 S-ef17771	S-ef17771	2026-12-08	COMBAT	coord/HANDOFF.md:2475	ITEMS could expose one `canReceive(bag, id, qty)` so every transfer (parcels, trade, squire) uses the same check
+S-fa0f9ff	S-fa0f9ff	2026-12-08	COMBAT	coord/HANDOFF.md:2466	a CI check that fails on git conflict markers in coord/ and docs/ (it would have caught both)
+S-b7711da	S-b7711da	2026-12-08	COMBAT	coord/HANDOFF.md:2476	SQ3 next: the chip + finish-card count
+S-ef17771	S-ef17771	2026-12-08	COMBAT	coord/HANDOFF.md:2476	ITEMS could expose one `canReceive(bag, id, qty)` so every transfer (parcels, trade, squire) uses the same check
+S-79f3b46	S-79f3b46	2026-12-08	LIVEOPS	coord/HANDOFF.md:2477	gzip snapshots before the chunked DO put (CompressionStream is in Workers; JSON worlds compress ~5-8×) — 5 copies per room make it worth it
+S-6f44334	S-6f44334	2026-12-08	LIVEOPS	coord/HANDOFF.md:2477	/admin/vitals with per-room sizes for support
+S-8aceefa	S-8aceefa	2026-12-08	LIVEOPS	coord/HANDOFF.md:2477	skip the daily copy when it equals the newest hourly backup byte-for-byte
+S-659b567	S-659b567	2026-12-08	COMBAT	coord/HANDOFF.md:2479	SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD)
+S-99c75e3	S-99c75e3	2026-12-08	COMBAT	coord/HANDOFF.md:2479	the dad's phone could show a small 'squire nearby' icon
+S-d3fa14c	S-d3fa14c	2026-12-08	COMBAT	coord/HANDOFF.md:2479	let the chip offer the next need after a tap without waiting for the server echo
