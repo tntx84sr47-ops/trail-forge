@@ -267,3 +267,4 @@ date	id	status	by	target	note
 2026-12-08	S-37225f5	done	COMBAT		aim arc turns solid warm white when the sling spin is full / perfect or the bow is fully drawn; unit + e2e s-3722-aim-full
 2026-12-08	S-e17e9e9	done	LEAD		client/src/start/hint-scope.ts: one-time hint keys swap per device profile at start (LEAD-2)
 2026-12-08	S-052cb51	done	LEAD		seen hints travel in the TFP1 profile code (field h), so a profile moved to a new phone does not repeat them (LEAD-2)
+2026-12-08	S-537b18f	claimed	claude3	WORLD	W46 claude3 elegant-bell: a few leaves drift down the v2 river ribbon at the current pace so kids see the flow
