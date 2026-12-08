@@ -4,6 +4,7 @@ import {createHorseMesh} from '../actors/fauna.ts';
 import {npcProfile} from '../mobs/npc-profiles.ts';
 import {defaultHeroLook,sanitizeHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
 import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,sculptedHorseMane,sculptedHorseTail,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
+import {FaceMorphArt,GarmentMorphArt} from '../render/gfx/actor-morph-art.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
 import {BAY} from '../render/gfx/horse-anatomy-model.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
@@ -53,16 +54,19 @@ export function mountAnatomyLab():()=>void{
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#3c4542');s.add(new THREE.HemisphereLight('#e7e5de','#75614e',2));const d=new THREE.DirectionalLight('#ffead0',2.3);d.position.set(4,5,6);s.add(d);return s;};
  const left=scene(),right=scene(),camera=new THREE.PerspectiveCamera(35,1,.01,40);
+ let faceMorph:FaceMorphArt|undefined,garmentMorph:GarmentMorphArt|undefined,frame=0,last=0,time=0;
  let pair:ReturnType<typeof humanPair>|ReturnType<typeof horsePair>|undefined,angle=.2,closed=false;
- function release(){if(!pair)return;left.remove(pair.a);right.remove(pair.b);pair.dispose();pair=undefined;}
+ function release(){faceMorph=undefined;garmentMorph=undefined;if(!pair)return;left.remove(pair.a);right.remove(pair.b);pair.dispose();pair=undefined;}
  function rebuild(){
    release();const index=pick.selectedIndex;
    pair=index===2?horsePair():humanPair(index===1);
+   time=0;
+   if(index!==2){const skin=pair.b.getObjectByName('art-face-skin'),eye=pair.b.getObjectByName('art-eyeball'),lid=pair.b.getObjectByName('art-eyelids');if(skin instanceof THREE.Mesh&&eye instanceof THREE.Mesh&&lid instanceof THREE.Mesh)faceMorph=new FaceMorphArt(skin,[eye,lid]);}
    if(index===3){
      // Isolated fitted torso surface on an otherwise identical rig: original
      // torso includes baked belt/neck, hence this is explicitly a study.
      const pivot=pair.b.getObjectByName('gear-vest')?.parent;
-     if(pivot){for(const c of pivot.children)if(c instanceof THREE.Mesh&&!c.name)c.visible=false;const l=defaultHeroLook();pivot.add(sculptedHumanTorso({skin:SKIN_TONES[l.skin]!,hair:l.hairColor,top:l.topColor,bottom:l.bottomColor,build:l.build,female:false,age:'young'}));}
+     if(pivot){for(const c of pivot.children)if(c instanceof THREE.Mesh&&!c.name)c.visible=false;const l=defaultHeroLook();const mesh=sculptedHumanTorso({skin:SKIN_TONES[l.skin]!,hair:l.hairColor,top:l.topColor,bottom:l.bottomColor,build:l.build,female:false,age:'young'});pivot.add(mesh);garmentMorph=new GarmentMorphArt(mesh);}
    }
    left.add(pair.a);right.add(pair.b);angle=index===2?.25:.15;draw();
  }
@@ -80,6 +84,8 @@ export function mountAnatomyLab():()=>void{
  }
  const ro=new ResizeObserver(draw);ro.observe(canvas);pick.onchange=rebuild;turn.onclick=()=>{angle+=Math.PI/6;draw();};
  save.onclick=()=>{draw();const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='anatomy-before-after.png';a.click();};
- function finish(){if(closed)return;closed=true;ro.disconnect();release();releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();root.remove();}
- close.onclick=finish;rebuild();return finish;
+ function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);ro.disconnect();release();releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();root.remove();}
+ close.onclick=finish;rebuild();
+ // Explicit synthetic QA envelope, not live dialogue or a claim of lip sync.
+ const animate=(now:number)=>{if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;time+=dt;const speaking=(time%6)>2&&(time%6)<4;faceMorph?.update({time,seed:.2,gazeX:0,gazeY:0,speech:speaking?Math.max(0,Math.sin(time*18))*.7:0,expression:speaking?'warm':'neutral'});garmentMorph?.update(dt,2,Math.sin(time*3)*3,Math.sin(time*2)*.4,time*7);draw();frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);return finish;
 }
