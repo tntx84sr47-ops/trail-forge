@@ -62,3 +62,23 @@ describe('S-3eb4dd5 the first amber explains itself once', () => {
     delete (globalThis as { localStorage?: unknown }).localStorage;
   });
 });
+
+describe('S-9085f3c calm arc around the reticle', async () => {
+  const { calmProgress } = await import('../client/src/combat/aim-calm.ts');
+  it('fills 0..1 as the calm bar goes down; 0 when not calming, in Hardcore, or calmed', () => {
+    const { st, m, b } = world(true);
+    expect(calmProgress(st, `mob:${m.uid}`)).toBe(0);
+    m.bar = m.barMax * 0.75;
+    expect(calmProgress(st, `mob:${m.uid}`)).toBeCloseTo(0.25, 5);
+    m.bar = m.barMax * 0.1;
+    expect(calmProgress(st, `mob:${m.uid}`)).toBeCloseTo(0.9, 5);
+    m.bar = 0;
+    expect(calmProgress(st, `mob:${m.uid}`)).toBe(0);
+    b.bar = b.barMax / 2;
+    st.aimTargetId = `boss:${b.uid}`;
+    expect(calmProgress(st)).toBeCloseTo(0.5, 5);
+    const h = world(false);
+    h.m.bar = h.m.barMax / 2;
+    expect(calmProgress(h.st, `mob:${h.m.uid}`)).toBe(0);
+  });
+});
