@@ -2869,3 +2869,5 @@ S-043d2e5	S-043d2e5	2026-12-08	WORLD	coord/HANDOFF.md:2522	run e1-market in CI w
 S-a41ee21	S-a41ee21	2026-12-08	COMBAT	coord/HANDOFF.md:2523	a shared e2e helper waitGame(sec) for every spec that waits on game timers (draws, reloads, body shafts)
 S-f2df4bb	S-f2df4bb	2026-12-08	COMBAT	coord/HANDOFF.md:2523	audit other ranged specs for real-time waits
 S-a6f7513	S-a6f7513	2026-12-08	COMBAT	coord/HANDOFF.md:2523	the HUD could show the draw ring on the Fire button for the sling too
+S-5080836	S-5080836	2026-12-08	COMBAT	coord/HANDOFF.md:2524	the board generator could mark items whose fix commit is already on main
+S-b93918d	S-b93918d	2026-12-08	COMBAT	coord/HANDOFF.md:2524	a vitest per-file time budget report to catch the next long file early
