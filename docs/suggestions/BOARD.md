@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3438** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2650** distinct after merging repeats (`map.tsv`)
+- **3441** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2653** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 99
-- next (P0) 1 · open 2457 · claimed 7 · done 147 · rejected 12 · dup 2
+- next (P0) 1 · open 2459 · claimed 7 · done 148 · rejected 12 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,9 +18,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
 | WORLD | 2026-12-08 14:24 | WORLD claim: S-55978ea W23 draw budget red at v2 camp (#722) |
-| COMBAT | 2026-12-08 14:38 | COMBAT S-a94c516: a small star over the dizzy boss per hit (#725) |
+| COMBAT | 2026-12-08 14:50 | COMBAT: claim batch 9 (#726) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 14:38 | LIVEOPS S-d911d1c: second tap on a broken hotbar tool opens Repair; starting tools listed  |
+| LIVEOPS | 2026-12-08 14:42 | LIVEOPS: claim S-a9b3ec7 (broken ranged tool on the Aim button) (#727) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -38,7 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-55978ea | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
+| S-a9b3ec7 | P0 | 7 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
 | S-69068fc | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child |
 | S-1c8c657 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring |
 | S-79ec6c1 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | show the tier as small pips on the boss bar too |
@@ -47,7 +47,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (38)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -87,19 +87,19 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9f3e97b | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: lines read aloud, no text |
 | S-a69ae8b | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the Fire button could fill like a clock during the reload |
 | S-a891a3c | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on |
+| S-aa23f69 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a soft existing click when the reload ends (reuse an existing UI tick, quiet) |
 
 ### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-8d5ca8e | P1 | 8 | WORLD | open | 2 | 2026-12-08 | the world ring over the tree could turn grey with a 🔧 while the tool is broken |
 
-### COMBAT (4)
+### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-7e39a1e | P1 | 8 | COMBAT | open | 5 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-02d72e3 | P1 | 7 | COMBAT | open | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
 | S-1536c54 | P1 | 7 | COMBAT | open | 4 | 2026-12-08 | the same bright rule for the crossbow reload in Hardcore |
-| S-a9b3ec7 | P1 | 7 | COMBAT | open | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
 
 ### ITEMS (14)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -183,9 +183,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 152 | 995 |
-| WORLD | 1 | 15 | 254 |
-| COMBAT | 4 | 13 | 205 |
+| LEAD | 38 | 151 | 997 |
+| WORLD | 1 | 16 | 254 |
+| COMBAT | 3 | 13 | 205 |
 | ITEMS | 14 | 35 | 273 |
 | ART | 1 | 9 | 112 |
 | AUDIO | 0 | 3 | 36 |

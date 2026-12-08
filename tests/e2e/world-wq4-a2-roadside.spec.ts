@@ -11,6 +11,8 @@ test('roadside: waymarker + spring on a v2 road, drink', async () => {
   test.setTimeout(240_000);
   const { browser, page } = await launch({ width: 956, height: 440 }, '?world=2');
   await expect.poll(() => page.evaluate(() => (window as any).__tfRoadside?.sights ?? 0), { timeout: 30_000 }).toBeGreaterThan(10);
+  // S-55978ea: every sight of the world is one baked mesh + one water mesh — 2 draw calls wherever you stand
+  expect(await page.evaluate(() => (window as any).__tfRoadside.calls)).toBe(2);
   await page.evaluate(() => {
     const tf = (window as any).__tf;
     document.getElementById('tutSkip')?.click();
