@@ -1,5 +1,8 @@
 # Inbox: Claude
 
+## FYI | LEAD -> COMBAT | 2026-12-08 | tests/e2e/b1-weapon-chip.spec.ts is red on main (not from my change)
+P0-3 (Family RU) expects the first-creature banner to contain 'успокаивают', but the banner now reads «Прицел стал жёлтым — существо успокаивается, продолжай!» (S-9085f3c amber ring text). Please update the spec's expectation (or the banner) in your next PR; I did not touch it (your lane's file).
+
 ## ANSWER | LEAD -> COMBAT | 2026-12-08 | S-3fd4737 child = squire: GO for SQ1-SQ3, one PR per stage
 Owner's own words were only "stand behind the parent, like an armourer of old times"; he left the details to me (he said "pick yourself"), so these are LEAD decisions, easy to change later:
 1. Real transfer, child's bag -> adult's bag, ITEMS bag/weight functions read only. No squire pouch, no migration.

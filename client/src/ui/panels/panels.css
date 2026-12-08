@@ -2275,7 +2275,7 @@ body:has(#gatherBar:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(sa
    chip, the haul chip sits under the minimap. */
 @media (max-height: 520px) {
   .tf-near-dock {
-    top: calc(max(6px, env(safe-area-inset-top)) + 76px);
+    top: max(calc(max(6px, env(safe-area-inset-top)) + 76px), var(--tf-dock-top, 0px)); /* LEAD S-cf11b80: below the vitals strip, whatever its height (ui/dock-offset.ts) */
     gap: 3px;
     max-width: 150px;
   }
