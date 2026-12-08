@@ -2915,6 +2915,13 @@ S-b89e3a8	S-b89e3a8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	run the desync e2e 
 S-347d6e4	S-347d6e4	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	/tf-test/replay?room returning sim.log for a recorded room (K2 optional)
 S-0207fed	S-0207fed	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	count drift per sub-key (e.g. boats[0].x) once a lane asks
 S-942b332	S-942b332	2026-12-08	LIVEOPS	coord/HANDOFF.md:2543	a nightly run of the desync spec so a wire bug shows within a day
-S-ad1d763	S-ad1d763	2026-12-08	WORLD	coord/HANDOFF.md:2544	a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready)
-S-6105617	S-6105617	2026-12-08	WORLD	coord/HANDOFF.md:2544	adults could opt in via Settings
-S-629cf59	S-629cf59	2026-12-08	WORLD	coord/HANDOFF.md:2544	the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids
+S-b169066	S-b169066	2026-12-08	COMBAT	coord/HANDOFF.md:2544	a faint white ring when a lasso throw would reach someone but nothing is calming yet
+S-6df79c1	S-6df79c1	2026-12-08	COMBAT	coord/HANDOFF.md:2544	the same dot arc for the sling in Family
+S-a68350b	S-a68350b	2026-12-08	COMBAT	coord/HANDOFF.md:2544	arc pulses once when it completes
+S-59456e1	S-59456e1	2026-12-08	WORLD	coord/HANDOFF.md:2545	ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main)
+S-10d3fc3	S-10d3fc3	2026-12-08	WORLD	coord/HANDOFF.md:2545	give items.json a 'harm' flag so a found Hardcore weapon without a recipe also joins the set
+S-6d18a9f	S-6d18a9f	2026-12-08	WORLD	coord/HANDOFF.md:2545	COMBAT can drop isCrossbow from offeredHere callers' comments
+S-4fbab75	S-4fbab75	2026-12-08	WORLD	coord/HANDOFF.md:2545	a Family 'what is hidden here' line in Settings for parents
+S-ad1d763	S-ad1d763	2026-12-08	WORLD	coord/HANDOFF.md:2547	a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready)
+S-6105617	S-6105617	2026-12-08	WORLD	coord/HANDOFF.md:2547	adults could opt in via Settings
+S-629cf59	S-629cf59	2026-12-08	WORLD	coord/HANDOFF.md:2547	the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids
