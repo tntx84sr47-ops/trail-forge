@@ -188,3 +188,4 @@ date	id	status	by	target	note
 2026-12-08	S-84accb6	claimed		COMBAT	claude5 batch 4
 2026-12-08	S-ee7c519	claimed		COMBAT	claude5 batch 4
 2026-12-08	S-279a028	done	claude5-liveops	LEAD	hub tells online adults of a Hardcore room when a child is refused (once/10 min); auto-enter path covered by test
+2026-12-08	S-6df9835	claimed		ITEMS	WORLD claude3 world-v2: one shownInMode() for hotbar, loadout, item card, craft
