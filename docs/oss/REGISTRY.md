@@ -248,3 +248,4 @@
 | 2026-12-08 | WORLD | W23 v1 child map (shaded relief from a heightmap) | d3-contour / Mapbox hillshade idea | ISC / BSD-3 | 26 kB / n/a | READ | hillshade = light dot slope; done in 30 lines over 128² heightAt samples into one ImageData (client/src/ui/panels/map-v1-kid.ts), no dependency |
 | 2026-12-08 | WORLD | draw-call budget census | Spector.js | MIT | dev tool (not shipped) | READ | per-call WebGL capture; our census is lighter and runs in e2e |
 | 2026-12-08 | WORLD | draw-call budget census | stats-gl | MIT | ~10 KB | READ | GPU timing panel; candidate for an on-device calls/FPS overlay |
+| 2026-12-08 | WORLD | instanced boat oars | three.js InstancedMesh (in tree) | MIT | 0 | ADOPT | already in three; elegant-bell's draft |
