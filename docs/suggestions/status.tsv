@@ -283,4 +283,14 @@ date	id	status	by	target	note
 2026-12-08	S-31860ac	claimed	claude5-liveops	LIVEOPS	chat panel at 956x440: phrase + emoji rows above the log (CSS module, no hud markup change)
 2026-12-08	S-6b0a502	done	COMBAT		hint-reset derives its keys from hint-scope HINT_KEYS; guard test on every combat device key
 2026-12-08	S-3c89c35	done	claude3	WORLD	W47: Adam and AI-led Jacqueline on the world map with their names (child + adult, v1 + v2; shared/world/map-companions.ts, drawCompanions in map-v2.ts)
+2026-12-08	S-a98038a	claimed	claude3	WORLD	W48 claude3 elegant-bell: big ferry wait labels at the piers on the child map
+2026-12-08	S-5488549	done	claude3	WORLD	broken horse gear in the Stable: red frame + «Сломано»/Broken tag like the Worn tab (client/src/ui/horse-broken.ts, 3 hook lines in stable-ui.ts)
+2026-12-08	S-969211c	done		WORLD	done by LEAD S-7480564 family goal bar (2a446049)
+2026-12-08	S-020bc54	claimed	claude3	WORLD	WORLD claude3 world-v2: mount-bar 🐎 pulses red while a horse-gear piece is newly broken, until the Stable is opened
+2026-12-08	S-31860ac	done	claude5-liveops	LIVEOPS	chat panel at 956x440: phrase + emoji rows (one sideways row each) above the log, a real tap sends a phrase, emoji no longer cut off
+2026-12-08	S-d911d1c	claimed	claude5-liveops	LIVEOPS	a second tap on the active broken hotbar slot opens the repair overlay with that tool preselected
+2026-12-08	S-0149952	rejected	claude5-liveops	LIVEOPS	already true: tf_room and tf_token live in scopedStorage (tf.p.<profileId>.*, client/src/start/profiles.ts scopedStorage), so a shared phone never carries the adult's room to the child profile; only the automated no-title path shares one key
+2026-12-08	S-ac843dd	rejected	claude5-liveops	LIVEOPS	already covered: the Together panel disables «create Hardcore» for child profiles (hud.ts data-tg=hardcore disabled); a join by code cannot know the mode before the server answers, and that answer now shows the plate (S-5951608)
+2026-12-08	S-3b396b9	done	LEAD		client/src/ui/panels/member-storage.ts: tap a member row in My storage → Family → their bag / coins / village boxes, read-only (LEAD-2); e2e lead-member-storage
+2026-12-08	S-fb5ceb8	done	LEAD		tf.b1.lastTry joins hint-scope HINT_KEYS: per person, and the parent reset clears it (LEAD-2)
 2026-12-08	S-a98038a	done	claude3	WORLD	W48 claude3 elegant-bell: big ferry wait pill («⛴ in N s» / «now!») at the child's own pier on the child map

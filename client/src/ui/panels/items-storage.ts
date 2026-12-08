@@ -12,6 +12,7 @@ import { gi } from '../gicon';
 import { ensureItemsCss } from './items-art.ts';
 import { L, esc, memberName, nameOf, txId } from './text.ts';
 import { familyLedger } from '@shared/family-ledger.ts';
+import { MEMBER_STORAGE_CSS, memberStorageHtml } from './member-storage.ts'; // ==== LEAD ==== S-3b396b9
 
 const CSS = `
 #tf-storage[hidden], #tf-store-chip[hidden] { display: none !important; }
@@ -93,7 +94,7 @@ function familyHtml(g: Game): string {
     `<tr class="${cls}"><td>${who}</td><td>${r.coins}</td><td>${r.boxCoins}</td><td>${r.held}</td><td><b>${r.worth}</b></td><td>${r.bag}${r.gear ? ` +${r.gear}🗡` : ''}</td><td>${r.boxes}</td><td>${r.onSale}</td><td>${n(r.saddlebag)}</td><td>${r.jobs}</td></tr>`;
   const th = (ico: string, ru: string, en: string) => `<th title="${L(ru, en)}">${ico}</th>`;
   const head = `<tr><th>${L('Кто', 'Who')}</th>${th('🪙', 'в руках', 'in hand')}${th('📦🪙', 'монеты в ящиках', 'coins in boxes')}${th('🔒', 'в залоге', 'held')}${th('Σ🪙', 'всего монет', 'total coins')}${th('🎒', 'в сумке', 'bag')}${th('📦', 'ждёт в ящиках', 'waiting in boxes')}${th('🏷', 'на продаже', 'on sale')}${th('🐴', 'переметная сума', 'saddlebag')}${th('⚙️', 'работы', 'jobs')}</tr>`;
-  const rows = f.rows.map((r) => tr(r.me ? 'me' : '', `${r.child ? '🧒' : '🧑'} ${esc(memberName(g.state, r.pid))}${r.online ? '' : ' 💤'}`, r)).join('');
+  const rows = f.rows.map((r) => tr(r.me ? 'me' : '', `${r.child ? '🧒' : '🧑'} ${esc(memberName(g.state, r.pid))}${r.online ? '' : ' 💤'}`, r).replace('<tr ', `<tr data-st="who" data-pid="${esc(r.pid)}" `)).join(''); // ==== LEAD ==== S-3b396b9 a tap opens that member's list
   const tot = f.rows.length > 1 ? tr('tot', L('Семья', 'Family'), f.total) : '';
   return `<div class="tf-site-scroll" data-st-fam="1"><table class="st-fam">${head}${rows}${tot}</table>
     <p class="tf-site-muted">${L('🪙 в руках · 📦🪙 монеты в ящиках деревень · 🔒 в заявках и оплате обозов · Σ🪙 всего · 🎒 сумка (+🗡 снаряжение) · 📦 ждёт в ящиках · 🏷 на продаже · 🐴 переметная сума · ⚙️ работы в мастерских', '🪙 in hand · 📦🪙 coins in village boxes · 🔒 held for buy orders and freight pay · Σ🪙 total · 🎒 bag (+🗡 gear) · 📦 waiting in boxes · 🏷 on sale · 🐴 saddlebag · ⚙️ workshop jobs')}</p></div>`;
@@ -158,6 +159,8 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
   let sig = '';
   let tick = 0;
   let fam = false; // I-D5: family ledger tab
+  let who = ''; // ==== LEAD ==== S-3b396b9 member whose things are shown
+  { const st = document.createElement('style'); st.textContent = MEMBER_STORAGE_CSS; document.head.append(st); } // ==== LEAD ====
 
   const open = () => {
     sheet.hidden = false;
@@ -182,7 +185,8 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
       const r = storageView(g.state, g.state.activeId).villages.find((x) => x.v === el.dataset.v && x.near);
       for (const c of r?.claims ?? []) g.command({ ...c.cmd, txId: txId(g.state.activeId) } as never);
     }
-    if (el.dataset.st === 'fam') fam = !fam;
+    if (el.dataset.st === 'fam') { fam = !fam; who = ''; } // ==== LEAD ==== (who reset)
+    if (el.dataset.st === 'who') who = el.dataset.pid ?? ''; // ==== LEAD ==== S-3b396b9
     if (el.dataset.st === 'horse') {
       const b = storageView(g.state, g.state.activeId).saddlebag;
       if (b?.near) for (const x of b.items) g.command({ type: 'horseBagTake', item: x.item, qty: x.qty } as never);
@@ -199,7 +203,8 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
   function render(g: Game): void {
     const v = storageView(g.state, g.state.activeId);
     const showFam = fam && !g.state.childMode;
-    const next = JSON.stringify([v, L('ru', 'en'), !!g.state.childMode, showFam, showFam ? familyLedger(g.state) : 0]);
+    const whoHtml = showFam && who ? memberStorageHtml(g, who) : ''; // ==== LEAD ==== S-3b396b9
+    const next = JSON.stringify([v, L('ru', 'en'), !!g.state.childMode, showFam, showFam ? familyLedger(g.state) : 0, whoHtml]);
     if (next === sig) return;
     sig = next;
     sheet.classList.toggle('kid', !!g.state.childMode);
@@ -213,7 +218,7 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
         <button type="button" class="tf-site-x" data-items-board="1" aria-label="${L('Производство', 'Production')}">📋</button>
         <button type="button" class="tf-site-x" data-st="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
-      ${showFam ? familyHtml(g) : `<div class="tf-site-scroll">${body}</div>`}
+      ${showFam ? whoHtml || familyHtml(g) /* ==== LEAD ==== S-3b396b9 */ : `<div class="tf-site-scroll">${body}</div>`}
       <p class="tf-site-muted">${L('Забрать можно только в той деревне, где лежит.', 'You can take things only in the village where they are.')}</p>`;
   }
 

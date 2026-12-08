@@ -3337,6 +3337,19 @@ S-e530c3b	S-e530c3b	2026-12-08	COMBAT	coord/HANDOFF.md:2613	list the hints the r
 S-913dac5	S-913dac5	2026-12-08	WORLD	coord/HANDOFF.md:2614	tap a companion badge to walk to them (like the horse button)
 S-28a0696	S-28a0696	2026-12-08	WORLD	coord/HANDOFF.md:2614	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»
 S-435ce5f	S-435ce5f	2026-12-08	WORLD	coord/HANDOFF.md:2614	the same badges on the minimap edge when a companion is out of view
-S-2e9b37e	S-2e9b37e	2026-12-08	WORLD	coord/HANDOFF.md:2616	feed the pill into placeLabel (W34) so it never covers «Flooded Shrine»
-S-3462777	S-3462777	2026-12-08	WORLD	coord/HANDOFF.md:2616	a soft chime when the counter hits «now!» while the map is open (existing ferry bell)
-S-c64f002	S-c64f002	2026-12-08	WORLD	coord/HANDOFF.md:2616	the same pill on the minimap edge
+S-aedfecc	S-aedfecc	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbrep a «🔧 Починить» chip on the broken slot that opens the repair window at the nearest workbench
+S-020bc54	S-020bc54	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbtoast the existing toast.horse_gear_broken could pulse the 🐎 mount-bar button red until the Stable is opened
+S-cceab73	S-cceab73	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbpick mark broken pieces in the Stable's «put on» list too
+S-5806a62	S-5806a62	2026-12-08	LEAD	coord/HANDOFF.md:2618	ITEMS: «🔎 find an item» box above the family table (which member / village has an axe)
+S-679472b	S-679472b	2026-12-08	LEAD	coord/HANDOFF.md:2618	a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор»)
+S-51d8e9f	S-51d8e9f	2026-12-08	LEAD	coord/HANDOFF.md:2618	show the member's worn gear in the same list
+S-e3eaa0f	S-e3eaa0f	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	m-multiplayer can drop its scrollIntoViewIfNeeded workaround now (COMBAT spec)
+S-358b7b3	S-358b7b3	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	the log could auto-scroll to the newest line on open
+S-6526541	S-6526541	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	a 'more' fade on the right edge of the phrase row so kids see it scrolls
+S-6076617	S-6076617	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	the room chat (S1 chat) could reuse the same phrase row
+S-5806a62	S-5806a62	2026-12-08	LEAD	coord/HANDOFF.md:2620	ITEMS: «🔎 find an item» box above the family table (which member / village has an axe)
+S-679472b	S-679472b	2026-12-08	LEAD	coord/HANDOFF.md:2620	a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор»)
+S-51d8e9f	S-51d8e9f	2026-12-08	LEAD	coord/HANDOFF.md:2620	show the member's worn gear in the same list
+S-2e9b37e	S-2e9b37e	2026-12-08	WORLD	coord/HANDOFF.md:2621	feed the pill into placeLabel (W34) so it never covers «Flooded Shrine»
+S-3462777	S-3462777	2026-12-08	WORLD	coord/HANDOFF.md:2621	a soft chime when the counter hits «now!» while the map is open (existing ferry bell)
+S-c64f002	S-c64f002	2026-12-08	WORLD	coord/HANDOFF.md:2621	the same pill on the minimap edge
