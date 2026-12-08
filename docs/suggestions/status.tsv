@@ -173,3 +173,4 @@ date	id	status	by	target	note
 2026-12-08	S-0b39e72	done		ITEMS	WORLD claude3: e1-market green — spec funds destination villages (G141) + stock race fixed; test-only change
 2026-12-08	S-a62305d	done	COMBAT		b1-family-fire green: spec waits in game time for the sling draw/reload (tests/e2e/b1-family-fire.spec.ts)
 2026-12-08	S-b38aec2	done	COMBAT		already fixed in K7 #63 (clearDungeonAsync yields); b1-dungeons 19/19 in 15 s
+2026-12-08	S-fef2336	claimed		ITEMS	WORLD claude3 world-v2: empty Market/Exchange windows per LEAD spec
