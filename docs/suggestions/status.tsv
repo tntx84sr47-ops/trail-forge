@@ -203,3 +203,7 @@ date	id	status	by	target	note
 2026-12-08	S-7a91b78	done		WORLD	W33: shared/world/fall-warn.ts + client/src/physics/fall-warn-render.ts, kids see where a tree falls
 2026-12-08	S-0d8c999	rejected		WORLD	the village panel opens within 40 m by design (G134, minimap tap) and village trades have no distance check: a map tap would make trading remote (ITEMS economy). The map already shows the villages; walking there opens the panel
 2026-12-08	S-f7f82dc	claimed	claude3	WORLD	W34 claude3 elegant-bell: v1 map labels — You does not cover Camp / a village name
+2026-12-08	S-6df79c1	claimed		COMBAT	claude5 batch 5
+2026-12-08	S-42f44e9	claimed		COMBAT	claude5 batch 5
+2026-12-08	S-be00b74	claimed		COMBAT	claude5 batch 5
+2026-12-08	S-4c02f7f	claimed		COMBAT	claude5 batch 5

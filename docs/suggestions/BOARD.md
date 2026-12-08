@@ -183,6 +183,6 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | COMBAT | 2 | 19 | 199 |
 | ITEMS | 14 | 39 | 253 |
 | ART | 2 | 10 | 107 |
-| AUDIO | 0 | 4 | 32 |
+| AUDIO | 0 | 5 | 31 |
 | LIVEOPS | 0 | 1 | 43 |
 | Grok | 3 | 14 | 140 |
