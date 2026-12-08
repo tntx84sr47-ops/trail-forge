@@ -3418,3 +3418,13 @@ S-422c7db	S-422c7db	2026-12-08	WORLD	coord/HANDOFF.md:2628	S-hbcount show «2» 
 S-c1e670e	S-c1e670e	2026-12-08	LEAD	coord/HANDOFF.md:2630	ITEMS/WORLD: update items-b4 / items-b4-transfer to the current bag button
 S-e6ee08f	S-e6ee08f	2026-12-08	LEAD	coord/HANDOFF.md:2630	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin
 S-6cc958a	S-6cc958a	2026-12-08	LEAD	coord/HANDOFF.md:2630	Family: Adam hands the kit if one is in the family store
+S-d1227c7	S-d1227c7	2026-12-08	COMBAT	coord/HANDOFF.md:2626	the gold stars could fly from the hit point to the ring
+S-c194c36	S-c194c36	2026-12-08	COMBAT	coord/HANDOFF.md:2626	the same per-hit stars for big mobs when dizzy
+S-008d022	S-008d022	2026-12-08	COMBAT	coord/HANDOFF.md:2626	a soft existing tick per star (reuse an existing UI sound, quiet)
+S-bdb5588	S-bdb5588	2026-12-08	COMBAT	coord/HANDOFF.md:2626	at 10 stars a little burst and «Отлично!» line
+S-0a691d2	S-0a691d2	2026-12-08	COMBAT	coord/HANDOFF.md:2626	the squire could cheer when the ring fills
+S-d1227c7	S-d1227c7	2026-12-08	COMBAT	coord/HANDOFF.md:2631	the gold stars could fly from the hit point to the ring
+S-c194c36	S-c194c36	2026-12-08	COMBAT	coord/HANDOFF.md:2631	the same per-hit stars for big mobs when dizzy
+S-008d022	S-008d022	2026-12-08	COMBAT	coord/HANDOFF.md:2631	a soft existing tick per star (reuse an existing UI sound, quiet)
+S-bdb5588	S-bdb5588	2026-12-08	COMBAT	coord/HANDOFF.md:2631	at 10 stars a little burst and «Отлично!» line
+S-0a691d2	S-0a691d2	2026-12-08	COMBAT	coord/HANDOFF.md:2631	the squire could cheer when the ring fills

@@ -17,6 +17,7 @@ import { boldZonesStats } from './bold-zones-tip'; // S-be00b74
 import { heavyStepStats } from './heavy-steps'; // S-5260b51
 import { aimFullStats } from './aim-full'; // S-37225f5
 import { aimRankStats } from './aim-rank'; // S-3f80030
+import { dizzyStarStats } from './dizzy-stars'; // S-a94c516
 import { fireRingStats } from './fire-ring';
 import { weaponChipStats } from './weapon-chip';
 import { bannerStats } from './dungeon-banner';
@@ -52,5 +53,5 @@ function dungeonGeometry(id: string, state: GameState) {
 
 export function registerCombatLayer(o: THREE.Object3D): void {
   combatLayers.push(o);
-  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats, amberHint: amberHintStats, frameDt: frameDtStats, squire: squireStats, squireChip: squireChipStats, dusk: duskTipStats, dizzy: dizzyStats, bossDizzy: bossDizzyStats, piles: pileOwnerStats, mobFinish: mobFinishStats, boldZones: boldZonesStats, heavySteps: heavyStepStats, aimFull: aimFullStats, aimRank: aimRankStats };
+  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats, amberHint: amberHintStats, frameDt: frameDtStats, squire: squireStats, squireChip: squireChipStats, dusk: duskTipStats, dizzy: dizzyStats, bossDizzy: bossDizzyStats, piles: pileOwnerStats, mobFinish: mobFinishStats, boldZones: boldZonesStats, heavySteps: heavyStepStats, aimFull: aimFullStats, aimRank: aimRankStats, dizzyStars: dizzyStarStats };
 }

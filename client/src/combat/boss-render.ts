@@ -333,7 +333,7 @@ export class BossRender {
       v.setState(CLIP[b.mode] ?? 'idle');
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);
       v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
-      (this.dizzyStars ??= new DizzyStars(this.root)).update(b.uid, v.group, dz, Math.max(1, size * 1.6), bdef?.height ?? 3); // S-581f045
+      (this.dizzyStars ??= new DizzyStars(this.root)).update(b.uid, v.group, dz, Math.max(1, size * 1.6), bdef?.height ?? 3, this.dizzyHits.spell(b.uid)); // S-581f045; S-a94c516 a small star per dizzy hit
     }
     this.dizzyStars?.keep(alive);
     this.dizzy.sweep(alive);
