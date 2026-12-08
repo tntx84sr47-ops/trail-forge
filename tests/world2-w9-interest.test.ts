@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { animalLod } from '../shared/world/animal-lod.ts';
 import { SpatialGrid } from '../shared/spatial.ts';
 import { interestView, WORLD_INTEREST, type InterestPolicy } from '../shared/world/interest.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
@@ -182,6 +183,10 @@ describe('W9 a 3-player v2 room: fewer bytes, drawn entities exact, no dupes', (
   }
 
   it('players together and spread out: ≥ 35 % fewer bytes than the 50 m AOI, every drawn animal/villager exact, lists identical', async () => {
+    // W30: the interest policy is compared with the animal LOD off (far animals that rest send no deltas under either
+    // policy, which shrinks the AOI baseline); the next test checks the LOD itself only lowers the bytes
+    animalLod.on = false;
+    try {
     for (const spread of [false, true]) {
       const aoi = await run('aoi', spread, 30);
       const w9 = await run('w9', spread, 30);
@@ -191,5 +196,19 @@ describe('W9 a 3-player v2 room: fewer bytes, drawn entities exact, no dupes', (
       expect(w9.stale).toBe(0);
       expect(w9.dupes).toBe(0);
     }
+    } finally {
+      animalLod.on = true;
+    }
   }, 180_000);
+
+  it('W30: the animal LOD only lowers the W9 bytes, drawn animals stay exact', async () => {
+    animalLod.on = false;
+    const off = await run('w9', true, 20);
+    animalLod.on = true;
+    const on = await run('w9', true, 20);
+    console.log(`W30 animal LOD: W9 ${Math.round(off.bps)} → ${Math.round(on.bps)} B/s`);
+    expect(on.bps).toBeLessThan(off.bps);
+    expect(on.stale).toBe(0);
+    expect(on.dupes).toBe(0);
+  }, 120_000);
 });
