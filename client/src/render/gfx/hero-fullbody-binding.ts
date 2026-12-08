@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {anatomicalMesh} from './anatomy-mesh.ts';
-import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroNeck,heroHand,type HeroLimb} from './hero-fullbody-model.ts';
+import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroNeck,heroHand,heroBoot,heroBootSole,type HeroLimb} from './hero-fullbody-model.ts';
 import type {HumanSculpt} from './human-anatomy-model.ts';
 import {GarmentMorphArt} from './actor-morph-art.ts';
 /** Existing animation pivots are authoritative. Internal bones copy the
@@ -25,9 +25,9 @@ export class HeroWeightedLimb {
  dispose(){this.mesh.skeleton.dispose();this.mesh.geometry.dispose();this.mesh.material.dispose();this.mesh.removeFromParent();}
 }
 interface LimbAnchors{upper:THREE.Object3D;lower:THREE.Object3D;oldUpper:readonly THREE.Object3D[];oldLower:readonly THREE.Object3D[]}
-export interface HeroBodyAnchors{torso:THREE.Object3D;oldTorso:readonly THREE.Object3D[];arms:readonly LimbAnchors[];legs:readonly LimbAnchors[]}
+export interface HeroBodyAnchors{torso:THREE.Object3D;oldTorso:readonly THREE.Object3D[];arms:readonly LimbAnchors[];legs:readonly LimbAnchors[];feet?:readonly {pivot:THREE.Object3D;old:readonly THREE.Object3D[]}[];shoeColor?:string}
 /** Only the adult full-length clothing pilot. Explicit old mesh refs, never
- * touches gear sockets. Retain foot, tool and head geometry in owner rig. */
+ * touches gear sockets. Retain foot pivots, tool and head geometry in owner rig. */
 export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|'mid'='near'){
  const hidden=new Map<THREE.Object3D,boolean>(),parts:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],limbs:HeroWeightedLimb[]=[];
  const hide=(parent:THREE.Object3D,old:readonly THREE.Object3D[])=>{for(const m of old)if(m.parent===parent){hidden.set(m,m.visible);m.visible=false;}};
@@ -46,6 +46,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
      if(kind==='arm')add(l.lower,anatomicalMesh(heroHand(o),.66,'skin',detail));
    }
  }
+ for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
  return {update(dt:number,speed:number,acceleration:number,turn:number,phase:number){for(const l of limbs)l.sync();hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
