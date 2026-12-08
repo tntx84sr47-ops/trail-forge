@@ -3337,3 +3337,6 @@ S-e530c3b	S-e530c3b	2026-12-08	COMBAT	coord/HANDOFF.md:2613	list the hints the r
 S-913dac5	S-913dac5	2026-12-08	WORLD	coord/HANDOFF.md:2614	tap a companion badge to walk to them (like the horse button)
 S-28a0696	S-28a0696	2026-12-08	WORLD	coord/HANDOFF.md:2614	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»
 S-435ce5f	S-435ce5f	2026-12-08	WORLD	coord/HANDOFF.md:2614	the same badges on the minimap edge when a companion is out of view
+S-aedfecc	S-aedfecc	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbrep a «🔧 Починить» chip on the broken slot that opens the repair window at the nearest workbench
+S-020bc54	S-020bc54	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbtoast the existing toast.horse_gear_broken could pulse the 🐎 mount-bar button red until the Stable is opened
+S-cceab73	S-cceab73	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbpick mark broken pieces in the Stable's «put on» list too
