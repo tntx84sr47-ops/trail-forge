@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2889** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2430** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 23
-- next (P0) 6 · open 2313 · claimed 3 · done 76 · rejected 7 · dup 1
+- **2896** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2434** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 24
+- next (P0) 6 · open 2317 · claimed 2 · done 77 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -43,12 +43,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-fef2336 | P0 | 12 | ITEMS | claimed | 1 | 2026-12-07 | 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control |
 | S-279a028 | P0 | 9 | LEAD | claimed (claude5-liveops) | 1 | 2026-12-07 | Hardcore rooms are adults-only so the badge is moot there; if a child ever joins a Hardcore room by a bug, show a red warning plate and tell the host |
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
@@ -88,14 +87,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
 | S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
 | S-12097b3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
-| S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-0d8c999 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | the adult v1 map could list villages as tap targets for the village panel |
 | S-5488549 | P1 | 7 | WORLD | open | 1 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
-| S-0d8c999 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | the adult v1 map could list villages as tap targets for the village panel |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -103,7 +101,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e39a1e | P1 | 7 | COMBAT | open | 4 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
 
-### ITEMS (12)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
@@ -117,6 +115,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-da47df0 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | tap a hint to set a map waypoint to that workshop |
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-b4f15e6 | P1 | 7 | ITEMS | open | 1 | 2026-12-08 | ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back |
+| S-f07b50e | P1 | 7 | ITEMS | open | 1 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
 | S-acce25c | P1 | 7 | ITEMS | open | 1 | 2026-12-07 | ITEMS: e1-market still red on the pack buy (same funded-destination cause as g24/g28, fix = `stock.coins` on the other villages) |
 
 ### ART (2)
@@ -151,6 +150,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-f7c2d26 | ASK | 8 | COMBAT | open | 1 | 2026-12-05 | Viktor: COMBAT queue K1–K10 + audits done — next priorities? (Note: Grok G13 already added the Team Guard button for the K9 order; main-red after G47 was fixed in cb18bc3 |
 | S-2383702 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | equipment/equipQ are world-shared, not in SLICE_KEYS (pre-existing MP bug, hot-file owner should move them per player) |
 | S-5bca1b1 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | Viktor: on old rooms the shared worn set goes to whoever was on top at save — OK, or should it go to the host? (decision needed, nothing is lost either way) |
+| S-ac75978 | ASK | 7 | WORLD | open | 2 | 2026-12-08 | guests / non-hosts in v1 still get the collapse toggle, not the map — owner call |
 | S-11b121a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | owner: is 300 xp for rank 5 the right pace for the family (≈ 300 logs or 300 crafted tools) |
 | S-1d7053f | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: anything in RU that reads odd to the 9-year-old — tell us the screen |
 | S-31d144a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: if 1.1 feels too small for the toddler, the other fix is moving orb positions 8 px apart in style.css (Grok note) |
@@ -160,7 +160,6 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
 | S-446a1c1 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | on-device overlay: calls per owner in the QA panel (same split, no headless guess) |
-| S-ac75978 | ASK | 6 | WORLD | open | 1 | 2026-12-08 | guests / non-hosts in v1 still get the collapse toggle, not the map — owner call |
 | S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 | S-524d126 | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner) |
 | S-6012413 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor or LEAD: set the Worker secret QA_READ_TOKEN once so agents can `qa:pull --list --all` without asking for codes |
@@ -180,11 +179,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 127 | 928 |
-| WORLD | 3 | 24 | 231 |
+| LEAD | 37 | 127 | 930 |
+| WORLD | 3 | 25 | 232 |
 | COMBAT | 2 | 22 | 192 |
-| ITEMS | 12 | 38 | 252 |
+| ITEMS | 13 | 38 | 252 |
 | ART | 2 | 10 | 107 |
-| AUDIO | 0 | 5 | 31 |
+| AUDIO | 0 | 4 | 32 |
 | LIVEOPS | 0 | 1 | 41 |
 | Grok | 3 | 13 | 140 |

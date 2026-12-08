@@ -179,4 +179,6 @@ date	id	status	by	target	note
 2026-12-08	S-4baf90e	claimed		WORLD	W30 elegant-bell: v2 animals > 250 m from every player skip the wander step
 2026-12-08	S-279a028	claimed	claude5-liveops	LEAD	hub tells online adults when a child is refused at a Hardcore room; auto-enter path test
 2026-12-08	S-4baf90e	done		WORLD	W30: shared/world/animal-lod.ts, v2 host tick 2.4 -> 1.1 ms
+2026-12-08	S-e5464e6	claimed	claude3	WORLD	W31 claude3 elegant-bell: adult v1 map from the kid base (map-v1-kid.ts + map-v2.ts)
+2026-12-08	S-fef2336	done		ITEMS	WORLD claude3: empty Market/Exchange = icon + one line + one action (map pin in v1+v2), no useless tabs, short card
 2026-12-08	S-e5464e6	done		WORLD	W31: the adult host v1 map (kid base) + big world v2 button
