@@ -114,6 +114,7 @@ import {
 import { addPhoto, listPhotos, PHOTO_FRAMES, PHOTO_STICKERS } from '../save/photo-album';
 import { crossbowLive, offeredHere } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only); K15 lists
 import { markCalming } from '../combat/aim-calm'; // ==== COMBAT ==== S-833d825 amber reticle over a calming creature
+import { resetCombatHints } from '../combat/hint-reset'; // ==== COMBAT ==== S-bec0ae1 parent reset of one-time hints
 
 declare const __TF_BUILD_SHA__: string;
 declare const __TF_VERSION__: string;
@@ -3095,6 +3096,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <button data-p="goal">Helper: goal</button>
           <button data-p="gift">Helper: gift</button>
           <button data-p="ack">Ack break</button>
+          <button data-p="hints">${t('parent.reset_hints')}</button><!-- ==== COMBAT ==== S-bec0ae1 show the one-time fight hints again -->
         </div>
         <div class="a11y-block">
           <label><input type="checkbox" id="a-contrast" ${game.state.a11y.contrast ? 'checked' : ''}/> contrast</label>
@@ -3145,6 +3147,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         game.command({ type: 'helperSend', kind: 'gift', payload: 'fiber' });
       });
       panelEl.querySelector('[data-p="ack"]')!.addEventListener('click', () => game.command({ type: 'ackBreak' }));
+      panelEl.querySelector('[data-p="hints"]')?.addEventListener('click', () => pushToast(t('parent.hints_reset').replace('{n}', String(resetCombatHints())))); // ==== COMBAT ==== S-bec0ae1
       panelEl.querySelector('#a-contrast')!.addEventListener('change', (e) => {
         game.command({ type: 'setA11y', key: 'contrast', value: (e.target as HTMLInputElement).checked });
       });

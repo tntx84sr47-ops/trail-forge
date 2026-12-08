@@ -2014,5 +2014,7 @@
   "toast.squire_full": "The grown-up's bag is full",
   "toast.squire_full.kid": "Their bag is full",
   "toast.squire_heavy": "That would be too heavy for the grown-up",
-  "toast.squire_heavy.kid": "Too heavy for them"
+  "toast.squire_heavy.kid": "Too heavy for them",
+  "parent.reset_hints": "Show fight hints again",
+  "parent.hints_reset": "Fight hints will show again ({n} reset)"
 }
