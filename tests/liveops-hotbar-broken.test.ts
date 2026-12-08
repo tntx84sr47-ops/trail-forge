@@ -18,3 +18,20 @@ describe('LIVEOPS S-700cfb2: broken tool on the hotbar', () => {
     expect(css).toContain('pointer-events: none');
   });
 });
+
+import { activeToolBroken, IN_HAND_BUTTONS } from '../client/src/ui/hotbar-broken.ts';
+describe('LIVEOPS S-a9b3ec7: broken tool in hand marks Aim / Fire', () => {
+  const st = { hotbar: ['sling', 'bow', 'axe'], inventory: [{ id: 'sling', dur: 0 }, { id: 'bow', dur: 7 }], toolDurability: { axe: 100 } };
+  it('only when the ACTIVE slot holds the broken tool', () => {
+    expect(activeToolBroken({ ...st, hotbarIndex: 0 })).toBe(true);
+    expect(activeToolBroken({ ...st, hotbarIndex: 1 })).toBe(false);
+    expect(activeToolBroken({ ...st, hotbarIndex: 2 })).toBe(false);
+    expect(activeToolBroken(st)).toBe(false);
+  });
+  it('the orbs get the same frame and word as the hotbar slot', () => {
+    const css = hotbarBrokenCss('--tf-broken-word');
+    expect(css).toContain('.orb[data-broken]::after');
+    expect(css).toContain('.orb[data-broken] {');
+    expect(IN_HAND_BUTTONS).toBe('[data-btn="aim"], [data-btn="fire"], [data-btn="fire2"]');
+  });
+});
