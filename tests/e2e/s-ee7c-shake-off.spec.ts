@@ -1,5 +1,5 @@
 /* S-ee7c519 — Hardcore (adults), real client 956x440: arrows stuck in a boss all fall off at once when it enters a new
-   phase (flung outward, nose-down, the existing quiet thud) — long before the usual BODY_SEC (5 s) drop.
+   phase (flung outward, nose-down, the existing quiet thud) — long before the usual BODY_SEC (5 s) drop. S-6d679bd: the boss body shrugs as it does (shots.shrugs).
    No shot: at this distance the shafts are a few pixels; the check is on __tfB1.shots (body / shaken / fell / thuds). */
 import { test, expect } from '@playwright/test';
 import { launch } from './helpers/touch';
@@ -51,5 +51,6 @@ test('S-ee7c519: a new boss phase shakes the arrows off', async () => {
   expect(s1.shaken).toBeGreaterThanOrEqual(s0.body);
   expect(s1.sim - s0.sim, 'fell at the phase change, not after BODY_SEC').toBeLessThan(3);
   expect(s1.thuds).toBeGreaterThanOrEqual(1);
+  expect(s1.shrugs, 'S-6d679bd: the boss shrugged as it shook them off').toBeGreaterThanOrEqual(1);
   await browser.close();
 });
