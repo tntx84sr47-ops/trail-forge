@@ -10,10 +10,13 @@ describe('QA-INBOX-2 report gate', () => {
     expect(reportGate({ profile: 'adult', pinHash: '' }, 'guest')).toBe('none');
     expect(reportGate({ profile: 'child', pinHash: '' })).toBe('hold');
     expect(reportGate({ profile: 'child', pinHash: hashPin('2468') })).toBe('pin');
-    // the stricter of the two wins: a toddler device profile in a game left on 'adult'
+    // the device profile (age at registration) decides when there is one
     expect(reportGate({ profile: 'adult', pinHash: '' }, 'toddler')).toBe('hold');
     expect(reportGate({ profile: 'adult', pinHash: hashPin('1357') }, 'child')).toBe('pin');
     expect(reportGate(undefined, 'adult')).toBe('none');
+    // the owner: adult device profile in a solo world that started with parental.profile 'child' — no gate
+    expect(reportGate({ profile: 'child', pinHash: '' }, 'adult')).toBe('none');
+    expect(reportGate({ profile: 'child', pinHash: '' }, 'guest')).toBe('none');
   });
   it('the PIN must match a set PIN (no "any 4 digits" fallback); a hold needs the full 1.5 s', () => {
     const h = hashPin('2468');

@@ -30,14 +30,23 @@ test.beforeAll(async () => {
 test.afterAll(() => srv?.kill());
 
 const count = async () => ((await (await fetch(`${BASE}/qa/health`)).json()) as { count: number }).count;
+/** The language the owner sees: tap the EN/RU chip (real touch) until the game says `lang` (an import of the i18n
+ *  module from the test page can be a second module instance in Vite dev, so setLocale there did not reach the game). */
+const setLang = async (page: Page, cdp: Parameters<typeof tapExactly>[1], lang: 'ru' | 'en') => {
+  for (let i = 0; i < 2; i++) {
+    const now = ((await page.textContent('[data-act="lang"]')) ?? '').trim().toLowerCase();
+    if (now === lang) return;
+    await tapExactly(page, cdp, '[data-act="lang"]');
+    await page.waitForTimeout(300);
+  }
+  expect(((await page.textContent('[data-act="lang"]')) ?? '').trim().toLowerCase()).toBe(lang);
+};
 const ready = async (page: Page, lang: 'ru' | 'en', profile: 'child' | 'adult', pin = '') => {
   await page.evaluate(
     async ({ l, p, pin }) => {
       document.getElementById('tutSkip')?.click();
       const tf = (window as unknown as { __tf: { state: { parental: { profile: string; pinHash: string } }; command: (c: unknown) => void } }).__tf;
       tf.command({ type: 'openPanel', panel: null });
-      const i18n = await import(/* @vite-ignore */ '/src/i18n/index.ts' as string);
-      i18n.setLocale(l);
       tf.state.parental.profile = p;
       tf.state.parental.pinHash = pin;
       localStorage.removeItem('tf-qa-mine');
@@ -59,6 +68,7 @@ test('child, no PIN: a quick tap sends nothing, a grown-up hold sends (RU) @956x
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, Q);
   try {
     await ready(page, 'ru', 'child');
+    await setLang(page, cdp, 'ru');
     const before = await count();
     await openAndSend(page, cdp, 'мой телефон 89123456789');
     await page.waitForSelector('[data-gate="hold"]');
@@ -90,6 +100,7 @@ test('child with a parent PIN: wrong PIN refused, right PIN sends; Cancel sends 
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, Q);
   try {
     await ready(page, 'en', 'child');
+    await setLang(page, cdp, 'en');
     await page.evaluate(async () => {
       const tf = (window as unknown as { __tf: { state: { parental: { pinHash: string } } } }).__tf;
       // hashPin of '2468' (shared/parental.ts FNV-1a), computed here so the test does not depend on module URLs
@@ -124,11 +135,13 @@ test('child with a parent PIN: wrong PIN refused, right PIN sends; Cancel sends 
   }
 });
 
-test('adult: one tap sends, no grown-up step; Pause > Report opens the QA window @956x440', async () => {
+test('the owner (adult device profile, solo world left on parental child): one tap sends; Pause > Report opens the QA window @956x440', async () => {
   test.setTimeout(150_000);
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, Q);
   try {
-    await ready(page, 'en', 'adult');
+    await ready(page, 'en', 'child'); // a solo world starts with parental.profile 'child'
+    await setLang(page, cdp, 'en');
+    await page.evaluate(() => localStorage.setItem('tf.profiles.v1', JSON.stringify({ v: 1, list: [{ id: 'dad1', name: 'Dad', kind: 'adult', app: '', controls: 'adventurer', lang: 'en', age: 40 }], active: 'dad1' })));
     await page.evaluate(() => (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'openPanel', panel: 'report' }));
     await page.waitForSelector('[data-r="studio"]', { state: 'visible' });
     await page.waitForTimeout(500);
