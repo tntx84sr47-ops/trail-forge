@@ -33,11 +33,17 @@ export function dizzyPose(t: number, amp = 1): WobblePose {
 
 /** For tests / e2e (`__tfB1.dizzy`): creatures dizzy now, and how many became dizzy. */
 export const dizzyStats = { active: 0, started: 0 };
+/** S-581f045: the same for bosses (BossRender's own clock). */
+export const bossDizzyStats = { active: 0, started: 0 };
 
 /** Per-creature stagger clocks (seconds in 'stagger'; dropped when it leaves the mode). */
 export class DizzyClock {
   private readonly t = new Map<string, number>();
-  readonly stats = dizzyStats;
+  readonly stats: { active: number; started: number };
+
+  constructor(stats = dizzyStats) {
+    this.stats = stats;
+  }
 
   /** Seconds this creature has been dizzy, or -1 when it is not (not staggered, or not a gentle world). */
   tick(uid: string, staggered: boolean, dt: number): number {
