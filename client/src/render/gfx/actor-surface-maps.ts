@@ -26,13 +26,14 @@ export function microSample(kind:ActorSurfaceKind,u:number,v:number){
    rough=.56+.14*mid-.045*pore;
  }else if(kind==='hair'||kind==='coat'){
    // Elongated directional fibre pattern, breaks up in broad locks.
-   const strand=Math.sin(tau*(u*(kind==='hair'?44:56)+.16*Math.sin(tau*v*2)+.07*Math.sin(tau*v*5)));
-   h=.36*strand+.15*(fine-.5);tone=.89+.09*low+.045*strand+.035*mid;
+   const phase=u*(kind==='hair'?44:56)+.16*Math.sin(tau*v*2)+.07*Math.sin(tau*v*5)+1.25*low+.38*mid;
+   const strand=Math.sin(tau*phase)*(.38+.62*noise(u,v,16));
+   h=.20*strand+.23*(fine-.5);tone=.93+.05*low+.021*strand+.025*mid;
    rough=(kind==='hair'?.55:.68)+.13*mid-.045*strand;
  }else if(kind==='linen'){
    const warp=Math.sin(tau*u*42),weft=Math.sin(tau*v*42);
-   h=.24*(warp+weft)+.12*warp*weft;
-   tone=.91+.045*low+.025*(warp+weft);rough=.79+.10*mid;
+   h=.15*(warp+weft)+.075*warp*weft+.09*(fine-.5);
+   tone=.94+.035*low+.014*(warp+weft);rough=.79+.10*mid;
  }else{
    const ridge=Math.sin(tau*(u*16+.08*Math.sin(tau*v*3)));
    h=.30*ridge+.13*(fine-.5);tone=.91+.07*low+.025*ridge;rough=.60+.17*mid;
