@@ -1,0 +1,78 @@
+import * as THREE from 'three';
+import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
+import {createHorseMesh} from '../actors/fauna.ts';
+import {npcProfile} from '../mobs/npc-profiles.ts';
+import {defaultHeroLook,sanitizeHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
+import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
+import {BAY} from '../render/gfx/horse-anatomy-model.ts';
+import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
+/** QA-only recognition of exact legacy procedural meshes.
+ * Production must use explicit factory anchors in anatomy-binding.ts. */
+function humanPair(npc:boolean){
+ const p=npc?npcProfile('resident_horsekeeper'):undefined;
+ const look=sanitizeHeroLook(p?.look??{...defaultHeroLook(),top:'long'});
+ const before=createHeroAdult(look),after=createHeroAdult(look);
+ const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:look.gender==='female',age:npc?'mature':'young'};
+ const head=after.root.getObjectByName('gear-hat')?.parent;
+ // Head-only replacement in this lab. Existing hair/gear and pose retained.
+ // Torso/limbs are separately supplied by the pre-bake production hook.
+ if(head){
+   for(const child of head.children)if(child instanceof THREE.Mesh&&!child.name)child.visible=false;
+   head.add(sculptedFaceGroup(o));
+ }
+ return {a:before.root,b:after.root,dispose:()=>{disposeRig(before);disposeRig(after);}};
+}
+function horsePair(){
+ const a=createHorseMesh(),b=createHorseMesh();
+ const head=b.userData.motionHead as THREE.Group,legs=b.userData.motionLegs as THREE.Group[];
+ // Exact old body parts from original factory, identified by the old coat palette
+ // and root membership. Never use colour/position inference in production.
+ for(const m of b.children)if(m instanceof THREE.Mesh&&!Array.isArray(m.material)&&m.material instanceof THREE.MeshStandardMaterial&&[0x8a5533,0x6a3e24].includes(m.material.color.getHex()))m.visible=false;
+ b.add(sculptedHorseBody(BAY));
+ for(const m of head.children)if(m instanceof THREE.Mesh&&!Array.isArray(m.material)&&m.material instanceof THREE.MeshStandardMaterial&&[0x8a5533,0x6a3e24].includes(m.material.color.getHex())&&m.position.y<.16)m.visible=false;
+ head.add(sculptedHorseHead(BAY));
+ for(let i=0;i<legs.length;i++){const leg=legs[i]!;for(const c of leg.children)c.visible=false;leg.add(sculptedHorseLeg(i>=2,BAY));}
+ return {a,b,dispose:()=>{disposeAnatomy(a);disposeAnatomy(b);}};
+}
+export function mountAnatomyLab():()=>void{
+ const root=document.createElement('section');root.style.cssText='position:fixed;inset:0;z-index:10000;background:#242b2a;color:white;display:flex;flex-direction:column;font:13px system-ui';
+ const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap';
+ const pick=document.createElement('select');for(const n of ['Hero face','NPC face','Horse anatomy','Hero torso study']){const o=document.createElement('option');o.textContent=n;pick.append(o);}
+ const button=(s:string)=>{const b=document.createElement('button');b.textContent=s;return b;};const turn=button('Turn'),save=button('PNG'),close=button('Close');
+ bar.append(pick,turn,save,close);
+ const label=document.createElement('div');label.style.cssText='display:flex;justify-content:space-around;padding:4px';label.textContent='Original rig                          Anatomy candidate';
+ const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';
+ const info=document.createElement('div');info.style.cssText='padding:5px';root.append(bar,label,canvas,info);document.body.append(root);
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
+ const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#3c4542');s.add(new THREE.HemisphereLight('#e7e5de','#75614e',2));const d=new THREE.DirectionalLight('#ffead0',2.3);d.position.set(4,5,6);s.add(d);return s;};
+ const left=scene(),right=scene(),camera=new THREE.PerspectiveCamera(35,1,.01,40);
+ let pair:ReturnType<typeof humanPair>|ReturnType<typeof horsePair>|undefined,angle=.2,closed=false;
+ function release(){if(!pair)return;left.remove(pair.a);right.remove(pair.b);pair.dispose();pair=undefined;}
+ function rebuild(){
+   release();const index=pick.selectedIndex;
+   pair=index===2?horsePair():humanPair(index===1);
+   if(index===3){
+     // Isolated fitted torso surface on an otherwise identical rig: original
+     // torso includes baked belt/neck, hence this is explicitly a study.
+     const pivot=pair.b.getObjectByName('gear-vest')?.parent;
+     if(pivot){for(const c of pivot.children)if(c instanceof THREE.Mesh&&!c.name)c.visible=false;const l=defaultHeroLook();pivot.add(sculptedHumanTorso({skin:SKIN_TONES[l.skin]!,hair:l.hairColor,top:l.topColor,bottom:l.bottomColor,build:l.build,female:false,age:'young'}));}
+   }
+   left.add(pair.a);right.add(pair.b);angle=index===2?1.25:.15;draw();
+ }
+ function draw(){if(closed||!pair)return;
+   const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);
+   renderer.setSize(w,h,false);camera.aspect=half/h;
+   const horse=pick.selectedIndex===2,torso=pick.selectedIndex===3;
+   const radius=horse?Math.max(5.6,5.6/Math.max(.7,camera.aspect)):torso?2.3:1.2;
+   const y=horse?1.2:torso?1.12:1.76;
+   camera.position.set(Math.sin(angle)*radius,y+(horse?.8:.02),Math.cos(angle)*radius);camera.lookAt(horse?.15:0,y,0);camera.updateProjectionMatrix();
+   renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);
+   const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
+   renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);renderer.render(right,camera);renderer.setScissorTest(false);
+   info.textContent='Isolated QA only | Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris';
+ }
+ const ro=new ResizeObserver(draw);ro.observe(canvas);pick.onchange=rebuild;turn.onclick=()=>{angle+=Math.PI/6;draw();};
+ save.onclick=()=>{draw();const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='anatomy-before-after.png';a.click();};
+ function finish(){if(closed)return;closed=true;ro.disconnect();release();renderer.dispose();renderer.forceContextLoss();root.remove();}
+ close.onclick=finish;rebuild();return finish;
+}
