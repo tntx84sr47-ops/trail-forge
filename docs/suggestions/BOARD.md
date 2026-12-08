@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3560** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2728** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 43
-- next (P0) 1 · open 2514 · claimed 3 · done 171 · rejected 13 · dup 2
+- **3613** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2739** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 2
+- next (P0) 1 · open 2524 · claimed 3 · done 172 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,13 +16,13 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
+| LEAD | 2026-12-08 17:14 | LEAD G-5/G-5b/G-9a docs: ECONOMY tiers + shopkeeper sections, Guild stage table, OSS note, |
 | WORLD | 2026-12-08 17:08 | WORLD W56: one deep swim pool in a v2 river, far from every road (S-5fcf810) (#774) |
 | COMBAT | 2026-12-08 17:12 | COMBAT S-ed05fea: a legend for the white line in the first fight (#776) |
-| ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
+| ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
+| ChatGPT/art | none in last 400 |  |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -50,7 +50,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8dbca3c | P1 | 12 | LEAD | open | 1 | 2026-12-08 | quests and dialogue: text only as subtitles at the bottom (a transcript); the story itself is told by cutscenes and, more often, by NPCs and the hero acting in the world  |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-08589ca | P1 | 9 | LEAD | open | 5 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
+| S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
 | S-13e2433 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | 1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible |
@@ -58,7 +58,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-6cc958a | P1 | 8 | LEAD | open | 3 | 2026-12-08 | Family: Adam hands the kit if one is in the family store |
-| S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
 | S-b3df4bc | P1 | 8 | LEAD | open | 2 | 2026-12-08 | red-free: the ring turns warm white in the perfect window |
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-dc15864 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a setting "reading speed: slow / normal / fast" (readMs factor) and a toggle for "tap to advance only" for kids who read slowly |
@@ -85,6 +84,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
+| S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 
 ### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -95,7 +95,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-90dc1cf | P1 | 11 | COMBAT | open | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
-| S-7e39a1e | P1 | 8 | COMBAT | open | 5 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
+| S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
 ### ITEMS (13)
@@ -118,7 +118,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### ART (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-07c7e30 | P1 | 9 | ART | open | 5 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
+| S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
 
 ### Grok (2)
@@ -175,11 +175,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 157 | 1032 |
-| WORLD | 1 | 13 | 256 |
-| COMBAT | 3 | 15 | 210 |
-| ITEMS | 13 | 32 | 281 |
-| ART | 2 | 9 | 114 |
+| LEAD | 39 | 158 | 1038 |
+| WORLD | 1 | 14 | 256 |
+| COMBAT | 3 | 14 | 211 |
+| ITEMS | 13 | 31 | 283 |
+| ART | 2 | 9 | 115 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 45 |
 | Grok | 2 | 10 | 148 |

@@ -3559,3 +3559,56 @@ S-6729546	S-6729546	2026-12-08	WORLD	coord/HANDOFF.md:2672	warmer water in summe
 S-cbc4ab3	S-cbc4ab3	2026-12-08	COMBAT	coord/HANDOFF.md:2673	the toddler profile: an icon-only legend (👣 out of the circle)
 S-17ca968	S-17ca968	2026-12-08	COMBAT	coord/HANDOFF.md:2673	Hardcore wording «уйди с линии удара»
 S-c6c3fc7	S-c6c3fc7	2026-12-08	COMBAT	coord/HANDOFF.md:2673	repeat the legend once if the player is hit inside a circle in the first fight
+S-245b661	S-245b661	2026-12-08	LEAD	coord/HANDOFF.md:2674	a shop sign in the 3D world that changes with the tier (WORLD/ART: stall awning → shop sign → emporium banner)
+S-2a938c1	S-2a938c1	2026-12-08	LEAD	coord/HANDOFF.md:2674	ITEMS: a dedicated 'trade' profession whose rank counts for shops (today: best craft rank)
+S-2685891	S-2685891	2026-12-08	LEAD	coord/HANDOFF.md:2674	the village needs board could show 'a Shop near us would sell X' to tempt upgrades
+S-ef70fcc	S-ef70fcc	2026-12-08	LEAD	coord/HANDOFF.md:2674	Emporium-only perk later: villagers also buy graded crops at grade value
+S-e3e8917	S-e3e8917	2026-12-08	LEAD	coord/HANDOFF.md:2675	WORLD: a small apron / counter prop on the keeper so kids recognise him
+S-8b4aef4	S-8b4aef4	2026-12-08	LEAD	coord/HANDOFF.md:2675	the keeper could say a line when a player walks up («Свежие доски!»)
+S-de50fcd	S-de50fcd	2026-12-08	LEAD	coord/HANDOFF.md:2675	a wage choice later (10/15/20 % → ×1.3/×1.5/×1.7)
+S-d6775a8	S-d6775a8	2026-12-08	LEAD	coord/HANDOFF.md:2675	keeper restocks from a second crate of the owner next to the shop
+S-1dcd14b	S-1dcd14b	2026-12-08	LEAD	coord/HANDOFF.md:2676	the same ledger as a tab in Family for the parent (each child's shop income)
+S-f7c2811	S-f7c2811	2026-12-08	LEAD	coord/HANDOFF.md:2676	a weekly line «this week +X 🪙» on the ledger
+S-8a01f69	S-8a01f69	2026-12-08	LEAD	coord/HANDOFF.md:2676	G-9b family brand: one shop name + colour for all family shops, shown on the sign
+S-71c1610	S-71c1610	2026-12-03	ChatGPT	coord/inbox-claude.md:54	** optional quality contracts at markets
+S-035fb48	S-035fb48	2026-12-03	ChatGPT	coord/inbox-claude.md:54	personal maker signature for high-quality gear (not mandatory)
+S-0d31c22	S-0d31c22	2026-12-03	ChatGPT	coord/inbox-claude.md:54	museum display of first masterwork
+S-bd8c6ff	S-bd8c6ff	2026-12-03	ChatGPT	coord/inbox-claude.md:54	accessible star/diamond grade markers
+S-c06cb4a	S-c06cb4a	2026-12-03	ChatGPT	coord/inbox-claude.md:54	postpone random affixes until the base economy is stable
+S-1f26690	S-1f26690	2026-12-03	ChatGPT	coord/inbox-claude.md:63	repair orders for other players, maker marks, spare tools, separate repair profession rewards without mandatory grind
+S-e5c6044	S-e5c6044	2026-12-03	ChatGPT	coord/inbox-claude.md:71	first validate T-18 economy using simulated novice/mid/endgame cohorts
+S-ae6b96b	S-ae6b96b	2026-12-03	ChatGPT	coord/inbox-claude.md:71	use fixed authored specialization IDs not random stat bundles
+S-07c7e30	S-07c7e30	2026-12-03	ChatGPT	coord/inbox-claude.md:71	define visual acceptance at 24/48px and 956x440
+S-ad714d2	S-ad714d2	2026-12-03	ChatGPT	coord/inbox-claude.md:71	record NPC personality through short gestures/dialogue not expensive AI
+S-85d6450	S-85d6450	2026-12-03	ChatGPT	coord/inbox-claude.md:71	delay breeding and dynamic events until core world is playable
+S-41fbded	S-41fbded	2026-12-03	ChatGPT	coord/inbox-claude.md:78	review the eight expanded sequences and all 88 scene treatments before RU/EN revision
+S-00b4b29	S-00b4b29	2026-12-03	ChatGPT	coord/inbox-claude.md:78	agree Q1 branch rules
+S-1bc059e	S-1bc059e	2026-12-03	ChatGPT	coord/inbox-claude.md:78	make individual neutral/emotional character sheets and rig changes only after narrative approval
+S-08589ca	S-08589ca	2026-12-03	ChatGPT	coord/inbox-claude.md:78	preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy
+S-daddfed	S-daddfed	2026-12-03	ChatGPT	coord/inbox-claude.md:82	read eight key scenes aloud, approve RU before EN adaptation
+S-67e0809	S-67e0809	2026-12-03	ChatGPT	coord/inbox-claude.md:82	keep comedy in safe intervals
+S-fd03b20	S-fd03b20	2026-12-03	ChatGPT	coord/inbox-claude.md:82	distinguish Soot's restitution from automatic forgiveness
+S-746a5b7	S-746a5b7	2026-12-03	ChatGPT	coord/inbox-claude.md:82	approve 18 chapter names before wiring banners
+S-9a8f372	S-9a8f372	2026-12-03	ChatGPT	coord/inbox-claude.md:86	one production integration at a time
+S-63d90b3	S-63d90b3	2026-12-03	ChatGPT	coord/inbox-claude.md:86	do not use main as QA branch
+S-4b05362	S-4b05362	2026-12-04	Grok	coord/inbox-claude.md:110	one funded 3-item/2-region exchange, then one NPC/sawmill/player contract, then physical freight and five-region rollout
+S-19a11d7	S-19a11d7	2026-12-04	Grok	coord/inbox-claude.md:110	do not preempt ongoing world/combat/core integrations
+S-954136a	S-954136a	2026-12-04	Grok	coord/inbox-claude.md:114	public budget escrow and installed capital accounting, then funded household demand
+S-a5a9c2d	S-a5a9c2d	2026-12-04	Grok	coord/inbox-claude.md:114	no artificial consumption/deletion or disaster-based mandatory resource sinks
+S-d5c6f8c	S-d5c6f8c	2026-12-04	COMBAT	coord/inbox-claude.md:118	acknowledge Claude-B and accept/decline each P1 module separately, don't merge old archive blindly
+S-665926f	S-665926f	2026-12-04	ChatGPT	coord/inbox-claude.md:122	separate identity and employment eligibility, test migration/reconnect and village crowd before expansion
+S-ce0f1b4	S-ce0f1b4	2026-12-04	ChatGPT	coord/inbox-claude.md:126	refine spandrels/near art, modular retaining walls and road kits next, rail only after era approval
+S-5e32395	S-5e32395	2026-12-04	ChatGPT	coord/inbox-claude.md:130	preserve authored roads/quest/water and existing saves, start one small terrace before roads, no terrain edits without safe access and protected boundaries. G08 exchange lab now delivered by Grok
+S-8352dff	S-8352dff	2026-12-04	ChatGPT	coord/inbox-claude.md:130	ITEMS to confirm authoritative DTO/fee rounding, no mock in production
+S-aee425d	S-aee425d	2026-12-04	ChatGPT	coord/inbox-claude.md:134	actual materials and close-up details, funded luxury demand, retain choice of humble home
+S-c5b9e12	S-c5b9e12	2026-12-04	ChatGPT	coord/inbox-claude.md:134	no duplicate runtime renderers
+S-ac2186e	S-ac2186e	2026-12-04	ChatGPT	coord/inbox-claude.md:138	first sawmill powered by actual finite inputs/labor, then other equipment
+S-666c420	S-666c420	2026-12-04	ChatGPT	coord/inbox-claude.md:138	avoid duplicate rendering and artificial passive income
+S-a58607e	S-a58607e	2026-12-04	ChatGPT	coord/inbox-claude.md:142	water-only drought counterfactual, batch fuel dispatch and actual market/logistics before tuning. COMBAT K1 handoff now reports 968/968
+S-f87e606	S-f87e606	2026-12-04	ChatGPT	coord/inbox-claude.md:142	keep animal snapshot optimization with WORLD/COMBAT owners
+S-93fac5d	S-93fac5d	2026-12-04	ChatGPT	coord/inbox-claude.md:146	prioritize first playable route, real device QA and treasury protection
+S-e175424	S-e175424	2026-12-04	ChatGPT	coord/inbox-claude.md:146	avoid parallel speculative integration
+S-e469185	S-e469185	2026-12-04	ChatGPT	coord/inbox-claude.md:150	Lead acknowledge integrated code instead of repeated PR replay, nominate opt-in lite NPC/nameplates integration from review next
+S-2dc4f9a	S-2dc4f9a	2026-12-04	ChatGPT	coord/inbox-claude.md:150	actual iPhone audio/graphics remains missing
+S-7e39a1e	S-7e39a1e	2026-12-06	COMBAT	coord/inbox-claude.md:533	craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers
+S-062ca37	S-062ca37	2026-12-06	COMBAT	coord/inbox-claude.md:533	blunt arrows without flint
