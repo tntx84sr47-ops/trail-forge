@@ -59,7 +59,7 @@ export interface HintsResult {
   goal: GoalHint | null;
 }
 
-const STATION_BUILDS: Record<string, BuildId[]> = {
+export const STATION_BUILDS: Record<string, BuildId[]> = { // exported for CRAFT-2 station staging (LEAD)
   none: [],
   campfire: ['campfire'],
   workbench: ['workbench', 'workbench_2', 'workbench_3'],
