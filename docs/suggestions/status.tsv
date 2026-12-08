@@ -362,3 +362,5 @@ date	id	status	by	target	note
 2026-12-08	S-e21ffd9	done	claude3	WORLD	W57 claude3 elegant-bell: 🏊 «Swimming hole» mark for the W56 river pool on the v2 world map
 2026-12-08	S-ebd4170	done	claude3	WORLD	W58 claude3 elegant-bell: v2 map dungeon-door names placed off village/camp/pool names and each other (placeLabel)
 2026-12-08	S-94ec81a	claimed	claude3	WORLD	W59 claude3 elegant-bell: the hitched family cart crosses on the ferry with the horse that tows it
+2026-12-08	S-4339a01	done	claude3	WORLD	the gather ring over a node steps below the horse-trust card when they overlap (gather-ring-broken.ts overlapShift, existing hud hook)
+2026-12-08	S-f888053	done	claude3	LEAD	opening the Stable with broken gear selects the first broken slot (horse-broken.ts, existing mount-bar hook)

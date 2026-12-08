@@ -114,5 +114,14 @@ export function markHorseGearAlert(bar: HTMLElement, horseId: string, worn: Para
     if (on) b.setAttribute('aria-description', word);
     else b.removeAttribute('aria-description');
   }
+  // S-f888053: the Stable just opened while something is broken → select the first broken slot (its «put on» list shows)
+  const was = openBefore.get(bar) ?? false;
+  openBefore.set(bar, stableOpen);
+  if (stableOpen && !was && keys.length) {
+    const slot = bar.ownerDocument.querySelector<HTMLElement>('#tf-horse-stable [data-slot][data-broken]');
+    if (slot && !slot.classList.contains('sel')) slot.click();
+  }
   return on;
 }
+
+const openBefore = new WeakMap<HTMLElement, boolean>();

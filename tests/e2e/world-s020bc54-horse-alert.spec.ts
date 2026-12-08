@@ -40,6 +40,8 @@ test('mount bar: broken horseshoes → chip + Stable button red until the Stable
   await page.screenshot({ path: 'docs/shots/world-s422c7db-count-956x440.png' });
   await tap(cdp, await centerOf(page, '#tf-horse-aa [data-ha="stable"]'));
   await page.waitForSelector('#tf-horse-stable.on [data-slot="horseshoes"][data-broken]', { timeout: 5000 });
+  // S-f888053: the Stable opens on the first broken slot (stirrups, left column) instead of its default (horseshoes)
+  await expect(page.locator('#tf-horse-stable [data-slot="stirrups"].sel')).toHaveCount(1, { timeout: 5000 });
   await tap(cdp, await centerOf(page, '#tf-horse-stable [data-stx]'));
   await page.waitForFunction(() => !document.querySelector('#tf-horse-stable.on'), null, { timeout: 5000 });
   // seen in the Stable → quiet, even though the shoes are still broken
