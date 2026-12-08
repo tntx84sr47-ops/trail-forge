@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import {anatomicalMesh} from './anatomy-mesh.ts';
-import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroNeck,heroHand,heroBoot,heroBootSole,type HeroLimb} from './hero-fullbody-model.ts';
+import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroNeck,heroBoot,heroBootSole,type HeroLimb} from './hero-fullbody-model.ts';
 import type {HumanSculpt} from './human-anatomy-model.ts';
 import {GarmentMorphArt} from './actor-morph-art.ts';
+import {HeroArticulatedHand} from './hero-articulated-hand.ts';
 /** Existing animation pivots are authoritative. Internal bones copy the
  * actual child-joint quaternion, preserving IK and tools/gear transforms. */
 export class HeroWeightedLimb {
@@ -29,7 +30,7 @@ export interface HeroBodyAnchors{torso:THREE.Object3D;oldTorso:readonly THREE.Ob
 /** Only the adult full-length clothing pilot. Explicit old mesh refs, never
  * touches gear sockets. Retain foot pivots, tool and head geometry in owner rig. */
 export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|'mid'='near'){
- const hidden=new Map<THREE.Object3D,boolean>(),parts:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],limbs:HeroWeightedLimb[]=[];
+ const hidden=new Map<THREE.Object3D,boolean>(),parts:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],limbs:HeroWeightedLimb[]=[],hands:HeroArticulatedHand[]=[];
  const hide=(parent:THREE.Object3D,old:readonly THREE.Object3D[])=>{for(const m of old)if(m.parent===parent){hidden.set(m,m.visible);m.visible=false;}};
  const add=(parent:THREE.Object3D,m:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>)=>{parent.add(m);parts.push(m);return m;};
  hide(a.torso,a.oldTorso);
@@ -43,10 +44,10 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  for(const [kind,rows] of [['arm',a.arms],['leg',a.legs]] as const){
    for(const l of rows){hide(l.upper,l.oldUpper);hide(l.lower,l.oldLower);
      const m=new HeroWeightedLimb(kind,o,l.lower,detail);l.upper.add(m.mesh);limbs.push(m);
-     if(kind==='arm')add(l.lower,anatomicalMesh(heroHand(o),.66,'skin',detail));
+     if(kind==='arm'){const hand=new HeroArticulatedHand(o.skin,l.upper.position.x<0?-1:1,detail);l.lower.add(hand.mesh);hands.push(hand);}
    }
  }
  for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
- return {update(dt:number,speed:number,acceleration:number,turn:number,phase:number){for(const l of limbs)l.sync();hem.update(dt,speed,acceleration,turn,phase);},
- dispose(){for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
+ return {update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
+ dispose(){for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
