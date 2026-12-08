@@ -358,7 +358,7 @@ S-e5464e6	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	adult v1 map from t
 S-e6036f6	P2	6	work	Grok	open		3	2026-12-08	2026-12-08	LEAD	Grok: an unread dot on the chat button while the peek waits		player x3 recent		coord/HANDOFF.md:2621 coord/HANDOFF.md:2622 coord/HANDOFF.md:2623
 S-e6ee08f	P2	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin		player x3 recent		coord/HANDOFF.md:2624 coord/HANDOFF.md:2629 coord/HANDOFF.md:2630
 S-e9d160b	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	the reset could also clear tf.cutscenes.seen behind a second checkbox («show the story scenes again»)		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
-S-ebd4170	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	WORLD	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch		player phone recent		coord/HANDOFF.md:2680
+S-ebd4170	P0	6	work	WORLD	claimed	claude3	1	2026-12-08	2026-12-08	WORLD	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch		player phone recent	W58 claude3 elegant-bell: v2 map dungeon-door names placed off the static names (placeLabel)	coord/HANDOFF.md:2680
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
 S-f023f1f	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a tiny reload pie on the Fire button		player x3 recent		coord/HANDOFF.md:2657 coord/HANDOFF.md:2666 coord/HANDOFF.md:2667
 S-f0f9bea	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	LEAD	OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which become in-world actions, cutscenes, subtitles		player owner recent		coord/HANDOFF.md:2619
@@ -492,7 +492,7 @@ S-1f32557	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	bag slots are frac
 S-23fc926	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	chip tap opens a short weapon card with the RU/EN tip		player phone recent		coord/HANDOFF.md:2031
 S-27e4968	ASK	6	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	owner: hitRadius 0.45 if mastery should show at short range too		player owner recent		coord/HANDOFF.md:2155
 S-2f8a8c1	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	client: a 'tangled' slow for 1 s when the net lands (Family: just a shimmy)		player family recent		coord/HANDOFF.md:2187
-S-2fbb16b	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	the stallion's owner gets a small 'foal of your stallion' note when it is born		player owner recent		coord/HANDOFF.md:2189
+S-2fbb16b	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	the stallion's owner gets a small 'foal of your stallion' note when it is born		player owner recent		coord/HANDOFF.md:2189
 S-3347932	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	Jacqueline picks up the pile for the child in Family		player family recent		coord/HANDOFF.md:2014
 S-335106b	ASK	6	owner-ask	WORLD	open		1	2026-12-06	2026-12-06	ITEMS	owner decision: saddlebag 40 kg → ~100 kg (pack horse)		player owner recent		coord/HANDOFF.md:2006
 S-3540643	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	Family: parent cap on a child's request size		player family recent		coord/HANDOFF.md:2186
