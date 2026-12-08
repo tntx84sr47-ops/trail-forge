@@ -2720,3 +2720,12 @@ S-dd18e9a	S-dd18e9a	2026-12-08	WORLD	coord/HANDOFF.md:2481	village-day e2e: adva
 S-8c56482	S-8c56482	2026-12-08	WORLD	coord/HANDOFF.md:2481	same dry check for v2 quest sites near rivers
 S-ad193f1	S-ad193f1	2026-12-08	WORLD	coord/HANDOFF.md:2481	a vitest 'every seed 1–200: all villages develop in 20 days' guard
 S-37bd524	S-37bd524	2026-12-08	WORLD	coord/HANDOFF.md:2481	ITEMS: decide car<-npc stale-quote crosses
+S-abe618f	S-abe618f	2026-12-08	LIVEOPS	coord/HANDOFF.md:2485	COMBAT: the 44 ms TF_PHYS step after warm-up on a v2 room (this container) — worth a look before TF_PHYS goes to Cloudflare
+S-1c4a3c0	S-1c4a3c0	2026-12-08	LIVEOPS	coord/HANDOFF.md:2485	WORLD godot client: send hello client:'godot' so /health counts it
+S-5a9dd2c	S-5a9dd2c	2026-12-08	LIVEOPS	coord/HANDOFF.md:2485	/health physSlowSteps from RoomPhysStats.stepUs
+S-010f6d8	S-010f6d8	2026-12-08	WORLD	coord/HANDOFF.md:2487	same child map for v1 worlds (a simple v1 map panel)
+S-6edc2e0	S-6edc2e0	2026-12-08	WORLD	coord/HANDOFF.md:2487	a pulsing flag in the 3D world at the goal
+S-4ca26a7	S-4ca26a7	2026-12-08	WORLD	coord/HANDOFF.md:2487	'walk to the quest goal' big button on the child map
+S-806503e	S-806503e	2026-12-08	WORLD	coord/HANDOFF.md:2487	let the horse carry the child along the same route when mounted
+S-87981ef	S-87981ef	2026-12-08	COMBAT	coord/HANDOFF.md:2488	the craft panel could open on the sling recipe when the line is tapped (ITEMS)
+S-9c0db21	S-9c0db21	2026-12-08	COMBAT	coord/HANDOFF.md:2488	same 'where to get it' line for the net and blowpipe if a player ever loses them

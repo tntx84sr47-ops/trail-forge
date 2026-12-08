@@ -59,8 +59,8 @@ export function weaponLine(name: string, w: WeaponInfo, ru: boolean, hardcore: b
 export function firstFightHint(ru: boolean, isGentle: boolean): string {
   if (isGentle)
     return ru
-      ? 'Существо рядом: возьми духовую трубку или сеть, наведи прицел (он краснеет) и жми «Огонь» — так его успокаивают'
-      : 'A creature is near: take the blowpipe or the net, aim until the ring turns red and tap Fire — that calms it';
+      ? 'Существо рядом: возьми духовую трубку или сеть, наведи прицел (красный — попадёшь, жёлтый — уже действует) и жми «Огонь» — так его успокаивают'
+      : 'A creature is near: take the blowpipe or the net, aim until the ring turns red (amber = already working) and tap Fire — that calms it';
   return ru
     ? 'Бой: «Удар» — вплотную, «Огонь» — выстрел, когда прицел красный. Круг на земле — отойди в сторону!'
     : 'Fight: Strike up close, Fire when the ring is red. A circle on the ground — step out of it!';
