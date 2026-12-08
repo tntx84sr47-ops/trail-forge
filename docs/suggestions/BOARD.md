@@ -41,6 +41,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5951608 | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-5488549 | P0 | 8 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-537b18f | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows |
+| S-6b0a502 | P0 | 7 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS |
+| S-f72b4e2 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same for the blowpipe reload ready |
+| S-210427c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the line could name the tool in hand only (sling or bow) |
+| S-a94c516 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a small star per dizzy hit over the boss |
 
 ## P1 by lane
 
@@ -81,18 +85,18 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b08af00 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic |
 | S-b14dc34 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a one-tap «make bolder» button in the banner itself (needs a hot-file hook) |
 
-### WORLD (3)
+### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-969211c | P1 | 10 | WORLD | open | 2 | 2026-12-08 | S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store _(maybe done: 2a446049)_ |
 | S-3c89c35 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | show Adam / Jacqueline on the child map too |
 | S-55978ea | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
+| S-b77514b | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD queue is empty: the Jolt hero default and earthworks wait for Viktor's answers |
 
-### COMBAT (3)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-7e39a1e | P1 | 8 | COMBAT | open | 5 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
-| S-6b0a502 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS |
 | S-a9b3ec7 | P1 | 7 | COMBAT | open | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
 
 ### ITEMS (16)
