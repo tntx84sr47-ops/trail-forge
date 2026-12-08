@@ -19,7 +19,7 @@ export function mountRidgeShrineLab():()=>void{
  const change=()=>{for(const v of views)v.setState(state.value as LanternState);};change();state.addEventListener('change',change);
  const draw=(now:number)=>{if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;for(const v of views)v.update(dt);
  const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);renderer.setSize(w,h,false);camera.aspect=half/h;
- const d=Math.max(7,5.7/Math.max(.55,camera.aspect));camera.position.set(Math.sin(angle)*d,3.1,Math.cos(angle)*d);camera.lookAt(0,1.82,0);camera.updateProjectionMatrix();
+ const d=Math.max(7.5,6.2/Math.max(.55,camera.aspect));camera.position.set(Math.sin(angle)*d,3.1,Math.cos(angle)*d);camera.lookAt(0,1.99,0);camera.updateProjectionMatrix();
  renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(scenes[0]!,camera);
  const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
  renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);renderer.render(scenes[1]!,camera);renderer.setScissorTest(false);
