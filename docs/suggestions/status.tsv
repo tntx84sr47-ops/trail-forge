@@ -136,3 +136,8 @@ date	id	status	by	target	note
 2026-12-08	S-ff70957	done	COMBAT		Hardcore dusk hint "the Murk hunts those in the dark: light a fire", once per evening, <=3 per device (client/src/combat/dusk-tip.ts)
 2026-12-08	S-c765836	done		WORLD	W23 claude3: DRAW-BUDGET.md + census + gate e2e; WORLD cuts 26 -> 22; overs sent to owners
 2026-12-08	S-63ff1e3	done	LEAD	LEAD	G-3b graded and unique goods on the shelf
+2026-12-08	S-eb13f78	done	COMBAT		Hardcore: a body shaft falls to the ground with a quiet existing thud instead of vanishing (client/src/combat/shot-model.ts, mob-render.ts)
+2026-12-08	S-348ca5c	claimed		COMBAT	claude5 batch 2
+2026-12-08	S-98642e5	claimed		COMBAT	claude5 batch 2
+2026-12-08	S-a135b8e	claimed		COMBAT	claude5 batch 2
+2026-12-08	S-03cb5b1	claimed		COMBAT	claude5 batch 2

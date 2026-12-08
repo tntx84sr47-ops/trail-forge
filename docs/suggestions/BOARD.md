@@ -6,6 +6,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **2366** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 38
 - next (P0) 10 · open 2270 · claimed 3 · done 52 · rejected 6 · dup 1
+- **2768** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2363** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 97
+- next (P0) 10 · open 2264 · claimed 6 · done 52 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -19,6 +23,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 03:21 | WORLD W23 (S-c765836): WORLD owns the 150-call frame budget (#586) |
 | COMBAT | 2026-12-08 03:13 | COMBAT S-ff70957: Hardcore dusk hint about the Murk (#590) |
+| COMBAT | 2026-12-08 03:29 | COMBAT S-eb13f78: a shaft stuck in a body falls off with a quiet thud (#591) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 02:50 | LIVEOPS KEEP-1b: QA reports say whether the phone kept its storage (#581) |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
@@ -47,12 +52,16 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-348ca5c | P0 | 9 | COMBAT | claimed | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
 | S-017ac69 | P0 | 7 | LIVEOPS | claimed (LIVEOPS) | 2 | 2026-12-08 | server-side list of MY worlds (hostedWorlds) sent in welcome so a second phone can see and replace them |
 | S-eb13f78 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
+| S-03cb5b1 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours) |
+| S-98642e5 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | COMBAT: only the world's family may send 'earthwork' in a room |
+| S-a135b8e | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | Family: show the boar reeling as a dizzy wobble (no damage, calm visuals) |
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (39)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc)_ |
@@ -93,6 +102,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 | S-24ee2fc | P1 | 6 | LEAD | open | 1 | 2026-12-08 | the hint names the nearest own campfire distance |
+| S-2f7e4ce | P1 | 6 | LEAD | open | 1 | 2026-12-08 | LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches |
+| S-35582aa | P1 | 6 | LEAD | open | 1 | 2026-12-08 | speak the village name (existing voice lines) when the child arrives |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -103,10 +114,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-010f6d8 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | same child map for v1 worlds (a simple v1 map panel) |
 | S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
 
-### COMBAT (2)
+### COMBAT (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-348ca5c | P1 | 9 | COMBAT | open | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
 
 ### ITEMS (10)
@@ -192,3 +202,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | AUDIO | 0 | 5 | 29 |
 | LIVEOPS | 0 | 1 | 40 |
 | Grok | 3 | 14 | 137 |
+| LEAD | 39 | 114 | 905 |
+| WORLD | 5 | 33 | 222 |
+| COMBAT | 1 | 25 | 190 |
+| ITEMS | 10 | 36 | 248 |
+| Grok | 3 | 17 | 134 |

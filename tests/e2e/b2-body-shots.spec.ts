@@ -1,5 +1,5 @@
 /* C-B2c — in the real client (956x440): in Hardcore an arrow that hits a boar stays stuck in its body (shotStats.body),
-   moves with it and drops off after a few seconds; in Family the same shot leaves the boar clean.
+   moves with it and falls off onto the ground after a few seconds with a quiet existing thud (S-eb13f78); in Family the same shot leaves the boar clean.
    Shot: docs/shots/cb2c-body-shot-956x440.png (Hardcore). */
 import { test, expect, type Page } from '@playwright/test';
 import { launch, tap } from './helpers/touch';
@@ -70,5 +70,13 @@ test('C-B2c: an arrow sticks in a boar in Hardcore, never in Family', async () =
   });
   console.log('C-B2c', JSON.stringify(s));
   expect(s.stats.last.where).toBe('body');
+  // S-eb13f78: after BODY_SEC (5 s) the shaft falls off onto the ground with one quiet existing thud (step-grass)
+  const fell0 = s.stats.fell as number;
+  const th0 = s.stats.thuds as number;
+  await page.waitForFunction((n) => ((window as any).__tfB1.shots.fell as number) > n, fell0, { timeout: 90_000, polling: 50 }); // 5 s of game time (headless frames run slow)
+  await page.waitForTimeout(200);
+  const after = await page.evaluate(() => (window as any).__tfB1.shots);
+  console.log('S-eb13f78', JSON.stringify(after));
+  expect(after.thuds, 'the fall played the thud').toBeGreaterThan(th0);
   await browser.close();
 });

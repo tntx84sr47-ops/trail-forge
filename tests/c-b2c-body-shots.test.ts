@@ -38,7 +38,7 @@ describe('C-B2c shafts in bodies (Hardcore only)', () => {
     expect(shotStats.body).toBe(b0 + 1);
   });
 
-  it('it moves and turns with the creature, then drops after BODY_SEC (fading over the last 0.5 s)', () => {
+  it('it moves and turns with the creature, then falls off after BODY_SEC (S-eb13f78: lands nose-down, one thud)', () => {
     const { m, boar, where } = hitBoar(true);
     const s = m.stuck[0]!;
     const off0 = { dx: s.x - boar.x, dz: s.z - boar.z, dy: s.y - boar.y };
@@ -52,20 +52,46 @@ describe('C-B2c shafts in bodies (Hardcore only)', () => {
     expect(s.y - boar.y).toBeCloseTo(off0.dy, 6);
     expect(s.yaw).toBeCloseTo(Math.PI, 6);
     expect(ShotModel.fade(s)).toBe(1);
-    for (let t = 0.1; t < BODY_SEC - 0.25; t += 0.1) m.update([], 0.1, flat, () => null, 0, true, where);
+    let drops = 0;
+    for (let t = 0.1; t < BODY_SEC - 0.25; t += 0.1) {
+      m.update([], 0.1, flat, () => null, 0, true, where);
+      drops += m.drops.length;
+    }
+    expect(m.stuck[0]!.where).toBe('body');
+    expect(ShotModel.fade(m.stuck[0]!)).toBe(1); // stays whole while in the body
+    expect(drops).toBe(0);
+    const f0 = shotStats.fell;
+    for (let i = 0; i < 5; i++) {
+      m.update([], 0.1, flat, () => null, 0, true, where);
+      drops += m.drops.length;
+    }
+    expect(drops).toBe(1); // one thud, one frame
+    expect(shotStats.fell).toBe(f0 + 1);
     expect(m.stuck).toHaveLength(1);
-    expect(ShotModel.fade(m.stuck[0]!)).toBeLessThan(1);
-    for (let i = 0; i < 5; i++) m.update([], 0.1, flat, () => null, 0, true, where);
+    const g = m.stuck[0]!;
+    expect(g.where).toBe('ground');
+    expect(g.uid).toBeUndefined();
+    expect(g.y).toBeLessThan(0.01); // on the ground, not hanging in the air
+    expect(g.pitch).toBeLessThanOrEqual(-0.35); // nose-down
+    expect(Math.hypot(g.x - s.x, g.z - s.z)).toBeLessThan(0.2); // under where it was
+    expect(g.x).toBeCloseTo(boar.x - off0.dx, 0);
+    // it lies there, then fades away like any ground shaft
+    for (let t = 0; t < 10; t += 0.1) m.update([], 0.1, flat, () => null, 0, true, where);
     expect(m.stuck).toHaveLength(0);
   });
 
-  it('it drops at once when the creature is gone (calmed off, despawned) or Hardcore is switched off', () => {
+  it('it falls at once when the creature is gone (a boss defeated, calmed off, despawned); Hardcore off: gone, no thud', () => {
     const a = hitBoar(true);
     a.m.update([], 0.016, flat, () => null, 0, true, () => null);
-    expect(a.m.stuck).toHaveLength(0);
+    expect(a.m.stuck).toHaveLength(1);
+    expect(a.m.stuck[0]!.where).toBe('ground');
+    expect(a.m.drops).toHaveLength(1);
+    a.m.update([], 0.016, flat, () => null, 0, true, () => null);
+    expect(a.m.drops).toHaveLength(0); // the thud list is for one frame only
     const b = hitBoar(true);
     b.m.update([], 0.016, flat, () => null, 0, false, b.where);
     expect(b.m.stuck).toHaveLength(0);
+    expect(b.m.drops).toHaveLength(0);
   });
 
   it('stones and nets never stick, even in Hardcore; a bare `true` from creatureNear (old callers) sticks nothing', () => {

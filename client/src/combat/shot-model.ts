@@ -9,6 +9,9 @@
  *   (a calmed animal walks off clean);
  * - C-B2c, Hardcore only (adults): a shaft that hits a creature, an animal or a boss sticks in its body for BODY_SEC,
  *   moves with it (kept in the creature's own frame) and drops off when it is gone; never in a person;
+ * - S-eb13f78: "drops off" is a real fall: after BODY_SEC (or when the creature is gone) the shaft lands nose-down on the
+ *   ground under where it was, lies there like a ground shaft, and `drops` lists it for one frame so the renderer plays
+ *   a small existing thud (switching Hardcore off still removes body shafts at once, silently);
  * - cosmetic only: never fed back into the rules.
  * C-B2b: a shot is drawn on its exact arc (shared ballistics `flight`) from its last sample, so it flies smoothly between
  * samples: local ticks come at 20 Hz against 60 fps, room frames at 4 Hz (a 20 m/s dart used to jump 5 m per frame on
@@ -145,11 +148,13 @@ function inBody(kind: ShotKind, l: { x: number; y: number; z: number; yaw: numbe
 }
 
 /** For tests / e2e (`__tfB1.shots`): shots seen in flight and shafts left stuck, by place. */
-export const shotStats = { flying: 0, flown: 0, tree: 0, ground: 0, body: 0, drawn: 0, last: null as null | { x: number; y: number; z: number; where: string } };
+export const shotStats = { flying: 0, flown: 0, tree: 0, ground: 0, body: 0, fell: 0, thuds: 0, drawn: 0, last: null as null | { x: number; y: number; z: number; where: string } };
 
 export class ShotModel {
   readonly flying: ShotPose[] = [];
   readonly stuck: Stuck[] = [];
+  /** S-eb13f78: shafts that fell off a body this frame (where they landed), for the thud. */
+  readonly drops: { x: number; y: number; z: number }[] = [];
   private readonly last = new Map<string, Last>();
   private readonly seen = new Set<string>();
   /** Trunk hits from the rules this frame (fx stick), matched to the shot that vanished there. */
@@ -228,12 +233,23 @@ export class ShotModel {
     this.pending = this.pending.filter((e) => e.ttl > 0);
     for (const s of this.stuck) s.age += dt;
     // C-B2c: shafts in a body follow it; they drop off after BODY_SEC, when it is gone, or once Hardcore is off
+    this.drops.length = 0;
     for (let i = this.stuck.length - 1; i >= 0; i--) {
       const s = this.stuck[i]!;
       if (s.where !== 'body') continue;
-      const c = bodies && s.age < BODY_SEC ? bodyAt(s.uid!) : null;
+      if (!bodies) {
+        this.stuck.splice(i, 1); // Hardcore switched off: gone at once, no sound
+        continue;
+      }
+      const c = s.age < BODY_SEC ? bodyAt(s.uid!) : null;
       if (!c) {
-        this.stuck.splice(i, 1);
+        // S-eb13f78: it falls where it was, nose-down, and keeps its age (so it lies STUCK_SEC − age more, then fades)
+        const g = heightAt(s.x, s.z);
+        const pitch = Math.min(s.pitch, -0.35);
+        Object.assign(s, sunk(s.kind, s.x, g, s.z, s.yaw, pitch, 'ground'), { age: s.age });
+        delete s.uid;
+        this.drops.push({ x: s.x, y: g, z: s.z });
+        shotStats.fell++;
         continue;
       }
       const sn = Math.sin(c.yaw), cs = Math.cos(c.yaw);
@@ -245,9 +261,9 @@ export class ShotModel {
     while (this.stuck.length && this.stuck[0]!.age > STUCK_SEC) this.stuck.shift();
   }
 
-  /** 1 → 0 over the last FADE_SEC of a stuck shaft (a body shaft: over the last 0.5 s of BODY_SEC). */
+  /** 1 → 0 over the last FADE_SEC of a stuck shaft (a body shaft stays whole: it falls off instead, S-eb13f78). */
   static fade(s: Stuck): number {
-    if (s.where === 'body') return Math.max(0, Math.min(1, (BODY_SEC - s.age) / 0.5));
+    if (s.where === 'body') return 1;
     return Math.max(0, Math.min(1, (STUCK_SEC - s.age) / FADE_SEC));
   }
 
