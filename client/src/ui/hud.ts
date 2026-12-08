@@ -113,6 +113,7 @@ import {
 } from '../bug-report';
 import { addPhoto, listPhotos, PHOTO_FRAMES, PHOTO_STICKERS } from '../save/photo-album';
 import { crossbowLive, offeredHere } from '@shared/combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow Aim / Fire (Hardcore only); K15 lists
+import { markCalming } from '../combat/aim-calm'; // ==== COMBAT ==== S-833d825 amber reticle over a calming creature
 
 declare const __TF_BUILD_SHA__: string;
 declare const __TF_VERSION__: string;
@@ -2991,10 +2992,17 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           <button data-r="copy">${t('report.copy')}</button>
           <button data-r="log">${t('report.copy_log')}</button>
           <button data-r="shot">${t('report.save_shot')}</button>
+          <button data-r="studio">📨 ${getLocale() === 'ru' ? 'Отправить в студию' : 'Send to the studio'}</button><!-- ==== LIVEOPS ==== QA-INBOX-2 -->
           <button data-x="1">✕</button>
         </div>
         <textarea class="report-code" readonly rows="4">${built.code}</textarea>
         <p class="meta">${built.bytes} B · ${typeof __TF_BUILD_SHA__ !== 'undefined' ? __TF_BUILD_SHA__ : 'dev'}</p>`;
+      // ==== LIVEOPS begin ==== QA-INBOX-2: one inbox — close this panel, open the QA window (its «Send to the studio», consent, child gate)
+      panelEl.querySelector('[data-r="studio"]')!.addEventListener('click', () => {
+        game.command({ type: 'openPanel', panel: null });
+        window.setTimeout(() => (document.getElementById('qaBtn') as HTMLButtonElement | null)?.click(), 60);
+      });
+      // ==== LIVEOPS end ====
       panelEl.querySelector('[data-r="copy"]')!.addEventListener('click', async () => {
         const ok = await copyText(lastReportCode);
         toastEl.hidden = false;
@@ -4136,6 +4144,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       centerDot.hidden = !!g.state.panel || !!g.state.dialog;
       centerDot.classList.toggle('aiming', g.state.player.aiming);
       centerDot.classList.toggle('on-target', !!g.state.aimTargetId);
+      markCalming(g.state, reticle, centerDot); // ==== COMBAT ==== S-833d825 Family: amber, not red, over a creature already calming
       if (shooter) {
         reticle.style.left = '50%';
         reticle.style.top = '50%';

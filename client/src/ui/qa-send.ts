@@ -14,6 +14,8 @@ import { serverUrl } from '../net/tf-client';
 import { copyText } from '../bug-report';
 import { getLocale } from '../i18n';
 import { installQaRepro } from './qa-repro';
+import { askGrownUp, gateFor } from './qa-grownup.ts'; // ==== LIVEOPS ==== QA-INBOX-2 child gate
+import { scrubContacts } from '@shared/report-gate.ts'; // ==== LIVEOPS ==== QA-INBOX-2
 
 const K_DEVICE = 'tf-qa-device';
 const K_OUTBOX = 'tf-qa-outbox';
@@ -200,6 +202,7 @@ export type QaSendCtx = {
 
 /** Build the payload from the live game (no names: ids and numbers only, plus what the player typed). */
 export function qaPayload(ctx: QaSendCtx, note: string, shot: string | null): QaSubmit {
+  note = scrubContacts(note); // ==== LIVEOPS ==== QA-INBOX-2: no e-mails / phone numbers from the typed note
   const s = ctx.game.state;
   const p = s.player?.position;
   const st = s as unknown as { worldV?: number; familyMode?: boolean; parental?: { hardcoreUnlocked?: boolean }; netRoom?: string };
@@ -300,6 +303,12 @@ export function installQaSend(btn: HTMLElement, ov: HTMLElement, ctx: QaSendCtx)
     const what = el.dataset.qs;
     if (what === 'send' && !busy && out) {
       busy = true;
+      const gate = gateFor(ctx.game.state.parental); // ==== LIVEOPS ==== QA-INBOX-2: a child / toddler needs a grown-up
+      if (gate !== 'none') {
+        out.scrollIntoView({ block: 'nearest' });
+        const go = await askGrownUp(out, gate, ctx.game.state.parental.pinHash);
+        if (!go) return void (busy = false);
+      }
       (el as HTMLButtonElement).disabled = true;
       out.textContent = tr('sending');
       const note = (ov.querySelector('#qaNote') as HTMLTextAreaElement | null)?.value ?? '';

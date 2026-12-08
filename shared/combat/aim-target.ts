@@ -8,6 +8,7 @@
  */
 import type { GameState } from '../types.ts';
 import { BOSS_DEFS } from './bosses.ts';
+import { gentle } from './rules.ts';
 
 export function aimFoeAt(state: GameState, x: number, y: number, z: number, radius = 1.6): string | null {
   const c = state.combat;
@@ -22,4 +23,18 @@ export function aimFoeAt(state: GameState, x: number, y: number, z: number, radi
     if (Math.hypot(b.x - x, b.z - z) < radius + h * 0.45 && Math.abs(b.y + h * 0.5 - y) < h * 0.7 + 1.2) return `boss:${b.uid}`;
   }
   return null;
+}
+
+/**
+ * S-833d825 (P0, owner pick) — in Family / Classic the reticle over a creature that is already calming (its calm bar
+ * started to go down, not yet calmed) turns a soft amber instead of red: "keep going, it is working", not "danger".
+ * True only in a gentle world, for a `mob:` / `boss:` aim target with 0 < bar < barMax. Animals (capture) keep red.
+ */
+export function aimCalming(state: GameState, id: string | null | undefined = state.aimTargetId): boolean {
+  if (!id || !gentle(state)) return false;
+  const c = state.combat;
+  if (!c) return false;
+  const [kind, uid] = id.split(':');
+  const t = kind === 'mob' ? c.mobs.find((m) => m.uid === uid) : kind === 'boss' ? (c.bosses ?? []).find((b) => b.uid === uid) : undefined;
+  return !!t && t.bar > 0 && t.bar < t.barMax;
 }

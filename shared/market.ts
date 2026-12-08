@@ -10,6 +10,7 @@ import { tickBook } from './orderbook.ts';
 import { tickJobs } from './production.ts';
 import { tickContracts } from './contracts.ts';
 import { tickFreight } from './freight.ts';
+import { tickShops } from './shops.ts'; // ==== LEAD ==== G-3 player stalls
 import { resalePayAt } from './resale.ts'; // I7a: a counter item never costs less than a trader pays for it back
 import type { GameEvent, GameState, InvStack } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
@@ -887,6 +888,7 @@ export function tickMarket(state: GameState, env: MarketEnv): void {
   tickJobs(state, { events: env.events }); // E08: production sites work
   tickContracts(state, { events: env.events }); // E10: expired work orders refund
   tickFreight(state, { events: env.events }); // E11: expired freight offers / late carries settle
+  tickShops(state, { events: env.events }); // ==== LEAD ==== G-3: walk-in villagers buy from open stalls (also offline)
   for (const x of Object.values(mk.trades)) {
     const A = acct(state, x.a);
     const B = acct(state, x.b);

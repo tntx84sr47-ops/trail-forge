@@ -11,6 +11,7 @@ import { gi } from '../gicon';
 import { ensureItemsCss, gradeChip, gradeName } from './items-art.ts';
 import { L, esc, localToast, memberName, nameOf, txId } from './text.ts';
 import { rightsView } from './rights-view.ts';
+import { shopOf } from '@shared/shops.ts'; // ==== LEAD ==== G-3
 
 export interface CrateUi {
   update(game: Game): void;
@@ -147,6 +148,7 @@ export function mountCrateUi(root: HTMLElement, getGame: () => Game): CrateUi {
       slots.map((s) => (s.uid ? `u:${s.uid}:${s.g}:${s.dur}` : `${s.id}:${s.qty}`)).join(','),
       bagPlain.map((s) => `${s.id}:${s.qty}`).join(','),
       bagUid.map((s) => s.uid).join(','),
+      shopOf(b) ? 'shop' : '', // ==== LEAD ==== G-3
     ].join('|');
     if (next === sig) return;
     sig = next;
@@ -162,6 +164,7 @@ export function mountCrateUi(root: HTMLElement, getGame: () => Game): CrateUi {
         <h3>📦 ${L('Ящик', 'Crate')}</h3>
         <span class="w1-owner">${L('Владелец', 'Owner')}: ${esc(owner)}</span>
         <span class="w1-access a-${access}" data-w1-access>${ACCESS_ICON[access]} ${esc(accessLabel(access))}</span>
+        ${b.owner === g.state.activeId ? `<button type="button" class="w1-q" data-w1-shop>🏪 ${shopOf(b) ? L('Лавка', 'Stall') : L('Открыть лавку', 'Open stall')}</button>` : ''}
         <button type="button" class="w1-x" data-w1-close aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
       <div class="w1-body">
@@ -203,6 +206,14 @@ export function mountCrateUi(root: HTMLElement, getGame: () => Game): CrateUi {
     }
     const b = find(g, openUid);
     if (!b) return close();
+    if (el.closest('[data-w1-shop]')) { // ==== LEAD ==== G-3 owner: open the crate as a stall / go to the stall window
+      if (!shopOf(b)) g.command({ type: 'shopOpen', uid: b.uid, txId: txId(g.state.activeId) } as never);
+      else {
+        close();
+        window.dispatchEvent(new CustomEvent('tf:shop', { detail: b.uid }));
+      }
+      return;
+    }
     const putu = el.closest('[data-w1-putu]') as HTMLElement | null;
     if (putu) return moveUid(g, b, 'put', putu.dataset.w1Putu!);
     const takeu = el.closest('[data-w1-takeu]') as HTMLElement | null;

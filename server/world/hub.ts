@@ -7,6 +7,7 @@ import { RoomSim } from './room-sim.ts';
 import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
+import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
 import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
@@ -41,6 +42,8 @@ export interface HubOpts {
   phraseOk?: (key: string) => boolean;
   /** ==== COMBAT ==== C-A4 stage 2: physics for every room this hub opens (node-server TF_PHYS=1); off by default. */
   room?: Pick<RoomSimOpts, 'phys' | 'mobPhys'>;
+  /** ==== LIVEOPS ==== S-b7e4cd5: how often a live room's invariants are checked (default 5 min). */
+  invEveryMs?: number;
 }
 
 interface Player {
@@ -123,6 +126,7 @@ export class Hub {
   private readonly backups: RoomBackups;
   private readonly daily: RoomDaily; // ==== LEAD ==== Q9
   private readonly roomOpts: Pick<RoomSimOpts, 'phys' | 'mobPhys'>; // ==== COMBAT ==== C-A4
+  readonly watch: RoomWatch; // ==== LIVEOPS ==== S-b7e4cd5
   private readonly rnd: (n: number) => Uint8Array;
   private readonly phraseOk: (k: string) => boolean;
 
@@ -133,6 +137,7 @@ export class Hub {
     this.backups = new RoomBackups(store, this.now);
     this.daily = new RoomDaily(store, this.now); // ==== LEAD ==== Q9
     this.roomOpts = opts.room ?? {}; // ==== COMBAT ==== C-A4
+    this.watch = new RoomWatch(this.now, opts.invEveryMs); // ==== LIVEOPS ==== S-b7e4cd5
   }
 
   async init() {
@@ -175,6 +180,7 @@ export class Hub {
     delete this.rooms[code];
     this.sims.get(code)?.dispose(); // ==== COMBAT ==== C-A4 frees the room's physics worlds
     this.sims.delete(code);
+    this.watch.forget(code); // ==== LIVEOPS ==== S-b7e4cd5
     this.dirty.delete(code);
     await this.store.del?.('sim:' + code);
     await this.backups.drop(code); // COMBAT: backups go with the room
@@ -600,7 +606,8 @@ export class Hub {
       this.dirty.delete(code);
       const sim = this.sims.get(code);
       if (sim) await this.store.put('sim:' + code, sim.save());
-      if (sim) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts)
+      if (sim) this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family'); // ==== LIVEOPS ==== S-b7e4cd5 read-only check, never throws
+      if (sim && this.watch.allowBackup(code)) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts); LIVEOPS: paused while the world is worse than at load
       if (sim) await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)
     }
   }
@@ -612,13 +619,13 @@ export class Hub {
     if (r && this.roomConns(code).length === 0) await this.save(); // the live world is stored first, so restore keeps it as simprev
     return restoreRoom(this.store, this.now, code, from, {
       exists: !!r, busy: this.roomConns(code).length > 0,
-      closeLive: () => { this.sims.get(code)?.dispose(); this.sims.delete(code); this.dirty.delete(code); },
+      closeLive: () => { this.sims.get(code)?.dispose(); this.sims.delete(code); this.dirty.delete(code); this.watch.forget(code); /* ==== LIVEOPS ==== S-b7e4cd5 */ },
       loadsCleanly: (save) => { const t = new RoomSim({ seed: roomSeed(code), mapId: r?.map ?? 'moontrail', hardcore: r?.mode === 'hardcore', save, worldV: r?.worldV ?? 1 }); const ok = !t.loadFailed; t.dispose(); return ok; },
     });
   }
   // ==== LEAD end ====
   stats() {
-    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length }; // ==== COMBAT ==== C-A4 physRooms
+    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats() }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*
   }
 }
 

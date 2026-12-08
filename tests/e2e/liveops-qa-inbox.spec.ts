@@ -28,13 +28,23 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => srv?.kill());
 
+/** The language the owner sees: tap the EN/RU chip (real touch) until the game says `lang` (an import of the i18n
+ *  module from the test page can be a second module instance in Vite dev, so setLocale there did not reach the game). */
+const setLang = async (page: Page, cdp: Parameters<typeof tapExactly>[1], lang: 'ru' | 'en') => {
+  for (let i = 0; i < 2; i++) {
+    const now = ((await page.textContent('[data-act="lang"]')) ?? '').trim().toLowerCase();
+    if (now === lang) return;
+    await tapExactly(page, cdp, '[data-act="lang"]');
+    await page.waitForTimeout(300);
+  }
+  expect(((await page.textContent('[data-act="lang"]')) ?? '').trim().toLowerCase()).toBe(lang);
+};
 const ready = async (page: Page, lang: 'ru' | 'en') => {
   await page.evaluate(async (l) => {
     document.getElementById('tutSkip')?.click();
     const tf = (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf;
     tf.command({ type: 'openPanel', panel: null });
-    const i18n = await import(/* @vite-ignore */ '/src/i18n/index.ts' as string);
-    i18n.setLocale(l);
+    (tf as unknown as { state: { parental: { profile: string } } }).state.parental.profile = 'adult'; // QA-INBOX-2: a child needs a grown-up; this spec is the adult flow
     localStorage.removeItem('tf-qa-mine');
     localStorage.removeItem('tf-qa-outbox');
   }, lang);
@@ -66,6 +76,7 @@ for (const lang of ['ru', 'en'] as const) {
     const { browser, page, cdp } = await launch({ width: 956, height: 440 }, Q);
     try {
       await ready(page, lang);
+      await setLang(page, cdp, lang);
       await tapExactly(page, cdp, '#qaBtn');
       await page.waitForSelector('#qaOverlay [data-qs="send"]');
       await page.waitForTimeout(300);
@@ -121,6 +132,7 @@ test('offline: the report waits in the outbox and goes out on the next start @95
   let outbox = '';
   try {
     await ready(a.page, 'en');
+    await setLang(a.page, a.cdp, 'en');
     await tapExactly(a.page, a.cdp, '#qaBtn');
     await a.page.waitForSelector('#qaOverlay [data-qs="send"]');
     await a.page.fill('#qaNote', 'sent while offline');
