@@ -196,7 +196,7 @@ S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry
 S-8b2a252	P0	6	work	COMBAT	claimed		1	2026-12-08	2026-12-08	COMBAT	show the child her calm time vs her last try on the finish card		player family recent	claude5 batch 6	coord/HANDOFF.md:2564
 S-96b2d18	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	count 'stepped aside in time' as a small family-tip achievement		player family recent		coord/HANDOFF.md:2555
 S-99c75e3	P2	6	work	ART	open		1	2026-12-08	2026-12-08	COMBAT	the dad's phone could show a small 'squire nearby' icon		player phone recent		coord/HANDOFF.md:2479
-S-9b68e30	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the v2 whole-world map is crowded round the lake — a 2× zoom on tap there would help		player phone recent		coord/HANDOFF.md:2568
+S-9b68e30	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the v2 whole-world map is crowded round the lake — a 2× zoom on tap there would help		player phone recent		coord/HANDOFF.md:2571
 S-9c535e8	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's		player family recent		coord/HANDOFF.md:2449
 S-a93a92b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD next: rest-stop bakes across stops (−2 at camp) if the frame grows		player phone recent		coord/HANDOFF.md:2498
 S-ad1d763	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready)		player family recent		coord/HANDOFF.md:2548
@@ -216,7 +216,7 @@ S-e5464e6	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	adult v1 map from t
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
 S-f1ed640	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	1) child map: '🐴 call the horse' button when it's far	f48a3c9 S-f1ed640: child map horse button — call it near, walk to it far; horse drawn on	player family recent	WORLD claude3: child map horse button (call near / walk to far) + horse marker	coord/HANDOFF.md:2520
 S-f61b453	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	S-7480564 family goal bar needs a decision: horses are not sold for coins and the cart is built from materials		player family recent		coord/HANDOFF.md:2536
-S-f6b6777	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the child's 'Go to the goal' could offer 'Go to the ferry' when the route crosses the lake		player family recent		coord/HANDOFF.md:2568
+S-f6b6777	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the child's 'Go to the goal' could offer 'Go to the ferry' when the route crosses the lake		player family recent		coord/HANDOFF.md:2571
 S-f7cdc21	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales		player family recent		coord/HANDOFF.md:2441
 S-f858bab	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a family board listing everyone's title so the child sees the parent's ladder and vice versa		player family recent		coord/HANDOFF.md:2441
 S-f993966	P2	6	work	AUDIO	open		1	2026-12-08	2026-12-08	LEAD	audio lane: a soft bellows / pot-simmer loop at the station (real recordings only, owner rule)		player owner recent		coord/HANDOFF.md:2464
@@ -522,7 +522,7 @@ S-431c8cc	ASK	5	owner-ask	LEAD	open		1	2026-12-05	2026-12-05	ITEMS	owner: are +1
 S-57d1f13	P3	5	work	LEAD	open		1	2026-12-05	2026-12-05	COMBAT	fx owner: a lighter/greyer 'dust' tint on sand (sandy dust vanishes there; I add grey grit as a workaround)		player owner		coord/HANDOFF.md:621
 S-57dcd50	P3	5	work	LEAD	open		1	2026-12-05	2026-12-05	Claude	iPhone airplane-mode check before any merge		player phone		coord/HANDOFF.md:572
 S-5b1de77	P3	5	work	COMBAT	open		1	2026-12-05	2026-12-05	ITEMS	COMBAT: if melee damage should follow `effect` for swift weapons, read sgSpec(id, row.sg).effect — I did not touch combat		player phone		coord/HANDOFF.md:545
-S-6364a5d	P3	5	work	WORLD	open		1	2026-12-05	2026-12-05	COMBAT	WORLD: far-animal grounding from PERF-ROOM would cut this soak's run time too (29 s now)		player phone		coord/HANDOFF.md:582
+S-6364a5d	-	5	work	WORLD	done		1	2026-12-05	2026-12-05	COMBAT	WORLD: far-animal grounding from PERF-ROOM would cut this soak's run time too (29 s now)		player phone	W30 #623 animal LOD: v2 animals > 250 m from every player skip wander + re-grounding (host tick 2.4 -> 1.1 ms)	coord/HANDOFF.md:582
 S-69c27cf	P3	5	work	LEAD	open		1	2026-12-05	2026-12-05	WORLD	Lead: minimap tap fix from Grok's G42 candidate is 1 line in style.css		player phone		coord/HANDOFF.md:238
 S-6aecc5d	P3	5	work	ART	open		1	2026-12-05	2026-12-05	WORLD	a roof hangs without walls in Lakeside (village project "frame" stage art) — whoever owns village build art please look		player phone		coord/HANDOFF.md:611
 S-6b6f44b	P3	5	work	LEAD	open		1	2026-12-05	2026-12-05	COMBAT	HUD owner: a third Team button "Guard" (sends jacquelineOrder mode guard)		player owner		coord/HANDOFF.md:240
@@ -564,12 +564,12 @@ S-2723dfb	P3	5	work	ART	open		1	2026-12-04	2026-12-04	COMBAT	ChatGPT — a cheap
 S-27db567	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	owner to confirm level-30 stamina 390→311 and bag 30→28 (disclosed)		player owner		coord/HANDOFF.md:156
 S-2a2e66f	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	WORLD	show the world version on the room card ("Мир v1 / v2") so the family knows which world they join		player family		coord/HANDOFF.md:182
 S-2b54789	ASK	5	owner-ask	COMBAT	open		1	2026-12-04	2026-12-04	ITEMS	DECISION for Lead/Viktor: may ITEMS patch b1-dungeons (make clearDungeon async) if COMBAT is busy?		player owner		coord/HANDOFF.md:187
-S-317cbf1	P0	5	work	COMBAT	claimed		1	2026-12-04	2026-12-04	COMBAT	Murk Guardian solo Hardcore is very hard without its two lights — a hint in its intro line		player ux	claude5 batch 6	coord/HANDOFF.md:180
+S-317cbf1	-	5	work	COMBAT	done	COMBAT	1	2026-12-04	2026-12-04	COMBAT	Murk Guardian solo Hardcore is very hard without its two lights — a hint in its intro line		player ux	Murk Guardian name card is followed by its rule: two lights (lantern + lit brazier, 2 s, or a friend lantern); unit + e2e s-317c-guardian-intro	coord/HANDOFF.md:180
 S-39ec5fc	ASK	5	owner-ask	COMBAT	open		1	2026-12-04	2026-12-04	COMBAT	QUESTION Viktor: should a cleared dungeon be replayable at once (now: yes, boss after the 5-min rematch) or once per day?		player owner		coord/HANDOFF.md:177
 S-3ec66f3	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	ask for the PIN on setProfile child→adult		player family		coord/HANDOFF.md:210
 S-40033d4	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	Grok	owner: decide whether "Public" should include my own public items		player owner		coord/HANDOFF.md:174
 S-408726b	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ChatGPT	confirm touch and legibility before catalog expansion		player phone		coord/HANDOFF.md:141
-S-43400d7	ASK	5	owner-ask	WORLD	open		1	2026-12-04	2026-12-04	WORLD	DECISION for Viktor/Lead: animal LOD — skip re-grounding v2 animals > 200 m from every player (nobody draws past 90 m) would cut the v2 server step ~70 %; it needs 4 edited lines in create-game's animal loop (over my 10-line hook budget) — approve or assign		player owner		coord/HANDOFF.md:207
+S-43400d7	-	5	owner-ask	WORLD	done		1	2026-12-04	2026-12-04	WORLD	DECISION for Viktor/Lead: animal LOD — skip re-grounding v2 animals > 200 m from every player (nobody draws past 90 m) would cut the v2 server step ~70 %; it needs 4 edited lines in create-game's animal loop (over my 10-line hook budget) — approve or assign		player owner	W30 #623 (S-4baf90e, LEAD P0): the animal LOD is in, 2 WORLD lines in create-game	coord/HANDOFF.md:207
 S-4c1542a	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	Grok	WORLD/lead: expose slope as a rule (relief is only a hint now)		player ux		coord/HANDOFF.md:157
 S-518bee9	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	NPC funded demand (E07) so a solo family has someone to trade with		player family		coord/HANDOFF.md:185
 S-521ec22	-	5	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	river current pushes swimmers downstream (gentle, Family-safe)		player family	W36: river current in shared/world/water.ts (wading pushed up to 0.25 m/s by depth; swimmers 0.5 m/s)	coord/HANDOFF.md:193
@@ -588,7 +588,7 @@ S-b63bbe3	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	bag tiers 2�
 S-b684a55	ASK	5	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	saw	owner/ChatGPT: listen on a real device in a village and say if gain .25 is right		player owner		coord/HANDOFF.md:152
 S-bc51cd8	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	lead — a GameClock in shared (one `now()` for parental/labor/bubbles) would make every room replayable, not only recorded ones		player family		coord/HANDOFF.md:164
 S-bd77815	P3	5	work	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	ITEMS next: E07 NPC funded demand so a solo family has counterparties		player family		coord/HANDOFF.md:188
-S-bec7719	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	fog-of-war on map-v2 for exploration with the kids		player family		coord/HANDOFF.md:166
+S-bec7719	-	5	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	fog-of-war on map-v2 for exploration with the kids		player family	already in: map-v2 draws only the places the family has found (discovered poi:<id>, W2/W3) plus heard rumours as ? (WQ4 A6)	coord/HANDOFF.md:166
 S-c1f9df1	P3	5	work	ART	open		1	2026-12-04	2026-12-04	ITEMS	living-village sim owner: walk crew NPCs to the sawmill and play 'work' anim while jobView.crew lists them (data is ready, no fake animation without a real job)		player owner		coord/HANDOFF.md:229
 S-da321e5	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	owner: should the bag cell show the durability as a tiny bar under the icon?		player owner		coord/HANDOFF.md:173
 S-e9dcf02	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	show a fleeing deer as a hint that wolves are near		player ux		coord/HANDOFF.md:230
@@ -596,7 +596,7 @@ S-f2688b9	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	E09 next: village w
 S-f2f7801	ASK	5	owner-ask	ITEMS	open		1	2026-12-04	2026-12-04	ITEMS	Viktor: should hand crafting stay as fast as the sawmill (2 s/unit) or the sawmill be faster to reward the wage?		player owner		coord/HANDOFF.md:225
 S-f399bb4	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	for -25 % GPU (owners of render/sky.ts, gfx/post, impostors — not WORLD): sun shadow map 2048→1024 on medium (-12.6 MB), impostor/post 2048² RGBA8 target → 1024 (-12.6 MB), post RGBA16F 956x440 ×5 → RGBA8 or half-res bloom (~-10 MB) = ~-35 MB (-25 %)		player phone		coord/HANDOFF.md:228
 S-f5932d9	P3	5	work	LEAD	open		1	2026-12-04	2026-12-04	WORLD	DECISION: in Family mode adults only (PIN)?		player family		coord/HANDOFF.md:235
-S-f9d04df	P3	5	work	WORLD	open		1	2026-12-04	2026-12-04	WORLD	map-v2 could show discovered places only (fog of war) for the 9-year-old's exploration		player family		coord/HANDOFF.md:163
+S-f9d04df	-	5	work	WORLD	done		1	2026-12-04	2026-12-04	WORLD	map-v2 could show discovered places only (fog of war) for the 9-year-old's exploration		player family	already in: map-v2 shows discovered places only (W2/W3 fog of war)	coord/HANDOFF.md:163
 S-087aaf6	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	ChatGPT	review actual arena/phone, co-op, moving pack/obstacles before acceptance		player phone		coord/HANDOFF.md:61
 S-238c3ac	P3	5	work	LEAD	open		1	2026-12-03	2026-12-03	budget	use actual sustained phone data and report honest blockers		player phone		coord/HANDOFF.md:92
 S-2d3cf05	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor nudge Grok (T-12), ChatGPT (T-27 then T-20), Claude-B windows		player owner		coord/HANDOFF.md:32
@@ -615,6 +615,7 @@ S-0207fed	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	count drift per s
 S-07bc333	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	near-dock chips as an icon-only column (36 px) with a long-press label on phones		player recent		coord/HANDOFF.md:2502
 S-0d4f95d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	/admin/vitals (token) with the slow room codes for support		player recent		coord/HANDOFF.md:2474
 S-109911f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the strip colour reads yellow on bright grass in v2 — a darker outline would keep it orange		player recent		coord/HANDOFF.md:2555
+S-109d9c3	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	finger-walk could steer round obstacles by sidestepping when the distance stops shrinking		player recent		coord/HANDOFF.md:2570
 S-10cd88f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	craftmap's ✕ is 26 px when opened via openPanel (data-cmap CSS does not apply) - give it the 44 px rule		player recent		coord/HANDOFF.md:2434
 S-10d3fc3	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	WORLD	give items.json a 'harm' flag so a found Hardcore weapon without a recipe also joins the set		player recent		coord/HANDOFF.md:2545
 S-15e1cc8	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	show the bond level next to the horse name on the mount bar		player recent		coord/HANDOFF.md:2473
@@ -626,7 +627,7 @@ S-1ec81ee	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a 3D stall sign (name
 S-1f24c6b	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the v2 map could use placeLabel for 'You' near POI names		player recent		coord/HANDOFF.md:2554
 S-21f5c5c	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the same button for the adult map (smaller)		player recent		coord/HANDOFF.md:2565
 S-23d2119	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	swipe-down on the header to close		player recent		coord/HANDOFF.md:2434
-S-24fde0d	P3	4	work	AUDIO	open		1	2026-12-08	2026-12-08	WORLD	a soft bell at the pier 5 s before the ferry leaves (realistic sound, new = needs the sound rule)		player recent		coord/HANDOFF.md:2568
+S-24fde0d	P3	4	work	AUDIO	open		1	2026-12-08	2026-12-08	WORLD	a soft bell at the pier 5 s before the ferry leaves (realistic sound, new = needs the sound rule)		player recent		coord/HANDOFF.md:2571
 S-25e0e29	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	send the first WORSE line of a family room to the QA inbox as an automatic report (owner consent: server-side, no player data beyond ids)		process family owner recent		coord/HANDOFF.md:2456
 S-278cf59	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	speak «Walk there» with an existing voice line for toddlers		player recent		coord/HANDOFF.md:2559
 S-29a258a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	rerun K17 when WORLD ships an interior layer (it follows the space provider)		player recent		coord/HANDOFF.md:2446
@@ -642,7 +643,9 @@ S-3afa36b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	a one-time toast
 S-3cb58b3	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	adult v1 map from the same base (a 'Map' entry in the menu)		player recent		coord/HANDOFF.md:2491
 S-3eda003	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add the non-violent professions that the callings imply (baker, herbalist, courier, trader) as new I8 professions, each with its own chain		player recent		coord/HANDOFF.md:2441
 S-3f37626	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	say the goal's name in the button ('Go to Lakeside')		player recent		coord/HANDOFF.md:2518
+S-3f9ae84	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	mark the braziers with a soft glow ring until lit		player recent		coord/HANDOFF.md:2569
 S-40710df	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the same per-member rule table for other world-shaping commands (demolish, claim) in one place		player recent		coord/HANDOFF.md:2506
+S-4299e09	P3	4	work	Grok	open		1	2026-12-08	2026-12-08	LIVEOPS	Grok: .q1-pin width min(440px, calc(100vw - 420px)) is negative under 420 px wide — clamp it (max(200px, …)) in case the rotate gate is ever lifted		player recent		coord/HANDOFF.md:2570
 S-452de2f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same squire role could later fit dungeon rooms		player recent		coord/HANDOFF.md:2461
 S-458e71c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show a "sold while you were away" line on login (the toast fires only while online)		player recent		coord/HANDOFF.md:2450
 S-45bb549	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	reuse shakeOff when a creature swims (water washes shafts off)		player recent		coord/HANDOFF.md:2547
@@ -671,6 +674,7 @@ S-6711c64	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	feeding a treat giv
 S-6c67bd2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	villagers buy non-trade goods too through the G-4 needs board (rope, plank, cloth) with a seasonal premium		player recent		coord/HANDOFF.md:2450
 S-6d18a9f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	WORLD	COMBAT can drop isCrossbow from offeredHere callers' comments		player recent		coord/HANDOFF.md:2545
 S-6d679bd	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the boss rolls its shoulders (motion.ts) at the shake		player recent		coord/HANDOFF.md:2547
+S-6d9a049	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	repeat the line once if 60 s pass with fewer than two lights		player recent		coord/HANDOFF.md:2569
 S-6f44334	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	/admin/vitals with per-room sizes for support		player recent		coord/HANDOFF.md:2477
 S-72a6ee5	P3	4	work	Grok	open		1	2026-12-08	2026-12-08	WORLD	Grok: camp tent bake + instanced smoke (≈ −9)		player recent		coord/HANDOFF.md:2498
 S-78bf3cd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the headline title on the shop sign and next to the name in rooms		player recent		coord/HANDOFF.md:2441
@@ -714,6 +718,7 @@ S-c9aa539	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	client: show '
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
 S-cc5e354	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	brighter / bigger boss stars on Low graphics		player recent		coord/HANDOFF.md:2519
 S-cefbbfb	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	Jacqueline cheers on the first big calm		player recent		coord/HANDOFF.md:2542
+S-d037c76	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	intro lines for the Mirror Keeper and the Turtle (puzzle bosses)		player recent		coord/HANDOFF.md:2569
 S-d156857	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	K12+K17 could run nightly with a ±10 % diff alert		player recent		coord/HANDOFF.md:2446
 S-d47587d	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	a short dust puff at the boss feet when it shakes		player recent		coord/HANDOFF.md:2547
 S-d64ed63	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	move the world plates (Hearth, Lakeside) to the top of the screen on landscape phones so the left rail stays clean		player recent		coord/HANDOFF.md:2502
@@ -1878,8 +1883,10 @@ S-ff08d5f	P3	3	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT art-directi
 S-4d151fb	P3	3	work	COMBAT	open		1	?	?	?	Central capture manifest with fixed camera/weather/seed and comparison hashes		player		coord/visual-01-production.md:23
 S-a9a23c2	P3	3	work	ITEMS	open		1	?	?	?	Route climate overlay and regional economy should share authoritative server climate rather than diverging preview logic		player		coord/visual-01-production.md:23
 S-c90d6c2	P3	3	work	WORLD	open		1	?	?	?	Material atlas and world-aligned texel density for architecture/terrain		player		coord/visual-01-production.md:23
+S-8b63dc5	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	a shared e2e helper 'skipIntro(page)' (tutorial + story card + Together panel) so every online spec starts the same		process ux recent		coord/HANDOFF.md:2570
 S-a140273	P3	2	work	Grok	open		1	2026-12-08	2026-12-08	LIVEOPS	Grok: «family key» (inbox) is now the only missing piece		process family recent		coord/HANDOFF.md:2507
 S-da36b3e	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	elegant-bell: thanks for the draft — the W23 census (tests/e2e/helpers/draw-census.ts) names unnamed groups by their first named child, use it for v1 night		process family recent		coord/HANDOFF.md:2509
+S-eb708d2	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the old M5-*-port.png shots are stale now (owner of docs/shots may delete them)		process owner recent		coord/HANDOFF.md:2570
 S-fd5d8c4	P3	2	work	ART	open		1	2026-12-08	2026-12-08	LEAD	child helper pose at the same station, +15 % speed, both get XP (6.1.6) — fits the squire role		process family recent		coord/HANDOFF.md:2464
 S-192c52e	P3	2	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	e2e helpers: locator.tap() on #minimapWrap hangs (an overlapping label)		process phone recent		coord/HANDOFF.md:2308
 S-3e33053	P3	2	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	world2-w3-map frame budget should use a looser cap or more samples on SwiftShader (flaky at < 1 ms)		process phone recent		coord/HANDOFF.md:2396
@@ -1944,6 +1951,7 @@ S-1c37002	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a CI check that fa
 S-291487e	P3	0	work	LIVEOPS	open		1	2026-12-08	2026-12-08	WORLD	the g46 real-hub e2e should refresh its v2-guest shot (needs the hub server)		process recent		coord/HANDOFF.md:2540
 S-2ba4ab4	P3	0	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	CI health check: fail when pumpGapMs > 100 after the deploy soak		process recent		coord/HANDOFF.md:2474
 S-347d6e4	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	/tf-test/replay?room returning sim.log for a recorded room (K2 optional)		process recent		coord/HANDOFF.md:2543
+S-39eed57	P3	0	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	run d1-live in CI against the node server (it needs no wrangler)		process recent		coord/HANDOFF.md:2570
 S-44f89f9	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	lead-worlds-cap e2e: use a join check (no_room) instead of files on disk		process recent		coord/HANDOFF.md:2507
 S-4839415	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a 'all villages develop in 20 days' vitest guard over seeds		process recent		coord/HANDOFF.md:2496
 S-720d8e7	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	1) LEAD-2: run `npx vitest run` before a direct push to main (Tests are the only gate there)		process recent		coord/HANDOFF.md:2448

@@ -224,4 +224,10 @@ date	id	status	by	target	note
 2026-12-08	S-13a1ddc	claimed		COMBAT	claude5 batch 6
 2026-12-08	S-5ca9817	claimed		COMBAT	claude5 batch 6
 2026-12-08	S-317cbf1	claimed		COMBAT	claude5 batch 6
+2026-12-08	S-bec7719	done		WORLD	already in: map-v2 draws only the places the family has found (discovered poi:<id>, W2/W3) plus heard rumours as ? (WQ4 A6)
+2026-12-08	S-f9d04df	done		WORLD	already in: map-v2 shows discovered places only (W2/W3 fog of war)
+2026-12-08	S-6364a5d	done		WORLD	W30 #623 animal LOD: v2 animals > 250 m from every player skip wander + re-grounding (host tick 2.4 -> 1.1 ms)
+2026-12-08	S-43400d7	done		WORLD	W30 #623 (S-4baf90e, LEAD P0): the animal LOD is in, 2 WORLD lines in create-game
+2026-12-08	S-3ca8d7b	claimed	claude3	WORLD	W38 claude3 elegant-bell: the ferry on the map (piers, the boat, next departure at each pier), v1 + v2
+2026-12-08	S-317cbf1	done	COMBAT		Murk Guardian name card is followed by its rule: two lights (lantern + lit brazier, 2 s, or a friend lantern); unit + e2e s-317c-guardian-intro
 2026-12-08	S-3ca8d7b	done		WORLD	W38: the ferry on the world map (v1 + v2): piers, boat, next departure at each pier (pierTimes in shared/world/docks.ts)

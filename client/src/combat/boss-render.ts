@@ -43,7 +43,7 @@ import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
 import { BossMusic } from '../audio/a3-music';
 import { audioEngine } from '../audio/engine';
-import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine } from './boss-encounter';
+import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine, introHint } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
@@ -77,6 +77,7 @@ export class BossRender {
   private readonly aid: TeleAid;
   private readonly rematch = new RematchLines();
   private timeQ: string | null = null;
+  private introQ: string | null = null; // S-317cbf1
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (heavy gait while approaching, rear-back, lunge, wobble, phase rear-up, settle / fall). */
@@ -248,6 +249,7 @@ export class BossRender {
         this.banner.say(line);
         encounterStats.cards++;
         encounterStats.lastCard = line;
+        this.introQ = introHint(b.id, getLocale() === 'ru'); // S-317cbf1: the rule line follows the card
       }
       const twl = this.banner.blocks(1) ? null : this.rematch.near(b, me, getLocale() === 'ru'); // CQ4-7: «Rematch: swift — …» once per boss, after the name card
       if (twl) this.banner.say(twl, 3, 1);
@@ -344,6 +346,7 @@ export class BossRender {
     this.stations.update(state, dt);
     this.banner.update(dt);
     if (this.timeQ && !this.banner.blocks(1)) { this.banner.say(this.timeQ, 3.2, 1); this.timeQ = null; } // CQ4-7
+    if (this.introQ && !this.banner.blocks(1)) { this.banner.say(this.introQ, 6, 1); encounterStats.intros++; encounterStats.lastIntro = this.introQ; this.introQ = null; } // S-317cbf1
     this.strike.update(state, dt);
     this.fireRing.update(state);
     this.sling.update(state, cam, dt);
