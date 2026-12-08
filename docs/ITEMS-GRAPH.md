@@ -7,7 +7,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 
 ## Audit
 
-- recipes craftable from the starter bag: 59 of 59
+- recipes craftable from the starter bag: 67 of 67
 - unreachable recipes: none
 - unobtainable ingredients: none
 - dead ends: none
@@ -45,11 +45,11 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | canvas_coat | workbench | craft_canvas_coat (2 canvas + 1 strap + 3 thread → 1; workbench) | — |
 | canvas_pack | furnace | craft_canvas_pack (3 canvas + 3 strap + 4 rivet + 2 thread → 1; workbench) | — |
 | charcoal | start | craft_charcoal (2 wood → 2; campfire) | craft_ingot |
-| cloth | start | craft_cloth (4 fiber → 1; none) | craft_bandage, craft_sleeping_bag, craft_tent, craft_canvas, craft_horse_blanket |
+| cloth | start | craft_cloth (4 fiber → 1; none) | craft_bandage, craft_sleeping_bag, craft_tent, craft_canvas, craft_horse_blanket, craft_quilted_barding |
 | cloth_hat | start | craft_cloth_hat (4 fiber → 1; none) | — |
 | crossbow | furnace | craft_crossbow (2 plank + 1 iron_rod + 1 strap + 2 thread → 1; workbench) | own use |
 | feed | start | craft_feed (2 fiber + 1 vegetables → 4; none) | horses (feed) |
-| fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_bow, craft_blunt_arrow, craft_arrow, craft_seed, craft_farm_plot, craft_hay, craft_feed, craft_sleeping_bag, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit, craft_thread |
+| fiber | start | raw | craft_rope, craft_cloth, craft_flour, craft_bow, craft_blunt_arrow, craft_arrow, craft_seed, craft_farm_plot, craft_hay, craft_feed, craft_sleeping_bag, craft_cloth_hat, craft_hide_vest, craft_ranger_bag, craft_hide_pants, craft_leather_gloves, craft_saddle, craft_repair_kit, craft_thread, craft_plume |
 | field_hat | workbench | craft_field_hat (1 canvas + 1 thread → 1; none) | — |
 | flour | start | craft_flour (2 fiber → 2; none) | craft_bread |
 | hammer | start | raw<br>craft_hammer (2 plank + 2 stone → 1; none) | own use |
@@ -58,30 +58,37 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | hide_pants | start | craft_hide_pants (2 hide + 2 fiber → 1; none) | — |
 | hide_vest | start | craft_hide_vest (3 hide + 2 fiber → 1; none) | — |
 | horse_blanket | workbench | craft_horse_blanket (4 cloth + 3 thread + 2 strap → 1; workbench) | — |
-| horseshoe | furnace | craft_horseshoe (1 ingot → 4; furnace) | shoeing your horse — horseCare {op:'shoe'} takes 4 (WORLD WQ3 H6c, shared/world/horse-care.ts) |
+| horseshoe | furnace | craft_horseshoe (1 ingot → 4; furnace) | craft_iron_shoes, craft_studded_shoes, shoeing your horse — horseCare {op:'shoe'} takes 4 (WORLD WQ3 H6c, shared/world/horse-care.ts) |
 | ingot | furnace | craft_ingot (2 scrap + 1 charcoal → 1; furnace) | craft_door_lock, craft_workbench_2, craft_rivet, craft_horseshoe, craft_iron_rod, craft_iron_sheet |
-| iron_rod | furnace | craft_iron_rod (1 ingot → 2; furnace) | craft_crossbow, craft_pack_saddle, tool level 3/4/5 |
+| iron_rod | furnace | craft_iron_rod (1 ingot → 2; furnace) | craft_crossbow, craft_pack_saddle, craft_iron_stirrups, craft_studded_shoes, tool level 3/4/5 |
 | iron_sheet | furnace | craft_iron_sheet (2 ingot → 1; furnace) | tool level 4/5 |
+| iron_shoes | furnace | craft_iron_shoes (4 horseshoe + 4 rivet → 1; workbench) | — |
+| iron_stirrups | furnace | craft_iron_stirrups (1 iron_rod + 2 strap + 2 rivet → 1; workbench) | — |
 | jerky | start | craft_jerky (2 meat → 2; campfire) | own use |
 | lasso | workbench | craft_lasso (2 rope + 1 leather → 1; workbench) | own use |
-| leather | start | craft_leather (2 hide → 1; none) | craft_sling, craft_water, craft_trade_pack, craft_cabin, craft_lasso, craft_leather_gloves, craft_strap, craft_waxed_leather |
+| leather | start | craft_leather (2 hide → 1; none) | craft_sling, craft_water, craft_trade_pack, craft_cabin, craft_lasso, craft_leather_gloves, craft_strap, craft_waxed_leather, craft_leather_bridle |
+| leather_bridle | furnace | craft_leather_bridle (2 leather + 2 strap + 1 rivet → 1; workbench) | — |
 | leather_gloves | start | craft_leather_gloves (1 leather + 1 fiber → 1; none) | — |
 | meat | start | raw | craft_jerky |
 | pack_saddle | furnace | craft_pack_saddle (4 plank + 4 strap + 2 canvas + 6 rivet + 1 iron_rod → 1; workbench) | — |
 | pick | workbench | craft_pick (3 wood + 5 scrap → 1; workbench) | own use |
-| plank | start | craft_plank (1 wood → 2; none) | craft_crossbow, craft_hammer, craft_farm_plot, craft_trade_pack, craft_tent, craft_workbench, craft_cabin, craft_door_lock, craft_crate, craft_workbench_2, craft_pack_saddle, tool level 3 |
+| plank | start | craft_plank (1 wood → 2; none) | craft_crossbow, craft_hammer, craft_farm_plot, craft_trade_pack, craft_tent, craft_workbench, craft_cabin, craft_door_lock, craft_crate, craft_workbench_2, craft_pack_saddle, craft_wood_stirrups, tool level 3 |
+| plume | start | craft_plume (4 fiber + 1 thread → 1; none) | — |
+| quilted_barding | workbench | craft_quilted_barding (6 cloth + 4 thread + 2 strap → 1; workbench) | — |
 | ranger_bag | workbench | craft_ranger_bag (4 hide + 6 fiber → 1; workbench) | — |
 | repair_kit | start | craft_repair_kit (3 fiber + 1 scrap → 1; none) | repair |
 | resin | start | craft_resin (2 wood → 1; campfire) | craft_waxed_leather, craft_canvas, tool level 3/5 |
-| rivet | furnace | craft_rivet (1 ingot → 8; furnace) | craft_canvas_pack, craft_pack_saddle, tool level 4/5 |
-| rope | start | craft_rope (3 fiber → 1; none) | craft_sling, craft_trade_pack, craft_lasso |
+| rivet | furnace | craft_rivet (1 ingot → 8; furnace) | craft_canvas_pack, craft_pack_saddle, craft_iron_stirrups, craft_leather_bridle, craft_iron_shoes, craft_studded_shoes, tool level 4/5 |
+| rope | start | craft_rope (3 fiber → 1; none) | craft_sling, craft_trade_pack, craft_lasso, craft_rope_halter |
+| rope_halter | start | craft_rope_halter (2 rope → 1; none) | — |
 | saddle | workbench | craft_saddle (5 hide + 4 fiber + 1 scrap → 1; workbench) | — |
 | scrap | start | raw | craft_ingot, craft_workbench, craft_furnace, craft_trail_boots, craft_axe, craft_pick, craft_saddle, craft_repair_kit |
 | seed_fiber | start | craft_seed (2 fiber → 3; none) | farm plots (sow) |
 | sling | workbench | craft_sling (1 rope + 1 leather → 1; workbench) | own use |
 | stone | start | raw | craft_brick, craft_arrow, craft_hammer, craft_campfire, craft_furnace, craft_workbench_2, tool level 2/3 |
-| strap | workbench | craft_strap (1 leather → 3; workbench) | craft_crossbow, craft_waxed_boots, craft_canvas_coat, craft_canvas_pack, craft_pack_saddle, craft_horse_blanket, tool level 3/4 |
-| thread | start | craft_thread (2 fiber → 3; none) | craft_crossbow, craft_waxed_boots, craft_canvas_coat, craft_field_hat, craft_work_gloves, craft_canvas_pack, craft_horse_blanket |
+| strap | workbench | craft_strap (1 leather → 3; workbench) | craft_crossbow, craft_waxed_boots, craft_canvas_coat, craft_canvas_pack, craft_pack_saddle, craft_horse_blanket, craft_wood_stirrups, craft_iron_stirrups, craft_leather_bridle, craft_quilted_barding, tool level 3/4 |
+| studded_shoes | furnace | craft_studded_shoes (4 horseshoe + 8 rivet + 1 iron_rod → 1; furnace) | — |
+| thread | start | craft_thread (2 fiber → 3; none) | craft_crossbow, craft_waxed_boots, craft_canvas_coat, craft_field_hat, craft_work_gloves, craft_canvas_pack, craft_horse_blanket, craft_quilted_barding, craft_plume |
 | trade_pack | workbench | craft_trade_pack (4 plank + 2 rope + 1 leather → 1; workbench) | trade runs (deliver for coins) |
 | trail_boots | start | craft_trail_boots (2 hide + 1 scrap → 1; none) | — |
 | vegetables | start | raw | craft_feed |
@@ -89,6 +96,7 @@ Tier = the lowest station you need on the way to the item (start → workbench �
 | waxed_boots | workbench | craft_waxed_boots (2 waxed_leather + 1 strap + 2 thread → 1; workbench) | — |
 | waxed_leather | start | craft_waxed_leather (1 leather + 1 resin → 1; campfire) | craft_waxed_boots, craft_work_gloves, tool level 5 |
 | wood | start | raw | craft_plank, craft_charcoal, craft_bow, craft_blunt_arrow, craft_arrow, craft_campfire, craft_axe, craft_pick, craft_resin, tool level 2 |
+| wood_stirrups | workbench | craft_wood_stirrups (2 plank + 1 strap → 1; workbench) | — |
 | work_gloves | start | craft_work_gloves (1 waxed_leather + 2 thread → 1; none) | — |
 
 ## Builds

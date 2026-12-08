@@ -1,6 +1,7 @@
 /**
  * G150/G162: ArcheAge-style mount bar — Summon, Mount, Follow/Stay, Dash, Bag, HP.
  */
+import { mountStable } from '../stable-ui.ts'; // LEAD HORSE-2
 import type { Game } from '@shared/types.ts';
 import { AA_HORSE, HORSE_FEED_IDS, canHorseDash, ensureHorseAa, tamedHorse } from '@shared/horse-aa.ts';
 import { armedKit } from './build-ext.ts'; // LEAD
@@ -24,6 +25,7 @@ export interface HorseAaBarUi {
 
 export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAaBarUi {
   const bagSheet = mountHorseBagSheet(root, getGame);
+  const stable = mountStable(getGame); // LEAD HORSE-2: Stable sheet (8 gear slots)
   const bar = document.createElement('div');
   bar.id = 'tf-horse-aa';
   bar.className = 'tf-horse-aa';
@@ -47,6 +49,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
     <button type="button" data-ha="dash"></button>
     <button type="button" data-ha="feed"></button>
     <button type="button" data-ha="bag"></button>
+    <button type="button" data-ha="stable" title="stable">🐎</button>
     <button type="button" data-ha="dismiss" title="x">🏠</button>`;
   root.appendChild(bar);
   const bSum = bar.querySelector('[data-ha="summon"]') as HTMLButtonElement;
@@ -73,7 +76,8 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
     e.stopPropagation();
     const g = getGame();
     const act = btn.dataset.ha;
-    if (act === 'toggle') { expanded = !expanded; sig = ''; return; } // LEAD (owner: cluttered screen): the bar folds to one chip
+    if (act === 'toggle') { expanded = !expanded; sig = ''; return; }
+    if (act === 'stable') { stable.toggle(); return; } // LEAD HORSE-2 // LEAD (owner: cluttered screen): the bar folds to one chip
     if (act === 'summon') g.command({ type: 'callHorse' });
     else if (act === 'ride') {
       if (g.state.player.mounted) g.command({ type: 'dismount' });
@@ -142,9 +146,11 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         bToggle.setAttribute('aria-label', folded ? L('Показать управление конём', 'Show horse controls') : L('Свернуть', 'Fold'));
         bHome.title = L('Отправить коня домой', 'Send the horse home');
         bHome.setAttribute('aria-label', bHome.title);
+        const bSt = bar.querySelector('[data-ha="stable"]') as HTMLButtonElement; bSt.title = L('Конюшня: снаряжение коня', 'Stable: horse gear'); bSt.setAttribute('aria-label', bSt.title);
         if (folded) bagSheet.setOpen(false);
       }
       bagSheet.update(g);
+      stable.update(); // LEAD HORSE-2
       const dash = canHorseDash(g.state);
       const hp = Math.max(0, h.hp ?? AA_HORSE.maxHp);
       const maxHp = h.maxHp ?? AA_HORSE.maxHp;

@@ -412,3 +412,6 @@ Workshops now wear their tools (shared/site-upkeep.ts): `jobView(...).tools = { 
 - **ITEMS** Q6: money per person — child piggy bank, parent wallet; each spends only their own; give coins both ways. Propose the save migration (today's shared coins) to LEAD before code.
 - **WORLD** Q7: Rust-like collapse only in Hardcore, never deletes items. Q8: earthworks cap 512→1024 with a save-size check — goes in your EARTHWORKS-RULES.md (earthworks still OFF).
 - **ART/ChatGPT** Q10: real lantern point lights only on High/Ultra; Lite/phone keeps the emissive glow.
+
+## FYI | LEAD-2 -> ITEMS + Grok | 2026-12-07 | HORSE-2 stage 2 landed
+ITEMS: 8 new graded horse gear items + recipes (cat horse), weights in shared/weight.ts, pins in items-i5 (HORSE2_GEAR) and items-iq2-i1 (+8 recipes), ITEMS-GRAPH regenerated; horse-tack.ts untouched (read only). Grok: speed factor applied next to aaRideMul in create-game (LEAD line) — horse-aa.ts untouched; the mount bar got one 🐎 button (horse-aa-bar.ts, LEAD lines). Stage 4 will need your lines for turn / accel / dash stamina — I will ask first.

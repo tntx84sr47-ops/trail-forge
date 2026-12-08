@@ -16,6 +16,8 @@ const FORBIDDEN = /gun|rifle|pistol|musket|cannon|dart|powder/;
 const FIRST_SLICE = ['axe', 'pick', 'trail_boots', 'ranger_bag'];
 /** sickle: durable, but no recipe yet (found by the validator) — authored with enabled: false. */
 const ROLLOUT = ['hammer', 'cloth_hat', 'hide_vest', 'hide_pants', 'leather_gloves', 'saddle'];
+/** LEAD HORSE-2 stage 2 (owner 2026-12-07): craftable horse gear, graded and repairable like tack; base durability per piece. */
+const HORSE2_GEAR: Record<string, number> = { wood_stirrups: 90, iron_stirrups: 140, rope_halter: 70, leather_bridle: 120, iron_shoes: 160, studded_shoes: 180, quilted_barding: 150, plume: 60 };
 /** IQ2 I1 tier-2 gear: new items with their own authored durability (the old ones stay pinned below). */
 const IQ2_GEAR: Record<string, number> = { waxed_boots: 140, canvas_coat: 120, field_hat: 110, work_gloves: 130, canvas_pack: 150 };
 /** IQ3 stage 2: horse tack became graded, repairable instances (a deliberate addition to the durable set). */
@@ -38,16 +40,16 @@ describe('I5 quality catalog (data-driven)', () => {
       expect(isDurable(id), `${id} durable`).toBe(true);
       expect(RECIPES.some((r) => r.output === id), `${id} has a recipe`).toBe(true);
     }
-    expect([...QUALITY_GEAR].sort()).toEqual([...FIRST_SLICE, ...ROLLOUT, ...Object.keys(IQ2_GEAR), ...Object.keys(IQ3_TACK), ...Object.keys(ID3_RANGED)].sort());
+    expect([...QUALITY_GEAR].sort()).toEqual([...FIRST_SLICE, ...ROLLOUT, ...Object.keys(IQ2_GEAR), ...Object.keys(IQ3_TACK), ...Object.keys(ID3_RANGED), ...Object.keys(HORSE2_GEAR)].sort());
   });
 
   it('the durable set did not grow by accident: quality only on items that were already durable', () => {
-    for (const id of QUALITY_GEAR) expect(DURABLE_TOOLS.has(id) || id in GEAR || id === 'saddle' || id in IQ3_TACK || id in ID3_RANGED, id).toBe(true);
+    for (const id of QUALITY_GEAR) expect(DURABLE_TOOLS.has(id) || id in GEAR || id === 'saddle' || id in IQ3_TACK || id in ID3_RANGED || id in HORSE2_GEAR, id).toBe(true);
   });
 
   it('old behaviour pinned: base durability and the tier cap of every recipe are unchanged', () => {
     const old = (id: string) => (id === 'saddle' ? 150 : 100);
-    for (const id of Object.keys(ITEMS)) if (isDurable(id)) expect(baseDurability(id), id).toBe(IQ2_GEAR[id] ?? IQ3_TACK[id] ?? ID3_RANGED[id] ?? old(id));
+    for (const id of Object.keys(ITEMS)) if (isDurable(id)) expect(baseDurability(id), id).toBe(IQ2_GEAR[id] ?? IQ3_TACK[id] ?? ID3_RANGED[id] ?? HORSE2_GEAR[id] ?? old(id));
     const g = createGame({ seed: 3 });
     for (const r of RECIPES) {
       const tier = craftMastery(g.state, r).tier;

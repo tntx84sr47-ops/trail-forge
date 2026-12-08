@@ -15,7 +15,7 @@ describe('HORSE-2 gear model', () => {
     expect(gearForLegacy('saddle')).toBe('trail_saddle');
     expect(gearForLegacy('pack_saddle')).toBe('canvas_saddlebags');
     expect(gearForLegacy('horse_blanket')).toBe('wool_blanket');
-    expect(gearForLegacy('horseshoe')).toBe('iron_shoes');
+    expect(gearForLegacy('horseshoe')).toBeNull(); // horseshoe stays a material; iron_shoes is its own item (stage 2)
   });
   it('grade raises a piece up to the cap; broken gives nothing; a wrong slot gives nothing', () => {
     const std = gearBonus({ saddle: { id: 'trail_saddle', grade: 0 } }).stamina;
