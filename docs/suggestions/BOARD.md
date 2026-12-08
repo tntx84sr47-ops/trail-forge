@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3640** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2760** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 43
-- next (P0) 1 · open 2540 · claimed 2 · done 178 · rejected 13 · dup 2
+- **3813** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2933** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 45
+- next (P0) 1 · open 2713 · claimed 2 · done 178 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -42,7 +42,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -82,7 +82,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e1a99e | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the tag in the owner's colour from the roster |
 | S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
-| S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 
 ### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -96,13 +95,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (14)
+### ITEMS (15)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-3d2022c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left) |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
+| S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
 | S-5806a62 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | ITEMS: «🔎 find an item» box above the family table (which member / village has an axe) |
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
 | S-751d910 | P1 | 8 | ITEMS | open | 2 | 2026-12-08 | S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair |
@@ -126,7 +126,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 92
+## Waiting for the owner (Viktor) — top 40 of 97
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -135,6 +135,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-a07fb34 | ASK | 10 | LEAD | open | 1 | 2026-12-06 | ask Viktor for a new iPhone screenshot to confirm no overlap with real safe-area insets |
 | S-9b3fb75 | ASK | 9 | LEAD | open | 2 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
 | S-65eb597 | ASK | 8 | LEAD | open | 3 | 2026-12-08 | Jolt hero default still waits for Viktor (?phys=1) |
+| S-7c11316 | ASK | 8 | LEAD | open | 1 | 2026-12-08 | owner P0 Adam catch-up acceleration/speed/endurance with measured gait, keep Family safety |
 | S-ac75978 | ASK | 8 | WORLD | open | 3 | 2026-12-08 | guests / non-hosts in v1 still get the collapse toggle, not the map — owner call |
 | S-b45f325 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner check on the phone: is the 11 cm hammer kick too much at 956x440? |
 | S-b515df6 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | run k12 on a real iPhone via ?fps=1 when the owner can |
@@ -155,7 +156,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
+| S-36759df | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner P1 staged crafting of ten items with existing mastery XP and maker mark |
 | S-446a1c1 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | on-device overlay: calls per owner in the QA panel (same split, no headless guess) |
+| S-61580e9 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P0 actual NPC equipment sockets and ground/shadow alignment _(maybe done: f5f8450)_ |
+| S-ccefe5d | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P0 diagnose root displacement vs foot drift on v1/v2 slopes, record videos |
+| S-ded9124 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P1 starter T1–T5 and T2–T3 quest armour with coverage view and material-realistic grade differences |
 | S-f0f9bea | ASK | 6 | LEAD | open | 1 | 2026-12-08 | OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which b |
 | S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 | S-524d126 | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner) |
@@ -165,20 +170,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-89167ad | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | Hardcore bosses KO a level-5 solo adult in 11/15 — confirm with owner it is by design (K6 will look) |
 | S-af1cfc1 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | ask owner what 'appears and disappears' (message was cut off) |
 | S-de81049 | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | owner: sling lead cap 1.5° → 2.5° would bring the sling near 70 % on a walking animal (decision, not done) |
-| S-ec6e057 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | fauna owner: merge horse meshes (camp draw calls, the a2 margin) |
-| S-fede846 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | WORLD: decide Jolt hero default after the owner's ?phys=1 try |
-| S-ff87911 | ASK | 6 | Grok | open | 1 | 2026-12-07 | GROK G3 / fauna owner: merge the horse's static meshes (22 → a few draw calls each, the biggest camp win left) |
-| S-27e4968 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner: hitRadius 0.45 if mastery should show at short range too |
-| S-335106b | ASK | 6 | WORLD | open | 1 | 2026-12-06 | owner decision: saddlebag 40 kg → ~100 kg (pack horse) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 157 | 1051 |
-| WORLD | 1 | 16 | 256 |
-| COMBAT | 3 | 14 | 211 |
-| ITEMS | 14 | 30 | 285 |
-| ART | 2 | 9 | 115 |
+| LEAD | 37 | 147 | 1108 |
+| WORLD | 1 | 15 | 282 |
+| COMBAT | 3 | 16 | 219 |
+| ITEMS | 15 | 29 | 301 |
+| ART | 2 | 21 | 173 |
 | AUDIO | 0 | 3 | 37 |
-| LIVEOPS | 0 | 1 | 45 |
-| Grok | 2 | 10 | 148 |
+| LIVEOPS | 0 | 1 | 46 |
+| Grok | 2 | 8 | 150 |

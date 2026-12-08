@@ -3639,3 +3639,176 @@ S-7016d23	S-7016d23	2026-12-08	LEAD	coord/HANDOFF.md:2685	villagers greet by nam
 S-428b84a	S-428b84a	2026-12-08	WORLD	coord/HANDOFF.md:2686	S-toplist register other top-centre cards (story strip, ferry pill) in TOP_CARDS
 S-f2de891	S-f2de891	2026-12-08	WORLD	coord/HANDOFF.md:2686	S-ringnear when the ring is pushed far from its node draw a thin leader line
 S-751d910	S-751d910	2026-12-08	WORLD	coord/HANDOFF.md:2686	S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair
+S-a4ca803	S-a4ca803	2026-12-08	ChatGPT	coord/HANDOFF.md:2687	ART fit the procedural horse saddle to a continuous withers contour for each adult breed
+S-77a41f7	S-77a41f7	2026-12-08	ChatGPT	coord/HANDOFF.md:2687	ART audit Horse.glb animation track names and attachment bone transforms before enabling its close-up LOD
+S-c485315	S-c485315	2026-12-08	ChatGPT	coord/HANDOFF.md:2687	WORLD calibrate rider seat height against the new anatomy before switching rigs
+S-ca5099e	S-ca5099e	2026-12-08	ChatGPT	coord/HANDOFF.md:2688	ART use a compact horse coat texture atlas for realistic dapples and irregular piebald boundaries at close range
+S-0c6d73d	S-0c6d73d	2026-12-08	ChatGPT	coord/HANDOFF.md:2688	ART add a low-frequency brushing animation that visibly clears dirt in the stable preview
+S-13fc01a	S-13fc01a	2026-12-08	ChatGPT	coord/HANDOFF.md:2688	WORLD feed local rain exposure into the visual-only wetness channel without persisting another care statistic
+S-8d72c28	S-8d72c28	2026-12-08	ChatGPT	coord/HANDOFF.md:2689	ART synchronize audible hoofbeats with actual stance transitions instead of a separate gait timer
+S-e72f39e	S-e72f39e	2026-12-08	ChatGPT	coord/HANDOFF.md:2689	WORLD add terrain-sampled hoof contact and rider pelvis compensation on slopes before enabling the new rig
+S-c4523a2	S-c4523a2	2026-12-08	ChatGPT	coord/HANDOFF.md:2689	ART add a lead-change animation for turns during canter with an optional side-by-side slow-motion view
+S-4e8a304	S-4e8a304	2026-12-08	ChatGPT	coord/HANDOFF.md:2690	ART weather bridge timber with end-grain and waterline moss from a shared atlas
+S-c98d6b8	S-c98d6b8	2026-12-08	ChatGPT	coord/HANDOFF.md:2690	WORLD choose bridge art variants using existing region and road anchors without changing deck collision
+S-5fadead	S-5fadead	2026-12-08	ChatGPT	coord/HANDOFF.md:2690	ART give ferry bell a subtle clapper swing synchronized with its existing crossing cue
+S-d21ca2e	S-d21ca2e	2026-12-08	ChatGPT	coord/HANDOFF.md:2691	ART vary roof construction and foundation shape by region instead of relying on colour alone
+S-d9d2819	S-d9d2819	2026-12-08	ChatGPT	coord/HANDOFF.md:2691	WORLD use existing building footprint and entrance direction to place decorative occupation props
+S-3cba24a	S-3cba24a	2026-12-08	ChatGPT	coord/HANDOFF.md:2691	ART build a shared village material atlas with weathered timber, slate, lime plaster and woven awning surfaces
+S-7a7c11f	S-7a7c11f	2026-12-08	ChatGPT	coord/HANDOFF.md:2692	ART fit the unique NPC head silhouettes to the animated hero neck using existing profile IDs
+S-ddaca12	S-ddaca12	2026-12-08	ChatGPT	coord/HANDOFF.md:2692	ART use a small portrait atlas rendered from the same character models for continuity between dialogue and world
+S-0fbed32	S-0fbed32	2026-12-08	ChatGPT	coord/HANDOFF.md:2692	WORLD preserve distinct occupation silhouettes in the distant village representation with one batched mesh per NPC
+S-7e29c81	S-7e29c81	2026-12-08	ChatGPT	coord/HANDOFF.md:2693	ART add a shared UV convention for regional buildings so wood grain runs along beams and thatch follows roof pitch
+S-f1dc7c9	S-f1dc7c9	2026-12-08	ChatGPT	coord/HANDOFF.md:2693	ART use two bounded material age variants per village block rather than generating a texture per object
+S-9322f79	S-9322f79	2026-12-08	ChatGPT	coord/HANDOFF.md:2693	WORLD derive visual dampness from rain exposure under roofs and bridges without changing saved gameplay state
+S-2c992bf	S-2c992bf	2026-12-08	ChatGPT	coord/HANDOFF.md:2694	ART design two visually distinct roofline and porch variants per village using the same material groups
+S-037ea5b	S-037ea5b	2026-12-08	ChatGPT	coord/HANDOFF.md:2694	WORLD validate porch steps and stilt placement against authored road and building anchors before assigning colliders
+S-7fccfeb	S-7fccfeb	2026-12-08	ChatGPT	coord/HANDOFF.md:2694	ART use regional house roof silhouettes as distant landmark identifiers at low graphics quality
+S-1b846b3	S-1b846b3	2026-12-08	ChatGPT	coord/HANDOFF.md:2695	ART compare the same material samples in direct and grazing light before approving the palette
+S-e8fbf17	S-e8fbf17	2026-12-08	ChatGPT	coord/HANDOFF.md:2695	ART add a fixed neutral exposure capture mode for repeatable phone screenshots
+S-a448238	S-a448238	2026-12-08	ChatGPT	coord/HANDOFF.md:2695	WORLD measure the incremental GPU memory and draw calls of textured architecture before enabling it in populated villages
+S-3f96f4f	S-3f96f4f	2026-12-08	ChatGPT	coord/HANDOFF.md:2696	ART use region-specific flowering seasons as cosmetic variation without changing harvest logic
+S-efec709	S-efec709	2026-12-08	ChatGPT	coord/HANDOFF.md:2696	WORLD feed authoritative water surface, slope and path masks to habitat planner
+S-14624e1	S-14624e1	2026-12-08	ChatGPT	coord/HANDOFF.md:2696	ART distinguish lake and saline coast plant palettes in the final Florida vegetation art bible
+S-299d26c	S-299d26c	2026-12-08	ChatGPT	coord/HANDOFF.md:2697	ART bind hair and coat motion only to dedicated accessory pivots and cap displacement near hands
+S-2c43cf6	S-2c43cf6	2026-12-08	ChatGPT	coord/HANDOFF.md:2697	ART add acceleration-aware fabric and bag response to the hero appearance preview
+S-74882c4	S-74882c4	2026-12-08	ChatGPT	coord/HANDOFF.md:2697	WORLD provide actual player acceleration and turn rate rather than deriving accessory movement from camera motion
+S-a5bcb98	S-a5bcb98	2026-12-08	ChatGPT	coord/HANDOFF.md:2698	ART add a separate shallow-water plant density pass with real shoreline cross-section before live rollout
+S-311c3f6	S-311c3f6	2026-12-08	ChatGPT	coord/HANDOFF.md:2698	WORLD use one combined frame-budget decision for existing grass and candidate habitat batches
+S-7e40594	S-7e40594	2026-12-08	ChatGPT	coord/HANDOFF.md:2698	ART build a golden-scene capture around a lake footpath with fixed camera and wind settings to track visual regressions
+S-a779fd1	S-a779fd1	2026-12-08	ChatGPT	coord/HANDOFF.md:2699	ART tailor furniture wear to the village profession and region with shared surface materials
+S-ef4bc68	S-ef4bc68	2026-12-08	ChatGPT	coord/HANDOFF.md:2699	WORLD preserve entrances and actual collision clearances when mounting decorative interior kits
+S-c0ea0ca	S-c0ea0ca	2026-12-08	ChatGPT	coord/HANDOFF.md:2699	ART add occupation-specific tabletop compositions to the room previews before approving live placement
+S-533839b	S-533839b	2026-12-08	ChatGPT	coord/HANDOFF.md:2700	ART add a room-level prop budget that includes the existing character and furniture draw calls
+S-2310bf3	S-2310bf3	2026-12-08	ChatGPT	coord/HANDOFF.md:2700	WORLD use a doorway-based visibility gate so the interior stays invisible when the player is outside
+S-2c6216c	S-2c6216c	2026-12-08	ChatGPT	coord/HANDOFF.md:2700	ART create warm local colour accents on workshop props without adding point lights on Low/Medium
+S-fc8df1c	S-fc8df1c	2026-12-08	ChatGPT	coord/HANDOFF.md:2701	ART capture identical golden-scene camera angles at 1440x900 MacBook and 844x390 iPhone for consistent quality review
+S-b3bd3fe	S-b3bd3fe	2026-12-08	ChatGPT	coord/HANDOFF.md:2701	LEAD verify sustained frame time on the physical M2 8 GB machine with the production quality governor before adopting lab settings
+S-a71c5fe	S-a71c5fe	2026-12-08	ChatGPT	coord/HANDOFF.md:2701	ART retain a high desktop art preset without forcing Retina DPR when GPU load is high
+S-f22767c	S-f22767c	2026-12-08	ChatGPT	coord/HANDOFF.md:2702	ART author separate eyelid and mouth morph channels rather than deforming the baked hero head
+S-c425912	S-c425912	2026-12-08	ChatGPT	coord/HANDOFF.md:2702	WORLD feed speaker/listener state from the actual dialogue controller into dedicated expression pivots
+S-0be62f6	S-0be62f6	2026-12-08	ChatGPT	coord/HANDOFF.md:2702	ART compare subtle expression timing at conversation distance before approving close-up rig changes
+S-e4e5f7b	S-e4e5f7b	2026-12-08	ChatGPT	coord/HANDOFF.md:2703	ART add hand-object contact anchors for meaningful silent actions
+S-78999cd	S-78999cd	2026-12-08	ChatGPT	coord/HANDOFF.md:2703	ART stage shot/reverse-shot using authored actor eyelines and avoid obstructing phone subtitles
+S-16c19c1	S-16c19c1	2026-12-08	ChatGPT	coord/HANDOFF.md:2703	LEAD review non-canonical scene studies against existing story and Jacqueline feature gate before adapting them
+S-c8c7f0f	S-c8c7f0f	2026-12-08	ChatGPT	coord/HANDOFF.md:2704	ART calibrate gaze to actual listener eye position rather than a fixed offset
+S-77c61c0	S-77c61c0	2026-12-08	ChatGPT	coord/HANDOFF.md:2704	ART use identity-specific face meshes and genuine eyelid geometry in the next rig
+S-389a5a0	S-389a5a0	2026-12-08	ChatGPT	coord/HANDOFF.md:2704	ART compare MacBook and iPhone close-up framing at identical scene beats before shipping
+S-872866e	S-872866e	2026-12-08	ChatGPT	coord/HANDOFF.md:2705	ART use shape as well as colour for all four equipment status badges
+S-8958843	S-8958843	2026-12-08	ChatGPT	coord/HANDOFF.md:2705	LEAD use the shield-only treatment on title and Together refusal views while preserving accessible explanation and server enforcement
+S-e755db5	S-e755db5	2026-12-08	ChatGPT	coord/HANDOFF.md:2705	ART add a shared 24/48 px and 956x440 screenshot gate to the UI acceptance checklist
+S-1c5ae5c	S-1c5ae5c	2026-12-08	ChatGPT	coord/HANDOFF.md:2705	ITEMS replace child storage emoji with the Take/Freight art after verifying actual action semantics
+S-0837fc3	S-0837fc3	2026-12-08	ChatGPT	coord/HANDOFF.md:2705	ART retain 44 CSS px touch targets independently of icon size
+S-bf7366c	S-bf7366c	2026-12-08	ChatGPT	coord/HANDOFF.md:2705	LEAD provide keyboard focus and text labels on MacBook equipment and quest views
+S-052700a	S-052700a	2026-12-08	ChatGPT	coord/HANDOFF.md:2706	ART compare tree silhouettes against existing GLBs at the same camera and time of day
+S-1b6a5d3	S-1b6a5d3	2026-12-08	ChatGPT	coord/HANDOFF.md:2706	WORLD preserve existing tree collider and regional placement while swapping visual templates
+S-3f8650f	S-3f8650f	2026-12-08	ChatGPT	coord/HANDOFF.md:2706	ART use root and bark variation at close range only, with shared wind foliage and existing far impostors
+S-1a99369	S-1a99369	2026-12-08	ChatGPT	coord/HANDOFF.md:2707	WORLD pick authored landmark positions from existing POIs and terrain masks, never spawn a new obstruction through decorative art
+S-aa65793	S-aa65793	2026-12-08	ChatGPT	coord/HANDOFF.md:2707	ART vary rock strata and moss coverage by region with the shared material recipes
+S-e8f0320	S-e8f0320	2026-12-08	ChatGPT	coord/HANDOFF.md:2707	ART reserve distinctive ancient trees and rock silhouettes for memorable navigation landmarks rather than random filler
+S-ef6e875	S-ef6e875	2026-12-08	ChatGPT	coord/HANDOFF.md:2708	ART test canopy light shafts as a separate opt-in High/Ultra effect before introducing extra overdraw
+S-4764959	S-4764959	2026-12-08	ChatGPT	coord/HANDOFF.md:2708	WORLD anchor particles to existing region/weather inputs and disable them in rain
+S-8599e4a	S-8599e4a	2026-12-08	ChatGPT	coord/HANDOFF.md:2708	ART capture the same grove at dawn/noon/dusk/night on physical MacBook and iPhone against the existing GLB forest
+S-b28249e	S-b28249e	2026-12-08	ChatGPT	coord/HANDOFF.md:2709	ART move hide-pants overlays to the existing hip and knee pivots for articulated fit
+S-3cdaa3a	S-3cdaa3a	2026-12-08	ChatGPT	coord/HANDOFF.md:2709	ITEMS add genuine sleeve and layered armor slot compatibility before a new tier
+S-a643ba3	S-a643ba3	2026-12-08	ChatGPT	coord/HANDOFF.md:2709	ART verify garment fit across adult/child body sizes and actual remote hero LOD
+S-326fd5e	S-326fd5e	2026-12-08	ChatGPT	coord/HANDOFF.md:2710	LEAD expose a persistent sling recipe and Equip shortcut in the existing weapons tab
+S-9c30e9f	S-9c30e9f	2026-12-08	ChatGPT	coord/HANDOFF.md:2710	COMBAT verify existing hold/release controls and reticle visibility on both keyboard/mouse and touch, including blocked panels
+S-32003cb	S-32003cb	2026-12-08	ChatGPT	coord/HANDOFF.md:2710	ART anchor charge geometry to actual animated hand sockets with camera fallback only in first person
+S-a6428bc	S-a6428bc	2026-12-08	ChatGPT	coord/HANDOFF.md:2711	ITEMS fix craftProf for weapons category and test craft/character XP, without granting practice for crafting
+S-96d50b0	S-96d50b0	2026-12-08	ChatGPT	coord/HANDOFF.md:2711	LEAD integrate station workpiece into existing craft stage/event flow and display confirmed profession and character gains in one compact reveal
+S-6ccf46a	S-6ccf46a	2026-12-08	ChatGPT	coord/HANDOFF.md:2711	ITEMS audit skillPointsFree's shared 20-rank pool versus marksman cap, propose explicit balance before changing it
+S-1432202	S-1432202	2026-12-08	ChatGPT	coord/HANDOFF.md:2712	ITEMS propose armor progression with warmth/mobility/protection tradeoffs and repair economy, no changes to existing 60% protection cap without owner approval
+S-78a0afb	S-78a0afb	2026-12-08	ChatGPT	coord/HANDOFF.md:2712	ART create grade-specific stitch/rivet/trim silhouettes without turning every Legendary item gold
+S-cf3b1e7	S-cf3b1e7	2026-12-08	ChatGPT	coord/HANDOFF.md:2712	LEAD test real armor and craft screenshots on M2/iPhone before accepting these art replacements
+S-ccefe5d	S-ccefe5d	2026-12-08	ART	coord/HANDOFF.md:2713	owner P0 diagnose root displacement vs foot drift on v1/v2 slopes, record videos
+S-61580e9	S-61580e9	2026-12-08	ART	coord/HANDOFF.md:2713	owner P0 actual NPC equipment sockets and ground/shadow alignment
+S-7c11316	S-7c11316	2026-12-08	ART	coord/HANDOFF.md:2713	owner P0 Adam catch-up acceleration/speed/endurance with measured gait, keep Family safety
+S-ded9124	S-ded9124	2026-12-08	ART	coord/HANDOFF.md:2713	owner P1 starter T1–T5 and T2–T3 quest armour with coverage view and material-realistic grade differences
+S-36759df	S-36759df	2026-12-08	ART	coord/HANDOFF.md:2713	owner P1 staged crafting of ten items with existing mastery XP and maker mark
+S-8bdc897	S-8bdc897	2026-12-08	ART	coord/HANDOFF.md:2714	add a complete gear-ID to mesh registry check
+S-b11d74e	S-b11d74e	2026-12-08	ART	coord/HANDOFF.md:2714	validate both sides of paired gloves/boots and inspect coat/pack clipping across poses
+S-4692f6e	S-4692f6e	2026-12-08	ART	coord/HANDOFF.md:2714	merge geometry by cached material or batch before raising visual density
+S-89186b6	S-89186b6	2026-12-08	ART	coord/HANDOFF.md:2715	use a baked mail texture or normal atlas at medium/far LOD rather than hundreds of rings
+S-bcda29e	S-bcda29e	2026-12-08	ART	coord/HANDOFF.md:2715	move T4/T5 shin/knee pieces to individual leg joints for correct gait rather than hip-only attachment
+S-b5245c6	S-b5245c6	2026-12-08	ART	coord/HANDOFF.md:2715	inspect full set front/back in one Golden Scene
+S-af99bf9	S-af99bf9	2026-12-08	ART	coord/HANDOFF.md:2716	record root velocity vs planted-foot world drift on flat/10/20/30° slopes
+S-de9c171	S-de9c171	2026-12-08	ART	coord/HANDOFF.md:2716	compare v1 and v2 terrain, bridge/foundation/crouch and stationary transitions
+S-1230716	S-1230716	2026-12-08	ART	coord/HANDOFF.md:2716	distinguish pose tick stutter from movement/collision stutter before tuning
+S-17ef130	S-17ef130	2026-12-08	ART	coord/HANDOFF.md:2717	one source of truth per NPC/hero/Adam, no inventory-to-outfit guessing
+S-57c4d19	S-57c4d19	2026-12-08	ART	coord/HANDOFF.md:2717	add distinct occupation wardrobe to NPC profiles through authoritative data owner
+S-2ffb4fc	S-2ffb4fc	2026-12-08	ART	coord/HANDOFF.md:2717	isolate translucent spirit materials from shared cache and verify no ordinary NPC becomes translucent
+S-d086dd6	S-d086dd6	2026-12-08	ART	coord/HANDOFF.md:2717	verify paired pieces and no gear changes after repeated idle frames
+S-950d279	S-950d279	2026-12-08	ART	coord/HANDOFF.md:2718	inspect 19 profiles in matched portrait lab, not just compare palette
+S-92ddea6	S-92ddea6	2026-12-08	ART	coord/HANDOFF.md:2718	add future face morphs beyond 6 existing templates only after the 19 silhouettes are reviewed
+S-1ae36dc	S-1ae36dc	2026-12-08	ART	coord/HANDOFF.md:2718	use child-specific rig for resident children once WORLD/LEAD confirms compatibility; current pilot retains scaled adult legacy rig
+S-d105667	S-d105667	2026-12-08	ART	coord/HANDOFF.md:2719	inspect under-arm/back/cloak clipping and apron layering on body types
+S-c059b6c	S-c059b6c	2026-12-08	ART	coord/HANDOFF.md:2719	bake cloth texture/patch variation into existing torso batch if extra draw calls threaten 150 target
+S-d06bc6a	S-d06bc6a	2026-12-08	ART	coord/HANDOFF.md:2719	add real task tool visibility via existing holdTool after WORLD supplies actual task state
+S-8b943af	S-8b943af	2026-12-08	ART	coord/HANDOFF.md:2720	map actual dialogue speaker from D-2 rather than looping talk on every NPC
+S-7db82c2	S-7db82c2	2026-12-08	ART	coord/HANDOFF.md:2720	compare elder posture and child energy on real device, keep gestures understated
+S-042e5a2	S-042e5a2	2026-12-08	ART	coord/HANDOFF.md:2720	check standing/work/idle transitions never change foot contact
+S-ddc6fc3	S-ddc6fc3	2026-12-08	ART	coord/HANDOFF.md:2721	capture 7 canon profiles and at least 5 professions in paired 956x440 and 844x390 images
+S-3b2656e	S-3b2656e	2026-12-08	ART	coord/HANDOFF.md:2721	check portrait readability at 48px; portrait WebP exports separate only after art approval
+S-591cd88	S-591cd88	2026-12-08	ART	coord/HANDOFF.md:2721	measure NPC crowd and compare against 150 call target on iPhone and MacBook M2, add LOD/batching only where measured
+S-7b334bc	S-7b334bc	2026-12-08	ART	coord/HANDOFF.md:2721	do not mark prior gear/slope modules integrated until hooks and tests actually land
+S-53683d3	S-53683d3	2026-12-08	ART	coord/HANDOFF.md:2722	compare held models at 48px and landscape 956x440 with original
+S-5d6c235	S-5d6c235	2026-12-08	ART	coord/HANDOFF.md:2722	distinguish condition by wear and fittings, not magical rarity glow
+S-67c9351	S-67c9351	2026-12-08	ART	coord/HANDOFF.md:2722	add actual mesh registry coverage test for bow/crossbow/sling
+S-b5fdfd5	S-b5fdfd5	2026-12-08	ART	coord/HANDOFF.md:2723	verify pack/back prop collision and crouch/sprint transitions
+S-0848678	S-0848678	2026-12-08	ART	coord/HANDOFF.md:2723	ensure explicit stow state never exposes items from bag alone
+S-ca771a6	S-ca771a6	2026-12-08	ART	coord/HANDOFF.md:2723	use actual grade/durability metadata and current Family rules
+S-672ab76	S-672ab76	2026-12-08	ART	coord/HANDOFF.md:2724	give each material family unique intermediate silhouette (generic pilot is only initial)
+S-23fc479	S-23fc479	2026-12-08	ART	coord/HANDOFF.md:2724	show existing XP and maker grade only on authoritative result event
+S-aaef825	S-aaef825	2026-12-08	ART	coord/HANDOFF.md:2724	test cancellation, queue change, batch and rapid completion
+S-e07cc00	S-e07cc00	2026-12-08	ART	coord/HANDOFF.md:2725	bake static bellows pieces per material after silhouette approval
+S-020ba5a	S-020ba5a	2026-12-08	ART	coord/HANDOFF.md:2725	compare furnace with existing station particles and lighting on medium/high
+S-c29ab4e	S-c29ab4e	2026-12-08	ART	coord/HANDOFF.md:2725	extend same reactive visual pattern to loom and carpentry bench next. PR #775 draft, no merge or deployment; regenerate suggestions after rebase, tsc and actual device QA
+S-f9882bf	S-f9882bf	2026-12-08	ART	coord/HANDOFF.md:2726	use bench tier ID as visual upgrade source, not invented profession rank
+S-9c99847	S-9c99847	2026-12-08	ART	coord/HANDOFF.md:2726	keep separate dedicated profession buildings as proposal for ITEMS/WORLD, not as current features
+S-e7c0543	S-e7c0543	2026-12-08	ART	coord/HANDOFF.md:2726	validate active station matches actual craft target, not merely nearest arbitrary station
+S-857535b	S-857535b	2026-12-08	ART	coord/HANDOFF.md:2727	compare near/mid silhouettes and existing base textures
+S-5efbd93	S-5efbd93	2026-12-08	ART	coord/HANDOFF.md:2727	inspect clearance against hand and workpiece pose at every tier
+S-85a49ad	S-85a49ad	2026-12-08	ART	coord/HANDOFF.md:2727	replace simple decor with painted mesh detail after device capture
+S-e852300	S-e852300	2026-12-08	ART	coord/HANDOFF.md:2728	use authoritative active job and hot status, no idle fake production
+S-9412228	S-9412228	2026-12-08	ART	coord/HANDOFF.md:2728	replace repeated material proxy movement with station-specific task motion after fit
+S-976abf9	S-976abf9	2026-12-08	ART	coord/HANDOFF.md:2728	keep existing craft particles, sounds, camera and reveal card as owners
+S-428ea1f	S-428ea1f	2026-12-08	ART	coord/HANDOFF.md:2729	evaluate 145/125 hysteresis and 3s recovery with crowd and real iPhone DPR3 + MacBook M2
+S-e5c007b	S-e5c007b	2026-12-08	ART	coord/HANDOFF.md:2729	test construction plan/frame, removal, LOD swap, teardown and no resource leaks
+S-a26d338	S-a26d338	2026-12-08	ART	coord/HANDOFF.md:2729	capture paired T1–T3 and five trade scenes in same camera/lighting; user requests real screenshots, no concept presented as result
+S-a0f94ec	S-a0f94ec	2026-12-08	ART	coord/HANDOFF.md:2730	show real installed module and condition in inspection panel
+S-818bc06	S-818bc06	2026-12-08	ART	coord/HANDOFF.md:2730	gate compatibility by actual recipe and matching profession
+S-716f507	S-716f507	2026-12-08	ART	coord/HANDOFF.md:2730	prevent stacked bonuses and handle replacement/refund atomically
+S-7067021	S-7067021	2026-12-08	ART	coord/HANDOFF.md:2731	use expected net margin vs investment/repair cost and realistic sales demand
+S-de3b112	S-de3b112	2026-12-08	ART	coord/HANDOFF.md:2731	show actual odds before/after, speed and compatibility in inspection
+S-60052d0	S-60052d0	2026-12-08	ART	coord/HANDOFF.md:2731	persist station/maker and prevent cancellation/reload reroll or duplicate XP
+S-ed969ca	S-ed969ca	2026-12-08	ART	coord/HANDOFF.md:2732	export matched images using actual in-game texture after integration
+S-77cb8f3	S-77cb8f3	2026-12-08	ART	coord/HANDOFF.md:2732	test clearance and draw counts on all 3 bench shells
+S-c29bda9	S-c29bda9	2026-12-08	ART	coord/HANDOFF.md:2732	regenerate suggestions after preserving append-only journal on rebase
+S-d6e9b97	S-d6e9b97	2026-12-08	ART	coord/HANDOFF.md:2733	require paired screenshots from actual engine per art PR
+S-34860d0	S-34860d0	2026-12-08	ART	coord/HANDOFF.md:2733	refine geometry instead of promoting this prototype to production
+S-31bf971	S-31bf971	2026-12-08	ART	coord/HANDOFF.md:2733	add isolated lab path to dev QA without opening a second renderer during game. No merge/deploy claimed
+S-39babbd	S-39babbd	2026-12-08	ART	coord/HANDOFF.md:2734	refine horse body/mane silhouette with WORLD consent before replacing base rig
+S-29703f4	S-29703f4	2026-12-08	ART	coord/HANDOFF.md:2734	distinguish woven/leather surfaces via shared texture atlas
+S-31d9850	S-31d9850	2026-12-08	ART	coord/HANDOFF.md:2734	verify rider seat, stirrup/boot alignment and blanket clipping before acceptance
+S-465923d	S-465923d	2026-12-08	ART	coord/HANDOFF.md:2735	capture actual game before/after at same camera and daylight on phone/Mac
+S-d40052a	S-d40052a	2026-12-08	ART	coord/HANDOFF.md:2735	compare legacy worn pack/blanket + newer slot snapshot, removal, coat repaint and GLB transitions
+S-85563b8	S-85563b8	2026-12-08	ART	coord/HANDOFF.md:2735	test all three sets for clipping, color contrast and triangle budget, prioritize rider alignment; preserve append-only HANDOFF and regenerate suggestions at integration
+S-660a40b	S-660a40b	2026-12-08	ART	coord/HANDOFF.md:2736	keep existing painted atlas and tune relief against it
+S-0831942	S-0831942	2026-12-08	ART	coord/HANDOFF.md:2736	inspect dampness at rooms with different elevations, preserve floor visibility and quest cues
+S-40663b9	S-40663b9	2026-12-08	ART	coord/HANDOFF.md:2736	test same scene in Low/High and shader compile diagnostics
+S-675184d	S-675184d	2026-12-08	ART	coord/HANDOFF.md:2737	avoid adding geometric joints on top of identical atlas joints if mismatch
+S-81d522d	S-81d522d	2026-12-08	ART	coord/HANDOFF.md:2737	inspect clipping and silhouette at normal play camera
+S-7109e45	S-7109e45	2026-12-08	ART	coord/HANDOFF.md:2737	use nearest-visible wall selection if room has >8 walls
+S-28ff97c	S-28ff97c	2026-12-08	ART	coord/HANDOFF.md:2738	capture actual original atlas and upgraded room side by side, no fake game screen
+S-69f34e9	S-69f34e9	2026-12-08	ART	coord/HANDOFF.md:2738	ask COMBAT/WORLD to identify approved art-only sockets for vaults/roots/rock layers before adding them
+S-2bf93ec	S-2bf93ec	2026-12-08	ART	coord/HANDOFF.md:2738	only then move to lantern surface/silhouette polish (seven distinct lanterns already exist; preserve owner lighting constraints). Rebase preserve append-only journal; regenerate suggestions at integration
+S-ba32a77	S-ba32a77	2026-12-08	ART	coord/HANDOFF.md:2739	accept landmark against actual game capture, not amount of added detail
+S-1783b51	S-1783b51	2026-12-08	ART	coord/HANDOFF.md:2739	develop textured UV/material master and high/low LOD before multiplying model to other lanterns
+S-8c027e0	S-8c027e0	2026-12-08	ART	coord/HANDOFF.md:2739	use real engine art review with mobile camera and actual light
+S-fd8f8a5	S-fd8f8a5	2026-12-08	ART	coord/HANDOFF.md:2740	make the next gate actual Vite WebGL capture on iPhone and Mac before repeating across six remaining lanterns
+S-bd82cbc	S-bd82cbc	2026-12-08	ART	coord/HANDOFF.md:2740	address realistic stone weathering, bevels and material response instead of simply adding tris
+S-0c72fa4	S-0c72fa4	2026-12-08	ART	coord/HANDOFF.md:2740	limit accumulation of unmerged art PRs and resolve shared HANDOFF conflicts/regenerate board before proceeding with more standalone modules
+S-57e0122	S-57e0122	2026-12-08	LEAD	coord/HANDOFF.md:2741	WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c) living-biome vegetation (759/770) into the forest, (d) horse anatomy + tack (749/786) onto the live horse, (e) workshop tiers (780) onto the live workshops - each needs an adapter at the render seam, one PR each, shots 956x440
+S-87773d2	S-87773d2	2026-12-08	LEAD	coord/HANDOFF.md:2741	ask ChatGPT to install deps (npm ci) so his PRs arrive typechecked, or run `npm run typecheck` in his checklist
+S-7958aa2	S-7958aa2	2026-12-08	LEAD	coord/HANDOFF.md:2741	a perf budget run on the iPhone profile before each wiring (docs/perf)
+S-fc291fc	S-fc291fc	2026-12-08	LEAD	coord/HANDOFF.md:2741	keep the 9 labs as a regression gallery: one e2e that opens every lab and fails on a console error (added)
