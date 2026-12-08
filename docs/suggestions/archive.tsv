@@ -2662,7 +2662,7 @@ S-cbece9b	S-cbece9b	2026-12-08	LEAD	coord/HANDOFF.md:2464	'piece grows in the ha
 S-fd5d8c4	S-fd5d8c4	2026-12-08	LEAD	coord/HANDOFF.md:2464	child helper pose at the same station, +15 % speed, both get XP (6.1.6) — fits the squire role
 S-f993966	S-f993966	2026-12-08	LEAD	coord/HANDOFF.md:2464	audio lane: a soft bellows / pot-simmer loop at the station (real recordings only, owner rule)
 S-da55a3d	S-da55a3d	2026-12-08	LEAD	coord/HANDOFF.md:2464	camera lean amount as a Settings slider (0–25 %) for players who dislike camera movement
-S-a64f097	S-a64f097	2026-12-08	COMBAT	coord/HANDOFF.md:2466	a CI check that fails on 'S-7384c65	S-7384c65	2026-12-08	WORLD	coord/HANDOFF.md:2467	Grok/LEAD: a small "this part has no support" hint in Family/Classic so kids still learn building
+S-a64f097	S-a64f097	2026-12-08	COMBAT	coord/HANDOFF.md:2466	a CI check that fails on 'S-7384c65
 S-1e31130	S-1e31130	2026-12-08	WORLD	coord/HANDOFF.md:2467	COMBAT: Hardcore raid damage could use spillToGround too
 S-e03a2c2	S-65eb597	2026-12-08	WORLD	coord/HANDOFF.md:2467	LEAD: Jolt hero default still waits for Viktor
 S-017ac69	S-017ac69	2026-12-08	LIVEOPS	coord/HANDOFF.md:2468	server-side list of MY worlds (hostedWorlds) sent in welcome so a second phone can see and replace them
@@ -2941,3 +2941,14 @@ S-96b2d18	S-96b2d18	2026-12-08	WORLD	coord/HANDOFF.md:2555	count 'stepped aside 
 S-3e14863	S-3e14863	2026-12-08	COMBAT	coord/HANDOFF.md:2556	a soft existing chime with the call
 S-b9b3b18	S-b9b3b18	2026-12-08	COMBAT	coord/HANDOFF.md:2556	Jacqueline says it aloud when she is the one who netted it
 S-13a1ddc	S-13a1ddc	2026-12-08	COMBAT	coord/HANDOFF.md:2556	count the hits landed while dizzy for the end-of-fight card
+S-7384c65	S-7384c65	2026-12-08	WORLD	coord/HANDOFF.md:2467	Grok/LEAD: a small "this part has no support" hint in Family/Classic so kids still learn building
+S-3e14863	S-3e14863	2026-12-08	COMBAT	coord/HANDOFF.md:2558	a soft existing chime with the call
+S-b9b3b18	S-b9b3b18	2026-12-08	COMBAT	coord/HANDOFF.md:2558	Jacqueline says it aloud when she is the one who netted it
+S-13a1ddc	S-13a1ddc	2026-12-08	COMBAT	coord/HANDOFF.md:2558	count the hits landed while dizzy for the end-of-fight card
+S-cabfa51	S-cabfa51	2026-12-08	WORLD	coord/HANDOFF.md:2559	map; check:photos
+S-b391f76	S-b391f76	2026-12-08	WORLD	coord/HANDOFF.md:2559	the same pin + Walk there from the quest log rows
+S-bdc4b4f	S-bdc4b4f	2026-12-08	WORLD	coord/HANDOFF.md:2559	S-f1ed640 call-the-horse button on the child map next
+S-278cf59	S-278cf59	2026-12-08	WORLD	coord/HANDOFF.md:2559	speak «Walk there» with an existing voice line for toddlers
+S-b14dc34	S-b14dc34	2026-12-08	COMBAT	coord/HANDOFF.md:2561	a one-tap «make bolder» button in the banner itself (needs a hot-file hook)
+S-a9f217c	S-a9f217c	2026-12-08	COMBAT	coord/HANDOFF.md:2561	turn the overlay on by default for the first fight only
+S-da941de	S-da941de	2026-12-08	COMBAT	coord/HANDOFF.md:2561	the same pointer for text size when the boss banner is hard to read
