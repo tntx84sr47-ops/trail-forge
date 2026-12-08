@@ -4,6 +4,8 @@
  */
 import { AmberHint } from './aim-calm';
 import { SquireRing } from './squire-ring';
+import { SquireChip } from './squire-chip';
+import { helpLine } from './squire-need';
 import * as THREE from 'three';
 import type { GameEvent, GameState } from '../../../shared/types.ts';
 import { BOSS_DEFS, type BossMode } from '../../../shared/combat/bosses.ts';
@@ -104,6 +106,7 @@ export class BossRender {
   private readonly weaponChip = new WeaponChip();
   private readonly amberHint = new AmberHint(); // S-3eb4dd5
   private readonly squire: SquireRing; // SQ1 the child's squire spot
+  readonly squireChip = new SquireChip(); // SQ3 Hand over (main.ts binds the command)
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -262,7 +265,7 @@ export class BossRender {
       }
       applyBody(v.group, sp.yaw, pose);
       const fs = this.fin.step(b.uid, b.mode, b.t);
-      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode));
+      if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode) + helpLine(state, b.uid, getLocale() === 'ru')); // SQ3 squire help count
       const wait = this.finishWait.get(b.uid);
       if (wait && !this.banner.blocks(2)) {
         // the finish line waits while a dungeon line is up ("cleared" carries the dungeon's name) — never replaces it
@@ -317,6 +320,7 @@ export class BossRender {
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // S-3eb4dd5
     this.squire.update(state, dt, this.heightAt, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // SQ1
+    this.squireChip.update(state); // SQ3
     this.poise.update(state, getLocale() === 'ru');
     this.cues.frame(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1));
     this.dodge.tick(dt);

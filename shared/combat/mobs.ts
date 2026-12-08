@@ -120,6 +120,8 @@ export interface CombatState {
   bt?: string[];
   /** SQ2 (squire.ts): hand-overs per child in the current boss fight (cleared when the fight ends; the finish card shows it). */
   sqHelp?: Record<string, number>;
+  /** SQ3: the boss uid sqHelp belongs to (a new fight starts the count again). */
+  sqBoss?: string;
 }
 
 export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
