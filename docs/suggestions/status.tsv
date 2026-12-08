@@ -165,3 +165,5 @@ date	id	status	by	target	note
 2026-12-08	S-4ca26a7	claimed		WORLD	W27 elegant-bell: big walk-to-the-quest-goal button on the child map
 2026-12-08	S-fa99062	done	COMBAT		earthRestore refused from child/toddler/guest/non-member in rooms (server/world/room-sim.ts)
 2026-12-08	S-f74251b	done	LIVEOPS		install hint says it keeps the worlds safe; moved off the hotbar at 956x440 (this PR)
+2026-12-08	S-507ba4a	done		WORLD	W27: quest goal ring on the child map (v1 + v2)
+2026-12-08	S-4ca26a7	done		WORLD	W27: big Go-to-the-goal button on the child map starts the routed walk
