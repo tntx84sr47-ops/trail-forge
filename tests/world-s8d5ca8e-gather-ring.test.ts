@@ -13,3 +13,13 @@ describe('WORLD S-8d5ca8e broken-tool gather ring', () => {
     expect(css).not.toContain('[data-broken]');
   });
 });
+
+describe('WORLD S-4339a01 the gather ring steps out from under a top card', () => {
+  it('moves the prompt just below the card when they overlap, not at all otherwise', async () => {
+    const { overlapShift } = await import('../client/src/ui/gather-ring-broken');
+    const card = { top: 60, bottom: 120, left: 300, right: 660 };
+    expect(overlapShift({ top: 90, bottom: 150, left: 450, right: 500 }, card)).toBe(36); // 120 + 6 − 90
+    expect(overlapShift({ top: 130, bottom: 190, left: 450, right: 500 }, card)).toBe(0); // already below
+    expect(overlapShift({ top: 90, bottom: 150, left: 700, right: 750 }, card)).toBe(0); // beside it
+  });
+});

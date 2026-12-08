@@ -3628,8 +3628,6 @@ S-699d312	S-699d312	2026-12-08	LEAD	coord/HANDOFF.md:2682	D-3 cutscenes for the 
 S-cab7774	S-cab7774	2026-12-08	WORLD	coord/HANDOFF.md:2683	keep labels inside the canvas (placeLabel with bounds) so a zoom crop never hides one
 S-167f4fa	S-167f4fa	2026-12-08	WORLD	coord/HANDOFF.md:2683	region names as soft boxes
 S-fecb9e8	S-fecb9e8	2026-12-08	WORLD	coord/HANDOFF.md:2683	POI finds counters («Finds 0 / 6») into the same boxes
-S-d12e368	S-d12e368	2026-12-08	LEAD	coord/HANDOFF.md:2685	standing per FAMILY member is one shared number today (relations.player): a child's own friendships need a per-member relation (ITEMS / WORLD save change, ask the owner)
-S-366d0a1	S-366d0a1	2026-12-08	LEAD	coord/HANDOFF.md:2685	a council festival at Elder's friend in 3 villages (a family goal, quest hook)
-S-39bb303	S-39bb303	2026-12-08	LEAD	coord/HANDOFF.md:2685	show the standing next to the village name on the map and the board chip
-S-c8304e2	S-c8304e2	2026-12-08	LEAD	coord/HANDOFF.md:2685	a village gift at each new standing (a recipe or a seed, never coins)
-S-7016d23	S-7016d23	2026-12-08	LEAD	coord/HANDOFF.md:2685	villagers greet by name at Friend+ (D-2 world lines)
+S-428b84a	S-428b84a	2026-12-08	WORLD	coord/HANDOFF.md:2685	S-toplist register other top-centre cards (story strip, ferry pill) in TOP_CARDS
+S-f2de891	S-f2de891	2026-12-08	WORLD	coord/HANDOFF.md:2685	S-ringnear when the ring is pushed far from its node draw a thin leader line
+S-751d910	S-751d910	2026-12-08	WORLD	coord/HANDOFF.md:2685	S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair
