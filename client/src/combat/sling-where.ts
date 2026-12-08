@@ -6,6 +6,7 @@
  */
 import { RECIPES } from '../../../shared/data.ts';
 import type { GameState } from '../../../shared/types.ts';
+import { hintEpoch } from './hint-reset';
 
 const KEY = 'tf.b1.slingWhere';
 export const slingWhereStats = { shown: 0, last: '' };
@@ -29,6 +30,7 @@ export const hasSling = (state: GameState): boolean => state.inventory.some((r) 
 
 export class SlingWhere {
   private told: boolean;
+  private epoch = hintEpoch.n;
 
   constructor() {
     let seen = false;
@@ -42,6 +44,7 @@ export class SlingWhere {
 
   /** Called by the weapon chip when a creature is near and the banner is free; returns the line when said. */
   maybe(state: GameState, ru: boolean, t: (k: string) => string, say: (text: string, sec: number) => void): string | null {
+    if (this.epoch !== hintEpoch.n) { this.epoch = hintEpoch.n; this.told = false; } // S-bec0ae1 parent reset
     if (this.told || hasSling(state)) return null;
     const line = slingWhereLine(ru, t);
     if (!line) return null;

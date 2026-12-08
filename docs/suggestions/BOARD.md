@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2730** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2332** distinct after merging repeats (`map.tsv`)
+- **2739** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2338** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 96
-- next (P0) 10 · open 2238 · claimed 6 · done 47 · rejected 6 · dup 1
+- next (P0) 10 · open 2244 · claimed 5 · done 48 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,9 +18,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 02:26 | WORLD W22 S-415d853: child mode — tap the world map, the child walks there (#575) |
-| COMBAT | 2026-12-08 01:40 | COMBAT SQ3: the child Hand over chip and squire help on the finish banner (#566) |
+| COMBAT | 2026-12-08 02:31 | COMBAT S-f599e7d: say where the sling comes from; S-0d10310 amber in the first-fight hint; |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 02:17 | LIVEOPS S-9d2a22f: /health physics use vs cap, physics error rooms, tiers/worldV, clients  |
+| LIVEOPS | 2026-12-08 02:35 | LIVEOPS KEEP-1: ask the browser to keep the game's storage (family worlds never evicted) ( |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -47,7 +47,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-bec0ae1 | P0 | 8 | COMBAT | claimed | 3 | 2026-12-08 | a parent setting to reset all one-time hints (first fight, amber, turn tip) for a new child on the same tablet |
 | S-9085f3c | P0 | 7 | COMBAT | claimed | 2 | 2026-12-08 | a calm-bar arc around the reticle in Family instead of numbers |
 | S-eb13f78 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
 | S-ff70957 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-05 | a HUD hint at dusk in Hardcore («Ночью Муть ищет тех, кто в темноте — разожги костёр» / "At night the Murk hunts those in the dark: light a fire") for the HUD owner |
@@ -62,17 +61,20 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-052cb51 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | put the learned-tips set into the cloud save so a new phone does not repeat them |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
+| S-e17e9e9 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | per-child hint progress when profiles exist |
 | S-279a028 | P1 | 9 | LEAD | open | 1 | 2026-12-07 | Hardcore rooms are adults-only so the badge is moot there; if a child ever joins a Hardcore room by a bug, show a red warning plate and tell the host |
 | S-04e64ca | P1 | 9 | LEAD | open | 1 | 2026-12-06 | a frame sequence number so a client can detect a lost frame and ask for a snap |
 | S-16fd1d5 | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD-2: fix the two HORSE-2 red files |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
+| S-f74251b | P1 | 8 | LEAD | open | 1 | 2026-12-08 | install hint: mention 'keeps your worlds safe' in RU/EN since Home Screen apps are exempt from the 7-day wipe |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-3b396b9 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | tap a member row → their storage list (parents help kids find things) |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
 | S-235ca06 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
+| S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 | S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
 | S-ef9a7b6 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | the offline save slots (S-455f725) can reuse screenWorlds for solo worlds |
@@ -92,9 +94,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 | S-2f7e4ce | P1 | 6 | LEAD | open | 1 | 2026-12-08 | LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches |
-| S-3fd3982 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | shop level and tier (G-5): more shelves, more footfall, each level gated by the owner's profession rank |
-| S-4a0ba38 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help |
-| S-4bfccb9 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | per-profile keys (scopedStorage) so a child's profile learns tips on its own |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -191,11 +190,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 112 | 893 |
-| WORLD | 5 | 31 | 218 |
-| COMBAT | 2 | 28 | 187 |
+| LEAD | 37 | 115 | 895 |
+| WORLD | 5 | 30 | 219 |
+| COMBAT | 2 | 27 | 188 |
 | ITEMS | 10 | 36 | 246 |
-| ART | 2 | 10 | 105 |
+| ART | 2 | 9 | 106 |
 | AUDIO | 0 | 4 | 29 |
 | LIVEOPS | 1 | 1 | 40 |
-| Grok | 3 | 18 | 131 |
+| Grok | 3 | 18 | 132 |

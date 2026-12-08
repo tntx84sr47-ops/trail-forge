@@ -129,3 +129,4 @@ date	id	status	by	target	note
 2026-12-08	S-415d853	done		WORLD	W22 map-walk.ts + map-v2 child tap
 2026-12-08	S-f599e7d	done	COMBAT		once per device: "No sling? Make one at the workbench: Rope + Leather" from the real recipe (client/src/combat/sling-where.ts)
 2026-12-08	S-0d10310	done	COMBAT		first-fight hint names amber (shared/combat/weapon-info.ts)
+2026-12-08	S-bec0ae1	done	COMBAT		parent panel "Show fight hints again" clears one-time hint keys + live epoch (client/src/combat/hint-reset.ts)

@@ -15,6 +15,7 @@ import { isBow } from '../../../shared/combat/bow-draw.ts';
 import { crossbowLive } from '../../../shared/combat/crossbow.ts';
 import { getLocale, t } from '../i18n';
 import { SlingWhere } from './sling-where';
+import { hintEpoch } from './hint-reset';
 
 const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 export const FOE_NEAR_R = 12;
@@ -36,6 +37,7 @@ const nearestFoe = (state: GameState): number => {
 export class WeaponChip {
   private el: HTMLDivElement | null = null;
   private hinted: boolean;
+  private epoch = hintEpoch.n;
   private readonly slingWhere = new SlingWhere(); // S-f599e7d
   private hintAt = -Infinity; // when the first-fight hint was said (the sling line waits for it to end)
 
@@ -54,6 +56,7 @@ export class WeaponChip {
     const ru = getLocale() === 'ru';
     const isGentle = gentle(state);
     const foe = nearestFoe(state);
+    if (this.epoch !== hintEpoch.n) { this.epoch = hintEpoch.n; this.hinted = false; this.hintAt = -Infinity; } // S-bec0ae1 parent reset
     if (!this.hinted && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy) {
       this.hinted = true;
       weaponChipStats.hints++;
