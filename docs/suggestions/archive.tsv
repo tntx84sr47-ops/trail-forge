@@ -2989,3 +2989,8 @@ S-cde8889	S-cde8889	2026-12-08	COMBAT	coord/HANDOFF.md:2576	say who landed most 
 S-5c2fe8c	S-5c2fe8c	2026-12-08	COMBAT	coord/HANDOFF.md:2576	carry the count into the album page of that boss
 S-5ce01e8	S-5ce01e8	2026-12-08	WORLD	coord/HANDOFF.md:2577	the live marks (You, ferry, goal) keep their size while zoomed — fine for fingers
 S-e8f0034	S-e8f0034	2026-12-08	WORLD	coord/HANDOFF.md:2577	next WORLD: the board has no WORLD P0/P1 left that is WORLD-owned — LEAD may want to route new items
+S-2af7c87	S-2af7c87	2026-12-08	WORLD	coord/HANDOFF.md:2579	a cheer counter «бревна обогнаны: 3» in the kid's profile
+S-fa3210b	S-fa3210b	2026-12-08	WORLD	coord/HANDOFF.md:2579	the flag also on the minimap while racing
+S-05b30a5	S-05b30a5	2026-12-08	WORLD	coord/HANDOFF.md:2579	Dad can start a race for the kid by pushing a log in (already works — add a hint)
+S-1e7e367	S-1e7e367	2026-12-08	WORLD	coord/HANDOFF.md:2579	a gentle splash particle where the log passes the flag
+S-cdde6ef	S-cdde6ef	2026-12-08	WORLD	coord/HANDOFF.md:2579	the river delivers wood (S-7a51143) as the race's finish prize
