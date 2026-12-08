@@ -2859,3 +2859,4 @@ S-e090f20	S-e090f20	2026-12-08	LIVEOPS	coord/HANDOFF.md:2517	show the hint again
 S-3f37626	S-3f37626	2026-12-08	WORLD	coord/HANDOFF.md:2518	say the goal's name in the button ('Go to Lakeside')
 S-9555f41	S-6edc2e0	2026-12-08	WORLD	coord/HANDOFF.md:2518	a 3D pulsing flag at the walk goal in the world
 S-ba03aee	S-ba03aee	2026-12-08	WORLD	coord/HANDOFF.md:2518	stop the walk with a big '✋ Stop' chip while walking
+S-f1ed640	S-f1ed640	2026-12-08	WORLD	coord/HANDOFF.md:2519	1) child map: '🐴 call the horse' button when it's far

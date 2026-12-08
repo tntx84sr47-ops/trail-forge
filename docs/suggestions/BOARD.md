@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2860** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2404** distinct after merging repeats (`map.tsv`)
+- **2861** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2405** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 21
-- next (P0) 8 · open 2292 · claimed 5 · done 67 · rejected 7 · dup 1
+- next (P0) 8 · open 2292 · claimed 5 · done 68 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 06:07 | WORLD claim W27 (S-507ba4a + S-4ca26a7: quest goal on the child map); board: S-010f6d8 don |
+| WORLD | 2026-12-08 06:22 | WORLD W27: quest goal on the child map + big Go-to-the-goal button (#611) |
 | COMBAT | 2026-12-08 06:13 | COMBAT S-fa99062: earthRestore only from the world's grown-ups in a room (#609) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 06:17 | LIVEOPS S-f74251b: install hint says it keeps the worlds safe; off the hotbar at 956x440 ( |
