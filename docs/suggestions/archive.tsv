@@ -3475,6 +3475,15 @@ S-bea2e11	S-bea2e11	2026-12-08	COMBAT	coord/HANDOFF.md:2643	the same pips on the
 S-2abed3d	S-2abed3d	2026-12-08	WORLD	coord/HANDOFF.md:2644	keep the walk target following the companion while walking (they wander)
 S-4e22bf2	S-4e22bf2	2026-12-08	WORLD	coord/HANDOFF.md:2644	a «go to Adam» chip on the HUD when he is over 60 m away
 S-ecceb06	S-ecceb06	2026-12-08	WORLD	coord/HANDOFF.md:2644	Adam waves when the child arrives
-S-023ea1c	S-023ea1c	2026-12-08	WORLD	coord/HANDOFF.md:2646	leaves gather a little in the shallows near the outflow mouth
-S-059959c	S-059959c	2026-12-08	WORLD	coord/HANDOFF.md:2646	more leaves in the autumn season, none in winter (ice)
-S-ce2012a	S-ce2012a	2026-12-08	WORLD	coord/HANDOFF.md:2646	a duck that paddles among them
+S-76938b5	S-76938b5	2026-12-08	COMBAT	coord/HANDOFF.md:2644	the ring could widen with the spread cone (low mastery, moving)
+S-b3df4bc	S-b3df4bc	2026-12-08	COMBAT	coord/HANDOFF.md:2644	red-free: the ring turns warm white in the perfect window
+S-4aee483	S-4aee483	2026-12-08	COMBAT	coord/HANDOFF.md:2644	the same ring for the thrown net at its landing
+S-853d0ea	S-853d0ea	2026-12-08	COMBAT	coord/HANDOFF.md:2644	hide it for the toddler profile to keep the screen clean
+S-76938b5	S-76938b5	2026-12-08	COMBAT	coord/HANDOFF.md:2646	the ring could widen with the spread cone (low mastery, moving)
+S-b3df4bc	S-b3df4bc	2026-12-08	COMBAT	coord/HANDOFF.md:2646	red-free: the ring turns warm white in the perfect window
+S-4aee483	S-4aee483	2026-12-08	COMBAT	coord/HANDOFF.md:2646	the same ring for the thrown net at its landing
+S-853d0ea	S-853d0ea	2026-12-08	COMBAT	coord/HANDOFF.md:2646	hide it for the toddler profile to keep the screen clean
+S-13e2433	S-13e2433	2026-12-08	LIVEOPS	coord/HANDOFF.md:2647	1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible
+S-023ea1c	S-023ea1c	2026-12-08	WORLD	coord/HANDOFF.md:2648	leaves gather a little in the shallows near the outflow mouth
+S-059959c	S-059959c	2026-12-08	WORLD	coord/HANDOFF.md:2648	more leaves in the autumn season, none in winter (ice)
+S-ce2012a	S-ce2012a	2026-12-08	WORLD	coord/HANDOFF.md:2648	a duck that paddles among them

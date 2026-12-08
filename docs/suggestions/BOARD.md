@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3479** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2678** distinct after merging repeats (`map.tsv`)
+- **3488** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2683** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2481 · claimed 4 · done 156 · rejected 10 · dup 2
+- next (P0) 1 · open 2486 · claimed 2 · done 158 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,9 +18,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
 | WORLD | 2026-12-08 15:20 | WORLD: claim S-0a9153c (W51 lake leaves) (#737) |
-| COMBAT | 2026-12-08 15:19 | COMBAT S-79ec6c1: rematch tier pips in the boss meter ring (#736) |
+| COMBAT | 2026-12-08 15:28 | COMBAT S-1c8c657: a ring where the sling stone lands (#738) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 15:13 | LIVEOPS: claim S-90283dc; S-0149952/S-ac843dd done-before; regenerate board (#734) |
+| LIVEOPS | 2026-12-08 15:32 | LIVEOPS S-90283dc: report gate reads parental only (#739) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -38,8 +38,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-90283dc | P0 | 7 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | LIVEOPS: report-gate can now drop its device-profile special case and read parental.profile like every other rule |
-| S-1c8c657 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring |
 | S-a9f217c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | turn the overlay on by default for the first fight only |
 
 ## P1 by lane
@@ -55,12 +53,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-08589ca | P1 | 9 | LEAD | open | 5 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
+| S-13e2433 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | 1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible |
 | S-3bed061 | P1 | 8 | LEAD | open | 2 | 2026-12-08 | S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece |
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-422c7db | P1 | 8 | LEAD | open | 2 | 2026-12-08 | S-hbcount show «2» on the 🐎 button when two pieces are broken |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-6cc958a | P1 | 8 | LEAD | open | 3 | 2026-12-08 | Family: Adam hands the kit if one is in the family store |
 | S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
+| S-b3df4bc | P1 | 8 | LEAD | open | 2 | 2026-12-08 | red-free: the ring turns warm white in the perfect window |
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
@@ -82,10 +82,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
 | S-7c0911d | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once |
 | S-7e1a99e | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the tag in the owner's colour from the roster |
+| S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
-| S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
-| S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
-| S-9f3e97b | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: lines read aloud, no text |
 
 ### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,10 +174,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 155 | 1011 |
+| LEAD | 39 | 156 | 1015 |
 | WORLD | 1 | 15 | 254 |
 | COMBAT | 3 | 14 | 207 |
-| ITEMS | 14 | 32 | 277 |
+| ITEMS | 14 | 31 | 278 |
 | ART | 1 | 9 | 113 |
 | AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 0 | 1 | 45 |
