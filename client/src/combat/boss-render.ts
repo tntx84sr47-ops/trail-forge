@@ -49,6 +49,7 @@ import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-fini
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
+import { TierPips } from './tier-pips'; // S-79ec6c1
 import { rangedRank } from '../../../shared/skills.ts'; // S-3f80030
 import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
 import { heavySteps, heavyStepStats, HEAVY_GAIN } from './heavy-steps'; // S-5260b51
@@ -110,6 +111,7 @@ export class BossRender {
   private readonly shrugs = new Map<string, number>(); // S-6d679bd
   private readonly boldZones = new BoldZonesTip(); // S-be00b74
   private readonly aimRank = new AimRankTip(); // S-3f80030
+  private readonly tierPips = new TierPips(); // S-79ec6c1
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
@@ -334,11 +336,13 @@ export class BossRender {
       v.setMeter(b.barMax > 0 ? b.bar / b.barMax : 0);
       v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
       (this.dizzyStars ??= new DizzyStars(this.root)).update(b.uid, v.group, dz, Math.max(1, size * 1.6), bdef?.height ?? 3, this.dizzyHits.spell(b.uid)); // S-581f045; S-a94c516 a small star per dizzy hit
+      this.tierPips.update(b.uid, b.id, v.group, b.tier, cam); // S-79ec6c1 rematch tier pips in the meter ring
     }
     this.dizzyStars?.keep(alive);
     this.dizzy.sweep(alive);
     this.dizzyCalls.keep(alive); // S-42f44e9
     this.dizzyHits.keep(alive); // S-13a1ddc
+    this.tierPips.keep(alive); // S-79ec6c1
     this.motion.sweep();
     this.motion.tick(dt);
     this.enc.keep(alive);
