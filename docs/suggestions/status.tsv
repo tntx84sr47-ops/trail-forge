@@ -278,3 +278,4 @@ date	id	status	by	target	note
 2026-12-08	S-210427c	claimed	COMBAT		claude5 batch 8
 2026-12-08	S-a94c516	claimed	COMBAT		claude5 batch 8
 2026-12-08	S-3c89c35	claimed	claude3	WORLD	W47 claude3 elegant-bell: Adam and Jacqueline (AI) on the world map (child and adult, v1 + v2)
+2026-12-08	S-629cf59	done	LEAD		panels.css landscape-phone rule: q1-scene card 143→100 px tall, 648→554 px wide (LEAD-2); e2e lead-story-card-size
