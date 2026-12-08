@@ -1,0 +1,15 @@
+# ART 07 — priority interface art and readability
+
+Base d0384a505c64a76a2aca66bf6e8ca2863d9b8048.
+P0 S-af6846e and P1 S-07c7e30 claimed in status.tsv (not done); S-79d10da is claimed by LEAD, not taken. A4 storage and equipment/quest art requests addressed as assets. Files: ui-art-icons.ts, adults-only-art.ts, labs/ui-art.ts, public/icons/tf-art-sheet.svg. HOOKS: one import replacement in net/adults-only-plate.ts, append-only status/HANDOFF. Existing refusal, leave timer, room reset and server authority unchanged.
+
+## Actual artwork
+12 vector elements: toddler shield, take/freight, better/different/locked/broken, main/side/done/recap, neutral faceless hero silhouette (160x220). Fixed source markup, no remote artwork. Contact sheet is actual same vector paths shown at 48/24 CSS px, not a live screenshot. Asset sheet: client/public/icons/tf-art-sheet.svg. The better and different badges have distinct shapes as well as colours. Visual review lab presents equipment, storage and quest sample compositions; sample cards are not working inventory controls.
+
+## Integration
+Net refusal toast now uses the shield only for the locally active toddler profile; uses the existing toast timer and keeps an accessible spoken label, with ordinary text fallback for unknown/older profile. This is a UI-only change. Title-screen notice in start/flow.ts and start/start-ui.ts, and Together panel refusal, are still text: LEAD must explicitly pass a notice kind, then use shieldMarkup() when the current profile is toddler and notice kind is hardcore_adults_only. Do not infer the notice kind from localized text. No changes to permission decisions. LEAD: hook opt-in lab in entry.ts: else if (new URLSearchParams(location.search).get('uiartlab') === '1') { (await import('./labs/ui-art')).mountUiArtLab(); }. Replace placeholders in existing equipment, quest and storage panels only after checking actual meaning of each action. Do not add duplicate controls.
+
+## Visual acceptance
+At 24 px: status silhouette identifiable without colour alone, no clipped marks or overlapping neighbours. At 48 px: distinguish Take vs Freight without relying on text; shield simple and high contrast. Keep actual touch target >=44 CSS px even for a 24 px icon. On iPhone test 844x390 and 956x440 safe areas, no overlap with HUD, subtitle or panel close affordances; portrait scroll if supported. On MacBook M2 8GB Safari/Chrome, test 1440x900 and 1512x982, keyboard focus, no need for hover to understand status. At title, Together, local refusal and reconnect refusal verify adult/child/toddler profiles separately and confirm no enforcement changes. Existing e2e hold flag remains untouched.
+
+24 structural assertions executed on fetched icon paths and sheet inclusion, no failures. Browser rendering and full TypeScript/e2e/physical hardware tests not performed here. Sheet and lab authored, not actual screenshot of the running game. Do not mark P0/P1 done until all host integration and QA pass. Merge append-only HANDOFF/status lines; regenerate board via npm run suggestions after merge (not run in this session). Six suggestions added in HANDOFF.

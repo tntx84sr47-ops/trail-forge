@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GearSlot } from '@shared/types.ts';
+import { WORN_ART_BUILDERS } from '../render/gfx/equipment-art';
 import { matFor } from '../render/gfx/materials.ts'; // G165 ChatGPT T-27 materials
 
 /**
@@ -155,6 +156,8 @@ const BUILD: Record<string, (grade?: number) => THREE.Object3D> = {
     return root;
   },
 };
+
+Object.assign(BUILD, WORN_ART_BUILDERS); // ART09: canonical wear meshes
 
 export interface GearSockets {
   hat: THREE.Group;

@@ -1,7 +1,7 @@
 /** LIVEOPS S-5951608: wires adults-only.ts to the game's net client (toast + leave). */
 import type { NetEvent } from './tf-client';
 import { t } from '../i18n';
-import { localToast } from '../ui/panels/text';
+import { adultsOnlyArtToast as localToast } from '../render/gfx/adults-only-art';
 import { adultsOnlyAction, ADULTS_ONLY, LEAVE_AFTER_MS } from './adults-only';
 
 export const HOLD_KEY = 'tf_e2e_hold_leave';

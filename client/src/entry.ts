@@ -18,6 +18,22 @@ if (new URLSearchParams(location.search).get('gfxlab') === '1') {
 } else if (new URLSearchParams(location.search).get('eslab') === '1') {
   const { mountEstateLab } = await import('./labs/estate');
   mountEstateLab();
+} else if (new URLSearchParams(location.search).get('horsetacklab') === '1') { (await import('./labs/horse-tack')).mountHorseTackLab();
+} else if (new URLSearchParams(location.search).get('horselifelab') === '1') { (await import('./labs/horse-life-art')).mountHorseLifeArtLab();
+} else if (new URLSearchParams(location.search).get('regionalartlab') === '1') {
+  (await import('./labs/regional-art')).mountRegionalArtLab();
+} else if (new URLSearchParams(location.search).get('surfaceartlab') === '1') {
+  (await import('./labs/surface-art')).mountSurfaceArtLab();
+} else if (new URLSearchParams(location.search).get('biomeartlab') === '1') {
+  (await import('./labs/living-biomes')).mountLivingBiomesLab();
+} else if (new URLSearchParams(location.search).get('interiorartlab') === '1') {
+  (await import('./labs/interior-art')).mountInteriorArtLab();
+} else if (new URLSearchParams(location.search).get('actorcinemalab') === '1') {
+  (await import('./labs/actor-cinema')).mountActorCinemaLab();
+} else if (new URLSearchParams(location.search).get('forestartlab') === '1') {
+  (await import('./labs/forest-art')).mountForestArtLab();
+} else if (new URLSearchParams(location.search).get('equipmentcraftlab') === '1') {
+  (await import('./labs/equipment-craft')).mountEquipmentCraftLab();
 } else {
   await import('./main');
 }
