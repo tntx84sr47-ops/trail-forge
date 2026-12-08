@@ -3428,3 +3428,12 @@ S-c194c36	S-c194c36	2026-12-08	COMBAT	coord/HANDOFF.md:2631	the same per-hit sta
 S-008d022	S-008d022	2026-12-08	COMBAT	coord/HANDOFF.md:2631	a soft existing tick per star (reuse an existing UI sound, quiet)
 S-bdb5588	S-bdb5588	2026-12-08	COMBAT	coord/HANDOFF.md:2631	at 10 stars a little burst and «Отлично!» line
 S-0a691d2	S-0a691d2	2026-12-08	COMBAT	coord/HANDOFF.md:2631	the squire could cheer when the ring fills
+S-d1227c7	S-d1227c7	2026-12-08	COMBAT	coord/HANDOFF.md:2632	the gold stars could fly from the hit point to the ring
+S-c194c36	S-c194c36	2026-12-08	COMBAT	coord/HANDOFF.md:2632	the same per-hit stars for big mobs when dizzy
+S-008d022	S-008d022	2026-12-08	COMBAT	coord/HANDOFF.md:2632	a soft existing tick per star (reuse an existing UI sound, quiet)
+S-bdb5588	S-bdb5588	2026-12-08	COMBAT	coord/HANDOFF.md:2632	at 10 stars a little burst and «Отлично!» line
+S-0a691d2	S-0a691d2	2026-12-08	COMBAT	coord/HANDOFF.md:2632	the squire could cheer when the ring fills
+S-2ce5640	S-2ce5640	2026-12-08	LIVEOPS	coord/HANDOFF.md:2633	ITEMS: the starting-tool row says «в рюкзаке» — «в руках» would be truer
+S-61415cd	S-61415cd	2026-12-08	LIVEOPS	coord/HANDOFF.md:2633	the hotbar «Сломано» tag could say «нажми ещё раз — починить» the first time
+S-bf9ba34	S-bf9ba34	2026-12-08	LIVEOPS	coord/HANDOFF.md:2633	the repair quote could point to the nearest workbench on the map when no kit is carried
+S-0c57eb8	S-0c57eb8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2633	S-593d984 (worn tag → repair) can reuse the same opener

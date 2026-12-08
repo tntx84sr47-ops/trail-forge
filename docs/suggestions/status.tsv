@@ -306,3 +306,7 @@ date	id	status	by	target	note
 2026-12-08	S-a94c516	done	COMBAT		a small warm-gold star over the dizzy boss per hit in that spell (outer ring, up to 10)
 2026-12-08	S-d911d1c	done	claude5-liveops	LIVEOPS	second tap on the active broken hotbar slot opens Repair with that tool chosen; starting tools (toolDurability) now listed in the repair panel too
 2026-12-08	S-a9b3ec7	claimed	claude5-liveops	LIVEOPS	a broken bow / sling / crossbow in hand: the Aim and Fire buttons get the same red frame + Сломано/Broken tag
+2026-12-08	S-a43e2ca	claimed	COMBAT		claude5 batch 9
+2026-12-08	S-79ec6c1	claimed	COMBAT		claude5 batch 9
+2026-12-08	S-1c8c657	claimed	COMBAT		claude5 batch 9
+2026-12-08	S-a9f217c	claimed	COMBAT		claude5 batch 9
