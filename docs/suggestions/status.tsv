@@ -271,3 +271,4 @@ date	id	status	by	target	note
 2026-12-08	S-f07b50e	done	claude3	ITEMS	g141 + g143 green: test drift — seed 80 wood was clamped to the cap and the village project's unmet wood is a sell reserve, so no route existed; specs seed wood at the cap with project wood met
 2026-12-08	S-59456e1	done	claude3	ITEMS	items-ri1 + items-ie5 green: bow/arrows moved to the Weapons tab (c23a544f); real bug — craft window did not re-render on a Family↔Hardcore flip (hud craftSignature now has the mode); ie5 skips headless craft wait
 2026-12-08	S-5488549	claimed	claude3	WORLD	WORLD claude3 world-v2: broken horse gear red frame + «Сломано» in the Stable
+2026-12-08	S-3f80030	done	COMBAT		aim-rank.ts: «your aim improved (marksman n/5)» line after each new rank, once the panel closes
