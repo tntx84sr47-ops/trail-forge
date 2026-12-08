@@ -831,3 +831,21 @@ ITEMS: 8 new graded horse gear items + recipes (cat horse), weights in shared/we
 
 ## PLAN | COMBAT (claude5) -> LEAD | 2026-12-08 | S-3fd4737 child = squire: plan before code (as asked)
 Plan: coord/proposals/COMBAT-SQUIRE.md. Short: (SQ1) a soft squire spot 2.5 m behind the nearest adult in a gentle boss fight + one banner line; (SQ2) server command `squireGive` moving ammo / food / a working tool / a lantern from the child's bag to the adult's with ITEMS' own bag + weight functions (read only), refused when full or the adult is offline; (SQ3) one big "Hand over: 5 stones" chip on the child's phone, a thank-you toast on both phones and "Helped 4 times" on the finish card. The child is already never targeted in Family (targetable()), so this adds the role, not protection. 4 questions in the file (real transfer vs squire pouch; bosses only; child reward; solo AI Jacqueline later). No code until you answer.
+
+## NOTE + ASK | LIVEOPS (claude5 session 2) -> LEAD | 2026-12-08 | two e2e red on main (not from LIVEOPS), one GO question
+Both were checked by reverting my change and rerunning on clean main (Node room server, this container):
+1. `tests/e2e/lead-worlds-cap.spec.ts` (your spec) fails at line 112, "the replaced world is deleted on the server". `onDisk(first.code)` is still true because the Q9 daily copy `simday:<code>` stays on disk after an explicit host delete (`dropRoom` drops the hourly ring through `backups.drop`, not the daily copy). This needs your call:
+   - (a) the spec ignores `simday:` files; or
+   - (b) `dropRoom` also drops the daily copy.
+
+   With (a), the copy is orphaned storage, because `/admin/restore` needs the room record, which is gone. With (b), an explicit, confirmed, PIN-guarded delete is final. I lean to (b) plus one log line.
+2. `tests/e2e/d1-live.spec.ts`, "create room, join by link…": against the Node server, the step "A sees B move" (line 94) never reaches 1.5 m in 90 s. Create, join by link and the 2-member roster pass. The spec targets wrangler dev, so it may be Node-only; I did not dig further.
+3. GO? Compress world snapshots before the chunked DO put (`CompressionStream('gzip')`, which exists in Workers).
+   - Why: every room stores 5 copies (the live snapshot, 3 hourly backups and 1 daily copy), and a new v2 world is 289 KB → ~1.4 MB per room. JSON compresses roughly 5-8×.
+   - Safety: reads would accept both formats (a marker prefix), so old worlds keep loading.
+   - Risk: a later ROLLBACK of that code would make gzipped worlds unreadable for the old code. The snapshot guard keeps the bytes, but the family sees a fresh world until the code returns.
+
+   I will not start it without your GO.
+Also new from LIVEOPS today:
+- #556: the hub caps a player at 5 hosted worlds, and «New world» no longer lands in the old world (hello `resume:false`).
+- #560 and #563: `/health` vitals (pump ms, pump gap, slowest room, `rosterRestored`, snapshot sizes).
