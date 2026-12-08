@@ -30,3 +30,27 @@ for (const size of [{ width: 956, height: 440 }, { width: 844, height: 390 }]) {
     await browser.close();
   });
 }
+
+/** D-2: while a line of Jacqueline is on screen, a speech marker floats over her in the world (and never over a hidden card). */
+test('a speech marker floats over the speaker while the subtitle shows', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => {
+    const st = (window as any).__tf.state;
+    (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click();
+    st.quests.scenes.length = 0;
+    st.quests.scenes.unshift('cast_sign_start'); // first line: Jacqueline
+  });
+  await page.waitForFunction(() => !(document.getElementById('q1-scene') as HTMLElement).hidden, null, { timeout: 90_000 });
+  await page.waitForSelector('#q1-talk:not([hidden])', { timeout: 20_000 });
+  const m = await page.evaluate(() => { const r = document.getElementById('q1-talk')!.getBoundingClientRect(); return { x: r.x, y: r.y, who: (document.getElementById('q1-talk') as HTMLElement).dataset.who, w: innerWidth, h: innerHeight }; });
+  expect(m.who).toBe('jacqueline');
+  expect(m.x).toBeGreaterThan(0);
+  expect(m.y).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/lead-talk-marker-956x440.png' });
+  await page.evaluate(() => { (document.querySelector('#q1-scene [data-q1="skipall"]') as HTMLElement).click(); }); // the story is skipped: no card, no marker
+  await page.waitForTimeout(800);
+  // the marker never outlives the subtitle: visible only while the card is on screen
+  expect(await page.evaluate(() => { const t = document.getElementById('q1-talk') as HTMLElement; const c = document.getElementById('q1-scene') as HTMLElement; return t.hidden || !c.hidden; })).toBe(true);
+  await browser.close();
+});
