@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2717** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2721** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2323** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 96
-- next (P0) 10 · open 2230 · claimed 12 · done 40 · rejected 6 · dup 1
+- next (P0) 10 · open 2229 · claimed 13 · done 40 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -54,6 +54,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eb13f78 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
 | S-ff70957 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-05 | a HUD hint at dusk in Hardcore («Ночью Муть ищет тех, кто в темноте — разожги костёр» / "At night the Murk hunts those in the dark: light a fire") for the HUD owner |
 | S-415d853 | P0 | 7 | WORLD | claimed | 1 | 2026-12-04 | map tap → walkTo in child mode (route is ready for 1 km walks: budget 40k cells) |
+| S-c765836 | P0 | 6 | WORLD | claimed | 1 | 2026-12-07 | WORLD: the g-graphics 150-call budget needs a real owner _(maybe done: 8e3e6e93)_ |
 | S-4b24883 | P0 | 4 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-06 | /health could list supported tiers and worldV |
 | S-94906cd | P0 | 4 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-06 | send a protocol hello field 'client:godot' so the server can count engines |
 | S-9d2a22f | P0 | 4 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-06 | /health could report Jolt worlds used vs cap |
@@ -149,7 +150,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
 
-## Waiting for the owner (Viktor) — top 40 of 90
+## Waiting for the owner (Viktor) — top 40 of 89
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -183,7 +184,6 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7f95e7e | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor: delete stale branch claude/world-v2-claim |
 | S-89167ad | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | Hardcore bosses KO a level-5 solo adult in 11/15 — confirm with owner it is by design (K6 will look) |
 | S-af1cfc1 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | ask owner what 'appears and disappears' (message was cut off) |
-| S-c765836 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | WORLD: the g-graphics 150-call budget needs a real owner |
 | S-de81049 | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | owner: sling lead cap 1.5° → 2.5° would bring the sling near 70 % on a walking animal (decision, not done) |
 | S-ec6e057 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | fauna owner: merge horse meshes (camp draw calls, the a2 margin) |
 | S-fede846 | ASK | 6 | WORLD | open | 1 | 2026-12-07 | WORLD: decide Jolt hero default after the owner's ?phys=1 try |
@@ -193,14 +193,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-6633d87 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner check — is level 30 meant to be the last step to 75 %? (level weight 0.1) |
 | S-8ae6cbd | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Lead: should the lasso on a horse become +trust instead of an instant tame (owner's "humane, non-combat" rule)? |
 | S-e151852 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner: install Godot 4.5 on the PC and open godot/project.godot — it runs as is |
+| S-f84c85e | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Viktor: open the live game on a PC and tell me if the auto 1.5x looks right |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 115 | 889 |
+| LEAD | 37 | 114 | 890 |
 | WORLD | 4 | 29 | 217 |
 | COMBAT | 2 | 28 | 184 |
-| ITEMS | 11 | 34 | 247 |
+| ITEMS | 11 | 35 | 246 |
 | ART | 2 | 10 | 105 |
 | AUDIO | 0 | 4 | 29 |
 | LIVEOPS | 1 | 1 | 39 |

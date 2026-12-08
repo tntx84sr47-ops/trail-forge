@@ -2716,3 +2716,7 @@ S-dd18e9a	S-dd18e9a	2026-12-08	WORLD	coord/HANDOFF.md:2482	village-day e2e: adva
 S-8c56482	S-8c56482	2026-12-08	WORLD	coord/HANDOFF.md:2482	same dry check for v2 quest sites near rivers
 S-ad193f1	S-ad193f1	2026-12-08	WORLD	coord/HANDOFF.md:2482	a vitest 'every seed 1–200: all villages develop in 20 days' guard
 S-37bd524	S-37bd524	2026-12-08	WORLD	coord/HANDOFF.md:2482	ITEMS: decide car<-npc stale-quote crosses
+S-dd18e9a	S-dd18e9a	2026-12-08	WORLD	coord/HANDOFF.md:2481	village-day e2e: advance the sim with a debug step instead of real-time sleeps
+S-8c56482	S-8c56482	2026-12-08	WORLD	coord/HANDOFF.md:2481	same dry check for v2 quest sites near rivers
+S-ad193f1	S-ad193f1	2026-12-08	WORLD	coord/HANDOFF.md:2481	a vitest 'every seed 1–200: all villages develop in 20 days' guard
+S-37bd524	S-37bd524	2026-12-08	WORLD	coord/HANDOFF.md:2481	ITEMS: decide car<-npc stale-quote crosses
