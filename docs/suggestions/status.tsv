@@ -171,3 +171,4 @@ date	id	status	by	target	note
 2026-12-08	S-806503e	done		WORLD	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts
 2026-12-08	S-fdae4b7	claimed	claude5-liveops	LEAD	red Broken frame + word on worn/in-hand slots (ITEMS silent since 12-07)
 2026-12-08	S-0b39e72	done		ITEMS	WORLD claude3: e1-market green — spec funds destination villages (G141) + stock race fixed; test-only change
+2026-12-08	S-a62305d	done	COMBAT		b1-family-fire green: spec waits in game time for the sling draw/reload (tests/e2e/b1-family-fire.spec.ts)
