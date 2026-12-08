@@ -17,7 +17,7 @@ import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
  * Production must use explicit factory anchors in anatomy-binding.ts. */
 function humanPair(npc:boolean,full=false){
  const p=npc?npcProfile('resident_horsekeeper'):undefined;
- const look=sanitizeHeroLook(p?.look??{...defaultHeroLook(),top:'long',bottom:'pants',shoes:'boots'});
+ const look=sanitizeHeroLook(p?.look??{...defaultHeroLook(),top:'long',bottom:'jeans',shoes:'boots'});
  const before=createHeroAdult(look),after=createHeroAdult(look);
  const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:look.gender==='female',age:npc?'mature':'young',hairStyle:look.hairStyle,beard:look.beard};
  const head=after.root.getObjectByName('gear-hat')?.parent;
