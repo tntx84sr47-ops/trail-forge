@@ -263,3 +263,4 @@
 | 2026-12-08 | WORLD | mode item filter | none (two lines over game data) | — | 0 | REJECT | no library fits; shared/mode-items.ts derives the set from recipes |
 | 2026-12-08 | WORLD | W33 ground warning decal | three-decal-geometry / THREE.DecalGeometry (examples) ; projected-texture decals | MIT | in three/examples | READ | DecalGeometry projects onto a mesh (needs the terrain mesh + a raycast); a 10-segment strip on heightAt is lighter and works on v1 + v2 terrain alike |
 | 2026-12-08 | WORLD | floating-part hint | none (W18 support graph in tree) | — | 0 | REJECT | no library needed; one function over the existing graph |
+| 2026-12-08 | WORLD | W34 map label placement | d3-labeler (simulated annealing); labelgun; rbush collision | BSD-3 / MIT / MIT | 4–20 kB | READ | one movable label against a handful of fixed ones: 6 candidate spots + box test is enough; worth adopting labelgun if the v2 map ever needs many live labels |

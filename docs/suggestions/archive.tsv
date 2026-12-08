@@ -2935,3 +2935,5 @@ S-a121666	S-a121666	2026-12-08	WORLD	coord/HANDOFF.md:2551	count floating parts 
 S-142c33f	S-142c33f	2026-12-08	WORLD	coord/HANDOFF.md:2551	S-da47df0 next: tap a production hint to pin the workshop on the map (reuses the S-fef2336 pin)
 S-1c8c657	S-1c8c657	2026-12-08	COMBAT	coord/HANDOFF.md:2553	the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring
 S-7998b2d	S-7998b2d	2026-12-08	COMBAT	coord/HANDOFF.md:2553	bow in Family gets the same
+S-1f24c6b	S-1f24c6b	2026-12-08	WORLD	coord/HANDOFF.md:2554	the v2 map could use placeLabel for 'You' near POI names
+S-5bda653	S-5bda653	2026-12-08	WORLD	coord/HANDOFF.md:2554	the quest 'Goal' tag could use it too (it overlaps Lakeside at times)
