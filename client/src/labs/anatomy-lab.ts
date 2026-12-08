@@ -3,7 +3,7 @@ import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
 import {createHorseMesh} from '../actors/fauna.ts';
 import {npcProfile} from '../mobs/npc-profiles.ts';
 import {defaultHeroLook,sanitizeHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
-import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
+import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,sculptedHorseMane,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
 import {BAY} from '../render/gfx/horse-anatomy-model.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
 /** QA-only recognition of exact legacy procedural meshes.
@@ -12,13 +12,14 @@ function humanPair(npc:boolean){
  const p=npc?npcProfile('resident_horsekeeper'):undefined;
  const look=sanitizeHeroLook(p?.look??{...defaultHeroLook(),top:'long'});
  const before=createHeroAdult(look),after=createHeroAdult(look);
- const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:look.gender==='female',age:npc?'mature':'young'};
+ const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:look.gender==='female',age:npc?'mature':'young',hairStyle:look.hairStyle,beard:look.beard};
  const head=after.root.getObjectByName('gear-hat')?.parent;
  // Head-only replacement in this lab. Existing hair/gear and pose retained.
  // Torso/limbs are separately supplied by the pre-bake production hook.
  if(head){
    for(const child of head.children)if(child instanceof THREE.Mesh&&!child.name)child.visible=false;
-   head.add(sculptedFaceGroup(o));
+   for(const child of head.children)if(child.name==='hero-hair'||child.name==='hero-beard')child.visible=false;
+   head.add(sculptedFaceGroup(o,'near','#56463c',true));
  }
  return {a:before.root,b:after.root,dispose:()=>{disposeRig(before);disposeRig(after);}};
 }
@@ -28,8 +29,10 @@ function horsePair(){
  // Exact old body parts from original factory, identified by the old coat palette
  // and root membership. Never use colour/position inference in production.
  for(const m of b.children)if(m instanceof THREE.Mesh&&!Array.isArray(m.material)&&m.material instanceof THREE.MeshStandardMaterial&&[0x8a5533,0x6a3e24].includes(m.material.color.getHex()))m.visible=false;
- b.add(sculptedHorseBody(BAY));
+ for(const m of b.children)if(m instanceof THREE.Mesh&&!Array.isArray(m.material)&&m.material instanceof THREE.MeshStandardMaterial&&m.material.color.getHex()===0x1a120c&&m.position.x>.35&&m.position.y>1.65)m.visible=false;
+ b.add(sculptedHorseBody(BAY),sculptedHorseMane(BAY));
  for(const m of head.children)if(m instanceof THREE.Mesh&&!Array.isArray(m.material)&&m.material instanceof THREE.MeshStandardMaterial&&[0x8a5533,0x6a3e24].includes(m.material.color.getHex())&&m.position.y<.16)m.visible=false;
+ for(const m of head.children)if(m instanceof THREE.Mesh&&m.position.x>.40&&m.position.y<.04)m.visible=false;
  head.add(sculptedHorseHead(BAY));
  for(let i=0;i<legs.length;i++){const leg=legs[i]!;for(const c of leg.children)c.visible=false;leg.add(sculptedHorseLeg(i>=2,BAY));}
  return {a,b,dispose:()=>{disposeAnatomy(a);disposeAnatomy(b);}};
@@ -57,7 +60,7 @@ export function mountAnatomyLab():()=>void{
      const pivot=pair.b.getObjectByName('gear-vest')?.parent;
      if(pivot){for(const c of pivot.children)if(c instanceof THREE.Mesh&&!c.name)c.visible=false;const l=defaultHeroLook();pivot.add(sculptedHumanTorso({skin:SKIN_TONES[l.skin]!,hair:l.hairColor,top:l.topColor,bottom:l.bottomColor,build:l.build,female:false,age:'young'}));}
    }
-   left.add(pair.a);right.add(pair.b);angle=index===2?1.25:.15;draw();
+   left.add(pair.a);right.add(pair.b);angle=index===2?.25:.15;draw();
  }
  function draw(){if(closed||!pair)return;
    const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);
