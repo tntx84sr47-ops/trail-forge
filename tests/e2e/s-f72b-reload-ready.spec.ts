@@ -44,3 +44,37 @@ test('S-f72b4e2: the aim arc brightens when the blowpipe is reloaded', async () 
   await expect.poll(async () => (await look()).cls, { timeout: 60_000, intervals: [50] }).toBe(true); // reloaded: bright again
   await browser.close();
 });
+
+/* S-1536c54 — the same for the crossbow in Hardcore (2.6 s spanning the string again). */
+test('S-1536c54: the aim arc brightens when the crossbow is spanned (Hardcore)', async () => {
+  test.setTimeout(150_000);
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => document.getElementById('tutSkip')?.click());
+  await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.toast-item,.thought-layer,#thoughtLayer{display:none!important}' });
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    st.familyMode = false;
+    st.parental.hardcoreUnlocked = true;
+    st.hardcore = true;
+    st.timeOfDay = 0.45;
+    if (st.quests?.scenes) st.quests.scenes.length = 0;
+    st.hotbar[st.hotbarIndex] = 'crossbow';
+    tf.command({ type: 'look', yaw: 0.6, pitch: 0.05 });
+  });
+  await page.waitForTimeout(500);
+  const look = () => page.evaluate(() => {
+    const el = document.getElementById('aimPath');
+    return { rr: (window as any).__tfB1.aimFull.reloadReady as boolean, cls: !!el?.classList.contains('b1-full'), shots: (window as any).__tf.state.projectiles.length as number };
+  });
+  const cmd = (c: any) => page.evaluate((x) => (window as any).__tf.command(x), c);
+  await cmd({ type: 'aim', on: true });
+  await expect.poll(async () => (await look()).cls, { timeout: 20_000, intervals: [50] }).toBe(true);
+  const n = (await look()).shots;
+  await cmd({ type: 'fire' });
+  await cmd({ type: 'aim', on: true });
+  expect((await look()).shots).toBeGreaterThan(n);
+  await expect.poll(async () => (await look()).cls, { timeout: 5_000, intervals: [30] }).toBe(false); // spanning: dashed
+  await expect.poll(async () => (await look()).cls, { timeout: 60_000, intervals: [50] }).toBe(true); // spanned: bright
+  await browser.close();
+});
