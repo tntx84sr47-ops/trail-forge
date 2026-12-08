@@ -1,0 +1,30 @@
+name: Red main alarm
+# LIVEOPS S-4f65d99: a red deploy means nothing reaches the phone. When a watched workflow finishes on main, open / update /
+# close one GitHub issue per workflow (scripts/red-alarm.mjs). Cancelled runs (superseded) never alarm.
+on:
+  workflow_run:
+    workflows: ['Deploy game to GitHub Pages', 'Deploy multiplayer server to Cloudflare', 'Tests', 'Nightly']
+    types: [completed]
+    branches: [main]
+permissions:
+  issues: write
+  actions: read
+concurrency:
+  group: red-alarm-${{ github.event.workflow_run.workflow_id }}
+  cancel-in-progress: false
+jobs:
+  alarm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/red-alarm.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/red-alarm.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
