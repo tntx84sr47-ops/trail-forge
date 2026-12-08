@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3278** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2581** distinct after merging repeats (`map.tsv`)
+- **3303** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2589** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2414 · claimed 4 · done 126 · rejected 10 · dup 2
+- next (P0) 1 · open 2421 · claimed 3 · done 128 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,9 +16,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 12:53 | LEAD S-e17e9e9 + S-052cb51: one-time hints per person (swap at profile start) and they tra |
+| LEAD | 2026-12-08 13:10 | LEAD S-235ca06: a solo world takes the device profile's age (Dad is no longer a child in h |
 | WORLD | 2026-12-08 13:01 | WORLD claim: S-5488549 broken horse gear in the Stable (#702) |
-| COMBAT | 2026-12-08 12:52 | COMBAT S-37225f5: the aim arc brightens when the throw is ready (#698) |
+| COMBAT | 2026-12-08 13:09 | COMBAT S-3f80030: «your aim improved» line at each marksman rank (#703) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 12:32 | LIVEOPS: claim S-5951608 (adults-only plate on auto-enter refusal) (#692) |
 | Grok/Cursor | none in last 400 |  |
@@ -40,11 +40,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-5951608 | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-5488549 | P0 | 8 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
-| S-3f80030 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | a short 'your aim improved' toast at each rank |
 
 ## P1 by lane
 
-### LEAD (32)
+### LEAD (33)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-31860ac | P1 | 10 | LEAD | open | 3 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
@@ -62,12 +61,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
-| S-235ca06 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
 | S-2af7c87 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a cheer counter «бревна обогнаны: 3» in the kid's profile |
 | S-32697db | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: hide the number, keep "again!" |
 | S-337d093 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | rematch reward hint in the card ("+1 trophy") |
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
+| S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
@@ -76,17 +75,17 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 | S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 | S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
+| S-a891a3c | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on |
 | S-ad1d763 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready) |
 | S-b08af00 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic |
 | S-b14dc34 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a one-tap «make bolder» button in the banner itself (needs a hot-file hook) |
 
-### WORLD (4)
+### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-969211c | P1 | 10 | WORLD | open | 2 | 2026-12-08 | S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store _(maybe done: 2a44604)_ |
 | S-3c89c35 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | show Adam / Jacqueline on the child map too |
 | S-55978ea | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
-| S-b77514b | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD queue is empty: the Jolt hero default and earthworks wait for Viktor's answers |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -110,23 +109,27 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-43c97d3 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: hide the coins line, show only the chain hint |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
+| S-47d16ba | P1 | 8 | ITEMS | open | 3 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
 | S-124bfe4 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: show the last 5 gifts in the family sheet from the change log |
 | S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
 | S-ac7b2d6 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | weekly pocket money: a parent sets N coins every game-week to the child (one toggle, off by default) |
-| S-b4c4b90 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: ensureMarket's rebuild drops family.graded (I9b crops) — only uniq is kept; one line fixes it |
 
 ### ART (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-07c7e30 | P1 | 9 | ART | open | 5 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 
-### Grok (4)
+### LIVEOPS (1)
+| id | prio | score | to | status | ×said | last | suggestion |
+|---|---|---|---|---|---|---|---|
+| S-90283dc | P1 | 7 | LIVEOPS | open | 2 | 2026-12-08 | LIVEOPS: report-gate can now drop its device-profile special case and read parental.profile like every other rule |
+
+### Grok (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-c4d0fad | P1 | 9 | Grok | open | 2 | 2026-12-08 | Grok: the «Chat · tap to open» peek sits on the Woodcutter rank chip at 844x390 (shot lead-family-chip-place-844x390) |
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
-| S-b8bc7a4 | P1 | 7 | Grok | open | 2 | 2026-12-08 | Grok: a small 'desync' dot from __tf.net.desync.stats.wireBad in ?fps=1 |
 
 ## Waiting for the owner (Viktor) — top 40 of 90
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
@@ -176,11 +179,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 145 | 977 |
-| WORLD | 4 | 20 | 246 |
-| COMBAT | 3 | 14 | 208 |
-| ITEMS | 16 | 32 | 263 |
+| LEAD | 33 | 145 | 979 |
+| WORLD | 3 | 21 | 246 |
+| COMBAT | 3 | 15 | 208 |
+| ITEMS | 16 | 31 | 265 |
 | ART | 1 | 11 | 109 |
-| AUDIO | 0 | 3 | 34 |
-| LIVEOPS | 0 | 1 | 45 |
-| Grok | 4 | 14 | 142 |
+| AUDIO | 0 | 3 | 35 |
+| LIVEOPS | 1 | 1 | 45 |
+| Grok | 3 | 13 | 144 |

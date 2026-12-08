@@ -48,6 +48,8 @@ import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
+import { AimRankTip } from './aim-rank'; // S-3f80030
+import { rangedRank } from '../../../shared/skills.ts'; // S-3f80030
 import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
 import { heavySteps, heavyStepStats, HEAVY_GAIN } from './heavy-steps'; // S-5260b51
 import { markFullDraw } from './aim-full'; // S-37225f5
@@ -107,6 +109,7 @@ export class BossRender {
   private readonly dizzyHits = new DizzyHits(); // S-13a1ddc
   private readonly shrugs = new Map<string, number>(); // S-6d679bd
   private readonly boldZones = new BoldZonesTip(); // S-be00b74
+  private readonly aimRank = new AimRankTip(); // S-3f80030
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
@@ -379,6 +382,7 @@ export class BossRender {
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
     this.duskTip.tick(state, getLocale() === 'ru', (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-ff70957
     this.boldZones.tick(state, feelStats.telegraphs, getLocale() === 'ru', i18nT, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-be00b74
+    this.aimRank.tick(state, rangedRank(state, state.activeId, 'sling'), getLocale() === 'ru', (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-3f80030
     for (const f of heavySteps.drain()) { // S-5260b51: big beasts' footfalls, the boss hoof hook at half volume
       const gy = this.heightAt(f.x, f.z);
       const wl = this.waterLevel();
