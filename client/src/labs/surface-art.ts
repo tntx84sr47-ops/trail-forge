@@ -42,7 +42,7 @@ export function mountSurfaceArtLab(){
   });
  }
  function updateLight(){const l=LIGHT[light]!;scene.background=new THREE.Color(l.sky);sun.color.setHex(l.sun);hemi.color.setHex(l.hemi);hemi.groundColor.setHex(l.ground);
-  sun.intensity=l.intensity;hemi.intensity=l.ambient;sun.position.set(...l.dir);}
+  sun.intensity=l.intensity;hemi.intensity=l.ambient;sun.position.set(l.dir[0],l.dir[1],l.dir[2]);}
  const panel=document.createElement('div');
  panel.style.cssText='position:fixed;top:5px;left:5px;right:5px;z-index:99999;background:#16231fed;color:white;padding:7px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:12px system-ui';
  document.body.append(panel);

@@ -7,7 +7,7 @@ export type FaceBindings={eyes:readonly Object3D[];brows:readonly Object3D[];mou
 export class ActorPerformance {
  private time=0;private yaw=0;private pitch=0;
  private eyes;private brows;private mouth;private head;private chest;private gesture;
- constructor(private id:string,private role:string,private b:FaceBindings){
+ private id:string;private role:string;private b:FaceBindings;constructor(id:string,role:string,b:FaceBindings){this.id=id;this.role=role;this.b=b;
   this.eyes=b.eyes.map(o=>({o,y:o.scale.y}));
   this.brows=b.brows.map(o=>({o,y:o.position.y,z:o.rotation.z}));
   this.mouth={y:b.mouth.scale.y,x:b.mouth.scale.x};

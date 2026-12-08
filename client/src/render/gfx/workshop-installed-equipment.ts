@@ -38,7 +38,7 @@ export function disposeInstalledEquipment(group:THREE.Group):void{
 export class WorkshopEquipmentVisual {
  private group:THREE.Group|undefined;
  private key='';
- constructor(private readonly parent:THREE.Object3D,private readonly id:WorkshopId){}
+ private readonly parent:THREE.Object3D;private readonly id:WorkshopId;constructor(parent:THREE.Object3D,id:WorkshopId){this.parent=parent;this.id=id;}
  sync(installed:readonly WorkshopAttachmentView[],visible:boolean):void{
    const key=JSON.stringify(installed);
    if(key!==this.key||!this.group){this.clear();this.group=buildInstalledEquipment(this.id,installed);this.parent.add(this.group);this.key=key;}

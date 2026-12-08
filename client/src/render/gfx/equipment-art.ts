@@ -109,7 +109,7 @@ export function wornArt(id:ArtWornId,grade=0){
  }
  const root=b.finish();root.name='gear:'+id;return root;
 }
-export const WORN_ART_BUILDERS=Object.fromEntries(ART_WORN_IDS.map(id=>[id,(grade=0)=>wornArt(id,grade)])) as Record<ArtWornId,(grade?:number)=>THREE.Object3D>;
+export const WORN_ART_BUILDERS=Object.fromEntries(ART_WORN_IDS.map(id=>[id,(grade=0)=>wornArt(id,grade)])) as unknown as Record<ArtWornId,(grade?:number)=>THREE.Object3D>;
 
 export const ART_HELD_IDS=['sling','bow','crossbow'] as const;
 export type ArtHeldId=typeof ART_HELD_IDS[number];
@@ -142,7 +142,7 @@ export function heldArt(id:ArtHeldId){
  }
  const root=b.finish();root.name='tool:'+id;return root;
 }
-export const HELD_ART_BUILDERS=Object.fromEntries(ART_HELD_IDS.map(id=>[id,()=>heldArt(id)])) as Record<ArtHeldId,()=>THREE.Object3D>;
+export const HELD_ART_BUILDERS=Object.fromEntries(ART_HELD_IDS.map(id=>[id,()=>heldArt(id)])) as unknown as Record<ArtHeldId,()=>THREE.Object3D>;
 
 /** Art-only armor silhouettes. No invented catalogue IDs, gameplay protection or recipes. */
 export const ARMOR_STUDIES=['padded','reinforced-hide','lamellar'] as const;

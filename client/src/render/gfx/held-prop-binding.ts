@@ -14,7 +14,7 @@ const OWN='art-prop-binding';
  */
 export class HeldPropVisualBinding {
  private groups=new Map<string,{key:string;mesh:THREE.Group}>();
- constructor(private readonly sockets:PropSockets){}
+ private readonly sockets:PropSockets;constructor(sockets:PropSockets){this.sockets=sockets;}
  sync(snapshots:readonly PropSnapshot[]):void{
    const active=snapshots.find(s=>s.placement==='hand');
    const desired=new Map<string,PropSnapshot>();
