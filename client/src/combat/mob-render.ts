@@ -31,6 +31,7 @@ import { Glances } from './glance';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { mobFinishes } from './mob-finish'; // S-c95c690
 import { heavySteps } from './heavy-steps'; // S-5260b51
+import { firstFightAid } from './first-fight-aid'; // S-a9f217c
 import { getLocale } from '../i18n';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 /** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
@@ -214,7 +215,7 @@ export class MobRender {
       if (isA3(c.id)) a3Player.play(c.id, { position: { x: c.x, y: this.heightAt(c.x, c.z) + 0.6, z: c.z }, gain: WAIT_GAIN });
     }
     this.tele.update(dt);
-    this.aid.update(dt, teleAidOn(state.a11y));
+    this.aid.update(dt, teleAidOn(state.a11y) || firstFightAid.on); // S-a9f217c: bold in the first fight
   }
 
   get count(): number {
