@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3204** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2563** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 99
-- next (P0) 1 · open 2403 · claimed 7 · done 117 · rejected 9 · dup 2
+- **3209** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2565** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 98
+- next (P0) 1 · open 2402 · claimed 7 · done 119 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,8 +16,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 12:37 | LEAD S-7480564: family goal bar (save for a horse / boat / cart / house / treat) + Family  |
-| WORLD | 2026-12-08 12:25 | WORLD W44 claim: S-f6b6777 child map Go to the ferry (#691) |
+| LEAD | 2026-12-08 12:45 | LEAD S-6376c66: lanterns light the ground at night on High (2) / Ultra (4) — fixed point-l |
+| WORLD | 2026-12-08 12:41 | WORLD W45 claim: S-1eb051b push a log in to race; board cleanups (#697) |
 | COMBAT | 2026-12-08 12:32 | COMBAT S-5260b51: big beasts are heard walking (#694) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 12:32 | LIVEOPS: claim S-5951608 (adults-only plate on auto-enter refusal) (#692) |
@@ -38,16 +38,16 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-1eb051b | P0 | 9 | WORLD | claimed (claude3) | 2 | 2026-12-08 | Dad can start a race for the kid by pushing a log into the river (should already start one — verify, then add a hint) |
 | S-5951608 | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-59456e1 | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
 | S-f07b50e | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
-| S-f6b6777 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the child's 'Go to the goal' could offer 'Go to the ferry' when the route crosses the lake |
 | S-37225f5 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | the sling arc preview brightens when fully drawn |
 | S-3f80030 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | a short 'your aim improved' toast at each rank |
 
 ## P1 by lane
 
-### LEAD (33)
+### LEAD (34)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-31860ac | P1 | 10 | LEAD | open | 3 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
@@ -60,6 +60,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
+| S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-3b396b9 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | tap a member row → their storage list (parents help kids find things) |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
@@ -84,23 +85,21 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b08af00 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic |
 | S-b14dc34 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a one-tap «make bolder» button in the banner itself (needs a hot-file hook) |
 
-### WORLD (7)
+### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-969211c | P1 | 10 | WORLD | open | 2 | 2026-12-08 | S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store _(maybe done: 2a446049)_ |
-| S-1eb051b | P1 | 9 | WORLD | open | 2 | 2026-12-08 | Dad can start a race for the kid by pushing a log into the river (should already start one — verify, then add a hint) |
 | S-5488549 | P1 | 8 | WORLD | open | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-3c89c35 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | show Adam / Jacqueline on the child map too |
 | S-537b18f | P1 | 7 | WORLD | open | 2 | 2026-12-08 | a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows |
 | S-55978ea | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
-| S-9b68e30 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | the v2 whole-world map is crowded round the lake — a 2× zoom on tap there would help |
 
 ### COMBAT (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-a9b3ec7 | P1 | 7 | COMBAT | open | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
 
-### ITEMS (15)
+### ITEMS (16)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
@@ -118,6 +117,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-124bfe4 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: show the last 5 gifts in the family sheet from the change log |
 | S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
 | S-ac7b2d6 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | weekly pocket money: a parent sets N coins every game-week to the child (one toggle, off by default) |
+| S-b4c4b90 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: ensureMarket's rebuild drops family.graded (I9b crops) — only uniq is kept; one line fixes it |
 
 ### ART (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -179,10 +179,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 33 | 139 | 974 |
-| WORLD | 7 | 22 | 242 |
+| LEAD | 34 | 140 | 973 |
+| WORLD | 5 | 22 | 242 |
 | COMBAT | 1 | 14 | 207 |
-| ITEMS | 15 | 35 | 261 |
+| ITEMS | 16 | 34 | 261 |
 | ART | 1 | 11 | 109 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |
