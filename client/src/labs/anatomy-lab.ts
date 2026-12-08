@@ -4,9 +4,9 @@ import {createHorseMesh} from '../actors/fauna.ts';
 import {npcProfile} from '../mobs/npc-profiles.ts';
 import {defaultHeroLook,sanitizeHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
 import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseMane,sculptedHorseTail,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
-import {ArticulatedHorseLeg} from '../render/gfx/horse-articulated-leg.ts';
+import {SkinnedHorseLeg} from '../render/gfx/horse-skinned-leg.ts';
+import {EquineGaitBlend} from '../render/gfx/equine-gait-blend.ts';
 import {sampleAnimal,freshAnimalSample} from '../actors/animal-motion.ts';
-import type {HorseGait} from '../render/gfx/actor-motion-study.ts';
 import {FaceMorphArt,GarmentMorphArt} from '../render/gfx/actor-morph-art.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
 import {BAY} from '../render/gfx/horse-anatomy-model.ts';
@@ -42,10 +42,11 @@ function horsePair(){
  head.add(sculptedHorseHead(BAY));
  const tail=b.userData.motionTail as THREE.Mesh|undefined;
  if(tail?.isMesh){const fresh=sculptedHorseTail(BAY),old=tail.geometry;tail.geometry=fresh.geometry;tail.material=fresh.material;old.dispose();}
- const candidates:ArticulatedHorseLeg[]=[];for(let i=0;i<legs.length;i++){const leg=legs[i]!;for(const c of leg.children)c.visible=false;const part=new ArticulatedHorseLeg(i,BAY);leg.add(part.group);candidates.push(part);}
+ const candidates:SkinnedHorseLeg[]=[];for(let i=0;i<legs.length;i++){const leg=legs[i]!;for(const c of leg.children)c.visible=false;const part=new SkinnedHorseLeg(i,BAY);leg.add(part.group);candidates.push(part);}
  const old=freshAnimalSample(),oldLegs=a.userData.motionLegs as THREE.Group[];
- function animate(t:number){const k=Math.floor(t/4)%3,g:HorseGait=k===0?'walk':k===1?'trot':'gallop',speed=k===0?1.2:k===1?3:5.8,stride=k===0?.9:k===1?1.3:1.9,phase=(t%4)*speed/stride;sampleAnimal(old,'horse',phase,speed);const angles=[old.leg0,old.leg1,old.leg2,old.leg3];for(let i=0;i<oldLegs.length;i++)oldLegs[i]!.rotation.z=angles[i]??0;for(const leg of candidates)leg.update(phase,g,stride);a.position.y=old.bob;}
- return {a,b,animate,dispose:()=>{disposeAnatomy(a);disposeAnatomy(b);}};
+ const blend=new EquineGaitBlend();let previous=0,phase=0;
+ function animate(t:number){const dt=Math.max(0,Math.min(.1,t-previous));previous=t;const speed=3.0+2.8*Math.sin(t*.42);phase+=dt*(.7+speed*.55);sampleAnimal(old,'horse',phase,speed);const angles=[old.leg0,old.leg1,old.leg2,old.leg3];for(let i=0;i<oldLegs.length;i++)oldLegs[i]!.rotation.z=angles[i]??0;const q=blend.update(dt,speed);for(let i=0;i<candidates.length;i++)candidates[i]!.update(q[i]!);a.position.y=old.bob;}
+ return {a,b,animate,dispose:()=>{for(const part of candidates)part.dispose();disposeAnatomy(a);disposeAnatomy(b);}};
 }
 export function mountAnatomyLab():()=>void{
  const root=document.createElement('section');root.style.cssText='position:fixed;inset:0;z-index:10000;background:#242b2a;color:white;display:flex;flex-direction:column;font:13px system-ui';
