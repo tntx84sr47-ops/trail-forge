@@ -18,6 +18,7 @@ let carryRetry = 0; // ==== LEAD ====
 import { MobRender } from './combat/mob-render';
 import { QuestSiteMarkers } from './render/gfx/quest-site-markers';
 import { BossRender } from './combat/boss-render';
+import { frameStart } from './combat/frame-dt'; // ==== COMBAT ==== S-e9a221b
 import { DropRender } from './world/drops';
 import './style.css';
 import { gameGround, setAnimationGround } from './actors/grounding';
@@ -1197,6 +1198,7 @@ function frame(now: number) {
     return;
   }
   lastFrameAt = now;
+  last = frameStart(now, last); // ==== COMBAT ==== S-e9a221b: a frame stamped before `last` gets dt 0, never negative (first-frame hop)
   const rawMs = now - last;
   const dt = Math.min(0.05, rawMs / 1000);
   last = now;
