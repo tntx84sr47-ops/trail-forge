@@ -130,3 +130,53 @@ describe('G-4 village needs', () => {
     expect(checkInvariants(s)).toEqual([]);
   });
 });
+
+import { COUNCIL_LEVEL, PAY_MUL, standingOf } from '../shared/standing.ts';
+
+describe('G-6 standing and the council seat', () => {
+  const rel = (s: GameState, id: string, n: number) => { s.villages.find((v) => v.id === id)!.relations.player = n; };
+  const council = (r: RoomSim, who: string, villageId: string, item: string, txId = tx()) => r.command(who, { type: 'needCouncil', villageId, item, txId } as never).ok;
+
+  it('standing names the relation: 20 / 40 / 60 / 80; pay +10 % at Friend, +20 % at Trusted, a 4th wish at Trusted', () => {
+    const { s, v } = room();
+    const at = (n: number) => { rel(s, v.id, n); return standingOf(s, v.id); };
+    expect([0, 19, 20, 39, 40, 59, 60, 79, 80, 100].map((n) => at(n).level)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+    expect(at(100).next).toBeNull();
+    expect(at(10).next).toBe(20);
+    rel(s, v.id, 0);
+    const base = villageNeeds(s, v.id);
+    expect(base).toHaveLength(NEED_COUNT);
+    rel(s, v.id, 40);
+    const friend = villageNeeds(s, v.id);
+    expect(friend).toHaveLength(NEED_COUNT);
+    expect(friend[0]!.pay).toBeGreaterThanOrEqual(base[0]!.pay);
+    rel(s, v.id, 60);
+    const trusted = villageNeeds(s, v.id);
+    expect(trusted).toHaveLength(NEED_COUNT + 1);
+    expect(trusted[0]!.pay).toBe(Math.max(trusted[0]!.fair + 1, Math.round(trusted[0]!.fair * 1.5 * PAY_MUL[3])));
+  });
+
+  it('only an Elder\'s friend sits on the council: chooses the first wish once per period; a stranger and a bad item are refused', () => {
+    const { r, s, v } = room();
+    const pool = needPool(v.id);
+    const pick = pool[pool.length - 1]!;
+    rel(s, v.id, COUNCIL_LEVEL * 20 - 1);
+    expect(council(r, 'dad', v.id, pick)).toBe(false); // not yet
+    rel(s, v.id, 80);
+    expect(council(r, 'dad', v.id, 'axe')).toBe(false); // not in the pool
+    const t = tx();
+    expect(council(r, 'dad', v.id, pick, t)).toBe(true);
+    expect(council(r, 'dad', v.id, pick, t)).toBe(false); // replay
+    expect(council(r, 'dad', v.id, pool[0]!)).toBe(false); // once per period
+    expect(villageNeeds(s, v.id)[0]!.item).toBe(pick);
+    expect(needsView(s, 'dad', v.id).chosen).toBe(pick);
+    // next period: the choice is gone, a new one can be made
+    s.simTime += NEED_PERIOD;
+    expect(needsView(s, 'dad', v.id).chosen).toBeNull();
+    expect(council(r, 'dad', v.id, pool[0]!)).toBe(true);
+    // the village loses standing: the council choice no longer applies (the list is the plain one again)
+    const withSeat = villageNeeds(s, v.id).map((x) => x.item).join();
+    rel(s, v.id, 10);
+    expect(villageNeeds(s, v.id).map((x) => x.item).join()).not.toBe(withSeat);
+  });
+});
