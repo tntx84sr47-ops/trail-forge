@@ -152,3 +152,5 @@ date	id	status	by	target	note
 2026-12-08	S-5e32395	done		WORLD	WORLD W15 #520 + W16 #523: roads/quest/water/villages/finds protected, relax-only restore, saves capped; earthworks OFF until owner answers
 2026-12-08	S-f0a64b6	done		WORLD	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget
 2026-12-08	S-03cb5b1	done	COMBAT		another member's boss pile drawn dimmer with an owner tag (client/src/combat/pile-owner.ts)
+2026-12-08	S-f74251b	claimed	LIVEOPS		claude5 session 2: install hint says the Home Screen app keeps the worlds safe (RU/EN)
+2026-12-08	S-04e64ca	rejected	LIVEOPS		frames ride one WebSocket (TCP: ordered, no loss inside a connection) and every reconnect starts from a fresh snap; desync is already checked by COMBAT B1 K2 viewerHash (room-sim.ts) — reopen with a concrete lost-frame repro
