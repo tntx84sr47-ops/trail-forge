@@ -1,6 +1,7 @@
 /** LIVEOPS S-fdae4b7: installs broken-worn-css.ts and keeps the tag's word in the current language. */
 import { t } from '../i18n';
 import { BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
+import { brokenHotbarSlots, hotbarBrokenCss } from './hotbar-broken';
 
 function setWord(root: HTMLElement) {
   root.style.setProperty(BROKEN_VAR, cssWord(t('items.broken')));
@@ -16,4 +17,35 @@ export function installBrokenWorn(doc: Document = document): void {
   const root = doc.documentElement;
   setWord(root);
   new MutationObserver(() => setWord(root)).observe(root, { attributes: true, attributeFilter: ['lang'] });
+}
+
+/** LIVEOPS S-700cfb2: marks play-mode hotbar buttons (`#hotbar .hb[data-h]`) whose tool is broken; the hud re-renders the
+ *  hotbar only when its items change, so the marks are re-applied on every re-render and every 400 ms (wear changes). */
+export function watchHotbarBroken(getState: () => Parameters<typeof brokenHotbarSlots>[0] | null | undefined, doc: Document = document): void {
+  const st = doc.createElement('style');
+  st.id = 'tf-hotbar-broken-css';
+  if (doc.getElementById(st.id)) return;
+  st.textContent = hotbarBrokenCss(BROKEN_VAR);
+  doc.head.appendChild(st);
+  const apply = () => {
+    const bar = doc.getElementById('hotbar');
+    const s = getState();
+    if (!bar || !s) return;
+    const bad = new Set(brokenHotbarSlots(s));
+    bar.querySelectorAll<HTMLElement>('.hb[data-h]').forEach((b) => {
+      const on = bad.has(Number(b.dataset.h));
+      if (on !== b.hasAttribute('data-broken')) b.toggleAttribute('data-broken', on);
+      const lbl = on ? t('items.broken') : null;
+      if (on && b.getAttribute('aria-description') !== lbl) b.setAttribute('aria-description', lbl!);
+      else if (!on && b.hasAttribute('aria-description')) b.removeAttribute('aria-description');
+    });
+  };
+  setInterval(apply, 400);
+  const hook = () => {
+    const bar = doc.getElementById('hotbar');
+    if (!bar) return void setTimeout(hook, 500);
+    new MutationObserver(apply).observe(bar, { childList: true });
+    apply();
+  };
+  hook();
 }

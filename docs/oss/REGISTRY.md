@@ -270,3 +270,4 @@
 | 2026-12-08 | WORLD | W38 transit times on a map | GTFS-realtime viewers (e.g. transitland, OneBusAway) | various (Apache-2.0 / MIT) | large | REJECT | one ferry on a pure timetable: ferryEta already gives the answer; nothing to adopt |
 | 2026-12-08 | WORLD | W39 map zoom | panzoom (timmywil) | MIT | ~4 kB | READ | a fixed 2× toggle round the player needs no library; pinch + drag later would adopt it behind a thin adapter |
 | 2026-12-08 | WORLD | W41 kids race a floating log | river/boat race mini-games (e.g. three.js race examples, Phaser racing templates) | MIT | n/a | REJECT | the race is two distances on an existing river polyline (log station vs flag); a template would add a game loop we already have |
+| 2026-12-08 | LIVEOPS | broken mark on the hotbar (S-700cfb2) | (platform: data attribute + MutationObserver) | — | 0 | REJECT | no library; same CSS variable word as S-fdae4b7 |

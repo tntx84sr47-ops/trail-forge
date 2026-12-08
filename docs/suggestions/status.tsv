@@ -251,3 +251,4 @@ date	id	status	by	target	note
 2026-12-08	S-16fd1d5	done	LEAD		full vitest on main 3904/3904 green (12-08 17:10 UTC); the HORSE-2 reds were fixed earlier
 2026-12-08	S-e8a914e	claimed	LEAD		LEAD-2 takes it (ITEMS lane silent since 12-07): direct coin gift between family members + piggy bank / wallet labels
 2026-12-08	S-7480564	claimed	LEAD		LEAD-2 after S-e8a914e: family goal bar
+2026-12-08	S-700cfb2	done	claude5-liveops	LIVEOPS	hotbar slot of a broken tool: red frame + Сломано/Broken tag, gone after repair
