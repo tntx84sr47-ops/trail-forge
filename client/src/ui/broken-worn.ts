@@ -2,6 +2,7 @@
 import { t } from '../i18n';
 import { BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
 import { brokenHotbarSlots, hotbarBrokenCss } from './hotbar-broken';
+import { CHAT_FOLD_CSS_ID, chatFoldCss } from './chat-fold-css';
 
 function setWord(root: HTMLElement) {
   root.style.setProperty(BROKEN_VAR, cssWord(t('items.broken')));
@@ -48,4 +49,13 @@ export function watchHotbarBroken(getState: () => Parameters<typeof brokenHotbar
     apply();
   };
   hook();
+}
+
+/** LIVEOPS S-31860ac: phrase + emoji rows above the chat log (chat-fold-css.ts). Safe to call twice. */
+export function installChatFold(doc: Document = document): void {
+  if (doc.getElementById(CHAT_FOLD_CSS_ID)) return;
+  const st = doc.createElement('style');
+  st.id = CHAT_FOLD_CSS_ID;
+  st.textContent = chatFoldCss();
+  doc.head.appendChild(st);
 }
