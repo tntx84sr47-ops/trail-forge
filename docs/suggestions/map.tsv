@@ -95,7 +95,7 @@ S-db59e38	P1	8	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a second, optional 
 S-dc15864	P1	8	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a setting "reading speed: slow / normal / fast" (readMs factor) and a toggle for "tap to advance only" for kids who read slowly		player family phone recent		coord/HANDOFF.md:2671
 S-f07b50e	-	8	work	ITEMS	done	claude3	2	2026-12-08	2026-12-08	WORLD	ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows)		player bug/save x2 recent	g141 + g143 green: test drift — seed 80 wood was clamped to the cap and the village project's unmet wood is a sell reserve, so no route existed; specs seed wood at the cap with project wood met	coord/HANDOFF.md:2532 coord/HANDOFF.md:2533
 S-f74251b	-	8	work	LEAD	done	LIVEOPS	1	2026-12-08	2026-12-08	LIVEOPS	install hint: mention 'keeps your worlds safe' in RU/EN since Home Screen apps are exempt from the 7-day wipe		player family ux recent	install hint says it keeps the worlds safe; moved off the hotbar at 956x440 (this PR)	coord/HANDOFF.md:2489
-S-f888053	-	8	work	LEAD	done	claude3	2	2026-12-08	2026-12-08	WORLD	S-hbclear tapping the «2» could open the Stable straight on the first broken slot		player bug/save x2 recent	opening the Stable with broken gear selects the first broken slot (horse-broken.ts, existing mount-bar hook)	coord/HANDOFF.md:2677 coord/HANDOFF.md:2678
+S-f888053	-	8	work	LEAD	done	claude3	2	2026-12-08	2026-12-08	WORLD	S-hbclear tapping the «2» could open the Stable straight on the first broken slot	24501b32 WORLD S-4339a01 + S-f888053: gather ring steps below the horse-trust card; Stabl	player bug/save x2 recent	opening the Stable with broken gear selects the first broken slot (horse-broken.ts, existing mount-bar hook)	coord/HANDOFF.md:2677 coord/HANDOFF.md:2678
 S-fbf81c2	-	8	work	WORLD	done	claude3	3	2026-12-08	2026-12-08	WORLD	kids: a 'race the log' mini-goal along the river path		player family x3 recent	W41: a floating log near a kid puts a yellow flag ~30 m downstream on the kid's bank; reach it first → cheer, the log first → try again (shared/world/log-race.ts, client/src/physics/log-race-render.ts)	coord/HANDOFF.md:2566 coord/HANDOFF.md:2567 coord/HANDOFF.md:2568
 S-1228efe	P1	8	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room		player family phone recent		coord/HANDOFF.md:2426
 S-3ae141c	P1	8	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	Family: a one-tap 'make 5' for kids with a parent cap		player family phone recent		coord/HANDOFF.md:2204
@@ -159,7 +159,7 @@ S-581f045	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same di
 S-593d984	P1	7	work	ITEMS	open		2	2026-12-08	2026-12-08	LIVEOPS	the tag could be a button to the repair panel (tap = go repair)		player phone x2 recent		coord/HANDOFF.md:2526 coord/HANDOFF.md:2527
 S-6069e54	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a client counter of geometry uploads in ?fps=1 to see hitches on the phone		player phone x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-65563a7	P1	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	a ring that fills while the boar calms, before the Calmed line		player x4 recent		coord/HANDOFF.md:2636 coord/HANDOFF.md:2638 coord/HANDOFF.md:2640 coord/HANDOFF.md:2639
-S-6729546	P1	7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	warmer water in summer: no breath bar in Family there		player family x2 recent		coord/HANDOFF.md:2671 coord/HANDOFF.md:2672
+S-6729546	P0	7	work	WORLD	claimed	claude3	2	2026-12-08	2026-12-08	WORLD	warmer water in summer: no breath bar in Family there		player family x2 recent	W60 claude3 elegant-bell: warm swimming hole — in gentle worlds the air never runs low there, no breath bar	coord/HANDOFF.md:2671 coord/HANDOFF.md:2672
 S-69d3fb1	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	list which hints were seen in the parent panel		player family x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
 S-6b0a502	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	LEAD	COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS	c2fea6c2 COMBAT S-6b0a502: one list of one-time hint keys (#709)	player ux x2 recent	hint-reset derives its keys from hint-scope HINT_KEYS; guard test on every combat device key	coord/HANDOFF.md:2599 coord/HANDOFF.md:2600
 S-6df79c1	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same dot arc for the sling in Family		player family x2 recent	sling (no ring) gets the calm arc around the centre dot while aiming at a calming creature; unit + e2e s-6df7-sling-dot-arc	coord/HANDOFF.md:2544 coord/HANDOFF.md:2545
@@ -173,7 +173,7 @@ S-8b2a252	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	show the ch
 S-90283dc	-	7	work	LIVEOPS	done	claude5-liveops	2	2026-12-08	2026-12-08	LEAD	LIVEOPS: report-gate can now drop its device-profile special case and read parental.profile like every other rule		player family x2 recent	reportGate(parental) only; activeKind() and DeviceKind removed; liveops-qa-inbox2 owner case now uses parental adult (S-235ca06)	coord/HANDOFF.md:2601 coord/HANDOFF.md:2606
 S-9085f3c	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	a calm-bar arc around the reticle in Family instead of numbers	4cfcc94e COMBAT S-9085f3c: calm-bar arc around the aim ring (Family / Classic) (#584)	player family x2 recent	amber calm arc around the aim ring, fills as the creature calms (client/src/combat/aim-calm.ts)	coord/HANDOFF.md:2454 coord/HANDOFF.md:2459
 S-91ee491	P1	7	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	shadow box could follow the hero instead of the camera (saves ~10 m of margin)		player bug/save recent		coord/HANDOFF.md:2458
-S-96b2d18	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	count 'stepped aside in time' as a small family-tip achievement		player family x2 recent		coord/HANDOFF.md:2555 coord/HANDOFF.md:2556
+S-96b2d18	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	count 'stepped aside in time' as a small family-tip achievement		player family x2 recent		coord/HANDOFF.md:2555 coord/HANDOFF.md:2556
 S-96de286	-	7	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	show the career ladder with titles on the profile and shop sign (G-1, no save change, ranks 0-5 already exist)		player bug/save recent	G-1 career ladder titles in the Skills window (shared/guild-titles.ts); shop sign part comes with G-3	coord/HANDOFF.md:2437
 S-9b68e30	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	the v2 whole-world map is crowded round the lake — a 2× zoom on tap there would help		player phone x2 recent	W39 #673 + W40 #677: the map has a 2x zoom (🔍 button, centred on the player, crisp)	coord/HANDOFF.md:2571 coord/HANDOFF.md:2572
 S-9d82f5a	P2	7	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	add 'Red main alarm' itself to LEAD's daily check		player bug/save recent		coord/HANDOFF.md:2480
@@ -329,7 +329,7 @@ S-7ee2a24	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the map button «�
 S-7fae96a	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	count river wood in the kid's day summary		player family recent		coord/HANDOFF.md:2637
 S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry the child along the same route when mounted		player family recent	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts	coord/HANDOFF.md:2487
 S-895ddee	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the kid ferry pill (W48) into the same boxes	990ad354 WORLD W48: big ferry wait pill at the child's pier on the kid map (S-a98038a) (#	player family recent		coord/HANDOFF.md:2653
-S-8a01f69	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	G-9b family brand: one shop name + colour for all family shops, shown on the sign		player family recent		coord/HANDOFF.md:2676
+S-8a01f69	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	G-9b family brand: one shop name + colour for all family shops, shown on the sign	c6779e83 LEAD G-9b: family brand (one name + colour for every family shop, family section	player family recent		coord/HANDOFF.md:2676
 S-9073e59	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	count «logs raced» for the kid's profile		player family recent		coord/HANDOFF.md:2601
 S-913dac5	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	tap a companion badge to walk to them (like the horse button)	55d770e3 WORLD W50: tap a companion badge on the child map to walk to them (S-913dac5) (#	player phone recent	W50 claude3 elegant-bell: on the child map a tap on Adam's / Jacqueline's badge walks to stand beside them	coord/HANDOFF.md:2614
 S-920c501	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the child's toast could carry a «🧭 где это?» button to the nearest box holding it		player family recent		coord/HANDOFF.md:2659
@@ -493,7 +493,7 @@ S-13f68ce	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	record which overl
 S-15d2b03	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	kid/toddler eat-drink poses on their rigs (WORLD/Grok)		player family recent		coord/HANDOFF.md:2003
 S-1b1f2ec	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	Family: practice counts double for kids under the child profile		player family recent		coord/HANDOFF.md:2159
 S-1c14811	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	run the family soak nightly on main |		player family recent		coord/HANDOFF.md:2143
-S-1f32557	P3	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	bag slots are fractional by grade (4 → 4.9) in the existing rule — owner/lead may want them rounded down in gearStat		player owner recent		coord/HANDOFF.md:2070
+S-1f32557	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	bag slots are fractional by grade (4 → 4.9) in the existing rule — owner/lead may want them rounded down in gearStat		player owner recent		coord/HANDOFF.md:2070
 S-23fc926	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	chip tap opens a short weapon card with the RU/EN tip		player phone recent		coord/HANDOFF.md:2031
 S-27e4968	ASK	6	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	owner: hitRadius 0.45 if mastery should show at short range too		player owner recent		coord/HANDOFF.md:2155
 S-2f8a8c1	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	client: a 'tangled' slow for 1 s when the net lands (Family: just a shimmy)		player family recent		coord/HANDOFF.md:2187
@@ -942,6 +942,7 @@ S-a0df0b1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a gentle pulse on t
 S-a4f6673	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a v1 graded mesh like v2 would remove the coarse grid altogether (big, only if v1 stays long)		player recent		coord/HANDOFF.md:2455
 S-aa6a1a6	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	LEAD: the member list title shows «Игрок 408c» for a room member whose hub name is «Аня» — memberName could read the room's member names		player recent		coord/HANDOFF.md:2659
 S-abe618f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	COMBAT: the 44 ms TF_PHYS step after warm-up on a v2 room (this container) — worth a look before TF_PHYS goes to Cloudflare		player recent		coord/HANDOFF.md:2485
+S-b9adc34	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	brand as a shared stall-name prefix on the village map		player recent		coord/HANDOFF.md:2688
 S-ba614a2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	far hills on v1 Low still show the 20 m facets — fine at distance		player recent		coord/HANDOFF.md:2455
 S-ba6d53c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the wear bar and the maker's name on the shelf row (the chip shows the grade only)		player recent		coord/HANDOFF.md:2499
 S-bc0675a	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show «Party of 2» on the boss bar		player recent		coord/HANDOFF.md:2445
@@ -975,6 +976,7 @@ S-f1dc345	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	same guard for v2 w
 S-f25db6f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the same edge mark for Adam when he wanders off		player recent		coord/HANDOFF.md:2661
 S-f4c33af	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	guard caravans keep trading over 20 days		player recent		coord/HANDOFF.md:2503
 S-f4d23e8	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	show the best village for an item on the map (where its wish pays most)		player recent		coord/HANDOFF.md:2504
+S-f748704	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	brand sign above the stall in 3D (WORLD/render lane)		player recent		coord/HANDOFF.md:2688
 S-f7c2811	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a weekly line «this week +X 🪙» on the ledger		player recent		coord/HANDOFF.md:2676
 S-f7c5a8f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	"Duplicate" (Q9 daily copy) as a safer alternative to Delete when replacing		player recent		coord/HANDOFF.md:2431
 S-f8baa7b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	the shop till is a box you claim in person, never a teleport, same as the production box		player recent		coord/HANDOFF.md:2437
@@ -2409,6 +2411,7 @@ S-c4e41cc	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT sends the 
 S-d15eb95	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	run both tsc/Vitest and labs, leave opt-in until QA		process		coord/HANDOFF.md:67
 S-d1a0820	P3	-1	work	ITEMS	open		1	?	?	?	Shader compile smoke test across quality tiers		process		coord/visual-01-production.md:23
 S-17ca968	P3	-2	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Hardcore wording «уйди с линии удара»		player terse x3 recent		coord/HANDOFF.md:2671 coord/HANDOFF.md:2672 coord/HANDOFF.md:2673
+S-8b466a5	P3	-2	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	brand banner on the family wagon		player family terse recent		coord/HANDOFF.md:2688
 S-ecceb06	P3	-2	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	Adam waves when the child arrives		player family terse recent		coord/HANDOFF.md:2644
 S-1512b33	P3	-2	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	next K12 phone perf in fights		player phone terse recent		coord/HANDOFF.md:2371
 S-32ec26d	P3	-2	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	kid mode: stars only, no percentages		player family terse recent		coord/HANDOFF.md:2335
@@ -2474,6 +2477,8 @@ S-167f4fa	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	region names as s
 S-5a9dd2c	P3	-4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	/health physSlowSteps from RoomPhysStats.stepUs		player terse recent		coord/HANDOFF.md:2485
 S-6b203ec	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	rename a world from My worlds		player terse recent		coord/HANDOFF.md:2433
 S-ad581ae	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a tiny pier at the pool		player terse recent		coord/HANDOFF.md:2680
+S-bb9d2d7	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	G-6 village reputation per brand		player terse recent		coord/HANDOFF.md:2688
+S-c342407	P3	-4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	colour-blind palette toggle		player terse recent		coord/HANDOFF.md:2688
 S-cb097c8	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	map green		player terse recent		coord/HANDOFF.md:2503
 S-ce2012a	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a duck that paddles among them		player terse recent		coord/HANDOFF.md:2649
 S-1ae910e	P3	-4	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK quest-ui defer while aiming		player terse recent		coord/HANDOFF.md:2224

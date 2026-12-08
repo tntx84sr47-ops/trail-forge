@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3643** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2763** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2543 · claimed 1 · done 179 · rejected 13 · dup 2
+- **3648** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2768** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 28
+- next (P0) 1 · open 2547 · claimed 2 · done 179 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,8 +16,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 17:14 | LEAD: HANDOFF lines for G-5, G-5b, G-9a; TASKS T-40; S-7be257d done; board regenerated |
-| WORLD | 2026-12-08 18:02 | WORLD S-4339a01 + S-f888053: gather ring steps below the horse-trust card; Stable opens on |
+| LEAD | 2026-12-08 18:14 | LEAD G-9b: family brand (one name + colour for every family shop, family section in the Le |
+| WORLD | 2026-12-08 18:10 | WORLD W59: the hitched family cart crosses on the ferry (S-94ec81a) (#791) |
 | COMBAT | 2026-12-08 17:12 | COMBAT S-ed05fea: a legend for the white line in the first fight (#776) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -38,10 +38,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-6729546 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | warmer water in summer: no breath bar in Family there |
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (39)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -82,11 +83,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
-
-### WORLD (1)
-| id | prio | score | to | status | ×said | last | suggestion |
-|---|---|---|---|---|---|---|---|
-| S-6729546 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | warmer water in summer: no breath bar in Family there |
+| S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -173,11 +170,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 157 | 1053 |
-| WORLD | 1 | 16 | 257 |
+| LEAD | 39 | 156 | 1056 |
+| WORLD | 0 | 16 | 258 |
 | COMBAT | 3 | 14 | 211 |
-| ITEMS | 14 | 30 | 285 |
-| ART | 2 | 9 | 115 |
+| ITEMS | 14 | 31 | 284 |
+| ART | 2 | 9 | 116 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 45 |
 | Grok | 2 | 10 | 148 |
