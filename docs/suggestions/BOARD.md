@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3522** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2708** distinct after merging repeats (`map.tsv`)
+- **3525** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2711** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2494 · claimed 8 · done 166 · rejected 13 · dup 2
+- next (P0) 1 · open 2497 · claimed 7 · done 167 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
-| WORLD | 2026-12-08 16:43 | WORLD W55: tiny 🐴 badge on the child map button when the horse is far (S-b65212b) (#764) |
+| WORLD | 2026-12-08 16:45 | WORLD: claim S-5fcf810 (W56 river swim pool); reject 3 minimap ideas (#765) |
 | COMBAT | 2026-12-08 16:10 | COMBAT S-1536c54: the bright reload arc for the crossbow (Hardcore) (#748) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:19 | LIVEOPS: claim S-b4f15e6 (red slash on broken icons) (#753) |
@@ -43,7 +43,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b68972b | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too |
 | S-02d72e3 | P0 | 7 | COMBAT | claimed (COMBAT) | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
 | S-c194c36 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same per-hit stars for big mobs when dizzy |
-| S-5fcf810 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a deep pool (> 1.3 m) on one river for a real swim spot in summer |
 | S-ed05fea | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a tiny legend chip «white edge = moves soon» in the first fight |
 
 ## P1 by lane
@@ -176,9 +175,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 42 | 155 | 1021 |
-| WORLD | 0 | 14 | 254 |
-| COMBAT | 2 | 14 | 208 |
+| LEAD | 42 | 155 | 1022 |
+| WORLD | 0 | 15 | 255 |
+| COMBAT | 2 | 13 | 209 |
 | ITEMS | 13 | 33 | 278 |
 | ART | 1 | 9 | 114 |
 | AUDIO | 0 | 3 | 36 |

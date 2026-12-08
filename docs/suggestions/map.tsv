@@ -306,6 +306,7 @@ S-556ad92	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members w
 S-5cf1fb6	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges		player owner recent		coord/HANDOFF.md:2437
 S-60084df	-	6	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules)		player owner recent	G-3 player stall v1 (shared/shops.ts, shop-ui.ts); graded goods = G-3b	coord/HANDOFF.md:2437
 S-6526541	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	a 'more' fade on the right edge of the phrase row so kids see it scrolls		player family recent		coord/HANDOFF.md:2618
+S-6729546	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	warmer water in summer: no breath bar in Family there		player family recent		coord/HANDOFF.md:2667
 S-69068fc	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child	6acce615 WORLD W49: kid toast when the river brings wood near a child (S-69068fc) (#723)	player family recent	W49 claude3 elegant-bell: kid toast «Река принесла дрова! / The river brought wood!» when a washed-up log lands within 30 m of a child	coord/HANDOFF.md:2590
 S-6b586dc	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	a tap on a marked Aim/Fire could say «праща сломана — нажми её ещё раз внизу, чтобы починить» once (S-d911d1c)		player phone recent		coord/HANDOFF.md:2641
 S-6edc2e0	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x3 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2518 coord/HANDOFF.md:2519
@@ -492,7 +493,7 @@ S-77bde18	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	keep the Exchange 
 S-7a91b78	-	6	work	WORLD	done		1	2026-12-06	2026-12-06	WORLD	'falling tree' warning ring for the toddler profile		player family recent	W33: shared/world/fall-warn.ts + client/src/physics/fall-warn-render.ts, kids see where a tree falls	coord/HANDOFF.md:2086
 S-7ef45cf	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	audit other popups (toasts with buttons, banners) over the orbs at 956x440		player phone recent		coord/HANDOFF.md:2164
 S-839e9cb	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	phone cold start must be measured on the iPhone (wasm-compat 3.1 MB)		player phone recent		coord/HANDOFF.md:2045
-S-860a2dd	P2	6	work	COMBAT	open		1	2026-12-06	2026-12-06	Lead	a one-time hint card 'Click to capture the mouse, Esc to release' on first PC launch		player ux recent		coord/HANDOFF.md:2040
+S-860a2dd	P3	6	work	COMBAT	open		1	2026-12-06	2026-12-06	Lead	a one-time hint card 'Click to capture the mouse, Esc to release' on first PC launch		player ux recent		coord/HANDOFF.md:2040
 S-88e9049	P3	6	work	Grok	open		1	2026-12-06	2026-12-06	ITEMS	Grok: apply the panels.css line (craft tabs on phone)		player phone recent		coord/HANDOFF.md:2088
 S-8ae6cbd	ASK	6	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	WORLD	Lead: should the lasso on a horse become +trust instead of an instant tame (owner's "humane, non-combat" rule)?		player owner recent		coord/HANDOFF.md:2153
 S-8fe6e35	P3	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	add "bed" to GOAL_META (whoever owns hints.ts) so the sleeping bag gets its own hint label		player ux recent		coord/HANDOFF.md:2125
@@ -598,7 +599,7 @@ S-5ca9817	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	a thin arc 
 S-5ce01e8	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	the live marks (You, ferry, goal) keep their size while zoomed — fine for fingers		player x2 recent		coord/HANDOFF.md:2577 coord/HANDOFF.md:2578
 S-5dafb76	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	cull tree-colliders the same way if they ever render		player x2 recent		coord/HANDOFF.md:2527 coord/HANDOFF.md:2528
 S-5e62d18	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	same amber for an animal being captured (ITEMS/animals lane)		player x2 recent		coord/HANDOFF.md:2454 coord/HANDOFF.md:2459
-S-5fcf810	P0	5	work	WORLD	claimed	claude3	2	2026-12-08	2026-12-08	WORLD	a deep pool (> 1.3 m) on one river for a real swim spot in summer		player x2 recent	W56 claude3 elegant-bell: one deep river pool (~1.7 m, 7 m round) mid-river, ≥40 m from roads/fords — a real swim spot	coord/HANDOFF.md:2562 coord/HANDOFF.md:2563
+S-5fcf810	-	5	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	a deep pool (> 1.3 m) on one river for a real swim spot in summer		player x2 recent	W56 claude3 elegant-bell: one deep swim pool (1.7 m, 7 m round) on lake_outflow, ≥40 m from every road/ford/bridge — bed only	coord/HANDOFF.md:2562 coord/HANDOFF.md:2563
 S-62e0524	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	keep the last 3 tries and show a tiny trend (▲▼)		player x2 recent		coord/HANDOFF.md:2573 coord/HANDOFF.md:2574
 S-6432844	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the twist / intro lines could carry it too		player x2 recent		coord/HANDOFF.md:2579 coord/HANDOFF.md:2580
 S-65641fc	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the same table for Classic packs of mobs		player x2 recent		coord/HANDOFF.md:2564 coord/HANDOFF.md:2565
@@ -906,6 +907,7 @@ S-bc0675a	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show «Party of 
 S-bddc1b6	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	S-mergeempty static-merge.ts should drop groups emptied in a second pass (roadside had 33 empty groups)		player recent		coord/HANDOFF.md:2636
 S-bf9ba34	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	the repair quote could point to the nearest workbench on the map when no kit is carried		player recent		coord/HANDOFF.md:2633
 S-c1f573f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	a faint campfire icon on the minimap at dusk in Hardcore		player recent		coord/HANDOFF.md:2497
+S-c6f903c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a flat stone on the bank to jump in from		player recent		coord/HANDOFF.md:2667
 S-c905439	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	I had skipped that step in my earlier PRs)		player recent		coord/HANDOFF.md:2642
 S-c9aa539	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome)		player recent		coord/HANDOFF.md:2474
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
@@ -916,6 +918,7 @@ S-d64ed63	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	move the world plate
 S-d992676	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	villages earn steadily from their own trade so treasuries refill		player recent		coord/HANDOFF.md:2619
 S-da55a3d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	camera lean amount as a Settings slider (0–25 %) for players who dislike camera movement		player recent		coord/HANDOFF.md:2464
 S-db5d797	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let the treasury refill visibly (villagers' income) so wishes never stall in a poor village		player recent		coord/HANDOFF.md:2504
+S-e21ffd9	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a 🏊 mark on the map for the pool		player recent		coord/HANDOFF.md:2667
 S-e44983c	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the badge opens the map centred on the horse		player recent		coord/HANDOFF.md:2665
 S-ea78df2	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same grace for dungeon boss rooms (they use spawnBoss too — already covered when the arena tick runs; check the dungeon path in K19)		player recent		coord/HANDOFF.md:2445
 S-ebc7f14	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a world-economy health line in the QA panel (treasuries, CPI, coins per player) so balance is visible on a live server		player recent		coord/HANDOFF.md:2619
