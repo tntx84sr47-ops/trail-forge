@@ -169,3 +169,24 @@ Same spec as W10 (`tests/e2e/world-w10-draw-budget.spec.ts`, it now also names `
 Every cell went down or stayed within ±2 calls (run-to-run noise). The tightest cell, v2 High evening, has its margin back: 147 → 134. In page: the 14 instances sit exactly on the 14 nearest game nodes (0 m offset), 6 draw calls. Look unchanged (same models, same materials; shots `docs/shots/world-w19-camp-nodes-956x440.png`, `docs/shots/world-w19-camp-tent-956x440.png`, same views as the W10 camp and evening).
 
 Left (not worth more now): 4 tree models + 3 rock models = 7 instanced calls at most; `BatchedMesh` (multi-draw, one call for the 3 rock shapes) would save 2, but `WEBGL_multi_draw` support on iOS Safari is not checked, so it stays READ in the registry.
+
+# W20 — buildings keep their LOD levels (P0 S-d4892d5, WORLD claude3, 2026-12-08)
+
+**Problem.** `client/src/world/builds.ts` dropped a building's mesh and built the other level from scratch on every near ↔ mid ↔ far switch (≤ 40 m full, ≤ 80 m block, far impostor; ±12 % hysteresis since W-A1): geometry merges, materials, uploads, then garbage for the GC. Walking along a village edge does that for every house each time, a frame hitch on the phone.
+
+**Fix.** `client/src/world/build-lod-cache.ts`: a building is ONE holder group; each level is built the first time it is needed and afterwards only shown or hidden. Hidden levels also have their layers switched off, because the camera boom raycasts the builds group recursively and three.js raycasts invisible objects too. All levels are dropped together only when the building itself changes (stage, material, model kit) or leaves the draw set. The holder carries what the rest of `builds.ts` reads (`lod`, `stage`, `mat`, `g3Model` for the village decor, `fallback`). 7 WORLD-marked lines in builds.ts.
+
+**Measured** (v1, Low, 956x440, SwiftShader): the hero walks 130 m → 15 m → 130 m from the meadow village three times; the count is new building geometries that appear in the scene.
+
+| pass | main | W20 |
+|---|---|---|
+| 1 | 33 | 20 |
+| 2 | 23 | 5 |
+| 3 | 20 | **0** |
+| total | 76 | 25 |
+
+v2 with W20: 17 / 0 / 6 (the 6 are buildings that left and re-entered the sticky draw set at its far edge). The v2 main run did not finish within 10 minutes under SwiftShader, so it has no number. Frame times under SwiftShader (~1 s per frame) are noise and are not compared. The real gain is on the phone, as fewer hitches; check it with ?fps=1 on the iPhone while walking along a village edge.
+
+Cost: a building in the draw set keeps up to 3 levels (the mid block and far impostor are a few hundred triangles; native houses share their model geometry), released when it leaves the draw set.
+
+Shot: `docs/shots/world-w20-village-lod-956x440.png` (meadow village at 22 m after two walks in and out: full houses, nothing missing). `world-lod-band` e2e: rebuilds at the 40 m and 80 m edges = 0, the house is drawn in every frame.

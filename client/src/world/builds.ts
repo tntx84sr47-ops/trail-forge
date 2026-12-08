@@ -5,7 +5,8 @@ import { FARM_CFG } from '@shared/data.ts';
 import type { BuildId, BuildMat } from '../data/buildables';
 import { BUILDABLES } from '../data/buildables';
 import { BUILD_DRAW_DIST, BUILD_DRAW_MAX } from './lod.ts';
-import { createFarImpostor, createMidBuilding, type BuildLod } from './build-lod.ts'; // WORLD W-A1: buildLodLevel → bandLevel
+import { createFarImpostor, createMidBuilding, type BuildLod } from './build-lod.ts';
+import { disposeLodHolder, isLodHolder, lodHolder, showLod } from './build-lod-cache.ts'; // ==== WORLD ==== W20 keep built LOD levels // WORLD W-A1: buildLodLevel → bandLevel
 import { bandKeep, bandLevel } from './lod-band.ts'; // ==== WORLD ==== W-A1
 import { BUILD_LOD_MID, BUILD_LOD_NEAR } from './build-lod-budget.ts'; // ==== WORLD ==== W-A1
 import { createNativeBuildingMesh, setFallbackVillageNight } from './village-meshes.ts';
@@ -127,7 +128,7 @@ export class BuildView {
     const color=ok?0x78d698:0xe17d67;this.ghost.material.color.setHex(color);this.ghost.material.emissive.setHex(color);this.ghostEdges.material.color.setHex(color);(this.grid.material as THREE.LineBasicMaterial).color.setHex(color);
     this.ghost.position.set(x,y+def.size[1]/2,z);this.ghost.rotation.y=rot;this.ghost.visible=true;this.grid.position.set(x,y+.025,z);this.grid.scale.setScalar(def.snap||1);this.grid.visible=true;void mat;
   }
-  private drop(id:string,m:THREE.Object3D){this.group.remove(m);if(!m.userData.sharedGeometry)m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.geometry?.dispose();});this.meshes.delete(id);}
+  private drop(id:string,m:THREE.Object3D){this.group.remove(m);if(isLodHolder(m))disposeLodHolder(m);/* ==== WORLD ==== W20 */else if(!m.userData.sharedGeometry)m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.geometry?.dispose();});this.meshes.delete(id);}
   private puff(b:PlacedBuild){for(let j=0;j<12;j++){const i=this.dustIndex++%48,k=i*3,a=j*Math.PI*2/12;this.dustPositions[k]=b.x+Math.cos(a)*.3;this.dustPositions[k+1]=b.y+.18;this.dustPositions[k+2]=b.z+Math.sin(a)*.3;this.dustVelocity[k]=Math.cos(a)*1.2;this.dustVelocity[k+1]=.5+j*.03;this.dustVelocity[k+2]=Math.sin(a)*1.2;this.dustLife[i]=1;}}
   private tickDust(dt:number){let active=false;for(let i=0;i<48;i++){if(this.dustLife[i]!<=0)continue;const k=i*3;this.dustLife[i]=Math.max(0,this.dustLife[i]!-dt*2.3);for(let j=0;j<3;j++)this.dustPositions[k+j]=this.dustPositions[k+j]!+this.dustVelocity[k+j]!*dt;active=active||this.dustLife[i]!>0;}this.dust.visible=active;if(active){this.dustGeo.attributes.position!.needsUpdate=true;this.dustGeo.attributes.life!.needsUpdate=true;}}
   sync(builds:PlacedBuild[],wardOn:boolean,camp:{x:number;y:number;z:number},radius:number,focus?:{x:number;z:number},state?:GameState,heightAt?:(x:number,z:number)=>number,previousCalls=0){
@@ -140,17 +141,10 @@ export class BuildView {
       const lod=bandLevel(this.meshes.get(b.uid)?.userData.lod as number|undefined,d,[BUILD_LOD_NEAR,BUILD_LOD_MID]) as BuildLod; // ==== WORLD ==== W-A1 LOD hysteresis ±12 % (was buildLodLevel(d))
       let m=this.meshes.get(b.uid);
       // G166: rebuild when stage/mat/kit OR LOD band changes (full ↔ mid ↔ far)
-      if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||m.userData.lod!==lod||(lod===0&&m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
-      if(!m){
-        const partial=stage==='plan'||stage==='foundation'||stage==='frame';
-        if(lod===2) m=createFarImpostor(b);
-        else if(lod===1) m=createMidBuilding(b);
-        else m=b.native&&b.villageBuildingType?(partial?nativeScaffold(b):createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)):playerMesh(b);
-        m.userData.stage=b.stage;m.userData.mat=b.mat;m.userData.lod=lod;
-        if(changed){m.userData.g3Born=now;this.puff(b);}
-        m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});
-        this.meshes.set(b.uid,m);this.group.add(m);
-      }
+      // ==== WORLD ==== W20 (P0 S-d4892d5): rebuild only when the building changes; a LOD band switch shows a kept level
+      if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||(m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
+      if(!m){m=lodHolder();m.userData.stage=b.stage;m.userData.mat=b.mat;if(changed){m.userData.g3Born=now;this.puff(b);}this.meshes.set(b.uid,m);this.group.add(m);}
+      if(showLod(m,lod,()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?createFarImpostor(b):lod===1?createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)):playerMesh(b);o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;}))m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
       const shadows=lod===0&&d<24;if(m.userData.g3NearShadow!==shadows){m.userData.g3NearShadow=shadows;m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.castShadow=shadows;});}
       const def=BUILDABLES.find(x=>x.id===b.id)!;const lift=(lod>0||(b.native&&b.villageBuildingType))?0:def.size[1]/2;
       const born=m.userData.g3Born as number|undefined;const q=born===undefined?1:Math.min(1,(now-born)/.28);const bounce=q<1?Math.sin(q*Math.PI)*.10:0;
