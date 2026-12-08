@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2468** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2202** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 36
-- next (P0) 19 · open 2137 · claimed 1 · done 16 · rejected 5 · dup 1
+- **2476** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2210** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 95
+- next (P0) 19 · open 2145 · claimed 1 · done 16 · rejected 5 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 21:57 | LEAD: offline save slots — named solo worlds, My worlds, 6th asks which to replace (S-455f |
-| WORLD | 2026-12-07 17:22 | WORLD W16: earthworks keep-out for quest sites / finds / props, restore ground (earthResto |
+| WORLD | 2026-12-07 22:56 | WORLD: claim W19 (resource nodes instancing, camp tent, signposts) (#532) |
 | COMBAT | 2026-12-07 12:09 | COMBAT CQ4-7: boss rematch twists (timing only) and the arena best time; fix b1-boss-finis |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-07 10:36 | LIVEOPS: close duplicate VQ3 report transport (#494) in favour of #495; hand over two gaps |
+| LIVEOPS | 2026-12-07 22:57 | LIVEOPS: claim QA-INBOX-2 (child gate, Pause send, note scrub) (#533) |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -62,7 +62,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### LEAD (31)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc)_ |
+| S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc0)_ |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-052cb51 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | put the learned-tips set into the cloud save so a new phone does not repeat them |
 | S-279a028 | P1 | 9 | LEAD | open | 1 | 2026-12-07 | Hardcore rooms are adults-only so the badge is moot there; if a child ever joins a Hardcore room by a bug, show a red warning plate and tell the host |
@@ -195,11 +195,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 112 | 838 |
-| WORLD | 4 | 30 | 208 |
+| LEAD | 31 | 112 | 842 |
+| WORLD | 4 | 30 | 210 |
 | COMBAT | 7 | 24 | 178 |
-| ITEMS | 10 | 33 | 236 |
-| ART | 2 | 9 | 98 |
+| ITEMS | 10 | 33 | 237 |
+| ART | 2 | 9 | 99 |
 | AUDIO | 0 | 4 | 27 |
 | LIVEOPS | 3 | 7 | 40 |
 | Grok | 3 | 21 | 126 |
