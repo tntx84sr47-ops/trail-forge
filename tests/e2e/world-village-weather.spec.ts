@@ -29,13 +29,14 @@ test('real village: a storm sends villagers under the eaves, clear weather back 
       const tf = (window as any).__tf;
       tf.state.timeOfDay = 0.33;
       tf.state.weather = 'storm';
+      for (let k = 0; k < 40; k++) { tf.state.timeOfDay = 0.33; tf.state.weather = 'storm'; tf.tick(0.05); } // 2 s of sim per poll: headless renders ~3 fps and dt is capped at 0.05 s
       const v = tf.state.villages.find((x: any) => x.id === 'meadow');
       const ms = tf.state.npcs.filter((n: any) => n.villageId === v.id && n.profession !== 'guard' && Math.hypot(n.x - v.center.x, n.z - v.center.z) <= 45);
       const eaves = ms.filter((n: any) => String(n.taskTargetId).startsWith('day:eaves:') && n.anim === 'idle');
       const working = ms.filter((n: any) => n.anim === 'work' || n.anim === 'build').length;
       return { eaves: eaves.length, near: ms.length, working, by: eaves.map((n: any) => String(n.taskTargetId).slice(10)) };
     }).catch(() => null);
-    if (st && st.eaves >= Math.ceil(st.near * 0.7)) break;
+    if (st && st.eaves >= Math.ceil(st.near * 0.7) && st.working === 0) break;
   }
   console.log('storm', JSON.stringify(st));
   if (SHOT === 'after') {
@@ -75,6 +76,7 @@ test('real village: a storm sends villagers under the eaves, clear weather back 
       const tf = (window as any).__tf;
       tf.state.timeOfDay = 0.34;
       tf.state.weather = 'clear';
+      for (let k = 0; k < 40; k++) { tf.state.timeOfDay = 0.34; tf.state.weather = 'clear'; tf.tick(0.05); } // 2 s of sim per poll: headless renders ~3 fps and dt is capped at 0.05 s
       return tf.state.npcs.filter((n: any) => n.villageId === 'meadow' && String(n.taskTargetId).startsWith('day:eaves:')).length;
     });
     if (back === 0) break;
