@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **2907** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2445** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 5 · open 2322 · claimed 6 · done 80 · rejected 7 · dup 1
+- next (P0) 5 · open 2321 · claimed 7 · done 80 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 07:51 | WORLD W31 (S-e5464e6): the adult host's v1 map from the kid base (#626) |
+| WORLD | 2026-12-08 08:19 | WORLD W32 (S-883adec): v2 guests do not start behind a camp tree (#634) |
 | COMBAT | 2026-12-08 08:12 | COMBAT S-73dcffc: rematch tier on the boss name card (#632) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 08:03 | LIVEOPS S-279a028: the hub tells a Hardcore room's grown-ups when a child is refused (#628 |
@@ -44,6 +44,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-6df9835 | P0 | 7 | ITEMS | claimed | 1 | 2026-12-07 | one shared "weapons visible in this mode" function that menus, hotbar and crafting all use, so a non-violent rule cannot be missed in one list |
 | S-2388d1c | P0 | 7 | LEAD | claimed (claude5-liveops) | 1 | 2026-12-04 | hub owner — send `probe` every 4th frame in dev builds (request "B1 K2") |
+| S-7a91b78 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-06 | 'falling tree' warning ring for the toddler profile |
 | S-c95c690 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-06 | same finish banner/burst for big mobs captured in Family |
 | S-84accb6 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | the same arc for the lasso capture |
 | S-ee7c519 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | a boss shakes off all its shafts at a phase change |
@@ -182,8 +183,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 130 | 932 |
-| WORLD | 3 | 24 | 233 |
+| LEAD | 37 | 131 | 931 |
+| WORLD | 3 | 23 | 233 |
 | COMBAT | 2 | 19 | 192 |
 | ITEMS | 13 | 39 | 252 |
 | ART | 2 | 10 | 107 |

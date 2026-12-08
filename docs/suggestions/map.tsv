@@ -340,7 +340,7 @@ S-69d28a3	P2	6	work	Grok	open		1	2026-12-06	2026-12-06	ITEMS	Grok: crate footer 
 S-6a87c2a	P2	6	work	LEAD	open		3	2026-12-06	2026-12-06	COMBAT	a real head bone turn when ChatGPT lane adds a head pivot to creature-view		player x3 recent		coord/HANDOFF.md:2102 coord/HANDOFF.md:2103 coord/HANDOFF.md:2105
 S-70b6684	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	a "put all that fits" button for touch too		player phone recent		coord/HANDOFF.md:2145
 S-77bde18	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	keep the Exchange / Haul chips off the craft sheet (they overlap it at 956x440 — Grok)		player phone recent		coord/HANDOFF.md:2046
-S-7a91b78	P2	6	work	WORLD	open		1	2026-12-06	2026-12-06	WORLD	'falling tree' warning ring for the toddler profile		player family recent		coord/HANDOFF.md:2086
+S-7a91b78	P0	6	work	WORLD	claimed	claude3	1	2026-12-06	2026-12-06	WORLD	'falling tree' warning ring for the toddler profile		player family recent	W33 claude3 elegant-bell: falling-tree warning strip for child/toddler profiles	coord/HANDOFF.md:2086
 S-7ef45cf	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	audit other popups (toasts with buttons, banners) over the orbs at 956x440		player phone recent		coord/HANDOFF.md:2164
 S-839e9cb	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	phone cold start must be measured on the iPhone (wasm-compat 3.1 MB)		player phone recent		coord/HANDOFF.md:2045
 S-860a2dd	P2	6	work	COMBAT	open		1	2026-12-06	2026-12-06	Lead	a one-time hint card 'Click to capture the mouse, Esc to release' on first PC launch		player ux recent		coord/HANDOFF.md:2040
@@ -435,13 +435,13 @@ S-5ca9817	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	a thin arc on th
 S-5e62d18	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	same amber for an animal being captured (ITEMS/animals lane)		player x2 recent		coord/HANDOFF.md:2454 coord/HANDOFF.md:2459
 S-6edc2e0	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x2 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2518
 S-70df0ca	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the reset also re-arms the squire line		player x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
-S-73dcffc	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	show the rematch tier on the boss name card ("rematch 2") so a longer fight is expected		player x2 recent	boss name card shows the rematch tier ("Tinnik · rematch 2" / «реванш 2»); unit + e2e s-73dc-rematch-card	coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
+S-73dcffc	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	show the rematch tier on the boss name card ("rematch 2") so a longer fight is expected	504a590 COMBAT S-73dcffc: rematch tier on the boss name card (#632)	player x2 recent	boss name card shows the rematch tier ("Tinnik · rematch 2" / «реванш 2»); unit + e2e s-73dc-rematch-card	coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-8022f97	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	surface-aware thud (step-wood on planks)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
 S-81b0f7a	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	villagers in rig-batch: census per type and trim the same way		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-84accb6	P0	5	work	COMBAT	claimed		2	2026-12-08	2026-12-08	COMBAT	the same arc for the lasso capture		player x2 recent	claude5 batch 4	coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
 S-8c56482	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	same dry check for v2 quest sites near rivers		player x2 recent		coord/HANDOFF.md:2482 coord/HANDOFF.md:2481
 S-943734e	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the ring could follow the grown-up's facing instead of the boss line when the boss is out of sight		player x2 recent		coord/HANDOFF.md:2472 coord/HANDOFF.md:2471
-S-9cb3069	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	qa:pull could print the grown-up gate used (pin/hold) for audit		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
+S-9cb3069	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	qa:pull could print the grown-up gate used (pin/hold) for audit		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a96cccb	P3	5	work	AUDIO	open		2	2026-12-08	2026-12-08	LIVEOPS	QA window: a 'sound' category could attach the last 5 SFX names (GROK)		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a98c54e	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
 S-b7711da	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	SQ3 next: the chip + finish-card count		player x2 recent		coord/HANDOFF.md:2475 coord/HANDOFF.md:2476
