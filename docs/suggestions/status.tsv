@@ -107,3 +107,11 @@ date	id	status	by	target	note
 2026-12-08	S-3fd4737	done	COMBAT		child = squire SQ1-SQ3: squire spot + ring, squireGive hand-over, Hand over chip + squire help on the finish banner (SQ4 AI Jacqueline later, LEAD)
 2026-12-08	S-4f65d99	done	LIVEOPS		red-main alarm workflow: one issue per red workflow on main, closed by itself when green (this PR)
 2026-12-08	S-0bb4166	done		WORLD	W21 dryVillageCentre + sim stride clamp
+2026-12-08	S-2947528	done	LIVEOPS		covered by LEAD 42c8438 (Worker answers /health with its own commit + hubCommit): no Cloudflare health-check red on main since ff05113 (checked the last 100 deploy runs)
+2026-12-08	S-87227d0	done	LIVEOPS		same as S-2947528 (42c8438)
+2026-12-08	S-021239b	done	LIVEOPS		same as S-2947528 (42c8438); plus the red-main alarm (#568) skips a red run when a newer one is green
+2026-12-08	S-638d120	done	LIVEOPS		same as S-2947528 (42c8438)
+2026-12-08	S-9d2a22f	claimed	LIVEOPS		claude5 session 2: /health physics + engines (Jolt worlds used vs cap)
+2026-12-08	S-a7e5db5	claimed	LIVEOPS		with S-9d2a22f (rooms with a physics error, a count)
+2026-12-08	S-4b24883	claimed	LIVEOPS		with S-9d2a22f (tiers + worldV)
+2026-12-08	S-94906cd	claimed	LIVEOPS		with S-9d2a22f (hello client field counted)
