@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3444** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2656** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2461 · claimed 7 · done 149 · rejected 12 · dup 2
+- **3449** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2661** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 42
+- next (P0) 1 · open 2466 · claimed 7 · done 149 · rejected 12 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
-| WORLD | 2026-12-08 14:58 | WORLD W49: kid toast when the river brings wood near a child (S-69068fc) (#723) |
+| WORLD | 2026-12-08 14:59 | WORLD: claim S-913dac5 (W50 tap a companion on the map) (#731) |
 | COMBAT | 2026-12-08 14:50 | COMBAT: claim batch 9 (#726) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 14:42 | LIVEOPS: claim S-a9b3ec7 (broken ranged tool on the Aim button) (#727) |
@@ -183,11 +183,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 152 | 998 |
+| LEAD | 38 | 152 | 1002 |
 | WORLD | 1 | 15 | 255 |
 | COMBAT | 3 | 13 | 205 |
 | ITEMS | 14 | 35 | 273 |
-| ART | 1 | 9 | 112 |
+| ART | 1 | 9 | 113 |
 | AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 1 | 1 | 45 |
 | Grok | 2 | 12 | 146 |
