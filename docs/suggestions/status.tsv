@@ -122,3 +122,7 @@ date	id	status	by	target	note
 2026-12-08	S-9085f3c	claimed		COMBAT	claude5 P1 batch
 2026-12-08	S-ff70957	claimed		COMBAT	claude5 P1 batch
 2026-12-08	S-eb13f78	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-9d2a22f	done	LIVEOPS		/health physWorlds / physCap (this PR)
+2026-12-08	S-a7e5db5	done	LIVEOPS		/health physErrorRooms (count, no codes)
+2026-12-08	S-4b24883	done	LIVEOPS		/health tiers, worldVs, worldVDefault, roomsV2
+2026-12-08	S-94906cd	done	LIVEOPS		hub counts hello client (web/godot/other) in /health clients; the Godot client itself must send client:godot (WORLD)

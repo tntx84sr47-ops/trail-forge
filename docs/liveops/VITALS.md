@@ -19,12 +19,16 @@
 | `slowRooms` | rooms that were logged as slow |
 | `snapRooms` / `snapMaxBytes` / `snapTotalBytes` | worlds saved since start; the biggest and the sum of their latest snapshots (S-159782a) |
 | `estStoreBytes` | `snapTotalBytes` × 5: the live snapshot + 3 hourly backups + 1 daily copy per room (an estimate; a refused world makes no backups) |
+| `physWorlds` / `physCap` | Jolt physics worlds in use vs the per-process cap (C-A4 phys-cap: the next one would abort the WASM heap) (S-9d2a22f) |
+| `physErrorRooms` | live rooms whose physics failed to start or broke (`phys.stats.error`); a count, no codes (S-a7e5db5) |
+| `tiers` / `worldVs` / `worldVDefault` / `roomsV2` | device tiers and world versions this server speaks, the default for a client that sends none, and how many rooms are v2 (S-4b24883) |
+| `clients` | open connections per engine: `{ web, godot, other }` from the hello field `client` (absent = web) (S-94906cd) |
 | `rosterRestored` | the room roster (`meta`) was damaged at start and opened from `meta:bak` (COMBAT VQ2-b) |
 
 Slow rooms are logged (private server log, not /health) as `[tf2] slow room <code>: <ms> ms in one step (>= 30)`, at most
 once per room per 10 minutes. A world whose snapshot passes 4 MB is logged once: `[tf2] big world <code>: N MB (x5 copies stored)`.
 
-Measured on the Node server (one family room, this container): pump 2.6 ms avg, gap 50.3 ms, slowest room step 12.3 ms. A new v2 world: snapshot 289 KB, ≈ 1.4 MB stored with its copies.
+Measured on the Node server (one family room, this container): pump 2.6 ms avg, gap 50.3 ms, slowest room step 12.3 ms. A new v2 world: snapshot 289 KB, ≈ 1.4 MB stored with its copies. With `TF_PHYS=1`: physWorlds 1 / physCap 8, pump 7.2 ms avg, and one real slow step (44.5 ms) after warm-up — physics is the heavy part.
 
 Code: `server/world/hub-vitals.ts` (read only; never changes a room). Hooks in `server/world/hub.ts` marked `==== LIVEOPS ==== S-06d3063`.
 Tests: `tests/liveops-hub-vitals.test.ts`.

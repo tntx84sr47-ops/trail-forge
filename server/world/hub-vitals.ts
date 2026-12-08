@@ -7,6 +7,9 @@
    reads 0 — `pumpClock: 'frozen'` says so honestly instead of a fake "0 ms". The GAP between pumps (timer to timer)
    does move there and still shows a busy hub: a 50 ms timer that fires every 120 ms is a hub that cannot keep up. */
 
+import { MAX_PHYS_WORLDS } from './phys-cap.ts';
+import { ROOM_WORLD_V } from '../../shared/migrate/world-version.ts';
+
 export const SLOW_ROOM_MS = 30;
 export const SLOW_LOG_EVERY_MS = 10 * 60 * 1000;
 export const MAX_WINDOW_MS = 10 * 60 * 1000;
@@ -37,6 +40,7 @@ export interface VitalsStats {
   snapMaxBytes: number;
   snapTotalBytes: number;
   estStoreBytes: number;
+  clients: Record<Engine, number>;
 }
 
 export class HubVitals {
@@ -59,6 +63,8 @@ export class HubVitals {
   private steps = new Map<string, number>();
   private snaps = new Map<string, number>();
   private bigLogged = new Set<string>();
+  /** S-94906cd: the engine each open connection said in its hello (absent = the web client). */
+  private engines = new Map<object, Engine>();
   rosterRestored = false;
 
   constructor(
@@ -133,6 +139,15 @@ export class HubVitals {
     return raw;
   }
 
+  /** S-94906cd: a hello on this connection; `client` is the hello field ('godot' for the Godot client, absent = web). */
+  hello(conn: object, client: unknown): void {
+    this.engines.set(conn, engineOf(client));
+  }
+  /** The connection closed. */
+  bye(conn: object): void {
+    this.engines.delete(conn);
+  }
+
   /** A deleted room no longer counts. */
   forget(code: string): void {
     this.snaps.delete(code);
@@ -153,7 +168,14 @@ export class HubVitals {
       slowRooms: this.slowLogged.size,
       rosterRestored: this.rosterRestored,
       ...this.storage(),
+      clients: this.clients(),
     };
+  }
+
+  private clients(): Record<Engine, number> {
+    const n: Record<Engine, number> = { web: 0, godot: 0, other: 0 };
+    for (const e of this.engines.values()) n[e]++;
+    return n;
   }
 
   private storage() {
@@ -165,4 +187,24 @@ export class HubVitals {
     }
     return { snapRooms: this.snaps.size, snapMaxBytes: max, snapTotalBytes: total, estStoreBytes: total * COPIES_PER_ROOM };
   }
+}
+
+/* ---- S-9d2a22f + S-a7e5db5 + S-4b24883: what the hub runs on (numbers and fixed lists only, no room codes) ---- */
+export type Engine = 'web' | 'godot' | 'other';
+export const engineOf = (v: unknown): Engine => (v === undefined || v === null || v === 'web' ? 'web' : v === 'godot' ? 'godot' : 'other');
+
+interface ShapeSim {
+  readonly physWorlds: number;
+  readonly phys?: { readonly stats: { readonly error: string | null } } | null;
+}
+export function hubShape(sims: Iterable<ShapeSim>, rooms: Record<string, { worldV?: 1 | 2 }>) {
+  let physWorlds = 0;
+  let physErrorRooms = 0;
+  for (const s of sims) {
+    physWorlds += s.physWorlds;
+    if (s.phys?.stats.error) physErrorRooms++;
+  }
+  let roomsV2 = 0;
+  for (const code in rooms) if (rooms[code]!.worldV === 2) roomsV2++;
+  return { physWorlds, physCap: MAX_PHYS_WORLDS, physErrorRooms, tiers: ['full', 'lite'], worldVs: [1, 2], worldVDefault: ROOM_WORLD_V, roomsV2 };
 }
