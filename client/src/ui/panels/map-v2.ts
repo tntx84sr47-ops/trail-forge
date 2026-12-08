@@ -278,7 +278,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let baseKey = '';
 
   function geometry(w: World2Model) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const b = w.bounds;
     const half = Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ);
@@ -669,7 +669,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let v1View: MapView | null = null;
   let v1Boxes: MapBox[] = []; // W34: camp / village labels on the v1 base
   function drawV1(g: Game): void {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const st = g.state;
     const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}`;
