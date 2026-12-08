@@ -1752,7 +1752,7 @@ body:has(#gatherBar:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(sa
 }
 /* ITEMS I-D6: goods strip = one swipe row with right-edge fade (class .end removes it) */
 .tf-book-row.tf-book-goods {
-  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; touch-action: pan-x;
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y;
   scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 12px;
   -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
   mask-image: linear-gradient(90deg, #000 88%, transparent);

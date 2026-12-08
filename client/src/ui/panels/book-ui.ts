@@ -74,13 +74,14 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
   let side: Side = 'buy';
   let qty = 10;
   let sig = '';
-  let goodsFix = false; // GROK: goods row was repainted -> keep selected chip in view
+  let goodsSeen = ''; // GROK: item whose chip was last brought into view ('' = panel just opened)
   let lastQuoteLimit: number | null = null;
 
   const close = () => {
     open = false;
     sheet.hidden = true;
     sig = '';
+    goodsSeen = '';
   };
 
   chip.addEventListener('click', () => {
@@ -189,13 +190,23 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     const keep = keepBookScroll(sheet); // ITEMS IQ4a: the goods row keeps its sideways scroll across repaints
     paint(g);
     keep();
-    if (goodsFix) {
-      goodsFix = false;
-      const row = sheet.querySelector<HTMLElement>('.tf-book-goods');
-      row?.querySelector<HTMLElement>('.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-      if (row) goodsFade(row);
+    const row = sheet.querySelector<HTMLElement>('.tf-book-goods');
+    if (row) {
+      const on = row.querySelector<HTMLElement>('.on');
+      if (on && goodsSeen !== item) {
+        goodsSeen = item; // only on item change / first open, never on live price repaints
+        const r = row.getBoundingClientRect();
+        const c = on.getBoundingClientRect();
+        if (c.left < r.left) row.scrollLeft += c.left - r.left - 8;
+        else if (c.right > r.right) row.scrollLeft += c.right - r.right + 12;
+      }
+      goodsFade(row);
     }
   }
+  window.addEventListener('resize', () => {
+    const row = sheet.querySelector<HTMLElement>('.tf-book-goods');
+    if (row) goodsFade(row);
+  });
   function goodsFade(row: HTMLElement): void {
     row.classList.toggle('end', row.scrollLeft + row.clientWidth >= row.scrollWidth - 2);
   }
@@ -248,7 +259,6 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     const lite = uiTier() === 'lite'; // ITEMS I-A2: touch-only phone (or saved choice) gets the simple window
     if (next + lite === sig) return;
     sig = next + lite;
-    goodsFix = true;
     if (lite) return void (sheet.innerHTML = liteSheetHtml(g, hub, item)); // ITEMS I-A2
 
     const asks = view.depth.asks.slice(0, 5).map((l) => levelLine(g.state, hub, item, 'sell', l, 'ask')).join('');
