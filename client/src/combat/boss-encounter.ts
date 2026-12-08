@@ -243,3 +243,6 @@ export class DizzyHits {
 
 /** S-5ca9817: how far a boss is calmed, 0..1 (1 − bar / barMax), for the ring on its top-line card. */
 export const calmShare = (b: { bar: number; barMax: number }): number => (b.barMax > 0 ? Math.min(1, Math.max(0, 1 - b.bar / b.barMax)) : 0);
+
+/** S-79ec6c1: how many rematch pips in the boss meter ring (tier 0 = none; at most the shared max tier, 3). */
+export const tierPips = (tier: number | undefined): number => Math.max(0, Math.min(3, Math.floor(tier ?? 0)));
