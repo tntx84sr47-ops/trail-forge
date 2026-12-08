@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **2929** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2467** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2342 · claimed 2 · done 86 · rejected 7 · dup 1
+- next (P0) 4 · open 2343 · claimed 2 · done 86 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -45,7 +45,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (36)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
@@ -84,7 +84,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-48f8b2d | P1 | 7 | LEAD | open | 1 | 2026-12-05 | client perf owner (Grok): the same heightAt cost exists in the client's own tick for animals — the same far-rate rule would help the phone too |
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
-| S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -123,10 +122,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-07c7e30 | P1 | 8 | ART | open | 4 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-aa61f47 | P1 | 7 | ART | open | 1 | 2026-12-07 | bolts stuck in wood/bodies already render (shot-model 'bolt'); pick them back up like arrows |
 
-### Grok (2)
+### Grok (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
+| S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
 
 ## Waiting for the owner (Viktor) — top 40 of 91
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 130 | 943 |
+| LEAD | 36 | 130 | 944 |
 | WORLD | 3 | 23 | 234 |
 | COMBAT | 2 | 19 | 199 |
 | ITEMS | 14 | 39 | 253 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 4 | 32 |
 | LIVEOPS | 0 | 1 | 43 |
-| Grok | 2 | 14 | 140 |
+| Grok | 3 | 14 | 140 |
