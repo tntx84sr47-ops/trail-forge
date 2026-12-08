@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2760** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2355** distinct after merging repeats (`map.tsv`)
+- **2768** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2363** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 97
-- next (P0) 10 · open 2260 · claimed 4 · done 50 · rejected 6 · dup 1
+- next (P0) 10 · open 2268 · claimed 2 · done 52 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 03:09 | WORLD elegant-bell: inbox note (boat draw cut for S-c765836 owner) + session summary (#589 |
-| COMBAT | 2026-12-08 03:01 | COMBAT S-9085f3c: calm-bar arc around the aim ring (Family / Classic) (#584) |
+| WORLD | 2026-12-08 03:21 | WORLD W23 (S-c765836): WORLD owns the 150-call frame budget (#586) |
+| COMBAT | 2026-12-08 03:13 | COMBAT S-ff70957: Hardcore dusk hint about the Murk (#590) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 02:50 | LIVEOPS KEEP-1b: QA reports say whether the phone kept its storage (#581) |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
@@ -48,8 +48,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-017ac69 | P0 | 7 | LIVEOPS | claimed (LIVEOPS) | 2 | 2026-12-08 | server-side list of MY worlds (hostedWorlds) sent in welcome so a second phone can see and replace them |
-| S-eb13f78 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
-| S-c765836 | P0 | 6 | WORLD | claimed | 1 | 2026-12-07 | WORLD: the g-graphics 150-call budget needs a real owner _(maybe done: 8e3e6e93)_ |
 
 ## P1 by lane
 
@@ -137,7 +135,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
 
-## Waiting for the owner (Viktor) — top 40 of 89
+## Waiting for the owner (Viktor) — top 40 of 90
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -164,6 +162,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
+| S-446a1c1 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | on-device overlay: calls per owner in the QA panel (same split, no headless guess) |
 | S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 | S-524d126 | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner) |
 | S-6012413 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor or LEAD: set the Worker secret QA_READ_TOKEN once so agents can `qa:pull --list --all` without asking for codes |
@@ -180,16 +179,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-6633d87 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner check — is level 30 meant to be the last step to 75 %? (level weight 0.1) |
 | S-8ae6cbd | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Lead: should the lasso on a horse become +trust instead of an instant tame (owner's "humane, non-combat" rule)? |
 | S-e151852 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner: install Godot 4.5 on the PC and open godot/project.godot — it runs as is |
-| S-f84c85e | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Viktor: open the live game on a PC and tell me if the auto 1.5x looks right |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 115 | 902 |
-| WORLD | 5 | 31 | 223 |
-| COMBAT | 2 | 28 | 189 |
-| ITEMS | 10 | 36 | 247 |
+| LEAD | 38 | 114 | 906 |
+| WORLD | 5 | 32 | 223 |
+| COMBAT | 2 | 28 | 190 |
+| ITEMS | 10 | 36 | 248 |
 | ART | 2 | 9 | 106 |
 | AUDIO | 0 | 5 | 29 |
 | LIVEOPS | 0 | 1 | 40 |
-| Grok | 3 | 15 | 135 |
+| Grok | 3 | 15 | 136 |
