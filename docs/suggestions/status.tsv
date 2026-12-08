@@ -190,3 +190,4 @@ date	id	status	by	target	note
 2026-12-08	S-279a028	done	claude5-liveops	LEAD	hub tells online adults of a Hardcore room when a child is refused (once/10 min); auto-enter path covered by test
 2026-12-08	S-6df9835	claimed		ITEMS	WORLD claude3 world-v2: one shownInMode() for hotbar, loadout, item card, craft
 2026-12-08	S-73dcffc	done	COMBAT		boss name card shows the rematch tier ("Tinnik · rematch 2" / «реванш 2»); unit + e2e s-73dc-rematch-card
+2026-12-08	S-2388d1c	claimed	claude5-liveops	LEAD	K2 desync probe: hub sends probe every 4th frame on test hubs; client compares replica hash
