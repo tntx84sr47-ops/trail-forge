@@ -280,7 +280,7 @@ S-913dac5	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	tap a companion ba
 S-99c75e3	P2	6	work	ART	open		1	2026-12-08	2026-12-08	COMBAT	the dad's phone could show a small 'squire nearby' icon		player phone recent		coord/HANDOFF.md:2479
 S-9c535e8	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's		player family recent		coord/HANDOFF.md:2449
 S-a93a92b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD next: rest-stop bakes across stops (−2 at camp) if the frame grows		player phone recent		coord/HANDOFF.md:2498
-S-a98038a	P0	6	work	WORLD	claimed	claude3	1	2026-12-08	2026-12-08	WORLD	show the ferry wait on the map pier labels in big text for kids (W38 has it small)		player family recent	W48 claude3 elegant-bell: big ferry wait labels at the piers on the child map	coord/HANDOFF.md:2596
+S-a98038a	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	show the ferry wait on the map pier labels in big text for kids (W38 has it small)		player family recent	W48 claude3 elegant-bell: big ferry wait pill («⛴ in N s» / «now!») at the child's own pier on the child map	coord/HANDOFF.md:2596
 S-a98c54e	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
 S-b43970c	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a small splash/sparkle fx where the pile lands so kids notice		player family recent		coord/HANDOFF.md:2590
 S-b9b3b18	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Jacqueline says it aloud when she is the one who netted it		player x3 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558 coord/HANDOFF.md:2559
@@ -751,7 +751,9 @@ S-25e0e29	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	send the first
 S-28a0696	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»		player recent		coord/HANDOFF.md:2614
 S-29a258a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	rerun K17 when WORLD ships an interior layer (it follows the space provider)		player recent		coord/HANDOFF.md:2446
 S-2da3fee	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	long-press an item = quick "Wear / In hand" without opening the card		player recent		coord/HANDOFF.md:2430
+S-2e9b37e	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	feed the pill into placeLabel (W34) so it never covers «Flooded Shrine»		player recent		coord/HANDOFF.md:2616
 S-338eca1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	ESC / hardware back closes the top window everywhere		player recent		coord/HANDOFF.md:2434
+S-3462777	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a soft chime when the counter hits «now!» while the map is open (existing ferry bell)		player recent		coord/HANDOFF.md:2616
 S-35608e6	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	WORLD	ITEMS: decide caravan<-village stale-quote crosses		player recent		coord/HANDOFF.md:2496
 S-358f100	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	mark trails (signposts) on the v1 map		player recent		coord/HANDOFF.md:2491
 S-35bb2f7	P3	4	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a hit-check helper in tap() that fails loudly when the tap lands on another element		process phone x3 recent		coord/HANDOFF.md:2504 coord/HANDOFF.md:2505 coord/HANDOFF.md:2506
@@ -812,6 +814,7 @@ S-ba614a2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	far hills on v1 Low
 S-ba6d53c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the wear bar and the maker's name on the shelf row (the chip shows the grade only)		player recent		coord/HANDOFF.md:2499
 S-bc0675a	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show «Party of 2» on the boss bar		player recent		coord/HANDOFF.md:2445
 S-c1f573f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	a faint campfire icon on the minimap at dusk in Hardcore		player recent		coord/HANDOFF.md:2497
+S-c64f002	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the same pill on the minimap edge		player recent		coord/HANDOFF.md:2616
 S-c9aa539	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome)		player recent		coord/HANDOFF.md:2474
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
 S-d156857	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	K12+K17 could run nightly with a ±10 % diff alert		player recent		coord/HANDOFF.md:2446

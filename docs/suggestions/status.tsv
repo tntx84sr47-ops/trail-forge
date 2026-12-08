@@ -283,4 +283,4 @@ date	id	status	by	target	note
 2026-12-08	S-31860ac	claimed	claude5-liveops	LIVEOPS	chat panel at 956x440: phrase + emoji rows above the log (CSS module, no hud markup change)
 2026-12-08	S-6b0a502	done	COMBAT		hint-reset derives its keys from hint-scope HINT_KEYS; guard test on every combat device key
 2026-12-08	S-3c89c35	done	claude3	WORLD	W47: Adam and AI-led Jacqueline on the world map with their names (child + adult, v1 + v2; shared/world/map-companions.ts, drawCompanions in map-v2.ts)
-2026-12-08	S-a98038a	claimed	claude3	WORLD	W48 claude3 elegant-bell: big ferry wait labels at the piers on the child map
+2026-12-08	S-a98038a	done	claude3	WORLD	W48 claude3 elegant-bell: big ferry wait pill («⛴ in N s» / «now!») at the child's own pier on the child map
