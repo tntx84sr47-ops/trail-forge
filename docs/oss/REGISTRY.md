@@ -251,3 +251,4 @@
 | 2026-12-08 | WORLD | instanced boat oars | three.js InstancedMesh (in tree) | MIT | 0 | ADOPT | already in three; elegant-bell's draft |
 | 2026-12-08 | LIVEOPS | PWA install prompt UX (why install, where to show) | pwa-install (khmyznikov, web component) / web.dev 'promote install' patterns | MIT / CC-BY (docs) | ~60 kB / 0 | READ / READ | a component adds a dependency for one sentence; the pattern advice (say the benefit, never cover controls) is what we applied |
 | 2026-12-08 | WORLD | W27 child map goal + go button | (none needed: quest target = existing mainTarget, walk = existing walkTo + A*) | — | 0 | REJECT | no new system; reuses q1-data mainTarget and shared/world/walk-v2.ts. Checked nothing on npm for "game quest marker" worth a dependency for a ring + button |
+| 2026-12-08 | WORLD | e2e economy waits (e1-market) | Playwright expect.poll (in tree) | Apache-2.0 | 0 | ADOPT | already a dependency; replaces a racy single-read stock assert |
