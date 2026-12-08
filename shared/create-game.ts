@@ -37,6 +37,7 @@ import { bowArrow, bowLoose, isBow } from './combat/bow-draw.ts'; // ==== COMBAT
 import { crossbowBolt, crossbowLive, crossbowLoose, isCrossbow, offeredHere } from './combat/crossbow.ts'; // ==== COMBAT ==== K8c crossbow (Hardcore); K15 lists
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 import { applyLead } from './combat/aim-lead.ts'; // ==== COMBAT ==== K2 touch lead on a moving target
+import { squireGive } from './combat/squire.ts'; // ==== COMBAT ==== SQ2 hand over
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -2499,6 +2500,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         // ==== COMBAT begin ====
         case 'strike':
           meleeStrike(state, state.activeId, state.player.position, state.player.yaw, playerMeleeDamage(), state.vitals.level, { events: pending, heightAt });
+          break;
+        case 'squireGive':
+          squireGive(state, cmd, pending);
           break;
         // ==== COMBAT end ====
         case 'damage': {

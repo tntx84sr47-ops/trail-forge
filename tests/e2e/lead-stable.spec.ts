@@ -20,6 +20,16 @@ for (const vp of [{ width: 956, height: 440 }, { width: 844, height: 390 }]) tes
   await tap(cdp, await centerOf(page, '#tf-horse-aa [data-ha="stable"]'));
   await page.waitForSelector('#tf-horse-stable.on .st-slot', { timeout: 5000 });
   expect(await page.locator('#tf-horse-stable .st-slot').count()).toBe(8);
+  // HORSE-2 stage 4a: the bond strip shows level, progress and the skills (two act today, the rest are marked soon / locked)
+  await expect(page.locator('#tf-horse-stable .st-bond')).toBeVisible();
+  expect(await page.locator('#tf-horse-stable .st-sk').count()).toBe(8);
+  expect(await page.locator('#tf-horse-stable .st-sk.on').count()).toBe(2); // bond 1: call and follow work, the bond skills are locked
+  await page.evaluate(() => { const h = (window as any).__tf.state.horses.find((x: any) => x.tamed); h.bondXp = 2000; });
+  await page.waitForFunction(() => document.querySelectorAll('#tf-horse-stable .st-sk.on').length === 4, null, { timeout: 5000 });
+  expect(await page.locator('#tf-horse-stable .st-sk.soon').count()).toBe(4);
+  if (vp.width === 956) await page.screenshot({ path: 'docs/shots/lead-horse/956x440-stable-bond.png' });
+  await page.evaluate(() => { const h = (window as any).__tf.state.horses.find((x: any) => x.tamed); h.bondXp = 0; });
+  await page.waitForFunction(() => document.querySelectorAll('#tf-horse-stable .st-sk.on').length === 2, null, { timeout: 5000 });
   await tap(cdp, await centerOf(page, '#tf-horse-stable [data-slot="horseshoes"]'));
   await page.waitForSelector('#tf-horse-stable [data-put^="iron_shoes"]', { timeout: 5000 });
   if (vp.width === 956) await page.screenshot({ path: 'docs/shots/lead-horse/956x440-stable-pick.png' });

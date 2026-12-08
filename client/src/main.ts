@@ -778,6 +778,7 @@ const dropRender = new DropRender(scene);
 const bossRender = new BossRender(scene, (x, z) => game.heightAt(x, z));
 // ==== COMBAT begin ====
 bossRender.strike.bind((c) => game.command(c));
+bossRender.squireChip.bind((c) => game.command(c)); // ==== COMBAT ==== SQ3 the child's Hand over chip
 bossRender.bindShake((amp, dur) => camRig.shake(amp, dur));
 bossRender.bindDust((kind, x, y, z, n, k) => actionFx.burst(kind, x, y, z, n, k));
 bossRender.bindSteps((name, pos) => sfx.play(name as Parameters<Sfx['play']>[0], pos), () => game.waterLevel);

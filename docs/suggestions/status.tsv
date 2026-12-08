@@ -94,4 +94,15 @@ date	id	status	by	target	note
 2026-12-08	S-0bb4166	claimed		WORLD	W21 elegant-bell
 2026-12-08	S-415d853	claimed		WORLD	W22 elegant-bell
 2026-12-08	S-d4892d5	done		WORLD	W20 build-lod-cache.ts
+2026-12-08	S-06d3063	done	LIVEOPS		hub vitals in /health (pump ms, gap, slowest room) — this PR
+2026-12-08	S-d5d2fa3	done	LIVEOPS		with S-06d3063: pumpGapMs is the production signal on CF (clock frozen during code)
+2026-12-08	S-d9e4140	done	LIVEOPS		with S-06d3063: per-room step time, slow-room log
+2026-12-08	S-893717a	done	LIVEOPS		with S-06d3063: rosterRestored in /health
+2026-12-08	S-ba0f2a5	done	LIVEOPS		already there: hub.sim() logs restored-from-backup + "snapshot not loaded, kept verbatim: <problems>" (COMBAT #108) and the room view carries the G144 kept-not-loaded mark for the Together panel
+2026-12-08	S-f9c65b8	rejected	LIVEOPS		not a live bug: audio + parental are phone-local (client/src/net/replica.ts LOCAL_KEYS), so quiet hours run on the phone clock = the family timezone; the server room cap of audio.master never reaches a phone
+2026-12-08	S-21978c6	done	LIVEOPS		already there: COMBAT room-backup.ts ring simbak:<code>:0..2 + LEAD Q9 daily copy, restore via /admin/restore
+2026-12-08	S-159782a	claimed	LIVEOPS		claude5 session 2: snapshot bytes per room + estimated store size in /health
+2026-12-08	S-159782a	done	LIVEOPS		snapshot bytes + estimated store size in /health (this PR)
+2026-12-08	S-4f65d99	claimed	LIVEOPS		claude5 session 2: red-main alarm workflow (one GitHub issue per red workflow on main, auto-closed when green)
+2026-12-08	S-3fd4737	done	COMBAT		child = squire SQ1-SQ3: squire spot + ring, squireGive hand-over, Hand over chip + squire help on the finish banner (SQ4 AI Jacqueline later, LEAD)
 2026-12-08	S-0bb4166	done		WORLD	W21 dryVillageCentre + sim stride clamp

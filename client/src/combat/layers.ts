@@ -5,6 +5,8 @@
  */
 import { aimCalmStats, amberHintStats } from './aim-calm'; // S-833d825
 import { frameDtStats } from './frame-dt'; // S-e9a221b
+import { squireStats } from './squire-ring'; // SQ1
+import { squireChipStats } from './squire-chip'; // SQ3
 import type * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { feelStats } from './feel';
@@ -42,5 +44,5 @@ function dungeonGeometry(id: string, state: GameState) {
 
 export function registerCombatLayer(o: THREE.Object3D): void {
   combatLayers.push(o);
-  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats, amberHint: amberHintStats, frameDt: frameDtStats };
+  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats, amberHint: amberHintStats, frameDt: frameDtStats, squire: squireStats, squireChip: squireChipStats };
 }

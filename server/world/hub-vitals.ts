@@ -1,0 +1,168 @@
+/* ==== LIVEOPS ==== S-06d3063 + S-d5d2fa3 + S-d9e4140 + S-893717a: hub vitals for the owner's /health.
+   How long one pump (the 20 Hz server step of every live room) takes, how far apart pumps really run, which room is the
+   slowest, and whether the room roster was opened from its copy at start. READ ONLY: never changes a room.
+   Privacy: /health is public (CORS *), and a room code is the key to join a world, so /health carries numbers only.
+   The slow-room log line (private: server logs) names the room, at most once per room per SLOW_LOG_EVERY_MS.
+   Cloudflare note: in Workers the clock does not move while code runs (it advances on I/O), so the per-pump time there
+   reads 0 — `pumpClock: 'frozen'` says so honestly instead of a fake "0 ms". The GAP between pumps (timer to timer)
+   does move there and still shows a busy hub: a 50 ms timer that fires every 120 ms is a hub that cannot keep up. */
+
+export const SLOW_ROOM_MS = 30;
+export const SLOW_LOG_EVERY_MS = 10 * 60 * 1000;
+export const MAX_WINDOW_MS = 10 * 60 * 1000;
+/** S-159782a: stored copies per room — the live snapshot + 3 hourly backups (COMBAT room-backup.ts) + 1 daily copy (LEAD Q9). */
+export const COPIES_PER_ROOM = 5;
+/** One log line when a world snapshot passes this size (a world that keeps growing costs storage on every copy). */
+export const SNAP_WARN_BYTES = 4 * 1024 * 1024;
+/** A room's first steps build its world (tens of ms once): not counted as slow. */
+export const WARMUP_STEPS = 5;
+/** Pumps with live rooms and exactly 0 ms measured before we call the clock frozen. */
+const FROZEN_AFTER = 50;
+
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const defaultClock = (): number => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
+
+export interface VitalsStats {
+  pumps: number;
+  pumpMs: number;
+  pumpAvgMs: number;
+  pumpMaxMs: number;
+  pumpGapMs: number;
+  pumpClock: 'ok' | 'frozen' | 'idle';
+  slowPumps: number;
+  slowRoomMs: number;
+  slowRooms: number;
+  rosterRestored: boolean;
+  snapRooms: number;
+  snapMaxBytes: number;
+  snapTotalBytes: number;
+  estStoreBytes: number;
+}
+
+export class HubVitals {
+  private pumps = 0;
+  private last = 0;
+  private avg = 0;
+  private max = 0;
+  private maxAt = 0;
+  private gap = 0;
+  private prevStart = -1;
+  private start = 0;
+  private roomStart = 0;
+  private roomsThisPump = 0;
+  private livePumps = 0;
+  private zeroLivePumps = 0;
+  private slowPumps = 0;
+  private slowRoomMs = 0;
+  private slowRoomAt = 0;
+  private slowLogged = new Map<string, number>();
+  private steps = new Map<string, number>();
+  private snaps = new Map<string, number>();
+  private bigLogged = new Set<string>();
+  rosterRestored = false;
+
+  constructor(
+    private clock: () => number = defaultClock,
+    private warn: (msg: string) => void = (m) => console.warn(m),
+    private wall: () => number = () => Date.now(),
+  ) {}
+
+  /** At the top of Hub.pump(). */
+  begin(): void {
+    const t = this.clock();
+    if (this.prevStart >= 0) {
+      const g = t - this.prevStart;
+      this.gap = this.gap ? this.gap * 0.9 + g * 0.1 : g;
+    }
+    this.prevStart = t;
+    this.start = t;
+    this.roomStart = t;
+    this.roomsThisPump = 0;
+  }
+
+  /** After one live room's step in Hub.pump(). */
+  room(code: string): void {
+    const t = this.clock();
+    const ms = t - this.roomStart;
+    this.roomStart = t;
+    this.roomsThisPump++;
+    const n = (this.steps.get(code) ?? 0) + 1;
+    if (n <= WARMUP_STEPS) {
+      this.steps.set(code, n);
+      if (this.steps.size > 500) this.steps.delete(this.steps.keys().next().value as string);
+      return;
+    }
+    const w = this.wall();
+    if (ms >= this.slowRoomMs || w - this.slowRoomAt > MAX_WINDOW_MS) {
+      this.slowRoomMs = ms;
+      this.slowRoomAt = w;
+    }
+    if (ms >= SLOW_ROOM_MS && w - (this.slowLogged.get(code) ?? -Infinity) >= SLOW_LOG_EVERY_MS) {
+      this.slowLogged.set(code, w);
+      if (this.slowLogged.size > 200) this.slowLogged.delete(this.slowLogged.keys().next().value as string);
+      this.warn(`[tf2] slow room ${code}: ${r1(ms)} ms in one step (>= ${SLOW_ROOM_MS})`);
+    }
+  }
+
+  /** At the end of Hub.pump() (before the save). */
+  end(): void {
+    const ms = this.clock() - this.start;
+    this.pumps++;
+    this.last = ms;
+    this.avg = this.avg ? this.avg * 0.95 + ms * 0.05 : ms;
+    const w = this.wall();
+    if (ms >= this.max || w - this.maxAt > MAX_WINDOW_MS) {
+      this.max = ms;
+      this.maxAt = w;
+    }
+    if (ms >= SLOW_ROOM_MS) this.slowPumps++;
+    if (this.roomsThisPump > 0) {
+      this.livePumps++;
+      if (ms === 0) this.zeroLivePumps++;
+    }
+  }
+
+  /** S-159782a: after a room's snapshot is written — remember its size; returns the snapshot unchanged. */
+  snap(code: string, raw: string): string {
+    const bytes = raw.length; // UTF-16 code units: a close lower bound of the stored bytes (snapshots are mostly ASCII JSON)
+    this.snaps.set(code, bytes);
+    if (bytes >= SNAP_WARN_BYTES && !this.bigLogged.has(code)) {
+      this.bigLogged.add(code);
+      this.warn(`[tf2] big world ${code}: snapshot ${(bytes / 1048576).toFixed(1)} MB (x${COPIES_PER_ROOM} copies stored)`);
+    }
+    return raw;
+  }
+
+  /** A deleted room no longer counts. */
+  forget(code: string): void {
+    this.snaps.delete(code);
+    this.steps.delete(code);
+  }
+
+  stats(): VitalsStats {
+    const clock = this.livePumps === 0 ? 'idle' : this.livePumps >= FROZEN_AFTER && this.zeroLivePumps === this.livePumps ? 'frozen' : 'ok';
+    return {
+      pumps: this.pumps,
+      pumpMs: r1(this.last),
+      pumpAvgMs: r1(this.avg),
+      pumpMaxMs: r1(this.max),
+      pumpGapMs: r1(this.gap),
+      pumpClock: clock,
+      slowPumps: this.slowPumps,
+      slowRoomMs: r1(this.slowRoomMs),
+      slowRooms: this.slowLogged.size,
+      rosterRestored: this.rosterRestored,
+      ...this.storage(),
+    };
+  }
+
+  private storage() {
+    let max = 0;
+    let total = 0;
+    for (const b of this.snaps.values()) {
+      max = Math.max(max, b);
+      total += b;
+    }
+    return { snapRooms: this.snaps.size, snapMaxBytes: max, snapTotalBytes: total, estStoreBytes: total * COPIES_PER_ROOM };
+  }
+}

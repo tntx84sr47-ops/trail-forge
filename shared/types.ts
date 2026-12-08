@@ -158,6 +158,7 @@ export type GameCommand =
   | { type: 'attack'; target: 'jacqueline' }
   // ==== COMBAT begin ====
   | { type: 'strike' }
+  | { type: 'squireGive'; to: string; itemId: string; qty?: number; uid?: string } // SQ2 the child hands ammo / food / a tool to the grown-up
   // ==== COMBAT end ====
   | import('./earthworks-bill.ts').EarthCommand // ==== WORLD ==== T-36 WE10c (ITEMS bill, v2 only)
   | import('./world/earthworks-hook.ts').EarthRestoreCommand // ==== WORLD ==== W16 restore ground (adults, free, no refund)
