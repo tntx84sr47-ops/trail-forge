@@ -135,3 +135,4 @@ date	id	status	by	target	note
 2026-12-08	S-9085f3c	done	COMBAT		amber calm arc around the aim ring, fills as the creature calms (client/src/combat/aim-calm.ts)
 2026-12-08	S-ff70957	done	COMBAT		Hardcore dusk hint "the Murk hunts those in the dark: light a fire", once per evening, <=3 per device (client/src/combat/dusk-tip.ts)
 2026-12-08	S-c765836	done		WORLD	W23 claude3: DRAW-BUDGET.md + census + gate e2e; WORLD cuts 26 -> 22; overs sent to owners
+2026-12-08	S-63ff1e3	done	LEAD	LEAD	G-3b graded and unique goods on the shelf

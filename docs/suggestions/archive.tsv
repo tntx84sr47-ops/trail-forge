@@ -2759,3 +2759,14 @@ S-4839415	S-4839415	2026-12-08	WORLD	coord/HANDOFF.md:2496	a 'all villages devel
 S-c1f573f	S-c1f573f	2026-12-08	COMBAT	coord/HANDOFF.md:2497	a faint campfire icon on the minimap at dusk in Hardcore
 S-24ee2fc	S-24ee2fc	2026-12-08	COMBAT	coord/HANDOFF.md:2497	the hint names the nearest own campfire distance
 S-e37d1ba	S-e37d1ba	2026-12-08	COMBAT	coord/HANDOFF.md:2497	Family dusk line: "time to head back to camp"
+S-79c4277	S-79c4277	2026-12-08	WORLD	coord/HANDOFF.md:2498	LEAD/Grok: put Adam into the rig batch (≈ −17 calls at camp, the biggest single win)
+S-72a6ee5	S-72a6ee5	2026-12-08	WORLD	coord/HANDOFF.md:2498	Grok: camp tent bake + instanced smoke (≈ −9)
+S-77f6a2e	S-77f6a2e	2026-12-08	WORLD	coord/HANDOFF.md:2498	run the W23 gate nightly with the e2e subset
+S-446a1c1	S-446a1c1	2026-12-08	WORLD	coord/HANDOFF.md:2498	on-device overlay: calls per owner in the QA panel (same split, no headless guess)
+S-a93a92b	S-a93a92b	2026-12-08	WORLD	coord/HANDOFF.md:2498	WORLD next: rest-stop bakes across stops (−2 at camp) if the frame grows
+S-ba6d53c	S-ba6d53c	2026-12-08	LEAD	coord/HANDOFF.md:2499	show the wear bar and the maker's name on the shelf row (the chip shows the grade only)
+S-55bef75	S-55bef75	2026-12-08	LEAD	coord/HANDOFF.md:2499	sell sidegrade pieces with their variant label (swift / sturdy)
+S-ed907bd	S-ed907bd	2026-12-08	LEAD	coord/HANDOFF.md:2499	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap
+S-7d91367	S-7d91367	2026-12-08	LEAD	coord/HANDOFF.md:2499	a Master's mark on the piece for rank 4 smiths (G-1 ladder) so buyers know who made it
+S-5c07cf5	S-5c07cf5	2026-12-08	LEAD	coord/HANDOFF.md:2499	suggest a price from what other stalls ask (G-4)
+S-1138903	S-1138903	2026-12-08	LEAD	coord/HANDOFF.md:2499	toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb)

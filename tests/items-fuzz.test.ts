@@ -8,7 +8,7 @@
  * the ledger. 50 seeds.
  */
 import { describe, it, expect } from 'vitest';
-import { fairPrice } from '../shared/shops.ts';
+import { fairPrice, rowPrice } from '../shared/shops.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
 import { checkInvariants, holdings, ledger, ledgerDiff } from '../shared/invariants.ts';
 import { exchangeOf, TRADE_KEYS } from '../shared/market.ts';
@@ -253,6 +253,10 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       return any({ type: 'shopOpen', uid: 'fz_crate', name: 'Fz', txId: tx() });
     case 45:
     case 46: {
+      const fz = s.builds.find((b) => b.uid === 'fz_crate');
+      const sh = (fz as { shop?: Parameters<typeof rowPrice>[0] } | undefined)?.shop;
+      const ur = R() < 0.5 && sh ? fz!.store?.slots.find((x) => x.uid !== undefined) : undefined; // G-3b: a unique piece on the shelf
+      if (ur && sh) return any({ type: 'shopBuy', uid: 'fz_crate', item: ur.id, itemUid: ur.uid, qty: 1, price: rowPrice(sh, ur) + (R() < 0.15 ? 1 : 0), txId: tx() });
       const item = ['wood', 'stone', 'rope'][Math.floor(R() * 3)]!;
       const shop = (s.builds.find((b) => b.uid === 'fz_crate') as { shop?: { prices: Record<string, number> } } | undefined)?.shop;
       const price = (shop?.prices[item] ?? fairPrice(item)) + (R() < 0.15 ? 1 : 0); // sometimes stale on purpose
