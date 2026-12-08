@@ -2594,3 +2594,5 @@ S-e469185	S-e469185	2026-12-04	ChatGPT	coord/inbox-claude.md:127	Lead acknowledg
 S-2dc4f9a	S-2dc4f9a	2026-12-04	ChatGPT	coord/inbox-claude.md:127	actual iPhone audio/graphics remains missing
 S-7e39a1e	S-7e39a1e	2026-12-06	COMBAT	coord/inbox-claude.md:510	craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers
 S-062ca37	S-062ca37	2026-12-06	COMBAT	coord/inbox-claude.md:510	blunt arrows without flint
+S-08508ed	S-08508ed	2026-12-08	COMBAT	coord/HANDOFF.md:2460	initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping
+S-1875837	S-1875837	2026-12-08	COMBAT	coord/HANDOFF.md:2460	the dynamic resolution / auto-quality probes get rawMs too — with the clamp their first sample is 0 ms, worth a LEAD look
