@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2943** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2481** distinct after merging repeats (`map.tsv`)
+- **2949** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2484** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 23
-- next (P0) 4 · open 2348 · claimed 5 · done 91 · rejected 8 · dup 1
+- next (P0) 4 · open 2351 · claimed 4 · done 92 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 09:31 | WORLD W35: a kid inside a fall strip is told to step aside (#653) |
-| COMBAT | 2026-12-08 09:21 | COMBAT S-6df79c1: dot calm arc for the sling (#652) |
+| COMBAT | 2026-12-08 09:38 | COMBAT S-42f44e9: "dizzy — now!" when a boss turns dizzy (Family) (#655) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 08:36 | LIVEOPS S-2388d1c: K2 desync probe on test hubs + client shadow replica (#638) |
 | Grok/Cursor | none in last 400 |  |
@@ -41,7 +41,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-42f44e9 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | the boss name card could say 'dizzy — now!' in Family |
 | S-7de21a1 | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | a 'walk there' button for the child next to «Show on the map» (W27 Go) _(maybe done: 9600a4a)_ |
 | S-be00b74 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | a «show danger zones bolder» line in the first-fight hint |
 | S-4c02f7f | P0 | 6 | COMBAT | claimed | 1 | 2026-12-06 | the same table for Family calm (child L1 vs adult L60) |
@@ -180,9 +179,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 134 | 945 |
+| LEAD | 37 | 133 | 948 |
 | WORLD | 2 | 23 | 236 |
-| COMBAT | 2 | 15 | 201 |
+| COMBAT | 2 | 16 | 201 |
 | ITEMS | 14 | 39 | 253 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 4 | 32 |

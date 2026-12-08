@@ -28,7 +28,7 @@ S-052cb51	P1	9	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	put the learned-tips
 S-31860ac	P1	9	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner)		player phone owner x2 recent		coord/HANDOFF.md:2504 coord/HANDOFF.md:2505
 S-3d2022c	P1	9	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left)		player family bug/save recent		coord/HANDOFF.md:2502
 S-4cb610e	P1	9	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks)		player bug/save phone recent		coord/HANDOFF.md:2430
-S-7384c65	-	9	work	Grok	done		2	2026-12-08	2026-12-08	WORLD,COMBAT	Grok/LEAD: a small "this part has no support" hint in Family/Classic so kids still learn building		player family ux x2 recent	WORLD claude3: floating-part puff + toast in Family/Classic (Hardcore unchanged)	coord/HANDOFF.md:2467 coord/HANDOFF.md:2466
+S-7384c65	-	9	work	Grok	done		2	2026-12-08	2026-12-08	COMBAT,WORLD	Grok/LEAD: a small "this part has no support" hint in Family/Classic so kids still learn building		player family ux x2 recent	WORLD claude3: floating-part puff + toast in Family/Classic (Hardcore unchanged)	coord/HANDOFF.md:2466 coord/HANDOFF.md:2467
 S-80aa971	P1	9	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD)		player family bug/save recent		coord/HANDOFF.md:2456
 S-e17e9e9	P1	9	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	per-child hint progress when profiles exist		player family ux x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
 S-279a028	-	9	work	LEAD	done	claude5-liveops	1	2026-12-07	2026-12-07	LEAD	Hardcore rooms are adults-only so the badge is moot there; if a child ever joins a Hardcore room by a bug, show a red warning plate and tell the host		player family bug/save recent	hub tells online adults of a Hardcore room when a child is refused (once/10 min); auto-enter path covered by test	coord/HANDOFF.md:2340
@@ -169,14 +169,14 @@ S-337d093	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	rematch reward hin
 S-35582aa	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	speak the village name (existing voice lines) when the child arrives		player family recent		coord/HANDOFF.md:2491
 S-3fd3982	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	shop level and tier (G-5): more shelves, more footfall, each level gated by the owner's profession rank		player owner recent		coord/HANDOFF.md:2450
 S-40dd5cd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	show 'grown-ups only' on the earthworks button for kids instead of a refusal		player family recent		coord/HANDOFF.md:2506
-S-42f44e9	P0	6	work	COMBAT	claimed		1	2026-12-08	2026-12-08	COMBAT	the boss name card could say 'dizzy — now!' in Family		player family recent	claude5 batch 5	coord/HANDOFF.md:2519
+S-42f44e9	-	6	work	COMBAT	done	COMBAT	1	2026-12-08	2026-12-08	COMBAT	the boss name card could say 'dizzy — now!' in Family		player family recent	a boss turning dizzy in Family / Classic: top line "Tinnik: dizzy — now!" (RU too), after the name card, once per 6 s; unit + e2e s-42f4-dizzy-now	coord/HANDOFF.md:2519
 S-446a1c1	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	WORLD	on-device overlay: calls per owner in the QA panel (same split, no headless guess)		player owner recent		coord/HANDOFF.md:2498
 S-4a0ba38	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help		player ux recent		coord/HANDOFF.md:2449
 S-4bfccb9	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	per-profile keys (scopedStorage) so a child's profile learns tips on its own		player family recent		coord/HANDOFF.md:2436
 S-4ca26a7	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	'walk to the quest goal' big button on the child map	9c416e2 WORLD W27: quest goal on the child map + big Go-to-the-goal button (#611)	player family recent	W27: big Go-to-the-goal button on the child map starts the routed walk	coord/HANDOFF.md:2487
 S-4fbab75	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a Family 'what is hidden here' line in Settings for parents		player family recent		coord/HANDOFF.md:2545
 S-507ba4a	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	quest goal star on the kid map		player family recent	W27: quest goal ring on the child map (v1 + v2)	coord/HANDOFF.md:2491
-S-537b18f	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows		player family recent		coord/HANDOFF.md:2557
+S-537b18f	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows		player family recent		coord/HANDOFF.md:2559
 S-53be8cc	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	let the craft hint icons under the banner fade while it shows		player ux recent		coord/HANDOFF.md:2449
 S-556ad92	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)		player family recent		coord/HANDOFF.md:2450
 S-55978ea	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows		player phone recent		coord/HANDOFF.md:2509
@@ -432,12 +432,14 @@ S-fa63de1	P2	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0)
 S-fd03b20	P2	6	work	COMBAT	open		4	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x4		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70
 S-038d98b	P2	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	same kept-levels idea for decorative region props if they rebuild on bands		player x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-0ac23e8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	roadside 7 calls on v2 High camp → one merged layer like signposts		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
+S-13a1ddc	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	count the hits landed while dizzy for the end-of-fight card		player x2 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
 S-1e31130	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	WORLD,COMBAT	COMBAT: Hardcore raid damage could use spillToGround too		player x2 recent		coord/HANDOFF.md:2467 coord/HANDOFF.md:2466
 S-239c630	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
 S-2902dfa	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	cap the rematch bar step for parties of 4 (they are already fast; tier only adds length)		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-34ebe97	P2	5	work	ART	open		2	2026-12-08	2026-12-08	LEAD	ChatGPT: check Adam's new head silhouette on a real 3x screen next to the hero (if a facet shows, raise only the head to 48x36)		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-37bd524	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	ITEMS: decide car<-npc stale-quote crosses		player x2 recent		coord/HANDOFF.md:2482 coord/HANDOFF.md:2481
 S-3cf9c0d	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	pick up a fallen arrow (ITEMS: recover ammo)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
+S-3e14863	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	a soft existing chime with the call		player x2 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
 S-426df53	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	resources.ts / starter-shelter.ts back to unowned (LEAD OWNERSHIP)		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-4e5f6a8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	remote players' rigs: shared geometry cache so two phones do not build duplicates		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-57a22c2	P2	5	work	AUDIO	open		2	2026-12-08	2026-12-08	COMBAT	a soft tick when the arc completes (existing sound)		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
@@ -446,8 +448,8 @@ S-5e62d18	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	same amber for an
 S-6edc2e0	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x2 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2518
 S-70df0ca	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the reset also re-arms the squire line		player x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
 S-73dcffc	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	show the rematch tier on the boss name card ("rematch 2") so a longer fight is expected	504a590 COMBAT S-73dcffc: rematch tier on the boss name card (#632)	player x2 recent	boss name card shows the rematch tier ("Tinnik · rematch 2" / «реванш 2»); unit + e2e s-73dc-rematch-card	coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
-S-8022f97	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	surface-aware thud (step-wood on planks)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
-S-81b0f7a	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	villagers in rig-batch: census per type and trim the same way		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
+S-8022f97	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	surface-aware thud (step-wood on planks)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
+S-81b0f7a	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	villagers in rig-batch: census per type and trim the same way		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-84accb6	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same arc for the lasso capture		player x2 recent	lasso calm arc around the centre dot for the creature a throw would catch (same reach as the throw); unit + e2e s-84ac-lasso-arc	coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
 S-8c56482	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	same dry check for v2 quest sites near rivers		player x2 recent		coord/HANDOFF.md:2482 coord/HANDOFF.md:2481
 S-943734e	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the ring could follow the grown-up's facing instead of the boss line when the boss is out of sight		player x2 recent		coord/HANDOFF.md:2472 coord/HANDOFF.md:2471
@@ -455,6 +457,7 @@ S-9cb3069	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	qa:pull could pri
 S-a96cccb	P3	5	work	AUDIO	open		2	2026-12-08	2026-12-08	LIVEOPS	QA window: a 'sound' category could attach the last 5 SFX names (GROK)		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a98c54e	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
 S-b7711da	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	SQ3 next: the chip + finish-card count		player x2 recent		coord/HANDOFF.md:2475 coord/HANDOFF.md:2476
+S-b9b3b18	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	Jacqueline says it aloud when she is the one who netted it		player x2 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
 S-c27e85f	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	let the sim Hardcore members use the hammer poise break so stubborn is measured there too		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-c42cd6a	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	the same gate for v2 villagers far from everyone (npc tick)		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
 S-c688c28	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	log refused commands per member for the QA probe		player x2 recent		coord/HANDOFF.md:2515 coord/HANDOFF.md:2516
@@ -631,7 +634,7 @@ S-452de2f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same squire 
 S-458e71c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show a "sold while you were away" line on login (the toast fires only while online)		player recent		coord/HANDOFF.md:2450
 S-45bb549	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	reuse shakeOff when a creature swims (water washes shafts off)		player recent		coord/HANDOFF.md:2547
 S-45da20b	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	in-game: the version chip shows 'update waiting' when /health commit ≠ the page's build commit for > 30 min		player recent		coord/HANDOFF.md:2480
-S-4b96e2b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	logs could use riverFlow too (they follow the surface slope now, which is ~0 on flat reaches)		player recent		coord/HANDOFF.md:2557
+S-4b96e2b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	logs could use riverFlow too (they follow the surface slope now, which is ~0 on flat reaches)		player recent		coord/HANDOFF.md:2559
 S-4dc7e37	P3	4	work	Grok	open		1	2026-12-08	2026-12-08	WORLD	Grok: the same instancing for camp smoke puffs (4 → 1)		player recent		coord/HANDOFF.md:2509
 S-4e60475	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	chain viewer on every item card: what makes this, what is it for (G-2, read model over recipes.json and production.json)		player recent		coord/HANDOFF.md:2437
 S-4e7e840	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	ITEMS: an 'orphan' invariant for items in a crate of a deleted build		player recent		coord/HANDOFF.md:2456
@@ -645,7 +648,7 @@ S-5b032aa	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a member who leave
 S-5bda653	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the quest 'Goal' tag could use it too (it overlaps Lakeside at times)		player recent		coord/HANDOFF.md:2554
 S-5c07cf5	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	suggest a price from what other stalls ask (G-4)		player recent		coord/HANDOFF.md:2499
 S-5dafb76	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	cull tree-colliders the same way if they ever render		player recent		coord/HANDOFF.md:2527
-S-5fcf810	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a deep pool (> 1.3 m) on one river for a real swim spot in summer		player recent		coord/HANDOFF.md:2557
+S-5fcf810	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a deep pool (> 1.3 m) on one river for a real swim spot in summer		player recent		coord/HANDOFF.md:2559
 S-5fd2ec7	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: decimate Adam's rig to ≤20k triangles keeping the face (he is 47k, the biggest single actor; ×2 with his shadow)		player recent		coord/HANDOFF.md:2458
 S-6110a83	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show hero look + play time on each row		player recent		coord/HANDOFF.md:2433
 S-63ff1e3	-	4	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3b graded and unique goods on the shelf (a smith sells tools; each piece keeps its grade, buyer sees it before paying)		player recent	G-3b graded and unique goods on the shelf	coord/HANDOFF.md:2450
@@ -1928,7 +1931,7 @@ S-4839415	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a 'all villages dev
 S-720d8e7	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	1) LEAD-2: run `npx vitest run` before a direct push to main (Tests are the only gate there)		process recent		coord/HANDOFF.md:2448
 S-77f6a2e	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	run the W23 gate nightly with the e2e subset		process recent		coord/HANDOFF.md:2498
 S-a41ee21	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a shared e2e helper waitGame(sec) for every spec that waits on game timers (draws, reloads, body shafts)		process recent		coord/HANDOFF.md:2523
-S-a64f097	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a CI check that fails on '<<<<<<< HEAD		process recent		coord/HANDOFF.md:2466
+S-a64f097	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a CI check that fails on 'S-7384c65		process recent		coord/HANDOFF.md:2466
 S-a782065	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a vitest for the off switch on a fake mesh		process recent		coord/HANDOFF.md:2527
 S-ab712ce	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a shared lint test that fails when any new panel has two close controls		process recent		coord/HANDOFF.md:2434
 S-b0c248b	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the stale room banner when a test jumps rooms is a test artefact, but a real «room skipped» path should say the new room		process recent		coord/HANDOFF.md:2446

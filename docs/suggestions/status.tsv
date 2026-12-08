@@ -212,4 +212,6 @@ date	id	status	by	target	note
 2026-12-08	S-da47df0	done		ITEMS	done by ITEMS I-D2: every chain-hint village is a ➜ button that starts the compass guide (items-workshops.ts data-ws=guide)
 2026-12-08	S-6df79c1	done	COMBAT		sling (no ring) gets the calm arc around the centre dot while aiming at a calming creature; unit + e2e s-6df7-sling-dot-arc
 2026-12-08	S-f7f82dc	done		WORLD	W34: placeLabel in shared/world/map-walk.ts, v1 map You keeps off Camp / village names
+2026-12-08	S-521ec22	claimed	claude3	WORLD	W36 claude3 elegant-bell: gentle river current for swimmers (v2, shared/world/water.ts)
+2026-12-08	S-42f44e9	done	COMBAT		a boss turning dizzy in Family / Classic: top line "Tinnik: dizzy — now!" (RU too), after the name card, once per 6 s; unit + e2e s-42f4-dizzy-now
 2026-12-08	S-521ec22	done		WORLD	W36: river current in shared/world/water.ts (wading pushed up to 0.25 m/s by depth; swimmers 0.5 m/s)
