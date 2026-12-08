@@ -131,3 +131,4 @@ date	id	status	by	target	note
 2026-12-08	S-0d10310	done	COMBAT		first-fight hint names amber (shared/combat/weapon-info.ts)
 2026-12-08	S-bec0ae1	done	COMBAT		parent panel "Show fight hints again" clears one-time hint keys + live epoch (client/src/combat/hint-reset.ts)
 2026-12-08	S-415d853	follow-up		WORLD	W23 v1 child map + v1 routed tap-walk
+2026-12-08	S-017ac69	claimed	LIVEOPS		claude5 session 2: welcome carries the worlds this player hosts; the phone adds missing ones to My worlds (never removes)
