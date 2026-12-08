@@ -76,9 +76,10 @@ export const BOSS_TITLES: Readonly<Record<string, readonly [string, string]>> = 
  * The title line for a first meeting. Family / Classic say what to do (calm), Hardcore only names the boss —
  * the game never asks a child to fight.
  */
-export function titleLine(id: string, ru: boolean, gentle: boolean): string {
+export function titleLine(id: string, ru: boolean, gentle: boolean, tier = 0): string {
   const t = BOSS_TITLES[id];
-  const name = t ? (ru ? t[0] : t[1]) : id;
+  // S-73dcffc: a rematch says its tier, so a longer fight is expected ("Tinnik · rematch 2")
+  const name = (t ? (ru ? t[0] : t[1]) : id) + (tier > 0 ? (ru ? ` · реванш ${tier}` : ` · rematch ${tier}`) : '');
   if (!gentle) return name;
   return ru ? `${name} — успокой его вместе` : `${name} — calm it together`;
 }
