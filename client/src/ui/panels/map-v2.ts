@@ -298,6 +298,14 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     return findCtxVal;
   }
+  /** W52 (S-1f24c6b): the screen box a centred, middle-baseline label covers (px). */
+  function textBox(ctx: CanvasRenderingContext2D, text: string, x: number, y: number): MapBox {
+    const w = ctx.measureText(text).width / 2 + 2;
+    const h = Number(/(\d+(?:\.\d+)?)px/.exec(ctx.font)?.[1] ?? 12) / 2 + 1;
+    return { x0: x - w, y0: y - h, x1: x + w, y1: y + h };
+  }
+  /** W52: the camp and village names and marks drawn by drawStatic — «You» keeps off them. */
+  let v2Boxes: MapBox[] = [];
   function drawStatic(g: Game, w: World2Model, geo: ReturnType<typeof geometry>, found: Set<string>): void {
     const { dpr, side, k, X, Z } = geo;
     base.width = base.height = Math.round(side * dpr);
@@ -409,6 +417,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText('?', X(p.x), Z(p.z) + side / 90);
     }
     ctx.font = `600 ${Math.round(side / 48)}px system-ui`;
+    const boxes: MapBox[] = []; // W52
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
@@ -427,11 +436,14 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const n = VILLAGE_NAME[v.id];
       ctx.fillStyle = '#3d2a14';
       ctx.fillText(n ? L(n[0], n[1]) : v.id, x, z + 14);
+      boxes.push({ x0: x - 7, y0: z - 7, x1: x + 7, y1: z + 7 }, textBox(ctx, n ? L(n[0], n[1]) : v.id, x, z + 14)); // W52
     }
     ctx.fillStyle = '#e07b2a';
     star(ctx, X(st.camp.x), Z(st.camp.z), 7);
     ctx.fillStyle = '#3d2a14';
     ctx.fillText(L('Лагерь', 'Camp'), X(st.camp.x), Z(st.camp.z) + 14);
+    boxes.push(textBox(ctx, L('Лагерь', 'Camp'), X(st.camp.x), Z(st.camp.z) + 14)); // W52 (the star itself is where «You» starts)
+    v2Boxes = boxes;
   }
 
   let route: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
@@ -598,6 +610,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
 
     // G133: COMBAT dungeon doors (8) — purple arch marks so the family can find a run
     ctx.font = `600 ${Math.round(side / 52)}px system-ui`;
+    const doorBoxes: MapBox[] = []; // W52
     for (const d of doors) {
       const x = X(d.x);
       const z = Z(d.z);
@@ -614,6 +627,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const nm = DUNGEON_NAME[d.id];
       ctx.fillStyle = '#3d2860';
       ctx.fillText(nm ? L(nm[0], nm[1]) : d.id, x, z + 14);
+      doorBoxes.push(textBox(ctx, nm ? L(nm[0], nm[1]) : d.id, x, z + 14)); // W52
     }
     canvas.dataset.doors = String(doors.length);
     canvas.dataset.doorIds = doors.map((d) => d.id).join(',');
@@ -662,7 +676,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.restore();
     ctx.fillStyle = '#7a1610';
     ctx.font = `700 ${Math.round(side / 46)}px system-ui`;
-    ctx.fillText(L('Вы', 'You'), px, pz + 16);
+    // W52 (S-1f24c6b): «You» keeps off the camp / village / dungeon names (W34 placeLabel, as on the v1 map)
+    const you = L('Вы', 'You');
+    const at = placeLabel(px, pz, ctx.measureText(you).width + 4, Math.round(side / 46) + 4, [...v2Boxes, ...doorBoxes]);
+    canvas.dataset.you = `${Math.round(at.x - px)},${Math.round(at.y - pz)}`;
+    ctx.fillText(you, at.x, at.y);
     canvas.dataset.ms = (performance.now() - t0).toFixed(2);
   }
 
