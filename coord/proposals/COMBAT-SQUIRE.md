@@ -1,6 +1,6 @@
 # COMBAT plan — the child is the parent's squire in Family boss fights (S-3fd4737, owner batch 2 Q1)
 
-Status: **PLAN, waiting for LEAD** — no code until LEAD answers (inbox-claude.md, 2026-12-08). Author: COMBAT claude5.
+Status: **APPROVED by LEAD 2026-12-08** (inbox-claude.md ANSWER): real transfer, boss fights only, thank-you + count (no XP), SQ4 later. Build SQ1-SQ3, one PR per stage. Author: COMBAT claude5.
 
 ## What is already true (read in the code, not assumed)
 - The child is never a target in Family / Classic: `targetable()` (shared/combat/companions.ts) is checked by mob
