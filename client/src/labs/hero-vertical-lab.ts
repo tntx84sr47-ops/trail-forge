@@ -1,0 +1,48 @@
+import * as THREE from 'three';
+import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
+import {defaultHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
+import {setAnimationGround} from '../actors/grounding.ts';
+import {createAuthoredHeroHead,disposeAuthoredHeroHead} from '../render/gfx/hero-authored-head.ts';
+import {mountHeroFullBody,type HeroBodyAnchors} from '../render/gfx/hero-fullbody-binding.ts';
+import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
+import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
+/** Standalone adult hero comparison; neither factory is installed in production. */
+export function mountHeroVerticalLab():()=>void{
+ const look={...defaultHeroLook(),top:'long' as const,bottom:'jeans' as const,shoes:'boots' as const};
+ const a=createHeroAdult(look),b=createHeroAdult(look);
+ const head=b.root.getObjectByName('gear-hat')?.parent,torso=b.root.getObjectByName('gear-vest')?.parent;
+ const meshes=(x:THREE.Object3D)=>x.children.filter(m=>m instanceof THREE.Mesh);
+ const limb=(name:string,leg:boolean)=>{const socket=b.root.getObjectByName(name),lower=leg?socket?.parent?.parent:socket?.parent,upper=lower?.parent;
+ if(!upper||!lower)throw new Error('Missing '+name);return {upper,lower,oldUpper:meshes(upper),oldLower:meshes(lower)};};
+ if(!head||!torso)throw new Error('Missing hero anchors');
+ for(const m of meshes(head))m.visible=false;
+ for(const m of head.children)if(m.name==='hero-hair'||m.name==='hero-beard')m.visible=false;
+ const authored=createAuthoredHeroHead(SKIN_TONES[look.skin]!,look.hairColor);head.add(authored);
+ const feet=['gear-boot-l','gear-boot-r'].map(name=>{const pivot=b.root.getObjectByName(name)?.parent;if(!pivot)throw new Error('Missing '+name);return{pivot,old:meshes(pivot)};});
+ const anchors:HeroBodyAnchors={torso,oldTorso:meshes(torso),arms:[limb('gear-glove-l',false),limb('gear-glove-r',false)],legs:[limb('gear-boot-l',true),limb('gear-boot-r',true)],feet,shoeColor:look.shoeColor};
+ const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:false,age:'young'};
+ const body=mountHeroFullBody(anchors,o);
+ setAnimationGround({heightAt:()=>0});
+ const host=document.createElement('section');host.style.cssText='position:fixed;inset:0;background:#252e2c;color:white;font:13px system-ui;display:flex;flex-direction:column';
+ const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap';
+ const mode=document.createElement('select');for(const s of ['Full body','Face']){const x=document.createElement('option');x.textContent=s;mode.append(x);}
+ const button=(s:string)=>{const x=document.createElement('button');x.textContent=s;return x;};const turn=button('Turn'),pause=button('Pause'),save=button('PNG'),close=button('Close');
+ bar.append(mode,turn,pause,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
+ const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
+ const left=scene(),right=scene();left.add(a.root);right.add(b.root);
+ const camera=new THREE.PerspectiveCamera(35,1,.01,80);let frame=0,time=0,last=0,angle=.18,speed0=0,phase=0,stopped=false,closed=false;
+ function draw(now:number){if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+ if(!stopped){time+=dt;const t=time%12,speed=t<2?0:t<6?1.6:t<10?3.4:0,anim=speed===0?'idle':speed<2?'walk':'run';
+ for(const rig of [a,b]){rig.setAnim(anim);rig.root.position.z+=speed*dt;rig.update(dt);}phase+=speed*dt*5;body.update(dt,speed,dt>0?(speed-speed0)/dt:0,0,phase);speed0=speed;}
+ const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);renderer.setSize(w,h,false);camera.aspect=half/h;
+ const portrait=mode.selectedIndex===1,y=portrait?1.76:1.02,d=portrait?1.15:Math.max(3.8,3.3/Math.max(.6,camera.aspect)),z=a.root.position.z;
+ camera.position.set(Math.sin(angle)*d,y+.03,z+Math.cos(angle)*d);camera.lookAt(0,y,z);camera.updateProjectionMatrix();
+ renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
+ renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);renderer.render(right,camera);renderer.setScissorTest(false);
+ info.textContent='Same Poser/ground/camera | Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris';frame=requestAnimationFrame(draw);}
+ turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
+ function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
+ close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
+}
