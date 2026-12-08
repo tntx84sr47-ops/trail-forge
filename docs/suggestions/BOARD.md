@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **3488** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2683** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2486 · claimed 2 · done 158 · rejected 10 · dup 2
+- next (P0) 1 · open 2485 · claimed 3 · done 158 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-08 15:20 | WORLD: claim S-0a9153c (W51 lake leaves) (#737) |
 | COMBAT | 2026-12-08 15:28 | COMBAT S-1c8c657: a ring where the sling stone lands (#738) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 15:32 | LIVEOPS S-90283dc: report gate reads parental only (#739) |
+| LIVEOPS | 2026-12-08 15:36 | LIVEOPS: claim S-679472b (ask a family member to bring an item) (#741) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -38,6 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-679472b | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 3 | 2026-12-08 | a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор») |
 | S-a9f217c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | turn the overlay on by default for the first fight only |
 
 ## P1 by lane
@@ -47,7 +48,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
 | S-8dbca3c | P1 | 12 | LEAD | open | 1 | 2026-12-08 | quests and dialogue: text only as subtitles at the bottom (a transcript); the story itself is told by cutscenes and, more often, by NPCs and the hero acting in the world  |
-| S-679472b | P1 | 10 | LEAD | open | 3 | 2026-12-08 | a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор») |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-08589ca | P1 | 9 | LEAD | open | 5 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
@@ -84,6 +84,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e1a99e | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the tag in the owner's colour from the roster |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
+| S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 
 ### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -174,10 +175,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 156 | 1015 |
+| LEAD | 39 | 155 | 1015 |
 | WORLD | 1 | 15 | 254 |
 | COMBAT | 3 | 14 | 207 |
-| ITEMS | 14 | 31 | 278 |
+| ITEMS | 14 | 32 | 277 |
 | ART | 1 | 9 | 113 |
 | AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 0 | 1 | 45 |
