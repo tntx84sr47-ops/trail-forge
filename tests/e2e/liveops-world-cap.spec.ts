@@ -41,6 +41,24 @@ function otherPhoneCreates(token: string, name: string): Promise<string> {
   });
 }
 
+/** What the server says when a stranger tries to join this code: the room code, or the error key. */
+function joinAnswer(code: string): Promise<string> {
+  return new Promise((done, fail) => {
+    const ws = new WebSocket(WS);
+    const t = setTimeout(() => fail(new Error('no answer')), 15_000);
+    ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', v: 2, name: 'Guest', profile: 'adult', char: 'hero', resume: false }));
+    ws.onmessage = (e) => {
+      const m = JSON.parse(String(e.data));
+      if (m.t === 'welcome') ws.send(JSON.stringify({ t: 'joinRoom', code }));
+      else if (m.t === 'room' || m.t === 'error') {
+        clearTimeout(t);
+        ws.close();
+        done(m.t === 'room' ? m.room.code : m.k);
+      }
+    };
+  });
+}
+
 for (const lang of ['ru', 'en'] as const) {
   test(`server world cap: a 6th world is refused even when the phone's list is short, nothing deleted (${lang}) @956x440`, async () => {
     test.setTimeout(300_000);
@@ -83,6 +101,14 @@ for (const lang of ['ru', 'en'] as const) {
     // back on this phone: its list still holds one world, so it goes straight to the server — which refuses
     await page.goto(APP + QUERY, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#st-new', { state: 'visible', timeout: 90_000 });
+    // the game's own connection was replaced by the other phone and came back: its welcome may ALREADY have brought the four
+    // worlds home (S-017ac69). Model a phone that has not been online since: its list holds only its own world.
+    await page.evaluate((p) => {
+      const list = JSON.parse(localStorage.getItem(p.prefix + 'tf_worlds') ?? '[]') as { code: string }[];
+      localStorage.setItem(p.prefix + 'tf_worlds', JSON.stringify(list.filter((w) => w.code === p.code)));
+    }, me);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#st-new', { state: 'visible', timeout: 90_000 });
     const listed = await page.evaluate((p) => (JSON.parse(localStorage.getItem(p + 'tf_worlds') ?? '[]') as unknown[]).length, me.prefix);
     expect(listed, 'the phone knows only its own world').toBe(1);
     await page.waitForTimeout(1_700);
@@ -96,6 +122,24 @@ for (const lang of ['ru', 'en'] as const) {
 
     // nothing was deleted: all five worlds are still on the server
     for (const c of [me.code, ...others]) await expect.poll(() => onDisk(c), { message: `world ${c} kept`, timeout: 30_000 }).toBe(true);
+
+    // S-017ac69: the server's welcome brought the other phone's worlds back into «My worlds» on THIS phone
+    const back = await page.evaluate((p) => (JSON.parse(localStorage.getItem(p + 'tf_worlds') ?? '[]') as { code: string; mine?: boolean }[]), me.prefix);
+    expect(back.map((w) => w.code).sort()).toEqual([me.code, ...others].sort());
+    expect(back.every((w) => w.mine === true)).toBe(true);
+    // Start again → the replace screen lists the real five; replacing one of the other phone's worlds works from here
+    await page.waitForTimeout(1_700);
+    await press('#wd-start');
+    await page.waitForSelector('#wd-replace-ok');
+    expect(await page.locator('.st-wrow.pick').count()).toBe(5);
+    await page.screenshot({ path: `docs/shots/liveops-world-cap-replace-${lang}-956x440.png` });
+    await press(`#wd-pick-${others[0]}`);
+    await press('#wd-replace-ok');
+    await page.waitForFunction(() => !!(window as any).__tf?.net?.room, null, { timeout: 150_000 });
+    const fresh = await page.evaluate(() => (window as any).__tf.net.room.code as string);
+    expect([me.code, ...others]).not.toContain(fresh);
+    expect(await joinAnswer(others[0]!), 'the replaced world is gone from the server (its daily copy may stay on disk: LEAD Q9)').toBe('no_room');
+    expect(await joinAnswer(others[1]!), 'the other worlds stay').toMatch(/^[A-Z0-9]{6}$/);
     await browser.close();
   });
 }
