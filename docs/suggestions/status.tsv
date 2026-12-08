@@ -152,3 +152,7 @@ date	id	status	by	target	note
 2026-12-08	S-5e32395	done		WORLD	WORLD W15 #520 + W16 #523: roads/quest/water/villages/finds protected, relax-only restore, saves capped; earthworks OFF until owner answers
 2026-12-08	S-f0a64b6	done		WORLD	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget
 2026-12-08	S-03cb5b1	done	COMBAT		another member's boss pile drawn dimmer with an owner tag (client/src/combat/pile-owner.ts)
+2026-12-08	S-010f6d8	done		WORLD	W23 #582: child map in v1 worlds (map-v1-kid.ts) + v1 routed tap-walk
+2026-12-08	S-9eecb66	open		LEAD	WORLD hands back: the mount bar (client/src/ui/panels/horse-aa-bar.ts) is HORSE-2 territory and stage 4 adds skills to it — one writer per file. Stable sheet already shows broken worn tack in red (stable-ui.ts st-dur)
+2026-12-08	S-507ba4a	claimed		WORLD	W27 elegant-bell: quest goal star on the child map (v1 + v2)
+2026-12-08	S-4ca26a7	claimed		WORLD	W27 elegant-bell: big walk-to-the-quest-goal button on the child map

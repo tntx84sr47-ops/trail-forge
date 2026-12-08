@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **2851** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2398** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 97
-- next (P0) 9 · open 2295 · claimed 1 · done 62 · rejected 6 · dup 1
+- possibly already done (a later commit matches; check before taking): 22
+- next (P0) 9 · open 2292 · claimed 3 · done 63 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,10 +18,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 04:25 | WORLD W23b: every oar of every boat in one InstancedMesh (draw-budget follow-up) (#600) |
-| COMBAT | 2026-12-08 04:17 | COMBAT S-a135b8e: Family dizzy wobble for a staggered creature (#602) |
+| COMBAT | 2026-12-08 04:34 | COMBAT S-03cb5b1: another member's boss pile is dimmer with an owner tag (#604) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 04:12 | LIVEOPS S-017ac69: hosted worlds come back to My worlds; fix delete timeout and orphan wor |
-| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
+| Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -46,10 +46,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-4ca26a7 | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | 'walk to the quest goal' big button on the child map |
+| S-507ba4a | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | quest goal star on the kid map |
 
 ## P1 by lane
 
-### LEAD (39)
+### LEAD (41)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
@@ -81,6 +83,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ef0dce0 | P1 | 7 | LEAD | open | 1 | 2026-12-07 | the generic no-covered-buttons scan should also open each tf-* sheet (it only scans #hud now) — that is how this bug hid |
 | S-1133f7e | P1 | 7 | LEAD | open | 2 | 2026-12-06 | a straw target at the village range for Family training / |
 | S-8dd8ab9 | P1 | 7 | LEAD | open | 1 | 2026-12-06 | pick up a stuck arrow to get it back (Hardcore ammo) |
+| S-9eecb66 | P1 | 7 | LEAD | open | 1 | 2026-12-06 | show broken tack in red on the horse bar |
 | S-d436a15 | P1 | 7 | LEAD | open | 1 | 2026-12-06 | 1) one shared [hidden]{display:none!important} rule for every .tf-site sheet in panels.css (Grok's file) so new sheets cannot repeat this |
 | S-d94ffb3 | P1 | 7 | LEAD | open | 1 | 2026-12-06 | armor/warmth on the card could also show the graded value only for worn-out pieces in red |
 | S-d9b0859 | P1 | 7 | LEAD | open | 1 | 2026-12-06 | run the full suite after every rebase in remerge (a merge-time rebase let two green PRs combine into red) |
@@ -91,12 +94,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
 | S-12097b3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
+| S-23ab817 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | stars a touch larger on the Low graphics tier |
 
-### WORLD (3)
+### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-9eecb66 | P1 | 7 | WORLD | open | 1 | 2026-12-06 | show broken tack in red on the horse bar |
-| S-010f6d8 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | same child map for v1 worlds (a simple v1 map panel) |
 | S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
 
 ### COMBAT (2)
@@ -181,11 +183,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 121 | 919 |
-| WORLD | 3 | 29 | 230 |
+| LEAD | 41 | 122 | 917 |
+| WORLD | 1 | 27 | 230 |
 | COMBAT | 2 | 25 | 190 |
 | ITEMS | 11 | 37 | 247 |
 | ART | 2 | 10 | 107 |
-| AUDIO | 0 | 4 | 31 |
+| AUDIO | 0 | 5 | 30 |
 | LIVEOPS | 0 | 1 | 41 |
 | Grok | 3 | 13 | 140 |
