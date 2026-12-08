@@ -115,3 +115,4 @@ date	id	status	by	target	note
 2026-12-08	S-a7e5db5	claimed	LIVEOPS		with S-9d2a22f (rooms with a physics error, a count)
 2026-12-08	S-4b24883	claimed	LIVEOPS		with S-9d2a22f (tiers + worldV)
 2026-12-08	S-94906cd	claimed	LIVEOPS		with S-9d2a22f (hello client field counted)
+2026-12-08	S-c765836	claimed		WORLD	W23 claude3 world-v2: draw-call budget owner (census, DRAW-BUDGET.md, gate, cuts in WORLD renderers)
