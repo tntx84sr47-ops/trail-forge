@@ -3003,7 +3003,10 @@ S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2583	npc-lab could also as
 S-35639d3	S-35639d3	2026-12-08	WORLD	coord/HANDOFF.md:2584	a shared e2e helper `fastForward(page, s)` for sim-time waits
 S-e7861d9	S-e7861d9	2026-12-08	WORLD	coord/HANDOFF.md:2584	run the WORLD sweep nightly on one worker and post the failures to coord
 S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2584	npc-lab could also assert the rig batch is 1 draw per villager
-S-b43970c	S-b43970c	2026-12-08	WORLD	coord/HANDOFF.md:2586	a small splash/sparkle fx where the pile lands so kids notice
-S-69068fc	S-69068fc	2026-12-08	WORLD	coord/HANDOFF.md:2586	a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child
-S-63b6b53	S-63b6b53	2026-12-08	WORLD	coord/HANDOFF.md:2586	mark fresh washed-up piles on the minimap for a minute
-S-79a2b38	S-79a2b38	2026-12-08	WORLD	coord/HANDOFF.md:2586	the ferry could pick up lake logs as freight (S-94ec81a)
+S-d8338ee	S-d8338ee	2026-12-08	COMBAT	coord/HANDOFF.md:2586	a dust puff off its back at the shrug
+S-326a497	S-326a497	2026-12-08	COMBAT	coord/HANDOFF.md:2586	small creatures shrug too when a shaft falls off them
+S-30f24c6	S-30f24c6	2026-12-08	LEAD	coord/HANDOFF.md:2587	1) LIVEOPS: a `listDaily(code)` helper so tests and support tools read the daily copy by name instead of scanning the folder
+S-b43970c	S-b43970c	2026-12-08	WORLD	coord/HANDOFF.md:2588	a small splash/sparkle fx where the pile lands so kids notice
+S-69068fc	S-69068fc	2026-12-08	WORLD	coord/HANDOFF.md:2588	a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child
+S-63b6b53	S-63b6b53	2026-12-08	WORLD	coord/HANDOFF.md:2588	mark fresh washed-up piles on the minimap for a minute
+S-79a2b38	S-79a2b38	2026-12-08	WORLD	coord/HANDOFF.md:2588	the ferry could pick up lake logs as freight (S-94ec81a)

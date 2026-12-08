@@ -64,3 +64,14 @@ export class DizzyClock {
     this.stats.active = this.t.size;
   }
 }
+
+/** S-6d679bd: how long a boss shrugs when it shakes the shafts off (s). */
+export const SHRUG_SEC = 0.7;
+
+/** S-6d679bd — a quick shoulder roll (a dog shaking off water): ~4 shakes, fading out over SHRUG_SEC; 0 after. */
+export function shrugPose(t: number): WobblePose {
+  if (t < 0 || t >= SHRUG_SEC) return { roll: 0, lean: 0, yawOff: 0, dy: 0 };
+  const k = 1 - t / SHRUG_SEC;
+  const a = t * Math.PI * 2 * 5.5;
+  return { roll: Math.sin(a) * 0.16 * k, lean: 0, yawOff: Math.sin(a + 1) * 0.06 * k, dy: 0 };
+}

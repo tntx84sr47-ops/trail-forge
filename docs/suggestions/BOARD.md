@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3008** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2536** distinct after merging repeats (`map.tsv`)
+- **3011** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2539** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 25
-- next (P0) 4 · open 2381 · claimed 8 · done 108 · rejected 9 · dup 2
+- next (P0) 2 · open 2383 · claimed 9 · done 110 · rejected 9 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,9 +16,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
+| LEAD | 2026-12-08 12:16 | LEAD: lead-worlds-cap e2e skips the kept daily copy (Q9); claim S-e8a914e + S-7480564 |
 | WORLD | 2026-12-08 12:05 | WORLD W43 claim: S-7a51143 river delivers wood (#686) |
-| COMBAT | 2026-12-08 11:15 | COMBAT S-5ca9817: thin calm ring on the boss top-line card (#680) |
+| COMBAT | 2026-12-08 12:13 | COMBAT S-6d679bd: the boss shrugs when it shakes its shafts off (#687) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 10:30 | LIVEOPS: d1-live + m5-online e2e walk with a real finger (online 'move' commands are overw |
 | Grok/Cursor | none in last 400 |  |
@@ -36,15 +36,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ## P0 — take now (LEAD picks + claimed), in this order
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-e8a914e | P0 | 14 | ITEMS | next | 1 | 2026-12-07 | per-person money: child piggy bank + parent wallet, each spends own, transfers both ways |
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
-| S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-e8a914e | P0 | 14 | LEAD | claimed (LEAD) | 1 | 2026-12-07 | per-person money: child piggy bank + parent wallet, each spends own, transfers both ways |
+| S-7480564 | P0 | 9 | ITEMS | claimed (LEAD) | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-59456e1 | P0 | 7 | ITEMS | claimed | 1 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
 | S-700cfb2 | P0 | 7 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | same tag on the hotbar slot of a broken tool in play mode |
 | S-f07b50e | P0 | 7 | ITEMS | claimed | 1 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
-| S-6d679bd | P0 | 4 | COMBAT | claimed | 1 | 2026-12-08 | the boss rolls its shoulders (motion.ts) at the shake |
 | S-37225f5 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | the sling arc preview brightens when fully drawn |
 | S-3f80030 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | a short 'your aim improved' toast at each rank |
 | S-5260b51 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | big mobs (boar, Murk Guardian) could use the same footfall hook at half volume |
@@ -59,7 +58,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-31860ac | P1 | 9 | LEAD | open | 2 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-e17e9e9 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | per-child hint progress when profiles exist |
-| S-16fd1d5 | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD-2: fix the two HORSE-2 red files |
 | S-5951608 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-629cf59 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
@@ -94,6 +92,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-12097b3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 | S-23ab817 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | stars a touch larger on the Low graphics tier |
+| S-24ee2fc | P1 | 6 | LEAD | open | 1 | 2026-12-08 | the hint names the nearest own campfire distance |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -183,7 +182,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 40 | 133 | 966 |
+| LEAD | 40 | 133 | 968 |
 | WORLD | 3 | 27 | 238 |
 | COMBAT | 2 | 14 | 204 |
 | ITEMS | 10 | 38 | 256 |

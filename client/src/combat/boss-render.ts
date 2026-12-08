@@ -32,7 +32,7 @@ import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { TurnTip } from './turn-tip';
-import { DizzyClock, bossDizzyStats, dizzyPose } from './dizzy-pose';
+import { DizzyClock, bossDizzyStats, dizzyPose, shrugPose, SHRUG_SEC } from './dizzy-pose';
 import { DizzyStars } from './dizzy-stars';
 import { DuskTip } from './dusk-tip';
 import { DodgePraise } from './dodge-praise';
@@ -48,6 +48,7 @@ import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
+import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
 import { t as i18nT } from '../i18n'; // S-be00b74
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
@@ -101,6 +102,7 @@ export class BossRender {
   private dizzyStars: DizzyStars | null = null;
   private readonly dizzyCalls = new DizzyCalls(); // S-42f44e9
   private readonly dizzyHits = new DizzyHits(); // S-13a1ddc
+  private readonly shrugs = new Map<string, number>(); // S-6d679bd
   private readonly boldZones = new BoldZonesTip(); // S-be00b74
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
@@ -218,6 +220,8 @@ export class BossRender {
     const alive = this.alive; // audit B: one Set reused every frame
     alive.clear();
     this.dizzyCalls.tick(dt); // S-42f44e9
+    for (const uid of shakeQueue.splice(0)) { this.shrugs.set(uid, 0); shotStats.shrugs++; } // S-6d679bd
+    for (const [uid, t] of this.shrugs) if (t + dt >= SHRUG_SEC) this.shrugs.delete(uid); else this.shrugs.set(uid, t + dt);
     for (const b of bosses) {
       alive.add(b.uid);
       let v = this.views.get(b.uid);
@@ -273,6 +277,8 @@ export class BossRender {
         this.banner.arc(calmShare(b)); // S-5ca9817
       }
       const pose = this.motion.step(b.uid, 'boss', dz >= 0 ? 'idle' : bodyMode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
+      const sh = this.shrugs.get(b.uid); // S-6d679bd: shaking the shafts off
+      if (sh !== undefined) { const w = shrugPose(sh); pose.roll += w.roll; pose.yawOff += w.yawOff; }
       if (dz >= 0) {
         const w = dizzyPose(dz, size);
         pose.roll += w.roll * 0.7; // a big body sways less
