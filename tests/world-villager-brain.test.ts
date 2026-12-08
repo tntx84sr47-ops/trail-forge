@@ -34,8 +34,11 @@ function digest(seed: number, V: 1 | 2): string {
 }
 
 const GOLDEN: Record<string, string> = {
-  'v1 s42': '9ef208871ec5f21b27dd8a1c', // W-C2c Rest
-  'v2 s7': 'f209ccad81e67bb0ff87dae0', // W-C2c Rest
+  // LEAD starting capital (2026-12-08): village treasuries open at max(60, 10 × residents) instead of 8-21 coins. v2 s7: the
+  // villagers' moves are bit-identical (only the treasury in the stock JSON differs); v1 s42: a funded village now acts on its
+  // money (was 9ef208871ec5f21b27dd8a1c / f209ccad81e67bb0ff87dae0 at W-C2c Rest).
+  'v1 s42': '1a16e8d8c4abe4cf3a206eb5',
+  'v2 s7': '33661a4c7ad8b3c1e3e7552f',
 };
 
 describe('W-C2b villager decisions on a behaviour tree', () => {

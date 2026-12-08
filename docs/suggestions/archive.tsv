@@ -3340,3 +3340,14 @@ S-435ce5f	S-435ce5f	2026-12-08	WORLD	coord/HANDOFF.md:2614	the same badges on th
 S-aedfecc	S-aedfecc	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbrep a «🔧 Починить» chip on the broken slot that opens the repair window at the nearest workbench
 S-020bc54	S-020bc54	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbtoast the existing toast.horse_gear_broken could pulse the 🐎 mount-bar button red until the Stable is opened
 S-cceab73	S-cceab73	2026-12-08	WORLD	coord/HANDOFF.md:2616	S-hbpick mark broken pieces in the Stable's «put on» list too
+S-4ea0a71	S-4ea0a71	2026-12-08	LEAD	docs/suggestions/owner-ideas.md:13	starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts)
+S-8dbca3c	S-8dbca3c	2026-12-08	LEAD	docs/suggestions/owner-ideas.md:13	quests and dialogue: text only as subtitles at the bottom (a transcript); the story itself is told by cutscenes and, more often, by NPCs and the hero acting in the world — no dialogue windows
+S-e3eaa0f	S-e3eaa0f	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	m-multiplayer can drop its scrollIntoViewIfNeeded workaround now (COMBAT spec)
+S-358b7b3	S-358b7b3	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	the log could auto-scroll to the newest line on open
+S-6526541	S-6526541	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	a 'more' fade on the right edge of the phrase row so kids see it scrolls
+S-6076617	S-6076617	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	the room chat (S1 chat) could reuse the same phrase row
+S-ebc7f14	S-ebc7f14	2026-12-08	LEAD	coord/HANDOFF.md:2619	a world-economy health line in the QA panel (treasuries, CPI, coins per player) so balance is visible on a live server
+S-3431b68	S-3431b68	2026-12-08	LEAD	coord/HANDOFF.md:2619	re-run the sweep when traders / counters change (the capital rides on them)
+S-16fb601	S-16fb601	2026-12-08	LEAD	coord/HANDOFF.md:2619	a parent setting for the child's starting purse
+S-d992676	S-d992676	2026-12-08	LEAD	coord/HANDOFF.md:2619	villages earn steadily from their own trade so treasuries refill
+S-f0f9bea	S-f0f9bea	2026-12-08	LEAD	coord/HANDOFF.md:2619	OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which become in-world actions, cutscenes, subtitles

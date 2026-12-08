@@ -198,6 +198,7 @@ import { pushOutOfSolids } from './world/player-solids.ts'; // ==== LEAD ====
 import { stepCroc } from './croc-flee.ts'; // ==== LEAD ====
 import { coinGift } from './coin-gift.ts'; // ==== LEAD ==== S-e8a914e
 import { familyGoalCommand } from './family-goal.ts'; // ==== LEAD ==== S-7480564
+import { grantStartCapital, regrantVillages } from './start-capital.ts'; // ==== LEAD ==== starting capital
 import { walkPathTick } from './world/walk-v2.ts';
 import { animalResting } from './world/animal-lod.ts'; // ==== WORLD ==== W30
 import { faceClearView } from './world/spawn-view.ts'; // ==== WORLD ==== W32
@@ -726,6 +727,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     const living = spawnLivingWorld();
     state.npcs = living.npcs;
     state.villages = living.villages;
+    grantStartCapital(state); // ==== LEAD ==== starting capital: members + village treasuries (one-time)
     addWorld2Content(living.villages);
     // Materialize native builds from village buildings (heights filled)
     state.builds = living.villages.flatMap((v) =>
@@ -3198,6 +3200,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             const living = spawnLivingWorld();
             state.npcs = living.npcs;
             state.villages = living.villages;
+            regrantVillages(state); // ==== LEAD ==== starting capital for the new world's villages
             state.caravans = [];
             state.raids = [];
             state.simTime = 0;
@@ -4088,6 +4091,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.players[id] = { id, profile: o.profile, char: o.char, online: true, host: false };
       state.slices[id] = freshSlice(o.char, n);
       state.slices[id]!.player.position.y = heightAt(state.slices[id]!.player.position.x, state.slices[id]!.player.position.z) + 1;
+      grantStartCapital(state); // ==== LEAD ==== starting capital: the new member's own purse
       faceClearView(state, state.slices[id]!.player, worldV); // ==== WORLD ==== W32 S-883adec: a v2 guest's camera does not start behind a camp tree
       return true;
     },
@@ -4157,6 +4161,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       migrateBuilds(state);
       normalizeAllExperience(state); // ==== ITEMS ==== PROGRESSION-2 legacy fractional progress (room restore)
       sliceWorn(state); // ==== ITEMS ==== I2 old rooms: every member gets own worn-gear fields
+      grantStartCapital(state); // ==== LEAD ==== starting capital once for rooms made before it existed
       state.labor.lastWallMs = Date.now();
       for (const sl of Object.values(state.slices)) sl.labor.lastWallMs = Date.now();
       weatherT = parsed.weatherT;
