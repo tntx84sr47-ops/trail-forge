@@ -653,3 +653,18 @@ A shelf row is one of three kinds: a **plain stack**, a **graded stack** (crops 
 
 Tests: `tests/lead-village-needs.test.ts` (5: pools exclude own workshops and trade goods, deterministic periods, delivery pays from the treasury with coins conserved, period reset, stall walk-ins fill the wish), the I2 fuzzer sends `needDeliver`, e2e `tests/e2e/lead-village-needs.spec.ts` (EN + RU, real tap, 956×440).
 
+## Starting capital (LEAD, owner 2026-12-08)
+
+`shared/start-capital.ts`. Owner: the capital matters less than **getting the server economy to a balanced state fast**. Before, every member started with 40 coins and a village treasury held 8–21 coins: a village could not pay for one wish (G-4) or a few counter sales, so the first hours were stuck. Now **every family member** opens with at least 150 coins of their own (money is per person, owner Q6) and **every village** with at least `max(60, 10 × residents)` (today 60–100; about 330 across four villages, ×6 the old 57).
+
+**How the size was chosen (soak sweep, seed 7, coins/h of the novice / treasury at the end):** the starting treasury is a one-time transient, so it was sized to start the villages near the level an active world reaches by itself in about a day (mature scenario, 24 h: 430–500 total), but small enough that crafting still pays more than selling raw goods from the first hours (the ITEMS I7b rule, 6 h):
+
+| village capital | mixed 3 h | mixed 6 h | crafter 6 h | mixed 24 h | mature 24 h treasury |
+|---|---|---|---|---|---|
+| none (old) | 283 | 279 | 326 | 277 | 430 |
+| **10 / resident, min 60 (chosen)** | 335 | 310 | 326 | 287 | 496 |
+| 15 / resident, min 100 | 349 | 323 | 326 | 292 | 546 |
+| 20 / resident, min 150 | 371 | 354 ✗ | 326 | 298 | 711 |
+| 50 / resident, min 300 | 497 | 441 ✗ | 326 | 328 | 1321 |
+
+One-time and idempotent, a top-up that never takes anything: new worlds at creation (and `newGame` for its fresh villages), a member who joins later when they join, an existing world once on its next load (solo save: `market.capital` in the blob; room: the roster flag `cap`, which survives the seed-host rename, so a restored room stays byte-identical). A member or village already above the sum keeps every coin; nobody is granted twice. Tunable in one place (`CAPITAL`). Villagers' digest (WORLD W-C2b) re-recorded: a funded village acts on its money. Tests: `tests/lead-start-capital.test.ts` (4); `items-i7b` (6 h) unchanged and green.
