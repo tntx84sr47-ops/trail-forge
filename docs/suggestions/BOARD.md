@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **3613** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2739** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 2
-- next (P0) 1 · open 2524 · claimed 3 · done 172 · rejected 13 · dup 2
+- possibly already done (a later commit matches; check before taking): 27
+- next (P0) 1 · open 2523 · claimed 4 · done 172 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,13 +16,13 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 17:14 | LEAD G-5/G-5b/G-9a docs: ECONOMY tiers + shopkeeper sections, Guild stage table, OSS note, |
+| LEAD | 2026-12-08 17:14 | LEAD: HANDOFF lines for G-5, G-5b, G-9a; TASKS T-40; S-7be257d done; board regenerated |
 | WORLD | 2026-12-08 17:08 | WORLD W56: one deep swim pool in a v2 river, far from every road (S-5fcf810) (#774) |
 | COMBAT | 2026-12-08 17:12 | COMBAT S-ed05fea: a legend for the white line in the first fight (#776) |
-| ITEMS | none in last 400 |  |
+| ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | none in last 400 |  |
+| ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -40,6 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-422c7db | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbcount show «2» on the 🐎 button when two pieces are broken |
 | S-b68972b | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too |
+| S-e21ffd9 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a 🏊 mark on the map for the pool |
 
 ## P1 by lane
 
@@ -176,7 +177,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 39 | 158 | 1038 |
-| WORLD | 1 | 14 | 256 |
+| WORLD | 1 | 14 | 255 |
 | COMBAT | 3 | 14 | 211 |
 | ITEMS | 13 | 31 | 283 |
 | ART | 2 | 9 | 115 |
