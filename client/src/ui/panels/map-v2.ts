@@ -21,9 +21,9 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
-import { mapTapToWorld, mapWalkAllowed, viewTapToWorld, type MapView } from '@shared/world/map-walk.ts';
+import { mapTapToWorld, mapWalkAllowed, placeLabel, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { walkRoute } from '@shared/world/walk-v2.ts';
-import { drawKidV1Base, kidV1View } from './map-v1-kid';
+import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -630,6 +630,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   // W23: v1 child map — shaded ground, the lake, villages, camp, you, and the walk (route + flag)
   let v1Key = '';
   let v1View: MapView | null = null;
+  let v1Boxes: MapBox[] = []; // W34: camp / village labels on the v1 base
   function drawV1(g: Game): void {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
@@ -646,6 +647,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (key !== v1Key) {
       base.width = base.height = Math.round(side * dpr);
       drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'));
+      v1Boxes = kidV1LabelBoxes(g, vw, side, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp')); // W34
       v1Key = key;
       baseKey = ''; // the v2 base must redraw if the world switches
     }
@@ -664,7 +666,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     syncGoBtn(st, goal);
     drawWalk(ctx, st, X, Z);
     drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
-    drawMe(ctx, st, X, Z, side);
+    drawMe(ctx, st, X, Z, side, v1Boxes);
   }
   /** WQ4 A7: the "Show on map" pin (pulsing red ring + label); v2 and, since S-fef2336, the v1 map too. */
   function drawPin(ctx: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {
@@ -745,7 +747,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.closePath();
     ctx.fill();
   }
-  function drawMe(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
+  function drawMe(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number, avoid: readonly MapBox[] = []): void {
     const me = st.player;
     const px = X(me.position.x);
     const pz = Z(me.position.z);
@@ -768,7 +770,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `700 ${Math.round(side / 46)}px system-ui`;
-    ctx.fillText(L('Вы', 'You'), px, pz + 16);
+    const you = L('Вы', 'You');
+    const at = placeLabel(px, pz, ctx.measureText(you).width + 4, Math.round(side / 46) + 4, avoid); // W34: off the camp / village names
+    canvas.dataset.you = `${Math.round(at.x - px)},${Math.round(at.y - pz)}`;
+    ctx.fillText(you, at.x, at.y);
   }
 
   let pin: MapShowDetail | null = null;
