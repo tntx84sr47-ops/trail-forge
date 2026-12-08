@@ -183,9 +183,9 @@ S-581f045	-	6	work	COMBAT	done	COMBAT	1	2026-12-08	2026-12-08	COMBAT	the same di
 S-593d984	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	the tag could be a button to the repair panel (tap = go repair)		player phone recent		coord/HANDOFF.md:2526
 S-5cf1fb6	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges		player owner recent		coord/HANDOFF.md:2437
 S-60084df	-	6	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules)		player owner recent	G-3 player stall v1 (shared/shops.ts, shop-ui.ts); graded goods = G-3b	coord/HANDOFF.md:2437
-S-6df79c1	P0	6	work	COMBAT	claimed		1	2026-12-08	2026-12-08	COMBAT	the same dot arc for the sling in Family		player family recent	claude5 batch 5	coord/HANDOFF.md:2544
+S-6df79c1	-	6	work	COMBAT	done	COMBAT	1	2026-12-08	2026-12-08	COMBAT	the same dot arc for the sling in Family		player family recent	sling (no ring) gets the calm arc around the centre dot while aiming at a calming creature; unit + e2e s-6df7-sling-dot-arc	coord/HANDOFF.md:2544
 S-7c0911d	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once		player ux recent		coord/HANDOFF.md:2517
-S-7de21a1	P0	6	work	WORLD	claimed		1	2026-12-08	2026-12-08	WORLD	a 'walk there' button for the child next to «Show on the map» (W27 Go)	9c416e2 WORLD W27: quest goal on the child map + big Go-to-the-goal button (#611)	player family recent	WORLD claude3 world-v2: child Walk-there button for the map pin	coord/HANDOFF.md:2532
+S-7de21a1	P0	6	work	WORLD	claimed		1	2026-12-08	2026-12-08	WORLD	a 'walk there' button for the child next to «Show on the map» (W27 Go)	9600a4a coord: WORLD claims S-7de21a1 (child Walk-there for the map pin); S-da47df0 done	player family recent	WORLD claude3 world-v2: child Walk-there button for the map pin	coord/HANDOFF.md:2532
 S-7e1a99e	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the tag in the owner's colour from the roster		player owner recent		coord/HANDOFF.md:2511
 S-7e87e08	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day		player family recent		coord/HANDOFF.md:2450
 S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry the child along the same route when mounted		player family recent	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts	coord/HANDOFF.md:2487
@@ -431,7 +431,6 @@ S-fd03b20	P2	6	work	COMBAT	open		4	2026-12-03	2026-12-03	ChatGPT	distinguish Soo
 S-038d98b	P2	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	same kept-levels idea for decorative region props if they rebuild on bands		player x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-0ac23e8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	roadside 7 calls on v2 High camp → one merged layer like signposts		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-1e31130	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	WORLD,COMBAT	COMBAT: Hardcore raid damage could use spillToGround too		player x2 recent		coord/HANDOFF.md:2467 coord/HANDOFF.md:2466
-S-1f24c6b	P2	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	the v2 map could use placeLabel for 'You' near POI names		player x2 recent		coord/HANDOFF.md:2549 coord/HANDOFF.md:2553
 S-239c630	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
 S-2902dfa	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	cap the rematch bar step for parties of 4 (they are already fast; tier only adds length)		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-34ebe97	P2	5	work	ART	open		2	2026-12-08	2026-12-08	LEAD	ChatGPT: check Adam's new head silhouette on a real 3x screen next to the hero (if a facet shows, raise only the head to 48x36)		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
@@ -440,7 +439,6 @@ S-3cf9c0d	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	pick up a fallen 
 S-426df53	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	resources.ts / starter-shelter.ts back to unowned (LEAD OWNERSHIP)		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-4e5f6a8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	remote players' rigs: shared geometry cache so two phones do not build duplicates		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-57a22c2	P2	5	work	AUDIO	open		2	2026-12-08	2026-12-08	COMBAT	a soft tick when the arc completes (existing sound)		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
-S-5bda653	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	the quest 'Goal' tag could use it too (it overlaps Lakeside at times)		player x2 recent		coord/HANDOFF.md:2549 coord/HANDOFF.md:2553
 S-5ca9817	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	a thin arc on the boss name card		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
 S-5e62d18	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	same amber for an animal being captured (ITEMS/animals lane)		player x2 recent		coord/HANDOFF.md:2454 coord/HANDOFF.md:2459
 S-6edc2e0	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x2 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2518
@@ -449,8 +447,8 @@ S-73dcffc	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	show the re
 S-8022f97	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	surface-aware thud (step-wood on planks)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
 S-81b0f7a	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	villagers in rig-batch: census per type and trim the same way		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
 S-84accb6	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same arc for the lasso capture		player x2 recent	lasso calm arc around the centre dot for the creature a throw would catch (same reach as the throw); unit + e2e s-84ac-lasso-arc	coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
-S-8c56482	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	same dry check for v2 quest sites near rivers		player x2 recent		coord/HANDOFF.md:2482 coord/HANDOFF.md:2481
-S-943734e	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the ring could follow the grown-up's facing instead of the boss line when the boss is out of sight		player x2 recent		coord/HANDOFF.md:2472 coord/HANDOFF.md:2471
+S-8c56482	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	same dry check for v2 quest sites near rivers		player x2 recent		coord/HANDOFF.md:2482 coord/HANDOFF.md:2481
+S-943734e	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the ring could follow the grown-up's facing instead of the boss line when the boss is out of sight		player x2 recent		coord/HANDOFF.md:2472 coord/HANDOFF.md:2471
 S-9cb3069	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	qa:pull could print the grown-up gate used (pin/hold) for audit		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a96cccb	P3	5	work	AUDIO	open		2	2026-12-08	2026-12-08	LIVEOPS	QA window: a 'sound' category could attach the last 5 SFX names (GROK)		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a98c54e	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x2 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530
@@ -607,7 +605,9 @@ S-15e1cc8	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	show the bond level
 S-15f7bb1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show last-played date and a mini preview on each world row		player recent		coord/HANDOFF.md:2431
 S-1875837	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	the dynamic resolution / auto-quality probes get rawMs too — with the clamp their first sample is 0 ms, worth a LEAD look		player recent		coord/HANDOFF.md:2460
 S-1c4a3c0	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LIVEOPS	WORLD godot client: send hello client:'godot' so /health counts it		player recent		coord/HANDOFF.md:2485
+S-1c8c657	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring		player recent		coord/HANDOFF.md:2553
 S-1ec81ee	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a 3D stall sign (name + a goods icon) so players see which crate is a stall from far (ART/WORLD)		player recent		coord/HANDOFF.md:2450
+S-1f24c6b	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the v2 map could use placeLabel for 'You' near POI names		player recent		coord/HANDOFF.md:2554
 S-23d2119	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	swipe-down on the header to close		player recent		coord/HANDOFF.md:2434
 S-25e0e29	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	send the first WORSE line of a family room to the QA inbox as an automatic report (owner consent: server-side, no player data beyond ids)		process family owner recent		coord/HANDOFF.md:2456
 S-29a258a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	rerun K17 when WORLD ships an interior layer (it follows the space provider)		player recent		coord/HANDOFF.md:2446
@@ -638,6 +638,7 @@ S-557d4a8	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	the Node room 
 S-55bef75	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	sell sidegrade pieces with their variant label (swift / sturdy)		player recent		coord/HANDOFF.md:2499
 S-5666579	P3	4	work	Grok	open		1	2026-12-08	2026-12-08	LEAD	Grok: whistle range by bond (HORSE_CALL_MAX × 1 + 0.1 per level) and a brush / pat action that gives bond points (RDR2 care) — needs hooks in horse-aa		player recent		coord/HANDOFF.md:2473
 S-5b032aa	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a member who leaves in the first 5 s could also lower it (LEAD said never down — kept)		player recent		coord/HANDOFF.md:2445
+S-5bda653	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the quest 'Goal' tag could use it too (it overlaps Lakeside at times)		player recent		coord/HANDOFF.md:2554
 S-5c07cf5	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	suggest a price from what other stalls ask (G-4)		player recent		coord/HANDOFF.md:2499
 S-5dafb76	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	cull tree-colliders the same way if they ever render		player recent		coord/HANDOFF.md:2527
 S-5fd2ec7	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: decimate Adam's rig to ≤20k triangles keeping the face (he is 47k, the biggest single actor; ×2 with his shadow)		player recent		coord/HANDOFF.md:2458
@@ -2115,6 +2116,7 @@ S-b25d16f	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	add a CI check that
 S-c4e41cc	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT sends the dramaturgy as a diff to docs/story/ and RU/EN text fixes as a patch to data/story/*.json		process		coord/HANDOFF.md:19
 S-d15eb95	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	run both tsc/Vitest and labs, leave opt-in until QA		process		coord/HANDOFF.md:67
 S-d1a0820	P3	-1	work	ITEMS	open		1	?	?	?	Shader compile smoke test across quality tiers		process		coord/visual-01-production.md:23
+S-7998b2d	P3	-2	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	bow in Family gets the same		player family terse recent		coord/HANDOFF.md:2553
 S-1512b33	P3	-2	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	next K12 phone perf in fights		player phone terse recent		coord/HANDOFF.md:2371
 S-32ec26d	P3	-2	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	kid mode: stars only, no percentages		player family terse recent		coord/HANDOFF.md:2335
 S-5097991	P3	-2	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	region ambience to the audio owner		player owner terse recent		coord/HANDOFF.md:2394
