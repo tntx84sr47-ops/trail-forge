@@ -2467,3 +2467,14 @@ S-1a0e4c3	S-1a0e4c3	2026-12-08	LEAD	coord/HANDOFF.md:2437	mentor mode: parent an
 S-5cf1fb6	S-5cf1fb6	2026-12-08	LEAD	coord/HANDOFF.md:2437	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges
 S-7be257d	S-7be257d	2026-12-08	LEAD	coord/HANDOFF.md:2437	a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand
 S-07d6062	S-07d6062	2026-12-08	LEAD	coord/HANDOFF.md:2437	no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world
+S-d886d36	S-d886d36	2026-12-07	LEAD	coord/HANDOFF.md:2438	turn / accel / courage / stamina hooks (stage 4: steering, spook, dash) — Grok/WORLD lines
+S-7aff224	S-7aff224	2026-12-07	LEAD	coord/HANDOFF.md:2438	riding saddle into the saddle slot (ITEMS repair.ts)
+S-a3a00ac	S-a3a00ac	2026-12-07	LEAD	coord/HANDOFF.md:2438	ChatGPT: gear visible on the horse model
+S-7f035c6	S-7f035c6	2026-12-07	LEAD	coord/HANDOFF.md:2438	bond XP + skills (stage 4)
+S-f7cdc21	S-f7cdc21	2026-12-08	LEAD	coord/HANDOFF.md:2441	G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales
+S-65534f9	S-65534f9	2026-12-08	LEAD	coord/HANDOFF.md:2441	the shop upgrade level needs a profession rank (e.g. shop L2 = rank
+S-f1cafdd	S-f1cafdd	2026-12-08	LEAD	coord/HANDOFF.md:2441	- one table in data/, shown on the upgrade button
+S-78bf3cd	S-78bf3cd	2026-12-08	LEAD	coord/HANDOFF.md:2441	show the headline title on the shop sign and next to the name in rooms
+S-7991e47	S-7991e47	2026-12-08	LEAD	coord/HANDOFF.md:2441	toast "You are now a Journeyman Smith" on rank-up (today the toast says only the rank)
+S-3eda003	S-3eda003	2026-12-08	LEAD	coord/HANDOFF.md:2441	add the non-violent professions that the callings imply (baker, herbalist, courier, trader) as new I8 professions, each with its own chain
+S-f858bab	S-f858bab	2026-12-08	LEAD	coord/HANDOFF.md:2441	a family board listing everyone's title so the child sees the parent's ladder and vice versa
