@@ -2822,3 +2822,9 @@ S-e469185	S-e469185	2026-12-04	ChatGPT	coord/inbox-claude.md:138	Lead acknowledg
 S-2dc4f9a	S-2dc4f9a	2026-12-04	ChatGPT	coord/inbox-claude.md:138	actual iPhone audio/graphics remains missing
 S-7e39a1e	S-7e39a1e	2026-12-06	COMBAT	coord/inbox-claude.md:521	craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers
 S-062ca37	S-062ca37	2026-12-06	COMBAT	coord/inbox-claude.md:521	blunt arrows without flint
+S-cb097c8	S-cb097c8	2026-12-08	WORLD	coord/HANDOFF.md:2503	map green
+S-f1dc345	S-f1dc345	2026-12-08	WORLD	coord/HANDOFF.md:2503	same guard for v2 worlds once their villages fast-forward
+S-f4c33af	S-f4c33af	2026-12-08	WORLD	coord/HANDOFF.md:2503	guard caravans keep trading over 20 days
+S-31860ac	S-31860ac	2026-12-08	COMBAT	coord/HANDOFF.md:2504	chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner)
+S-59cfb4d	S-59cfb4d	2026-12-08	COMBAT	coord/HANDOFF.md:2504	e2e README: run build:server before room specs
+S-35bb2f7	S-35bb2f7	2026-12-08	COMBAT	coord/HANDOFF.md:2504	a hit-check helper in tap() that fails loudly when the tap lands on another element
