@@ -487,6 +487,7 @@ export class TfClient {
         guest: id.guest === true ? true : undefined,
         tier: deviceTier(), // ==== COMBAT ==== C-A2 device tier (touch-only phone = lite: never PvP)
         token: this.o.storage.getItem('tf_token') || undefined,
+        ...(this.pending ? { resume: false } : {}), // ==== LIVEOPS ==== S-225f37e: creating/joining — the server must not drop us back into the last room first
       });
     };
     s.onmessage = (ev) => this.onMessage(String(ev.data));
