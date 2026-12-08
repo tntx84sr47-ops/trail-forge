@@ -208,3 +208,5 @@ date	id	status	by	target	note
 2026-12-08	S-be00b74	claimed		COMBAT	claude5 batch 5
 2026-12-08	S-4c02f7f	claimed		COMBAT	claude5 batch 5
 2026-12-08	S-7384c65	done		Grok	WORLD claude3: floating-part puff + toast in Family/Classic (Hardcore unchanged)
+2026-12-08	S-7de21a1	claimed		WORLD	WORLD claude3 world-v2: child Walk-there button for the map pin
+2026-12-08	S-da47df0	done		ITEMS	done by ITEMS I-D2: every chain-hint village is a ➜ button that starts the compass guide (items-workshops.ts data-ws=guide)
