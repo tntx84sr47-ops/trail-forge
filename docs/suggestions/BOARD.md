@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3338** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2603** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2427 · claimed 7 · done 132 · rejected 10 · dup 2
+- **3341** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2606** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 99
+- next (P0) 1 · open 2430 · claimed 6 · done 133 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,11 +17,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 13:29 | LEAD S-629cf59: the first-minutes scene card is a low strip on landscape phones (hero stay |
-| WORLD | 2026-12-08 13:44 | WORLD W47: Adam and Jacqueline on the world map (S-3c89c35) (#711) |
+| WORLD | 2026-12-08 13:44 | WORLD W48 claim: S-a98038a big ferry wait on the child map (#712) |
 | COMBAT | 2026-12-08 13:43 | COMBAT S-6b0a502: one list of one-time hint keys (#709) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 13:35 | LIVEOPS: claim S-31860ac (chat phrases above the log) (#710) |
-| Grok/Cursor | none in last 400 |  |
+| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -39,7 +39,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-31860ac | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 3 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
-| S-5488549 | P0 | 8 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-a98038a | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | show the ferry wait on the map pier labels in big text for kids (W38 has it small) |
 | S-f72b4e2 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same for the blowpipe reload ready |
 | S-210427c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the line could name the tool in hand only (sling or bow) |
@@ -47,7 +46,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (35)
+### LEAD (34)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
@@ -84,12 +83,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9f3e97b | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: lines read aloud, no text |
 | S-a891a3c | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on |
 | S-ad1d763 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready) |
-| S-b08af00 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic |
 
-### WORLD (2)
+### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-969211c | P1 | 10 | WORLD | open | 2 | 2026-12-08 | S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store _(maybe done: 2a44604)_ |
+| S-969211c | P1 | 10 | WORLD | open | 2 | 2026-12-08 | S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store _(maybe done: 2a446049)_ |
+| S-020bc54 | P1 | 7 | WORLD | open | 1 | 2026-12-08 | S-hbtoast the existing toast.horse_gear_broken could pulse the 🐎 mount-bar button red until the Stable is opened |
 | S-55978ea | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
 
 ### COMBAT (2)
@@ -183,10 +182,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 150 | 980 |
-| WORLD | 2 | 19 | 249 |
+| LEAD | 34 | 151 | 981 |
+| WORLD | 3 | 18 | 250 |
 | COMBAT | 2 | 12 | 208 |
-| ITEMS | 16 | 31 | 266 |
+| ITEMS | 16 | 31 | 267 |
 | ART | 1 | 11 | 110 |
 | AUDIO | 0 | 3 | 35 |
 | LIVEOPS | 1 | 1 | 45 |

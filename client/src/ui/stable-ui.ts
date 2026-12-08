@@ -10,6 +10,7 @@ import { tamedHorse } from '../../../shared/horse-aa.ts';
 import { bondInfo, ALL_SKILLS, WORKING_SKILLS } from '../../../shared/horse-bond.ts';
 import { GRADE_COLORS, ensureItemsCss } from './panels/items-art.ts';
 import type { Game } from '../../../shared/types.ts';
+import { HORSE_BROKEN_CSS_ID, horseBrokenCss, markBrokenHorseSlots } from './horse-broken.ts'; // ==== WORLD ==== S-5488549
 
 const L = (ru: string, en: string) => (getLocale() === 'ru' ? ru : en);
 const SLOT_NAME: Record<GearSlot, [string, string, string]> = {
@@ -76,6 +77,7 @@ body:has(#tf-horse-stable:not([hidden])) :is(#tf-horse-aa, #tf-horse-bag) { disp
 
 export function mountStable(getGame: () => Game | null) {
   ensureItemsCss('tf-horse-stable-css', CSS);
+  ensureItemsCss(HORSE_BROKEN_CSS_ID, horseBrokenCss()); // ==== WORLD ==== S-5488549 broken gear: red frame + «Сломано»
   const root = document.createElement('div');
   root.id = "tf-horse-stable";
   root.setAttribute('role', 'dialog');
@@ -163,6 +165,7 @@ export function mountStable(getGame: () => Game | null) {
         <div class="st-col">${right.map(slotHtml).join('')}</div></div>
       <div class="st-stats">${stats}</div>
     </div>`;
+    markBrokenHorseSlots(root, s.worn, t('items.broken')); // ==== WORLD ==== S-5488549
   }
 
   return { setOpen, toggle: () => setOpen(!open), get open() { return open; }, update: () => { if (open) render(); } };
