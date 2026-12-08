@@ -191,6 +191,7 @@ export class BossRender {
 
   handle(ev: GameEvent, state: GameState): void {
     if (ev.type === 'boss') feelEvent(ev, state); // B1 C4: hit reaction + light shake
+    if (((ev.type === 'mob' || ev.type === 'boss') && ev.name === 'tire') || (ev.type === 'fx' && ev.name === 'hurt')) { if ((ev as { pid?: string }).pid === state.activeId) this.legend.hit(); } // S-c6c3fc7
     if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, gentle(state)); // B1 K4
     if (ev.type === 'fx' && ev.name.startsWith('capture:')) showCaptureHint(ev.name, ev.x, ev.y, ev.z, this.banner); // B1 K6
     if (ev.type === 'fx' && ev.name.startsWith('jac:')) showJacHint(ev.name, this.banner); // B1 K9

@@ -45,6 +45,8 @@ test('S-a9f217c: the first fight shows the danger zones bold', async () => {
   await expect.poll(() => page.evaluate(() => (window as any).__tfB1.legend.shown as number), { timeout: 40_000 }).toBe(1);
   await expect.poll(() => page.locator('#b1DungeonBanner').textContent(), { timeout: 10_000 }).toMatch(/white line runs to the edge|Белая линия бежит/);
   await page.screenshot({ path: 'docs/shots/first-fight-legend-956x440.png' });
+  // S-c6c3fc7: the wolf's bite inside the circle (Family: tiredness) brings the legend once more
+  await expect.poll(() => page.evaluate(() => (window as any).__tfB1.legend.again as number), { timeout: 90_000 }).toBe(1);
   expect((await stats()).fought).toBe(true);
   // the fight ends: the wolf is gone, 8 s of quiet
   await page.evaluate(() => {
