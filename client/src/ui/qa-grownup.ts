@@ -3,7 +3,7 @@
  * (rules: shared/report-gate.ts). Draws into a host element (the QA window's output line, or the Pause > Report panel)
  * and resolves true once a grown-up confirmed (PIN, or a 1.5 s hold), false on Cancel.
  */
-import { HOLD_MS, gatePinOk, holdPassed, reportGate, type DeviceKind, type GateMode } from '@shared/report-gate.ts';
+import { HOLD_MS, gatePinOk, holdPassed, reportGate, type GateMode } from '@shared/report-gate.ts';
 import { getLocale } from '../i18n';
 
 const T = {
@@ -18,19 +18,9 @@ const T = {
 const tr = (k: keyof typeof T) => T[k][getLocale() === 'ru' ? 0 : 1];
 const BTN = 'min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;font:700 14px system-ui;touch-action:none';
 
-/** The device profile kind (start screen book, tf.profiles.v1); undefined when there is none (tests, old links). */
-export function activeKind(): DeviceKind {
-  try {
-    const b = JSON.parse(localStorage.getItem('tf.profiles.v1') ?? 'null') as { list?: { id: string; kind?: string }[]; active?: string | null } | null;
-    const k = b?.list?.find((p) => p.id === b.active)?.kind;
-    return k === 'adult' || k === 'child' || k === 'toddler' || k === 'guest' ? k : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
+/** S-90283dc: the game's parental profile decides (it follows the device profile's age since S-235ca06). */
 export function gateFor(parental: { profile: 'child' | 'adult'; pinHash: string } | undefined): GateMode {
-  return reportGate(parental, activeKind());
+  return reportGate(parental);
 }
 
 /** Ask a grown-up inside `host`. Resolves true (go) or false (cancel). Mode 'none' resolves true at once. */
