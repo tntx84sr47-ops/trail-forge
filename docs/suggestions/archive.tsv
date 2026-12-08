@@ -2979,3 +2979,6 @@ S-39eed57	S-39eed57	2026-12-08	LIVEOPS	coord/HANDOFF.md:2570	run d1-live in CI a
 S-9b68e30	S-9b68e30	2026-12-08	WORLD	coord/HANDOFF.md:2571	the v2 whole-world map is crowded round the lake — a 2× zoom on tap there would help
 S-f6b6777	S-f6b6777	2026-12-08	WORLD	coord/HANDOFF.md:2571	the child's 'Go to the goal' could offer 'Go to the ferry' when the route crosses the lake
 S-24fde0d	S-24fde0d	2026-12-08	WORLD	coord/HANDOFF.md:2571	a soft bell at the pier 5 s before the ferry leaves (realistic sound, new = needs the sound rule)
+S-62e0524	S-62e0524	2026-12-08	COMBAT	coord/HANDOFF.md:2573	keep the last 3 tries and show a tiny trend (▲▼)
+S-fb5ceb8	S-fb5ceb8	2026-12-08	COMBAT	coord/HANDOFF.md:2573	clear tf.b1.lastTry with the parent hint reset for a new child
+S-71ceb40	S-71ceb40	2026-12-08	COMBAT	coord/HANDOFF.md:2573	Vite dev server note: after a rebase that touches shared/world, restart Vite with --force (stale module error seen today)

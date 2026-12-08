@@ -21,7 +21,7 @@ export function twistLine(tw: string | undefined, ru: boolean): string | null {
   return l ? (ru ? l[0] : l[1]) : null;
 }
 
-export function timeLine(ev: { sec?: number; best?: number; record?: boolean }, ru: boolean, gentle: boolean): string | null {
+export function timeLine(ev: { sec?: number; best?: number; record?: boolean }, ru: boolean, gentle: boolean, last?: number): string | null {
   if (typeof ev.sec !== 'number') return null;
   const t = clockText(ev.sec);
   if (ev.record) {
@@ -29,7 +29,44 @@ export function timeLine(ev: { sec?: number; best?: number; record?: boolean }, 
     return ru ? `${t} — новый рекорд! (было ${clockText(ev.best)})` : `${t} — new best! (was ${clockText(ev.best)})`;
   }
   const b = ev.best === undefined ? '' : ru ? ` · рекорд ${clockText(ev.best)}` : ` · best ${clockText(ev.best)}`;
+  // S-8b2a252: against this player's own last try on this device (one tablet = one child)
+  if (last !== undefined && last > ev.sec) {
+    const d = last - ev.sec;
+    const dt = d < 60 ? (ru ? `${d} с` : `${d} s`) : clockText(d);
+    return ru ? `Время ${t} — на ${dt} быстрее, чем в прошлый раз!${b}` : `Time ${t} — ${dt} faster than last time!${b}`;
+  }
+  if (last !== undefined) return ru ? `Время ${t} · в прошлый раз ${clockText(last)}${b}` : `Time ${t} · last time ${clockText(last)}${b}`;
   return ru ? `Время ${t}${b}` : `Time ${t}${b}`;
+}
+
+/** S-8b2a252: this device's last finish time per boss id (key kept across sessions). */
+export const LAST_TRY_KEY = 'tf.b1.lastTry';
+type Store = Pick<Storage, 'getItem' | 'setItem'>;
+export class LastTries {
+  private readonly store: Store | null;
+  constructor(store: Store | null = (() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } })()) {
+    this.store = store;
+  }
+  private read(): Record<string, number> {
+    try {
+      const v = JSON.parse(this.store?.getItem(LAST_TRY_KEY) ?? '{}') as unknown;
+      return v && typeof v === 'object' ? (v as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  }
+  /** The last time for `boss` (or undefined), then remembers `sec` as the new last time. */
+  swap(boss: string, sec: number): number | undefined {
+    const all = this.read();
+    const prev = typeof all[boss] === 'number' ? all[boss] : undefined;
+    all[boss] = sec;
+    try {
+      this.store?.setItem(LAST_TRY_KEY, JSON.stringify(all));
+    } catch {
+      /* ignore */
+    }
+    return prev;
+  }
 }
 
 /** Remembers which twisted bosses this phone has announced. */

@@ -21,7 +21,7 @@ import { StrikeButton } from './strike-button';
 import { SlingCharge } from './sling-charge';
 import { decalFor } from './tele-shape';
 import { TeleAid } from './tele-aid'; // CQ4-6 a11y overlay
-import { RematchLines, timeLine } from './rematch-banner'; // CQ4-7
+import { RematchLines, timeLine, LastTries } from './rematch-banner'; // CQ4-7
 import { teleMul } from '../../../shared/combat/rematch-twist.ts';
 import { teleAidOn, teleDanger } from './tele-aid-rules';
 import { haptics } from '../feel/haptics';
@@ -78,6 +78,7 @@ export class BossRender {
   private readonly rematch = new RematchLines();
   private timeQ: string | null = null;
   private introQ: string | null = null; // S-317cbf1
+  private readonly lastTries = new LastTries(); // S-8b2a252
   /** B1 C3: eases server poses (10 cm / 0.1 rad, a few per second) into smooth motion. */
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (heavy gait while approaching, rear-back, lunge, wobble, phase rear-up, settle / fall). */
@@ -181,7 +182,7 @@ export class BossRender {
     this.cues.on(cueOf(ev as never, state.activeId), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1));
     if (ev.type !== 'boss') return;
     if (ev.name === 'time') { // CQ4-7: finish time vs the arena best, after the finish banner
-      const tl = timeLine(ev, getLocale() === 'ru', gentle(state));
+      const tl = timeLine(ev, getLocale() === 'ru', gentle(state), typeof ev.sec === 'number' ? this.lastTries.swap(ev.boss, ev.sec) : undefined); // S-8b2a252 vs her last try
       if (tl) this.timeQ = tl;
       return;
     }
