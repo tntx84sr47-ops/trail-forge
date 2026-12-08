@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **3837** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2948** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 102
+- possibly already done (a later commit matches; check before taking): 29
 - next (P0) 1 · open 2723 · claimed 4 · done 181 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 18:14 | LEAD G-9b: family brand (one name + colour for every family shop, family section in the Le |
 | WORLD | 2026-12-08 18:37 | WORLD W60: the swimming hole is warm, still water (S-6729546) (#799) |
-| COMBAT | 2026-12-08 18:35 | COMBAT: claim batch 11 (#798) |
+| COMBAT | 2026-12-08 18:45 | COMBAT S-6944de1: the crossbow keeps the aim through a bolt (#802) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
