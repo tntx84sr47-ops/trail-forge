@@ -29,6 +29,8 @@ import { DizzyStars } from './dizzy-stars';
 import { WaitVoices, WAIT_GAIN } from './wait-voice';
 import { Glances } from './glance';
 import { gentle } from '../../../shared/combat/rules.ts';
+import { mobFinishes } from './mob-finish'; // S-c95c690
+import { getLocale } from '../i18n';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 /** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
 const THUD_GAIN = 0.45;
@@ -137,6 +139,7 @@ export class MobRender {
     const sources = this.lightT <= 0 ? lightSources(state) : null;
     if (sources) this.lightT = 0.25;
     this.glances.tick(mobs, dt);
+    mobFinishes.frame(dt); // S-c95c690
     for (const m of mobs) {
       alive.add(m.uid);
       let v = this.views.get(m.uid);
@@ -165,6 +168,13 @@ export class MobRender {
         body.dy += w.dy;
       }
       applyBody(v.group, sp.yaw, body);
+      // S-c95c690: a big creature calmed in a gentle world sinks away in stars before it leaves (never a pop)
+      const fsc = mobFinishes.step(m, gentle(state), getLocale() === 'ru', sp.x, sp.z, dt);
+      if (fsc < 1) {
+        v.group.scale.multiplyScalar(Math.max(0.001, fsc));
+        v.group.position.y -= (1 - fsc) * 0.5;
+      }
+      v.group.visible = fsc > 0.01;
       v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
@@ -172,6 +182,7 @@ export class MobRender {
       (this.dizzyStars ??= new DizzyStars(this.root)).update(m.uid, v.group, dz); // S-a135b8e
     }
     this.dizzyStars?.keep(alive);
+    mobFinishes.keep(alive); // S-c95c690
     this.dizzy.sweep(alive);
     this.motion.sweep();
     this.motion.tick(dt);
