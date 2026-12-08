@@ -2649,3 +2649,11 @@ S-e469185	S-e469185	2026-12-04	ChatGPT	coord/inbox-claude.md:135	Lead acknowledg
 S-2dc4f9a	S-2dc4f9a	2026-12-04	ChatGPT	coord/inbox-claude.md:135	actual iPhone audio/graphics remains missing
 S-7e39a1e	S-7e39a1e	2026-12-06	COMBAT	coord/inbox-claude.md:518	craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers
 S-062ca37	S-062ca37	2026-12-06	COMBAT	coord/inbox-claude.md:518	blunt arrows without flint
+S-34ebe97	S-34ebe97	2026-12-08	LEAD	coord/HANDOFF.md:2462	ChatGPT: check Adam's new head silhouette on a real 3x screen next to the hero (if a facet shows, raise only the head to 48x36)
+S-c875776	S-c875776	2026-12-08	LEAD	coord/HANDOFF.md:2462	hero (12k) and the horse rigs (census them next) may carry the same excess segments
+S-81b0f7a	S-81b0f7a	2026-12-08	LEAD	coord/HANDOFF.md:2462	villagers in rig-batch: census per type and trim the same way
+S-4e5f6a8	S-4e5f6a8	2026-12-08	LEAD	coord/HANDOFF.md:2462	remote players' rigs: shared geometry cache so two phones do not build duplicates
+S-3d47afe	S-3d47afe	2026-12-08	LEAD	coord/HANDOFF.md:2462	a perf-budget row per actor (data/perf-budget.json) so a future 'denser meshes' change fails CI
+S-0d10310	S-0d10310	2026-12-08	COMBAT	coord/HANDOFF.md:2463	the first-fight hint could mention amber in the same breath for players who never miss
+S-bec0ae1	S-bec0ae1	2026-12-08	COMBAT	coord/HANDOFF.md:2463	a parent setting to reset all one-time hints (first fight, amber, turn tip) for a new child on the same tablet
+S-0e07a1d	S-0e07a1d	2026-12-08	COMBAT	coord/HANDOFF.md:2464	a CI check that fails on '<<<<<<< ' in coord/ and docs/ (it would have caught both)
