@@ -5,9 +5,11 @@
  * no new line. Every mode where the weapon throws.
  * S-f72b4e2: the same for the reload tools (blowpipe `dart_rifle`, throwing net `net_gun`): bright while aiming and
  * reloaded; aimed again during the reload after a shot it stays dashed until the reload ends — "you can shoot again".
+ * S-1536c54: the crossbow too (Hardcore only, where it shoots: crossbowLive), 2.6 s spanning the string again.
  */
 import type { GameState } from '../../../shared/types.ts';
 import { rangedGate } from '../../../shared/combat/ranged.ts';
+import { crossbowLive } from '../../../shared/combat/crossbow.ts';
 
 export const aimFullStats = { on: false, frames: 0, reloadReady: false };
 const RELOAD_TOOLS = ['dart_rifle', 'net_gun'];
@@ -15,7 +17,8 @@ const RELOAD_TOOLS = ['dart_rifle', 'net_gun'];
 /** Aiming a blowpipe / net that has finished its reload? */
 export function reloadReady(state: Pick<GameState, 'hotbar' | 'hotbarIndex' | 'player'> & Partial<GameState>): boolean {
   const tool = state.hotbar[state.hotbarIndex];
-  if (!tool || !RELOAD_TOOLS.includes(tool) || !state.player.aiming) return false;
+  if (!tool || !state.player.aiming) return false;
+  if (!RELOAD_TOOLS.includes(tool) && !crossbowLive(state as GameState, tool)) return false; // S-1536c54
   return rangedGate(state as GameState, tool).reload >= 1;
 }
 
