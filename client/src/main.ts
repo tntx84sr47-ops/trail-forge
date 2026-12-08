@@ -109,6 +109,7 @@ import { ensureTerrainVisible } from './render/terrain'; // ==== WORLD ==== W-A2
 import { createHeroPhys, physFlag } from './physics/hero-phys'; // ==== WORLD ==== W-A3
 import { LogRender } from './physics/logs-render'; // ==== WORLD ==== W-C1 felled trees
 import { FallWarnRender } from './physics/fall-warn-render'; // ==== WORLD ==== W33
+import { LogRaceRender } from './physics/log-race-render'; // ==== WORLD ==== W41
 import { RockBurst } from './physics/rock-burst'; // ==== WORLD ==== W-C3b mined-out rocks burst (three-pinata)
 import { setHorseCoatSource } from './render/world2/horse-coat'; // ==== WORLD ==== WQ3 H1a
 import { CrocRipples } from './render/world2/croc-ripple'; // ==== WORLD ==== croc dives
@@ -436,6 +437,7 @@ const heroPhys = createHeroPhys(() => game, physFlag(location.search)); // ==== 
 (window as unknown as { __tfPhys?: unknown }).__tfPhys = heroPhys.stats; // ==== WORLD ==== W-A3
 const logRender = new LogRender(scene); // ==== WORLD ==== W-C1
 const fallWarn = new FallWarnRender(scene, (x, z) => game.heightAt(x, z)); (window as unknown as { __tfFallWarn?: FallWarnRender }).__tfFallWarn = fallWarn; // ==== WORLD ==== W33
+const logRace = new LogRaceRender(scene, (x, z) => game.heightAt(x, z)); (window as unknown as { __tfLogRace?: LogRaceRender }).__tfLogRace = logRace; // ==== WORLD ==== W41
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -1603,6 +1605,7 @@ function frame(now: number) {
   dropRender.update(game.state, now / 1000);
   logRender.update(game.state); // ==== WORLD ==== W-C1
   fallWarn.update(game.state, dt, startProfile?.kind === 'child' || startProfile?.kind === 'toddler' || !!game.state.childMode); // ==== WORLD ==== W33 S-7a91b78: where a tree will fall (kids)
+  logRace.update(game.state, dt, startProfile?.kind === 'child' || startProfile?.kind === 'toddler' || !!game.state.childMode); // ==== WORLD ==== W41 S-fbf81c2: race the log (kids)
   rockBurst.update(dt, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== W-C3b
   wallChunks.update(game.state, dt, (x, z) => game.heightAt(x, z), game.state.player.position); // ==== WORLD ==== W-C3c
   crocRipples.update(game.state.animals, game.waterLevel, dt); // ==== WORLD ==== a ring on the water where a croc slips in

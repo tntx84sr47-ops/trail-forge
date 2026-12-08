@@ -236,3 +236,4 @@ date	id	status	by	target	note
 2026-12-08	S-67739de	rejected		WORLD	no pile-up to fix: logs do not collide with bridges (they float under the deck; measured: logs float 30-230 m down v2 rivers past bridges and beach on bends, W37)
 2026-12-08	S-fbf81c2	claimed	claude3	WORLD	W41 claude3 elegant-bell: kids race a floating log down the river path (finish flag + cheer)
 2026-12-08	S-5ca9817	done	COMBAT		thin amber calm ring on the boss top-line card (name card, dizzy call, full on Calmed), Family / Classic; unit + e2e s-5ca9-card-arc
+2026-12-08	S-fbf81c2	done	claude3	WORLD	W41: a floating log near a kid puts a yellow flag ~30 m downstream on the kid's bank; reach it first → cheer, the log first → try again (shared/world/log-race.ts, client/src/physics/log-race-render.ts)
