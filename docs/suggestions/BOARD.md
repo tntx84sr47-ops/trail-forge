@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3488** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2683** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2484 · claimed 4 · done 158 · rejected 10 · dup 2
+- **3491** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2686** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 27
+- next (P0) 1 · open 2487 · claimed 3 · done 159 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
-| WORLD | 2026-12-08 15:41 | WORLD W51: a few leaves drift on the lake toward the outflow (S-0a9153c) (#740) |
+| WORLD | 2026-12-08 15:42 | WORLD: claim S-1f24c6b (W52 v2 map You label) (#742) |
 | COMBAT | 2026-12-08 15:28 | COMBAT S-1c8c657: a ring where the sling stone lands (#738) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 15:36 | LIVEOPS: claim S-679472b (ask a family member to bring an item) (#741) |
@@ -39,7 +39,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-679472b | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 3 | 2026-12-08 | a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор») |
-| S-1f24c6b | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the v2 map could use placeLabel for 'You' near POI names |
 | S-a9f217c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | turn the overlay on by default for the first fight only |
 
 ## P1 by lane
@@ -176,11 +175,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 155 | 1015 |
-| WORLD | 1 | 15 | 253 |
+| LEAD | 39 | 156 | 1015 |
+| WORLD | 1 | 15 | 254 |
 | COMBAT | 3 | 14 | 207 |
-| ITEMS | 14 | 32 | 277 |
-| ART | 1 | 9 | 113 |
+| ITEMS | 14 | 31 | 278 |
+| ART | 1 | 9 | 114 |
 | AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 0 | 1 | 45 |
 | Grok | 2 | 11 | 147 |

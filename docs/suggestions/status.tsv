@@ -324,4 +324,4 @@ date	id	status	by	target	note
 2026-12-08	S-90283dc	done	claude5-liveops	LIVEOPS	reportGate(parental) only; activeKind() and DeviceKind removed; liveops-qa-inbox2 owner case now uses parental adult (S-235ca06)
 2026-12-08	S-679472b	claimed	claude5-liveops	LIVEOPS	parent taps an item in the child's list (My storage → Family → member) → a toast on her phone «Папа просит: топор»; hub relay with rate limit, online room members only
 2026-12-08	S-0a9153c	done	claude3	WORLD	W51 claude3 elegant-bell: a few leaves drift slowly on the lake toward the outflow (lake water shader)
-2026-12-08	S-1f24c6b	claimed	claude3	WORLD	W52 claude3 elegant-bell: v2 map «You» label placed off Camp / village / POI names (placeLabel)
+2026-12-08	S-1f24c6b	done	claude3	WORLD	W52 claude3 elegant-bell: v2 map «You» placed off the Camp / village / dungeon names (placeLabel, as v1)
