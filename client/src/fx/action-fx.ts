@@ -34,6 +34,7 @@ export class ActionFx{
   else if(ev.type==='fx'&&ev.name==='hit'){this.burst('star',ev.x,ev.y,ev.z,6,.65);}
   // Existing G1 weather strike owns lightning; never add a second flash or camera shake.
 
+  else if(ev.type==='fx'&&ev.name==='nosupport'){this.burst('dust',ev.x,ev.y,ev.z,10);this.burst('ring',ev.x,ev.y-.9,ev.z,1);} // ==== WORLD ==== S-7384c65 a floating part (Family/Classic) gets a soft puff, no shake
   else if(ev.type==='fx'&&ev.name==='collapse'){this.camRig.shake(.06,.5);this.stats.shakes++;this.burst('stone',ev.x,ev.y,ev.z,18);this.burst('dust',ev.x,ev.y,ev.z,18);}
  }
  private surface(g:Game):string{const s=g.state,p=s.player.position,h=g.heightAt(p.x,p.z);return clientSurface({x:p.x,z:p.z,inWater:s.player.inWater,height:h,waterLevel:g.waterLevel,slope:Math.max(Math.abs(g.heightAt(p.x+1,p.z)-h),Math.abs(g.heightAt(p.x,p.z+1)-h)),weather:s.weather,builds:s.builds});}

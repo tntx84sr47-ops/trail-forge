@@ -71,7 +71,11 @@ test('W18: Classic keeps the wall standing; Hardcore drops it and its contents l
   await house(page);
   expect(await tf(page, 'tf.state.builds.filter((b) => b.owner).length')).toBe(2);
   await demolishFoundation(page);
-  await page.waitForTimeout(2500);
+  // S-7384c65: nothing falls, but the toast says the wall has no support and would fall in Hardcore
+  await expect.poll(() => page.evaluate(() => /without support|без опоры/i.test(document.body.innerText)), { timeout: 8000 }).toBe(true);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'docs/shots/world-s7384c65-floating-toast-956x440.png' });
+  await page.waitForTimeout(1900);
   expect(await tf(page, "tf.state.builds.some((b) => b.id === 'wall' && b.owner)"), 'Classic: nothing falls').toBe(true);
   await view(page);
   await page.screenshot({ path: 'docs/shots/world-w18-classic-wall-stays-956x440.png' });
