@@ -2850,3 +2850,7 @@ S-ddb7b4d	S-ddb7b4d	2026-12-08	WORLD	coord/HANDOFF.md:2510	LEAD: the free P0s le
 S-12097b3	S-12097b3	2026-12-08	COMBAT	coord/HANDOFF.md:2511	release an owned pile to everyone after N minutes (owner offline)
 S-b8d5a64	S-b8d5a64	2026-12-08	COMBAT	coord/HANDOFF.md:2511	a 'not yours' toast if a member stands on a foreign pile for 2 s
 S-7e1a99e	S-7e1a99e	2026-12-08	COMBAT	coord/HANDOFF.md:2511	the tag in the owner's colour from the roster
+S-d2dcea7	S-d2dcea7	2026-12-08	COMBAT	coord/HANDOFF.md:2515	one table of world-shaping commands with their allowed roles
+S-c688c28	S-c688c28	2026-12-08	COMBAT	coord/HANDOFF.md:2515	log refused commands per member for the QA probe
+S-d2dcea7	S-d2dcea7	2026-12-08	COMBAT	coord/HANDOFF.md:2516	one table of world-shaping commands with their allowed roles
+S-c688c28	S-c688c28	2026-12-08	COMBAT	coord/HANDOFF.md:2516	log refused commands per member for the QA probe
