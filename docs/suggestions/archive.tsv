@@ -2657,3 +2657,21 @@ S-3d47afe	S-3d47afe	2026-12-08	LEAD	coord/HANDOFF.md:2462	a perf-budget row per 
 S-0d10310	S-0d10310	2026-12-08	COMBAT	coord/HANDOFF.md:2463	the first-fight hint could mention amber in the same breath for players who never miss
 S-bec0ae1	S-bec0ae1	2026-12-08	COMBAT	coord/HANDOFF.md:2463	a parent setting to reset all one-time hints (first fight, amber, turn tip) for a new child on the same tablet
 S-0e07a1d	S-0e07a1d	2026-12-08	COMBAT	coord/HANDOFF.md:2464	a CI check that fails on '<<<<<<< ' in coord/ and docs/ (it would have caught both)
+S-ece69cf	S-ece69cf	2026-12-08	LEAD	coord/HANDOFF.md:2464	ChatGPT: bellows + glowing coals model on the furnace that reads the same beat (CRAFT-2 6.1.1 art)
+S-cbece9b	S-cbece9b	2026-12-08	LEAD	coord/HANDOFF.md:2464	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items
+S-fd5d8c4	S-fd5d8c4	2026-12-08	LEAD	coord/HANDOFF.md:2464	child helper pose at the same station, +15 % speed, both get XP (6.1.6) — fits the squire role
+S-f993966	S-f993966	2026-12-08	LEAD	coord/HANDOFF.md:2464	audio lane: a soft bellows / pot-simmer loop at the station (real recordings only, owner rule)
+S-da55a3d	S-da55a3d	2026-12-08	LEAD	coord/HANDOFF.md:2464	camera lean amount as a Settings slider (0–25 %) for players who dislike camera movement
+S-a64f097	S-a64f097	2026-12-08	COMBAT	coord/HANDOFF.md:2466	a CI check that fails on '<<<<<<< HEAD
+S-7384c65	S-7384c65	2026-12-08	WORLD	coord/HANDOFF.md:2467	Grok/LEAD: a small "this part has no support" hint in Family/Classic so kids still learn building
+S-1e31130	S-1e31130	2026-12-08	WORLD	coord/HANDOFF.md:2467	COMBAT: Hardcore raid damage could use spillToGround too
+S-e03a2c2	S-65eb597	2026-12-08	WORLD	coord/HANDOFF.md:2467	LEAD: Jolt hero default still waits for Viktor
+S-017ac69	S-017ac69	2026-12-08	LIVEOPS	coord/HANDOFF.md:2468	server-side list of MY worlds (hostedWorlds) sent in welcome so a second phone can see and replace them
+S-f996b44	S-f996b44	2026-12-08	LIVEOPS	coord/HANDOFF.md:2468	lead-worlds-cap e2e: count daily copies separately (or drop them on explicit delete — owner decision)
+S-f0fdc3f	S-f0fdc3f	2026-12-08	LIVEOPS	coord/HANDOFF.md:2468	d1-live against the Node server in CI so the multiplayer flow is checked on every push
+S-1271376	S-1271376	2026-12-08	LIVEOPS	coord/HANDOFF.md:2468	/health: worldCapRefusals counter
+S-038d98b	S-038d98b	2026-12-08	WORLD	coord/HANDOFF.md:2471	same kept-levels idea for decorative region props if they rebuild on bands
+S-6069e54	S-6069e54	2026-12-08	WORLD	coord/HANDOFF.md:2471	a client counter of geometry uploads in ?fps=1 to see hitches on the phone
+S-ed224b1	S-ed224b1	2026-12-08	WORLD	coord/HANDOFF.md:2471	village-day e2e should tick the sim instead of sleeping (flaky under load)
+S-a6fc40a	S-a6fc40a	2026-12-08	COMBAT	coord/HANDOFF.md:2472	SQ2 next (hand-over)
+S-943734e	S-943734e	2026-12-08	COMBAT	coord/HANDOFF.md:2472	the ring could follow the grown-up's facing instead of the boss line when the boss is out of sight

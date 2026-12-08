@@ -3,6 +3,7 @@
  * the A3 boss voices. View only: every rule lives in shared/combat/bosses.ts.
  */
 import { AmberHint } from './aim-calm';
+import { SquireRing } from './squire-ring';
 import * as THREE from 'three';
 import type { GameEvent, GameState } from '../../../shared/types.ts';
 import { BOSS_DEFS, type BossMode } from '../../../shared/combat/bosses.ts';
@@ -102,6 +103,7 @@ export class BossRender {
   /** LEAD P0-3: held weapon's numbers + the first-fight controls hint. */
   private readonly weaponChip = new WeaponChip();
   private readonly amberHint = new AmberHint(); // S-3eb4dd5
+  private readonly squire: SquireRing; // SQ1 the child's squire spot
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
@@ -110,6 +112,8 @@ export class BossRender {
     registerCombatLayer(this.root);
     this.tele = new Telegraphs(scene);
     this.aid = new TeleAid(scene);
+    this.squire = new SquireRing(scene); // SQ1
+    registerCombatLayer(this.squire.mesh);
     registerCombatLayer(this.aid.mesh);
     registerCombatLayer(this.tele.mesh);
     // B1 K3: calm marks (Family) follow the drawn creature; one shared DOM layer.
@@ -312,6 +316,7 @@ export class BossRender {
     this.sling.update(state, cam, dt);
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // S-3eb4dd5
+    this.squire.update(state, dt, this.heightAt, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // SQ1
     this.poise.update(state, getLocale() === 'ru');
     this.cues.frame(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1));
     this.dodge.tick(dt);
