@@ -47,3 +47,59 @@ export function markBrokenHorseSlots(root: ParentNode, worn: Partial<Record<stri
     else b.removeAttribute('aria-description');
   });
 }
+
+/* ---- S-020bc54: the mount bar tells you a piece just broke (the Stable is one tap deeper, behind a folded chip) ---- */
+
+export const HORSE_ALERT_CSS_ID = 'tf-horse-gear-alert-css';
+
+/** A broken piece's identity: slot + uid (or item id), so a repaired-then-broken-again piece alerts again. */
+export function brokenGearKeys(worn: Partial<Record<string, (WornGear & { id?: string; uid?: string }) | null | undefined>>): string[] {
+  return brokenHorseSlots(worn).map((s) => `${s}:${worn[s]?.uid ?? worn[s]?.id ?? ''}`);
+}
+
+/**
+ * Seen-set bookkeeping (pure, mutates `seen`): opening the Stable marks every broken piece as seen; a piece that is whole again
+ * leaves the set (it alerts again when it breaks again). Returns true while some broken piece has not been seen in the Stable.
+ */
+export function gearAlert(seen: Set<string>, brokenKeys: readonly string[], stableOpen: boolean): boolean {
+  const now = new Set(brokenKeys);
+  for (const k of [...seen]) if (!now.has(k)) seen.delete(k);
+  if (stableOpen) for (const k of now) seen.add(k);
+  return brokenKeys.some((k) => !seen.has(k));
+}
+
+export function horseAlertCss(): string {
+  const on = '.tf-horse-aa button[data-gear-broken]';
+  return `
+${on} { border-color: #e0453a !important; color: #fff; background: rgba(150, 40, 32, .6); animation: tf-horse-gear-pulse 1.1s ease-in-out infinite; }
+@keyframes tf-horse-gear-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224, 69, 58, 0); } 50% { box-shadow: 0 0 0 4px rgba(224, 69, 58, .55); } }
+@media (prefers-reduced-motion: reduce) { ${on} { animation: none; } }
+`;
+}
+
+const seenByHorse = new Map<string, Set<string>>();
+
+/**
+ * Called from the mount bar every update: the folded «🐴 Конь» chip and the 🐎 Stable button pulse red while a horse-gear piece is
+ * broken and not yet looked at in the Stable. `word` is the screen-reader text («Сломано» / "Broken").
+ */
+export function markHorseGearAlert(bar: HTMLElement, horseId: string, worn: Parameters<typeof brokenGearKeys>[0], stableOpen: boolean, word: string): boolean {
+  const doc = bar.ownerDocument;
+  if (!doc.getElementById(HORSE_ALERT_CSS_ID)) {
+    const st = doc.createElement('style');
+    st.id = HORSE_ALERT_CSS_ID;
+    st.textContent = horseAlertCss();
+    doc.head.appendChild(st);
+  }
+  let seen = seenByHorse.get(horseId);
+  if (!seen) seenByHorse.set(horseId, (seen = new Set()));
+  const on = gearAlert(seen, brokenGearKeys(worn), stableOpen);
+  for (const sel of ['[data-ha="toggle"]', '[data-ha="stable"]']) {
+    const b = bar.querySelector<HTMLElement>(sel);
+    if (!b || b.hasAttribute('data-gear-broken') === on) continue;
+    b.toggleAttribute('data-gear-broken', on);
+    if (on) b.setAttribute('aria-description', word);
+    else b.removeAttribute('aria-description');
+  }
+  return on;
+}
