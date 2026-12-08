@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3264** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2570** distinct after merging repeats (`map.tsv`)
+- **3270** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2573** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 25
-- next (P0) 1 · open 2407 · claimed 5 · done 121 · rejected 10 · dup 2
+- next (P0) 1 · open 2408 · claimed 5 · done 123 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,7 +16,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 12:45 | LEAD: child-mode .kid texts for the coin gift and family goal toasts (red R3.5 on main); r |
+| LEAD | 2026-12-08 12:53 | LEAD S-e17e9e9 + S-052cb51: one-time hints per person (swap at profile start) and they tra |
 | WORLD | 2026-12-08 12:41 | WORLD W45 claim: S-1eb051b push a log in to race; board cleanups (#697) |
 | COMBAT | 2026-12-08 12:52 | COMBAT S-37225f5: the aim arc brightens when the throw is ready (#698) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
@@ -45,15 +45,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (32)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-31860ac | P1 | 10 | LEAD | open | 3 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
-| S-052cb51 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | put the learned-tips set into the cloud save so a new phone does not repeat them |
 | S-629cf59 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | the story card covers the centre of the screen on the first minutes — a smaller card at 956x440 would help every shot and the kids |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-e17e9e9 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | per-child hint progress when profiles exist |
 | S-fb5ceb8 | P1 | 9 | LEAD | open | 2 | 2026-12-08 | clear tf.b1.lastTry with the parent hint reset for a new child |
 | S-08589ca | P1 | 9 | LEAD | open | 5 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
@@ -92,13 +90,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-537b18f | P1 | 7 | WORLD | open | 2 | 2026-12-08 | a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows |
 | S-55978ea | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
 
-### COMBAT (2)
+### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-7e39a1e | P1 | 8 | COMBAT | open | 5 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
+| S-6b0a502 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS |
 | S-a9b3ec7 | P1 | 7 | COMBAT | open | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
 
-### ITEMS (15)
+### ITEMS (16)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
@@ -116,6 +115,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-124bfe4 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: show the last 5 gifts in the family sheet from the change log |
 | S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
 | S-ac7b2d6 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | weekly pocket money: a parent sets N coins every game-week to the child (one toggle, off by default) |
+| S-b4c4b90 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: ensureMarket's rebuild drops family.graded (I9b crops) — only uniq is kept; one line fixes it |
 
 ### ART (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 143 | 973 |
+| LEAD | 32 | 144 | 973 |
 | WORLD | 5 | 21 | 244 |
-| COMBAT | 2 | 14 | 207 |
-| ITEMS | 15 | 33 | 263 |
+| COMBAT | 3 | 14 | 207 |
+| ITEMS | 16 | 32 | 263 |
 | ART | 1 | 11 | 109 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |
-| Grok | 3 | 14 | 142 |
+| Grok | 3 | 14 | 143 |

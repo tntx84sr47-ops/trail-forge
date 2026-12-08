@@ -2,6 +2,7 @@ import { DynRes } from './render/dyn-res.ts'; // ==== LEAD ====
 import { setCensus } from './debug/tri-census.ts'; // ==== LEAD ====
 import { setCaptureRenderer } from './render/capture.ts'; // ==== LEAD ====
 import { installLanternLights } from './render/lantern-lights.ts'; // ==== LEAD ==== S-6376c66
+import { useHintsOf } from './start/hint-scope.ts'; // ==== LEAD ==== S-e17e9e9
 import { stationYaw, turnToward } from './actors/craft-stage.ts'; // ==== LEAD ====
 import { craftReveal } from './ui/craft-reveal.ts'; // ==== LEAD ====
 import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
@@ -178,6 +179,7 @@ function storedHeroLook(): Record<string, unknown> | undefined {
 /** S1: title, who is playing, character creator, new world / join. Automated browsers skip it (see titleWanted). */
 const start = titleWanted() ? await runStartFlow() : { profile: null, store: localStorage as Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>, online: true };
 let startProfile = start.profile;
+try { useHintsOf(localStorage, startProfile?.id); } catch { /* blocked storage */ } // ==== LEAD ==== S-e17e9e9 one-time hints belong to the person who starts
 let activeAppearance = startProfile ? decodeAppearance(startProfile.app) ?? undefined : undefined;
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
 // ==== WORLD begin ====
