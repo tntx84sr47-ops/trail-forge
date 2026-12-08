@@ -163,10 +163,7 @@ date	id	status	by	target	note
 2026-12-08	S-9eecb66	open		LEAD	WORLD hands back: the mount bar (client/src/ui/panels/horse-aa-bar.ts) is HORSE-2 territory and stage 4 adds skills to it — one writer per file. Stable sheet already shows broken worn tack in red (stable-ui.ts st-dur)
 2026-12-08	S-507ba4a	claimed		WORLD	W27 elegant-bell: quest goal star on the child map (v1 + v2)
 2026-12-08	S-4ca26a7	claimed		WORLD	W27 elegant-bell: big walk-to-the-quest-goal button on the child map
-<<<<<<< HEAD
-2026-12-08	S-507ba4a	done		WORLD	W27: quest goal ring on the child map (v1 + v2)
-2026-12-08	S-4ca26a7	done		WORLD	W27: big Go-to-the-goal button on the child map starts the routed walk
-=======
 2026-12-08	S-fa99062	done	COMBAT		earthRestore refused from child/toddler/guest/non-member in rooms (server/world/room-sim.ts)
 2026-12-08	S-f74251b	done	LIVEOPS		install hint says it keeps the worlds safe; moved off the hotbar at 956x440 (this PR)
->>>>>>> origin/main
+2026-12-08	S-507ba4a	done		WORLD	W27: quest goal ring on the child map (v1 + v2)
+2026-12-08	S-4ca26a7	done		WORLD	W27: big Go-to-the-goal button on the child map starts the routed walk
