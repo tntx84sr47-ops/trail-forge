@@ -248,3 +248,6 @@ date	id	status	by	target	note
 2026-12-08	S-700cfb2	claimed	claude5-liveops	LIVEOPS	broken tag on the play-mode hotbar slot
 2026-12-08	S-7a51143	claimed	claude3	WORLD	W43 claude3 elegant-bell: a log the river carries into the lake washes up as a wood pile on the nearest bank
 2026-12-08	S-6d679bd	done	COMBAT		boss shrugs (quick shoulder roll, 0.7 s) when it shakes its shafts off at a phase change; unit + e2e s-ee7c-shake-off
+2026-12-08	S-16fd1d5	done	LEAD		full vitest on main 3904/3904 green (12-08 17:10 UTC); the HORSE-2 reds were fixed earlier
+2026-12-08	S-e8a914e	claimed	LEAD		LEAD-2 takes it (ITEMS lane silent since 12-07): direct coin gift between family members + piggy bank / wallet labels
+2026-12-08	S-7480564	claimed	LEAD		LEAD-2 after S-e8a914e: family goal bar
