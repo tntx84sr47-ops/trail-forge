@@ -87,8 +87,16 @@ test('CQ4 coop: the guest drops mid-fight, comes back, the finish pays each memb
   const probe = (q = '') => api(`boss?room=${code}&boss=boss_tinnik${q}`);
 
   // Both walk into Tinnik's arena: the server spawns him, both replicas see the same boss.
+  // K16: the host walks in first (Tinnik arrives scaled for one), the guest follows a moment later — inside the 5 s grace
+  // window, so the bar grows once to the party of two (2280 → 3420), never down after that
   await api(`place?room=${code}&id=${host}&x=${ARENA.x - 14}&z=${ARENA.z}`);
+  await until(async () => !!(await probe()).boss, 'boss arrives for the host');
+  const solo = (await probe()).boss!.barMax;
   await api(`place?room=${code}&id=${guest}&x=${ARENA.x - 14}&z=${ARENA.z + 3}`);
+  await until(async () => (await probe()).boss!.barMax > solo, 'bar re-scaled for the late guest', 10_000);
+  const duo = (await probe()).boss!.barMax;
+  console.log('K16 party grace: bar', solo, '->', duo);
+  expect(duo).toBe(Math.round(solo * 1.5));
   for (const p of [A.page, B.page]) await p.waitForFunction(() => ((window as any).__tf.state.combat?.bosses ?? []).some((b: any) => b.id === 'boss_tinnik'), null, { timeout: 60_000 });
 
   /** Stand 2.2 m from the boss facing it until Strike shows, then one real tap; true when the server bar dropped. */
