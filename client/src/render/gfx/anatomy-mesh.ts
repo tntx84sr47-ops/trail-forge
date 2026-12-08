@@ -83,11 +83,11 @@ function faceEyes(face:Surface,detail:Detail,iris:string,skin:string,mature:bool
  }
  const eye=anatomicalMesh(white,.19),rim=anatomicalMesh(lids,.63);
  eye.material.side=rim.material.side=THREE.DoubleSide;
- eye.castShadow=false;rim.castShadow=false;group.add(eye,rim);return group;
+ eye.name='art-eyeball';rim.name='art-eyelids';eye.castShadow=false;rim.castShadow=false;group.add(eye,rim);return group;
 }
 export function sculptedFaceGroup(o:HumanSculpt,detail:Detail='near',iris='#56463c',withHair=false):THREE.Group{
  const g=new THREE.Group(),face=humanFace(o,detail);g.name='sculpted-face';
- g.add(anatomicalMesh(face,.62,'skin',detail),faceEyes(face,detail,iris,o.skin,o.age==='mature'));if(withHair){const hair=humanHair(o,face,detail);if(hair)g.add(anatomicalMesh(hair,.91,'hair',detail));}
+ const skinMesh=anatomicalMesh(face,.62,'skin',detail);skinMesh.name='art-face-skin';g.add(skinMesh,faceEyes(face,detail,iris,o.skin,o.age==='mature'));if(withHair){const hair=humanHair(o,face,detail);if(hair)g.add(anatomicalMesh(hair,.91,'hair',detail));}
  // Ears have a concave inner surface suggested by a smaller darker fold.
  for(const s of [-1,1]){
   const outer=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshStandardMaterial({color:o.skin,roughness:.67}));
