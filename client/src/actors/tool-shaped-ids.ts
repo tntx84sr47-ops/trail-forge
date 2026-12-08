@@ -9,7 +9,7 @@ export const SHAPED_TOOLS = [
   'lasso',
   'dart_rifle',
   'net_gun',
-  'sling',
+  'sling', 'bow', 'crossbow',
   'hammer',
   'needle',
   'knife',
