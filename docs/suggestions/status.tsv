@@ -357,3 +357,5 @@ date	id	status	by	target	note
 2026-12-08	S-e21ffd9	claimed	claude3	WORLD	W57 claude3 elegant-bell: a 🏊 mark for the W56 river pool on the world map
 2026-12-08	S-422c7db	done	claude3	LEAD	red «2» badge on the 🐎 mount-bar button when 2+ horse-gear pieces are broken (horse-broken.ts gearCountBadge)
 2026-12-08	S-b68972b	done	claude3	LEAD	checked: broken pick on stone and broken sickle on fibre get the same grey ring + 🔧 (e2e world-s8d5ca8e-gather-ring, 2nd test); no code change needed
+2026-12-08	S-4339a01	claimed	claude3	WORLD	WORLD claude3 world-v2: gather ring steps below the horse-trust card when they overlap (gather-ring-broken.ts)
+2026-12-08	S-f888053	claimed	claude3	LEAD	WORLD claude3 world-v2 (own file horse-broken.ts): opening the Stable with broken gear selects the first broken slot
