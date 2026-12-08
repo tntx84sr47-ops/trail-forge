@@ -18,6 +18,8 @@ if (new URLSearchParams(location.search).get('gfxlab') === '1') {
 } else if (new URLSearchParams(location.search).get('eslab') === '1') {
   const { mountEstateLab } = await import('./labs/estate');
   mountEstateLab();
+} else if (new URLSearchParams(location.search).get('forestartlab') === '1') {
+  (await import('./labs/forest-art')).mountForestArtLab();
 } else {
   await import('./main');
 }
