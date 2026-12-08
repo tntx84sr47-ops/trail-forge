@@ -358,7 +358,7 @@ S-e5464e6	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	adult v1 map from t
 S-e6036f6	P2	6	work	Grok	open		3	2026-12-08	2026-12-08	LEAD	Grok: an unread dot on the chat button while the peek waits		player x3 recent		coord/HANDOFF.md:2621 coord/HANDOFF.md:2622 coord/HANDOFF.md:2623
 S-e6ee08f	P2	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin		player x3 recent		coord/HANDOFF.md:2624 coord/HANDOFF.md:2629 coord/HANDOFF.md:2630
 S-e9d160b	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	the reset could also clear tf.cutscenes.seen behind a second checkbox («show the story scenes again»)		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
-S-ebd4170	P0	6	work	WORLD	claimed	claude3	1	2026-12-08	2026-12-08	WORLD	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch		player phone recent	W58 claude3 elegant-bell: v2 map dungeon-door names placed off the static names (placeLabel)	coord/HANDOFF.md:2680
+S-ebd4170	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch		player phone recent	W58 claude3 elegant-bell: v2 map dungeon-door names placed off village/camp/pool names and each other (placeLabel)	coord/HANDOFF.md:2680
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
 S-f023f1f	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a tiny reload pie on the Fire button		player x3 recent		coord/HANDOFF.md:2657 coord/HANDOFF.md:2666 coord/HANDOFF.md:2667
 S-f0f9bea	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	LEAD	OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which become in-world actions, cutscenes, subtitles		player owner recent		coord/HANDOFF.md:2619
@@ -938,6 +938,7 @@ S-bf9ba34	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	the repair quote
 S-c1f573f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	a faint campfire icon on the minimap at dusk in Hardcore		player recent		coord/HANDOFF.md:2497
 S-c905439	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	I had skipped that step in my earlier PRs)		player recent		coord/HANDOFF.md:2642
 S-c9aa539	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome)		player recent		coord/HANDOFF.md:2474
+S-cab7774	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	keep labels inside the canvas (placeLabel with bounds) so a zoom crop never hides one		player recent		coord/HANDOFF.md:2682
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
 S-d07f155	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	S-lakepeak v2/high/lake WORLD is 21/22 — look at water + lilies + blob shadows next		player recent		coord/HANDOFF.md:2636
 S-d156857	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	K12+K17 could run nightly with a ±10 % diff alert		player recent		coord/HANDOFF.md:2446
@@ -963,6 +964,7 @@ S-f7c2811	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a weekly line «this
 S-f7c5a8f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	"Duplicate" (Q9 daily copy) as a safer alternative to Delete when replacing		player recent		coord/HANDOFF.md:2431
 S-f8baa7b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	the shop till is a box you claim in person, never a teleport, same as the production box		player recent		coord/HANDOFF.md:2437
 S-fb74dde	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	a one-time toast at the moment a tool breaks		player recent		coord/HANDOFF.md:2589
+S-fecb9e8	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	POI finds counters («Finds 0 / 6») into the same boxes		player recent		coord/HANDOFF.md:2682
 S-0076935	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	make `hitCheck` also report a button's clipped area when it is partly under the chat bar		player recent		coord/HANDOFF.md:2344
 S-00cdc1a	P3	4	work	Grok	open		1	2026-12-07	2026-12-07	WORLD	Grok: translate the two RU menu words → ru-sweep green		player recent		coord/HANDOFF.md:2354
 S-00ce778	P3	4	work	COMBAT	open		1	2026-12-07	2026-12-07	ITEMS	I-D3b marksman crafts next (sling cord/pouch, bow grades)		player recent		coord/HANDOFF.md:2259
@@ -2453,6 +2455,7 @@ S-5dbf984	P3	-3	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	tune kg values on
 S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says yes/no		player owner terse		coord/HANDOFF.md:48
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
+S-167f4fa	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	region names as soft boxes		player terse recent		coord/HANDOFF.md:2682
 S-5a9dd2c	P3	-4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	/health physSlowSteps from RoomPhysStats.stepUs		player terse recent		coord/HANDOFF.md:2485
 S-6b203ec	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	rename a world from My worlds		player terse recent		coord/HANDOFF.md:2433
 S-ad581ae	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a tiny pier at the pool		player terse recent		coord/HANDOFF.md:2680

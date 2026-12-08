@@ -3621,3 +3621,6 @@ S-b0c84ea	S-b0c84ea	2026-12-08	WORLD	coord/HANDOFF.md:2678	S-posfix QA helper tf
 S-ebd4170	S-ebd4170	2026-12-08	WORLD	coord/HANDOFF.md:2680	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch
 S-7ee2a24	S-7ee2a24	2026-12-08	WORLD	coord/HANDOFF.md:2680	the map button «🏊 Go swimming» in summer for the child
 S-ad581ae	S-ad581ae	2026-12-08	WORLD	coord/HANDOFF.md:2680	a tiny pier at the pool
+S-cab7774	S-cab7774	2026-12-08	WORLD	coord/HANDOFF.md:2682	keep labels inside the canvas (placeLabel with bounds) so a zoom crop never hides one
+S-167f4fa	S-167f4fa	2026-12-08	WORLD	coord/HANDOFF.md:2682	region names as soft boxes
+S-fecb9e8	S-fecb9e8	2026-12-08	WORLD	coord/HANDOFF.md:2682	POI finds counters («Finds 0 / 6») into the same boxes
