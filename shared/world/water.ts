@@ -14,6 +14,7 @@
  */
 import type { HeightContext } from '../terrain.ts';
 import type { Bridge } from './roads.ts';
+import type { River } from './rivers.ts';
 
 export type WaterKind = 'dry' | 'shallow' | 'ford' | 'deep';
 export type WaterSource = 'lake' | 'river' | null;
@@ -30,6 +31,53 @@ export const SHALLOW_MAX = 0.35;
 export const FORD_MAX = 0.9;
 /** Walking speed factor in a ford (wading); shallow water does not slow. */
 export const FORD_SPEED = 0.6;
+
+/**
+ * W36 (S-521ec22): a gentle river current. A swimmer in a v2 river drifts downstream at RIVER_CURRENT m/s in mid-river,
+ * RIVER_EDGE_SHARE of that at the bank (swimming is ~2.8 m/s, so upstream is still easy). Wading through a ford, the
+ * current leans on you with up to RIVER_FORD_SHARE of it, by depth (all v2 rivers are fords, ≤ 0.9 m): crossing a 5–8 m
+ * river you come out ~0.5–1 m downstream. The lake, shallows (≤ 0.35 m), bridges and boats: none.
+ */
+export const RIVER_CURRENT = 0.5;
+export const RIVER_EDGE_SHARE = 0.4;
+/** Wading: at most this share of the current (at FORD_MAX depth; less in shallower water). Every v2 river is a ford today. */
+export const RIVER_FORD_SHARE = 0.5;
+
+/** W36: move a body in river water downstream by `share` of the current, strongest mid-river. */
+function riverPush(p: { position: { x: number; z: number } }, c: HeightContext, dt: number, share: number): void {
+  const rv = c.world2?.riverAt(p.position.x, p.position.z);
+  if (!rv || !(share > 0)) return;
+  const f = riverFlow(rv.river, p.position.x, p.position.z);
+  const mid = 1 - Math.min(1, rv.d / Math.max(0.5, rv.river.width / 2));
+  const k = RIVER_CURRENT * Math.min(1, share) * (RIVER_EDGE_SHARE + (1 - RIVER_EDGE_SHARE) * mid) * dt;
+  p.position.x += f.ux * k;
+  p.position.z += f.uz * k;
+}
+
+/** Downstream unit direction of `river` at (x, z): the course of its nearest segment (points run source → outlet). */
+export function riverFlow(river: River, x: number, z: number): { ux: number; uz: number } {
+  let best = Infinity;
+  let ux = 0;
+  let uz = 0;
+  const pts = river.pts;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    const abx = b.x - a.x;
+    const abz = b.z - a.z;
+    const l2 = abx * abx + abz * abz;
+    if (!(l2 > 0)) continue;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * abx + (z - a.z) * abz) / l2));
+    const d = Math.hypot(x - a.x - abx * t, z - a.z - abz * t);
+    if (d < best) {
+      best = d;
+      const l = Math.sqrt(l2);
+      ux = abx / l;
+      uz = abz / l;
+    }
+  }
+  return { ux, uz };
+}
 
 const DRY: WaterHit = { kind: 'dry', source: null, surface: NaN, depth: 0 };
 
@@ -156,10 +204,12 @@ export function applyWater2(p: Walker, v: Air, c: HeightContext, dt: number, rul
         p.position.y = maxY;
         if (p.velocity.y > 0) p.velocity.y = 0;
       }
+      riverPush(p, c, dt, 1); // W36
     } else if (hit.kind === 'ford' && p.grounded) {
       // wading: keep FORD_SPEED of this step's horizontal move
       p.position.x -= p.velocity.x * dt * (1 - FORD_SPEED);
       p.position.z -= p.velocity.z * dt * (1 - FORD_SPEED);
+      riverPush(p, c, dt, (RIVER_FORD_SHARE * hit.depth) / FORD_MAX); // W36: knee- to waist-deep water leans on you
     }
   }
   if (!hardcore && p.swimming && v.breath != null && v.breath <= dt) {
