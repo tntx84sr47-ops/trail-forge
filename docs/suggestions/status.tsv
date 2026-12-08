@@ -143,3 +143,4 @@ date	id	status	by	target	note
 2026-12-08	S-03cb5b1	claimed		COMBAT	claude5 batch 2
 2026-12-08	S-cf11b80	claimed	LEAD		LEAD-2 session: measuring overlap at 956x440 / 844x390
 2026-12-08	S-cf11b80	done	LEAD		ui/dock-offset.ts reads the real bottom of vitals + coins strip into --tf-dock-top; e2e lead-dock-vitals 956x440 + 844x390
+2026-12-08	S-0bb4166	done		WORLD	W26 guard: villages keep growing (tests/world-w26-villages-grow.test.ts)
