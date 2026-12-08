@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3326** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2599** distinct after merging repeats (`map.tsv`)
+- **3338** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2603** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2424 · claimed 7 · done 131 · rejected 10 · dup 2
+- next (P0) 1 · open 2428 · claimed 6 · done 132 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 13:29 | LEAD S-629cf59: the first-minutes scene card is a low strip on landscape phones (hero stay |
 | WORLD | 2026-12-08 13:23 | WORLD W47 claim: S-3c89c35 companions on the map (#708) |
-| COMBAT | 2026-12-08 13:17 | COMBAT: claim batch 8 (#704) |
+| COMBAT | 2026-12-08 13:43 | COMBAT S-6b0a502: one list of one-time hint keys (#709) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 13:35 | LIVEOPS: claim S-31860ac (chat phrases above the log) (#710) |
 | Grok/Cursor | none in last 400 |  |
@@ -40,7 +40,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-31860ac | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 3 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
 | S-5488549 | P0 | 8 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
-| S-6b0a502 | P0 | 7 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS |
 | S-f72b4e2 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same for the blowpipe reload ready |
 | S-210427c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the line could name the tool in hand only (sling or bow) |
 | S-a94c516 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a small star per dizzy hit over the boss |
@@ -56,6 +55,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-08589ca | P1 | 9 | LEAD | open | 5 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-0149952 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | start flow: per-profile last room so a shared phone never carries the adult's room to the child |
 | S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
+| S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
 | S-ac843dd | P1 | 8 | LEAD | open | 1 | 2026-12-08 | Together panel: grey out the Hardcore world tile for child profiles before the tap |
@@ -84,7 +84,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a891a3c | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on |
 | S-ad1d763 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready) |
 | S-b08af00 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic |
-| S-b14dc34 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a one-tap «make bolder» button in the banner itself (needs a hot-file hook) |
 
 ### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -183,10 +182,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 147 | 980 |
-| WORLD | 2 | 22 | 247 |
+| LEAD | 35 | 149 | 981 |
+| WORLD | 2 | 20 | 249 |
 | COMBAT | 2 | 12 | 208 |
-| ITEMS | 16 | 31 | 265 |
+| ITEMS | 16 | 31 | 266 |
 | ART | 1 | 11 | 110 |
 | AUDIO | 0 | 3 | 35 |
 | LIVEOPS | 1 | 1 | 45 |

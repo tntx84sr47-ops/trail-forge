@@ -3318,10 +3318,22 @@ S-47d16ba	S-47d16ba	2026-12-06	ITEMS	coord/inbox-grok.md:303	on PC, the crate fo
 S-4dddb43	S-4dddb43	2026-12-08	LEAD	coord/HANDOFF.md:2610	tap anywhere on the 3D view to go to the next line (the strip is small now)
 S-6566bff	S-6566bff	2026-12-08	LEAD	coord/HANDOFF.md:2610	a speaker portrait at the strip's left instead of the emoji
 S-9f3e97b	S-9f3e97b	2026-12-08	LEAD	coord/HANDOFF.md:2610	toddler profile: lines read aloud, no text
+S-e9d160b	S-e9d160b	2026-12-08	COMBAT	coord/HANDOFF.md:2608	the reset could also clear tf.cutscenes.seen behind a second checkbox («show the story scenes again»)
+S-3ef6fdf	S-3ef6fdf	2026-12-08	COMBAT	coord/HANDOFF.md:2608	hint-scope could export a tiny registerHint(key) for other lanes
+S-d22d076	S-d22d076	2026-12-08	COMBAT	coord/HANDOFF.md:2608	the guard test pattern for ITEMS / WORLD one-time keys
+S-e530c3b	S-e530c3b	2026-12-08	COMBAT	coord/HANDOFF.md:2608	list the hints the reset will bring back in the confirm dialog
+S-e9d160b	S-e9d160b	2026-12-08	COMBAT	coord/HANDOFF.md:2610	the reset could also clear tf.cutscenes.seen behind a second checkbox («show the story scenes again»)
+S-3ef6fdf	S-3ef6fdf	2026-12-08	COMBAT	coord/HANDOFF.md:2610	hint-scope could export a tiny registerHint(key) for other lanes
+S-d22d076	S-d22d076	2026-12-08	COMBAT	coord/HANDOFF.md:2610	the guard test pattern for ITEMS / WORLD one-time keys
+S-e530c3b	S-e530c3b	2026-12-08	COMBAT	coord/HANDOFF.md:2610	list the hints the reset will bring back in the confirm dialog
 S-4a3f1d8	S-4a3f1d8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2611	the hub could clear p.room on this refusal so the next hello does not try again (LEAD/hub)
 S-ac843dd	S-ac843dd	2026-12-08	LIVEOPS	coord/HANDOFF.md:2611	Together panel: grey out the Hardcore world tile for child profiles before the tap
 S-ff5109b	S-ff5109b	2026-12-08	LIVEOPS	coord/HANDOFF.md:2611	the parent's notice (S-279a028) could offer "open a Family world for her"
 S-0149952	S-0149952	2026-12-08	LIVEOPS	coord/HANDOFF.md:2611	start flow: per-profile last room so a shared phone never carries the adult's room to the child
-S-913dac5	S-913dac5	2026-12-08	WORLD	coord/HANDOFF.md:2613	tap a companion badge to walk to them (like the horse button)
-S-28a0696	S-28a0696	2026-12-08	WORLD	coord/HANDOFF.md:2613	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»
-S-435ce5f	S-435ce5f	2026-12-08	WORLD	coord/HANDOFF.md:2613	the same badges on the minimap edge when a companion is out of view
+S-e9d160b	S-e9d160b	2026-12-08	COMBAT	coord/HANDOFF.md:2613	the reset could also clear tf.cutscenes.seen behind a second checkbox («show the story scenes again»)
+S-3ef6fdf	S-3ef6fdf	2026-12-08	COMBAT	coord/HANDOFF.md:2613	hint-scope could export a tiny registerHint(key) for other lanes
+S-d22d076	S-d22d076	2026-12-08	COMBAT	coord/HANDOFF.md:2613	the guard test pattern for ITEMS / WORLD one-time keys
+S-e530c3b	S-e530c3b	2026-12-08	COMBAT	coord/HANDOFF.md:2613	list the hints the reset will bring back in the confirm dialog
+S-913dac5	S-913dac5	2026-12-08	WORLD	coord/HANDOFF.md:2614	tap a companion badge to walk to them (like the horse button)
+S-28a0696	S-28a0696	2026-12-08	WORLD	coord/HANDOFF.md:2614	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»
+S-435ce5f	S-435ce5f	2026-12-08	WORLD	coord/HANDOFF.md:2614	the same badges on the minimap edge when a companion is out of view
