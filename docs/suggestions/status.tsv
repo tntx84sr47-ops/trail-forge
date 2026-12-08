@@ -127,3 +127,4 @@ date	id	status	by	target	note
 2026-12-08	S-4b24883	done	LIVEOPS		/health tiers, worldVs, worldVDefault, roomsV2
 2026-12-08	S-94906cd	done	LIVEOPS		hub counts hello client (web/godot/other) in /health clients; the Godot client itself must send client:godot (WORLD)
 2026-12-08	S-415d853	done		WORLD	W22 map-walk.ts + map-v2 child tap
+2026-12-08	S-415d853	follow-up		WORLD	W23 v1 child map + v1 routed tap-walk

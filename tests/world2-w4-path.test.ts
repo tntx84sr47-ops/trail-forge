@@ -200,7 +200,7 @@ describe('world2 W4 — child tap-to-walk follows the route', () => {
     expect(ticks).toBeLessThan(2000);
   });
 
-  it('v1 tap-to-walk is untouched (straight line, no plan)', () => {
+  it('W23: v1 tap-to-walk plans too — open ground stays a straight line, the lake is walked round, never through', () => {
     const g = createGame({ seed: 7, mapId: 'moontrail' });
     for (let i = 0; i < 5; i++) g.tick(0.1);
     g.command({ type: 'setChildMode', on: true });
@@ -208,6 +208,25 @@ describe('world2 W4 — child tap-to-walk follows the route', () => {
     g.command({ type: 'walkTo', x: p.x + 9, z: p.z + 6 });
     const wt = g.state.walkTarget!;
     g.tick(0.1);
-    expect(walkRoute(wt)).toBeNull();
-  });
+    const r = walkRoute(wt)!;
+    expect(r).not.toBeNull();
+    expect(r.length).toBeLessThanOrEqual(3); // open ground: (almost) the straight line
+    // across the lake: from one shore to the other, the child never stands in deep water
+    const c = createHeightContext(7, 'moontrail', 1);
+    const a = Math.atan2(c.camp.x - c.lake.x, c.camp.z - c.lake.z);
+    const from = { x: c.lake.x + Math.sin(a) * (c.lakeRadius + 12), z: c.lake.z + Math.cos(a) * (c.lakeRadius + 12) };
+    const to = { x: c.lake.x - Math.sin(a) * (c.lakeRadius + 12), z: c.lake.z - Math.cos(a) * (c.lakeRadius + 12) };
+    p.x = from.x;
+    p.z = from.z;
+    p.y = g.heightAt(p.x, p.z);
+    g.command({ type: 'walkTo', x: to.x, z: to.z });
+    let deep = 0;
+    for (let i = 0; i < 2400 && g.state.walkTarget; i++) {
+      g.tick(0.1);
+      const inLake = Math.hypot(p.x - c.lake.x, p.z - c.lake.z) < c.lakeRadius;
+      if (inLake && c.waterLevel - g.heightAt(p.x, p.z) > 0.5) deep++;
+    }
+    expect(deep).toBe(0);
+    expect(Math.hypot(p.x - to.x, p.z - to.z)).toBeLessThan(6);
+  }, 60_000);
 });

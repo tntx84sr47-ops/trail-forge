@@ -1433,7 +1433,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         const wt = state.walkTarget;
         const pp = state.player.position;
         // ==== WORLD begin ==== T-36 W4: v2 tap-to-walk follows a planned route (roads, bridges; around water and cliffs)
-        if (worldV === 2) walkPathTick(wt, pp, dt, terrainCtx);
+        walkPathTick(wt, pp, dt, terrainCtx); // W23: v1 too (lake disc + slopes; the child walks round the lake, not into it)
         // ==== WORLD end ====
         const dx = wt.x - pp.x;
         const dz = wt.z - pp.z;
