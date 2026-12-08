@@ -31,6 +31,15 @@ test('S-c95c690: a calmed boar gets the finish banner, stars and a sink-away', a
   const s0 = await stats();
   expect(s0.last).toMatch(/Calmed: Touched boar|Успокоили: Тронутый кабан/);
   expect(s0.bursts).toBeGreaterThanOrEqual(1);
+  // S-a43e2ca: the Calmed line carries the full amber calm ring, as a boss's does
+  const ring = await page.evaluate(() => {
+    const a = document.querySelector('#b1DungeonBanner .b1-banner-arc') as HTMLElement | null;
+    return { stat: (window as any).__tfB1.banner.arc as number, shown: !!a, w: a ? a.getBoundingClientRect().width : 0 };
+  });
+  console.log('calmed ring', JSON.stringify(ring));
+  expect(ring.shown).toBe(true);
+  expect(ring.stat).toBe(1);
+  expect(ring.w).toBeGreaterThan(10);
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'docs/shots/mob-finish-956x440.png' });
   await expect.poll(async () => (await stats()).bursts, { timeout: 120_000 }).toBeGreaterThanOrEqual(3);
