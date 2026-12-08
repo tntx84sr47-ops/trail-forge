@@ -327,7 +327,7 @@
       "time": 20,
       "tier": "goods",
       "unlock": "start",
-      "cat": "food"
+      "cat": "horse"
     }
   },
   {
@@ -343,7 +343,7 @@
       "time": 1,
       "tier": "goods",
       "unlock": "start",
-      "cat": "food"
+      "cat": "horse"
     }
   },
   {
@@ -361,7 +361,7 @@
       "time": 6,
       "tier": "goods",
       "unlock": "start",
-      "cat": "materials"
+      "cat": "trade"
     }
   },
   {
@@ -685,7 +685,7 @@
       "time": 4,
       "tier": "mid",
       "unlock": "start",
-      "cat": "tools"
+      "cat": "horse"
     }
   },
   {
@@ -808,7 +808,7 @@
       "time": 3,
       "tier": "mid",
       "unlock": "furnace",
-      "cat": "materials"
+      "cat": "horse"
     }
   },
   {
@@ -941,7 +941,7 @@
       "time": 10,
       "tier": "mid",
       "unlock": "furnace",
-      "cat": "tools"
+      "cat": "horse"
     }
   },
   {
@@ -958,7 +958,7 @@
       "time": 8,
       "tier": "mid",
       "unlock": "start",
-      "cat": "tools"
+      "cat": "horse"
     }
   }
 ]
