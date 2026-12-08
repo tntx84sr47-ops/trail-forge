@@ -245,3 +245,4 @@ date	id	status	by	target	note
 2026-12-08	S-59456e1	claimed		ITEMS	WORLD claude3 world-v2: items-ie5-crossbow + items-ri1-bow red on main
 2026-12-08	S-acce25c	done		ITEMS	done by #615 (spec funds destination villages)
 2026-12-08	S-142c33f	dup		ITEMS	dup of S-da47df0 (done by ITEMS I-D2 chain-hint compass guide)
+2026-12-08	S-700cfb2	claimed	claude5-liveops	LIVEOPS	broken tag on the play-mode hotbar slot
