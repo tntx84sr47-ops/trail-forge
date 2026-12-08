@@ -1,3 +1,4 @@
+import { craftParticle } from '../actors/craft-stage.ts'; // LEAD CRAFT-2
 import * as THREE from 'three';
 import type {Game,GameEvent} from '@shared/index.ts';
 import {ITEMS} from '../data/items';
@@ -24,7 +25,7 @@ export class ActionFx{
   if(ev.type==='gatherHit'){this.sfx.hit(MATERIAL[ev.kind]??'wood');const kind=gatherKind(ev.kind);this.burst(kind,ev.x,ev.y,ev.z,16);if(kind==='stone'||kind==='spark'){this.burst('stone',ev.x,ev.y,ev.z,9);this.burst('spark',ev.x,ev.y,ev.z,5);}if(ev.felled&&ev.kind==='tree'){this.sfx.treeFall();this.camRig.shake(.09,.7);this.stats.shakes++;this.burst('dust',ev.x,ev.y,ev.z,26,1.4);this.burst('leaf',ev.x,ev.y+1.2,ev.z,28);}const icon=ITEMS[ev.item as keyof typeof ITEMS]?.icon??'✦',at=this.toScreen(ev.x,ev.y+.6,ev.z);this.floater(`+${ev.qty} ${icon}`,at);this.fly(icon,at);}
   else if(ev.type==='land'&&p&&g){this.burst(stepKind(this.surface(g)),p.x,g.heightAt(p.x,p.z)+.07,p.z,ev.soft?5:16);}
   else if(ev.type==='splash'&&p&&g){this.burst('water',p.x,g.waterLevel+.05,p.z,24);this.burst('ring',p.x,g.waterLevel+.04,p.z,2);}
-  else if(ev.type==='craftHit'){this.sfx.hit(ev.station==='campfire'||ev.station==='furnace'?'metal':'wood');this.burst('spark',ev.x,ev.y,ev.z,7);}
+  else if(ev.type==='craftHit'){const cp=craftParticle(g?.state.craftQueue[0]?.recipeId);this.sfx.hit(cp.metal||ev.station==='furnace'?'metal':'wood');this.burst(cp.kind,ev.x,ev.y,ev.z,cp.n);if(cp.metal)this.burst('spark',ev.x,ev.y+.05,ev.z,4);} // LEAD CRAFT-2: material per craft style
   else if(ev.type==='craft'){this.sfx.craft();if(ev.x!==undefined&&ev.y!==undefined&&ev.z!==undefined){this.burst('star',ev.x,ev.y+.4,ev.z,18);const icon=ev.icon??ITEMS[ev.item as keyof typeof ITEMS]?.icon??'✨',at=this.toScreen(ev.x,ev.y+.9,ev.z);this.floater(`+${ev.qty??1} ${icon}`,at);if(ITEMS[ev.item as keyof typeof ITEMS])this.fly(icon,at);}}
   else if(ev.type==='build'){this.sfx.build();if(g){const b=g.state.builds.find(x=>x.uid===ev.id)||g.state.builds.find(x=>x.id===ev.id);if(b){this.burst('dust',b.x,b.y+.15,b.z,16);this.burst('star',b.x,b.y+.7,b.z,8);}}}
   else if(ev.type==='capture'&&p){this.burst('star',p.x,p.y+.6,p.z,30);this.burst('ring',p.x,p.y+.1,p.z,2);}

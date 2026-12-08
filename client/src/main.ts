@@ -1,3 +1,4 @@
+import { stationYaw, turnToward } from './actors/craft-stage.ts'; // ==== LEAD ====
 import { craftReveal } from './ui/craft-reveal.ts'; // ==== LEAD ====
 import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
 import { frameProbe } from './debug/frame-probe.ts'; // ==== LEAD ====
@@ -350,7 +351,8 @@ let contrastPass: ShaderPass | null = null;
 
 const drawGov = new DrawGovernor();
 const autoQ = new AutoQuality();
-let autoQChanging = false; // ==== LEAD ==== owner 2026-12-07: automatic tier changes keep governed shadows off
+let autoQChanging = false;
+let craftFace: number | null = null; // ==== LEAD ==== CRAFT-2 // ==== LEAD ==== owner 2026-12-07: automatic tier changes keep governed shadows off
 /** Frame-time auto tiers: not on software GL (already minimal) and not under automation unless asked (?autoq=1). */
 const autoQActive = !isSoftware && (!navigator.webdriver || new URLSearchParams(location.search).has('autoq'));
 let lastGovQuality = '';
@@ -1326,6 +1328,7 @@ function frame(now: number) {
   character.root.rotation.y = p.yaw + (character.facingOffset ?? 0) + (flipHero || game.state.panel === 'hero' ? Math.PI : 0);
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   if (!p.mounted) { const gf = groundFix(terrain, game.heightAt, p.position.x, p.position.z); character.root.position.y += gf; heroBlob.position.y += gf; } // ==== LEAD ==== feet on the DRAWN ground (owner: hero sank into hills)
+  if (p.anim === 'craft') { const sy = stationYaw(game.state, game.state.craftQueue[0]?.recipeId); if (sy !== null) { craftFace = turnToward(craftFace ?? character.root.rotation.y, sy + (character.facingOffset ?? 0), dt * 6); character.root.rotation.y = craftFace; } else craftFace = null; } else craftFace = null; // ==== LEAD ==== CRAFT-2 work AT the station
   character.setAnim(p.anim);
   character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
   { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); character.poser?.setGather(p.work?.kind); } // ==== ITEMS ==== OD-2c
