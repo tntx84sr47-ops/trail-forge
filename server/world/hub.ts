@@ -8,6 +8,7 @@ import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
+import { worldCapError } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap
 import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
@@ -382,7 +383,7 @@ export class Hub {
       this.metaDirty = true;
       for (const o of this.conns) if (o !== c && o.pid === p.id) try { o.sock.close(4000, 'replaced'); } catch { /* closed */ }
       this.send(c, { t: 'welcome', token: p.token, playerId: p.id, protocol: PROTOCOL });
-      if (p.room && this.rooms[p.room]) await this.enter(c, p.room);
+      if (p.room && this.rooms[p.room] && m.resume !== false) await this.enter(c, p.room); // ==== LIVEOPS ==== S-225f37e: a create/join connection does not land in the last room first
       return;
     }
     if (!c.pid) return this.send(c, { t: 'error', k: 'hello_first' });
@@ -395,6 +396,8 @@ export class Hub {
         const pin = m.pin === undefined || m.pin === null ? '' : String(m.pin);
         if (pin && !PIN_RE.test(pin)) return this.send(c, { t: 'error', k: 'pin_format' });
         if (mode === 'hardcore' && !pin) return this.send(c, { t: 'error', k: 'pin_needed' });
+        const capErr = worldCapError(this.rooms, p.id, m.temp === true); // ==== LIVEOPS ==== S-225f37e: a 6th hosted world is refused, nothing is deleted
+        if (capErr) return this.send(c, { t: 'error', k: capErr }); // ==== LIVEOPS ====
         const code = this.newCode();
         const salt = this.hex(8);
         this.rooms[code] = {
