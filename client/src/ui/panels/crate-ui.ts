@@ -5,7 +5,7 @@
  * G106: unique graded rows (uid) use containerPut/Take + itemUid so grade/dur/by survive the move.
  */
 import type { Game, InvStack, PlacedBuild } from '@shared/types.ts';
-import { CONTAINER_REACH, CONTAINER_SLOTS, CONTAINER_STACK_MAX, contentsOf, isContainer } from '@shared/container.ts';
+import { CONTAINER_REACH, CONTAINER_STACK_MAX, contentsOf, isContainer, slotsOf } from '@shared/container.ts'; // ==== LEAD ==== G-5 slotsOf: an upgraded shop has more shelves
 import { accessOf, can, roleOf, type Access } from '@shared/rights.ts';
 import { gi } from '../gicon';
 import { ensureItemsCss, gradeChip, gradeName } from './items-art.ts';
@@ -84,7 +84,7 @@ export function mountCrateUi(root: HTMLElement, getGame: () => Game): CrateUi {
     if (n <= 0) return;
     if (dir === 'put') {
       const row = contentsOf(b).find((s) => s.id === item && plain(s));
-      if (!row && contentsOf(b).length >= CONTAINER_SLOTS) return localToast(L('Ящик полон: 12 из 12 ячеек', 'The crate is full: 12 of 12 slots'));
+      if (!row && contentsOf(b).length >= slotsOf(b)) return localToast(L(`Ящик полон: ${slotsOf(b)} из ${slotsOf(b)} ячеек`, `The crate is full: ${slotsOf(b)} of ${slotsOf(b)} slots`));
       const room = CONTAINER_STACK_MAX - (row?.qty ?? 0);
       if (room <= 0) return localToast(L('Эта стопка уже полная', 'That stack is already full'));
       n = Math.min(n, room);
@@ -98,7 +98,7 @@ export function mountCrateUi(root: HTMLElement, getGame: () => Game): CrateUi {
     if (dir === 'put') {
       const row = g.state.inventory.find((s) => s.uid === itemUid);
       if (!row) return;
-      if (contentsOf(b).length >= CONTAINER_SLOTS) return localToast(L('Ящик полон: 12 из 12 ячеек', 'The crate is full: 12 of 12 slots'));
+      if (contentsOf(b).length >= slotsOf(b)) return localToast(L(`Ящик полон: ${slotsOf(b)} из ${slotsOf(b)} ячеек`, `The crate is full: ${slotsOf(b)} of ${slotsOf(b)} slots`));
       g.command({
         type: 'containerPut',
         uid: b.uid,
@@ -148,11 +148,11 @@ export function mountCrateUi(root: HTMLElement, getGame: () => Game): CrateUi {
       slots.map((s) => (s.uid ? `u:${s.uid}:${s.g}:${s.dur}` : `${s.id}:${s.qty}`)).join(','),
       bagPlain.map((s) => `${s.id}:${s.qty}`).join(','),
       bagUid.map((s) => s.uid).join(','),
-      shopOf(b) ? 'shop' : '', // ==== LEAD ==== G-3
+      shopOf(b) ? `shop${slotsOf(b)}` : '', // ==== LEAD ==== G-3 / G-5 (shelf count)
     ].join('|');
     if (next === sig) return;
     sig = next;
-    const empties = Math.max(0, CONTAINER_SLOTS - slots.length);
+    const empties = Math.max(0, slotsOf(b) - slots.length);
     const keepL = sheet.querySelector('.w1-col.crate .w1-grid')?.scrollTop ?? 0;
     const keepR = sheet.querySelector('.w1-col.bag .w1-grid')?.scrollTop ?? 0;
     const crateTiles = slots
@@ -168,7 +168,7 @@ export function mountCrateUi(root: HTMLElement, getGame: () => Game): CrateUi {
         <button type="button" class="w1-x" data-w1-close aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
       <div class="w1-body">
-        <section class="w1-col crate"><h4>${L('В ящике', 'In the crate')} <i>${slots.length}/${CONTAINER_SLOTS}</i></h4>
+        <section class="w1-col crate"><h4>${L('В ящике', 'In the crate')} <i>${slots.length}/${slotsOf(b)}</i></h4>
           <div class="w1-grid">${crateTiles}${Array.from({ length: empties }, () => '<span class="w1-tile empty"></span>').join('')}</div>
           ${canTake ? '' : `<p class="w1-note">${esc(denyText(g, b, 'store_take'))}</p>`}
         </section>

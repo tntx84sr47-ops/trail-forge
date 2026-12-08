@@ -4,10 +4,18 @@
  * a − / + price stepper (inside the allowed band, with what villagers would pay now), the till with "Take coins", "Restock" (the
  * crate window) and "Close stall". Every tap carries its own txId; the price the buyer saw is sent with the buy, so a repriced shelf
  * answers "price changed" and nothing moves.
+ *
+ * G-5: the title shows the tier (🏪 Stall / 🏬 Shop / 🏛️ Emporium). The owner's "⚙ Manage" opens one card: what the next tier
+ * gives (shelves, customers, reach) and a ✓ / ✗ list of what it needs (craft rank, materials with have / need, coins), one
+ * "Build" button that is live only when everything is there; G-5b the shopkeeper (hire / let go); Close stall.
+ * G-9: "📒 Ledger" — all the owner's shops in plain words (income from villagers / family, the keeper's share, upgrades, net,
+ * best sellers, coins waiting in the tills).
  */
 import type { Game, PlacedBuild } from '@shared/types.ts';
 import { CONTAINER_REACH, isContainer } from '@shared/container.ts';
-import { shopOf, shopView } from '@shared/shops.ts';
+import { SHOP_TIERS, shopLedger, shopOf, shopView, tierOf } from '@shared/shops.ts';
+import { rankTitle } from '@shared/guild-titles.ts';
+import { t } from '../../i18n';
 import { gi } from '../gicon';
 import { ensureItemsCss, gradeChip } from './items-art.ts';
 import { L, esc, memberName, nameOf, txId } from './text.ts';
@@ -31,7 +39,23 @@ const CSS = `
 .tf-shop .sh-empty { margin: 8px 0; opacity: .8; grid-column: 1 / -1; }
 .tf-shop .w1-foot { flex-wrap: wrap; }
 body[data-shop-near="1"] #w1-crate-chip { display: none !important; }
+.tf-shop .sh-tier { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(196,161,90,.25); border: 1px solid #c4a15a; color: #fff1c9; white-space: nowrap; }
+.tf-shop .sh-up { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.tf-shop .sh-up section.wide { grid-column: 1 / -1; }
+.tf-shop .sh-up section.need { grid-column: 2; grid-row: 1 / span 2; }
+.tf-shop .sh-up section.keep { grid-column: 1; }
+.tf-shop .sh-up section { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); }
+.tf-shop .sh-up h4 { margin: 0 0 6px; font-size: 15px; }
+.tf-shop .sh-up ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tf-shop .sh-up li { display: flex; align-items: center; gap: 6px; font-size: 14px; min-height: 30px; }
+.tf-shop .sh-up li .gi { width: 26px; height: 26px; }
+.tf-shop .sh-up li.ok::before { content: '✓'; color: #8fe08a; font-weight: 700; width: 14px; }
+.tf-shop .sh-up li.no::before { content: '✗'; color: #ff8a7a; font-weight: 700; width: 14px; }
+.tf-shop .sh-up li.gain::before { content: '▲'; color: #ffd76a; width: 14px; }
+.tf-shop .sh-up li small { opacity: .8; margin-left: auto; }
 `;
+const TIER_ICON = ['🏪', '🏬', '🏛️'] as const;
+const tierName = (k: string): string => (k === 'emporium' ? L('Торговый дом', 'Emporium') : k === 'shop' ? L('Магазин', 'Shop') : L('Лавка', 'Stall'));
 
 export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
   ensureItemsCss('lead-shop-css', CSS);
@@ -49,6 +73,7 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
 
   let openUid: string | null = null;
   let qty: 1 | 10 = 1;
+  let view: 'shelf' | 'up' | 'book' = 'shelf';
   let sig = '';
 
   const find = (g: Game, uid: string | null): PlacedBuild | undefined => (uid ? g.state.builds.find((b) => b.uid === uid && isContainer(b) && shopOf(b)) : undefined);
@@ -71,7 +96,7 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
   function render(g: Game, b: PlacedBuild): void {
     const v = shopView(g.state, g.state.activeId, b.uid);
     if (!v) return;
-    const next = JSON.stringify([v, qty, g.state.coins]);
+    const next = JSON.stringify([v, qty, g.state.coins, view, view === 'book' ? shopLedger(g.state, g.state.activeId) : 0]);
     if (next === sig) return;
     sig = next;
     const keep = sheet.querySelector('.sh-list')?.scrollTop ?? 0;
@@ -95,12 +120,16 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       ? `<span>${L('Касса', 'Till')}: <b data-sh-till>${v.till} 🪙</b> · ${L('продано', 'sold')} ${v.sold}</span>
          <button type="button" class="sh-b main" data-sh-take ${v.till > 0 ? '' : 'disabled'}>${L('Забрать монеты', 'Take coins')}</button>
          <button type="button" class="sh-b" data-sh-stock>${L('Выложить товар', 'Restock')}</button>
-         <button type="button" class="sh-b" data-sh-closeshop>${L('Закрыть лавку', 'Close stall')}</button>`
+         <button type="button" class="sh-b" data-sh-book>📒 ${L('Книга', 'Ledger')}</button>
+         <button type="button" class="sh-b" data-sh-upview>⚙ ${L('Управление', 'Manage')}${v.upgrade?.ok ? ' ⬆' : ''}</button>`
       : `<span>${L('У вас', 'You have')} <b>${g.state.coins} 🪙</b></span>
          <span>${L('За раз', 'Per tap')}:</span>${([1, 10] as const).map((m) => `<button type="button" class="w1-q${qty === m ? ' on' : ''}" data-sh-qty="${m}">${m}</button>`).join('')}`;
+    const tierChip = `<span class="sh-tier" data-sh-tier="${v.tierKey}">${TIER_ICON[v.tier] ?? '🏪'} ${esc(tierName(v.tierKey))}</span>`;
+    if (v.mine && view === 'up') return renderUp(v, tierChip);
+    if (v.mine && view === 'book') return renderBook(g, tierChip);
     sheet.innerHTML = `
       <div class="w1-head">
-        <h3>🏪 ${esc(v.name || L('Лавка', 'Stall'))}</h3>
+        <h3>${TIER_ICON[v.tier] ?? '🏪'} ${esc(v.name || tierName(v.tierKey))}</h3>${v.name ? tierChip : `<span hidden data-sh-tier="${v.tierKey}"></span>`}
         <span class="w1-owner">${L('Хозяин', 'Owner')}: ${esc(memberName(g.state, v.owner))}</span>
         <button type="button" class="w1-x" data-sh-close aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
@@ -110,7 +139,93 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     if (l) l.scrollTop = keep;
   }
 
+  type View = NonNullable<ReturnType<typeof shopView>>;
+  /**
+   * G-5 / G-5b: the owner's "⚙ Manage" card — the next tier (what it gives, what it needs ✓ / ✗, one Build button), the
+   * shopkeeper (hire / let go) and Close stall. One place for everything that is not selling, so the shelf view stays simple.
+   */
+  function renderUp(v: View, tierChip: string): void {
+    const u = v.upgrade;
+    const cur = SHOP_TIERS[v.tier]!;
+    let up: string;
+    if (u) {
+      const nx = SHOP_TIERS[u.tier]!;
+      const gains = [
+        `<li class="gain" data-sh-gain="slots">${L('Полок', 'Shelves')}: ${cur.slots} → <b>${nx.slots}</b></li>`,
+        `<li class="gain" data-sh-gain="foot">${L('Покупателей', 'Customers')}: ×${cur.foot} → <b>×${nx.foot}</b></li>`,
+        `<li class="gain" data-sh-gain="range">${L('Жители приходят издалека', 'Villagers come from afar')}: ${cur.range} → <b>${nx.range} ${L('м', 'm')}</b></li>`,
+      ].join('');
+      const need = [
+        `<li class="${u.haveRank >= u.rank ? 'ok' : 'no'}" data-sh-need="rank">${L('Ремесло', 'Craft rank')}: ${esc(t('prof.title.' + rankTitle(u.rank)))}<small>${L('у вас', 'you')}: ${esc(t('prof.title.' + rankTitle(u.haveRank)))}</small></li>`,
+        ...u.items.map((x) => `<li class="${x.have >= x.need ? 'ok' : 'no'}" data-sh-need="${esc(x.item)}">${gi(x.item)} ${esc(nameOf(x.item))} ×${x.need}<small>${L('есть', 'have')} ${x.have}</small></li>`),
+        `<li class="${u.haveCoins >= u.coins ? 'ok' : 'no'}" data-sh-need="coins">🪙 ${u.coins}<small>${L('есть', 'have')} ${u.haveCoins}</small></li>`,
+        u.village ? '' : `<li class="no" data-sh-need="village">${L('Рядом нужна деревня', 'A village must be near')}</li>`,
+      ].join('');
+      up = `<section><h4>⬆ ${TIER_ICON[u.tier] ?? '🏬'} ${esc(tierName(u.key))}: ${L('что даст', 'you get')}</h4><ul>${gains}</ul></section>
+        <section class="need"><h4>${L('Что нужно', 'It needs')}</h4><ul>${need}</ul></section>`;
+    } else {
+      up = `<section class="wide" data-sh-top><h4>${TIER_ICON[v.tier] ?? '🏛️'} ${L('Самый большой торговый дом', 'The biggest store there is')}</h4><ul><li class="gain">${L('Полок', 'Shelves')}: <b>${cur.slots}</b> · ${L('покупателей', 'customers')} <b>×${cur.foot}</b></li></ul></section>`;
+    }
+    const k = v.keeper;
+    const keeperRow = v.tier < 1
+      ? `<li data-sh-keeper="locked">${L('Продавца можно нанять, когда лавка станет Магазином', 'You can hire a shopkeeper once the stall is a Shop')}</li>`
+      : k
+        ? `<li class="ok" data-sh-keeper="on">🧑‍💼 ${L('За прилавком', 'At the counter')}: ${esc(t('vprof.' + k.profession) || k.profession)} · ${L('покупателей', 'customers')} ×${v.foot}<small>${L('его доля 10% с продаж жителям', 'his share: 10% of villager sales')}</small></li>`
+        : `<li data-sh-keeper="off">🧑‍💼 ${L('Житель встанет у прилавка: покупателей ×1.5, ему 10% с продаж жителям', 'A villager stands at the counter: ×1.5 customers, 10% of villager sales for him')}${v.canHire ? '' : `<small>${L('сейчас все заняты', 'everyone is busy now')}</small>`}</li>`;
+    const keeperBtn = v.tier < 1 ? '' : k
+      ? `<button type="button" class="sh-b" data-sh-fire>${L('Отпустить продавца', 'Let him go')}</button>`
+      : `<button type="button" class="sh-b" data-sh-hire ${v.canHire ? '' : 'disabled'}>🧑‍💼 ${L('Нанять продавца', 'Hire a shopkeeper')}</button>`;
+    sheet.innerHTML = `
+      <div class="w1-head">
+        <h3>⚙ ${esc(v.name || tierName(v.tierKey))}</h3>${tierChip}
+        <button type="button" class="w1-x" data-sh-close aria-label="${L('Закрыть', 'Close')}">✕</button>
+      </div>
+      <div class="sh-up">
+        ${up}
+        <section class="${u ? 'keep' : 'wide'}" data-sh-keepbox><h4>${L('Продавец', 'Shopkeeper')}</h4><ul>${keeperRow}</ul></section>
+      </div>
+      <div class="w1-foot">
+        <button type="button" class="sh-b" data-sh-back>← ${L('К полкам', 'Back to shelves')}</button>
+        ${u ? `<button type="button" class="sh-b main" data-sh-build ${u.ok ? '' : 'disabled'}>🔨 ${L('Построить', 'Build')}</button>` : ''}
+        ${keeperBtn}
+        <button type="button" class="sh-b" data-sh-closeshop>${L('Закрыть лавку', 'Close stall')}</button>
+      </div>`;
+  }
+
+  /** G-9: the Ledger — every shop of the owner in plain words: what came in, what went out, what sells best, what waits in the tills. */
+  function renderBook(g: Game, tierChip: string): void {
+    const d = shopLedger(g.state, g.state.activeId);
+    const li = (k: string, text: string, val: string) => `<li data-sh-bk="${k}">${text}<small><b>${val}</b></small></li>`;
+    const mats = Object.entries(d.upMat).map(([k, n]) => `${esc(nameOf(k))} ×${n}`).join(', ');
+    const money = [
+      li('npc', L('Жители купили', 'Villagers bought'), `${d.npcN} ${L('шт.', 'pcs')} · ${d.npc} 🪙`),
+      li('fam', L('Семья купила', 'Family bought'), `${d.famN} ${L('шт.', 'pcs')} · ${d.fam} 🪙`),
+      d.earlier ? li('earlier', L('Продано раньше (до книги)', 'Sold before the ledger'), `${d.earlier}`) : '',
+      li('income', `<b>${L('Всего заработано', 'Earned in total')}</b>`, `${d.income} 🪙`),
+      d.cut ? li('cut', L('Доля продавца (осталась его деревне)', "Shopkeeper's share (stayed with his village)"), `${d.cut} 🪙`) : '',
+      li('up', L('Потрачено на улучшения', 'Spent on upgrades'), `${d.up} 🪙${mats ? ` + ${mats}` : ''}`),
+      li('net', `<b>${L('Чистыми', 'Net')}</b>`, `${d.net} 🪙`),
+      li('till', L('Ждёт в кассах — заберите у прилавка', 'Waiting in the tills — take it at the counter'), `${d.till} 🪙`),
+    ].join('');
+    const top = d.top.length ? d.top.map((x) => `<li data-sh-top="${esc(x.item)}">${gi(x.item)} ${esc(nameOf(x.item))}<small><b>×${x.n}</b></small></li>`).join('') : `<li>${L('Пока ничего не продано', 'Nothing sold yet')}</li>`;
+    const shops = d.shops.length > 1 ? `<section class="wide"><h4>${L('Мои лавки', 'My shops')}</h4><ul>${d.shops.map((x) => `<li data-sh-bks="${esc(x.uid)}">${TIER_ICON[x.tier] ?? '🏪'} ${esc(x.name || tierName(SHOP_TIERS[x.tier]!.key))}${x.keeper ? ' 🧑‍💼' : ''}<small>${L('заработано', 'earned')} <b>${x.income} 🪙</b> · ${L('в кассе', 'till')} ${x.till} 🪙</small></li>`).join('')}</ul></section>` : '';
+    sheet.innerHTML = `
+      <div class="w1-head">
+        <h3>📒 ${L('Книга лавки', 'Shop ledger')}</h3>${tierChip}
+        <button type="button" class="w1-x" data-sh-close aria-label="${L('Закрыть', 'Close')}">✕</button>
+      </div>
+      <div class="sh-up">
+        <section class="need"><h4>${L('Деньги', 'Money')}</h4><ul>${money}</ul></section>
+        <section class="keep"><h4>${L('Лучше всего продаётся', 'Sells best')}</h4><ul>${top}</ul></section>
+        ${shops}
+      </div>
+      <div class="w1-foot">
+        <button type="button" class="sh-b" data-sh-back>← ${L('К полкам', 'Back to shelves')}</button>
+      </div>`;
+  }
+
   function close(): void {
+    view = 'shelf';
     openUid = null;
     sig = '';
     sheet.hidden = true;
@@ -129,6 +244,22 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     const b = find(g, openUid);
     const shop = shopOf(b);
     if (!b || !shop) return close();
+    if (el.closest('[data-sh-upview]') || el.closest('[data-sh-back]') || el.closest('[data-sh-book]')) {
+      view = el.closest('[data-sh-upview]') ? 'up' : el.closest('[data-sh-book]') ? 'book' : 'shelf';
+      sig = '';
+      return;
+    }
+    if (el.closest('[data-sh-hire]') || el.closest('[data-sh-fire]')) {
+      g.command({ type: el.closest('[data-sh-hire]') ? 'shopHire' : 'shopFire', uid: b.uid, txId: txId(g.state.activeId) } as never);
+      sig = '';
+      return;
+    }
+    if (el.closest('[data-sh-build]')) {
+      g.command({ type: 'shopUpgrade', uid: b.uid, txId: txId(g.state.activeId) } as never);
+      view = 'shelf'; // back to the (bigger) shelf; the toast tells what changed
+      sig = '';
+      return;
+    }
     const buy = el.closest('[data-sh-buy]') as HTMLElement | null;
     if (buy) {
       const r = shopView(g.state, g.state.activeId, b.uid)?.rows.find((x) => x.k === buy.dataset.shBuy);
@@ -175,6 +306,7 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       if (!b) return;
       if (dist(g, b) > CONTAINER_REACH) return;
       openUid = uid;
+      view = 'shelf';
       sig = '';
     },
     update(g) {
@@ -195,7 +327,7 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       const show = !!near && !mine && !openUid && !st.panel && !st.story?.card;
       chip.hidden = !show;
       if (show) {
-        const label = `🏪 ${shopOf(near)?.name || L('Лавка', 'Stall')}`;
+        const label = `${TIER_ICON[tierOf(near)] ?? '🏪'} ${shopOf(near)?.name || tierName(SHOP_TIERS[tierOf(near)]!.key)}`;
         if (chip.textContent !== label) chip.textContent = label;
       }
     },

@@ -81,6 +81,7 @@ test('the owner opens a crate as a stall, stocks it, prices it and takes the til
   const c0 = await page.evaluate(() => { const t = (window as any).__tf; t.state.builds.find((b: any) => b.uid === 'e2e_mine').shop.till = 7; return t.state.coins; });
   await tapSel(page, cdp, '#tf-shop [data-sh-take]');
   await expect.poll(() => page.evaluate(() => (window as any).__tf.state.coins)).toBe(c0 + 7);
+  await tapSel(page, cdp, '#tf-shop [data-sh-upview]'); // G-5: Close stall lives in the owner's Manage card
   await tapSel(page, cdp, '#tf-shop [data-sh-closeshop]');
   await expect.poll(() => page.evaluate(() => !!(window as any).__tf.state.builds.find((b: any) => b.uid === 'e2e_mine').shop)).toBe(false);
   await browser.close();
