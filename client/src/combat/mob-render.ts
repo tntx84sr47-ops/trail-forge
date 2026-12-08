@@ -24,6 +24,8 @@ import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
 import { ShotRender } from './shot-render';
 import { shotStats } from './shot-model';
+import { DizzyClock, dizzyPose } from './dizzy-pose';
+import { DizzyStars } from './dizzy-stars';
 import { WaitVoices, WAIT_GAIN } from './wait-voice';
 import { Glances } from './glance';
 import { gentle } from '../../../shared/combat/rules.ts';
@@ -52,6 +54,8 @@ const CLIP: Record<MobMode, Clip> = {
 
 export class MobRender {
   private thudCd = 0; // S-eb13f78
+  readonly dizzy = new DizzyClock(); // S-a135b8e
+  private dizzyStars: DizzyStars | null = null;
   private readonly views = new Map<string, CreatureView>();
   private readonly tele: Telegraphs;
   private readonly aid: TeleAid;
@@ -149,14 +153,26 @@ export class MobRender {
       v.group.rotation.y = sp.yaw;
       applyFeel(m.uid, v.group);
       const def = MOB_DEFS[m.id];
-      const body = this.motion.step(m.uid, 'mob', m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '', !!m.wt);
+      // S-a135b8e: in a gentle world a staggered creature is dizzy (slow circling wobble + stars), not shaken
+      const dz = this.dizzy.tick(m.uid, m.mode === 'stagger' && gentle(state), dt);
+      const body = this.motion.step(m.uid, 'mob', dz >= 0 ? 'idle' : m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '', !!m.wt);
       body.yawOff += this.glances.get(m.uid);
+      if (dz >= 0) {
+        const w = dizzyPose(dz);
+        body.roll += w.roll;
+        body.lean += w.lean;
+        body.yawOff += w.yawOff;
+        body.dy += w.dy;
+      }
       applyBody(v.group, sp.yaw, body);
       v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
       v.update(combatFeel.frozen(m.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
+      (this.dizzyStars ??= new DizzyStars(this.root)).update(m.uid, v.group, dz); // S-a135b8e
     }
+    for (const uid of [...this.views.keys()]) if (!alive.has(uid)) this.dizzyStars?.update(uid, this.root, -1);
+    this.dizzy.sweep(alive);
     this.motion.sweep();
     this.motion.tick(dt);
     combatFeel.tick(dt);
@@ -196,6 +212,7 @@ export class MobRender {
     this.views.clear();
     this.field.dispose();
     this.shots.dispose();
+    this.dizzyStars?.dispose();
     this.tele.dispose();
     this.aid.dispose();
     this.root.removeFromParent();

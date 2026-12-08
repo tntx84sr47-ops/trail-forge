@@ -147,3 +147,4 @@ date	id	status	by	target	note
 2026-12-08	S-348ca5c	done	COMBAT		m-multiplayer green: the phrase button was below the fold in the room chat panel, spec scrolls it in (tests/e2e/m-multiplayer.spec.ts)
 2026-12-08	S-98642e5	done	COMBAT		room server refuses earthwork from a child, toddler or guest member (server/world/room-sim.ts)
 2026-12-08	S-017ac69	done	LIVEOPS		hosted worlds in welcome + delete/create connection fixes (this PR)
+2026-12-08	S-a135b8e	done	COMBAT		Family: staggered creatures wobble dizzily with small stars instead of the hit shake (client/src/combat/dizzy-pose.ts, dizzy-stars.ts)
