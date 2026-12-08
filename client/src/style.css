@@ -1305,6 +1305,11 @@ html, body, #app, #hud, #game-canvas {
     bottom: calc(8px + env(safe-area-inset-bottom));
   }
 }
+/* ==== LIVEOPS ==== S-f74251b: on a landscape phone (956x440) the bottom hint sat on the hotbar / chapter line and, lifted, on the
+   story dialog's buttons; the band under the top goal card holds no controls at all */
+@media (max-height: 500px) and (orientation: landscape) {
+  .pwa-hint { bottom: auto; top: calc(100px + env(safe-area-inset-top)); }
+}
 
 .fx-layer { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
 .fx-float {

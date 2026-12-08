@@ -249,3 +249,4 @@
 | 2026-12-08 | WORLD | draw-call budget census | Spector.js | MIT | dev tool (not shipped) | READ | per-call WebGL capture; our census is lighter and runs in e2e |
 | 2026-12-08 | WORLD | draw-call budget census | stats-gl | MIT | ~10 KB | READ | GPU timing panel; candidate for an on-device calls/FPS overlay |
 | 2026-12-08 | WORLD | instanced boat oars | three.js InstancedMesh (in tree) | MIT | 0 | ADOPT | already in three; elegant-bell's draft |
+| 2026-12-08 | LIVEOPS | PWA install prompt UX (why install, where to show) | pwa-install (khmyznikov, web component) / web.dev 'promote install' patterns | MIT / CC-BY (docs) | ~60 kB / 0 | READ / READ | a component adds a dependency for one sentence; the pattern advice (say the benefit, never cover controls) is what we applied |
