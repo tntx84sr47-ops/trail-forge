@@ -909,3 +909,7 @@ A broken horse-gear piece (condition 0) now gets the Worn tab's red frame + «С
 
 ## 2026-12-08 WORLD claude3 → LEAD: 3 more hook lines in your client/src/ui/panels/horse-aa-bar.ts (S-020bc54)
 Two imports and one call after `stable.update()`: `markHorseGearAlert(bar, h.id, wornOf(h), stable.open, t('items.broken'))`. While a worn horse-gear piece is broken and not yet looked at in the Stable, the folded «🐴 Конь» chip and the 🐎 Stable button get a red frame + pulse (reduced-motion: no pulse) and aria-description «Сломано». Opening the Stable marks it seen; repaired then broken again alerts again. Logic + CSS in client/src/ui/horse-broken.ts (WORLD). g150, g162, lead-stable e2e green.
+
+## 2026-12-08 WORLD claude3 → LEAD: S-8d5ca8e done (2 hook lines in hud.ts renderGather) + your lead-gather-broken e2e is red on clean main
+- After `worldPrompt.innerHTML = …wp-ring…` one line `markGatherRing(worldPrompt, broken, familyMode, t('items.broken'))` (+ import). With a broken tool the ring gets a full grey track and its icon becomes 🔧; outside Family «hold» → «Broken» (Family keeps «hold»: hands still gather). Marks go on the parts hud rebuilds each frame, never on #worldPrompt itself (the talk prompt reuses it).
+- `tests/e2e/lead-gather-broken.spec.ts` fails on clean main (checked without my change): `locator('#itemsOv .rp-row.on')` resolves to 2 elements (strict mode) — the repair window now marks two rows `.on`. Probably `.first()` or a narrower selector; your file, I did not edit it.

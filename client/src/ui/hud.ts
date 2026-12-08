@@ -52,6 +52,7 @@ import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
 import { itemTip } from '@shared/item-tip.ts'; // ==== ITEMS ==== I-C5
 import { recipeShown } from '@shared/craft.ts'; // ==== ITEMS ==== RANGED-1 Hardcore-only recipes
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
+import { markGatherRing } from './gather-ring-broken.ts'; // ==== WORLD ==== S-8d5ca8e
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
 import { dollExtrasHtml, dollToolbarHtml, compareHtml, betterIdx, onlyBetter, cellBadge, wearBadge, wearUpClass, bindLoadout, bagTab, bagTabsHtml } from './loadout-ui.ts'; // ==== LEAD ==== loadout / GEAR-UX-1
@@ -3527,6 +3528,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const hold = nearCombat ? '' : `<span class="wp-hold">${t('gather.hold')}</span>`;
       worldPrompt.innerHTML = `<span class="wp-ico">${toolIco}</span>${hold}
         <svg class="wp-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" style="stroke-dasharray:${circ};stroke-dashoffset:${off}"/></svg>`;
+      markGatherRing(worldPrompt, broken, !!game.state.familyMode, t('items.broken')); // ==== WORLD ==== S-8d5ca8e grey ring + 🔧 with a broken tool
     } else {
       worldPrompt.hidden = true;
     }
