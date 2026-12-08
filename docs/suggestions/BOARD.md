@@ -2,14 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2771** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2366** distinct after merging repeats (`map.tsv`)
+- **2777** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2369** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 38
-- next (P0) 10 · open 2270 · claimed 3 · done 52 · rejected 6 · dup 1
-- **2768** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2363** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 97
-- next (P0) 10 · open 2264 · claimed 6 · done 52 · rejected 6 · dup 1
+- next (P0) 10 · open 2269 · claimed 6 · done 53 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +18,6 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 03:21 | WORLD W23 (S-c765836): WORLD owns the 150-call frame budget (#586) |
-| COMBAT | 2026-12-08 03:13 | COMBAT S-ff70957: Hardcore dusk hint about the Murk (#590) |
 | COMBAT | 2026-12-08 03:29 | COMBAT S-eb13f78: a shaft stuck in a body falls off with a quiet thud (#591) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 02:50 | LIVEOPS KEEP-1b: QA reports say whether the phone kept its storage (#581) |
@@ -54,7 +49,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-348ca5c | P0 | 9 | COMBAT | claimed | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
 | S-017ac69 | P0 | 7 | LIVEOPS | claimed (LIVEOPS) | 2 | 2026-12-08 | server-side list of MY worlds (hostedWorlds) sent in welcome so a second phone can see and replace them |
-| S-eb13f78 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
 | S-03cb5b1 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours) |
 | S-98642e5 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | COMBAT: only the world's family may send 'earthwork' in a room |
 | S-a135b8e | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | Family: show the boar reeling as a dizzy wobble (no damage, calm visuals) |
@@ -103,7 +97,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 | S-24ee2fc | P1 | 6 | LEAD | open | 1 | 2026-12-08 | the hint names the nearest own campfire distance |
 | S-2f7e4ce | P1 | 6 | LEAD | open | 1 | 2026-12-08 | LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches |
-| S-35582aa | P1 | 6 | LEAD | open | 1 | 2026-12-08 | speak the village name (existing voice lines) when the child arrives |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -194,16 +187,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 116 | 908 |
+| LEAD | 39 | 116 | 908 |
 | WORLD | 5 | 32 | 223 |
-| COMBAT | 2 | 27 | 190 |
-| ITEMS | 10 | 36 | 247 |
+| COMBAT | 1 | 25 | 190 |
+| ITEMS | 10 | 37 | 247 |
 | ART | 2 | 9 | 106 |
 | AUDIO | 0 | 5 | 29 |
 | LIVEOPS | 0 | 1 | 40 |
-| Grok | 3 | 14 | 137 |
-| LEAD | 39 | 114 | 905 |
-| WORLD | 5 | 33 | 222 |
-| COMBAT | 1 | 25 | 190 |
-| ITEMS | 10 | 36 | 248 |
-| Grok | 3 | 17 | 134 |
+| Grok | 3 | 15 | 136 |
