@@ -7,6 +7,7 @@ import { canUseFamilyStore } from '@shared/market.ts';
 import { gi } from '../gicon';
 import { ensureItemsCss, gradeChip, gradeName } from './items-art.ts';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
+import { giftClick, giftRowsHtml, giftSig, myPurseLabel } from './coin-gift-ui.ts'; // ==== LEAD ==== S-e8a914e
 
 export interface FamilyUi {
   update(game: Game): void;
@@ -64,6 +65,7 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
     const g = getGame();
     const act = el.dataset.fm!;
     if (act === 'x') return close();
+    if (act === 'gift') { giftClick(el, g); sig = ''; return render(g); } // ==== LEAD ==== S-e8a914e
     if (act === 'qty') {
       qty = Math.max(1, Math.min(50, Number(el.dataset.n) || qty));
       sig = '';
@@ -112,12 +114,13 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
       qty,
       canTake,
       canPut,
+      gift: giftSig(s), // ==== LEAD ==== S-e8a914e
     });
     if (next === sig) return;
     sig = next;
 
     const coinsRow = `<div class="tf-family-row">
-      <span>${gi('coins') || '🪙'} <b>${L('Семья', 'Family')} ${f.coins}</b> · ${L('вы', 'you')} ${s.coins}</span>
+      <span>${gi('coins') || '🪙'} <b>${L('Семья', 'Family')} ${f.coins}</b> · ${myPurseLabel(s) /* ==== LEAD ==== S-e8a914e */} ${s.coins}</span>
       <button type="button" data-fm="put" data-what="coins" data-n="5" ${canPut && s.coins >= 5 ? '' : 'disabled'}>${L('Положить', 'Put')} 5</button>
       <button type="button" data-fm="take" data-what="coins" data-n="5" ${canTake && f.coins >= 5 ? '' : 'disabled'}>${L('Взять', 'Take')} 5</button>
     </div>`;
@@ -176,6 +179,7 @@ export function mountFamilyUi(root: HTMLElement, getGame: () => Game): FamilyUi 
       </div>
       <div class="tf-family-scroll">
         ${coinsRow}
+        ${giftRowsHtml(s) /* ==== LEAD ==== S-e8a914e */}
         <div class="tf-family-row">
           <span>${L('кол-во', 'qty')}</span>
           ${[1, 5, 10].map((n) => `<button type="button" class="${qty === n ? 'on' : ''}" data-fm="qty" data-n="${n}">${n}</button>`).join('')}

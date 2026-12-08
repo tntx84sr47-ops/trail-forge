@@ -196,6 +196,7 @@ import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
 import { applyWater2 } from './world/water.ts';
 import { pushOutOfSolids } from './world/player-solids.ts'; // ==== LEAD ====
 import { stepCroc } from './croc-flee.ts'; // ==== LEAD ====
+import { coinGift } from './coin-gift.ts'; // ==== LEAD ==== S-e8a914e
 import { walkPathTick } from './world/walk-v2.ts';
 import { animalResting } from './world/animal-lod.ts'; // ==== WORLD ==== W30
 import { faceClearView } from './world/spawn-view.ts'; // ==== WORLD ==== W32
@@ -2214,6 +2215,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if ((cmd as { type: string }).type === 'horseGearOn') return gearOn(state, (cmd as { item?: unknown }).item, (cmd as { uid?: unknown }).uid, pending); // ==== LEAD ==== HORSE-2
       if ((cmd as { type: string }).type === 'horseGearOff') return gearOff(state, (cmd as { slot?: unknown }).slot, pending); // ==== LEAD ==== HORSE-2
       { const lr = loadoutCommand(state, cmd as never, pending); if (lr !== undefined) return lr; } // ==== LEAD ==== loadout
+      if ((cmd as { type: string }).type === 'coinGift') return coinGift(state, cmd as never, pending); // ==== LEAD ==== S-e8a914e coins to a family member
       if (cmd.type === 'stable') return stableCommand(state, cmd, pending, heightAt); // ==== WORLD ==== WQ3 H1c stable panel
       if (cmd.type === 'horseBreed') return breedHorses(state, pending, cmd.mare, cmd.sire); // ==== WORLD ==== WQ3 H3 breeding
       if (cmd.type === 'horseList' || cmd.type === 'horseUnlist' || cmd.type === 'horseBuy' || cmd.type === 'horseStud') return horseMarketCommand(state, pending, cmd); // ==== WORLD ==== WQ3 H4a

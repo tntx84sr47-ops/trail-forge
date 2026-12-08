@@ -24,6 +24,7 @@ export type GameCommand =
   | { type: 'hotbar'; slot: number }
   | { type: 'setHotbarItem'; slot: number; itemId: ItemId | null }
   | import('./loadout.ts').LoadoutCommand // ==== LEAD ==== loadout
+  | import('./coin-gift.ts').CoinGiftCmd // ==== LEAD ==== S-e8a914e
   | { type: 'aim'; on: boolean }
   | { type: 'fire' }
   | { type: 'craft'; recipeId: string }

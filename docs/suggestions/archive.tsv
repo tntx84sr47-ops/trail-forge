@@ -3180,3 +3180,8 @@ S-b43970c	S-b43970c	2026-12-08	WORLD	coord/HANDOFF.md:2590	a small splash/sparkl
 S-69068fc	S-69068fc	2026-12-08	WORLD	coord/HANDOFF.md:2590	a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child
 S-63b6b53	S-63b6b53	2026-12-08	WORLD	coord/HANDOFF.md:2590	mark fresh washed-up piles on the minimap for a minute
 S-79a2b38	S-79a2b38	2026-12-08	WORLD	coord/HANDOFF.md:2590	the ferry could pick up lake logs as freight (S-94ec81a)
+S-30f24c6	S-30f24c6	2026-12-08	LEAD	coord/HANDOFF.md:2587	1) LIVEOPS: a `listDaily(code)` helper so tests and support tools read the daily copy by name instead of scanning the folder
+S-969211c	S-969211c	2026-12-08	LEAD	coord/HANDOFF.md:2588	S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store
+S-ac7b2d6	S-ac7b2d6	2026-12-08	LEAD	coord/HANDOFF.md:2588	weekly pocket money: a parent sets N coins every game-week to the child (one toggle, off by default)
+S-dd988c4	S-dd988c4	2026-12-08	LEAD	coord/HANDOFF.md:2588	member names: memberName() shows «Player f9e6» for the hero — use the nickname so the gift row says «Папа» / «Дочка»
+S-124bfe4	S-124bfe4	2026-12-08	LEAD	coord/HANDOFF.md:2588	ITEMS: show the last 5 gifts in the family sheet from the change log
