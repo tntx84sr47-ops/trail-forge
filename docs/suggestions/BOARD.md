@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2864** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2408** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 21
-- next (P0) 8 · open 2295 · claimed 4 · done 69 · rejected 7 · dup 1
+- **2870** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2414** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 97
+- next (P0) 7 · open 2301 · claimed 3 · done 71 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,11 +17,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 06:22 | WORLD W27: quest goal on the child map + big Go-to-the-goal button (#611) |
+| WORLD | 2026-12-08 06:29 | WORLD W28 (S-806503e): guard — a mounted child rides the routed walk round the lake (#612) |
 | COMBAT | 2026-12-08 06:26 | COMBAT S-581f045: the dizzy look for a boss's Family stagger (#614) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 06:17 | LIVEOPS S-f74251b: install hint says it keeps the worlds safe; off the hotbar at 956x440 ( |
-| Grok/Cursor | none in last 400 |  |
+| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -40,14 +40,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
 | S-fef2336 | P0 | 12 | ITEMS | next | 1 | 2026-12-07 | 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control |
 | S-6df9835 | P0 | 7 | ITEMS | next | 1 | 2026-12-07 | one shared "weapons visible in this mode" function that menus, hotbar and crafting all use, so a non-violent rule cannot be missed in one list |
-| S-fdae4b7 | P0 | 7 | ITEMS | next | 1 | 2026-12-06 | a red 'broken' mark on a worn gear slot |
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-a62305d | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | COMBAT: confirm b1-family-fire (standing child with sling) |
-| S-b38aec2 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-04 | COMBAT: apply ITEMS' exact b1-dungeons fix (await setTimeout every ~40 steps) — main stays red until then |
-| S-0b39e72 | P0 | -2 | ITEMS | claimed | 11 | 2026-12-05 | ITEMS e1-market if still red |
+| S-fdae4b7 | P0 | 7 | LEAD | claimed (claude5-liveops) | 1 | 2026-12-06 | a red 'broken' mark on a worn gear slot _(maybe done: fba554d5)_ |
+| S-b38aec2 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-04 | COMBAT: apply ITEMS' exact b1-dungeons fix (await setTimeout every ~40 steps) — main stays red until then _(maybe done: a3ba519c)_ |
 
 ## P1 by lane
 
@@ -183,10 +181,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 41 | 125 | 918 |
+| LEAD | 41 | 125 | 920 |
 | WORLD | 1 | 27 | 230 |
-| COMBAT | 2 | 22 | 191 |
-| ITEMS | 11 | 37 | 247 |
+| COMBAT | 2 | 22 | 192 |
+| ITEMS | 11 | 37 | 250 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 5 | 31 |
 | LIVEOPS | 0 | 1 | 41 |

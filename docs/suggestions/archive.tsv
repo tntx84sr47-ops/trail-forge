@@ -2863,3 +2863,9 @@ S-cc5e354	S-cc5e354	2026-12-08	COMBAT	coord/HANDOFF.md:2519	brighter / bigger bo
 S-831e142	S-831e142	2026-12-08	COMBAT	coord/HANDOFF.md:2519	a soft existing sound when the dizzy starts, only if a realistic one exists
 S-42f44e9	S-42f44e9	2026-12-08	COMBAT	coord/HANDOFF.md:2519	the boss name card could say 'dizzy — now!' in Family
 S-f1ed640	S-f1ed640	2026-12-08	WORLD	coord/HANDOFF.md:2520	1) child map: '🐴 call the horse' button when it's far
+S-54c98af	S-54c98af	2026-12-08	WORLD	coord/HANDOFF.md:2522	ITEMS: when every route is unfunded, say which village needs coins instead of only «no coins»
+S-e86f645	S-e86f645	2026-12-08	WORLD	coord/HANDOFF.md:2522	a TF_TEST /tf-test/pause-villages hook would make economy e2e deterministic
+S-043d2e5	S-043d2e5	2026-12-08	WORLD	coord/HANDOFF.md:2522	run e1-market in CI with build:server so it cannot rot silently
+S-a41ee21	S-a41ee21	2026-12-08	COMBAT	coord/HANDOFF.md:2523	a shared e2e helper waitGame(sec) for every spec that waits on game timers (draws, reloads, body shafts)
+S-f2df4bb	S-f2df4bb	2026-12-08	COMBAT	coord/HANDOFF.md:2523	audit other ranged specs for real-time waits
+S-a6f7513	S-a6f7513	2026-12-08	COMBAT	coord/HANDOFF.md:2523	the HUD could show the draw ring on the Fire button for the sling too
