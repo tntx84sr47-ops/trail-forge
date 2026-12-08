@@ -7,15 +7,17 @@ import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead
 import {SkinnedHorseLeg} from '../render/gfx/horse-skinned-leg.ts';
 import {EquineGaitBlend} from '../render/gfx/equine-gait-blend.ts';
 import {sampleAnimal,freshAnimalSample} from '../actors/animal-motion.ts';
+import {mountHeroFullBody,type HeroBodyAnchors} from '../render/gfx/hero-fullbody-binding.ts';
+import {setAnimationGround} from '../actors/grounding.ts';
 import {FaceMorphArt,GarmentMorphArt} from '../render/gfx/actor-morph-art.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
 import {BAY} from '../render/gfx/horse-anatomy-model.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
 /** QA-only recognition of exact legacy procedural meshes.
  * Production must use explicit factory anchors in anatomy-binding.ts. */
-function humanPair(npc:boolean){
+function humanPair(npc:boolean,full=false){
  const p=npc?npcProfile('resident_horsekeeper'):undefined;
- const look=sanitizeHeroLook(p?.look??{...defaultHeroLook(),top:'long'});
+ const look=sanitizeHeroLook(p?.look??{...defaultHeroLook(),top:'long',bottom:'pants',shoes:'boots'});
  const before=createHeroAdult(look),after=createHeroAdult(look);
  const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:look.gender==='female',age:npc?'mature':'young',hairStyle:look.hairStyle,beard:look.beard};
  const head=after.root.getObjectByName('gear-hat')?.parent;
@@ -26,7 +28,34 @@ function humanPair(npc:boolean){
    for(const child of head.children)if(child.name==='hero-hair'||child.name==='hero-beard')child.visible=false;
    head.add(sculptedFaceGroup(o,'near','#56463c',true));
  }
- return {a:before.root,b:after.root,animate:(_time:number)=>{},dispose:()=>{disposeRig(before);disposeRig(after);}};
+ let body:ReturnType<typeof mountHeroFullBody>|undefined;
+ if(full){
+   const old=(o:THREE.Object3D)=>o.children.filter(m=>m instanceof THREE.Mesh);
+   const torso=after.root.getObjectByName('gear-vest')?.parent;
+   const limb=(name:string,leg:boolean)=>{
+     const sock=after.root.getObjectByName(name);
+     const lower=leg?sock?.parent?.parent:sock?.parent;
+     const upper=lower?.parent;
+     if(!lower||!upper)return undefined;
+     return {upper,lower,oldUpper:old(upper),oldLower:old(lower)};
+   };
+   const arms=[limb('gear-glove-l',false),limb('gear-glove-r',false)],legs=[limb('gear-boot-l',true),limb('gear-boot-r',true)];
+   if(torso&&arms.every(Boolean)&&legs.every(Boolean)){
+     const anchors:HeroBodyAnchors={torso,oldTorso:old(torso),arms:arms.filter((v):v is NonNullable<typeof v>=>!!v),legs:legs.filter((v):v is NonNullable<typeof v>=>!!v)};
+     body=mountHeroFullBody(anchors,o);
+   }else throw new Error('Missing original hero body pivots');
+ }
+ let last=0,lastSpeed=0,phase=0;
+ function animate(t:number){
+   if(!full)return;
+   const dt=Math.max(0,Math.min(.1,t-last));last=t;
+   const cycle=t%12,speed=cycle<2?0:cycle<6?1.6:cycle<10?3.4:0;
+   const anim=speed===0?'idle':speed<2?'walk':'run';
+   for(const rig of [before,after]){rig.setAnim(anim);rig.root.position.z+=speed*dt;rig.update(dt);}
+   phase+=speed*dt*5;body?.update(dt,speed,dt>0?(speed-lastSpeed)/dt:0,0,phase);lastSpeed=speed;
+ }
+ return {a:before.root,b:after.root,animate,dispose:()=>{body?.dispose();disposeRig(before);disposeRig(after);}};
+
 }
 function horsePair(){
  const a=createHorseMesh(),b=createHorseMesh();
@@ -51,7 +80,7 @@ function horsePair(){
 export function mountAnatomyLab():()=>void{
  const root=document.createElement('section');root.style.cssText='position:fixed;inset:0;z-index:10000;background:#242b2a;color:white;display:flex;flex-direction:column;font:13px system-ui';
  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap';
- const pick=document.createElement('select');for(const n of ['Hero face','NPC face','Horse anatomy','Hero torso study']){const o=document.createElement('option');o.textContent=n;pick.append(o);}
+ const pick=document.createElement('select');for(const n of ['Hero face','NPC face','Horse anatomy','Hero torso study','Hero full body']){const o=document.createElement('option');o.textContent=n;pick.append(o);}
  const button=(s:string)=>{const b=document.createElement('button');b.textContent=s;return b;};const turn=button('Turn'),save=button('PNG'),close=button('Close');
  bar.append(pick,turn,save,close);
  const label=document.createElement('div');label.style.cssText='display:flex;justify-content:space-around;padding:4px';label.textContent='Original rig                          Anatomy candidate';
@@ -65,7 +94,9 @@ export function mountAnatomyLab():()=>void{
  function release(){faceMorph=undefined;garmentMorph=undefined;if(!pair)return;left.remove(pair.a);right.remove(pair.b);pair.dispose();pair=undefined;}
  function rebuild(){
    release();const index=pick.selectedIndex;
-   pair=index===2?horsePair():humanPair(index===1);
+   setAnimationGround(undefined);
+   if(index===4)setAnimationGround({heightAt:()=>0});
+   pair=index===2?horsePair():humanPair(index===1,index===4);
    time=0;
    if(index!==2){const skin=pair.b.getObjectByName('art-face-skin'),eye=pair.b.getObjectByName('art-eyeball'),lid=pair.b.getObjectByName('art-eyelids');if(skin instanceof THREE.Mesh&&eye instanceof THREE.Mesh&&lid instanceof THREE.Mesh)faceMorph=new FaceMorphArt(skin,[eye,lid]);}
    if(index===3){
@@ -79,10 +110,10 @@ export function mountAnatomyLab():()=>void{
  function draw(){if(closed||!pair)return;
    const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);
    renderer.setSize(w,h,false);camera.aspect=half/h;
-   const horse=pick.selectedIndex===2,torso=pick.selectedIndex===3;
-   const radius=horse?Math.max(5.6,5.6/Math.max(.7,camera.aspect)):torso?2.3:1.2;
-   const y=horse?1.2:torso?1.12:1.76;
-   camera.position.set(Math.sin(angle)*radius,y+(horse?.8:.02),Math.cos(angle)*radius);camera.lookAt(horse?.15:0,y,0);camera.updateProjectionMatrix();
+   const horse=pick.selectedIndex===2,torso=pick.selectedIndex===3,full=pick.selectedIndex===4;
+   const radius=horse?Math.max(5.6,5.6/Math.max(.7,camera.aspect)):full?Math.max(3.7,3.2/Math.max(.6,camera.aspect)):torso?2.3:1.2;
+   const y=horse?1.2:full?1.02:torso?1.12:1.76;
+   const track=full?pair.a.position.z:0;camera.position.set(Math.sin(angle)*radius,y+(horse?.8:.02),Math.cos(angle)*radius+track);camera.lookAt(horse?.15:0,y,track);camera.updateProjectionMatrix();
    renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);
    const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
    renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);renderer.render(right,camera);renderer.setScissorTest(false);
@@ -90,7 +121,7 @@ export function mountAnatomyLab():()=>void{
  }
  const ro=new ResizeObserver(draw);ro.observe(canvas);pick.onchange=rebuild;turn.onclick=()=>{angle+=Math.PI/6;draw();};
  save.onclick=()=>{draw();const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='anatomy-before-after.png';a.click();};
- function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);ro.disconnect();release();releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();root.remove();}
+ function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);ro.disconnect();release();setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();root.remove();}
  close.onclick=finish;rebuild();
  // Explicit synthetic QA envelope, not live dialogue or a claim of lip sync.
  const animate=(now:number)=>{if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;time+=dt;const speaking=(time%6)>2&&(time%6)<4;faceMorph?.update({time,seed:.2,gazeX:0,gazeY:0,speech:speaking?Math.max(0,Math.sin(time*18))*.7:0,expression:speaking?'warm':'neutral'});garmentMorph?.update(dt,2,Math.sin(time*3)*3,Math.sin(time*2)*.4,time*7);pair?.animate(time);draw();frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);return finish;
