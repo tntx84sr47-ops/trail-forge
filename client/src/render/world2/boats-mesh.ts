@@ -4,10 +4,13 @@
  * added / removed as boats appear; the boat sits on the water surface it was given (BoatState.y).
  * WQ3 B2: the village ferry is the same boat drawn 1.8× larger, and its two piers (BoatState.piers) are plank decks on
  * posts from the dry shore out to the mooring point, built once.
+ * W23 (draw-call budget): a boat's hull, floor and thwart are baked into one mesh (oars stay separate: they move), and
+ * all piers are baked into one mesh — a ferry and its two piers went from 9 draw calls to 4.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/index.ts';
+import { mergeStaticProp } from './static-merge';
 
 const L = 3.6;
 const W = 1.25;
@@ -27,7 +30,7 @@ function hullGeo(): THREE.BufferGeometry {
 }
 
 export class BoatView {
-  readonly group = new THREE.Group();
+  readonly group = Object.assign(new THREE.Group(), { name: 'boats' });
   readonly stats = { boats: 0, piers: 0 };
   private hull = hullGeo();
   private floor = new THREE.BoxGeometry(W * 0.7, 0.04, L * 0.7);
@@ -41,6 +44,8 @@ export class BoatView {
 
   /** Plank deck from shore to moor on posts, at waterY + 0.5. */
   private buildPiers(pp: NonNullable<GameState['boats']>[number]['piers'], waterY: number): void {
+    const all = new THREE.Group();
+    all.name = 'piers';
     for (const q of pp ?? []) {
       const dx = q.moor.x - q.shore.x;
       const dz = q.moor.z - q.shore.z;
@@ -63,20 +68,25 @@ export class BoatView {
       for (const q2 of posts) q2.dispose();
       if (merged) g.add(new THREE.Mesh(merged, this.wood));
       g.name = `pier-${q.id}`;
-      this.group.add(g);
+      all.add(g);
     }
+    this.group.add(all);
+    mergeStaticProp(all); // W23: every pier deck and post in one draw call
     this.piersBuilt = true;
     this.stats.piers = pp?.length ?? 0;
   }
 
   private make(): { g: THREE.Group; oars: THREE.Mesh[] } {
     const g = new THREE.Group();
+    const body = new THREE.Group();
     const hull = new THREE.Mesh(this.hull, this.wood);
     const floor = new THREE.Mesh(this.floor, this.plank);
     floor.position.y = 0.08;
     const th = new THREE.Mesh(this.thwart, this.plank);
     th.position.set(0, 0.28, 0.2);
-    g.add(hull, floor, th);
+    body.add(hull, floor, th);
+    g.add(body);
+    mergeStaticProp(body); // W23: hull + floor + thwart in one draw call (own geometry per boat)
     const oars: THREE.Mesh[] = [];
     for (const side of [-1, 1]) {
       const o = new THREE.Mesh(this.oar, this.plank);
@@ -116,6 +126,7 @@ export class BoatView {
     for (const [id, it] of this.items) {
       if (seen.has(id)) continue;
       this.group.remove(it.g);
+      it.g.traverse((o) => { if (o.name === 'static-merge') (o as THREE.Mesh).geometry.dispose(); }); // the baked body is per boat
       this.items.delete(id);
     }
     this.stats.boats = this.items.size;

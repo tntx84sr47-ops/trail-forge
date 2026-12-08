@@ -1,7 +1,7 @@
 /**
  * WQ3 H1b — the village stables (shared/world/stables.ts) as one merged, vertex-coloured mesh each: a fenced paddock
  * (posts + two rails, open gate side), a plank back wall under a lean-to roof, a water trough and a hay rack. Every post
- * stands on the ground (heightAt). Built once per stable; ~1 draw call each.
+ * stands on the ground (heightAt). Built once per stable; W23: all stables share one merged mesh (one draw call).
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -20,16 +20,31 @@ export class StableView {
   private built = new Set<string>();
   private mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
 
+  private geos: THREE.BufferGeometry[] = [];
+  private mesh: THREE.Mesh | null = null;
+
   update(state: GameState, heightAt: (x: number, z: number) => number): void {
     const list = state.horseLife?.stables;
     if (!list?.length) return;
+    let added = false;
     for (const s of stables(state)) {
       if (this.built.has(s.id)) continue;
       this.built.add(s.id);
-      const m = new THREE.Mesh(this.build(s.x, s.z, s.yaw, heightAt), this.mat);
-      m.name = s.id;
-      this.group.add(m);
+      this.geos.push(this.build(s.x, s.z, s.yaw, heightAt));
       this.stats.stables++;
+      added = true;
+    }
+    if (!added) return;
+    // W23 (draw-call budget): all stables in one mesh, one draw call (they are built once, rarely more than two)
+    const merged = this.geos.length > 1 ? mergeGeometries(this.geos, false) : this.geos[0]!.clone();
+    if (!merged) return;
+    if (this.mesh) {
+      this.mesh.geometry.dispose();
+      this.mesh.geometry = merged;
+    } else {
+      this.mesh = new THREE.Mesh(merged, this.mat);
+      this.mesh.name = 'stables';
+      this.group.add(this.mesh);
     }
   }
 

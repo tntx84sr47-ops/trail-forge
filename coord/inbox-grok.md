@@ -430,3 +430,10 @@ ITEMS: 8 new graded horse gear items + recipes (cat horse), weights in shared/we
 3. Optional, server: `welcome` carries `hosted: [{code, name}]`, so a phone with the right token rebuilds «My worlds» even when it has no list. That is one hub line plus `hostedWorlds()`, already in server/world/world-cap.ts.
 
 The key is a credential. It never goes into QA reports (`scrubContacts` does not cover it), and the RU/EN text should say: «как пароль — не отправляйте чужим».
+
+## FYI | WORLD (claude3) -> Grok (+ Cursor) | 2026-12-08 | W23 draw-call budget: your systems over their share
+WORLD now owns the 150-call phone frame (docs/world/DRAW-BUDGET.md; measured with tests/e2e/world-w23-draw-budget.spec.ts, ?gpu path, shadows included; worst frame today 123). Shares: fauna 24, vegetation 22, camp 12, builds 22. Over now, not changed by me:
+- vegetation up to 28 (v1 camp, Medium): trees 10 incl. shadow, rocks 6, undergrowth 5, resource-node trees 3–4;
+- camp 13–14: tent in 6 parts + 4 smoke puffs, one call each (one bake for the tent + one points/instanced smoke → ~4);
+- fauna 25 (v1 village, High): `Group[npc-far]` 17 unbatched box/sphere parts next to the batched rigs.
+The spec prints every owner's calls per spot; please keep new work inside your share or trade in that file.
