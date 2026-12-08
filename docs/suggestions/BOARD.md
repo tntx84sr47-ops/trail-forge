@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **3850** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2955** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 29
-- next (P0) 1 · open 2730 · claimed 3 · done 182 · rejected 13 · dup 2
+- next (P0) 1 · open 2728 · claimed 5 · done 182 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 18:14 | LEAD G-9b: family brand (one name + colour for every family shop, family section in the Le |
-| WORLD | 2026-12-08 18:37 | WORLD W60: the swimming hole is warm, still water (S-6729546) (#799) |
+| WORLD | 2026-12-08 18:53 | WORLD W61: the log-race win chip counts the logs beaten (S-2af7c87) (#804) |
 | COMBAT | 2026-12-08 18:45 | COMBAT S-6944de1: the crossbow keeps the aim through a bolt (#802) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -40,6 +40,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-90dc1cf | P0 | 11 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
 | S-c6c3fc7 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | repeat the legend once if the player is hit inside a circle in the first fight |
+| S-f57b40b | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | toddler profile: keep only «Ура!» (no number) — S-32697db |
+| S-cd95697 | P0 | 4 | WORLD | claimed (claude3) | 1 | 2026-12-08 | a small wooden medal on the 10th log |
 
 ## P1 by lane
 
@@ -175,7 +177,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 147 | 1119 |
+| LEAD | 38 | 147 | 1117 |
 | WORLD | 1 | 16 | 285 |
 | COMBAT | 2 | 14 | 219 |
 | ITEMS | 15 | 29 | 301 |
