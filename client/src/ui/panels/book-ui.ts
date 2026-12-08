@@ -74,6 +74,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
   let side: Side = 'buy';
   let qty = 10;
   let sig = '';
+  let goodsFix = false; // GROK: goods row was repainted -> keep selected chip in view
   let lastQuoteLimit: number | null = null;
 
   const close = () => {
@@ -188,7 +189,24 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     const keep = keepBookScroll(sheet); // ITEMS IQ4a: the goods row keeps its sideways scroll across repaints
     paint(g);
     keep();
+    if (goodsFix) {
+      goodsFix = false;
+      const row = sheet.querySelector<HTMLElement>('.tf-book-goods');
+      row?.querySelector<HTMLElement>('.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      if (row) goodsFade(row);
+    }
   }
+  function goodsFade(row: HTMLElement): void {
+    row.classList.toggle('end', row.scrollLeft + row.clientWidth >= row.scrollWidth - 2);
+  }
+  sheet.addEventListener(
+    'scroll',
+    (ev) => {
+      const t = ev.target as HTMLElement;
+      if (t && t.classList && t.classList.contains('tf-book-goods')) goodsFade(t);
+    },
+    true,
+  );
   function paint(g: Game): void {
     if (!open || !hub) return;
     const hubs = exchangeHubs(g.state);
@@ -230,6 +248,7 @@ export function mountBookUi(root: HTMLElement, getGame: () => Game): BookUi {
     const lite = uiTier() === 'lite'; // ITEMS I-A2: touch-only phone (or saved choice) gets the simple window
     if (next + lite === sig) return;
     sig = next + lite;
+    goodsFix = true;
     if (lite) return void (sheet.innerHTML = liteSheetHtml(g, hub, item)); // ITEMS I-A2
 
     const asks = view.depth.asks.slice(0, 5).map((l) => levelLine(g.state, hub, item, 'sell', l, 'ask')).join('');

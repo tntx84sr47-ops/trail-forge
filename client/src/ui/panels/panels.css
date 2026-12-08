@@ -1750,6 +1750,16 @@ body:has(#gatherBar:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(sa
   .tf-book-row { gap: 4px; margin-bottom: 4px; }
   .tf-book-row button { min-height: 36px; padding: 3px 8px; font-size: 12px; }
 }
+/* ITEMS I-D6: goods strip = one swipe row with right-edge fade (class .end removes it) */
+.tf-book-row.tf-book-goods {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; touch-action: pan-x;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 12px;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.tf-book-row.tf-book-goods::-webkit-scrollbar { display: none; }
+.tf-book-row.tf-book-goods.end { -webkit-mask-image: none; mask-image: none; }
+.tf-book-row.tf-book-goods button { flex: 0 0 auto; white-space: nowrap; }
 .tf-book-depth { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
 .tf-book-depth ul { list-style: none; margin: 0; padding: 6px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 13px; }
 /* G694: phone — book depth list denser */
