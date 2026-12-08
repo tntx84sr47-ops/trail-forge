@@ -116,3 +116,9 @@ date	id	status	by	target	note
 2026-12-08	S-4b24883	claimed	LIVEOPS		with S-9d2a22f (tiers + worldV)
 2026-12-08	S-94906cd	claimed	LIVEOPS		with S-9d2a22f (hello client field counted)
 2026-12-08	S-c765836	claimed		WORLD	W23 claude3 world-v2: draw-call budget owner (census, DRAW-BUDGET.md, gate, cuts in WORLD renderers)
+2026-12-08	S-f599e7d	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-0d10310	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-bec0ae1	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-9085f3c	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-ff70957	claimed		COMBAT	claude5 P1 batch
+2026-12-08	S-eb13f78	claimed		COMBAT	claude5 P1 batch
