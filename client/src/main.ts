@@ -195,6 +195,7 @@ function applyStartProfile() {
   game.command({ type: 'setHeroLook', look: lookOf(startProfile) });
   game.state.nickname = startProfile.name; // free names (owner decision 2026-12-03); the old catalog only covers quick phrases
   game.command({ type: 'setControlProfile', profile: startProfile.controls });
+  if (identityOf(startProfile).profile === 'child') game.command({ type: 'setProfile', profile: 'child' }); else game.state.parental.profile = 'adult'; // ==== LEAD ==== S-235ca06 the age asked at registration decides every child rule (a solo world started as 'child' even for Dad)
 }
 let bodyScale = startProfile ? BODY_SCALE[bodyKind(decodeAppearance(startProfile.app) ?? { body: 0 } as never)] : 1;
 if (!netWorld && !benchRequested()) {

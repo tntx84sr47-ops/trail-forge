@@ -3293,3 +3293,9 @@ S-210427c	S-210427c	2026-12-08	COMBAT	coord/HANDOFF.md:2605	the line could name 
 S-f44d411	S-f44d411	2026-12-08	COMBAT	coord/HANDOFF.md:2605	a soft existing chime with the line (reuse the level-up sound, quieter)
 S-4b724ce	S-4b724ce	2026-12-08	COMBAT	coord/HANDOFF.md:2605	Family: the kid profile line in simpler words
 S-033cfa0	S-033cfa0	2026-12-08	COMBAT	coord/HANDOFF.md:2605	per-tool ranks would need per-tool lines (ITEMS)
+S-90283dc	S-90283dc	2026-12-08	LEAD	coord/HANDOFF.md:2601	LIVEOPS: report-gate can now drop its device-profile special case and read parental.profile like every other rule
+S-a891a3c	S-a891a3c	2026-12-08	LEAD	coord/HANDOFF.md:2601	a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on
+S-134ea13	S-134ea13	2026-12-08	LEAD	coord/HANDOFF.md:2601	switching profile mid-game (the ▾ on the title) should re-run applyStartProfile
+S-90283dc	S-90283dc	2026-12-08	LEAD	coord/HANDOFF.md:2606	LIVEOPS: report-gate can now drop its device-profile special case and read parental.profile like every other rule
+S-a891a3c	S-a891a3c	2026-12-08	LEAD	coord/HANDOFF.md:2606	a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on
+S-134ea13	S-134ea13	2026-12-08	LEAD	coord/HANDOFF.md:2606	switching profile mid-game (the ▾ on the title) should re-run applyStartProfile
