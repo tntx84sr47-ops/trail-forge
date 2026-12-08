@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2658** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2280** distinct after merging repeats (`map.tsv`)
+- **2676** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2297** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 96
-- next (P0) 14 · open 2211 · claimed 3 · done 22 · rejected 5 · dup 1
+- next (P0) 10 · open 2223 · claimed 8 · done 26 · rejected 5 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-07 23:55 | WORLD W17: v1 near ground patch (~5 m cells around the camera) — actors stop sinking into  |
+| WORLD | 2026-12-08 01:02 | WORLD W20 (P0 S-d4892d5): buildings keep their built LOD levels (#553) |
 | COMBAT | 2026-12-08 00:27 | COMBAT S-e9a221b: the frame loop never measures a negative dt (first-frame hop) (#551) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 00:00 | LIVEOPS S-b7e4cd5: live-world invariants on the server — read-only check every 5 min, back |
+| LIVEOPS | 2026-12-08 01:00 | LIVEOPS S-225f37e: server-side cap of 5 hosted worlds per player; New world never lands in |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-e8a914e | P0 | 14 | ITEMS | next | 1 | 2026-12-07 | per-person money: child piggy bank + parent wallet, each spends own, transfers both ways |
-| S-d2c2b7c | P0 | 12 | WORLD | claimed | 1 | 2026-12-07 | Rust-like collapse only in Hardcore, items never deleted |
 | S-cf11b80 | P0 | 8 | LEAD | next | 1 | 2026-12-07 | at 956x440 with the vitals panel open, the left near-dock chips (waymarker/Drink) overlap the vitals bars, which the owner of #tf-near-dock (Grok/ITEMS) could push below  |
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
 | S-fef2336 | P0 | 12 | ITEMS | next | 1 | 2026-12-07 | 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control |
@@ -45,18 +44,20 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6df9835 | P0 | 7 | ITEMS | next | 1 | 2026-12-07 | one shared "weapons visible in this mode" function that menus, hotbar and crafting all use, so a non-violent rule cannot be missed in one list |
 | S-fdae4b7 | P0 | 7 | ITEMS | next | 1 | 2026-12-06 | a red 'broken' mark on a worn gear slot |
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
-| S-415d853 | P0 | 7 | WORLD | next | 1 | 2026-12-04 | map tap → walkTo in child mode (route is ready for 1 km walks: budget 40k cells) |
-| S-0bb4166 | P0 | 7 | WORLD | next | 1 | 2026-12-05 | v1 seed 7 puts the whole Lakeside village 2.4 m under the lake (v1 seeding uses y < 0.6, not the water level; v2 has plateaus). I left it alone: old worlds must not chang |
-| S-d4892d5 | P0 | 9 | WORLD | next | 1 | 2026-12-06 | keep the three levels built per building (LOD children) instead of rebuild-on-switch, which saves GC and hitches on the phone |
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
-| S-b7e4cd5 | P0 | 8 | LIVEOPS | next | 1 | 2026-12-04 | run checkInvariants in the server every N minutes and log (not crash) issues for live family worlds |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-3fd4737 | P0 | 14 | COMBAT | claimed | 1 | 2026-12-07 | 13) Family boss fight: the child is the parent's squire — stands behind, hands over ammo / tools / food, never punished for not dodging |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-0bb4166 | P0 | 7 | WORLD | claimed | 1 | 2026-12-05 | v1 seed 7 puts the whole Lakeside village 2.4 m under the lake (v1 seeding uses y < 0.6, not the water level; v2 has plateaus). I left it alone: old worlds must not chang |
+| S-415d853 | P0 | 7 | WORLD | claimed | 1 | 2026-12-04 | map tap → walkTo in child mode (route is ready for 1 km walks: budget 40k cells) |
+| S-06d3063 | P0 | 6 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-07 | show hub pump ms + rooms in /health for the owner |
+| S-893717a | P0 | 6 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-07 | a /health field 'rosterRestored' so the owner sees it happened |
+| S-d5d2fa3 | P0 | 5 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-05 | Cloudflare owner: log pump duration per room so the gain shows in production |
+| S-d9e4140 | P0 | 5 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-05 | Cloudflare owner: log per-room CPU (pump duration) so a slow room shows up before players feel it |
 
 ## P1 by lane
 
-### LEAD (32)
+### LEAD (31)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc0)_ |
@@ -90,7 +91,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 | S-2f7e4ce | P1 | 6 | LEAD | open | 1 | 2026-12-08 | LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches |
-| S-3fd3982 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | shop level and tier (G-5): more shelves, more footfall, each level gated by the owner's profession rank |
 
 ### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -135,16 +135,17 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### LIVEOPS (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-225f37e | P1 | 11 | LIVEOPS | open | 1 | 2026-12-08 | server-side cap per owner (hub: refuse a 6th hosted room, so a second phone cannot bypass it) |
 | S-4f65d99 | P1 | 8 | LIVEOPS | open | 1 | 2026-12-03 | a red deploy = nothing reaches the phone |
+| S-017ac69 | P1 | 6 | LIVEOPS | open | 1 | 2026-12-08 | server-side list of MY worlds (hostedWorlds) sent in welcome so a second phone can see and replace them |
 
-### Grok (2)
+### Grok (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-7384c65 | P1 | 8 | Grok | open | 1 | 2026-12-08 | Grok/LEAD: a small "this part has no support" hint in Family/Classic so kids still learn building |
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
 
-## Waiting for the owner (Viktor) — top 40 of 88
+## Waiting for the owner (Viktor) — top 40 of 89
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -162,6 +163,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-f7c2d26 | ASK | 8 | COMBAT | open | 1 | 2026-12-05 | Viktor: COMBAT queue K1–K10 + audits done — next priorities? (Note: Grok G13 already added the Team Guard button for the K9 order; main-red after G47 was fixed in cb18bc3 |
 | S-2383702 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | equipment/equipQ are world-shared, not in SLICE_KEYS (pre-existing MP bug, hot-file owner should move them per player) |
 | S-5bca1b1 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | Viktor: on old rooms the shared worn set goes to whoever was on top at save — OK, or should it go to the host? (decision needed, nothing is lost either way) |
+| S-65eb597 | ASK | 7 | LEAD | open | 2 | 2026-12-08 | Jolt hero default still waits for Viktor (?phys=1) |
 | S-11b121a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | owner: is 300 xp for rank 5 the right pace for the family (≈ 300 logs or 300 crafted tools) |
 | S-1d7053f | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: anything in RU that reads odd to the 9-year-old — tell us the screen |
 | S-31d144a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: if 1.1 feels too small for the toddler, the other fix is moving orb positions 8 px apart in style.css (Grok note) |
@@ -169,7 +171,6 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
-| S-65eb597 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | Jolt hero default still waits for Viktor (?phys=1) |
 | S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 | S-524d126 | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner) |
 | S-6012413 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor or LEAD: set the Worker secret QA_READ_TOKEN once so agents can `qa:pull --list --all` without asking for codes |
@@ -192,11 +193,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 116 | 875 |
-| WORLD | 4 | 28 | 216 |
-| COMBAT | 8 | 26 | 184 |
-| ITEMS | 10 | 34 | 244 |
-| ART | 2 | 9 | 102 |
-| AUDIO | 0 | 3 | 29 |
-| LIVEOPS | 2 | 5 | 44 |
-| Grok | 2 | 19 | 129 |
+| LEAD | 31 | 117 | 880 |
+| WORLD | 4 | 28 | 217 |
+| COMBAT | 8 | 26 | 186 |
+| ITEMS | 10 | 34 | 245 |
+| ART | 2 | 9 | 104 |
+| AUDIO | 0 | 4 | 29 |
+| LIVEOPS | 2 | 3 | 44 |
+| Grok | 3 | 19 | 129 |
