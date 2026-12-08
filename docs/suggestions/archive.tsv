@@ -3512,3 +3512,9 @@ S-b538deb	S-b538deb	2026-12-08	LIVEOPS	coord/HANDOFF.md:2659	toddler: show only 
 S-f25db6f	S-f25db6f	2026-12-08	WORLD	coord/HANDOFF.md:2661	the same edge mark for Adam when he wanders off
 S-1f9d48d	S-1f9d48d	2026-12-08	WORLD	coord/HANDOFF.md:2661	tap the 🐴 edge mark = Call my horse (when in call range)
 S-b65212b	S-b65212b	2026-12-08	WORLD	coord/HANDOFF.md:2661	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far
+S-d94ec5b	S-d94ec5b	2026-12-08	WORLD	coord/HANDOFF.md:2662	S-ringfix tapping the 🔧 over the tree could open the same repair as the gather card
+S-b68972b	S-b68972b	2026-12-08	WORLD	coord/HANDOFF.md:2662	S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too
+S-fe549c5	S-fe549c5	2026-12-08	WORLD	coord/HANDOFF.md:2662	S-ringtrack show the grey track at 0 % for the normal gold ring as well so the target is visible before the first hit
+S-d94ec5b	S-d94ec5b	2026-12-08	WORLD	coord/HANDOFF.md:2663	S-ringfix tapping the 🔧 over the tree could open the same repair as the gather card
+S-b68972b	S-b68972b	2026-12-08	WORLD	coord/HANDOFF.md:2663	S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too
+S-fe549c5	S-fe549c5	2026-12-08	WORLD	coord/HANDOFF.md:2663	S-ringtrack show the grey track at 0 % for the normal gold ring as well so the target is visible before the first hit
