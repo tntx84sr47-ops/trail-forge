@@ -80,7 +80,7 @@ export type NetEvent =
   | { k: 'frame'; frame: WireFrame }
   | { k: 'events'; list: Any[] }
   | { k: 'reject'; seq: number | null; reason: string }
-  | { k: 'notice'; code: string; name: string } // ==== LIVEOPS ==== S-279a028 hub notice to the room's adults
+  | { k: 'notice'; code: string; name: string; item?: string } // ==== LIVEOPS ==== S-279a028 hub notice to the room's adults; S-679472b item
   | { k: 'error'; code: string };
 
 export interface PoseSample {
@@ -362,6 +362,7 @@ export class TfClient {
   sendChat(text: string, ch: 'all' | 'family' | 'whisper' = 'all', to?: string): void {
     this.rawSend({ t: 'chat', text, ch, ...(to ? { to } : {}) });
   }
+  askBring(to: string, item: string): void { this.rawSend({ t: 'ask', to, item }); } // ==== LIVEOPS ==== S-679472b «ask to bring it» (hub-notice.ts)
   reportPlayer(id: string, note = ''): void {
     this.rawSend({ t: 'report', id, note });
   }
@@ -724,7 +725,7 @@ export class TfClient {
         this.emit({ k: 'error', code: String(m.k) });
         break;
       case 'probe': this.desync.probe(m as unknown as ProbeMsg, this.base); break; // ==== LIVEOPS ==== S-2388d1c
-      case 'notice': this.emit({ k: 'notice', code: String(m.k), name: String(m.name ?? '') }); break; // ==== LIVEOPS ==== S-279a028
+      case 'notice': this.emit({ k: 'notice', code: String(m.k), name: String(m.name ?? ''), ...(typeof m.item === 'string' ? { item: m.item } : {}) }); break; // ==== LIVEOPS ==== S-279a028, S-679472b
       case 'pong':
         if (this.pingTimer) this.o.clearTimer(this.pingTimer);
         this.pingTimer = null;

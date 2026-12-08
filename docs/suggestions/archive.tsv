@@ -3505,6 +3505,10 @@ S-7d2d256	S-7d2d256	2026-12-08	COMBAT	coord/HANDOFF.md:2656	the HUD Fire button 
 S-d3e89f0	S-d3e89f0	2026-12-08	WORLD	coord/HANDOFF.md:2657	adults: «To my horse» could set a map pin (W-pin) instead of a walk
 S-401bcbb	S-401bcbb	2026-12-08	WORLD	coord/HANDOFF.md:2657	show the horse's name on the map under 🐴
 S-927ab5a	S-927ab5a	2026-12-08	WORLD	coord/HANDOFF.md:2657	grey 🐴 when the horse is tired/hungry
-S-f25db6f	S-f25db6f	2026-12-08	WORLD	coord/HANDOFF.md:2659	the same edge mark for Adam when he wanders off
-S-1f9d48d	S-1f9d48d	2026-12-08	WORLD	coord/HANDOFF.md:2659	tap the 🐴 edge mark = Call my horse (when in call range)
-S-b65212b	S-b65212b	2026-12-08	WORLD	coord/HANDOFF.md:2659	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far
+S-aa6a1a6	S-aa6a1a6	2026-12-08	LIVEOPS	coord/HANDOFF.md:2659	LEAD: the member list title shows «Игрок 408c» for a room member whose hub name is «Аня» — memberName could read the room's member names
+S-920c501	S-920c501	2026-12-08	LIVEOPS	coord/HANDOFF.md:2659	the child's toast could carry a «🧭 где это?» button to the nearest box holding it
+S-43fae58	S-43fae58	2026-12-08	LIVEOPS	coord/HANDOFF.md:2659	a «✔ несу!» answer back to the asker
+S-b538deb	S-b538deb	2026-12-08	LIVEOPS	coord/HANDOFF.md:2659	toddler: show only the item icon big, no text
+S-f25db6f	S-f25db6f	2026-12-08	WORLD	coord/HANDOFF.md:2661	the same edge mark for Adam when he wanders off
+S-1f9d48d	S-1f9d48d	2026-12-08	WORLD	coord/HANDOFF.md:2661	tap the 🐴 edge mark = Call my horse (when in call range)
+S-b65212b	S-b65212b	2026-12-08	WORLD	coord/HANDOFF.md:2661	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far
