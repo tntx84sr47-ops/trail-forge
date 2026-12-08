@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {humanFace,humanHair,humanTorso,humanLimb,type HumanSculpt} from './human-anatomy-model.ts';
-import {horseBody,horseHead,horseLeg,horseMane,BAY,type HorseAnatomyPalette} from './horse-anatomy-model.ts';
+import {horseBody,horseHead,horseLeg,horseMane,horseTail,BAY,type HorseAnatomyPalette} from './horse-anatomy-model.ts';
 import type {Surface} from './anatomy-surface.ts';
 import {actorSurfaceMaterial,splitAngularUVSeam} from './actor-surface-material.ts';
 import type {ActorSurfaceKind} from './actor-surface-maps.ts';
@@ -103,6 +103,7 @@ export function sculptedHorseBody(o:HorseAnatomyPalette=BAY,detail:Detail='near'
 export function sculptedHorseHead(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseHead(o,detail),.78,'coat',detail);}
 export function sculptedHorseLeg(hind:boolean,o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseLeg(hind,o,detail),.79,'coat',detail);}
 export function sculptedHorseMane(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseMane(o,detail),.91,'hair',detail);}
+export function sculptedHorseTail(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseTail(o,detail),.91,'hair',detail);}
 export function disposeAnatomy(root:THREE.Object3D){
  root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});root.removeFromParent();
 }
