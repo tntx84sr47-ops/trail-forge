@@ -160,8 +160,7 @@
       "en": "Iron horseshoes",
       "stats": {
         "speed": 0.06
-      },
-      "legacy": "horseshoe"
+      }
     },
     {
       "id": "studded_shoes",

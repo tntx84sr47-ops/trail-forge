@@ -513,6 +513,86 @@
       },
       "icon": "🧣",
       "stack": 1
+    },
+    "wood_stirrups": {
+      "id": "wood_stirrups",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 90
+      },
+      "icon": "🪜",
+      "stack": 1
+    },
+    "iron_stirrups": {
+      "id": "iron_stirrups",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 140
+      },
+      "icon": "⛓️",
+      "stack": 1
+    },
+    "rope_halter": {
+      "id": "rope_halter",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 70
+      },
+      "icon": "🎠",
+      "stack": 1
+    },
+    "leather_bridle": {
+      "id": "leather_bridle",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 120
+      },
+      "icon": "🏇",
+      "stack": 1
+    },
+    "iron_shoes": {
+      "id": "iron_shoes",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 160
+      },
+      "icon": "🐾",
+      "stack": 1
+    },
+    "studded_shoes": {
+      "id": "studded_shoes",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 180
+      },
+      "icon": "🪝",
+      "stack": 1
+    },
+    "quilted_barding": {
+      "id": "quilted_barding",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 150
+      },
+      "icon": "🛡️",
+      "stack": 1
+    },
+    "plume": {
+      "id": "plume",
+      "quality": {
+        "enabled": true,
+        "maxGrade": 4,
+        "durability": 60
+      },
+      "icon": "🪶",
+      "stack": 1
     }
   }
 }

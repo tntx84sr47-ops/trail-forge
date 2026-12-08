@@ -1,6 +1,8 @@
 /** Shared game core — no DOM. */
 import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
 import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
+import { gearOn, gearOff, gearTick, gearSpeedMul } from './horse-gear-play.ts'; // ==== LEAD ====
+import { riddenHorse as riddenHorseL } from './horse-aa.ts'; // ==== LEAD ====
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
@@ -1462,6 +1464,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
       itemsTick(state, dt, pending); // ==== ITEMS ==== saddle wear by distance ridden, instance upkeep
       chainTick(state, pending); // ==== LEAD ==== CRAFT-2 queue the next chain step when its inputs arrive
+      gearTick(state, pending); // ==== LEAD ==== HORSE-2 gear wears by distance ridden
       // Vitals: stamina fuels sprint; regen when walking/idle; soft HP threats
       const v = state.vitals;
       const lvl = levelStats(v.level);
@@ -1497,7 +1500,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.labor.lastWallMs = nowWall;
 
       // ==== GROK:horseAa begin ==== rideMul ≈ ArcheAge 9 m/s; Dash stacks while dashT > 0
-      const speedMul = (p.mounted ? aaRideMul(state) : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
+      const speedMul = (p.mounted ? aaRideMul(state) * gearSpeedMul(riddenHorseL(state)) /* ==== LEAD ==== HORSE-2 gear */ : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
       // ==== GROK:horseAa end ====
       const canSprint = p.sprinting && v.stamina > 1 && (p.mounted || !state.market.packs[state.activeId]);
       const SW = BALANCE.swim;
@@ -2214,6 +2217,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       { const ir = itemsCommand(state, cmd as never, { events: pending, bagCap }); if (ir !== undefined) return ir; } // ==== ITEMS ====
       if ((cmd as { type: string }).type === 'craftChain') return startChain(state, cmd as never, pending); // ==== LEAD ==== CRAFT-2 one-tap chain
+      if ((cmd as { type: string }).type === 'horseGearOn') return gearOn(state, (cmd as { item?: unknown }).item, (cmd as { uid?: unknown }).uid, pending); // ==== LEAD ==== HORSE-2
+      if ((cmd as { type: string }).type === 'horseGearOff') return gearOff(state, (cmd as { slot?: unknown }).slot, pending); // ==== LEAD ==== HORSE-2
       { const lr = loadoutCommand(state, cmd as never, pending); if (lr !== undefined) return lr; } // ==== LEAD ==== loadout
       if (cmd.type === 'stable') return stableCommand(state, cmd, pending, heightAt); // ==== WORLD ==== WQ3 H1c stable panel
       if (cmd.type === 'horseBreed') return breedHorses(state, pending, cmd.mare, cmd.sire); // ==== WORLD ==== WQ3 H3 breeding

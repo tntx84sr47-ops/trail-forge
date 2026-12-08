@@ -20,6 +20,7 @@ const W: Record<string, number> = {
   horseshoe: 0.3, // I-E1: one 1.2 kg ingot → 4 shoes
   bow: 0.8, arrow: 0.03, blunt_arrow: 0.03, // RANGED-1 R-I1 short bow + arrows
   crossbow: 3, // I-E5 crossbow (COMBAT K8c); bolts wait for the ammo id (inbox-claude)
+  wood_stirrups: 1.2, iron_stirrups: 2, rope_halter: 0.4, leather_bridle: 0.8, iron_shoes: 2.4, studded_shoes: 2.8, quilted_barding: 6, plume: 0.1, // LEAD HORSE-2 stage 2 horse gear
   pack_saddle: 9, horse_blanket: 2.5, // IQ3 stage 1 horse tack (carried in the bag; on the horse it weighs nothing for the player)
   waxed_boots: 1.1, canvas_coat: 1.2, field_hat: 0.25, work_gloves: 0.35, canvas_pack: 1.4, // IQ2 I1 tier-2 gear
 };

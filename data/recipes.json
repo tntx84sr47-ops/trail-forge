@@ -960,5 +960,136 @@
       "unlock": "start",
       "cat": "horse"
     }
+  },
+  {
+    "id": "craft_wood_stirrups",
+    "output": "wood_stirrups",
+    "qty": 1,
+    "cost": {
+      "plank": 2,
+      "strap": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 5,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "horse"
+    }
+  },
+  {
+    "id": "craft_iron_stirrups",
+    "output": "iron_stirrups",
+    "qty": 1,
+    "cost": {
+      "iron_rod": 1,
+      "strap": 2,
+      "rivet": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 7,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "horse"
+    }
+  },
+  {
+    "id": "craft_rope_halter",
+    "output": "rope_halter",
+    "qty": 1,
+    "cost": {
+      "rope": 2
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "horse"
+    }
+  },
+  {
+    "id": "craft_leather_bridle",
+    "output": "leather_bridle",
+    "qty": 1,
+    "cost": {
+      "leather": 2,
+      "strap": 2,
+      "rivet": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 6,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "horse"
+    }
+  },
+  {
+    "id": "craft_iron_shoes",
+    "output": "iron_shoes",
+    "qty": 1,
+    "cost": {
+      "horseshoe": 4,
+      "rivet": 4
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 6,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "horse"
+    }
+  },
+  {
+    "id": "craft_studded_shoes",
+    "output": "studded_shoes",
+    "qty": 1,
+    "cost": {
+      "horseshoe": 4,
+      "rivet": 8,
+      "iron_rod": 1
+    },
+    "meta": {
+      "station": "furnace",
+      "time": 8,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "horse"
+    }
+  },
+  {
+    "id": "craft_quilted_barding",
+    "output": "quilted_barding",
+    "qty": 1,
+    "cost": {
+      "cloth": 6,
+      "thread": 4,
+      "strap": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 9,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "horse"
+    }
+  },
+  {
+    "id": "craft_plume",
+    "output": "plume",
+    "qty": 1,
+    "cost": {
+      "fiber": 4,
+      "thread": 1
+    },
+    "meta": {
+      "station": "none",
+      "time": 3,
+      "tier": "mid",
+      "unlock": "start",
+      "cat": "horse"
+    }
   }
 ]
