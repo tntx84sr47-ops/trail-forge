@@ -173,6 +173,7 @@ const ERRORS: Record<string, () => string> = {
   host_only: () => L('Удалить мир может только его владелец', 'Only the world owner can delete it'),
   pin_wrong: () => L('Неверный PIN владельца', 'Wrong owner PIN'),
   join_slow: () => L('Подождите секунду и попробуйте снова', 'Wait a second and try again'),
+  world_cap: () => L(`У вас уже ${MAX_WORLDS} миров на сервере. Удалите один в «Мои миры» на телефоне, где он создан`, `You already host ${MAX_WORLDS} worlds on the server. Delete one in My worlds on the phone that made it`), // ==== LIVEOPS ==== S-225f37e
   timeout: () => L('Нет связи с сервером. Можно играть без интернета', 'No connection to the server. You can play offline'),
   unreachable: () => L('Нет связи с сервером. Можно играть без интернета', 'No connection to the server. You can play offline'),
 };
