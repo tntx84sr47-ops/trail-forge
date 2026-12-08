@@ -1,6 +1,6 @@
 import {loft,ring,gauss,hexRGB,blendRGB,type Vec3,type RGB,type Surface} from './anatomy-surface.ts';
-export type HorseAnatomyPalette={coat:string;deep:string;mane:string};
-export const BAY:HorseAnatomyPalette={coat:'#8a5533',deep:'#6a3e24',mane:'#1a120c'};
+export type HorseAnatomyPalette={coat:string;deep:string;mane:string;marking?:'blaze'|'none'};
+export const BAY:HorseAnatomyPalette={coat:'#8a5533',deep:'#6a3e24',mane:'#1a120c',marking:'blaze'};
 /** Root space: +X forward, Y up. The horse's ribcage, shoulder, neck and croup
  * share one surface; animated head, legs and tail keep their original pivots. */
 export function horseBody(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):Surface{
@@ -25,7 +25,7 @@ export function horseHead(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):
  return loft(key,detail==='near'?40:20,3,'horse',base,(v,t,a)=>{
    const x=v[0],y=v[1],z=v[2];const jaw=.015*gauss(x,.09,.10)*gauss(y,-.12,.05)*Math.abs(Math.cos(a));
    return [x,y,z+Math.sign(z)*jaw];
- },v=>{const muzzle=gauss(v[0],.46,.085);const nostril=gauss(v[0],.40,.038)*gauss(v[1],-.055,.024)*gauss(Math.abs(v[2]),.076,.027);return blendRGB(blendRGB(base,deep,.18+.56*gauss(v[0],.45,.15)),[.12,.085,.065],Math.min(.9,.50*muzzle+.70*nostril));});
+ },v=>{const muzzle=gauss(v[0],.46,.085);const nostril=gauss(v[0],.40,.038)*gauss(v[1],-.055,.024)*gauss(Math.abs(v[2]),.076,.027);const coat=blendRGB(blendRGB(base,deep,.18+.56*gauss(v[0],.45,.15)),[.12,.085,.065],Math.min(.9,.50*muzzle+.70*nostril));const width=.025+.014*gauss(v[0],.13,.13)+.003*Math.sin(v[0]*85);const t=Math.max(0,Math.min(1,(width-Math.abs(v[2]))/.008))*Math.max(0,Math.min(1,(v[1]-.015)/.045))*gauss(v[0],.18,.28);return p.marking==='blaze'?blendRGB(coat,[.86,.81,.73],t):coat;});
 }
 /** Leg joints local to existing motionLegs pivot; whole lower limb surface,
  * narrower cannon and defined fetlock/hoof. No change to hoof contact height. */
@@ -49,4 +49,19 @@ export function horseMane(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):
   const ripple=.007*Math.sin(a*7+t*26)*Math.sin(t*Math.PI);
   return [v[0],v[1]+ripple,v[2]+Math.cos(a)*ripple];
  },(v,t,a)=>blendRGB(base,[.29,.22,.16],.12+.11*Math.sin(a*7+t*26)));
+}
+
+/** Local to the original rotating tail mesh (long axis is Y).
+ * Curves progressively toward the rump at the root, then falls in tapered
+ * strands. One surface; no new simulated hair bones. */
+export function horseTail(p:HorseAnatomyPalette=BAY,detail:'near'|'mid'='near'):Surface{
+ const base=hexRGB(p.mane);
+ const keys=[ring(-.055,-.49,.018,.006,.012),ring(-.030,-.43,.014,.037,.028),
+ ring(.004,-.31,.008,.067,.051),ring(.025,-.16,.002,.083,.061),
+ ring(.033,.01,0,.081,.066),ring(.024,.17,0,.060,.053),
+ ring(.008,.31,0,.038,.037),ring(0,.43,0,.017,.023)];
+ return loft(keys,detail==='near'?32:16,3,'human',base,(v,t,a)=>{
+   const f=.009*Math.sin(a*9+t*18)*Math.sin(t*Math.PI);
+   return[v[0]+Math.cos(a)*f,v[1],v[2]+Math.sin(a)*f];
+ },(_v,t,a)=>blendRGB(base,[.33,.25,.19],.09+.09*Math.sin(a*9+t*18)));
 }
