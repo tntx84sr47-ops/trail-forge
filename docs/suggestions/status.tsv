@@ -198,6 +198,5 @@ date	id	status	by	target	note
 2026-12-08	S-84accb6	done	COMBAT		lasso calm arc around the centre dot for the creature a throw would catch (same reach as the throw); unit + e2e s-84ac-lasso-arc
 2026-12-08	S-6df9835	done		ITEMS	WORLD claude3: shared/mode-items.ts shownInMode — offeredHere + recipeShown delegate (hotbar, loadout, item card, craft)
 2026-12-08	S-7384c65	claimed		Grok	WORLD claude3 world-v2: floating-part hint in Family/Classic (follows W18)
-2026-12-08	S-dec47ba	held		Grok	WORLD claude3: companion is off (owner 12-07) and forced away with no way back — a «she is at home» line would mislead; with it on the menu already shows «Позвать Жаклин»
 2026-12-08	S-ee7c519	done	COMBAT		a boss entering a new phase shakes off every shaft in it (flung 0.9 m outward, nose-down, existing thud); unit + e2e s-ee7c-shake-off
 2026-12-08	S-dec47ba	open		Grok	WORLD claude3: companion is off (owner 12-07) and forced away with no way back — a «she is at home» line would mislead; with it on the menu already shows «Позвать Жаклин»
