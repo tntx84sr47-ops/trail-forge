@@ -3269,3 +3269,7 @@ S-f258e34	S-f258e34	2026-12-08	LEAD	coord/HANDOFF.md:2600	the toddler profile co
 S-05228d1	S-05228d1	2026-12-08	WORLD	coord/HANDOFF.md:2601	the hint could point at Dad when a grown-up is near («Ask Dad to push it in»)
 S-1c18232	S-1c18232	2026-12-08	WORLD	coord/HANDOFF.md:2601	a soft splash when a log enters the water
 S-9073e59	S-9073e59	2026-12-08	WORLD	coord/HANDOFF.md:2601	count «logs raced» for the kid's profile
+S-3dbee4b	S-3dbee4b	2026-12-08	WORLD	coord/HANDOFF.md:2603	map test was red: 10 groups missing) — and FIX RED MAIN: 9 toasts from S-e8a914e coin gift + family goal had no child-mode .kid text (r3-kid-toasts red), added RU+EN
+S-5001f72	S-5001f72	2026-12-08	WORLD	coord/HANDOFF.md:2603	in Family the Weapons tab shows only bow, blunt arrows, sling, lasso (docs/shots/items-ri1-bow-family-956x440.png, items-ie5-crossbow-ru-956x440.png)
+S-79c21cc	S-79c21cc	2026-12-08	WORLD	coord/HANDOFF.md:2603	S-e2eseed one shared e2e helper `seedPackRoute(from,to)` so pack specs stop drifting with the village sim
+S-830bc14	S-830bc14	2026-12-08	WORLD	coord/HANDOFF.md:2603	S-hdlclock a QA `tf.fastForward(sec)` hook for e2e instead of poking queue progress

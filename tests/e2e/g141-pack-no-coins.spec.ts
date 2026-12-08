@@ -42,7 +42,10 @@ test('G141: unfunded pack Buy disabled in market', async () => {
     st.coins = 500;
     st.labor.points = 50;
     const from = st.villages[0];
-    from.stock.wood = 80;
+    // S-f07b50e: 80 was clamped to the stock cap and the village project's unmet wood need is a sell reserve,
+    // so the source often had < reserve + 10 and no route existed at all. Seed at the cap, project wood met.
+    from.stock.wood = 40;
+    if (from.project?.need?.wood) from.project.delivered = { ...(from.project.delivered ?? {}), wood: from.project.need.wood };
     for (const v of st.villages) if (v.id !== from.id) v.stock.coins = 0;
     st.player.position.x = from.center.x;
     st.player.position.z = from.center.z;
