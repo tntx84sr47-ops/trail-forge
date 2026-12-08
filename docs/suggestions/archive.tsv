@@ -3457,3 +3457,6 @@ S-140b693	S-140b693	2026-12-08	LEAD	coord/HANDOFF.md:2639	review the 3 decision 
 S-65563a7	S-65563a7	2026-12-08	COMBAT	coord/HANDOFF.md:2640	a ring that fills while the boar calms, before the Calmed line
 S-1b2fa6e	S-1b2fa6e	2026-12-08	COMBAT	coord/HANDOFF.md:2640	the ring colour by mode (Classic a cooler amber)
 S-427ae86	S-427ae86	2026-12-08	COMBAT	coord/HANDOFF.md:2640	the ring could pulse once when it closes
+S-6b586dc	S-6b586dc	2026-12-08	LIVEOPS	coord/HANDOFF.md:2641	a tap on a marked Aim/Fire could say «праща сломана — нажми её ещё раз внизу, чтобы починить» once (S-d911d1c)
+S-d002f2c	S-d002f2c	2026-12-08	LIVEOPS	coord/HANDOFF.md:2641	COMBAT: firing a broken sling could give a soft 'twang' + no shot instead of silence
+S-fbe03f1	S-fbe03f1	2026-12-08	LIVEOPS	coord/HANDOFF.md:2641	the crafted-instance vs first-bag-row rule (loadout candOf vs repair toolHolder eq===1) could be one shared helper so marks never disagree
