@@ -323,7 +323,7 @@ S-a98038a	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	show the fer
 S-a98c54e	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
 S-b43970c	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a small splash/sparkle fx where the pile lands so kids notice		player family recent		coord/HANDOFF.md:2590
 S-b538deb	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	toddler: show only the item icon big, no text		player family recent		coord/HANDOFF.md:2659
-S-b65212b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far	f48a3c9 S-f1ed640: child map horse button — call it near, walk to it far; horse drawn on	player family recent		coord/HANDOFF.md:2661
+S-b65212b	P0	6	work	WORLD	claimed	claude3	1	2026-12-08	2026-12-08	WORLD	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far	f48a3c9 S-f1ed640: child map horse button — call it near, walk to it far; horse drawn on	player family recent	W55 claude3 elegant-bell: tiny 🐴 badge on the child 🗺️ map button when the tamed horse is far	coord/HANDOFF.md:2661
 S-b9b3b18	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Jacqueline says it aloud when she is the one who netted it		player x3 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558 coord/HANDOFF.md:2559
 S-bc4f4a0	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	show the same line in the skills panel next to Marksman before it is learned		player x3 recent		coord/HANDOFF.md:2622 coord/HANDOFF.md:2625 coord/HANDOFF.md:2626
 S-bd42ad8	P2	6	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT/Grok: one shared 'left rail' layout owner (vitals, coins, dock, chat peek) so no chip needs its own pixel constants		player owner recent		coord/HANDOFF.md:2502
@@ -489,7 +489,7 @@ S-6a87c2a	P2	6	work	LEAD	open		3	2026-12-06	2026-12-06	COMBAT	a real head bone t
 S-70b6684	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	a "put all that fits" button for touch too		player phone recent		coord/HANDOFF.md:2145
 S-77bde18	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	keep the Exchange / Haul chips off the craft sheet (they overlap it at 956x440 — Grok)		player phone recent		coord/HANDOFF.md:2046
 S-7a91b78	-	6	work	WORLD	done		1	2026-12-06	2026-12-06	WORLD	'falling tree' warning ring for the toddler profile		player family recent	W33: shared/world/fall-warn.ts + client/src/physics/fall-warn-render.ts, kids see where a tree falls	coord/HANDOFF.md:2086
-S-7ef45cf	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	audit other popups (toasts with buttons, banners) over the orbs at 956x440		player phone recent		coord/HANDOFF.md:2164
+S-7ef45cf	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	audit other popups (toasts with buttons, banners) over the orbs at 956x440		player phone recent		coord/HANDOFF.md:2164
 S-839e9cb	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	phone cold start must be measured on the iPhone (wasm-compat 3.1 MB)		player phone recent		coord/HANDOFF.md:2045
 S-860a2dd	P3	6	work	COMBAT	open		1	2026-12-06	2026-12-06	Lead	a one-time hint card 'Click to capture the mouse, Esc to release' on first PC launch		player ux recent		coord/HANDOFF.md:2040
 S-88e9049	P3	6	work	Grok	open		1	2026-12-06	2026-12-06	ITEMS	Grok: apply the panels.css line (craft tabs on phone)		player phone recent		coord/HANDOFF.md:2088

@@ -339,3 +339,4 @@ date	id	status	by	target	note
 2026-12-08	S-679472b	done	claude5-liveops	LIVEOPS	My storage → Family → member: tap a thing → their phone «Папа просит: Дерево», asker gets «Попросили Аня: …» / offline / slow; hub ask relay (hub-notice.ts askBring), works on the CF worker too (same Hub)
 2026-12-08	S-b4f15e6	claimed	claude5-liveops	LIVEOPS	cause: .it-ico.broken filter grayscale(.85) also greys its ::before slash; fix in LIVEOPS broken-worn CSS (dark veil instead of filter), items-art.ts untouched
 2026-12-08	S-6ac8d5e	done	claude3	WORLD	W54 claude3 elegant-bell: 🐴 on the minimap edge (with an arrow) toward the tamed horse beyond the 180 m range
+2026-12-08	S-b65212b	claimed	claude3	WORLD	W55 claude3 elegant-bell: tiny 🐴 badge on the child 🗺️ map button when the tamed horse is far
