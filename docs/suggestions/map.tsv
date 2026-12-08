@@ -301,7 +301,7 @@ S-7e87e08	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a parent cap on a c
 S-7fae96a	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	count river wood in the kid's day summary		player family recent		coord/HANDOFF.md:2637
 S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry the child along the same route when mounted		player family recent	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts	coord/HANDOFF.md:2487
 S-9073e59	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	count «logs raced» for the kid's profile		player family recent		coord/HANDOFF.md:2601
-S-913dac5	P0	6	work	WORLD	claimed	claude3	1	2026-12-08	2026-12-08	WORLD	tap a companion badge to walk to them (like the horse button)		player phone recent	W50 claude3 elegant-bell: tap a companion badge on the map to walk to them	coord/HANDOFF.md:2614
+S-913dac5	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	tap a companion badge to walk to them (like the horse button)		player phone recent	W50 claude3 elegant-bell: on the child map a tap on Adam's / Jacqueline's badge walks to stand beside them	coord/HANDOFF.md:2614
 S-99c75e3	P2	6	work	ART	open		1	2026-12-08	2026-12-08	COMBAT	the dad's phone could show a small 'squire nearby' icon		player phone recent		coord/HANDOFF.md:2479
 S-9c535e8	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's		player family recent		coord/HANDOFF.md:2449
 S-a93a92b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD next: rest-stop bakes across stops (−2 at camp) if the frame grows		player phone recent		coord/HANDOFF.md:2498
@@ -792,6 +792,7 @@ S-23d2119	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	swipe-down on the he
 S-25e0e29	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	send the first WORSE line of a family room to the QA inbox as an automatic report (owner consent: server-side, no player data beyond ids)		process family owner recent		coord/HANDOFF.md:2456
 S-28a0696	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»		player recent		coord/HANDOFF.md:2614
 S-29a258a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	rerun K17 when WORLD ships an interior layer (it follows the space provider)		player recent		coord/HANDOFF.md:2446
+S-2abed3d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	keep the walk target following the companion while walking (they wander)		player recent		coord/HANDOFF.md:2639
 S-2ce5640	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	ITEMS: the starting-tool row says «в рюкзаке» — «в руках» would be truer		player recent		coord/HANDOFF.md:2633
 S-2da3fee	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	long-press an item = quick "Wear / In hand" without opening the card		player recent		coord/HANDOFF.md:2430
 S-338eca1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	ESC / hardware back closes the top window everywhere		player recent		coord/HANDOFF.md:2434
@@ -810,6 +811,7 @@ S-452de2f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same squire 
 S-458e71c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show a "sold while you were away" line on login (the toast fires only while online)		player recent		coord/HANDOFF.md:2450
 S-45da20b	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	in-game: the version chip shows 'update waiting' when /health commit ≠ the page's build commit for > 30 min		player recent		coord/HANDOFF.md:2480
 S-4a3f1d8	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the hub could clear p.room on this refusal so the next hello does not try again (LEAD/hub)		player recent		coord/HANDOFF.md:2611
+S-4e22bf2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a «go to Adam» chip on the HUD when he is over 60 m away		player recent		coord/HANDOFF.md:2639
 S-4e60475	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	chain viewer on every item card: what makes this, what is it for (G-2, read model over recipes.json and production.json)		player recent		coord/HANDOFF.md:2437
 S-4e7e840	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	ITEMS: an 'orphan' invariant for items in a crate of a deleted build		player recent		coord/HANDOFF.md:2456
 S-4f01261	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	Murk Guardian (boss) footfalls deeper: pitch 0.8		player recent		coord/HANDOFF.md:2593
@@ -2306,6 +2308,7 @@ S-bd8c6ff	P3	-1	work	LEAD	open		5	2026-12-03	2026-12-03	ChatGPT	accessible star/
 S-c4e41cc	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT sends the dramaturgy as a diff to docs/story/ and RU/EN text fixes as a patch to data/story/*.json		process		coord/HANDOFF.md:19
 S-d15eb95	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	run both tsc/Vitest and labs, leave opt-in until QA		process		coord/HANDOFF.md:67
 S-d1a0820	P3	-1	work	ITEMS	open		1	?	?	?	Shader compile smoke test across quality tiers		process		coord/visual-01-production.md:23
+S-ecceb06	P3	-2	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	Adam waves when the child arrives		player family terse recent		coord/HANDOFF.md:2639
 S-1512b33	P3	-2	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	next K12 phone perf in fights		player phone terse recent		coord/HANDOFF.md:2371
 S-32ec26d	P3	-2	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	kid mode: stars only, no percentages		player family terse recent		coord/HANDOFF.md:2335
 S-5097991	P3	-2	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	region ambience to the audio owner		player owner terse recent		coord/HANDOFF.md:2394

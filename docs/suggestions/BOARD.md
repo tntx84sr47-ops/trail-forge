@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3444** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2656** distinct after merging repeats (`map.tsv`)
+- **3447** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2659** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 26
-- next (P0) 1 · open 2461 · claimed 7 · done 149 · rejected 12 · dup 2
+- next (P0) 1 · open 2464 · claimed 6 · done 150 · rejected 12 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
-| WORLD | 2026-12-08 14:58 | WORLD W49: kid toast when the river brings wood near a child (S-69068fc) (#723) |
+| WORLD | 2026-12-08 14:59 | WORLD: claim S-913dac5 (W50 tap a companion on the map) (#731) |
 | COMBAT | 2026-12-08 14:50 | COMBAT: claim batch 9 (#726) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 14:42 | LIVEOPS: claim S-a9b3ec7 (broken ranged tool on the Aim button) (#727) |
@@ -39,7 +39,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-a9b3ec7 | P0 | 7 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
-| S-913dac5 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | tap a companion badge to walk to them (like the horse button) |
 | S-1c8c657 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring |
 | S-79ec6c1 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | show the tier as small pips on the boss bar too |
 | S-a43e2ca | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the same ring for big mobs on their Calmed line |
@@ -183,7 +182,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 152 | 998 |
+| LEAD | 38 | 152 | 1001 |
 | WORLD | 1 | 15 | 255 |
 | COMBAT | 3 | 13 | 205 |
 | ITEMS | 14 | 35 | 273 |
