@@ -41,6 +41,10 @@ test('S-a9f217c: the first fight shows the danger zones bold', async () => {
   await expect.poll(() => aidShown(page), { timeout: 10_000, intervals: [30] }).toBe(true);
   expect(await page.evaluate(() => (window as any).__tf.state.a11y.contrast)).toBe(false);
   await page.screenshot({ path: 'docs/shots/first-fight-aid-956x440.png' });
+  // S-ed05fea: a one-line legend for the white line, once, while the first-fight overlay is on
+  await expect.poll(() => page.evaluate(() => (window as any).__tfB1.legend.shown as number), { timeout: 40_000 }).toBe(1);
+  await expect.poll(() => page.locator('#b1DungeonBanner').textContent(), { timeout: 10_000 }).toMatch(/white line runs to the edge|Белая линия бежит/);
+  await page.screenshot({ path: 'docs/shots/first-fight-legend-956x440.png' });
   expect((await stats()).fought).toBe(true);
   // the fight ends: the wolf is gone, 8 s of quiet
   await page.evaluate(() => {
