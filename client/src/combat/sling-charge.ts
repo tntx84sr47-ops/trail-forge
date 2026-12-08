@@ -46,7 +46,7 @@ export class SlingCharge {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SEG * 3), 3));
     this.cord = new THREE.LineLoop(g, this.cordMat);
-    this.pouch = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshLambertMaterial({ color: 0x77736b }));
+    this.pouch = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 6), new THREE.MeshLambertMaterial({ color: 0xc5a47c }));
     this.group.add(this.cord, this.pouch);
     this.group.visible = false;
     this.group.name = 'combat:sling';

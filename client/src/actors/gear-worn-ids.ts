@@ -9,6 +9,7 @@ export const WORN_GEAR_IDS = [
   'leather_gloves',
   'trail_boots',
   'ranger_bag',
+  'field_hat', 'canvas_coat', 'work_gloves', 'waxed_boots', 'canvas_pack',
 ] as const;
 
 export type WornGearId = (typeof WORN_GEAR_IDS)[number];

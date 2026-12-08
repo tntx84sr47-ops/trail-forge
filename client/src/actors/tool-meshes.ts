@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { HELD_ART_BUILDERS } from '../render/gfx/equipment-art';
 import { matFor } from '../render/gfx/materials.ts'; // G165 ChatGPT T-27 material table
 
 /**
@@ -216,6 +217,8 @@ const BUILD: Record<string, () => THREE.Object3D> = {
 };
 
 const BUILT = new Map<string, THREE.Object3D>();
+Object.assign(BUILD, HELD_ART_BUILDERS); // ART09: visible held sling, bow, crossbow
+
 export function shapedToolMesh(kind: string | null | undefined): THREE.Object3D | null {
   const f = kind ? BUILD[kind] : undefined;
   if (!f || !kind) return null;

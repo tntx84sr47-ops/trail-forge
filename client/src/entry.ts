@@ -32,6 +32,8 @@ if (new URLSearchParams(location.search).get('gfxlab') === '1') {
   (await import('./labs/actor-cinema')).mountActorCinemaLab();
 } else if (new URLSearchParams(location.search).get('forestartlab') === '1') {
   (await import('./labs/forest-art')).mountForestArtLab();
+} else if (new URLSearchParams(location.search).get('equipmentcraftlab') === '1') {
+  (await import('./labs/equipment-craft')).mountEquipmentCraftLab();
 } else {
   await import('./main');
 }
