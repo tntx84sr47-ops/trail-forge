@@ -23,6 +23,9 @@ export class CameraRig {
   private shakeAmp = 0;
   private shakeT = 0;
   private shakeDur = 0;
+  /** ==== LEAD ==== CRAFT-2: 1 while the hero works at a station: the boom eases 15 % closer so the hands read. Set by main.ts. */
+  craftLean = 0;
+  private lean = 0;
 
   constructor() {
     // Spec G7: FOV 60, distance 5.5 — hero sits in lower third
@@ -84,7 +87,8 @@ export class CameraRig {
 
     // Raycast camera boom vs trunks / terrain / buildings — soft pull-out
     this.ray.set(head, back);
-    const boom = this.showcase?.dist ?? this.distance;
+    this.lean += (this.craftLean - this.lean) * (snap ? 1 : 1 - Math.pow(0.04, dt)); // ==== LEAD ==== CRAFT-2 craft lean
+    const boom = this.showcase?.dist ?? this.distance * (1 - 0.15 * this.lean);
     this.ray.far = boom + 0.35;
     const hits = this.ray.intersectObjects(colliders, true);
     let want = boom;

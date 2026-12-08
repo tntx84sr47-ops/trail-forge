@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
-import { stationYaw, turnToward, craftParticle } from '../client/src/actors/craft-stage.ts';
+import { stationYaw, stationOf, stationReaction, turnToward, craftParticle } from '../client/src/actors/craft-stage.ts';
 
 // LEAD CRAFT-2 3b: the hero works AT the station; each craft style throws its own material.
 describe('craft staging', () => {
@@ -22,5 +22,17 @@ describe('craft staging', () => {
     expect(craftParticle('craft_bread').kind).toBe('smoke');
     expect(craftParticle('craft_flour').kind).toBe('dust');
     expect(craftParticle('craft_rope').kind).toBe('rope');
+  });
+  it('the station reacts to the stroke: embers over the furnace, steam over the cooking fire, dust at the bench', () => {
+    const g = createGame({ seed: 3 });
+    const p = g.state.player.position;
+    g.state.builds.push({ id: 'furnace', x: p.x + 2, y: p.y, z: p.z, uid: 'fu1' } as never);
+    expect(stationOf(g.state, 'craft_ingot')).toMatchObject({ x: p.x + 2, kind: 'furnace' });
+    expect(stationOf(g.state, 'craft_plank')).toBeNull();
+    expect(stationReaction('furnace')).toMatchObject({ kind: 'spark' });
+    expect(stationReaction('campfire')).toMatchObject({ kind: 'smoke' });
+    expect(stationReaction('workbench')).toMatchObject({ kind: 'dust' });
+    expect(stationReaction('none')).toBeNull();
+    for (const k of ['furnace', 'campfire', 'workbench', 'workbench_2']) expect(stationReaction(k)!.n).toBeLessThanOrEqual(6);
   });
 });

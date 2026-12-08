@@ -1342,6 +1342,7 @@ function frame(now: number) {
   character.root.rotation.y = p.yaw + (character.facingOffset ?? 0) + (flipHero || game.state.panel === 'hero' ? Math.PI : 0);
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   if (!p.mounted) { const gf = groundFix(terrain, game.heightAt, p.position.x, p.position.z); character.root.position.y += gf; heroBlob.position.y += gf; } // ==== LEAD ==== feet on the DRAWN ground (owner: hero sank into hills)
+  camRig.craftLean = p.anim === 'craft' && game.state.cameraMode !== 'first' ? 1 : 0; // ==== LEAD ==== CRAFT-2 camera craft lean
   if (p.anim === 'craft') { const sy = stationYaw(game.state, game.state.craftQueue[0]?.recipeId); if (sy !== null) { craftFace = turnToward(craftFace ?? character.root.rotation.y, sy + (character.facingOffset ?? 0), dt * 6); character.root.rotation.y = craftFace; } else craftFace = null; } else craftFace = null; // ==== LEAD ==== CRAFT-2 work AT the station
   character.setAnim(p.anim);
   character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
