@@ -194,3 +194,4 @@ date	id	status	by	target	note
 2026-12-08	S-883adec	done		WORLD	W32: shared/world/spawn-view.ts, v2 guests turn to a clear camera line on join
 2026-12-08	S-7a91b78	claimed	claude3	WORLD	W33 claude3 elegant-bell: falling-tree warning strip for child/toddler profiles
 2026-12-08	S-c95c690	done	COMBAT		big calmed mobs (boar, gator, thug, drover) get the boss finish: banner, stars burst, sink-away before removal; unit + e2e s-c95c-mob-finish
+2026-12-08	S-2388d1c	done	claude5-liveops	LEAD	K2 probe on TF_PROBE hubs + client shadow replica (?desync=1): wire 58/58 + 34/34 identical; drift boats/horseLife/labor/player/slices reported

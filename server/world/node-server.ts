@@ -38,6 +38,7 @@ const store: Store = {
 const physOn = process.env.TF_PHYS === '1';
 if (physOn) await preloadRoomPhys();
 const hub = new Hub(store, physOn ? { room: { phys: true, mobPhys: true } } : {});
+if (process.env.TF_PROBE === '1') hub.setProbe(4); // ==== LIVEOPS ==== S-2388d1c K2 desync probe, dev / e2e only
 await hub.init();
 /** Test hooks (TF_TEST=1 only): /tf-test/place?room&id&x&z, /tf-test/give?room&id&item&qty[&uid&g&dur&by], /tf-test/coins?room&id&n, /tf-test/stock?room&village&key&n, /tf-test/story?room, /tf-test/humanjac?room, /tf-test/quest?room&done=a,b&signal=k&n=1 (T-22: mark quests done / emit one signal), /tf-test/crate?room&id&x&z&access (T-23: drop a crate owned by `id`), /tf-test/builds?room (T-23: placed builds with contents and the change log), /tf-test/res?room&rid&kind&x&z&hp (QA: push a resource node, e.g. a carcass), /tf-test/invariants?room (I2: item/coin invariants + ledger). Never on in production. */
 function testHook(req: http.IncomingMessage, res: http.ServerResponse): boolean {

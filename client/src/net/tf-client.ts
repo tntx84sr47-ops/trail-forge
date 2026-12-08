@@ -2,6 +2,7 @@
 import { applyWireInPlace, type Any, type WireFrame } from './replica';
 import { deviceTier } from '../combat/device-tier'; // ==== COMBAT ==== C-A2
 import { applyHosted } from '../hosted-worlds'; // ==== LIVEOPS ==== S-017ac69
+import { DesyncWatch, type ProbeMsg } from './desync'; // ==== LIVEOPS ==== S-2388d1c
 
 export interface NetPose {
   x: number;
@@ -211,6 +212,7 @@ export class TfClient {
   version = 2;
   /** v2: the server world as this client sees it (snap + frames applied in place). */
   base: Any = null;
+  readonly desync = new DesyncWatch(); // ==== LIVEOPS ==== S-2388d1c K2 desync probe (dev: ?desync=1 + TF_PROBE hub)
   /** Chat lines of the room (history on entry + live), newest last. */
   chatLog: ChatLine[] = [];
   snapTick = 0;
@@ -591,11 +593,13 @@ export class TfClient {
       case 'snap':
         this.base = m.state;
         this.snapTick = Number(m.tick) || 0;
+        this.desync.snap(this.base, this.snapTick); // ==== LIVEOPS ==== S-2388d1c
         this.emit({ k: 'snap', tick: this.snapTick });
         break;
       case 'frame':
         if (this.base) {
           this.base = applyWireInPlace(this.base, m as unknown as WireFrame);
+          this.desync.frame(m as unknown as WireFrame); // ==== LIVEOPS ==== S-2388d1c
           this.emit({ k: 'frame', frame: m as unknown as WireFrame });
         }
         break;
@@ -719,6 +723,7 @@ export class TfClient {
         }
         this.emit({ k: 'error', code: String(m.k) });
         break;
+      case 'probe': this.desync.probe(m as unknown as ProbeMsg, this.base); break; // ==== LIVEOPS ==== S-2388d1c
       case 'notice': this.emit({ k: 'notice', code: String(m.k), name: String(m.name ?? '') }); break; // ==== LIVEOPS ==== S-279a028
       case 'pong':
         if (this.pingTimer) this.o.clearTimer(this.pingTimer);
