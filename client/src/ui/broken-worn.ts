@@ -1,7 +1,7 @@
 /** LIVEOPS S-fdae4b7: installs broken-worn-css.ts and keeps the tag's word in the current language. */
 import { t } from '../i18n';
 import { BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
-import { brokenHotbarSlots, hotbarBrokenCss, repairKeyOnTap } from './hotbar-broken';
+import { activeToolBroken, brokenHotbarSlots, hotbarBrokenCss, IN_HAND_BUTTONS, repairKeyOnTap } from './hotbar-broken';
 import { CHAT_FOLD_CSS_ID, chatFoldCss } from './chat-fold-css';
 
 function setWord(root: HTMLElement) {
@@ -28,18 +28,20 @@ export function watchHotbarBroken(getState: () => Parameters<typeof brokenHotbar
   if (doc.getElementById(st.id)) return;
   st.textContent = hotbarBrokenCss(BROKEN_VAR);
   doc.head.appendChild(st);
+  const mark = (b: HTMLElement, on: boolean) => {
+    if (on !== b.hasAttribute('data-broken')) b.toggleAttribute('data-broken', on);
+    const lbl = on ? t('items.broken') : null;
+    if (on && b.getAttribute('aria-description') !== lbl) b.setAttribute('aria-description', lbl!);
+    else if (!on && b.hasAttribute('aria-description')) b.removeAttribute('aria-description');
+  };
   const apply = () => {
     const bar = doc.getElementById('hotbar');
     const s = getState();
     if (!bar || !s) return;
+    const inHand = activeToolBroken(s as Parameters<typeof activeToolBroken>[0]); // S-a9b3ec7: Aim / Fire too
+    doc.querySelectorAll<HTMLElement>(IN_HAND_BUTTONS).forEach((b) => mark(b, inHand));
     const bad = new Set(brokenHotbarSlots(s));
-    bar.querySelectorAll<HTMLElement>('.hb[data-h]').forEach((b) => {
-      const on = bad.has(Number(b.dataset.h));
-      if (on !== b.hasAttribute('data-broken')) b.toggleAttribute('data-broken', on);
-      const lbl = on ? t('items.broken') : null;
-      if (on && b.getAttribute('aria-description') !== lbl) b.setAttribute('aria-description', lbl!);
-      else if (!on && b.hasAttribute('aria-description')) b.removeAttribute('aria-description');
-    });
+    bar.querySelectorAll<HTMLElement>('.hb[data-h]').forEach((b) => mark(b, bad.has(Number(b.dataset.h))));
   };
   setInterval(apply, 400);
   const hook = () => {
