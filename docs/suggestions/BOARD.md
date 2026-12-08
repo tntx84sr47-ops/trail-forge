@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2748** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2346** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 96
-- next (P0) 10 · open 2251 · claimed 5 · done 48 · rejected 6 · dup 1
+- **2760** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2355** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 97
+- next (P0) 10 · open 2260 · claimed 4 · done 50 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 02:50 | WORLD W23: child map in the family v1 world; v1 tap-walk follows the A* route (#582) |
-| COMBAT | 2026-12-08 02:45 | COMBAT S-bec0ae1: parent reset of the one-time fight hints (#580) |
+| WORLD | 2026-12-08 03:09 | WORLD elegant-bell: inbox note (boat draw cut for S-c765836 owner) + session summary (#589 |
+| COMBAT | 2026-12-08 03:01 | COMBAT S-9085f3c: calm-bar arc around the aim ring (Family / Classic) (#584) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 02:50 | LIVEOPS KEEP-1b: QA reports say whether the phone kept its storage (#581) |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
@@ -49,7 +49,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-017ac69 | P0 | 7 | LIVEOPS | claimed (LIVEOPS) | 2 | 2026-12-08 | server-side list of MY worlds (hostedWorlds) sent in welcome so a second phone can see and replace them |
 | S-eb13f78 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
-| S-ff70957 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-05 | a HUD hint at dusk in Hardcore («Ночью Муть ищет тех, кто в темноте — разожги костёр» / "At night the Murk hunts those in the dark: light a fire") for the HUD owner |
 | S-c765836 | P0 | 6 | WORLD | claimed | 1 | 2026-12-07 | WORLD: the g-graphics 150-call budget needs a real owner _(maybe done: 8e3e6e93)_ |
 
 ## P1 by lane
@@ -93,8 +92,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-08589ca | P1 | 7 | LEAD | open | 3 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
+| S-24ee2fc | P1 | 6 | LEAD | open | 1 | 2026-12-08 | the hint names the nearest own campfire distance |
 | S-2f7e4ce | P1 | 6 | LEAD | open | 1 | 2026-12-08 | LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches |
-| S-35582aa | P1 | 6 | LEAD | open | 1 | 2026-12-08 | speak the village name (existing voice lines) when the child arrives |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -186,11 +185,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 114 | 897 |
-| WORLD | 5 | 31 | 221 |
-| COMBAT | 2 | 27 | 190 |
-| ITEMS | 10 | 36 | 246 |
+| LEAD | 38 | 115 | 902 |
+| WORLD | 5 | 31 | 223 |
+| COMBAT | 2 | 28 | 189 |
+| ITEMS | 10 | 36 | 247 |
 | ART | 2 | 9 | 106 |
-| AUDIO | 0 | 4 | 30 |
+| AUDIO | 0 | 5 | 29 |
 | LIVEOPS | 0 | 1 | 40 |
-| Grok | 3 | 18 | 132 |
+| Grok | 3 | 15 | 135 |

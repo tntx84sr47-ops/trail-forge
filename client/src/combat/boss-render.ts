@@ -32,6 +32,7 @@ import { calmMarks } from './calm-marks';
 import { DungeonBanner } from './dungeon-banner';
 import { showCaptureHint, showJacHint } from './capture-hints';
 import { TurnTip } from './turn-tip';
+import { DuskTip } from './dusk-tip';
 import { DodgePraise } from './dodge-praise';
 import { BehaviourCues, cueOf } from './behaviour-cues';
 import { PoiseChip } from './poise-chip';
@@ -88,6 +89,7 @@ export class BossRender {
   readonly banner = new DungeonBanner();
   /** C-B1h: Family tip the first time a pack takes turns on the player. */
   private readonly turnTip = new TurnTip();
+  private readonly duskTip = new DuskTip(); // S-ff70957
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
@@ -326,6 +328,7 @@ export class BossRender {
     this.dodge.tick(dt);
     this.cues.tick(dt);
     this.turnTip.tick(state.combat?.mobs ?? [], state.activeId, gentle(state), getLocale() === 'ru', dt, (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1));
+    this.duskTip.tick(state, getLocale() === 'ru', (text, sec) => this.banner.say(text, sec, 1), this.banner.blocks(1)); // S-ff70957
     this.tele.update(dt);
     this.aid.update(dt, teleAidOn(state.a11y));
   }

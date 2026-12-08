@@ -2747,3 +2747,15 @@ S-847af10	S-847af10	2026-12-08	LIVEOPS	coord/HANDOFF.md:2492	Grok: family key (i
 S-57a22c2	S-57a22c2	2026-12-08	COMBAT	coord/HANDOFF.md:2494	a soft tick when the arc completes (existing sound)
 S-84accb6	S-84accb6	2026-12-08	COMBAT	coord/HANDOFF.md:2494	the same arc for the lasso capture
 S-5ca9817	S-5ca9817	2026-12-08	COMBAT	coord/HANDOFF.md:2494	a thin arc on the boss name card
+S-f9ea761	S-f9ea761	2026-12-08	WORLD	coord/HANDOFF.md:2494	other real-time-sleep e2e (village builders, caravans) could step the sim the same way
+S-faa5f0c	S-faa5f0c	2026-12-08	WORLD	coord/HANDOFF.md:2494	a __tf.advance(seconds) helper shared by e2e
+S-57a22c2	S-57a22c2	2026-12-08	COMBAT	coord/HANDOFF.md:2495	a soft tick when the arc completes (existing sound)
+S-84accb6	S-84accb6	2026-12-08	COMBAT	coord/HANDOFF.md:2495	the same arc for the lasso capture
+S-5ca9817	S-5ca9817	2026-12-08	COMBAT	coord/HANDOFF.md:2495	a thin arc on the boss name card
+S-e5464e6	S-e5464e6	2026-12-08	WORLD	coord/HANDOFF.md:2496	adult v1 map from the kid base
+S-f0cf61a	S-f0cf61a	2026-12-08	WORLD	coord/HANDOFF.md:2496	__tf.advance(sec) e2e helper
+S-35608e6	S-35608e6	2026-12-08	WORLD	coord/HANDOFF.md:2496	ITEMS: decide caravan<-village stale-quote crosses
+S-4839415	S-4839415	2026-12-08	WORLD	coord/HANDOFF.md:2496	a 'all villages develop in 20 days' vitest guard over seeds
+S-c1f573f	S-c1f573f	2026-12-08	COMBAT	coord/HANDOFF.md:2497	a faint campfire icon on the minimap at dusk in Hardcore
+S-24ee2fc	S-24ee2fc	2026-12-08	COMBAT	coord/HANDOFF.md:2497	the hint names the nearest own campfire distance
+S-e37d1ba	S-e37d1ba	2026-12-08	COMBAT	coord/HANDOFF.md:2497	Family dusk line: "time to head back to camp"
