@@ -43,15 +43,23 @@ export const RIVER_EDGE_SHARE = 0.4;
 /** Wading: at most this share of the current (at FORD_MAX depth; less in shallower water). Every v2 river is a ford today. */
 export const RIVER_FORD_SHARE = 0.5;
 
-/** W36: move a body in river water downstream by `share` of the current, strongest mid-river. */
-function riverPush(p: { position: { x: number; z: number } }, c: HeightContext, dt: number, share: number): void {
-  const rv = c.world2?.riverAt(p.position.x, p.position.z);
-  if (!rv || !(share > 0)) return;
-  const f = riverFlow(rv.river, p.position.x, p.position.z);
+/** W36/W37: the river current at (x, z) in m/s (zero off the rivers): downstream, strongest mid-river. */
+export function riverCurrentAt(c: HeightContext, x: number, z: number): { x: number; z: number } {
+  const rv = c.world2?.riverAt(x, z);
+  if (!rv || !(rv.depth > 0.05)) return { x: 0, z: 0 };
+  const f = riverFlow(rv.river, x, z);
   const mid = 1 - Math.min(1, rv.d / Math.max(0.5, rv.river.width / 2));
-  const k = RIVER_CURRENT * Math.min(1, share) * (RIVER_EDGE_SHARE + (1 - RIVER_EDGE_SHARE) * mid) * dt;
-  p.position.x += f.ux * k;
-  p.position.z += f.uz * k;
+  const v = RIVER_CURRENT * (RIVER_EDGE_SHARE + (1 - RIVER_EDGE_SHARE) * mid);
+  return { x: f.ux * v, z: f.uz * v };
+}
+
+/** W36: move a body in river water downstream by `share` of the current. */
+function riverPush(p: { position: { x: number; z: number } }, c: HeightContext, dt: number, share: number): void {
+  if (!(share > 0)) return;
+  const v = riverCurrentAt(c, p.position.x, p.position.z);
+  const k = Math.min(1, share) * dt;
+  p.position.x += v.x * k;
+  p.position.z += v.z * k;
 }
 
 /** Downstream unit direction of `river` at (x, z): the course of its nearest segment (points run source → outlet). */

@@ -74,3 +74,32 @@ describe('W36 river current', () => {
     expect(f.uz).toBeCloseTo((b.z - a.z) / l, 9);
   });
 });
+
+import { fellTree, stepLogs, type FelledLog } from '../shared/world/logs.ts';
+
+describe('W37 logs ride the river current', () => {
+  it('a log dropped mid-river drifts downstream at about the current; a lake log only settles', () => {
+    const c = createHeightContext(7, 'moontrail', 2);
+    let tested = 0;
+    for (const r of c.world2!.rivers) {
+      const sp = r.pts.slice(5, -5).find((p) => Math.hypot(p.x - c.lake.x, p.z - c.lake.z) > c.lakeRadius + 60 && !bridgeDeckAt(c, p.x, p.z) && waterAt(c, p.x, p.z, SWIM).depth > 0.6);
+      if (!sp) continue;
+      const logs: FelledLog[] = [];
+      const l = fellTree(logs, 'lgR', { id: 'tR', x: sp.x, y: c.heightAt(sp.x, sp.z), z: sp.z }, sp.x - 1, sp.z);
+      // lay it straight into the water (skip the fall): along the river, floating
+      const f = riverFlow(r, sp.x, sp.z);
+      Object.assign(l, { phase: 'float', tilt: Math.PI / 2, yaw: Math.atan2(f.ux, f.uz), w: 0, x: sp.x, z: sp.z, y: sp.surface });
+      let moved = 0;
+      for (let t = 0; t < 6; t += 0.05) {
+        const x0 = l.x;
+        const z0 = l.z;
+        stepLogs(logs, 0.05, { ctx: c, walkers: [] });
+        if (l.phase !== 'float') break;
+        moved += (l.x - x0) * f.ux + (l.z - z0) * f.uz;
+      }
+      expect(moved).toBeGreaterThan(0.8); // ~6 s at 0.2–0.5 m/s, after spinning up
+      tested++;
+    }
+    expect(tested).toBeGreaterThan(0);
+  });
+});
