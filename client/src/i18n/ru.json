@@ -2014,5 +2014,7 @@
   "toast.squire_full": "У взрослого полная сумка",
   "toast.squire_full.kid": "У него полная сумка",
   "toast.squire_heavy": "Взрослому будет слишком тяжело",
-  "toast.squire_heavy.kid": "Ему будет тяжело"
+  "toast.squire_heavy.kid": "Ему будет тяжело",
+  "parent.reset_hints": "Показать подсказки боя снова",
+  "parent.hints_reset": "Подсказки боя покажутся снова (сброшено: {n})"
 }

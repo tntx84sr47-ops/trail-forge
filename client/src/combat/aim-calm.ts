@@ -5,6 +5,7 @@
  */
 import { aimCalming } from '../../../shared/combat/aim-target.ts';
 import type { GameState } from '../../../shared/types.ts';
+import { hintEpoch } from './hint-reset';
 
 export const CALM_AMBER = '#f9ba57';
 export const aimCalmStats = { on: false };
@@ -37,6 +38,7 @@ export const amberHintStats = { shown: 0 };
 
 export class AmberHint {
   private told: boolean;
+  private epoch = hintEpoch.n;
 
   constructor() {
     let seen = false;
@@ -50,6 +52,7 @@ export class AmberHint {
 
   /** Every frame (boss-render): returns the line when it was said. */
   update(state: GameState, ru: boolean, say: (text: string, sec: number) => void, blocked: boolean): string | null {
+    if (this.epoch !== hintEpoch.n) { this.epoch = hintEpoch.n; this.told = false; } // S-bec0ae1 parent reset
     if (this.told || blocked || state.panel || !aimCalming(state)) return null;
     this.told = true;
     amberHintStats.shown++;

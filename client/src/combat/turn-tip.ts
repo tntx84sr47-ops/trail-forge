@@ -4,6 +4,7 @@
  * Family / Classic only (gentle rules), RU / EN, at most MAX_TIPS times per device (kept across sessions) and never twice within GAP_SEC.
  * Pure (no DOM): boss-render passes the banner's `say` and whether a more important line holds the banner.
  */
+import { hintEpoch } from './hint-reset';
 const LINES: Record<string, [string, string]> = {
   touched_wolf: ['Волки нападают по очереди — отойди, пока один замахивается', 'Wolves take turns — step back while one winds up'],
   touched_boar: ['Кабаны нападают по очереди — отойди, пока один разгоняется', 'Boars take turns — step back while one winds up'],
@@ -61,6 +62,7 @@ export function turnTipText(id: string, ru: boolean): string | null {
 
 export class TurnTip {
   private shown = 0;
+  private epoch = hintEpoch.n;
   private since = Infinity;
   private hold = 0;
 
@@ -79,6 +81,7 @@ export class TurnTip {
   /** One frame. `say` shows a banner line; `blocked` = a more important line holds the banner now. */
   tick(mobs: readonly TipMob[], me: string, gentle: boolean, ru: boolean, dt: number, say: (text: string, sec: number) => void, blocked: boolean): void {
     this.since += dt;
+    if (this.epoch !== hintEpoch.n) { this.epoch = hintEpoch.n; this.shown = 0; this.since = Infinity; } // S-bec0ae1 parent reset
     const id = gentle && this.shown < MAX_TIPS && this.since >= GAP_SEC ? turnScene(mobs, me) : null;
     this.hold = id ? this.hold + dt : 0;
     if (!id || this.hold < HOLD_SEC || blocked) return;
