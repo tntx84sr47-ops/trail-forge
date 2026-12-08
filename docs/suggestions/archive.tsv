@@ -3830,3 +3830,7 @@ S-c342407	S-c342407	2026-12-08	LEAD	coord/HANDOFF.md:2743	colour-blind palette t
 S-b9adc34	S-b9adc34	2026-12-08	LEAD	coord/HANDOFF.md:2743	brand as a shared stall-name prefix on the village map
 S-28d3ced	S-28d3ced	2026-12-09	LEAD	coord/HANDOFF.md:2745	CI should run `npx tsc --noEmit -p client` on main so a type error is red at once (today only vitest)
 S-e516391	S-e516391	2026-12-09	LEAD	coord/HANDOFF.md:2745	ChatGPT hooks waiting for LEAD (his own list): installDungeonFinish(room.group,id) + buildDungeonRelief under ?gfx=1, createRidgeArtLantern(radius) for the ridge, horse tack binding with real WornGear slots - taken next by LEAD (new files / call sites only, gfx stays his)
+S-fee38d5	S-fee38d5	2026-12-09	LEAD	coord/HANDOFF.md:2747	ChatGPT: the dungeon art needs the game's real dungeon renderer to expose a room group - ask COMBAT where dungeons are drawn, then installDungeonFinish can be a one-liner
+S-f001da6	S-f001da6	2026-12-09	LEAD	coord/HANDOFF.md:2747	judge the tack on an iPhone profile (perf budget: <= 2 extra meshes on body/head, shoes only near) before ?gfx=1 becomes default
+S-0804de9	S-0804de9	2026-12-09	LEAD	coord/HANDOFF.md:2747	next seat: NPC faces / regional village buildings (755/756) at the villager builder in actors/npc-look.ts and village-solids
+S-fb10da1	S-fb10da1	2026-12-09	LEAD	coord/HANDOFF.md:2747	ride camera: the horse is rarely seen from the side - add a stable-sheet turntable (stable-ui) so the new tack is visible where the family looks at it
