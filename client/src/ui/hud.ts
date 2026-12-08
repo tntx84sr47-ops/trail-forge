@@ -2246,6 +2246,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       near,
       Math.floor(st.labor.points),
       st.craftGoalId,
+      `${st.familyMode ? 1 : 0}${st.parental?.hardcoreUnlocked ? 1 : 0}${(st.combat as { hc?: number } | undefined)?.hc ?? 0}`, // ==== WORLD ==== S-59456e1: mode flips the Hardcore-only recipes
     ].join('|');
   }
 
