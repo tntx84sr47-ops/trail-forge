@@ -264,3 +264,4 @@ date	id	status	by	target	note
 2026-12-08	S-bdc4b4f	done	claude3	WORLD	already there: #661 (S-f1ed640) put the call-the-horse button #mapHorse on the child map
 2026-12-08	S-9b68e30	done	claude3	WORLD	W39 #673 + W40 #677: the map has a 2x zoom (🔍 button, centred on the player, crisp)
 2026-12-08	S-6376c66	done	LEAD		client/src/render/lantern-lights.ts: pool of warm point lights High 2 / Ultra 4 on the nearest lit lanterns at night (LEAD-2); e2e lead-lantern-lights
+2026-12-08	S-37225f5	done	COMBAT		aim arc turns solid warm white when the sling spin is full / perfect or the bow is fully drawn; unit + e2e s-3722-aim-full

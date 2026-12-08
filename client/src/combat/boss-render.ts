@@ -50,6 +50,8 @@ import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
 import { heavySteps, heavyStepStats, HEAVY_GAIN } from './heavy-steps'; // S-5260b51
+import { markFullDraw } from './aim-full'; // S-37225f5
+import { slingStats } from './sling-charge'; // S-37225f5
 import { t as i18nT } from '../i18n'; // S-be00b74
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
@@ -365,6 +367,7 @@ export class BossRender {
     this.strike.update(state, dt);
     this.fireRing.update(state);
     this.sling.update(state, cam, dt);
+    markFullDraw(slingStats); // S-37225f5: the aim arc brightens when the throw is ready
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // S-3eb4dd5
     this.squire.update(state, dt, this.heightAt, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // SQ1

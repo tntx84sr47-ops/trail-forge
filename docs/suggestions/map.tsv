@@ -788,6 +788,7 @@ S-f1cafdd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	- one table in data/
 S-f1dc345	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	same guard for v2 worlds once their villages fast-forward		player recent		coord/HANDOFF.md:2503
 S-f4c33af	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	guard caravans keep trading over 20 days		player recent		coord/HANDOFF.md:2503
 S-f4d23e8	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	show the best village for an item on the map (where its wish pays most)		player recent		coord/HANDOFF.md:2504
+S-f72b4e2	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same for the blowpipe reload ready		player recent		coord/HANDOFF.md:2598
 S-f7c5a8f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	"Duplicate" (Q9 daily copy) as a safer alternative to Delete when replacing		player recent		coord/HANDOFF.md:2431
 S-f8baa7b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	the shop till is a box you claim in person, never a teleport, same as the production box		player recent		coord/HANDOFF.md:2437
 S-fb74dde	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	a one-time toast at the moment a tool breaks		player recent		coord/HANDOFF.md:2589
@@ -1212,7 +1213,7 @@ S-343bed7	P3	4	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	a bowl + spoon prop
 S-34ffb9b	P3	4	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	RoomSim.advance(5) runs only 10 ticks (catch-up cap?) — worth a look by Lead/WORLD		player recent		coord/HANDOFF.md:2160
 S-350c33a	P3	4	work	WORLD	open		1	2026-12-06	2026-12-06	WORLD	feed trees and rocks from state.resources and builds from state.builds as static bodies, added and removed as they change		player recent		coord/HANDOFF.md:2045
 S-35f2023	P3	4	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	logs as building material (carry to a sawmill → planks bonus)		player recent		coord/HANDOFF.md:2086
-S-37225f5	P0	4	work	COMBAT	claimed		1	2026-12-06	2026-12-06	COMBAT	the sling arc preview brightens when fully drawn		player recent	claude5 batch 7	coord/HANDOFF.md:2019
+S-37225f5	-	4	work	COMBAT	done	COMBAT	1	2026-12-06	2026-12-06	COMBAT	the sling arc preview brightens when fully drawn		player recent	aim arc turns solid warm white when the sling spin is full / perfect or the bow is fully drawn; unit + e2e s-3722-aim-full	coord/HANDOFF.md:2019
 S-3a3c6ac	P3	4	work	Grok	open		1	2026-12-06	2026-12-06	Claude	Grok check the Signpost title/pn-x overlap with HUD bars		player recent		coord/HANDOFF.md:1630
 S-3b63f58	P3	4	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	Lead: run the Node dev server with TF_PHYS=1 for a soak		player recent		coord/HANDOFF.md:2071
 S-3bada2b	P3	4	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	show the bag cap "16 → 17" when hovering a better bag		player recent		coord/HANDOFF.md:2138
