@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2709** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2316** distinct after merging repeats (`map.tsv`)
+- **2717** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2323** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 96
-- next (P0) 10 · open 2237 · claimed 4 · done 34 · rejected 6 · dup 1
+- next (P0) 10 · open 2230 · claimed 12 · done 40 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 01:02 | WORLD W20 (P0 S-d4892d5): buildings keep their built LOD levels (#553) |
+| WORLD | 2026-12-08 01:58 | WORLD W21 S-0bb4166: no village under the lake in new v1 worlds; NPC never steps past its  |
 | COMBAT | 2026-12-08 01:40 | COMBAT SQ3: the child Hand over chip and squire help on the finish banner (#566) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 01:32 | LIVEOPS S-159782a: storage per room in /health (snapshot bytes, estimated store size) (#56 |
+| LIVEOPS | 2026-12-08 01:48 | LIVEOPS S-4f65d99: red-main alarm — one GitHub issue per red workflow on main, closed when |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -47,13 +47,21 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-4f65d99 | P0 | 8 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-03 | a red deploy = nothing reaches the phone |
-| S-0bb4166 | P0 | 7 | WORLD | claimed | 1 | 2026-12-05 | v1 seed 7 puts the whole Lakeside village 2.4 m under the lake (v1 seeding uses y < 0.6, not the water level; v2 has plateaus). I left it alone: old worlds must not chang |
+| S-f599e7d | P0 | 12 | COMBAT | claimed | 1 | 2026-12-07 | tell where the sling is (workbench, rope + leather) |
+| S-0d10310 | P0 | 8 | COMBAT | claimed | 3 | 2026-12-08 | the first-fight hint could mention amber in the same breath for players who never miss |
+| S-bec0ae1 | P0 | 8 | COMBAT | claimed | 3 | 2026-12-08 | a parent setting to reset all one-time hints (first fight, amber, turn tip) for a new child on the same tablet |
+| S-9085f3c | P0 | 7 | COMBAT | claimed | 2 | 2026-12-08 | a calm-bar arc around the reticle in Family instead of numbers |
+| S-eb13f78 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
+| S-ff70957 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-05 | a HUD hint at dusk in Hardcore («Ночью Муть ищет тех, кто в темноте — разожги костёр» / "At night the Murk hunts those in the dark: light a fire") for the HUD owner |
 | S-415d853 | P0 | 7 | WORLD | claimed | 1 | 2026-12-04 | map tap → walkTo in child mode (route is ready for 1 km walks: budget 40k cells) |
+| S-4b24883 | P0 | 4 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-06 | /health could list supported tiers and worldV |
+| S-94906cd | P0 | 4 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-06 | send a protocol hello field 'client:godot' so the server can count engines |
+| S-9d2a22f | P0 | 4 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-06 | /health could report Jolt worlds used vs cap |
+| S-a7e5db5 | P0 | 4 | LIVEOPS | claimed (LIVEOPS) | 1 | 2026-12-06 | /health shows phys.stats.error per room |
 
 ## P1 by lane
 
-### LEAD (32)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc0)_ |
@@ -72,6 +80,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-235ca06 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
+| S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
 | S-ef9a7b6 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | the offline save slots (S-455f725) can reuse screenWorlds for solo worlds |
 | S-400cd7a | P1 | 7 | LEAD | open | 1 | 2026-12-07 | split g27 per window group (28 min today) so a red window is found in one minute |
 | S-9590f0d | P1 | 7 | LEAD | open | 1 | 2026-12-07 | swarm blocks the view (screen haze when inside it) so it stops playing like the guardian |
@@ -88,6 +97,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-08589ca | P1 | 7 | LEAD | open | 3 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
+| S-2f7e4ce | P1 | 6 | LEAD | open | 1 | 2026-12-08 | LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches |
+| S-3fd3982 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | shop level and tier (G-5): more shelves, more footfall, each level gated by the owner's profession rank |
+| S-4a0ba38 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help |
+| S-4bfccb9 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | per-profile keys (scopedStorage) so a child's profile learns tips on its own |
 
 ### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -97,19 +110,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9eecb66 | P1 | 7 | WORLD | open | 1 | 2026-12-06 | show broken tack in red on the horse bar |
 | S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
 
-### COMBAT (8)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-f599e7d | P1 | 12 | COMBAT | open | 1 | 2026-12-07 | tell where the sling is (workbench, rope + leather) |
 | S-348ca5c | P1 | 9 | COMBAT | open | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
-| S-0d10310 | P1 | 8 | COMBAT | open | 3 | 2026-12-08 | the first-fight hint could mention amber in the same breath for players who never miss |
-| S-bec0ae1 | P1 | 8 | COMBAT | open | 3 | 2026-12-08 | a parent setting to reset all one-time hints (first fight, amber, turn tip) for a new child on the same tablet |
-| S-9085f3c | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | a calm-bar arc around the reticle in Family instead of numbers |
-| S-eb13f78 | P1 | 7 | COMBAT | open | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
-| S-ff70957 | P1 | 7 | COMBAT | open | 1 | 2026-12-05 | a HUD hint at dusk in Hardcore («Ночью Муть ищет тех, кто в темноте — разожги костёр» / "At night the Murk hunts those in the dark: light a fire") for the HUD owner |
 
-### ITEMS (10)
+### ITEMS (11)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
@@ -122,6 +129,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-da47df0 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | tap a hint to set a map waypoint to that workshop |
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-acce25c | P1 | 7 | ITEMS | open | 1 | 2026-12-07 | ITEMS: e1-market still red on the pack buy (same funded-destination cause as g24/g28, fix = `stock.coins` on the other villages) |
+| S-53be8cc | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | let the craft hint icons under the banner fade while it shows |
 
 ### ART (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -189,11 +197,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 115 | 889 |
+| LEAD | 37 | 115 | 889 |
 | WORLD | 4 | 29 | 217 |
-| COMBAT | 8 | 28 | 184 |
-| ITEMS | 10 | 35 | 246 |
+| COMBAT | 2 | 28 | 184 |
+| ITEMS | 11 | 34 | 247 |
 | ART | 2 | 10 | 105 |
 | AUDIO | 0 | 4 | 29 |
-| LIVEOPS | 1 | 1 | 46 |
-| Grok | 3 | 18 | 131 |
+| LIVEOPS | 1 | 1 | 39 |
+| Grok | 3 | 19 | 130 |
