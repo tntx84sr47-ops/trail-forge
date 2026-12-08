@@ -27,6 +27,7 @@ test('real village: the fisher at the shore', async () => {
     r = await page.evaluate((i: number) => {
       const tf = (window as any).__tf;
       tf.state.timeOfDay = 0.42;
+      for (let k = 0; k < 40; k++) { tf.state.timeOfDay = 0.42; tf.tick(0.05); } // 2 s of sim per poll: headless renders ~3 fps and dt is capped at 0.05 s
       const v = tf.state.villages.find((x: any) => x.id === 'lakeside');
       const f = tf.state.npcs.find((n: any) => n.villageId === 'lakeside' && n.profession === 'fisher' && n.taskTargetId === 'shore' && n.anim === 'work');
       return f ? { id: f.id, x: f.x, z: f.z, yaw: f.yaw, fishers: 1 } : i === 39 ? { none: true, cx: v.center.x, cz: v.center.z } : null;

@@ -2997,3 +2997,9 @@ S-fa3210b	S-fa3210b	2026-12-08	WORLD	coord/HANDOFF.md:2580	the flag also on the 
 S-1eb051b	S-1eb051b	2026-12-08	WORLD	coord/HANDOFF.md:2580	Dad can start a race for the kid by pushing a log into the river (should already start one — verify, then add a hint)
 S-1e7e367	S-1e7e367	2026-12-08	WORLD	coord/HANDOFF.md:2580	a gentle splash particle where the log passes the flag
 S-cdde6ef	S-cdde6ef	2026-12-08	WORLD	coord/HANDOFF.md:2580	the river delivers wood (S-7a51143) as the race's finish prize
+S-35639d3	S-35639d3	2026-12-08	WORLD	coord/HANDOFF.md:2583	a shared e2e helper `fastForward(page, s)` for sim-time waits
+S-e7861d9	S-e7861d9	2026-12-08	WORLD	coord/HANDOFF.md:2583	run the WORLD sweep nightly on one worker and post the failures to coord
+S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2583	npc-lab could also assert the rig batch is 1 draw per villager
+S-35639d3	S-35639d3	2026-12-08	WORLD	coord/HANDOFF.md:2584	a shared e2e helper `fastForward(page, s)` for sim-time waits
+S-e7861d9	S-e7861d9	2026-12-08	WORLD	coord/HANDOFF.md:2584	run the WORLD sweep nightly on one worker and post the failures to coord
+S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2584	npc-lab could also assert the rig batch is 1 draw per villager
