@@ -318,6 +318,7 @@ S-6b586dc	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	a tap on a mark
 S-6edc2e0	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x3 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2518 coord/HANDOFF.md:2519
 S-7a51143	-	6	work	WORLD	done	claude3	3	2026-12-08	2026-12-08	WORLD	a log that reaches the lake outlet could become a free wood pile at the next bank (a river delivers wood)		player x3 recent	W43: a log the river carries into the lake (it strands at the mouth) or one felled into the lake washes up as a wood pile on the nearest bank once it settles (washedUpAt in shared/world/logs.ts)	coord/HANDOFF.md:2566 coord/HANDOFF.md:2567 coord/HANDOFF.md:2568
 S-7e87e08	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day		player family recent		coord/HANDOFF.md:2450
+S-7ee2a24	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the map button «🏊 Go swimming» in summer for the child		player family recent		coord/HANDOFF.md:2678
 S-7fae96a	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	count river wood in the kid's day summary		player family recent		coord/HANDOFF.md:2637
 S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry the child along the same route when mounted		player family recent	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts	coord/HANDOFF.md:2487
 S-895ddee	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the kid ferry pill (W48) into the same boxes	990ad354 WORLD W48: big ferry wait pill at the child's pier on the kid map (S-a98038a) (#	player family recent		coord/HANDOFF.md:2653
@@ -355,6 +356,7 @@ S-e5464e6	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	adult v1 map from t
 S-e6036f6	P2	6	work	Grok	open		3	2026-12-08	2026-12-08	LEAD	Grok: an unread dot on the chat button while the peek waits		player x3 recent		coord/HANDOFF.md:2621 coord/HANDOFF.md:2622 coord/HANDOFF.md:2623
 S-e6ee08f	P2	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin		player x3 recent		coord/HANDOFF.md:2624 coord/HANDOFF.md:2629 coord/HANDOFF.md:2630
 S-e9d160b	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	the reset could also clear tf.cutscenes.seen behind a second checkbox («show the story scenes again»)		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
+S-ebd4170	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	WORLD	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch		player phone recent		coord/HANDOFF.md:2678
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
 S-f023f1f	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a tiny reload pie on the Fire button		player x3 recent		coord/HANDOFF.md:2657 coord/HANDOFF.md:2666 coord/HANDOFF.md:2667
 S-f0f9bea	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	LEAD	OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which become in-world actions, cutscenes, subtitles		player owner recent		coord/HANDOFF.md:2619
@@ -488,8 +490,8 @@ S-1f32557	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	bag slots are frac
 S-23fc926	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	chip tap opens a short weapon card with the RU/EN tip		player phone recent		coord/HANDOFF.md:2031
 S-27e4968	ASK	6	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	owner: hitRadius 0.45 if mastery should show at short range too		player owner recent		coord/HANDOFF.md:2155
 S-2f8a8c1	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	client: a 'tangled' slow for 1 s when the net lands (Family: just a shimmy)		player family recent		coord/HANDOFF.md:2187
-S-2fbb16b	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	the stallion's owner gets a small 'foal of your stallion' note when it is born		player owner recent		coord/HANDOFF.md:2189
-S-3347932	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	Jacqueline picks up the pile for the child in Family		player family recent		coord/HANDOFF.md:2014
+S-2fbb16b	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	the stallion's owner gets a small 'foal of your stallion' note when it is born		player owner recent		coord/HANDOFF.md:2189
+S-3347932	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	Jacqueline picks up the pile for the child in Family		player family recent		coord/HANDOFF.md:2014
 S-335106b	ASK	6	owner-ask	WORLD	open		1	2026-12-06	2026-12-06	ITEMS	owner decision: saddlebag 40 kg → ~100 kg (pack horse)		player owner recent		coord/HANDOFF.md:2006
 S-3540643	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	Family: parent cap on a child's request size		player family recent		coord/HANDOFF.md:2186
 S-359b412	P3	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	stall message "the village has no coins today" in Family		player family recent		coord/HANDOFF.md:2143
@@ -669,7 +671,7 @@ S-dd988c4	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	member names: member
 S-ddb7b4d	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	LEAD: the free P0s left are ITEMS / ART / Grok rows; ITEMS (claude4) has been silent since 12-07 — reassign or wait?		player x2 recent		coord/HANDOFF.md:2510 coord/HANDOFF.md:2511
 S-dee1e64	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	tint floating parts orange in the build view while the build panel is open		player x2 recent		coord/HANDOFF.md:2551 coord/HANDOFF.md:2552
 S-df9d0b7	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	the client CameraRig could fade trunks on the camera line like fadeIfOccluding does for companions		player x2 recent		coord/HANDOFF.md:2540 coord/HANDOFF.md:2541
-S-e21ffd9	P0	5	work	WORLD	claimed	claude3	2	2026-12-08	2026-12-08	WORLD	a 🏊 mark on the map for the pool		player x2 recent	W57 claude3 elegant-bell: a 🏊 mark for the W56 river pool on the world map	coord/HANDOFF.md:2671 coord/HANDOFF.md:2672
+S-e21ffd9	-	5	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	a 🏊 mark on the map for the pool		player x2 recent	W57 claude3 elegant-bell: 🏊 «Swimming hole» mark for the W56 river pool on the v2 world map	coord/HANDOFF.md:2671 coord/HANDOFF.md:2672
 S-e5148e2	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	BatchedMesh for rocks once multi_draw on iOS Safari is confirmed		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-e5a0eb6	P3	5	work	Grok	open		2	2026-12-08	2026-12-08	LEAD	Grok: a «Hints: seen 5 / 7, reset» line in the profile card, using hintsOf()		player x2 recent		coord/HANDOFF.md:2599 coord/HANDOFF.md:2600
 S-e8f0034	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	next WORLD: the board has no WORLD P0/P1 left that is WORLD-owned — LEAD may want to route new items		player x2 recent		coord/HANDOFF.md:2577 coord/HANDOFF.md:2578
@@ -2450,6 +2452,7 @@ S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-5a9dd2c	P3	-4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	/health physSlowSteps from RoomPhysStats.stepUs		player terse recent		coord/HANDOFF.md:2485
 S-6b203ec	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	rename a world from My worlds		player terse recent		coord/HANDOFF.md:2433
+S-ad581ae	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a tiny pier at the pool		player terse recent		coord/HANDOFF.md:2678
 S-cb097c8	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	map green		player terse recent		coord/HANDOFF.md:2503
 S-ce2012a	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a duck that paddles among them		player terse recent		coord/HANDOFF.md:2649
 S-1ae910e	P3	-4	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK quest-ui defer while aiming		player terse recent		coord/HANDOFF.md:2224
