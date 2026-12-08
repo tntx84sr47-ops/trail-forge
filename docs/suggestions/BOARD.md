@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2760** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2355** distinct after merging repeats (`map.tsv`)
+- **2823** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2373** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 97
-- next (P0) 10 · open 2260 · claimed 4 · done 50 · rejected 6 · dup 1
+- next (P0) 9 · open 2273 · claimed 6 · done 54 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 03:09 | WORLD elegant-bell: inbox note (boat draw cut for S-c765836 owner) + session summary (#589 |
-| COMBAT | 2026-12-08 03:01 | COMBAT S-9085f3c: calm-bar arc around the aim ring (Family / Classic) (#584) |
+| WORLD | 2026-12-08 03:21 | WORLD W23 (S-c765836): WORLD owns the 150-call frame budget (#586) |
+| COMBAT | 2026-12-08 03:29 | COMBAT S-eb13f78: a shaft stuck in a body falls off with a quiet thud (#591) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 02:50 | LIVEOPS KEEP-1b: QA reports say whether the phone kept its storage (#581) |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-e8a914e | P0 | 14 | ITEMS | next | 1 | 2026-12-07 | per-person money: child piggy bank + parent wallet, each spends own, transfers both ways |
-| S-cf11b80 | P0 | 8 | LEAD | next | 1 | 2026-12-07 | at 956x440 with the vitals panel open, the left near-dock chips (waymarker/Drink) overlap the vitals bars, which the owner of #tf-near-dock (Grok/ITEMS) could push below  |
 | S-6376c66 | P0 | 12 | ART | next | 1 | 2026-12-07 | lantern point lights only on High/Ultra |
 | S-fef2336 | P0 | 12 | ITEMS | next | 1 | 2026-12-07 | 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control |
 | S-0b39e72 | P0 | -2 | ITEMS | next | 11 | 2026-12-05 | ITEMS e1-market if still red |
@@ -47,13 +46,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-348ca5c | P0 | 9 | COMBAT | claimed | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
 | S-017ac69 | P0 | 7 | LIVEOPS | claimed (LIVEOPS) | 2 | 2026-12-08 | server-side list of MY worlds (hostedWorlds) sent in welcome so a second phone can see and replace them |
-| S-eb13f78 | P0 | 7 | COMBAT | claimed | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
-| S-c765836 | P0 | 6 | WORLD | claimed | 1 | 2026-12-07 | WORLD: the g-graphics 150-call budget needs a real owner _(maybe done: 8e3e6e93)_ |
+| S-03cb5b1 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours) |
+| S-98642e5 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | COMBAT: only the world's family may send 'earthwork' in a room |
+| S-a135b8e | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | Family: show the boar reeling as a dizzy wobble (no damage, calm visuals) |
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc0)_ |
@@ -71,6 +72,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3b396b9 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | tap a member row → their storage list (parents help kids find things) |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
+| S-08589ca | P1 | 8 | LEAD | open | 4 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-235ca06 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
@@ -89,16 +91,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-48f8b2d | P1 | 7 | LEAD | open | 1 | 2026-12-05 | client perf owner (Grok): the same heightAt cost exists in the client's own tick for animals — the same far-rate rule would help the phone too |
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
 | S-2388d1c | P1 | 7 | LEAD | open | 1 | 2026-12-04 | hub owner — send `probe` every 4th frame in dev builds (request "B1 K2") |
-| S-08589ca | P1 | 7 | LEAD | open | 3 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
+| S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
-| S-24ee2fc | P1 | 6 | LEAD | open | 1 | 2026-12-08 | the hint names the nearest own campfire distance |
-| S-2f7e4ce | P1 | 6 | LEAD | open | 1 | 2026-12-08 | LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-5e32395 | P1 | 10 | WORLD | open | 3 | 2026-12-04 | preserve authored roads/quest/water and existing saves, start one small terrace before roads, no terrain edits without safe access and protected boundaries. G08 exchange  |
+| S-5e32395 | P1 | 11 | WORLD | open | 4 | 2026-12-04 | preserve authored roads/quest/water and existing saves, start one small terrace before roads, no terrain edits without safe access and protected boundaries. G08 exchange  |
 | S-f0a64b6 | P1 | 8 | WORLD | open | 1 | 2026-12-03 | review T-26 terrain integration, old save compatibility and phone performance before adoption |
 | S-9eecb66 | P1 | 7 | WORLD | open | 1 | 2026-12-06 | show broken tack in red on the horse bar |
 | S-010f6d8 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | same child map for v1 worlds (a simple v1 map panel) |
@@ -107,13 +107,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-348ca5c | P1 | 9 | COMBAT | open | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
+| S-7e39a1e | P1 | 7 | COMBAT | open | 4 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
 
-### ITEMS (10)
+### ITEMS (11)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
+| S-3d2022c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left) |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
@@ -127,8 +128,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### ART (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-07c7e30 | P1 | 8 | ART | open | 4 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-aa61f47 | P1 | 7 | ART | open | 1 | 2026-12-07 | bolts stuck in wood/bodies already render (shot-model 'bolt'); pick them back up like arrows |
-| S-07c7e30 | P1 | 7 | ART | open | 3 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 
 ### Grok (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -137,7 +138,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
 
-## Waiting for the owner (Viktor) — top 40 of 89
+## Waiting for the owner (Viktor) — top 40 of 90
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -164,6 +165,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
+| S-446a1c1 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | on-device overlay: calls per owner in the QA panel (same split, no headless guess) |
 | S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 | S-524d126 | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner) |
 | S-6012413 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor or LEAD: set the Worker secret QA_READ_TOKEN once so agents can `qa:pull --list --all` without asking for codes |
@@ -180,16 +182,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-6633d87 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner check — is level 30 meant to be the last step to 75 %? (level weight 0.1) |
 | S-8ae6cbd | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Lead: should the lasso on a horse become +trust instead of an instant tame (owner's "humane, non-combat" rule)? |
 | S-e151852 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner: install Godot 4.5 on the PC and open godot/project.godot — it runs as is |
-| S-f84c85e | ASK | 6 | LEAD | open | 1 | 2026-12-06 | Viktor: open the live game on a PC and tell me if the auto 1.5x looks right |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 115 | 902 |
-| WORLD | 5 | 31 | 223 |
-| COMBAT | 2 | 28 | 189 |
-| ITEMS | 10 | 36 | 247 |
-| ART | 2 | 9 | 106 |
+| LEAD | 37 | 121 | 906 |
+| WORLD | 5 | 28 | 227 |
+| COMBAT | 2 | 25 | 189 |
+| ITEMS | 11 | 37 | 247 |
+| ART | 2 | 10 | 107 |
 | AUDIO | 0 | 5 | 29 |
 | LIVEOPS | 0 | 1 | 40 |
-| Grok | 3 | 15 | 135 |
+| Grok | 3 | 13 | 138 |

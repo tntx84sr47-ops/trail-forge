@@ -10,6 +10,7 @@ import { Telegraphs } from '../mobs/telegraphs';
 import { a3Player } from '../audio/a3-player';
 import { A3_IDS, type A3SoundId } from '../audio/a3-defs';
 import { playTelegraphSting } from '../audio/telegraph-stings';
+import { audioEngine } from '../audio/engine';
 import type { Clip } from '../mobs/recipes';
 import artJson from '../../../data/art-manifest/mobs.json';
 import { decalFor } from './tele-shape';
@@ -22,10 +23,13 @@ import { applyFeel, bindCalmMarks, combatFeel, feelEvent, feelStats } from './fe
 import { calmMarks } from './calm-marks';
 import { FieldRender } from './field-render';
 import { ShotRender } from './shot-render';
+import { shotStats } from './shot-model';
 import { WaitVoices, WAIT_GAIN } from './wait-voice';
 import { Glances } from './glance';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
+/** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
+const THUD_GAIN = 0.45;
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries(
   (artJson as { mobs: { id: string; soundIds: string[] }[] }).mobs.map((m) => [m.id, m.soundIds]),
@@ -47,6 +51,7 @@ const CLIP: Record<MobMode, Clip> = {
 };
 
 export class MobRender {
+  private thudCd = 0; // S-eb13f78
   private readonly views = new Map<string, CreatureView>();
   private readonly tele: Telegraphs;
   private readonly aid: TeleAid;
@@ -167,6 +172,14 @@ export class MobRender {
       const g = this.views.get(uid)?.group;
       return g ? { x: g.position.x, y: g.position.y, z: g.position.z, yaw: g.rotation.y } : null;
     });
+    // S-eb13f78: a shaft falling off a body lands with the existing small step thud (one per frame, quiet)
+    this.thudCd = Math.max(0, this.thudCd - dt);
+    const drop = this.shots.model.drops[0];
+    if (drop && this.thudCd === 0) {
+      this.thudCd = 0.12;
+      audioEngine.play('step-grass', drop, THUD_GAIN);
+      shotStats.thuds++;
+    }
     for (const c of this.waitVoices.tick(mobs, dt, gentle(state))) {
       if (isA3(c.id)) a3Player.play(c.id, { position: { x: c.x, y: this.heightAt(c.x, c.z) + 0.6, z: c.z }, gain: WAIT_GAIN });
     }

@@ -2,6 +2,7 @@ import { scheduleClearHud } from './hud-clear.ts'; // ==== LEAD ====
 import { planChain, chainCraftable, chainOutputs } from '../../../shared/craft-chain.ts'; // ==== LEAD ====
 import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // ==== LEAD ====
 import { installScrollFade, updateScrollFade } from './scroll-fade.ts'; // ==== LEAD ====
+import { installDockOffset } from './dock-offset.ts'; // ==== LEAD ====
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { installQaTester } from './qa-tester.ts';
@@ -230,6 +231,7 @@ export function setHudProjector(fn: HudProjector) {
 }
 
 export function mountHud(parent: HTMLElement, game: Game): HudHandles {
+  installDockOffset(); // ==== LEAD ==== near-action chips start below the vitals strip, whatever its height
   const root = document.createElement('div');
   root.id = 'hud';
   root.innerHTML = `

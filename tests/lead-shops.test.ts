@@ -9,7 +9,7 @@ import { RoomSim } from '../server/world/room-sim.ts';
 import { addItem, itemQty } from '../shared/inventory.ts';
 import { checkInvariants, ledger, ledgerDiff } from '../shared/invariants.ts';
 import { storeOf } from '../shared/container.ts';
-import { SHOP_MAX_PER_MEMBER, npcCeiling, npcMax, MAX_CATCHUP, NPC_PERIOD, fairPrice, priceBand, shopOf, shopView, tickShops, type ShopBuild } from '../shared/shops.ts';
+import { SHOP_MAX_PER_MEMBER, npcCeiling, npcMax, rowFair, rowBand, rowKey, rowPrice, MAX_CATCHUP, NPC_PERIOD, fairPrice, priceBand, shopOf, shopView, tickShops, type ShopBuild } from '../shared/shops.ts';
 import { STOCK_ITEM, TRADE_KEYS, buyQuote, villageMarket } from '../shared/market.ts';
 import type { GameState } from '../shared/types.ts';
 
@@ -212,5 +212,86 @@ describe('G-3 player stall', () => {
     expect(checkInvariants(s)).toEqual([]);
     expect(shopOf(b)!.sold).toBeGreaterThan(5);
     expect(ledgerDiff(L0, ledger(s))).toEqual([]);
+  });
+
+  describe('G-3b graded and unique goods', () => {
+    const AXE = { id: 'axe', qty: 1, uid: 'u-axe-1', g: 3, dur: 40, by: 'dad' } as never;
+    function withAxe() {
+      const x = room();
+      acc(x.s, 'dad').inventory.push({ ...(AXE as object) } as never);
+      cmd(x.r, 'dad', { type: 'shopOpen', uid: 'st1', txId: tx() });
+      expect(cmd(x.r, 'dad', { type: 'containerPut', uid: 'st1', item: 'axe', qty: 1, itemUid: 'u-axe-1', txId: tx() })).toBe(true);
+      return x;
+    }
+
+    it('the catalog value grows with the grade and shrinks with wear; the band follows it', () => {
+      const a = (g: number, dur?: number) => rowFair({ id: 'axe', g: g as never, dur, uid: 'x' });
+      expect(a(3, 200)).toBeGreaterThan(a(0, 200));
+      expect(a(2, 5)).toBeLessThan(a(2, 200));
+      expect(a(2, 0)).toBeGreaterThanOrEqual(1);
+      const { lo, hi } = rowBand({ id: 'axe', g: 3, dur: 40, uid: 'x' });
+      expect(lo).toBeLessThan(hi);
+      expect(rowKey({ id: 'axe', uid: 'x' })).toBe('u:x');
+      expect(rowKey({ id: 'vegetables', g: 2 })).toBe('vegetables@2');
+      expect(rowKey({ id: 'wood' })).toBe('wood');
+    });
+
+    it('a unique piece is sold as itself: uid, grade, wear and maker survive; the price key is dropped; ledger exact; replay once', () => {
+      const { r, s, b } = withAxe();
+      const row = storeOf(b).slots.find((x) => x.uid === 'u-axe-1')!;
+      expect(row).toMatchObject({ g: 3, dur: 40, by: 'dad' });
+      const price = rowPrice(shopOf(b)!, row);
+      expect(cmd(r, 'dad', { type: 'shopPrice', uid: 'st1', item: 'axe', itemUid: 'u-axe-1', price: rowBand(row).hi })).toBe(true);
+      expect(shopOf(b)!.prices['u:u-axe-1']).toBe(rowBand(row).hi);
+      expect(cmd(r, 'dad', { type: 'shopPrice', uid: 'st1', item: 'axe', itemUid: 'nope', price: 5 })).toBe(false);
+      expect(cmd(r, 'dad', { type: 'shopPrice', uid: 'st1', item: 'axe', itemUid: 'u-axe-1', price: rowBand(row).hi + 1 })).toBe(false);
+      expect(shopView(s, 'kid', 'st1')!.rows[0]).toMatchObject({ k: 'u:u-axe-1', u: 'u-axe-1', g: 3, price: rowBand(row).hi });
+      acc(s, 'kid').coins = 500;
+      const L0 = ledger(s);
+      const buy = (extra: Record<string, unknown>) => cmd(r, 'kid', { type: 'shopBuy', uid: 'st1', item: 'axe', itemUid: 'u-axe-1', qty: 1, txId: tx(), ...extra });
+      expect(buy({ price })).toBe(false); // stale: the owner raised it
+      expect(buy({ price: rowBand(row).hi, qty: 2 })).toBe(false); // one piece only
+      const t = `u${n++}`;
+      expect(buy({ price: rowBand(row).hi, txId: t })).toBe(true);
+      expect(buy({ price: rowBand(row).hi, txId: t })).toBe(false); // replay
+      expect(buy({ price: rowBand(row).hi })).toBe(false); // gone from the shelf
+      const got = acc(s, 'kid').inventory.find((x) => x.uid === 'u-axe-1');
+      expect(got).toMatchObject({ id: 'axe', g: 3, dur: 40, by: 'dad', qty: 1 });
+      expect(storeOf(b).slots.some((x) => x.uid === 'u-axe-1')).toBe(false);
+      expect(shopOf(b)).toMatchObject({ till: rowBand(row).hi, sold: 1 });
+      expect(shopOf(b)!.prices['u:u-axe-1']).toBeUndefined();
+      expect(acc(s, 'kid').coins).toBe(500 - rowBand(row).hi);
+      expect(ledgerDiff(L0, ledger(s))).toEqual([]);
+      expect(checkInvariants(s)).toEqual([]);
+    });
+
+    it('a graded stack (a good crop) sells at its grade value, arrives graded; a stale price changes nothing', () => {
+      const { r, s, b } = room();
+      acc(s, 'dad').inventory.push({ id: 'vegetables', qty: 6, g: 2 } as never);
+      cmd(r, 'dad', { type: 'shopOpen', uid: 'st1', txId: tx() });
+      expect(cmd(r, 'dad', { type: 'containerPut', uid: 'st1', item: 'vegetables', qty: 6, g: 2, txId: tx() })).toBe(true);
+      const row = storeOf(b).slots.find((x) => x.id === 'vegetables')!;
+      expect(row).toMatchObject({ g: 2, qty: 6 });
+      const price = rowPrice(shopOf(b)!, row);
+      expect(price).toBe(rowFair({ id: 'vegetables', g: 2 }));
+      acc(s, 'kid').coins = 500;
+      const L0 = ledger(s);
+      const k = acc(s, 'kid');
+      expect(cmd(r, 'kid', { type: 'shopBuy', uid: 'st1', item: 'vegetables', g: 2, qty: 2, price: price + 1, txId: tx() })).toBe(false);
+      expect(cmd(r, 'kid', { type: 'shopBuy', uid: 'st1', item: 'vegetables', g: 2, qty: 2, price, txId: tx() })).toBe(true);
+      expect(k.inventory.find((x) => x.id === 'vegetables' && x.g === 2)).toMatchObject({ qty: 2 });
+      expect(storeOf(b).slots.find((x) => x.id === 'vegetables')!.qty).toBe(4);
+      expect(shopOf(b)!.till).toBeGreaterThanOrEqual(price * 2);
+      expect(ledgerDiff(L0, ledger(s))).toEqual([]);
+      expect(checkInvariants(s)).toEqual([]);
+    });
+
+    it('villagers still buy only plain trade goods, never a unique piece', () => {
+      const { s, b } = withAxe();
+      s.simTime += 5000;
+      tickShops(s, { events: [] });
+      expect(shopOf(b)!.sold).toBe(0);
+      expect(storeOf(b).slots.some((x) => x.uid === 'u-axe-1')).toBe(true);
+    });
   });
 });
