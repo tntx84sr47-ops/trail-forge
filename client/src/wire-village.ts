@@ -164,6 +164,27 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
     },
   };
 
+  // ==== GROK begin ====
+  const fpsOn = typeof location !== 'undefined' && new URLSearchParams(location.search).get('fps') === '1';
+  let cShown = -1;
+  let cTotal = -1;
+  let cVillage: string | null = null;
+  let cSet = false;
+  const setCount = (shown: number, total: number, village: string | null): void => {
+    if (!fpsOn || typeof window === 'undefined') return;
+    if (cSet && shown === cShown && total === cTotal && village === cVillage) return;
+    cShown = shown;
+    cTotal = total;
+    cVillage = village;
+    cSet = true;
+    (window as unknown as { __tfVillageCount?: unknown }).__tfVillageCount = { shown, total, village };
+  };
+  const clearCount = (): void => {
+    if (!fpsOn || !cSet || typeof window === 'undefined') return;
+    cSet = false;
+    (window as unknown as { __tfVillageCount?: unknown }).__tfVillageCount = undefined;
+  };
+  // ==== GROK end ====
   let evalT = 0;
   const budget = new StableBudget(); // ==== LEAD ====
   const stop = () => {
@@ -179,7 +200,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       const s = ctx.game.state;
       if (s.batterySaver) {
         if (current) stop();
-        if (typeof window !== 'undefined') (window as unknown as { __tfVillageCount?: unknown }).__tfVillageCount = undefined;
+        clearCount(); // ==== GROK ====
         return;
       }
       if ((evalT -= dt) <= 0) {
@@ -188,7 +209,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
         const v = nearestLifeVillage(s.villages.map((x) => ({ id: x.id, center: x.center, radius: x.radius, buildings: x.buildings })), p.x, p.z, current);
         if (!v) {
           if (current) stop();
-          if (typeof window !== 'undefined') (window as unknown as { __tfVillageCount?: unknown }).__tfVillageCount = undefined;
+          clearCount(); // ==== GROK ====
         } else if (v.id !== current) {
           stop();
           const vs = s.villages.find((x) => x.id === v.id)!;
@@ -221,7 +242,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       });
       // ==== LEAD end ====
       probeCalls = n * perActor;
-      if (typeof window !== 'undefined') (window as unknown as { __tfVillageCount?: { shown: number; total: number; village: string | null } }).__tfVillageCount = { shown: n, total: views.length, village: current };
+      setCount(n, views.length, current); // ==== GROK ====
     },
     probe() {
       return { sounds, village: current, shown: views.filter((v) => v.shown).length, total: views.length, calls: probeCalls, at: views.filter((v) => v.shown).map((v) => ({ x: v.g.position.x, z: v.g.position.z })), free: points.filter(Boolean).length, prev: lastCalls, sig: views.reduce((a, v) => a + (v.shown ? v.sig() : 0), 0), lite: !!ctx.lite };
