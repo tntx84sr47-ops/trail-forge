@@ -84,6 +84,7 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
     }
   }
   for (const b of state.builds ?? []) for (const r of b.store?.slots ?? []) visit(`crate:${b.uid}`, r);
+  for (const b of state.builds ?? []) { const till = (b as { shop?: { till?: number } }).shop?.till; if (till) coin(`shop:${b.uid}`, till); } // ==== LEAD ==== G-3 stall till
   // I-C6: the horse saddlebag and worn tack (pack saddle, blanket) hold items too — before, putting wood in the saddlebag
   // looked like wood vanishing, and a broken saddle on the horse was outside the uid / durability checks.
   for (const h of (state.horses ?? []) as { id: string; bag?: InvStack[]; tack?: Record<string, InvStack | string | undefined> }[]) {

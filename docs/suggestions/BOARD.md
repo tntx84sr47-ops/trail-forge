@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2487** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2217** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 36
-- next (P0) 15 · open 2149 · claimed 6 · done 17 · rejected 5 · dup 1
+- **2510** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2240** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 37
+- next (P0) 15 · open 2172 · claimed 5 · done 18 · rejected 5 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-07 23:05 | WORLD: claim W17 (v1 ground grid + groundFix for actors) and W18 (collapse Hardcore only)  |
-| COMBAT | 2026-12-07 12:09 | COMBAT CQ4-7: boss rematch twists (timing only) and the arena best time; fix b1-boss-finis |
+| COMBAT | 2026-12-07 23:36 | COMBAT K18: combat banner and chips follow the text scale; banner clears the top-right but |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-07 22:57 | LIVEOPS: claim QA-INBOX-2 (child gate, Pause send, note scrub) (#533) |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
@@ -56,7 +56,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-833d825 | P0 | 9 | COMBAT | claimed | 1 | 2026-12-06 | a soft amber ring (not red) over a creature that is already calming in Family |
 | S-e9a221b | P0 | 7 | COMBAT | claimed | 1 | 2026-12-04 | main.ts owner: clamp frame dt to >= 0 (v1 first tick is -0.45 s, a small hop; t29-aim is tuned on it) |
-| S-60084df | P0 | 6 | LEAD | claimed (LEAD) | 1 | 2026-12-08 | G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules) |
 
 ## P1 by lane
 
@@ -87,13 +86,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
 | S-2388d1c | P1 | 7 | LEAD | open | 1 | 2026-12-04 | hub owner — send `probe` every 4th frame in dev builds (request "B1 K2") |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
+| S-3fd3982 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | shop level and tier (G-5): more shelves, more footfall, each level gated by the owner's profession rank |
+| S-4a0ba38 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help |
 | S-4bfccb9 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | per-profile keys (scopedStorage) so a child's profile learns tips on its own |
+| S-556ad92 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall) |
 | S-5cf1fb6 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges |
 | S-f858bab | P1 | 6 | LEAD | open | 1 | 2026-12-08 | a family board listing everyone's title so the child sees the parent's ladder and vice versa |
 | S-fcb4a60 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | a "duplicate world" button as a safe alternative to Delete when the 6th asks |
-| S-0c21865 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | LEAD: put section 9 (5 yes/no) to Viktor |
-| S-103401e | P1 | 6 | LEAD | open | 1 | 2026-12-07 | I left the current behaviour, which feels natural on a phone |
-| S-1360df7 | P1 | 6 | LEAD | open | 1 | 2026-12-07 | kid mode: the guide chip as a big arrow only |
 
 ### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -111,42 +110,42 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eb13f78 | P1 | 7 | COMBAT | open | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
 | S-ff70957 | P1 | 7 | COMBAT | open | 1 | 2026-12-05 | a HUD hint at dusk in Hardcore («Ночью Муть ищет тех, кто в темноте — разожги костёр» / "At night the Murk hunts those in the dark: light a fire") for the HUD owner |
+| S-9c535e8 | P1 | 6 | COMBAT | open | 1 | 2026-12-08 | one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's |
 | S-03cb5b1 | P1 | 6 | COMBAT | open | 1 | 2026-12-07 | client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours) |
-| S-128fffa | P1 | 6 | COMBAT | open | 1 | 2026-12-07 | the vet visit as a short calm animation for the kid |
 
-### ITEMS (10)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
+| S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-43c97d3 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: hide the coins line, show only the chain hint |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
 | S-da47df0 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | tap a hint to set a map waypoint to that workshop |
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-acce25c | P1 | 7 | ITEMS | open | 1 | 2026-12-07 | ITEMS: e1-market still red on the pack buy (same funded-destination cause as g24/g28, fix = `stock.coins` on the other villages) |
+| S-53be8cc | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | let the craft hint icons under the banner fade while it shows |
+| S-7e87e08 | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day |
 | S-f7cdc21 | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales |
 
-### ART (2)
+### ART (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-aa61f47 | P1 | 7 | ART | open | 1 | 2026-12-07 | bolts stuck in wood/bodies already render (shot-model 'bolt'); pick them back up like arrows |
-| S-1147c4e | P1 | 6 | ART | open | 1 | 2026-12-07 | role icons (🪓 cleave, ⛏ pierce, 🔨 stun, 🌾 quick) for kids who do not read yet |
 
-### LIVEOPS (3)
+### LIVEOPS (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-225f37e | P1 | 11 | LIVEOPS | open | 1 | 2026-12-08 | server-side cap per owner (hub: refuse a 6th hosted room, so a second phone cannot bypass it) |
 | S-4f65d99 | P1 | 8 | LIVEOPS | open | 1 | 2026-12-03 | a red deploy = nothing reaches the phone |
-| S-06d3063 | P1 | 6 | LIVEOPS | open | 1 | 2026-12-07 | show hub pump ms + rooms in /health for the owner |
 
-### Grok (3)
+### Grok (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-ba809a9 | P1 | 7 | Grok | open | 1 | 2026-12-06 | Grok: take over these rules (panels.css end block, style.css toast-stack) and fold the old 48 px rules |
-| S-115c2df | P1 | 6 | Grok | open | 1 | 2026-12-07 | GROK: move the chat dock out of the stick zone at 956x440 |
 
 ## Waiting for the owner (Viktor) — top 40 of 86
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
@@ -196,11 +195,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 112 | 845 |
-| WORLD | 4 | 32 | 208 |
-| COMBAT | 7 | 24 | 178 |
-| ITEMS | 10 | 33 | 238 |
-| ART | 2 | 8 | 100 |
+| LEAD | 31 | 112 | 857 |
+| WORLD | 4 | 29 | 213 |
+| COMBAT | 7 | 25 | 181 |
+| ITEMS | 13 | 32 | 240 |
+| ART | 1 | 9 | 101 |
 | AUDIO | 0 | 3 | 28 |
-| LIVEOPS | 3 | 7 | 40 |
-| Grok | 3 | 21 | 126 |
+| LIVEOPS | 2 | 8 | 40 |
+| Grok | 2 | 22 | 126 |

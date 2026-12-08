@@ -84,7 +84,7 @@ Shop name, sign and colours are the **family brand**; the shop and its title pas
 |---|---|---|---|
 | G-1 | Career ladder: titles on the Skills window (ranks already exist), RU/EN — **DONE** (`shared/guild-titles.ts`) | LEAD | no save change |
 | G-2 | Chain viewer on item and recipe cards | ITEMS read model + LEAD UI | none |
-| G-3 | **Player stall** (built by the player, 1 slot, bounded price, till box, offline sales, no rent; children may own one) | ITEMS core + LEAD UI | owner OK on rules; save migration |
+| G-3 | **Player stall** v1 — **DONE** (`shared/shops.ts`, `shop-ui.ts`): a crate the owner built becomes a stall; bounded price band; till claimed in person; offline walk-in sales; children may own; no rent. Plain goods only; graded / unique pieces = G-3b; shop tiers and upgrades = G-5 | LEAD | none (rides on the build) |
 | G-4 | Village needs board + per-village prices | ITEMS + WORLD | E07 hooks |
 | G-5 | Shop tiers and upgrades; hired shelf worker | ITEMS | G-3 |
 | G-6 | Reputation and council seat | ITEMS + story | G-4 |

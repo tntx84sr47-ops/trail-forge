@@ -7,6 +7,7 @@ import './panels.css';
 import { mountBuildExt } from './build-ext.ts';
 import { mountChapters } from './chapters.ts';
 import { mountCrateUi } from './crate-ui.ts';
+import { mountShopUi } from './shop-ui.ts'; // ==== LEAD ==== G-3
 import { mountExplorerUi } from './explorer-ui.ts';
 import { mountLandmarkUi } from './landmark-ui.ts';
 import { mountQuestUi, type Projector } from './quest-ui.ts';
@@ -52,6 +53,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const quest = mountQuestUi({ root: d.root, getGame: d.getGame, getProjector: d.getProjector });
   const chapters = mountChapters(d.panelEl);
   const crate = mountCrateUi(d.root, d.getGame);
+  const shop = mountShopUi(d.root, d.getGame); // ==== LEAD ==== G-3
   const buildExt = mountBuildExt(d.panelEl, d.getGame);
   const landmarks = mountLandmarkUi(d.root, d.getProjector);
   const explorer = mountExplorerUi(d.panelEl, d.getGame);
@@ -90,6 +92,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       quest.update(g);
       chapters.update(g);
       crate.update(g);
+      shop.update(g); // ==== LEAD ==== G-3
       buildExt.update(g);
       landmarks.update(g);
       buildAim.update(g);

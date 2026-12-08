@@ -18,6 +18,7 @@ import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
 import { lotBuy, lotCancel, lotClaim, lotList, lotReq, lotReqCancel, lotWatch } from './orderbook-lots.ts';
 import { jobCancel, jobClaim, jobStart, siteRepair } from './production.ts';
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
+import { shopBuy, shopClose, shopOpen, shopPrice, shopRename, shopTill } from './shops.ts'; // ==== LEAD ==== G-3
 import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
 import { frPostBox } from './box-freight.ts';
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
@@ -493,6 +494,7 @@ export type ItemsCommand =
   | import('./orderbook.ts').BookCommand
   | import('./production.ts').JobCommand
   | import('./contracts.ts').WoCommand
+  | import('./shops.ts').ShopCommand // ==== LEAD ==== G-3
   | import('./freight.ts').FrCommand
   | import('./resale.ts').SellUidCommand
   | import('./sidegrade.ts').RefitCommand
@@ -572,6 +574,20 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return jobClaim(state, env, cmd as never) === 'ok';
     case 'siteRepair': // I-E7 workshop tool upkeep
       return siteRepair(state, env, cmd as never) === 'ok';
+    // ==== LEAD begin ==== G-3 player stalls
+    case 'shopOpen':
+      return shopOpen(state, env, cmd as never) === 'ok';
+    case 'shopClose':
+      return shopClose(state, env, cmd as never) === 'ok';
+    case 'shopRename':
+      return shopRename(state, cmd as never) === 'ok';
+    case 'shopPrice':
+      return shopPrice(state, cmd as never) === 'ok';
+    case 'shopBuy':
+      return shopBuy(state, env, cmd as never) === 'ok';
+    case 'shopTill':
+      return shopTill(state, env, cmd as never) === 'ok';
+    // ==== LEAD end ====
     case 'woPost':
       return woPost(state, env, cmd as never) === 'ok';
     case 'woDeliver':
