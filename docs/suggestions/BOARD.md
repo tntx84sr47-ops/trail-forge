@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3429** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2646** distinct after merging repeats (`map.tsv`)
+- **3438** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2650** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 99
-- next (P0) 1 · open 2457 · claimed 4 · done 146 · rejected 12 · dup 2
+- next (P0) 1 · open 2457 · claimed 7 · done 147 · rejected 12 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,11 +16,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 14:30 | LEAD S-aedfecc: broken tool → tap the gather card to repair it; the repair window now list |
+| LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
 | WORLD | 2026-12-08 14:24 | WORLD claim: S-55978ea W23 draw budget red at v2 camp (#722) |
-| COMBAT | 2026-12-08 14:15 | COMBAT S-210427c: the aim line names only the tool in hand (#720) |
+| COMBAT | 2026-12-08 14:38 | COMBAT S-a94c516: a small star over the dizzy boss per hit (#725) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 13:56 | LIVEOPS: claim S-d911d1c; close S-0149952, S-ac843dd as already true (#716) |
+| LIVEOPS | 2026-12-08 14:38 | LIVEOPS S-d911d1c: second tap on a broken hotbar tool opens Repair; starting tools listed  |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -38,9 +38,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-d911d1c | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | tap on a broken hotbar slot could open the repair panel |
 | S-55978ea | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows |
 | S-69068fc | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child |
+| S-1c8c657 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring |
+| S-79ec6c1 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | show the tier as small pips on the boss bar too |
+| S-a43e2ca | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the same ring for big mobs on their Calmed line |
+| S-a9f217c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | turn the overlay on by default for the first fight only |
 
 ## P1 by lane
 
@@ -180,11 +183,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 151 | 995 |
-| WORLD | 1 | 16 | 253 |
-| COMBAT | 4 | 12 | 210 |
-| ITEMS | 14 | 35 | 270 |
+| LEAD | 37 | 152 | 995 |
+| WORLD | 1 | 15 | 254 |
+| COMBAT | 4 | 13 | 205 |
+| ITEMS | 14 | 35 | 273 |
 | ART | 1 | 9 | 112 |
 | AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 1 | 1 | 45 |
-| Grok | 2 | 13 | 145 |
+| Grok | 2 | 12 | 146 |
