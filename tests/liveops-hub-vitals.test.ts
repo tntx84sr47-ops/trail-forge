@@ -158,3 +158,34 @@ describe('HubVitals snapshot sizes (pure)', () => {
     expect(JSON.stringify(s)).not.toMatch(/AAAAAA|BBBBBB/);
   });
 });
+
+describe('S-9d2a22f + S-a7e5db5 + S-4b24883 + S-94906cd: physics, versions and engines in /health', () => {
+  it('hubShape counts Jolt worlds vs the cap and rooms with a physics error, and lists tiers / world versions', async () => {
+    const { hubShape, engineOf } = await import('../server/world/hub-vitals.ts');
+    const { MAX_PHYS_WORLDS } = await import('../server/world/phys-cap.ts');
+    const sh = hubShape(
+      [{ physWorlds: 1, phys: { stats: { error: null } } }, { physWorlds: 1, phys: { stats: { error: 'Aborted(OOM)' } } }, { physWorlds: 0, phys: null }],
+      { A: { worldV: 2 }, B: {}, C: { worldV: 2 } },
+    );
+    expect(sh).toMatchObject({ physWorlds: 2, physCap: MAX_PHYS_WORLDS, physErrorRooms: 1, tiers: ['full', 'lite'], worldVs: [1, 2], roomsV2: 2 });
+    expect(engineOf(undefined)).toBe('web');
+    expect(engineOf('godot')).toBe('godot');
+    expect(engineOf('<script>')).toBe('other'); // never echoes what a client sent
+  });
+
+  it('a real hub counts connected clients per engine and forgets them on close', async () => {
+    const hub = new Hub(memStore(), { now: () => 3_000_000 });
+    await hub.init();
+    const conns = [undefined, 'godot', 'godot'].map((client) => {
+      const h = hub.accept({ send: () => {}, close: () => {} });
+      return { h, client };
+    });
+    for (const [i, { h, client }] of conns.entries()) await h.message(JSON.stringify({ t: 'hello', v: PROTOCOL, name: 'P' + i, profile: 'adult', char: 'hero', ...(client ? { client } : {}) }));
+    const st = () => hub.stats() as unknown as { clients: Record<string, number>; physCap: number; worldVDefault: number };
+    expect(st().clients).toEqual({ web: 1, godot: 2, other: 0 });
+    conns[1]!.h.close();
+    expect(st().clients).toEqual({ web: 1, godot: 1, other: 0 });
+    expect(st().physCap).toBeGreaterThan(0);
+    expect([1, 2]).toContain(st().worldVDefault);
+  });
+});
