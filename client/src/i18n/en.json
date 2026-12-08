@@ -2016,5 +2016,7 @@
   "toast.squire_heavy": "That would be too heavy for the grown-up",
   "toast.squire_heavy.kid": "Too heavy for them",
   "parent.reset_hints": "Show fight hints again",
-  "parent.hints_reset": "Fight hints will show again ({n} reset)"
+  "parent.hints_reset": "Fight hints will show again ({n} reset)",
+  "toast.earth_family_only": "Only this world's grown-ups can reshape the ground",
+  "toast.earth_family_only.kid": "Only grown-ups change the ground"
 }
