@@ -19,6 +19,7 @@ import {
 import { getLocale, setLocale, type Locale } from '../i18n';
 import { ADULT_AGE, AGE_MAX, AGE_MIN, NAME_MAX, cleanName, kindForAge, type DeviceProfile, type ProfileKind } from './profiles';
 import { normalizeCode } from '../net/tf-client';
+import type { KnownWorld } from './worlds'; // LEAD S-b6a5199
 
 type Tx = Record<string, unknown>;
 
@@ -85,9 +86,9 @@ function topBar(title: string, back?: () => void): HTMLElement {
 
 /* ---------- title ---------- */
 
-export type TitleChoice = 'continue' | 'new' | 'join' | 'settings' | 'who';
+export type TitleChoice = 'continue' | 'worlds' | 'new' | 'join' | 'settings' | 'who';
 
-export function screenTitle(sh: Shell, o: { profile: DeviceProfile | null; canContinue: boolean; notice?: string }): Promise<TitleChoice> {
+export function screenTitle(sh: Shell, o: { profile: DeviceProfile | null; canContinue: boolean; notice?: string; worldCount?: number }): Promise<TitleChoice> {
   return new Promise((res) => {
     const s = screen();
     s.appendChild(el('h1', 'st-logo', 'Trail Frontier'));
@@ -95,12 +96,14 @@ export function screenTitle(sh: Shell, o: { profile: DeviceProfile | null; canCo
     const col = el('div', 'st-col');
     const items: [TitleChoice, string, string, string][] = [
       ['continue', tx('title.continue'), 'primary', 'st-continue'],
+      ['worlds', `${L('Мои миры', 'My worlds')} (${o.worldCount ?? 0})`, '', 'st-worlds'], // LEAD S-b6a5199: shown when the family keeps 2+ worlds
       ['new', tx('title.new_world'), '', 'st-new'],
       ['join', tx('title.join'), '', 'st-join'],
       ['settings', tx('title.settings'), 'ghost', 'st-settings'],
     ];
     for (const [k, label, cls, id] of items) {
       if (k === 'continue' && !o.canContinue) continue;
+      if (k === 'worlds' && (o.worldCount ?? 0) < 2) continue;
       const b = btn(label, cls, id);
       b.onclick = () => res(k);
       col.appendChild(b);
@@ -400,7 +403,7 @@ export interface NewWorld {
 }
 export type NewWorldChoice = { k: 'create'; w: NewWorld } | { k: 'offline'; companion: boolean } | { k: 'back' };
 
-export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string }): Promise<NewWorldChoice> {
+export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string; worldV?: 1 | 2 }): Promise<NewWorldChoice> {
   return new Promise((res) => {
     const s = screen();
     s.appendChild(topBar(tx('world.new_title'), () => res({ k: 'back' })));
@@ -412,7 +415,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
     nf.appendChild(name);
     let mode: 'family' | 'hardcore' = 'family';
     let map: 'moontrail' | 'florida' = 'moontrail';
-    let worldV: 1 | 2 = 1;
+    let worldV: 1 | 2 = o.worldV ?? 2; // LEAD S-b6a5199: new worlds are v2 (owner); an adult may still pick v1
     let companion = false; // J1: default off
     const group = <T extends string>(label: string, opts: [T, string, boolean][], on: (v: T) => void, attr: string) => {
       const f = el('div', 'st-field');
@@ -434,6 +437,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
       f.appendChild(r);
       return f;
     };
+    const wvOpts: [string, string, boolean][] = [['2', L('Большой мир v2', 'Big world v2'), true], ['1', L('Мир v1 (как раньше)', 'World v1 (as before)'), true]]; // the default is first (and 'on')
     const pinF = el('div', 'st-field');
     pinF.appendChild(el('label', '', tx('owner.pin_set') + (o.adult ? '' : ''), { for: 'wd-pin' }));
     const pin = el('input', 'st-input', '', { id: 'wd-pin', type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'PIN' });
@@ -445,7 +449,7 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
       group('', [['family', tx('world.mode_family'), true], ['hardcore', tx('world.mode_hardcore'), o.adult]] as [typeof mode, string, boolean][], (v) => (mode = v), 'mode'),
       ...(companionFeatureOn() ? [group(L('Взять напарника?', 'Bring a companion?'), [['0', L('Нет, я один', 'No, just me'), true], ['1', L('Да, Жаклин пойдёт со мной', 'Yes, Jacqueline comes along'), true]] as [string, string, boolean][], (v) => (companion = v === '1'), 'comp')] : []), // LEAD owner 2026-12-07: companion off for now
       group('', [['moontrail', tx('world.map_moontrail'), true], ['florida', tx('world.map_florida'), true]] as [typeof map, string, boolean][], (v) => (map = v), 'map'),
-      ...(o.adult ? [group('', [['1', L('Мир v1 (как раньше)', 'World v1 (as before)'), true], ['2', L('Большой мир v2', 'Big world v2'), true]] as [string, string, boolean][], (v) => (worldV = v === '2' ? 2 : 1), 'wv')] : []),
+      ...(o.adult ? [group('', (worldV === 2 ? wvOpts : [...wvOpts].reverse()), (v) => (worldV = v === '2' ? 2 : 1), 'wv')] : []),
       pinF,
     );
     const err = el('div', 'st-bad', o.error ?? '', { id: 'wd-err', role: 'alert' });
@@ -467,10 +471,103 @@ export function screenNewWorld(sh: Shell, o: { adult: boolean; error?: string })
         err.textContent = tx('owner.pin_set');
         return;
       }
-      res({ k: 'create', w: { name: cleanName(name.value, tx('world.name_default')), mode, map, pin: p || undefined, ...(o.adult && worldV === 2 ? { worldV: 2 as const } : {}), companion } });
+      res({ k: 'create', w: { name: cleanName(name.value, tx('world.name_default')), mode, map, pin: p || undefined, ...(worldV === 2 ? { worldV: 2 as const } : {}), companion } });
     };
     foot.append(off, go);
     s.appendChild(foot);
+    sh.show(s);
+  });
+}
+
+/* ---------- my worlds / replace a world (LEAD, owner S-b6a5199) ---------- */
+
+const mapName = (m: KnownWorld['mapId']) => tx(m === 'florida' ? 'world.map_florida' : 'world.map_moontrail');
+const worldLine = (w: KnownWorld) => `${mapName(w.mapId)} · ${w.worldV === 2 ? L('большой мир', 'big world') : L('мир v1', 'world v1')} · ${w.mine === false ? L('гость', 'guest') : L('ваш', 'yours')}`;
+
+export type WorldsChoice = { k: 'play'; code: string } | { k: 'remove'; code: string } | { k: 'back' };
+
+/** "My worlds": every world this family keeps on this device, Play on each; a world is removed here only after a confirm. */
+export function screenWorlds(sh: Shell, o: { list: KnownWorld[]; current: string | null }): Promise<WorldsChoice> {
+  return new Promise((res) => {
+    const s = screen();
+    s.appendChild(topBar(L('Мои миры', 'My worlds'), () => res({ k: 'back' })));
+    const sc = el('div', 'st-scroll');
+    const rows = el('div', 'st-worlds');
+    for (const w of o.list) {
+      const row = el('div', `st-wrow${w.code === o.current ? ' active' : ''}`, '', { 'data-code': w.code });
+      const info = el('div', 'st-winfo');
+      info.append(el('div', 'nm', w.name || w.code), el('div', 'kd', worldLine(w)));
+      const play = btn(L('Играть', 'Play'), 'primary sm', `wd-play-${w.code}`);
+      play.dataset.play = w.code;
+      play.onclick = () => res({ k: 'play', code: w.code });
+      const rm = btn(w.mine === false ? L('Выйти', 'Leave') : L('Удалить…', 'Delete…'), 'ghost sm', `wd-rm-${w.code}`);
+      rm.dataset.remove = w.code;
+      rm.onclick = () => res({ k: 'remove', code: w.code });
+      row.append(info, play, rm);
+      rows.appendChild(row);
+    }
+    sc.appendChild(rows);
+    s.appendChild(sc);
+    sh.show(s);
+  });
+}
+
+export type ReplaceChoice = { k: 'replace'; code: string; pin?: string } | { k: 'cancel' };
+
+/** The family already keeps 5 worlds. The player picks which one goes (nothing is pre-selected), then confirms it. */
+export function screenReplace(sh: Shell, o: { list: KnownWorld[]; max: number; error?: string; pickCode?: string; askPin?: boolean; mode: 'replace' | 'remove' }): Promise<ReplaceChoice> {
+  return new Promise((res) => {
+    let pick: string | null = o.pickCode ?? null;
+    const s = screen();
+    s.appendChild(topBar(o.mode === 'remove' ? L('Удалить мир', 'Delete a world') : L('Нужно место для нового мира', 'Room for a new world'), () => res({ k: 'cancel' })));
+    const sc = el('div', 'st-scroll');
+    if (o.mode === 'replace') sc.appendChild(el('p', 'st-note', L(`У семьи уже ${o.max} миров. Чтобы создать новый, выберите, какой из старых заменить. Старый мир будет удалён навсегда.`, `Your family already keeps ${o.max} worlds. To create a new one, choose which old world to replace. The old world will be deleted for good.`)));
+    const rows = el('div', 'st-worlds');
+    const confirm = btn('', 'primary', 'wd-replace-ok');
+    const sync = () => {
+      const w = o.list.find((x) => x.code === pick);
+      rows.querySelectorAll('.st-wrow').forEach((r) => r.classList.toggle('active', (r as HTMLElement).dataset.code === pick));
+      confirm.disabled = !w;
+      confirm.textContent = w
+        ? w.mine === false
+          ? L(`Выйти из «${w.name || w.code}»`, `Leave "${w.name || w.code}"`)
+          : o.mode === 'remove'
+            ? L(`Да, удалить «${w.name || w.code}» навсегда`, `Yes, delete "${w.name || w.code}" for good`)
+            : L(`Да, заменить «${w.name || w.code}»`, `Yes, replace "${w.name || w.code}"`)
+        : L('Выберите мир', 'Choose a world');
+    };
+    for (const w of o.list) {
+      const row = el('button', 'st-wrow pick', '', { type: 'button', 'data-code': w.code, id: `wd-pick-${w.code}` });
+      const info = el('div', 'st-winfo');
+      info.append(el('div', 'nm', w.name || w.code), el('div', 'kd', worldLine(w)));
+      row.appendChild(info);
+      row.onclick = () => {
+        pick = w.code;
+        sync();
+      };
+      rows.appendChild(row);
+    }
+    sc.appendChild(rows);
+    let pin: HTMLInputElement | null = null;
+    if (o.askPin) {
+      const f = el('div', 'st-field');
+      f.appendChild(el('label', '', tx('owner.pin_set'), { for: 'wd-del-pin' }));
+      pin = el('input', 'st-input', '', { id: 'wd-del-pin', type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'PIN' });
+      pin.addEventListener('input', () => (pin!.value = pin!.value.replace(/\D/g, '').slice(0, 4)));
+      f.appendChild(pin);
+      sc.appendChild(f);
+    }
+    sc.appendChild(el('div', 'st-bad', o.error ?? '', { id: 'wd-replace-err', role: 'alert' }));
+    s.appendChild(sc);
+    const foot = el('div', 'st-foot');
+    const back = btn(L('Отмена', 'Cancel'), 'ghost', 'wd-replace-cancel');
+    back.onclick = () => res({ k: 'cancel' });
+    confirm.onclick = () => {
+      if (pick) res({ k: 'replace', code: pick, ...(pin?.value ? { pin: pin.value } : {}) });
+    };
+    foot.append(back, confirm);
+    s.appendChild(foot);
+    sync();
     sh.show(s);
   });
 }
