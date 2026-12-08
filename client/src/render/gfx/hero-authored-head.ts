@@ -6,8 +6,17 @@ import {actorSurfaceMaterial} from './actor-surface-material.ts';
 type MeshData={positions:number[];uv:number[];indices:number[];sourceMap:number[]};
 /** CC0 authored MakeHuman topology. Fixed adult male pilot, not the age-14
  * model. Preserve original UVs and weld smooth normals by source vertex. */
+// The young-adult target moves the eyes as well as the head. Compute a
+// single rigid offset from the *morphed* eye bounds, not from raw mesh data.
+// Match the legacy adult eye anchor; head/eye/neck keep a common transform.
+function eyeOffset():[number,number,number]{
+ const p=asset.eyes.positions.map((v,i)=>v+(shape.eyes[i]??0));
+ const mid=(axis:number)=>{let lo=Infinity,hi=-Infinity;for(let i=axis;i<p.length;i+=3){lo=Math.min(lo,p[i]!);hi=Math.max(hi,p[i]!);}return (lo+hi)/2;};
+ return [mid(0),mid(1)-.03,mid(2)-.14];
+}
+const OFFSET=eyeOffset();
 function geometry(data:MeshData,delta:number[]):THREE.BufferGeometry{
- const p=data.positions.map((v,i)=>v+(delta[i]??0)-(i%3===1?.11:i%3===2?.04:0));
+ const p=data.positions.map((v,i)=>v+(delta[i]??0)-OFFSET[i%3]!);
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(data.uv,2));g.setIndex(data.indices);g.computeVertexNormals();
  const n=g.getAttribute('normal'),sum=new Map<number,THREE.Vector3>();
