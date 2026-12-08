@@ -44,7 +44,7 @@ export class PoiseChip {
       Object.assign(this.el.style, {
         position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: '92px', zIndex: '60', pointerEvents: 'none',
         padding: '3px 10px', borderRadius: '12px', background: 'rgba(40,30,20,.7)', color: '#ffd38a',
-        font: '600 12px system-ui, sans-serif', whiteSpace: 'nowrap', letterSpacing: '1px',
+        font: '600 calc(12px * var(--text-scale, 1)) system-ui, sans-serif', // K18 text scale whiteSpace: 'nowrap', letterSpacing: '1px',
       });
       this.el.hidden = true;
       document.body.appendChild(this.el);

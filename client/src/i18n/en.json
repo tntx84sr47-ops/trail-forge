@@ -800,6 +800,7 @@
   "item.plume": "Plume",
   "craft.desc.plume": "Looks fine; the horse holds its head high.",
   "toast.horse_gear_broken": "{item} is worn out — repair it in the bag",
+  "toast.horse_gear_broken.kid": "{item} needs fixing — open the bag",
   "craft.tab.tools": "Tools",
   "craft.tab.weapons": "Weapons",
   "craft.tab.horse": "Horse",
