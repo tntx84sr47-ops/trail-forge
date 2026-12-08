@@ -1,6 +1,7 @@
 import {animalSound,instrumentSound} from './instruments';
 import {materialSound,finish} from './material';
 import {dryFoley} from './bank/foley';
+import {ferryBell} from './bank/bell';
 /** Original, deterministic PCM synthesis (CC0); no third-party samples. */
 export type Recipe = readonly [seconds: number, frequency: number, endFrequency: number, noise: number, notes?: readonly number[]];
 export const SOUNDS = {
@@ -59,6 +60,8 @@ export const SOUNDS = {
   // G216: approach zone / deliver-ready travel fantasy
   'pack-near':[.36,300,180,.18,[0,5]],
   'pack-ready':[.48,392,523,.05,[0,4,7]],
+  // WORLD W6: Lakeside ferry hand bell (modal bronze bell, 3 strokes; play positionally)
+  'ferry-bell':[2.2,880,880,0],
 } as const satisfies Record<string,Recipe>;
 export type SoundName=keyof typeof SOUNDS;
 export const SOUND_NAMES=Object.keys(SOUNDS) as SoundName[];
@@ -217,6 +220,7 @@ export function soundGain(n:SoundName):number {
 }
 export function synthesize(name:SoundName,variant:number,rate=24000):Float32Array {
   const [seconds,frequency,endFrequency,noise,notes]=SOUNDS[name] as Recipe;
+  if(name==='ferry-bell')return ferryBell(seconds,frequency,variant,rate);
   const foley=dryFoley(name,seconds,variant,rate);if(foley)return foley;
   const material=materialSound(name,seconds,variant,rate);if(material)return material;
   const animal=animalSound(name,seconds,variant,rate);if(animal)return animal;
