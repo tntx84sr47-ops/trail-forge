@@ -19,6 +19,9 @@ export class SignpostLayer{
   update(state:GameState,heightAt:(x:number,z:number)=>number):void{
     const posts=signposts(state),key=posts.map(s=>`${s.id}:${Math.round(s.x)}:${Math.round(s.z)}`).join('|');if(key===this.key)return;this.key=key;
     for(const c of [...this.group.children]){(c as THREE.Mesh).geometry.dispose();this.group.remove(c);}
-    for(const s of posts){const others=posts.filter(o=>o.id!==s.id).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).map(o=>Math.atan2(o.x-s.x,o.z-s.z));const m=buildPost(others);m.position.set(s.x,heightAt(s.x,s.z),s.z);m.name=`signpost:${s.id}`;this.group.add(m);}
+    // ==== WORLD ==== W19: every post is static, so all of them are ONE mesh + ONE x-ray ghost (was 2 draw calls per post)
+    const geos:THREE.BufferGeometry[]=[];
+    for(const s of posts){const others=posts.filter(o=>o.id!==s.id).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).map(o=>Math.atan2(o.x-s.x,o.z-s.z));const m=buildPost(others);m.geometry.translate(s.x,heightAt(s.x,s.z),s.z);geos.push(m.geometry);}
+    if(geos.length){const m=new THREE.Mesh(merge(geos),mat!);m.castShadow=true;m.name='signposts';const ghost=new THREE.Mesh(m.geometry,ghostMat);ghost.name='signpost-ghost';ghost.renderOrder=20;m.add(ghost);this.group.add(m);}
   }
 }

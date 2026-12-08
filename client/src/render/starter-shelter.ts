@@ -40,6 +40,41 @@ function canvasTex(): THREE.CanvasTexture {
   return tex;
 }
 
+/** W19: same-material parts in the tent's space, uvs kept (box-projected wood, plain cloth ends). */
+function bakeKeep(parts: THREE.Mesh[], material: THREE.Material, name: string): THREE.Mesh {
+  const geos = parts.map((m) => {
+    m.updateMatrix();
+    const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix);
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    return g;
+  });
+  const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, material);
+  for (const g of geos) g.dispose();
+  mesh.name = name;
+  mesh.castShadow = parts.some((p) => p.castShadow);
+  mesh.receiveShadow = parts.some((p) => p.receiveShadow);
+  return mesh;
+}
+
+/** W19: plain-colour parts as one vertex-coloured mesh. */
+function bakeColours(parts: THREE.Mesh[], name: string): THREE.Mesh {
+  const geos = parts.map((m) => {
+    m.updateMatrix();
+    const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix);
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    const c = (m.material as THREE.MeshStandardMaterial).color;
+    const n = g.attributes.position!.count;
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  });
+  const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+  for (const g of geos) g.dispose();
+  mesh.name = name;
+  return mesh; // like the bedroll / pack it replaces: no shadow calls
+}
+
 function bake(parts: THREE.Mesh[], material: THREE.Material, project = false): THREE.Mesh {
   const geos = parts.map((m) => {
     m.updateMatrix();
@@ -202,17 +237,14 @@ export function createStarterShelter(): THREE.Group {
   );
   lantern.position.set(-HALF_W + 0.28, 1.15, HALF_D - 0.25);
 
+  // W19: 11 → 7 draw calls. The two textured cloth walls stay their own named meshes (e2e g152 / g155 read them).
   tent.add(
     wallL,
     wallR,
-    front,
-    back,
-    bake([ridge, ...poles], poleMat, true),
-    floor,
-    bedroll,
-    pack,
-    crate,
-    lanternPole,
+    bakeKeep([front, back], endCloth, 'tent-ends'),
+    bake([ridge, ...poles, lanternPole], poleMat, true),
+    bakeKeep([floor, crate], wood, 'tent-floor'),
+    bakeColours([bedroll, pack], 'tent-bedding'),
     lantern,
   );
   return tent;

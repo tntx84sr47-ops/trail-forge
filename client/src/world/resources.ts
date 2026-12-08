@@ -4,9 +4,21 @@ import { loadTreeTemplate } from '../render/glb-forest.ts';
 import { loadModelKit, modelKitReady, rockGeometry, rockMaterial } from '../render/models.ts';
 import { burstNodes } from '../physics/rock-burst'; // ==== WORLD ==== W-C3b
 import { RESOURCE_DRAW_DIST, RESOURCE_DRAW_MAX } from './lod.ts';
+import { NodeInstancer } from '../render/world2/node-instancer'; // ==== WORLD ==== W19 one draw call per node kind
 
+// W19: one material / geometry per look, so every node of a kind lands in the same InstancedMesh
+const mats = new Map<string, THREE.MeshStandardMaterial>();
 function M(c: number | string, rough = 0.9) {
-  return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.04 });
+  const k = `${c}|${rough}`;
+  let m = mats.get(k);
+  if (!m) mats.set(k, (m = new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.04 })));
+  return m;
+}
+const geos = new Map<string, THREE.BufferGeometry>();
+function G(k: string, make: () => THREE.BufferGeometry) {
+  let g = geos.get(k);
+  if (!g) geos.set(k, (g = make()));
+  return g;
 }
 
 const TREE_FILES = ['PineTree_1.glb', 'CommonTree_2.glb', 'BirchTree_1.glb', 'PineTree_3.glb'];
@@ -23,7 +35,7 @@ function makeTree(): THREE.Group {
     g.add(mesh);
     return g;
   }
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 4.2, 6), M(0x5a4030));
+  const trunk = new THREE.Mesh(G('trunk', () => new THREE.CylinderGeometry(0.16, 0.26, 4.2, 6)), M(0x5a4030));
   trunk.position.y = 2.1;
   g.add(trunk);
   g.userData.fallback = true;
@@ -35,7 +47,7 @@ function makeStone(): THREE.Group {
   g.userData.kind = 'stone';
   const geo = rockGeometry(Math.floor(Math.random() * 3));
   if (!geo || !modelKitReady()) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), M(0x8a8a86, 0.96));
+    const m = new THREE.Mesh(G('stone', () => new THREE.SphereGeometry(0.4, 8, 6)), M(0x8a8a86, 0.96));
     m.scale.set(1.2, 0.5, 1.1);
     m.position.y = 0.15;
     g.add(m);
@@ -51,7 +63,7 @@ function makeStone(): THREE.Group {
 
 function makeFiber(): THREE.Group {
   const g = new THREE.Group();
-  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), M(0x5aaa42));
+  const tuft = new THREE.Mesh(G('tuft', () => new THREE.SphereGeometry(0.28, 8, 6)), M(0x5aaa42));
   tuft.position.y = 0.35;
   tuft.scale.set(1.1, 1.4, 1.1);
   g.add(tuft);
@@ -61,7 +73,7 @@ function makeFiber(): THREE.Group {
 
 function makeScrap(): THREE.Group {
   const g = new THREE.Group();
-  const crate = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.55), M(0x6a4a30));
+  const crate = new THREE.Mesh(G('crate', () => new THREE.BoxGeometry(0.7, 0.45, 0.55)), M(0x6a4a30));
   crate.position.y = 0.22;
   g.add(crate);
   g.userData.kind = 'scrap';
@@ -84,17 +96,21 @@ function factory(kind: ResourceNode['kind']): THREE.Group {
 /** Interactive harvest nodes (separate from decorative forest). */
 export class ResourceView {
   readonly group = new THREE.Group();
+  /** W19: the per-node groups (transform, scale, bob, visibility) — logic only, never drawn; `instancer` draws them. */
+  private nodes = new THREE.Group();
+  private instancer = new NodeInstancer();
   private meshes = new Map<string, THREE.Group>();
   private pulse = 0;
 
   constructor() {
+    this.group.add(this.instancer.group); // ==== WORLD ==== W19
     void Promise.all([
       loadModelKit(),
       ...TREE_FILES.map((f) => loadTreeTemplate(f).then((t) => treeTemplates.push(t)).catch(() => undefined)),
     ]).then(() => {
       for (const [id, m] of this.meshes) {
         if (m.userData.fallback) {
-          this.group.remove(m);
+          this.nodes.remove(m);
           this.meshes.delete(id);
         }
       }
@@ -120,7 +136,7 @@ export class ResourceView {
         m = factory(n.kind);
         m.rotation.y = Math.random() * Math.PI * 2;
         this.meshes.set(n.id, m);
-        this.group.add(m);
+        this.nodes.add(m);
       }
       const depleted = n.hp <= 0;
       const targetScale = depleted ? 0.15 : 0.55 + (n.hp / n.maxHp) * 0.55;
@@ -136,9 +152,10 @@ export class ResourceView {
 
     for (const [id, m] of this.meshes) {
       if (!keep.has(id)) {
-        this.group.remove(m);
+        this.nodes.remove(m);
         this.meshes.delete(id);
       }
     }
+    this.instancer.update(this.meshes.values()); // ==== WORLD ==== W19
   }
 }
