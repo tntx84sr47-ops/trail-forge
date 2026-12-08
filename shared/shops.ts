@@ -19,10 +19,11 @@
  */
 import type { GameEvent, GameState, InvStack, PlacedBuild } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
-import { addItem } from './inventory.ts';
+import { addGradedStack, addItem, putUnique } from './inventory.ts';
 import { CONTAINER_REACH, isContainer, storeOf } from './container.ts';
 import { can, logChange } from './rights.ts';
 import { itemPrice } from './economy.ts';
+import { GRADE_VALUE, condShare } from './resale.ts';
 import { STOCK_ITEM, TRADE_KEYS, buyQuote, claimTx, txSeen, villageMarket, type TradeKey, type VillageMarket } from './market.ts';
 
 export interface Shop {
@@ -55,8 +56,8 @@ export type ShopCommand =
   | { type: 'shopOpen'; uid: string; name?: string; txId?: string }
   | { type: 'shopClose'; uid: string; txId?: string }
   | { type: 'shopRename'; uid: string; name: string }
-  | { type: 'shopPrice'; uid: string; item: string; price: number }
-  | { type: 'shopBuy'; uid: string; item: string; qty: number; price: number; txId?: string }
+  | { type: 'shopPrice'; uid: string; item: string; g?: number; itemUid?: string; price: number }
+  | { type: 'shopBuy'; uid: string; item: string; qty: number; price: number; g?: number; itemUid?: string; txId?: string }
   | { type: 'shopTill'; uid: string; txId?: string };
 export type ShopResult = 'ok' | 'dup' | 'bad' | 'far' | 'denied' | 'self' | 'need' | 'stale' | 'full' | 'limit' | 'empty';
 
@@ -72,19 +73,41 @@ const cleanName = (s: unknown): string => (typeof s === 'string' ? s.replace(/[\
 
 export const shopOf = (b: PlacedBuild | undefined): Shop | undefined => (b as ShopBuild | undefined)?.shop;
 
-/** The catalog ("fair") price of one unit, whole coins, at least 1. */
+/** The catalog ("fair") price of one plain unit, whole coins, at least 1. */
 export const fairPrice = (item: string): number => Math.max(1, Math.round(itemPrice(item)));
-/** The lowest / highest price an owner may ask (anti-grief: no 1-coin dumping, no 9999-coin traps). */
-export const priceBand = (item: string): { lo: number; hi: number } => {
-  const f = fairPrice(item);
-  return { lo: Math.max(1, Math.ceil(f * SHOP_PRICE_LO)), hi: Math.max(1, Math.round(f * SHOP_PRICE_HI)) };
+/** Lowest / highest price around a fair price (anti-grief: no 1-coin dumping, no 9999-coin traps). */
+const bandOf = (f: number): { lo: number; hi: number } => ({ lo: Math.max(1, Math.ceil(f * SHOP_PRICE_LO)), hi: Math.max(1, Math.round(f * SHOP_PRICE_HI)) });
+export const priceBand = (item: string): { lo: number; hi: number } => bandOf(fairPrice(item));
+
+/** G-3b row kinds on the shelf: a plain stack, a graded stack (crops, g), or one unique piece (uid: tools, gear — keeps grade and wear). */
+type Row = Pick<InvStack, 'id' | 'g' | 'dur' | 'uid' | 'sg'>;
+const isUniq = (r: Row): boolean => r.uid !== undefined;
+const isGradedStack = (r: Row): boolean => r.uid === undefined && r.g !== undefined && r.dur === undefined;
+/** The price key of a shelf row: item id, `item@grade` for a graded stack, `u:<uid>` for a unique piece. */
+export const rowKey = (r: Row): string => (isUniq(r) ? `u:${r.uid}` : isGradedStack(r) ? `${r.id}@${r.g}` : r.id);
+/** One unit's catalog value: the plain price × the grade value × the condition share (a worn piece is worth less). */
+export const rowFair = (r: Row): number => {
+  const g = Math.max(0, Math.min(4, Math.floor(r.g ?? 0)));
+  const cond = isUniq(r) ? condShare({ id: r.id, g, dur: r.dur, sg: r.sg }) : 1;
+  return Math.max(1, Math.round(itemPrice(r.id) * (r.g === undefined ? 1 : GRADE_VALUE[g]!) * cond));
 };
-/** What one unit costs on this shelf now. */
-export const shopPriceOf = (shop: Shop, item: string): number => {
-  const p = shop.prices[item];
-  const { lo, hi } = priceBand(item);
-  return typeof p === 'number' && Number.isFinite(p) ? Math.min(hi, Math.max(lo, Math.round(p))) : fairPrice(item);
+export const rowBand = (r: Row): { lo: number; hi: number } => bandOf(rowFair(r));
+/** What one unit of this row costs on this shelf now (the owner's price clamped into the band, else the catalog value). */
+export const rowPrice = (shop: Shop, r: Row): number => {
+  const p = shop.prices[rowKey(r)];
+  const { lo, hi } = rowBand(r);
+  return typeof p === 'number' && Number.isFinite(p) ? Math.min(hi, Math.max(lo, Math.round(p))) : rowFair(r);
 };
+/** Plain goods (what villagers buy). */
+export const shopPriceOf = (shop: Shop, item: string): number => rowPrice(shop, { id: item as ItemId });
+
+/** The shelf row a command points at: a unique piece by uid, a graded stack by id + grade, else the plain stack. */
+function pick(b: PlacedBuild, item: string, g: number | undefined, itemUid: string | undefined): InvStack | undefined {
+  const slots = storeOf(b).slots;
+  if (itemUid !== undefined) return slots.find((r) => r.uid === itemUid && r.id === item);
+  if (g !== undefined) return slots.find((r) => r.id === item && isGradedStack(r) && r.g === g);
+  return slots.find((r) => r.id === item && plainRow(r));
+}
 
 function stallAt(state: GameState, uid: string): ShopBuild | null {
   const b = state.builds.find((x) => x.uid === uid) as ShopBuild | undefined;
@@ -137,19 +160,23 @@ export function shopRename(state: GameState, cmd: Extract<ShopCommand, { type: '
   return 'ok';
 }
 
-/** price 0 removes the override (back to the catalog price). */
+/** price 0 removes the override (back to the catalog value). A unique piece must be on the shelf; plain / graded rows may be priced before stocking. */
 export function shopPrice(state: GameState, cmd: Extract<ShopCommand, { type: 'shopPrice' }>): ShopResult {
   const b = stallAt(state, cmd.uid);
   if (!b?.shop) return 'bad';
   if (!ownerOf(b, state.activeId)) return 'denied';
   if (!(cmd.item in ITEMS)) return 'bad';
+  if (cmd.g !== undefined && !isInt(cmd.g, 0, 4)) return 'bad';
+  const row: Row | undefined = cmd.itemUid !== undefined ? pick(b, cmd.item, undefined, cmd.itemUid) : { id: cmd.item as ItemId, ...(cmd.g !== undefined ? { g: cmd.g as 0 | 1 | 2 | 3 | 4 } : {}) };
+  if (!row) return 'bad';
+  const key = rowKey(row);
   if (cmd.price === 0) {
-    delete b.shop.prices[cmd.item];
+    delete b.shop.prices[key];
     return 'ok';
   }
-  const { lo, hi } = priceBand(cmd.item);
+  const { lo, hi } = rowBand(row);
   if (!isInt(cmd.price, lo, hi)) return 'bad';
-  b.shop.prices[cmd.item] = cmd.price;
+  b.shop.prices[key] = cmd.price;
   return 'ok';
 }
 
@@ -159,14 +186,16 @@ export function shopBuy(state: GameState, env: Env, cmd: Extract<ShopCommand, { 
   if (!b?.shop || !state.players[pid]) return 'bad';
   if (ownerOf(b, pid)) return 'self';
   if (!(cmd.item in ITEMS) || !isInt(cmd.qty, 1, 999)) return 'bad';
+  if (cmd.g !== undefined && !isInt(cmd.g, 0, 4)) return 'bad';
+  if (cmd.itemUid !== undefined && cmd.qty !== 1) return 'bad';
   if (!reach(state, b)) {
     toast(env, 'toast.market_far', undefined, pid);
     return 'far';
   }
   if (txSeen(state, cmd.txId)) return 'dup';
-  const row = storeOf(b).slots.find((r) => r.id === cmd.item && plainRow(r));
+  const row = pick(b, cmd.item, cmd.g, cmd.itemUid);
   if (!row || row.qty < cmd.qty) return 'empty';
-  const price = shopPriceOf(b.shop, cmd.item);
+  const price = rowPrice(b.shop, row);
   if (cmd.price !== price) {
     toast(env, 'toast.shop_stale', { coins: price }, pid);
     return 'stale';
@@ -177,14 +206,24 @@ export function shopBuy(state: GameState, env: Env, cmd: Extract<ShopCommand, { 
     return 'need';
   }
   const cap = env.bagCap?.() ?? Infinity;
-  if (!state.inventory.some((r) => r.id === cmd.item && plainRow(r)) && state.inventory.length >= cap) {
+  const merges = isUniq(row) ? false : state.inventory.some((r) => r.id === row.id && (isGradedStack(row) ? isGradedStack(r) && r.g === row.g : plainRow(r)));
+  if (!merges && state.inventory.length >= cap) {
     toast(env, 'toast.bag_full', undefined, pid);
     return 'full';
   }
+  if (isUniq(row) && state.inventory.some((r) => r.uid === row.uid)) return 'bad'; // a duplicate uid must never enter the bag
   claimTx(state, cmd.txId);
-  row.qty -= cmd.qty;
-  if (row.qty <= 0) storeOf(b).slots.splice(storeOf(b).slots.indexOf(row), 1);
-  addItem(state.inventory, cmd.item as ItemId, cmd.qty);
+  const slots = storeOf(b).slots;
+  if (isUniq(row)) {
+    slots.splice(slots.indexOf(row), 1);
+    putUnique(state.inventory, row);
+    delete b.shop.prices[rowKey(row)];
+  } else {
+    row.qty -= cmd.qty;
+    if (row.qty <= 0) slots.splice(slots.indexOf(row), 1);
+    if (isGradedStack(row)) addGradedStack(state.inventory, row.id, row.g as 0 | 1 | 2 | 3 | 4, cmd.qty);
+    else addItem(state.inventory, cmd.item as ItemId, cmd.qty);
+  }
   state.coins -= total;
   b.shop.till += total;
   b.shop.sold += cmd.qty;
@@ -239,6 +278,7 @@ export function tickShops(state: GameState, env: Env): void {
     const vid = villageFor(state, b);
     const m = vid ? villageMarket(state, vid) : null;
     if (!m) continue;
+    for (const k of Object.keys(shop.prices)) if (k.startsWith('u:') && !storeOf(b).slots.some((r) => r.uid === k.slice(2))) delete shop.prices[k]; // a piece left the shelf
     let coins = 0;
     let units = 0;
     for (const key of TRADE_KEYS as readonly TradeKey[]) {
@@ -290,9 +330,10 @@ export function shopView(state: GameState, pid: string, uid: string) {
   const shop = b?.shop;
   if (!b || !shop) return null;
   const mine = ownerOf(b, pid);
-  const rows = storeOf(b).slots.filter(plainRow).map((r) => {
-    const { lo, hi } = priceBand(r.id);
-    return { item: r.id, qty: r.qty, price: shopPriceOf(shop, r.id), fair: fairPrice(r.id), lo, hi, custom: shop.prices[r.id] !== undefined, npc: npcMax(state, b, r.id) };
+  const rows = storeOf(b).slots.map((r) => {
+    const { lo, hi } = rowBand(r);
+    const key = rowKey(r);
+    return { k: key, item: r.id, ...(r.g !== undefined ? { g: r.g } : {}), ...(r.uid !== undefined ? { u: r.uid } : {}), row: { ...r }, qty: r.qty, price: rowPrice(shop, r), fair: rowFair(r), lo, hi, custom: shop.prices[key] !== undefined, npc: plainRow(r) ? npcMax(state, b, r.id) : 0 };
   });
   return { uid, name: shop.name, mine, owner: b.owner ?? '', till: mine ? shop.till : 0, sold: shop.sold, rows, village: villageFor(state, b) };
 }

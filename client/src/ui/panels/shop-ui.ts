@@ -9,7 +9,7 @@ import type { Game, PlacedBuild } from '@shared/types.ts';
 import { CONTAINER_REACH, isContainer } from '@shared/container.ts';
 import { shopOf, shopView } from '@shared/shops.ts';
 import { gi } from '../gicon';
-import { ensureItemsCss } from './items-art.ts';
+import { ensureItemsCss, gradeChip } from './items-art.ts';
 import { L, esc, memberName, nameOf, txId } from './text.ts';
 
 export interface ShopUi {
@@ -77,11 +77,17 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     const keep = sheet.querySelector('.sh-list')?.scrollTop ?? 0;
     const rows = v.rows
       .map((r) => {
+        const uniq = r.u !== undefined;
+        const per = uniq ? 1 : qty;
+        const n = Math.min(per, r.qty);
         const hint = v.mine && r.npc ? `${L('Жители платят до', 'Villagers pay up to')} ${r.npc} 🪙` : r.custom ? `${L('обычная цена', 'usual price')} ${r.fair} 🪙` : '';
+        const keyAttrs = `data-sh-k="${esc(r.k)}"`;
         const act = v.mine
-          ? `<span class="sh-act"><button type="button" class="sh-b" data-sh-dn="${esc(r.item)}" ${r.price <= r.lo ? 'disabled' : ''} aria-label="${L('Дешевле', 'Cheaper')}">−</button><span class="sh-price">${r.price} 🪙</span><button type="button" class="sh-b" data-sh-up="${esc(r.item)}" ${r.price >= r.hi ? 'disabled' : ''} aria-label="${L('Дороже', 'Dearer')}">+</button></span>`
-          : `<span class="sh-act"><button type="button" class="sh-b main" data-sh-buy="${esc(r.item)}" data-sh-price="${r.price}" ${g.state.coins < r.price ? 'disabled' : ''}>${L('Купить', 'Buy')} ${qty > 1 ? '×' + Math.min(qty, r.qty) : ''} · ${r.price * Math.min(qty, r.qty)} 🪙</button></span>`;
-        return `<div class="sh-row" data-sh-row="${esc(r.item)}">${gi(r.item)}<b>${esc(nameOf(r.item))} ×${r.qty}</b><small>${v.mine ? `${r.price} 🪙 · ${esc(hint)}` : `${r.price} 🪙 ${L('за штуку', 'each')}`}</small>${act}</div>`;
+          ? `<span class="sh-act"><button type="button" class="sh-b" data-sh-dn="${esc(r.k)}" ${r.price <= r.lo ? 'disabled' : ''} aria-label="${L('Дешевле', 'Cheaper')}">−</button><span class="sh-price">${r.price} 🪙</span><button type="button" class="sh-b" data-sh-up="${esc(r.k)}" ${r.price >= r.hi ? 'disabled' : ''} aria-label="${L('Дороже', 'Dearer')}">+</button></span>`
+          : `<span class="sh-act"><button type="button" class="sh-b main" data-sh-buy="${esc(r.k)}" data-sh-price="${r.price}" ${g.state.coins < r.price * n ? 'disabled' : ''}>${L('Купить', 'Buy')} ${n > 1 ? '×' + n : ''} · ${r.price * n} 🪙</button></span>`;
+        const chip = r.g !== undefined || uniq ? gradeChip(r.row) : '';
+        const head = uniq ? `${esc(nameOf(r.item))}` : `${esc(nameOf(r.item))} ×${r.qty}`;
+        return `<div class="sh-row${uniq ? ' uniq' : ''}" data-sh-row="${esc(r.item)}" ${keyAttrs}>${gi(r.item)}<b>${head} ${chip}</b><small>${v.mine ? `${r.price} 🪙 · ${esc(hint)}` : `${r.price} 🪙 ${uniq ? '' : L('за штуку', 'each')}`}</small>${act}</div>`;
       })
       .join('');
     const empty = v.mine ? L('Полка пуста. Нажмите «Выложить товар».', 'The shelf is empty. Tap "Restock".') : L('Здесь пока нечего покупать', 'Nothing to buy here yet');
@@ -125,15 +131,15 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     if (!b || !shop) return close();
     const buy = el.closest('[data-sh-buy]') as HTMLElement | null;
     if (buy) {
-      const item = buy.dataset.shBuy!;
-      const have = b.store?.slots.find((r) => r.id === item && r.uid === undefined && r.g === undefined)?.qty ?? 0;
-      g.command({ type: 'shopBuy', uid: b.uid, item, qty: Math.max(1, Math.min(qty, have)), price: Number(buy.dataset.shPrice), txId: txId(g.state.activeId) } as never);
+      const r = shopView(g.state, g.state.activeId, b.uid)?.rows.find((x) => x.k === buy.dataset.shBuy);
+      if (!r) return;
+      g.command({ type: 'shopBuy', uid: b.uid, item: r.item, ...(r.g !== undefined ? { g: r.g } : {}), ...(r.u !== undefined ? { itemUid: r.u } : {}), qty: r.u !== undefined ? 1 : Math.max(1, Math.min(qty, r.qty)), price: Number(buy.dataset.shPrice), txId: txId(g.state.activeId) } as never);
       sig = '';
       return;
     }
-    const step = (item: string, dir: 1 | -1) => {
-      const v = shopView(g.state, g.state.activeId, b.uid)?.rows.find((r) => r.item === item);
-      if (v) g.command({ type: 'shopPrice', uid: b.uid, item, price: Math.max(v.lo, Math.min(v.hi, v.price + dir)) } as never);
+    const step = (k: string, dir: 1 | -1) => {
+      const v = shopView(g.state, g.state.activeId, b.uid)?.rows.find((r) => r.k === k);
+      if (v) g.command({ type: 'shopPrice', uid: b.uid, item: v.item, ...(v.g !== undefined ? { g: v.g } : {}), ...(v.u !== undefined ? { itemUid: v.u } : {}), price: Math.max(v.lo, Math.min(v.hi, v.price + dir)) } as never);
       sig = '';
     };
     const dn = el.closest('[data-sh-dn]') as HTMLElement | null;
