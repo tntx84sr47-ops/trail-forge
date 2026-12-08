@@ -265,3 +265,4 @@
 | 2026-12-08 | WORLD | floating-part hint | none (W18 support graph in tree) | — | 0 | REJECT | no library needed; one function over the existing graph |
 | 2026-12-08 | WORLD | W34 map label placement | d3-labeler (simulated annealing); labelgun; rbush collision | BSD-3 / MIT / MIT | 4–20 kB | READ | one movable label against a handful of fixed ones: 6 candidate spots + box test is enough; worth adopting labelgun if the v2 map ever needs many live labels |
 | 2026-12-08 | WORLD | child walk-to-pin | in-tree W27 walkTo | own | 0 | ADOPT | no new code path; the Go button just targets the pin |
+| 2026-12-08 | WORLD | W36 river current | Rapier/Jolt buoyancy + water volumes; three-ocean / gerstner flow maps | Apache-2.0 / MIT | n/a | READ | engine buoyancy wants water volumes and bodies; our rivers are polylines with a known course, so the flow is the segment direction — 20 lines, deterministic |
