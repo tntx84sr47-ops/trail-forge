@@ -3,7 +3,10 @@ import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
 import {createHorseMesh} from '../actors/fauna.ts';
 import {npcProfile} from '../mobs/npc-profiles.ts';
 import {defaultHeroLook,sanitizeHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
-import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseLeg,sculptedHorseMane,sculptedHorseTail,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
+import {sculptedFaceGroup,sculptedHumanTorso,sculptedHorseBody,sculptedHorseHead,sculptedHorseMane,sculptedHorseTail,disposeAnatomy} from '../render/gfx/anatomy-mesh.ts';
+import {ArticulatedHorseLeg} from '../render/gfx/horse-articulated-leg.ts';
+import {sampleAnimal,freshAnimalSample} from '../actors/animal-motion.ts';
+import type {HorseGait} from '../render/gfx/actor-motion-study.ts';
 import {FaceMorphArt,GarmentMorphArt} from '../render/gfx/actor-morph-art.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
 import {BAY} from '../render/gfx/horse-anatomy-model.ts';
@@ -23,7 +26,7 @@ function humanPair(npc:boolean){
    for(const child of head.children)if(child.name==='hero-hair'||child.name==='hero-beard')child.visible=false;
    head.add(sculptedFaceGroup(o,'near','#56463c',true));
  }
- return {a:before.root,b:after.root,dispose:()=>{disposeRig(before);disposeRig(after);}};
+ return {a:before.root,b:after.root,animate:(_time:number)=>{},dispose:()=>{disposeRig(before);disposeRig(after);}};
 }
 function horsePair(){
  const a=createHorseMesh(),b=createHorseMesh();
@@ -39,8 +42,10 @@ function horsePair(){
  head.add(sculptedHorseHead(BAY));
  const tail=b.userData.motionTail as THREE.Mesh|undefined;
  if(tail?.isMesh){const fresh=sculptedHorseTail(BAY),old=tail.geometry;tail.geometry=fresh.geometry;tail.material=fresh.material;old.dispose();}
- for(let i=0;i<legs.length;i++){const leg=legs[i]!;for(const c of leg.children)c.visible=false;leg.add(sculptedHorseLeg(i>=2,BAY));}
- return {a,b,dispose:()=>{disposeAnatomy(a);disposeAnatomy(b);}};
+ const candidates:ArticulatedHorseLeg[]=[];for(let i=0;i<legs.length;i++){const leg=legs[i]!;for(const c of leg.children)c.visible=false;const part=new ArticulatedHorseLeg(i,BAY);leg.add(part.group);candidates.push(part);}
+ const old=freshAnimalSample(),oldLegs=a.userData.motionLegs as THREE.Group[];
+ function animate(t:number){const k=Math.floor(t/4)%3,g:HorseGait=k===0?'walk':k===1?'trot':'gallop',speed=k===0?1.2:k===1?3:5.8,stride=k===0?.9:k===1?1.3:1.9,phase=(t%4)*speed/stride;sampleAnimal(old,'horse',phase,speed);const angles=[old.leg0,old.leg1,old.leg2,old.leg3];for(let i=0;i<oldLegs.length;i++)oldLegs[i]!.rotation.z=angles[i]??0;for(const leg of candidates)leg.update(phase,g,stride);a.position.y=old.bob;}
+ return {a,b,animate,dispose:()=>{disposeAnatomy(a);disposeAnatomy(b);}};
 }
 export function mountAnatomyLab():()=>void{
  const root=document.createElement('section');root.style.cssText='position:fixed;inset:0;z-index:10000;background:#242b2a;color:white;display:flex;flex-direction:column;font:13px system-ui';
@@ -87,5 +92,5 @@ export function mountAnatomyLab():()=>void{
  function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);ro.disconnect();release();releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();root.remove();}
  close.onclick=finish;rebuild();
  // Explicit synthetic QA envelope, not live dialogue or a claim of lip sync.
- const animate=(now:number)=>{if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;time+=dt;const speaking=(time%6)>2&&(time%6)<4;faceMorph?.update({time,seed:.2,gazeX:0,gazeY:0,speech:speaking?Math.max(0,Math.sin(time*18))*.7:0,expression:speaking?'warm':'neutral'});garmentMorph?.update(dt,2,Math.sin(time*3)*3,Math.sin(time*2)*.4,time*7);draw();frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);return finish;
+ const animate=(now:number)=>{if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;time+=dt;const speaking=(time%6)>2&&(time%6)<4;faceMorph?.update({time,seed:.2,gazeX:0,gazeY:0,speech:speaking?Math.max(0,Math.sin(time*18))*.7:0,expression:speaking?'warm':'neutral'});garmentMorph?.update(dt,2,Math.sin(time*3)*3,Math.sin(time*2)*.4,time*7);pair?.animate(time);draw();frame=requestAnimationFrame(animate);};frame=requestAnimationFrame(animate);return finish;
 }
