@@ -193,3 +193,4 @@ date	id	status	by	target	note
 2026-12-08	S-2388d1c	claimed	claude5-liveops	LEAD	K2 desync probe: hub sends probe every 4th frame on test hubs; client compares replica hash
 2026-12-08	S-883adec	done		WORLD	W32: shared/world/spawn-view.ts, v2 guests turn to a clear camera line on join
 2026-12-08	S-7a91b78	claimed	claude3	WORLD	W33 claude3 elegant-bell: falling-tree warning strip for child/toddler profiles
+2026-12-08	S-c95c690	done	COMBAT		big calmed mobs (boar, gator, thug, drover) get the boss finish: banner, stars burst, sink-away before removal; unit + e2e s-c95c-mob-finish
