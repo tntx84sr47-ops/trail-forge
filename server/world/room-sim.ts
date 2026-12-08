@@ -258,7 +258,7 @@ export class RoomSim {
 
   command(id: string, cmd: GameCommand): CmdResult {
     if (DENIED.has(cmd.type)) return { ok: false, reason: 'denied' };
-    if (cmd.type === 'earthwork' && (this.noEarth.has(id) || !this.game.state.players[id])) {
+    if ((cmd.type === 'earthwork' || (cmd.type as string) === 'earthRestore') && (this.noEarth.has(id) || !this.game.state.players[id])) { // S-fa99062: restoring the ground is reshaping it too
       // S-98642e5: only the world's own grown-ups may reshape the ground (EARTHWORKS-RULES: adults only, family only)
       (this.pendingOut.byPlayer[id] ||= []).push({ type: 'toast', key: 'toast.earth_family_only' });
       return { ok: false, reason: 'denied' };
