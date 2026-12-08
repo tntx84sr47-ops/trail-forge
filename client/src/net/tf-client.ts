@@ -1,6 +1,7 @@
 /** Trail Frontier multiplayer client (protocol v2 with v1 fallback, docs/MULTIPLAYER.md). No DOM/THREE: testable with a fake socket. */
 import { applyWireInPlace, type Any, type WireFrame } from './replica';
 import { deviceTier } from '../combat/device-tier'; // ==== COMBAT ==== C-A2
+import { applyHosted } from '../hosted-worlds'; // ==== LIVEOPS ==== S-017ac69
 
 export interface NetPose {
   x: number;
@@ -182,6 +183,8 @@ export interface TfClientOpts {
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (h: unknown) => void;
+  /** ==== LIVEOPS ==== S-017ac69: false = a one-job connection (delete a world): the server must not put us into our last room. */
+  resume?: boolean;
 }
 
 export interface CreateOpts {
@@ -237,6 +240,7 @@ export class TfClient {
       storage: opts.storage ?? ls ?? { getItem: () => null, setItem: () => {}, removeItem: () => {} },
       setTimer: opts.setTimer ?? ((fn, ms) => setTimeout(fn, ms)),
       clearTimer: opts.clearTimer ?? ((h) => clearTimeout(h as ReturnType<typeof setTimeout>)),
+      resume: opts.resume ?? true, // ==== LIVEOPS ==== S-017ac69
     };
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -487,7 +491,7 @@ export class TfClient {
         guest: id.guest === true ? true : undefined,
         tier: deviceTier(), // ==== COMBAT ==== C-A2 device tier (touch-only phone = lite: never PvP)
         token: this.o.storage.getItem('tf_token') || undefined,
-        ...(this.pending ? { resume: false } : {}), // ==== LIVEOPS ==== S-225f37e: creating/joining — the server must not drop us back into the last room first
+        ...(this.pending || this.o.resume === false ? { resume: false } : {}), // ==== LIVEOPS ==== S-225f37e: creating/joining/deleting — the server must not drop us back into the last room first
       });
     };
     s.onmessage = (ev) => this.onMessage(String(ev.data));
@@ -603,13 +607,15 @@ export class TfClient {
       case 'welcome':
         this.playerId = String(m.playerId);
         this.o.storage.setItem('tf_token', String(m.token));
+        applyHosted(this.o.storage, m.hosted); // ==== LIVEOPS ==== S-017ac69: a wiped / second phone gets its hosted worlds back in «My worlds»
         this.everWelcomed = true;
         this.attempt = 0;
+        const busy = !!this.pending || this.o.resume === false; // ==== LIVEOPS ==== S-017ac69: a create (its pending clears at once) or a one-job connection must not also re-join the last room — the join_slow answer made the start screen create a 2nd, orphan world
         this.setStatus('online');
         this.flushPending();
         // G180: offline resume with stale tf_room — server cleared p.room (deleted/kicked);
         // welcome alone never emits no_room, so re-join (or get terminal error + clear).
-        if (!this.pending && !this.room) {
+        if (!busy && !this.pending && !this.room) { // ==== LIVEOPS ==== S-017ac69 (!busy)
           const stored = normalizeCode(this.o.storage.getItem('tf_room') ?? '');
           if (ROOM_CODE_RE.test(stored)) {
             this.pending = { t: 'joinRoom', code: stored };

@@ -29,3 +29,26 @@ export function worldCapError(rooms: Record<string, CapRoom>, pid: string, temp:
   if (temp) return null;
   return hostedWorlds(rooms, pid) >= max ? 'world_cap' : null;
 }
+
+/** S-017ac69: one line of the hello answer — a world this player hosts, so a phone that lost its list can show it again. */
+export interface HostedWorld {
+  code: string;
+  name: string;
+  map: 'moontrail' | 'florida';
+  worldV: 1 | 2;
+  seed: number;
+}
+export const HOSTED_LIST_MAX = 10;
+
+/** The persistent worlds this player hosts, newest first (temp rooms never). Codes go only to their own host's token. */
+export function hostedList(
+  rooms: Record<string, CapRoom & { code: string; name: string; created: number; map?: 'moontrail' | 'florida'; worldV?: 1 | 2 }>,
+  pid: string,
+  seedOf: (code: string) => number,
+): HostedWorld[] {
+  return Object.values(rooms)
+    .filter((r) => r.host === pid && !r.temp)
+    .sort((a, b) => b.created - a.created)
+    .slice(0, HOSTED_LIST_MAX)
+    .map((r) => ({ code: r.code, name: r.name, map: r.map ?? 'moontrail', worldV: r.worldV === 2 ? 2 : 1, seed: seedOf(r.code) }));
+}
