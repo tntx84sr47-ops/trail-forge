@@ -65,6 +65,8 @@ interface State {
   density: number;
   /** count this culler last wrote; a different count means someone else set it (setGrassDensity) */
   written: number;
+  /** LEAD: instances of the cells near the camera, packed first; the shadow pass draws only these */
+  nearW: number;
 }
 
 const states = new WeakMap<THREE.InstancedMesh, State>();
@@ -77,6 +79,27 @@ const tmp = new THREE.Vector3();
  * for the no-popping check, tests/e2e/world2-w1-border.spec.ts) and `changes` counts visible-set repacks.
  */
 export const cullStats = { meshes: 0, visibleCells: 0, cells: 0, instances: 0, drawn: 0, rebuilds: 0, off: false, changes: 0 };
+
+// ==== LEAD begin ==== owner bench 2026-12-07 (High 752k tris): the shadow pass redrew every visible tree to the horizon,
+// but the shadow map is a 56 m box around the camera (render/sky.ts). Cells are packed nearest-first and the shadow pass
+// draws only the near block (onBeforeShadow); the camera pass still draws every visible cell. Quality settings unchanged.
+/** Cells whose nearest edge is within this many metres of the camera are drawn into the shadow map (box half-diagonal ~40 + margin). */
+export const SHADOW_NEAR_M = 64;
+function installShadowLimit(mesh: THREE.InstancedMesh, st: State): void {
+  if (mesh.userData.shNear) return;
+  mesh.userData.shNear = true;
+  let saved = -1;
+  mesh.onBeforeShadow = () => {
+    if (cullStats.off || st.nearW >= mesh.count) return;
+    saved = mesh.count;
+    mesh.count = st.nearW;
+  };
+  mesh.onAfterShadow = () => {
+    if (saved >= 0) mesh.count = saved;
+    saved = -1;
+  };
+}
+// ==== LEAD end ====
 
 function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State {
   // grass keeps its full set in the buffer and only lowers count for density (userData.total = full size)
@@ -119,7 +142,7 @@ function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State
     const sphere = new THREE.Sphere(new THREE.Vector3(cx, (minY + maxY) / 2, cz), Math.hypot(r, (maxY - minY) / 2) + o.pad);
     cells.push({ start, n: idx.length, sphere });
   }
-  return { version: -1, colorVersion: -1, src, srcColor, cells, key: STALE, total: n, density, written: -1 };
+  return { version: -1, colorVersion: -1, src, srcColor, cells, key: STALE, total: n, density, written: -1, nearW: n };
 }
 
 function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): void {
@@ -135,18 +158,21 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
     st.density = density;
     st.key = STALE;
   }
-  const vis: number[] = [];
+  installShadowLimit(mesh, st); // LEAD
+  const visNear: number[] = []; // LEAD: cells inside the shadow box come first
+  const visFar: number[] = [];
   for (let c = 0; c < st.cells.length; c++) {
     const s = st.cells[c]!.sphere;
     if (cullStats.off) {
-      vis.push(c);
+      visFar.push(c);
       continue;
     }
     const edge = tmp.copy(s.center).sub(cam).setY(0).length() - s.radius;
     if (edge > o.maxDist) continue;
     // stored as c * 4 + stride (1 = every instance, 2 / 3 = thinned), so the key changes when a cell crosses a band
-    if (frustum.intersectsSphere(s)) vis.push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
+    if (frustum.intersectsSphere(s)) (edge <= SHADOW_NEAR_M ? visNear : visFar).push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
   }
+  const vis = visNear.concat(visFar); // LEAD
   cullStats.cells += st.cells.length;
   cullStats.visibleCells += vis.length;
   cullStats.instances += st.total;
@@ -155,7 +181,10 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
     const arr = mesh.instanceMatrix.array as Float32Array;
     const colors = mesh.instanceColor ? (mesh.instanceColor.array as Float32Array) : null;
     let w = 0;
+    let nearW = 0; // LEAD
+    let vi = 0; // LEAD
     for (const v of vis) {
+      if (vi++ === visNear.length) nearW = w; // LEAD: the near block ends here
       const cell = st.cells[v >> 2]!;
       const stride = v & 3;
       const take = density >= 1 ? cell.n : Math.ceil(cell.n * density);
@@ -173,6 +202,8 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
       if (colors && st.srcColor) colors.set(st.srcColor.subarray(cell.start * 3, (cell.start + take) * 3), w * 3);
       w += take;
     }
+    if (visNear.length >= vis.length) nearW = w; // LEAD: no far cells
+    st.nearW = nearW; // LEAD
     mesh.count = w;
     mesh.instanceMatrix.clearUpdateRanges();
     mesh.instanceMatrix.addUpdateRange(0, Math.max(1, w) * 16);

@@ -16,7 +16,7 @@ function census() {
   sc.updateMatrixWorld();
   sc.traverseVisible((o) => {
     const m = o as THREE.Mesh;
-    if (!m.isMesh || !m.geometry) return;
+    if (!m.isMesh || !m.geometry || !(m.layers.mask & 1)) return; // rig-batch parts live on layer 30: nobody draws them
     const g = m.geometry as THREE.BufferGeometry;
     const per = g.index ? g.index.count / 3 : (g.attributes.position?.count ?? 0) / 3;
     const inst = (m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1;
