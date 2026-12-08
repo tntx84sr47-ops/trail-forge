@@ -1,0 +1,52 @@
+import { describe, it, expect } from 'vitest';
+import { createGame } from '../shared/index.ts';
+import { mapHalf, mapTapToWorld, mapWalkAllowed, MAP_WALK_MIN } from '../shared/world/map-walk.ts';
+
+/** WORLD W22 (S-415d853): child mode — tap the world map, the child walks there along the planned route. */
+describe('W22 map tap → walk (child mode, world v2)', () => {
+  const b = { minX: -500, maxX: 500, minZ: -400, maxZ: 450 };
+
+  it('a tap converts back to the world point the map drew there (inverse of map-v2 geometry)', () => {
+    const side = 412;
+    const half = mapHalf(b);
+    const k = side / (2 * half);
+    for (const [x, z] of [[0, 0], [120, -80], [-300, 200], [499, 449]] as const) {
+      const t = mapTapToWorld(b, side, (x + half) * k, (z + half) * k)!;
+      expect(t.x).toBeCloseTo(x, 6);
+      expect(t.z).toBeCloseTo(z, 6);
+    }
+    expect(mapTapToWorld(b, side, -1, 10)).toBeNull();
+    expect(mapTapToWorld(b, side, 10, side + 1)).toBeNull();
+    // the frame corner past the play bounds clamps to them (never walks off the world)
+    const c = mapTapToWorld(b, side, 0, 0)!;
+    expect(c.z).toBe(b.minZ);
+  });
+
+  it('only a child in world v2 walks, and only to a real distance', () => {
+    const p = { x: 0, z: 0 };
+    expect(mapWalkAllowed({ childMode: true, worldV: 2 }, p, { x: 40, z: 0 })).toBe(true);
+    expect(mapWalkAllowed({ childMode: false, worldV: 2 }, p, { x: 40, z: 0 })).toBe(false);
+    expect(mapWalkAllowed({ childMode: true, worldV: 1 }, p, { x: 40, z: 0 })).toBe(false);
+    expect(mapWalkAllowed({ childMode: true, worldV: 2 }, p, { x: MAP_WALK_MIN - 0.5, z: 0 })).toBe(false);
+  });
+
+  it('a map tap on a far village walks the child all the way there (no 25 s timeout cut)', () => {
+    const g = createGame({ seed: 42, worldV: 2 });
+    for (let i = 0; i < 5; i++) g.tick(0.1);
+    expect(g.state.worldV).toBe(2);
+    g.command({ type: 'setChildMode', on: true });
+    const v = g.state.villages.find((x) => x.id === 'meadow')!;
+    const p = g.state.player.position;
+    const d0 = Math.hypot(v.center.x - p.x, v.center.z - p.z);
+    expect(d0).toBeGreaterThan(200);
+    g.command({ type: 'walkTo', x: v.center.x, z: v.center.z });
+    let ticks = 0;
+    while (g.state.walkTarget && ticks < 6000) {
+      g.tick(0.1);
+      ticks++;
+    }
+    const d1 = Math.hypot(v.center.x - g.state.player.position.x, v.center.z - g.state.player.position.z);
+    expect(d1).toBeLessThan(8);
+    expect(ticks * 0.1).toBeGreaterThan(25); // longer than the K5 loop's 25 s limit: progress kept it alive
+  }, 120_000);
+});
