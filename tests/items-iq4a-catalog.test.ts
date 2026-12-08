@@ -127,7 +127,10 @@ describe('IQ4a catalog-driven exchange goods', () => {
       }
       const minted = b.carMint?.goods[item] ?? 0;
       const bought = item === 'rope' ? 10 : 0;
-      expect(held, item).toBeLessThanOrEqual(minted + bought + 1e-9);
+      // WORLD W21: once the villages really produce (the sim no longer freezes them), a village may sell surplus into a
+      // caravan bid at the same price (stale-quote cross): a paid, recorded fill, not goods from nowhere.
+      const fromVillages = b.fills.filter((f) => f.item === item && f.buyer.startsWith(CAR_PREFIX) && f.seller.startsWith('npc:')).reduce((a, f) => a + f.qty, 0);
+      expect(held, item).toBeLessThanOrEqual(minted + bought + fromVillages + 1e-9);
     }
   });
 });

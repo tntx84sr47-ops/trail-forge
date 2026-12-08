@@ -771,8 +771,11 @@ function tickNpcNear(
       return;
     }
     n.yaw = yaw;
-    n.x += Math.sin(n.yaw) * spd * dt;
-    n.z += Math.cos(n.yaw) * spd * dt;
+    // ==== WORLD ==== W21: never step past the spot. Fast-forward / catch-up tick 1 s at a time (1.35 m per step); a
+    // builder who must get within 0.3 m of the wall overshot it back and forth for ever and the village froze.
+    const stride = Math.min(spd * dt, dist);
+    n.x += Math.sin(n.yaw) * stride;
+    n.z += Math.cos(n.yaw) * stride;
     n.anim = 'walk';
     n.y = ctx.heightAt(n.x, n.z);
     return;

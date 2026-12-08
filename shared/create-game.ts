@@ -359,7 +359,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
 
   function spawnLivingWorld(): { npcs: NpcState[]; villages: ReturnType<typeof seedVillages>['villages'] } {
     villageRng = createRng(seed ^ 0x51a11a6e);
-    const seeded = seedVillages(camp, lake, heightAt, villageRng, worldV);
+    const seeded = seedVillages(camp, lake, heightAt, villageRng, worldV, { level: waterLevel, radius: terrainCtx.lakeRadius }); // ==== WORLD ==== W21 dry Lakeside in new v1 worlds
     markVillageLandmarks(seeded.villages);
     villageSeqs = makeVillageSeqs(
       seeded.npcs.length,
