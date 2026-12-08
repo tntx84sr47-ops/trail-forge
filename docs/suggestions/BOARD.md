@@ -41,7 +41,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5951608 | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-5488549 | P0 | 8 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-3c89c35 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | show Adam / Jacqueline on the child map too |
-| S-6b0a502 | P0 | 7 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS |
 | S-f72b4e2 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same for the blowpipe reload ready |
 | S-210427c | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | the line could name the tool in hand only (sling or bow) |
 | S-a94c516 | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a small star per dizzy hit over the boss |
@@ -69,6 +68,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-2af7c87 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a cheer counter «бревна обогнаны: 3» in the kid's profile |
 | S-32697db | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: hide the number, keep "again!" |
 | S-337d093 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | rematch reward hint in the card ("+1 trophy") |
+| S-3ef6fdf | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
