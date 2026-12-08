@@ -3498,3 +3498,6 @@ S-ed05fea	S-ed05fea	2026-12-08	COMBAT	coord/HANDOFF.md:2651	a tiny legend chip �
 S-9af3a4d	S-9af3a4d	2026-12-08	WORLD	coord/HANDOFF.md:2653	the camp tent icon (goal marker) also covers «Camp» — feed it to placeLabel too
 S-895ddee	S-895ddee	2026-12-08	WORLD	coord/HANDOFF.md:2653	the kid ferry pill (W48) into the same boxes
 S-6d5c20c	S-6d5c20c	2026-12-08	WORLD	coord/HANDOFF.md:2653	the region names (Lake country) as soft boxes so POI names avoid them
+S-d3e89f0	S-d3e89f0	2026-12-08	WORLD	coord/HANDOFF.md:2655	adults: «To my horse» could set a map pin (W-pin) instead of a walk
+S-401bcbb	S-401bcbb	2026-12-08	WORLD	coord/HANDOFF.md:2655	show the horse's name on the map under 🐴
+S-927ab5a	S-927ab5a	2026-12-08	WORLD	coord/HANDOFF.md:2655	grey 🐴 when the horse is tired/hungry

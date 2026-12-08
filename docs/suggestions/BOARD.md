@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3499** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2690** distinct after merging repeats (`map.tsv`)
+- **3502** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2693** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2486 · claimed 7 · done 160 · rejected 10 · dup 2
+- next (P0) 1 · open 2489 · claimed 6 · done 161 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
-| WORLD | 2026-12-08 15:56 | WORLD W52: v2 map «You» keeps off Camp / village / dungeon names (S-1f24c6b) (#745) |
+| WORLD | 2026-12-08 15:56 | WORLD: claim S-21f5c5c (W53 adult map horse button) (#746) |
 | COMBAT | 2026-12-08 15:52 | COMBAT: claim batch 10 (#744) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 15:36 | LIVEOPS: claim S-679472b (ask a family member to bring an item) (#741) |
@@ -42,7 +42,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-02d72e3 | P0 | 7 | COMBAT | claimed (COMBAT) | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
 | S-1536c54 | P0 | 7 | COMBAT | claimed (COMBAT) | 4 | 2026-12-08 | the same bright rule for the crossbow reload in Hardcore |
 | S-c194c36 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same per-hit stars for big mobs when dizzy |
-| S-21f5c5c | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the same button for the adult map (smaller) |
 | S-ed05fea | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a tiny legend chip «white edge = moves soon» in the first fight |
 
 ## P1 by lane
@@ -180,7 +179,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 40 | 156 | 1015 |
-| WORLD | 1 | 15 | 253 |
+| WORLD | 1 | 15 | 256 |
 | COMBAT | 2 | 13 | 208 |
 | ITEMS | 14 | 32 | 277 |
 | ART | 1 | 9 | 114 |

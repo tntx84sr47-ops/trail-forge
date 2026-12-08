@@ -557,7 +557,7 @@ S-1e31130	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	WORLD,COMBAT	COMBAT: Ha
 S-1e7e367	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a gentle splash particle where the log passes the flag		player x2 recent		coord/HANDOFF.md:2580 coord/HANDOFF.md:2581
 S-1f24c6b	-	5	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	the v2 map could use placeLabel for 'You' near POI names		player x2 recent	W52 claude3 elegant-bell: v2 map «You» placed off the Camp / village / dungeon names (placeLabel, as v1)	coord/HANDOFF.md:2554 coord/HANDOFF.md:2555
 S-210427c	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the line could name the tool in hand only (sling or bow)		player x2 recent	the aim-rank line names only the sling or the bow in hand	coord/HANDOFF.md:2600 coord/HANDOFF.md:2605
-S-21f5c5c	P0	5	work	WORLD	claimed	claude3	2	2026-12-08	2026-12-08	WORLD	the same button for the adult map (smaller)		player x2 recent	W53 claude3 elegant-bell: the horse button (Call my horse / To my horse) on the adult map too, smaller	coord/HANDOFF.md:2565 coord/HANDOFF.md:2566
+S-21f5c5c	-	5	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	the same button for the adult map (smaller)		player x2 recent	W53 claude3 elegant-bell: adult map shows the horse + a smaller «Call my horse» (walk stays child-only); the button rides above the world switch	coord/HANDOFF.md:2565 coord/HANDOFF.md:2566
 S-24fde0d	P3	5	work	AUDIO	open		2	2026-12-08	2026-12-08	WORLD	a soft bell at the pier 5 s before the ferry leaves (realistic sound, new = needs the sound rule)		player x2 recent		coord/HANDOFF.md:2571 coord/HANDOFF.md:2572
 S-257962c	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	LEAD	a goal reached could offer «Buy now» straight to the horse market / boat recipe		player x2 recent		coord/HANDOFF.md:2593 coord/HANDOFF.md:2595
 S-278cf59	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	speak «Walk there» with an existing voice line for toddlers		player x2 recent		coord/HANDOFF.md:2559 coord/HANDOFF.md:2560
@@ -831,6 +831,7 @@ S-3a6a68d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	Pause window still h
 S-3b138b6	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	author the 21 cutscenes in chapter order with the g6 engine; until one exists the scene falls back to subtitles		player recent		coord/HANDOFF.md:2639
 S-3cb58b3	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	adult v1 map from the same base (a 'Map' entry in the menu)		player recent		coord/HANDOFF.md:2491
 S-3eda003	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add the non-violent professions that the callings imply (baker, herbalist, courier, trader) as new I8 professions, each with its own chain		player recent		coord/HANDOFF.md:2441
+S-401bcbb	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	show the horse's name on the map under 🐴		player recent		coord/HANDOFF.md:2655
 S-435ce5f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the same badges on the minimap edge when a companion is out of view		player recent		coord/HANDOFF.md:2614
 S-452de2f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same squire role could later fit dungeon rooms		player recent		coord/HANDOFF.md:2461
 S-458e71c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show a "sold while you were away" line on login (the toast fires only while online)		player recent		coord/HANDOFF.md:2450
@@ -876,6 +877,7 @@ S-8a583d2	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	show the worn items
 S-8acdb54	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	QA report env: add tf.keep.v1 state so a 'my worlds vanished' report shows whether storage was persisted		player recent		coord/HANDOFF.md:2489
 S-8aceefa	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	skip the daily copy when it equals the newest hourly backup byte-for-byte		player recent		coord/HANDOFF.md:2477
 S-8ee6325	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	Workers Analytics Engine writeDataPoint per minute for a pump-gap graph		player recent		coord/HANDOFF.md:2474
+S-927ab5a	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	grey 🐴 when the horse is tired/hungry		player recent		coord/HANDOFF.md:2655
 S-93b63e3	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "Show tips again" button in Settings that clears tf.tip.*		player recent		coord/HANDOFF.md:2436
 S-942b332	P3	4	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	a nightly run of the desync spec so a wire bug shows within a day		process bug/save x2 recent		coord/HANDOFF.md:2543 coord/HANDOFF.md:2544
 S-945ea4e	-	4	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	village needs board with a seasonal premium so prices differ by village (G-4, builds on E07 funded demand)		player recent	G-4 village needs board (shared/village-needs.ts, board tab Needs)	coord/HANDOFF.md:2437
@@ -896,6 +898,7 @@ S-c9aa539	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	client: show '
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
 S-d07f155	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	S-lakepeak v2/high/lake WORLD is 21/22 — look at water + lilies + blob shadows next		player recent		coord/HANDOFF.md:2636
 S-d156857	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	K12+K17 could run nightly with a ±10 % diff alert		player recent		coord/HANDOFF.md:2446
+S-d3e89f0	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	adults: «To my horse» could set a map pin (W-pin) instead of a walk		player recent		coord/HANDOFF.md:2655
 S-d64ed63	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	move the world plates (Hearth, Lakeside) to the top of the screen on landscape phones so the left rail stays clean		player recent		coord/HANDOFF.md:2502
 S-d992676	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	villages earn steadily from their own trade so treasuries refill		player recent		coord/HANDOFF.md:2619
 S-da55a3d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	camera lean amount as a Settings slider (0–25 %) for players who dislike camera movement		player recent		coord/HANDOFF.md:2464

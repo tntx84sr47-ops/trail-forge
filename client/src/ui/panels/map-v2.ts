@@ -891,7 +891,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** S-f1ed640: the child's horse on the map, and one button that always does something: call it (near) or walk to it (far). */
   let horseAct: { call: true } | { x: number; z: number } | null = null;
   function syncHorse(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
-    const h = st.childMode && !st.player.mounted ? st.horses.find((x) => x.tamed) : undefined;
+    // W53 (S-21f5c5c): adults see their horse too, with a smaller «Call my horse» (walking there by map is child-only)
+    const h = !st.player.mounted ? st.horses.find((x) => x.tamed) : undefined;
     horseAct = null;
     if (h) {
       const p = st.player.position;
@@ -905,6 +906,14 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       }
     }
     horseBtn.style.display = horseAct ? '' : 'none';
+    // W53: the world switch («Family world v1» / «Big world») also sits bottom-left — the horse button rides above it
+    const sw = [toV1, toV2].find((b) => b.style.display !== 'none' && b.isConnected);
+    horseBtn.style.bottom = sw ? `${Math.round(18 + (sw.offsetHeight || 40))}px` : '10px';
+    const small = !st.childMode;
+    if (horseBtn.dataset.small !== (small ? '1' : '')) {
+      horseBtn.dataset.small = small ? '1' : '';
+      Object.assign(horseBtn.style, small ? { minHeight: '36px', padding: '5px 11px', font: '700 13px system-ui' } : { minHeight: '48px', padding: '8px 16px', font: '800 16px system-ui' });
+    }
     horseBtn.dataset.act = horseAct ? ('call' in horseAct ? 'call' : 'walk') : '';
     horseBtn.textContent = horseAct && 'call' in horseAct ? L('🐴 Позвать лошадь', '🐴 Call my horse') : L('🐴 К лошади', '🐴 To my horse');
   }
