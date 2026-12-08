@@ -86,6 +86,8 @@ export interface BossState {
   nets?: number;
   /** Rematch tier (0 = first meeting). */
   tier?: number;
+  /** K16: party size the bar is scaled for (members inside at the spawn, raised by late arrivals in the grace window). */
+  pt?: number;
   /** CQ4-7 rematch twist (rematch-twist.ts); none on the first meeting. */
   tw?: 'swift' | 'restless' | 'stubborn';
   /** CQ3-4 hammer poise: blows in a row, the time of the last one, and when poise may build again (sim seconds). */
@@ -162,6 +164,19 @@ export const REMATCH_MAX_TIER = 3;
 /** K5: party scaling — each extra member in the arena when the boss arrives adds 50 % to its bar (docs/B1-BALANCE.md). */
 export const BOSS_PARTY_STEP = 0.5;
 export const partyBarMul = (members: number): number => 1 + BOSS_PARTY_STEP * (Math.max(1, Math.floor(members)) - 1);
+/** K16: members who walk into the arena within this many seconds of the boss's arrival still count for its bar. */
+export const PARTY_GRACE_SEC = 5;
+/**
+ * K16: re-scale a bar for a bigger party (late arrivals in the grace window). Only ever up: the damage already done stays
+ * done (the bar grows by the same points as its max), a smaller party changes nothing. Pure: returns the new bar.
+ */
+export function partyRescale(bar: number, barMax: number, partyThen: number, partyNow: number): { bar: number; barMax: number; party: number } {
+  const then = Math.max(1, Math.floor(partyThen));
+  const now = Math.max(1, Math.floor(partyNow));
+  if (now <= then) return { bar, barMax, party: then };
+  const max = Math.round((barMax / partyBarMul(then)) * partyBarMul(now));
+  return { bar: bar + (max - barMax), barMax: max, party: now };
+}
 
 /** Brings a boss into the world (an arena trigger, a quest site or a test). One of each id at a time. */
 export function spawnBoss(state: GameState, id: string, x: number, z: number, env: CombatEnv, tier = 0, party = 1): BossState | null {
@@ -189,6 +204,7 @@ export function spawnBoss(state: GameState, id: string, x: number, z: number, en
     hits: 0,
   };
   if (t) b.tier = t;
+  if (def.attacks.length) b.pt = Math.max(1, Math.floor(party)); // K16
   list.push(b);
   MECHANICS[id]?.init?.(ctxOf(state, b, env, []));
   env.events.push(ev(b, 'spawn', t ? { how: 'rematch' } : {}));

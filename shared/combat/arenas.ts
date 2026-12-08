@@ -5,7 +5,8 @@
  */
 import type { GameState } from '../types.ts';
 import { ensureCombat, playersOf, type CombatEnv } from './mobs.ts';
-import { BOSS_DEFS, bossesOf, spawnBoss } from './bosses.ts';
+import { BOSS_DEFS, PARTY_GRACE_SEC, bossesOf, partyRescale, spawnBoss } from './bosses.ts';
+import { gentle } from './rules.ts';
 
 import { V1_PROVIDER, spawnProvider, type ArenaDef } from './spawn-provider.ts';
 import { BOSS_GEAR_POOLS, bossReward, grantBossReward } from '../loot.ts';
@@ -82,6 +83,16 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
         // the reward of this finish, into their sleeping slice
         const set = (parts(state)[a.id] ??= []);
         for (const p of players) if (inArena(p.pos, a) && !set.includes(p.id)) set.push(p.id);
+        // K16: members who arrive in the first seconds still count for the bar (Hardcore fights only; only ever up)
+        if (present.pt !== undefined && r.t0 !== undefined && c.clock - r.t0 <= PARTY_GRACE_SEC && !gentle(state)) {
+          const n = players.filter((p) => inArena(p.pos, a)).length;
+          if (n > present.pt) {
+            const nb = partyRescale(present.bar, present.barMax, present.pt, n);
+            present.bar = nb.bar;
+            present.barMax = nb.barMax;
+            present.pt = nb.party;
+          }
+        }
       }
       continue;
     }
