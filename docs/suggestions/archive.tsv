@@ -2903,3 +2903,6 @@ S-f61b453	S-f61b453	2026-12-08	LIVEOPS	coord/HANDOFF.md:2536	S-7480564 family go
 S-79ec6c1	S-79ec6c1	2026-12-08	COMBAT	coord/HANDOFF.md:2538	show the tier as small pips on the boss bar too
 S-32697db	S-32697db	2026-12-08	COMBAT	coord/HANDOFF.md:2538	toddler profile: hide the number, keep "again!"
 S-337d093	S-337d093	2026-12-08	COMBAT	coord/HANDOFF.md:2538	rematch reward hint in the card ("+1 trophy")
+S-291487e	S-291487e	2026-12-08	WORLD	coord/HANDOFF.md:2540	the g46 real-hub e2e should refresh its v2-guest shot (needs the hub server)
+S-df9d0b7	S-df9d0b7	2026-12-08	WORLD	coord/HANDOFF.md:2540	the client CameraRig could fade trunks on the camera line like fadeIfOccluding does for companions
+S-fa78fe8	S-fa78fe8	2026-12-08	WORLD	coord/HANDOFF.md:2540	the camp ring tree r1 stands 1.7 m from the host spot — a new-world-only nudge (v2) would give the first chop more room
