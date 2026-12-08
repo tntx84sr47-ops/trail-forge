@@ -13,7 +13,7 @@ export const MUSIC_OFF_R = 50;
 export const ROAR_SEC = 0.9;
 
 /** For tests / e2e (`__tfB1.encounter`). */
-export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0 };
+export const encounterStats = { cards: 0, lastCard: '', roars: 0, music: '', musicChanges: 0, dizzyCalls: 0, lastDizzy: '' };
 
 export interface EncounterBoss {
   uid: string;
@@ -128,5 +128,49 @@ export class Encounters {
   /** Forget bosses that left (their uid can come back as a new spawn). */
   keep(alive: ReadonlySet<string>): void {
     for (const uid of this.roar.keys()) if (!alive.has(uid)) this.roar.delete(uid);
+  }
+}
+
+/** S-42f44e9: seconds between two «dizzy — now!» calls for one boss. */
+export const DIZZY_GAP = 6;
+
+/**
+ * S-42f44e9 — Family / Classic: when a boss turns dizzy the top line says «Тинник: голова кружится — давай, сейчас!» /
+ * "Tinnik: dizzy — now!" (the short name, before the comma; the "name: …" form needs no RU gender agreement).
+ */
+export function dizzyLine(id: string, ru: boolean): string {
+  const t = BOSS_TITLES[id];
+  const name = (t ? (ru ? t[0] : t[1]) : id).split(',')[0]!;
+  return ru ? `${name}: голова кружится — давай, сейчас!` : `${name}: dizzy — now!`;
+}
+
+/** S-42f44e9: says it on the step into dizzy, at most once per DIZZY_GAP s per boss. */
+export class DizzyCalls {
+  private now = 0;
+  private readonly last = new Map<string, number>();
+  private readonly was = new Set<string>();
+
+  /** Once per frame. */
+  tick(dt: number): void {
+    this.now += dt;
+  }
+
+  /** Per boss per frame: true when the call should be said now. `blocked` (the top line is busy) defers it while it lasts. */
+  call(uid: string, dizzy: boolean, blocked = false): boolean {
+    if (!dizzy) {
+      this.was.delete(uid);
+      return false;
+    }
+    if (this.was.has(uid) || blocked) return false;
+    this.was.add(uid);
+    const l = this.last.get(uid);
+    if (l !== undefined && this.now - l < DIZZY_GAP) return false;
+    this.last.set(uid, this.now);
+    return true;
+  }
+
+  keep(alive: ReadonlySet<string>): void {
+    for (const uid of this.last.keys()) if (!alive.has(uid)) this.last.delete(uid);
+    for (const uid of this.was) if (!alive.has(uid)) this.was.delete(uid);
   }
 }
