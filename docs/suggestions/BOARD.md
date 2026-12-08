@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **3181** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2549** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 25
-- next (P0) 2 · open 2391 · claimed 8 · done 113 · rejected 9 · dup 2
+- next (P0) 2 · open 2390 · claimed 9 · done 113 · rejected 9 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 12:16 | LEAD: lead-worlds-cap e2e skips the kept daily copy (Q9); claim S-e8a914e + S-7480564 |
-| WORLD | 2026-12-08 12:05 | WORLD W43 claim: S-7a51143 river delivers wood (#686) |
+| WORLD | 2026-12-08 12:23 | WORLD W43: the river delivers wood — lake logs wash up as wood piles on the bank (S-7a5114 |
 | COMBAT | 2026-12-08 12:13 | COMBAT S-6d679bd: the boss shrugs when it shakes its shafts off (#687) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 12:23 | LIVEOPS S-700cfb2: broken tool marked on the play-mode hotbar (#689) |
@@ -43,6 +43,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7480564 | P0 | 9 | ITEMS | claimed (LEAD) | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-59456e1 | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
 | S-f07b50e | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
+| S-f6b6777 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | the child's 'Go to the goal' could offer 'Go to the ferry' when the route crosses the lake |
 | S-37225f5 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | the sling arc preview brightens when fully drawn |
 | S-3f80030 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | a short 'your aim improved' toast at each rank |
 | S-5260b51 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | big mobs (boar, Murk Guardian) could use the same footfall hook at half volume |
@@ -182,9 +183,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 34 | 142 | 968 |
-| WORLD | 8 | 21 | 240 |
+| WORLD | 8 | 20 | 240 |
 | COMBAT | 1 | 14 | 206 |
-| ITEMS | 13 | 35 | 259 |
+| ITEMS | 13 | 36 | 258 |
 | ART | 1 | 10 | 108 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |
