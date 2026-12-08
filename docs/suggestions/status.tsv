@@ -210,3 +210,4 @@ date	id	status	by	target	note
 2026-12-08	S-7384c65	done		Grok	WORLD claude3: floating-part puff + toast in Family/Classic (Hardcore unchanged)
 2026-12-08	S-7de21a1	claimed		WORLD	WORLD claude3 world-v2: child Walk-there button for the map pin
 2026-12-08	S-da47df0	done		ITEMS	done by ITEMS I-D2: every chain-hint village is a ➜ button that starts the compass guide (items-workshops.ts data-ws=guide)
+2026-12-08	S-6df79c1	done	COMBAT		sling (no ring) gets the calm arc around the centre dot while aiming at a calming creature; unit + e2e s-6df7-sling-dot-arc
