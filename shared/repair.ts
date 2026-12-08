@@ -19,6 +19,7 @@ import { lotBuy, lotCancel, lotClaim, lotList, lotReq, lotReqCancel, lotWatch } 
 import { jobCancel, jobClaim, jobStart, siteRepair } from './production.ts';
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
 import { shopBuy, shopClose, shopOpen, shopPrice, shopRename, shopTill } from './shops.ts'; // ==== LEAD ==== G-3
+import { needDeliver } from './village-needs.ts'; // ==== LEAD ==== G-4
 import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
 import { frPostBox } from './box-freight.ts';
 import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
@@ -495,6 +496,7 @@ export type ItemsCommand =
   | import('./production.ts').JobCommand
   | import('./contracts.ts').WoCommand
   | import('./shops.ts').ShopCommand // ==== LEAD ==== G-3
+  | import('./village-needs.ts').NeedsCommand // ==== LEAD ==== G-4
   | import('./freight.ts').FrCommand
   | import('./resale.ts').SellUidCommand
   | import('./sidegrade.ts').RefitCommand
@@ -587,6 +589,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return shopBuy(state, env, cmd as never) === 'ok';
     case 'shopTill':
       return shopTill(state, env, cmd as never) === 'ok';
+    case 'needDeliver': // G-4 village needs board
+      return needDeliver(state, env, cmd as never) === 'ok';
     // ==== LEAD end ====
     case 'woPost':
       return woPost(state, env, cmd as never) === 'ok';

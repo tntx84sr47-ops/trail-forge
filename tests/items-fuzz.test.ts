@@ -9,6 +9,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { fairPrice, rowPrice } from '../shared/shops.ts';
+import { villageNeeds } from '../shared/village-needs.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
 import { checkInvariants, holdings, ledger, ledgerDiff } from '../shared/invariants.ts';
 import { exchangeOf, TRADE_KEYS } from '../shared/market.ts';
@@ -101,7 +102,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 50); // 44..49: G-3 stalls
+  const k = Math.floor(R() * 51); // 44..49: G-3 stalls, 50: G-4 village needs
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -268,6 +269,10 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       return any({ type: 'shopTill', uid: 'fz_crate', txId: tx() });
     case 49:
       return R() < 0.25 ? any({ type: 'shopClose', uid: 'fz_crate', txId: tx() }) : null;
+    case 50: { // G-4: deliver to the village needs board (a sink: goods are used up, coins come from the treasury)
+      const w = villageNeeds(s, v.id)[Math.floor(R() * 3)];
+      return w ? any({ type: 'needDeliver', villageId: v.id, item: R() < 0.1 ? 'axe' : w.item, qty: n, txId: tx() }) : null;
+    }
     case 38: // I9: eat a graded vegetable (or the lowest grade)
       return any(R() < 0.5 ? { type: 'eatCrop', g: Math.floor(R() * 3) } : { type: 'useItem', itemId: 'vegetables' });
     case 39: // I9: fertilize the plot next to the village (refused when far / ripe / done / no charcoal)

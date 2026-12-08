@@ -171,6 +171,7 @@ export function ensureMarket(state: GameState): MarketState {
     ...((m as { wo?: unknown }).wo ? { wo: (m as { wo?: unknown }).wo } : {}), // E10: never drop work-order escrow
     ...(m.trader && typeof m.trader === 'object' ? { trader: m.trader } : {}), // E12b: keep trader saturation (no price reset)
     ...((m as { fr?: unknown }).fr ? { fr: (m as { fr?: unknown }).fr } : {}), // E11: never drop freight escrow / goods
+    ...((m as { needs?: unknown }).needs ? { needs: (m as { needs?: unknown }).needs } : {}), // ==== LEAD ==== G-4 village wish progress
   };
   (state as { market: MarketState }).market = out;
   return out;

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2823** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2373** distinct after merging repeats (`map.tsv`)
+- **2831** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2381** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 38
-- next (P0) 9 · open 2273 · claimed 6 · done 54 · rejected 6 · dup 1
+- next (P0) 9 · open 2279 · claimed 6 · done 56 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 03:21 | WORLD W23 (S-c765836): WORLD owns the 150-call frame budget (#586) |
+| WORLD | 2026-12-08 03:46 | WORLD W26: guard test — every village keeps growing in a 20-day fast-forward (#595) |
 | COMBAT | 2026-12-08 03:29 | COMBAT S-eb13f78: a shaft stuck in a body falls off with a quiet thud (#591) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 02:50 | LIVEOPS KEEP-1b: QA reports say whether the phone kept its storage (#581) |
@@ -54,7 +54,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (36)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc)_ |
@@ -93,7 +93,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-2388d1c | P1 | 7 | LEAD | open | 1 | 2026-12-04 | hub owner — send `probe` every 4th frame in dev builds (request "B1 K2") |
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
 | S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
-| S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -110,7 +109,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e39a1e | P1 | 7 | COMBAT | open | 4 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
 
-### ITEMS (11)
+### ITEMS (12)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
@@ -124,6 +123,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-da47df0 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | tap a hint to set a map waypoint to that workshop |
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-acce25c | P1 | 7 | ITEMS | open | 1 | 2026-12-07 | ITEMS: e1-market still red on the pack buy (same funded-destination cause as g24/g28, fix = `stock.coins` on the other villages) |
+| S-17dc31a | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | mark wished-for goods in the bag and in the craft list ("Озёрная платит 21") so a child sees what to make |
 
 ### ART (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -186,10 +186,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 121 | 906 |
-| WORLD | 5 | 28 | 227 |
-| COMBAT | 2 | 25 | 189 |
-| ITEMS | 11 | 37 | 247 |
+| LEAD | 36 | 122 | 910 |
+| WORLD | 5 | 28 | 228 |
+| COMBAT | 2 | 24 | 190 |
+| ITEMS | 12 | 37 | 247 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 5 | 29 |
 | LIVEOPS | 0 | 1 | 40 |

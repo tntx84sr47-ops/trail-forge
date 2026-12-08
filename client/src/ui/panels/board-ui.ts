@@ -11,6 +11,7 @@ import { exchangeHubs, npcMetrics } from '@shared/orderbook.ts';
 import { CART_CAPACITY, CART_REACH, cargoCount } from '@shared/trade-route.ts';
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
+import { needsBody, needsClick, needsSig, openNeeds } from './needs-ui.ts'; // ==== LEAD ==== G-4
 
 /** Family cart next to the player with room for `need` more units (E11b). */
 function cartCanTake(g: Game, need: number): boolean {
@@ -25,7 +26,7 @@ export interface BoardUi {
   update(game: Game): void;
 }
 
-type BoardTab = 'orders' | 'freight';
+type BoardTab = 'needs' | 'orders' | 'freight'; // ==== LEAD ==== G-4 'needs'
 
 function nearestVillage(g: Game): string | null {
   const p = g.state.player.position;
@@ -115,9 +116,15 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
   });
 
   sheet.addEventListener('click', (ev) => {
-    const el = (ev.target as HTMLElement).closest('[data-wo],[data-fr],[data-bt]') as HTMLElement | null;
+    const el = (ev.target as HTMLElement).closest('[data-wo],[data-fr],[data-bt],[data-nd]') as HTMLElement | null;
     if (!el || !openV) return;
     const g = getGame();
+    if (el.dataset.nd) { // ==== LEAD ==== G-4 Needs tab
+      if (el.dataset.nd === 'x') return close();
+      needsClick(g, el, openV);
+      sig = '';
+      return render(g);
+    }
 
     if (el.dataset.bt) {
       tab = el.dataset.bt as BoardTab;
@@ -243,6 +250,7 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
 
   function tabsHtml(): string {
     return `<div class="tf-board-tabs">
+      <button type="button" class="${tab === 'needs' ? 'on' : ''}" data-bt="needs">${L('Нужды', 'Needs')}${openNeeds(getGame(), openV)}</button>
       <button type="button" class="${tab === 'orders' ? 'on' : ''}" data-bt="orders">${L('Заказы', 'Orders')}</button>
       <button type="button" class="${tab === 'freight' ? 'on' : ''}" data-bt="freight">${L('Груз', 'Freight')}</button>
     </div>`;
@@ -439,14 +447,15 @@ export function mountBoardUi(root: HTMLElement, getGame: () => Game): BoardUi {
       cartNear,
       cartFree: cartNear ? CART_CAPACITY - cargoCount(cart!) : 0,
       npc: npc.map((m) => [m.item, m.buyQty, m.sellQty, m.stockout, m.stock, m.target]),
+      needs: tab === 'needs' ? needsSig(g, openV) : '', // ==== LEAD ==== G-4
     });
     if (next === sig) return;
     sig = next;
-    const body = tab === 'freight' ? renderFreight(g) : renderOrders(g);
-    const closeAttr = tab === 'freight' ? 'data-fr="x"' : 'data-wo="x"';
+    const body = tab === 'needs' ? needsBody(g, openV) : tab === 'freight' ? renderFreight(g) : renderOrders(g); // ==== LEAD ==== G-4
+    const closeAttr = tab === 'needs' ? 'data-nd="x"' : tab === 'freight' ? 'data-fr="x"' : 'data-wo="x"';
     sheet.innerHTML = `
       <div class="tf-board-head">
-        <h3>📋 ${tab === 'freight' ? L('Грузы', 'Freight') : L('Доска заказов', 'Work board')} · ${esc(String(title))}</h3>
+        <h3>📋 ${tab === 'needs' ? L('Нужды деревни', 'Village needs') : tab === 'freight' ? L('Грузы', 'Freight') : L('Доска заказов', 'Work board')} · ${esc(String(title))}</h3>
         <button type="button" class="tf-board-x" ${closeAttr} aria-label="close">✕</button>
       </div>
       ${tabsHtml()}

@@ -24,6 +24,7 @@ import { CONTAINER_REACH, isContainer, storeOf } from './container.ts';
 import { can, logChange } from './rights.ts';
 import { itemPrice } from './economy.ts';
 import { GRADE_VALUE, condShare } from './resale.ts';
+import { needFill, needOf } from './village-needs.ts';
 import { STOCK_ITEM, TRADE_KEYS, buyQuote, claimTx, txSeen, villageMarket, type TradeKey, type VillageMarket } from './market.ts';
 
 export interface Shop {
@@ -312,6 +313,36 @@ export function tickShops(state: GameState, env: Env): void {
       }
       shop.acc[item] = Math.min(acc, 2); // a blocked shelf (empty treasury, full village) never saves up a burst
     }
+    // G-4: the village also buys what it wishes for this period (non-trade goods too), at up to the wish price; used up by the village
+    const tradeItems = Object.values(STOCK_ITEM) as string[];
+    for (const row of [...storeOf(b).slots]) {
+      if (!plainRow(row) || row.qty <= 0 || tradeItems.includes(row.id)) continue;
+      const w = needOf(state, m.id, row.id);
+      if (!w) {
+        delete shop.acc[row.id];
+        continue;
+      }
+      const price = shopPriceOf(shop, row.id);
+      const ratio = price / w.pay;
+      if (ratio > 1) {
+        delete shop.acc[row.id];
+        continue;
+      }
+      let acc = (shop.acc[row.id] ?? 0) + ((1 + (1 - ratio)) * dt) / NPC_PERIOD;
+      const n = Math.min(Math.floor(acc), row.qty, w.qty - w.got, Math.floor(m.stock.coins / price));
+      if (n > 0) {
+        row.qty -= n;
+        if (row.qty <= 0) storeOf(b).slots.splice(storeOf(b).slots.indexOf(row), 1);
+        m.stock.coins -= n * price;
+        shop.till += n * price;
+        shop.sold += n;
+        coins += n * price;
+        units += n;
+        acc -= n;
+        needFill(state, m.id, row.id, n);
+      }
+      shop.acc[row.id] = Math.min(acc, 2);
+    }
     if (units > 0 && b.owner) toast(env, 'toast.shop_walkin', { n: units, coins }, b.owner);
   }
 }
@@ -319,9 +350,10 @@ export function tickShops(state: GameState, env: Env): void {
 /** What the nearby village would pay for one unit of this item right now (0 = the village does not buy it / no village near). */
 export function npcMax(state: GameState, b: PlacedBuild, item: string): number {
   const key = (TRADE_KEYS as readonly TradeKey[]).find((k) => STOCK_ITEM[k] === item);
-  const vid = key ? villageFor(state, b) : null;
+  const vid = villageFor(state, b);
   const m = vid ? villageMarket(state, vid) : null;
-  return key && m ? npcCeiling(m, key) : 0;
+  if (!m) return 0;
+  return key ? npcCeiling(m, key) : (needOf(state, m.id, item)?.pay ?? 0); // G-4: a wished-for good
 }
 
 /** Read model for the stall window: shelf rows with their price, the till, whether the viewer owns it. */

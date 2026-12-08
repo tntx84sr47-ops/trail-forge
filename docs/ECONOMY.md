@@ -639,3 +639,17 @@ Tests: `tests/lead-shops.test.ts` (9, incl. a 100 sim-hour soak: ledger exact), 
 
 A shelf row is one of three kinds: a **plain stack**, a **graded stack** (crops with a grade, `item@g`) or **one unique piece** (`u:<uid>`: tools, gear). The catalog value of a unit is `itemPrice × gradeValue[g] × condition share` (`resale.ts`: the same scale traders use, so a Masterwork axe lists for more than a Standard one and a worn one for less); the owner's price band is 0.5×–2× of that value, per row. `shopBuy` / `shopPrice` take `g` (graded stack) or `itemUid` (unique piece). A unique piece is sold as itself: **uid, grade, wear and maker survive** the move to the buyer's bag, its price key is dropped, a duplicate uid is refused. Villagers still buy only plain trade goods (never a unique piece). Tests: `tests/lead-shops.test.ts` (+4), the I2 fuzzer buys unique rows, e2e `lead-shop-stall` (axe with grade chip bought by a real tap).
 
+## G-4 — village needs board (LEAD)
+
+`shared/village-needs.ts`, UI: the **Needs** tab of the village board (`client/src/ui/panels/needs-ui.ts`, first tab, with the open count). Every village wishes for **3 goods it cannot make**: the outputs of workshops it does not have (`data/production.json where`), never one of the seven village trade goods (the counter already trades those; a premium here would let a player buy at the counter and give the same unit back for more). Prices therefore differ by village: rope is wanted where there is no ropewalk.
+
+| Rule | Value |
+|---|---|
+| Wishes | 3 per village per `NEED_PERIOD` = 3600 s of play; deterministic from the world seed + village + period (no list is saved, every client and the server agree); only the progress is saved (`market.needs`, kept on a market rebuild) |
+| Amount / pay | qty = 80 coins of catalog value (3…40 units); pay = max(fair + 1, round(fair × 1.5)) per unit |
+| `needDeliver {villageId, item, qty, txId}` | at the village; plain goods from the bag; paid at once from **the village treasury** (refused and nothing moves when it cannot pay); the goods are used up by the village (a sink); no XP; replay applies once |
+| Finished wish | relation with the village +5 (once) |
+| Stalls (G-3) | villagers also buy a wished-for good from a stall near their village, at up to the wish price; it counts toward the wish |
+
+Tests: `tests/lead-village-needs.test.ts` (5: pools exclude own workshops and trade goods, deterministic periods, delivery pays from the treasury with coins conserved, period reset, stall walk-ins fill the wish), the I2 fuzzer sends `needDeliver`, e2e `tests/e2e/lead-village-needs.spec.ts` (EN + RU, real tap, 956×440).
+
