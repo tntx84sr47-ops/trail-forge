@@ -43,8 +43,8 @@ export function profileFor(q: Q, ctx: { software: boolean; saver: boolean; dpr?:
   let pr = 1;
   if (!soft) {
     if (ultra) pr = Math.min(dpr, 2);
-    else if (q === 'high') pr = Math.min(dpr, 2.5);
-    else if (q === 'medium') pr = Math.min(dpr, 1.75);
+    else if (q === 'high') pr = Math.min(dpr, 2); // LEAD perf 2026-12-07: was 2.5 (denser than Ultra) — 56 % more pixels than 2× on an iPhone
+    else if (q === 'medium') pr = Math.min(dpr, 1.5); // LEAD perf: was 1.75
   }
   return {
     q,

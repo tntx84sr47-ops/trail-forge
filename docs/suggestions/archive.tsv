@@ -2478,3 +2478,11 @@ S-78bf3cd	S-78bf3cd	2026-12-08	LEAD	coord/HANDOFF.md:2441	show the headline titl
 S-7991e47	S-7991e47	2026-12-08	LEAD	coord/HANDOFF.md:2441	toast "You are now a Journeyman Smith" on rank-up (today the toast says only the rank)
 S-3eda003	S-3eda003	2026-12-08	LEAD	coord/HANDOFF.md:2441	add the non-violent professions that the callings imply (baker, herbalist, courier, trader) as new I8 professions, each with its own chain
 S-f858bab	S-f858bab	2026-12-08	LEAD	coord/HANDOFF.md:2441	a family board listing everyone's title so the child sees the parent's ladder and vice versa
+S-1949076	S-1949076	2026-12-07	LEAD	coord/HANDOFF.md:2441	start phones on Medium, climb by the 5-min rule
+S-2db018d	S-2db018d	2026-12-07	LEAD	coord/HANDOFF.md:2441	shadow map 2048 → 1024 on Medium
+S-cea27ef	S-cea27ef	2026-12-07	LEAD	coord/HANDOFF.md:2441	dynamic resolution (drop pixel ratio 10 % steps when frames > 16 ms)
+S-e7d338a	S-e7d338a	2026-12-07	LEAD	coord/HANDOFF.md:2441	WORLD: camp static scene 562k / evening 804k triangles — LODs for camp props
+S-1949076	S-1949076	2026-12-07	LEAD	coord/HANDOFF.md:2442	start phones on Medium, climb by the 5-min rule
+S-2db018d	S-2db018d	2026-12-07	LEAD	coord/HANDOFF.md:2442	shadow map 2048 → 1024 on Medium
+S-cea27ef	S-cea27ef	2026-12-07	LEAD	coord/HANDOFF.md:2442	dynamic resolution (drop pixel ratio 10 % steps when frames > 16 ms)
+S-e7d338a	S-e7d338a	2026-12-07	LEAD	coord/HANDOFF.md:2442	WORLD: camp static scene 562k / evening 804k triangles — LODs for camp props

@@ -17,7 +17,7 @@ describe('G1 quality profiles', () => {
     const hi = profileFor('high', { software: false, saver: false, dpr: 3 });
     const ul = profileFor('ultra', { software: false, saver: false, dpr: 3 });
     expect([lo.shadows, md.shadows, hi.shadows, ul.shadows]).toEqual([false, true, true, true]);
-    expect([lo.pixelRatio, md.pixelRatio, hi.pixelRatio, ul.pixelRatio]).toEqual([1, 1.75, 2.5, 2]);
+    expect([lo.pixelRatio, md.pixelRatio, hi.pixelRatio, ul.pixelRatio]).toEqual([1, 1.5, 2, 2] /* LEAD perf 2026-12-07: high 2.5→2, medium 1.75→1.5 */);
     expect([lo.grassFade, md.grassFade, hi.grassFade, ul.grassFade]).toEqual([38, 60, 95, 150]);
     expect([lo.treeNear, md.treeNear, hi.treeNear, ul.treeNear]).toEqual([Infinity, 80, 130, 210]);
     expect([lo.trample, md.trample, hi.trample]).toEqual([false, true, true]);
