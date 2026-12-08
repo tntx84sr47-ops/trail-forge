@@ -1,0 +1,335 @@
+{
+  "_note": "HORSE-2 stage 1 (LEAD-2, owner 2026-12-07): BDO + RDR2 tack in 8 slots. Stats are fractions over a bare horse; caps in shared/horse-gear.ts.",
+  "slots": [
+    "saddle",
+    "stirrups",
+    "horseshoes",
+    "bridle",
+    "blanket",
+    "saddlebags",
+    "barding",
+    "head"
+  ],
+  "stats": [
+    "speed",
+    "accel",
+    "turn",
+    "stamina",
+    "carry",
+    "courage"
+  ],
+  "classes": {
+    "work": {
+      "speed": 0.95,
+      "accel": 0.95,
+      "turn": 0.95,
+      "stamina": 1.1,
+      "carry": 1.25,
+      "courage": 1.05
+    },
+    "trail": {
+      "speed": 1,
+      "accel": 1,
+      "turn": 1,
+      "stamina": 1,
+      "carry": 1,
+      "courage": 1
+    },
+    "race": {
+      "speed": 1.12,
+      "accel": 1.1,
+      "turn": 1.05,
+      "stamina": 0.95,
+      "carry": 0.8,
+      "courage": 0.9
+    },
+    "war": {
+      "speed": 1.02,
+      "accel": 1,
+      "turn": 0.95,
+      "stamina": 1.05,
+      "carry": 1.05,
+      "courage": 1.2
+    }
+  },
+  "bond": [
+    {
+      "level": 1,
+      "xp": 0,
+      "skills": [
+        "call",
+        "follow"
+      ]
+    },
+    {
+      "level": 2,
+      "xp": 300,
+      "skills": [
+        "sprint_plus",
+        "skid_stop"
+      ]
+    },
+    {
+      "level": 3,
+      "xp": 900,
+      "skills": [
+        "drift_turn",
+        "rear"
+      ]
+    },
+    {
+      "level": 4,
+      "xp": 2000,
+      "skills": [
+        "instant_accel",
+        "piaffe"
+      ]
+    }
+  ],
+  "gear": [
+    {
+      "id": "work_saddle",
+      "slot": "saddle",
+      "set": "work",
+      "ru": "Рабочее седло",
+      "en": "Work saddle",
+      "stats": {
+        "carry": 0.12,
+        "stamina": 0.05
+      }
+    },
+    {
+      "id": "trail_saddle",
+      "slot": "saddle",
+      "set": "trail",
+      "ru": "Походное седло",
+      "en": "Trail saddle",
+      "stats": {
+        "stamina": 0.12,
+        "speed": 0.05
+      },
+      "legacy": "saddle"
+    },
+    {
+      "id": "parade_saddle",
+      "slot": "saddle",
+      "set": "parade",
+      "ru": "Парадное седло",
+      "en": "Parade saddle",
+      "stats": {
+        "courage": 0.12,
+        "stamina": 0.03
+      }
+    },
+    {
+      "id": "wood_stirrups",
+      "slot": "stirrups",
+      "set": "work",
+      "ru": "Деревянные стремена",
+      "en": "Wooden stirrups",
+      "stats": {
+        "turn": 0.06
+      }
+    },
+    {
+      "id": "iron_stirrups",
+      "slot": "stirrups",
+      "set": "trail",
+      "ru": "Железные стремена",
+      "en": "Iron stirrups",
+      "stats": {
+        "accel": 0.08,
+        "turn": 0.05
+      }
+    },
+    {
+      "id": "brass_stirrups",
+      "slot": "stirrups",
+      "set": "parade",
+      "ru": "Латунные стремена",
+      "en": "Brass stirrups",
+      "stats": {
+        "accel": 0.1
+      }
+    },
+    {
+      "id": "iron_shoes",
+      "slot": "horseshoes",
+      "set": "work",
+      "ru": "Железные подковы",
+      "en": "Iron horseshoes",
+      "stats": {
+        "speed": 0.06
+      },
+      "legacy": "horseshoe"
+    },
+    {
+      "id": "studded_shoes",
+      "slot": "horseshoes",
+      "set": "trail",
+      "ru": "Шипованные подковы",
+      "en": "Studded horseshoes",
+      "stats": {
+        "turn": 0.08,
+        "speed": 0.03
+      }
+    },
+    {
+      "id": "silver_shoes",
+      "slot": "horseshoes",
+      "set": "parade",
+      "ru": "Серебряные подковы",
+      "en": "Silver horseshoes",
+      "stats": {
+        "speed": 0.08
+      }
+    },
+    {
+      "id": "rope_halter",
+      "slot": "bridle",
+      "set": "work",
+      "ru": "Верёвочный недоуздок",
+      "en": "Rope halter",
+      "stats": {
+        "turn": 0.05
+      }
+    },
+    {
+      "id": "leather_bridle",
+      "slot": "bridle",
+      "set": "trail",
+      "ru": "Кожаная уздечка",
+      "en": "Leather bridle",
+      "stats": {
+        "turn": 0.1
+      }
+    },
+    {
+      "id": "braided_bridle",
+      "slot": "bridle",
+      "set": "parade",
+      "ru": "Плетёная уздечка",
+      "en": "Braided bridle",
+      "stats": {
+        "turn": 0.06,
+        "courage": 0.06
+      }
+    },
+    {
+      "id": "wool_blanket",
+      "slot": "blanket",
+      "set": "work",
+      "ru": "Шерстяная попона",
+      "en": "Wool blanket",
+      "stats": {
+        "stamina": 0.08
+      },
+      "legacy": "horse_blanket"
+    },
+    {
+      "id": "waxed_blanket",
+      "slot": "blanket",
+      "set": "trail",
+      "ru": "Вощёная попона",
+      "en": "Waxed blanket",
+      "stats": {
+        "stamina": 0.06,
+        "courage": 0.03
+      }
+    },
+    {
+      "id": "embroidered_blanket",
+      "slot": "blanket",
+      "set": "parade",
+      "ru": "Расшитая попона",
+      "en": "Embroidered blanket",
+      "stats": {
+        "courage": 0.08
+      }
+    },
+    {
+      "id": "canvas_saddlebags",
+      "slot": "saddlebags",
+      "set": "work",
+      "ru": "Холщовые перемётные сумы",
+      "en": "Canvas saddlebags",
+      "stats": {
+        "carry": 0.15
+      },
+      "legacy": "pack_saddle"
+    },
+    {
+      "id": "leather_saddlebags",
+      "slot": "saddlebags",
+      "set": "trail",
+      "ru": "Кожаные перемётные сумы",
+      "en": "Leather saddlebags",
+      "stats": {
+        "carry": 0.1,
+        "stamina": 0.02
+      }
+    },
+    {
+      "id": "quilted_barding",
+      "slot": "barding",
+      "set": "work",
+      "ru": "Стёганая защита",
+      "en": "Quilted barding",
+      "stats": {
+        "courage": 0.1,
+        "speed": -0.03
+      }
+    },
+    {
+      "id": "leather_barding",
+      "slot": "barding",
+      "set": "trail",
+      "ru": "Кожаная защита",
+      "en": "Leather barding",
+      "stats": {
+        "courage": 0.12,
+        "speed": -0.04
+      }
+    },
+    {
+      "id": "ceremonial_barding",
+      "slot": "barding",
+      "set": "parade",
+      "ru": "Церемониальная накидка",
+      "en": "Ceremonial cloth",
+      "stats": {
+        "courage": 0.08
+      }
+    },
+    {
+      "id": "plume",
+      "slot": "head",
+      "set": "work",
+      "ru": "Плюмаж",
+      "en": "Plume",
+      "stats": {
+        "courage": 0.03
+      }
+    },
+    {
+      "id": "leather_champron",
+      "slot": "head",
+      "set": "trail",
+      "ru": "Кожаный налобник",
+      "en": "Leather champron",
+      "stats": {
+        "courage": 0.06
+      }
+    },
+    {
+      "id": "festival_crest",
+      "slot": "head",
+      "set": "parade",
+      "ru": "Праздничный гребень",
+      "en": "Festival crest",
+      "stats": {
+        "courage": 0.05
+      }
+    }
+  ]
+}
