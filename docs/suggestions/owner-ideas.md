@@ -7,3 +7,6 @@ Suggestions: 6) no PINs for now, revisit before release 7) Jacqueline removed fo
 Suggestions: 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control
 Suggestions: 13) Family boss fight: the child is the parent's squire — stands behind, hands over ammo / tools / food, never punished for not dodging
 Suggestions: 14) craft filter weapons vs tools (done: Weapons tab) 15) tell where the sling is (workbench, rope + leather)
+
+## 2026-12-08
+Suggestions: 16) professions, shops and trade should work like the game The Guild: a visible career ladder, production chains, player shops, trade carts, reputation, an economy that reacts to the player (proposal: docs/design/GUILD-ECONOMY-1.md)

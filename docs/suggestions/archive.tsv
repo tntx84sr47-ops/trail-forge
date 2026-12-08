@@ -2457,3 +2457,13 @@ S-ecc160d	S-ecc160d	2026-12-08	LEAD	coord/HANDOFF.md:2436	one tiny `tipOnce(key)
 S-93b63e3	S-93b63e3	2026-12-08	LEAD	coord/HANDOFF.md:2436	a "Show tips again" button in Settings that clears tf.tip.*
 S-4bfccb9	S-4bfccb9	2026-12-08	LEAD	coord/HANDOFF.md:2436	per-profile keys (scopedStorage) so a child's profile learns tips on its own
 S-052cb51	S-052cb51	2026-12-08	LEAD	coord/HANDOFF.md:2436	put the learned-tips set into the cloud save so a new phone does not repeat them
+S-c8f176a	S-c8f176a	2026-12-08	LEAD	docs/suggestions/owner-ideas.md:12	16) professions, shops and trade should work like the game The Guild: a visible career ladder, production chains, player shops, trade carts, reputation, an economy that reacts to the player (proposal: docs/design/GUILD-ECONOMY-1.md)
+S-60084df	S-60084df	2026-12-08	LEAD	coord/HANDOFF.md:2437	G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules)
+S-96de286	S-96de286	2026-12-08	LEAD	coord/HANDOFF.md:2437	show the career ladder with titles on the profile and shop sign (G-1, no save change, ranks 0-5 already exist)
+S-4e60475	S-4e60475	2026-12-08	LEAD	coord/HANDOFF.md:2437	chain viewer on every item card: what makes this, what is it for (G-2, read model over recipes.json and production.json)
+S-945ea4e	S-945ea4e	2026-12-08	LEAD	coord/HANDOFF.md:2437	village needs board with a seasonal premium so prices differ by village (G-4, builds on E07 funded demand)
+S-f8baa7b	S-f8baa7b	2026-12-08	LEAD	coord/HANDOFF.md:2437	the shop till is a box you claim in person, never a teleport, same as the production box
+S-1a0e4c3	S-1a0e4c3	2026-12-08	LEAD	coord/HANDOFF.md:2437	mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true
+S-5cf1fb6	S-5cf1fb6	2026-12-08	LEAD	coord/HANDOFF.md:2437	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges
+S-7be257d	S-7be257d	2026-12-08	LEAD	coord/HANDOFF.md:2437	a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand
+S-07d6062	S-07d6062	2026-12-08	LEAD	coord/HANDOFF.md:2437	no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world
