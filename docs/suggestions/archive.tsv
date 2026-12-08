@@ -2501,7 +2501,6 @@ S-9c535e8	S-9c535e8	2026-12-08	COMBAT	coord/HANDOFF.md:2449	one shared HUD 'safe
 S-4a0ba38	S-4a0ba38	2026-12-08	COMBAT	coord/HANDOFF.md:2449	at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help
 S-b432090	S-b432090	2026-12-08	COMBAT	coord/HANDOFF.md:2449	Fire orb rect check in a live fight (it is hidden outside combat in this spec)
 S-53be8cc	S-53be8cc	2026-12-08	COMBAT	coord/HANDOFF.md:2449	let the craft hint icons under the banner fade while it shows
-<<<<<<< Updated upstream
 S-63ff1e3	S-63ff1e3	2026-12-08	LEAD	coord/HANDOFF.md:2450	G-3b graded and unique goods on the shelf (a smith sells tools; each piece keeps its grade, buyer sees it before paying)
 S-1ec81ee	S-1ec81ee	2026-12-08	LEAD	coord/HANDOFF.md:2450	a 3D stall sign (name + a goods icon) so players see which crate is a stall from far (ART/WORLD)
 S-556ad92	S-556ad92	2026-12-08	LEAD	coord/HANDOFF.md:2450	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)
@@ -2510,7 +2509,6 @@ S-3fd3982	S-3fd3982	2026-12-08	LEAD	coord/HANDOFF.md:2450	shop level and tier (G
 S-458e71c	S-458e71c	2026-12-08	LEAD	coord/HANDOFF.md:2450	show a "sold while you were away" line on login (the toast fires only while online)
 S-9554508	S-9554508	2026-12-08	LEAD	coord/HANDOFF.md:2450	price hint chip: "other stalls here ask N" so a child learns to compare
 S-7e87e08	S-7e87e08	2026-12-08	LEAD	coord/HANDOFF.md:2450	a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day
-=======
 S-f8993e0	S-f8993e0	2026-12-08	WORLD	coord/HANDOFF.md:2450	campfire / camp props (camp.ts, 6 calls) same bake
 S-e5148e2	S-e5148e2	2026-12-08	WORLD	coord/HANDOFF.md:2450	BatchedMesh for rocks once multi_draw on iOS Safari is confirmed
 S-0ac23e8	S-0ac23e8	2026-12-08	WORLD	coord/HANDOFF.md:2450	roadside 7 calls on v2 High camp → one merged layer like signposts
@@ -2526,4 +2524,73 @@ S-b680e34	S-b680e34	2026-12-08	COMBAT	coord/HANDOFF.md:2453	run k19 in CI nightl
 S-3eb4dd5	S-3eb4dd5	2026-12-08	COMBAT	coord/HANDOFF.md:2454	the first-fight hint says 'aim until the ring turns red' — add 'amber = it is calming, keep going' the first time the amber shows
 S-5e62d18	S-5e62d18	2026-12-08	COMBAT	coord/HANDOFF.md:2454	same amber for an animal being captured (ITEMS/animals lane)
 S-9085f3c	S-9085f3c	2026-12-08	COMBAT	coord/HANDOFF.md:2454	a calm-bar arc around the reticle in Family instead of numbers
->>>>>>> Stashed changes
+S-f8993e0	S-f8993e0	2026-12-08	WORLD	coord/HANDOFF.md:2451	campfire / camp props (camp.ts, 6 calls) same bake
+S-e5148e2	S-e5148e2	2026-12-08	WORLD	coord/HANDOFF.md:2451	BatchedMesh for rocks once multi_draw on iOS Safari is confirmed
+S-0ac23e8	S-0ac23e8	2026-12-08	WORLD	coord/HANDOFF.md:2451	roadside 7 calls on v2 High camp → one merged layer like signposts
+S-426df53	S-426df53	2026-12-08	WORLD	coord/HANDOFF.md:2451	resources.ts / starter-shelter.ts back to unowned (LEAD OWNERSHIP)
+S-235ca06	S-235ca06	2026-12-08	LIVEOPS	coord/HANDOFF.md:2452	LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age
+S-16fd1d5	S-16fd1d5	2026-12-08	LIVEOPS	coord/HANDOFF.md:2452	LEAD-2: fix the two HORSE-2 red files
+S-a96cccb	S-a96cccb	2026-12-08	LIVEOPS	coord/HANDOFF.md:2452	QA window: a 'sound' category could attach the last 5 SFX names (GROK)
+S-9cb3069	S-9cb3069	2026-12-08	LIVEOPS	coord/HANDOFF.md:2452	qa:pull could print the grown-up gate used (pin/hold) for audit
+S-c27e85f	S-c27e85f	2026-12-08	COMBAT	coord/HANDOFF.md:2454	let the sim Hardcore members use the hammer poise break so stubborn is measured there too
+S-73dcffc	S-73dcffc	2026-12-08	COMBAT	coord/HANDOFF.md:2454	show the rematch tier on the boss name card ("rematch 2") so a longer fight is expected
+S-2902dfa	S-2902dfa	2026-12-08	COMBAT	coord/HANDOFF.md:2454	cap the rematch bar step for parties of 4 (they are already fast; tier only adds length)
+S-b680e34	S-b680e34	2026-12-08	COMBAT	coord/HANDOFF.md:2454	run k19 in CI nightly only if it ever grows past 10 s
+S-65eb597	S-65eb597	2026-12-08	WORLD	coord/HANDOFF.md:2455	Jolt hero default still waits for Viktor (?phys=1)
+S-a4f6673	S-a4f6673	2026-12-08	WORLD	coord/HANDOFF.md:2455	a v1 graded mesh like v2 would remove the coarse grid altogether (big, only if v1 stays long)
+S-792749d	S-792749d	2026-12-08	WORLD	coord/HANDOFF.md:2455	LEAD: the hero's own groundFix line could now go (patch makes it ~0)
+S-ba614a2	S-ba614a2	2026-12-08	WORLD	coord/HANDOFF.md:2455	far hills on v1 Low still show the 20 m facets — fine at distance
+S-0dcb7d2	S-0dcb7d2	2026-12-08	LIVEOPS	coord/HANDOFF.md:2456	LEAD: show invWorseRooms in the nightly CI health check (fail loud, not the game)
+S-4e7e840	S-4e7e840	2026-12-08	LIVEOPS	coord/HANDOFF.md:2456	ITEMS: an 'orphan' invariant for items in a crate of a deleted build
+S-25e0e29	S-25e0e29	2026-12-08	LIVEOPS	coord/HANDOFF.md:2456	send the first WORSE line of a family room to the QA inbox as an automatic report (owner consent: server-side, no player data beyond ids)
+S-80aa971	S-80aa971	2026-12-08	LIVEOPS	coord/HANDOFF.md:2456	run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD)
+S-5fd2ec7	S-5fd2ec7	2026-12-08	LEAD	coord/HANDOFF.md:2458	ChatGPT: decimate Adam's rig to ≤20k triangles keeping the face (he is 47k, the biggest single actor; ×2 with his shadow)
+S-97a2fda	S-97a2fda	2026-12-08	LEAD	coord/HANDOFF.md:2458	WORLD: W19 instancing of resources/tents/signposts is now the largest remaining draw-call cost
+S-91ee491	S-91ee491	2026-12-08	LEAD	coord/HANDOFF.md:2458	shadow box could follow the hero instead of the camera (saves ~10 m of margin)
+S-7a15a3a	S-7a15a3a	2026-12-08	LEAD	coord/HANDOFF.md:2458	grass density by distance inside the camera pass (109k tris at camp, nothing casts from it)
+S-2f7e4ce	S-2f7e4ce	2026-12-08	LEAD	coord/HANDOFF.md:2458	LEAD: bench warm-up per tier so the owner's numbers exclude shader-compile hitches
+S-3eb4dd5	S-3eb4dd5	2026-12-08	COMBAT	coord/HANDOFF.md:2459	the first-fight hint says 'aim until the ring turns red' — add 'amber = it is calming, keep going' the first time the amber shows
+S-5e62d18	S-5e62d18	2026-12-08	COMBAT	coord/HANDOFF.md:2459	same amber for an animal being captured (ITEMS/animals lane)
+S-9085f3c	S-9085f3c	2026-12-08	COMBAT	coord/HANDOFF.md:2459	a calm-bar arc around the reticle in Family instead of numbers
+S-71c1610	S-71c1610	2026-12-03	ChatGPT	coord/inbox-claude.md:31	** optional quality contracts at markets
+S-035fb48	S-035fb48	2026-12-03	ChatGPT	coord/inbox-claude.md:31	personal maker signature for high-quality gear (not mandatory)
+S-0d31c22	S-0d31c22	2026-12-03	ChatGPT	coord/inbox-claude.md:31	museum display of first masterwork
+S-bd8c6ff	S-bd8c6ff	2026-12-03	ChatGPT	coord/inbox-claude.md:31	accessible star/diamond grade markers
+S-c06cb4a	S-c06cb4a	2026-12-03	ChatGPT	coord/inbox-claude.md:31	postpone random affixes until the base economy is stable
+S-1f26690	S-1f26690	2026-12-03	ChatGPT	coord/inbox-claude.md:40	repair orders for other players, maker marks, spare tools, separate repair profession rewards without mandatory grind
+S-e5c6044	S-e5c6044	2026-12-03	ChatGPT	coord/inbox-claude.md:48	first validate T-18 economy using simulated novice/mid/endgame cohorts
+S-ae6b96b	S-ae6b96b	2026-12-03	ChatGPT	coord/inbox-claude.md:48	use fixed authored specialization IDs not random stat bundles
+S-07c7e30	S-07c7e30	2026-12-03	ChatGPT	coord/inbox-claude.md:48	define visual acceptance at 24/48px and 956x440
+S-ad714d2	S-ad714d2	2026-12-03	ChatGPT	coord/inbox-claude.md:48	record NPC personality through short gestures/dialogue not expensive AI
+S-85d6450	S-85d6450	2026-12-03	ChatGPT	coord/inbox-claude.md:48	delay breeding and dynamic events until core world is playable
+S-41fbded	S-41fbded	2026-12-03	ChatGPT	coord/inbox-claude.md:55	review the eight expanded sequences and all 88 scene treatments before RU/EN revision
+S-00b4b29	S-00b4b29	2026-12-03	ChatGPT	coord/inbox-claude.md:55	agree Q1 branch rules
+S-1bc059e	S-1bc059e	2026-12-03	ChatGPT	coord/inbox-claude.md:55	make individual neutral/emotional character sheets and rig changes only after narrative approval
+S-08589ca	S-08589ca	2026-12-03	ChatGPT	coord/inbox-claude.md:55	preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy
+S-daddfed	S-daddfed	2026-12-03	ChatGPT	coord/inbox-claude.md:59	read eight key scenes aloud, approve RU before EN adaptation
+S-67e0809	S-67e0809	2026-12-03	ChatGPT	coord/inbox-claude.md:59	keep comedy in safe intervals
+S-fd03b20	S-fd03b20	2026-12-03	ChatGPT	coord/inbox-claude.md:59	distinguish Soot's restitution from automatic forgiveness
+S-746a5b7	S-746a5b7	2026-12-03	ChatGPT	coord/inbox-claude.md:59	approve 18 chapter names before wiring banners
+S-9a8f372	S-9a8f372	2026-12-03	ChatGPT	coord/inbox-claude.md:63	one production integration at a time
+S-63d90b3	S-63d90b3	2026-12-03	ChatGPT	coord/inbox-claude.md:63	do not use main as QA branch
+S-4b05362	S-4b05362	2026-12-04	Grok	coord/inbox-claude.md:87	one funded 3-item/2-region exchange, then one NPC/sawmill/player contract, then physical freight and five-region rollout
+S-19a11d7	S-19a11d7	2026-12-04	Grok	coord/inbox-claude.md:87	do not preempt ongoing world/combat/core integrations
+S-954136a	S-954136a	2026-12-04	Grok	coord/inbox-claude.md:91	public budget escrow and installed capital accounting, then funded household demand
+S-a5a9c2d	S-a5a9c2d	2026-12-04	Grok	coord/inbox-claude.md:91	no artificial consumption/deletion or disaster-based mandatory resource sinks
+S-d5c6f8c	S-d5c6f8c	2026-12-04	COMBAT	coord/inbox-claude.md:95	acknowledge Claude-B and accept/decline each P1 module separately, don't merge old archive blindly
+S-665926f	S-665926f	2026-12-04	ChatGPT	coord/inbox-claude.md:99	separate identity and employment eligibility, test migration/reconnect and village crowd before expansion
+S-ce0f1b4	S-ce0f1b4	2026-12-04	ChatGPT	coord/inbox-claude.md:103	refine spandrels/near art, modular retaining walls and road kits next, rail only after era approval
+S-5e32395	S-5e32395	2026-12-04	ChatGPT	coord/inbox-claude.md:107	preserve authored roads/quest/water and existing saves, start one small terrace before roads, no terrain edits without safe access and protected boundaries. G08 exchange lab now delivered by Grok
+S-8352dff	S-8352dff	2026-12-04	ChatGPT	coord/inbox-claude.md:107	ITEMS to confirm authoritative DTO/fee rounding, no mock in production
+S-aee425d	S-aee425d	2026-12-04	ChatGPT	coord/inbox-claude.md:111	actual materials and close-up details, funded luxury demand, retain choice of humble home
+S-c5b9e12	S-c5b9e12	2026-12-04	ChatGPT	coord/inbox-claude.md:111	no duplicate runtime renderers
+S-ac2186e	S-ac2186e	2026-12-04	ChatGPT	coord/inbox-claude.md:115	first sawmill powered by actual finite inputs/labor, then other equipment
+S-666c420	S-666c420	2026-12-04	ChatGPT	coord/inbox-claude.md:115	avoid duplicate rendering and artificial passive income
+S-a58607e	S-a58607e	2026-12-04	ChatGPT	coord/inbox-claude.md:119	water-only drought counterfactual, batch fuel dispatch and actual market/logistics before tuning. COMBAT K1 handoff now reports 968/968
+S-f87e606	S-f87e606	2026-12-04	ChatGPT	coord/inbox-claude.md:119	keep animal snapshot optimization with WORLD/COMBAT owners
+S-93fac5d	S-93fac5d	2026-12-04	ChatGPT	coord/inbox-claude.md:123	prioritize first playable route, real device QA and treasury protection
+S-e175424	S-e175424	2026-12-04	ChatGPT	coord/inbox-claude.md:123	avoid parallel speculative integration
+S-e469185	S-e469185	2026-12-04	ChatGPT	coord/inbox-claude.md:127	Lead acknowledge integrated code instead of repeated PR replay, nominate opt-in lite NPC/nameplates integration from review next
+S-2dc4f9a	S-2dc4f9a	2026-12-04	ChatGPT	coord/inbox-claude.md:127	actual iPhone audio/graphics remains missing
+S-7e39a1e	S-7e39a1e	2026-12-06	COMBAT	coord/inbox-claude.md:510	craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers
+S-062ca37	S-062ca37	2026-12-06	COMBAT	coord/inbox-claude.md:510	blunt arrows without flint
