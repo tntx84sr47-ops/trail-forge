@@ -56,6 +56,13 @@ const CALL_CEILING = 135;
 const REAL_MIN = 4;
 const LITE_MIN = 8;
 
+// ==== GROK begin ==== 0.3 s scale fade (no material changes: materials may be shared between villagers)
+const FADE_SEC = 0.3;
+const FADE_MIN = 0.01;
+interface FadeState { bx: number; by: number; bz: number; k: number; on: boolean; out: boolean }
+const fadeInit = (g: THREE.Object3D): FadeState => ({ bx: g.scale.x, by: g.scale.y, bz: g.scale.z, k: 0, on: false, out: false });
+// ==== GROK end ====
+
 const roleFor = (job: Activity): NpcState['role'] => (job === 'trade' ? 'trader' : job === 'feed_horse' || job === 'feed_chickens' ? 'rancher' : job === 'chase' ? 'child' : job === 'sit_fire' ? 'elder' : 'migrant');
 
 export function createVillageStage(ctx: VillageStageCtx): VillageStage {
@@ -65,7 +72,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
 
   let current: string | null = null;
   let points: (LifePoint | null)[] = [];
-  const views: { g: THREE.Object3D; shown: boolean; sig: () => number }[] = [];
+  const views: ({ g: THREE.Object3D; shown: boolean; sig: () => number } & FadeState)[] = []; // GROK: FadeState
   let life: VillageLife | null = null;
   let lastCalls = 100;
   let probeCalls = 0;
@@ -82,7 +89,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
     let last = 0;
     a.group.visible = false;
     group.add(a.group);
-    const rec = { g: a.group as THREE.Object3D, shown: false, sig: () => last };
+    const rec = { g: a.group as THREE.Object3D, shown: false, sig: () => last, ...fadeInit(a.group) };
     views.push(rec);
     const dead = !points[index];
     return {
@@ -119,7 +126,7 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
       g.traverse((o) => ((o as THREE.Mesh).castShadow = false));
       g.visible = false;
       group.add(g);
-      const rec = { g: g as THREE.Object3D, shown: false, sig: () => j.armR.shoulder.rotation.x + j.torso.rotation.x };
+      const rec = { g: g as THREE.Object3D, shown: false, sig: () => j.armR.shoulder.rotation.x + j.torso.rotation.x, ...fadeInit(g) };
       views.push(rec);
       const dead = !points[index];
       return {
@@ -241,6 +248,40 @@ export function createVillageStage(ctx: VillageStageCtx): VillageStage {
         }
       });
       // ==== LEAD end ====
+      // ==== GROK begin ==== fade resolve: rec.shown/g.visible stay true while a villager fades out, false only once hidden
+      for (let i = 0; i < views.length; i++) {
+        const v = views[i]!;
+        if (v.shown) {
+          if (!v.on) {
+            v.on = true;
+            v.k = FADE_MIN;
+          }
+          v.out = false;
+        } else if (v.on) {
+          v.out = true;
+        }
+        if (!v.on) continue;
+        if (v.out) {
+          v.k -= dt / FADE_SEC;
+          if (v.k <= 0) {
+            v.on = false;
+            v.out = false;
+            v.k = 0;
+            v.shown = false;
+            v.g.visible = false;
+            v.g.scale.set(v.bx, v.by, v.bz);
+            continue;
+          }
+          v.shown = true;
+          v.g.visible = true;
+        } else if (v.k < 1) {
+          v.k = Math.min(1, v.k + dt / FADE_SEC);
+        }
+        const r = 1 - v.k;
+        const e = Math.max(FADE_MIN, 1 - r * r); // ease-out
+        v.g.scale.set(v.bx * e, v.by * e, v.bz * e);
+      }
+      // ==== GROK end ====
       probeCalls = n * perActor;
       setCount(n, views.length, current); // ==== GROK ====
     },
