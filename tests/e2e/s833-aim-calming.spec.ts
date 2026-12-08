@@ -1,7 +1,8 @@
 /* S-833d825 (COMBAT P0) — Family: the reticle over a creature that is already calming is a soft amber, not red (real
    client, 956x440). Same set-up as LEAD P0-5 (b1-aim-target.spec.ts): Family + blowpipe, a touched wolf 7 m ahead on the
    camera line (a wolf, not the Murk slug: by day a Murk melts, so its bar is never full). Full calm bar → red (#ff5a4a) as before; half bar → amber; the same half bar in Hardcore → red.
-   Shots: docs/shots/s833-aim-{full,calming}-956x440.png. */
+   S-9085f3c: at half bar an amber arc around the ring is half filled; none in Hardcore.
+   Shots: docs/shots/s833-aim-{full,calming}-956x440.png, calm-arc-956x440.png (zoomed). */
 import { test, expect, type Page } from '@playwright/test';
 import { launch } from './helpers/touch';
 
@@ -74,10 +75,21 @@ test('S-833d825: amber reticle over a calming creature in Family, red otherwise'
   expect(half.dot).toBe(AMBER);
   if (half.ring) expect(half.ring).toBe(AMBER);
   expect(await page.evaluate(() => (window as any).__tfB1.aimCalm.on)).toBe(true);
+  // S-9085f3c: the calm bar as an amber arc around the ring, half filled at half bar
+  const arc = await page.evaluate(() => {
+    const a = document.querySelector('.reticle .b1-calm-arc') as HTMLElement | null;
+    const r = a?.getBoundingClientRect();
+    return a ? { shown: getComputedStyle(a).display !== 'none', calm: a.style.getPropertyValue('--calm'), w: r!.width } : null;
+  });
+  console.log('S9085 arc', JSON.stringify(arc));
+  expect(arc?.shown).toBe(true);
+  expect(Number(arc?.calm)).toBeCloseTo(0.5, 2);
+  expect(arc!.w).toBeGreaterThan(20);
   // S-3eb4dd5: the first amber on this device says what it means (once)
   await expect.poll(() => page.evaluate(() => (window as any).__tfB1.amberHint.shown), { timeout: 5000 }).toBe(1);
   expect(await page.locator('#b1DungeonBanner').textContent()).toMatch(/amber|жёлтым/);
   await page.screenshot({ path: 'docs/shots/s833-aim-calming-956x440.png' });
+  await page.screenshot({ path: 'docs/shots/calm-arc-956x440.png', clip: { x: 478 - 90, y: 202 - 70, width: 180, height: 140 } });
 
   await page.evaluate(() => {
     const st = (window as any).__tf.state;
@@ -88,6 +100,7 @@ test('S-833d825: amber reticle over a calming creature in Family, red otherwise'
   const hc = await look(page);
   console.log('S833 hardcore', JSON.stringify(hc));
   expect(hc.calming).toBe(false);
+  expect(await page.evaluate(() => { const a = document.querySelector('.reticle .b1-calm-arc'); return !a || getComputedStyle(a).display === 'none'; }), 'no arc in Hardcore').toBe(true);
   if (hc.id) expect(hc.dot).toBe(RED);
   await browser.close();
 });

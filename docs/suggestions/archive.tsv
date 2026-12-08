@@ -2732,9 +2732,18 @@ S-9c0db21	S-9c0db21	2026-12-08	COMBAT	coord/HANDOFF.md:2488	same 'where to get i
 S-e17e9e9	S-e17e9e9	2026-12-08	COMBAT	coord/HANDOFF.md:2489	per-child hint progress when profiles exist
 S-70df0ca	S-70df0ca	2026-12-08	COMBAT	coord/HANDOFF.md:2489	the reset also re-arms the squire line
 S-69d3fb1	S-69d3fb1	2026-12-08	COMBAT	coord/HANDOFF.md:2489	list which hints were seen in the parent panel
-S-e4c8e19	S-e4c8e19	2026-12-08	LIVEOPS	coord/HANDOFF.md:2489	Grok: «family key» (inbox-grok.md proposal)
+S-e4c8e19	S-847af10	2026-12-08	LIVEOPS	coord/HANDOFF.md:2489	Grok: «family key» (inbox-grok.md proposal)
 S-8acdb54	S-8acdb54	2026-12-08	LIVEOPS	coord/HANDOFF.md:2489	QA report env: add tf.keep.v1 state so a 'my worlds vanished' report shows whether storage was persisted
 S-f74251b	S-f74251b	2026-12-08	LIVEOPS	coord/HANDOFF.md:2489	install hint: mention 'keeps your worlds safe' in RU/EN since Home Screen apps are exempt from the 7-day wipe
 S-e17e9e9	S-e17e9e9	2026-12-08	COMBAT	coord/HANDOFF.md:2490	per-child hint progress when profiles exist
 S-70df0ca	S-70df0ca	2026-12-08	COMBAT	coord/HANDOFF.md:2490	the reset also re-arms the squire line
 S-69d3fb1	S-69d3fb1	2026-12-08	COMBAT	coord/HANDOFF.md:2490	list which hints were seen in the parent panel
+S-3cb58b3	S-3cb58b3	2026-12-08	WORLD	coord/HANDOFF.md:2491	adult v1 map from the same base (a 'Map' entry in the menu)
+S-358f100	S-358f100	2026-12-08	WORLD	coord/HANDOFF.md:2491	mark trails (signposts) on the v1 map
+S-507ba4a	S-507ba4a	2026-12-08	WORLD	coord/HANDOFF.md:2491	quest goal star on the kid map
+S-35582aa	S-35582aa	2026-12-08	WORLD	coord/HANDOFF.md:2491	speak the village name (existing voice lines) when the child arrives
+S-9d6697b	S-9d6697b	2026-12-08	LIVEOPS	coord/HANDOFF.md:2492	the QA list view could flag reports with 'denied' storage
+S-847af10	S-847af10	2026-12-08	LIVEOPS	coord/HANDOFF.md:2492	Grok: family key (inbox)
+S-57a22c2	S-57a22c2	2026-12-08	COMBAT	coord/HANDOFF.md:2494	a soft tick when the arc completes (existing sound)
+S-84accb6	S-84accb6	2026-12-08	COMBAT	coord/HANDOFF.md:2494	the same arc for the lasso capture
+S-5ca9817	S-5ca9817	2026-12-08	COMBAT	coord/HANDOFF.md:2494	a thin arc on the boss name card

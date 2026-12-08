@@ -8,7 +8,7 @@ import type { GameState } from '../../../shared/types.ts';
 import { hintEpoch } from './hint-reset';
 
 export const CALM_AMBER = '#f9ba57';
-export const aimCalmStats = { on: false };
+export const aimCalmStats = { on: false, arc: 0 };
 
 let styled = false;
 function style(): void {
@@ -19,7 +19,12 @@ function style(): void {
   s.textContent =
     `.reticle.on-target.calming{border-color:${CALM_AMBER}}` +
     `.reticle.on-target.calming::before,.reticle.on-target.calming::after{background:${CALM_AMBER}}` +
-    `.center-dot.on-target.calming{background:${CALM_AMBER}}`;
+    `.center-dot.on-target.calming{background:${CALM_AMBER}}` +
+    // S-9085f3c: the calm bar as an amber arc around the ring (Family / Classic), filling clockwise as it calms
+    `.b1-calm-arc{position:absolute;inset:-7px;border-radius:50%;pointer-events:none;display:none;` +
+    `background:conic-gradient(${CALM_AMBER} calc(var(--calm,0) * 1turn),rgba(255,255,255,.18) 0);` +
+    `-webkit-mask:radial-gradient(circle,transparent calc(50% - 3px),#000 calc(50% - 3px));mask:radial-gradient(circle,transparent calc(50% - 3px),#000 calc(50% - 3px))}` +
+    `.reticle.on-target.calming .b1-calm-arc{display:block}`;
   document.head.appendChild(s);
 }
 
@@ -29,6 +34,27 @@ export function markCalming(state: GameState, ...els: (HTMLElement | null | unde
   const on = aimCalming(state);
   aimCalmStats.on = on;
   for (const el of els) el?.classList.toggle('calming', on);
+  // S-9085f3c: the arc lives inside the reticle (the first element), so the HUD needs no new line
+  const ring = els[0];
+  if (!ring) return;
+  let arc = ring.querySelector<HTMLElement>('.b1-calm-arc');
+  if (!arc && on) {
+    arc = document.createElement('div');
+    arc.className = 'b1-calm-arc';
+    ring.appendChild(arc);
+  }
+  const p = on ? calmProgress(state) : 0;
+  aimCalmStats.arc = p;
+  if (arc) arc.style.setProperty('--calm', p.toFixed(3));
+}
+
+/** S-9085f3c: how far the aimed creature has calmed, 0..1 (1 - bar / barMax); 0 when it is not calming. */
+export function calmProgress(state: GameState, id: string | null | undefined = state.aimTargetId): number {
+  if (!aimCalming(state, id)) return 0;
+  const [kind, uid] = id!.split(':');
+  const c = state.combat!;
+  const t = kind === 'mob' ? c.mobs.find((m) => m.uid === uid) : (c.bosses ?? []).find((b) => b.uid === uid);
+  return t ? Math.min(1, Math.max(0, 1 - t.bar / t.barMax)) : 0;
 }
 
 /** S-3eb4dd5: the first time the amber shows on this device, say what it means (RU / EN, once, like the first-fight hint). */
