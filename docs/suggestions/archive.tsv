@@ -2871,3 +2871,11 @@ S-f2df4bb	S-f2df4bb	2026-12-08	COMBAT	coord/HANDOFF.md:2523	audit other ranged s
 S-a6f7513	S-a6f7513	2026-12-08	COMBAT	coord/HANDOFF.md:2523	the HUD could show the draw ring on the Fire button for the sling too
 S-5080836	S-5080836	2026-12-08	COMBAT	coord/HANDOFF.md:2524	the board generator could mark items whose fix commit is already on main
 S-b93918d	S-b93918d	2026-12-08	COMBAT	coord/HANDOFF.md:2524	a vitest per-file time budget report to catch the next long file early
+S-593d984	S-593d984	2026-12-08	LIVEOPS	coord/HANDOFF.md:2526	the tag could be a button to the repair panel (tap = go repair)
+S-700cfb2	S-700cfb2	2026-12-08	LIVEOPS	coord/HANDOFF.md:2526	same tag on the hotbar slot of a broken tool in play mode
+S-5488549	S-5488549	2026-12-08	LIVEOPS	coord/HANDOFF.md:2526	the horse tack slots (HORSE-2) could reuse broken-worn-css
+S-b4f15e6	S-b4f15e6	2026-12-08	LIVEOPS	coord/HANDOFF.md:2526	ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back
+S-3afa36b	S-3afa36b	2026-12-08	LIVEOPS	coord/HANDOFF.md:2526	a one-time toast when worn gear breaks ("Сумка сломалась — почините у верстака")
+S-5dafb76	S-5dafb76	2026-12-08	WORLD	coord/HANDOFF.md:2527	cull tree-colliders the same way if they ever render
+S-a782065	S-a782065	2026-12-08	WORLD	coord/HANDOFF.md:2527	a vitest for the off switch on a fake mesh
+S-01216e4	S-01216e4	2026-12-08	WORLD	coord/HANDOFF.md:2527	world2-w1-border could also run on v1

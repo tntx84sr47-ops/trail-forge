@@ -175,3 +175,4 @@ date	id	status	by	target	note
 2026-12-08	S-b38aec2	done	COMBAT		already fixed in K7 #63 (clearDungeonAsync yields); b1-dungeons 19/19 in 15 s
 2026-12-08	S-fef2336	claimed		ITEMS	WORLD claude3 world-v2: empty Market/Exchange windows per LEAD spec
 2026-12-08	S-fdae4b7	done	claude5-liveops	LEAD	red frame + «Сломано»/Broken tag on worn bag/clothes and broken tool in hand; corners stay free for ▲ better badge
+2026-12-08	S-66e4f05	done		WORLD	W29: impostors culled (aTile/aSize packed with matrices); culler off-switch RangeError fixed; border e2e real

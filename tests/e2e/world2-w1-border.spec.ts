@@ -114,6 +114,10 @@ test('world2-w1: crossing a culling sector border shows no popping', async () =>
   await settle();
   const b = await page.screenshot({ path: 'docs/shots/world2-w1-border-after.png' });
   const cb = await cull();
+  // W29: the noise floor is measured over the same settle interval as the full frame (wind, animals and walkers move
+  // meanwhile); before, b2 was shot right after b while the full frame came 1.5 s later — and `off` threw in the culler,
+  // so that "full" frame was never drawn and the check compared two culled frames.
+  await settle();
   const b2 = await page.screenshot();
   await page.evaluate(() => ((window as unknown as { __tfCull: Cull }).__tfCull.off = true));
   await settle();
@@ -122,7 +126,7 @@ test('world2-w1: crossing a culling sector border shows no popping', async () =>
   await page.evaluate(() => ((window as unknown as { __tfCull: Cull }).__tfCull.off = false));
 
   const noise = await diff(page, b, b2);
-  const culled = await diff(page, b, full);
+  const culled = await diff(page, b2, full);
   const step = await diff(page, a, b);
   console.log(
     `border at road step ${cross} m: cells ${ca.visibleCells}/${ca.cells} → ${cb.visibleCells}/${cb.cells} (all: ${cf.visibleCells}); ` +
@@ -130,6 +134,7 @@ test('world2-w1: crossing a culling sector border shows no popping', async () =>
       `noise (same pose) ${(noise * 100).toFixed(2)} %, culled vs every cell ${(culled * 100).toFixed(2)} %`,
   );
   expect(cb.visibleCells).toBeLessThan(cf.visibleCells); // the culler really culls here
+  expect(cf.drawn).toBeGreaterThan(cb.drawn); // W29: the full reference really drew more
   expect(culled).toBeLessThanOrEqual(noise + 0.002);
   await browser.close();
 });
