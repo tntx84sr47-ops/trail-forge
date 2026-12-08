@@ -143,3 +143,33 @@ export function heldArt(id:ArtHeldId){
  const root=b.finish();root.name='tool:'+id;return root;
 }
 export const HELD_ART_BUILDERS=Object.fromEntries(ART_HELD_IDS.map(id=>[id,()=>heldArt(id)])) as Record<ArtHeldId,()=>THREE.Object3D>;
+
+/** Art-only armor silhouettes. No invented catalogue IDs, gameplay protection or recipes. */
+export const ARMOR_STUDIES=['padded','reinforced-hide','lamellar'] as const;
+export type ArmorStudy=typeof ARMOR_STUDIES[number];
+export function armorStudy(id:ArmorStudy,grade=0){
+ const b=new Kit(),metal=trim(grade),t:Tone=id==='padded'?['cloth','#837354']:id==='reinforced-hide'?hide:['iron','#737e7e'];
+ b.panel(dark,[[.06,.19,.13],[.26,.215,.148],[.48,.234,.15],[.59,.19,.12]]);
+ if(id==='padded'){
+  b.panel(t,[[.07,.199,.139],[.26,.225,.157],[.48,.244,.16],[.58,.20,.13]],.055,Math.PI*2-.055);
+  for(const s of [-1,1])for(let i=0;i<4;i++){
+   const x=s*(.031+i*.047);b.beam([x,.12,.145-Math.abs(x)*.12],[x,.50,.165-Math.abs(x)*.12],.008,linen);
+  }
+ }else{
+  for(let row=0;row<5;row++)for(let col=-3;col<=3;col++){
+   const x=col*.056,y=.14+row*.078,z=.167-Math.abs(x)*.19;
+   const plate:Tone=id==='lamellar'?['iron',row%2?'#788383':'#8c9591']:row%2?hide:light;
+   b.box([x,y,z],[.052,.086,.027],plate,[.04,col*.075,0]);
+   if(id==='lamellar')b.oval([x,y+.024,z+.018],[.008,.008,.005],metal);
+  }
+  b.panel(t,[[.12,.213,.153],[.50,.24,.161]],Math.PI*.40,Math.PI*1.60);
+ }
+ for(const s of [-1,1]){
+  b.oval([s*.228,.53,.0],[.11,.077,.138],id==='lamellar'?steel:t);
+  b.beam([s*.078,.57,.13],[s*.046,.45,.17],.021,dark);
+  if(id!=='padded')b.box([s*.18,.41,.105],[.075,.045,.027],metal);
+ }
+ b.panel(dark,[[.09,.212,.157],[.15,.213,.158]]);
+ b.box([0,.12,.167],[.075,.048,.023],metal);
+ const root=b.finish();root.name='armor-study:'+id;return root;
+}
