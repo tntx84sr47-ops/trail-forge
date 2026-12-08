@@ -15,7 +15,8 @@ export class CraftWorkpiece{
   const leather=new THREE.Mesh(new THREE.BoxGeometry(.33,.045,.24),matFor('leather','#926746'));leather.position.set(.07,.045,.02);
   const cord=new THREE.Mesh(new THREE.TorusGeometry(.10,.012,5,18),matFor('cloth','#c0a67b'));cord.rotation.x=Math.PI/2;cord.position.set(-.15,.07,.04);
   const blank=new THREE.Mesh(new THREE.BoxGeometry(.36,.065,.08),matFor('wood','#986c42'));blank.position.set(.03,.07,-.10);
-  this.raw.add(cloth,leather,cord,blank);
+  const metal=new THREE.Mesh(new THREE.BoxGeometry(.25,.06,.15),matFor('iron','#7f8988'));metal.position.set(.12,.045,-.09);
+  this.raw.add(cloth,leather,cord,blank,metal);
  }
  private clearResult(){
   if(!this.finished)return;this.root.remove(this.finished);
@@ -24,7 +25,9 @@ export class CraftWorkpiece{
  begin(item:string){
   if(this.item===item&&!this.result)return;
   this.clearResult();this.item=item;this.t=0;this.result=false;
-  this.root.visible=!!item;this.raw.visible=!!item;
+  this.root.visible=!!item;this.raw.visible=!!item;this.raw.scale.setScalar(1);
+  const indices=item==='sling'?[1,2]:item==='bow'?[2,3]:item==='hammer'?[3,4]:WORN.has(item)?[0,1,2]:[3];
+  this.raw.children.forEach((o,i)=>o.visible=indices.includes(i));
  }
  update(progress:number,dt:number){
   if(!this.root.visible)return;
