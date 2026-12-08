@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **2823** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2373** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 97
+- possibly already done (a later commit matches; check before taking): 38
 - next (P0) 9 · open 2273 · claimed 6 · done 54 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -57,7 +57,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc0)_ |
+| S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc)_ |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-052cb51 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | put the learned-tips set into the cloud save so a new phone does not repeat them |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
