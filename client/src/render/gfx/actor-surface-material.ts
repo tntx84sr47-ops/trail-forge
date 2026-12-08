@@ -6,7 +6,7 @@ const cache=new Map<ActorSurfaceKind,Maps>();
  * Material.dispose() does NOT dispose maps; explicit teardown only after all actors. */
 function getMaps(kind:ActorSurfaceKind):Maps{
  const existing=cache.get(kind);if(existing)return existing;
- const s=makeActorSurfaceMaps(kind,128);
+ const s=makeActorSurfaceMaps(kind,256);
  const tex=(data:Uint8Array,color:boolean)=>{
   const t=new THREE.DataTexture(data,s.size,s.size,THREE.RGBAFormat);
   t.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace;
@@ -21,7 +21,7 @@ export function actorSurfaceMaterial(kind:ActorSurfaceKind,detail:'near'|'mid'):
  // Mid distance: smooth baked silhouette and vertex colour only.
  if(detail==='mid')return new THREE.MeshStandardMaterial(base);
  const maps=getMaps(kind);
- return new THREE.MeshStandardMaterial({...base,...maps,roughness:1,normalScale:new THREE.Vector2(kind==='skin'?.28:kind==='linen'?.50:.40,kind==='skin'?.28:kind==='linen'?.50:.40)});
+ return new THREE.MeshStandardMaterial({...base,...maps,roughness:1,normalScale:new THREE.Vector2(kind==='skin'?.48:kind==='linen'?.65:.55,kind==='skin'?.48:kind==='linen'?.65:.55)});
 }
 export function releaseActorSurfaceMaps():void{
  for(const maps of cache.values()){maps.map.dispose();maps.normalMap.dispose();maps.roughnessMap.dispose();}cache.clear();
