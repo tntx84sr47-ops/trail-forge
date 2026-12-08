@@ -70,3 +70,4 @@ date	id	status	by	target	note
 2026-12-07	S-04265d0	rejected	LEAD		owner uses the QA button for reports daily; keep it one tap away
 2026-12-07	S-dc2c712	done	LEAD		craft Weapons tab
 2026-12-07	S-b6a5199	done	LEAD		worlds list (5 kept), 6th asks which to replace + confirm, new worlds v2 (client/src/start/worlds.ts, #526)
+2026-12-08	S-455f725	done	LEAD		offline save slots: named solo worlds, My worlds, 6th asks which to replace (client/src/save/solo-slots.ts)

@@ -4,7 +4,8 @@ import { defaultAppearance, decodeAppearance, randomAppearance, encodeAppearance
 import { getLocale, setLocale } from '../i18n';
 import { TfClient, roomFromSearch, serverUrl, type NetRoom } from '../net/tf-client';
 import { NET_WORLD_KEY } from '../net/online-sim';
-import { newestAutosaveCode } from '../save/idb';
+import { activeSoloSlot, createSoloSlot, deleteSoloSlot, listSoloSlots, selectSoloSlot } from '../save/idb';
+import { MAX_SOLO, lastSlot, newSlotId, soloAtCap, type SoloSlot } from '../save/solo-slots'; // LEAD S-455f725
 import {
   bodyOfKind,
   exportProfile,
@@ -38,6 +39,7 @@ import {
   screenWorlds,
   tx,
   type NewWorld,
+  type WorldRow,
   type Shell,
 } from './start-ui';
 import { MAX_WORLDS, atWorldCap, forgetWorld, loadWorlds, newWorldVersion, rememberWorld, replaceable, saveWorlds, type KnownWorld } from './worlds'; // LEAD S-b6a5199
@@ -177,6 +179,13 @@ const ERRORS: Record<string, () => string> = {
 const errText = (code: string) => (ERRORS[code] ?? (() => L('Не получилось: ', 'Could not do it: ') + code))();
 
 const rng = () => Math.random();
+const soloName = (v: 1 | 2) => (v === 2 ? L('Одиночный мир', 'Solo world') : L('Одиночный мир v1', 'Solo world v1'));
+/** "My worlds" rows: the server worlds and the offline slots together, most recently played first. */
+const rowsOf = (known: KnownWorld[], solos: SoloSlot[]): Array<WorldRow & { last: number }> =>
+  [
+    ...known.map((w) => ({ id: w.code, kind: 'online' as const, name: w.name, mapId: w.mapId, worldV: w.worldV, mine: w.mine, last: w.last })),
+    ...solos.map((w) => ({ id: w.id, kind: 'solo' as const, name: w.name || soloName(w.v), worldV: w.v, last: w.last })),
+  ].sort((a, b) => b.last - a.last);
 /** Did this profile create the world? (the room's host is this connection's player) */
 const hostOf = (r: Joined): boolean | undefined => (r.room && r.me ? r.room.host === r.me : undefined);
 
@@ -220,7 +229,7 @@ export async function runStartFlow(): Promise<StartResult> {
   const hadSave =
     !!plain.getItem('tf_room') ||
     !!plain.getItem('tf.heroLook.v1') ||
-    (await newestAutosaveCode().catch(() => null)) !== null;
+    (await listSoloSlots(soloName).catch(() => [] as SoloSlot[])).length > 0;
   const migrated = migrateToDad(book, { lang: getLocale(), hadSave }, rng);
   if (migrated !== book && migrated.active) {
     // the old login of this phone now belongs to Dad: he keeps his world
@@ -241,7 +250,6 @@ export async function runStartFlow(): Promise<StartResult> {
     book = migrated;
     saveBook(plain, book);
   }
-  const hasSolo = (await newestAutosaveCode().catch(() => null)) !== null;
 
   const sh: Shell = mountShell();
   const commit = (b: ProfileBook) => {
@@ -333,9 +341,11 @@ export async function runStartFlow(): Promise<StartResult> {
   for (;;) {
     const me = active();
     const myWorld = me ? readWorld(scopedStorage(plain, me.id)) : null;
-    const canContinue = !!myWorld || (hasSolo && !!me);
+    const soloNow = await listSoloSlots(soloName).catch(() => [] as SoloSlot[]);
+    const canContinue = !!myWorld || (soloNow.length > 0 && !!me);
     const known = me ? worldsOf(scopedStorage(plain, me.id)) : []; // LEAD S-b6a5199
-    const choice = await screenTitle(sh, { profile: me, canContinue, notice, worldCount: known.length });
+    const solos = await listSoloSlots(soloName).catch(() => [] as SoloSlot[]); // LEAD S-455f725: offline worlds
+    const choice = await screenTitle(sh, { profile: me, canContinue, notice, worldCount: known.length + solos.length });
     notice = undefined;
 
     if (choice === 'who') {
@@ -369,39 +379,50 @@ export async function runStartFlow(): Promise<StartResult> {
     const store = scopedStorage(plain, profile.id);
 
     if (choice === 'worlds') {
-      let wl = worldsOf(store);
       for (;;) {
-        const c = await screenWorlds(sh, { list: wl, current: readWorld(store)?.code ?? null });
+        const wl = worldsOf(store);
+        const sl = await listSoloSlots(soloName).catch(() => [] as SoloSlot[]);
+        const rows = rowsOf(wl, sl);
+        const c = await screenWorlds(sh, { list: rows, current: readWorld(store)?.code ?? null });
         if (c.k === 'back') break;
-        const w = wl.find((x) => x.code === c.code);
-        if (!w) break;
+        const row = rows.find((x) => x.id === c.id);
+        if (!row) break;
         if (c.k === 'play') {
-          pickWorld(store, w);
+          if (row.kind === 'solo') {
+            const slot = sl.find((x) => x.id === row.id)!;
+            selectSoloSlot(slot);
+            return finish(profile, false);
+          }
+          pickWorld(store, wl.find((x) => x.code === row.id)!);
           return finish(profile, true);
         }
         let err: string | undefined;
         let askPin = false;
         for (;;) {
-          const d = await screenReplace(sh, { list: [w], max: MAX_WORLDS, mode: 'remove', pickCode: w.code, error: err, askPin });
+          const d = await screenReplace(sh, { list: [row], max: MAX_WORLDS, mode: 'remove', pickCode: row.id, error: err, askPin });
           if (d.k === 'cancel') break;
-          const r = await removeWorld(profile, store, w, d.pin);
+          const r = row.kind === 'solo' ? await deleteSoloSlot(row.id).then(() => 'ok') : await removeWorld(profile, store, wl.find((x) => x.code === row.id)!, d.pin);
           if (r === 'ok') break;
           err = errText(r);
           askPin = r === 'pin_wrong';
         }
-        wl = worldsOf(store);
-        if (wl.length < 2) break;
+        if (rowsOf(worldsOf(store), await listSoloSlots(soloName).catch(() => [] as SoloSlot[])).length < 2) break;
       }
       continue;
     }
 
     if (choice === 'continue') {
       const w = readWorld(store);
+      const sl = lastSlot(await listSoloSlots(soloName).catch(() => [] as SoloSlot[]), activeSoloSlot()); // LEAD S-455f725: the most recently played of the two kinds
+      const onlineLast = w ? (worldsOf(store).find((x) => x.code === w.code)?.last ?? 0) : -1;
+      if (sl && (!w || sl.last > onlineLast)) {
+        selectSoloSlot(sl);
+        return finish(profile, false);
+      }
       if (w) {
         enterWorld(store, w);
         return finish(profile, true);
       }
-      if (hasSolo) return finish(profile, false);
       continue;
     }
 
@@ -427,7 +448,27 @@ export async function runStartFlow(): Promise<StartResult> {
       const w = await screenNewWorld(sh, { adult: profile.kind === 'adult', error, worldV: newWorldVersion({ automated: navigator.webdriver, url: new URLSearchParams(location.search).get('world') }) });
       error = undefined;
       if (w.k === 'back') break;
-      if (w.k === 'offline') return finish(profile, false, w.companion);
+      if (w.k === 'offline') {
+        // LEAD S-455f725: an offline world is a named slot of its own; the 6th asks which old one to replace (explicit + confirm)
+        let sl = await listSoloSlots(soloName).catch(() => [] as SoloSlot[]);
+        let ok = true;
+        if (soloAtCap(sl)) {
+          ok = false;
+          let rerr: string | undefined;
+          for (;;) {
+            const rows = rowsOf([], sl);
+            const d = await screenReplace(sh, { list: rows, max: MAX_SOLO, mode: 'replace', error: rerr });
+            if (d.k === 'cancel') break;
+            await deleteSoloSlot(d.id);
+            sl = await listSoloSlots(soloName).catch(() => [] as SoloSlot[]);
+            ok = true;
+            break;
+          }
+        }
+        if (!ok) continue;
+        createSoloSlot({ id: newSlotId(sl, Date.now()), name: w.name, v: w.worldV });
+        return finish(profile, false, w.companion);
+      }
       // LEAD S-b6a5199 (owner): a family keeps up to 5 worlds; the 6th asks which old one to replace, explicitly and confirmed
       let freed = true;
       while (atWorldCap(worldsOf(store))) {
@@ -435,9 +476,9 @@ export async function runStartFlow(): Promise<StartResult> {
         let askPin = false;
         freed = false;
         for (;;) {
-          const d = await screenReplace(sh, { list: replaceable(worldsOf(store)), max: MAX_WORLDS, mode: 'replace', error: rerr, askPin });
+          const d = await screenReplace(sh, { list: replaceable(worldsOf(store)).map((x) => ({ id: x.code, kind: 'online' as const, name: x.name, mapId: x.mapId, worldV: x.worldV, mine: x.mine })), max: MAX_WORLDS, mode: 'replace', error: rerr, askPin });
           if (d.k === 'cancel') break;
-          const old = worldsOf(store).find((x) => x.code === d.code);
+          const old = worldsOf(store).find((x) => x.code === d.id);
           if (!old) break;
           const r = await removeWorld(profile, store, old, d.pin);
           if (r === 'ok') {
