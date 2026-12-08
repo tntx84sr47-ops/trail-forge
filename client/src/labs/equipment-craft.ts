@@ -7,6 +7,7 @@ import {createHeroAdult} from '../actors/hero-adult';
 import {craftStyle,craftTool} from '../actors/craft-motion';
 import {setAnimationGround} from '../actors/grounding';
 import {craftProgressView} from '../render/gfx/craft-progression-art';
+import {armorStudy,ARMOR_STUDIES,type ArmorStudy} from '../render/gfx/equipment-art';
 import {CraftWorkpiece} from '../render/gfx/craft-workpiece';
 import {dismissBoot} from '../ui/art';
 import {afterFirstFrame} from '../assets/loader';
@@ -31,11 +32,13 @@ export function mountEquipmentCraftLab(){
  for(const r of RECIPES.filter(r=>['craft_sling','craft_bow','craft_canvas_coat','craft_hide_vest','craft_hammer'].includes(r.id)))for(const [id,n] of Object.entries(r.cost))addItem(s.inventory,id as never,Math.max(1,Number(n))*4);
  game.drainEvents();
  let device=new URLSearchParams(location.search).get('device')==='macbook',angle=.95,grade=0,advanced=false,held='sling',mode:'gear'|'craft'='gear';
+ let armor:ArmorStudy|null=null;
  let currentRecipe='',activeRecipe='',lastReceipt='',lastEvent='',lastProgress=0,wasCraft=false;
  function dress(){
   const e=advanced?{head:'field_hat',chest:'canvas_coat',legs:'hide_pants',hands:'work_gloves',feet:'waxed_boots',bag:'canvas_pack'}:{head:'cloth_hat',chest:'hide_vest',legs:'hide_pants',hands:'leather_gloves',feet:'trail_boots',bag:'ranger_bag'};
   const grades=Object.fromEntries(Object.keys(e).map(k=>[k,grade]));
-  rig.wearGear?.(e as never,grades as never);
+  rig.wearGear?.((armor?{...e,chest:undefined}:e) as never,grades as never);
+  if(armor){const socket=rig.root.getObjectByName('gear-vest');if(socket){const model=armorStudy(armor,grade);socket.add(model);}}
  }
  function equip(){mode='gear';rig.setAnim('idle');rig.poser?.setCraft(null);rig.holdTool(held);dress();}
  function craft(id:string){
@@ -46,7 +49,7 @@ export function mountEquipmentCraftLab(){
  function resize(){const max=device?2304000:950000;renderer.setPixelRatio(Math.min(devicePixelRatio,device?2:1.5,Math.sqrt(max/Math.max(1,innerWidth*innerHeight))));renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/Math.max(1,innerHeight);cam.updateProjectionMatrix();}
  const panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:99999;top:5px;left:5px;right:5px;background:#17261fed;color:white;padding:7px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font:12px system-ui';document.body.append(panel);
  const btn=(label:string,fn:()=>void)=>{const b=document.createElement('button');b.textContent=label;b.style.minHeight='36px';b.onclick=fn;panel.append(b);};
- btn('Одежда I / II',()=>{advanced=!advanced;equip();});btn('Качество',()=>{grade=(grade+1)%5;dress();});
+ btn('Одежда I / II',()=>{armor=null;advanced=!advanced;equip();});btn('Доспехи · концепт',()=>{armor=armor===null?ARMOR_STUDIES[0]!:ARMOR_STUDIES[ARMOR_STUDIES.indexOf(armor)+1]??null;equip();});btn('Качество',()=>{grade=(grade+1)%5;dress();});
  for(const id of ['sling','bow','crossbow'])btn(id,()=>{held=id;equip();});
  for(const id of ['craft_sling','craft_bow','craft_canvas_coat','craft_hide_vest','craft_hammer'])btn(id,()=>craft(id));
  btn('Mac / iPhone',()=>{device=!device;resize();});btn('Orbit',()=>{angle+=Math.PI/4;});
@@ -79,7 +82,7 @@ export function mountEquipmentCraftLab(){
   if(now-lastReport>300){lastReport=now;const sorted=[...times].sort((a,b)=>a-b);
    Object.assign(report,{mode,device:device?'macbook-m2':'iphone',grade,held,recipe:currentRecipe,receipt:lastReceipt,event:lastEvent,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,p95:sorted[Math.floor((sorted.length-1)*.95)]??0,progression:view});
    jobBar.value=view.progress;xpBar.value=view.levelFraction;profBar.value=view.professionFraction??0;profBar.parentElement!.hidden=view.professionFraction===null;
-   const prof=view.profession;status.textContent='ЛАБОРАТОРИЯ · локальная симуляция, тестовые материалы\n'+(mode==='gear'?'Экипировка '+(advanced?'II':'I')+' · '+held+' · качество '+grade:currentRecipe+' · '+Math.round(view.progress*100)+'% · '+(lastReceipt||lastEvent))+'\nУровень '+view.level+' · XP '+view.xp+' / '+view.xpToNext+(prof?' · '+view.professionName+' '+prof.rank+' ('+prof.xp+' / '+(prof.next??'MAX')+')':'')+' · очки навыков '+view.freeSkillPoints+' · стрелок '+view.marksmanRank;
+   const prof=view.profession;status.textContent='ЛАБОРАТОРИЯ · локальная симуляция, тестовые материалы\n'+(mode==='gear'?'Экипировка '+(armor?'ДОСПЕХ · ПРОТОТИП '+armor:advanced?'II':'I')+' · '+held+' · качество '+grade:currentRecipe+' · '+Math.round(view.progress*100)+'% · '+(lastReceipt||lastEvent))+'\nУровень '+view.level+' · XP '+view.xp+' / '+view.xpToNext+(prof?' · '+view.professionName+' '+prof.rank+' ('+prof.xp+' / '+(prof.next??'MAX')+')':'')+' · очки навыков '+view.freeSkillPoints+' · стрелок '+view.marksmanRank;
   }
   raf=requestAnimationFrame(frame);
  }
