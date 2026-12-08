@@ -21,7 +21,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | COMBAT | 2026-12-08 09:21 | COMBAT S-6df79c1: dot calm arc for the sling (#652) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 08:36 | LIVEOPS S-2388d1c: K2 desync probe on test hubs + client shadow replica (#638) |
-| Grok/Cursor | none in last 400 |  |
+| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -41,8 +41,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7480564 | P0 | 9 | ITEMS | next | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-42f44e9 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | the boss name card could say 'dizzy — now!' in Family |
-| S-7de21a1 | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | a 'walk there' button for the child next to «Show on the map» (W27 Go) _(maybe done: 9600a4a)_ |
+| S-7de21a1 | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | a 'walk there' button for the child next to «Show on the map» (W27 Go) _(maybe done: 9600a4a7)_ |
 | S-be00b74 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | a «show danger zones bolder» line in the first-fight hint |
 | S-4c02f7f | P0 | 6 | COMBAT | claimed | 1 | 2026-12-06 | the same table for Family calm (child L1 vs adult L60) |
 | S-521ec22 | P0 | 5 | WORLD | claimed (claude3) | 1 | 2026-12-04 | river current pushes swimmers downstream (gentle, Family-safe) |

@@ -43,7 +43,7 @@ import { BOSS_STYLE, Motion, applyBody, type Shape } from './motion';
 import { clientSurface } from '../audio/env';
 import { BossMusic } from '../audio/a3-music';
 import { audioEngine } from '../audio/engine';
-import { Encounters, encounterStats, pickMusic, titleLine } from './boss-encounter';
+import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
@@ -95,6 +95,7 @@ export class BossRender {
   private readonly duskTip = new DuskTip(); // S-ff70957
   private readonly dizzy = new DizzyClock(bossDizzyStats); // S-581f045
   private dizzyStars: DizzyStars | null = null;
+  private readonly dizzyCalls = new DizzyCalls(); // S-42f44e9
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
@@ -209,6 +210,7 @@ export class BossRender {
     const bosses = state.combat?.bosses ?? [];
     const alive = this.alive; // audit B: one Set reused every frame
     alive.clear();
+    this.dizzyCalls.tick(dt); // S-42f44e9
     for (const b of bosses) {
       alive.add(b.uid);
       let v = this.views.get(b.uid);
@@ -254,6 +256,11 @@ export class BossRender {
       }
       // S-581f045: a staggered boss in a gentle world is dizzy (slow circling wobble + stars), as small creatures are
       const dz = this.dizzy.tick(b.uid, b.mode === 'stagger' && bodyMode === 'stagger' && gentle(state), dt);
+      if (this.dizzyCalls.call(b.uid, dz >= 0, this.banner.blocks(1))) { // S-42f44e9: «Tinnik: dizzy — now!»
+        encounterStats.lastDizzy = dizzyLine(b.id, getLocale() === 'ru');
+        encounterStats.dizzyCalls++;
+        this.banner.say(encounterStats.lastDizzy, 2.4, 1);
+      }
       const pose = this.motion.step(b.uid, 'boss', dz >= 0 ? 'idle' : bodyMode, sp.x, sp.z, sp.yaw, dt, size, (atk?.shape ?? '') as Shape, teleDur, false, BOSS_STYLE[b.id] ?? '');
       if (dz >= 0) {
         const w = dizzyPose(dz, size);
@@ -306,6 +313,7 @@ export class BossRender {
     }
     this.dizzyStars?.keep(alive);
     this.dizzy.sweep(alive);
+    this.dizzyCalls.keep(alive); // S-42f44e9
     this.motion.sweep();
     this.motion.tick(dt);
     this.enc.keep(alive);
