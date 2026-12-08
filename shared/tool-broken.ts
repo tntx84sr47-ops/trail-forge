@@ -12,3 +12,9 @@ export function toolBroken(state: GameState, tool: string | null | undefined): b
   if (!DURABLE_TOOLS.has(tool) || !(tool in (state.toolDurability ?? {}))) return false;
   return ((state.toolDurability as Record<string, number>)[tool] ?? 100) <= 0;
 }
+
+/** The repair window's target key for the tool in hand (repair-panel.ts keys): the crafted instance, else the starting tool. */
+export function repairKeyFor(state: GameState, tool: string): string {
+  const inst = toolInstance(state, tool);
+  return inst?.uid ? `u:${inst.uid}` : `t:${tool}`;
+}

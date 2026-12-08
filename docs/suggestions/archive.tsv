@@ -3381,31 +3381,9 @@ S-c64f002	S-c64f002	2026-12-08	WORLD	coord/HANDOFF.md:2626	the same pill on the 
 S-3bed061	S-3bed061	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece
 S-07c4414	S-07c4414	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbworn the same unseen-alert on the bag button when a worn clothing piece breaks
 S-422c7db	S-422c7db	2026-12-08	WORLD	coord/HANDOFF.md:2627	S-hbcount show «2» on the 🐎 button when two pieces are broken
-S-4ea0a71	S-4ea0a71	2026-12-08	LEAD	docs/suggestions/owner-ideas.md:13	starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts)
-S-8dbca3c	S-8dbca3c	2026-12-08	LEAD	docs/suggestions/owner-ideas.md:13	quests and dialogue: text only as subtitles at the bottom (a transcript); the story itself is told by cutscenes and, more often, by NPCs and the hero acting in the world — no dialogue windows
-S-ebc7f14	S-ebc7f14	2026-12-08	LEAD	coord/HANDOFF.md:2619	a world-economy health line in the QA panel (treasuries, CPI, coins per player) so balance is visible on a live server
-S-3431b68	S-3431b68	2026-12-08	LEAD	coord/HANDOFF.md:2619	re-run the sweep when traders / counters change (the capital rides on them)
-S-16fb601	S-16fb601	2026-12-08	LEAD	coord/HANDOFF.md:2619	a parent setting for the child's starting purse
-S-d992676	S-d992676	2026-12-08	LEAD	coord/HANDOFF.md:2619	villages earn steadily from their own trade so treasuries refill
-S-f0f9bea	S-f0f9bea	2026-12-08	LEAD	coord/HANDOFF.md:2619	OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which become in-world actions, cutscenes, subtitles
-S-5806a62	S-5806a62	2026-12-08	LEAD	coord/HANDOFF.md:2621	ITEMS: «🔎 find an item» box above the family table (which member / village has an axe)
-S-679472b	S-679472b	2026-12-08	LEAD	coord/HANDOFF.md:2621	a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор»)
-S-51d8e9f	S-51d8e9f	2026-12-08	LEAD	coord/HANDOFF.md:2621	show the member's worn gear in the same list
-S-a69ae8b	S-a69ae8b	2026-12-08	COMBAT	coord/HANDOFF.md:2622	the Fire button could fill like a clock during the reload
-S-aa23f69	S-aa23f69	2026-12-08	COMBAT	coord/HANDOFF.md:2622	a soft existing click when the reload ends (reuse an existing UI tick, quiet)
-S-02d72e3	S-02d72e3	2026-12-08	COMBAT	coord/HANDOFF.md:2622	keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears
-S-1536c54	S-1536c54	2026-12-08	COMBAT	coord/HANDOFF.md:2622	the same bright rule for the crossbow reload in Hardcore
-S-e6036f6	S-e6036f6	2026-12-08	LEAD	coord/HANDOFF.md:2623	Grok: an unread dot on the chat button while the peek waits
-S-7506f03	S-7506f03	2026-12-08	LEAD	coord/HANDOFF.md:2623	one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column
-S-fd8b65d	S-fd8b65d	2026-12-08	LEAD	coord/HANDOFF.md:2624	S-aedfecc next: make that card a button that opens repair at the nearest workbench
-S-8d5ca8e	S-8d5ca8e	2026-12-08	LEAD	coord/HANDOFF.md:2624	the world ring over the tree could turn grey with a 🔧 while the tool is broken
-S-fdb81c4	S-fdb81c4	2026-12-08	LEAD	coord/HANDOFF.md:2624	Adam (toddler) could bring the repair kit when the axe breaks — a small companion moment
-S-3b7b921	S-3b7b921	2026-12-08	COMBAT	coord/HANDOFF.md:2626	the line could name the gain in numbers (perfect window +x ms) for grown-ups only
-S-09b0163	S-09b0163	2026-12-08	COMBAT	coord/HANDOFF.md:2626	a kid-profile wording («Ты стал метче!»)
-S-bc4f4a0	S-bc4f4a0	2026-12-08	COMBAT	coord/HANDOFF.md:2626	show the same line in the skills panel next to Marksman before it is learned
-S-2e9b37e	S-2e9b37e	2026-12-08	WORLD	coord/HANDOFF.md:2627	feed the pill into placeLabel (W34) so it never covers «Flooded Shrine»
-S-3462777	S-3462777	2026-12-08	WORLD	coord/HANDOFF.md:2627	a soft chime when the counter hits «now!» while the map is open (existing ferry bell)
-S-c64f002	S-c64f002	2026-12-08	WORLD	coord/HANDOFF.md:2627	the same pill on the minimap edge
-S-3bed061	S-3bed061	2026-12-08	WORLD	coord/HANDOFF.md:2628	S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece
-S-07c4414	S-07c4414	2026-12-08	WORLD	coord/HANDOFF.md:2628	S-hbworn the same unseen-alert on the bag button when a worn clothing piece breaks
-S-422c7db	S-422c7db	2026-12-08	WORLD	coord/HANDOFF.md:2628	S-hbcount show «2» on the 🐎 button when two pieces are broken
+S-c1e670e	S-c1e670e	2026-12-08	LEAD	coord/HANDOFF.md:2624	ITEMS/WORLD: update items-b4 / items-b4-transfer to the current bag button
+S-e6ee08f	S-e6ee08f	2026-12-08	LEAD	coord/HANDOFF.md:2624	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin
+S-6cc958a	S-6cc958a	2026-12-08	LEAD	coord/HANDOFF.md:2624	Family: Adam hands the kit if one is in the family store
+S-c1e670e	S-c1e670e	2026-12-08	LEAD	coord/HANDOFF.md:2629	ITEMS/WORLD: update items-b4 / items-b4-transfer to the current bag button
+S-e6ee08f	S-e6ee08f	2026-12-08	LEAD	coord/HANDOFF.md:2629	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin
+S-6cc958a	S-6cc958a	2026-12-08	LEAD	coord/HANDOFF.md:2629	Family: Adam hands the kit if one is in the family store

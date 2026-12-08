@@ -2455,3 +2455,6 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
 @media (max-height: 420px) and (orientation: landscape) {
   body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { display: none !important; }
 }
+
+/* ==== LEAD ==== S-aedfecc: a broken tool turns the gather card into a «🔧 repair» button (opens the repair window) */
+#gatherBar .gather-card.gather-fix { pointer-events: auto; cursor: pointer; border-color: rgba(230, 160, 80, .75); background: rgba(48, 26, 10, .85); min-height: 40px; touch-action: manipulation; }
