@@ -3639,3 +3639,6 @@ S-7016d23	S-7016d23	2026-12-08	LEAD	coord/HANDOFF.md:2685	villagers greet by nam
 S-428b84a	S-428b84a	2026-12-08	WORLD	coord/HANDOFF.md:2686	S-toplist register other top-centre cards (story strip, ferry pill) in TOP_CARDS
 S-f2de891	S-f2de891	2026-12-08	WORLD	coord/HANDOFF.md:2686	S-ringnear when the ring is pushed far from its node draw a thin leader line
 S-751d910	S-751d910	2026-12-08	WORLD	coord/HANDOFF.md:2686	S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair
+S-6bdb736	S-6bdb736	2026-12-08	WORLD	coord/HANDOFF.md:2687	a led horse could pull the cart aboard too (not only the ridden one)
+S-e0031c1	S-e0031c1	2026-12-08	WORLD	coord/HANDOFF.md:2687	a «🛒 on board» line in the ferry chip while crossing
+S-40bc1c8	S-40bc1c8	2026-12-08	WORLD	coord/HANDOFF.md:2687	the camera eases out a little on the ferry so the deck shows

@@ -18,12 +18,13 @@ function atPier(game: Game): { eta: number } | null {
 import type { Game } from '@shared/types.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { BOAT, boardable, boatOf } from '@shared/world/boats.ts';
-import { FERRY, FERRY_ID, ferryEta, ferryFare, ferryHorses } from '@shared/world/docks.ts';
+import { FERRY, FERRY_ID, ferryEta, ferryTicket } from '@shared/world/docks.ts';
 import { L } from './text.ts';
 
 
 /** W6a/W6b: the ferry chip's name for you and the horses that come along. */
-function ferryLabel(horses: number): string {
+function ferryLabel(horses: number, cart = false): string {
+  if (cart) return L('Паром с лошадью и телегой', 'Ferry + horse + cart'); // W59 (S-94ec81a)
   if (horses <= 0) return L('Паром', 'Ferry');
   if (horses === 1) return L('Паром с лошадью', 'Ferry + horse');
   return L(`Паром с лошадьми (${horses})`, `Ferry + ${horses} horses`);
@@ -95,10 +96,11 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
       const covered = windowOpen(game); // W8: never over an open window
       const inBoat = covered ? undefined : boatOf(st);
       const pier = inBoat || covered ? null : atPier(game);
-      const horses = ferryHorses(st);
+      const ticket = ferryTicket(st); // W59: horses, the cart, the fare — what ferryBoard charges
+      const horses = ticket.horses;
       const b = inBoat || pier || covered ? null : boardable(st);
       const build = !covered && !inBoat && !b && !pier && !st.player.mounted && plainTotal(st.inventory, 'plank') >= BOAT.planks && nearLake(game);
-      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}|${horses}`;
+      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}|${horses}|${ticket.fare}`;
       if (next === sig) return;
       sig = next;
       box.innerHTML = inBoat
@@ -106,7 +108,7 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
           ? '' // the ferryman rows; riders step off at the other pier
           : `<button type="button" data-boat="leave">${L('Выйти из лодки', 'Get out')}</button>`
         : pier
-          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}">⛴ ${pier.eta === 0 ? `${ferryLabel(horses)} · ${coins(ferryFare(horses))}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
+          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}">⛴ ${pier.eta === 0 ? `${ferryLabel(horses, ticket.cart)} · ${coins(ticket.fare)}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
           : b
           ? `<button type="button" data-boat="board" data-id="${b.id}">🚣 ${b.owner === st.activeId ? L('Сесть на вёсла', 'Row') : L('Сесть в лодку', 'Sit in')}</button>`
           : build
