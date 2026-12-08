@@ -2922,3 +2922,6 @@ S-59456e1	S-59456e1	2026-12-08	WORLD	coord/HANDOFF.md:2545	ITEMS: fix items-ie5-
 S-10d3fc3	S-10d3fc3	2026-12-08	WORLD	coord/HANDOFF.md:2545	give items.json a 'harm' flag so a found Hardcore weapon without a recipe also joins the set
 S-6d18a9f	S-6d18a9f	2026-12-08	WORLD	coord/HANDOFF.md:2545	COMBAT can drop isCrossbow from offeredHere callers' comments
 S-4fbab75	S-4fbab75	2026-12-08	WORLD	coord/HANDOFF.md:2545	a Family 'what is hidden here' line in Settings for parents
+S-d47587d	S-d47587d	2026-12-08	COMBAT	coord/HANDOFF.md:2547	a short dust puff at the boss feet when it shakes
+S-6d679bd	S-6d679bd	2026-12-08	COMBAT	coord/HANDOFF.md:2547	the boss rolls its shoulders (motion.ts) at the shake
+S-45bb549	S-45bb549	2026-12-08	COMBAT	coord/HANDOFF.md:2547	reuse shakeOff when a creature swims (water washes shafts off)

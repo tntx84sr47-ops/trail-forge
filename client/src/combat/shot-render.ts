@@ -86,6 +86,7 @@ export class ShotRender {
       return a ? pose(uid, a.x, a.y, a.z, a.yaw, 0.5, 1.3) : null;
     };
     // C-B2c: shafts stick in bodies only in Hardcore (adults); Family / Classic creatures walk off clean
+    this.model.watchBosses(bosses); // S-ee7c519: a new phase shakes the shafts off
     this.model.update(state.projectiles ?? [], dt, this.heightAt, near, state.wind ?? 0, !gentle(state), bodyAt);
     let ns = 0;
     let nst = 0;
