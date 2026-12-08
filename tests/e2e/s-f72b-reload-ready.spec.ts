@@ -1,0 +1,46 @@
+/* S-f72b4e2 — real client 956x440, Family: aiming the blowpipe, the aim arc is bright (#aimPath.b1-full) while it is
+   reloaded; aimed again right after a shot it stays dashed until the reload ends, then brightens. No shot (thin arc,
+   checked by class and computed stroke, as in S-37225f5). */
+import { test, expect } from '@playwright/test';
+import { launch } from './helpers/touch';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+test('S-f72b4e2: the aim arc brightens when the blowpipe is reloaded', async () => {
+  test.setTimeout(150_000);
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => document.getElementById('tutSkip')?.click());
+  await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.toast-item,.thought-layer,#thoughtLayer{display:none!important}' });
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    st.familyMode = true;
+    st.timeOfDay = 0.45;
+    if (st.quests?.scenes) st.quests.scenes.length = 0;
+    if (!st.inventory.some((r: any) => r.id === 'dart_rifle')) st.inventory.push({ id: 'dart_rifle', qty: 1 });
+    tf.command({ type: 'setHotbarItem', slot: 3, itemId: 'dart_rifle' });
+    tf.command({ type: 'hotbar', slot: 3 });
+    tf.command({ type: 'look', yaw: 0.6, pitch: 0.05 });
+  });
+  await page.waitForTimeout(500);
+  const look = () => page.evaluate(() => {
+    const el = document.getElementById('aimPath');
+    const pl = el?.querySelector('polyline');
+    const st = (window as any).__tf.state;
+    return { rr: (window as any).__tfB1.aimFull.reloadReady as boolean, cls: !!el?.classList.contains('b1-full'), stroke: pl ? getComputedStyle(pl).stroke : '', aiming: st.player.aiming as boolean, shots: st.projectiles.length as number };
+  });
+  const cmd = (c: any) => page.evaluate((x) => (window as any).__tf.command(x), c);
+  await cmd({ type: 'aim', on: true });
+  await expect.poll(async () => (await look()).cls, { timeout: 20_000, intervals: [50] }).toBe(true);
+  const on = await look();
+  expect(on.rr).toBe(true);
+  if (on.stroke) expect(on.stroke).toBe('rgb(255, 242, 200)');
+  await cmd({ type: 'fire' });
+  await cmd({ type: 'aim', on: true });
+  const after = await look();
+  console.log('after shot', JSON.stringify(after));
+  expect(after.aiming).toBe(true);
+  await expect.poll(async () => (await look()).rr, { timeout: 5_000, intervals: [30] }).toBe(false);
+  await expect.poll(async () => (await look()).cls, { timeout: 5_000, intervals: [30] }).toBe(false); // reloading: dashed
+  await expect.poll(async () => (await look()).cls, { timeout: 60_000, intervals: [50] }).toBe(true); // reloaded: bright again
+  await browser.close();
+});

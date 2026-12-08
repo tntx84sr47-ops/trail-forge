@@ -301,7 +301,7 @@ S-e530c3b	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	list the hints the
 S-e5464e6	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	adult v1 map from the kid base	284432fb WORLD W31 (S-e5464e6): the adult host's v1 map from the kid base (#626)	player family recent	W31: the adult host v1 map (kid base) + big world v2 button	coord/HANDOFF.md:2496
 S-e9d160b	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	the reset could also clear tf.cutscenes.seen behind a second checkbox («show the story scenes again»)		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
-S-f72b4e2	P0	6	work	COMBAT	claimed	COMBAT	3	2026-12-08	2026-12-08	COMBAT	the same for the blowpipe reload ready		player x3 recent	claude5 batch 8	coord/HANDOFF.md:2598 coord/HANDOFF.md:2599 coord/HANDOFF.md:2599
+S-f72b4e2	-	6	work	COMBAT	done	COMBAT	3	2026-12-08	2026-12-08	COMBAT	the same for the blowpipe reload ready		player x3 recent	aim arc bright while the blowpipe / net is reloaded; dashed while aimed during the reload	coord/HANDOFF.md:2598 coord/HANDOFF.md:2599 coord/HANDOFF.md:2599
 S-f7cdc21	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales		player family recent		coord/HANDOFF.md:2441
 S-f7f82dc	-	6	work	WORLD	done		3	2026-12-08	2026-12-08	WORLD	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label		player x3 recent	W34: placeLabel in shared/world/map-walk.ts, v1 map You keeps off Camp / village names	coord/HANDOFF.md:2531 coord/HANDOFF.md:2533 coord/HANDOFF.md:2534
 S-f858bab	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a family board listing everyone's title so the child sees the parent's ladder and vice versa		player family recent		coord/HANDOFF.md:2441
@@ -501,6 +501,7 @@ S-fba0f03	P3	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	G02 compare with 
 S-fa63de1	P3	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0) for save compat		player bug/save		coord/HANDOFF.md:24
 S-01216e4	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	world2-w1-border could also run on v1		player x2 recent		coord/HANDOFF.md:2527 coord/HANDOFF.md:2528
 S-0207fed	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	count drift per sub-key (e.g. boats[0].x) once a lane asks		player x2 recent		coord/HANDOFF.md:2543 coord/HANDOFF.md:2544
+S-02d72e3	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears		player x2 recent		coord/HANDOFF.md:2614 coord/HANDOFF.md:2618
 S-033cfa0	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	per-tool ranks would need per-tool lines (ITEMS)		player x2 recent		coord/HANDOFF.md:2600 coord/HANDOFF.md:2605
 S-038d98b	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	same kept-levels idea for decorative region props if they rebuild on bands		player x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-0a9153c	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	a few leaves on the lake too, drifting slowly to the outflow		player x2 recent		coord/HANDOFF.md:2607 coord/HANDOFF.md:2608
@@ -510,6 +511,7 @@ S-109911f	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	the strip colour re
 S-109d9c3	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	finger-walk could steer round obstacles by sidestepping when the distance stops shrinking		player x2 recent		coord/HANDOFF.md:2570 coord/HANDOFF.md:2571
 S-10d3fc3	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	give items.json a 'harm' flag so a found Hardcore weapon without a recipe also joins the set		player x2 recent		coord/HANDOFF.md:2545 coord/HANDOFF.md:2546
 S-134ea13	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	switching profile mid-game (the ▾ on the title) should re-run applyStartProfile		player x2 recent		coord/HANDOFF.md:2601 coord/HANDOFF.md:2606
+S-1536c54	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the same bright rule for the crossbow reload in Hardcore		player x2 recent		coord/HANDOFF.md:2614 coord/HANDOFF.md:2618
 S-1583c43	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	WORLD: village lamp posts are only drawn for the 6 nearest native buildings — with lights they could be a little denser on the main street		player x2 recent		coord/HANDOFF.md:2596 coord/HANDOFF.md:2598
 S-1c8c657	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring		player x2 recent		coord/HANDOFF.md:2553 coord/HANDOFF.md:2554
 S-1e31130	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	WORLD,COMBAT	COMBAT: Hardcore raid damage could use spillToGround too		player x2 recent		coord/HANDOFF.md:2467 coord/HANDOFF.md:2466
@@ -572,10 +574,12 @@ S-943734e	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the ring could f
 S-9cb3069	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	qa:pull could print the grown-up gate used (pin/hold) for audit		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a121666	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	count floating parts in the house card		player x2 recent		coord/HANDOFF.md:2551 coord/HANDOFF.md:2552
 S-a43e2ca	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the same ring for big mobs on their Calmed line		player x2 recent		coord/HANDOFF.md:2579 coord/HANDOFF.md:2580
+S-a69ae8b	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the Fire button could fill like a clock during the reload		player x2 recent		coord/HANDOFF.md:2614 coord/HANDOFF.md:2618
 S-a6f7513	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the HUD could show the draw ring on the Fire button for the sling too		player x2 recent		coord/HANDOFF.md:2523 coord/HANDOFF.md:2524
 S-a94c516	P0	5	work	COMBAT	claimed	COMBAT	2	2026-12-08	2026-12-08	COMBAT	a small star per dizzy hit over the boss		player x2 recent	claude5 batch 8	coord/HANDOFF.md:2576 coord/HANDOFF.md:2577
 S-a96cccb	P3	5	work	AUDIO	open		2	2026-12-08	2026-12-08	LIVEOPS	QA window: a 'sound' category could attach the last 5 SFX names (GROK)		player x2 recent		coord/HANDOFF.md:2451 coord/HANDOFF.md:2452
 S-a9f217c	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	turn the overlay on by default for the first fight only		player x2 recent		coord/HANDOFF.md:2561 coord/HANDOFF.md:2562
+S-aa23f69	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	a soft existing click when the reload ends (reuse an existing UI tick, quiet)		player x2 recent		coord/HANDOFF.md:2614 coord/HANDOFF.md:2618
 S-b09bf61	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	«Show on the map» on the quest log rows via the same event		player x2 recent		coord/HANDOFF.md:2532 coord/HANDOFF.md:2533
 S-b169066	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	a faint white ring when a lasso throw would reach someone but nothing is calming yet		player x2 recent		coord/HANDOFF.md:2544 coord/HANDOFF.md:2545
 S-b391f76	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	the same pin + Walk there from the quest log rows		player x2 recent		coord/HANDOFF.md:2559 coord/HANDOFF.md:2560

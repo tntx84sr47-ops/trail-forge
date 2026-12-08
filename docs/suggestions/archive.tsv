@@ -3350,3 +3350,11 @@ S-6076617	S-6076617	2026-12-08	LIVEOPS	coord/HANDOFF.md:2618	the room chat (S1 c
 S-5806a62	S-5806a62	2026-12-08	LEAD	coord/HANDOFF.md:2620	ITEMS: «🔎 find an item» box above the family table (which member / village has an axe)
 S-679472b	S-679472b	2026-12-08	LEAD	coord/HANDOFF.md:2620	a parent «ask to bring it» ping to the child (a toast on her phone: «Папа просит: топор»)
 S-51d8e9f	S-51d8e9f	2026-12-08	LEAD	coord/HANDOFF.md:2620	show the member's worn gear in the same list
+S-a69ae8b	S-a69ae8b	2026-12-08	COMBAT	coord/HANDOFF.md:2614	the Fire button could fill like a clock during the reload
+S-aa23f69	S-aa23f69	2026-12-08	COMBAT	coord/HANDOFF.md:2614	a soft existing click when the reload ends (reuse an existing UI tick, quiet)
+S-02d72e3	S-02d72e3	2026-12-08	COMBAT	coord/HANDOFF.md:2614	keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears
+S-1536c54	S-1536c54	2026-12-08	COMBAT	coord/HANDOFF.md:2614	the same bright rule for the crossbow reload in Hardcore
+S-a69ae8b	S-a69ae8b	2026-12-08	COMBAT	coord/HANDOFF.md:2618	the Fire button could fill like a clock during the reload
+S-aa23f69	S-aa23f69	2026-12-08	COMBAT	coord/HANDOFF.md:2618	a soft existing click when the reload ends (reuse an existing UI tick, quiet)
+S-02d72e3	S-02d72e3	2026-12-08	COMBAT	coord/HANDOFF.md:2618	keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears
+S-1536c54	S-1536c54	2026-12-08	COMBAT	coord/HANDOFF.md:2618	the same bright rule for the crossbow reload in Hardcore
