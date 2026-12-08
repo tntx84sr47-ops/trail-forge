@@ -50,6 +50,7 @@ import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
 import { TierPips } from './tier-pips'; // S-79ec6c1
+import { LandMarker } from './land-marker'; // S-1c8c657
 import { rangedRank } from '../../../shared/skills.ts'; // S-3f80030
 import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
 import { heavySteps, heavyStepStats, HEAVY_GAIN } from './heavy-steps'; // S-5260b51
@@ -112,6 +113,7 @@ export class BossRender {
   private readonly boldZones = new BoldZonesTip(); // S-be00b74
   private readonly aimRank = new AimRankTip(); // S-3f80030
   private readonly tierPips = new TierPips(); // S-79ec6c1
+  private landMarker: LandMarker | null = null; // S-1c8c657
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
@@ -149,6 +151,7 @@ export class BossRender {
     this.stations = new BossStations(this.root, heightAt);
     this.strike = new StrikeButton();
     this.sling = new SlingCharge(scene);
+    this.landMarker = new LandMarker(scene, heightAt); // S-1c8c657
   }
 
   private dustFn: ((kind: FxKind, x: number, y: number, z: number, n: number, scale: number) => void) | null = null;
@@ -374,6 +377,7 @@ export class BossRender {
     this.strike.update(state, dt);
     this.fireRing.update(state);
     this.sling.update(state, cam, dt);
+    this.landMarker?.update(state, dt); // S-1c8c657 where the sling stone / arrow lands
     markFullDraw(slingStats, state); // S-37225f5 / S-f72b4e2 (blowpipe / net reloaded): the aim arc brightens when the throw is ready
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // S-3eb4dd5
@@ -431,6 +435,7 @@ export class BossRender {
     this.strike.dispose();
     this.fireRing.dispose();
     this.sling.dispose();
+    this.landMarker?.dispose(); // S-1c8c657
     this.weaponChip.dispose();
     this.poise.dispose();
     this.tele.dispose();
