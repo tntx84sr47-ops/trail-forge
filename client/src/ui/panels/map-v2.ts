@@ -21,8 +21,9 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
-import { mapTapToWorld, mapWalkAllowed } from '@shared/world/map-walk.ts';
+import { mapTapToWorld, mapWalkAllowed, viewTapToWorld, type MapView } from '@shared/world/map-walk.ts';
 import { walkRoute } from '@shared/world/walk-v2.ts';
+import { drawKidV1Base, kidV1View } from './map-v1-kid';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -380,11 +381,16 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   function draw(): void {
     const t0 = performance.now();
     const g = getGame();
+    if (g.state.worldV !== 2) {
+      drawV1(g); // W23: the child's v1 map
+      return;
+    }
     const w = getModel(g);
     if (!w) return;
     const geo = geometry(w);
     const { dpr, side, X, Z } = geo;
     canvas.dataset.half = String(Math.max(w.bounds.maxX, -w.bounds.minX, w.bounds.maxZ, -w.bounds.minZ)); // W22 e2e: world square half size
+    canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
     const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}`; // WQ4 A6: rumours redraw too
@@ -603,38 +609,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText(L(`Игрок ${n}`, `Player ${n}`) + (m.online ? '' : L(' (не в сети)', ' (offline)')), X(p.x), Z(p.z) - 11);
     }
     canvas.dataset.others = String(others);
-    // W22: child mode — the walk the map tap started (route from the plan, flag at the goal)
-    const wt = st.walkTarget;
-    const wr = wt ? walkRoute(wt) : null;
-    const wg = wr && wr.length > 1 ? wr[wr.length - 1]! : wt;
-    canvas.dataset.walk = wg ? `${Math.round(wg.x)},${Math.round(wg.z)}` : '';
-    if (wg) {
-      if (wr && wr.length > 1) {
-        ctx.strokeStyle = 'rgba(192,40,30,.85)';
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.moveTo(X(st.player.position.x), Z(st.player.position.z));
-        for (const q of wr) ctx.lineTo(X(q.x), Z(q.z));
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      const fx = X(wg.x);
-      const fz = Z(wg.z);
-      ctx.strokeStyle = '#4a3418';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(fx, fz);
-      ctx.lineTo(fx, fz - 18);
-      ctx.stroke();
-      ctx.fillStyle = '#e0402c';
-      ctx.beginPath();
-      ctx.moveTo(fx, fz - 18);
-      ctx.lineTo(fx + 12, fz - 13);
-      ctx.lineTo(fx, fz - 8);
-      ctx.closePath();
-      ctx.fill();
-    }
+    drawWalk(ctx, st, X, Z); // W22: the walk the map tap started (route + flag)
     const me = st.player;
     const px = X(me.position.x);
     const pz = Z(me.position.z);
@@ -659,6 +634,98 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.ms = (performance.now() - t0).toFixed(2);
   }
 
+  // W23: v1 child map — shaded ground, the lake, villages, camp, you, and the walk (route + flag)
+  let v1Key = '';
+  let v1View: MapView | null = null;
+  function drawV1(g: Game): void {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    const st = g.state;
+    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}`;
+    if (key !== v1Key || !v1View) v1View = kidV1View(g);
+    const vw = v1View;
+    const k = side / (2 * vw.half);
+    const X = (x: number) => (x - vw.cx + vw.half) * k;
+    const Z = (z: number) => (z - vw.cz + vw.half) * k;
+    canvas.dataset.half = String(vw.half);
+    canvas.dataset.cx = String(vw.cx);
+    canvas.dataset.cz = String(vw.cz);
+    if (key !== v1Key) {
+      base.width = base.height = Math.round(side * dpr);
+      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'));
+      v1Key = key;
+      baseKey = ''; // the v2 base must redraw if the world switches
+    }
+    if (canvas.width !== base.width) {
+      canvas.style.width = canvas.style.height = `${side}px`;
+      canvas.width = canvas.height = base.width;
+    }
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(base, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    title.textContent = L('Карта мира — нажми, куда идти', 'World map — tap where to go');
+    drawWalk(ctx, st, X, Z);
+    drawMe(ctx, st, X, Z, side);
+  }
+  function drawWalk(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
+    const wt = st.walkTarget;
+    const wr = wt ? walkRoute(wt) : null;
+    const wg = wr && wr.length > 1 ? wr[wr.length - 1]! : wt;
+    canvas.dataset.walk = wg ? `${Math.round(wg.x)},${Math.round(wg.z)}` : '';
+    if (!wg) return;
+    if (wr && wr.length > 1) {
+      ctx.strokeStyle = 'rgba(192,40,30,.85)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(X(st.player.position.x), Z(st.player.position.z));
+      for (const q of wr) ctx.lineTo(X(q.x), Z(q.z));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const fx = X(wg.x);
+    const fz = Z(wg.z);
+    ctx.strokeStyle = '#4a3418';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(fx, fz);
+    ctx.lineTo(fx, fz - 18);
+    ctx.stroke();
+    ctx.fillStyle = '#e0402c';
+    ctx.beginPath();
+    ctx.moveTo(fx, fz - 18);
+    ctx.lineTo(fx + 12, fz - 13);
+    ctx.lineTo(fx, fz - 8);
+    ctx.closePath();
+    ctx.fill();
+  }
+  function drawMe(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
+    const me = st.player;
+    const px = X(me.position.x);
+    const pz = Z(me.position.z);
+    ctx.save();
+    ctx.translate(px, pz);
+    ctx.rotate(Math.PI - me.yaw);
+    ctx.fillStyle = '#c0281e';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -9);
+    ctx.lineTo(6, 7);
+    ctx.lineTo(0, 3);
+    ctx.lineTo(-6, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#7a1610';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(side / 46)}px system-ui`;
+    ctx.fillText(L('Вы', 'You'), px, pz + 16);
+  }
+
   let pin: MapShowDetail | null = null;
   window.addEventListener(MAP_SHOW_EVENT, (e) => {
     const d = (e as CustomEvent<MapShowDetail>).detail;
@@ -674,13 +741,14 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       layer.hidden = false;
       layer.style.display = 'flex';
       const v2 = getGame().state.worldV === 2;
-      canvas.style.display = v2 ? 'block' : 'none';
-      title.style.display = v2 ? '' : 'none';
-      card.style.display = v2 ? 'none' : 'block';
+      const asMap = v2 || !!getGame().state.childMode; // W23: a child in v1 gets the v1 map, not the world switch card
+      canvas.style.display = asMap ? 'block' : 'none';
+      title.style.display = asMap ? '' : 'none';
+      card.style.display = asMap ? 'none' : 'block';
       toV1.style.display = v2 && canSwitch() ? '' : 'none';
       toV1.textContent = L('↩ Наш мир v1', '↩ Family world v1');
       window.clearInterval(timer);
-      if (!v2) {
+      if (!asMap) {
         renderCard();
         return;
       }
@@ -737,11 +805,14 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let walkClose = 0;
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
-    const w = getModel(g);
-    if (!w || !g.state.childMode || g.state.worldV !== 2) return;
+    if (!g.state.childMode) return;
+    const w = g.state.worldV === 2 ? getModel(g) : null;
+    if (g.state.worldV === 2 && !w) return;
     const r = canvas.getBoundingClientRect();
-    const side = geometry(w).side;
-    const to = mapTapToWorld(w.bounds, side, ((e.clientX - r.left) * side) / Math.max(1, r.width), ((e.clientY - r.top) * side) / Math.max(1, r.height));
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
+    const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
+    const to = w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
     e.stopPropagation();
@@ -782,12 +853,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // v1: at the selected village the minimap's own tap opens the village panel (hud.ts, same 40 m rule), so yield to it
     const sv = g.state.worldV === 2 ? undefined : g.state.villages.find((x) => x.id === g.state.selectedVillageId);
     const atVillage = !!sv && Math.hypot(sv.center.x - g.state.player.position.x, sv.center.z - g.state.player.position.z) < 40;
-    const show = !!mm && (g.state.worldV === 2 || (canSwitch() && !atVillage)) && !!hud?.classList.contains('playing') && !g.state.panel && layer.hidden;
+    const show = !!mm && (g.state.worldV === 2 || !!g.state.childMode || (canSwitch() && !atVillage)) && !!hud?.classList.contains('playing') && !g.state.panel && layer.hidden;
     opener.style.display = show ? 'block' : 'none';
     if (!show || !mm) return;
     const r = mm.getBoundingClientRect();
-    // W22: child mode hides the minimap (K5), so in v2 the child gets a visible map button under the top-right row
-    const kidBtn = g.state.worldV === 2 && !!g.state.childMode && r.width < 4;
+    // W22: child mode hides the minimap (K5), so the child gets a visible map button under the top-right row
+    const kidBtn = !!g.state.childMode && r.width < 4; // W23: v1 children too
     opener.textContent = kidBtn ? '🗺️' : '';
     opener.dataset.kid = kidBtn ? '1' : '';
     if (kidBtn) {

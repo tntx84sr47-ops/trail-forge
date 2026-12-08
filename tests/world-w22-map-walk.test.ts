@@ -22,11 +22,11 @@ describe('W22 map tap → walk (child mode, world v2)', () => {
     expect(c.z).toBe(b.minZ);
   });
 
-  it('only a child in world v2 walks, and only to a real distance', () => {
+  it('only a child walks (v1 and v2 since W23), and only to a real distance', () => {
     const p = { x: 0, z: 0 };
     expect(mapWalkAllowed({ childMode: true, worldV: 2 }, p, { x: 40, z: 0 })).toBe(true);
     expect(mapWalkAllowed({ childMode: false, worldV: 2 }, p, { x: 40, z: 0 })).toBe(false);
-    expect(mapWalkAllowed({ childMode: true, worldV: 1 }, p, { x: 40, z: 0 })).toBe(false);
+    expect(mapWalkAllowed({ childMode: true, worldV: 1 }, p, { x: 40, z: 0 })).toBe(true);
     expect(mapWalkAllowed({ childMode: true, worldV: 2 }, p, { x: MAP_WALK_MIN - 0.5, z: 0 })).toBe(false);
   });
 
@@ -49,4 +49,25 @@ describe('W22 map tap → walk (child mode, world v2)', () => {
     expect(d1).toBeLessThan(8);
     expect(ticks * 0.1).toBeGreaterThan(25); // longer than the K5 loop's 25 s limit: progress kept it alive
   }, 120_000);
+});
+
+describe('W23 v1 child map view', () => {
+  it('frames the villages, camp and lake with a margin; a tap converts back exactly', async () => {
+    const { frameView, viewTapToWorld } = await import('../shared/world/map-walk.ts');
+    const v = frameView([{ x: 0, z: 0, r: 10 }, { x: 180, z: -120, r: 92 }, { x: -60, z: 40, r: 20 }]);
+    expect(v.half).toBeGreaterThan(160);
+    for (const p of [[0, 0], [180, -120], [-60, 40]] as const) {
+      expect(Math.abs(p[0] - v.cx)).toBeLessThan(v.half);
+      expect(Math.abs(p[1] - v.cz)).toBeLessThan(v.half);
+    }
+    const side = 400;
+    const k = side / (2 * v.half);
+    const t = viewTapToWorld(v, side, (100 - v.cx + v.half) * k, (-50 - v.cz + v.half) * k)!;
+    expect(t.x).toBeCloseTo(100, 6);
+    expect(t.z).toBeCloseTo(-50, 6);
+    // never past the play square
+    const e = frameView([{ x: 790, z: 790, r: 5 }]);
+    expect(e.cx + e.half).toBeLessThanOrEqual(800);
+    expect(frameView([]).half).toBe(800);
+  });
 });

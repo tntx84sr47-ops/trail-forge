@@ -1,0 +1,106 @@
+/**
+ * WORLD W23 — the child's map of a v1 (family) world. v1 has no authored world model, so the base is drawn from the
+ * terrain itself: shaded ground sampled from the game's heightAt (earthworks included), the lake (water level inside
+ * the lake disc), every village with its name and the camp. Drawn once per world / size / language into the panel's
+ * offscreen canvas; map-v2.ts blits it and adds the live marks (you, the walk route and its flag).
+ */
+import type { Game } from '@shared/index.ts';
+import { createHeightContext } from '@shared/terrain.ts';
+import { frameView, type MapView } from '@shared/world/map-walk.ts';
+
+/** The view of a v1 world: villages, camp and the lake with a margin (the whole ±800 play square is mostly empty). */
+export function kidV1View(g: Game): MapView {
+  const st = g.state;
+  const c = createHeightContext(st.seed, st.mapId, 1);
+  return frameView([
+    { x: c.lake.x, z: c.lake.z, r: c.lakeRadius },
+    { x: st.camp.x, z: st.camp.z, r: 12 },
+    ...st.villages.map((v) => ({ x: v.center.x, z: v.center.z, r: 25 })),
+  ]);
+}
+/** Ground samples per side of the base (128² heightAt calls ≈ a few ms, once). */
+const RES = 128;
+
+export function drawKidV1Base(
+  ctx: CanvasRenderingContext2D,
+  g: Game,
+  view: MapView,
+  side: number,
+  dpr: number,
+  villageName: (id: string) => string,
+  campLabel: string,
+): void {
+  const st = g.state;
+  const c = createHeightContext(st.seed, st.mapId, 1);
+  const { cx, cz, half } = view;
+  const x0 = cx - half;
+  const z0 = cz - half;
+  const cell = (2 * half) / RES;
+  const hs = new Float32Array((RES + 1) * (RES + 1));
+  for (let j = 0; j <= RES; j++)
+    for (let i = 0; i <= RES; i++) hs[j * (RES + 1) + i] = g.heightAt(x0 + i * cell, z0 + j * cell);
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const h of hs) {
+    if (h < lo) lo = h;
+    if (h > hi) hi = h;
+  }
+  const img = ctx.createImageData(RES, RES);
+  for (let j = 0; j < RES; j++)
+    for (let i = 0; i < RES; i++) {
+      const h = hs[j * (RES + 1) + i]!;
+      const x = x0 + (i + 0.5) * cell;
+      const z = z0 + (j + 0.5) * cell;
+      const o = (j * RES + i) * 4;
+      const wet = Math.hypot(x - c.lake.x, z - c.lake.z) < c.lakeRadius && h < c.waterLevel;
+      if (wet) {
+        img.data[o] = 92;
+        img.data[o + 1] = 150;
+        img.data[o + 2] = 196;
+      } else {
+        // light from the north-west: brighter on slopes facing it
+        const dx = hs[j * (RES + 1) + i + 1]! - h;
+        const dz = hs[(j + 1) * (RES + 1) + i]! - h;
+        const shade = Math.max(0.72, Math.min(1.18, 1 - (dx + dz) / (cell * 1.4)));
+        const t = (h - lo) / Math.max(1, hi - lo); // low meadow green → high stone grey
+        const r = (150 + t * 50) * shade;
+        const gg = (178 - t * 10) * shade;
+        const b = (110 + t * 60) * shade;
+        img.data[o] = Math.min(255, r);
+        img.data[o + 1] = Math.min(255, gg);
+        img.data[o + 2] = Math.min(255, b);
+      }
+      img.data[o + 3] = 255;
+    }
+  const tmp = document.createElement('canvas');
+  tmp.width = tmp.height = RES;
+  tmp.getContext('2d')!.putImageData(img, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(tmp, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const k = side / (2 * half);
+  const X = (x: number) => (x - x0) * k;
+  const Z = (z: number) => (z - z0) * k;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const fs = Math.max(11, Math.round(side / 34));
+  const label = (text: string, x: number, y: number) => {
+    ctx.font = `700 ${fs}px system-ui`;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255,248,230,.9)';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = '#3d2a12';
+    ctx.fillText(text, x, y);
+  };
+  for (const v of st.villages) {
+    const x = X(v.center.x);
+    const y = Z(v.center.z);
+    ctx.font = `${fs + 6}px system-ui`;
+    ctx.fillText('🏘️', x, y);
+    label(villageName(v.id), x, y + fs + 2);
+  }
+  ctx.font = `${fs + 4}px system-ui`;
+  ctx.fillText('⛺', X(st.camp.x), Z(st.camp.z));
+  label(campLabel, X(st.camp.x), Z(st.camp.z) + fs + 1);
+}
