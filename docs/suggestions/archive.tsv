@@ -3547,3 +3547,15 @@ S-c6c3fc7	S-c6c3fc7	2026-12-08	COMBAT	coord/HANDOFF.md:2671	repeat the legend on
 S-cbc4ab3	S-cbc4ab3	2026-12-08	COMBAT	coord/HANDOFF.md:2672	the toddler profile: an icon-only legend (👣 out of the circle)
 S-17ca968	S-17ca968	2026-12-08	COMBAT	coord/HANDOFF.md:2672	Hardcore wording «уйди с линии удара»
 S-c6c3fc7	S-c6c3fc7	2026-12-08	COMBAT	coord/HANDOFF.md:2672	repeat the legend once if the player is hit inside a circle in the first fight
+S-8563ad6	S-8563ad6	2026-12-08	LEAD	coord/HANDOFF.md:2671	D-2 world lines: the NPC walks up and turns to the hero while its subtitle shows (31 scenes are world lines in the inventory)
+S-dc15864	S-dc15864	2026-12-08	LEAD	coord/HANDOFF.md:2671	a setting "reading speed: slow / normal / fast" (readMs factor) and a toggle for "tap to advance only" for kids who read slowly
+S-58fbefe	S-58fbefe	2026-12-08	LEAD	coord/HANDOFF.md:2671	the hero's lines as a bubble above the hero, not a strip
+S-7084e63	S-7084e63	2026-12-08	LEAD	coord/HANDOFF.md:2671	per-speaker voice blips so the subtitle feels spoken (AUDIO lane, realistic sounds only)
+S-ea34a5f	S-ea34a5f	2026-12-08	LEAD	coord/HANDOFF.md:2671	log of the last 10 lines in the pause menu (Recap already stores them)
+S-343473b	S-343473b	2026-12-08	LEAD	coord/HANDOFF.md:2671	pause the subtitle clock while the player is in a fight
+S-e21ffd9	S-e21ffd9	2026-12-08	WORLD	coord/HANDOFF.md:2672	a 🏊 mark on the map for the pool
+S-c6f903c	S-c6f903c	2026-12-08	WORLD	coord/HANDOFF.md:2672	a flat stone on the bank to jump in from
+S-6729546	S-6729546	2026-12-08	WORLD	coord/HANDOFF.md:2672	warmer water in summer: no breath bar in Family there
+S-cbc4ab3	S-cbc4ab3	2026-12-08	COMBAT	coord/HANDOFF.md:2673	the toddler profile: an icon-only legend (👣 out of the circle)
+S-17ca968	S-17ca968	2026-12-08	COMBAT	coord/HANDOFF.md:2673	Hardcore wording «уйди с линии удара»
+S-c6c3fc7	S-c6c3fc7	2026-12-08	COMBAT	coord/HANDOFF.md:2673	repeat the legend once if the player is hit inside a circle in the first fight
