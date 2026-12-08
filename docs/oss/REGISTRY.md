@@ -267,3 +267,4 @@
 | 2026-12-08 | WORLD | child walk-to-pin | in-tree W27 walkTo | own | 0 | ADOPT | no new code path; the Go button just targets the pin |
 | 2026-12-08 | WORLD | W36 river current | Rapier/Jolt buoyancy + water volumes; three-ocean / gerstner flow maps | Apache-2.0 / MIT | n/a | READ | engine buoyancy wants water volumes and bodies; our rivers are polylines with a known course, so the flow is the segment direction — 20 lines, deterministic |
 | 2026-12-08 | WORLD | child map horse button | in-tree callHorse + walkTo | own | 0 | ADOPT | no new mechanics |
+| 2026-12-08 | WORLD | W38 transit times on a map | GTFS-realtime viewers (e.g. transitland, OneBusAway) | various (Apache-2.0 / MIT) | large | REJECT | one ferry on a pure timetable: ferryEta already gives the answer; nothing to adopt |

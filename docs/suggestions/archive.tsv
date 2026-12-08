@@ -2971,3 +2971,11 @@ S-fbf81c2	S-fbf81c2	2026-12-08	WORLD	coord/HANDOFF.md:2567	kids: a 'race the log
 S-3f9ae84	S-3f9ae84	2026-12-08	COMBAT	coord/HANDOFF.md:2569	mark the braziers with a soft glow ring until lit
 S-d037c76	S-d037c76	2026-12-08	COMBAT	coord/HANDOFF.md:2569	intro lines for the Mirror Keeper and the Turtle (puzzle bosses)
 S-6d9a049	S-6d9a049	2026-12-08	COMBAT	coord/HANDOFF.md:2569	repeat the line once if 60 s pass with fewer than two lights
+S-4299e09	S-4299e09	2026-12-08	LIVEOPS	coord/HANDOFF.md:2570	Grok: .q1-pin width min(440px, calc(100vw - 420px)) is negative under 420 px wide — clamp it (max(200px, …)) in case the rotate gate is ever lifted
+S-8b63dc5	S-8b63dc5	2026-12-08	LIVEOPS	coord/HANDOFF.md:2570	a shared e2e helper 'skipIntro(page)' (tutorial + story card + Together panel) so every online spec starts the same
+S-eb708d2	S-eb708d2	2026-12-08	LIVEOPS	coord/HANDOFF.md:2570	the old M5-*-port.png shots are stale now (owner of docs/shots may delete them)
+S-109d9c3	S-109d9c3	2026-12-08	LIVEOPS	coord/HANDOFF.md:2570	finger-walk could steer round obstacles by sidestepping when the distance stops shrinking
+S-39eed57	S-39eed57	2026-12-08	LIVEOPS	coord/HANDOFF.md:2570	run d1-live in CI against the node server (it needs no wrangler)
+S-9b68e30	S-9b68e30	2026-12-08	WORLD	coord/HANDOFF.md:2571	the v2 whole-world map is crowded round the lake — a 2× zoom on tap there would help
+S-f6b6777	S-f6b6777	2026-12-08	WORLD	coord/HANDOFF.md:2571	the child's 'Go to the goal' could offer 'Go to the ferry' when the route crosses the lake
+S-24fde0d	S-24fde0d	2026-12-08	WORLD	coord/HANDOFF.md:2571	a soft bell at the pier 5 s before the ferry leaves (realistic sound, new = needs the sound rule)

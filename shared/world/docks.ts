@@ -269,3 +269,8 @@ export function ferryBoard(state: GameState, events: GameEvent[], c: HeightConte
   events.push({ type: 'toast', key: need > 1 || led.length ? 'toast.ferry_board_horses' : horse ? 'toast.ferry_board_horse' : 'toast.ferry_board', args: { n: fare } });
   return true;
 }
+
+/** W38 (S-3ca8d7b): for the world map — each pier's water end with whole seconds until the ferry waits there (0 = now). */
+export function pierTimes(pp: Pier[], t: number): { id: Pier['id']; x: number; z: number; sx: number; sz: number; eta: number }[] {
+  return pp.map((q) => ({ id: q.id, x: q.moor.x, z: q.moor.z, sx: q.shore.x, sz: q.shore.z, eta: Math.ceil(ferryEta(pp, t, q.id)) }));
+}

@@ -22,6 +22,7 @@ import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
 import { mapTapToWorld, mapWalkAllowed, placeLabel, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
+import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { HORSE_CALL_MAX } from '@shared/travel.ts'; // S-f1ed640
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
@@ -507,6 +508,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     syncGoBtn(st, goal); // W27
     syncHorse(ctx, st, X, Z); // S-f1ed640
     // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
+    drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, t);
 
     // G199/G204/G218: trade-pack haul destination + trail; ring accents near/ready
@@ -672,8 +674,59 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     syncGoBtn(st, goal);
     syncHorse(ctx, st, X, Z); // S-f1ed640
     drawWalk(ctx, st, X, Z);
+    drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
     drawMe(ctx, st, X, Z, side, v1Boxes);
+  }
+  /** W38 (S-3ca8d7b): the Lakeside ferry — both piers, the boat where it is now, and when it next waits at each pier. */
+  function drawFerry(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
+    const f = st.boats?.find((b) => b.id === FERRY_ID);
+    if (!f?.piers) {
+      canvas.dataset.ferry = '';
+      return;
+    }
+    const fs = Math.max(10, Math.round(side / 44));
+    const marks = pierTimes(f.piers, st.simTime);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // the route: a dotted line between the piers
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = 'rgba(40,70,110,.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(X(marks[0]!.x), Z(marks[0]!.z));
+    for (const m of marks.slice(1)) ctx.lineTo(X(m.x), Z(m.z));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (const m of marks) {
+      // the pier: a plank from the shore to the mooring
+      ctx.strokeStyle = '#6a4a2a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(X(m.sx), Z(m.sz));
+      ctx.lineTo(X(m.x), Z(m.z));
+      ctx.stroke();
+      const txt = m.eta <= 0 ? `⛴ ${L('сейчас', 'now')}` : `⛴ ${m.eta} ${L('с', 's')}`;
+      ctx.font = `700 ${fs}px system-ui`;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,248,230,.92)';
+      // past the mooring, over the water (village names sit on the land side)
+      const dx = X(m.x) - X(m.sx);
+      const dy = Z(m.z) - Z(m.sz);
+      const dl = Math.hypot(dx, dy) || 1;
+      const off = fs * 1.6 + ctx.measureText(txt).width * 0.35 * Math.abs(dx / dl);
+      const lx = X(m.x) + (dx / dl) * off;
+      const ly = Z(m.z) + (dy / dl) * off;
+      ctx.strokeText(txt, lx, ly);
+      ctx.fillStyle = m.eta <= 0 ? '#1f6a2a' : '#284670';
+      ctx.fillText(txt, lx, ly);
+    }
+    // the boat itself
+    ctx.font = `${fs + 4}px system-ui`;
+    ctx.fillText('⛴', X(f.x), Z(f.z));
+    ctx.restore();
+    canvas.dataset.ferry = marks.map((m) => `${m.id}:${m.eta}`).join(',');
   }
   /** WQ4 A7: the "Show on map" pin (pulsing red ring + label); v2 and, since S-fef2336, the v1 map too. */
   function drawPin(ctx: CanvasRenderingContext2D, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {

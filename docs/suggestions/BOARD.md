@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2972** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2503** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 97
-- next (P0) 4 · open 2360 · claimed 5 · done 101 · rejected 8 · dup 1
+- **2980** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2511** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 24
+- next (P0) 4 · open 2368 · claimed 4 · done 102 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,10 +18,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 10:18 | WORLD W37: felled logs ride the river current (#665) |
-| COMBAT | 2026-12-08 10:06 | COMBAT S-4c02f7f: Family calm table, child L1 vs adult L60 (#663) |
+| COMBAT | 2026-12-08 10:25 | COMBAT S-317cbf1: Murk Guardian intro line explains its two lights (#668) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 08:36 | LIVEOPS S-2388d1c: K2 desync probe on test hubs + client shadow replica (#638) |
-| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
+| LIVEOPS | 2026-12-08 10:30 | LIVEOPS: d1-live + m5-online e2e walk with a real finger (online 'move' commands are overw |
+| Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -44,7 +44,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8b2a252 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | show the child her calm time vs her last try on the finish card |
 | S-13a1ddc | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | count the hits landed while dizzy for the end-of-fight card |
 | S-5ca9817 | P0 | 5 | COMBAT | claimed | 2 | 2026-12-08 | a thin arc on the boss name card |
-| S-3ca8d7b | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-07 | show the next departure on the v2 map at both piers |
 
 ## P1 by lane
 
@@ -180,11 +179,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 135 | 954 |
-| WORLD | 4 | 24 | 235 |
+| LEAD | 35 | 134 | 958 |
+| WORLD | 4 | 26 | 235 |
 | COMBAT | 2 | 14 | 204 |
 | ITEMS | 14 | 38 | 255 |
 | ART | 2 | 10 | 107 |
-| AUDIO | 0 | 4 | 32 |
-| LIVEOPS | 0 | 1 | 43 |
-| Grok | 3 | 14 | 140 |
+| AUDIO | 0 | 3 | 34 |
+| LIVEOPS | 0 | 1 | 44 |
+| Grok | 3 | 14 | 141 |
