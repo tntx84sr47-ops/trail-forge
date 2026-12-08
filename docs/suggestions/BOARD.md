@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
 | WORLD | 2026-12-08 01:02 | WORLD W20 (P0 S-d4892d5): buildings keep their built LOD levels (#553) |
-| COMBAT | 2026-12-08 01:27 | COMBAT SQ2: the child hands ammo, food or a tool to the grown-up (squireGive) (#562) |
+| COMBAT | 2026-12-08 01:40 | COMBAT SQ3: the child Hand over chip and squire help on the finish banner (#566) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 01:32 | LIVEOPS S-159782a: storage per room in /health (snapshot bytes, estimated store size) (#56 |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
