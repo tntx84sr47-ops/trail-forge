@@ -94,3 +94,7 @@ date	id	status	by	target	note
 2026-12-08	S-0bb4166	claimed		WORLD	W21 elegant-bell
 2026-12-08	S-415d853	claimed		WORLD	W22 elegant-bell
 2026-12-08	S-d4892d5	done		WORLD	W20 build-lod-cache.ts
+2026-12-08	S-06d3063	done	LIVEOPS		hub vitals in /health (pump ms, gap, slowest room) — this PR
+2026-12-08	S-d5d2fa3	done	LIVEOPS		with S-06d3063: pumpGapMs is the production signal on CF (clock frozen during code)
+2026-12-08	S-d9e4140	done	LIVEOPS		with S-06d3063: per-room step time, slow-room log
+2026-12-08	S-893717a	done	LIVEOPS		with S-06d3063: rosterRestored in /health

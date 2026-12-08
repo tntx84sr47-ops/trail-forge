@@ -9,6 +9,8 @@ import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
 import { worldCapError } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap
+import { HubVitals } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health
+import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
 import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
@@ -128,6 +130,7 @@ export class Hub {
   private readonly daily: RoomDaily; // ==== LEAD ==== Q9
   private readonly roomOpts: Pick<RoomSimOpts, 'phys' | 'mobPhys'>; // ==== COMBAT ==== C-A4
   readonly watch: RoomWatch; // ==== LIVEOPS ==== S-b7e4cd5
+  readonly vitals: HubVitals; // ==== LIVEOPS ==== S-06d3063
   private readonly rnd: (n: number) => Uint8Array;
   private readonly phraseOk: (k: string) => boolean;
 
@@ -139,10 +142,13 @@ export class Hub {
     this.daily = new RoomDaily(store, this.now); // ==== LEAD ==== Q9
     this.roomOpts = opts.room ?? {}; // ==== COMBAT ==== C-A4
     this.watch = new RoomWatch(this.now, opts.invEveryMs); // ==== LIVEOPS ==== S-b7e4cd5
+    this.vitals = new HubVitals(); // ==== LIVEOPS ==== S-06d3063
   }
 
   async init() {
+    const rawMeta = await this.store.get(META_KEY); // ==== LIVEOPS ==== S-893717a: was the roster opened from its copy?
     const meta = await loadMeta<Player, Room>(this.store, this.now); // ==== COMBAT ==== VQ2-b a damaged roster opens its copy (room-backup.ts)
+    this.vitals.rosterRestored = rawMeta !== undefined && !parseMeta(rawMeta); // ==== LIVEOPS ==== S-893717a
     if (meta) {
       this.players = meta.players;
       this.rooms = meta.rooms;
@@ -570,6 +576,7 @@ export class Hub {
     const doPose = t - this.lastPose >= POSE_MS;
     if (doFrame) this.lastFrame = t;
     if (doPose) this.lastPose = t;
+    this.vitals.begin(); // ==== LIVEOPS ==== S-06d3063
     for (const [code, sim] of this.sims) {
       if (!this.roomConns(code).length) continue;
       sim.advance(dt);
@@ -595,7 +602,9 @@ export class Hub {
         if (list.length) this.bcast(code, { t: 'poses', list });
       }
       this.dirty.add(code);
+      this.vitals.room(code); // ==== LIVEOPS ==== S-d9e4140 per-room step time
     }
+    this.vitals.end(); // ==== LIVEOPS ==== S-06d3063
     if (t - this.lastSave >= SAVE_EVERY_MS) await this.save();
   }
 
@@ -628,7 +637,7 @@ export class Hub {
   }
   // ==== LEAD end ====
   stats() {
-    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats() }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*
+    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats(), ...this.vitals.stats() }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*, S-06d3063 pump*
   }
 }
 

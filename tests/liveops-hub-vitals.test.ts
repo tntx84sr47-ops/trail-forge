@@ -1,0 +1,119 @@
+/* ==== LIVEOPS ==== S-06d3063 + S-d5d2fa3 + S-d9e4140 + S-893717a: hub vitals in /health. */
+import { describe, it, expect } from 'vitest';
+import { Hub, PROTOCOL, type Store } from '../server/world/hub.ts';
+import { HubVitals, SLOW_ROOM_MS, SLOW_LOG_EVERY_MS, MAX_WINDOW_MS, WARMUP_STEPS } from '../server/world/hub-vitals.ts';
+import { META_KEY, META_BAK } from '../server/world/room-backup.ts';
+
+function memStore(): Store & { m: Map<string, string> } {
+  const m = new Map<string, string>();
+  return { m, get: async (k) => m.get(k), put: async (k, v) => void m.set(k, v), del: async (k) => void m.delete(k) };
+}
+
+describe('HubVitals (pure)', () => {
+  it('measures pump time, gap, the slowest room, and logs a slow room once per 10 min — without its code in the stats', () => {
+    let t = 0;
+    let wall = 1_000_000;
+    const logs: string[] = [];
+    const v = new HubVitals(() => t, (m) => logs.push(m), () => wall);
+    expect(v.stats().pumpClock).toBe('idle');
+    const warm = (code: string) => { for (let i = 0; i < WARMUP_STEPS; i++) { v.begin(); t += 200; v.room(code); v.end(); } }; // a room's world is built: not "slow"
+    const pump = (rooms: Array<[string, number]>) => {
+      v.begin();
+      for (const [code, ms] of rooms) {
+        t += ms;
+        v.room(code);
+      }
+      t += 1;
+      v.end();
+      t += 50; // the timer
+      wall += 50;
+    };
+    warm('AAAAAA');
+    warm('BBBBBB');
+    expect(logs).toHaveLength(0);
+    expect(v.stats().slowRoomMs).toBe(0);
+    pump([['AAAAAA', 4], ['BBBBBB', 2]]);
+    pump([['AAAAAA', 4], ['BBBBBB', SLOW_ROOM_MS + 5]]);
+    const s = v.stats();
+    expect(s.pumps).toBe(2 + 2 * WARMUP_STEPS);
+    expect(s.pumpMs).toBe(4 + SLOW_ROOM_MS + 5 + 1);
+    expect(s.pumpMaxMs).toBe(200); // the warm-up pumps still count for the hub (it was busy), only not as a slow ROOM
+    expect(s.slowRoomMs).toBe(SLOW_ROOM_MS + 5);
+    expect(s.slowPumps).toBe(1 + 2 * WARMUP_STEPS);
+    expect(s.pumpClock).toBe('ok');
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toContain('BBBBBB');
+    expect(JSON.stringify(s)).not.toMatch(/AAAAAA|BBBBBB/); // /health is public: numbers only
+    for (let i = 0; i < 20; i++) pump([['BBBBBB', SLOW_ROOM_MS + 1]]);
+    expect(logs).toHaveLength(1); // bounded
+    wall += SLOW_LOG_EVERY_MS;
+    pump([['BBBBBB', SLOW_ROOM_MS + 1]]);
+    expect(logs).toHaveLength(2);
+    expect(v.stats().slowRooms).toBe(1);
+  });
+
+  it('the max forgets an old spike after the window; a Workers-style frozen clock says frozen, not 0 ms', () => {
+    let t = 0;
+    let wall = 0;
+    const v = new HubVitals(() => t, () => {}, () => wall);
+    v.begin(); t += 80; v.room('X'); v.end();
+    expect(v.stats().pumpMaxMs).toBe(80);
+    expect(v.stats().slowRoomMs).toBe(0); // first step of X: warm-up
+    wall += MAX_WINDOW_MS + 1;
+    v.begin(); t += 3; v.room('X'); v.end();
+    expect(v.stats().pumpMaxMs).toBe(3);
+    const g = new HubVitals(() => t, () => {}, () => wall);
+    for (let i = 0; i < 3; i++) { g.begin(); t += 2; g.end(); t += 118; } // a 50 ms timer that only fires every 120 ms
+    expect(g.stats().pumpGapMs).toBe(120);
+    const frozen = new HubVitals(() => 42, () => {}, () => 0);
+    for (let i = 0; i < 60; i++) { frozen.begin(); frozen.room('X'); frozen.end(); }
+    expect(frozen.stats().pumpClock).toBe('frozen');
+    const empty = new HubVitals(() => 42, () => {}, () => 0);
+    for (let i = 0; i < 60; i++) { empty.begin(); empty.end(); }
+    expect(empty.stats().pumpClock).toBe('idle'); // no live room: nothing to say about the clock
+  });
+});
+
+describe('hub vitals on a real Hub', () => {
+  it('/health stats carry the pump numbers after a live room runs, and no room code', async () => {
+    let clock = 1_000_000;
+    const hub = new Hub(memStore(), { now: () => clock });
+    await hub.init();
+    const msgs: Record<string, unknown>[] = [];
+    const h = hub.accept({ send: (d) => msgs.push(JSON.parse(d)), close: () => {} });
+    await h.message(JSON.stringify({ t: 'hello', v: PROTOCOL, name: 'Dad', profile: 'adult', char: 'hero' }));
+    await h.message(JSON.stringify({ t: 'createRoom', mode: 'family', name: 'F' }));
+    const code = (msgs.find((m) => m.t === 'room') as { room: { code: string } }).room.code;
+    for (let i = 0; i < 10; i++) {
+      clock += 50;
+      await hub.pump();
+    }
+    const s = hub.stats() as Record<string, unknown>;
+    expect(s.pumps).toBe(10);
+    expect(s.pumpClock).toBe('ok');
+    expect(typeof s.pumpAvgMs).toBe('number');
+    expect(s.pumpMaxMs as number).toBeGreaterThanOrEqual(s.pumpAvgMs as number);
+    expect(s.pumpMaxMs as number).toBeLessThan(5_000);
+    expect(s.rosterRestored).toBe(false);
+    expect(JSON.stringify(s)).not.toContain(code);
+  });
+
+  it('rosterRestored is true when the roster was damaged and opened from its copy (and false on a clean start)', async () => {
+    const store = memStore();
+    const a = new Hub(store, { now: () => 5_000 });
+    await a.init();
+    const h = a.accept({ send: () => {}, close: () => {} });
+    await h.message(JSON.stringify({ t: 'hello', v: PROTOCOL, name: 'Dad', profile: 'adult', char: 'hero' }));
+    await h.message(JSON.stringify({ t: 'createRoom', mode: 'family', name: 'F' }));
+    await a.save();
+    expect(store.m.get(META_BAK)).toBeTruthy();
+    const clean = new Hub(store, { now: () => 6_000 });
+    await clean.init();
+    expect((clean.stats() as { rosterRestored: boolean }).rosterRestored).toBe(false);
+    store.m.set(META_KEY, '{"players": {"cut short'); // a write cut short
+    const b = new Hub(store, { now: () => 7_000 });
+    await b.init();
+    expect((b.stats() as { rosterRestored: boolean; rooms: number }).rosterRestored).toBe(true);
+    expect((b.stats() as { rooms: number }).rooms).toBe(1); // the copy opened, the world is there
+  });
+});
