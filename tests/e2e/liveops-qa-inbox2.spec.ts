@@ -135,11 +135,11 @@ test('child with a parent PIN: wrong PIN refused, right PIN sends; Cancel sends 
   }
 });
 
-test('the owner (adult device profile, solo world left on parental child): one tap sends; Pause > Report opens the QA window @956x440', async () => {
+test('the owner (adult profile → parental adult since S-235ca06, gate reads parental only S-90283dc): one tap sends; Pause > Report opens the QA window @956x440', async () => {
   test.setTimeout(150_000);
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, Q);
   try {
-    await ready(page, 'en', 'child'); // a solo world starts with parental.profile 'child'
+    await ready(page, 'en', 'adult'); // S-235ca06: the title flow sets parental from Dad's age (lead-profile-age-rules e2e checks that part)
     await setLang(page, cdp, 'en');
     await page.evaluate(() => localStorage.setItem('tf.profiles.v1', JSON.stringify({ v: 1, list: [{ id: 'dad1', name: 'Dad', kind: 'adult', app: '', controls: 'adventurer', lang: 'en', age: 40 }], active: 'dad1' })));
     await page.evaluate(() => (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'openPanel', panel: 'report' }));

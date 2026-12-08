@@ -7,16 +7,11 @@ import { checkQaSubmit, QA_VERSION } from '../shared/qa-inbox.ts';
 describe('QA-INBOX-2 report gate', () => {
   it('adults and guests send with one tap; a child or toddler needs a grown-up (PIN when set, else a hold)', () => {
     expect(reportGate({ profile: 'adult', pinHash: '' })).toBe('none');
-    expect(reportGate({ profile: 'adult', pinHash: '' }, 'guest')).toBe('none');
+    expect(reportGate({ profile: 'adult', pinHash: '1357' })).toBe('none'); // a PIN alone never gates an adult
     expect(reportGate({ profile: 'child', pinHash: '' })).toBe('hold');
     expect(reportGate({ profile: 'child', pinHash: hashPin('2468') })).toBe('pin');
-    // the device profile (age at registration) decides when there is one
-    expect(reportGate({ profile: 'adult', pinHash: '' }, 'toddler')).toBe('hold');
-    expect(reportGate({ profile: 'adult', pinHash: hashPin('1357') }, 'child')).toBe('pin');
-    expect(reportGate(undefined, 'adult')).toBe('none');
-    // the owner: adult device profile in a solo world that started with parental.profile 'child' — no gate
-    expect(reportGate({ profile: 'child', pinHash: '' }, 'adult')).toBe('none');
-    expect(reportGate({ profile: 'child', pinHash: '' }, 'guest')).toBe('none');
+    // S-90283dc: no profile at all (old links, a page before the save loaded) → no gate, as for an adult
+    expect(reportGate(undefined)).toBe('none');
   });
   it('the PIN must match a set PIN (no "any 4 digits" fallback); a hold needs the full 1.5 s', () => {
     const h = hashPin('2468');

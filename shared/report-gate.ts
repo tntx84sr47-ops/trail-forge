@@ -10,18 +10,15 @@ import { verifyPin } from './parental.ts';
 export const HOLD_MS = 1500;
 
 export type GateMode = 'none' | 'pin' | 'hold';
-export type DeviceKind = 'adult' | 'child' | 'toddler' | 'guest' | undefined;
-
 /**
- * Who is playing decides: the device profile kind (from the age asked at registration, J1 #10) when there is one —
- * child / toddler need a grown-up, adult / guest do not. Without a device profile (old links, tests) the game's
- * parental profile decides. (A solo world always starts with parental.profile 'child' and the device profile is not
- * copied into it, so reading only `parental` would stop the owner himself on every report.)
+ * Who is playing decides, through the game's own parental profile — like every other child rule. Since LEAD S-235ca06
+ * it follows the device profile's age (child / toddler → 'child', adult / guest → 'adult'), and `parental` is a
+ * per-phone LOCAL_KEY in online rooms, so no special case for the device profile is needed here any more (S-90283dc).
+ * A parent who switched this phone to the adult profile with the PIN has made that choice for every rule, this one too.
  */
-export function reportGate(parental: { profile: 'child' | 'adult'; pinHash: string } | undefined, kind?: DeviceKind): GateMode {
-  const young = kind ? kind === 'child' || kind === 'toddler' : parental?.profile === 'child';
-  if (!young) return 'none';
-  return parental?.pinHash ? 'pin' : 'hold';
+export function reportGate(parental: { profile: 'child' | 'adult'; pinHash: string } | undefined): GateMode {
+  if (parental?.profile !== 'child') return 'none';
+  return parental.pinHash ? 'pin' : 'hold';
 }
 
 /** PIN check for the gate: only a set PIN is accepted (no "any 4 digits" fallback here). */
