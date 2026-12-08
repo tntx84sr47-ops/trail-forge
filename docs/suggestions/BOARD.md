@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2896** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2434** distinct after merging repeats (`map.tsv`)
+- **2899** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2437** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 6 · open 2317 · claimed 2 · done 77 · rejected 7 · dup 1
+- next (P0) 6 · open 2319 · claimed 2 · done 78 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 07:34 | WORLD W30 (S-4baf90e): animal LOD — far v2 animals skip the wander step (#623) |
+| WORLD | 2026-12-08 07:51 | WORLD W31 (S-e5464e6): the adult host's v1 map from the kid base (#626) |
 | COMBAT | 2026-12-08 06:44 | COMBAT S-a62305d: b1-family-fire green (wait in game time) (#616) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 06:58 | LIVEOPS S-fdae4b7: red frame + Broken tag on worn / in-hand slots with a broken piece (#61 |
@@ -179,11 +179,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 127 | 930 |
-| WORLD | 3 | 25 | 232 |
+| LEAD | 37 | 127 | 931 |
+| WORLD | 3 | 24 | 233 |
 | COMBAT | 2 | 22 | 192 |
 | ITEMS | 13 | 38 | 252 |
 | ART | 2 | 10 | 107 |
-| AUDIO | 0 | 4 | 32 |
-| LIVEOPS | 0 | 1 | 41 |
+| AUDIO | 0 | 5 | 31 |
+| LIVEOPS | 0 | 1 | 42 |
 | Grok | 3 | 13 | 140 |

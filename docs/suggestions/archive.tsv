@@ -2895,3 +2895,6 @@ S-7de21a1	S-7de21a1	2026-12-08	WORLD	coord/HANDOFF.md:2532	a 'walk there' button
 S-f7f82dc	S-f7f82dc	2026-12-08	WORLD	coord/HANDOFF.md:2533	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label
 S-0d8c999	S-0d8c999	2026-12-08	WORLD	coord/HANDOFF.md:2533	the adult v1 map could list villages as tap targets for the village panel
 S-ac75978	S-ac75978	2026-12-08	WORLD	coord/HANDOFF.md:2533	guests / non-hosts in v1 still get the collapse toggle, not the map — owner call
+S-291487e	S-291487e	2026-12-08	WORLD	coord/HANDOFF.md:2534	the g46 real-hub e2e should refresh its v2-guest shot (needs the hub server)
+S-df9d0b7	S-df9d0b7	2026-12-08	WORLD	coord/HANDOFF.md:2534	the client CameraRig could fade trunks on the camera line like fadeIfOccluding does for companions
+S-fa78fe8	S-fa78fe8	2026-12-08	WORLD	coord/HANDOFF.md:2534	the camp ring tree r1 stands 1.7 m from the host spot — a new-world-only nudge (v2) would give the first chop more room

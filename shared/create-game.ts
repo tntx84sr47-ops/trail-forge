@@ -198,6 +198,7 @@ import { pushOutOfSolids } from './world/player-solids.ts'; // ==== LEAD ====
 import { stepCroc } from './croc-flee.ts'; // ==== LEAD ====
 import { walkPathTick } from './world/walk-v2.ts';
 import { animalResting } from './world/animal-lod.ts'; // ==== WORLD ==== W30
+import { faceClearView } from './world/spawn-view.ts'; // ==== WORLD ==== W32
 import { jacFollowPre, jacFollowPost, keepHorsesOnLand } from './world/follow-v2.ts';
 import { nearResources } from './world/resource-index.ts';
 setSpaceProvider(WORLD2_SPACES); // T-36 W8: dungeon spaces of v2 (docs/world/SPACES.md); v1 keeps V1_SPACES
@@ -4083,6 +4084,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.players[id] = { id, profile: o.profile, char: o.char, online: true, host: false };
       state.slices[id] = freshSlice(o.char, n);
       state.slices[id]!.player.position.y = heightAt(state.slices[id]!.player.position.x, state.slices[id]!.player.position.z) + 1;
+      faceClearView(state, state.slices[id]!.player, worldV); // ==== WORLD ==== W32 S-883adec: a v2 guest's camera does not start behind a camp tree
       return true;
     },
     removePlayer(id) {
