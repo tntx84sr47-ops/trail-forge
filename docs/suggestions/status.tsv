@@ -105,4 +105,5 @@ date	id	status	by	target	note
 2026-12-08	S-159782a	done	LIVEOPS		snapshot bytes + estimated store size in /health (this PR)
 2026-12-08	S-4f65d99	claimed	LIVEOPS		claude5 session 2: red-main alarm workflow (one GitHub issue per red workflow on main, auto-closed when green)
 2026-12-08	S-3fd4737	done	COMBAT		child = squire SQ1-SQ3: squire spot + ring, squireGive hand-over, Hand over chip + squire help on the finish banner (SQ4 AI Jacqueline later, LEAD)
+2026-12-08	S-4f65d99	done	LIVEOPS		red-main alarm workflow: one issue per red workflow on main, closed by itself when green (this PR)
 2026-12-08	S-0bb4166	done		WORLD	W21 dryVillageCentre + sim stride clamp
