@@ -155,3 +155,7 @@ date	id	status	by	target	note
 2026-12-08	S-f74251b	claimed	LIVEOPS		claude5 session 2: install hint says the Home Screen app keeps the worlds safe (RU/EN)
 2026-12-08	S-04e64ca	rejected	LIVEOPS		frames ride one WebSocket (TCP: ordered, no loss inside a connection) and every reconnect starts from a fresh snap; desync is already checked by COMBAT B1 K2 viewerHash (room-sim.ts) — reopen with a concrete lost-frame repro
 2026-12-08	S-0b39e72	claimed		ITEMS	WORLD claude3 world-v2: e1-market red — reproduce, find cause, minimal fix
+2026-12-08	S-fa99062	claimed		COMBAT	claude5 batch 3
+2026-12-08	S-581f045	claimed		COMBAT	claude5 batch 3
+2026-12-08	S-a62305d	claimed		COMBAT	claude5 batch 3
+2026-12-08	S-b38aec2	claimed		COMBAT	claude5 batch 3
