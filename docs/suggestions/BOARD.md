@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3539** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2716** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 100
-- next (P0) 1 · open 2502 · claimed 5 · done 169 · rejected 13 · dup 2
+- **3542** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2719** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 27
+- next (P0) 1 · open 2505 · claimed 4 · done 170 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
 | WORLD | 2026-12-08 16:45 | WORLD: claim S-5fcf810 (W56 river swim pool); reject 3 minimap ideas (#765) |
-| COMBAT | 2026-12-08 16:51 | COMBAT S-02d72e3: the blowpipe / net keep the aim through a shot (#766) |
+| COMBAT | 2026-12-08 17:02 | COMBAT S-c194c36: per-hit stars for big dizzy creatures (#772) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
@@ -40,7 +40,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-422c7db | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbcount show «2» on the 🐎 button when two pieces are broken |
 | S-b68972b | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too |
-| S-5fcf810 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a deep pool (> 1.3 m) on one river for a real swim spot in summer |
 | S-ed05fea | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a tiny legend chip «white edge = moves soon» in the first fight |
 
 ## P1 by lane
@@ -173,8 +172,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 41 | 156 | 1026 |
-| WORLD | 0 | 14 | 254 |
+| LEAD | 41 | 155 | 1028 |
+| WORLD | 0 | 15 | 255 |
 | COMBAT | 3 | 14 | 209 |
 | ITEMS | 13 | 32 | 280 |
 | ART | 1 | 9 | 114 |
