@@ -30,6 +30,7 @@ import { WaitVoices, WAIT_GAIN } from './wait-voice';
 import { Glances } from './glance';
 import { gentle } from '../../../shared/combat/rules.ts';
 import { mobFinishes } from './mob-finish'; // S-c95c690
+import { heavySteps } from './heavy-steps'; // S-5260b51
 import { getLocale } from '../i18n';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 /** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
@@ -140,6 +141,7 @@ export class MobRender {
     if (sources) this.lightT = 0.25;
     this.glances.tick(mobs, dt);
     mobFinishes.frame(dt); // S-c95c690
+    heavySteps.frame(dt); // S-5260b51
     for (const m of mobs) {
       alive.add(m.uid);
       let v = this.views.get(m.uid);
@@ -160,6 +162,7 @@ export class MobRender {
       const dz = this.dizzy.tick(m.uid, m.mode === 'stagger' && gentle(state), dt);
       const body = this.motion.step(m.uid, 'mob', dz >= 0 ? 'idle' : m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '', !!m.wt);
       body.yawOff += this.glances.get(m.uid);
+      if (body.foot) heavySteps.foot(m.id, sp.x, sp.z, state.player.position); // S-5260b51 big beasts are heard walking
       if (dz >= 0) {
         const w = dizzyPose(dz);
         body.roll += w.roll;
