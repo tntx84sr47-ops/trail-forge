@@ -190,9 +190,13 @@ function applyStartProfile() {
 let bodyScale = startProfile ? BODY_SCALE[bodyKind(decodeAppearance(startProfile.app) ?? { body: 0 } as never)] : 1;
 // ==== GROK begin ====
 let restored: Promise<unknown> = Promise.resolve(); // online resume waits for the save restore (parental.profile)
+const resumeOnline = () => { // online never hangs: wait for the restore, max 4 s
+  if (netWorld) { net.resume(); return; }
+  void Promise.race([restored.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]).then(() => net.resume());
+};
 // ==== GROK end ====
 if (!netWorld && !benchRequested()) {
-  restored = restoreAutosave({ command: (c) => game.command(c) })
+  restored = restoreAutosave({ command: (c) => game.command(c) }) // ==== GROK ====
     .catch(() => false)
     .then((loaded) => { if (!loaded && start.companion === false) game.command({ type: 'setCompanion', present: false }); }) // ==== LEAD ==== J1: a new solo world starts without her
     .finally(() => {
@@ -209,9 +213,7 @@ const net = new TfClient({
   storage: start.store,
   identity: () => {
     if (startProfile) return identityOf(startProfile);
-    // ==== GROK begin ====
-    if (netWorld || localStorage.getItem('tf_identity')) { // saved identity beats the not-yet-restored default 'child'
-    // ==== GROK end ====
+    if (netWorld) {
       try {
         const saved = JSON.parse(localStorage.getItem('tf_identity') ?? 'null');
         if (saved?.name) return saved;
@@ -949,9 +951,7 @@ if (new URLSearchParams(location.search).has('room')) {
 if (inviteCode && !(netWorld && start.store.getItem('tf_room') === inviteCode)) {
   net.joinRoom(inviteCode);
   game.command({ type: 'openPanel', panel: 'together' });
-// ==== GROK begin ====
-} else if (start.online) { if (netWorld) net.resume(); else void restored.catch(() => {}).then(() => net.resume()); }
-// ==== GROK end ====
+} else if (start.online) resumeOnline(); // ==== GROK ====
 setInterval(() => net.heartbeat(), 10_000);
 setInterval(() => {
   if (!net.room) return;
