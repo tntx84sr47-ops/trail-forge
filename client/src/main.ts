@@ -1,6 +1,7 @@
 import { DynRes } from './render/dyn-res.ts'; // ==== LEAD ====
 import { setCensus } from './debug/tri-census.ts'; // ==== LEAD ====
 import { setCaptureRenderer } from './render/capture.ts'; // ==== LEAD ====
+import { installLanternLights } from './render/lantern-lights.ts'; // ==== LEAD ==== S-6376c66
 import { stationYaw, turnToward } from './actors/craft-stage.ts'; // ==== LEAD ====
 import { craftReveal } from './ui/craft-reveal.ts'; // ==== LEAD ====
 import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
@@ -371,6 +372,7 @@ let autoQChanging = false;
 const dynRes = new DynRes(Math.min(window.devicePixelRatio, 2)); // ==== LEAD ==== owner: better quality, not worse — keep High, move only density
 let craftFace: number | null = null; // ==== LEAD ==== CRAFT-2
 queueMicrotask(() => setCaptureRenderer(() => renderer.render(scene, camRig.camera))); // ==== LEAD ==== perf: screenshots render a fresh frame
+queueMicrotask(() => installLanternLights(scene, camRig.camera, () => game.state)); // ==== LEAD ==== S-6376c66 owner: lanterns light the ground on High / Ultra
 if (/[?&](probe|census)=1\b/.test(location.search) || navigator.webdriver) queueMicrotask(() => setCensus(scene, camRig.camera)); // ==== LEAD ==== perf census (measurement only) // ==== LEAD ==== owner 2026-12-07: automatic tier changes keep governed shadows off
 /** Frame-time auto tiers: not on software GL (already minimal) and not under automation unless asked (?autoq=1). */
 const autoQActive = !isSoftware && (!navigator.webdriver || new URLSearchParams(location.search).has('autoq'));

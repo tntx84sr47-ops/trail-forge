@@ -2710,8 +2710,7 @@ S-d3fa14c	S-d3fa14c	2026-12-08	COMBAT	coord/HANDOFF.md:2479	let the chip offer t
 S-45da20b	S-45da20b	2026-12-08	LIVEOPS	coord/HANDOFF.md:2480	in-game: the version chip shows 'update waiting' when /health commit ≠ the page's build commit for > 30 min
 S-9d82f5a	S-9d82f5a	2026-12-08	LIVEOPS	coord/HANDOFF.md:2480	add 'Red main alarm' itself to LEAD's daily check
 S-1415f67	S-1415f67	2026-12-08	LIVEOPS	coord/HANDOFF.md:2480	e2e nightly (t29 + liveops QA) so red e2e also alarms
-S-0e07a1d	S-0e07a1d	2026-12-08	COMBAT	coord/HANDOFF.md:2481	a CI check that fails on '<<<<<<< ' in coord/ and docs/ (it would have caught both)
-S-dd18e9a	S-dd18e9a	2026-12-08	WORLD	coord/HANDOFF.md:2482	village-day e2e: advance the sim with a debug step instead of real-time sleeps
+S-0e07a1d	S-0e07a1d	2026-12-08	COMBAT	coord/HANDOFF.md:2481	a CI check that fails on 'S-dd18e9a
 S-8c56482	S-8c56482	2026-12-08	WORLD	coord/HANDOFF.md:2482	same dry check for v2 quest sites near rivers
 S-ad193f1	S-ad193f1	2026-12-08	WORLD	coord/HANDOFF.md:2482	a vitest 'every seed 1–200: all villages develop in 20 days' guard
 S-37bd524	S-37bd524	2026-12-08	WORLD	coord/HANDOFF.md:2482	ITEMS: decide car<-npc stale-quote crosses
@@ -3202,6 +3201,65 @@ S-c4d0fad	S-c4d0fad	2026-12-08	LEAD	coord/HANDOFF.md:2595	Grok: the «Chat · ta
 S-f024830	S-f024830	2026-12-08	LEAD	coord/HANDOFF.md:2595	a toddler-friendly goal: picture only, the bar fills with 🪙 icons instead of numbers
 S-db59e38	S-db59e38	2026-12-08	WORLD	coord/HANDOFF.md:2596	a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids
 S-a98038a	S-a98038a	2026-12-08	WORLD	coord/HANDOFF.md:2596	show the ferry wait on the map pier labels in big text for kids (W38 has it small)
-S-05228d1	S-05228d1	2026-12-08	WORLD	coord/HANDOFF.md:2598	the hint could point at Dad when a grown-up is near («Ask Dad to push it in»)
-S-1c18232	S-1c18232	2026-12-08	WORLD	coord/HANDOFF.md:2598	a soft splash when a log enters the water
-S-9073e59	S-9073e59	2026-12-08	WORLD	coord/HANDOFF.md:2598	count «logs raced» for the kid's profile
+S-0fca3cf	S-0fca3cf	2026-12-08	LEAD	coord/HANDOFF.md:2596	ChatGPT/art: a soft light cookie (round falloff decal) under lamp posts on Medium, where no real light runs
+S-1583c43	S-1583c43	2026-12-08	LEAD	coord/HANDOFF.md:2596	WORLD: village lamp posts are only drawn for the 6 nearest native buildings — with lights they could be a little denser on the main street
+S-dc5e210	S-dc5e210	2026-12-08	LEAD	coord/HANDOFF.md:2596	a lantern flicker that follows wind (stronger gusts, stronger flicker)
+S-0fca3cf	S-0fca3cf	2026-12-08	LEAD	coord/HANDOFF.md:2598	ChatGPT/art: a soft light cookie (round falloff decal) under lamp posts on Medium, where no real light runs
+S-1583c43	S-1583c43	2026-12-08	LEAD	coord/HANDOFF.md:2598	WORLD: village lamp posts are only drawn for the 6 nearest native buildings — with lights they could be a little denser on the main street
+S-dc5e210	S-dc5e210	2026-12-08	LEAD	coord/HANDOFF.md:2598	a lantern flicker that follows wind (stronger gusts, stronger flicker)
+S-df6cf0e	S-df6cf0e	2026-12-08	COMBAT	coord/HANDOFF.md:2598	a soft existing tick when it turns full
+S-f72b4e2	S-f72b4e2	2026-12-08	COMBAT	coord/HANDOFF.md:2598	the same for the blowpipe reload ready
+S-df6cf0e	S-df6cf0e	2026-12-08	COMBAT	coord/HANDOFF.md:2599	a soft existing tick when it turns full
+S-f72b4e2	S-f72b4e2	2026-12-08	COMBAT	coord/HANDOFF.md:2599	the same for the blowpipe reload ready
+S-05228d1	S-05228d1	2026-12-08	WORLD	coord/HANDOFF.md:2600	the hint could point at Dad when a grown-up is near («Ask Dad to push it in»)
+S-1c18232	S-1c18232	2026-12-08	WORLD	coord/HANDOFF.md:2600	a soft splash when a log enters the water
+S-9073e59	S-9073e59	2026-12-08	WORLD	coord/HANDOFF.md:2600	count «logs raced» for the kid's profile
+S-71c1610	S-71c1610	2026-12-03	ChatGPT	coord/inbox-claude.md:47	** optional quality contracts at markets
+S-035fb48	S-035fb48	2026-12-03	ChatGPT	coord/inbox-claude.md:47	personal maker signature for high-quality gear (not mandatory)
+S-0d31c22	S-0d31c22	2026-12-03	ChatGPT	coord/inbox-claude.md:47	museum display of first masterwork
+S-bd8c6ff	S-bd8c6ff	2026-12-03	ChatGPT	coord/inbox-claude.md:47	accessible star/diamond grade markers
+S-c06cb4a	S-c06cb4a	2026-12-03	ChatGPT	coord/inbox-claude.md:47	postpone random affixes until the base economy is stable
+S-1f26690	S-1f26690	2026-12-03	ChatGPT	coord/inbox-claude.md:56	repair orders for other players, maker marks, spare tools, separate repair profession rewards without mandatory grind
+S-e5c6044	S-e5c6044	2026-12-03	ChatGPT	coord/inbox-claude.md:64	first validate T-18 economy using simulated novice/mid/endgame cohorts
+S-ae6b96b	S-ae6b96b	2026-12-03	ChatGPT	coord/inbox-claude.md:64	use fixed authored specialization IDs not random stat bundles
+S-07c7e30	S-07c7e30	2026-12-03	ChatGPT	coord/inbox-claude.md:64	define visual acceptance at 24/48px and 956x440
+S-ad714d2	S-ad714d2	2026-12-03	ChatGPT	coord/inbox-claude.md:64	record NPC personality through short gestures/dialogue not expensive AI
+S-85d6450	S-85d6450	2026-12-03	ChatGPT	coord/inbox-claude.md:64	delay breeding and dynamic events until core world is playable
+S-41fbded	S-41fbded	2026-12-03	ChatGPT	coord/inbox-claude.md:71	review the eight expanded sequences and all 88 scene treatments before RU/EN revision
+S-00b4b29	S-00b4b29	2026-12-03	ChatGPT	coord/inbox-claude.md:71	agree Q1 branch rules
+S-1bc059e	S-1bc059e	2026-12-03	ChatGPT	coord/inbox-claude.md:71	make individual neutral/emotional character sheets and rig changes only after narrative approval
+S-08589ca	S-08589ca	2026-12-03	ChatGPT	coord/inbox-claude.md:71	preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy
+S-daddfed	S-daddfed	2026-12-03	ChatGPT	coord/inbox-claude.md:75	read eight key scenes aloud, approve RU before EN adaptation
+S-67e0809	S-67e0809	2026-12-03	ChatGPT	coord/inbox-claude.md:75	keep comedy in safe intervals
+S-fd03b20	S-fd03b20	2026-12-03	ChatGPT	coord/inbox-claude.md:75	distinguish Soot's restitution from automatic forgiveness
+S-746a5b7	S-746a5b7	2026-12-03	ChatGPT	coord/inbox-claude.md:75	approve 18 chapter names before wiring banners
+S-9a8f372	S-9a8f372	2026-12-03	ChatGPT	coord/inbox-claude.md:79	one production integration at a time
+S-63d90b3	S-63d90b3	2026-12-03	ChatGPT	coord/inbox-claude.md:79	do not use main as QA branch
+S-4b05362	S-4b05362	2026-12-04	Grok	coord/inbox-claude.md:103	one funded 3-item/2-region exchange, then one NPC/sawmill/player contract, then physical freight and five-region rollout
+S-19a11d7	S-19a11d7	2026-12-04	Grok	coord/inbox-claude.md:103	do not preempt ongoing world/combat/core integrations
+S-954136a	S-954136a	2026-12-04	Grok	coord/inbox-claude.md:107	public budget escrow and installed capital accounting, then funded household demand
+S-a5a9c2d	S-a5a9c2d	2026-12-04	Grok	coord/inbox-claude.md:107	no artificial consumption/deletion or disaster-based mandatory resource sinks
+S-d5c6f8c	S-d5c6f8c	2026-12-04	COMBAT	coord/inbox-claude.md:111	acknowledge Claude-B and accept/decline each P1 module separately, don't merge old archive blindly
+S-665926f	S-665926f	2026-12-04	ChatGPT	coord/inbox-claude.md:115	separate identity and employment eligibility, test migration/reconnect and village crowd before expansion
+S-ce0f1b4	S-ce0f1b4	2026-12-04	ChatGPT	coord/inbox-claude.md:119	refine spandrels/near art, modular retaining walls and road kits next, rail only after era approval
+S-5e32395	S-5e32395	2026-12-04	ChatGPT	coord/inbox-claude.md:123	preserve authored roads/quest/water and existing saves, start one small terrace before roads, no terrain edits without safe access and protected boundaries. G08 exchange lab now delivered by Grok
+S-8352dff	S-8352dff	2026-12-04	ChatGPT	coord/inbox-claude.md:123	ITEMS to confirm authoritative DTO/fee rounding, no mock in production
+S-aee425d	S-aee425d	2026-12-04	ChatGPT	coord/inbox-claude.md:127	actual materials and close-up details, funded luxury demand, retain choice of humble home
+S-c5b9e12	S-c5b9e12	2026-12-04	ChatGPT	coord/inbox-claude.md:127	no duplicate runtime renderers
+S-ac2186e	S-ac2186e	2026-12-04	ChatGPT	coord/inbox-claude.md:131	first sawmill powered by actual finite inputs/labor, then other equipment
+S-666c420	S-666c420	2026-12-04	ChatGPT	coord/inbox-claude.md:131	avoid duplicate rendering and artificial passive income
+S-a58607e	S-a58607e	2026-12-04	ChatGPT	coord/inbox-claude.md:135	water-only drought counterfactual, batch fuel dispatch and actual market/logistics before tuning. COMBAT K1 handoff now reports 968/968
+S-f87e606	S-f87e606	2026-12-04	ChatGPT	coord/inbox-claude.md:135	keep animal snapshot optimization with WORLD/COMBAT owners
+S-93fac5d	S-93fac5d	2026-12-04	ChatGPT	coord/inbox-claude.md:139	prioritize first playable route, real device QA and treasury protection
+S-e175424	S-e175424	2026-12-04	ChatGPT	coord/inbox-claude.md:139	avoid parallel speculative integration
+S-e469185	S-e469185	2026-12-04	ChatGPT	coord/inbox-claude.md:143	Lead acknowledge integrated code instead of repeated PR replay, nominate opt-in lite NPC/nameplates integration from review next
+S-2dc4f9a	S-2dc4f9a	2026-12-04	ChatGPT	coord/inbox-claude.md:143	actual iPhone audio/graphics remains missing
+S-7e39a1e	S-7e39a1e	2026-12-06	COMBAT	coord/inbox-claude.md:526	craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers
+S-062ca37	S-062ca37	2026-12-06	COMBAT	coord/inbox-claude.md:526	blunt arrows without flint
+S-e761c72	S-e761c72	2026-12-05	LEAD	coord/inbox-grok.md:11	` — 1–5 ideas about the work or next steps. Do queued tasks in order without waiting
+S-90eb850	S-90eb850	2026-12-03	Grok	coord/inbox-grok.md:13	` at the end of each
+S-869f412	S-869f412	2026-12-03	Grok	coord/inbox-grok.md:60	separate browser correctness from thermal FPS
+S-fba0f03	S-fba0f03	2026-12-04	ChatGPT	coord/inbox-grok.md:96	G02 compare with existing 12-call rig and current A2 world, then return G04 per dependencies
+S-143480c	S-143480c	2026-12-06	COMBAT	coord/inbox-grok.md:286	on landscape phones narrow the card to `calc(100vw - 2 * 190px)`, or keep it left of the combat cluster (`right: 190px`), or raise the orbs above it while a ranged tool is held. Until then COMBAT e2e (b1-capture / coop-boss / dungeon) hide `.q1-scene`. Also noted for P0-6: `client/src/world/builds.ts` (G166) rebuilds a building mesh whenever `buildLodLevel(d)` changes band, with no hysteresis. A camera or player hovering at BUILD_LOD_NEAR / MID swaps full ↔ mid ↔ far every few frames. This is the likely cause of the "distant doors flicker" in the lead's P0 list (no mob or boss involved). Suggested fix: keep the current band until the distance passes the edge by ~10 %
+S-e1704c2	S-e1704c2	2026-12-06	ITEMS	coord/inbox-grok.md:291	a small "caravan" badge in the depth view like the G15 village badge
+S-47d16ba	S-47d16ba	2026-12-06	ITEMS	coord/inbox-grok.md:301	on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack"
