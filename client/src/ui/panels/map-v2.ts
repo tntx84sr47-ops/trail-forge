@@ -23,6 +23,7 @@ import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-c
 import { getLocale } from '../../i18n';
 import { mapTapToWorld, mapWalkAllowed, placeLabel, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { walkRoute } from '@shared/world/walk-v2.ts';
+import { HORSE_CALL_MAX } from '@shared/travel.ts'; // S-f1ed640
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -199,6 +200,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     color: '#fff',
     boxShadow: '0 2px 6px rgba(0,0,0,.35)',
   } satisfies Partial<CSSStyleDeclaration>);
+  // S-f1ed640: child map — «🐴 Call my horse» within call range (callHorse), «🐴 To my horse» (walk) beyond it
+  const horseBtn = goBtn.cloneNode() as HTMLButtonElement;
+  horseBtn.id = 'mapHorse';
+  Object.assign(horseBtn.style, { right: 'auto', left: '10px', border: '2px solid #6b4423', background: '#9a6a3c' } satisfies Partial<CSSStyleDeclaration>);
   const card = document.createElement('div');
   card.id = 'mapV2Switch';
   Object.assign(card.style, {
@@ -215,7 +220,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const liveopsChip = document.createElement('div');
   liveopsChip.id = 'mapV2Liveops';
   liveopsChip.hidden = true;
-  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, toV2, goBtn, card);
+  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, toV2, goBtn, horseBtn, card);
   layer.append(frame);
   root.append(layer);
 
@@ -500,6 +505,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
     syncGoBtn(st, goal); // W27
+    syncHorse(ctx, st, X, Z); // S-f1ed640
     // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
     drawPin(ctx, X, Z, side, t);
 
@@ -664,6 +670,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
     syncGoBtn(st, goal);
+    syncHorse(ctx, st, X, Z); // S-f1ed640
     drawWalk(ctx, st, X, Z);
     drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
     drawMe(ctx, st, X, Z, side, v1Boxes);
@@ -716,6 +723,26 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     goBtn.style.display = show ? '' : 'none';
     goBtn.dataset.to = show && pin ? 'pin' : show ? 'goal' : '';
     goBtn.textContent = pin ? L('⭐ Идти туда', '⭐ Walk there') : L('⭐ Идти к цели', '⭐ Go to the goal');
+  }
+  /** S-f1ed640: the child's horse on the map, and one button that always does something: call it (near) or walk to it (far). */
+  let horseAct: { call: true } | { x: number; z: number } | null = null;
+  function syncHorse(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
+    const h = st.childMode && !st.player.mounted ? st.horses.find((x) => x.tamed) : undefined;
+    horseAct = null;
+    if (h) {
+      const p = st.player.position;
+      const d = Math.hypot(h.x - p.x, h.z - p.z);
+      ctx.font = '20px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('🐴', X(h.x), Z(h.z) + 7);
+      if (d > 12) {
+        if (d <= HORSE_CALL_MAX) horseAct = { call: true };
+        else if (mapWalkAllowed(st, p, h)) horseAct = { x: h.x, z: h.z };
+      }
+    }
+    horseBtn.style.display = horseAct ? '' : 'none';
+    horseBtn.dataset.act = horseAct ? ('call' in horseAct ? 'call' : 'walk') : '';
+    horseBtn.textContent = horseAct && 'call' in horseAct ? L('🐴 Позвать лошадь', '🐴 Call my horse') : L('🐴 К лошади', '🐴 To my horse');
   }
   function drawWalk(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
     const wt = st.walkTarget;
@@ -887,6 +914,16 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     window.clearTimeout(walkClose);
     walkClose = window.setTimeout(() => api.close(), 700);
   }
+  horseBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!horseAct) return;
+    if ('call' in horseAct) {
+      getGame().command({ type: 'callHorse' });
+      window.clearTimeout(walkClose);
+      walkClose = window.setTimeout(() => api.close(), 700);
+    } else startWalk(horseAct);
+  });
   goBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
