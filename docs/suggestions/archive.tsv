@@ -2885,3 +2885,13 @@ S-a98c54e	S-a98c54e	2026-12-08	WORLD	coord/HANDOFF.md:2528	room-level: tick far 
 S-c42cd6a	S-c42cd6a	2026-12-08	WORLD	coord/HANDOFF.md:2530	the same gate for v2 villagers far from everyone (npc tick)
 S-239c630	S-239c630	2026-12-08	WORLD	coord/HANDOFF.md:2530	S-43400d7 (skip re-grounding far animals) is now covered by this for wander — the ASK can be closed by LEAD
 S-a98c54e	S-a98c54e	2026-12-08	WORLD	coord/HANDOFF.md:2530	room-level: tick far zones at 1/4 rate instead of 0
+S-f7f82dc	S-f7f82dc	2026-12-08	WORLD	coord/HANDOFF.md:2531	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label
+S-0d8c999	S-0d8c999	2026-12-08	WORLD	coord/HANDOFF.md:2531	the adult v1 map could list villages as tap targets for the village panel
+S-ac75978	S-ac75978	2026-12-08	WORLD	coord/HANDOFF.md:2531	guests / non-hosts in v1 still get the collapse toggle, not the map — owner call
+S-f07b50e	S-f07b50e	2026-12-08	WORLD	coord/HANDOFF.md:2532	ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows)
+S-f60e8de	S-f60e8de	2026-12-08	WORLD	coord/HANDOFF.md:2532	the same empty-state card for Parcels with nothing waiting
+S-b09bf61	S-b09bf61	2026-12-08	WORLD	coord/HANDOFF.md:2532	«Show on the map» on the quest log rows via the same event
+S-7de21a1	S-7de21a1	2026-12-08	WORLD	coord/HANDOFF.md:2532	a 'walk there' button for the child next to «Show on the map» (W27 Go)
+S-f7f82dc	S-f7f82dc	2026-12-08	WORLD	coord/HANDOFF.md:2533	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label
+S-0d8c999	S-0d8c999	2026-12-08	WORLD	coord/HANDOFF.md:2533	the adult v1 map could list villages as tap targets for the village panel
+S-ac75978	S-ac75978	2026-12-08	WORLD	coord/HANDOFF.md:2533	guests / non-hosts in v1 still get the collapse toggle, not the map — owner call

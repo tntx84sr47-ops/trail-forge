@@ -1,5 +1,5 @@
 /**
- * WORLD W23 — the child's map of a v1 (family) world. v1 has no authored world model, so the base is drawn from the
+ * WORLD W23 — the map of a v1 (family) world: the child's since W23, the adult host's since W31. v1 has no authored world model, so the base is drawn from the
  * terrain itself: shaded ground sampled from the game's heightAt (earthworks included), the lake (water level inside
  * the lake disc), every village with its name and the camp. Drawn once per world / size / language into the panel's
  * offscreen canvas; map-v2.ts blits it and adds the live marks (you, the walk route and its flag).
