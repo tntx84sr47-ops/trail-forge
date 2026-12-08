@@ -4,8 +4,8 @@ import { ridgeShrinePieces,RIDGE_PALETTE,type RidgePiece } from './ridge-shrine-
 function archGeometry(p:Extract<RidgePiece,{shape:'arch'}>){
  const a=p.segment*Math.PI/p.segments+.015,b=(p.segment+1)*Math.PI/p.segments-.015;
  const vertices:number[]=[],indices:number[]=[];
- for(const z of [.382-p.depth/2,.382+p.depth/2]){
-   for(const [r,t] of [[p.radius,a],[p.radius+p.thickness,a],[p.radius+p.thickness,b],[p.radius,b]])vertices.push(Math.cos(t)*r,p.centerY+Math.sin(t)*r,z);
+ for(const z of [.397-p.depth/2,.397+p.depth/2]){
+   for(const [r,t] of [[p.radius,a],[p.radius+p.thickness,a],[p.radius+p.thickness,b],[p.radius,b]])vertices.push(Math.cos(t)*r,p.centerY+Math.sin(t)*r*p.rise,z);
  }
  indices.push(0,2,1,0,3,2,4,5,6,4,6,7);
  for(let j=0;j<4;j++){const k=(j+1)%4;indices.push(j,k,k+4,j,k+4,j+4);}
