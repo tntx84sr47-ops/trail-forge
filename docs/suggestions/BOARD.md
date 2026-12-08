@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3172** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2540** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 41
-- next (P0) 2 · open 2382 · claimed 10 · done 111 · rejected 9 · dup 2
+- **3181** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2549** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 25
+- next (P0) 2 · open 2391 · claimed 8 · done 113 · rejected 9 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,8 +20,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-08 12:05 | WORLD W43 claim: S-7a51143 river delivers wood (#686) |
 | COMBAT | 2026-12-08 12:13 | COMBAT S-6d679bd: the boss shrugs when it shakes its shafts off (#687) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-08 10:30 | LIVEOPS: d1-live + m5-online e2e walk with a real finger (online 'move' commands are overw |
-| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
+| LIVEOPS | 2026-12-08 12:23 | LIVEOPS S-700cfb2: broken tool marked on the play-mode hotbar (#689) |
+| Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -42,16 +42,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-e8a914e | P0 | 14 | LEAD | claimed (LEAD) | 1 | 2026-12-07 | per-person money: child piggy bank + parent wallet, each spends own, transfers both ways |
 | S-7480564 | P0 | 9 | ITEMS | claimed (LEAD) | 1 | 2026-12-07 | family goal bar (save N coins for a cart / horse) |
 | S-59456e1 | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
-| S-700cfb2 | P0 | 8 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | same tag on the hotbar slot of a broken tool in play mode |
 | S-f07b50e | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
-| S-7a51143 | P0 | 6 | WORLD | claimed (claude3) | 3 | 2026-12-08 | a log that reaches the lake outlet could become a free wood pile at the next bank (a river delivers wood) |
 | S-37225f5 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | the sling arc preview brightens when fully drawn |
 | S-3f80030 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | a short 'your aim improved' toast at each rank |
 | S-5260b51 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | big mobs (boar, Murk Guardian) could use the same footfall hook at half volume |
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (34)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-31860ac | P1 | 10 | LEAD | open | 3 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
@@ -88,9 +86,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ad1d763 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready) |
 | S-b08af00 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | before today — /admin list of rooms hosted by one player never entered (no members) — only with the owner's OK, never automatic |
 | S-b14dc34 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a one-tap «make bolder» button in the banner itself (needs a hot-file hook) |
-| S-c8555cf | P1 | 7 | LEAD | open | 2 | 2026-12-08 | let the simulator take per-member levels so a real child L1 + parent L60 pair can be measured |
-| S-cde8889 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | say who landed most (kid-friendly, no ranking of losers) |
-| S-daf0317 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'lesson' quest: brace a floating wall |
 
 ### WORLD (8)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -104,12 +99,19 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b77514b | P1 | 7 | WORLD | open | 2 | 2026-12-08 | WORLD queue is empty: the Jolt hero default and earthworks wait for Viktor's answers |
 | S-bdc4b4f | P1 | 7 | WORLD | open | 2 | 2026-12-08 | S-f1ed640 call-the-horse button on the child map next _(maybe done: f48a3c9)_ |
 
-### ITEMS (11)
+### COMBAT (1)
+| id | prio | score | to | status | ×said | last | suggestion |
+|---|---|---|---|---|---|---|---|
+| S-a9b3ec7 | P1 | 7 | COMBAT | open | 1 | 2026-12-08 | a broken bow/sling on the aim button too |
+
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
 | S-3d2022c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left) |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
+| S-98c591f | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS/COMBAT: the gather hint still says «Дерево · топор · Действие» with a broken axe — say «топор сломан — почините» there |
+| S-d911d1c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | tap on a broken hotbar slot could open the repair panel |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
 | S-b4f15e6 | P1 | 8 | ITEMS | open | 2 | 2026-12-08 | ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back |
@@ -179,10 +181,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 141 | 964 |
-| WORLD | 8 | 20 | 237 |
-| COMBAT | 0 | 15 | 205 |
-| ITEMS | 11 | 36 | 258 |
+| LEAD | 34 | 142 | 968 |
+| WORLD | 8 | 21 | 240 |
+| COMBAT | 1 | 14 | 206 |
+| ITEMS | 13 | 35 | 259 |
 | ART | 1 | 10 | 108 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |

@@ -254,3 +254,4 @@ date	id	status	by	target	note
 2026-12-08	S-e8a914e	claimed	LEAD		LEAD-2 takes it (ITEMS lane silent since 12-07): direct coin gift between family members + piggy bank / wallet labels
 2026-12-08	S-7480564	claimed	LEAD		LEAD-2 after S-e8a914e: family goal bar
 2026-12-08	S-700cfb2	done	claude5-liveops	LIVEOPS	hotbar slot of a broken tool: red frame + Сломано/Broken tag, gone after repair
+2026-12-08	S-7a51143	done	claude3	WORLD	W43: a log the river carries into the lake (it strands at the mouth) or one felled into the lake washes up as a wood pile on the nearest bank once it settles (washedUpAt in shared/world/logs.ts)

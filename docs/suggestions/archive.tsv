@@ -3171,3 +3171,12 @@ S-2a51a56	S-2a51a56	2026-12-08	WORLD	coord/HANDOFF.md:2585	npc-lab could also as
 S-d8338ee	S-d8338ee	2026-12-08	COMBAT	coord/HANDOFF.md:2587	a dust puff off its back at the shrug
 S-326a497	S-326a497	2026-12-08	COMBAT	coord/HANDOFF.md:2587	small creatures shrug too when a shaft falls off them
 S-30f24c6	S-30f24c6	2026-12-08	LEAD	coord/HANDOFF.md:2588	1) LIVEOPS: a `listDaily(code)` helper so tests and support tools read the daily copy by name instead of scanning the folder
+S-98c591f	S-98c591f	2026-12-08	LIVEOPS	coord/HANDOFF.md:2589	ITEMS/COMBAT: the gather hint still says «Дерево · топор · Действие» with a broken axe — say «топор сломан — почините» there
+S-fb74dde	S-fb74dde	2026-12-08	LIVEOPS	coord/HANDOFF.md:2589	a one-time toast at the moment a tool breaks
+S-d911d1c	S-d911d1c	2026-12-08	LIVEOPS	coord/HANDOFF.md:2589	tap on a broken hotbar slot could open the repair panel
+S-1cd743a	S-1cd743a	2026-12-08	LIVEOPS	coord/HANDOFF.md:2589	the same mark on the horse tack slots (S-5488549, HORSE-2's file)
+S-a9b3ec7	S-a9b3ec7	2026-12-08	LIVEOPS	coord/HANDOFF.md:2589	a broken bow/sling on the aim button too
+S-b43970c	S-b43970c	2026-12-08	WORLD	coord/HANDOFF.md:2590	a small splash/sparkle fx where the pile lands so kids notice
+S-69068fc	S-69068fc	2026-12-08	WORLD	coord/HANDOFF.md:2590	a kid toast «Река принесла дрова! / The river brought wood!» when it lands near a child
+S-63b6b53	S-63b6b53	2026-12-08	WORLD	coord/HANDOFF.md:2590	mark fresh washed-up piles on the minimap for a minute
+S-79a2b38	S-79a2b38	2026-12-08	WORLD	coord/HANDOFF.md:2590	the ferry could pick up lake logs as freight (S-94ec81a)

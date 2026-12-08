@@ -9,7 +9,7 @@
  * Non-violent: a falling log never hurts anyone, it only pushes walkers aside.
  */
 import type { HeightContext } from '../terrain.ts';
-import { riverCurrentAt, waterAt } from './water.ts';
+import { nearestBank, riverCurrentAt, waterAt } from './water.ts';
 
 export interface FelledLog {
   id: string;
@@ -270,7 +270,24 @@ export function stepLog(l: FelledLog, dt: number, env: LogEnv): void {
   }
 }
 
-/** Advance every log; the oldest beyond the cap become wood piles via `toPile` (their wood is never lost). */
+/** W43: below this drift speed (m/s) a log afloat in still water (the lake, not a river) has settled. */
+export const LOG_WASH_SPEED = 0.08;
+
+/**
+ * WORLD W43 (S-7a51143): the river delivers wood. A log in the lake — carried out of a river (it strands in the
+ * shallows of the mouth) or felled into it — washes up once it has settled: the bank point it lands on, or null while it
+ * still drifts, rides a river or lies on land. Deterministic (no stored timer), so the server, the host and the guests agree.
+ */
+export function washedUpAt(l: FelledLog, ctx: HeightContext): { x: number; z: number } | null {
+  if (l.phase === 'fall' || Math.hypot(l.vx, l.vz) > LOG_WASH_SPEED) return null; // afloat, or stranded in the lake shallows
+  if (waterAt(ctx, l.x, l.z, LOG_PHYS.swim).source !== 'lake') return null;
+  return nearestBank(ctx, l.x, l.z, LOG_PHYS.swim);
+}
+
+/**
+ * Advance every log; the oldest beyond the cap become wood piles via `toPile` (their wood is never lost). W43: with
+ * `toPile`, a log settled in the lake washes up as a wood pile on the nearest bank (without it, logs stay as they are).
+ */
 export function stepLogs(
   logs: FelledLog[] | undefined,
   dt: number,
@@ -279,6 +296,18 @@ export function stepLogs(
 ): void {
   if (!logs?.length || !(dt > 0)) return;
   for (const l of logs) stepLog(l, dt, env);
+  if (toPile) {
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const l = logs[i]!;
+      const bank = washedUpAt(l, env.ctx);
+      if (!bank) continue;
+      logs.splice(i, 1);
+      l.x = bank.x;
+      l.z = bank.z;
+      l.y = env.ctx.heightAt(bank.x, bank.z);
+      toPile(l);
+    }
+  }
   while (logs.length > LOG_PHYS.maxLogs) {
     const old = logs.shift()!;
     toPile?.(old);
