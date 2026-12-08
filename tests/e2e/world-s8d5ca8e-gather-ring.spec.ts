@@ -77,3 +77,37 @@ test('gather ring: broken pick on stone, broken sickle on fibre @956x440', async
   }
   await browser.close();
 });
+
+/* S-4339a01: the horse-trust card (fixed at the top centre) could sit on the ring over a node at 956x440; the ring now steps
+ * below it. The real card is kept shown and moved onto the ring (a wild horse is not needed to test the layout rule). */
+test('gather ring steps below the horse-trust card @956x440', async () => {
+  test.setTimeout(150_000);
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => document.querySelectorAll('.q1-scene').forEach((e) => e.remove()), 150);
+  });
+  await expect(page.locator('#worldPrompt .wp-ring')).toHaveCount(1, { timeout: 20_000 });
+  await page.waitForTimeout(3000); // the camera settles first, so the ring stays where the card is pinned
+  await page.evaluate(() => {
+    const card = document.getElementById('tf-horse-trust')!;
+    const a = document.getElementById('worldPrompt')!.getBoundingClientRect(); // the ring where hud puts it (card still hidden)
+    card.textContent = '🐎 Thunder · calm · trust 0%';
+    card.style.top = `${Math.max(0, a.top - 10)}px`; // pinned once, right on top of the ring
+    // the trust UI hides it every frame with no wild horse near: force it shown, as it is next to a horse being tamed
+    const st = document.createElement('style');
+    st.textContent = 'html body #tf-horse-trust, html body #tf-horse-trust[hidden] { display: block !important; }';
+    document.head.appendChild(st);
+    setInterval(() => { card.textContent = '🐎 Thunder · calm · trust 0%'; }, 30);
+  });
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(() => {
+    const a = document.getElementById('worldPrompt')!.getBoundingClientRect();
+    const b = document.getElementById('tf-horse-trust')!.getBoundingClientRect();
+    return { overlap: a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top, ringTop: a.top, cardBottom: b.bottom };
+  });
+  expect(r.overlap, JSON.stringify(r)).toBe(false);
+  expect(r.ringTop).toBeGreaterThanOrEqual(r.cardBottom);
+  await page.screenshot({ path: 'docs/shots/world-s4339a01-ring-below-card-956x440.png' });
+  await browser.close();
+});
