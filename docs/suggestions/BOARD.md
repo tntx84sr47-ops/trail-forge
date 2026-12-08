@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2842** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2389** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 98
-- next (P0) 9 · open 2289 · claimed 2 · done 58 · rejected 6 · dup 1
+- **2851** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2398** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 97
+- next (P0) 9 · open 2295 · claimed 1 · done 62 · rejected 6 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 03:46 | WORLD W26: guard test — every village keeps growing in a 20-day fast-forward (#595) |
-| COMBAT | 2026-12-08 04:06 | COMBAT S-98642e5: only the world's grown-ups may send earthwork in a room (#599) |
+| WORLD | 2026-12-08 04:25 | WORLD W23b: every oar of every boat in one InstancedMesh (draw-budget follow-up) (#600) |
+| COMBAT | 2026-12-08 04:17 | COMBAT S-a135b8e: Family dizzy wobble for a staggered creature (#602) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 04:12 | LIVEOPS S-017ac69: hosted worlds come back to My worlds; fix delete timeout and orphan wor |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
@@ -46,14 +46,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dec47ba | P0 | 8 | Grok | next | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-03cb5b1 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours) |
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (39)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc0)_ |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-052cb51 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | put the learned-tips set into the cloud save so a new phone does not repeat them |
 | S-31860ac | P1 | 9 | LEAD | open | 2 | 2026-12-08 | chat panel (room / social shell): put the phrase row above the log so it is visible without scrolling at 956x440 (panel owner) |
@@ -90,12 +88,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
 | S-2388d1c | P1 | 7 | LEAD | open | 1 | 2026-12-04 | hub owner — send `probe` every 4th frame in dev builds (request "B1 K2") |
 | S-08508ed | P1 | 6 | LEAD | open | 1 | 2026-12-08 | initialise `last` from the first rAF stamp instead of performance.now() (main.ts owner) so nothing needs clamping |
+| S-1138903 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb) |
+| S-12097b3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
+| S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
 
-### WORLD (5)
+### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-5e32395 | P1 | 11 | WORLD | open | 4 | 2026-12-04 | preserve authored roads/quest/water and existing saves, start one small terrace before roads, no terrain edits without safe access and protected boundaries. G08 exchange  |
-| S-f0a64b6 | P1 | 8 | WORLD | open | 1 | 2026-12-03 | review T-26 terrain integration, old save compatibility and phone performance before adoption |
 | S-9eecb66 | P1 | 7 | WORLD | open | 1 | 2026-12-06 | show broken tack in red on the horse bar |
 | S-010f6d8 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | same child map for v1 worlds (a simple v1 map panel) |
 | S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
@@ -182,11 +181,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 123 | 915 |
-| WORLD | 5 | 27 | 229 |
+| LEAD | 39 | 121 | 919 |
+| WORLD | 3 | 29 | 230 |
 | COMBAT | 2 | 25 | 190 |
 | ITEMS | 11 | 37 | 247 |
 | ART | 2 | 10 | 107 |
 | AUDIO | 0 | 4 | 31 |
 | LIVEOPS | 0 | 1 | 41 |
-| Grok | 3 | 13 | 139 |
+| Grok | 3 | 13 | 140 |
