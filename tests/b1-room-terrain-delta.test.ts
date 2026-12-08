@@ -138,6 +138,9 @@ describe('S-98642e5: only the world\'s grown-ups may send earthwork in a room', 
     const ev = r.takeEvents();
     for (const id of ['kid', 'tot', 'gus']) expect(ev.byPlayer[id]?.some((e) => (e as { key?: string }).key === 'toast.earth_family_only'), id).toBe(true);
     expect(r.game.state.terrainDelta?.rev ?? 0).toBe(0);
+    // S-fa99062: restoring the ground is reshaping it too — the same members are refused
+    for (const id of ['kid', 'tot', 'gus', 'stranger']) expect(r.command(id, { type: 'earthRestore', x: 0, z: 0 } as never), id).toEqual({ ok: false, reason: 'denied' });
+    expect(r.command('ann', { type: 'earthRestore', x: 0, z: 0 } as never)).not.toEqual({ ok: false, reason: 'denied' });
     // ann is the world's grown-up: her command reaches the game (refused there only by the bill / quote, never 'denied')
     expect(r.command('ann', cmd)).not.toEqual({ ok: false, reason: 'denied' });
     // a guest who later rejoins as a family grown-up is allowed again (the flag follows the latest hello)
