@@ -419,6 +419,28 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     ctx.font = `600 ${Math.round(side / 48)}px system-ui`;
     const boxes: MapBox[] = []; // W52
+    // W57 (S-e21ffd9): the one river swim pool (W56) — a 🏊 on a small blue disc, named, so the family can find it
+    if (w.pool) {
+      const x = X(w.pool.x);
+      const z = Z(w.pool.z);
+      const r = Math.max(7, side / 60);
+      ctx.fillStyle = 'rgba(255,248,225,.95)';
+      ctx.strokeStyle = '#2f7fb8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, z, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      const fpx = Math.round(r * 1.25);
+      ctx.font = `${fpx}px system-ui`;
+      ctx.fillText('🏊', x, z + 1);
+      ctx.font = `600 ${Math.round(side / 48)}px system-ui`;
+      ctx.fillStyle = '#1f5a86';
+      const nm = L('Омут для купания', 'Swimming hole');
+      ctx.fillText(nm, x, z + r + 9);
+      boxes.push({ x0: x - r, y0: z - r, x1: x + r, y1: z + r }, textBox(ctx, nm, x, z + r + 9));
+      canvas.dataset.pool = `${Math.round(w.pool.x)},${Math.round(w.pool.z)}`;
+    } else canvas.dataset.pool = '';
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
