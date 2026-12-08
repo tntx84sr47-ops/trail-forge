@@ -3527,3 +3527,8 @@ S-90dc1cf	S-90dc1cf	2026-12-08	COMBAT	coord/HANDOFF.md:2657	release Aim automati
 S-6944de1	S-6944de1	2026-12-08	COMBAT	coord/HANDOFF.md:2666	the same kept aim for the crossbow in Hardcore
 S-f023f1f	S-f023f1f	2026-12-08	COMBAT	coord/HANDOFF.md:2666	a tiny reload pie on the Fire button
 S-90dc1cf	S-90dc1cf	2026-12-08	COMBAT	coord/HANDOFF.md:2666	release Aim automatically after 20 s idle to save battery
+S-6944de1	S-6944de1	2026-12-08	COMBAT	coord/HANDOFF.md:2667	the same kept aim for the crossbow in Hardcore
+S-f023f1f	S-f023f1f	2026-12-08	COMBAT	coord/HANDOFF.md:2667	a tiny reload pie on the Fire button
+S-90dc1cf	S-90dc1cf	2026-12-08	COMBAT	coord/HANDOFF.md:2667	release Aim automatically after 20 s idle to save battery
+S-26537b2	S-26537b2	2026-12-08	LIVEOPS	coord/HANDOFF.md:2668	ITEMS: drop the grayscale filter in items-art.ts itself when the lane is back (then the LIVEOPS override can go)
+S-9a1bebf	S-9a1bebf	2026-12-08	LIVEOPS	coord/HANDOFF.md:2668	LEAD + LIVEOPS: check git log of a file just before adding a hook to it — two lanes added the same list rows within an hour

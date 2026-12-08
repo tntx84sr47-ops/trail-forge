@@ -33,7 +33,7 @@ export function hotbarBrokenCss(varName: string): string {
 /**
  * LIVEOPS S-d911d1c: what a tap on hotbar slot `slot` should open. `null` = not broken (the tap only selects, as before).
  * A broken slot that was ALREADY the active one opens the repair overlay: `'u:<uid>'` preselects that bag row
- * (repair-panel's key), `'t:<tool>'` a starting tool without a bag row (starter-repair.ts lists those).
+ * (repair-panel's key), `'t:<tool>'` a starting tool without a bag row (repair-panel.ts lists those, LEAD S-aedfecc).
  * The first tap on a broken slot still only selects it, so a quick slot switch never pops a window mid-play.
  */
 export function repairKeyOnTap(st: St & { hotbarIndex?: number }, slot: number, wasActive: boolean): string | null {

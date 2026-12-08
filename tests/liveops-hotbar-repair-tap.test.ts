@@ -20,16 +20,3 @@ describe('S-d911d1c repairKeyOnTap', () => {
   });
 });
 
-import { starterRepairTargets } from '../client/src/ui/starter-repair.ts';
-describe('S-d911d1c starterRepairTargets', () => {
-  const base = { inventory: [] as any[], toolDurability: { axe: 0, pick: 100, sickle: 40, hammer: 100 } } as any;
-  it('worn starting tools are listed with a tool ref (shared repair accepts it); untouched ones are not', () => {
-    expect(starterRepairTargets(base)).toEqual([
-      { key: 't:axe', ref: { tool: 'axe' }, id: 'axe', g: 0, dur: 0, max: 100, where: 'bag' },
-      { key: 't:sickle', ref: { tool: 'sickle' }, id: 'sickle', g: 0, dur: 40, max: 100, where: 'bag' },
-    ]);
-  });
-  it('a crafted axe in hand carries the wear itself: no starter row for it', () => {
-    expect(starterRepairTargets({ ...base, inventory: [{ id: 'axe', qty: 1, uid: 'x', eq: 1, dur: 10 }] }).map((r) => r.id)).toEqual(['sickle']);
-  });
-});

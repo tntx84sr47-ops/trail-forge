@@ -30,8 +30,19 @@ ${on} { position: relative; border-color: #e0453a !important; box-shadow: 0 0 0 
 ${tag} { content: var(${BROKEN_VAR}, "!"); position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none;
   padding: 1px 5px; border-radius: 6px; background: #e0453a; color: #fff; font: 700 9px/1.25 Outfit, sans-serif;
   letter-spacing: .2px; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-`;
+${BROKEN_ICON_CSS}`;
 }
+
+/**
+ * S-b4f15e6: items-art.ts draws a red slash (::before) over a broken item's icon, but its `filter: grayscale(.85)` on the
+ * icon greys the element's pseudo-elements too, so the slash came out dull grey and was lost at 32 px (Worn tab).
+ * Here: no filter; the icon is dimmed by a dark veil under the slash instead, and the slash stays #e0453a.
+ * (`span.` wins over items-art's `.it-ico.broken` whatever the order the two style tags load in.)
+ */
+export const BROKEN_ICON_CSS = `span.it-ico.broken { filter: none; }
+span.it-ico.broken::before { z-index: 1; pointer-events: none;
+  background: linear-gradient(135deg, transparent 44%, #e0453a 44%, #e0453a 56%, transparent 56%), rgba(14,18,14,.5) !important; }
+`;
 
 /** CSS string literal of a word: quotes and backslashes escaped, no line breaks. */
 export function cssWord(word: string): string {

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3522** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2708** distinct after merging repeats (`map.tsv`)
+- **3533** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2713** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 27
-- next (P0) 1 · open 2494 · claimed 8 · done 166 · rejected 13 · dup 2
+- next (P0) 1 · open 2499 · claimed 6 · done 168 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
-| WORLD | 2026-12-08 16:43 | WORLD W55: tiny 🐴 badge on the child map button when the horse is far (S-b65212b) (#764) |
-| COMBAT | 2026-12-08 16:10 | COMBAT S-1536c54: the bright reload arc for the crossbow (Hardcore) (#748) |
+| WORLD | 2026-12-08 16:45 | WORLD: claim S-5fcf810 (W56 river swim pool); reject 3 minimap ideas (#765) |
+| COMBAT | 2026-12-08 16:51 | COMBAT S-02d72e3: the blowpipe / net keep the aim through a shot (#766) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:19 | LIVEOPS: claim S-b4f15e6 (red slash on broken icons) (#753) |
 | Grok/Cursor | none in last 400 |  |
@@ -39,7 +39,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-422c7db | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbcount show «2» on the 🐎 button when two pieces are broken |
-| S-b4f15e6 | P0 | 8 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back |
 | S-b68972b | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too |
 | S-c194c36 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same per-hit stars for big mobs when dizzy |
 | S-5fcf810 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a deep pool (> 1.3 m) on one river for a real swim spot in summer |
@@ -95,7 +94,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-90dc1cf | P1 | 10 | COMBAT | open | 2 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
+| S-90dc1cf | P1 | 11 | COMBAT | open | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 5 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
@@ -175,10 +174,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 42 | 155 | 1021 |
+| LEAD | 41 | 155 | 1024 |
 | WORLD | 0 | 14 | 254 |
-| COMBAT | 2 | 14 | 208 |
-| ITEMS | 13 | 33 | 278 |
+| COMBAT | 3 | 14 | 209 |
+| ITEMS | 13 | 33 | 279 |
 | ART | 1 | 9 | 114 |
 | AUDIO | 0 | 3 | 36 |
 | LIVEOPS | 0 | 1 | 45 |
