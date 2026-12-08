@@ -147,3 +147,25 @@ A first run of both (5 minutes earlier, the tree before #516) gave the same with
 - **High** is ~1.6× Low on the walk: impostors take the far trees, but the near tree radius (130 m) is full mesh, cover is denser and shadows are on.
 - **Proposal for LEAD — a High triangle limit: 350k for the walk** (peak 297k + ~15 % headroom). The fixed W10 scene views are heavier than the walk at every quality (they look across the whole camp / evening scene; same tree, `W10_ENFORCE=0`): v2 High camp 562k, road 461k, evening 804k, night 706k; v2 Low 158–340k; v1 Low 134–343k. So if a High limit is judged on the W10 scenes instead, it has to be ~0.85 M, and Low is over 200k there too — the walk is the fairer phone gate.
 - Arrival shots (both runs): `docs/shots/world-w14-v2-high-day-leg{1,2}-956x440.png`, `docs/shots/world-w14-v2-low-night-leg{1,2}-956x440.png` — mostly covered by the prologue dialog that opens on arrival (the spec's "Skip all" closes one card, the next opens), as in the W11 shots; the night run also turned to rain on the way (weather is set clear at the start only).
+
+# W19 — W10 leftovers: resource nodes, camp tent, signposts (QUEUE-WORLD-4, WORLD claude3, 2026-12-08)
+
+Same spec as W10 (`tests/e2e/world-w10-draw-budget.spec.ts`, it now also names `resource nodes` and `tent`), A/B on one tree: "before" = main's client code with the new spec, "after" = this stage.
+
+| what | change | draws, sum over the 24 cells |
+|---|---|---|
+| Resource nodes (`client/src/world/resources.ts`) | the 14 nearest trees / rocks / fibre tufts / crates were one mesh each, and every fibre tuft / crate made its own material. Now the per-node groups stay as logic (position, spin, the hp scale, the bob of the node in reach, hidden when burst) and `render/world2/node-instancer.ts` writes them into ONE `InstancedMesh` per (geometry, material) every frame, with a bounding sphere around where the instances are. Materials and fallback geometries are shared. | 165 → **85** (camp: 14 → 7; the floor is 4 tree models + 3 rock models) |
+| Camp tent (`client/src/render/starter-shelter.ts`) | 11 → 7 meshes: ends (front + back cloth) one mesh, floor + crate one mesh (box-projected wood, uvs kept), lantern pole into the pole bake, bedroll + pack one vertex-coloured mesh. The two textured cloth walls stay separate named meshes (e2e g152 / g155 raycast them by name); the glowing lantern stays separate. | 139 → **90** |
+| Signposts (`client/src/render/signposts.ts`) | posts are static: all of them are ONE mesh + ONE x-ray ghost (was 2 calls per post). `tf.signpostGhosts()` still counts ≥ 1. | 60 → **42** |
+| **All scenes** | | **2069 → 1923** |
+
+| world · quality | camp | village | road | lake | evening | night |
+|---|---|---|---|---|---|---|
+| v1 · low | 73 → **65** | 57 → **58** | 91 → **87** | 27 → **29** | 118 → **106** | 130 → **121** |
+| v1 · high | 82 → **80** | 78 → **78** | 126 → **114** | 36 → **36** | 125 → **111** | 136 → **121** |
+| v2 · low | 86 → **73** | 48 → **48** | 43 → **42** | 42 → **42** | 77 → **63** | 109 → **100** |
+| v2 · high | 125 → **114** | 59 → **61** | 92 → **88** | 50 → **51** | 147 → **134** | 112 → **101** |
+
+Every cell went down or stayed within ±2 calls (run-to-run noise). The tightest cell, v2 High evening, has its margin back: 147 → 134. In page: the 14 instances sit exactly on the 14 nearest game nodes (0 m offset), 6 draw calls. Look unchanged (same models, same materials; shots `docs/shots/world-w19-camp-nodes-956x440.png`, `docs/shots/world-w19-camp-tent-956x440.png`, same views as the W10 camp and evening).
+
+Left (not worth more now): 4 tree models + 3 rock models = 7 instanced calls at most; `BatchedMesh` (multi-draw, one call for the 3 rock shapes) would save 2, but `WEBGL_multi_draw` support on iOS Safari is not checked, so it stays READ in the registry.
