@@ -152,8 +152,8 @@ export function checkQaSubmit(raw: unknown): QaChecked {
   if (!/^[A-Za-z0-9_-]{12,64}$/.test(devKey)) return { ok: false, err: 'bad_device' };
   if (typeof r.text === 'string' && r.text.length > QA_LIMITS.textMax * 2) return { ok: false, err: 'too_big' };
   const cats = Array.isArray(r.cats) ? [...new Set(r.cats.filter((c): c is string => typeof c === 'string' && QA_CATS.includes(c)))].slice(0, QA_CATS.length) : [];
-  const note = clean(r.note, QA_LIMITS.noteMax).trim();
-  const text = clean(r.text, QA_LIMITS.textMax);
+  const note = clean(r.note, QA_LIMITS.noteMax).trim().replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]').replace(/\+?\d(?:[\s()-]{0,2}\d){6,}/g, '[number]'); // ==== LIVEOPS ==== QA-INBOX-2 (old clients too)
+  const text = clean(r.text, QA_LIMITS.textMax).replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]'); // ==== LIVEOPS ==== QA-INBOX-2
   if (!cats.length && !note && !text.trim()) return { ok: false, err: 'empty' };
   const tfRaw = clean(r.tf, QA_LIMITS.tfMax);
   const tf = /^TFREPORT1\.[A-Za-z0-9+/=]+$/.test(tfRaw) ? tfRaw : '';

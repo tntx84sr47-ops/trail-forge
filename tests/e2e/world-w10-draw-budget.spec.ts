@@ -85,6 +85,8 @@ async function measure(page: Page) {
       if (/build-lod|^build/.test(all)) return 'buildings';
       if (/rail:|\brails\b/.test(all)) return 'rails';
       if (/^rig-batch/.test(all)) return 'rigs (batched)';
+      if (/resource-nodes/.test(all) || /^(tree|stone|fiber|scrap)$/.test(o.parent?.userData?.kind ?? '')) return 'resource nodes';
+      if (/camp-tent/.test(all)) return 'tent';
       if (/signpost/.test(all)) return 'signposts';
       if (/camp-/.test(all)) return 'camp-props';
       if (/trees|tree-/.test(all)) return 'trees';
@@ -125,7 +127,7 @@ async function measure(page: Page) {
   });
 }
 
-const OUT = path.resolve('docs/world/perf-budget-scenes.json');
+const OUT = path.resolve(process.env.W10_OUT ?? 'docs/world/perf-budget-scenes.json');
 const ENFORCE = process.env.W10_ENFORCE !== '0';
 
 for (const world of [1, 2] as const) {
