@@ -2486,3 +2486,26 @@ S-1949076	S-1949076	2026-12-07	LEAD	coord/HANDOFF.md:2442	start phones on Medium
 S-2db018d	S-2db018d	2026-12-07	LEAD	coord/HANDOFF.md:2442	shadow map 2048 → 1024 on Medium
 S-cea27ef	S-cea27ef	2026-12-07	LEAD	coord/HANDOFF.md:2442	dynamic resolution (drop pixel ratio 10 % steps when frames > 16 ms)
 S-e7d338a	S-e7d338a	2026-12-07	LEAD	coord/HANDOFF.md:2442	WORLD: camp static scene 562k / evening 804k triangles — LODs for camp props
+S-ea78df2	S-ea78df2	2026-12-08	COMBAT	coord/HANDOFF.md:2445	the same grace for dungeon boss rooms (they use spawnBoss too — already covered when the arena tick runs; check the dungeon path in K19)
+S-bc0675a	S-bc0675a	2026-12-08	COMBAT	coord/HANDOFF.md:2445	show «Party of 2» on the boss bar
+S-5b032aa	S-5b032aa	2026-12-08	COMBAT	coord/HANDOFF.md:2445	a member who leaves in the first 5 s could also lower it (LEAD said never down — kept)
+S-29a258a	S-29a258a	2026-12-08	COMBAT	coord/HANDOFF.md:2446	rerun K17 when WORLD ships an interior layer (it follows the space provider)
+S-b0c248b	S-b0c248b	2026-12-08	COMBAT	coord/HANDOFF.md:2446	the stale room banner when a test jumps rooms is a test artefact, but a real «room skipped» path should say the new room
+S-d156857	S-d156857	2026-12-08	COMBAT	coord/HANDOFF.md:2446	K12+K17 could run nightly with a ±10 % diff alert
+S-b7dfc42	S-b7dfc42	2026-12-07	LEAD	coord/HANDOFF.md:2447	WORLD W19 instancing (claimed) is the next big win
+S-99263f1	S-99263f1	2026-12-07	LEAD	coord/HANDOFF.md:2447	the hero rig 23k tris ×2 (shadow) — a shadow-only low-poly proxy
+S-697e01a	S-697e01a	2026-12-07	LEAD	coord/HANDOFF.md:2447	trees: shadow casters only within 35 m
+S-cb0a4f9	S-cb0a4f9	2026-12-07	LEAD	coord/HANDOFF.md:2447	bench: warm each tier 2 s before measuring
+S-720d8e7	S-720d8e7	2026-12-08	WORLD	coord/HANDOFF.md:2448	1) LEAD-2: run `npx vitest run` before a direct push to main (Tests are the only gate there)
+S-9c535e8	S-9c535e8	2026-12-08	COMBAT	coord/HANDOFF.md:2449	one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's
+S-4a0ba38	S-4a0ba38	2026-12-08	COMBAT	coord/HANDOFF.md:2449	at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help
+S-b432090	S-b432090	2026-12-08	COMBAT	coord/HANDOFF.md:2449	Fire orb rect check in a live fight (it is hidden outside combat in this spec)
+S-53be8cc	S-53be8cc	2026-12-08	COMBAT	coord/HANDOFF.md:2449	let the craft hint icons under the banner fade while it shows
+S-63ff1e3	S-63ff1e3	2026-12-08	LEAD	coord/HANDOFF.md:2450	G-3b graded and unique goods on the shelf (a smith sells tools; each piece keeps its grade, buyer sees it before paying)
+S-1ec81ee	S-1ec81ee	2026-12-08	LEAD	coord/HANDOFF.md:2450	a 3D stall sign (name + a goods icon) so players see which crate is a stall from far (ART/WORLD)
+S-556ad92	S-556ad92	2026-12-08	LEAD	coord/HANDOFF.md:2450	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)
+S-6c67bd2	S-6c67bd2	2026-12-08	LEAD	coord/HANDOFF.md:2450	villagers buy non-trade goods too through the G-4 needs board (rope, plank, cloth) with a seasonal premium
+S-3fd3982	S-3fd3982	2026-12-08	LEAD	coord/HANDOFF.md:2450	shop level and tier (G-5): more shelves, more footfall, each level gated by the owner's profession rank
+S-458e71c	S-458e71c	2026-12-08	LEAD	coord/HANDOFF.md:2450	show a "sold while you were away" line on login (the toast fires only while online)
+S-9554508	S-9554508	2026-12-08	LEAD	coord/HANDOFF.md:2450	price hint chip: "other stalls here ask N" so a child learns to compare
+S-7e87e08	S-7e87e08	2026-12-08	LEAD	coord/HANDOFF.md:2450	a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day

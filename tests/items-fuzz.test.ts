@@ -8,6 +8,7 @@
  * the ledger. 50 seeds.
  */
 import { describe, it, expect } from 'vitest';
+import { fairPrice } from '../shared/shops.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
 import { checkInvariants, holdings, ledger, ledgerDiff } from '../shared/invariants.ts';
 import { exchangeOf, TRADE_KEYS } from '../shared/market.ts';
@@ -36,6 +37,7 @@ const PURE = new Set([
   'dropItem', 'containerPut', 'containerTake', 'equip', 'unequip', 'equipUid', 'equipTool', 'exchangeOpen', 'exchangeOffer',
   'exchangeConfirm', 'exchangeCancel', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'invMove', 'villageTrade', 'packBuy', 'packDeliver', 'craftQueue', 'craftCancel', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'frPostBox', 'cartLoad', 'cartUnload',
   'horseBagPut', 'horseBagTake', 'horseTackOn', 'horseTackOff', // I-C6
+  'shopOpen', 'shopClose', 'shopBuy', 'shopTill', // LEAD G-3 (coins / goods only move)
 ]);
 /** Commands allowed to change what another member owns. */
 const SHARED = new Set(['exchangeConfirm', 'orderPlace']); // a fill pays the member whose resting order it matched
@@ -99,7 +101,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 44);
+  const k = Math.floor(R() * 50); // 44..49: G-3 stalls
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -247,6 +249,21 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       const wage = Math.ceil(0.2 * units) + (R() < 0.3 ? 1 : 0);
       return any({ type: 'jobStart', site: `sawmill:${v.id}`, units, quote: { wage, n: units * 2 }, txId: tx() });
     }
+    case 44:
+      return any({ type: 'shopOpen', uid: 'fz_crate', name: 'Fz', txId: tx() });
+    case 45:
+    case 46: {
+      const item = ['wood', 'stone', 'rope'][Math.floor(R() * 3)]!;
+      const shop = (s.builds.find((b) => b.uid === 'fz_crate') as { shop?: { prices: Record<string, number> } } | undefined)?.shop;
+      const price = (shop?.prices[item] ?? fairPrice(item)) + (R() < 0.15 ? 1 : 0); // sometimes stale on purpose
+      return any({ type: 'shopBuy', uid: 'fz_crate', item, qty: n, price, txId: tx() });
+    }
+    case 47:
+      return any({ type: 'shopPrice', uid: 'fz_crate', item: ['wood', 'stone', 'rope'][Math.floor(R() * 3)], price: R() < 0.2 ? 0 : Math.max(1, Math.round(fairPrice('wood') * (0.3 + R() * 2))) });
+    case 48:
+      return any({ type: 'shopTill', uid: 'fz_crate', txId: tx() });
+    case 49:
+      return R() < 0.25 ? any({ type: 'shopClose', uid: 'fz_crate', txId: tx() }) : null;
     case 38: // I9: eat a graded vegetable (or the lowest grade)
       return any(R() < 0.5 ? { type: 'eatCrop', g: Math.floor(R() * 3) } : { type: 'useItem', itemId: 'vegetables' });
     case 39: // I9: fertilize the plot next to the village (refused when far / ripe / done / no charcoal)
@@ -365,7 +382,7 @@ function runSeed(seed: number, steps: number): string[] {
       r.command(who, c as GameCommand);
       const d = ledgerDiff(a, ledger(r.game.state));
       if (d.length) fail(step, `replay ${c.type} changed ledger: ${d.join(', ')}`);
-      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'frPostBox', 'siteRepair'].includes(c.type))
+      if (r.stateHash() !== before && ['dropItem', 'containerPut', 'containerTake', 'familyPut', 'familyTake', 'parcelSend', 'parcelClaim', 'villageTrade', 'packBuy', 'packDeliver', 'repairItem', 'orderPlace', 'orderCancel', 'orderClaim', 'jobStart', 'jobCancel', 'jobClaim', 'woPost', 'woDeliver', 'woCancel', 'woClaim', 'frPost', 'frAccept', 'frDeliver', 'frCancel', 'frPostBox', 'siteRepair', 'shopOpen', 'shopClose', 'shopBuy', 'shopTill'].includes(c.type))
         fail(step, `replay ${JSON.stringify(c)} changed state: ${jsonDiff(JSON.parse(before0), r.toJson()).slice(0, 4).join('; ')}`);
       continue;
     }

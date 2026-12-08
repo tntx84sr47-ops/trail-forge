@@ -618,3 +618,19 @@ The ledger key for a graded stack without uid is now `id#g`. Before, a grade dro
 - buying for the same village, an unfunded village or a full village moves nothing;
 - cancel returns the goods and the refund, keeping coins and units conserved;
 - the binding survives save/load.
+
+## G-3 — player stalls (LEAD, owner decisions 2026-12-08)
+
+`shared/shops.ts`, UI `client/src/ui/panels/shop-ui.ts` (+ a "🏪 Stall" button in the crate window). A stall is a **crate its owner built** that was opened for business (`PlacedBuild.shop`: name, prices, till, sold, demand accumulators, last tick). The shelf is the crate's own contents (already in the ledger); the till is counted as `shop:<uid>` coins. **No rent** and no new building piece: materials of the crate are the cost. Anybody, a child included, may own up to 3 stalls.
+
+| Command | Rules |
+|---|---|
+| `shopOpen {uid, name?}` / `shopClose` / `shopRename` | owner only, within 4.5 m; close brings the till home, goods stay in the crate; access defaults to Family (restock) |
+| `shopPrice {uid, item, price}` | owner only; whole coins inside [0.5×, 2×] the catalog price (`priceBand`); 0 = back to the catalog price |
+| `shopBuy {uid, item, qty, price, txId}` | any other member within 4.5 m; the price the buyer saw must still be the price (else `stale`, nothing moves); coins to the till, goods to the bag (bag-full safe); replay applies once |
+| `shopTill {uid, txId}` | owner takes the till in person (nothing teleports) |
+| `tickShops` (world tick, also offline) | the nearest village (market radius + 60 m) buys **only the seven village trade goods** from the shelf: at most one unit per item per 90 s at its ceiling, up to ×1.5 faster when cheaper; paid from the village treasury into the village stock; stops when the treasury is empty or the village is full; catch-up ≤ 1 h per tick; deterministic (no random numbers) |
+
+**No loop by construction:** the village's ceiling is `min(catalog price, what its own counter charges now)` (`npcCeiling`), so buying at the counter and reselling to a stall cannot make coins (a test found the counter selling wood below the catalog price at full stock; the ceiling follows it). Villagers never pay above the ceiling, so a stall priced at the catalog price sells to villagers only when the village is short of that good.
+
+Tests: `tests/lead-shops.test.ts` (9, incl. a 100 sim-hour soak: ledger exact), the I2 fuzzer sends shop commands, e2e `tests/e2e/lead-shop-stall.spec.ts` (real taps, 956×440). Not in v1: graded / unique goods on the shelf (G-3b), non-trade goods for villagers (G-4 needs board), shop tiers and upgrades with a profession-rank gate (G-5), a stall sign in the 3D world.
