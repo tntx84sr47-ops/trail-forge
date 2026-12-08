@@ -355,3 +355,5 @@ date	id	status	by	target	note
 2026-12-08	S-ed05fea	done	COMBAT		one-line legend for the white line in the first fight
 2026-12-08	S-7be257d	done	LEAD		G-9a shop ledger (shopLedger + 📒 view in the stall window), see HANDOFF lead-3
 2026-12-08	S-e21ffd9	claimed	claude3	WORLD	W57 claude3 elegant-bell: a 🏊 mark for the W56 river pool on the world map
+2026-12-08	S-422c7db	done	claude3	LEAD	red «2» badge on the 🐎 mount-bar button when 2+ horse-gear pieces are broken (horse-broken.ts gearCountBadge)
+2026-12-08	S-b68972b	done	claude3	LEAD	checked: broken pick on stone and broken sickle on fibre get the same grey ring + 🔧 (e2e world-s8d5ca8e-gather-ring, 2nd test); no code change needed

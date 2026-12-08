@@ -28,12 +28,23 @@ test('mount bar: broken horseshoes → chip + Stable button red until the Stable
   await page.waitForSelector('#tf-horse-aa [data-ha="stable"][data-gear-broken]', { state: 'visible', timeout: 5000 });
   await page.waitForTimeout(700);
   await page.screenshot({ path: 'docs/shots/world-s020bc54-bar-956x440.png' });
+  // S-422c7db: no count with one broken piece; «2» when the stirrups break too (and it stays after the Stable was opened)
+  await expect(page.locator('#tf-horse-aa [data-ha="stable"][data-gear-count]')).toHaveCount(0);
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    tf.state.inventory.push({ id: 'iron_stirrups', qty: 1, g: 1, dur: 0, uid: 'zz-stirrups' });
+    tf.command({ type: 'horseGearOn', item: 'iron_stirrups', uid: 'zz-stirrups' });
+  });
+  await expect(page.locator('#tf-horse-aa [data-ha="stable"][data-gear-count="2"]')).toHaveCount(1, { timeout: 5000 });
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#tf-horse-aa [data-ha="stable"]')!, '::after').content)).toBe('"2"');
+  await page.screenshot({ path: 'docs/shots/world-s422c7db-count-956x440.png' });
   await tap(cdp, await centerOf(page, '#tf-horse-aa [data-ha="stable"]'));
   await page.waitForSelector('#tf-horse-stable.on [data-slot="horseshoes"][data-broken]', { timeout: 5000 });
   await tap(cdp, await centerOf(page, '#tf-horse-stable [data-stx]'));
   await page.waitForFunction(() => !document.querySelector('#tf-horse-stable.on'), null, { timeout: 5000 });
   // seen in the Stable → quiet, even though the shoes are still broken
   await expect(page.locator('#tf-horse-aa [data-gear-broken]')).toHaveCount(0, { timeout: 5000 });
+  await expect(page.locator('#tf-horse-aa [data-ha="stable"][data-gear-count="2"]')).toHaveCount(1);
   await page.waitForTimeout(500);
   await expect(page.locator('#tf-horse-aa [data-gear-broken]')).toHaveCount(0);
   await browser.close();
