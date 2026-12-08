@@ -18,6 +18,7 @@ import { ITEMS, RECIPES } from './data.ts';
 import { takePlain } from './inventory.ts';
 import type { InvStack } from './types.ts';
 import { itemPrice } from './economy.ts';
+import { COUNCIL_LEVEL, TRUST_LEVEL, standingOf } from './standing.ts';
 import { MARKET_PAD, STOCK_ITEM, claimTx, ensureMarket, txSeen, villageCanPay, villageMarket } from './market.ts';
 
 export const NEED_PERIOD = 3600;
@@ -40,10 +41,12 @@ export interface Need {
 interface NeedsRec {
   p: number;
   got: Record<string, number>;
+  /** G-6 council: the good the family chose as this period's first wish. */
+  c?: string;
 }
 export type NeedsState = Record<string, NeedsRec>;
-export type NeedsCommand = { type: 'needDeliver'; villageId: string; item: string; qty: number; txId?: string };
-export type NeedsResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'poor' | 'done';
+export type NeedsCommand = { type: 'needDeliver'; villageId: string; item: string; qty: number; txId?: string } | { type: 'needCouncil'; villageId: string; item: string; txId?: string };
+export type NeedsResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'poor' | 'done' | 'rank';
 
 interface Env {
   events: GameEvent[];
@@ -91,14 +94,18 @@ export function villageNeeds(state: GameState, villageId: string, at: number = s
   if (!pool.length) return [];
   const p = needPeriod(at);
   const R = rand(state.seed ?? 0, `${villageId}:${p}`);
+  const st = standingOf(state, villageId);
+  const rec = (state.market as { needs?: NeedsState } | undefined)?.needs?.[villageId];
   const left = [...pool];
   const pick: string[] = [];
-  while (pick.length < NEED_COUNT && left.length) pick.push(left.splice(Math.floor(R() * left.length), 1)[0]!);
-  const rec = (state.market as { needs?: NeedsState } | undefined)?.needs?.[villageId];
+  // G-6 council: an Elder's friend chose the first wish of this period
+  if (st.level >= COUNCIL_LEVEL && rec && rec.p === p && rec.c && left.includes(rec.c)) pick.push(left.splice(left.indexOf(rec.c), 1)[0]!);
+  const count = NEED_COUNT + (st.level >= TRUST_LEVEL ? 1 : 0); // a trusted friend hears of one more wish
+  while (pick.length < count && left.length) pick.push(left.splice(Math.floor(R() * left.length), 1)[0]!);
   const got = rec && rec.p === p ? rec.got : {};
   return pick.map((item) => {
     const f = fair(item);
-    return { item, qty: Math.max(3, Math.min(40, Math.round(NEED_VALUE / f))), got: Math.max(0, Math.floor(got[item] ?? 0)), pay: Math.max(f + 1, Math.round(f * NEED_PREMIUM)), fair: f };
+    return { item, qty: Math.max(3, Math.min(40, Math.round(NEED_VALUE / f))), got: Math.max(0, Math.floor(got[item] ?? 0)), pay: Math.max(f + 1, Math.round(f * NEED_PREMIUM * st.payMul)), fair: f };
   });
 }
 
@@ -133,7 +140,7 @@ function near(state: GameState, villageId: string): boolean {
   return Math.hypot(m.center.x - p.x, m.center.z - p.z) <= m.radius + MARKET_PAD;
 }
 
-export function needDeliver(state: GameState, env: Env, cmd: NeedsCommand): NeedsResult {
+export function needDeliver(state: GameState, env: Env, cmd: Extract<NeedsCommand, { type: 'needDeliver' }>): NeedsResult {
   const pid = state.activeId;
   const n = cmd.qty;
   if (!state.players[pid] || !(cmd.item in ITEMS) || typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > 999) return 'bad';
@@ -166,6 +173,28 @@ export function needDeliver(state: GameState, env: Env, cmd: NeedsCommand): Need
   return 'ok';
 }
 
+/** G-6: an Elder's friend picks the first wish of the current period (once per period); the pay of a chosen wish is the usual one. */
+export function needCouncil(state: GameState, env: Env, cmd: Extract<NeedsCommand, { type: 'needCouncil' }>): NeedsResult {
+  const pid = state.activeId;
+  if (!state.players[pid] || !villageMarket(state, cmd.villageId)) return 'bad';
+  if (!near(state, cmd.villageId)) {
+    toast(env, 'toast.market_far', undefined, pid);
+    return 'far';
+  }
+  if (standingOf(state, cmd.villageId).level < COUNCIL_LEVEL) return 'rank';
+  if (!needPool(cmd.villageId).includes(cmd.item)) return 'bad';
+  if (txSeen(state, cmd.txId)) return 'dup';
+  const mk = ensureMarket(state) as { needs?: NeedsState };
+  const needs = (mk.needs ??= {});
+  const p = needPeriod(state.simTime);
+  const rec = needs[cmd.villageId] && needs[cmd.villageId]!.p === p ? needs[cmd.villageId]! : (needs[cmd.villageId] = { p, got: {} });
+  if (rec.c) return 'done'; // one choice per period
+  claimTx(state, cmd.txId);
+  rec.c = cmd.item;
+  toast(env, 'toast.need_council', { item: cmd.item }, pid);
+  return 'ok';
+}
+
 /** Read model for the board's Needs tab. */
 export function needsView(state: GameState, pid: string, villageId: string) {
   const m = villageMarket(state, villageId);
@@ -177,6 +206,9 @@ export function needsView(state: GameState, pid: string, villageId: string) {
       have: plainHave(inv, w.item),
       done: w.got >= w.qty,
     })),
+    standing: standingOf(state, villageId),
+    council: standingOf(state, villageId).level >= COUNCIL_LEVEL ? needPool(villageId).map((item) => ({ item, fair: fair(item) })) : [],
+    chosen: ((state.market as { needs?: NeedsState } | undefined)?.needs?.[villageId]?.p === needPeriod(state.simTime) ? (state.market as { needs?: NeedsState }).needs?.[villageId]?.c : undefined) ?? null,
     treasury: Math.floor(m?.stock.coins ?? 0),
     resetIn: Math.ceil(resetIn),
   };

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3632** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2755** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 100
-- next (P0) 1 · open 2535 · claimed 2 · done 178 · rejected 13 · dup 2
+- **3640** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2760** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 43
+- next (P0) 1 · open 2540 · claimed 2 · done 178 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 17:14 | LEAD: HANDOFF lines for G-5, G-5b, G-9a; TASKS T-40; S-7be257d done; board regenerated |
-| WORLD | 2026-12-08 17:54 | WORLD: claim S-94ec81a (W59 cart on the ferry) (#787) |
+| WORLD | 2026-12-08 18:02 | WORLD S-4339a01 + S-f888053: gather ring steps below the horse-trust card; Stable opens on |
 | COMBAT | 2026-12-08 17:12 | COMBAT S-ed05fea: a legend for the white line in the first fight (#776) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -105,6 +105,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
 | S-5806a62 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | ITEMS: «🔎 find an item» box above the family table (which member / village has an axe) |
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
+| S-751d910 | P1 | 8 | ITEMS | open | 2 | 2026-12-08 | S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-43c97d3 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: hide the coins line, show only the chain hint |
@@ -112,7 +113,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-124bfe4 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: show the last 5 gifts in the family sheet from the change log |
 | S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
-| S-751d910 | P1 | 7 | ITEMS | open | 1 | 2026-12-08 | S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair |
 
 ### ART (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -126,10 +126,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 91
+## Waiting for the owner (Viktor) — top 40 of 92
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-d12e368 | ASK | 11 | ITEMS | open | 1 | 2026-12-08 | standing per FAMILY member is one shared number today (relations.player): a child's own friendships need a per-member relation (ITEMS / WORLD save change, ask the owner) |
 | S-66360f3 | ASK | 11 | LEAD | open | 1 | 2026-12-06 | Viktor: tap QA → «Застрял» when it happens — the report carries the position, I add it as a regression |
 | S-a07fb34 | ASK | 10 | LEAD | open | 1 | 2026-12-06 | ask Viktor for a new iPhone screenshot to confirm no overlap with real safe-area insets |
 | S-9b3fb75 | ASK | 9 | LEAD | open | 2 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
@@ -169,15 +170,14 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-ff87911 | ASK | 6 | Grok | open | 1 | 2026-12-07 | GROK G3 / fauna owner: merge the horse's static meshes (22 → a few draw calls each, the biggest camp win left) |
 | S-27e4968 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner: hitRadius 0.45 if mastery should show at short range too |
 | S-335106b | ASK | 6 | WORLD | open | 1 | 2026-12-06 | owner decision: saddlebag 40 kg → ~100 kg (pack horse) |
-| S-6633d87 | ASK | 6 | LEAD | open | 1 | 2026-12-06 | owner check — is level 30 meant to be the last step to 75 %? (level weight 0.1) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 156 | 1050 |
-| WORLD | 1 | 16 | 255 |
+| LEAD | 38 | 157 | 1051 |
+| WORLD | 1 | 16 | 256 |
 | COMBAT | 3 | 14 | 211 |
-| ITEMS | 14 | 31 | 283 |
+| ITEMS | 14 | 30 | 285 |
 | ART | 2 | 9 | 115 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 45 |
