@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3270** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2573** distinct after merging repeats (`map.tsv`)
+- **3273** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2576** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 25
-- next (P0) 1 · open 2408 · claimed 5 · done 123 · rejected 10 · dup 2
+- next (P0) 1 · open 2411 · claimed 5 · done 123 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 12:53 | LEAD S-e17e9e9 + S-052cb51: one-time hints per person (swap at profile start) and they tra |
-| WORLD | 2026-12-08 12:41 | WORLD W45 claim: S-1eb051b push a log in to race; board cleanups (#697) |
+| WORLD | 2026-12-08 13:01 | WORLD claim: S-5488549 broken horse gear in the Stable (#702) |
 | COMBAT | 2026-12-08 12:52 | COMBAT S-37225f5: the aim arc brightens when the throw is ready (#698) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 12:32 | LIVEOPS: claim S-5951608 (adults-only plate on auto-enter refusal) (#692) |
@@ -177,10 +177,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 144 | 973 |
-| WORLD | 5 | 21 | 244 |
+| LEAD | 32 | 145 | 974 |
+| WORLD | 5 | 21 | 245 |
 | COMBAT | 3 | 14 | 207 |
-| ITEMS | 16 | 32 | 263 |
+| ITEMS | 16 | 31 | 264 |
 | ART | 1 | 11 | 109 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |

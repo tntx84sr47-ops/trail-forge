@@ -271,6 +271,7 @@ S-a93a92b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD next: rest-s
 S-a98038a	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	show the ferry wait on the map pier labels in big text for kids (W38 has it small)		player family recent		coord/HANDOFF.md:2596
 S-a98c54e	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
 S-b43970c	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a small splash/sparkle fx where the pile lands so kids notice		player family recent		coord/HANDOFF.md:2590
+S-b59c3af	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a wake ring round a wading kid's legs pointing downstream		player family recent		coord/HANDOFF.md:2602
 S-b9b3b18	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Jacqueline says it aloud when she is the one who netted it		player x3 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558 coord/HANDOFF.md:2559
 S-bd42ad8	P2	6	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT/Grok: one shared 'left rail' layout owner (vitals, coins, dock, chat peek) so no chip needs its own pixel constants		player owner recent		coord/HANDOFF.md:2502
 S-c42cd6a	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	the same gate for v2 villagers far from everyone (npc tick)		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
@@ -460,7 +461,7 @@ S-fbd6b06	P2	6	work	COMBAT	open		1	2026-12-06	2026-12-06	COMBAT	a straw target a
 S-fdf6395	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	lead: next ITEMS queue (candidates: Family stall "no coins today" message, rich treasury → funded demand, offline NPC trader on afterVillages) |		player family recent		coord/HANDOFF.md:2149
 S-06d9532	P2	6	work	LEAD	open		4	2026-12-05	2026-12-05	Grok	earthworks bill preview when WORLD wires E15		player x4		coord/HANDOFF.md:570 coord/HANDOFF.md:571 coord/HANDOFF.md:575 coord/HANDOFF.md:577
 S-1156622	P2	6	work	Grok	open		1	2026-12-05	2026-12-05	ITEMS	Grok: the gather profession badge (gather-prof.ts, G119) has the same bug. Its cache key `${p}:${rank}:${kind}` lacks the locale, so in the RU shot it still says 'Woodcutter · rank 0/5'; add getLocale() to the key		player bug/save		coord/HANDOFF.md:563
-S-437236a	P2	6	work	ITEMS	open		1	2026-12-05	2026-12-05	COMBAT	ITEMS: if a rename of the ids is ever wanted, add a save migration first (not needed now)		player bug/save		coord/HANDOFF.md:481
+S-437236a	P3	6	work	ITEMS	open		1	2026-12-05	2026-12-05	COMBAT	ITEMS: if a rename of the ids is ever wanted, add a save migration first (not needed now)		player bug/save		coord/HANDOFF.md:481
 S-50c7561	-	6	owner-ask	LEAD	decided	Viktor	2	2026-12-05	2026-12-05	WORLD	Viktor: should new online rooms default to v2 (ROOM_WORLD_V = 1 today, one constant)?		player owner x2	v2 for new rooms; max 5 worlds, 6th overwrites an old one by choice (DECISIONS 2026-12-07)	coord/HANDOFF.md:274 coord/HANDOFF.md:482
 S-569ae29	P3	6	work	Grok	open		1	2026-12-05	2026-12-05	COMBAT	Grok/Lead: the G26 "behind the bag" cells (Fire still on top while the bag is open) are still FAIL on main — a `panel` check already blocks fire/aim in hud.ts, so the remaining part is z-order		player bug/save		coord/HANDOFF.md:547
 S-5a3f80c	P3	6	work	ITEMS	open		1	2026-12-05	2026-12-05	COMBAT	ITEMS: the same shape table could later feed guardSaveBlob so save codes and rooms share one list of containers		player bug/save		coord/HANDOFF.md:506
@@ -714,6 +715,7 @@ S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rath
 S-01dad9c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	remember the last used tab per profile		player recent		coord/HANDOFF.md:2430
 S-043d2e5	P3	4	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	run e1-market in CI with build:server so it cannot rot silently		process bug/save x2 recent		coord/HANDOFF.md:2522 coord/HANDOFF.md:2523
 S-07bc333	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	near-dock chips as an icon-only column (36 px) with a long-press label on phones		player recent		coord/HANDOFF.md:2502
+S-0a9153c	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a few leaves on the lake too, drifting slowly to the outflow		player recent		coord/HANDOFF.md:2602
 S-0d4f95d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	/admin/vitals (token) with the slow room codes for support		player recent		coord/HANDOFF.md:2474
 S-10cd88f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	craftmap's ✕ is 26 px when opened via openPanel (data-cmap CSS does not apply) - give it the 44 px rule		player recent		coord/HANDOFF.md:2434
 S-15e1cc8	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	show the bond level next to the horse name on the mount bar		player recent		coord/HANDOFF.md:2473
@@ -792,6 +794,7 @@ S-d64ed63	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	move the world plate
 S-da55a3d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	camera lean amount as a Settings slider (0–25 %) for players who dislike camera movement		player recent		coord/HANDOFF.md:2464
 S-db5d797	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let the treasury refill visibly (villagers' income) so wishes never stall in a poor village		player recent		coord/HANDOFF.md:2504
 S-ea78df2	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same grace for dungeon boss rooms (they use spawnBoss too — already covered when the arena tick runs; check the dungeon path in K19)		player recent		coord/HANDOFF.md:2445
+S-eb6ae5a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	leaves only in autumn when seasons exist		player recent		coord/HANDOFF.md:2602
 S-ece69cf	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: bellows + glowing coals model on the furnace that reads the same beat (CRAFT-2 6.1.1 art)		player recent		coord/HANDOFF.md:2464
 S-ef41264	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LEAD	cloud/backup export per slot (the Q9 daily copy idea for solo worlds)		player recent		coord/HANDOFF.md:2433
 S-f1cafdd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	- one table in data/, shown on the upgrade button		player recent		coord/HANDOFF.md:2441
