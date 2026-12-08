@@ -6,7 +6,7 @@ export type RidgeColor='stone'|'light'|'dark'|'bronze'|'gold';
 export type RidgePiece=
  | {shape:'lathe';profile:number[][];sides:number;x:number;z:number;angle:number;color:RidgeColor}
  | {shape:'block';x:number;y:number;z:number;w:number;h:number;d:number;angle:number;color:RidgeColor}
- | {shape:'arch';angle:number;radius:number;centerY:number;depth:number;thickness:number;segment:number;segments:number;color:RidgeColor}
+ | {shape:'arch';angle:number;radius:number;centerY:number;rise:number;depth:number;thickness:number;segment:number;segments:number;color:RidgeColor}
  | {shape:'gem';x:number;y:number;z:number;w:number;h:number;d:number;angle:number;color:RidgeColor};
 export const RIDGE_PALETTE:Record<RidgeColor,string>={stone:'#8c8a7c',light:'#b4ac96',dark:'#575e59',bronze:'#806c44',gold:'#c4a76b'};
 export function ridgeShrinePieces():RidgePiece[]{
@@ -41,13 +41,13 @@ export function ridgeShrinePieces():RidgePiece[]{
    lathe([[0,2.46],[.18,2.46],[.19,2.49],[.19,2.53],[0,2.53]],8,'bronze',x,z,a);
  }
  // Four open arcades: carved voussoirs with gaps, no solid wall across crystal.
- for(let side=0;side<4;side++)for(let i=0;i<9;i++)p.push({shape:'arch',angle:side*Math.PI/2,radius:.382,centerY:2.35,depth:.105,thickness:.115,segment:i,segments:9,color:i===4?'bronze':i%3===0?'light':'stone'});
+ for(let side=0;side<4;side++)for(let i=0;i<9;i++)p.push({shape:'arch',angle:side*Math.PI/2,radius:.382,centerY:2.35,rise:1.52,depth:.085,thickness:.115,segment:i,segments:9,color:i===4?'bronze':i%3===0?'light':'stone'});
  // Upper entablature, layered cornice and a steep ribbed stone crown.
- lathe([[0,2.87],[.61,2.87],[.63,2.91],[.63,2.97],[.57,3.02],[0,3.02]],8,'light');
- lathe([[0,3.02],[.56,3.02],[.59,3.06],[.59,3.10],[.53,3.14],[0,3.14]],8,'bronze');
- lathe([[0,3.14],[.54,3.14],[.50,3.23],[.37,3.39],[.17,3.53],[.075,3.57],[0,3.57]],8,'stone');
- for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;gem(Math.sin(a)*.46,3.22,Math.cos(a)*.46,.095,.23,.055,'light',a);}
- lathe([[0,3.55],[.08,3.55],[.105,3.59],[.08,3.63],[0,3.63]],8,'bronze');
- gem(0,3.66,0,.10,.15,.10,'gold');
+ lathe([[0,3.11],[.61,3.11],[.63,3.15],[.63,3.21],[.57,3.26],[0,3.26]],8,'light');
+ lathe([[0,3.26],[.56,3.26],[.59,3.30],[.59,3.34],[.53,3.38],[0,3.38]],8,'bronze');
+ lathe([[0,3.38],[.54,3.38],[.50,3.47],[.37,3.63],[.17,3.77],[.075,3.81],[0,3.81]],8,'stone');
+ for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;gem(Math.sin(a)*.46,3.46,Math.cos(a)*.46,.095,.23,.055,'light',a);}
+ lathe([[0,3.79],[.08,3.79],[.105,3.83],[.08,3.87],[0,3.87]],8,'bronze');
+ gem(0,3.90,0,.10,.15,.10,'gold');
  return p;
 }
