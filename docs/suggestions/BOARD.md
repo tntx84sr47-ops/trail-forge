@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3519** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2705** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 100
-- next (P0) 1 · open 2497 · claimed 6 · done 165 · rejected 10 · dup 2
+- **3522** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2708** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 27
+- next (P0) 1 · open 2498 · claimed 7 · done 166 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 14:33 | LEAD: claim G-5 shop tiers + G-5b shopkeeper (Guild economy) |
-| WORLD | 2026-12-08 16:29 | WORLD: claim S-b65212b (W55 kid map button horse badge) (#758) |
+| WORLD | 2026-12-08 16:37 | WORLD claim: S-422c7db + S-b68972b broken-gear count, ring for pick/sickle (#762) |
 | COMBAT | 2026-12-08 16:10 | COMBAT S-1536c54: the bright reload arc for the crossbow (Hardcore) (#748) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:19 | LIVEOPS: claim S-b4f15e6 (red slash on broken icons) (#753) |
@@ -38,9 +38,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-422c7db | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbcount show «2» on the 🐎 button when two pieces are broken |
 | S-b4f15e6 | P0 | 8 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | ITEMS: the red slash of items-art.ts .it-ico.broken does not show at 32 px on the Worn tab (cause not checked) — look when the lane is back |
+| S-b68972b | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too |
 | S-02d72e3 | P0 | 7 | COMBAT | claimed (COMBAT) | 4 | 2026-12-08 | keep the aim held through a shot for the blowpipe (create-game ends it now) so the arc never disappears |
-| S-b65212b | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | the child's 🗺️ button could get a tiny 🐴 badge when the horse is far _(maybe done: f48a3c92)_ |
 | S-c194c36 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same per-hit stars for big mobs when dizzy |
 | S-ed05fea | P0 | 5 | COMBAT | claimed (COMBAT) | 2 | 2026-12-08 | a tiny legend chip «white edge = moves soon» in the first fight |
 
@@ -59,12 +60,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-13e2433 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | 1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible |
 | S-3bed061 | P1 | 8 | LEAD | open | 2 | 2026-12-08 | S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece |
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
-| S-422c7db | P1 | 8 | LEAD | open | 2 | 2026-12-08 | S-hbcount show «2» on the 🐎 button when two pieces are broken |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-6cc958a | P1 | 8 | LEAD | open | 3 | 2026-12-08 | Family: Adam hands the kit if one is in the family store |
 | S-7be257d | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand |
 | S-b3df4bc | P1 | 8 | LEAD | open | 2 | 2026-12-08 | red-free: the ring turns warm white in the perfect window |
-| S-b68972b | P1 | 8 | LEAD | open | 2 | 2026-12-08 | S-ringpick the same grey ring over a rock when the pick is broken is already covered — check the sickle on fibre too |
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
@@ -91,6 +90,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 | S-9d82f5a | P1 | 7 | LEAD | open | 1 | 2026-12-08 | add 'Red main alarm' itself to LEAD's daily check |
 | S-9f3e97b | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: lines read aloud, no text |
+| S-a69ae8b | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the Fire button could fill like a clock during the reload |
+| S-a891a3c | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -175,7 +176,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 42 | 155 | 1021 |
-| WORLD | 0 | 15 | 256 |
+| WORLD | 0 | 15 | 257 |
 | COMBAT | 2 | 13 | 209 |
 | ITEMS | 13 | 33 | 278 |
 | ART | 1 | 9 | 114 |

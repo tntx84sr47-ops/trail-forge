@@ -3,6 +3,16 @@
  * pinned to the disc edge in its direction so a child sees which way to go. Pure: same basis as client/src/ui/hud.ts
  * drawMinimap (forward = (sin yaw, cos yaw), screen-right = (−cos yaw, sin yaw)).
  */
+/** The minimap shows this many metres (client/src/ui/hud.ts drawMinimap `range`). */
+export const MINIMAP_RANGE = 180;
+
+/** W55 (S-b65212b): the tamed horse is "far" — beyond what the minimap shows (and the hero is not riding it). */
+export function horseFar(st: { player: { mounted?: unknown; position: { x: number; z: number } }; horses: readonly { tamed?: boolean; mounted?: boolean; x: number; z: number }[] }, range = MINIMAP_RANGE): boolean {
+  if (st.player.mounted) return false;
+  const h = st.horses.find((x) => x.tamed && !x.mounted);
+  return !!h && Math.hypot(h.x - st.player.position.x, h.z - st.player.position.z) > range;
+}
+
 export interface EdgeMark {
   /** Screen position on the minimap canvas, px. */
   x: number;
