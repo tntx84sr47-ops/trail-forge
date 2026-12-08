@@ -224,3 +224,4 @@ date	id	status	by	target	note
 2026-12-08	S-13a1ddc	claimed		COMBAT	claude5 batch 6
 2026-12-08	S-5ca9817	claimed		COMBAT	claude5 batch 6
 2026-12-08	S-317cbf1	claimed		COMBAT	claude5 batch 6
+2026-12-08	S-3ca8d7b	done		WORLD	W38: the ferry on the world map (v1 + v2): piers, boat, next departure at each pier (pierTimes in shared/world/docks.ts)

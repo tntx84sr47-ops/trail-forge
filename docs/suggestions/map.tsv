@@ -196,6 +196,7 @@ S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry
 S-8b2a252	P0	6	work	COMBAT	claimed		1	2026-12-08	2026-12-08	COMBAT	show the child her calm time vs her last try on the finish card		player family recent	claude5 batch 6	coord/HANDOFF.md:2564
 S-96b2d18	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	count 'stepped aside in time' as a small family-tip achievement		player family recent		coord/HANDOFF.md:2555
 S-99c75e3	P2	6	work	ART	open		1	2026-12-08	2026-12-08	COMBAT	the dad's phone could show a small 'squire nearby' icon		player phone recent		coord/HANDOFF.md:2479
+S-9b68e30	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the v2 whole-world map is crowded round the lake — a 2× zoom on tap there would help		player phone recent		coord/HANDOFF.md:2568
 S-9c535e8	P2	6	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's		player family recent		coord/HANDOFF.md:2449
 S-a93a92b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD next: rest-stop bakes across stops (−2 at camp) if the frame grows		player phone recent		coord/HANDOFF.md:2498
 S-ad1d763	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready)		player family recent		coord/HANDOFF.md:2548
@@ -215,6 +216,7 @@ S-e5464e6	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	adult v1 map from t
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
 S-f1ed640	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	1) child map: '🐴 call the horse' button when it's far	f48a3c9 S-f1ed640: child map horse button — call it near, walk to it far; horse drawn on	player family recent	WORLD claude3: child map horse button (call near / walk to far) + horse marker	coord/HANDOFF.md:2520
 S-f61b453	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	S-7480564 family goal bar needs a decision: horses are not sold for coins and the cart is built from materials		player family recent		coord/HANDOFF.md:2536
+S-f6b6777	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the child's 'Go to the goal' could offer 'Go to the ferry' when the route crosses the lake		player family recent		coord/HANDOFF.md:2568
 S-f7cdc21	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales		player family recent		coord/HANDOFF.md:2441
 S-f858bab	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a family board listing everyone's title so the child sees the parent's ladder and vice versa		player family recent		coord/HANDOFF.md:2441
 S-f993966	P2	6	work	AUDIO	open		1	2026-12-08	2026-12-08	LEAD	audio lane: a soft bellows / pot-simmer loop at the station (real recordings only, owner rule)		player owner recent		coord/HANDOFF.md:2464
@@ -448,8 +450,8 @@ S-37bd524	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	ITEMS: decide car<
 S-3cf9c0d	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	pick up a fallen arrow (ITEMS: recover ammo)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
 S-3e14863	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	a soft existing chime with the call		player x2 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558
 S-426df53	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	resources.ts / starter-shelter.ts back to unowned (LEAD OWNERSHIP)		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
-S-4e5f6a8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	remote players' rigs: shared geometry cache so two phones do not build duplicates		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
-S-57a22c2	P2	5	work	AUDIO	open		2	2026-12-08	2026-12-08	COMBAT	a soft tick when the arc completes (existing sound)		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
+S-4e5f6a8	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	remote players' rigs: shared geometry cache so two phones do not build duplicates		player x2 recent		coord/HANDOFF.md:2463 coord/HANDOFF.md:2462
+S-57a22c2	P3	5	work	AUDIO	open		2	2026-12-08	2026-12-08	COMBAT	a soft tick when the arc completes (existing sound)		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
 S-5ca9817	P0	5	work	COMBAT	claimed		2	2026-12-08	2026-12-08	COMBAT	a thin arc on the boss name card		player x2 recent	claude5 batch 6	coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
 S-5e62d18	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	same amber for an animal being captured (ITEMS/animals lane)		player x2 recent		coord/HANDOFF.md:2454 coord/HANDOFF.md:2459
 S-6edc2e0	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x2 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2518
@@ -478,7 +480,7 @@ S-f7f82dc	-	5	work	WORLD	done		2	2026-12-08	2026-12-08	WORLD	at camp the 'Camp' 
 S-f8993e0	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	campfire / camp props (camp.ts, 6 calls) same bake		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-1949076	P3	5	work	LEAD	open		2	2026-12-07	2026-12-07	LEAD	start phones on Medium, climb by the 5-min rule		player x2 recent		coord/HANDOFF.md:2441 coord/HANDOFF.md:2442
 S-2db018d	P3	5	work	WORLD	open		2	2026-12-07	2026-12-07	LEAD	shadow map 2048 → 1024 on Medium	cc04e02 Dynamic resolution: High/Ultra keep every feature, only render density adapts (1	player x2 recent		coord/HANDOFF.md:2441 coord/HANDOFF.md:2442
-S-3ca8d7b	P3	5	work	WORLD	open		2	2026-12-07	2026-12-07	WORLD	show the next departure on the v2 map at both piers		player x2 recent		coord/HANDOFF.md:2325 coord/HANDOFF.md:2326
+S-3ca8d7b	-	5	work	WORLD	done		2	2026-12-07	2026-12-07	WORLD	show the next departure on the v2 map at both piers		player x2 recent	W38: the ferry on the world map (v1 + v2): piers, boat, next departure at each pier (pierTimes in shared/world/docks.ts)	coord/HANDOFF.md:2325 coord/HANDOFF.md:2326
 S-3d95589	P3	5	work	LEAD	open		2	2026-12-07	2026-12-07	WORLD	the ferryman waves at waiting riders (npcLife)		player x2 recent		coord/HANDOFF.md:2325 coord/HANDOFF.md:2326
 S-4096464	P3	5	work	COMBAT	open		2	2026-12-07	2026-12-07	LEAD	COMBAT: room-backup.ts drop() could keep h0 for a week after delete		player x2 recent		coord/HANDOFF.md:2411 coord/HANDOFF.md:2412
 S-428ad3a	P3	5	work	LEAD	open		2	2026-12-07	2026-12-07	LEAD	restore of a simprev (undo a restore)		player x2 recent		coord/HANDOFF.md:2411 coord/HANDOFF.md:2412
@@ -624,6 +626,7 @@ S-1ec81ee	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a 3D stall sign (name
 S-1f24c6b	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the v2 map could use placeLabel for 'You' near POI names		player recent		coord/HANDOFF.md:2554
 S-21f5c5c	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the same button for the adult map (smaller)		player recent		coord/HANDOFF.md:2565
 S-23d2119	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	swipe-down on the header to close		player recent		coord/HANDOFF.md:2434
+S-24fde0d	P3	4	work	AUDIO	open		1	2026-12-08	2026-12-08	WORLD	a soft bell at the pier 5 s before the ferry leaves (realistic sound, new = needs the sound rule)		player recent		coord/HANDOFF.md:2568
 S-25e0e29	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	send the first WORSE line of a family room to the QA inbox as an automatic report (owner consent: server-side, no player data beyond ids)		process family owner recent		coord/HANDOFF.md:2456
 S-278cf59	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	speak «Walk there» with an existing voice line for toddlers		player recent		coord/HANDOFF.md:2559
 S-29a258a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	rerun K17 when WORLD ships an interior layer (it follows the space provider)		player recent		coord/HANDOFF.md:2446

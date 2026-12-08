@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2969** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2500** distinct after merging repeats (`map.tsv`)
+- **2972** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2503** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2362 · claimed 5 · done 96 · rejected 8 · dup 1
+- next (P0) 4 · open 2364 · claimed 5 · done 97 · rejected 8 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 09:58 | WORLD W36 (S-521ec22): a gentle river current in world v2 (#658) |
+| WORLD | 2026-12-08 10:18 | WORLD W37: felled logs ride the river current (#665) |
 | COMBAT | 2026-12-08 10:06 | COMBAT S-4c02f7f: Family calm table, child L1 vs adult L60 (#663) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 08:36 | LIVEOPS S-2388d1c: K2 desync probe on test hubs + client shadow replica (#638) |
@@ -180,11 +180,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 135 | 952 |
-| WORLD | 4 | 24 | 239 |
+| LEAD | 35 | 134 | 953 |
+| WORLD | 4 | 26 | 238 |
 | COMBAT | 2 | 14 | 203 |
 | ITEMS | 14 | 38 | 255 |
 | ART | 2 | 10 | 107 |
-| AUDIO | 0 | 4 | 32 |
+| AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 43 |
 | Grok | 3 | 14 | 140 |
