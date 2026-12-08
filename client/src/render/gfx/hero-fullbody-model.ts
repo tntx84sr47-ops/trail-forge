@@ -58,3 +58,18 @@ export function heroHand(o:HumanSculpt):Surface{
  const c=hexRGB(o.skin);
  return loft([ring(0,-.342,.017,.023,.024),ring(0,-.326,.014,.040,.026),ring(0,-.30,.007,.043,.031),ring(0,-.274,0,.031,.029),ring(0,-.248,0,.031,.029)],24,3,'human',c,(p:Vec3,_t,a)=>[p[0],p[1],p[2]+.003*Math.cos(a*4)*gauss(p[1],-.323,.016)]);
 }
+
+/** Boot fits the original foot pivot: original sole extends to y=-.009,
+ * front to z=.21, back to z=-.06. Sculpted instep and tapered ankle.
+ * Gear-boot socket is independent and may still override this base appearance. */
+export function heroBoot(color:string,detail:'near'|'mid'='near'):Surface{
+ const c=hexRGB(color);
+ return loft([ring(0,.011,.065,.058,.137),ring(0,.024,.068,.060,.140),
+ ring(0,.055,.066,.061,.132),ring(0,.087,.039,.064,.101),
+ ring(0,.123,.006,.068,.068),ring(0,.173,0,.066,.067),ring(0,.185,0,.064,.065)],detail==='near'?32:16,3,'human',c,(p,_t,a)=>{
+  const d=.0035*Math.sin(p[1]*83+a*3)*gauss(p[1],.115,.06);return [p[0]+Math.cos(a)*d,p[1],p[2]+Math.sin(a)*d];
+ },(p)=>blendRGB(c,[.12,.085,.055],.055+.10*gauss(p[1],.04,.03)));
+}
+export function heroBootSole(detail:'near'|'mid'='near'):Surface{
+ return loft([ring(0,-.009,.065,.054,.130),ring(0,-.003,.065,.060,.138),ring(0,.014,.065,.061,.140),ring(0,.021,.065,.058,.137)],detail==='near'?32:16,2,'human',hexRGB('#29221c'));
+}
