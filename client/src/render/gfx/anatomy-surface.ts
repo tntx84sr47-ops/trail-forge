@@ -47,7 +47,7 @@ export function loft(keys:readonly Ring[],segments:number,steps:number,axis:'hum
  // Winding follows the axis and does not split the angular seam.
  for(let i=0;i<rings.length-1;i++)for(let j=0;j<s;j++){
    const a=i*s+j,b=i*s+(j+1)%s,c=a+s,d=b+s;
-   if(axis==='human')indices.push(a,b,c,b,d,c);else indices.push(a,c,b,b,c,d);
+   if(axis==='human')indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c);
  }
  // Small closed end caps; avoid zero-radius rings and degenerate normals.
  for(const end of [0,rings.length-1]){
@@ -59,5 +59,5 @@ export function loft(keys:readonly Ring[],segments:number,steps:number,axis:'hum
  return {positions,indices,uv,colors};
 }
 export const ring=(x:number,y:number,z:number,a:number,b:number):Ring=>({center:[x,y,z],radiusA:a,radiusB:b});
-export const gauss=(x:number,c:number,w:number)=>Math.exp(-((x-c)/w)**2);
+export const gauss=(x:number,c:number,w:number)=>Math.exp(-(((x-c)/w)**2));
 export function blendRGB(a:RGB,b:RGB,t:number):RGB{return [mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];}
