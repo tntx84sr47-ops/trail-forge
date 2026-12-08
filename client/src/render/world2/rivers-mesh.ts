@@ -12,13 +12,16 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 const RIVER_VERT = /* glsl */ `
   attribute float aEdge;
+  attribute float aHalf;
   varying vec2 vUv;
   varying float vEdge;
+  varying float vHalf;
   varying vec3 vW;
   #include <fog_pars_vertex>
   void main() {
     vUv = uv;
     vEdge = aEdge;
+    vHalf = aHalf;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vW = wp.xyz;
     vec4 mvPosition = viewMatrix * wp;
@@ -36,6 +39,7 @@ const RIVER_FRAG = /* glsl */ `
   uniform vec3 uSky;
   varying vec2 vUv;
   varying float vEdge;
+  varying float vHalf;
   varying vec3 vW;
   #include <fog_pars_fragment>
   float rHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -60,6 +64,27 @@ const RIVER_FRAG = /* glsl */ `
     // foam line at the banks
     col = mix(col, vec3(0.9, 0.93, 0.95) * (0.4 + 0.6 * uDay), smoothstep(0.78, 0.98, abs(vEdge)) * (0.35 + 0.3 * n));
     float alpha = mix(0.55, 0.9, centre);
+    // W46 (S-537b18f): a few leaves drift downstream at the river's own pace (~0.45 m/s, the physics current of
+    // shared/world/water.ts), so a child sees which way it flows. Metres: along = v * 6, across = edge * half.
+    float along = vUv.y * 6.0 - uTime * 0.45;
+    float across = vEdge * vHalf;
+    float cell = floor(along / 5.0);
+    float h1 = rHash(vec2(cell, 3.7));
+    if (h1 > 0.3) {
+      float h2 = rHash(vec2(cell, 9.1));
+      float h3 = rHash(vec2(cell, 17.3));
+      float lc = cell * 5.0 + 1.0 + h2 * 3.0;
+      float xc = (h3 - 0.5) * vHalf * 0.5 + 0.12 * sin(uTime * 0.7 + cell); // the middle of the ribbon: the real channel
+      float ang = (h2 - 0.5) * 1.2 + 0.25 * sin(uTime * 0.9 + cell * 1.7);
+      vec2 q = vec2(across - xc, along - lc);
+      q = vec2(q.x * cos(ang) - q.y * sin(ang), q.x * sin(ang) + q.y * cos(ang));
+      float e = length(q / vec2(0.26, 0.48)); // a leaf clump ~0.5 x 1 m: big enough to read from the bank on a phone
+      float leaf = 1.0 - smoothstep(0.75, 1.0, e);
+      vec3 lcol = h1 > 0.8 ? vec3(0.86, 0.62, 0.16) : h1 > 0.6 ? vec3(0.78, 0.36, 0.12) : vec3(0.42, 0.58, 0.2);
+      lcol *= 0.35 + 0.75 * uDay;
+      col = mix(col, lcol, leaf);
+      alpha = mix(alpha, 0.97, leaf);
+    }
     gl_FragColor = vec4(col, alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -73,6 +98,7 @@ export function createRiverMeshes(w: World2Model, florida = false): THREE.Group 
   const pos: number[] = [];
   const uv: number[] = [];
   const edge: number[] = [];
+  const halves: number[] = [];
   const index: number[] = [];
   for (const r of w.rivers) {
     const half = riverRibbonHalf(r.width); // wide enough to cover the grid vertices the terrain lowers under it
@@ -90,6 +116,7 @@ export function createRiverMeshes(w: World2Model, florida = false): THREE.Group 
       pos.push(p.x + nx * half, y, p.z + nz * half, p.x - nx * half, y, p.z - nz * half);
       uv.push(0, p.s / 6, 1, p.s / 6);
       edge.push(-1, 1);
+      halves.push(half, half);
       if (i > 0) {
         const k = base + (i - 1) * 2;
         index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
@@ -100,6 +127,7 @@ export function createRiverMeshes(w: World2Model, florida = false): THREE.Group 
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setAttribute('aEdge', new THREE.Float32BufferAttribute(edge, 1));
+  geo.setAttribute('aHalf', new THREE.Float32BufferAttribute(halves, 1)); // W46: metres across for the drifting leaves
   geo.setIndex(index);
   geo.computeBoundingSphere();
   const mat = new THREE.ShaderMaterial({
