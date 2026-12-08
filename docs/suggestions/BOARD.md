@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **2886** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2427** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 23
-- next (P0) 6 · open 2311 · claimed 3 · done 75 · rejected 7 · dup 1
+- next (P0) 6 · open 2310 · claimed 4 · done 75 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 07:11 | WORLD claim W30 (S-4baf90e animal LOD) (#621) |
+| WORLD | 2026-12-08 07:34 | WORLD W30 (S-4baf90e): animal LOD — far v2 animals skip the wander step (#623) |
 | COMBAT | 2026-12-08 06:44 | COMBAT S-a62305d: b1-family-fire green (wait in game time) (#616) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 06:58 | LIVEOPS S-fdae4b7: red frame + Broken tag on worn / in-hand slots with a broken piece (#61 |
@@ -45,6 +45,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-fef2336 | P0 | 12 | ITEMS | claimed | 1 | 2026-12-07 | 12) empty Market / Exchange windows: icon + one line + 'show nearest village on the map', hide useless tabs, shrink the card, one close control |
 | S-279a028 | P0 | 9 | LEAD | claimed (claude5-liveops) | 1 | 2026-12-07 | Hardcore rooms are adults-only so the badge is moot there; if a child ever joins a Hardcore room by a bug, show a red warning plate and tell the host |
+| S-e5464e6 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | adult v1 map from the kid base |
 
 ## P1 by lane
 
@@ -180,8 +181,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 126 | 927 |
-| WORLD | 2 | 25 | 231 |
+| LEAD | 39 | 127 | 926 |
+| WORLD | 2 | 24 | 231 |
 | COMBAT | 2 | 22 | 192 |
 | ITEMS | 12 | 38 | 252 |
 | ART | 2 | 10 | 107 |
