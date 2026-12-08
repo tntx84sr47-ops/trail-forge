@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **2851** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2398** distinct after merging repeats (`map.tsv`)
+- **2854** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2400** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 21
-- next (P0) 8 · open 2286 · claimed 9 · done 63 · rejected 7 · dup 1
+- next (P0) 8 · open 2288 · claimed 7 · done 65 · rejected 7 · dup 1
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 04:25 | WORLD W23b: every oar of every boat in one InstancedMesh (draw-budget follow-up) (#600) |
+| WORLD | 2026-12-08 06:07 | WORLD claim W27 (S-507ba4a + S-4ca26a7: quest goal on the child map); board: S-010f6d8 don |
 | COMBAT | 2026-12-08 04:34 | COMBAT S-03cb5b1: another member's boss pile is dimmer with an owner tag (#604) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 04:12 | LIVEOPS S-017ac69: hosted worlds come back to My worlds; fix delete timeout and orphan wor |
@@ -46,8 +46,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-f74251b | P0 | 8 | LEAD | claimed (LIVEOPS) | 1 | 2026-12-08 | install hint: mention 'keeps your worlds safe' in RU/EN since Home Screen apps are exempt from the 7-day wipe |
-| S-4ca26a7 | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | 'walk to the quest goal' big button on the child map _(maybe done: ee64be8)_ |
-| S-507ba4a | P0 | 6 | WORLD | claimed | 1 | 2026-12-08 | quest goal star on the kid map |
 | S-581f045 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-08 | the same dizzy look for a boss's Family stagger |
 | S-a62305d | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | COMBAT: confirm b1-family-fire (standing child with sling) |
 | S-fa99062 | P0 | 6 | COMBAT | claimed | 1 | 2026-12-07 | COMBAT: earthRestore and earthwork only from the world's family in a room _(maybe done: 7d820be)_ |
@@ -188,7 +186,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 41 | 123 | 914 |
+| LEAD | 41 | 123 | 916 |
 | WORLD | 1 | 28 | 229 |
 | COMBAT | 2 | 22 | 189 |
 | ITEMS | 11 | 38 | 246 |

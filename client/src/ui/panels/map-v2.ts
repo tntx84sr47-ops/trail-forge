@@ -176,6 +176,23 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     color: '#4a3418',
   } satisfies Partial<CSSStyleDeclaration>);
   // v1: a card that offers the new v2 world (host only); the family world stays as it is
+  const goBtn = document.createElement('button'); // W27: child mode — walk to the quest goal
+  goBtn.type = 'button';
+  goBtn.id = 'mapGoGoal';
+  goBtn.style.display = 'none';
+  Object.assign(goBtn.style, {
+    position: 'absolute',
+    right: '10px',
+    bottom: '10px',
+    minHeight: '48px',
+    padding: '8px 16px',
+    borderRadius: '12px',
+    border: '2px solid #2f6a2a',
+    background: '#5f9c4e',
+    font: '800 16px system-ui',
+    color: '#fff',
+    boxShadow: '0 2px 6px rgba(0,0,0,.35)',
+  } satisfies Partial<CSSStyleDeclaration>);
   const card = document.createElement('div');
   card.id = 'mapV2Switch';
   Object.assign(card.style, {
@@ -192,7 +209,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const liveopsChip = document.createElement('div');
   liveopsChip.id = 'mapV2Liveops';
   liveopsChip.hidden = true;
-  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, card);
+  frame.append(canvas, title, seasonChip, liveopsChip, close, toV1, goBtn, card);
   layer.append(frame);
   root.append(layer);
 
@@ -475,18 +492,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.restore();
     }
-    if (goal) {
-      const x = X(goal.x);
-      const z = Z(goal.z);
-      ctx.strokeStyle = '#d9a400';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(x, z, 9 + 3 * Math.sin(t * 4), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#b38600';
-      ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
-      ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
-    }
+    if (goal) drawGoal(ctx, goal, X, Z, side, t);
+    syncGoBtn(st, goal); // W27
     // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
     canvas.dataset.pin = pin ? `${Math.round(pin.x)},${Math.round(pin.z)}` : '';
     if (pin) {
@@ -665,8 +672,35 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     title.textContent = L('Карта мира — нажми, куда идти', 'World map — tap where to go');
+    const goal = mainTarget(st)?.target;
+    canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
+    if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
+    syncGoBtn(st, goal);
     drawWalk(ctx, st, X, Z);
     drawMe(ctx, st, X, Z, side);
+  }
+  /** Quest goal: a pulsing gold ring and "<icon> Goal" (v2 since W4c; the v1 child map since W27). */
+  function drawGoal(ctx: CanvasRenderingContext2D, goal: { x: number; z: number; icon: string }, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {
+    const x = X(goal.x);
+    const z = Z(goal.z);
+    ctx.strokeStyle = '#d9a400';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, z, 9 + 3 * Math.sin(t * 4), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#b38600';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
+    ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
+  }
+  /** W27 (S-4ca26a7): the child's big "go to the goal" button, shown when there is a goal a real walk away. */
+  let goGoal: { x: number; z: number } | null = null;
+  function syncGoBtn(st: Game['state'], goal: { x: number; z: number } | null | undefined): void {
+    const show = !!goal && !!st.childMode && mapWalkAllowed(st, st.player.position, goal);
+    goGoal = show ? { x: goal!.x, z: goal!.z } : null;
+    goBtn.style.display = show ? '' : 'none';
+    goBtn.textContent = L('⭐ Идти к цели', '⭐ Go to the goal');
   }
   function drawWalk(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
     const wt = st.walkTarget;
@@ -745,6 +779,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       canvas.style.display = asMap ? 'block' : 'none';
       title.style.display = asMap ? '' : 'none';
       card.style.display = asMap ? 'none' : 'block';
+      goBtn.style.display = 'none'; // W27: draw() shows it again for a child with a goal
       toV1.style.display = v2 && canSwitch() ? '' : 'none';
       toV1.textContent = L('↩ Наш мир v1', '↩ Family world v1');
       window.clearInterval(timer);
@@ -816,11 +851,19 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
     e.stopPropagation();
-    g.command({ type: 'walkTo', x: to.x, z: to.z });
+    startWalk(to);
+  });
+  function startWalk(to: { x: number; z: number }): void {
+    getGame().command({ type: 'walkTo', x: to.x, z: to.z });
     canvas.dataset.tap = `${Math.round(to.x)},${Math.round(to.z)}`;
     draw();
     window.clearTimeout(walkClose);
     walkClose = window.setTimeout(() => api.close(), 700);
+  }
+  goBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (goGoal) startWalk(goGoal);
   });
   // A transparent button laid exactly over the minimap opens this map: always in v2, in v1 only for the host who may
   // switch worlds and not at a village (there the minimap's own tap opens the village panel). Only the round minimap

@@ -249,3 +249,4 @@
 | 2026-12-08 | WORLD | draw-call budget census | Spector.js | MIT | dev tool (not shipped) | READ | per-call WebGL capture; our census is lighter and runs in e2e |
 | 2026-12-08 | WORLD | draw-call budget census | stats-gl | MIT | ~10 KB | READ | GPU timing panel; candidate for an on-device calls/FPS overlay |
 | 2026-12-08 | WORLD | instanced boat oars | three.js InstancedMesh (in tree) | MIT | 0 | ADOPT | already in three; elegant-bell's draft |
+| 2026-12-08 | WORLD | W27 child map goal + go button | (none needed: quest target = existing mainTarget, walk = existing walkTo + A*) | — | 0 | REJECT | no new system; reuses q1-data mainTarget and shared/world/walk-v2.ts. Checked nothing on npm for "game quest marker" worth a dependency for a ring + button |

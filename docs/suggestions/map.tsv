@@ -160,8 +160,8 @@ S-40dd5cd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	show 'grown-ups on
 S-446a1c1	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	WORLD	on-device overlay: calls per owner in the QA panel (same split, no headless guess)		player owner recent		coord/HANDOFF.md:2498
 S-4a0ba38	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help		player ux recent		coord/HANDOFF.md:2449
 S-4bfccb9	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	per-profile keys (scopedStorage) so a child's profile learns tips on its own		player family recent		coord/HANDOFF.md:2436
-S-4ca26a7	P0	6	work	WORLD	claimed		1	2026-12-08	2026-12-08	WORLD	'walk to the quest goal' big button on the child map	ee64be8 WORLD claim W27 (S-507ba4a + S-4ca26a7: quest goal on the child map); board: S-0	player family recent	W27 elegant-bell: big walk-to-the-quest-goal button on the child map	coord/HANDOFF.md:2487
-S-507ba4a	P0	6	work	WORLD	claimed		1	2026-12-08	2026-12-08	WORLD	quest goal star on the kid map		player family recent	W27 elegant-bell: quest goal star on the child map (v1 + v2)	coord/HANDOFF.md:2491
+S-4ca26a7	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	'walk to the quest goal' big button on the child map	87ea887 WORLD claim W27 (S-507ba4a + S-4ca26a7: quest goal on the child map); board: S-0	player family recent	W27: big Go-to-the-goal button on the child map starts the routed walk	coord/HANDOFF.md:2487
+S-507ba4a	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	quest goal star on the kid map		player family recent	W27: quest goal ring on the child map (v1 + v2)	coord/HANDOFF.md:2491
 S-53be8cc	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	let the craft hint icons under the banner fade while it shows		player ux recent		coord/HANDOFF.md:2449
 S-556ad92	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)		player family recent		coord/HANDOFF.md:2450
 S-55978ea	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows		player phone recent		coord/HANDOFF.md:2509
@@ -414,6 +414,7 @@ S-4e5f6a8	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	remote players' rigs
 S-57a22c2	P2	5	work	AUDIO	open		2	2026-12-08	2026-12-08	COMBAT	a soft tick when the arc completes (existing sound)		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
 S-5ca9817	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	a thin arc on the boss name card		player x2 recent		coord/HANDOFF.md:2494 coord/HANDOFF.md:2495
 S-5e62d18	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	same amber for an animal being captured (ITEMS/animals lane)		player x2 recent		coord/HANDOFF.md:2454 coord/HANDOFF.md:2459
+S-6edc2e0	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player x2 recent		coord/HANDOFF.md:2487 coord/HANDOFF.md:2516
 S-70df0ca	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the reset also re-arms the squire line		player x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
 S-73dcffc	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	show the rematch tier on the boss name card ("rematch 2") so a longer fight is expected		player x2 recent		coord/HANDOFF.md:2453 coord/HANDOFF.md:2454
 S-8022f97	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	surface-aware thud (step-wood on planks)		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
@@ -429,7 +430,7 @@ S-c875776	P2	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	hero (12k) and the 
 S-e5148e2	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	BatchedMesh for rocks once multi_draw on iOS Safari is confirmed		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-ee7c519	P2	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	a boss shakes off all its shafts at a phase change		player x2 recent		coord/HANDOFF.md:2499 coord/HANDOFF.md:2500
 S-ef17771	P2	5	work	ITEMS	open		2	2026-12-08	2026-12-08	COMBAT	ITEMS could expose one `canReceive(bag, id, qty)` so every transfer (parcels, trade, squire) uses the same check		player x2 recent		coord/HANDOFF.md:2475 coord/HANDOFF.md:2476
-S-f8993e0	P2	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	campfire / camp props (camp.ts, 6 calls) same bake		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
+S-f8993e0	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	campfire / camp props (camp.ts, 6 calls) same bake		player x2 recent		coord/HANDOFF.md:2450 coord/HANDOFF.md:2451
 S-1949076	P3	5	work	LEAD	open		2	2026-12-07	2026-12-07	LEAD	start phones on Medium, climb by the 5-min rule		player x2 recent		coord/HANDOFF.md:2441 coord/HANDOFF.md:2442
 S-2db018d	P3	5	work	WORLD	open		2	2026-12-07	2026-12-07	LEAD	shadow map 2048 → 1024 on Medium	cc04e02 Dynamic resolution: High/Ultra keep every feature, only render density adapts (1	player x2 recent		coord/HANDOFF.md:2441 coord/HANDOFF.md:2442
 S-3ca8d7b	P3	5	work	WORLD	open		2	2026-12-07	2026-12-07	WORLD	show the next departure on the v2 map at both piers		player x2 recent		coord/HANDOFF.md:2325 coord/HANDOFF.md:2326
@@ -583,6 +584,7 @@ S-39c4702	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LEAD	LIVEOPS: `ROOM_WO
 S-3a6a68d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	Pause window still has tabs + footer - same single-close pattern		player recent		coord/HANDOFF.md:2434
 S-3cb58b3	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	adult v1 map from the same base (a 'Map' entry in the menu)		player recent		coord/HANDOFF.md:2491
 S-3eda003	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add the non-violent professions that the callings imply (baker, herbalist, courier, trader) as new I8 professions, each with its own chain		player recent		coord/HANDOFF.md:2441
+S-3f37626	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	say the goal's name in the button ('Go to Lakeside')		player recent		coord/HANDOFF.md:2516
 S-40710df	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the same per-member rule table for other world-shaping commands (demolish, claim) in one place		player recent		coord/HANDOFF.md:2506
 S-452de2f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same squire role could later fit dungeon rooms		player recent		coord/HANDOFF.md:2461
 S-458e71c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show a "sold while you were away" line on login (the toast fires only while online)		player recent		coord/HANDOFF.md:2450
@@ -601,7 +603,6 @@ S-63ff1e3	-	4	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3b graded and u
 S-65534f9	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	the shop upgrade level needs a profession rank (e.g. shop L2 = rank		player recent		coord/HANDOFF.md:2441
 S-6711c64	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	feeding a treat gives +5 bond (one hook line in horse-feed.ts, ITEMS)		player recent		coord/HANDOFF.md:2473
 S-6c67bd2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	villagers buy non-trade goods too through the G-4 needs board (rope, plank, cloth) with a seasonal premium		player recent		coord/HANDOFF.md:2450
-S-6edc2e0	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a pulsing flag in the 3D world at the goal		player recent		coord/HANDOFF.md:2487
 S-6f44334	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	/admin/vitals with per-room sizes for support		player recent		coord/HANDOFF.md:2477
 S-72a6ee5	P3	4	work	Grok	open		1	2026-12-08	2026-12-08	WORLD	Grok: camp tent bake + instanced smoke (≈ −9)		player recent		coord/HANDOFF.md:2498
 S-78bf3cd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the headline title on the shop sign and next to the name in rooms		player recent		coord/HANDOFF.md:2441
@@ -626,6 +627,7 @@ S-9d6697b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the QA list view 
 S-a4f6673	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a v1 graded mesh like v2 would remove the coarse grid altogether (big, only if v1 stays long)		player recent		coord/HANDOFF.md:2455
 S-abe618f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	COMBAT: the 44 ms TF_PHYS step after warm-up on a v2 room (this container) — worth a look before TF_PHYS goes to Cloudflare		player recent		coord/HANDOFF.md:2485
 S-b8d5a64	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a 'not yours' toast if a member stands on a foreign pile for 2 s		player recent		coord/HANDOFF.md:2511
+S-ba03aee	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	stop the walk with a big '✋ Stop' chip while walking		player recent		coord/HANDOFF.md:2516
 S-ba614a2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	far hills on v1 Low still show the 20 m facets — fine at distance		player recent		coord/HANDOFF.md:2455
 S-ba6d53c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the wear bar and the maker's name on the shelf row (the chip shows the grade only)		player recent		coord/HANDOFF.md:2499
 S-bc0675a	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show «Party of 2» on the boss bar		player recent		coord/HANDOFF.md:2445
