@@ -237,3 +237,11 @@ date	id	status	by	target	note
 2026-12-08	S-fbf81c2	claimed	claude3	WORLD	W41 claude3 elegant-bell: kids race a floating log down the river path (finish flag + cheer)
 2026-12-08	S-5ca9817	done	COMBAT		thin amber calm ring on the boss top-line card (name card, dizzy call, full on Calmed), Family / Classic; unit + e2e s-5ca9-card-arc
 2026-12-08	S-fbf81c2	done	claude3	WORLD	W41: a floating log near a kid puts a yellow flag ~30 m downstream on the kid's bank; reach it first → cheer, the log first → try again (shared/world/log-race.ts, client/src/physics/log-race-render.ts)
+2026-12-08	S-6d679bd	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-5260b51	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-37225f5	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-3f80030	claimed		COMBAT	claude5 batch 7
+2026-12-08	S-f07b50e	claimed		ITEMS	WORLD claude3 world-v2: g141 + g143 red on main
+2026-12-08	S-59456e1	claimed		ITEMS	WORLD claude3 world-v2: items-ie5-crossbow + items-ri1-bow red on main
+2026-12-08	S-acce25c	done		ITEMS	done by #615 (spec funds destination villages)
+2026-12-08	S-142c33f	dup		ITEMS	dup of S-da47df0 (done by ITEMS I-D2 chain-hint compass guide)
