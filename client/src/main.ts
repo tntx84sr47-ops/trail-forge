@@ -82,7 +82,7 @@ import { setLocale, getLocale } from './i18n';
 import { startAutosave, restoreAutosave } from './save/idb';
 import { registerServiceWorker, mountInstallHint } from './pwa';
 import { keepStorageAfterFirstTap } from './keep-storage'; // ==== LIVEOPS ==== KEEP-1
-import { installBrokenWorn, watchHotbarBroken } from './ui/broken-worn'; // ==== LIVEOPS ==== S-fdae4b7, S-700cfb2
+import { installBrokenWorn, watchHotbarBroken, installChatFold } from './ui/broken-worn'; // ==== LIVEOPS ==== S-fdae4b7, S-700cfb2, S-31860ac
 import { mountNoticeToasts } from './net/notice-toast'; // ==== LIVEOPS ==== S-279a028
 import { watchAdultsOnly } from './net/adults-only-plate'; // ==== LIVEOPS ==== S-5951608
 import { Ambience } from './audio/ambience';
@@ -292,6 +292,7 @@ registerServiceWorker(__TF_BUILD_SHA__);
 keepStorageAfterFirstTap();
 installBrokenWorn(); // S-fdae4b7: red frame + «Сломано» tag on worn / in-hand slots with a broken piece
 watchHotbarBroken(() => game.state); // S-700cfb2: the same tag on a hotbar slot whose tool is broken
+installChatFold(); // S-31860ac: chat phrases + emoji above the log at 956x440
 mountNoticeToasts(net); // S-279a028: the hub tells a Hardcore room's adults when a child was refused
 watchAdultsOnly(net, { inNetWorld: () => !!netWorld, panel: () => game.state.panel, store: start.store, noticeKey: NOTICE_KEY, leave: leaveOnlineWorld }); // S-5951608
 // ==== LIVEOPS end ====

@@ -287,3 +287,4 @@ date	id	status	by	target	note
 2026-12-08	S-5488549	done	claude3	WORLD	broken horse gear in the Stable: red frame + «Сломано»/Broken tag like the Worn tab (client/src/ui/horse-broken.ts, 3 hook lines in stable-ui.ts)
 2026-12-08	S-969211c	done		WORLD	done by LEAD S-7480564 family goal bar (2a446049)
 2026-12-08	S-020bc54	claimed	claude3	WORLD	WORLD claude3 world-v2: mount-bar 🐎 pulses red while a horse-gear piece is newly broken, until the Stable is opened
+2026-12-08	S-31860ac	done	claude5-liveops	LIVEOPS	chat panel at 956x440: phrase + emoji rows (one sideways row each) above the log, a real tap sends a phrase, emoji no longer cut off
