@@ -55,3 +55,38 @@ for (const loc of ['en', 'ru'] as const) {
     await browser.close();
   });
 }
+
+/** G-6: the standing bar names the relation; an Elder's friend sees the council and chooses the first wish by a real tap. */
+test('standing and the council seat by a real tap', async () => {
+  test.setTimeout(240_000);
+  const VP = { width: 956, height: 440 };
+  const { browser, page, cdp } = await launch(VP);
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    if (st.quests?.scenes) st.quests.scenes.length = 0;
+    if (st.story) st.story.card = null;
+    const v = st.villages[0];
+    st.player.position.x = v.center.x;
+    st.player.position.z = v.center.z;
+    st.player.position.y = tf.game.heightAt(v.center.x, v.center.z) + 1;
+    v.relations.player = 85;
+  });
+  const tapSel = async (sel: string) => {
+    await page.waitForSelector(sel, { state: 'visible', timeout: 30_000 });
+    await settled(page, sel);
+    await tap(cdp, await centerOf(page, sel), 90);
+  };
+  await tapSel('#tf-board-chip');
+  await tapSel('#tf-board [data-bt="needs"]');
+  await expect(page.locator('#tf-board [data-standing="4"]')).toBeVisible();
+  await expect(page.locator('#tf-board [data-need]')).toHaveCount(4); // trusted: one more wish
+  await page.evaluate(() => document.querySelector('#tf-board [data-council]')?.scrollIntoView({ block: 'center' }));
+  const pick = await page.evaluate(() => (document.querySelector('#tf-board [data-nd="council"]:not([disabled])') as HTMLElement).dataset.item!);
+  await page.screenshot({ path: 'docs/shots/lead-village-council-956x440.png' });
+  await tapSel(`#tf-board [data-nd="council"][data-item="${pick}"]`);
+  await expect.poll(() => page.evaluate(() => (document.querySelector('#tf-board [data-need]') as HTMLElement).dataset.need)).toBe(pick);
+  await expect(page.locator('#tf-board [data-nd="council"]:not([disabled])')).toHaveCount(0);
+  await browser.close();
+});
