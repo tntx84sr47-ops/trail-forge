@@ -15,6 +15,7 @@
 import type { HeightContext } from '../terrain.ts';
 import type { Bridge } from './roads.ts';
 import type { River } from './rivers.ts';
+import { leftRiver, poolCalm, riverAirStep } from './warm-pool.ts';
 
 export type WaterKind = 'dry' | 'shallow' | 'ford' | 'deep';
 export type WaterSource = 'lake' | 'river' | null;
@@ -155,6 +156,8 @@ interface Air {
 }
 export interface SwimRules {
   swimDepth: number;
+  /** Air regained per second with the head out of the water (BALANCE.swim; W60 river air). */
+  breathRegenPerSec?: number;
 }
 
 /** Nearest dry, off-river ground from (x, z): a spiral of 2 m steps up to 120 m (deterministic). */
@@ -180,9 +183,11 @@ export function nearestBank(c: HeightContext, x: number, z: number, swimDepth: n
  *    the lake keeps the original rules;
  *  - Family/Classic: the moment the air runs out in deep water -> climb out on the nearest bank (no hp or items lost).
  *    Hardcore keeps the original drowning rules.
- * Returns 'rescued' when a Family rescue moved the player (the caller shows a toast).
+ *  - W60: river swimming spends air by the river's own surface; the swimming hole is warm in gentle worlds (warm-pool.ts).
+ * Returns 'rescued' when a Family rescue moved the player, 'warm' the moment they swim into the warm pool (the caller
+ * shows a toast for either).
  */
-export function applyWater2(p: Walker, v: Air, c: HeightContext, dt: number, rules: SwimRules, hardcore: boolean): 'rescued' | null {
+export function applyWater2(p: Walker, v: Air, c: HeightContext, dt: number, rules: SwimRules, hardcore: boolean): 'rescued' | 'warm' | null {
   const foot = p.crouching ? 0.7 : 1.0;
   const deck = bridgeDeckAt(c, p.position.x, p.position.z);
   if (deck && p.position.y < deck.y + foot + 0.6) {
@@ -212,7 +217,7 @@ export function applyWater2(p: Walker, v: Air, c: HeightContext, dt: number, rul
         p.position.y = maxY;
         if (p.velocity.y > 0) p.velocity.y = 0;
       }
-      riverPush(p, c, dt, 1); // W36
+      riverPush(p, c, dt, poolCalm(c.world2?.pool, p.position.x, p.position.z)); // W36; W60: still water in the swimming hole
     } else if (hit.kind === 'ford' && p.grounded) {
       // wading: keep FORD_SPEED of this step's horizontal move
       p.position.x -= p.velocity.x * dt * (1 - FORD_SPEED);
@@ -230,7 +235,11 @@ export function applyWater2(p: Walker, v: Air, c: HeightContext, dt: number, rul
     p.inWater = false;
     p.grounded = true;
     v.breath = v.maxBreath ?? 20;
+    leftRiver(p);
     return 'rescued';
   }
+  if (hit.source === 'river' && p.swimming) {
+    if (riverAirStep(p, v, hit.surface, c.waterLevel, c.world2?.pool, dt, rules.breathRegenPerSec ?? 6, hardcore)) return 'warm';
+  } else leftRiver(p);
   return null;
 }

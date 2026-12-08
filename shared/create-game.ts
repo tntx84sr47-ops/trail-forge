@@ -1573,7 +1573,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         p.grounded = true;
       } else p.grounded = false;
       // ==== WORLD begin ==== T-36 W5: v2 rivers (swim/ford), bridge decks, Family bank rescue (shared/world/water.ts)
-      if (worldV === 2 && applyWater2(p, v, terrainCtx, dt, SW, isHardcore()) === 'rescued') pending.push({ type: 'toast', key: 'toast.bank_rescue' });
+      const w2 = worldV === 2 ? applyWater2(p, v, terrainCtx, dt, SW, isHardcore()) : null; // W60: 'warm' = swam into the warm pool
+      if (w2) pending.push({ type: 'toast', key: w2 === 'rescued' ? 'toast.bank_rescue' : 'toast.warm_pool' });
       boatRide(state, p, dt, terrainCtx); // WQ3 B1: seated in a boat — the rower steers it over water, nobody swims
       // ==== WORLD end ====
 
@@ -2659,7 +2660,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             trail: state.aimPath.slice(),
           });
           state.player.anim = tool === 'net_gun' ? 'throw_net' : 'aim_dart';
-          if (tool !== 'dart_rifle' && tool !== 'net_gun') { state.player.aiming = false; state.aimPath = []; } // ==== COMBAT ==== S-02d72e3 blowpipe / net keep the aim and the arc through a shot
+          if (tool !== 'dart_rifle' && tool !== 'net_gun' && !isCrossbow(tool)) { state.player.aiming = false; state.aimPath = []; } // ==== COMBAT ==== S-02d72e3 blowpipe / net keep the aim and the arc through a shot; S-6944de1 the crossbow too
           pending.push({ type: 'fx', name: 'throw', x: p.position.x, y: p.position.y + 1, z: p.position.z });
           break;
         }
