@@ -168,3 +168,4 @@ date	id	status	by	target	note
 2026-12-08	S-507ba4a	done		WORLD	W27: quest goal ring on the child map (v1 + v2)
 2026-12-08	S-4ca26a7	done		WORLD	W27: big Go-to-the-goal button on the child map starts the routed walk
 2026-12-08	S-581f045	done	COMBAT		Family: a staggered boss wobbles dizzily with stars (client/src/combat/boss-render.ts)
+2026-12-08	S-806503e	done		WORLD	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts
