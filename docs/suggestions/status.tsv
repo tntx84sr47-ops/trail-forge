@@ -332,3 +332,4 @@ date	id	status	by	target	note
 2026-12-08	S-ed05fea	claimed	COMBAT		claude5 batch 10
 2026-12-08	S-1f24c6b	done	claude3	WORLD	W52 claude3 elegant-bell: v2 map «You» placed off the Camp / village / dungeon names (placeLabel, as v1)
 2026-12-08	S-21f5c5c	claimed	claude3	WORLD	W53 claude3 elegant-bell: the horse button (Call my horse / To my horse) on the adult map too, smaller
+2026-12-08	S-8d5ca8e	claimed	claude3	WORLD	WORLD claude3 world-v2: the gather ring over the node turns grey with a 🔧 while the tool in hand is broken
