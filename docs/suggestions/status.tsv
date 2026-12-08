@@ -214,3 +214,4 @@ date	id	status	by	target	note
 2026-12-08	S-f7f82dc	done		WORLD	W34: placeLabel in shared/world/map-walk.ts, v1 map You keeps off Camp / village names
 2026-12-08	S-521ec22	claimed	claude3	WORLD	W36 claude3 elegant-bell: gentle river current for swimmers (v2, shared/world/water.ts)
 2026-12-08	S-42f44e9	done	COMBAT		a boss turning dizzy in Family / Classic: top line "Tinnik: dizzy — now!" (RU too), after the name card, once per 6 s; unit + e2e s-42f4-dizzy-now
+2026-12-08	S-7de21a1	done		WORLD	WORLD claude3: child map Walk-there to a Show-on-the-map pin (v1+v2)
