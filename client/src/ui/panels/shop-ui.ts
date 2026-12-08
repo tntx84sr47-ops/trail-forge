@@ -13,6 +13,7 @@
  */
 import type { Game, PlacedBuild } from '@shared/types.ts';
 import { CONTAINER_REACH, isContainer } from '@shared/container.ts';
+import { BRAND_COLORS, BRAND_ICONS, BRAND_NAME_MAX, brandOf, familyLedger } from '@shared/shop-brand.ts'; // ==== LEAD ==== G-9b
 import { SHOP_TIERS, shopLedger, shopOf, shopView, tierOf } from '@shared/shops.ts';
 import { rankTitle } from '@shared/guild-titles.ts';
 import { t } from '../../i18n';
@@ -53,6 +54,12 @@ body[data-shop-near="1"] #w1-crate-chip { display: none !important; }
 .tf-shop .sh-up li.no::before { content: '✗'; color: #ff8a7a; font-weight: 700; width: 14px; }
 .tf-shop .sh-up li.gain::before { content: '▲'; color: #ffd76a; width: 14px; }
 .tf-shop .sh-up li small { opacity: .8; margin-left: auto; }
+.tf-shop .sh-brand { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.1); border: 2px solid #888; color: #fff; white-space: nowrap; }
+.tf-shop .sh-brandform { display: grid; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); grid-column: 1 / -1; }
+.tf-shop .sh-brandform input { min-height: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.3); color: #fff; font: 600 16px Outfit, system-ui, sans-serif; padding: 0 10px; }
+.tf-shop .sh-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+.tf-shop .sh-colors button { width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; }
+.tf-shop .sh-colors button.on { border-color: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
 `;
 const TIER_ICON = ['🏪', '🏬', '🏛️'] as const;
 const tierName = (k: string): string => (k === 'emporium' ? L('Торговый дом', 'Emporium') : k === 'shop' ? L('Магазин', 'Shop') : L('Лавка', 'Stall'));
@@ -73,7 +80,8 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
 
   let openUid: string | null = null;
   let qty: 1 | 10 = 1;
-  let view: 'shelf' | 'up' | 'book' = 'shelf';
+  let view: 'shelf' | 'up' | 'book' | 'brand' = 'shelf';
+  let pend: { name: string; color: number } | null = null; // G-9b: the brand form while it is being edited
   let sig = '';
 
   const find = (g: Game, uid: string | null): PlacedBuild | undefined => (uid ? g.state.builds.find((b) => b.uid === uid && isContainer(b) && shopOf(b)) : undefined);
@@ -96,7 +104,7 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
   function render(g: Game, b: PlacedBuild): void {
     const v = shopView(g.state, g.state.activeId, b.uid);
     if (!v) return;
-    const next = JSON.stringify([v, qty, g.state.coins, view, view === 'book' ? shopLedger(g.state, g.state.activeId) : 0]);
+    const next = JSON.stringify([v, qty, g.state.coins, view, view === 'book' ? [shopLedger(g.state, g.state.activeId), familyLedger(g.state)] : view === 'brand' ? [brandOf(g.state), pend] : brandOf(g.state)]);
     if (next === sig) return;
     sig = next;
     const keep = sheet.querySelector('.sh-list')?.scrollTop ?? 0;
@@ -127,9 +135,10 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     const tierChip = `<span class="sh-tier" data-sh-tier="${v.tierKey}">${TIER_ICON[v.tier] ?? '🏪'} ${esc(tierName(v.tierKey))}</span>`;
     if (v.mine && view === 'up') return renderUp(v, tierChip);
     if (v.mine && view === 'book') return renderBook(g, tierChip);
+    if (v.mine && view === 'brand') return renderBrand(g, tierChip);
     sheet.innerHTML = `
       <div class="w1-head">
-        <h3>${TIER_ICON[v.tier] ?? '🏪'} ${esc(v.name || tierName(v.tierKey))}</h3>${v.name ? tierChip : `<span hidden data-sh-tier="${v.tierKey}"></span>`}
+        <h3>${TIER_ICON[v.tier] ?? '🏪'} ${esc(v.name || tierName(v.tierKey))}</h3>${v.name ? tierChip : `<span hidden data-sh-tier="${v.tierKey}"></span>`}${brandChip(g)}
         <span class="w1-owner">${L('Хозяин', 'Owner')}: ${esc(memberName(g.state, v.owner))}</span>
         <button type="button" class="w1-x" data-sh-close aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
@@ -192,6 +201,34 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       </div>`;
   }
 
+  /** G-9b: the family's trade name and colour next to the shop's own name. */
+  function brandChip(g: Game): string {
+    const br = brandOf(g.state);
+    return br ? `<span class="sh-brand" data-sh-brandtag style="border-color:${BRAND_COLORS[br.color]}">${BRAND_ICONS[br.color]} ${esc(br.name)}</span>` : '';
+  }
+  /** G-9b: one name and one colour for every shop of the family. */
+  function renderBrand(g: Game, tierChip: string): void {
+    const cur = brandOf(g.state);
+    const st = (pend ??= { name: cur?.name ?? '', color: cur?.color ?? 1 });
+    const dots = BRAND_COLORS.map((c, i) => `<button type="button" data-sh-color="${i}" class="${st.color === i ? 'on' : ''}" style="background:${c}" aria-label="${L('Цвет', 'Colour')} ${i + 1}"></button>`).join('');
+    sheet.innerHTML = `
+      <div class="w1-head">
+        <h3>🏷 ${L('Бренд семьи', 'Family brand')}</h3>${tierChip}
+        <button type="button" class="w1-x" data-sh-close aria-label="${L('Закрыть', 'Close')}">✕</button>
+      </div>
+      <div class="sh-up">
+        <div class="sh-brandform">
+          <small>${L('Название и цвет видят на всех лавках семьи. На цены не влияет.', 'The name and colour show on every family shop. It does not change prices.')}</small>
+          <input type="text" data-sh-brandname maxlength="${BRAND_NAME_MAX}" value="${esc(st.name)}" placeholder="${L('Например: Дом Бедоевых', 'For example: Smith Family Goods')}" />
+          <div class="sh-colors">${dots}</div>
+        </div>
+      </div>
+      <div class="w1-foot">
+        <button type="button" class="sh-b main" data-sh-brandsave>${L('Сохранить', 'Save')}</button>
+        ${cur ? `<button type="button" class="sh-b" data-sh-brandclear>${L('Убрать бренд', 'Remove brand')}</button>` : ''}
+        <button type="button" class="sh-b" data-sh-book>← ${L('К книге', 'Back to ledger')}</button>
+      </div>`;
+  }
   /** G-9: the Ledger — every shop of the owner in plain words: what came in, what went out, what sells best, what waits in the tills. */
   function renderBook(g: Game, tierChip: string): void {
     const d = shopLedger(g.state, g.state.activeId);
@@ -209,23 +246,29 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     ].join('');
     const top = d.top.length ? d.top.map((x) => `<li data-sh-top="${esc(x.item)}">${gi(x.item)} ${esc(nameOf(x.item))}<small><b>×${x.n}</b></small></li>`).join('') : `<li>${L('Пока ничего не продано', 'Nothing sold yet')}</li>`;
     const shops = d.shops.length > 1 ? `<section class="wide"><h4>${L('Мои лавки', 'My shops')}</h4><ul>${d.shops.map((x) => `<li data-sh-bks="${esc(x.uid)}">${TIER_ICON[x.tier] ?? '🏪'} ${esc(x.name || tierName(SHOP_TIERS[x.tier]!.key))}${x.keeper ? ' 🧑‍💼' : ''}<small>${L('заработано', 'earned')} <b>${x.income} 🪙</b> · ${L('в кассе', 'till')} ${x.till} 🪙</small></li>`).join('')}</ul></section>` : '';
+    const fam = familyLedger(g.state);
+    const famSec = fam.members.length > 1 || fam.brand
+      ? `<section class="wide" data-sh-fam><h4>${fam.brand ? `${BRAND_ICONS[fam.brand.color]} ${esc(fam.brand.name)}` : L('Вся семья', 'Whole family')}</h4><ul>${fam.members.map((m) => `<li data-sh-fm="${esc(m.pid)}">${esc(memberName(g.state, m.pid))}<small>${L('заработано', 'earned')} <b>${m.income} 🪙</b> · ${L('в кассе', 'till')} ${m.till} 🪙</small></li>`).join('')}<li data-sh-ftotal><b>${L('Семья вместе: чистыми', 'Family together: net')}</b><small><b>${fam.net} 🪙</b></small></li></ul></section>`
+      : '';
     sheet.innerHTML = `
       <div class="w1-head">
-        <h3>📒 ${L('Книга лавки', 'Shop ledger')}</h3>${tierChip}
+        <h3>📒 ${L('Книга лавки', 'Shop ledger')}</h3>${tierChip}${brandChip(g)}
         <button type="button" class="w1-x" data-sh-close aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
       <div class="sh-up">
         <section class="need"><h4>${L('Деньги', 'Money')}</h4><ul>${money}</ul></section>
         <section class="keep"><h4>${L('Лучше всего продаётся', 'Sells best')}</h4><ul>${top}</ul></section>
-        ${shops}
+        ${shops}${famSec}
       </div>
       <div class="w1-foot">
+        <button type="button" class="sh-b" data-sh-brandview>🏷 ${L('Бренд семьи', 'Family brand')}</button>
         <button type="button" class="sh-b" data-sh-back>← ${L('К полкам', 'Back to shelves')}</button>
       </div>`;
   }
 
   function close(): void {
     view = 'shelf';
+    pend = null;
     openUid = null;
     sig = '';
     sheet.hidden = true;
@@ -246,6 +289,28 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     if (!b || !shop) return close();
     if (el.closest('[data-sh-upview]') || el.closest('[data-sh-back]') || el.closest('[data-sh-book]')) {
       view = el.closest('[data-sh-upview]') ? 'up' : el.closest('[data-sh-book]') ? 'book' : 'shelf';
+      sig = '';
+      return;
+    }
+    if (el.closest('[data-sh-brandview]')) {
+      view = 'brand';
+      pend = null;
+      sig = '';
+      return;
+    }
+    const col = el.closest('[data-sh-color]') as HTMLElement | null;
+    if (col && pend) {
+      pend.name = (sheet.querySelector('[data-sh-brandname]') as HTMLInputElement | null)?.value ?? pend.name;
+      pend.color = Number(col.dataset.shColor);
+      sig = '';
+      return;
+    }
+    if (el.closest('[data-sh-brandsave]') || el.closest('[data-sh-brandclear]')) {
+      const clear = !!el.closest('[data-sh-brandclear]');
+      const name = clear ? '' : (sheet.querySelector('[data-sh-brandname]') as HTMLInputElement | null)?.value ?? '';
+      g.command({ type: 'shopBrand', name, color: pend?.color ?? 1 } as never);
+      view = 'book';
+      pend = null;
       sig = '';
       return;
     }
@@ -307,6 +372,7 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       if (dist(g, b) > CONTAINER_REACH) return;
       openUid = uid;
       view = 'shelf';
+      pend = null;
       sig = '';
     },
     update(g) {
@@ -327,7 +393,8 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       const show = !!near && !mine && !openUid && !st.panel && !st.story?.card;
       chip.hidden = !show;
       if (show) {
-        const label = `${TIER_ICON[tierOf(near)] ?? '🏪'} ${shopOf(near)?.name || tierName(SHOP_TIERS[tierOf(near)]!.key)}`;
+        const br = brandOf(st);
+        const label = `${br ? BRAND_ICONS[br.color] + ' ' : ''}${TIER_ICON[tierOf(near)] ?? '🏪'} ${shopOf(near)?.name || tierName(SHOP_TIERS[tierOf(near)]!.key)}`;
         if (chip.textContent !== label) chip.textContent = label;
       }
     },

@@ -40,7 +40,8 @@ export function tickCartTow(state: GameState, heightAt: (x: number, z: number) =
   if (!c) return;
   const b = cartBuild(state);
   const h = c.hitchedHorseId ? state.horses.find((x) => x.id === c.hitchedHorseId) : undefined;
-  if (!h) {
+  // W59: on the ferry the cart stands on the deck (shared/world/docks.ts stows it); towing starts afresh ashore
+  if (!h || state.boats?.some((q) => q.cart)) {
     mem.delete(c);
     return;
   }
@@ -78,6 +79,24 @@ export function tickCartTow(state: GameState, heightAt: (x: number, z: number) =
     b.x = c.x;
     b.z = c.z;
     b.y = c.y + m.lift;
+    b.rot = cartRot(dx, dz);
+  }
+}
+
+/** W59: put the family cart (and its placed build) at (x, z, y) facing along (dx, dz) — the ferry deck or the pier. */
+export function placeCart(state: GameState, x: number, z: number, y: number, dx: number, dz: number): void {
+  const c = state.cart;
+  if (!c) return;
+  mem.delete(c);
+  c.x = x;
+  c.z = z;
+  c.y = y;
+  c.yaw = Math.atan2(dx, dz);
+  const b = cartBuild(state);
+  if (b) {
+    b.x = x;
+    b.z = z;
+    b.y = y;
     b.rot = cartRot(dx, dz);
   }
 }

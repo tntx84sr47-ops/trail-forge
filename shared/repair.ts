@@ -18,6 +18,7 @@ import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
 import { lotBuy, lotCancel, lotClaim, lotList, lotReq, lotReqCancel, lotWatch } from './orderbook-lots.ts';
 import { jobCancel, jobClaim, jobStart, siteRepair } from './production.ts';
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
+import { shopBrand } from './shop-brand.ts'; // ==== LEAD ==== G-9b
 import { shopBuy, shopClose, shopFire, shopHire, shopOpen, shopPrice, shopRename, shopTill, shopUpgrade } from './shops.ts'; // ==== LEAD ==== G-3 / G-5
 import { needCouncil, needDeliver } from './village-needs.ts'; // ==== LEAD ==== G-4 / G-6
 import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
@@ -581,6 +582,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return shopOpen(state, env, cmd as never) === 'ok';
     case 'shopClose':
       return shopClose(state, env, cmd as never) === 'ok';
+    case 'shopBrand':
+      return shopBrand(state, env, cmd as never) === 'ok';
     case 'shopRename':
       return shopRename(state, cmd as never) === 'ok';
     case 'shopPrice':
