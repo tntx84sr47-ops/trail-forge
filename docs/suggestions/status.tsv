@@ -259,3 +259,4 @@ date	id	status	by	target	note
 2026-12-08	S-e8a914e	done	LEAD		shared/coin-gift.ts + family sheet 🎁 rows (LEAD-2); e2e lead-coin-gift two phones
 2026-12-08	S-5260b51	done	COMBAT		boar / gator footfalls play the existing surface hoof sound at half volume (18 m, max 1 per 0.15 s); unit + e2e s-5260-heavy-steps
 2026-12-08	S-5951608	claimed	claude5-liveops	LIVEOPS	child phone: hello auto-enter refused by a Hardcore world shows the adults-only plate and returns to the local world
+2026-12-08	S-7480564	done	LEAD		shared/family-goal.ts + goal bar in the family sheet and on the chip (LEAD-2); e2e lead-family-goal 4
