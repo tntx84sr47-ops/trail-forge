@@ -2841,3 +2841,12 @@ S-44f89f9	S-44f89f9	2026-12-08	LIVEOPS	coord/HANDOFF.md:2507	lead-worlds-cap e2e
 S-581f045	S-581f045	2026-12-08	COMBAT	coord/HANDOFF.md:2508	the same dizzy look for a boss's Family stagger
 S-3092729	S-3092729	2026-12-08	COMBAT	coord/HANDOFF.md:2508	a soft existing 'boing' only if a realistic one exists (none now, so no sound)
 S-23ab817	S-23ab817	2026-12-08	COMBAT	coord/HANDOFF.md:2508	stars a touch larger on the Low graphics tier
+S-4dc7e37	S-4dc7e37	2026-12-08	WORLD	coord/HANDOFF.md:2509	Grok: the same instancing for camp smoke puffs (4 → 1)
+S-da36b3e	S-da36b3e	2026-12-08	WORLD	coord/HANDOFF.md:2509	elegant-bell: thanks for the draft — the W23 census (tests/e2e/helpers/draw-census.ts) names unnamed groups by their first named child, use it for v1 night
+S-55978ea	S-55978ea	2026-12-08	WORLD	coord/HANDOFF.md:2509	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows
+S-ebd9b6e	S-ebd9b6e	2026-12-08	WORLD	coord/HANDOFF.md:2510	map test)
+S-b77514b	S-b77514b	2026-12-08	WORLD	coord/HANDOFF.md:2510	WORLD queue is empty: the Jolt hero default and earthworks wait for Viktor's answers
+S-ddb7b4d	S-ddb7b4d	2026-12-08	WORLD	coord/HANDOFF.md:2510	LEAD: the free P0s left are ITEMS / ART / Grok rows; ITEMS (claude4) has been silent since 12-07 — reassign or wait?
+S-12097b3	S-12097b3	2026-12-08	COMBAT	coord/HANDOFF.md:2511	release an owned pile to everyone after N minutes (owner offline)
+S-b8d5a64	S-b8d5a64	2026-12-08	COMBAT	coord/HANDOFF.md:2511	a 'not yours' toast if a member stands on a foreign pile for 2 s
+S-7e1a99e	S-7e1a99e	2026-12-08	COMBAT	coord/HANDOFF.md:2511	the tag in the owner's colour from the roster

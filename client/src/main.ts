@@ -19,6 +19,7 @@ import { MobRender } from './combat/mob-render';
 import { QuestSiteMarkers } from './render/gfx/quest-site-markers';
 import { BossRender } from './combat/boss-render';
 import { frameStart } from './combat/frame-dt'; // ==== COMBAT ==== S-e9a221b
+import { setPileNames } from './combat/pile-owner'; // ==== COMBAT ==== S-03cb5b1
 import { DropRender } from './world/drops';
 import './style.css';
 import { gameGround, setAnimationGround } from './actors/grounding';
@@ -788,6 +789,7 @@ bossRender.bindDust((kind, x, y, z, n, k) => actionFx.burst(kind, x, y, z, n, k)
 bossRender.bindSteps((name, pos) => sfx.play(name as Parameters<Sfx['play']>[0], pos), () => game.waterLevel);
 bossRender.sling.bind((c) => game.command(c), () => hud.controls.fireHeld); // RANGED-1 R1 hold Fire = spin
 bossRender.bindBody(() => (net.room ? null : startProfile?.kind)); // J1 audit #6 child safety by the chosen player, not by Jacqueline
+setPileNames((id) => net.room?.members.find((m) => m.id === id)?.name ?? null); // S-03cb5b1 owner tag on another member's boss pile
 // ==== COMBAT end ====
 const actionFx = new ActionFx(scene, camRig, sfx);
 const strips = new SpriteStrips(scene);
