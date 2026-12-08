@@ -94,7 +94,12 @@ test('Q2: stone house with a door, locks, repair, collapse on real taps', async 
     .poll(() => tf(page, "tf.state.builds.find((b) => b.id === 'foundation' && b.owner).hp"))
     .toBeGreaterThan(hp0 + 20);
 
-  // take the foundations apart: wall, door and roof hang on them and fall
+  // take the foundations apart: wall, door and roof hang on them and fall — Hardcore only (owner Q7, W18)
+  await page.evaluate(() => {
+    const t = (window as any).__tf;
+    t.command({ type: 'setFamily', on: false });
+    t.state.parental.hardcoreUnlocked = true;
+  });
   for (let i = 0; i < 2; i++) {
     await openBuildAt(page, 'foundation', 0, -2);
     await page.waitForSelector('#panel .build-near [data-bn="demolish"]');
