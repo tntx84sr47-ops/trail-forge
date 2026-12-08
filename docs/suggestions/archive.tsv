@@ -3266,3 +3266,6 @@ S-f72b4e2	S-f72b4e2	2026-12-08	COMBAT	coord/HANDOFF.md:2599	the same for the blo
 S-6b0a502	S-6b0a502	2026-12-08	LEAD	coord/HANDOFF.md:2600	COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS
 S-e5a0eb6	S-e5a0eb6	2026-12-08	LEAD	coord/HANDOFF.md:2600	Grok: a «Hints: seen 5 / 7, reset» line in the profile card, using hintsOf()
 S-f258e34	S-f258e34	2026-12-08	LEAD	coord/HANDOFF.md:2600	the toddler profile could skip text hints entirely (picture-only), keyed by the same scope
+S-05228d1	S-05228d1	2026-12-08	WORLD	coord/HANDOFF.md:2601	the hint could point at Dad when a grown-up is near («Ask Dad to push it in»)
+S-1c18232	S-1c18232	2026-12-08	WORLD	coord/HANDOFF.md:2601	a soft splash when a log enters the water
+S-9073e59	S-9073e59	2026-12-08	WORLD	coord/HANDOFF.md:2601	count «logs raced» for the kid's profile

@@ -2,6 +2,7 @@
  * WORLD W41 (S-fbf81c2): kids «race the log» (shared/world/log-race.ts). A bright flag on the bank downstream of a
  * floating log, and a calm chip: "Race the log to the flag! 24 m". Reaching it first → "You beat the log!"; the log
  * first → "The log got there first — try again!". Child / toddler profiles only (the caller decides). Text, no sound.
+ * W45: a log lying at the river's edge next to the child: "Push the log into the river — then race it!".
  */
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
@@ -57,14 +58,17 @@ export class LogRaceRender {
   }
 
   /** QA / e2e: a mid-river spot (away from the lake and bridges, deep enough for a log to float), or null in v1. */
-  qaRiverSpot(state: GameState): { x: number; z: number; y: number; ux: number; uz: number; half: number } | null {
+  qaRiverSpot(state: GameState): { x: number; z: number; y: number; ux: number; uz: number; half: number; bank: number } | null {
     if (state.worldV !== 2) return null;
     const c = createHeightContext(state.seed, state.mapId, 2);
     for (const r of c.world2!.rivers) {
       const sp = r.pts.slice(5, -12).find((p) => Math.hypot(p.x - c.lake.x, p.z - c.lake.z) > c.lakeRadius + 60 && !bridgeDeckAt(c, p.x, p.z) && waterAt(c, p.x, p.z, 1.3).depth > 0.6);
       if (!sp) continue;
       const f = riverFlow(r, sp.x, sp.z);
-      return { x: sp.x, z: sp.z, y: sp.surface, ux: f.ux, uz: f.uz, half: r.width / 2 };
+      // W45: the first dry ground to the right of the flow (the bank a log can lie on)
+      let bank = 0;
+      while (bank < 30 && waterAt(c, sp.x + f.uz * bank, sp.z - f.ux * bank, 1.3).kind !== 'dry') bank += 0.25;
+      return { x: sp.x, z: sp.z, y: sp.surface, ux: f.ux, uz: f.uz, half: r.width / 2, bank };
     }
     return null;
   }
@@ -93,12 +97,20 @@ export class LogRaceRender {
       this.chip.hidden = true;
       return;
     }
+    const ru = getLocale() === 'ru';
+    if (v.phase === 'hint') {
+      // W45 (S-1eb051b): a log at the water's edge — no flag yet, just the idea
+      this.flag.visible = false;
+      this.chip.style.background = 'rgba(120,90,60,.9)';
+      this.chip.textContent = ru ? '🪵 Толкни бревно в реку — и обгони его!' : '🪵 Push the log into the river — then race it!';
+      this.chip.hidden = false;
+      return;
+    }
     this.flag.visible = true;
     this.flag.position.set(v.fx, this.heightAt(v.fx, v.fz), v.fz);
     // the flag flutters a little and turns to the viewer
     this.flag.rotation.y = Math.atan2(me.x - v.fx, me.z - v.fz) + Math.PI / 2 + 0.25 * Math.sin(this.t * 3);
     this.cloth.scale.x = 1 + 0.08 * Math.sin(this.t * 7);
-    const ru = getLocale() === 'ru';
     this.chip.style.background = v.phase === 'won' ? 'rgba(40,150,70,.92)' : v.phase === 'lost' ? 'rgba(120,90,60,.9)' : 'rgba(32,110,170,.9)';
     this.chip.textContent =
       v.phase === 'run'

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3267** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2570** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 98
-- next (P0) 1 · open 2405 · claimed 6 · done 122 · rejected 10 · dup 2
+- **3270** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2573** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 25
+- next (P0) 1 · open 2408 · claimed 5 · done 123 · rejected 10 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,12 +16,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 12:45 | LEAD: child-mode .kid texts for the coin gift and family goal toasts (red R3.5 on main); r |
+| LEAD | 2026-12-08 12:53 | LEAD S-e17e9e9 + S-052cb51: one-time hints per person (swap at profile start) and they tra |
 | WORLD | 2026-12-08 12:41 | WORLD W45 claim: S-1eb051b push a log in to race; board cleanups (#697) |
 | COMBAT | 2026-12-08 12:52 | COMBAT S-37225f5: the aim arc brightens when the throw is ready (#698) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 12:32 | LIVEOPS: claim S-5951608 (adults-only plate on auto-enter refusal) (#692) |
-| Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
+| Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
 ## How an AI lane takes work
@@ -38,7 +38,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-1eb051b | P0 | 9 | WORLD | claimed (claude3) | 2 | 2026-12-08 | Dad can start a race for the kid by pushing a log into the river (should already start one — verify, then add a hint) |
 | S-5951608 | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | the child's own phone: on a hello auto-enter refusal (not via the start screen) show the same 'adults only' plate — today that error has no toast outside the start flow |
 | S-59456e1 | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
 | S-f07b50e | P0 | 8 | ITEMS | claimed | 2 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
@@ -85,7 +84,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-969211c | P1 | 10 | WORLD | open | 2 | 2026-12-08 | S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store _(maybe done: 2a446049)_ |
+| S-969211c | P1 | 10 | WORLD | open | 2 | 2026-12-08 | S-7480564 next (LEAD): a family goal bar «save 120 🪙 for a horse» fed by the family store _(maybe done: 2a44604)_ |
 | S-5488549 | P1 | 8 | WORLD | open | 2 | 2026-12-08 | the horse tack slots (HORSE-2) could reuse broken-worn-css |
 | S-3c89c35 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | show Adam / Jacqueline on the child map too |
 | S-537b18f | P1 | 7 | WORLD | open | 2 | 2026-12-08 | a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows |
@@ -178,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 142 | 973 |
-| WORLD | 5 | 21 | 243 |
+| LEAD | 32 | 144 | 973 |
+| WORLD | 5 | 21 | 244 |
 | COMBAT | 3 | 14 | 207 |
-| ITEMS | 16 | 33 | 262 |
+| ITEMS | 16 | 32 | 263 |
 | ART | 1 | 11 | 109 |
 | AUDIO | 0 | 3 | 34 |
 | LIVEOPS | 0 | 1 | 45 |
-| Grok | 3 | 15 | 142 |
+| Grok | 3 | 14 | 143 |
