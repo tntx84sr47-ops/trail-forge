@@ -2,10 +2,17 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
+<<<<<<< Updated upstream
 - **2510** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2240** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 37
 - next (P0) 15 · open 2172 · claimed 5 · done 18 · rejected 5 · dup 1
+=======
+- **2517** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2247** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 96
+- next (P0) 15 · open 2179 · claimed 5 · done 18 · rejected 5 · dup 1
+>>>>>>> Stashed changes
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +24,14 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
+<<<<<<< Updated upstream
 | WORLD | 2026-12-07 23:05 | WORLD: claim W17 (v1 ground grid + groundFix for actors) and W18 (collapse Hardcore only)  |
+=======
+| WORLD | 2026-12-07 23:41 | WORLD W19: resource nodes one draw call per kind, camp tent 11→7, signposts one mesh (#540 |
+>>>>>>> Stashed changes
 | COMBAT | 2026-12-07 23:36 | COMBAT K18: combat banner and chips follow the text scale; banner clears the top-right but |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
-| LIVEOPS | 2026-12-07 22:57 | LIVEOPS: claim QA-INBOX-2 (child gate, Pause send, note scrub) (#533) |
+| LIVEOPS | 2026-12-07 23:46 | LIVEOPS: claim S-b7e4cd5 family-world invariants on the server (#544) |
 | Grok/Cursor | 2026-12-07 01:36 | J1 start screen: Bring a companion? (default off) for online rooms and offline worlds; war |
 | ChatGPT/art | 2026-12-07 05:40 | LEAD: integrate ChatGPT #366 block upgrade (wood > stone > metal) (#445) |
 
@@ -54,7 +65,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-3fd4737 | P0 | 14 | COMBAT | claimed | 1 | 2026-12-07 | 13) Family boss fight: the child is the parent's squire — stands behind, hands over ammo / tools / food, never punished for not dodging |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-833d825 | P0 | 9 | COMBAT | claimed | 1 | 2026-12-06 | a soft amber ring (not red) over a creature that is already calming in Family |
 | S-e9a221b | P0 | 7 | COMBAT | claimed | 1 | 2026-12-04 | main.ts owner: clamp frame dt to >= 0 (v1 first tick is -0.45 s, a small hop; t29-aim is tuned on it) |
 
 ## P1 by lane
@@ -62,7 +72,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### LEAD (31)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc)_ |
+| S-328c038 | P1 | 15 | LEAD | open | 1 | 2026-12-07 | build limit 1024 tiles with a save-size check _(maybe done: d490fcc0)_ |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-052cb51 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | put the learned-tips set into the cloud save so a new phone does not repeat them |
 | S-279a028 | P1 | 9 | LEAD | open | 1 | 2026-12-07 | Hardcore rooms are adults-only so the badge is moot there; if a child ever joins a Hardcore room by a bug, show a red warning plate and tell the host |
@@ -72,6 +82,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3b396b9 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | tap a member row → their storage list (parents help kids find things) |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
+| S-16fd1d5 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | LEAD-2: fix the two HORSE-2 red files |
 | S-ef9a7b6 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | the offline save slots (S-455f725) can reuse screenWorlds for solo worlds |
 | S-400cd7a | P1 | 7 | LEAD | open | 1 | 2026-12-07 | split g27 per window group (28 min today) so a red window is found in one minute |
 | S-9590f0d | P1 | 7 | LEAD | open | 1 | 2026-12-07 | swarm blocks the view (screen haze when inside it) so it stops playing like the guardian |
@@ -86,7 +97,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8f3fa24 | P1 | 7 | LEAD | open | 9 | 2026-12-05 | wire terrainDelta.apply when mesh applyDelta exposed |
 | S-2388d1c | P1 | 7 | LEAD | open | 1 | 2026-12-04 | hub owner — send `probe` every 4th frame in dev builds (request "B1 K2") |
 | S-1a0e4c3 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | mentor mode: parent and child share one bench, the child still crafts for real so I8 no-child-labour stays true |
+<<<<<<< Updated upstream
 | S-3fd3982 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | shop level and tier (G-5): more shelves, more footfall, each level gated by the owner's profession rank |
+=======
+| S-235ca06 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | LEAD: copy the device profile kind into state.parental.profile at world start (one line in flow.ts) so every child rule (not only reports) follows the age |
+>>>>>>> Stashed changes
 | S-4a0ba38 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | at 844 px and scale 1.4 the longest RU line takes 5 lines — a shorter Hardcore resume line (drop the room hint) would help |
 | S-4bfccb9 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | per-profile keys (scopedStorage) so a child's profile learns tips on its own |
 | S-556ad92 | P1 | 6 | LEAD | open | 1 | 2026-12-08 | let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall) |
@@ -102,18 +117,27 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9eecb66 | P1 | 7 | WORLD | open | 1 | 2026-12-06 | show broken tack in red on the horse bar |
 | S-07d6062 | P1 | 6 | WORLD | open | 1 | 2026-12-08 | no debt and no prison: keep escrow-everywhere, risk comes from weather and mud, not from losing the family world |
 
-### COMBAT (7)
+### COMBAT (9)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-f599e7d | P1 | 12 | COMBAT | open | 1 | 2026-12-07 | tell where the sling is (workbench, rope + leather) |
+| S-3eb4dd5 | P1 | 9 | COMBAT | open | 1 | 2026-12-08 | the first-fight hint says 'aim until the ring turns red' — add 'amber = it is calming, keep going' the first time the amber shows |
 | S-348ca5c | P1 | 9 | COMBAT | open | 1 | 2026-12-07 | still red from the audit and not mine: m-multiplayer (remote speech bubble never shows for A; B is put in front of A's camera, still nothing within 20 s — COMBAT/WORLD ne |
 | S-eb13f78 | P1 | 7 | COMBAT | open | 1 | 2026-12-06 | a shaft stuck in a boss falls off with a small existing thud |
 | S-2ab6f6f | P1 | 7 | COMBAT | open | 7 | 2026-12-05 | loadFailed room mark when hub exposes flag (COMBAT) |
 | S-ff70957 | P1 | 7 | COMBAT | open | 1 | 2026-12-05 | a HUD hint at dusk in Hardcore («Ночью Муть ищет тех, кто в темноте — разожги костёр» / "At night the Murk hunts those in the dark: light a fire") for the HUD owner |
+<<<<<<< Updated upstream
 | S-9c535e8 | P1 | 6 | COMBAT | open | 1 | 2026-12-08 | one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's |
 | S-03cb5b1 | P1 | 6 | COMBAT | open | 1 | 2026-12-07 | client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours) |
 
 ### ITEMS (13)
+=======
+| S-9085f3c | P1 | 6 | COMBAT | open | 1 | 2026-12-08 | a calm-bar arc around the reticle in Family instead of numbers |
+| S-9c535e8 | P1 | 6 | COMBAT | open | 1 | 2026-12-08 | one shared HUD 'safe band' token (left/right reserved widths) for every top banner, not just COMBAT's |
+| S-03cb5b1 | P1 | 6 | COMBAT | open | 1 | 2026-12-07 | client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours) |
+
+### ITEMS (11)
+>>>>>>> Stashed changes
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-2caeda6 | P1 | 10 | ITEMS | open | 2 | 2026-12-07 | ITEMS: per-person coins need a save migration that splits today's shared coins fairly — propose to owner |
@@ -127,7 +151,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ec87e0a | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: farrier button that shoes with one tap when 4 shoes are in the bag |
 | S-acce25c | P1 | 7 | ITEMS | open | 1 | 2026-12-07 | ITEMS: e1-market still red on the pack buy (same funded-destination cause as g24/g28, fix = `stock.coins` on the other villages) |
 | S-53be8cc | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | let the craft hint icons under the banner fade while it shows |
+<<<<<<< Updated upstream
 | S-7e87e08 | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day |
+=======
+>>>>>>> Stashed changes
 | S-f7cdc21 | P1 | 6 | ITEMS | open | 1 | 2026-12-08 | G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales |
 
 ### ART (1)
@@ -195,11 +222,20 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
+<<<<<<< Updated upstream
 | LEAD | 31 | 112 | 857 |
 | WORLD | 4 | 29 | 213 |
 | COMBAT | 7 | 25 | 181 |
 | ITEMS | 13 | 32 | 240 |
 | ART | 1 | 9 | 101 |
 | AUDIO | 0 | 3 | 28 |
+=======
+| LEAD | 31 | 112 | 863 |
+| WORLD | 4 | 29 | 213 |
+| COMBAT | 9 | 25 | 182 |
+| ITEMS | 11 | 32 | 240 |
+| ART | 1 | 9 | 100 |
+| AUDIO | 0 | 3 | 29 |
+>>>>>>> Stashed changes
 | LIVEOPS | 2 | 8 | 40 |
 | Grok | 2 | 22 | 126 |

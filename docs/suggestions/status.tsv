@@ -78,4 +78,8 @@ date	id	status	by	target	note
 2026-12-08	S-833d825	claimed		COMBAT	claude5 after QUEUE-COMBAT-3
 2026-12-08	S-e9a221b	claimed		COMBAT	claude5 after QUEUE-COMBAT-3
 2026-12-08	S-3fd4737	claimed		COMBAT	claude5: plan to LEAD first
+<<<<<<< Updated upstream
 2026-12-08	S-60084df	done	LEAD	LEAD	G-3 player stall v1 (shared/shops.ts, shop-ui.ts); graded goods = G-3b
+=======
+2026-12-08	S-833d825	done	COMBAT		amber reticle over a calming creature in Family (shared/combat/aim-target.ts aimCalming, client/src/combat/aim-calm.ts, 2 hud.ts COMBAT lines)
+>>>>>>> Stashed changes
