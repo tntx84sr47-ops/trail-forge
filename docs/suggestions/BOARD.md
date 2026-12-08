@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **3004** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2532** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 24
-- next (P0) 4 · open 2378 · claimed 8 · done 107 · rejected 9 · dup 2
+- next (P0) 4 · open 2377 · claimed 9 · done 107 · rejected 9 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-07 22:59 | Suggestions board: regenerate |
-| WORLD | 2026-12-08 11:28 | WORLD W41: kids race a floating log to a flag (S-fbf81c2) (#681) |
+| WORLD | 2026-12-08 12:05 | WORLD W42: QA sweep — npc-lab counts drawn triangles, village specs fast-forward the sim ( |
 | COMBAT | 2026-12-08 11:15 | COMBAT S-5ca9817: thin calm ring on the boss top-line card (#680) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 10:30 | LIVEOPS: d1-live + m5-online e2e walk with a real finger (online 'move' commands are overw |
@@ -44,6 +44,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-59456e1 | P0 | 7 | ITEMS | claimed | 1 | 2026-12-08 | ITEMS: fix items-ie5-crossbow + items-ri1-bow (red on main) |
 | S-700cfb2 | P0 | 7 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | same tag on the hotbar slot of a broken tool in play mode |
 | S-f07b50e | P0 | 7 | ITEMS | claimed | 1 | 2026-12-08 | ITEMS/Grok: fix g141 + g143 (red on main: teleport-then-open seeding no longer finds the funded/unfunded Buy rows) |
+| S-7a51143 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a log that reaches the lake outlet could become a free wood pile at the next bank (a river delivers wood) |
 | S-6d679bd | P0 | 4 | COMBAT | claimed | 1 | 2026-12-08 | the boss rolls its shoulders (motion.ts) at the shake |
 | S-37225f5 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | the sling arc preview brightens when fully drawn |
 | S-3f80030 | P0 | 4 | COMBAT | claimed | 1 | 2026-12-06 | a short 'your aim improved' toast at each rank |
@@ -184,7 +185,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 40 | 134 | 964 |
-| WORLD | 3 | 26 | 237 |
+| WORLD | 3 | 26 | 236 |
 | COMBAT | 2 | 14 | 204 |
 | ITEMS | 10 | 38 | 256 |
 | ART | 2 | 10 | 107 |
