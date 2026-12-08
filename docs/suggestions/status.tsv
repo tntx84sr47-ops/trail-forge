@@ -263,3 +263,4 @@ date	id	status	by	target	note
 2026-12-08	S-1eb051b	claimed	claude3	WORLD	W45 claude3 elegant-bell: verify a log pushed into the river starts the kids race (W41), then a hint chip
 2026-12-08	S-bdc4b4f	done	claude3	WORLD	already there: #661 (S-f1ed640) put the call-the-horse button #mapHorse on the child map
 2026-12-08	S-9b68e30	done	claude3	WORLD	W39 #673 + W40 #677: the map has a 2x zoom (🔍 button, centred on the player, crisp)
+2026-12-08	S-6376c66	done	LEAD		client/src/render/lantern-lights.ts: pool of warm point lights High 2 / Ultra 4 on the nearest lit lanterns at night (LEAD-2); e2e lead-lantern-lights
