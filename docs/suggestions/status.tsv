@@ -72,3 +72,6 @@ date	id	status	by	target	note
 2026-12-07	S-b6a5199	done	LEAD		worlds list (5 kept), 6th asks which to replace + confirm, new worlds v2 (client/src/start/worlds.ts, #526)
 2026-12-08	S-455f725	done	LEAD		offline save slots: named solo worlds, My worlds, 6th asks which to replace (client/src/save/solo-slots.ts)
 2026-12-08	S-6b27e80	done	LEAD		turn-tip count kept on the device (tf.tip.turn.n), no hot-file hook needed (client/src/combat/turn-tip.ts)
+2026-12-08	S-833d825	claimed		COMBAT	claude5 after QUEUE-COMBAT-3
+2026-12-08	S-e9a221b	claimed		COMBAT	claude5 after QUEUE-COMBAT-3
+2026-12-08	S-3fd4737	claimed		COMBAT	claude5: plan to LEAD first
