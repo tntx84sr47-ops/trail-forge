@@ -3,8 +3,21 @@
  * perfect window, the bow at full draw. Warm white, thicker, solid — the same warm colour as the sling cord's perfect
  * flash (sling-charge.ts 0xfff2c8). A CSS class on the existing SVG (CSS overrides its stroke attribute), so hud.ts needs
  * no new line. Every mode where the weapon throws.
+ * S-f72b4e2: the same for the reload tools (blowpipe `dart_rifle`, throwing net `net_gun`): bright while aiming and
+ * reloaded; aimed again during the reload after a shot it stays dashed until the reload ends — "you can shoot again".
  */
-export const aimFullStats = { on: false, frames: 0 };
+import type { GameState } from '../../../shared/types.ts';
+import { rangedGate } from '../../../shared/combat/ranged.ts';
+
+export const aimFullStats = { on: false, frames: 0, reloadReady: false };
+const RELOAD_TOOLS = ['dart_rifle', 'net_gun'];
+
+/** Aiming a blowpipe / net that has finished its reload? */
+export function reloadReady(state: Pick<GameState, 'hotbar' | 'hotbarIndex' | 'player'> & Partial<GameState>): boolean {
+  const tool = state.hotbar[state.hotbarIndex];
+  if (!tool || !RELOAD_TOOLS.includes(tool) || !state.player.aiming) return false;
+  return rangedGate(state as GameState, tool).reload >= 1;
+}
 
 export interface DrawLike {
   spinning: boolean;
@@ -30,8 +43,10 @@ function style(): void {
 }
 
 /** Every frame (boss-render, after the sling): toggles `b1-full` on the aim arc. */
-export function markFullDraw(s: DrawLike): boolean {
-  const on = fullDraw(s);
+export function markFullDraw(s: DrawLike, state?: GameState): boolean {
+  const rr = !!state && reloadReady(state); // S-f72b4e2
+  aimFullStats.reloadReady = rr;
+  const on = fullDraw(s) || rr;
   aimFullStats.on = on;
   if (on) aimFullStats.frames++;
   if (typeof document === 'undefined') return on;
