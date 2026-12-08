@@ -11,6 +11,8 @@ import {
   type BodyKind,
 } from '../../../shared/appearance.ts';
 import { isProfileId, type ProfileId } from '../../../shared/profiles.ts';
+import { adoptHints, hintsOf } from './hint-scope.ts'; // ==== LEAD ==== S-052cb51 seen hints travel with the profile code
+const hintStore = (): StorageLike | null => (typeof localStorage !== 'undefined' ? localStorage : null); // ==== LEAD ====
 
 export type ProfileKind = BodyKind | 'guest';
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -162,7 +164,8 @@ export function lookOf(p: DeviceProfile) {
 
 /** Export code: the profile as one text line a person can copy to another phone. */
 export function exportProfile(p: DeviceProfile): string {
-  const json = JSON.stringify({ n: p.name, k: p.kind, a: p.app, c: p.controls, l: p.lang, ...(p.age !== undefined ? { g: p.age } : {}) });
+  const h = hintStore() ? hintsOf(hintStore()!, p.id) : {}; // ==== LEAD ==== S-052cb51
+  const json = JSON.stringify({ n: p.name, k: p.kind, a: p.app, c: p.controls, l: p.lang, ...(p.age !== undefined ? { g: p.age } : {}), ...(Object.keys(h).length ? { h } : {}) });
   return 'TFP1.' + btoa(unescape(encodeURIComponent(json)));
 }
 
@@ -172,7 +175,9 @@ export function importProfile(code: string, book: ProfileBook, rng: () => number
   try {
     const j = JSON.parse(decodeURIComponent(escape(atob(m[1]!)))) as Record<string, unknown>;
     const kind: ProfileKind = j.k === 'child' || j.k === 'toddler' || j.k === 'guest' ? j.k : 'adult';
-    return makeProfile(book, { name: cleanName(j.n), kind, app: decodeAppearance(j.a) ?? undefined, lang: j.l === 'en' ? 'en' : 'ru', controls: isProfileId(j.c) ? j.c : undefined, age: cleanAge(j.g) }, rng);
+    const made = makeProfile(book, { name: cleanName(j.n), kind, app: decodeAppearance(j.a) ?? undefined, lang: j.l === 'en' ? 'en' : 'ru', controls: isProfileId(j.c) ? j.c : undefined, age: cleanAge(j.g) }, rng);
+    if (hintStore() && j.h) adoptHints(hintStore()!, made.id, j.h); // ==== LEAD ==== S-052cb51
+    return made;
   } catch {
     return null;
   }
