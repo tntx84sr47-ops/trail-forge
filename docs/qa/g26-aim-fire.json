@@ -48,7 +48,7 @@
       "layout": "normal",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.84 m"
+      "note": "moved 2.16 m"
     },
     {
       "vp": "956x440",
@@ -69,14 +69,14 @@
       "layout": "normal",
       "check": "Fire orb is not the topmost element while the bag is open",
       "ok": true,
-      "note": "topmost at Fire = playing panel-open"
+      "note": "topmost at Fire = playing panel-open hud-under"
     },
     {
       "vp": "956x440",
       "layout": "normal",
       "check": "no shot fired behind the open bag",
-      "ok": true,
-      "note": "shots 1 -> 1"
+      "ok": false,
+      "note": "shots 1 -> 2"
     },
     {
       "vp": "956x440",
@@ -138,7 +138,7 @@
       "layout": "left-hand",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.82 m"
+      "note": "moved 1.94 m"
     },
     {
       "vp": "956x440",
@@ -159,14 +159,14 @@
       "layout": "left-hand",
       "check": "Fire orb is not the topmost element while the bag is open",
       "ok": true,
-      "note": "topmost at Fire = playing left-hand panel-open"
+      "note": "topmost at Fire = playing left-hand panel-open hud-under"
     },
     {
       "vp": "956x440",
       "layout": "left-hand",
       "check": "no shot fired behind the open bag",
-      "ok": true,
-      "note": "shots 1 -> 1"
+      "ok": false,
+      "note": "shots 1 -> 2"
     },
     {
       "vp": "956x440",
@@ -179,8 +179,8 @@
       "vp": "956x440",
       "layout": "left-hand",
       "check": "no movement behind the open bag",
-      "ok": true,
-      "note": "moved 0.00 m"
+      "ok": false,
+      "note": "moved 1.38 m"
     },
     {
       "vp": "874x402",
@@ -228,7 +228,7 @@
       "layout": "normal",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.84 m"
+      "note": "moved 1.94 m"
     },
     {
       "vp": "874x402",
@@ -249,7 +249,7 @@
       "layout": "normal",
       "check": "Fire orb is not the topmost element while the bag is open",
       "ok": true,
-      "note": "topmost at Fire = playing panel-open"
+      "note": "topmost at Fire = playing panel-open hud-under"
     },
     {
       "vp": "874x402",
@@ -318,7 +318,7 @@
       "layout": "left-hand",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.80 m"
+      "note": "moved 1.94 m"
     },
     {
       "vp": "874x402",
@@ -339,14 +339,14 @@
       "layout": "left-hand",
       "check": "Fire orb is not the topmost element while the bag is open",
       "ok": true,
-      "note": "topmost at Fire = playing left-hand panel-open"
+      "note": "topmost at Fire = playing left-hand panel-open hud-under"
     },
     {
       "vp": "874x402",
       "layout": "left-hand",
       "check": "no shot fired behind the open bag",
-      "ok": true,
-      "note": "shots 1 -> 1"
+      "ok": false,
+      "note": "shots 1 -> 2"
     },
     {
       "vp": "874x402",
@@ -359,8 +359,8 @@
       "vp": "874x402",
       "layout": "left-hand",
       "check": "no movement behind the open bag",
-      "ok": true,
-      "note": "moved 0.00 m"
+      "ok": false,
+      "note": "moved 1.43 m"
     },
     {
       "vp": "844x390",
@@ -408,7 +408,7 @@
       "layout": "normal",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.84 m"
+      "note": "moved 2.05 m"
     },
     {
       "vp": "844x390",
@@ -498,7 +498,7 @@
       "layout": "left-hand",
       "check": "left stick moves the player while Aim is held",
       "ok": true,
-      "note": "moved 1.84 m"
+      "note": "moved 2.05 m"
     },
     {
       "vp": "844x390",
@@ -519,14 +519,14 @@
       "layout": "left-hand",
       "check": "Fire orb is not the topmost element while the bag is open",
       "ok": true,
-      "note": "topmost at Fire = playing left-hand panel-open"
+      "note": "topmost at Fire = playing left-hand panel-open hud-under"
     },
     {
       "vp": "844x390",
       "layout": "left-hand",
       "check": "no shot fired behind the open bag",
-      "ok": true,
-      "note": "shots 1 -> 1"
+      "ok": false,
+      "note": "shots 1 -> 2"
     },
     {
       "vp": "844x390",
@@ -539,8 +539,8 @@
       "vp": "844x390",
       "layout": "left-hand",
       "check": "no movement behind the open bag",
-      "ok": true,
-      "note": "moved 0.00 m"
+      "ok": false,
+      "note": "moved 1.38 m"
     }
   ]
 }
