@@ -782,6 +782,7 @@
   "craft.tab.can": "Можно",
   "craft.chain.from_bag": "Можно сделать из того, что у тебя есть:",
   "craft.chain.make_all": "Сделать всю цепочку ({n})",
+  "craft.reveal.made": "Готово",
   "craft.tab.tools": "Инструменты",
   "craft.tab.weapons": "Оружие",
   "craft.tab.horse": "Конь",
