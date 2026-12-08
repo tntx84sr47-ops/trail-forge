@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {humanFace,humanTorso,humanLimb,type HumanSculpt} from './human-anatomy-model.ts';
-import {horseBody,horseHead,horseLeg,BAY,type HorseAnatomyPalette} from './horse-anatomy-model.ts';
+import {humanFace,humanHair,humanTorso,humanLimb,type HumanSculpt} from './human-anatomy-model.ts';
+import {horseBody,horseHead,horseLeg,horseMane,BAY,type HorseAnatomyPalette} from './horse-anatomy-model.ts';
 import type {Surface} from './anatomy-surface.ts';
 type Detail='near'|'mid';
 export function anatomicalMesh(s:Surface,roughness=.83):THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>{
@@ -51,9 +51,9 @@ function faceEyes(face:Surface,detail:Detail,iris:string):THREE.Mesh{
  }
  return anatomicalMesh({positions,indices,uv,colors},.43);
 }
-export function sculptedFaceGroup(o:HumanSculpt,detail:Detail='near',iris='#56463c'):THREE.Group{
+export function sculptedFaceGroup(o:HumanSculpt,detail:Detail='near',iris='#56463c',withHair=false):THREE.Group{
  const g=new THREE.Group(),face=humanFace(o,detail);g.name='sculpted-face';
- g.add(anatomicalMesh(face,.62),faceEyes(face,detail,iris));
+ g.add(anatomicalMesh(face,.62),faceEyes(face,detail,iris));if(withHair){const hair=humanHair(o,face,detail);if(hair)g.add(anatomicalMesh(hair,.91));}
  // Ears have a concave inner surface suggested by a smaller darker fold.
  for(const s of [-1,1]){
   const outer=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshStandardMaterial({color:o.skin,roughness:.67}));
@@ -68,6 +68,7 @@ export function sculptedHumanLimb(o:HumanSculpt,kind:Parameters<typeof humanLimb
 export function sculptedHorseBody(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseBody(o,detail),.78);}
 export function sculptedHorseHead(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseHead(o,detail),.78);}
 export function sculptedHorseLeg(hind:boolean,o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseLeg(hind,o,detail),.79);}
+export function sculptedHorseMane(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseMane(o,detail),.91);}
 export function disposeAnatomy(root:THREE.Object3D){
  root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});root.removeFromParent();
 }
