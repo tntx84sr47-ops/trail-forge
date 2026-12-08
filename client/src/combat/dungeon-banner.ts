@@ -30,6 +30,9 @@ const FREED: [string, string] = ['Пленник свободен', 'A captive i
 const RESUME: [string, string] = ['Продолжаем с того места, где остановились', 'Picking up where you left off'];
 
 export const bannerStats = { shown: 0, last: '' };
+/** K18: base size of the banner text (px at text scale 1) and its width limit (clear of the top-right buttons). */
+export const BANNER_PX = 16;
+export const BANNER_MAX_W = 'max(240px, calc(100vw - 2 * (290px + env(safe-area-inset-right))))';
 
 /** 0 = the first-fight hint, 1 = name cards / finish / capture hints, 2 = dungeon lines (never replaced by the others' waits). */
 export type BannerPrio = 0 | 1 | 2;
@@ -76,7 +79,9 @@ export class DungeonBanner {
       Object.assign(this.el.style, {
         position: 'fixed', left: '50%', top: '12px', transform: 'translateX(-50%)', zIndex: '61', pointerEvents: 'none',
         padding: '6px 14px', borderRadius: '14px', background: 'rgba(40,30,20,.72)', color: '#ffe9b8',
-        font: '600 16px system-ui, sans-serif', textShadow: '0 1px 2px rgba(0,0,0,.5)', maxWidth: '70vw', textAlign: 'center',
+        // K18: follows the text-scale setting (--text-scale, hud.ts) and stays between the left HUD and the top-right buttons
+        // (they reach ~280 px in from the right edge at 956 / 844 px): it grows downward in lines, never sideways over them
+        font: `600 calc(${BANNER_PX}px * var(--text-scale, 1)) system-ui, sans-serif`, textShadow: '0 1px 2px rgba(0,0,0,.5)', maxWidth: BANNER_MAX_W, textAlign: 'center',
         transition: 'opacity .3s',
       });
       document.body.appendChild(this.el);
