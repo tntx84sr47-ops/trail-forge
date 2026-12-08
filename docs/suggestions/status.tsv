@@ -133,3 +133,4 @@ date	id	status	by	target	note
 2026-12-08	S-415d853	done		WORLD	W23 follow-up: v1 child map + v1 routed tap-walk
 2026-12-08	S-017ac69	claimed	LIVEOPS		claude5 session 2: welcome carries the worlds this player hosts; the phone adds missing ones to My worlds (never removes)
 2026-12-08	S-9085f3c	done	COMBAT		amber calm arc around the aim ring, fills as the creature calms (client/src/combat/aim-calm.ts)
+2026-12-08	S-ff70957	done	COMBAT		Hardcore dusk hint "the Murk hunts those in the dark: light a fire", once per evening, <=3 per device (client/src/combat/dusk-tip.ts)
