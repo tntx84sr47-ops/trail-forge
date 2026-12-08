@@ -72,6 +72,7 @@ export class TFHub implements DurableObject {
     if (req.headers.get('Upgrade') !== 'websocket') {
       const ap = new URL(req.url); // ==== LEAD ==== Q9: admin calls arrive here only after the worker checked the token
       if (ap.pathname === '/admin/copies') return adminJson(await this.hub.roomCopies(ap.searchParams.get('code') ?? ''));
+      if (ap.pathname === '/admin/invariants') return adminJson({ ok: true, ...this.hub.watch.report() }); // ==== LIVEOPS ==== S-b7e4cd5 (token checked by the worker)
       if (ap.pathname === '/admin/restore' && req.method === 'POST') return adminJson(await this.hub.restoreRoom(ap.searchParams.get('code') ?? '', ap.searchParams.get('from') ?? ''));
       if (new URL(req.url).pathname === '/health') {
         const body = { ok: true, game: 'trail-frontier', protocol: PROTOCOL, commit: this.env.TF_COMMIT || 'dev', maxPlayers: MAX_MEMBERS, emptyRoomTtlHours: EMPTY_ROOM_TTL_MS / 3600000, ...this.hub.stats() };
