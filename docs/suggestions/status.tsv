@@ -200,3 +200,4 @@ date	id	status	by	target	note
 2026-12-08	S-7384c65	claimed		Grok	WORLD claude3 world-v2: floating-part hint in Family/Classic (follows W18)
 2026-12-08	S-ee7c519	done	COMBAT		a boss entering a new phase shakes off every shaft in it (flung 0.9 m outward, nose-down, existing thud); unit + e2e s-ee7c-shake-off
 2026-12-08	S-dec47ba	open		Grok	WORLD claude3: companion is off (owner 12-07) and forced away with no way back — a «she is at home» line would mislead; with it on the menu already shows «Позвать Жаклин»
+2026-12-08	S-7a91b78	done		WORLD	W33: shared/world/fall-warn.ts + client/src/physics/fall-warn-render.ts, kids see where a tree falls
