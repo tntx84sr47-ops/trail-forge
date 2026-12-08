@@ -141,7 +141,7 @@ S-4b724ce	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	Family: the kid pr
 S-4dddb43	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	tap anywhere on the 3D view to go to the next line (the strip is small now)		player phone x2 recent		coord/HANDOFF.md:2607 coord/HANDOFF.md:2610
 S-4fbab75	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a Family 'what is hidden here' line in Settings for parents		player family x2 recent		coord/HANDOFF.md:2545 coord/HANDOFF.md:2546
 S-537b18f	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	a few drifting leaves / foam on the river ribbon so the kids SEE which way it flows		player family x2 recent	W46: yellow, orange and green leaf clumps drift down every v2 river at the current pace (~0.45 m/s) in the river shader (rivers-mesh.ts), no extra draw call	coord/HANDOFF.md:2562 coord/HANDOFF.md:2563
-S-55978ea	P0	7	work	WORLD	claimed	claude3	2	2026-12-08	2026-12-08	WORLD	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows		player phone x2 recent	WORLD claude3 world-v2: the frame grew — W23 gate red (v2/high/camp WORLD 25/22 calls); find what grew, bake it back under budget	coord/HANDOFF.md:2509 coord/HANDOFF.md:2510
+S-55978ea	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows		player phone x2 recent	W23 gate green again: all roadside sights baked into 1 mesh + 1 water mesh (7 → 2 calls at the v2 camp; WORLD 25 → 20 / 22)	coord/HANDOFF.md:2509 coord/HANDOFF.md:2510
 S-581f045	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same dizzy look for a boss's Family stagger	323ec4de COMBAT S-581f045: the dizzy look for a boss's Family stagger (#614)	player family x2 recent	Family: a staggered boss wobbles dizzily with stars (client/src/combat/boss-render.ts)	coord/HANDOFF.md:2508 coord/HANDOFF.md:2509
 S-593d984	P1	7	work	ITEMS	open		2	2026-12-08	2026-12-08	LIVEOPS	the tag could be a button to the repair panel (tap = go repair)		player phone x2 recent		coord/HANDOFF.md:2526 coord/HANDOFF.md:2527
 S-6069e54	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a client counter of geometry uploads in ?fps=1 to see hitches on the phone		player phone x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
@@ -162,8 +162,8 @@ S-9d82f5a	P1	7	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	add 'Red main ala
 S-9f3e97b	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	toddler profile: lines read aloud, no text		player family x2 recent		coord/HANDOFF.md:2607 coord/HANDOFF.md:2610
 S-a69ae8b	P1	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	the Fire button could fill like a clock during the reload		player x4 recent		coord/HANDOFF.md:2614 coord/HANDOFF.md:2618 coord/HANDOFF.md:2621 coord/HANDOFF.md:2622
 S-a891a3c	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	a small «👤 Dad · adult» line in the pause menu so a parent sees which rules are on		player family x2 recent		coord/HANDOFF.md:2601 coord/HANDOFF.md:2606
-S-a9b3ec7	P1	7	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	a broken bow/sling on the aim button too		player bug/save recent		coord/HANDOFF.md:2589
-S-aa23f69	P2	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	a soft existing click when the reload ends (reuse an existing UI tick, quiet)		player x4 recent		coord/HANDOFF.md:2614 coord/HANDOFF.md:2618 coord/HANDOFF.md:2621 coord/HANDOFF.md:2622
+S-a9b3ec7	P0	7	work	LIVEOPS	claimed	claude5-liveops	1	2026-12-08	2026-12-08	LIVEOPS	a broken bow/sling on the aim button too		player bug/save recent	a broken bow / sling / crossbow in hand: the Aim and Fire buttons get the same red frame + Сломано/Broken tag	coord/HANDOFF.md:2589
+S-aa23f69	P1	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	a soft existing click when the reload ends (reuse an existing UI tick, quiet)		player x4 recent		coord/HANDOFF.md:2614 coord/HANDOFF.md:2618 coord/HANDOFF.md:2621 coord/HANDOFF.md:2622
 S-ac7b2d6	P2	7	work	ITEMS	open		2	2026-12-08	2026-12-08	LEAD	weekly pocket money: a parent sets N coins every game-week to the child (one toggle, off by default)		player family x2 recent		coord/HANDOFF.md:2588 coord/HANDOFF.md:2592
 S-ad1d763	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a gentle 'step aside' voice line / toast if the kid stands inside the strip (inFallZone is ready)		player family x2 recent		coord/HANDOFF.md:2548 coord/HANDOFF.md:2549
 S-aedfecc	-	7	work	ITEMS	done	LEAD	1	2026-12-08	2026-12-08	WORLD	S-hbrep a «🔧 Починить» chip on the broken slot that opens the repair window at the nearest workbench		player bug/save recent	broken tool → the gather card is a 🔧 button that opens repair with that tool selected; starting tools now listed in the repair window (LEAD-2)	coord/HANDOFF.md:2616
@@ -480,7 +480,7 @@ S-8fe6e35	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	add "bed" to GOAL_
 S-9340e50	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	WORLD	price hint from breed / skills / age in the panel		player ux recent		coord/HANDOFF.md:2183
 S-947d7a8	P2	6	work	ITEMS	open		1	2026-12-06	2026-12-06	ITEMS	the summary could tap-open the gear sheet		player phone recent		coord/HANDOFF.md:2073
 S-95eac8c	P2	6	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	queue continues while offline for family worlds (capped hours, with the same reservations)		player family recent		coord/HANDOFF.md:2005
-S-a04117a	P3	6	work	WORLD	open		1	2026-12-06	2026-12-06	WORLD	horse name editable once by the owner (RU/EN list only)		player owner recent		coord/HANDOFF.md:2148
+S-a04117a	P2	6	work	WORLD	open		1	2026-12-06	2026-12-06	WORLD	horse name editable once by the owner (RU/EN list only)		player owner recent		coord/HANDOFF.md:2148
 S-a0f1a7e	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	COMBAT	the banner sits over the top of the Goal card for 2.6 s; a slot below it would be cleaner (UI owner)		player owner recent		coord/HANDOFF.md:2002
 S-a5f6f3b	P3	6	work	LEAD	open		1	2026-12-06	2026-12-06	WORLD	hub env TF_PHYS=1 to turn it on for one family room first		player family recent		coord/HANDOFF.md:2053
 S-a7a5c47	P3	6	work	Grok	open		1	2026-12-06	2026-12-06	WORLD	Grok: a dev overlay counting WebGL program errors, so shader breaks show on the phone at once		player phone recent		coord/HANDOFF.md:2037
@@ -784,6 +784,7 @@ S-1c18232	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	a soft splash when
 S-1c4a3c0	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LIVEOPS	WORLD godot client: send hello client:'godot' so /health counts it		player recent		coord/HANDOFF.md:2485
 S-1cd743a	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LIVEOPS	the same mark on the horse tack slots (S-5488549, HORSE-2's file)		player recent		coord/HANDOFF.md:2589
 S-1ec81ee	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a 3D stall sign (name + a goods icon) so players see which crate is a stall from far (ART/WORLD)		player recent		coord/HANDOFF.md:2450
+S-1f87041	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	S-propool one world-wide bake for signposts + finds stakes/ribbons + rails (another −3 at camp)		player recent		coord/HANDOFF.md:2636
 S-23d2119	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	swipe-down on the header to close		player recent		coord/HANDOFF.md:2434
 S-25e0e29	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	send the first WORSE line of a family room to the QA inbox as an automatic report (owner consent: server-side, no player data beyond ids)		process family owner recent		coord/HANDOFF.md:2456
 S-28a0696	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»		player recent		coord/HANDOFF.md:2614
@@ -854,10 +855,12 @@ S-abe618f	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	COMBAT: the 44 
 S-ba614a2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	far hills on v1 Low still show the 20 m facets — fine at distance		player recent		coord/HANDOFF.md:2455
 S-ba6d53c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the wear bar and the maker's name on the shelf row (the chip shows the grade only)		player recent		coord/HANDOFF.md:2499
 S-bc0675a	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show «Party of 2» on the boss bar		player recent		coord/HANDOFF.md:2445
+S-bddc1b6	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	S-mergeempty static-merge.ts should drop groups emptied in a second pass (roadside had 33 empty groups)		player recent		coord/HANDOFF.md:2636
 S-bf9ba34	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	the repair quote could point to the nearest workbench on the map when no kit is carried		player recent		coord/HANDOFF.md:2633
 S-c1f573f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	a faint campfire icon on the minimap at dusk in Hardcore		player recent		coord/HANDOFF.md:2497
 S-c9aa539	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome)		player recent		coord/HANDOFF.md:2474
 S-cbece9b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	'piece grows in the hands' 3-step meshes (6.1.2) for the 10 most crafted items		player recent		coord/HANDOFF.md:2464
+S-d07f155	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	S-lakepeak v2/high/lake WORLD is 21/22 — look at water + lilies + blob shadows next		player recent		coord/HANDOFF.md:2636
 S-d156857	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	K12+K17 could run nightly with a ±10 % diff alert		player recent		coord/HANDOFF.md:2446
 S-d64ed63	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	move the world plates (Hearth, Lakeside) to the top of the screen on landscape phones so the left rail stays clean		player recent		coord/HANDOFF.md:2502
 S-d992676	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	villages earn steadily from their own trade so treasuries refill		player recent		coord/HANDOFF.md:2619

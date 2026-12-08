@@ -1,8 +1,12 @@
 /**
  * WQ4 A2 — roadside sights drawn (shared/world/roadside.ts): a waymarker post with a sign board, and beside it a stone
  * spring basin with water or a plank bench. Built once per world (v2 only) from the same pure placement the rules use.
+ * S-55978ea: every sight of the world is baked into ONE opaque mesh + ONE water mesh (2 draw calls anywhere). Before, each
+ * sight within 140 m was its own call and each spring's water another, so the frame grew as you travelled (W23 gate: WORLD
+ * 25/22 at the v2 camp, 7 of them roadside). The whole set is a few tens of thousands of vertices, cheaper than the calls.
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergeStaticProp } from './static-merge';
 import type { Game } from '@shared/types.ts';
 import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
@@ -24,7 +28,7 @@ export function roadsideCtx(game: Game): HeightContext | null {
 
 export class RoadsideView {
   readonly group = new THREE.Group();
-  readonly stats: { sights: number; spots: { id: string; x: number; z: number; yaw: number; kind: string }[] } = { sights: 0, spots: [] };
+  readonly stats: { sights: number; spots: { id: string; x: number; z: number; yaw: number; kind: string }[]; calls: number; verts: number } = { sights: 0, spots: [], calls: 0, verts: 0 };
   private built = '';
   private wood = new THREE.MeshStandardMaterial({ color: 0x7a5530, roughness: 0.95 });
   private board = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.9 });
@@ -34,11 +38,9 @@ export class RoadsideView {
   update(game: Game): void {
     const c = roadsideCtx(game);
     const key = c ? ctxKey : 'none';
-    if (key === this.built) {
-      this.cull(game.state.player.position);
-      return;
-    }
+    if (key === this.built) return;
     this.built = key;
+    this.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); // the old world's bake
     this.group.clear();
     this.stats.sights = 0;
     this.stats.spots = [];
@@ -49,7 +51,10 @@ export class RoadsideView {
     const pool = new THREE.CircleGeometry(0.5, 12);
     const seat = new THREE.BoxGeometry(1.4, 0.07, 0.38);
     const leg = new THREE.BoxGeometry(0.08, 0.42, 0.32);
-    for (const s of roadsideSights(c)) {
+    const all = new THREE.Group();
+    all.name = 'rs-all'; // draw-budget: Group[rs…] → WORLD
+    const sights = roadsideSights(c);
+    for (const s of sights) {
       const g = new THREE.Group();
       g.position.set(s.x, s.y, s.z);
       g.rotation.y = s.yaw;
@@ -79,25 +84,34 @@ export class RoadsideView {
         }
       }
       g.add(side);
-      mergeStaticProp(g); // W10: post, board and bench / spring ring in one draw call (the water stays its own)
       g.name = s.id;
-      this.group.add(g);
+      all.add(g);
     }
-    this.stats.sights = this.group.children.length;
-    this.stats.spots = roadsideSights(c).map((q) => ({ id: q.id, x: q.x, z: q.z, yaw: q.yaw, kind: q.kind }));
-    this.cull(game.state.player.position);
-  }
-
-  /**
-   * W10: a waymarker is a 2 m post — past ROADSIDE_DRAW_M it is a few pixels, yet each one was a draw call wherever it
-   * stood on the map (frustum culling only). Hide the far ones, with a 15 % band so one at the edge does not blink.
-   */
-  private cull(p: { x: number; z: number }): void {
-    for (const g of this.group.children) {
-      const d = Math.hypot(g.position.x - p.x, g.position.z - p.z);
-      if (g.visible ? d > ROADSIDE_DRAW_M * 1.15 : d < ROADSIDE_DRAW_M) g.visible = !g.visible;
+    // S-55978ea: all spring water → one mesh with its own glossy material (the bake would round it into a dull class) …
+    all.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(all.matrixWorld).invert();
+    const pools: THREE.Mesh[] = [];
+    all.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).material === this.water) pools.push(o as THREE.Mesh); });
+    const wg = pools.map((m) => m.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)));
+    for (const m of pools) m.removeFromParent();
+    const wm = wg.length ? mergeGeometries(wg, false) : null;
+    for (const g of wg) g.dispose();
+    // … and all posts, boards, benches and stone rings → one baked mesh
+    mergeStaticProp(all);
+    for (const g of [...all.children]) if (!(g as THREE.Mesh).isMesh) g.removeFromParent(); // the emptied per-sight groups
+    if (wm) {
+      const water = new THREE.Mesh(wm, this.water);
+      water.name = 'rs-water';
+      all.add(water);
     }
+    this.group.add(all);
+    this.stats.sights = sights.length;
+    this.stats.spots = sights.map((q) => ({ id: q.id, x: q.x, z: q.z, yaw: q.yaw, kind: q.kind }));
+    this.stats.calls = all.children.filter((m) => (m as THREE.Mesh).isMesh).length;
+    this.stats.verts = all.children.reduce((n, m) => n + ((m as THREE.Mesh).geometry?.attributes.position?.count ?? 0), 0);
+    for (const gg of [post, sign, ring, pool, seat, leg]) gg.dispose();
   }
 }
 
+/** W10's per-sight draw distance; S-55978ea bakes every sight into one mesh, so nothing is culled by it any more. */
 export const ROADSIDE_DRAW_M = 140;

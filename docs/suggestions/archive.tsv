@@ -3437,3 +3437,6 @@ S-2ce5640	S-2ce5640	2026-12-08	LIVEOPS	coord/HANDOFF.md:2633	ITEMS: the starting
 S-61415cd	S-61415cd	2026-12-08	LIVEOPS	coord/HANDOFF.md:2633	the hotbar «Сломано» tag could say «нажми ещё раз — починить» the first time
 S-bf9ba34	S-bf9ba34	2026-12-08	LIVEOPS	coord/HANDOFF.md:2633	the repair quote could point to the nearest workbench on the map when no kit is carried
 S-0c57eb8	S-0c57eb8	2026-12-08	LIVEOPS	coord/HANDOFF.md:2633	S-593d984 (worn tag → repair) can reuse the same opener
+S-1f87041	S-1f87041	2026-12-08	WORLD	coord/HANDOFF.md:2636	S-propool one world-wide bake for signposts + finds stakes/ribbons + rails (another −3 at camp)
+S-d07f155	S-d07f155	2026-12-08	WORLD	coord/HANDOFF.md:2636	S-lakepeak v2/high/lake WORLD is 21/22 — look at water + lilies + blob shadows next
+S-bddc1b6	S-bddc1b6	2026-12-08	WORLD	coord/HANDOFF.md:2636	S-mergeempty static-merge.ts should drop groups emptied in a second pass (roadside had 33 empty groups)
