@@ -391,7 +391,7 @@ export class BossRender {
       if (audioEngine.play(`hoof-${surf}` as Parameters<typeof audioEngine.play>[0], { x: f.x, y: gy, z: f.z }, HEAVY_GAIN)) heavyStepStats.played++;
     }
     const mf = mobFinishes.drain(); // S-c95c690: big mobs calmed in a gentle world
-    for (const l of mf.lines) if (!this.banner.blocks(1)) { this.banner.say(l, 3.2, 1); mobFinishStats.banners++; mobFinishStats.last = l; }
+    for (const l of mf.lines) if (!this.banner.blocks(1)) { this.banner.say(l, 3.2, 1); this.banner.arc(1); mobFinishStats.banners++; mobFinishStats.last = l; } // S-a43e2ca: the full calm ring on a big mob's Calmed line too (gentle worlds only make these lines)
     for (const b of mf.bursts) { this.finishBurst(b.stage, true, b.x, b.z, b.size); mobFinishStats.bursts++; }
     this.tele.update(dt);
     this.aid.update(dt, teleAidOn(state.a11y));
