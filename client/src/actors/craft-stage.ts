@@ -9,7 +9,8 @@ import { RECIPES } from '../../../shared/data.ts';
 import { craftStyle } from './craft-motion.ts';
 import type { GameState } from '../../../shared/types.ts';
 
-export function stationYaw(state: GameState, recipeId: string | undefined): number | null {
+/** The nearest station (≤ 10 m) the recipe needs, with its kind; null when it needs none. */
+export function stationOf(state: GameState, recipeId: string | undefined): { x: number; z: number; kind: string } | null {
   if (!recipeId) return null;
   const st = RECIPES.find((r) => r.id === recipeId)?.meta?.station;
   if (!st || st === 'none') return null;
@@ -21,7 +22,24 @@ export function stationYaw(state: GameState, recipeId: string | undefined): numb
     const d = Math.hypot(b.x - p.x, b.z - p.z);
     if (d < bd && d > 0.3) { bd = d; best = b; }
   }
-  return best ? Math.atan2(best.x - p.x, best.z - p.z) : null;
+  return best ? { x: best.x, z: best.z, kind: st } : null;
+}
+
+export function stationYaw(state: GameState, recipeId: string | undefined): number | null {
+  const st = stationOf(state, recipeId);
+  const p = state.player.position;
+  return st ? Math.atan2(st.x - p.x, st.z - p.z) : null;
+}
+
+/** CRAFT-2 3c: the station reacts to each stroke — embers rise from the furnace, steam from the cooking fire, dust and
+ *  chips settle at the bench. Returns what to throw above the station (empty = nothing), never more than 6 particles. */
+export function stationReaction(kind: string): { kind: CraftParticle['kind']; n: number; lift: number } | null {
+  switch (kind) {
+    case 'furnace': return { kind: 'spark', n: 4, lift: 1.1 };
+    case 'campfire': return { kind: 'smoke', n: 5, lift: 0.9 };
+    case 'workbench': case 'workbench_2': return { kind: 'dust', n: 3, lift: 0.85 };
+    default: return null;
+  }
 }
 
 /** Turn `cur` toward `target` by at most `rate` rad (shortest way). */

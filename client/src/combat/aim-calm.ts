@@ -29,3 +29,37 @@ export function markCalming(state: GameState, ...els: (HTMLElement | null | unde
   aimCalmStats.on = on;
   for (const el of els) el?.classList.toggle('calming', on);
 }
+
+/** S-3eb4dd5: the first time the amber shows on this device, say what it means (RU / EN, once, like the first-fight hint). */
+export const AMBER_HINT: [string, string] = ['Прицел стал жёлтым — существо успокаивается, продолжай!', 'The ring turned amber: it is calming down — keep going!'];
+const AMBER_KEY = 'tf.b1.amberHint';
+export const amberHintStats = { shown: 0 };
+
+export class AmberHint {
+  private told: boolean;
+
+  constructor() {
+    let seen = false;
+    try {
+      seen = typeof localStorage !== 'undefined' && localStorage.getItem(AMBER_KEY) === '1';
+    } catch {
+      /* private mode: once per session */
+    }
+    this.told = seen;
+  }
+
+  /** Every frame (boss-render): returns the line when it was said. */
+  update(state: GameState, ru: boolean, say: (text: string, sec: number) => void, blocked: boolean): string | null {
+    if (this.told || blocked || state.panel || !aimCalming(state)) return null;
+    this.told = true;
+    amberHintStats.shown++;
+    const line = ru ? AMBER_HINT[0] : AMBER_HINT[1];
+    say(line, 4);
+    try {
+      localStorage.setItem(AMBER_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    return line;
+  }
+}
