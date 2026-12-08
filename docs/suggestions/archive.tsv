@@ -3502,3 +3502,6 @@ S-29dc472	S-29dc472	2026-12-08	COMBAT	coord/HANDOFF.md:2653	a crossbow spanning 
 S-7d2d256	S-7d2d256	2026-12-08	COMBAT	coord/HANDOFF.md:2653	the HUD Fire button could dim while spanning
 S-29dc472	S-29dc472	2026-12-08	COMBAT	coord/HANDOFF.md:2656	a crossbow spanning sound cue when ready (reuse an existing click, quiet)
 S-7d2d256	S-7d2d256	2026-12-08	COMBAT	coord/HANDOFF.md:2656	the HUD Fire button could dim while spanning
+S-d3e89f0	S-d3e89f0	2026-12-08	WORLD	coord/HANDOFF.md:2657	adults: «To my horse» could set a map pin (W-pin) instead of a walk
+S-401bcbb	S-401bcbb	2026-12-08	WORLD	coord/HANDOFF.md:2657	show the horse's name on the map under 🐴
+S-927ab5a	S-927ab5a	2026-12-08	WORLD	coord/HANDOFF.md:2657	grey 🐴 when the horse is tired/hungry
