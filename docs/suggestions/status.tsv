@@ -82,3 +82,5 @@ date	id	status	by	target	note
 2026-12-08	S-833d825	done	COMBAT		amber reticle over a calming creature in Family (shared/combat/aim-target.ts aimCalming, client/src/combat/aim-calm.ts, 2 hud.ts COMBAT lines)
 2026-12-08	S-e9a221b	done	COMBAT		frame dt never negative (client/src/combat/frame-dt.ts frameStart; 2 main.ts COMBAT lines); real first frame was -264 ms, now dt 0
 2026-12-08	S-3fd4737	claimed		COMBAT	claude5: plan sent to LEAD (coord/proposals/COMBAT-SQUIRE.md), waiting
+2026-12-08	S-2007729	done	COMBAT		already shipped as C-B1j dodge praise (client/src/combat/dodge-praise.ts, tests/c-b1j-dodge.test.ts): Family / Classic «Увернулся!» / "Dodged!" on mob:dodged
+2026-12-08	S-3eb4dd5	done	COMBAT		first amber reticle explains itself once per device (client/src/combat/aim-calm.ts AmberHint)

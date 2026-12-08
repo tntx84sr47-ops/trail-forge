@@ -74,6 +74,9 @@ test('S-833d825: amber reticle over a calming creature in Family, red otherwise'
   expect(half.dot).toBe(AMBER);
   if (half.ring) expect(half.ring).toBe(AMBER);
   expect(await page.evaluate(() => (window as any).__tfB1.aimCalm.on)).toBe(true);
+  // S-3eb4dd5: the first amber on this device says what it means (once)
+  await expect.poll(() => page.evaluate(() => (window as any).__tfB1.amberHint.shown), { timeout: 5000 }).toBe(1);
+  expect(await page.locator('#b1DungeonBanner').textContent()).toMatch(/amber|жёлтым/);
   await page.screenshot({ path: 'docs/shots/s833-aim-calming-956x440.png' });
 
   await page.evaluate(() => {
