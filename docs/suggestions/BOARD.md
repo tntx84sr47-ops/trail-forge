@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3831** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2943** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 45
-- next (P0) 1 · open 2722 · claimed 2 · done 179 · rejected 13 · dup 2
+- **3829** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2941** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 102
+- next (P0) 1 · open 2717 · claimed 5 · done 179 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -38,11 +38,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-90dc1cf | P0 | 11 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
 | S-6729546 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | warmer water in summer: no breath bar in Family there |
+| S-6944de1 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | the same kept aim for the crossbow in Hardcore |
+| S-c6c3fc7 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | repeat the legend once if the player is hit inside a circle in the first fight |
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (39)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -83,11 +86,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
+| S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 
-### COMBAT (3)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-90dc1cf | P1 | 11 | COMBAT | open | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
@@ -170,11 +173,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 146 | 1114 |
+| LEAD | 39 | 146 | 1112 |
 | WORLD | 0 | 16 | 283 |
-| COMBAT | 3 | 16 | 219 |
+| COMBAT | 2 | 15 | 218 |
 | ITEMS | 15 | 29 | 301 |
-| ART | 2 | 21 | 175 |
+| ART | 2 | 21 | 174 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
-| Grok | 2 | 8 | 150 |
+| Grok | 2 | 9 | 149 |
