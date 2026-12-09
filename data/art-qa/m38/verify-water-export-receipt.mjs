@@ -1,0 +1,23 @@
+// Verify a real staged bundle without rebuilding it; no Godot or device acceptance.
+import {readFileSync,lstatSync} from 'node:fs';
+import {resolve,dirname,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {verifyWaterBundle} from './water-bundle-verify.mjs';
+import {guardedNativePayload} from './water-native-guard.mjs';
+import {WATER_BUNDLE_NAMES,compareWaterReceipt} from './water-export-receipt.mjs';
+const here=dirname(fileURLToPath(import.meta.url)),[dir,payloadPath]=process.argv.slice(2);
+if(!dir||!payloadPath||process.argv.length!==4)throw Error('Usage: node verify-water-export-receipt.mjs <staging-dir> <native-payload.json>');
+const json=p=>JSON.parse(readFileSync(p,'utf8'));
+const pins=json(join(here,'water-interaction-pins.json')).world;
+const baseline=json(join(here,'golden-water-export-repeatability-audit.json'));
+const sha256=b=>createHash('sha256').update(b).digest('hex');
+const bounded=(p,max)=>{const s=lstatSync(p);if(!s.isFile()||s.size<=0||s.size>max)throw Error('invalid file '+p);const b=readFileSync(p);if(b.length!==s.size)throw Error('file changed '+p);return b;};
+const all=Object.fromEntries(WATER_BUNDLE_NAMES.map(n=>[n,bounded(n==='native-payload.json'?resolve(payloadPath):resolve(dir,n),n==='manifest.json'?65536:16000000)]));
+const manifest=JSON.parse(all['manifest.json']),payload=JSON.parse(all['native-payload.json']);
+const files=Object.fromEntries(WATER_BUNDLE_NAMES.slice(0,3).map(n=>[n,all[n]]));
+const stats=verifyWaterBundle({manifest,files,payload,expectedPins:pins,sha256,decode:b=>b.toString('utf8'),guardedNativePayload:d=>guardedNativePayload(d,s=>Buffer.from(s,'base64'))});
+const hashes=Object.fromEntries(Object.entries(all).map(([n,b])=>[n,{bytes:b.length,sha256:sha256(b)}]));
+const comparison=compareWaterReceipt(hashes,baseline,pins);
+console.log(JSON.stringify({schema:1,status:comparison.status,scope:'offline file identity only; native acceptance not established',stats,hashes,comparison},null,2));
+if(comparison.status!=='MATCH')process.exitCode=1;
