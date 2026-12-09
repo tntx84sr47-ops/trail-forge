@@ -1,0 +1,20 @@
+# M33-A — combined mandatory recovery and optional pose search (#940)
+
+Experimental pipeline: optimized exact mandatory recovery with automatic frame-local cache reset; prepared optional search lazily reuses local ground coordinates by leg within the invocation; optional height memo budget 256 actual trunk calls / 1536 limb attempts; fixed 120Hz simulation, one-tick buffered presentation and render-time IK. Candidate order, scoring, clearance and locked-contact checks unchanged. No mandatory approximate cutoff. Unlimited prepared reference uses original mandatory recovery and original candidate generators; the new pipeline is compared against it, not raw IK. Ground reuse assumes immutable frame/terrain inputs and pure toLocal. Separate per-stream mandatory caches. No gameplay integration.
+
+## Executed evidence
+Actual portable near/mid glTF. Full initial matrix tool invocation timed out; subsequently ran original slopes -18/-6/+6/+18% and held-out slopes -12/-3/+9/+15% in separate batches, two command schedules each, 120Hz and irregular presentation. All 32 fixture/rate gates passed (16 fixtures, 23,104 selected sample evaluations across two LODs). Additionally ran 30/45/60/90/120Hz at original +/-18% and held-out +9/+15%, both schedules. All 40 gates passed (8 repeated 120Hz; 32 new comparisons, 7,264 additional selected samples excluding repeated 120Hz). Total 64 unique fixture/rate comparisons and 30,368 selected sample evaluations, all accepted, with relative peak/squared-step/acceleration nonregression, common fixed-tick/LOD root consistency, locked anchors and optional cap checks. 30/45/60/90Hz NOT run for other slopes in this combined audit. Exact function bodies evaluated in JS isolate, not Node CLI. CLI entrypoints updated to emit gate/rows and set nonzero exit status when gate fails; entrypoints not separately executed. No exact pose equality claim for bounded optional path.
+
+| Near LOD optional search toLocal calls (16 fixtures, one fixed sequence plus off-grid samples per fixture) | Unlimited prepared reference | Combined | Reduction |
+|---|---:|---:|---:|
+| Fixed ticks | 76576 | 11566 | 84.90% |
+| Off-grid | 109445 | 11642 | 89.36% |
+| Total | 186021 | 23208 | 87.52% |
+
+Counts are measured through a wrapper on optional candidate generation contact.toLocal; not internal contact.frame calls, mandatory recovery, total IK operations, frame time, memory, or FPS. Baseline and candidate differ in search budget as well as ground reuse, so this is a combined pipeline comparison. Earlier exact mandatory recovery independently reduced local transforms 55.09% on same original and holdout trajectory set (separate audit); do not add percentages. Maximum observed step at 120Hz old/holdout .055649446/.070173500m and irregular .042804438/.055437065m, unchanged vs unlimited reference. Absolute 3m/s pilot target still fails. At four tested extra rates maximum steps also equal to reference in all eight fixtures. No actual device timing or native visual, full skin/saddle/rider clearance, input-latency or nonplanar ground validation. No promotion/merge/deploy.
+
+## Reproduction
+node data/art-manifest/horse-combined-pipeline-audit.mjs .18 256 1536 (each original slope), horse-combined-holdout-audit.mjs .15 256 1536 (each holdout slope), horse-combined-multirate-audit.mjs and horse-combined-holdout-multirate-audit.mjs on listed steep slopes. All entrypoints now output gate and rows. Use separate slope batches when needed.
+
+## Status / recommendations
+A remains active: numerical combined reference accepted for the tested domain, native performance and absolute smoothness gates open. Preserve as reference for M33-B locomotion state machine; coordinate LEAD/WORLD and independent QA for native profiling before enabling any preset. B next independent implementation: hysteretic gait/stop state and phase/contact continuity; no movement authority or forced foot unlock. C-H remain reserved in #940. Do not overwrite active PR #826 or main. Native timing, memory, whole mesh/rider and visual acceptance remain blockers.
