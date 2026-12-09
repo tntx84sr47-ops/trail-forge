@@ -427,3 +427,30 @@ node --input-type=module -e 'import {texturedRefinedBoardSvg} from "./data/art-m
 - P0 LEAD: reconcile divergent branch, coordinate with M3.8/WD-4; review and intake recommendations into shared HANDOFF. No merge or deployment in this tranche.
 
 Commits: 81a642c9, 9aad16ef, 99a67638, 9fdf6d93, 687680bd, e8e75249, 6d5f369b, ec2cd0f6, ffd45ff0. Study files are isolated in M3.5 branch; no runtime files modified.
+
+## Revision 10.7 — temporal LOD selection and reserved instance capacity
+
+The branch already contained a separate V10.6 texture tranche when this work began; temporal LOD is numbered V10.7 to avoid duplicate revision IDs. Offline planner caches three individually terrain-fitted variants per stable object ID from V10.4, for a static terrain snapshot. The WORLD owner must invalidate/rebuild on height/mask changes. Missing variants fall back to a coarser cached variant where possible. Frame planner reserves both triangle and instance capacities per desired tier (default 5400/4200/2400 triangles and 70/150/280 instances); these are study settings, not device-derived budgets. Separate entry/exit distances around 3/9/16m thresholds use .35/.65/1m hysteresis. Retained objects get a .8m priority preference; within the same desired tier a degraded selected object cannot upgrade, limiting quality oscillation but potentially retaining unnecessarily cheap geometry. Tier crossing or deselection resets that policy. Canonical state ordering ensures deterministic serialization across input order. Actual chosen variant can change its fitted Y position; no morph, alpha fade, dither or shader implemented. No runtime hooks.
+
+Three exact regression test bodies executed via V8 assertion adapter: 3/3, 2,326 checks. Includes 300 boundary oscillation steps, large camera jumps, terrain mask exclusion, cached transform preservation, 80 frame comparisons with reversed input, per-tier caps, fallback and retention. Initial JSON comparison exposed noncanonical state key order, corrected before final passing run. Node runner/CI unverified.
+
+Actual matched synthetic camera traces: [m35-v107-lod-trace.json](../shots/m35-v107-lod-trace.json). Same 1,577 candidates / 448 cached eligible IDs, terrain, triangle/instance caps for both controls; stateless resets previous frame at each position; stable retains previous state. 120 jitter positions and 121 walk/return positions (241 per mode, 482 frame evaluations). Counts exclude first-frame population and measure membership/variant changes, not rendered pixels or FPS.
+
+| Path | Mode | Adds + removals | Actual LOD changes on retained IDs | Desired tier changes | Min–max instances | Peak triangles |
+|---|---|---:|---:|---:|---:|---:|
+| Jitter | Stateless | 2551 | 298 | 1393 | 177–185 | 11293 |
+| Jitter | Stable | 2 | 0 | 1 | 178–178 | 11119 |
+| Walk/return | Stateless | 1216 | 232 | 546 | 173–209 | 11653 |
+| Walk/return | Stable | 692 | 102 | 449 | 194–231 | 11653 |
+
+Jitter membership churn fell 99.92%; walking membership churn fell 43.1%, actual retained-LOD changes 56.0%. Walk/return mean selected count rose 185.50→212.45. These are path-dependent planner metrics, not a guarantee of invisible transitions, improved FPS or actual Apple behavior. Cached terrain preparation is still expensive and unprofiled, no chunk streaming/eviction, no fade allocation, no true camera frustum or occlusion, no native tests. Retention can introduce history-dependent layouts by design; same camera with different previous state need not produce identical results.
+
+```sh
+node --test data/art-manifest/m35-stable-detail-lod.test.mjs
+node --input-type=module -e 'import {runLodTrace} from "./data/art-manifest/m35-lod-trace.mjs"; console.log(JSON.stringify(runLodTrace()))'
+```
+
+### V10.7 suggestions intake
+- P0 ART/WORLD: prototype a bounded two-variant dither/crossfade policy that accounts for BOTH meshes against triangle and instance budgets; test actual camera paths and fitted transform deltas. Do not call hysteresis a visual fade.
+- P0 WORLD: revision-scoped chunk cache and invalidation, frustum/occlusion filtering, stable priority and bounded upgrade cooldown; measure cache build time and memory.
+- P0 LEAD: coordinate native acceptance with M3.8, #873 and WD-4; run Node tests and actual iPhone/M2 captures. Intake proposals into HANDOFF; no runtime edits, merge or deployment requested.
