@@ -21,6 +21,13 @@ for(let i=0;i<12000;i++){
 for(const v of [[NaN,0,0],[-1,0,0],[Infinity,0,0],[65505,0,0],[0,0]]){let ok=false;try{mapDisplay(v)}catch{ok=true;}check(ok,'bad sample rejected');}
 check(mapDisplay([0,0,0]).every(x=>x===0),'black exact');
 check(mapDisplay([65504,65504,65504],.65).every(x=>x<1&&x>.99),'HDR extreme');
+// Sweep saturated highlight through the headroom transition, including former threshold.
+let last=null;
+for(let i=0;i<=2000;i++){
+ const x=7+i*.015,p=mapDisplay([x*4,x*.8,x*.2]);
+ if(last)check(p.every((v,k)=>Math.abs(v-last[k])<.001),'smooth high-luma gamut transition');
+ last=p;
+}
 const neutral=Array.from({length:256},(_,i)=>[i/32,i/32,i/32]);
 const a=neutral.map(c=>encodeSDR(mapDisplay(c,0,'reference'))),b=neutral.map(c=>encodeSDR(mapDisplay(c)));
 const count=(p,lo)=>new Set(p.slice(lo).map(x=>x[0])).size;
