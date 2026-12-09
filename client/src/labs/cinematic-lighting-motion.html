@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>M3.7 · moving light QA</title>
+<style>html,body{margin:0;height:100%;background:#19232d;color:#eee;font:13px system-ui}body{display:flex;flex-direction:column}header{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:8px}canvas{display:block;flex:1;min-height:0;width:100%}.labels{display:flex;justify-content:space-around;padding:5px}#stats,#error{padding:6px 10px;overflow-wrap:anywhere}#error{color:#ffb2a6}</style></head><body>
+<header><strong>M3.7 · moving light QA</strong><button id="play">Pause</button><button id="reset">Reset</button><label>Route <select id="route"><option value="jitter">Boundary hover</option><option value="walk">Village walk</option></select></label><label>Profile <select id="tier"><option selected>high</option><option>ultra</option><option>medium</option><option>low</option></select></label><button id="png">PNG</button></header>
+<div class="labels"><span>Instant ranking + unsnapped shadow</span><span>Temporal pool + snapped shadow</span></div>
+<canvas id="view"></canvas><div id="stats"></div><div id="error" role="alert"></div>
+<script type="module">
+import * as THREE from 'three';
+import spec from '../../../data/art/cinematic-lighting-v1.json';
+import {sampleLighting,selectFixtures} from '../render/gfx/cinematic-lighting.mjs';
+import {TemporalFixturePool,snapDirectionalAnchor} from '../render/gfx/cinematic-lighting-temporal.mjs';
+try{
+ const $=id=>document.getElementById(id),canvas=$('view');
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const scene=new THREE.Scene();scene.background=new THREE.Color('#26354b');scene.fog=new THREE.FogExp2('#26354b',.012);
+ const camera=new THREE.PerspectiveCamera(53,1,.1,100),hemi=new THREE.HemisphereLight(),key=new THREE.DirectionalLight();
+ scene.add(hemi,key,key.target);
+ const material=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+ const ground=material('#666b57'),stone=material('#7f8080'),wood=material('#775a42'),roof=material('#45515a'),glass=new THREE.MeshStandardMaterial({color:'#e4a062',emissive:'#ffaf65',emissiveIntensity:1.3});
+ function box(x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+ box(0,-.12,0,80,.2,80,ground);box(0,.01,0,3.8,.02,50,stone);
+ // Identical geometry and fixtures in both views; no live-world assets.
+ const fixtures=[];
+ for(let i=0;i<6;i++){
+  const z=3-i*4;
+  for(const side of [-1,1]){
+   const x=side*2.35,px=side*5.1;
+   box(px,1.6,z,3.2,3.2,3.4,wood);box(px,3.3,z,3.5,.2,3.7,roof);
+   box(px-side*1.62,1.6,z,.025,.75,.8,glass);
+   box(x,.78,z,.13,1.56,.13,wood);box(x,1.62,z,.26,.28,.26,glass);
+   fixtures.push({id:'lamp-'+i+'-'+side,kind:'lantern',position:[x,1.62,z]});
+   for(let j=0;j<3;j++)box(side*(3.1+j*.34),.45,z+.9,.18,.9,.18,wood);
+  }
+ }
+ const lights=Array.from({length:5},()=>{const p=new THREE.PointLight('#ffd4a0',0,6,2);scene.add(p);return p;});
+ const pool=new TemporalFixturePool();let elapsed=0,last=0,playing=true,raf=0,rawSwaps=0,stableSwaps=0,previousRaw=[],previousStable=[],rawShadowMoves=0,snapShadowMoves=0,previousRawAnchor=null,previousSnapAnchor=null;
+ const changed=(a,b)=>a.filter(id=>id&&!b.includes(id)).length;
+ function reset(){pool.reset();elapsed=0;last=0;rawSwaps=stableSwaps=rawShadowMoves=snapShadowMoves=0;previousRaw=[];previousStable=[];previousRawAnchor=previousSnapAnchor=null;}
+ function configureShadow(s,anchor,stable){
+  const n=s.moonDirection;key.castShadow=!!s.quality.shadowMap;
+  let p=anchor;
+  if(key.castShadow){
+   const sh=key.shadow,span=s.quality.shadowSpanM/2;
+   if(sh.mapSize.x!==s.quality.shadowMap){sh.map?.dispose();sh.map=null;sh.mapSize.set(s.quality.shadowMap,s.quality.shadowMap);}
+   sh.camera.left=-span;sh.camera.right=span;sh.camera.top=span;sh.camera.bottom=-span;
+   sh.camera.near=.5;sh.camera.far=120;sh.camera.updateProjectionMatrix();sh.normalBias=.025;sh.bias=-.0002;
+   if(stable)p=snapDirectionalAnchor(anchor,n,s.quality.shadowSpanM,s.quality.shadowMap).anchor;
+  }
+  key.target.position.fromArray(p);key.position.fromArray(p).addScaledVector(new THREE.Vector3(...n),45);
+ }
+ function applyLights(slots){
+  for(let i=0;i<lights.length;i++){const l=lights[i],s=slots[i];l.intensity=s?.intensity??0;l.castShadow=!!s?.shadow;
+   if(s?.id){l.position.fromArray(s.position);l.color.setRGB(...s.color);l.distance=s.rangeM;}}
+ }
+ function frame(now){
+  const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(playing)elapsed+=dt;
+  const route=$('route').value,tier=$('tier').value,s=sampleLighting(spec,{hour:20,tier});
+  const z=route==='walk'?1-16*(.5-.5*Math.cos(elapsed*.42)):1+Math.sin(elapsed*7)*.055;
+  const x=route==='walk'?Math.sin(elapsed*.73)*.35:Math.sin(elapsed*11)*.04;
+  const viewer=[x,1.65,z];camera.position.fromArray(viewer);camera.lookAt(x*.3,1.55,z-7);
+  hemi.color.setRGB(...s.skyColor);hemi.groundColor.setRGB(...s.groundColor);hemi.intensity=s.sky;
+  key.color.setRGB(...s.moonColor);key.intensity=s.moon;renderer.toneMappingExposure=s.exposureGain;
+  const raw=selectFixtures(spec,s,fixtures,viewer).map(f=>({...f,intensity:f.gain}));
+  const stable=pool.step(spec,s,fixtures,viewer,playing?dt:0);
+  const rIds=raw.map(f=>f.id),sIds=stable.map(f=>f.id).filter(Boolean);
+  rawSwaps+=changed(previousRaw,rIds);stableSwaps+=changed(previousStable,sIds);previousRaw=rIds;previousStable=sIds;
+  const anchor=[x,0,z];
+  if(s.quality.shadowMap){
+   const p=snapDirectionalAnchor(anchor,s.moonDirection,s.quality.shadowSpanM,s.quality.shadowMap);
+   const dot=(v,w)=>v.reduce((a,b,i)=>a+b*w[i],0);
+   const uv=v=>[dot(v,p.right),dot(v,p.vertical)],r=uv(anchor),q=uv(p.anchor);
+   const move=(a,b)=>a&&b.some((v,i)=>Math.abs(v-a[i])>1e-8);
+   if(move(previousRawAnchor,r))rawShadowMoves++;if(move(previousSnapAnchor,q))snapShadowMoves++;
+   previousRawAnchor=r;previousSnapAnchor=q;
+  }
+  const w=canvas.clientWidth,h=canvas.clientHeight,half=Math.floor(w/2);
+  if(half>0&&h>0){
+   const size=renderer.getSize(new THREE.Vector2());if(size.x!==w||size.y!==h)renderer.setSize(w,h,false);
+   camera.aspect=half/h;camera.updateProjectionMatrix();renderer.setScissorTest(true);
+   for(let i=0;i<2;i++){configureShadow(s,anchor,i===1);applyLights(i===0?raw:stable);renderer.setViewport(i*half,0,half,h);renderer.setScissor(i*half,0,half,h);renderer.render(scene,camera);}
+   renderer.setScissorTest(false);
+  }
+  $('stats').textContent='Time '+elapsed.toFixed(1)+'s · fixture departures raw/stable '+rawSwaps+'/'+stableSwaps+' · shadow-plane changes '+rawShadowMoves+'/'+snapShadowMoves+' · candidate slots '+stable.filter(s=>s.id).length+'/'+s.quality.localLights+' · synthetic scene, not FPS benchmark';
+  raf=requestAnimationFrame(frame);
+ }
+ $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';};
+ $('reset').onclick=reset;for(const id of ['route','tier'])$(id).onchange=reset;
+ $('png').onclick=()=>{const a=document.createElement('a');a.download='m37-temporal-study.png';a.href=canvas.toDataURL('image/png');a.click();};
+ window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);scene.traverse(o=>{if(o.isMesh)o.geometry.dispose();if(o.shadow)o.shadow.map?.dispose();});for(const m of [ground,stone,wood,roof,glass])m.dispose();renderer.dispose();},{once:true});
+ raf=requestAnimationFrame(frame);
+}catch(e){document.getElementById('error').textContent=String(e);throw e;}
+</script></body></html>
