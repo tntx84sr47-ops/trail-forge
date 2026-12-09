@@ -3934,3 +3934,17 @@ S-3bf7572	S-3bf7572	2026-12-09	COMBAT	coord/HANDOFF.md:2784	snow puffs instead o
 S-278c062	S-278c062	2026-12-09	WORLD	coord/HANDOFF.md:2785	the toddler map: a 🐴 at the stable instead of its name
 S-9d9f295	S-9d9f295	2026-12-09	WORLD	coord/HANDOFF.md:2785	🎉 could pop (scale 1→1.3→1) the first time the map opens after a region completes
 S-5a8b561	S-5a8b561	2026-12-09	WORLD	coord/HANDOFF.md:2785	the v1 child map could get the same 🎁 counters
+S-2152022	S-2152022	2026-12-08	OWNER	coord/HANDOFF.md:2789	record actual renderer, internal resolution, scene seed and thermal trend alongside each device benchmark
+S-5e646b9	S-5e646b9	2026-12-08	OWNER	coord/HANDOFF.md:2789	add glTF validation and import smoke in LEAD CI before native asset promotion
+S-54a036b	S-54a036b	2026-12-08	OWNER	coord/HANDOFF.md:2789	freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison
+S-6293b15	S-6293b15	2026-12-08	OWNER	coord/HANDOFF.md:2789	after each coherent batch, archive all lane suggestions via HANDOFF and regenerate central registry, deduplicate without losing sources
+S-debbe7a	S-debbe7a	2026-12-08	OWNER	coord/HANDOFF.md:2789	protect economy and cross-play with authoritative command/reconnect/failed-transaction parity fixtures before native release
+S-283ec15	S-283ec15	2026-12-08	Grok/Cursor	coord/HANDOFF.md:2790	CALL WITH VIKTOR: server-enforced Hardcore age gate (parent PIN, signed token; resume never auto-joins Hardcore)
+S-ab51c98	S-ab51c98	2026-12-08	Grok/Cursor	coord/HANDOFF.md:2790	CALL WITH VIKTOR: toddler profile (huge buttons, no chat/market, long-press panels, no auto-join)
+S-14555cb	S-14555cb	2026-12-08	Grok/Cursor	coord/HANDOFF.md:2790	"missing items" chips on every disabled craft/repair/build button
+S-1a3c39a	S-1a3c39a	2026-12-08	Grok/Cursor	coord/HANDOFF.md:2790	"Go to Dad" one-tap follow
+S-f8d1b6b	S-f8d1b6b	2026-12-08	Grok/Cursor	coord/HANDOFF.md:2790	auto world snapshot before every save migration + one-tap restore
+S-d253f32	S-d253f32	2026-12-09	LEAD	coord/HANDOFF.md:2791	Grok's branch arrived untested (no tests run): add a one-line "run vitest + tsc before pushing" to his checklist, same for ChatGPT
+S-52a900b	S-52a900b	2026-12-09	LEAD	coord/HANDOFF.md:2791	CI main alarm already exists (Red main alarm); add `tsc -p client` to it
+S-d7d6334	S-d7d6334	2026-12-09	LEAD	coord/HANDOFF.md:2791	listen to the ferry bell once on a phone: tests prove spectrum and loudness, not taste (owner rule: new sounds must be realistic)
+S-8d681cc	S-8d681cc	2026-12-09	LEAD	coord/HANDOFF.md:2791	merge ART / Grok / COMBAT PRs daily by script (mergeall.sh) so nothing waits for days

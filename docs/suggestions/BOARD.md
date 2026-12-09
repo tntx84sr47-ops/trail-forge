@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3935** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3028** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2775 · claimed 3 · done 210 · rejected 13 · dup 2
+- **3949** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3042** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 48
+- next (P0) 1 · open 2786 · claimed 6 · done 210 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 20:03 | LEAD G-7: mentor mode (a child beside a higher-ranked adult learns x2 at a counter or in a |
-| WORLD | 2026-12-08 22:03 | WORLD W72: kid map 🎉 + 🔥 + short village names (#841) |
+| WORLD | 2026-12-08 22:03 | WORLD W73 claim: S-78e6a68 + S-56477d6 (#842) |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -40,10 +40,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-56477d6 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | tap a short door name to show the full name for 2 s |
 | S-78e6a68 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | splash drops when the kid runs through the shallows |
+| S-a6f7513 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | the HUD could show the draw ring on the Fire button for the sling too |
+| S-d037c76 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | intro lines for the Mirror Keeper and the Turtle (puzzle bosses) |
+| S-f4b6f34 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | count first fights per mode (Hardcore first fight bold again) |
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -51,6 +54,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -82,8 +86,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
 | S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
 | S-7c0911d | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once |
-| S-7e1a99e | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the tag in the owner's colour from the roster |
-| S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -111,9 +113,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-124bfe4 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | ITEMS: show the last 5 gifts in the family sheet from the change log |
 | S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
 
-### ART (2)
+### ART (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-54a036b | P1 | 9 | ART | open | 1 | 2026-12-08 | freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison |
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
 
@@ -123,7 +126,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 97
+## Waiting for the owner (Viktor) — top 40 of 99
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -131,8 +134,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-66360f3 | ASK | 11 | LEAD | open | 1 | 2026-12-06 | Viktor: tap QA → «Застрял» when it happens — the report carries the position, I add it as a regression |
 | S-a07fb34 | ASK | 10 | LEAD | open | 1 | 2026-12-06 | ask Viktor for a new iPhone screenshot to confirm no overlap with real safe-area insets |
 | S-9b3fb75 | ASK | 9 | LEAD | open | 2 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
+| S-283ec15 | ASK | 8 | LIVEOPS | open | 1 | 2026-12-08 | CALL WITH VIKTOR: server-enforced Hardcore age gate (parent PIN, signed token; resume never auto-joins Hardcore) |
 | S-65eb597 | ASK | 8 | LEAD | open | 3 | 2026-12-08 | Jolt hero default still waits for Viktor (?phys=1) |
 | S-7c11316 | ASK | 8 | LEAD | open | 1 | 2026-12-08 | owner P0 Adam catch-up acceleration/speed/endurance with measured gait, keep Family safety |
+| S-ab51c98 | ASK | 8 | ITEMS | open | 1 | 2026-12-08 | CALL WITH VIKTOR: toddler profile (huge buttons, no chat/market, long-press panels, no auto-join) |
 | S-ac75978 | ASK | 8 | WORLD | open | 3 | 2026-12-08 | guests / non-hosts in v1 still get the collapse toggle, not the map — owner call |
 | S-b45f325 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | owner check on the phone: is the 11 cm hammer kick too much at 956x440? |
 | S-b515df6 | ASK | 8 | LEAD | open | 1 | 2026-12-07 | run k12 on a real iPhone via ?fps=1 when the owner can |
@@ -165,17 +170,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-60d215b | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | ITEMS: hide the crossbow row in the bag list itself in gentle worlds? (today: shown, not equippable — owner call) |
 | S-7f95e7e | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor: delete stale branch claude/world-v2-claim |
 | S-89167ad | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | Hardcore bosses KO a level-5 solo adult in 11/15 — confirm with owner it is by design (K6 will look) |
-| S-af1cfc1 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | ask owner what 'appears and disappears' (message was cut off) |
-| S-de81049 | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | owner: sling lead cap 1.5° → 2.5° would bring the sling near 70 % on a walking animal (decision, not done) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 150 | 1140 |
-| WORLD | 0 | 17 | 294 |
-| COMBAT | 3 | 12 | 222 |
-| ITEMS | 15 | 28 | 306 |
-| ART | 2 | 21 | 182 |
-| AUDIO | 0 | 3 | 37 |
+| LEAD | 37 | 152 | 1145 |
+| WORLD | 0 | 16 | 295 |
+| COMBAT | 3 | 12 | 220 |
+| ITEMS | 15 | 28 | 308 |
+| ART | 3 | 21 | 182 |
+| AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 46 |
-| Grok | 2 | 8 | 151 |
+| Grok | 2 | 7 | 153 |
