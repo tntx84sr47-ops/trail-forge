@@ -1,0 +1,115 @@
+{
+  "seed": 42,
+  "rows": [
+    {
+      "budget": 300,
+      "policy": "priority",
+      "counts": {
+        "grass": 0,
+        "fern": 7,
+        "moss": 0
+      },
+      "triangles": 294,
+      "total": 5032
+    },
+    {
+      "budget": 300,
+      "policy": "balanced",
+      "counts": {
+        "grass": 8,
+        "fern": 1,
+        "moss": 3
+      },
+      "triangles": 264,
+      "total": 5002
+    },
+    {
+      "budget": 600,
+      "policy": "priority",
+      "counts": {
+        "grass": 0,
+        "fern": 14,
+        "moss": 1
+      },
+      "triangles": 598,
+      "total": 5336
+    },
+    {
+      "budget": 600,
+      "policy": "balanced",
+      "counts": {
+        "grass": 16,
+        "fern": 3,
+        "moss": 7
+      },
+      "triangles": 580,
+      "total": 5318
+    },
+    {
+      "budget": 1200,
+      "policy": "priority",
+      "counts": {
+        "grass": 1,
+        "fern": 18,
+        "moss": 42
+      },
+      "triangles": 1200,
+      "total": 5938
+    },
+    {
+      "budget": 1200,
+      "policy": "balanced",
+      "counts": {
+        "grass": 33,
+        "fern": 6,
+        "moss": 14
+      },
+      "triangles": 1184,
+      "total": 5922
+    },
+    {
+      "budget": 2400,
+      "policy": "priority",
+      "counts": {
+        "grass": 51,
+        "fern": 18,
+        "moss": 42
+      },
+      "triangles": 2400,
+      "total": 7138
+    },
+    {
+      "budget": 2400,
+      "policy": "balanced",
+      "counts": {
+        "grass": 67,
+        "fern": 12,
+        "moss": 28
+      },
+      "triangles": 2392,
+      "total": 7130
+    },
+    {
+      "budget": 4200,
+      "policy": "priority",
+      "counts": {
+        "grass": 100,
+        "fern": 18,
+        "moss": 42
+      },
+      "triangles": 3576,
+      "total": 8314
+    },
+    {
+      "budget": 4200,
+      "policy": "balanced",
+      "counts": {
+        "grass": 100,
+        "fern": 18,
+        "moss": 42
+      },
+      "triangles": 3576,
+      "total": 8314
+    }
+  ]
+}
