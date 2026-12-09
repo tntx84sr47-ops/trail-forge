@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import data from '../../../../data/art-manifest/hero-connected-outfit.json';
+import tailoring from '../../../../data/art-manifest/hero-outfit-tailoring.json';
+import {makeHeroTailoredFabric} from './hero-tailored-fabric.ts';
 import {actorSurfaceMaterial} from './actor-surface-material.ts';
 import {weldFaceNormals} from './hero-facial-performance.ts';
 import {blendDualQuat,dualQuatPoint,rotateQuat,packRigidDualQuat} from './hero-dual-quat.mjs';
@@ -16,14 +18,22 @@ export function mountConnectedOutfit(body:THREE.Object3D,a:HeroBodyAnchors,top:s
  const sources=[a.torso,...bySide(a.arms,true),...bySide(a.arms,false),...bySide(a.legs,true),...bySide(a.legs,false)];
  const pivots=[[0,.92,0],[.3,1.42,0],[.3,1.12,0],[-.3,1.42,0],[-.3,1.12,0],[.1,.9,0],[.1,.5,0],[-.1,.9,0],[-.1,.5,0]];
  const g=new THREE.BufferGeometry();
- g.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));
- g.setAttribute('uv',new THREE.Float32BufferAttribute(data.uv,2));g.setIndex(data.indices);
- g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(data.skinIndices,4));
- g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(data.skinWeights,4));
+ const trim=tailoring.trim,baseCount=data.positions.length/3;
+ const sourceIds=[...data.sourceIds,...trim.sourceIds],region=[...data.region,...trim.region];
+ const oldPositions=[...data.positions,...trim.positions],newPositions=[...tailoring.positions,...trim.positions];
+ const newIndices=[...data.indices,...trim.indices.map(i=>i+baseCount)];
+ g.setAttribute('position',new THREE.Float32BufferAttribute(oldPositions,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute([...data.uv,...trim.uv],2));g.setIndex(data.indices);
+ g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute([...data.skinIndices,...trim.skinIndices],4));
+ g.setAttribute('skinWeight',new THREE.Float32BufferAttribute([...data.skinWeights,...trim.skinWeights],4));
  const p=g.getAttribute('position'),color=new Float32Array(p.count*3),c1=new THREE.Color(top),c2=new THREE.Color(bottom);
- for(let i=0;i<p.count;i++){const c=(data.region[i]===1?c1:c2).clone();c.multiplyScalar(.92+.08*Math.cos(p.getY(i)*8+p.getZ(i)*4));color.set([c.r,c.g,c.b],i*3);}
- g.setAttribute('color',new THREE.BufferAttribute(color,3));g.computeVertexNormals();weldFaceNormals(g,data.sourceIds);g.computeBoundingSphere();
- const mat=actorSurfaceMaterial('linen','near');const mesh=new THREE.SkinnedMesh(g,mat);
+ const shades=[...tailoring.shade,...trim.shade];
+ function writeColor(tailored:boolean){for(let i=0;i<p.count;i++){const c=(region[i]===1?c1:c2).clone();c.multiplyScalar(tailored?shades[i]!:.92+.08*Math.cos(p.getY(i)*8+p.getZ(i)*4));color.set([c.r,c.g,c.b],i*3);}}
+ writeColor(false);
+ g.setAttribute('color',new THREE.BufferAttribute(color,3));g.computeVertexNormals();weldFaceNormals(g,sourceIds);g.computeBoundingSphere();
+ const mat=actorSurfaceMaterial('linen','near'),originalMaps={map:mat.map,normalMap:mat.normalMap,roughnessMap:mat.roughnessMap};
+ let fabric:ReturnType<typeof makeHeroTailoredFabric>|undefined;
+ const mesh=new THREE.SkinnedMesh(g,mat);
  mesh.name='hero-connected-outfit-pilot';mesh.castShadow=true;mesh.receiveShadow=true;
  const bones=pivots.map((p,i)=>{const bone=new THREE.Bone();bone.name=data.boneNames[i]!;bone.position.set(p[0]!,p[1]!,p[2]!);mesh.add(bone);return bone;});
  mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.9,0),1.6);
@@ -42,7 +52,7 @@ export function mountConnectedOutfit(body:THREE.Object3D,a:HeroBodyAnchors,top:s
  const ids=g.getAttribute('skinIndex').array,weights=g.getAttribute('skinWeight').array;
  const packed=new Float64Array(bones.length*8),blend=new Float64Array(8),scratch=new Float64Array(3);
  const skinMatrix=new THREE.Matrix4(),rotation=new THREE.Quaternion(),translation=new THREE.Vector3(),scale=new THREE.Vector3();
- let visible=true,correction=false,rigid=true,cpuMs=0;
+ let visible=true,correction=false,rigid=true,cpuMs=0,tailored=false;
  body.add(corrected);corrected.visible=false;
  corrected.frustumCulled=false; // experimental motion bounds are not measured yet
  function visibility(){mesh.visible=visible&&(!correction||!rigid);corrected.visible=visible&&correction&&rigid;}
@@ -66,9 +76,21 @@ export function mountConnectedOutfit(body:THREE.Object3D,a:HeroBodyAnchors,top:s
   for(let i=0;i<bones.length;i++){const bone=bones[i]!,source=sources[i]!;bone.matrix.multiplyMatrices(inv,source.matrixWorld);bone.matrixWorldNeedsUpdate=true;}
   if(correction&&visible)updateCorrection();
  }
+ function setTailoring(on:boolean){
+  if(tailored===on)return;tailored=on;
+  const src=on?newPositions:oldPositions;
+  for(let i=0;i<restP.count;i++)restP.setXYZ(i,src[i*3]!,src[i*3+1]!,src[i*3+2]!);
+  restP.needsUpdate=true;const index=on?newIndices:data.indices;
+  g.setIndex(index);correctedGeometry.setIndex(index);g.computeVertexNormals();weldFaceNormals(g,sourceIds);restN.needsUpdate=true;
+  writeColor(on);g.getAttribute('color').needsUpdate=true;
+  (correctedGeometry.getAttribute('color').array as Float32Array).set(color);correctedGeometry.getAttribute('color').needsUpdate=true;
+  if(on){fabric??=makeHeroTailoredFabric();mat.map=fabric.map;mat.normalMap=fabric.normalMap;mat.roughnessMap=fabric.roughnessMap;mat.normalScale.set(.42,.42);}
+  else{mat.map=originalMaps.map;mat.normalMap=originalMaps.normalMap;mat.roughnessMap=originalMaps.roughnessMap;mat.normalScale.set(.65,.65);}
+  mat.needsUpdate=true;if(correction&&visible)sync();
+ }
  sync();
- return {mesh,sync,setVisible(on:boolean){visible=on;visibility();},
+ return {mesh,sync,setTailoring,setVisible(on:boolean){visible=on;visibility();},
  setCorrection(on:boolean){correction=on;if(on&&visible)sync();visibility();},
- metrics(){return {correction,rigid,cpuMs:correction&&visible?cpuMs:0};},
- dispose(){mesh.skeleton.dispose();g.dispose();correctedGeometry.dispose();mat.dispose();mesh.removeFromParent();corrected.removeFromParent();}};
+ metrics(){return {correction,rigid,tailored,cpuMs:correction&&visible?cpuMs:0};},
+ dispose(){mesh.skeleton.dispose();g.dispose();correctedGeometry.dispose();fabric?.dispose();mat.dispose();mesh.removeFromParent();corrected.removeFromParent();}};
 }
