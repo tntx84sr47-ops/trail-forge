@@ -9,11 +9,11 @@ body{display:flex;flex-direction:column}header{padding:8px 12px;display:flex;ali
 <label>Weather <select id="weather"><option>clear</option><option>rain</option><option>storm</option><option>fog</option></select></label>
 <label>Zone <select id="zone"><option>camp</option><option>forest</option><option>river</option><option>market</option><option>workshop</option><option>stable</option></select></label>
 <label>Tier <select id="tier"><option>low</option><option selected>medium</option><option>high</option><option>ultra</option></select></label><button id="capture">Capture PNG</button></header>
-<div style="display:flex;justify-content:space-around;padding:4px"><span>Neutral reference (not live game)</span><span>M3.7 candidate</span></div>
+<div style="display:flex;justify-content:space-around;padding:4px"><span>Neutral palette, same conditions (not live game)</span><span>M3.7 candidate</span></div>
 <canvas id="view"></canvas><div id="readout"></div><div id="error" role="alert"></div>
 <script type="module">
 import * as THREE from 'three';
-import spec from '../../../../data/art/cinematic-lighting-v1.json';
+import spec from '../../../data/art/cinematic-lighting-v1.json';
 import {sampleLighting,chooseShadow,selectFixtures} from '../render/gfx/cinematic-lighting.mjs';
 try{
  const $=id=>document.getElementById(id);
@@ -57,16 +57,17 @@ try{
  }
  function apply(s,isReference){
   renderer.toneMappingExposure=isReference?1:s.exposureGain;
-  if(isReference){hemi.color.set('#d4e1ee');hemi.groundColor.set('#91877c');hemi.intensity=.8;sun.color.set('#fff0d8');sun.intensity=2;sun.position.set(12,18,8);moon.intensity=0;fog.color.set('#a8bac0');fog.density=.004;bg.copy(fog.color);setupShadow(sun,!!s.quality.shadowMap,s.quality);setupShadow(moon,false,s.quality);lights.forEach(l=>l.visible=false);return;}
+  
   color(hemi.color,s.skyColor);color(hemi.groundColor,s.groundColor);hemi.intensity=s.sky;
   color(sun.color,s.sunColor);sun.intensity=s.sun;sun.position.fromArray(s.sunDirection).multiplyScalar(45);
   color(moon.color,s.moonColor);moon.intensity=s.moon;moon.position.fromArray(s.moonDirection).multiplyScalar(45);
   color(fog.color,s.horizonColor);fog.density=s.fogExp2Density;bg.copy(fog.color);
+  if(isReference){hemi.color.set('#d4e1ee');hemi.groundColor.set('#91877c');sun.color.set('#fff0d8');moon.color.set('#d0dbef');fog.color.set('#a8bac0');bg.copy(fog.color);}
   shadow=chooseShadow(s,shadow,spec.limits.shadowSwitchHysteresis);
   setupShadow(sun,shadow==='sun',s.quality);setupShadow(moon,shadow==='moon',s.quality);
   // Probe fixtures are ranked around the walkable scene center; emissive meshes stay on at low/medium.
   const selected=selectFixtures(spec,s,fixtures,[0,1.6,0]);
-  lights.forEach((l,i)=>{const f=selected[i];l.visible=!!f;if(f){l.position.fromArray(f.position);color(l.color,f.color);l.intensity=f.gain;l.distance=f.rangeM;l.decay=2;l.castShadow=f.shadow;}});
+  lights.forEach((l,i)=>{const f=selected[i];l.visible=!!f;if(f){l.position.fromArray(f.position);color(l.color,f.color);if(isReference)l.color.set('#ffddb0');l.intensity=f.gain;l.distance=f.rangeM;l.decay=2;l.castShadow=f.shadow;}});
  }
  function render(){
   const hour=Number($('hour').value),weather=$('weather').value,zone=$('zone').value,tier=$('tier').value;
