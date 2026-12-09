@@ -687,3 +687,33 @@ node --input-type=module -e 'import {runLivingRootHybridStudy} from "./data/art-
 - P0 LEAD: coordinate M3.8/WD-4, run full Node CI, native import and actual Apple capture before acceptance; intake these proposals into shared HANDOFF. No merge/deploy, no runtime changes.
 
 Commits: d8fb88d5, 77e344df, 719e4dcd, 7bf8a535, f46268d3, 85d737ca, 9122cf29, 7871535f, 8d4e116b.
+
+## Revision 10.10-ART — woodland composition, local material palette and density budget
+
+Separate offline art study, not the V10.10 streaming scheduler. Synthetic 4.8m square rolling ground with curved forbidden trail, authored moisture/shade/root/rock fields, three existing ground PBR families (forest loam, trail clay, limestone outcrop), existing living root/leaf meshes and stone clusters. Continuous normalized ground weights; simple moisture modulation of one ground map set. Object material wetness uses three discrete preview levels, not runtime weather. Shared deterministic 256-position candidate pool, per-kind quotas, conservative trail/edge clearance and same-kind footprint separation; roots use V10.9-ART rigid datum checks. Cross-kind footprints may overlap; leaf and stone preview vertices follow sampled heights, not a separately validated production terrain fit. No canonical biome mapping, water simulation, trees, canopy, actual shadow maps, runtime changes, or Golden Scene integration.
+
+Matched control and spatial composition each use 5 roots (near), 18 leaf clusters (low), 12 stone clusters (low), 35 objects and 5,440 triangles. Dense candidate uses 2 near + 3 low roots, 36 low leaf clusters, 20 low stone clusters, 61 objects and 4,738 triangles. +74.29% objects, -12.90% source triangles; more instances may increase CPU/GPU submission cost, no FPS claim. Dense is a study budget, not an approved runtime setting.
+
+Mean metrics across seeds 42–57 (16 seeds, 3 modes):
+| Metric | Uniform | Spatial | Dense |
+|---|---:|---:|---:|
+| Root authored-field affinity | .2084 | .7069 | .7081 |
+| Stone authored-field affinity | .1531 | .9386 | .7995 |
+| Leaf shade affinity | .5060 | .9646 | .8213 |
+| Leaf distance to nearest root (m) | .9631 | 1.0081 | 1.0845 |
+
+Affinity is to deliberately authored synthetic fields, not an ecological or visual quality score. Root proximity did not improve on average; dense sacrifices peak regional affinities to cover more area. All tested footprints meet the study's conservative mask; does not establish triangle-level collision, inter-family overlap safety, or authoritative real-world masks. Exact V8 regression bodies: 3 cases, 30,311 assertions (16 seeds, 3 modes, counts, deterministic output, separation, buried root ends, continuous palette). Node CI not executed.
+
+Actual CPU evidence: [palette/placement isolation board](../shots/m35-v1010-art-woodland.svg), [dense-budget comparison](../shots/m35-v1010-art-woodland-dense.svg), [per-seed metrics](../shots/m35-v1010-art-woodland-metrics.json). Six panels each, 160px/panel, top-down full 4.8m and 1.8m crop, identical camera and light within each row. Depth-tested raster with actual triangle geometry, sampled PBR maps, approximate BRDF, cheap contact-darkening mask; not cast shadows, native renderer, or production scene. Dense comparison seed 42 object-covered pixels: full 543/563/876; close 488/1099/1475, uniform/spatial/dense. Full coverage is still only 3.42% in dense panel. Visual inspection: scene remains sparse, flat and stylized, with visible bare ground; not a photorealism or artistic acceptance pass. Close-up occupancy depends on selected crop. Neither pixel coverage nor triangle reduction is a device benchmark.
+
+```sh
+node --test data/art-manifest/m35-woodland-composition.test.mjs
+node --input-type=module -e 'import {woodlandCompositionSvg} from "./data/art-manifest/m35-woodland-composition-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-woodland.svg",woodlandCompositionSvg(160,42,true).svg)'
+```
+
+### V10.10-ART suggestions intake
+- P0 ART: next prioritize coverage and realistic close-up shape/scale using leaf carpet, grass tufts, low understory and irregular moss patches, not just more individual sparse clusters. Compare real oblique camera and proper shadows. Keep texture/geometry costs bounded.
+- P0 WORLD/ART: validate trail/terrain masks and placement against canonical Golden Scene provider; investigate cross-kind intersections, terrain revision and draw batching with existing scheduler owners.
+- P0 LEAD/M3.8: WD-4 remains gated; actual native import, physical iPhone/M2 captures, matched quality/performance and Node CI still required. Intake recommendations into shared HANDOFF; no merge or deployment.
+
+Commits: 4a0a09c8, edebccc6, 7a95c63b, 827d4f15, eec56e65, 9feff9f9, 4661d7c9, d4e88c26, 96969109.
