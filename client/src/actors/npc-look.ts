@@ -4,6 +4,7 @@ import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
 import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolNow, villagerYardProp, type NpcTool } from './npc-style';
+import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
 import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
 
 /**
@@ -215,6 +216,10 @@ export function createVillager(n: NpcState): THREE.Group {
     beard.scale.set(1, elder ? 1.4 : 1.05, 0.9);
     headParts.push(beard);
   }
+  // ==== LEAD begin ==== art face (one batchable mesh) instead of the primitive head parts; headwear below stays
+  const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder });
+  if (artFace) { headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace); }
+  // ==== LEAD end ====
   // headwear by profession / role
   const prof = n.profession;
   if (prof === 'lumberjack') {
