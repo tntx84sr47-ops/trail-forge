@@ -1,0 +1,78 @@
+// M3.8 static water review from pinned source heights; no physics, shader or runtime changes.
+export function waterReview(g,defs){
+ const mesh=()=>({p:[],norm:[],uv:[],col:[],indices:[],depth:[],flow:[],triangles:0});
+ const lake=mesh(),rivers=mesh(),stats={lakeArea:0,riverArea:0,riverSections:[],ford:null};
+ const mix=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
+ // Polygon clipping keeps interpolated water surface, source ground and along/across metadata.
+ function clip(poly,f){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],fa=f(a),fb=f(b);if(fa>=0)out.push(a);if((fa>=0)!==(fb>=0))out.push(mix(a,b,fa/(fa-fb)));}return out;}
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ // Vertex representation x,z,surface,ground,along,across,flowX,flowZ.
+ function emit(m,poly,kind){
+  let area=0;
+  for(let i=1;i+1<poly.length;i++){
+   let tri=[poly[0],poly[i],poly[i+1]],a=cross(...tri);
+   if(Math.abs(a)<1e-8)continue;
+   if(a>0)tri=[tri[0],tri[2],tri[1]];
+   const base=m.p.length/3;
+   for(const v of tri){
+    const depth=Math.max(0,v[2]-v[3]),t=Math.min(1,depth/1.3);
+    m.p.push(v[0],v[2]+.03,v[1]);m.norm.push(0,1,0);m.uv.push(kind==="lake"?v[0]/6:v[5],kind==="lake"?-v[1]/6:v[4]/6);
+    m.col.push(.11*(1-t)+.025*t,.31*(1-t)+.105*t,.25*(1-t)+.13*t);m.depth.push(depth);m.flow.push(v[6],v[7]);
+   }
+   m.indices.push(base,base+1,base+2);area+=Math.abs(a)/2;
+  }
+  m.triangles=m.indices.length/3;return area;
+ }
+ const L=g.meta.lake,N=96,disc=Array.from({length:N},(_,i)=>[L.x+L.r*Math.cos(i*2*Math.PI/N),L.z+L.r*Math.sin(i*2*Math.PI/N)]);
+ const groundTri=(x,z)=>{const a=[g.w.minX+x*g.c,g.w.minZ+z*g.c,g.at(x,z)],b=[a[0]+g.c,a[1],g.at(x+1,z)],c=[a[0],a[1]+g.c,g.at(x,z+1)],d=[b[0],c[1],g.at(x+1,z+1)];return [[a,b,c],[b,d,c]];};
+ // Ground triangles match protected 2m terrain. Lake clipped against actual triangle height and authored 92m disc.
+ for(let z=0;z<g.n-1;z++)for(let x=0;x<g.n-1;x++){
+  const wx=g.w.minX+x*g.c+g.c/2,wz=g.w.minZ+z*g.c+g.c/2,dist=Math.hypot(wx-L.x,wz-L.z);
+  if(dist>L.r+g.c/Math.SQRT2)continue;
+  for(const tri of groundTri(x,z)){
+   let poly=tri.map(v=>[v[0],v[1],g.meta.waterLevel,v[2],0,0,0,0]);
+   poly=clip(poly,v=>v[2]-v[3]-.05);
+   if(dist>L.r*Math.cos(Math.PI/N)-g.c/Math.SQRT2)for(let k=0;k<N&&poly.length>=3;k++)poly=clip(poly,v=>cross(disc[k],disc[(k+1)%N],v));
+   stats.lakeArea+=emit(lake,poly,"lake");
+  }
+ }
+ // Physical authored width, not the widened 6m live shader ribbon (the protected terrain is 2m).
+ for(const r of g.meta.rivers){
+  const def=defs.find(d=>d.id===r.id);if(!def||!(def.width>0))throw Error("missing river width");
+  const pts=r.pts,half=def.width/2;let along=0,sectionArea=0,previous=null,rises=0;
+  for(let i=0;i<pts.length;i++){
+   const p=pts[i],a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(!len)throw Error("river tangent");
+   if(i){along+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);if(p[2]>pts[i-1][2]+.011)rises++;}
+   const nx=-dz/len,nz=dx/len,ux=dx/len,uz=dz/len;
+   const pair=[-1,1].map(sign=>[p[0]+nx*half*sign,p[1]+nz*half*sign,p[2],0,along,(sign+1)/2,ux,uz]);
+   if(previous)for(const tr of [[previous[0],previous[1],pair[0]],[previous[1],pair[1],pair[0]]]){
+    const xmin=Math.max(0,Math.floor((Math.min(...tr.map(v=>v[0]))-g.w.minX)/g.c)),xmax=Math.min(g.n-2,Math.floor((Math.max(...tr.map(v=>v[0]))-g.w.minX)/g.c)),zmin=Math.max(0,Math.floor((Math.min(...tr.map(v=>v[1]))-g.w.minZ)/g.c)),zmax=Math.min(g.n-2,Math.floor((Math.max(...tr.map(v=>v[1]))-g.w.minZ)/g.c));
+    for(let z=zmin;z<=zmax;z++)for(let x=xmin;x<=xmax;x++)for(const gt of groundTri(x,z)){
+     let poly=tr;for(let k=0;k<3&&poly.length>=3;k++)poly=clip(poly,v=>cross(gt[k],gt[(k+1)%3],v));
+     if(poly.length<3)continue;
+     const [a,b,c]=gt,A=cross(a,b,c);
+     poly=poly.map(v=>{const q=[...v],u=cross(a,v,c)/A,w=cross(a,b,v)/A;q[3]=a[2]+u*(b[2]-a[2])+w*(c[2]-a[2]);return q;});
+     poly=clip(poly,v=>v[2]-v[3]-.05);
+     // Lake overlap remains a review item; do not alter authoritative surfaces.
+     sectionArea+=emit(rivers,poly,"river");
+    }
+   }
+   previous=pair;
+  }
+  stats.riverArea+=sectionArea;stats.riverSections.push({id:r.id,width:def.width,points:pts.length,areaM2:sectionArea,downstreamRises:rises});
+ }
+ const f=g.meta.ford,r=g.meta.rivers.find(r=>r.id==="lake_outflow"),q=r.pts.find(p=>p[0]===f.x&&p[1]===f.z);
+ if(!q)throw Error("ford missing");stats.ford={x:f.x,z:f.z,surfaceM:q[2],groundBilinearM:g.heightAt(f.x,f.z),depthM:q[2]-g.heightAt(f.x,f.z),exportDepthM:f.depth};
+ return {lake,rivers,stats};
+}
+export function auditWaterReview(g,result){
+ const out={};
+ for(const key of ["lake","rivers"]){
+  const m=result[key],n=m.p.length/3;let minDepth=Infinity,maxDepth=0,area=0;
+  if(m.indices.length!==n||m.norm.length!==m.p.length||m.uv.length!==n*2||m.depth.length!==n||m.flow.length!==n*2)throw Error("water attribute count");
+  for(let i=0;i<n;i++){const x=m.p[i*3],z=m.p[i*3+2],depth=m.depth[i];if(x<g.w.minX-1e-7||x>g.w.maxX+1e-7||z<g.w.minZ-1e-7||z>g.w.maxZ+1e-7||depth<.05-1e-7||![x,z,depth,m.p[i*3+1]].every(Number.isFinite))throw Error("invalid water vertex");minDepth=Math.min(minDepth,depth);maxDepth=Math.max(maxDepth,depth);}
+  for(let i=0;i<n;i+=3){const [a,b,c]=[i,i+1,i+2].map(j=>m.p.slice(j*3,j*3+3));const y=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);if(y<=0)throw Error("water winding");area+=y/2;}
+  out[key]={vertices:n,triangles:m.triangles,minDepthM:minDepth,maxDepthM:maxDepth,areaM2:area};
+ }
+ return out;
+}
