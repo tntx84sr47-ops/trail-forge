@@ -4,6 +4,7 @@
  */
 import {INTERIOR,buildHipInterior} from './m34-hip-interior.mjs';
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),key=p=>p.map(v=>Math.round(v*1e8)).join(','),ek=(a,b)=>[key(a),key(b)].sort().join('|');
+const inside=(p,poly)=>{const signs=poly.map((q,i)=>{const r=poly[(i+1)%poly.length];return (r[0]-q[0])*(p[2]-q[2])-(r[2]-q[2])*(p[0]-q[0]);});return signs.every(v=>v>=-1e-8)||signs.every(v=>v<=1e-8);};
 export function auditHipContacts({detail='near',joinery=false}={}){
  const m=buildHipInterior({detail,joinery}),d=INTERIOR,rows=[];
  const beams=new Map(m.members.filter(v=>['hip','ridge'].includes(v.part)).map(v=>[v.id.slice(v.part.length+1),v]));
@@ -24,7 +25,7 @@ export function auditHipContacts({detail='near',joinery=false}={}){
     for(let a=0;a<32;a++){
      const z=p.map((v,j)=>v+(q[j]-v)*(a+.5)/32),v=s(z),g=gap(z),top=roofY(v)-d.hipTop;
      maxGap=Math.max(maxGap,Math.abs(g));
-     if(v<min-1e-9||v>max+1e-9){outside++;continue;}
+     if(v<min-1e-9||v>max+1e-9||(joinery&&!inside(z,beam.top))){outside++;continue;}
      const overlap=Math.min(z[1],top)-Math.max(z[1]-d.rafterDepth,top-d.hipDepth);
      minOverlap=Math.min(minOverlap,overlap);
      if(overlap<=0){verticalMiss++;continue;}
