@@ -24,7 +24,7 @@ export function ferryBell(seconds:number,strike:number,variant:number,rate:numbe
       for(let i=0;i<n;i++){
         const t=i/rate;
         const e=Math.exp(-t/tau)*Math.min(1,t/.0006);
-        if(e<1e-4)break;
+        if(e<1e-4&&t>.005)break; // LEAD: the attack ramp is 0 at t=0, so the old test ended every partial at its first sample (the bell was only the clapper click)
         out[at+i]!+=vel*amp*e*.5*(Math.sin(w1*i+ph)+Math.sin(w2*i+ph));
       }
     }

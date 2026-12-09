@@ -103,6 +103,9 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
     }
     if (act === 'shift') {
       g.command({ type: 'jobShift', site: openSite, on: !shiftSig(g, openSite).startsWith('true') } as never); // ==== LEAD ==== G-5c
+      sig = '';
+      return render(g);
+    }
     if (act === 'fix') {
       // I-E7: repair the sawmill's tools with own wood + scrap
       if (repairing) return; // double-tap guard
