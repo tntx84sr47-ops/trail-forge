@@ -32,7 +32,7 @@ export function mountHeroVerticalLab():()=>void{
  setAnimationGround({heightAt:()=>0});
  const host=document.createElement('section');host.style.cssText='position:fixed;inset:0;background:#252e2c;color:white;font:13px system-ui;display:flex;flex-direction:column';
  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap';
- const mode=document.createElement('select');for(const s of ['Full body','Face','Right hand']){const x=document.createElement('option');x.textContent=s;mode.append(x);}
+ const mode=document.createElement('select');for(const s of ['Full body','Face','Right hand','Clothing detail']){const x=document.createElement('option');x.textContent=s;mode.append(x);}
  const button=(s:string)=>{const x=document.createElement('button');x.textContent=s;return x;};const turn=button('Turn'),pause=button('Pause'),save=button('PNG'),close=button('Close'),gripButton=button('Grip: open');
  const emotion=document.createElement('select');for(const value of ['quiet','focused','effort']){const opt=document.createElement('option');opt.value=value;opt.textContent='Face: '+value;emotion.append(opt);}
  const blink=button('Blink');blink.onclick=()=>blinkAuthoredHero(authored);
@@ -54,7 +54,9 @@ export function mountHeroVerticalLab():()=>void{
  const outfitButton=button('Outfit: segmented');outfitButton.onclick=()=>{connectedOn=!connectedOn;body.setOutfitVisible(!connectedOn);connected.setVisible(connectedOn);outfitButton.textContent='Outfit: '+(connectedOn?'connected pilot':'segmented');};
  const deformButton=button('Skinning: LBS');let correctedOn=false;
  deformButton.onclick=()=>{if(!connectedOn)outfitButton.click();correctedOn=!correctedOn;connected.setCorrection(correctedOn);deformButton.textContent='Skinning: '+(correctedOn?'DQS':'LBS');};
- bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,outfitButton,deformButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ const tailorButton=button('Tailoring: off');let tailoredOn=false;
+ tailorButton.onclick=()=>{if(!connectedOn)outfitButton.click();tailoredOn=!tailoredOn;connected.setTailoring(tailoredOn);tailorButton.textContent='Tailoring: '+(tailoredOn?'on':'off');};
+ bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,outfitButton,deformButton,tailorButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
  const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
@@ -67,18 +69,18 @@ export function mountHeroVerticalLab():()=>void{
  if(connectedOn)connected.sync();
  if(faceOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
  const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);renderer.setSize(w,h,false);camera.aspect=half/h;
- const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2;
- target.set(0,portrait?1.76:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}
- const d=hand?.62:portrait?1.15:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
+ const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3;
+ target.set(0,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}
+ const d=hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
  camera.position.set(target.x+Math.sin(angle)*d,target.y+.03,target.z+Math.cos(angle)*d);camera.lookAt(target);camera.updateProjectionMatrix();
  renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
  renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);
  if(portrait){head.getWorldPosition(target);camera.position.set(target.x+Math.sin(angle)*d,target.y+.03,target.z+Math.cos(angle)*d);camera.lookAt(target);}
  renderer.render(right,camera);renderer.setScissorTest(false);
  const m=connected.metrics();
- info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris'+(connectedOn?' | '+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
+ info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris'+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
- mode.onchange=()=>{if(mode.selectedIndex===1||mode.selectedIndex===2){stopped=true;pause.textContent='Play';}};
+ mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
  turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
  function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
