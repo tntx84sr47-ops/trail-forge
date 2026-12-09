@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trail Frontier · M3.7 lighting study</title>
+<style>
+html,body{margin:0;height:100%;background:#182027;color:#e8e7de;font:13px system-ui}
+body{display:flex;flex-direction:column}header{padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}label{display:flex;gap:4px;align-items:center}select,button,input{accent-color:#bc9b6d}canvas{display:block;width:100%;flex:1;min-height:0}#readout{padding:6px 12px;overflow-wrap:anywhere}#error{color:#ffb2a6}
+</style></head><body>
+<header><strong>M3.7 · fixed-camera light study</strong><label>Hour <input id="hour" type="range" min="0" max="23.99" step=".01" value="17"></label><output id="clock"></output>
+<label>Weather <select id="weather"><option>clear</option><option>rain</option><option>storm</option><option>fog</option></select></label>
+<label>Zone <select id="zone"><option>camp</option><option>forest</option><option>river</option><option>market</option><option>workshop</option><option>stable</option></select></label>
+<label>Tier <select id="tier"><option>low</option><option selected>medium</option><option>high</option><option>ultra</option></select></label><button id="capture">Capture PNG</button></header>
+<div style="display:flex;justify-content:space-around;padding:4px"><span>Neutral reference (not live game)</span><span>M3.7 candidate</span></div>
+<canvas id="view"></canvas><div id="readout"></div><div id="error" role="alert"></div>
+<script type="module">
+import * as THREE from 'three';
+import spec from '../../../../data/art/cinematic-lighting-v1.json';
+import {sampleLighting,chooseShadow,selectFixtures} from '../render/gfx/cinematic-lighting.mjs';
+try{
+ const $=id=>document.getElementById(id);
+ const canvas=$('view');
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(39,1,.1,180);
+ camera.position.set(11,5.2,14);camera.lookAt(0,1.4,-2);
+ const hemi=new THREE.HemisphereLight(),sun=new THREE.DirectionalLight(),moon=new THREE.DirectionalLight();
+ const color=(light,arr)=>light.setRGB(...arr);
+ scene.add(hemi,sun,moon,sun.target,moon.target);
+ const material=(hex,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color:hex,roughness,metalness});
+ const grass=material('#586849'),soil=material('#9a8871'),wood=material('#79604a'),roof=material('#4e514c'),leaf=material('#485c42'),stone=material('#8c8d89'),cloth=material('#b2a28a'),iron=material('#73767a',.39,.86);
+ function mesh(g,m,x,y,z){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
+ const box=(w,h,d,m,x,y,z)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+ box(90,.2,90,grass,0,-.12,0);box(2.8,.015,22,soil,0,.005,1);
+ box(4.8,3.1,3.7,wood,-4,1.55,-3.5);let r=mesh(new THREE.ConeGeometry(3.6,1.8,4),roof,-4,4,-3.5);r.rotation.y=Math.PI/4;
+ for(const [x,z,h] of [[5,-6,7],[8,-4,6],[-8,-7,6],[2,-10,8],[-10,-11,8],[11,-12,9],[5,-17,8]]){
+  mesh(new THREE.CylinderGeometry(.16,.28,h,9),wood,x,h/2,z);
+  for(let i=0;i<3;i++)mesh(new THREE.IcosahedronGeometry(1.5-i*.18,1),leaf,x+(i-1)*.6,h-1+i*.55,z);
+ }
+ for(let i=0;i<5;i++)box(.8,.22,.8,stone,-1.8,0.11,-2-i*.9);
+ for(const [i,m] of [cloth,wood,stone,iron,grass].entries()){
+  box(.85,.45,.85,stone,2.2+i*.99,.225,1.2);
+  mesh(new THREE.SphereGeometry(.35,32,16),m,2.2+i*.99,.8,1.2);
+ }
+ const fixtures=[{id:'camp-lantern',kind:'lantern',position:[-1.6,1.4,0]},{id:'forge',kind:'forge',position:[-3.2,1.3,-1.8]},{id:'path-lantern',kind:'lantern',position:[2,1.4,-5]}];
+ const amber=new THREE.MeshStandardMaterial({color:'#ffb77a',emissive:'#ffad5c',emissiveIntensity:1.2});
+ for(const f of fixtures){const [x,y,z]=f.position;box(.13,y,.13,wood,x,y/2,z);box(.27,.35,.27,amber,x,y,z);}
+ const lights=fixtures.map(()=>{const p=new THREE.PointLight();p.visible=false;scene.add(p);return p;});
+ const fog=new THREE.FogExp2('#a8bac0',.004);scene.fog=fog;const bg=new THREE.Color();scene.background=bg;
+ let shadow='none';
+ function setupShadow(light,on,q){
+  light.castShadow=on;
+  if(!on)return;
+  const sh=light.shadow,span=q.shadowSpanM/2;
+  if(sh.mapSize.x!==q.shadowMap){sh.map?.dispose();sh.map=null;sh.mapSize.set(q.shadowMap,q.shadowMap);}
+  sh.camera.left=-span;sh.camera.right=span;sh.camera.top=span;sh.camera.bottom=-span;
+  sh.camera.near=.5;sh.camera.far=120;sh.camera.updateProjectionMatrix();sh.bias=-.0002;sh.normalBias=.025;
+ }
+ function apply(s,isReference){
+  renderer.toneMappingExposure=isReference?1:s.exposureGain;
+  if(isReference){hemi.color.set('#d4e1ee');hemi.groundColor.set('#91877c');hemi.intensity=.8;sun.color.set('#fff0d8');sun.intensity=2;sun.position.set(12,18,8);moon.intensity=0;fog.color.set('#a8bac0');fog.density=.004;bg.copy(fog.color);setupShadow(sun,!!s.quality.shadowMap,s.quality);setupShadow(moon,false,s.quality);lights.forEach(l=>l.visible=false);return;}
+  color(hemi.color,s.skyColor);color(hemi.groundColor,s.groundColor);hemi.intensity=s.sky;
+  color(sun.color,s.sunColor);sun.intensity=s.sun;sun.position.fromArray(s.sunDirection).multiplyScalar(45);
+  color(moon.color,s.moonColor);moon.intensity=s.moon;moon.position.fromArray(s.moonDirection).multiplyScalar(45);
+  color(fog.color,s.horizonColor);fog.density=s.fogExp2Density;bg.copy(fog.color);
+  shadow=chooseShadow(s,shadow,spec.limits.shadowSwitchHysteresis);
+  setupShadow(sun,shadow==='sun',s.quality);setupShadow(moon,shadow==='moon',s.quality);
+  // Probe fixtures are ranked around the walkable scene center; emissive meshes stay on at low/medium.
+  const selected=selectFixtures(spec,s,fixtures,[0,1.6,0]);
+  lights.forEach((l,i)=>{const f=selected[i];l.visible=!!f;if(f){l.position.fromArray(f.position);color(l.color,f.color);l.intensity=f.gain;l.distance=f.rangeM;l.decay=2;l.castShadow=f.shadow;}});
+ }
+ function render(){
+  const hour=Number($('hour').value),weather=$('weather').value,zone=$('zone').value,tier=$('tier').value;
+  const s=sampleLighting(spec,{hour,weather,zone,tier});const w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<1)return;
+  renderer.setSize(w,h,false);const left=Math.floor(w/2);renderer.setScissorTest(true);
+  // Equal viewport widths, same projection, scene geometry and camera; both halves rerender.
+  camera.aspect=left/h;camera.updateProjectionMatrix();
+  for(let i=0;i<2;i++){apply(s,i===0);renderer.setViewport(i*left,0,left,h);renderer.setScissor(i*left,0,left,h);renderer.render(scene,camera);}
+  renderer.setScissorTest(false);$('clock').value=hour.toFixed(2);
+  $('readout').textContent='Candidate · sun '+s.sun.toFixed(2)+' / moon '+s.moon.toFixed(2)+' / ambient '+s.sky.toFixed(2)+' / EV '+s.exposureEV.toFixed(2)+' / shadow '+shadow+' / local cap '+s.quality.localLights+' · synthetic calibration scene; not device benchmark. Bloom/volumetrics not implemented here.';
+ }
+ for(const id of ['hour','weather','zone','tier'])$(id).addEventListener('input',render);
+ new ResizeObserver(render).observe(canvas);render();
+ $('capture').onclick=()=>{render();const a=document.createElement('a');a.download='m37-lighting-study.png';a.href=canvas.toDataURL('image/png');a.click();};
+ window.addEventListener('pagehide',()=>renderer.dispose(),{once:true});
+}catch(e){document.getElementById('error').textContent=String(e);throw e;}
+</script></body></html>
