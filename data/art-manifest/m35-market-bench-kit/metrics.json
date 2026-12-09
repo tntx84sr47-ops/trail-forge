@@ -1,0 +1,14 @@
+{
+  "nodes": 215,
+  "uniqueMeshes": 46,
+  "triangles": 9596,
+  "texturedInstances": 5,
+  "uniqueTriangles": 3937,
+  "uniqueVertices": 2641,
+  "geometryBytes": 163572,
+  "source": {
+    "metaBlob": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+    "heightBlob": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+    "mapBlob": "566090decf33fca3904b9d5405588c851125fda9"
+  }
+}
