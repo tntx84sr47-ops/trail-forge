@@ -11,8 +11,8 @@ export function faunaEyeAnchors(mesh){
  out.push({side:sign<0?"L":"R",head,surface,center,localCenter:center.map((v,i)=>v-mesh.bones[head].pos[i]),axis:n,up,right,radius:spec.r,iris:spec.iris,pupilAspect:spec.pupilAspect,sourceFace:hit});
  }return out;
 }
-export function buildFaunaEye(anchor,{blink=0,yaw=0,pitch=0,segments=24}={}){
- if(![blink,yaw,pitch].every(Number.isFinite)||blink<0||blink>1||Math.abs(yaw)>.24||Math.abs(pitch)>.18||![16,24,32].includes(segments))throw Error("eye params");
+export function buildFaunaEye(anchor,{blink=0,yaw=0,pitch=0,segments=16}={}){
+ if(![blink,yaw,pitch].every(Number.isFinite)||blink<0||blink>1||Math.abs(yaw)>.24||Math.abs(pitch)>.18||![12,16,24,32].includes(segments))throw Error("eye params");
  const R=anchor.radius,add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/Math.hypot(...a)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
  const view=unit(add(anchor.axis,add(mul(anchor.right,Math.tan(yaw)),mul(anchor.up,Math.tan(pitch))))),right=unit(cross(anchor.up,view)),up=cross(view,right),positions=[],normals=[],colors=[],indices=[],parts=[];
  function v(d,color,r=R){const i=positions.length/3;positions.push(...add(anchor.localCenter,mul(d,r)));normals.push(...d);colors.push(...color);return i;}
@@ -20,13 +20,13 @@ export function buildFaunaEye(anchor,{blink=0,yaw=0,pitch=0,segments=24}={}){
  // Closed opaque globe with anatomically inspired dark iris and pupil rings.
  // Specular material models a smooth corneal surface without transparent sorting.
  const pupil=[.004,.003,.002],iris=anchor.iris,limbus=[.021,.013,.009],sclera=[.12,.095,.077],rings=[];
- const pole=v(view,pupil);for(const [a,col,aspect] of [[.24,pupil,anchor.pupilAspect],[.28,pupil,anchor.pupilAspect],[.31,mix(iris,pupil,.35),anchor.pupilAspect],[.48,iris,1.25],[.64,mix(iris,limbus,.4),1],[.74,limbus,1],[.93,sclera,1],[1.24,sclera,1],[1.57,sclera,1],[2.1,sclera,1],[2.65,sclera,1]]){const ring=[];for(let k=0;k<segments;k++){const t=k*2*Math.PI/segments,theta=a*Math.sqrt(Math.cos(t)**2+Math.sin(t)**2/aspect**2),d=add(mul(view,Math.cos(theta)),mul(add(mul(right,Math.cos(t)),mul(up,Math.sin(t))),Math.sin(theta))),fiber=.82+.18*(.5+.5*Math.cos(11*t+3*a));ring.push(v(d,col===iris?mul(col,fiber):col));}rings.push(ring);}
+ const pole=v(view,pupil);for(const [a,col,aspect] of [[.26,pupil,anchor.pupilAspect],[.31,mix(iris,pupil,.35),anchor.pupilAspect],[.49,iris,1.25],[.72,limbus,1],[1.14,sclera,1],[1.65,sclera,1],[2.25,sclera,1],[2.75,sclera,1]]){const ring=[];for(let k=0;k<segments;k++){const t=k*2*Math.PI/segments,theta=a*Math.sqrt(Math.cos(t)**2+Math.sin(t)**2/aspect**2),d=add(mul(view,Math.cos(theta)),mul(add(mul(right,Math.cos(t)),mul(up,Math.sin(t))),Math.sin(theta))),fiber=.82+.18*(.5+.5*Math.cos(11*t+3*a));ring.push(v(d,col===iris?mul(col,fiber):col));}rings.push(ring);}
  for(let k=0;k<segments;k++)tri(pole,rings[0][k],rings[0][(k+1)%segments]);for(let j=0;j<rings.length-1;j++)for(let k=0;k<segments;k++){const n=(k+1)%segments;quad(rings[j][k],rings[j+1][k],rings[j+1][n],rings[j][n]);}
  const back=v(mul(view,-1),sclera);for(let k=0;k<segments;k++)tri(rings.at(-1)[k],back,rings.at(-1)[(k+1)%segments]);parts.push({name:"globe",start:0,count:indices.length/3,roughness:.16,metallic:0});
  // Lid shells are fixed to the head axis rather than the rotating globe. Upper/lower
  // edges approach the same spherical latitude at blink=1. Not welded to surrounding fur.
- const aperture=.88,upper=.59*(1-blink)-.035*blink,lower=-.48*(1-blink)-.035*blink;
- for(const side of [1,-1]){const start=indices.length/3,edge=side>0?upper:lower,ring=[],rows=4,N=segments;
+ const aperture=.97,upper=.59*(1-blink)-.035*blink,lower=-.48*(1-blink)-.035*blink;
+ for(const side of [1,-1]){const start=indices.length/3,edge=side>0?upper:lower,ring=[],rows=segments>=24?3:segments===16?2:1,N=segments;
  const sample=(x,y)=>{const z=Math.sqrt(Math.max(0,1-x*x-y*y)),d=add(add(mul(anchor.right,x),mul(anchor.up,y)),mul(anchor.axis,z));return v(unit(d),mix([.035,.025,.02],[.105,.075,.055],Math.min(1,Math.abs(y-edge)*3)),R*1.032);};
  const left=sample(-aperture,0),last=sample(aperture,0);
  for(let j=1;j<N;j++){const x=-aperture*Math.cos(Math.PI*j/N),h=Math.sqrt(Math.max(0,1-(x/aperture)**2)),a=edge*h,b=side*aperture*h;ring.push(Array.from({length:rows+1},(_,i)=>sample(x,a+(b-a)*i/rows)));}
