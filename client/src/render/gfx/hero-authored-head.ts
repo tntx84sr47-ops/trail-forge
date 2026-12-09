@@ -3,6 +3,8 @@ import asset from '../../../../data/art-manifest/hero-authored-head.json';
 import shape from '../../../../data/art-manifest/hero-authored-morphs.json';
 import eyeTexture from '../../../../data/art-manifest/hero-authored-eye-texture.json';
 import {actorSurfaceMaterial} from './actor-surface-material.ts';
+import {finishHeroSkin} from './hero-skin-finish.ts';
+import {buildHeroHairGroom} from './hero-hair-groom.ts';
 import {installAuthoredFaceTargets,applyFaceSample,weldFaceNormals,HeroFaceClock,type HeroFaceMode} from './hero-facial-performance.ts';
 type MeshData={positions:number[];uv:number[];indices:number[];sourceMap:number[]};
 /** CC0 authored MakeHuman topology. Fixed adult male pilot, not the age-14
@@ -28,9 +30,14 @@ export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceM
  const p=performances.get(root);if(p)applyFaceSample(p.head,p.eyes,p.clock.update(dt,mode,speed));
 }
 export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.clock.blink();}
+/** Matched comparison on the same rig; only surface finish changes. */
+export function setHeroSurfaceFinish(root:THREE.Group,on:boolean){
+ const head=performances.get(root)?.head;if(head){const m=head.material as THREE.MeshStandardMaterial;m.vertexColors=on;m.normalScale.set(on?.22:.48,on?.22:.48);m.roughness=on?.86:1;m.needsUpdate=true;}
+ const hair=root.getObjectByName('hero-short-crop-ribbons');if(hair)hair.visible=on;
+}
 export function createAuthoredHeroHead(skin:string,hair:string):THREE.Group{
  const root=new THREE.Group();root.name='art-authored-hero-head';
- const g=geometry(asset.head,shape.head),mat=actorSurfaceMaterial('skin','near');mat.vertexColors=false;mat.color.set(skin);
+ const g=geometry(asset.head,shape.head),mat=finishHeroSkin(g,skin);
  const head=new THREE.Mesh(g,mat);head.name='authored-head';head.castShadow=true;root.add(head);
  const tex=new THREE.TextureLoader().load('data:image/png;base64,'+eyeTexture.data);
  tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=true;
@@ -58,6 +65,7 @@ export function createAuthoredHeroHead(skin:string,hair:string):THREE.Group{
  cap.setIndex(hairIdx);cap.computeBoundingSphere();
  const hm=actorSurfaceMaterial('hair','near');hm.vertexColors=false;hm.color.set(hair);
  const scalp=new THREE.Mesh(cap,hm);scalp.name='authored-scalp-pilot';root.add(scalp);
+ const groom=buildHeroHairGroom(cap,hair);root.add(groom);
  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
  performances.set(root,{clock:new HeroFaceClock(),head,eyes});
  return root;
