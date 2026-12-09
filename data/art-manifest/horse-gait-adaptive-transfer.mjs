@@ -52,7 +52,7 @@ function sequenceAudit(make,makeContact,makeTrunk,docs,plan,factorFixture=1.1,sl
 }
 
 
-function planExperimental(frames,solver,report,contact,window=9){
+function planExperimental(frames,solver,report,contact,window=9,velocityWeight=8){
  const ids=['FL','FR','HL','HR'], dist2=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0),clamp=(v,l,h)=>Math.max(l,Math.min(h,v)); 
  if(!frames.length||frames.some(f=>!f.result.ok))throw Error('unsupported sequence');
  const refs=frames.map(f=>contact.frame(f));
@@ -106,7 +106,7 @@ function planExperimental(frames,solver,report,contact,window=9){
  let peaks=layers[0].map(()=>0);
  for(let i=1;i<layers.length;i++)peaks=layers[i].map(p=>Math.min(...layers[i-1].map((q,j)=>Math.max(peaks[j],dist2(p.p.rootTranslation,q.p.rootTranslation)))));
  const min=Math.min(...peaks), cap=min+1e-14;
- const back=[],costs=[];for(let i=0;i<layers.length;i++){let cost=[],links=[];for(const p of layers[i]){let best=i?Infinity:0,idx=-1;if(i)for(let j=0;j<layers[i-1].length;j++){const q=layers[i-1][j],d=dist2(p.p.rootTranslation,q.p.rootTranslation);if(d>cap)continue;const v=costs[i-1][j]+8*d;if(v<best){best=v;idx=j;}}cost.push(best+p.cost);links.push(idx);}costs.push(cost);back.push(links);}
+ const back=[],costs=[];for(let i=0;i<layers.length;i++){let cost=[],links=[];for(const p of layers[i]){let best=i?Infinity:0,idx=-1;if(i)for(let j=0;j<layers[i-1].length;j++){const q=layers[i-1][j],d=dist2(p.p.rootTranslation,q.p.rootTranslation);if(d>cap)continue;const v=costs[i-1][j]+velocityWeight*d;if(v<best){best=v;idx=j;}}cost.push(best+p.cost);links.push(idx);}costs.push(cost);back.push(links);}
  let index=costs.at(-1).indexOf(Math.min(...costs.at(-1))),out=[],changed=0,maxChange=0;
  for(let i=layers.length-1;i>=0;i--){const x=layers[i][index];out[i]=x.p;for(const id of ids){const d=dist2(x.targets[id].center,frames[i].result.targets[id].center);if(d>1e-12)changed++;maxChange=Math.max(maxChange,Math.sqrt(d));}frames[i].result={...frames[i].result,targets:x.targets};index=back[i][index];}
  report({minimumPeakSpeedMps:120*Math.sqrt(min),changed,maxChange,activeFrames:active.filter(Boolean).length});return out;
@@ -119,16 +119,17 @@ function runMatrix(docs){
   const baseline=sequenceAudit(make,createHoofContactReference,createHorseTrunkSolver,docs,(f,t,report)=>planRootSequence(f,t,{report,peakFirst:true}),factor,slope,gait);
   const candidates=[];
   const gate=c=>[30,60,120].every(hz=>c.after[hz]<=baseline.after[hz]+1e-8)&&c.maxRootAccelMps2<=baseline.maxRootAccelMps2+1e-7&&c.sumSquaredStepAfter<=baseline.sumSquaredStepAfter+1e-8;
-  for(const window of [9,3,0]){
+  for(const velocityWeight of [8,20,40,80]){
+   const window=9;
    const diag=[];
-   const candidate=sequenceAudit(make,createHoofContactReference,createHorseTrunkSolver,docs,(f,t,report)=>planExperimental(f,t,d=>{diag.push(d);report(d);},createHoofContactReference(),window),factor,slope,gait);
-   candidates.push({window,candidate,diag,pass:gate(candidate)});
-   if(candidates.at(-1).pass)break;
+   const candidate=sequenceAudit(make,createHoofContactReference,createHorseTrunkSolver,docs,(f,t,report)=>planExperimental(f,t,d=>{diag.push(d);report(d);},createHoofContactReference(),window,velocityWeight),factor,slope,gait);
+   candidates.push({window,velocityWeight,candidate,diag,pass:gate(candidate)});
+   if(velocityWeight===8&&candidates.at(-1).pass)break;
   }
-  const selected=candidates.find(x=>x.pass);
+  const selected=candidates.filter(x=>x.pass).sort((a,b)=>a.candidate.after[120]-b.candidate.after[120]||a.candidate.sumSquaredStepAfter-b.candidate.sumSquaredStepAfter)[0];
   const c=selected?.candidate||baseline;
   if(!gate(c))throw Error('selection regression');
-  results.push({gait,factor,slope,baseline:baseline.after,candidate:c.after,accepted:c.accepted,maxLockedChangeM:c.maxLockedChangeM,maxLODDeltaM:c.maxLODDeltaM,energyBefore:baseline.sumSquaredStepAfter,energyAfter:c.sumSquaredStepAfter,peakAccel:c.maxRootAccelMps2,baselineAccel:baseline.maxRootAccelMps2,above3Mps:c.worstRootSpeedAfter>3,selectedWindow:selected?.window??null,attempts:candidates.map(x=>({window:x.window,pass:x.pass,peak:x.candidate.after,accel:x.candidate.maxRootAccelMps2,diag:x.diag}))});
+  results.push({gait,factor,slope,baseline:baseline.after,candidate:c.after,accepted:c.accepted,maxLockedChangeM:c.maxLockedChangeM,maxLODDeltaM:c.maxLODDeltaM,energyBefore:baseline.sumSquaredStepAfter,energyAfter:c.sumSquaredStepAfter,peakAccel:c.maxRootAccelMps2,baselineAccel:baseline.maxRootAccelMps2,above3Mps:c.worstRootSpeedAfter>3,selectedWindow:selected?.window??null,selectedWeight:selected?.velocityWeight??null,attempts:candidates.map(x=>({window:x.window,velocityWeight:x.velocityWeight,pass:x.pass,peak:x.candidate.after,accel:x.candidate.maxRootAccelMps2,diag:x.diag}))});
  }
  return results;
 }
