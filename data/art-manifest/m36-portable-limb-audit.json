@@ -1,0 +1,329 @@
+{
+  "baseBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "geometry": [
+    {
+      "slot": "gloves",
+      "vertices": 1024,
+      "triangles": 1880,
+      "primitives": 2,
+      "sideCounts": {
+        "L": 940,
+        "R": 940
+      },
+      "minNormalOffsetM": 0.0013599999999999671,
+      "maxNormalOffsetM": 0.0016000000000000521,
+      "minFaceOrientationCos": 0.989294695587136,
+      "skipped": 0,
+      "skinJoints": 44,
+      "addedBytes": 80912,
+      "float32WeightError": 1.862645149230957e-8,
+      "float32NormalError": 3.69715984493979e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    },
+    {
+      "slot": "bracers",
+      "vertices": 92,
+      "triangles": 108,
+      "primitives": 2,
+      "sideCounts": {
+        "L": 54,
+        "R": 54
+      },
+      "minNormalOffsetM": 0.005999999999999972,
+      "maxNormalOffsetM": 0.00600000000000004,
+      "minFaceOrientationCos": 0.9973580945212083,
+      "skipped": 0,
+      "skinJoints": 44,
+      "addedBytes": 6904,
+      "float32WeightError": 2.7474015951156616e-8,
+      "float32NormalError": 3.4765543777126595e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    },
+    {
+      "slot": "greaves",
+      "vertices": 148,
+      "triangles": 216,
+      "primitives": 2,
+      "sideCounts": {
+        "L": 108,
+        "R": 108
+      },
+      "minNormalOffsetM": 0.006399999999999992,
+      "maxNormalOffsetM": 0.008000000000000012,
+      "minFaceOrientationCos": 0.9991761806201321,
+      "skipped": 0,
+      "skinJoints": 44,
+      "addedBytes": 11360,
+      "float32WeightError": 2.9802322387695312e-8,
+      "float32NormalError": 3.129150494274313e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    },
+    {
+      "slot": "boots",
+      "vertices": 332,
+      "triangles": 576,
+      "primitives": 2,
+      "sideCounts": {
+        "L": 288,
+        "R": 288
+      },
+      "minNormalOffsetM": 0.002799999999999986,
+      "maxNormalOffsetM": 0.0028000000000000147,
+      "minFaceOrientationCos": 0.9939216780835601,
+      "skipped": 0,
+      "skinJoints": 44,
+      "addedBytes": 26032,
+      "float32WeightError": 7.450580596923828e-9,
+      "float32NormalError": 3.4796869607944814e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    }
+  ],
+  "poseChecks": [
+    {
+      "slot": "gloves",
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 17408,
+          "faceComparisons": 31960,
+          "minProjectedGapM": 0.0013497150649184723,
+          "minDistanceM": 0.0013497150650022772,
+          "maxDistanceM": 0.0016000270843506699,
+          "minFaceCos": 0.9892943419428969,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 17408,
+          "faceComparisons": 31960,
+          "minProjectedGapM": 0.0013416144334250405,
+          "minDistanceM": 0.0013416144335092542,
+          "maxDistanceM": 0.0016000270843506918,
+          "minFaceCos": 0.9892943419426956,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 17408,
+          "faceComparisons": 31960,
+          "minProjectedGapM": 0.0013416143845949512,
+          "minDistanceM": 0.0013416143846791647,
+          "maxDistanceM": 0.001600027137248462,
+          "minFaceCos": 0.9892943419375392,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 17408,
+          "faceComparisons": 31960,
+          "minProjectedGapM": 0.0010824238348946323,
+          "minDistanceM": 0.00108242383499477,
+          "maxDistanceM": 0.0016000270843507059,
+          "minFaceCos": 0.9892943419398864,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        }
+      ],
+      "method": "exact corresponding source vertices and animated source-face normals; not full collision detection or visual acceptance"
+    },
+    {
+      "slot": "bracers",
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 1564,
+          "faceComparisons": 1836,
+          "minProjectedGapM": 0.005997367450061884,
+          "minDistanceM": 0.005997367450126116,
+          "maxDistanceM": 0.006000014614306649,
+          "minFaceCos": 0.9973580918330918,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 1564,
+          "faceComparisons": 1836,
+          "minProjectedGapM": 0.00598278285716957,
+          "minDistanceM": 0.005982782857233166,
+          "maxDistanceM": 0.00600001461430667,
+          "minFaceCos": 0.9973580918330912,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 1564,
+          "faceComparisons": 1836,
+          "minProjectedGapM": 0.005927271869962131,
+          "minDistanceM": 0.005927271870023282,
+          "maxDistanceM": 0.0060000146160520745,
+          "minFaceCos": 0.9973580918076392,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 1564,
+          "faceComparisons": 1836,
+          "minProjectedGapM": 0.005997367321500969,
+          "minDistanceM": 0.0059973673215652015,
+          "maxDistanceM": 0.006000014614306651,
+          "minFaceCos": 0.9973580918330915,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        }
+      ],
+      "method": "exact corresponding source vertices and animated source-face normals; not full collision detection or visual acceptance"
+    },
+    {
+      "slot": "greaves",
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 2516,
+          "faceComparisons": 3672,
+          "minProjectedGapM": 0.006374517204778956,
+          "minDistanceM": 0.006374517204779779,
+          "maxDistanceM": 0.008000001323398644,
+          "minFaceCos": 0.9992617332710418,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 2516,
+          "faceComparisons": 3672,
+          "minProjectedGapM": 0.0060634298555857676,
+          "minDistanceM": 0.006063429855586057,
+          "maxDistanceM": 0.008000001344385922,
+          "minFaceCos": 0.997326380252563,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 2516,
+          "faceComparisons": 3672,
+          "minProjectedGapM": 0.005243360608474717,
+          "minDistanceM": 0.005243360608475045,
+          "maxDistanceM": 0.008000001367987486,
+          "minFaceCos": 0.9956916868791866,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 2516,
+          "faceComparisons": 3672,
+          "minProjectedGapM": 0.006374515178370852,
+          "minDistanceM": 0.006374515178371674,
+          "maxDistanceM": 0.00800000132339865,
+          "minFaceCos": 0.9992617319484659,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        }
+      ],
+      "method": "exact corresponding source vertices and animated source-face normals; not full collision detection or visual acceptance"
+    },
+    {
+      "slot": "boots",
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 5644,
+          "faceComparisons": 9792,
+          "minProjectedGapM": 0.002790745761474221,
+          "minDistanceM": 0.002790745761474726,
+          "maxDistanceM": 0.0028000077746695514,
+          "minFaceCos": 0.9922054068583337,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 5644,
+          "faceComparisons": 9792,
+          "minProjectedGapM": 0.002709915720545447,
+          "minDistanceM": 0.0027099157205499624,
+          "maxDistanceM": 0.0028000077914958465,
+          "minFaceCos": 0.9867715969810145,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 5644,
+          "faceComparisons": 9792,
+          "minProjectedGapM": 0.002680982550589925,
+          "minDistanceM": 0.0026809825505943892,
+          "maxDistanceM": 0.002800007809664627,
+          "minFaceCos": 0.9831651255189963,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 5644,
+          "faceComparisons": 9792,
+          "minProjectedGapM": 0.002790745026968605,
+          "minDistanceM": 0.00279074502696911,
+          "maxDistanceM": 0.002800007774669559,
+          "minFaceCos": 0.9922053307925537,
+          "negativeProjectedGapCount": 0,
+          "reversedFaceCount": 0,
+          "degenerateFaces": 0
+        }
+      ],
+      "method": "exact corresponding source vertices and animated source-face normals; not full collision detection or visual acceptance"
+    }
+  ],
+  "totals": {
+    "variantFrames": 272,
+    "vertexComparisons": 108528,
+    "faceComparisons": 189040,
+    "minProjectedGapM": 0.0010824238348946323,
+    "minFaceCos": 0.9831651255189963,
+    "negativeProjectedGapCount": 0,
+    "reversedFaceCount": 0,
+    "degenerateFaces": 0
+  }
+}
