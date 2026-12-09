@@ -8,9 +8,9 @@ function trunkModule(){
   if(!Array.isArray(legs)||legs.length!==4||ids.some(id=>legs.filter(l=>l.id===id).length!==1)||legs.some(l=>!valid(l.hip)||!valid(l.sole)||!Number.isFinite(l.u)||!Number.isFinite(l.l)||l.u<=0||l.l<=0))throw Error('invalid portable rig');
   // Visual pilot limits, not veterinary anatomical measurements. Trunk pivots near
   // the centre of the body, not at the ground-origin skeleton root.
-  function solve(feet,preferredY,{maxTiltDeg=20,maxSlopeDeg=32,maxCorrection=.28,maxHipDeg=72,maxKneeDeg=115,maxAnkleDeg=100,pivot=[0,1.25,0]}={}){
+  function solve(feet,preferredY,{maxTiltDeg=20,maxSlopeDeg=32,maxCorrection=.28,maxHipDeg=72,maxKneeDeg=115,maxAnkleDeg=100,pivot=[0,1.25,0],rootPreferenceY=preferredY}={}){
    const ranges=[[maxTiltDeg,0,40],[maxSlopeDeg,0,60],[maxCorrection,0,1],[maxHipDeg,1,179],[maxKneeDeg,1,179],[maxAnkleDeg,1,179]];
-   if(!Number.isFinite(preferredY)||!valid(pivot)||ranges.some(([x,a,b])=>!Number.isFinite(x)||x<a||x>b))throw Error('invalid pose limits');
+   if(!Number.isFinite(preferredY)||!Number.isFinite(rootPreferenceY)||!valid(pivot)||ranges.some(([x,a,b])=>!Number.isFinite(x)||x<a||x>b))throw Error('invalid pose limits');
    const targets=[];let sum=[0,0,0];
    for(const leg of legs){const f=feet?.[leg.id];if(!f||!valid(f.center)||!valid(f.normal)||len(f.normal)<1e-8)return {ok:false,reason:'invalid target',leg:leg.id};const n=unit(f.normal);if(n[1]<Math.cos(maxSlopeDeg*rad)-1e-10)return {ok:false,reason:'slope limit',leg:leg.id};sum=add(sum,n);const q=fromTo(up,n),ankle=sub(f.center,rot(q,leg.sole));targets.push({leg,f,n,q,ankle});}
    const normal=unit(sum),slope=Math.acos(clamp(normal[1],-1,1)),axis=slope<1e-9?[1,0,0]:unit(cross(up,normal)),wanted=Math.min(slope,maxTiltDeg*rad);
@@ -24,7 +24,7 @@ function trunkModule(){
      lo=Math.max(lo,d[1]+Math.max(.02,Math.sqrt(Math.max(0,near**2-xz))));hi=Math.min(hi,d[1]+Math.sqrt(Math.max(0,far**2-xz)));
     }
     if(lo>hi)continue;
-    const preferred=clamp(preferredY,lo,hi),ys=[preferred,...Array.from({length:17},(_,i)=>lo+(hi-lo)*i/16)].sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred));
+    const preferred=clamp(rootPreferenceY,lo,hi),ys=[preferred,...Array.from({length:17},(_,i)=>lo+(hi-lo)*i/16)].sort((a,b)=>Math.abs(a-preferred)-Math.abs(b-preferred));
     for(const y of ys){const T=add(base,[0,y,0]),rotations={},contacts={},jointAngles={};let good=true;
      for(const {leg,f,n,q,ankle} of targets){
       const delta=sub(rot(iq,sub(ankle,T)),leg.hip),d=len(delta),u=unit(delta),pole=[leg.id[0]==='F'?1:-1,0,0],v=sub(pole,mul(u,dot(u,pole)));
