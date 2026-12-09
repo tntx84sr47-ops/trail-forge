@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/** Run on a Mac with Godot 4.5+, in separately staged WORLD review checkout.
+ * Writes only a new evidence directory; Godot import may update its own cache.
+ * Does not stage files, deploy, switch production modes or claim visual acceptance. */
+import {readFileSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs';
+import {resolve,dirname,basename,relative,isAbsolute,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {buildGoldenBatch,checkGoldenBatch} from './m37-golden-batch-plan.mjs';
+import {runCaptureEvidence,inspectPng} from './m37-capture-evidence.mjs';
+const root=fileURLToPath(new URL('../../../',import.meta.url));
+const hash=b=>createHash('sha256').update(b).digest('hex');
+const cli=process.argv.slice(2);
+const options={};
+for(const arg of cli){
+ const m=/^--(godot|world-root|out|source-commit|world-commit)=(.+)$/.exec(arg);
+ if(!m||Object.hasOwn(options,m[1]))throw Error('Unknown or duplicate argument: '+arg);
+ options[m[1]]=m[2];
+}
+for(const k of ['godot','world-root','out','source-commit','world-commit'])if(!options[k])throw Error('Required --'+k+'=...');
+for(const k of ['source-commit','world-commit'])if(!/^[0-9a-f]{40}$/.test(options[k]))throw Error('Full lowercase SHA required: '+k);
+if(process.platform!=='darwin')throw Error('Actual batch requires macOS / Metal');
+const source=realpathSync(root),worldRoot=realpathSync(options['world-root']);
+if(source===worldRoot)throw Error('Separate WORLD review checkout required');
+const out=join(realpathSync(dirname(resolve(options.out))),basename(resolve(options.out)));
+function inside(parent,child){const r=relative(parent,child);return r===''||(!r.startsWith('../')&&r!=='..'&&!isAbsolute(r));}
+if(inside(source,out)||inside(worldRoot,out))throw Error('Evidence directory must be outside both checkouts');
+function git(cwd,args){const r=spawnSync('git',['-C',cwd,...args],{maxBuffer:32*1024*1024,timeout:30000});if(r.error||r.status!==0)throw Error('git '+args[0]+': '+String(r.stderr||r.error));return r.stdout;}
+function pin(cwd,commit){if(git(cwd,['rev-parse','HEAD']).toString().trim()!==commit)throw Error('Checkout HEAD mismatch: '+cwd);if(git(cwd,['status','--porcelain','--untracked-files=no']).length)throw Error('Tracked changes in '+cwd);}
+function verifiedFile(cwd,commit,path){const expected=git(cwd,['show',commit+':'+path]);const actual=readFileSync(join(cwd,path));if(!expected.equals(actual))throw Error('Pinned bytes mismatch: '+path);return actual;}
+const s=options['source-commit'],w=options['world-commit'];
+pin(source,s);pin(worldRoot,w);
+const manifest=JSON.parse(verifiedFile(source,s,'data/art/native/m37-integration-package.json'));
+for(const entry of manifest.nativeFiles){
+ const expected=verifiedFile(source,s,entry.source);
+ if(!expected.equals(readFileSync(join(worldRoot,'godot',entry.destination))))throw Error('Stage mismatch: '+entry.destination);
+}
+for(const path of ['godot/project.godot','godot/scripts/world.gd','godot/tests/test_golden_load.gd'])verifiedFile(worldRoot,w,path);
+const meta=verifiedFile(worldRoot,w,'godot/data/golden-v2-s42.json'),height=verifiedFile(worldRoot,w,'godot/data/golden-height-v2-s42.bin');
+if(height.length!==251*251*2)throw Error('Unexpected height-grid byte count');
+const spec=verifiedFile(source,s,'data/art/cinematic-lighting-v1.json');
+const plan=buildGoldenBatch(JSON.parse(meta),{source_commit:s,world_commit:w,world_sha256:hash(meta),height_sha256:hash(height),spec_sha256:hash(spec)});
+mkdirSync(out); // must be new, never overwrite
+const results=[];
+const state={schema:1,source_commit:s,world_commit:w,scope:'WORLD pilot static preview; not final M3.8 or performance acceptance',status:'INCOMPLETE',results:[],visualAccepted:false,deviceAccepted:false};
+const save=()=>writeFileSync(join(out,'batch-report.json'),JSON.stringify(state,null,2)+'\n');
+const godot=options.godot;
+const project=join(worldRoot,'godot');
+function run(label,args,timeout=180000){
+ const r=spawnSync(godot,['--path',project,...args],{encoding:'utf8',timeout,killSignal:'SIGKILL',maxBuffer:16*1024*1024});
+ const log=(r.stdout||'')+'\n'+(r.stderr||'');
+ writeFileSync(join(out,label+'.log'),log);
+ if(r.error||r.status!==0||/SCRIPT ERROR|Parse Error|Failed to load script/i.test(log))throw Error(label+' failed; inspect log');
+ return log;
+}
+function printed(log,key){for(const line of log.split(/\r?\n/)){try{const j=JSON.parse(line.trim());if(Object.hasOwn(j,key))return j;}catch{}}return null;}
+save();
+try{
+ run('import',['--headless','--import'],300000);
+ const golden=printed(run('golden-load',['--headless','--script','res://tests/test_golden_load.gd']),'golden_load');
+ if(golden?.golden_load!==true||golden.mismatches!==0||golden.stable!==true)throw Error('Missing successful WORLD golden-load report');
+ const native=printed(run('native-parity',['--headless','--script','res://tests/test_m37_native.gd']),'failures');
+ if(native?.failures!==0||!Number.isInteger(native.checks)||native.checks<=0)throw Error('Missing successful native parity report');
+ state.preflight={golden,native};save();
+ for(const item of plan){
+  const dir=join(out,item.id),expectedPath=join(out,item.id+'-expected.json');
+  writeFileSync(expectedPath,JSON.stringify(item.expected,null,2)+'\n');
+  run(item.id,['--rendering-method','mobile','--rendering-driver','metal','--resolution','1280x720','--script','res://tests/m37_capture.gd','--',...item.args,'--out='+dir]);
+  const report=JSON.parse(readFileSync(join(dir,'report.json'),'utf8'));
+  const evidence=runCaptureEvidence(dir,'mobile','metal',expectedPath);
+  const {width,height}=inspectPng(readFileSync(join(dir,'before.png')));
+  results.push({id:item.id,report,evidence,width,height});
+  state.results.push({id:item.id,evidence,width,height});save();
+  if(evidence.status!=='REVIEWABLE')throw Error(item.id+' evidence rejected');
+ }
+ const verdict=checkGoldenBatch(plan,results);Object.assign(state,verdict);save();
+ if(verdict.status!=='REVIEWABLE')throw Error('Cross-capture consistency rejected');
+ console.log(JSON.stringify(state,null,2));
+}catch(e){state.status='REJECTED';state.error=String(e);save();console.error(String(e));process.exitCode=1;}
