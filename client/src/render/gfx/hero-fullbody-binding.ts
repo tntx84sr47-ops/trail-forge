@@ -13,9 +13,9 @@ export class HeroWeightedLimb {
  readonly mesh:THREE.SkinnedMesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
  private readonly lower=new THREE.Bone();
  private readonly source:THREE.Object3D;
- constructor(kind:HeroLimb,o:HumanSculpt,source:THREE.Object3D,detail:'near'|'mid'='near'){
+ constructor(kind:HeroLimb,o:HumanSculpt,source:THREE.Object3D,detail:'near'|'mid'='near',roundedSide=0){
    this.source=source;
-   const m=anatomicalMesh(heroClothedLimb(o,kind,detail),.85,'linen',detail),g=m.geometry,p=g.getAttribute('position');
+   const m=anatomicalMesh(heroClothedLimb(o,kind,detail,roundedSide),.85,'linen',detail),g=m.geometry,p=g.getAttribute('position');
    const ids=new Uint16Array(p.count*4),weights=new Float32Array(p.count*4);
    for(let i=0;i<p.count;i++){const w=heroJointWeight(p.getY(i),kind);ids[i*4+1]=1;weights[i*4]=1-w;weights[i*4+1]=w;}
    g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ids,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
@@ -33,7 +33,7 @@ export interface HeroBodyAnchors{torso:THREE.Object3D;oldTorso:readonly THREE.Ob
 /** Only the adult full-length clothing pilot. Explicit old mesh refs, never
  * touches gear sockets. Retain foot pivots, tool and head geometry in owner rig. */
 export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|'mid'='near'){
- const hidden=new Map<THREE.Object3D,boolean>(),parts:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],limbs:HeroWeightedLimb[]=[],hands:HeroArticulatedHand[]=[];
+ const hidden=new Map<THREE.Object3D,boolean>(),parts:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],limbs:HeroWeightedLimb[]=[],roundedArms:HeroWeightedLimb[]=[],baseArms:HeroWeightedLimb[]=[],hands:HeroArticulatedHand[]=[];
  const hide=(parent:THREE.Object3D,old:readonly THREE.Object3D[])=>{for(const m of old)if(m.parent===parent){hidden.set(m,m.visible);m.visible=false;}};
  const add=(parent:THREE.Object3D,m:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>)=>{parent.add(m);parts.push(m);return m;};
  hide(a.torso,a.oldTorso);
@@ -63,7 +63,9 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  const fittedPelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail,true),.85,'linen',detail));
  const fittedBelt=add(a.torso,anatomicalMesh(heroWaistBelt(o,detail),.87));
  const fittedBreath=morph(fittedTunic,'artBreath',breathingWarp,true);
- let fitted=false,outfitVisible=true;
+ const roundedTunic=add(a.torso,anatomicalMesh(heroTunic(o,detail,true,true),.85,'linen',detail));
+ const roundedBreath=morph(roundedTunic,'artBreath',breathingWarp,true);
+ let fitted=false,rounded=false,outfitVisible=true;
  const np=neck.geometry.getAttribute('position') as THREE.BufferAttribute,nn=neck.geometry.getAttribute('normal') as THREE.BufferAttribute;
  const restP=Array.from(np.array),restN=Array.from(nn.array);
  np.setUsage(THREE.DynamicDrawUsage);nn.setUsage(THREE.DynamicDrawUsage);
@@ -73,6 +75,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  function setLife(head:THREE.Object3D,weight:number,on:boolean){
   if(tunic.morphTargetInfluences)tunic.morphTargetInfluences[breathIndex]=on?Math.max(0,Math.min(1,weight)):0;
   if(fittedTunic.morphTargetInfluences)fittedTunic.morphTargetInfluences[fittedBreath]=on?Math.max(0,Math.min(1,weight)):0;
+  if(roundedTunic.morphTargetInfluences)roundedTunic.morphTargetInfluences[roundedBreath]=on?Math.max(0,Math.min(1,weight)):0;
   if(!on||head.parent!==a.torso){if(neckApplied){np.array.set(restP);nn.array.set(restN);np.needsUpdate=nn.needsUpdate=true;neckApplied=false;}return;}
   q.copy(head.quaternion).normalize();const angle=identity.angleTo(q);if(angle>.30)q.copy(identity).slerp(head.quaternion,.30/angle).normalize();
   if(neckApplied&&lastQ.angleTo(q)<1e-7&&lastPivot.distanceToSquared(head.position)<1e-12)return;
@@ -88,7 +91,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  for(const [kind,rows] of [['arm',a.arms],['leg',a.legs]] as const){
    for(const l of rows){hide(l.upper,l.oldUpper);hide(l.lower,l.oldLower);
      const m=new HeroWeightedLimb(kind,o,l.lower,detail);l.upper.add(m.mesh);limbs.push(m);
-     if(kind==='arm'){const hand=new HeroArticulatedHand(o.skin,l.upper.position.x<0?-1:1,detail);l.lower.add(hand.mesh);hands.push(hand);}
+     if(kind==='arm'){baseArms.push(m);const alt=new HeroWeightedLimb(kind,o,l.lower,detail,l.upper.position.x<0?-1:1);l.upper.add(alt.mesh);roundedArms.push(alt);limbs.push(alt);const hand=new HeroArticulatedHand(o.skin,l.upper.position.x<0?-1:1,detail);l.lower.add(hand.mesh);hands.push(hand);}
    }
  }
  for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
@@ -109,9 +112,9 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
   }
   return matched;
  };
- function syncOutfit(){tunic.visible=pelvis.visible=belt.visible=outfitVisible&&!fitted;fittedTunic.visible=fittedPelvis.visible=fittedBelt.visible=outfitVisible&&fitted;for(const l of limbs)l.mesh.visible=outfitVisible;}
+ function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=pelvis.visible=belt.visible=outfitVisible&&!fitted;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedPelvis.visible=fittedBelt.visible=outfitVisible&&fitted;for(const l of limbs)l.mesh.visible=outfitVisible;for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;}
  syncOutfit();
- return {setSkinReference,setLife,setNeckBridge,setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){bridge.geometry.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
