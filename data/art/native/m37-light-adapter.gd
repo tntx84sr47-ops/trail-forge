@@ -10,6 +10,8 @@ var _adaptation = EnvironmentAdaptation.new()
 var _environment_state: Dictionary = {}
 var _key_gain: float = 0.0
 var _frame_mode: String = ""
+var _last_direction: Vector3 = Vector3.UP
+var _last_color: Color = Color.WHITE
 
 var _world_env: WorldEnvironment
 var _key: DirectionalLight3D
@@ -136,6 +138,13 @@ func apply_frame(s: Dictionary, tier: String = "medium", dt: float = -1.0) -> bo
 	_key_gain = float(key_state.gain)
 	var toward: Vector3 = s.sunDirection if _source != "moon" else s.moonDirection
 	var color: Color = s.sunColor if _source != "moon" else s.moonColor
+	# A time jump can move the old sun while it is still bright. Freeze its last pose/color during retirement.
+	if bool(key_state.retiring):
+		toward = _last_direction
+		color = _last_color
+	else:
+		_last_direction = toward
+		_last_color = color
 	var energy: float = _key_gain
 	var up: Vector3 = Vector3.FORWARD if absf(toward.normalized().dot(Vector3.UP)) > 0.98 else Vector3.UP
 	# DirectionalLight3D emits along local -Z, away from the source.
@@ -194,6 +203,8 @@ func restore() -> void:
 	_environment_state.clear()
 	_key_gain = 0.0
 	_frame_mode = ""
+	_last_direction = Vector3.UP
+	_last_color = Color.WHITE
 	_world_env = null
 	_key = null
 	reason = "off"
