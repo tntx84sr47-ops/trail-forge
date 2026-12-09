@@ -978,3 +978,28 @@ node --input-type=module -e 'import {deadwoodBoard} from "./data/art-manifest/m3
 - P0 WORLD/M3.8: actual native import and shadow/alpha overdraw, texture memory, batching and physical iPhone/M2 timing; full Node CI, WD-4 and shared HANDOFF intake remain open. No runtime changes, merge or deployment.
 
 Commits: ab4ca922, 6560d2de, 65310a15, 7a06cce1, 2ef77ed7, 2bd1caaf, 62bc02f8, 92d6153d, 95a1b66b, 65c50680, c9724f91.
+
+## Revision 10.18-ART — relief, ground cover and material/light studies
+
+Independent offline art study, not canonical WORLD terrain or a native game scene. Analytic continuous heightfield, slope normals, curved trail mask, world-space leaf silhouettes and moss layer. Terrain sampled on 81 x 129 grid across x=-10..10m and z=0..32m at .25m spacing: min -.69708m, max .77332m, range 1.47040m, maximum sampled slope 19.244 degrees. 2012 sampled leaf masks >.5 and 1463 moss masks >.25 (can overlap); zero violations of complete suppression where trail mask=1. Counts are sampled field values, not unique render coverage. Ray marcher uses conservative global slope bound .85, 1mm hit tolerance, finite horizon and iteration cap; can miss grazing rays and does not model terrain meshes or authoritative collision.
+
+The 41-object V10.17 mixed scene is retained exactly as the base recipe. New deterministic trail-edge placement uses existing reduced living roots, tussocks and broadleaf plants, radius-based clearance and partial same-layer footprint separation. Seed42 adds 16 roots, 88 tussocks, 18 broadleaf objects: 122 added, 163 total. Geometry 16184 to 24776 source triangles (+53.09%), ground analytically sampled and excluded from triangle count. No claim of no cross-family collisions, terrain fit for all original trees/logs, physical root cap clearance, or runtime allocation. Preview anchors original placements at center terrain heights and follows terrain per vertex for roots; this is not the validated V10.9-ART drape adapter, so no production adoption. No stone groups added in this pass.
+
+Actual [matched relief comparison](../shots/m35-v1018-art-relief.svg) 352x216 per panel, seed42, same eye height 1.68m and light direction. Flat control retains mixed objects. Relief uses conservative ray intersections and approximate vertex-projected shadows on curved ground with 3x3 screen-space filtering; no self shadows, occlusion from intervening objects on shadow rays, near-plane clipping or physically simulated scattering. Ground-visible rays 32384/32638 before objects; visible tree/deadwood/understory/root pixels 27149/5210/797/0 versus 26958/5818/1746/194. Low understory visible pixels +119.07%, but not a visual quality score. [Metrics](../shots/m35-v1018-art-relief.json).
+
+Second [same-geometry material/light comparison](../shots/m35-v1018-art-light.svg) uses identical 163 objects and 24776 triangles in both panels. Reuses V7+ mip-filtered world materials (loam and trail clay) and approximate normal/AO lighting, procedural litter/moss overlays, reduced distance haze and stronger diffuse/shadow contrast; not a full PBR BRDF. Species bark remains albedo-only in this preview. All visible category pixel counts match exactly. Visual inspection: warmer and more distinct trail, less washed-out foliage, but still sparse and visibly low-poly; harsh texture repetition/aliasing and simplified canopy remain. No artistic acceptance or claim of matching BDO/RDR2.
+
+Exact V8 test bodies: terrain 2 cases / 34436 assertions (10449 field samples, 512 downward rays, bounds and masks); scene 1 case / 2126 assertions (16 seeds, preservation, deterministic placement, trail clearance and cap). Total 36562 checks, not Node CI. Render outputs executed from fetched source with stripped import/export wrappers; no independent native renderer or actual Apple timing.
+
+```sh
+node --test data/art-manifest/m35-forest-relief.test.mjs data/art-manifest/m35-relief-forest-scene.test.mjs
+node --input-type=module -e 'import {reliefForestBoard} from "./data/art-manifest/m35-relief-forest-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-relief.svg",reliefForestBoard(352,216,42).svg)'
+node --input-type=module -e 'import {forestLightBoard} from "./data/art-manifest/m35-forest-light-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-light.svg",forestLightBoard(352,216,42).svg)'
+```
+
+### V10.18-ART suggestions intake
+- P0 ART: prioritize broad visual improvement rather than more object count. Build richer layered silhouettes and more continuous forest floor, introduce rock outcrops and distant canopy; fix texture aliasing, realistic bark/endgrain and shadow depth. Preserve earlier controls.
+- P0 ART/WORLD: separate boreal, tropical, temperate and savanna perspective studies (not completed in V10.18), with different vegetation, terrain and weather, not palette swaps. Coordinate authoritative biome and collision interfaces before production placement.
+- P0 WORLD/M3.8: use validated terrain/root adapter, verify native Godot/Metal import, mip/alpha overdraw, batching, memory/thermal/frame time on target Apple devices. Full Node CI, WD-4 and shared HANDOFF intake remain open. No runtime changes, merge or deployment.
+
+Commits: 3750ef23, 99e02c1e, 405c9f34, 697b6031, 26a77896, eb08f462, 2aab8641, 6293f181, 85fb4b98.
