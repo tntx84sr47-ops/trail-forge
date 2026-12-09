@@ -408,5 +408,85 @@
     "minBuckles": 4,
     "minTongues": 4,
     "pass": true
-  }
+  },
+  "familyChecks": [
+    {
+      "family": "quilt",
+      "lod": "near",
+      "externalSamples": 12,
+      "internalSamples": 12,
+      "unrelatedShoulder": 0,
+      "unexpected": 0,
+      "minRivets": 12,
+      "minEndpoints": 8,
+      "minBuckles": 4,
+      "minTongues": 4,
+      "pass": true
+    },
+    {
+      "family": "quilt",
+      "lod": "mid",
+      "externalSamples": 12,
+      "internalSamples": 12,
+      "unrelatedShoulder": 0,
+      "unexpected": 0,
+      "minRivets": 12,
+      "minEndpoints": 8,
+      "minBuckles": 4,
+      "minTongues": 4,
+      "pass": true
+    },
+    {
+      "family": "lamellar",
+      "lod": "near",
+      "externalSamples": 12,
+      "internalSamples": 12,
+      "unrelatedShoulder": 0,
+      "unexpected": 0,
+      "minRivets": 12,
+      "minEndpoints": 8,
+      "minBuckles": 4,
+      "minTongues": 4,
+      "pass": true
+    },
+    {
+      "family": "lamellar",
+      "lod": "mid",
+      "externalSamples": 12,
+      "internalSamples": 12,
+      "unrelatedShoulder": 0,
+      "unexpected": 0,
+      "minRivets": 12,
+      "minEndpoints": 8,
+      "minBuckles": 4,
+      "minTongues": 4,
+      "pass": true
+    },
+    {
+      "family": "composite",
+      "lod": "near",
+      "externalSamples": 12,
+      "internalSamples": 12,
+      "unrelatedShoulder": 0,
+      "unexpected": 0,
+      "minRivets": 12,
+      "minEndpoints": 8,
+      "minBuckles": 4,
+      "minTongues": 4,
+      "pass": true
+    },
+    {
+      "family": "composite",
+      "lod": "mid",
+      "externalSamples": 12,
+      "internalSamples": 12,
+      "unrelatedShoulder": 0,
+      "unexpected": 0,
+      "minRivets": 12,
+      "minEndpoints": 8,
+      "minBuckles": 4,
+      "minTongues": 4,
+      "pass": true
+    }
+  ]
 }
