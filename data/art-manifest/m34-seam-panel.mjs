@@ -15,19 +15,22 @@ function profile(id){if(!Object.hasOwn(SEAM_PROFILES,id))throw Error('unknown se
 export function seamSample(id,u,v,grade=2,seed=42){
  const p=profile(id);if(![u,v].every(Number.isFinite)||u<0||u>1||v<0||v>1||![0,1,2,3,4].includes(grade)||!Number.isSafeInteger(seed))throw Error('invalid seam sample');
  const x=u*p.width,y=v*p.height,craft=(4-grade)/4;
- let stitch=0,groove=0,edge=0;
+ let stitch=0,groove=0,edge=0,hole=0;
  const rail=(cross,along,start,end)=>{
   const jitter=craft*.00030*Math.sin(along*113+seed*.13)+.00012*Math.sin(along*207+seed*.31);
   const d=cross-jitter,gate=smooth(start,start+p.pitch*.5,along)*(1-smooth(end-p.pitch*.5,end,along));
   const period=fract((along-start)/p.pitch),long=1-smooth(.23,.39,Math.abs(period-.5)),across=1-smooth(p.thread*.30,p.thread*.78,Math.abs(d));
   stitch=Math.max(stitch,gate*long*across);
+  const endDist=Math.min(Math.abs(period-.18),Math.abs(period-.82))*p.pitch;
+  const puncture=1-smooth(p.thread*.24,p.thread*.68,Math.hypot(d,endDist));
+  hole=Math.max(hole,gate*puncture);
   groove=Math.max(groove,gate*(1-smooth(p.thread*.65,p.thread*2.1,Math.abs(d))));
  };
  rail(x-p.inset,y,p.inset,p.height-p.inset);rail(p.width-p.inset-x,y,p.inset,p.height-p.inset);
  if(p.kind==='frame'){rail(y-p.inset,x,p.inset,p.width-p.inset);rail(p.height-p.inset-y,x,p.inset,p.width-p.inset);}
  const dist=p.kind==='frame'?Math.min(x,p.width-x,y,p.height-y):Math.min(x,p.width-x);
  edge=1-smooth(.0005,p.inset*.65,dist);
- return {stitch,groove,edge,height:p.depth*(stitch*.78-groove*.28+edge*.18)};
+ return {stitch,groove,edge,hole,height:p.depth*(stitch*.90-groove*.24+edge*.18-hole*.55)};
 }
 function bilinear(a,n,u,v,k){
  const x=fract(u)*n,y=fract(v)*n,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,at=(x,y)=>a[((y%n)*n+x%n)*4+k];
@@ -42,15 +45,15 @@ export function bakeSeamPanel(id,size=256,grade=2,seed=42,condition=1){
  const texel=Math.max(p.width,p.height)/size,fade=smooth(.24,.80,p.thread/texel);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const u=(x+.5)/size,v=(y+.5)/size,j=(y*size+x)*4;
-  let st=0,gr=0,ed=0,h=0;
-  for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const q=seamSample(id,(x+(sx+.5)/4)/size,(y+(sy+.5)/4)/size,grade,seed);st+=q.stitch/16;gr+=q.groove/16;ed+=q.edge/16;h+=q.height/16;}
-  st*=fade;gr*=fade;ed*=fade;h*=fade;heights[y*size+x]=h;mask[y*size+x]=st;
+  let st=0,gr=0,ed=0,h=0,ho=0;
+  for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const q=seamSample(id,(x+(sx+.5)/4)/size,(y+(sy+.5)/4)/size,grade,seed);st+=q.stitch/16;gr+=q.groove/16;ed+=q.edge/16;h+=q.height/16;ho+=q.hole/16;}
+  st*=fade;gr*=fade;ed*=fade;h*=fade;ho*=fade;heights[y*size+x]=h;mask[y*size+x]=st;
   const tu=u*p.width/spec.meters,tv=v*p.height/spec.meters;
   for(let k=0;k<4;k++)for(const key of ['albedo','normal','orm'])plain[key][j+k]=Math.round(bilinear(base[key],size,tu,tv,k));
   const leather=spec.family==='leather';
-  for(let k=0;k<3;k++){const c=lin(plain.albedo[j+k]),thread=lin(spec.base[k])*(leather?1.20:1.12);
-   albedo[j+k]=srgb(mix(c*(1-.12*gr-.045*ed*wear),thread,st*.75));}
-  albedo[j+3]=255;orm[j]=byte(plain.orm[j]/255-.10*gr);orm[j+1]=byte(plain.orm[j+1]/255+st*.045+ed*wear*.035);orm[j+2]=0;orm[j+3]=255;
+  for(let k=0;k<3;k++){const c=lin(plain.albedo[j+k]),thread=lin(spec.base[k])*(leather?1.22:1.36);
+   albedo[j+k]=srgb(mix(c*(1-.10*gr-.22*ho-.045*ed*wear),thread,st*.86));}
+  albedo[j+3]=255;orm[j]=byte(plain.orm[j]/255-.08*gr-.12*ho);orm[j+1]=byte(plain.orm[j+1]/255+st*.045+ed*wear*.035);orm[j+2]=0;orm[j+3]=255;
  }
  const at=(x,y)=>heights[Math.max(0,Math.min(size-1,y))*size+Math.max(0,Math.min(size-1,x))];
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
