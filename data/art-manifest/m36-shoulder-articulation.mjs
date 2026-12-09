@@ -1,5 +1,5 @@
 // Experimental bounded glTF morph articulation; no new skeleton or runtime physics.
-export function articulateShoulders(base,limitDeg=1){
+export function articulateShoulders(base,limitDeg=2){
  if(!(limitDeg>0&&limitDeg<=8))throw Error("angle bound");
  const d=JSON.parse(JSON.stringify(base)),abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",raw=d.buffers[0].uri.split(",")[1],bytes=[];
  for(let i=0;i<raw.length;i+=4){const [a,b,c,e]=raw.slice(i,i+4).split("").map(v=>abc.indexOf(v)),v=a<<18|b<<12|Math.max(c,0)<<6|Math.max(e,0);bytes.push(v>>16&255);if(c>=0)bytes.push(v>>8&255);if(e>=0)bytes.push(v&255);}
