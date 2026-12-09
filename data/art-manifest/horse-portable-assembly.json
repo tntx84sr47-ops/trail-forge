@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "forward": "+X",
+  "up": "+Y",
+  "units": "metres",
+  "asset": "Bay adult procedural horse",
+  "near": "horse-portable-near.gltf",
+  "mid": "horse-portable-mid.gltf",
+  "exclusiveLOD": true,
+  "skeletonJoints": 19,
+  "attachments": [
+    "SaddleAttachment",
+    "BridleAttachment"
+  ],
+  "gaits": [
+    {
+      "name": "Walk",
+      "referenceSpeed": 0.7236923076923077,
+      "duration": 0.8928571428571428
+    },
+    {
+      "name": "Trot",
+      "referenceSpeed": 2.0925,
+      "duration": 0.6172839506172839
+    },
+    {
+      "name": "Canter",
+      "referenceSpeed": 3.2558139534883725,
+      "duration": 0.5714285714285714
+    },
+    {
+      "name": "Gallop",
+      "referenceSpeed": 5.908823529411764,
+      "duration": 0.48780487804878053
+    }
+  ],
+  "audit": {
+    "near": {
+      "totalFrames": 315,
+      "degenerate": 0,
+      "maxQuaternionError": 3.5262996744833686e-8,
+      "restMinY": -0.016723066568374634,
+      "metrics": [
+        {
+          "name": "Walk",
+          "frames": 109,
+          "maxAnkleErrorM": 0.004548506616808246,
+          "maxStanceStepDriftM": 0.004510265898708177,
+          "minSoleYM": -0.016803785616532535,
+          "stanceMinYM": -0.016803785616532535,
+          "stanceMaxYM": -0.016134430537761812
+        },
+        {
+          "name": "Trot",
+          "frames": 76,
+          "maxAnkleErrorM": 0.010099561276852222,
+          "maxStanceStepDriftM": 0.009456475172397005,
+          "minSoleYM": -0.017372269926496653,
+          "stanceMinYM": -0.017372269926496653,
+          "stanceMaxYM": -0.01613741773900146
+        },
+        {
+          "name": "Canter",
+          "frames": 70,
+          "maxAnkleErrorM": 0.01977768201366363,
+          "maxStanceStepDriftM": 0.019726320691730526,
+          "minSoleYM": -0.020331067102632105,
+          "stanceMinYM": -0.020331067102632105,
+          "stanceMaxYM": -0.01529849550560955
+        },
+        {
+          "name": "Gallop",
+          "frames": 60,
+          "maxAnkleErrorM": 0.03579859594996283,
+          "maxStanceStepDriftM": 0.0311215680230692,
+          "minSoleYM": -0.02893416922938019,
+          "stanceMinYM": -0.02893416922938019,
+          "stanceMaxYM": -0.015318466588667534
+        }
+      ]
+    },
+    "mid": {
+      "totalFrames": 315,
+      "degenerate": 0,
+      "maxQuaternionError": 3.5262996744833686e-8,
+      "restMinY": -0.016723066568374634,
+      "metrics": [
+        {
+          "name": "Walk",
+          "frames": 109,
+          "maxAnkleErrorM": 0.004548506616808246,
+          "maxStanceStepDriftM": 0.004510265898708177,
+          "minSoleYM": -0.016803785616532535,
+          "stanceMinYM": -0.016803785616532535,
+          "stanceMaxYM": -0.016134430537761812
+        },
+        {
+          "name": "Trot",
+          "frames": 76,
+          "maxAnkleErrorM": 0.010099561276852222,
+          "maxStanceStepDriftM": 0.009456475172397005,
+          "minSoleYM": -0.017372269926496653,
+          "stanceMinYM": -0.017372269926496653,
+          "stanceMaxYM": -0.01613741773900146
+        },
+        {
+          "name": "Canter",
+          "frames": 70,
+          "maxAnkleErrorM": 0.01977768201366363,
+          "maxStanceStepDriftM": 0.019726320691730526,
+          "minSoleYM": -0.020331067102632105,
+          "stanceMinYM": -0.020331067102632105,
+          "stanceMaxYM": -0.01529849550560955
+        },
+        {
+          "name": "Gallop",
+          "frames": 60,
+          "maxAnkleErrorM": 0.03579859594996283,
+          "maxStanceStepDriftM": 0.0311215680230692,
+          "minSoleYM": -0.02893416922938019,
+          "stanceMinYM": -0.02893416922938019,
+          "stanceMaxYM": -0.015318466588667534
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "No actual Godot import or native render",
+    "Procedural overlapping surfaces, not scanned or authored mesh",
+    "No tack mesh or rider clip",
+    "Sampled analytic and interpolated flat-ground hoof checks; no slope physics or authoritative events",
+    "Reference speeds are not game speed; no gameplay rules changed"
+  ]
+}
