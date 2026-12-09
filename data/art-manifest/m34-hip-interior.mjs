@@ -51,7 +51,7 @@ export function buildHipInterior({detail='near'}={}){
     cut=clipHalf(cut,a,b,isEave?0:d.edgeMargin*Math.hypot(...sub(b,a)));
    }
    if(!cut.length||polygonArea(cut)<.0075)continue;
-   const id=index+':rafter:'+col;timber('rafter',id,cut.map(p=>world(f,p,d.deckBottom)),V,d.rafterDepth);members.push({id,part:'rafter',index,polygon:cut});
+   const id=index+':rafter:'+Math.round(u/d.spacing);timber('rafter',id,cut.map(p=>world(f,p,d.deckBottom)),V,d.rafterDepth);members.push({id,part:'rafter',index,polygon:cut});
    // Individual tapered bearing shoe at the assumed wall plate centerline.
    // Trim to the rafter footprint; its upper face exactly meets rafter underside.
    const eaveV=Math.max(...poly.map(p=>p[1])),wallV=eaveV-d.wallOverhang/Math.hypot(V[0],V[2]),half=d.bearingLength/(2*Math.hypot(V[0],V[2]));
