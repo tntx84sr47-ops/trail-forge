@@ -10,6 +10,8 @@ const TIERS = ["low", "medium", "high", "ultra"]
 const HOURS = [0.0, 5.5, 7.0, 13.0, 17.0, 19.0]
 const DAY_SECONDS: float = 120.0
 const WEATHER_SECONDS: float = 4.0
+const SKY_INTERVAL: float = 1.0
+const SKY_MIN_DELTA: float = 0.025
 var _world: Node3D
 var _environment: WorldEnvironment
 var _key: DirectionalLight3D
@@ -29,6 +31,14 @@ var _last_tick_us: int = 0
 var _status_elapsed: float = 0.0
 var _weather_button: Button
 var _play_button: Button
+var _sky_button: Button
+var _sky_trial: bool = false
+var _motion_sky: ProceduralSkyMaterial
+var _motion_sky_env: Environment
+var _sky_palette: Array[Color] = []
+var _sky_elapsed: float = 0.0
+var _sky_updates: int = 0
+var _sky_note: String = ""
 var _tier_index: int = 1
 var _candidate: bool = false
 var _status: Label
@@ -120,6 +130,7 @@ func _create_controls() -> void:
 	column.add_child(motion)
 	_button(motion, "Static / Motion", _toggle_continuous)
 	_play_button = _button(motion, "Play clock", _toggle_clock)
+	_sky_button = _button(motion, "Sky trial", _toggle_sky)
 	_button(motion, "Exit", _exit_preview)
 
 func _button(parent: Control, label: String, callback: Callable) -> Button:
@@ -154,16 +165,72 @@ func _sample() -> Dictionary:
 	return Sampler.sample(_spec, _hour, weather, target, _weather_mix, zone)
 
 func _apply(dt: float) -> bool:
-	if not _adapter.apply_frame(_sample(), TIERS[_tier_index], dt):
+	var sample: Dictionary = _sample()
+	if not _adapter.apply_frame(sample, TIERS[_tier_index], dt):
 		_abort("Preview application failed: " + str(_adapter.reason))
 		return false
+	if _motion_sky != null:
+		if _environment.environment != _motion_sky_env or _motion_sky_env.sky == null or _motion_sky_env.sky.sky_material != _motion_sky:
+			_abort("Motion sky ownership lost.")
+			return false
+		_advance_sky(sample, dt)
 	return true
+
+func _clear_sky_trial() -> void:
+	_motion_sky = null
+	_motion_sky_env = null
+	_sky_palette.clear()
+	_sky_elapsed = 0.0
+	_sky_updates = 0
+	_sky_note = ""
+
+func _begin_sky_trial() -> void:
+	# Adapter owns a private Environment. Duplicate both nested resources before editing.
+	var env: Environment = _environment.environment
+	if env == null or env.sky == null or not env.sky.sky_material is ProceduralSkyMaterial:
+		_sky_note = "Sky trial unsupported; fixed background"
+		return
+	var private_sky: Sky = env.sky.duplicate() as Sky
+	var private_material: ProceduralSkyMaterial = env.sky.sky_material.duplicate() as ProceduralSkyMaterial
+	if private_sky == null or private_material == null:
+		_sky_note = "Sky copy failed; fixed background"
+		return
+	private_sky.sky_material = private_material
+	env.sky = private_sky
+	_motion_sky_env = env
+	_motion_sky = private_material
+	_advance_sky(_sample(), 0.0)
+
+func _advance_sky(sample: Dictionary, dt: float) -> void:
+	var top: Color = sample.skyColor
+	var horizon: Color = sample.horizonColor
+	var ground: Color = sample.groundColor
+	var palette: Array[Color] = [top, horizon, horizon.lerp(ground, 0.35), ground]
+	_sky_elapsed = minf(SKY_INTERVAL, _sky_elapsed + maxf(0.0, dt))
+	if not _sky_palette.is_empty():
+		if _sky_elapsed + 0.000000001 < SKY_INTERVAL:
+			return
+		var delta: float = 0.0
+		for i in 4:
+			var a: Color = palette[i]
+			var b: Color = _sky_palette[i]
+			delta = maxf(delta, maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))))
+		if delta < SKY_MIN_DELTA:
+			return
+	_motion_sky.sky_top_color = palette[0].linear_to_srgb()
+	_motion_sky.sky_horizon_color = palette[1].linear_to_srgb()
+	_motion_sky.ground_horizon_color = palette[2].linear_to_srgb()
+	_motion_sky.ground_bottom_color = palette[3].linear_to_srgb()
+	_sky_palette = palette
+	_sky_updates += 1
+	_sky_elapsed = 0.0
 
 func _restart_session() -> void:
 	if not _ready:
 		return
-	# A static sky is never updated in the continuous path. Restore between modes.
+	# Restore before switching modes; discard trial-owned resource references.
 	_adapter.restore()
+	_clear_sky_trial()
 	_running = false
 	_weather_from = _weather_index
 	_weather_mix = 1.0
@@ -174,12 +241,18 @@ func _restart_session() -> void:
 			return
 		if not _apply(0.0 if _continuous else -1.0):
 			return
+		if _continuous and _sky_trial:
+			_begin_sky_trial()
 	_update_status()
 
 func _update_status() -> void:
 	var backend: String = RenderingServer.get_current_rendering_method() + "/" + RenderingServer.get_current_rendering_driver_name()
 	var mode: String = "B: candidate" if _candidate else "A: original WORLD (fixed baseline)"
 	var motion: String = "Motion / fixed sky background" if _continuous else "Static / sampled sky"
+	if _motion_sky != null:
+		motion = "Motion / sky trial: %d writes" % _sky_updates
+	elif not _sky_note.is_empty():
+		motion = _sky_note
 	var weather: String = str(WEATHER[_weather_index])
 	if _weather_mix < 1.0:
 		weather = "%s > %s (%d%%)" % [WEATHER[_weather_from], WEATHER[_weather_index], roundi(_weather_mix * 100.0)]
@@ -189,6 +262,8 @@ func _update_status() -> void:
 		diagnostics = "Key: %s | EV: %+.3f | gain: %.3f" % [effective.source, effective.environment_ev, effective.key_gain]
 	var hour_minutes: int = floori(_hour * 60.0) % 1440
 	_status.text = mode + " | " + str(_spots[_spot_index].name) + "\n" + motion + " | %02d:%02d | %s | %s\n" % [floori(float(hour_minutes) / 60.0), hour_minutes % 60, weather, TIERS[_tier_index]] + diagnostics + "\n" + backend + " | isolated preview"
+	_sky_button.disabled = not (_candidate and _continuous)
+	_sky_button.text = "Sky trial on" if _motion_sky != null else "Sky trial off"
 	_play_button.disabled = not (_candidate and _continuous)
 	_play_button.text = "Pause clock" if _running else "Play clock"
 	_weather_button.disabled = _candidate and _continuous and _weather_mix < 1.0
@@ -231,6 +306,11 @@ func _toggle_continuous() -> void:
 	_continuous = not _continuous
 	_restart_session()
 
+func _toggle_sky() -> void:
+	if _ready and _candidate and _continuous:
+		_sky_trial = not _sky_trial
+		_restart_session()
+
 func _toggle_clock() -> void:
 	if _ready and _candidate and _continuous:
 		_running = not _running
@@ -266,11 +346,13 @@ func _exit_preview() -> void:
 	_ready = false
 	_running = false
 	_adapter.restore()
+	_clear_sky_trial()
 	quit(0)
 
 func _abort(message: String) -> void:
 	_ready = false
 	_running = false
 	_adapter.restore()
+	_clear_sky_trial()
 	push_error("M37 interactive preview: " + message)
 	quit(2)
