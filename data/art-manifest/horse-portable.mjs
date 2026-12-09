@@ -47,7 +47,7 @@ export function portableHorse(detail='near'){
   const hip=joint('hip.'+suffix,p,0),knee=joint('knee.'+suffix,add(p,[0,-upper,0]),hip),ankle=joint('ankle.'+suffix,add(p,[0,-upper-lower,0]),knee);
   const r=h*(hind?.067:.052)*1.085,rows=[[.07,r*.8,r*.86],[0,r*1.10,r],[ -upper*.26,r*1.02,r*.95],[-upper*.65,r*.77,r*.72],[-upper+.035,h*.046,h*.044],[-upper,h*.042,h*.040],[-upper-.06,h*.038,h*.037],[-upper-lower*.60,h*.029,h*.028],[-upper-lower,h*.027,h*.026]].map(([dy,a,b])=>[p[0],p[1]+dy,p[2],a,b]);
   loft(coats,rows,seg,pv=>blend(hip,knee,smooth((p[1]-upper+.08-pv[1])/.16)),(pv)=>coat.map((x,j)=>mix(point[j],x,smooth((pv[1]-.22)/.50))));
-  const a=pivots[ankle];loft(hooves,[[a[0]+h*.012,a[1]+.014,a[2],h*.035,h*.036],[a[0]+h*.015,.038,a[2],h*.047,h*.044],[a[0]+h*.020,0,a[2],h*.052,h*.046]],16,()=>rigid(ankle),horn);
+  const a=pivots[ankle];loft(hooves,[[a[0]+h*.015,a[1]+.014,a[2],h*.035,h*.036],[a[0]+h*.015,.038,a[2],h*.047,h*.044],[a[0]+h*.015,0,a[2],h*.052,h*.046]],16,()=>rigid(ankle),horn);
   legs.push({hip,knee,ankle,upper,lower,hind,p});
  }
  const tp=pivots[tail];loft(hair,[[...tp,.043,.04],[...add(tp,[-.14,-.18,0]),.061,.054],[...pivots[tailTip],.070,.065],[...add(pivots[tailTip],[-.08,-.28,0]),.057,.048],[...add(pivots[tailTip],[-.09,-.50,0]),.012,.013]],seg,p=>blend(tail,tailTip,smooth((tp[1]-.25-p[1])/.30)),dark);
@@ -61,8 +61,8 @@ export function portableHorse(detail='near'){
  const saddle=doc.nodes.push({name:'SaddleAttachment',translation:[-l*.05,h*1.04,0]})-1;(doc.nodes[1].children??=[]).push(saddle);const reins=doc.nodes.push({name:'BridleAttachment',translation:[q*.60,-q*.20,0]})-1;(doc.nodes[head+1].children??=[]).push(reins);
  doc.skins.push({name:'Horse pilot skin',skeleton:1,joints:names.map((_,i)=>i+1),inverseBindMatrices:accessor(pivots.flatMap(([x,y,z])=>[1,0,0,0,0,1,0,0,0,0,1,0,-x,-y,-z,1]),'MAT4')});doc.scenes[0].nodes=[0,1];
  const metrics=[];doc.animations=[];
- for(const spec of HORSE_GAIT_SPEC){const duration=1/spec.rate,speed=2*spec.reach*spec.rate/spec.duty,n=Math.ceil(duration*40),times=Array.from({length:n+1},(_,i)=>duration*i/n),samples=[];let maxIK=0,maxDrift=0;
-  for(let f=0;f<=n;f++){const phase=f/n,feet=legs.map((leg,i)=>{const t=((phase-spec.offset[i])%1+1)%1;if(t<=spec.duty)return {x:mix(spec.reach,-spec.reach,t/spec.duty),y:0,stance:true};const s=(t-spec.duty)/(1-spec.duty);return {x:mix(-spec.reach,spec.reach,smooth(s)),y:spec.lift*Math.sin(Math.PI*s)**2,stance:false};});
+ for(const spec of HORSE_GAIT_SPEC){const duration=1/spec.rate,speed=2*spec.reach*spec.rate/spec.duty,n=Math.ceil(duration*80),phases=[...Array.from({length:n+1},(_,i)=>i/n),...spec.offset,...spec.offset.map(o=>(o+spec.duty)%1)].map(x=>Math.round(x*1e9)/1e9).sort((a,b)=>a-b).filter((x,i,a)=>i===0||x-a[i-1]>1e-7),times=phases.map(x=>duration*x),samples=[];let maxIK=0,maxDrift=0;
+  for(let f=0;f<phases.length;f++){const phase=phases[f],feet=legs.map((leg,i)=>{const t=((phase-spec.offset[i])%1+1)%1;if(t<=spec.duty)return {x:mix(spec.reach,-spec.reach,t/spec.duty),y:0,stance:true};const s=(t-spec.duty)/(1-spec.duty);return {x:mix(-spec.reach,spec.reach,smooth(s)),y:spec.lift*Math.sin(Math.PI*s)**2,stance:false};});
    // Lower trunk only enough for reach; all foot targets lie on one plane in stance.
    const required=Math.max(...legs.map((a,i)=>{const t=feet[i],r=a.upper+a.lower-.004;return a.upper+a.lower-t.y-Math.sqrt(Math.max(.001,r*r-t.x*t.x));})),drop=Math.max(.045,required+.012),rot=names.map(()=>[0,0,0,1]),root=[0,-drop,0];
    legs.forEach((a,i)=>{const t=feet[i],y=-(a.upper+a.lower)+drop+t.y,x=t.x,dist=Math.hypot(x,y);if(dist>a.upper+a.lower||dist<Math.abs(a.upper-a.lower))throw Error('unreachable horse foot');
