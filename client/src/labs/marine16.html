@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MARINE-16 actual BoatView A/B</title><style>body{margin:0;background:#263f45;color:#f2e9d9;font:14px system-ui}header,footer{padding:12px;display:flex;gap:12px;flex-wrap:wrap}canvas{display:block;width:100%;height:65vh}button,select{font:inherit}</style><header><strong>MARINE-16 · actual renderer comparison</strong><label>Variant <select id="variant"><option value="legacy">Actual legacy</option><option value="new">Candidate</option></select></label><label>Fleet <select id="fleet"><option>2</option><option>8</option><option>40</option></select></label><label><input type="checkbox" id="moving">Moving</label></header><canvas id="canvas"></canvas><footer id="stats"></footer><script type="module">
+import * as THREE from 'three';
+import {BoatView} from '../render/world2/boats-mesh.ts';
+import {createMarine16BoatView} from '../render/gfx/marine16-ab.mjs';
+const $=id=>document.getElementById(id),renderer=new THREE.WebGLRenderer({canvas:$('canvas'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb0c8cc);scene.add(new THREE.HemisphereLight(0xe0f0ec,0x786044,2));const sun=new THREE.DirectionalLight(0xffe3c3,3);sun.position.set(-8,10,5);scene.add(sun);
+const camera=new THREE.PerspectiveCamera(42,1,.1,250),legacy=new BoatView(),candidate=createMarine16BoatView(BoatView,'?marine16=1',()=>camera.position);
+scene.add(legacy.group,candidate.group);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x477e87,roughness:.4,transparent:true,opacity:.8}));water.rotation.x=-Math.PI/2;water.position.y=-.015;scene.add(water);
+const piers=[{id:'a',shore:{x:-27,z:-6},moor:{x:-27,z:0}}];let time=0,travel=0,last=null;
+function frame(ms){const dt=last===null?0:Math.min(.05,(ms-last)/1000);last=ms;time+=dt;if($('moving').checked)travel+=3.5*dt;const n=Number($('fleet').value),boats=Array.from({length:n},(_,i)=>({id:'b'+i,owner:i%2?'village:lakeside':'player',x:(i%8-3.5)*7,z:travel-Math.floor(i/8)*9,y:0,yaw:0,rower:i%2?'npc':null,passenger:null,...(i===1?{piers}:{})})),state={boats};
+ const focus={x:n===2?-21:0,z:travel-Math.floor(n/8)*3},d=n===2?13:n===8?32:55;camera.position.set(focus.x+d*.55,d*.7,focus.z+d*.85);camera.lookAt(focus.x,0,focus.z);
+ legacy.update(state,0,dt);candidate.update(state,0,dt);const active=$('variant').value==='new';legacy.group.visible=!active;candidate.group.visible=active;
+ const c=$('canvas'),w=c.clientWidth,h=c.clientHeight,p=renderer.getPixelRatio();if(c.width!==Math.floor(w*p)||c.height!==Math.floor(h*p))renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();renderer.render(scene,camera);
+ const fallback=active&&!candidate.group.children.some(o=>o.name==='marine16-opt-in');$('stats').textContent=(fallback?'FALLBACK · ':'')+'actual '+(active?'candidate':'legacy')+' · '+n+' craft · calls '+renderer.info.render.calls+' · triangles '+renderer.info.render.triangles+' · synthetic scene, dual update CPU overhead, not FPS benchmark';requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></html>
