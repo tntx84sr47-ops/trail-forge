@@ -8,7 +8,7 @@ function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)
 const recipe={oak:{h:13,r:.57,n:10,crown:4.4,wood:[.20,.125,.065]},birch:{h:16,r:.28,n:11,crown:2.6,wood:[.59,.55,.46]},spruce:{h:19,r:.36,n:13,crown:3.7,wood:[.19,.115,.06]},acacia:{h:10,r:.40,n:8,crown:5.1,wood:[.25,.15,.075]}};
 export function matureTree(kind,seed=42,lod=0,season="summer"){
  if(!TREE_FORMS.includes(kind)||!TREE_SEASONS.includes(season)||!Number.isSafeInteger(seed)||![0,1].includes(lod))throw Error("invalid tree");
- const p=recipe[kind],r=rng(seed),f=rng(seed^0x4781a),positions=[],colors=[],uv=[],indices=[],woodIndices=[],leafIndices=[],seams=[],branches=[],clusters=[];
+ const p=recipe[kind],r=rng(seed),positions=[],colors=[],uv=[],indices=[],woodIndices=[],leafIndices=[],seams=[],branches=[],clusters=[];
  const h=p.h*(.9+.2*r()),rad=p.r*(.9+.2*r()),lean=[(r()-.5)*1.1,0,(r()-.5)*1.1];
  const add=(q,c,u,v)=>{positions.push(...q);colors.push(...c.map(clamp));uv.push(u,v);return positions.length/3-1;};
  function tube(points,r0,r1,sides,c){
@@ -24,7 +24,7 @@ export function matureTree(kind,seed=42,lod=0,season="summer"){
  const trunk=t=>[lean[0]*t*t,h*t,lean[2]*t*t];
  tube(Array.from({length:lod?6:12},(_,i)=>trunk(i/(lod?5:11))),rad,.025,lod?6:9,p.wood);
  // Branch positions, seeds and terminal clusters do not depend on season.
- const n=lod?Math.ceil(p.n*.67):p.n;
+ const n=lod?Math.ceil(p.n*.67):p.n,kept=new Set(Array.from({length:n},(_,i)=>Math.round(i*(p.n-1)/(n-1))));
  for(let i=0;i<p.n;i++){
   const a=i*2.3999632297+(r()-.5)*.42,t=kind==="spruce"?.16+.77*i/(p.n-1):kind==="acacia"?.48+.34*i/(p.n-1):.35+.53*i/(p.n-1);
   const length=p.crown*(kind==="spruce"?1-.8*t:kind==="acacia"?.8+.2*r():.62+.38*Math.sin(Math.PI*(i+.5)/p.n))*(.86+.28*r());
@@ -34,19 +34,19 @@ export function matureTree(kind,seed=42,lod=0,season="summer"){
    const tt=.42+j*.23,start=tt<=.52?mix(base,mid,tt/.52):mix(mid,end,(tt-.52)/.48),ang=a+(j%2?1:-1)*(.6+.25*r()),len=length*(.27+.14*r())*(1-.3*j/3),tip=plus(start,[Math.cos(ang)*len,rise*(.30+.13*r()),Math.sin(ang)*len]);
    twigs.push({start,tip,ang,len});
   }
-  if(i>=n)continue;
+  if(!kept.has(i))continue;
   const id=branches.length;branches.push({parent:-1,base,end,radius:bRad});tube([base,mid,end],bRad,.018,lod?4:6,p.wood);
   for(const [j,tw] of twigs.entries()){
    if(lod&&j===2)continue;
    branches.push({parent:id,base:tw.start,end:tw.tip,radius:bRad*.38});tube([tw.start,tw.tip],bRad*.38,.006,lod?3:4,p.wood);
-   clusters.push({center:tw.tip,size:kind==="spruce"?.65:kind==="acacia"?1.2:kind==="birch"?.9:1.25,angle:tw.ang});
+   clusters.push({id:i*4+j,center:tw.tip,size:kind==="spruce"?.65:kind==="acacia"?1.2:kind==="birch"?.9:1.25,angle:tw.ang});
   }
-  clusters.push({center:end,size:kind==="spruce"?.75:kind==="acacia"?1.4:1.1,angle:a});
+  clusters.push({id:i*4+3,center:end,size:kind==="spruce"?.75:kind==="acacia"?1.4:1.1,angle:a});
  }
  const woodVertexCount=positions.length/3;
  const evergreen=kind==="spruce",retention=evergreen?1:season==="winter"?0:season==="spring"?.66:season==="autumn"?.78:1;
  for(const cl of clusters){
-  const count=lod?5:12;
+  const f=rng(seed^Math.imul(cl.id+1,0x4781a)),count=lod?5:12;
   for(let i=0;i<count;i++){
    const a=f()*tau,b=f()*tau,spread=cl.size*(.20+.65*f()),width=cl.size*(.22+.20*f()),length=width*(1.3+.6*f()),keep=f(),tone=f(),q=plus(cl.center,[Math.cos(a)*spread,Math.sin(b)*spread*.55,Math.sin(a)*spread]);
    if(keep>=retention)continue;
