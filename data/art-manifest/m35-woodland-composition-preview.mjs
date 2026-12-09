@@ -41,15 +41,15 @@ function worldMesh(o){
  const result={...m,positions:p,normals};
  return o.kind==="stone"?result:{...result,tangents:buildRefinedTangents(result).tangents};
 }
-export function renderWoodlandComposition(size=160,seed=42){
+export function renderWoodlandComposition(size=160,seed=42,budgetStudy=false){
  if(!Number.isInteger(size)||size<64||size>192)throw Error("invalid board size");
- const scenes=[buildComposition(seed,"uniform"),buildComposition(seed,"spatial")],meshes=scenes.map(s=>s.objects.map(o=>({o,m:worldMesh(o)})));
+ const scenes=[buildComposition(seed,"uniform"),buildComposition(seed,"spatial"),...(budgetStudy?[buildComposition(seed,"spatial","dense")]:[])],meshes=scenes.map(s=>s.objects.map(o=>({o,m:worldMesh(o)})));
  const width=size*3,height=size*2,rgba=new Uint8Array(width*height*4),metrics=[];
  const groundIds=["forest_loam","trail_clay","limestone_outcrop"],samplers=groundIds.map(id=>makeSurfaceSampler(bakeWorldSurface(id,128,0,seed),WORLD_SURFACES[id].meters));
  const materials={};
  for(const kind of ["bark","leaf"])for(let wet=0;wet<3;wet++)materials[kind+wet]=bakeWeatherMaterial(kind,128,{age:.8,wet:wet*.5,moss:.65},seed);
  for(let row=0;row<2;row++)for(let col=0;col<3;col++){
-  const span=row?1.8:PATCH,cx=row?-1.35:0,cz=row?-.65:0,palette=col?"spatial":"uniform",geometry=meshes[col===2?1:0];
+  const span=row?1.8:PATCH,cx=row?-1.35:0,cz=row?-.65:0,palette=col?"spatial":"uniform",geometry=meshes[budgetStudy?col:col===2?1:0];
   const ground=new Float64Array(size*size*3),rgb=new Float64Array(size*size*3),depth=new Float64Array(size*size),objectDepth=new Uint8Array(size*size);
   const screen=(x,z)=>[(x-cx)/span*size+size/2,(z-cz)/span*size+size/2];
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
@@ -92,7 +92,7 @@ export function renderWoodlandComposition(size=160,seed=42){
  }
  return {width,height,rgba,metrics};
 }
-export function woodlandCompositionSvg(size=160,seed=42){
- const b=renderWoodlandComposition(size,seed),uri="data:image/png;base64,"+bytesToBase64(encodeRefinedPng(b.width,b.height,b.rgba,true)),w=b.width+48,h=b.height+88;
- return {svg:`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#242522"/><g fill="#eee9dc" font-family="sans-serif" font-size="11"><text x="12" y="18" font-size="13">M3.5 V10.10-ART | matched woodland CPU study</text>${["Uniform control","Local palette","Composed layout"].map((v,i)=>`<text x="${34+(i+.5)*size}" y="40" text-anchor="middle">${v}</text>`).join("")}<text x="7" y="${48+size/2}" writing-mode="tb">4.8m</text><text x="7" y="${48+size*1.5}" writing-mode="tb">1.8m detail</text><text x="12" y="${h-12}" font-size="10">Same light, 35 objects / 5,440 triangles. Synthetic, not native.</text></g><image x="34" y="48" width="${b.width}" height="${b.height}" xlink:href="${uri}"/></svg>\n`,metrics:b.metrics};
+export function woodlandCompositionSvg(size=160,seed=42,budgetStudy=false){
+ const b=renderWoodlandComposition(size,seed,budgetStudy),uri="data:image/png;base64,"+bytesToBase64(encodeRefinedPng(b.width,b.height,b.rgba,true)),w=b.width+48,h=b.height+88;
+ return {svg:`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#242522"/><g fill="#eee9dc" font-family="sans-serif" font-size="11"><text x="12" y="18" font-size="13">M3.5 V10.10-ART | matched woodland CPU study</text>${(budgetStudy?["Uniform control","Composed 35","Dense 61"]:["Uniform control","Local palette","Composed layout"]).map((v,i)=>`<text x="${34+(i+.5)*size}" y="40" text-anchor="middle">${v}</text>`).join("")}<text x="7" y="${48+size/2}" writing-mode="tb">4.8m</text><text x="7" y="${48+size*1.5}" writing-mode="tb">1.8m detail</text><text x="12" y="${h-12}" font-size="10">${budgetStudy?"Same light. 5,440 / 5,440 / 4,738 tris. Not native.":"Same light, 35 objects / 5,440 triangles. Synthetic, not native."}</text></g><image x="34" y="48" width="${b.width}" height="${b.height}" xlink:href="${uri}"/></svg>\n`,metrics:b.metrics};
 }
