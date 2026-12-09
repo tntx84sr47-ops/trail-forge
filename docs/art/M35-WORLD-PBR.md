@@ -717,3 +717,28 @@ node --input-type=module -e 'import {woodlandCompositionSvg} from "./data/art-ma
 - P0 LEAD/M3.8: WD-4 remains gated; actual native import, physical iPhone/M2 captures, matched quality/performance and Node CI still required. Intake recommendations into shared HANDOFF; no merge or deployment.
 
 Commits: 4a0a09c8, edebccc6, 7a95c63b, 827d4f15, eec56e65, 9feff9f9, 4661d7c9, d4e88c26, 96969109.
+
+## Revision 10.11-ART — understory, leaf carpet and balanced vegetation budget
+
+Independent offline art tranche; existing V10.10-ART dense composition remains the matched base. New procedural grass blades (24/12 triangles near/low), fern leaflet clusters (130/42), and irregular moss mounds (32/10). Fern leaflets are stylized and do not yet contain a continuous rachis; grass uses colored mesh ribbons without a production vegetation shader, textures, translucency or wind. Moss is low-poly geometry, not scans. Deterministic world-space leaf carpet uses small oriented leaf silhouettes and center-anchored cell activation, soft approximate footprint edge filtering and authored shade/moisture/trail fields. Moss color layer separate. No extra ground triangles for these color layers; field evaluation cost is unprofiled, no true mipmapped atlas or continuous color guarantee at overlapping leaf selection boundaries. Trail center suppression and vertex footprint checks use the synthetic V10.10 provider, not authoritative WORLD masks.
+
+At seeds 42–57 default triangle cap 4200 yields exactly 100 grass tufts, 18 fern groups, 42 moss patches (160 new placements, 3576 added triangles) each. Base 61 placements/4738 triangles, total 221 placements/8314 triangles (+75.47% triangles). New placement excludes conservative trail/edge disks and stone proximity; plant spacing uses .68 times summed radii, allowing some overlapping footprints, root/leaf overlaps not excluded. No claim of collision-free geometry or ecological simulation. Per-vertex draping in CPU preview only; no runtime integration.
+
+Optional balanced quota allocation uses target per-family triangle weights 2400 grass / 756 fern / 420 moss. Priority order otherwise consumes budget on ferns then moss then grass. Seed 42, cap 1200: priority 1 grass / 18 fern / 42 moss, 1200 triangles; balanced 33 / 6 / 14, 1184. At cap 300 balanced 8/1/3, 264 triangles; priority 0/7/0, 294. At 4200 both 100/18/42 and 3576. Balanced may leave budget unspent rather than fill all families opportunistically; no device-approved preset. See [budget trace](../shots/m35-v1011-art-understory-budget.json).
+
+Exact V8 regression bodies 4 cases / 271,979 assertions: 384 mesh variants (64 seeds × 3 families × 2 LODs), topology, deterministic data, bounded colors, 16 seeds with three priority caps and five balanced caps, conservative masks/spacing, field bounds and trail center suppression. Node CI not executed.
+
+Actual CPU [top/oblique before-after board](../shots/m35-v1011-art-understory.svg), seed42, 208px panels, identical camera/light in each row. Top 4.8m square: geometry visible pixels 1478→3604 of 43264 (3.42→8.33%, 2.44x); carpet mask>.5 before object occlusion 3494 pixels, moss mask>.25 1383; oblique orthographic 40° elevation, 2.3m crop: geometry 1989→4903, carpet 5639, moss 0 in this crop. Mask coverage overlaps visible geometry and other masks; do not sum as unique coverage. Approximate CPU BRDF/contact darkening and iterative terrain intersection, no real cast shadows or perspective/game camera. Visual inspection still stylized, sparse in places, tiny leaf/grass detail and disconnected fern leaflets. No photorealism claim, native capture, device memory or timing. More objects could increase draw submission cost.
+
+```sh
+node --test data/art-manifest/m35-woodland-understory.test.mjs
+node --input-type=module -e 'import {understoryBoardSvg} from "./data/art-manifest/m35-woodland-understory-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-understory.svg",understoryBoardSvg(208,42).svg)'
+```
+
+### V10.11-ART suggestions intake
+- P0 ART: improve fern rachis and compound leaf shape, grass blade silhouettes/normal response, species-specific material and realistic wet leaf carpet; add shadowed perspective close-up. Avoid mere count increases.
+- P0 ART/WORLD: compare baked mipmapped ground carpet vs analytic field, texture memory, vegetation batching, alpha overdraw if used, and actual mobile CPU/GPU cost. Test balanced 1200/2400/full variants under same camera before choosing.
+- P0 WORLD/M3.8: canonical terrain/trail/water masks, native scene ownership and geometry-revision contracts; no duplicate streaming work. WD-4 physical-device acceptance and Node CI remain outstanding.
+- P0 LEAD: intake proposals into shared HANDOFF, coordinate Apple device captures; no merge or deployment.
+
+Commits: e1c0567c, fe2afa04, c97922ed, fbc0e490, ae2f1f1c, d36f6bd4, cfa9cd37, c7ac2a9a.
