@@ -12,6 +12,7 @@ import {makeGarmentConstruction} from './hero-garment-detail.ts';
 import {foldWeights,jointFold} from './hero-joint-folds.mjs';
 import {ageBodyWeights,ageBodyWarp} from './hero-age-body.mjs';
 import {shoulderWeights,shoulderAnchorQuaternion} from './hero-shoulder-anchor.mjs';
+import {makeHeroShirtPattern} from './hero-shirt-pattern-binding.ts';
 /** Existing animation pivots are authoritative. Internal bones copy the
  * actual child-joint quaternion, preserving IK and tools/gear transforms. */
 export class HeroWeightedLimb {
@@ -94,7 +95,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  function setLife(head:THREE.Object3D,weight:number,on:boolean){
   if(tunic.morphTargetInfluences)tunic.morphTargetInfluences[breathIndex]=on?Math.max(0,Math.min(1,weight)):0;
   if(fittedTunic.morphTargetInfluences)fittedTunic.morphTargetInfluences[fittedBreath]=on?Math.max(0,Math.min(1,weight)):0;
-  if(roundedTunic.morphTargetInfluences)roundedTunic.morphTargetInfluences[roundedBreath]=on?Math.max(0,Math.min(1,weight)):0;
+  if(roundedTunic.morphTargetInfluences)roundedTunic.morphTargetInfluences[roundedBreath]=on?Math.max(0,Math.min(1,weight)):0;shirtPattern.sync();
   if(!on||head.parent!==a.torso){if(neckApplied){np.array.set(restP);nn.array.set(restN);np.needsUpdate=nn.needsUpdate=true;neckApplied=false;}return;}
   q.copy(head.quaternion).normalize();const angle=identity.angleTo(q);if(angle>.30)q.copy(identity).slerp(head.quaternion,.30/angle).normalize();
   if(neckApplied&&lastQ.angleTo(q)<1e-7&&lastPivot.distanceToSquared(head.position)<1e-12)return;
@@ -117,10 +118,12 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  for(const f of a.feet??[]){hide(f.pivot,f.old);oldBoots.push(add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76)),add(f.pivot,anatomicalMesh(heroBootSole(detail),.9)));leatherBoots.push(add(f.pivot,anatomicalMesh(heroLeatherBoot(a.shoeColor??'#4a3020',detail),.79)),add(f.pivot,anatomicalMesh(heroLeatherSole(detail),.92)));}
  function setBoots(on:boolean){for(const m of oldBoots)m.visible=!on;for(const m of leatherBoots)m.visible=on;}setBoots(false);
  const ageRows=[...([tunic,fittedTunic,roundedTunic] as const).map(mesh=>({mesh,part:'torso'})),...limbs.map(l=>({mesh:l.mesh,part:l.mesh.name.endsWith('arm')?'arm':'leg'}))].map(({mesh,part})=>({mesh,indices:['child','mature'].map(stage=>morph(mesh,'artAgeBody'+stage,(x,y,z)=>ageBodyWarp(part,stage,x,y,z),true))}));
- function setAgeBody(age:number,on:boolean){const weights=on?ageBodyWeights(age):[0,0];for(const {mesh,indices} of ageRows){const w=mesh.morphTargetInfluences;if(w)for(let i=0;i<2;i++)w[indices[i]!]=weights[i]!;}}
+ function setAgeBody(age:number,on:boolean){const weights=on?ageBodyWeights(age):[0,0];for(const {mesh,indices} of ageRows){const w=mesh.morphTargetInfluences;if(w)for(let i=0;i<2;i++)w[indices[i]!]=weights[i]!;}shirtPattern.sync();}
+ const shirtPattern=makeHeroShirtPattern(roundedTunic,o.top);let constructionOn=false,patternOn=true;
+ const syncPattern=()=>shirtPattern.setVisible(outfitVisible&&fitted&&rounded&&constructionOn&&patternOn);
  const textiles=makeHeroTextiles();
  const construction=[...([tunic,fittedTunic,roundedTunic] as const).map(m=>makeGarmentConstruction(m,'torso')),...([pelvis,fittedPelvis] as const).map(m=>makeGarmentConstruction(m,'pelvis')),...limbs.map(l=>makeGarmentConstruction(l.mesh,l.mesh.name.endsWith('arm')?'arm':'leg'))];
- function setConstruction(on:boolean){for(const c of construction)c.set(on);}
+ function setConstruction(on:boolean){constructionOn=on;for(const c of construction)c.set(on);syncPattern();}
  const textileRows=[...([tunic,fittedTunic,roundedTunic] as const).map(m=>({m:m.material,part:'torso' as const,kind:'linen' as const})),...([pelvis,fittedPelvis] as const).map(m=>({m:m.material,part:'pelvis' as const,kind:'twill' as const})),...limbs.map(l=>({m:l.mesh.material,part:l.mesh.name.endsWith('arm')?'arm' as const:'leg' as const,kind:l.mesh.name.endsWith('arm')?'linen' as const:'twill' as const}))];
  const textileDefaults=textileRows.map(({m})=>({map:m.map,normalMap:m.normalMap,roughnessMap:m.roughnessMap,normalScale:m.normalScale.clone(),roughness:m.roughness}));
  let textileOn=false;
@@ -143,9 +146,9 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
   if(!edgeMaterial){bridge.material.copy(neck.material);bridge.material.needsUpdate=true;}
   return matched;
  };
- function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=pelvis.visible=belt.visible=outfitVisible&&!fitted;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedPelvis.visible=fittedBelt.visible=outfitVisible&&fitted;for(const l of limbs)l.mesh.visible=outfitVisible;for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;}
+ function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=pelvis.visible=belt.visible=outfitVisible&&!fitted;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedPelvis.visible=fittedBelt.visible=outfitVisible&&fitted;for(const l of limbs)l.mesh.visible=outfitVisible;for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;syncPattern();}
  syncOutfit();
- return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setBoots,setAgeBody,setShoulderAnchor(on:boolean){for(const l of roundedArms)l.setAnchor(on);},setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setBoots,setAgeBody,setShirtPattern(on:boolean){patternOn=on;syncPattern();},shirtPatternMetrics(){return shirtPattern.metrics();},setShoulderAnchor(on:boolean){for(const l of roundedArms)l.setAnchor(on);},setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
- dispose(){textiles.dispose();bridge.geometry.dispose();bridge.material.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
+ dispose(){shirtPattern.dispose();textiles.dispose();bridge.geometry.dispose();bridge.material.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
