@@ -31,9 +31,10 @@ export function hipFaceLayout(){
   return {index,vertices,poly,basis};
  });
 }
-export function buildHipRoof({detail='edge',seed=42}={}){
- if(!['near','edge'].includes(detail)||!Number.isSafeInteger(seed))throw Error('invalid hip roof');
- const d=ROOF_PATCH,m=SURFACES.slate.meters,group={material:'slate',position:[],normal:[],uv:[],triangleTiles:[],triangleFaces:[]},faces=hipFaceLayout(),tiles=[];
+export const HIP_CAP=Object.freeze({wing:.14,raise:.042});
+export function buildHipRoof({detail='edge',seed=42,trim=true}={}){
+ if(!['near','edge'].includes(detail)||!Number.isSafeInteger(seed)||typeof trim!=='boolean')throw Error('invalid hip roof');
+ const d=ROOF_PATCH,m=SURFACES.slate.meters,group={material:'slate',position:[],normal:[],uv:[],triangleTiles:[],triangleFaces:[]},faces=hipFaceLayout(),tiles=[],caps=[];
  const hash=s=>Array.from(s).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0;
  function emit(id,role,p,uv,reverse=false){
   for(let i=1;i<p.length-1;i++){const ix=reverse?[0,i+1,i]:[0,i,i+1],N=unit(cross(sub(p[ix[1]],p[0]),sub(p[ix[2]],p[0])));for(const j of ix){group.position.push(...p[j]);group.normal.push(...N);group.uv.push(...uv[j]);}group.triangleTiles.push(id);group.triangleFaces.push(role);}
@@ -62,6 +63,23 @@ export function buildHipRoof({detail='edge',seed=42}={}){
     tiles.push({id,index,row,col,polygon:cut,rawArea:polygonArea(raw),area:polygonArea(cut)});
    }
   }
+  if(trim){
+   // Partition the face into non-overlapping bands at internal edges. All
+   // bands are lifted by the same WORLD Y distance, including shared apex.
+   let rest=poly;
+   const eaveY=Math.min(...f.vertices.map(p=>p[1]));
+   for(let i=0;i<poly.length&&rest.length;i++){
+    const j=(i+1)%poly.length;
+    if(f.vertices[i][1]<=eaveY+eps&&f.vertices[j][1]<=eaveY+eps)continue;
+    const a=poly[i],b=poly[j],distance=HIP_CAP.wing*Math.hypot(...sub(b,a));
+    const band=clipHalf(rest,b,a,-distance);
+    rest=clipHalf(rest,a,b,distance);
+    if(!band.length)continue;
+    const id=index+':cap:'+i;
+    emit(id,'cap',band.map(p=>world(p,HIP_CAP.raise*N[1])),band.map(p=>p.map(v=>v/m)));
+    caps.push({id,index,edge:i,polygon:band,area:polygonArea(band)});
+   }
+  }
  }
- return {detail,seed,faces,tiles,groups:[group],triangles:group.position.length/9,notes:'Vertical displacement preserves horizontal footprint; diagonal cut edges are not capped. Review only.'};
+ return {detail,seed,trim,faces,tiles,caps,groups:[group],triangles:group.position.length/9,notes:'Vertical displacement preserves horizontal footprint; Cap bands cover diagonal and ridge seams, surface-only with no thickness. Review only.'};
 }
