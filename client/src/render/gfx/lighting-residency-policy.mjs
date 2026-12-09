@@ -34,7 +34,8 @@ export function planResidency(s,request){
  if(!['normal','warning'].includes(s.pressure)||s.deviceLost!==false)return result('restore','unknown-pressure');
  if(!request||request.epoch!==s.epoch||!id(request.key)||!bytes(request.additionalBytes))return result('deny','invalid-request');
  const existing=a.variants.has(request.key);
- const fits=()=>a.usedBytes+s.reserveBytes+request.additionalBytes<=s.limitBytes&&a.variantCount+(existing?0:1)<=s.maxVariants;
+ if(existing&&request.additionalBytes!==0)return result('deny','existing-variant-request-must-be-zero');
+ const fits=()=>!a.overBudget&&request.additionalBytes<=a.availableBytes&&a.variantCount+(existing?0:1)<=s.maxVariants;
  if(s.pressure==='normal'&&fits())return result(existing?'reuse':'prepare','within-host-budget',{usedBytes:a.usedBytes,availableBytes:a.availableBytes});
  // Under warning, cancel new work, but still propose reclaimable optional resources.
  const victims=[],remaining=new Set(a.variants.keys());
@@ -47,8 +48,9 @@ export function planResidency(s,request){
   // remain accounted; actual allocator and ownership must verify no external references.
   const released=new Set(victims.flatMap(k=>a.variants.get(k).allocations));
   reclaimableBytes=sum([...released].filter(k=>!refs.has(k)).map(k=>a.allocations.get(k).bytes));
-  if(s.pressure==='normal'&&a.usedBytes-reclaimableBytes+s.reserveBytes+request.additionalBytes<=s.limitBytes&&remaining.size+(existing?0:1)<=s.maxVariants)break;
+  if(s.pressure==='normal'&&a.usedBytes-reclaimableBytes<=s.limitBytes-s.reserveBytes-request.additionalBytes&&remaining.size+(existing?0:1)<=s.maxVariants)break;
  }
+ if(s.pressure==='normal'&&(a.usedBytes-reclaimableBytes>s.limitBytes-s.reserveBytes-request.additionalBytes||remaining.size+(existing?0:1)>s.maxVariants))return result('deny','no-feasible-eviction',{usedBytes:a.usedBytes});
  if(victims.length)return result('release-first',s.pressure==='warning'?'memory-warning':'budget-or-count',{victims,reclaimableBytes,usedBytes:a.usedBytes});
  return result('deny',s.pressure==='warning'?'memory-warning':'no-safe-eviction',{usedBytes:a.usedBytes});
 }
