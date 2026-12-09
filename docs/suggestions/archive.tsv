@@ -3965,3 +3965,15 @@ S-dfb98d7	S-dfb98d7	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	reduce distant anim
 S-8214b43	S-8214b43	2026-12-09	WORLD	coord/HANDOFF.md:2796	bigger drops for the horse in the shallows
 S-3a6800c	S-3a6800c	2026-12-09	WORLD	coord/HANDOFF.md:2796	wet footprints on the bank for a few seconds after wading
 S-abd6077	S-abd6077	2026-12-09	WORLD	coord/HANDOFF.md:2796	a tap on a short village name could show it in full too
+S-3a9c858	S-3a9c858	2026-12-08	CHATGPT	coord/HANDOFF.md:2797	authored mount/dismount after native socket and collision review, COMBAT event parity
+S-385e3ab	S-385e3ab	2026-12-08	CHATGPT	coord/HANDOFF.md:2797	authored pelvis/spine posting/two-point and body-size IK
+S-8a15498	S-8a15498	2026-12-08	CHATGPT	coord/HANDOFF.md:2797	phase-aware planted-hoof transitions/slope support
+S-0ac3585	S-0ac3585	2026-12-08	CHATGPT	coord/HANDOFF.md:2797	fit full canonical tack and fixed/adjustable rein length with mesh clearance, cache static meshes
+S-3958e5a	S-3958e5a	2026-12-08	CHATGPT	coord/HANDOFF.md:2797	real matched camera screenshots and iPhone/M2 Metal gates before promotion
+S-c19c803	S-c19c803	2026-12-08	CHATGPT	coord/HANDOFF.md:2799	P0 WORLD/ART native hoof contact replay on flat, 10°, 20° and small steps, measure actual mesh slip/clearance
+S-9fe73fe	S-9fe73fe	2026-12-08	CHATGPT	coord/HANDOFF.md:2799	P0 ART bounded root pitch/roll, joint limits, phase-aware contact and hoof roll before production
+S-6a7342c	S-6a7342c	2026-12-08	CHATGPT	coord/HANDOFF.md:2799	P1 ART authored continuous equine mesh and licensed gait reference, test rider/tack after trunk correction
+S-f563c2d	S-f563c2d	2026-12-08	CHATGPT	coord/HANDOFF.md:2799	P1 WORLD measure 1/4/12 visible horses on iPhone and M2 before enabling runtime IK widely
+S-8214b43	S-8214b43	2026-12-09	WORLD	coord/HANDOFF.md:2800	bigger drops for the horse in the shallows
+S-3a6800c	S-3a6800c	2026-12-09	WORLD	coord/HANDOFF.md:2800	wet footprints on the bank for a few seconds after wading
+S-abd6077	S-abd6077	2026-12-09	WORLD	coord/HANDOFF.md:2800	a tap on a short village name could show it in full too
