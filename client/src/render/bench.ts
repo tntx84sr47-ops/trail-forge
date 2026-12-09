@@ -175,6 +175,10 @@ export class Bench {
   private readonly mem?: () => GpuMem;
   private readonly plan: { tier: Q; label: string; off: string[]; warm?: boolean }[];
   private readonly setOff?: (off: string[]) => void;
+  private readonly renderOnce?: () => { calls: number; triangles: number };
+  private readonly applyOff?: () => void;
+  private readonly micro: boolean;
+  private readonly microN: number;
   private readonly pointMs: number;
   private readonly orbit: boolean;
   private readonly only: string[] | null;
@@ -193,11 +197,13 @@ export class Bench {
   private cur: BenchTier;
   private out: HTMLPreElement;
 
-  constructor(game: Game, setTier: (q: Q) => void, meta: { build: string; renderer: string; mem?: () => GpuMem; setOff?: (off: string[]) => void }) {
+  constructor(game: Game, setTier: (q: Q) => void, meta: { build: string; renderer: string; mem?: () => GpuMem; setOff?: (off: string[]) => void; renderOnce?: () => { calls: number; triangles: number }; applyOff?: () => void }) {
     this.game = game;
     this.setTier = setTier;
     this.mem = meta.mem;
     this.setOff = meta.setOff;
+    this.renderOnce = meta.renderOnce;
+    this.applyOff = meta.applyOff;
     // WD-1 device run: ?bench=1&secs=120&tier=high&spots=camp,village,forest&orbit=1
     const q = new URLSearchParams(location.search);
     const secs = Math.max(0, Number(q.get('secs')) || 0);
@@ -205,16 +211,25 @@ export class Bench {
     this.orbit = q.get('orbit') === '1' || secs > 0;
     const tiers = (q.get('tier') ?? '').split(',').filter((x): x is Q => x === 'low' || x === 'medium' || x === 'high' || x === 'ultra');
     const abMode = q.get('ab');
-    const ab = abMode === '1' || abMode === '2';
+    const ab = abMode === '1' || abMode === '2' || abMode === '3';
+    this.micro = abMode === '3' && !!meta.renderOnce;
+    this.microN = Math.max(3, Math.min(120, Number(q.get('n')) || 30));
     // WD-1b AUTO TEST (?bench=1&ab=1): one page, no reloads: warm-up lap, then baseline / one cost off / baseline ... on camp + forest at fixed resolution
     const COSTS: [string, string[]][] = [['shadows', ['shadow']], ['grass+undergrowth', ['grass', 'undergrowth']], ['trees', ['trees']], ['reeds+water', ['reeds', 'water']], ['characters', ['chars']]];
     // ab=2 (round 2, per-pixel costs): render scale, shader-heavy layers, shadow filter — the round-1 result was flat (no single object class won)
     const COSTS2: [string, string[]][] = [['render scale 1.0', ['px1']], ['render scale 1.5', ['px1.5']], ['ground+water shaders', ['groundfx', 'waterfx']], ['fog+atmosphere', ['fog']], ['shadow filter+map', ['shadowlite']]];
-    this.plan = ab
+    // ab=3 MICRO-BENCH (no vsync): the frame is rendered N times in a row, each waited for with a GL sync, so a small gain is not hidden by the 60 Hz quantisation
+    // (a frame that just misses a vblank costs 33 ms, one that just makes it 16 ms: the FPS of rounds 1-2 jumped +-7 for that reason). Every variant 3 times, interleaved with baselines.
+    const ALL: [string, string[]][] = [...COSTS, ...COSTS2];
+    const pass = (): { tier: Q; label: string; off: string[] }[] => [...ALL.flatMap(([label, off]) => [{ tier: 'high' as Q, label: 'baseline', off: [] as string[] }, { tier: 'high' as Q, label, off }]), { tier: 'high' as Q, label: 'baseline', off: [] as string[] }];
+    this.plan = abMode === '3'
+      ? [{ tier: 'high' as Q, label: 'warm-up', off: [], warm: true }, ...pass(), ...pass(), ...pass()]
+      : ab
       ? [{ tier: 'high' as Q, label: 'warm-up', off: [], warm: true }, ...(abMode === '2' ? COSTS2 : COSTS).flatMap(([label, off]) => [{ tier: 'high' as Q, label: 'baseline', off: [] }, { tier: 'high' as Q, label: label, off }]), { tier: 'high' as Q, label: 'baseline', off: [] }]
       : (tiers.length ? tiers : (['low', 'medium', 'high'] as Q[])).map((t) => ({ tier: t, label: t, off: (q.get('off') ?? '').split(',').filter(Boolean) })); // a manual &off=... list applies to every block
     if (ab) {
       this.pointMs = (secs > 0 ? Math.min(600, secs) : 25) * 1000;
+      if (abMode === '3') this.pointMs = 1;
       this.orbit = true;
     }
     const sp = (q.get('spots') ?? '').split(',').filter(Boolean);
@@ -275,6 +290,9 @@ export class Bench {
       }
       if (!this.phaseAt) this.phaseAt = now;
       if (now - this.phaseAt > WARM_MS) this.next(now);
+    } else if (this.phase === 'settle' && this.micro && now - this.phaseAt > 900) {
+      this.runMicro(now, cam);
+      return;
     } else if (this.phase === 'settle' && now - this.phaseAt > SETTLE_MS) {
       this.phase = 'record';
       this.phaseAt = now;
@@ -290,6 +308,30 @@ export class Bench {
     if (!s0 || this.phase === 'done') return;
     // WD-1: a slow full turn while recording, so the view (and the streaming) changes like in play (WD_CONTRACT.orbitTurns)
     placeOnSpot(this.game, s0, cam, this.orbit && this.phase === 'record' ? Math.min(1, (now - this.rec0) / this.pointMs) : 0);
+  }
+
+  /** WD-1b micro-bench: the camera on the spot, the variant applied, then N synchronous renders (3 untimed first: shader compile); the middle 60 % of the timings is the sample. */
+  private runMicro(now: number, cam: THREE.PerspectiveCamera): void {
+    const s = this.spots[Math.max(0, this.spotIx)]!;
+    placeOnSpot(this.game, s, cam);
+    this.applyOff?.();
+    for (let i = 0; i < 3; i++) this.renderOnce!();
+    const t: number[] = [];
+    let info = { calls: 0, triangles: 0 };
+    for (let i = 0; i < this.microN; i++) {
+      const t0 = performance.now();
+      info = this.renderOnce!();
+      t.push(performance.now() - t0);
+    }
+    t.sort((a, b) => a - b);
+    const lo = Math.floor(t.length * 0.2);
+    const hi = Math.ceil(t.length * 0.8);
+    this.ms = t.slice(lo, hi);
+    this.cpu = this.ms.map(() => 0);
+    this.calls = info.calls;
+    this.live = { triangles: info.triangles, geometries: 0, textures: 0, programs: 0 };
+    this.phase = 'record';
+    this.next(now);
   }
 
   /** After render: collect this frame. */
@@ -433,26 +475,33 @@ export class Bench {
     const tiers = this.report.tiers;
     if (!tiers.some((t) => t.label && t.label !== t.tier && t.label !== 'warm-up')) return;
     const fps = (t: BenchTier) => (t.meanMs > 0 ? 1000 / t.meanMs : 0);
-    const low1 = (t: BenchTier) => Math.min(...t.points.map((p) => p.low1Fps ?? 0));
     const real = tiers.filter((t) => !t.warm);
-    const out: NonNullable<BenchReport['ab']> = [];
+    const per = new Map<string, number[]>();
+    const perFps = new Map<string, number[]>();
     for (let i = 0; i < real.length; i++) {
       const t = real[i]!;
       if (t.label === 'baseline') continue;
-      const before = real[i - 1];
-      const after = real[i + 1];
-      const bases = [before, after].filter((x): x is BenchTier => !!x && x.label === 'baseline');
+      const bases = [real[i - 1], real[i + 1]].filter((x): x is BenchTier => !!x && x.label === 'baseline');
       const baseFps = bases.length ? bases.reduce((a, b) => a + fps(b), 0) / bases.length : 0;
-      out.push({ label: t.label ?? '', fps: Math.round(fps(t)), baseFps: Math.round(baseFps), gain: Math.round(fps(t) - baseFps), low1: low1(t) });
+      (per.get(t.label ?? '') ?? per.set(t.label ?? '', []).get(t.label ?? '')!).push(fps(t) - baseFps);
+      (perFps.get(t.label ?? '') ?? perFps.set(t.label ?? '', []).get(t.label ?? '')!).push(baseFps);
     }
+    const med = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)] ?? 0;
+    const out: NonNullable<BenchReport['ab']> = [...per.entries()].map(([label, gains]) => {
+      const baseFps = med(perFps.get(label) ?? [0]);
+      const gain = med(gains);
+      return { label, fps: Math.round(baseFps + gain), baseFps: Math.round(baseFps), gain: Math.round(gain * 10) / 10, low1: gains.length };
+    });
     this.report.ab = out;
     const best = [...out].sort((a, b) => b.gain - a.gain)[0];
-    const drift = real.filter((t) => t.label === 'baseline').map((t) => Math.round(fps(t)));
+    const bs = real.filter((t) => t.label === 'baseline').map((t) => fps(t));
+    const noise = bs.length ? Math.round(((Math.max(...bs) - Math.min(...bs)) / (bs.reduce((a, b) => a + b, 0) / bs.length)) * 100) : 0;
+    const drift = bs.map((x) => Math.round(x));
     this.report.verdict = best
-      ? `BIGGEST WIN: switching off ${best.label} = +${best.gain} FPS (${best.baseFps} -> ${best.fps}). Baselines drifted ${drift.join(' / ')} FPS (heat).`
+      ? `BIGGEST WIN: switching off ${best.label} = +${best.gain} FPS (${best.baseFps} -> ${best.fps}), median of ${best.low1} runs. Baseline spread ${noise} %: ${drift.slice(0, 12).join(' / ')}${drift.length > 12 ? ' ...' : ''}.`
       : 'no result';
     const rows = this.report.rows ?? [];
-    this.report.rows = [`AUTO A/B: ${this.report.verdict}`, ...out.map((o) => `| ${o.label} | base ${o.baseFps} | off ${o.fps} | gain ${o.gain >= 0 ? '+' : ''}${o.gain} FPS | 1% low ${o.low1} |`), '', ...rows];
+    this.report.rows = [`AUTO A/B: ${this.report.verdict}`, ...out.map((o) => `| ${o.label} | base ${o.baseFps} | off ${o.fps} | gain ${o.gain >= 0 ? '+' : ''}${o.gain} FPS (${o.baseFps ? Math.round((o.gain / o.baseFps) * 100) : 0} %) | runs ${o.low1} |`), '', ...rows];
   }
 
   private show(): void {
