@@ -17,3 +17,16 @@ Estimated RGBA8 mip storage 10 x 256² x 16 = 10 MiB for one grade; 30 = 30 MiB,
 Review gate: existing flat/current PBR vs M3.4 with identical mesh, camera, environment, exposure, resolution and pose; dry diffuse daylight plus grazing light to show normals, and night/wet later. Include hero cloth, steel tool, leather tack, timber bench, stone wall and compare at phone gameplay scale and close-up. Capture real device/backend and memory; retain baselines and quality profiles. WORLD/LEAD owns Godot integration and CI, ART owns material corrections.
 
 Suggestions: 1. P0 WORLD/LEAD import 30 swatches and run glTF validator, directional-normal check and matched Metal capture after WD gate. 2. P1 ART add actual authored/scanned source maps with provenance for hero textile/leather/metal rather than endlessly adding procedural noise. 3. P1 ART/M3.6 agree per-asset UV grain and metres, use existing grade IDs as cosmetic selectors only. 4. P1 WORLD measure texture residency/compression on M2 8GB and iPhone; no all-grade preload. 5. P1 ART add seam and roughness/metalness distribution checks after visual calibration.
+
+## Follow-up: M3.4 v2, independent workmanship and use
+Grade 0–4 is workmanship/finish, condition 0–1 is wear (1 new), independent cosmetic inputs. The generator attenuates selected high-frequency details near Nyquist instead of changing their frequency with resolution; this is not a full offline mip/filter validation. No game rule changed. 2440 assertions passed by executing the exact updated generator source in the JS tool (10 materials, 4 resolutions, 3 grades, 2 conditions: deterministic channels, alpha, unit normals; separate grade/wear colour and roughness checks). The newly committed Node package test additionally checks PNG CRC, colour encoding, inflated pixel roundtrip, geometry, tangent sign, ORM reuse and matching scenes; it has not been run in Node, because local git cannot resolve github.com and Godot is absent. The former 370-check script remains a simpler baseline.
+
+Commands:
+```sh
+node data/art-manifest/m34-pbr-package-check.mjs
+node data/art-manifest/m34-pbr-export.mjs /tmp/m34-new 256 0,2,4 1
+node data/art-manifest/m34-pbr-export.mjs /tmp/m34-worn 256 0,2,4 .25
+``
+Each glTF now contains PBR detail and a separate flat-reference scene with identical transforms/geometry. Flat reference is not a capture of the previous game renderer. Importers may only expose default scene; select scene 1 using a glTF viewer or create a separate import file with scene=1 in a scratch directory. Separate output directories required for different conditions. Review in matched lighting and camera. Real device and visual gates remain open.
+
+HANDOFF moved to isolated docs/art/M34-HANDOFF-INTAKE.md to remove the conflict with concurrent updates in main. LEAD must append its entries and regenerate board; do not overwrite current HANDOFF.
