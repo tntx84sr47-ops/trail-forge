@@ -2614,6 +2614,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     exchange: ['Меняйтесь вещами с другими.', 'Swap things with others.'],
     album: ['Ваши снимки.', 'Your photos.'],
     minigames: ['Игры, чтобы отдохнуть.', 'Games to relax with.'],
+    cart: ['Грузите товары и отправляйте повозку в другую деревню.', 'Load goods and send the cart to another village.'],
+    village: ['Что нужно деревне и чем вы можете помочь.', 'What the village needs and how you can help.'],
+    craftmap: ['Карта рецептов: что из чего делается.', 'Recipe map: what is made from what.'],
+    blueprints: ['Чертежи, которые вы уже знаете.', 'The blueprints you already know.'],
+    together: ['Играйте вместе: кто рядом и кто в команде.', 'Play together: who is near and who is in the team.'],
+    science: ['Как устроена игра изнутри.', 'How the game works inside.'],
   };
   function addWinHint(): void {
     const p = game.state.panel;

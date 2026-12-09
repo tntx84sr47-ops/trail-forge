@@ -389,7 +389,9 @@ const drawGov = new DrawGovernor();
 const autoQ = new AutoQuality();
 let autoQChanging = false;
 let dynLiteOn = false;
-const dynRes = new DynRes(Math.min(window.devicePixelRatio, 2)); // ==== LEAD ==== owner: better quality, not worse — keep High, move only density
+let dynLiteSaved: { r: number; b: number; g: number; w: number } | null = null;
+const dynRes = new DynRes(Math.min(window.devicePixelRatio, 2));
+if (new URLSearchParams(location.search).get('lite') === '0') dynRes.liteAfter = Infinity; // ==== LEAD ==== A/B: stage 2 off // ==== LEAD ==== owner: better quality, not worse — keep High, move only density
 let craftFace: number | null = null; // ==== LEAD ==== CRAFT-2
 queueMicrotask(() => setCaptureRenderer(() => renderer.render(scene, camRig.camera))); // ==== LEAD ==== perf: screenshots render a fresh frame
 queueMicrotask(() => installLanternLights(scene, camRig.camera, () => game.state)); // ==== LEAD ==== S-6376c66 owner: lanterns light the ground on High / Ultra
@@ -1288,11 +1290,19 @@ function frame(now: number) {
   last = now;
 
   if (autoQActive && (!bench || benchDyn) && !game.state.batterySaver) { const nr = dynRes.frame(now, rawMs); if (nr !== null) { renderer.setPixelRatio(nr); if (graphicsRequested(location.search)) composer?.setPixelRatio(nr); } } // ==== LEAD ==== dynamic resolution
-  // ==== LEAD begin ==== dynamic resolution stage 2: at the density floor and still slow -> lite shadow filter + ground/water shaders; back to the tier's values when it recovers
+  // ==== LEAD begin ==== dynamic resolution stage 2: at the density floor and still slow -> lite shadow filter + ground/water shaders. Owner bench 2026-12-09 (build 8acb421): two
+  // hitches of 562 / 841 ms appeared with it (camp, forest), none before: the way back no longer calls applyQuality (a full re-apply) but puts the four values back; ?lite=0 switches stage 2 off for an A/B.
   if (autoQActive && (!bench || benchDyn) && dynRes.lite !== dynLiteOn) {
     dynLiteOn = dynRes.lite;
-    if (dynLiteOn) { sky.sun.shadow.radius = 2; sky.sun.shadow.blurSamples = 6; fx.groundDetail.value = Math.min(fx.groundDetail.value, 1); fx.waterQ.value = Math.min(fx.waterQ.value, 1); }
-    else { try { applyQuality(); } catch (e) { console.warn('dynlite applyQuality', String(e)); } }
+    const ev = ((window as unknown as { __tfDynLite?: { t: number; on: boolean; ms: number }[] }).__tfDynLite ??= []);
+    const t0 = performance.now();
+    if (dynLiteOn) {
+      dynLiteSaved = { r: sky.sun.shadow.radius, b: sky.sun.shadow.blurSamples, g: fx.groundDetail.value, w: fx.waterQ.value };
+      sky.sun.shadow.radius = 2; sky.sun.shadow.blurSamples = 6; fx.groundDetail.value = Math.min(fx.groundDetail.value, 1); fx.waterQ.value = Math.min(fx.waterQ.value, 1);
+    } else if (dynLiteSaved) {
+      sky.sun.shadow.radius = dynLiteSaved.r; sky.sun.shadow.blurSamples = dynLiteSaved.b; fx.groundDetail.value = dynLiteSaved.g; fx.waterQ.value = dynLiteSaved.w; dynLiteSaved = null;
+    }
+    ev.push({ t: Math.round(t0), on: dynLiteOn, ms: Math.round((performance.now() - t0) * 10) / 10 });
   }
   // ==== LEAD end ====
   if (autoQActive && !bench && game.state.panel !== 'menu' && !game.state.batterySaver && getGfxMode() === 'auto') {

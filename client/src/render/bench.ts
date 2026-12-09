@@ -63,6 +63,8 @@ export interface BenchReport {
   verdict?: string;
   /** WD-1: whether the screen could be kept awake during the run. */
   wakeLock?: 'on' | 'tap' | 'unsupported';
+  /** Stage-2 governor events during the run. */
+  lite?: { t: number; on: boolean; ms: number }[];
   /** Page was hidden or Battery Saver was on during the run: the numbers are NOT real play (saver = 30 FPS cap, density 1). */
   invalid?: string;
   /** WD-1: how this run was set up and on what. */
@@ -478,6 +480,7 @@ export class Bench {
         this.phase = 'done';
         this.setOff?.([]);
         this.summarize();
+        this.report.lite = (window as unknown as { __tfDynLite?: { t: number; on: boolean; ms: number }[] }).__tfDynLite ?? []; // stage-2 governor events (when, on/off, how long the switch itself took)
         this.report.done = true;
         this.active = false;
         this.show();

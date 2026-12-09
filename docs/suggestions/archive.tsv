@@ -4273,3 +4273,5 @@ S-c241cdd	S-c241cdd	2026-12-09	LEAD	coord/HANDOFF.md:2910	walk-up for far speake
 S-ef2eb85	S-ef2eb85	2026-12-09	LEAD	coord/HANDOFF.md:2910	hero speaks with the talk gesture too
 S-6cba37e	S-235726d	2026-12-09	LEAD	coord/HANDOFF.md:2911	arch collision (WORLD)
 S-6762fd8	S-6762fd8	2026-12-09	LEAD	coord/HANDOFF.md:2911	dungeon-specific props (flooded shrine reeds, root caves roots)
+S-98a7500	S-98a7500	2026-12-09	LEAD	coord/HANDOFF.md:2912	if lite=0 has no hitch, make stage 2 uniform-only forever
+S-d6c1054	S-d6c1054	2026-12-09	LEAD	coord/HANDOFF.md:2912	log hitches >200 ms with a reason tag in the bench
