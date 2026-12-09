@@ -39,3 +39,14 @@ describe('W70 shortName / labelHits', () => {
     expect(labelHits(0, 0, 4, 4, [{ x0: 11, y0: 11, x1: 20, y1: 20 }])).toBe(false);
   });
 });
+
+describe('W72 short village names (S-1ef1cc7)', () => {
+  it('drops the word «village» only; one-word names stay', async () => {
+    const { shortVillage } = await import('../shared/world/map-walk.ts');
+    expect(shortVillage('Forest village')).toBe('Forest');
+    expect(shortVillage('Coast village')).toBe('Coast');
+    expect(shortVillage('Lakeside')).toBe('Lakeside');
+    expect(shortVillage('Лесная')).toBe('Лесная');
+    expect(shortVillage('Village green')).toBe('Village green');
+  });
+});
