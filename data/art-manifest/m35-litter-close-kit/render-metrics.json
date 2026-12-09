@@ -1,0 +1,34 @@
+{
+  "comparisons": [
+    {
+      "name": "top",
+      "trianglesBefore": 1080,
+      "trianglesAfter": 3602,
+      "coveredBefore": 24564,
+      "coveredAfter": 24564,
+      "maskDifference": 0,
+      "meanVisibleRgbDelta": 5.127313683981979
+    },
+    {
+      "name": "oblique",
+      "trianglesBefore": 1080,
+      "trianglesAfter": 3602,
+      "coveredBefore": 18798,
+      "coveredAfter": 18798,
+      "maskDifference": 0,
+      "meanVisibleRgbDelta": 6.35955952760932
+    }
+  ],
+  "bufferBytes": 213852,
+  "geometryChecks": 301440,
+  "materialChecks": 81920,
+  "placementSamples": 3708,
+  "indexSamples": 14046,
+  "limitations": [
+    "synthetic tilted plane",
+    "approximate CPU shading without cast shadows, mips or environment light",
+    "matched anchors but object silhouettes and vertical offsets vary",
+    "sparse distribution remains visible",
+    "no native performance or Node CI result"
+  ]
+}
