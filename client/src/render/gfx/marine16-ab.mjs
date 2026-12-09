@@ -1,12 +1,12 @@
 // Review-only A/B wrapper: keeps real BoatView and piers, restores original visibility on failure.
 import {Marine16View,marine16Enabled} from './marine16-view.mjs';
-export function createMarine16BoatView(LegacyBoatView,search,readCamera){
+export function createMarine16BoatView(LegacyBoatView,search,readCamera,makeCandidate=()=>new Marine16View()){
  const legacy=new LegacyBoatView();if(!marine16Enabled(search))return legacy;
  let candidate=null,clock=0,hidden=new Map(),failed=false;
  function restore(){for(const [o,v] of hidden)o.visible=v;hidden.clear();}
  function hideLegacy(){for(const o of legacy.group.children){if(o.name==='boat-oars'||o.name.startsWith('boat-')){hidden.set(o,o.visible);o.visible=false;}}}
  function fail(){restore();failed=true;if(candidate){legacy.group.remove(candidate.group);candidate.dispose();candidate=null;}}
- try{candidate=new Marine16View();legacy.group.add(candidate.group);}catch(e){fail();}
+ try{candidate=makeCandidate();legacy.group.add(candidate.group);}catch(e){fail();}
  const stats=legacy.stats;
  return {group:legacy.group,stats,
  update(state,waterY,dt){
