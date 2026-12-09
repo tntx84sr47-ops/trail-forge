@@ -4,7 +4,7 @@ import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroWa
 import type {HumanSculpt} from './human-anatomy-model.ts';
 import {GarmentMorphArt,morph} from './actor-morph-art.ts';
 import {neckWarp,breathingWarp} from './hero-body-life.mjs';
-import {neckBridge} from './hero-neck-bridge.mjs';
+import {neckBridge,matchNeckNormals} from './hero-neck-bridge.mjs';
 import {skinToneRatios} from './hero-neck-calibration.mjs';
 import {HeroArticulatedHand} from './hero-articulated-hand.ts';
 import {makeHeroTextiles} from './hero-textiles.ts';
@@ -51,9 +51,9 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  const neck=add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
  const bridge=new THREE.Mesh(new THREE.BufferGeometry(),neck.material);bridge.name='art-hero-neck-bridge';bridge.visible=false;bridge.frustumCulled=false;bridge.castShadow=true;bridge.receiveShadow=true;a.torso.add(bridge);
  let bridgeLast:number[]|null=null;
- function setNeckBridge(opening:{reference:number[][];top:number[][]}|null,on:boolean){
+ function setNeckBridge(opening:{reference:number[][];top:number[][];topNormals:number[][]}|null,on:boolean){
   if(!on||!opening){bridge.visible=false;neck.visible=true;return false;}
-  const key=[...opening.reference.flat(),...opening.top.flat()];
+  const key=[...opening.reference.flat(),...opening.top.flat(),...opening.topNormals.flat()];
   if(bridgeLast&&key.length===bridgeLast.length&&key.every((v,i)=>Math.abs(v-bridgeLast![i]!)<1e-7)){bridge.visible=true;neck.visible=false;return true;}
   const data=neckBridge(opening.reference,opening.top);if(!data){bridge.visible=false;neck.visible=true;return false;}
   const g=bridge.geometry,old=g.getAttribute('position');
@@ -64,7 +64,9 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
    g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
   }else{(old.array as Float32Array).set(data.positions);old.needsUpdate=true;}
   g.computeVertexNormals();const n=g.getAttribute('normal'),v=new THREE.Vector3(),w=new THREE.Vector3();
-  for(let i=0;i<=data.steps;i++){const first=i*(data.count+1),last=first+data.count;v.fromBufferAttribute(n,first);w.fromBufferAttribute(n,last);v.add(w).normalize();n.setXYZ(first,v.x,v.y,v.z);n.setXYZ(last,v.x,v.y,v.z);}n.needsUpdate=true;
+  for(let i=0;i<=data.steps;i++){const first=i*(data.count+1),last=first+data.count;v.fromBufferAttribute(n,first);w.fromBufferAttribute(n,last);v.add(w).normalize();n.setXYZ(first,v.x,v.y,v.z);n.setXYZ(last,v.x,v.y,v.z);}
+  const matched=matchNeckNormals(Array.from(n.array),opening.topNormals,data.count,data.steps);if(!matched){bridge.visible=false;neck.visible=true;return false;}
+  (n.array as Float32Array).set(matched);n.needsUpdate=true;
   bridgeLast=key;bridge.visible=true;neck.visible=false;return true;
  }
  const hem=new GarmentMorphArt(tunic),breathIndex=morph(tunic,'artBreath',breathingWarp,true);
