@@ -69,9 +69,23 @@ Example, the Lakeside view from beyond the stable at night: `…/game/?golden=1&
 
 Code: `client/src/render/world2/golden-mode.ts`.
 
+## Golden bench (M1d, optional)
+The bench can time the three checkpoints too, on the same exported data, with the same camera, timings, frame stats and matched rows as the locked v1 contract. The v1 contract (camp / village / forest) is unchanged and stays the WD-2/3 main run.
+- Web: `?bench=1&golden=1[&secs=120&tier=high]`. Lakeside + stable are loaded from the export first; the bench waits for them.
+- Godot: `--golden --bench=1 [--expect=…]` loads `data/golden-v2-s42` as a world. `world.gd` reads `meta.origin` and `meta.heightFile`, and draws the rivers as flat water strips. Buildings, including the stable, are placeholder boxes until ART drop-ins.
+- The spots are named `golden-camp`, `golden-river`, `golden-market`, from `goldenBenchSpots` (shared/world/golden-scene.ts). They are the same views as the shots: in front of the camp, the bank behind the ford, beyond the stable looking back at Lakeside.
+- Tests:
+  - `tests/world-m1d-golden-bench.test.ts`;
+  - `godot/tests/test_golden_load.gd` (the origin-offset height lookup against the exported grid, 1 cm);
+  - e2e `world-m1d-golden-bench`.
+- Shots (cloud software GL, not performance):
+  - `docs/shots/world-m1d-godot-golden-market-956x440.png`
+  - `docs/shots/world-m1d-godot-golden-river-956x440.png`
+  - `docs/shots/world-m1d-web-golden-market-bench-956x440.png`
+
 ## After WD-4 (not started)
 1. Godot: load `golden-v2-s42` with the existing `world.gd` terrain/forest/house loaders, plus water for the river centre lines. Then add the stable.
 2. Physics/camera: the existing Jolt heightfield, solid radii and spring-arm camera. Add collision tests at each checkpoint.
 3. ART drop-ins: replace the box houses and the market, workshop and stable with ART assets. The positions and solid radii stay.
 4. Captures: web and native at the same checkpoint, camera (`shared/world/bench-contract.ts` camera numbers), preset and resolution.
-5. Bench: the WD bench gets the three Golden checkpoints as spots.
+5. Bench: done early as an option (M1d, above).

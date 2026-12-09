@@ -17,6 +17,7 @@ import type { GameState } from '@shared/index.ts';
 import type { VillageBuilding, VillageBuildingType } from '@shared/villages/types.ts';
 import { stables } from '@shared/world/stables.ts';
 import { STABLE_CAP_DEFAULT } from '@shared/world/horse-life.ts';
+import { goldenBenchSpots } from '@shared/world/golden-scene.ts';
 
 type CpId = 'camp' | 'river' | 'market';
 type PresetId = 'day' | 'night' | 'rain';
@@ -41,6 +42,13 @@ export interface GoldenStatus {
   buildings: number;
   stable: boolean;
   error?: string;
+}
+
+let loaded: GoldenFile | null = null;
+
+/** M1d: the Golden bench spots once the export is loaded and Lakeside is in place (null before; bench.ts waits). */
+export function goldenSpots(): ReturnType<typeof goldenBenchSpots> | null {
+  return loaded ? goldenBenchSpots(loaded.checkpoints) : null;
 }
 
 export function goldenRequested(search = location.search): boolean {
@@ -106,6 +114,12 @@ export async function applyGolden(getGame: () => GoldenGame, search = location.s
     Object.assign(st.player.position, { x, y: game.heightAt(x, z) + 1, z });
     if (st.player.velocity) Object.assign(st.player.velocity, { x: 0, y: 0, z: 0 });
     game.command({ type: 'look', yaw: cp.heading + (p.turn ? Math.PI : 0), pitch: -0.05 });
+    loaded = g;
+    // with ?bench the bench pins its own light (noon, clear) and moves hero + camera itself
+    if (new URLSearchParams(search).has('bench')) {
+      status.ready = true;
+      return status;
+    }
     const preset = g.contract.presets[p.preset];
     const pin = () => {
       const s = getGame().state;
