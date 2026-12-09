@@ -1,0 +1,88 @@
+{
+  "checks": 179311,
+  "results": [
+    {
+      "profile": "phone reduced",
+      "cap": 4514,
+      "peak": 4514,
+      "mean": 4485.883977900552,
+      "changes": 190,
+      "jitter": 54,
+      "meanProxy": 768788.9064072431,
+      "meanNeedleNear": 28.46961325966851,
+      "forced": 45,
+      "maxVoluntary": 4
+    },
+    {
+      "profile": "phone reduced",
+      "cap": 6000,
+      "peak": 6000,
+      "mean": 5966.259668508287,
+      "changes": 204,
+      "jitter": 67,
+      "meanProxy": 530450.5598106191,
+      "meanNeedleNear": 43,
+      "forced": 49,
+      "maxVoluntary": 4
+    },
+    {
+      "profile": "phone full",
+      "cap": 4514,
+      "peak": 4514,
+      "mean": 4485.883977900552,
+      "changes": 190,
+      "jitter": 54,
+      "meanProxy": 3075155.6256289724,
+      "meanNeedleNear": 28.46961325966851,
+      "forced": 45,
+      "maxVoluntary": 4
+    },
+    {
+      "profile": "phone full",
+      "cap": 6000,
+      "peak": 6000,
+      "mean": 5966.259668508287,
+      "changes": 204,
+      "jitter": 67,
+      "meanProxy": 2121802.2392424764,
+      "meanNeedleNear": 43,
+      "forced": 49,
+      "maxVoluntary": 4
+    },
+    {
+      "profile": "mac study",
+      "cap": 4514,
+      "peak": 4514,
+      "mean": 4490.226519337017,
+      "changes": 164,
+      "jitter": 37,
+      "meanProxy": 1569046.0173947788,
+      "meanNeedleNear": 28.29281767955801,
+      "forced": 34,
+      "maxVoluntary": 4
+    },
+    {
+      "profile": "mac study",
+      "cap": 6000,
+      "peak": 6000,
+      "mean": 5971.784530386741,
+      "changes": 161,
+      "jitter": 36,
+      "meanProxy": 1096723.182598129,
+      "meanNeedleNear": 43.67403314917127,
+      "forced": 31,
+      "maxVoluntary": 4
+    }
+  ],
+  "policy": {
+    "maxChanges": 4,
+    "minHoldFrames": 12,
+    "swapImprovement": 0.18
+  },
+  "limitations": [
+    "forced visibility/budget downgrades may exceed voluntary limit",
+    "fixed synthetic frames, not seconds",
+    "no actual mesh transitions or native visual acceptance",
+    "no global optimization, stale detailed visible objects can retain budget"
+  ]
+}
