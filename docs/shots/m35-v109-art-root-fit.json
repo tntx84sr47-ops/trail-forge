@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "relief": 161,
+    "accepted": 29,
+    "exposed_end": 11,
+    "mask": 55
+  },
+  "accepted": 29,
+  "legacyExposedEnds": 29,
+  "meanLegacyLift": 0.10779031767903531,
+  "minNewEndDepth": 0.00664024015071199,
+  "minLegacyEndDepth": -0.13468152078795742,
+  "meanExposure": 0.6493523079729976,
+  "meanCalls": 222.13793103448276,
+  "example": {
+    "id": "study:73",
+    "lod": 1,
+    "legacyLift": 0.15201715214253447,
+    "newDepth": 0.017335631354577066,
+    "oldDepth": -0.13468152078795742
+  }
+}
