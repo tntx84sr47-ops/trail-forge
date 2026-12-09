@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "sourceHead": "e8f640a4159b4154ad5197b447b342ad0fdc5e03",
+  "policy": "lake first; earlier source river triangle first; preserve surviving source plane and vertex attributes",
+  "stats": {
+    "inputAreaM2": 22211.937173089475,
+    "outputAreaM2": 22180.639250191907,
+    "modifiedTriangles": 105,
+    "fullyRemovedTriangles": 56,
+    "droppedTinyAreaM2": 1.3455903058456897e-13,
+    "removedProjectedAreaM2": 31.297922897567332
+  },
+  "before": {
+    "cellM": 2,
+    "nearCoplanarM": 0.02,
+    "areaEpsilonM2": 1e-9,
+    "triangles": 18711,
+    "lakeRiver": {
+      "candidatePairs": 634,
+      "overlapPairs": 56,
+      "pairwiseAreaM2": 4.863264187400866,
+      "nearCoplanarPairwiseAreaM2": 4.741060220141475,
+      "maxAbsHeightGapM": 0.030363466879646417,
+      "bounds": [
+        114.84367478848321,
+        -186.62601107304562,
+        245.14648324419554,
+        -51.99604854197864
+      ]
+    },
+    "riverRiver": {
+      "candidatePairs": 113134,
+      "overlapPairs": 146,
+      "pairwiseAreaM2": 26.434658710155567,
+      "nearCoplanarPairwiseAreaM2": 3.4978242031588276,
+      "maxAbsHeightGapM": 0.10805008739363808,
+      "bounds": [
+        308.7138447055347,
+        124.55891768050488,
+        315.99913440811525,
+        132.2916654281374
+      ]
+    },
+    "lakeLake": {
+      "candidatePairs": 78919,
+      "overlapPairs": 0,
+      "pairwiseAreaM2": 0,
+      "nearCoplanarPairwiseAreaM2": 0,
+      "maxAbsHeightGapM": 0,
+      "bounds": null
+    }
+  },
+  "after": {
+    "cellM": 2,
+    "nearCoplanarM": 0.02,
+    "areaEpsilonM2": 1e-9,
+    "triangles": 18696,
+    "lakeRiver": {
+      "candidatePairs": 559,
+      "overlapPairs": 0,
+      "pairwiseAreaM2": 0,
+      "nearCoplanarPairwiseAreaM2": 0,
+      "maxAbsHeightGapM": 0,
+      "bounds": null
+    },
+    "riverRiver": {
+      "candidatePairs": 111986,
+      "overlapPairs": 0,
+      "pairwiseAreaM2": 0,
+      "nearCoplanarPairwiseAreaM2": 0,
+      "maxAbsHeightGapM": 0,
+      "bounds": null
+    },
+    "lakeLake": {
+      "candidatePairs": 78919,
+      "overlapPairs": 0,
+      "pairwiseAreaM2": 0,
+      "nearCoplanarPairwiseAreaM2": 0,
+      "maxAbsHeightGapM": 0,
+      "bounds": null
+    }
+  },
+  "mesh": {
+    "lake": {
+      "vertices": 28422,
+      "triangles": 9474,
+      "minDepthM": 0.04999999999999982,
+      "maxDepthM": 4.759805467807322,
+      "areaM2": 17832.376461193762
+    },
+    "rivers": {
+      "vertices": 27666,
+      "triangles": 9222,
+      "minDepthM": 0.04999999999999716,
+      "maxDepthM": 0.9494960539127897,
+      "areaM2": 4348.2627889980995
+    }
+  },
+  "float32": {
+    "badTriangles": 0,
+    "minCross": 1.0477378964424133e-8,
+    "residualPairwiseAreaM2": 0.000014144846129410503,
+    "audit": {
+      "cellM": 2,
+      "nearCoplanarM": 0.02,
+      "areaEpsilonM2": 1e-9,
+      "triangles": 18696,
+      "lakeRiver": {
+        "candidatePairs": 559,
+        "overlapPairs": 9,
+        "pairwiseAreaM2": 0.0000027719753108785497,
+        "nearCoplanarPairwiseAreaM2": 0.0000021815613875752813,
+        "maxAbsHeightGapM": 0.030363082885742188,
+        "bounds": [
+          116,
+          -186.62600708007812,
+          241.5133056640625,
+          -53.85480880737305
+        ]
+      },
+      "riverRiver": {
+        "candidatePairs": 115079,
+        "overlapPairs": 21,
+        "pairwiseAreaM2": 0.000011372870818531953,
+        "nearCoplanarPairwiseAreaM2": 0.000005028291445090823,
+        "maxAbsHeightGapM": 0.10805036623062936,
+        "bounds": [
+          116,
+          -186.6685028076172,
+          315.9991455078125,
+          128.22698974609375
+        ]
+      },
+      "lakeLake": {
+        "candidatePairs": 78919,
+        "overlapPairs": 0,
+        "pairwiseAreaM2": 0,
+        "nearCoplanarPairwiseAreaM2": 0,
+        "maxAbsHeightGapM": 0,
+        "bounds": null
+      }
+    }
+  },
+  "alternateCellM": 4,
+  "checks": 158,
+  "limits": "Offline projected footprint diagnostic, not watertight height seam, water shader, physics, or native render."
+}
