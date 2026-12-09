@@ -21,7 +21,7 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
-import { mapTapToWorld, mapWalkAllowed, placeLabel, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
+import { mapTapToWorld, mapWalkAllowed, placeLabel, placeLabelAt, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
@@ -312,6 +312,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   }
   /** W52: the camp and village names and marks drawn by drawStatic — «You» keeps off them. */
   let v2Boxes: MapBox[] = [];
+  /** W65 (S-4121246): the 🏊 mark + its name on the map canvas (side px), or null. */
+  let poolBox: MapBox | null = null;
   function drawStatic(g: Game, w: World2Model, geo: ReturnType<typeof geometry>, found: Set<string>): void {
     const { dpr, side, k, X, Z } = geo;
     base.width = base.height = Math.round(side * dpr);
@@ -443,9 +445,14 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillStyle = '#1f5a86';
       const nm = L('Омут для купания', 'Swimming hole');
       ctx.fillText(nm, x, z + r + 9);
-      boxes.push({ x0: x - r, y0: z - r, x1: x + r, y1: z + r }, textBox(ctx, nm, x, z + r + 9));
+      const nb = textBox(ctx, nm, x, z + r + 9);
+      boxes.push({ x0: x - r, y0: z - r, x1: x + r, y1: z + r }, nb);
+      poolBox = { x0: Math.min(x - r, nb.x0), y0: z - r, x1: Math.max(x + r, nb.x1), y1: nb.y1 }; // W65: the swim button keeps off it
       canvas.dataset.pool = `${Math.round(w.pool.x)},${Math.round(w.pool.z)}`;
-    } else canvas.dataset.pool = '';
+    } else {
+      canvas.dataset.pool = '';
+      poolBox = null;
+    }
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
@@ -576,7 +583,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
     syncGoBtn(st, goal); // W27
     syncHorse(ctx, st, X, Z); // S-f1ed640
-    syncSwim(st, w); // W64
+    syncSwim(st, w, side); // W64 (+ W65 placement)
     // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
     drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, t);
@@ -659,7 +666,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       // W58 (S-ebd4170): the name keeps off the village / camp / pool names and the doors already named (W34 placeLabel)
       const label = nm ? L(nm[0], nm[1]) : d.id;
       const lb = textBox(ctx, label, 0, 0);
-      const at = placeLabel(x, z, lb.x1 - lb.x0, lb.y1 - lb.y0, [...v2Boxes, ...doorBoxes], 14);
+      const at = placeLabel(x, z, lb.x1 - lb.x0, lb.y1 - lb.y0, [...v2Boxes, ...ferryBoxes, ...doorBoxes], 14); // W65: + ferry labels
       ctx.fillText(label, at.x, at.y);
       doorBoxes.push({ x0: x - 6, y0: z - 6, x1: x + 6, y1: z + 6 }, textBox(ctx, label, at.x, at.y)); // W52 + W58: the arch too
       doorLabels.push(`${d.id}:${Math.round(at.x - x)},${Math.round(at.y - z)}`);
@@ -714,7 +721,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.font = `700 ${Math.round(side / 46)}px system-ui`;
     // W52 (S-1f24c6b): «You» keeps off the camp / village / dungeon names (W34 placeLabel, as on the v1 map)
     const you = L('Вы', 'You');
-    const at = placeLabel(px, pz, ctx.measureText(you).width + 4, Math.round(side / 46) + 4, [...v2Boxes, ...doorBoxes]);
+    const at = placeLabel(px, pz, ctx.measureText(you).width + 4, Math.round(side / 46) + 4, [...v2Boxes, ...ferryBoxes, ...doorBoxes]); // W65: + ferry labels
     canvas.dataset.you = `${Math.round(at.x - px)},${Math.round(at.y - pz)}`;
     ctx.fillText(you, at.x, at.y);
     canvas.dataset.ms = (performance.now() - t0).toFixed(2);
@@ -802,9 +809,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.restore();
   }
   /** W38 (S-3ca8d7b): the Lakeside ferry — both piers, the boat where it is now, and when it next waits at each pier. */
+  /** W65: the ferry wait labels drawn this frame — the dungeon names and «You» keep off them. */
+  let ferryBoxes: MapBox[] = [];
   function drawFerry(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
     const f = st.boats?.find((b) => b.id === FERRY_ID);
     if (!f?.piers) {
+      ferryBoxes = [];
       canvas.dataset.ferry = '';
       return;
     }
@@ -823,6 +833,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.stroke();
     ctx.setLineDash([]);
     const me = st.player.position;
+    ferryBoxes = [];
     const nearPier = marks.reduce((a, b) => (Math.hypot(b.sx - me.x, b.sz - me.z) < Math.hypot(a.sx - me.x, a.sz - me.z) ? b : a)).id;
     for (const m of marks) {
       // the pier: a plank from the shore to the mooring
@@ -852,11 +863,16 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const dl = Math.hypot(dx, dy) || 1;
       const tw = ctx.measureText(txt).width;
       const off = lfs * 1.6 + tw * 0.35 * Math.abs(dx / dl);
-      const lx = X(m.x) + (dx / dl) * off;
-      const ly = Z(m.z) + (dy / dl) * off;
+      // W65 (S-895ddee): the wait label (the kid pill too) keeps off the village / camp / pool names and the other pier's
+      const bw = kid ? tw + lfs * 0.9 : tw + 4;
+      const bh = kid ? lfs * 1.5 : lfs + 4;
+      const at = placeLabelAt(X(m.x) + (dx / dl) * off, Z(m.z) + (dy / dl) * off, bw, bh, [...v2Boxes, ...ferryBoxes], Math.round(bh * 0.9));
+      const lx = at.x;
+      const ly = at.y;
+      ferryBoxes.push({ x0: lx - bw / 2, y0: ly - bh / 2, x1: lx + bw / 2, y1: ly + bh / 2 });
       if (kid) {
-        const w = tw + lfs * 0.9;
-        const h = lfs * 1.5;
+        const w = bw;
+        const h = bh;
         ctx.fillStyle = 'rgba(255,248,230,.95)';
         ctx.strokeStyle = m.eta <= 0 ? '#2e8a3a' : '#3a5f90';
         ctx.beginPath();
@@ -873,6 +889,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.fillText('⛴', X(f.x), Z(f.z));
     ctx.restore();
     canvas.dataset.ferry = marks.map((m) => `${m.id}:${m.eta}`).join(',');
+    canvas.dataset.ferryBoxes = JSON.stringify(ferryBoxes.map((b) => [b.x0, b.y0, b.x1, b.y1].map(Math.round))); // W65 (e2e)
+    canvas.dataset.labelBoxes = JSON.stringify(v2Boxes.map((b) => [b.x0, b.y0, b.x1, b.y1].map(Math.round)));
+    canvas.dataset.poolBox = poolBox ? JSON.stringify([poolBox.x0, poolBox.y0, poolBox.x1, poolBox.y1].map(Math.round)) : '';
     canvas.dataset.ferryKid = st.childMode ? nearPier : ''; // W48: which pier has the big label
   }
   /** WQ4 A7: the "Show on map" pin (pulsing red ring + label); v2 and, since S-fef2336, the v1 map too. */
@@ -926,14 +945,42 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   }
   /** W64 (S-7ee2a24): «🏊 Go swimming» for a child away from the swimming hole; sits above the goal button when both show. */
   let swimTo: { x: number; z: number } | null = null;
-  function syncSwim(st: Game['state'], w: World2Model | null | undefined): void {
+  function syncSwim(st: Game['state'], w: World2Model | null | undefined, side: number): void {
     const to = swimWalkTarget(w);
     const p = st.player.position;
     swimTo = showSwimButton(st.childMode, to, p.x, p.z) ? to : null;
     swimBtn.style.display = swimTo ? '' : 'none';
     swimBtn.textContent = L('🏊 Иди купаться', '🏊 Go swimming');
     const goShown = goBtn.style.display !== 'none';
-    swimBtn.style.bottom = goShown ? `${Math.round(18 + (goBtn.offsetHeight || 48))}px` : '10px';
+    // W65 (S-4121246): the button must not cover the 🏊 mark it walks to (nor the goal button): first free of
+    // above the goal button / left of it in the bottom row / higher up on the right
+    const gh = goBtn.offsetHeight || 48;
+    const gw = goBtn.offsetWidth || 160;
+    const spots: [string, string][] = [
+      ['10px', goShown ? `${Math.round(18 + gh)}px` : '10px'],
+      [goShown ? `${Math.round(20 + gw)}px` : '10px', goShown ? '10px' : `${Math.round(18 + gh)}px`],
+      [`${Math.round(20 + gw)}px`, `${Math.round(18 + gh)}px`],
+      ['10px', `${Math.round(26 + 2 * gh)}px`],
+    ];
+    swimBtn.dataset.spot = '0';
+    if (!swimTo) return;
+    const cr = canvas.getBoundingClientRect();
+    const k = cr.width / Math.max(1, side);
+    const pb = poolBox && { left: cr.left + poolBox.x0 * k, top: cr.top + poolBox.y0 * k, right: cr.left + poolBox.x1 * k, bottom: cr.top + poolBox.y1 * k };
+    // the other map buttons it must not cover: the goal, the horse and the world switch
+    const others = [goBtn, horseBtn, toV1, toV2].filter((b) => b.style.display !== 'none').map((b) => b.getBoundingClientRect());
+    const hits = (a: DOMRect, b: { left: number; top: number; right: number; bottom: number } | null) => !!b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    for (let i = 0; i < spots.length; i++) {
+      swimBtn.style.right = spots[i]![0];
+      swimBtn.style.bottom = spots[i]![1];
+      const sb = swimBtn.getBoundingClientRect();
+      if (!hits(sb, pb) && !others.some((o) => hits(sb, o))) {
+        swimBtn.dataset.spot = String(i);
+        return;
+      }
+    }
+    swimBtn.style.right = spots[0]![0];
+    swimBtn.style.bottom = spots[0]![1];
   }
   /** S-f1ed640: the child's horse on the map, and one button that always does something: call it (near) or walk to it (far). */
   let horseAct: { call: true } | { x: number; z: number } | null = null;

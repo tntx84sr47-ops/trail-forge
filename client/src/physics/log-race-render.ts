@@ -6,12 +6,14 @@
  * W61 (S-2af7c87): the win chip counts the logs beaten on this device («Обогнано брёвен: 3»), kept in localStorage.
  * W62: every 10th log a wooden-medal chip (S-cd95697); the toddler profile sees only «Ура!» (S-f57b40b).
  * W63 (S-998bf82): the toddler's run chip has no metres either: «Беги к флажку!».
+ * W65 (S-e5410d5): standing on the diving stone by the swimming hole: «🏊 Прыгай в воду! / Jump in!».
  */
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { createHeightContext, type HeightContext } from '../../../shared/terrain.ts';
 import { LogRacer, medalWin, wonLine, type LogRaceView } from '../../../shared/world/log-race.ts';
 import { RiverWoodNotice } from '../../../shared/world/river-wood-notice.ts';
+import { divingStone, onDivingStone } from '../../../shared/world/diving-stone.ts'; // W65
 import { bridgeDeckAt, riverFlow, waterAt } from '../../../shared/world/water.ts';
 import { getLocale } from '../i18n';
 
@@ -43,6 +45,8 @@ export class LogRaceRender {
   /** W49 (S-69068fc): «The river brought wood!» when a washed-up log lands near the child. */
   readonly riverWood = new RiverWoodNotice();
   private readonly woodChip: HTMLDivElement;
+  /** W65: «Jump in!» while a kid stands on the diving stone. */
+  private readonly diveChip: HTMLDivElement;
   private t = 0;
   private last: LogRaceView = { phase: 'none' };
   /** W61: logs beaten on this device (localStorage), shown in the win chip. */
@@ -86,6 +90,10 @@ export class LogRaceRender {
     this.woodChip.id = 'tf-river-wood';
     Object.assign(this.woodChip.style, { top: '22%', background: 'rgba(40,150,70,.92)', border: '3px solid #fff3c4' });
     document.body.append(this.woodChip);
+    this.diveChip = this.chip.cloneNode() as HTMLDivElement;
+    this.diveChip.id = 'tf-dive';
+    Object.assign(this.diveChip.style, { top: '28%', background: 'rgba(40,120,190,.92)', border: '3px solid #e3f4ff' });
+    document.body.append(this.diveChip);
   }
 
   /** QA / e2e: a mid-river spot (away from the lake and bridges, deep enough for a log to float), or null in v1. */
@@ -118,10 +126,20 @@ export class LogRaceRender {
       w = w2cache.ctx.world2;
     }
     const me = state.player.position;
+    // W65 (S-e5410d5): on the diving stone — say what it is for (kids only, world v2)
+    let dive = false;
+    if (on && state.worldV === 2) {
+      const key = `${state.seed}|${state.mapId}`;
+      if (w2cache?.key !== key) w2cache = { key, ctx: createHeightContext(state.seed, state.mapId, 2) };
+      dive = !state.player.swimming && onDivingStone(divingStone(w2cache.ctx.world2), me.x, me.z);
+    }
+    if (dive) this.diveChip.textContent = getLocale() === 'ru' ? '🏊 Прыгай в воду!' : '🏊 Jump in!';
+    this.diveChip.hidden = !dive;
     // W49: wood washed up near the child — said once, for a few seconds
     const wood = on ? this.riverWood.update(state.logs, state.drops, me.x, me.z, dt) : (this.riverWood.reset(), null);
     if (wood) this.woodChip.textContent = getLocale() === 'ru' ? '🪵 Река принесла дрова!' : '🪵 The river brought wood!';
     this.woodChip.hidden = !wood;
+    if (wood) this.diveChip.hidden = true; // W65: one top chip at a time (the wood note is rarer)
     // a running race needs the model even after the last log is picked up (it ends as 'off')
     if (!w && on && this.racer.race && w2cache) w = w2cache.ctx.world2;
     const wonBefore = this.racer.won;
