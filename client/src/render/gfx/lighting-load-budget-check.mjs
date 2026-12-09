@@ -11,10 +11,12 @@ const yes=Object.fromEntries(features.map(k=>[k,true]));
 const ownership={...Object.fromEntries(keys.map(k=>[k,'m37'])),nativeContact:'disabled',legacyVolume:'disabled'};
 const gates={wd4:true,m38:true,adapter:true,rollback:true,volumeAccepted:true,frontierAdmitted:true};
 const ctx={tier:'ultra',gates,ownership,capabilities:{...yes,paths:{...yes}},requireLightingBudget:true,nowSeconds:100};
-const b={schema:1,authority:'world-quality',level:'full',issuedAt:99,expiresAt:105,thermal:'nominal',memory:'normal',deviceLost:false,renderFailure:false};
+const b={schema:1,authority:'world-quality',level:'full',issuedAt:99,expiresAt:105,thermal:'nominal',memory:'normal',deviceLost:false,renderFailure:false,allowFrontier:true};
 const x={state:{step:2,locked:false},profile:'x-depth',action:'hold'};
 const plan=(budget,extra={})=>resolveLightingPlan(spec,frontier,{...ctx,lightingBudget:budget,...extra});
 check(plan(b,{frontierDecision:x}).profile==='x-depth','full can honor independently admitted X');
+check(plan({...b,allowFrontier:false},{frontierDecision:x}).profile==='ultra','explicit X permission required');
+check(plan({...b,allowFrontier:undefined},{frontierDecision:x}).profile==='ultra','missing X permission fails closed');
 for(const level of lightingLevels){
  const p=plan({...b,level},{frontierDecision:x});
  check(p.active,'valid '+level);
