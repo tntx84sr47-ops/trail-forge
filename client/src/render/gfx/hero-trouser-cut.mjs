@@ -25,6 +25,12 @@ export function trouserCut(data,tailoring,build=.5){
  const w=.88+Math.max(0,Math.min(1,build))*.30,ids=[0,-1,-1,-1,-1,1,2,3,4];
  for(let i=0;i<sourceIds.length;i++){
   const y=positions[i*3+1];positions[i*3]*=1+(w/1.03-1)*smooth((y-.55)/.28);
+  // Source cuffs were designed for a different shoe; pull them inside the
+  // existing boot shaft (.1m foot anchor + .185m shaft) with a monotone warp.
+  const cuff=1-smooth((y-.14)/.12),side=positions[i*3]<0?-1:1;
+  positions[i*3]=side*.1+(positions[i*3]-side*.1)*(1-.14*cuff);
+  positions[i*3+2]*=1-.14*cuff;
+  positions[i*3+1]+=.16*(1-smooth((y-.058)/.342));
   let sum=0;for(let j=0;j<4;j++){const k=ids[skinIndices[i*4+j]],v=skinWeights[i*4+j];if(v>0&&(k===undefined||k<0))return null;skinIndices[i*4+j]=Math.max(0,k??0);sum+=v;}
   if(sum<=0)return null;for(let j=0;j<4;j++)skinWeights[i*4+j]/=sum;
  }
