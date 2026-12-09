@@ -1,9 +1,10 @@
 // MARKET-01 original portable geometry; run: node market-crate.mjs
 import {marketAtlas} from './market-atlas.mjs';
 function buildMarketCrate(lod=0,kind="potato") {
-  if(!["potato","apple","pear"].includes(kind))throw Error("unknown produce");
+  if(!["potato","apple","pear","cabbage","carrot","onion"].includes(kind))throw Error("unknown produce");
   if(![0,1].includes(lod))throw Error("LOD must be 0 or 1");
-  const groups=[{name:"Weathered pine",roughness:.86,metallic:0,p:[],n:[],c:[],uv:[],i:[]},{name:kind==="potato"?"Earthy potatoes":kind==="apple"?"Apple skin and stems":"Pear skin and stems",roughness:kind==="potato"?.79:.47,metallic:0,p:[],n:[],c:[],uv:[],i:[]},{name:"Forged nail heads",roughness:.62,metallic:.65,p:[],n:[],c:[],uv:[],i:[]}];
+  const vegetable=["cabbage","carrot","onion"].includes(kind);
+  const groups=[{name:"Weathered pine",roughness:.86,metallic:0,p:[],n:[],c:[],uv:[],i:[]},{name:kind==="potato"?"Earthy potatoes":kind==="apple"?"Apple skin and stems":kind==="pear"?"Pear skin and stems":kind+" skin and foliage",roughness:kind==="potato"?.79:.47,metallic:0,p:[],n:[],c:[],uv:[],i:[]},{name:"Forged nail heads",roughness:.62,metallic:.65,p:[],n:[],c:[],uv:[],i:[]}];
   const dot=(a,b)=>a.reduce((s,v,k)=>s+v*b[k],0), sub=(a,b)=>a.map((v,k)=>v-b[k]), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], unit=a=>{let l=Math.hypot(...a);if(l<1e-12)throw Error("zero normal");return a.map(v=>v/l)}, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), tint=(c,k)=>c.map(x=>clamp(x*k,0,1));
   function tri(g,a,b,c){
     let A=g.p.slice(a*3,a*3+3),B=g.p.slice(b*3,b*3+3),C=g.p.slice(c*3,c*3+3),normal=cross(sub(B,A),sub(C,A));
@@ -83,6 +84,46 @@ function buildMarketCrate(lod=0,kind="potato") {
     for(let i=start;i<g.p.length;i+=3){g.p[i+1]+=seat;minY=Math.min(minY,Math.fround(g.p[i+1]))}
     return {x:center[0],z:center[2],radius:extent,minY,tiltDegrees:Math.hypot(tiltX,tiltZ)*180/Math.PI};
   }
+  function veg(center,phase){
+    const g=groups[1],start=g.p.length,tau=2*Math.PI;
+    function sculpt(origin,shape,color,s,t,rotate=q=>q){
+      function pos(th,ph){return rotate(shape(th,ph)).map((v,k)=>v+origin[k])}
+      function point(th,ph,u){let q=pos(th,ph),N;
+        if(th===0||th===Math.PI)N=unit(rotate([0,th===0?1:-1,0]));
+        else N=unit(cross(sub(pos(th,ph+.0001),pos(th,ph-.0001)),sub(pos(th+.0001,ph),pos(th-.0001,ph))));
+        let f=1+.095*Math.sin(ph*3+phase)*Math.sin(th)+.045*Math.cos(th*7+phase);
+        return vert(g,q,N,tint(color,f),u,th/Math.PI,1);
+      }
+      let rings=[];for(let j=1;j<t;j++)rings.push(Array.from({length:s+1},(_,i)=>point(Math.PI*j/t,i===s?0:tau*i/s,i/s)));
+      for(let k=0;k<s;k++){let top=point(0,0,(k+.5)/s),bottom=point(Math.PI,0,(k+.5)/s);tri(g,top,rings[0][k],rings[0][k+1]);for(let j=0;j<rings.length-1;j++){tri(g,rings[j][k],rings[j+1][k],rings[j+1][k+1]);tri(g,rings[j][k],rings[j+1][k+1],rings[j][k+1])}tri(g,bottom,rings.at(-1)[k+1],rings.at(-1)[k])}
+    }
+    const yaw=.035*Math.sin(phase),co=Math.cos(yaw),si=Math.sin(yaw),yawRot=q=>[co*q[0]-si*q[2],q[1],si*q[0]+co*q[2]];
+    const ell=(rx,ry,rz,w=0)=>(th,ph)=>{let a=Math.sin(th),b=Math.cos(th),m=1+w*Math.cos(ph*5+phase)*a*a;return [rx*a*Math.cos(ph)*m,ry*b,rz*a*Math.sin(ph)*m]};
+    if(kind==="cabbage"){
+      const R=.067+.004*Math.sin(phase),color=[.20,.37+.035*Math.cos(phase),.105];
+      sculpt(center,ell(R,.064,R*.96,.06),color,lod===0?12:8,lod===0?7:4);
+      let leaves=lod===0?6:4;
+      for(let i=0;i<leaves;i++){let a=tau*i/leaves+phase*.2,ca=Math.cos(a),sa=Math.sin(a),tilt=.76,ct=Math.cos(tilt),st=Math.sin(tilt);
+        const origin=[center[0]+.044*ca,center[1]+.003,center[2]+.044*sa];
+        const rotate=q=>{let x=ct*q[0]+st*q[1],y=-st*q[0]+ct*q[1];return [ca*x-sa*q[2],y,sa*x+ca*q[2]]};
+        sculpt(origin,ell(.010,.047,.031,.08),[.13+.015*(i%2),.29+.025*(i%3),.073],lod===0?6:4,lod===0?4:3,rotate);
+      }
+    }else if(kind==="onion"){
+      const R=.042+.003*Math.sin(phase),col=phase%3<1?[.54,.30,.115]:[.64,.45,.20];
+      sculpt(center,(th,ph)=>{let y=Math.cos(th),a=Math.sin(th),w=(.98-.20*y)*(1+.045*Math.cos(ph*9+phase)*a);return [R*a*w*Math.cos(ph),.051*y,R*a*w*Math.sin(ph)]},col,lod===0?12:8,lod===0?7:4);
+      sculpt([center[0],center[1]+.048,center[2]],ell(.006,.016,.006,.05),[.30,.19,.075],lod===0?6:4,3);
+      sculpt([center[0],center[1]-.049,center[2]],ell(.010,.006,.010),[.31,.21,.10],lod===0?6:4,3);
+    }else{
+      const L=.111+.010*Math.sin(phase),R=.026+.002*Math.cos(phase),rotate=q=>yawRot([q[0],-q[2],q[1]]);
+      sculpt(center,(th,ph)=>{let y=Math.cos(th),a=Math.sin(th),w=(.65+.38*y)*(1+.06*Math.cos(ph*4+phase)*a);return [R*a*w*Math.cos(ph),L*y,R*a*w*Math.sin(ph)]},[.68,.21+.025*Math.sin(phase),.036],lod===0?10:6,lod===0?7:5,rotate);
+      for(let i=0;i<3;i++){let q=yawRot([(i-1)*.009,.012,L+.018]),o=q.map((v,k)=>v+center[k]);sculpt(o,ell(.005,.028,.006),[.12,.30+.04*i,.065],lod===0?6:4,3,rotate)}
+    }
+    let low=Infinity,min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+    for(let i=start;i<g.p.length;i+=3)low=Math.min(low,g.p[i+1]);
+    for(let i=start;i<g.p.length;i+=3){g.p[i+1]+=.262-low;for(let k=0;k<3;k++){min[k]=Math.min(min[k],Math.fround(g.p[i+k]));max[k]=Math.max(max[k],Math.fround(g.p[i+k]))}}
+    if(Math.abs(min[1]-.262)>2e-7||min[0]<-.277||max[0]>.277||min[2]<-.2055||max[2]>.2055)throw Error("vegetable footprint "+kind+JSON.stringify({min,max}));
+    return {min,max};
+  }
   const wood=[.31,.19,.105],wood2=[.38,.24,.13],edge=[.22,.135,.073];
   // Meters, +Y up; origin centered at crate footprint. Actual openings between planks.
   for(let i=0;i<4;i++)board([0,.038,-.172+i*.115],[.64,.05,.105],.008,tint(wood,.88+i*.06),i);
@@ -99,7 +140,7 @@ function buildMarketCrate(lod=0,kind="potato") {
   if(lod===0)for(let x of [-.267,.267])for(let z of [-1,1])for(let y of [.112,.214,.316])board([x,y,z*.253],[.012,.012,.004],.0015,[.10,.095,.083],x+y,2);
   const crops=[[-.21,.326,-.115,.078,.049,.061],[-.06,.332,-.135,.088,.058,.063],[.11,.323,-.125,.076,.05,.069],[.23,.325,-.11,.067,.05,.057],[-.23,.329,.045,.071,.055,.074],[-.078,.345,.025,.091,.062,.071],[.086,.345,.036,.083,.059,.076],[.235,.334,.045,.066,.051,.064],[-.14,.326,.15,.092,.05,.062],[.034,.326,.15,.077,.048,.058],[.18,.322,.15,.068,.051,.061],[-.009,.402,-.047,.073,.047,.067],[.145,.39,.026,.072,.047,.059]];
   if(kind==="potato")for(let [i,q] of crops.entries())potato([q[0],i<11?.262+q[4]*.96:q[1],q[2]],q.slice(3),i*.73,[.36+(i%3)*.035,.24+(i%4)*.019,.12+(i%2)*.024]);
-  else{
+  else if(!vegetable){
     const palette=kind==="apple"?[[.52,.047,.021],[.36,.025,.014],[.59,.18,.035],[.33,.43,.062]]:[[.41,.52,.12],[.57,.49,.13],[.30,.43,.084],[.58,.60,.19]];
     // Deterministic staggered packing. Bounds use conservative disks for all poses.
     const slots=[];let id=0;
@@ -113,6 +154,11 @@ function buildMarketCrate(lod=0,kind="potato") {
       if(Math.abs(p.minY-.262)>2e-7||Math.abs(p.x)+p.radius>.277||Math.abs(p.z)+p.radius>.2055)throw Error("support/wall envelope "+JSON.stringify(p));
       for(let j=0;j<i;j++){let q=packing[j];if(Math.hypot(p.x-q.x,p.z-q.z)<p.radius+q.radius-.0001)throw Error("fruit disk overlap "+i+"/"+j)}
     }
+  }
+  if(vegetable){
+    let positions=kind==="cabbage"?[-.165,0,.165].flatMap(x=>[-.092,.092].map(z=>[x,z])):kind==="onion"?[-.189,-.063,.063,.189].flatMap(x=>[-.125,0,.125].map(z=>[x,z])):[-.186,-.111,-.037,.037,.111,.186].map((x,i)=>[x,-.018+.011*Math.sin(i*1.9)]);
+    for(let [i,[x,z]] of positions.entries())packing.push(veg([x,0,z],i*.89));
+    for(let i=0;i<packing.length;i++){let p=packing[i];for(let j=0;j<i;j++){let q=packing[j];if([0,2].every(k=>p.min[k]<q.max[k]&&q.min[k]<p.max[k]))throw Error("vegetable AABB overlap "+kind+" "+i+"/"+j)}}
   }
   // Pack Float32 attributes and UInt16 indices in one aligned, embedded glTF buffer.
   const bytes=[],views=[],accessors=[],primitives=[],stats=[];
@@ -140,11 +186,11 @@ function buildMarketCrate(lod=0,kind="potato") {
     let indices=add(g.i,5123,"SCALAR",34963);primitives.push({attributes,indices,material:i,mode:4});total+=g.i.length/3;vertices+=count;stats.push({material:g.name,triangles:g.i.length/3,vertices:count});
   }
   if(bounds[0][1]<-1e-6||bounds[0][1]>1e-6||bounds[1][1]>.48)throw Error("ground/origin bounds");
-  if(total>(kind==="potato"?(lod===0?5500:1100):(lod===0?5400:1500)))throw Error("provisional triangle budget");
+  if(total>(kind==="potato"?(lod===0?5500:1100):(vegetable?(lod===0?6800:1900):(lod===0?5400:1500))))throw Error("provisional triangle budget");
   const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let encoded="";
   for(let i=0;i<bytes.length;i+=3){let a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0,n=a<<16|b<<8|c;encoded+=alphabet[n>>18&63]+alphabet[n>>12&63]+(i+1<bytes.length?alphabet[n>>6&63]:"=")+(i+2<bytes.length?alphabet[n&63]:"=")}
   const atlas=marketAtlas(kind);
-  const report={...(kind==="potato"?{}:{kind,fruitCount:packing.length,packing}),lod,minUVArea,atlas:{width:atlas.width,height:atlas.height,maps:atlas.stats},triangles:total,vertices,materialPrimitives:primitives.length,rawBytes:bytes.length,boundsMeters:bounds,minTriangleArea:minArea,groups:stats};
+  const report={...(kind==="potato"?{}:{kind,...(vegetable?{vegetableCount:packing.length}:{fruitCount:packing.length}),packing}),lod,minUVArea,atlas:{width:atlas.width,height:atlas.height,maps:atlas.stats},triangles:total,vertices,materialPrimitives:primitives.length,rawBytes:bytes.length,boundsMeters:bounds,minTriangleArea:minArea,groups:stats};
   const gltf={asset:{version:"2.0",generator:"Trail Frontier MARKET-01 original procedural study"},scene:0,scenes:[{nodes:[0]}],nodes:[{name:(kind==="potato"?"MarketPotatoCrate":"Market"+kind[0].toUpperCase()+kind.slice(1)+"Crate")+"_LOD"+lod,mesh:0}],meshes:[{primitives}],materials:groups.map((g,i)=>({name:g.name,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:g.metallic,roughnessFactor:(i<2)?1:g.roughness,...((i<2)?{baseColorTexture:{index:0},metallicRoughnessTexture:{index:2}}:{})},...((i<2)?{normalTexture:{index:1,scale:lod===0?.65:.45}}:{})})),images:atlas.images,textures:atlas.images.map((_,source)=>({source,sampler:0})),samplers:[{magFilter:9729,minFilter:9729,wrapS:33071,wrapT:33071}],buffers:[{byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+encoded}],bufferViews:views,accessors,extras:{source:"market-crate.mjs",study:true,units:"meters",lod,provenance:"original procedural geometry; no external art",suggestedSwitchMeters:lod===0?0:12}};
   return {gltf,report};
 }
@@ -152,6 +198,6 @@ export {buildMarketCrate};
 import {writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 if(process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]){
- const reports=[]; for(const kind of ["potato","apple","pear"])for(const lod of [0,1]){const {gltf,report}=buildMarketCrate(lod,kind);writeFileSync(new URL(kind+'-crate-lod'+lod+'.gltf',import.meta.url),JSON.stringify(gltf));reports.push(report);}
+ const reports=[]; for(const kind of ["potato","apple","pear","cabbage","carrot","onion"])for(const lod of [0,1]){const {gltf,report}=buildMarketCrate(lod,kind);writeFileSync(new URL(kind+'-crate-lod'+lod+'.gltf',import.meta.url),JSON.stringify(gltf));reports.push(report);}
  console.log(JSON.stringify(reports,null,2));
 }
