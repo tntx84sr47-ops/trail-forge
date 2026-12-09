@@ -22,7 +22,8 @@
     "data/art/native/m37-capture-evidence-check.mjs",
     "data/art/native/m37-golden-batch-check.mjs",
     "data/art/native/m37-pixel-review-check.mjs",
-    "data/art/native/m37-repeatability-check.mjs"
+    "data/art/native/m37-repeatability-check.mjs",
+    "data/art/native/m37-temporal-review-check.mjs"
   ],
   "nativeFiles": [
     {
