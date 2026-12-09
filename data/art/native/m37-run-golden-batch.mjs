@@ -10,6 +10,7 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {buildGoldenBatch,checkGoldenBatch} from './m37-golden-batch-plan.mjs';
 import {runCaptureEvidence,inspectPng} from './m37-capture-evidence.mjs';
+import {reviewCapturePixels} from './m37-pixel-review.mjs';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const cli=process.argv.slice(2);
@@ -76,9 +77,12 @@ try{
   const report=JSON.parse(readFileSync(join(dir,'report.json'),'utf8'));
   const evidence=runCaptureEvidence(dir,'mobile','metal',expectedPath);
   const {width,height}=inspectPng(readFileSync(join(dir,'before.png')));
-  results.push({id:item.id,report,evidence,width,height});
   state.results.push({id:item.id,evidence,width,height});save();
   if(evidence.status!=='REVIEWABLE')throw Error(item.id+' evidence rejected');
+  const pixelReview=reviewCapturePixels(dir,report.hashes);
+  writeFileSync(join(dir,'pixel-review.json'),JSON.stringify(pixelReview,null,2)+'\n');
+  state.results.at(-1).pixelReview=pixelReview;save();
+  results.push({id:item.id,report,evidence,width,height});
  }
  const verdict=checkGoldenBatch(plan,results);Object.assign(state,verdict);save();
  if(verdict.status!=='REVIEWABLE')throw Error('Cross-capture consistency rejected');
