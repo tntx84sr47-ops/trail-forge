@@ -297,3 +297,27 @@ node --input-type=module -e 'import {buildGroundClusterGltf} from "./data/art-ma
 - P0 ART: compare imported meshes at grazing angles, author branching root silhouettes and richer litter rather than just intersecting parts; add UVs, physically reviewed material palettes and contact shadows. Check normals of open leaves and fine needles with back-face lighting.
 - P0 WORLD/ART: map cluster density and placement to authoritative height, trail and wetland exclusions, using a measured near/mid/far budget; avoid submitting a cluster on top of every prior single-object cell.
 - P0 LEAD: run Khronos validation and native import in isolated scene; coordinate actual Golden Scene captures with M3.8 and WD-4, intake proposals into HANDOFF. No automatic merge or closure.
+
+## Revision 10.3 — refined roots, curled leaves and planar shadows
+Independent authored geometry candidates for two priority families. Root fan uses tapered, bent, irregular cross-section tubes with five branches at near LOD and three at reduced LOD; junctions overlap rather than forming a single fused manifold. Leaf litter uses nine individually curled leaves at near LOD, four at reduced LOD, variable dimensions, edge waviness and vertex-color midrib detail. Both emit UV coordinates; root longitudinal coordinates repeat in metric increments, leaf coordinates cover 0..1. UVs are not a completed texture bake or a new glTF export. Existing V10.2 assets and runtime are unchanged. Root UV seam duplicates vertices; seam normal welding and cap UV separation require review before textured export.
+
+Initial orientation test found all new leaf triangles faced downward; corrected winding in b65536b. Re-run of exact new test bodies using a V8 assertion adapter: 2/2 tests, 54,464 assertions over 128 generated mesh variants (2 types x 32 seeds x 2 LODs), index/UV/color counts, finite values, nondegeneracy, positive root signed volume and upward leaf faces. Signed volume is not a manifold/self-intersection proof; Node runner and independent mesh validation not run.
+
+Actual CPU comparison: [m35-v103-refined.png](../shots/m35-v103-refined.png), 576x384, six panels. Rows root fan (1.05m patch), leaf litter (.48m patch); columns V10.2, V10.3 geometry only, V10.3 same geometry with planar projected soft ground shadows. Same camera, V2 forest loam, light and exposure within each row. Shadow mask projects elevated triangles onto flat ground along the fixed light vector, then box-filters it; no terrain deformation, object self-shadow, dynamic light, ambient-occlusion proof or native renderer. PNG generated from CPU RGB, independent decoder not run.
+
+| Family | V10.2 near triangles | V10.3 near / reduced triangles | Geometry coverage old / new | Additional shadowed ground pixels |
+|---|---:|---:|---:|---:|
+| Root fan | 336 | 900 / 150 | 6.08% / 6.07% | 5.00% |
+| Leaf litter | 184 | 576 / 48 | 8.89% / 11.53% | 9.43% |
+
+The geometry cost increased, particularly near LOD; the reduced tiers save 83.3% and 91.7% relative to their respective V10.3 near meshes. Coverage and shadows are diagnostics of these small patches, not a photorealism score or measured performance. Root coverage is unchanged despite added shape complexity. No external server or source assets needed; no Godot/Metal testing, texture bake or gameplay integration.
+
+```sh
+node --test data/art-manifest/m35-refined-ground.test.mjs
+node data/art-manifest/m35-refined-ground-preview.mjs /tmp/m35-refined.ppm 192 42
+```
+
+### V10.3 suggestions intake
+- P0 ART: weld shading normals across duplicated root UV seam, improve caps/junctions and texture bark/leaf detail before exporting refined assets. Confirm that projected shadow approximation is visually useful against real native lighting.
+- P0 WORLD/ART: preserve V10.2 low-cost variants, cap refined meshes to close camera ranges, use stable IDs and exclusion/height masks; do not multiply density and triangle counts indiscriminately.
+- P0 LEAD: coordinate native import and matched capture with WORLD and M3.8, intake these proposals into HANDOFF. Continue V10.4 terrain-fit/placement tests independently; no merge/deployment requested.
