@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import {heroHairProfile} from './hero-hair-profile.mjs';
+import {hairlineTaper} from './hero-hairline.mjs';
 /** Short swept crop for the existing adult pilot. Hair roots are sampled from
  * the actual scalp triangles, not from a generic sphere. Ribbons are solid
  * tapered geometry (no alpha sorting, no simulation, one extra draw). */
 export function buildHeroHairGroom(scalp:THREE.BufferGeometry,hair:string,count=620,regional=false,age=25):THREE.Mesh{
- const p=scalp.getAttribute('position'),n=scalp.getAttribute('normal'),idx=scalp.index!;
+ const p=scalp.getAttribute('position'),n=scalp.getAttribute('normal'),idx=scalp.index!,distance=scalp.getAttribute('hairlineDistance');
  const areas:number[]=[],tris:number[][]=[];let total=0;
  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),ab=new THREE.Vector3(),ac=new THREE.Vector3();
  for(let i=0;i<idx.count;i+=3){const tri=[idx.getX(i),idx.getX(i+1),idx.getX(i+2)];
@@ -30,10 +31,11 @@ export function buildHeroHairGroom(scalp:THREE.BufferGeometry,hair:string,count=
   const shade=.72+.4*rand(),start=positions.length/3;
   const profile=regional?heroHairProfile(root.toArray(),normal.toArray(),(shade-.72)/.4,age):null;
   if(profile){flow.fromArray(profile.tangent);side.fromArray(profile.side);}
-  const strandLength=profile?.length??len,strandWidth=profile?.width??width;
+  const taper=regional&&distance?hairlineTaper(tri.reduce((sum,id,j)=>sum+distance.getX(id)*w[j]!,0)):null;
+  const strandLength=(profile?.length??len)*(taper?.length??1),strandWidth=(profile?.width??width)*(taper?.width??1);
   const pigment=profile?base.clone().lerp(new THREE.Color('#aaa29a'),profile.gray):base;
   for(let j=0;j<4;j++){
-   const t=j/3,center=root.clone().addScaledVector(normal,.0005+strandLength*(profile?.lift??.42)*Math.sin(t*Math.PI*.76)).addScaledVector(flow,strandLength*t*.86);
+   const t=j/3,center=root.clone().addScaledVector(normal,.0005+strandLength*(profile?.lift??.42)*(taper?.lift??1)*Math.sin(t*Math.PI*.76)).addScaledVector(flow,strandLength*t*.86);
    const half=strandWidth*(1-t*.94),k=(profile?.shade??shade)*(.72+.37*t);
    for(const sign of [-1,1]){const q=center.clone().addScaledVector(side,half*sign);positions.push(q.x,q.y,q.z);colors.push(pigment.r*k,pigment.g*k,pigment.b*k);}
    if(j<3){const q=start+j*2;indices.push(q,q+2,q+1,q+1,q+2,q+3);}
