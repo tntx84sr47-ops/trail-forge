@@ -32,6 +32,7 @@ S-8ee12e9	-	10	owner-ask	LEAD	decided	Viktor	1	2026-12-07	2026-12-07	LEAD	a kid 
 S-32e541c	P1	10	work	LEAD	open		5	2026-12-06	2026-12-06	COMBAT	Family tip card "wolves take turns — step back while one winds up"		player family x5 recent		coord/HANDOFF.md:2097 coord/HANDOFF.md:2100 coord/HANDOFF.md:2102 coord/HANDOFF.md:2103 coord/HANDOFF.md:2105
 S-a07fb34	ASK	10	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	Lead	ask Viktor for a new iPhone screenshot to confirm no overlap with real safe-area insets		player family phone owner recent		coord/HANDOFF.md:2033
 S-3491474	-	10	owner-ask	LEAD	decided	Viktor	1	2026-12-05	2026-12-05	WORLD	Viktor: is 512 tiles (~220 projects, ~390 KB in the save) a fair per-world limit, or should big family worlds get more (then raise it with a save-size check)?		player family bug/save owner	earthworks cap 1024 with save-size check (Q8)	coord/HANDOFF.md:254
+S-12f0b19	ASK	9	owner-ask	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	crafting journal (first craft of each recipe, date, maker) needs a GameState field + save slice: an ITEMS/save-owner call		player bug/save owner recent		coord/HANDOFF.md:2907
 S-052cb51	-	9	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	put the learned-tips set into the cloud save so a new phone does not repeat them		player bug/save phone recent	seen hints travel in the TFP1 profile code (field h), so a profile moved to a new phone does not repeat them (LEAD-2)	coord/HANDOFF.md:2436
 S-142c33f	-	9	work	ITEMS	dup		2	2026-12-08	2026-12-08	WORLD	S-da47df0 next: tap a production hint to pin the workshop on the map (reuses the S-fef2336 pin)		player phone ux x2 recent	dup of S-da47df0 (done by ITEMS I-D2 chain-hint compass guide)	coord/HANDOFF.md:2551 coord/HANDOFF.md:2552
 S-1eb051b	-	9	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	Dad can start a race for the kid by pushing a log into the river (should already start one — verify, then add a hint)		player family ux x2 recent	W45: verified — Dad walking into a bank log pushes it into the river and the kid's W41 race starts within ~1 s (all 3 v2 rivers); a kid by a lying log at the river's edge now gets «Push the log into the river — then race it!»	coord/HANDOFF.md:2580 coord/HANDOFF.md:2581
@@ -1025,6 +1026,7 @@ S-60bb978	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	once the biggest cos
 S-65e5be6	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD prepares a Godot iOS checklist with the exact Xcode clicks for a non-developer		player recent		coord/HANDOFF.md:2764
 S-679d901	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	wet darker stone where the swimmer climbs out		player recent		coord/HANDOFF.md:2758
 S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal mesh on the flag pole on medal wins		player recent		coord/HANDOFF.md:2754
+S-6b889d1	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	1) highlight the matched ingredient in the tile		player recent		coord/HANDOFF.md:2906
 S-6d9bc1e	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	stage-2 governor at the px floor (lite shadows, cheaper ground/water)		player recent		coord/HANDOFF.md:2890
 S-70be4e5	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	ITEMS	a pointer-events pass-through around the minimap would fix it		player recent		coord/HANDOFF.md:2886
 S-74a8d9e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a bot that rebases open green PRs so lanes stop racing		player recent		coord/HANDOFF.md:2859
@@ -1050,6 +1052,7 @@ S-9c298a7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the same keep-awake 
 S-9d44d2c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	Hero window (60 controls, 1064 px): split into 3 tabs (Look / Clothes / Name) like the bag tabs		player recent		coord/HANDOFF.md:2761
 S-9d9f295	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	🎉 could pop (scale 1→1.3→1) the first time the map opens after a region completes		player recent		coord/HANDOFF.md:2785
 S-a9a2ffc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	CHATGPT	P0 native eyelid/eye/lip/mouth collision and actual expression playback		player recent		coord/HANDOFF.md:2853
+S-aa83911	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	ITEMS: show the focus bonus in the craft-odds view		player recent		coord/HANDOFF.md:2907
 S-adca25c	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	voice-less lip flap on the speaker while the line shows		player recent		coord/HANDOFF.md:2879
 S-b07dd9a	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	CHATGPT	authored facial corrective shapes and jaw/teeth/tongue		player recent		coord/HANDOFF.md:2853
 S-b1fcd30	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	LEAD	COMBAT Hardcore bandits only when a loaded cart is on a road		player recent		coord/HANDOFF.md:2876
@@ -1073,6 +1076,7 @@ S-d7d6334	P3	4	work	AUDIO	open		1	2026-12-09	2026-12-09	LEAD	listen to the ferry
 S-ddc91bb	ASK	4	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md) so WD-4 can unlock assembly		process phone owner recent		coord/HANDOFF.md:2838
 S-dede105	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	WORLD	a smaller ring each few seconds while swimming (calm wake)		player recent		coord/HANDOFF.md:2769
 S-e516391	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT hooks waiting for LEAD (his own list): installDungeonFinish(room.group,id) + buildDungeonRelief under ?gfx=1, createRidgeArtLantern(radius) for the ridge, horse tack binding with real WornGear slots - taken next by LEAD (new files / call sites only, gfx stays his)		player recent		coord/HANDOFF.md:2745
+S-e5c8e4c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	hold-Make = process everything of that kind: ITEMS owns the craft window		player recent		coord/HANDOFF.md:2907
 S-ed710ce	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	hints for the remaining panels (cart, village, craftmap)		player recent		coord/HANDOFF.md:2892
 S-ed7de5e	-	4	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	the region «Finds 0/N» chips into the same label boxes (the ferry pill still brushes one)		player recent	W67 claude3 elegant-bell: «Finds n / N» counters join the v2 map label boxes	coord/HANDOFF.md:2765
 S-ef56abc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show the copy age on the restore row		player recent		coord/HANDOFF.md:2874

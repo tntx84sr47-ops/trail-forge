@@ -4260,3 +4260,7 @@ S-235726d	S-235726d	2026-12-09	LEAD	coord/HANDOFF.md:2904	collision for the boul
 S-0f5e032	S-0f5e032	2026-12-09	LEAD	coord/HANDOFF.md:2904	the same landmarks at the 8 dungeon entrances
 S-24ab5ef	S-24ab5ef	2026-12-09	LEAD	coord/HANDOFF.md:2904	landmark kind by region (stone-arch ridge, spring-cairn meadow)
 S-bf5931b	S-bf5931b	2026-12-09	LEAD	coord/HANDOFF.md:2905	ITEMS: expose a 'gradeBonus' param on the roll if there is not one
+S-6b889d1	S-6b889d1	2026-12-09	LEAD	coord/HANDOFF.md:2906	1) highlight the matched ingredient in the tile
+S-aa83911	S-aa83911	2026-12-09	LEAD	coord/HANDOFF.md:2907	ITEMS: show the focus bonus in the craft-odds view
+S-12f0b19	S-12f0b19	2026-12-09	LEAD	coord/HANDOFF.md:2907	crafting journal (first craft of each recipe, date, maker) needs a GameState field + save slice: an ITEMS/save-owner call
+S-e5c8e4c	S-e5c8e4c	2026-12-09	LEAD	coord/HANDOFF.md:2907	hold-Make = process everything of that kind: ITEMS owns the craft window
