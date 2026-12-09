@@ -1,0 +1,157 @@
+{
+  "meshes": [
+    {
+      "name": "fractured-lod0",
+      "checks": 2427,
+      "triangles": 480,
+      "vertices": 299,
+      "volume": 0.000397055715343556,
+      "minArea": 0.000012711925665332824,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    },
+    {
+      "name": "fractured-lod1",
+      "checks": 676,
+      "triangles": 120,
+      "vertices": 90,
+      "volume": 0.0003831956145905144,
+      "minArea": 0.00004511224822759664,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    },
+    {
+      "name": "fractured-lod2",
+      "checks": 182,
+      "triangles": 24,
+      "vertices": 28,
+      "volume": 0.00034724940438289663,
+      "minArea": 0.0004784221030819585,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    },
+    {
+      "name": "rounded-lod0",
+      "checks": 2427,
+      "triangles": 480,
+      "vertices": 299,
+      "volume": 0.00026409725929709083,
+      "minArea": 0.0000211523691164811,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    },
+    {
+      "name": "rounded-lod1",
+      "checks": 676,
+      "triangles": 120,
+      "vertices": 90,
+      "volume": 0.0002478757994482013,
+      "minArea": 0.00009409429455752301,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    },
+    {
+      "name": "rounded-lod2",
+      "checks": 182,
+      "triangles": 24,
+      "vertices": 28,
+      "volume": 0.00025260124093763543,
+      "minArea": 0.000382718522889898,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    },
+    {
+      "name": "layered-lod0",
+      "checks": 2427,
+      "triangles": 480,
+      "vertices": 299,
+      "volume": 0.0002203125826696359,
+      "minArea": 0.000008122765243186466,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    },
+    {
+      "name": "layered-lod1",
+      "checks": 676,
+      "triangles": 120,
+      "vertices": 90,
+      "volume": 0.00022466742281987973,
+      "minArea": 0.00004994107225796002,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    },
+    {
+      "name": "layered-lod2",
+      "checks": 182,
+      "triangles": 24,
+      "vertices": 28,
+      "volume": 0.00020427704528616953,
+      "minArea": 0.0002834755304703165,
+      "topPoleCopies": 1,
+      "bottomPoleCopies": 1
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "fractured",
+      "angle": "oblique",
+      "trianglesBefore": 480,
+      "trianglesAfter": 480,
+      "coveredBefore": 7773,
+      "coveredAfter": 8743,
+      "maskDifference": 1058,
+      "meanVisibleRgbDelta": 13.005779100357959
+    },
+    {
+      "name": "fractured",
+      "angle": "top",
+      "trianglesBefore": 480,
+      "trianglesAfter": 480,
+      "coveredBefore": 11804,
+      "coveredAfter": 11675,
+      "maskDifference": 875,
+      "meanVisibleRgbDelta": 11.18843272577125
+    },
+    {
+      "name": "rounded",
+      "angle": "oblique",
+      "trianglesBefore": 480,
+      "trianglesAfter": 480,
+      "coveredBefore": 7831,
+      "coveredAfter": 6074,
+      "maskDifference": 1757,
+      "meanVisibleRgbDelta": 9.51481725386895
+    },
+    {
+      "name": "rounded",
+      "angle": "top",
+      "trianglesBefore": 480,
+      "trianglesAfter": 480,
+      "coveredBefore": 11781,
+      "coveredAfter": 9175,
+      "maskDifference": 2606,
+      "meanVisibleRgbDelta": 10.69747502270663
+    },
+    {
+      "name": "layered",
+      "angle": "oblique",
+      "trianglesBefore": 480,
+      "trianglesAfter": 480,
+      "coveredBefore": 7786,
+      "coveredAfter": 6004,
+      "maskDifference": 2532,
+      "meanVisibleRgbDelta": 18.75495943625274
+    },
+    {
+      "name": "layered",
+      "angle": "top",
+      "trianglesBefore": 480,
+      "trianglesAfter": 480,
+      "coveredBefore": 11097,
+      "coveredAfter": 9619,
+      "maskDifference": 1638,
+      "meanVisibleRgbDelta": 11.62392983191809
+    }
+  ],
+  "geometryBytes": 71280
+}
