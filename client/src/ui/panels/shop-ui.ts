@@ -13,6 +13,7 @@
  */
 import type { Game, PlacedBuild } from '@shared/types.ts';
 import { CONTAINER_REACH, isContainer } from '@shared/container.ts';
+import { tradeName } from './shift-ui.ts'; // ==== LEAD ==== G-7b
 import { BRAND_COLORS, BRAND_ICONS, BRAND_NAME_MAX, brandOf, familyLedger } from '@shared/shop-brand.ts'; // ==== LEAD ==== G-9b
 import { SHOP_TIERS, shopLedger, shopOf, shopView, tierOf } from '@shared/shops.ts';
 import { rankTitle } from '@shared/guild-titles.ts';
@@ -259,8 +260,8 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     const top = d.top.length ? d.top.map((x) => `<li data-sh-top="${esc(x.item)}">${gi(x.item)} ${esc(nameOf(x.item))}<small><b>×${x.n}</b></small></li>`).join('') : `<li>${L('Пока ничего не продано', 'Nothing sold yet')}</li>`;
     const shops = d.shops.length > 1 ? `<section class="wide"><h4>${L('Мои лавки', 'My shops')}</h4><ul>${d.shops.map((x) => `<li data-sh-bks="${esc(x.uid)}">${TIER_ICON[x.tier] ?? '🏪'} ${esc(x.name || tierName(SHOP_TIERS[x.tier]!.key))}${x.keeper ? ' 🧑‍💼' : ''}<small>${L('заработано', 'earned')} <b>${x.income} 🪙</b> · ${L('в кассе', 'till')} ${x.till} 🪙</small></li>`).join('')}</ul></section>` : '';
     const fam = familyLedger(g.state);
-    const famSec = fam.members.length > 1 || fam.brand
-      ? `<section class="wide" data-sh-fam><h4>${fam.brand ? `${BRAND_ICONS[fam.brand.color]} ${esc(fam.brand.name)}` : L('Вся семья', 'Whole family')}</h4><ul>${fam.members.map((m) => `<li data-sh-fm="${esc(m.pid)}">${esc(memberName(g.state, m.pid))}<small>${L('заработано', 'earned')} <b>${m.income} 🪙</b> · ${L('в кассе', 'till')} ${m.till} 🪙</small></li>`).join('')}<li data-sh-ftotal><b>${L('Семья вместе: чистыми', 'Family together: net')}</b><small><b>${fam.net} 🪙</b></small></li></ul></section>`
+    const famSec = fam.members.length > 1 || fam.brand || fam.grads.length
+      ? `<section class="wide" data-sh-fam><h4>${fam.brand ? `${BRAND_ICONS[fam.brand.color]} ${esc(fam.brand.name)}` : L('Вся семья', 'Whole family')}</h4><ul>${fam.members.map((m) => `<li data-sh-fm="${esc(m.pid)}">${esc(memberName(g.state, m.pid))}<small>${L('заработано', 'earned')} <b>${m.income} 🪙</b> · ${L('в кассе', 'till')} ${m.till} 🪙</small></li>`).join('')}${fam.grads.map((gr) => `<li data-sh-grad="${esc(gr.kid)}">🎓 ${esc(memberName(g.state, gr.kid))}<small>${L('выпускник', 'graduate')}: ${tradeName(gr.prof)} · ${L('наставник', 'mentor')} ${esc(memberName(g.state, gr.by))}</small></li>`).join('')}<li data-sh-ftotal><b>${L('Семья вместе: чистыми', 'Family together: net')}</b><small><b>${fam.net} 🪙</b></small></li></ul></section>`
       : '';
     sheet.innerHTML = `
       <div class="w1-head">

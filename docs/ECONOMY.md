@@ -719,3 +719,10 @@ One-time and idempotent, a top-up that never takes anything: new worlds at creat
 - Counter: one adult stands, one child may join him as the apprentice (button "Stand beside - learn", chip 🎓). The apprentice earns only while an adult is standing; when the adult leaves, the apprentice is released.
 - Workshop crew: adult and child both join the crew (one helper per job, so two jobs for two helpers); the crew card shows "mentor beside you: XP x2".
 - The bonus stops by itself when the child reaches the adult's rank; the shift cap (rank 3) still applies, so mastery is made by crafting.
+
+### Graduation (G-7b)
+A child who reaches rank 3 (the shift cap) in a trade while a higher-ranked adult mentors him (same counter, or the same workshop crew) graduates:
+a toast for both ("you learned the basics" / "you taught the basics"), and a record `{kid, by, prof}` in `market.grads` (once per child and trade,
+kept by `ensureMarket`, max 60). The family book shows a 🎓 row per graduate (`familyLedger(state).grads`). Nothing is minted.
+`mentorOf(state, pid, prof, peers)` names the mentor (the highest-ranked adult peer); `mentored()` is its boolean form.
+Quest hook for later: the record is the signal source for a story step "teach an apprentice" (not wired into the story chain: that is the story lane's content).

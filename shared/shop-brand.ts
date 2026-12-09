@@ -11,6 +11,7 @@
 import type { GameEvent, GameState } from './types.ts';
 import { logChange } from './rights.ts';
 import { shopLedger, shopsOf } from './shops.ts';
+import { gradsOf } from './shop-work.ts';
 
 export const BRAND_NAME_MAX = 20;
 /** Eight colours a child can tell apart at a glance (index is what is saved, so the palette can be re-tuned later). */
@@ -83,5 +84,5 @@ export function familyLedger(state: GameState) {
     .sort((a, c) => c[1] - a[1] || (a[0] < c[0] ? -1 : 1))
     .slice(0, 3)
     .map(([item, n]) => ({ item, n }));
-  return { brand: brandOf(state), members, ...sum, upMat, top, income: sum.npc + sum.fam, net: sum.npc + sum.fam - sum.up };
+  return { brand: brandOf(state), grads: gradsOf(state), members, ...sum, upMat, top, income: sum.npc + sum.fam, net: sum.npc + sum.fam - sum.up };
 }
