@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {resolveWaterJunctions} from './resolve-water-junctions.mjs';
+import {junctionAudit} from './golden-water-junction.mjs';
+const make=(triangles)=>{const m={p:[],norm:[],uv:[],col:[],indices:[],depth:[],flow:[],triangles:triangles.length};for(const t of triangles)for(const [x,z,y] of t){m.indices.push(m.p.length/3);m.p.push(x,y,z);m.norm.push(0,1,0);m.uv.push(x,z);m.col.push(.1,.2,.3);m.depth.push(.5+x*.01);m.flow.push(1,0);}return m;};
+const tri=(dx=0,y=0)=>[[dx,0,y],[dx+2,0,y],[dx,2,y]];
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const inspect=r=>{const a=junctionAudit(r);for(const k of ['lakeLake','lakeRiver','riverRiver'])assert.equal(a[k].overlapPairs,0);for(const m of [r.lake,r.rivers])for(let i=0;i<m.p.length/3;i++){close(m.uv[2*i],m.p[3*i]);close(m.uv[2*i+1],m.p[3*i+2]);close(m.depth[i],.5+m.p[3*i]*.01);assert.deepEqual(m.norm.slice(3*i,3*i+3),[0,1,0]);}};
+let r=resolveWaterJunctions({lake:make([tri()]),rivers:make([tri(0,.1)])});assert.equal(r.rivers.triangles,0);close(r.stats.removedProjectedAreaM2,2);inspect(r);
+r=resolveWaterJunctions({lake:make([tri()]),rivers:make([tri(1,.1)])});close(r.stats.removedProjectedAreaM2,.5);close(r.stats.outputAreaM2,3.5);inspect(r);assert.ok(r.rivers.p.filter((_,i)=>i%3===1).every(y=>Math.abs(y-.1)<1e-9));
+r=resolveWaterJunctions({lake:make([tri()]),rivers:make([tri(2,.1)])});assert.equal(r.stats.modifiedTriangles,0);close(r.stats.outputAreaM2,4);inspect(r);
+r=resolveWaterJunctions({lake:make([]),rivers:make([tri(),tri(),tri(1)])});close(r.stats.outputAreaM2,3.5);assert.equal(r.stats.fullyRemovedTriangles,1);inspect(r);
+r=resolveWaterJunctions({lake:make([tri()]),rivers:make([[[.1,.1,0],[.3,.1,0],[.1,.3,0]]])});assert.equal(r.rivers.triangles,0);inspect(r);
+assert.throws(()=>resolveWaterJunctions({lake:make([tri()]),rivers:make([])},{cell:0}));
+console.log('6 synthetic cases passed');
