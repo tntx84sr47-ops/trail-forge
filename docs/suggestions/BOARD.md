@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4165** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3227** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 50
-- next (P0) 1 · open 2967 · claimed 4 · done 216 · rejected 13 · dup 2
+- **4184** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3246** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 51
+- next (P0) 1 · open 2986 · claimed 4 · done 216 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,10 +16,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-09 01:04 | LEAD: merge friction — union merge for append-only coord files, npm run check:fast (#905) |
+| LEAD | 2026-12-09 03:58 | LEAD G-8b: Courier calling — ladder, titles, cart perk, Courier card and route time line ( |
 | WORLD | 2026-12-09 01:09 | WORLD M1d: optional Golden bench (web ?bench=1&golden=1, Godot --golden) on the same expor |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
-| ITEMS | 2026-12-09 03:17 | ITEMS C2-4 stage 5: bench attachments fit recipe categories (#955) |
+| ITEMS | 2026-12-09 03:41 | ITEMS C2-5: by-products (sawdust from planks, slag from ingots) (#965) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-09 02:49 | coord: reserve ART-11A–H hero visual block for existing ChatGPT ART branch (#935) |
@@ -172,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 156 | 1248 |
-| WORLD | 0 | 17 | 314 |
-| COMBAT | 4 | 11 | 227 |
-| ITEMS | 13 | 27 | 324 |
-| ART | 3 | 20 | 210 |
+| LEAD | 38 | 153 | 1260 |
+| WORLD | 0 | 18 | 317 |
+| COMBAT | 4 | 11 | 228 |
+| ITEMS | 13 | 28 | 327 |
+| ART | 3 | 21 | 210 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 47 |
 | Grok | 2 | 5 | 155 |
