@@ -1,0 +1,22 @@
+// Verify a compact package against the independently approved manifest and expanded source.
+import {readFileSync,lstatSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {packCombinedNative,unpackCombinedNative} from './combined-native-compact.mjs';
+const [dir,input,approved]=process.argv.slice(2);
+if(!dir||!input||!approved||process.argv.length!==5)throw Error('Usage: node verify-compact-native-receipt.mjs <compact-dir> <verified-expanded.json> <approved-manifest-sha256>');
+assert.match(approved,/^[a-f0-9]{64}$/);
+const read=(path,max)=>{const s=lstatSync(path);assert.ok(s.isFile()&&s.size>0&&s.size<=max,'bounded regular file '+path);const b=readFileSync(path);assert.equal(b.length,s.size);return b;};
+const sha=b=>createHash('sha256').update(b).digest('hex'),raw=read(resolve(dir,'manifest.json'),65536);
+assert.equal(sha(raw),approved,'approved manifest digest');
+const m=JSON.parse(raw),source=read(resolve(input),16000000);
+assert.equal(m.schema,1);assert.equal(m.format,'M38-COMPACT-NATIVE-LE');assert.equal(m.reviewOnly,true);assert.equal(m.nativeAcceptance,false);
+assert.equal(sha(source),m.expandedSHA256);
+const p=JSON.parse(source);assert.deepEqual(p.source,m.source);assert.deepEqual(p.stats,m.stats);
+assert.ok(p.source&&/^[a-f0-9]{64}$/.test(p.source.gltfSHA256));
+assert.equal(m.outputs.length,2);
+const files=['combined-native.json','combined-native.bin'].map((name,i)=>{const row=m.outputs[i];assert.equal(row.path,name);const b=read(resolve(dir,name),i===0?262144:16000000);assert.equal(b.length,row.bytes);assert.equal(sha(b),row.sha256);return b;});
+const d=JSON.parse(files[0]),b=files[1],round=unpackCombinedNative(d,b),packed=packCombinedNative(p);
+assert.deepEqual(round,p);assert.deepEqual(d,packed.descriptor);assert.ok(Buffer.from(packed.binary).equals(b));
+console.log(JSON.stringify({status:'MATCH',manifestSHA256:approved,source:m.source,expectedNodes:p.stats.nodes,expectedBytes:b.length,triangles:p.stats.triangles,nativeAcceptance:false},null,2));
