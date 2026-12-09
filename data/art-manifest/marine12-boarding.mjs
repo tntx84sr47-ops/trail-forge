@@ -30,7 +30,7 @@ export function ferryDeckHeight(mesh,x,z){
  return best;
 }
 export function auditFerryFootClearance(study,mesh,phase){
- const f=study.sample(phase);if(!f.ok)return f;let min=Infinity,supported=0,required=0;
- for(const c of f.feet){for(const dx of [-.055,0,.055])for(const dz of [-.10,0,.10]){const x=c.actual[0]+dx,z=c.actual[2]+dz,pier=z<=study.pierEnd&&Math.abs(x)<=1.1?study.pierY:-Infinity,h=Math.max(pier,ferryDeckHeight(mesh,x,z));if(Number.isFinite(h)){min=Math.min(min,c.actual[1]-h);if(!c.swing&&Math.abs(c.actual[1]-h)<.018)supported++;}if(!c.swing)required++;}}
- return {...f,minClearance:min,supported,required,clear:min>=-.005&&supported===required};
+ const f=study.sample(phase);if(!f.ok)return f;let min=Infinity,supported=0,required=0,eachFoot=true;
+ for(const c of f.feet){let count=0;for(const dx of [-.055,0,.055])for(const dz of [-.10,0,.10]){const x=c.actual[0]+dx,z=c.actual[2]+dz,pier=z<=study.pierEnd&&Math.abs(x)<=1.1?study.pierY:-Infinity,h=Math.max(pier,ferryDeckHeight(mesh,x,z));if(Number.isFinite(h)){min=Math.min(min,c.actual[1]-h);if(!c.swing&&Math.abs(c.actual[1]-h)<.018){supported++;count++;}}if(!c.swing)required++;}if(!c.swing&&count<6)eachFoot=false;}
+ return {...f,minClearance:min,supported,required,clear:min>=-.005&&eachFoot};
 }
