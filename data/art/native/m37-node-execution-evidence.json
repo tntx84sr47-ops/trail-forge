@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "sourceCommit": "bea609597277fcd885f6220158fe136523cd4fb7",
+  "runtime": "Node v22.16.0, Linux",
+  "method": "Four source/test files reconstructed verbatim from GitHub connector text, verified by git hash-object against pinned blob IDs before actual Node execution. No import/assertion/IO adapters in these two runs.",
+  "files": {
+    "data/art/native/m37-golden-batch-plan.mjs": "0ef837e612d80a0d594d15cdb7faa41bcb6a5995",
+    "data/art/native/m37-golden-batch-check.mjs": "e4515744d619981af540888164c247a7b7c901bf",
+    "data/art/native/m37-capture-evidence.mjs": "7703de084460c27ad1966adf176ca3bcfc56f994",
+    "data/art/native/m37-capture-evidence-check.mjs": "f64d6ec405dd0c624ee368e2c35a720e3a702c3f"
+  },
+  "suites": [
+    {
+      "name": "M37 Golden batch plan",
+      "assertions": 42,
+      "status": "PASS"
+    },
+    {
+      "name": "M37 capture evidence",
+      "assertions": 109,
+      "status": "PASS"
+    }
+  ],
+  "cliCases": [
+    {
+      "case": "valid synthetic schema-3 report and generated 1x1 PNGs",
+      "exit": 0,
+      "status": "REVIEWABLE"
+    },
+    {
+      "case": "mismatched expected world revision",
+      "exit": 1,
+      "status": "REJECTED"
+    },
+    {
+      "case": "truncated after PNG",
+      "exit": 1,
+      "status": "REJECTED"
+    },
+    {
+      "case": "missing restored PNG",
+      "exit": 2,
+      "status": "ERROR"
+    }
+  ],
+  "m38Compatibility": {
+    "pr": 908,
+    "head": "5b9749182520d72762ed49aae4d91e8ac6f5fca4",
+    "pinnedLightingCommit": "7cf898a6962352c88db09878f7c04183884f1650",
+    "samplerBlob": "45ee8539a9ed360093486a7bbbb08aacc30afbb4",
+    "manifestBlob": "314b732674771c0a4dc99b59ae1e63727aff778a",
+    "bothMatch": true,
+    "note": "Source identity confirmed; water lighting bridge sums raw sun and moon and uses raw sky. A native continuous single-key/adapted environment host must pass effective applied lighting instead of treating raw authored targets as actual renderer state. Not native compatibility certification."
+  },
+  "blockers": [
+    "Linux environment, Godot executable absent; no Metal device access.",
+    "GitHub DNS lookup unavailable in container; full repo clone and combined Node runner not executed.",
+    "All 1x1 CLI fixtures synthetic; zero actual Golden Scene screenshots produced."
+  ],
+  "nativeAccepted": false,
+  "visualAccepted": false,
+  "deviceAccepted": false
+}
