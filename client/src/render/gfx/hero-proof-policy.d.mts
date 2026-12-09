@@ -1,4 +1,4 @@
-export type ProofKind='skin'|'hair'|'eyes'|'brows'|'lower'|'body'|'idle'|'combined'|'waist'|'neck'|'shoulders'|'textiles';
+export type ProofKind='skin'|'hair'|'eyes'|'brows'|'lower'|'body'|'idle'|'combined'|'waist'|'neck'|'shoulders'|'textiles'|'construction';
 export const proofKinds:readonly ProofKind[];
 export const proofLabels:Record<string,readonly [string,string]>;
 export function proofBlocker(kind:string,s:{atlasOn:boolean;atlasStatus:string;surface:boolean;connected?:boolean;fitted?:boolean;neckReady?:boolean;idleEligible:boolean;idleGate:number;grip:number}):string|null;
