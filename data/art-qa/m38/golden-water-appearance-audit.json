@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "parent": "7f8f73b55539d4111ada9638a065d15c61292bc0",
+  "stats": {
+    "uniquePositions": 11182,
+    "maxNormalTiltDeg": 24.49399579128152,
+    "maxDepthSpreadM": 1.0769163338864018e-13,
+    "foamMin": 0,
+    "foamMax": 1,
+    "normalChangedRecords": 13392
+  },
+  "checks": 191778,
+  "floatNormalLengthError": 2.9770551579488824e-8,
+  "portable": {
+    "lake": {
+      "vertices": 5037,
+      "triangles": 9505,
+      "originalVertices": 28515
+    },
+    "rivers": {
+      "vertices": 6205,
+      "triangles": 9297,
+      "originalVertices": 27891
+    },
+    "rawBytes": 832300
+  },
+  "samples": [
+    {
+      "depth": 0.05,
+      "color": [
+        0.19,
+        0.31,
+        0.2
+      ],
+      "foam": 1,
+      "roughness": 0.39999999999999997
+    },
+    {
+      "depth": 0.25,
+      "color": [
+        0.16456592592592592,
+        0.2880740740740741,
+        0.19210666666666668
+      ],
+      "foam": 0.2592592592592592,
+      "roughness": 0.25925925925925924
+    },
+    {
+      "depth": 0.5,
+      "color": [
+        0.09603999999999999,
+        0.22899999999999998,
+        0.17084
+      ],
+      "foam": 0,
+      "roughness": 0.21
+    },
+    {
+      "depth": 0.8,
+      "color": [
+        0.044999999999999984,
+        0.185,
+        0.155
+      ],
+      "foam": 0,
+      "roughness": 0.21
+    },
+    {
+      "depth": 1.5,
+      "color": [
+        0.04095355224609373,
+        0.1690594482421875,
+        0.1451904296875
+      ],
+      "foam": 0,
+      "roughness": 0.21
+    },
+    {
+      "depth": 3,
+      "color": [
+        0.019653808593749995,
+        0.0851513671875,
+        0.0935546875
+      ],
+      "foam": 0,
+      "roughness": 0.21
+    },
+    {
+      "depth": 4.75,
+      "color": [
+        0.012,
+        0.055,
+        0.075
+      ],
+      "foam": 0,
+      "roughness": 0.21
+    }
+  ],
+  "scope": "offline linear palette and geometric normals, custom masks not rendered"
+}
