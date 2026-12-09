@@ -74,6 +74,8 @@ export type NetEvent =
   | { k: 'chatHistory' }
   | { k: 'kicked'; code: string }
   | { k: 'deleted'; code: string }
+  | { k: 'orphans'; list: { code: string; name: string; created: number }[] } // ==== LEAD ==== S-0519d4d
+  | { k: 'orphansCleaned'; removed: string[] }
   | { k: 'restored'; code: string } // ==== LEAD ==== SAVE-SAFE-1
   | { k: 'worldCopies'; copies: { slot: number; from: string; to: string; at: number }[] } // ==== LEAD ==== SAVE-SAFE-1
   | { k: 'reported'; id: string }
@@ -392,6 +394,14 @@ export class TfClient {
   setAppearance(app: string): void {
     this.rawSend({ t: 'setAppearance', app });
   }
+  /** ==== LEAD ==== S-0519d4d: ask which of my worlds nobody ever played / built in (the server decides; nothing is removed). */
+  scanOrphans(): void {
+    this.rawSend({ t: 'orphanScan' });
+  }
+  /** Remove those worlds; the server re-checks each code and keeps anything that is not an orphan any more. */
+  cleanOrphans(codes: string[], pin?: string): void {
+    this.rawSend({ t: 'orphanClean', codes, ...(pin ? { pin } : {}) });
+  }
   deleteWorld(code: string, pin?: string): void {
     this.lastError = null;
     this.rawSend({ t: 'deleteRoom', code, confirm: code, ...(pin ? { pin } : {}) });
@@ -694,6 +704,12 @@ export class TfClient {
         break;
       case 'reports':
         this.emit({ k: 'reports', list: m.list as ChatReportRow[] });
+        break;
+      case 'orphans': // ==== LEAD ==== S-0519d4d
+        this.emit({ k: 'orphans', list: Array.isArray(m.list) ? (m.list as { code: string; name: string; created: number }[]) : [] });
+        break;
+      case 'orphansCleaned':
+        this.emit({ k: 'orphansCleaned', removed: Array.isArray(m.removed) ? (m.removed as string[]).map(String) : [] });
         break;
       case 'kicked':
       case 'roomDeleted':

@@ -9,7 +9,8 @@ import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
 import { PreMigrate } from './room-premigrate.ts'; // ==== LEAD ==== SAVE-SAFE-1
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
-import { worldCapError, hostedList } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
+import { worldCapError, hostedList } from './world-cap.ts';
+import { isOrphan } from './orphan-worlds.ts'; // ==== LEAD ==== S-0519d4d // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
 import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
 import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
 import { childRefusalNotice, askBring } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028, S-679472b
@@ -437,6 +438,23 @@ export class Hub {
         this.metaDirty = true;
         return this.enter(c, code);
       }
+      // ==== LEAD ==== S-0519d4d begin: host-only, confirmed cleanup of worlds nobody ever played (see orphan-worlds.ts)
+      case 'orphanScan':
+      case 'orphanClean': {
+        const asked = m.t === 'orphanClean' ? (Array.isArray(m.codes) ? m.codes.slice(0, 10).map((x) => String(x).toUpperCase().trim()) : []) : null;
+        const found: { code: string; name: string; created: number }[] = [];
+        for (const r of Object.values(this.rooms)) {
+          if (asked && !asked.includes(r.code)) continue;
+          if (!isOrphan(r, p.id, await this.store.get('sim:' + r.code), this.roomConns(r.code).length, this.now())) continue;
+          if (asked && !(await this.pinOk(r, m.pin))) continue; // a world with a PIN needs it, like any delete
+          found.push({ code: r.code, name: r.name, created: r.created });
+        }
+        if (!asked) return this.send(c, { t: 'orphans', list: found.sort((a, b) => a.created - b.created) });
+        for (const f of found) await this.dropRoom(f.code);
+        if (found.length) { this.metaDirty = true; await this.save(); }
+        return this.send(c, { t: 'orphansCleaned', removed: found.map((f) => f.code) });
+      }
+      // ==== LEAD ==== S-0519d4d end
       case 'deleteRoom': {
         // Only the host, and only with the room code typed back as confirmation (the UI asks twice).
         const code = String(m.code ?? '').toUpperCase().trim();
