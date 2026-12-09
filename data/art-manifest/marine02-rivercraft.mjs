@@ -34,7 +34,7 @@ export function buildRiverCraft(kind,lod){
  tag="endgrain";for(const j of [0,segments]){const c=[x,y,(j/segments-.5)*len+.016*Math.sin(i*5)];for(let k=0;k<K;k++)tri(c,ring(j,k),ring(j,(k+1)%K),rgb(0xb08b56,.86+.12*(k%3)/2),[0,0,j===0?-1:1]);}}
  tag="crossbeams";for(const z of [-1.19,1.19])box(0,.205,z,W-.08,.13,.14,rgb(0x805a37));
  tag="deck";for(let i=0;i<7;i++)box(0,.234,(i-3)*.235,1.74,.06,.221,rgb(0xa27e4e,.91+(i%3)*.035));
- tag="lashings";for(const z of [-1.19,1.19])for(let i=0;i<n;i++){const x=(i-3)*step;for(let turn=0;turn<(near?2:1);turn++){const p=[];const a0=turn*.14;for(let j=0;j<(near?16:10);j++){const a=j*2*Math.PI/(near?16:10)+a0;p.push([x+.035*(turn-.5),.095+.205*Math.sin(a),z+.118*Math.cos(a)]);}tube(p,.012,near?5:4,rgb(0xb7a077),true);}}
+ tag="lashings";for(const z of [-1.19,1.19])for(let i=0;i<n;i++){const x=(i-3)*step;for(let turn=0;turn<(near&&(i===0||i===n-1)?2:1);turn++){const p=[];const a0=turn*.14;for(let j=0;j<(near?12:8);j++){const a=j*2*Math.PI/(near?12:8)+a0;p.push([x+.035*(turn-.5),.095+.205*Math.sin(a),z+.118*Math.cos(a)]);}tube(p,.012,near?5:4,rgb(0xb7a077),true);}}
  sockets={standing:[0,.264,0],poleRest:[.70,.28,0],tieBow:[0,.18,1.80],tieStern:[0,.18,-1.80]};
  }else{
  const paddle=kind==="paddle";L=paddle?1.72:2.85;W=paddle?.22:.046;tag="shaft";
