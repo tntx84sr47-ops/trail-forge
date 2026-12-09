@@ -3,7 +3,7 @@ import {marine19MapMesh} from './marine19-mapping.mjs';
 export function marine20Surface(mesh){
  const m=marine19MapMesh(mesh),uv=m.uv.slice(),colors=m.colors.slice(),wet=[],material=[],tags=Object.entries(mesh.tags??{oar:mesh.positions.length/9});
  let start=0;for(const [tag,count] of tags){for(let i=0;i<count;i++){
-  const tri=start+i,metal=tag==='rowlocks'||(tag==='cleats'&&Math.floor(i/12)%2===1);material.push(metal?1:0);
+  const tri=start+i,metal=tag.endsWith('-iron')||tag==='rowlocks'||(tag==='cleats'&&Math.floor(i/12)%2===1);material.push(metal?1:0);
   for(let j=0;j<3;j++){const v=tri*3+j,y=m.positions[v*3+1],a=Math.max(0,Math.min(1,(.14-y)/.38)),w=['hull','endwalls'].includes(tag)?a*a*(3-2*a):0;wet.push(w);
    if(metal){uv[v*2]*=.6/.32;uv[v*2+1]*=.6/.32;for(let k=0;k<3;k++)colors[v*3+k]=1;}
   }
