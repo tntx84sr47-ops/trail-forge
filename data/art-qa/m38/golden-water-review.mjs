@@ -105,3 +105,31 @@ export function appendWaterReview(doc,result,encode){
  d.extras={...d.extras,waterReview:report,waterVisual:"opaque diagnostic PBR, depth palette and flat up normals; no reflection, current or physics",waterOverlapUnresolved:true};
  return d;
 }
+
+export function waterTerrainFit(g,result,tiles,buildTile){
+ const tileSize=10,cache=new Map(tiles.map(t=>[t.x+","+t.z,t]));
+ function sample(x,z){
+  const fx=(x-g.w.minX)/g.c,fz=(z-g.w.minZ)/g.c;
+  const ix=Math.min(g.n-1-tileSize,Math.max(0,Math.floor(fx/tileSize)*tileSize)),iz=Math.min(g.n-1-tileSize,Math.max(0,Math.floor(fz/tileSize)*tileSize)),key=ix+","+iz;
+  const row=cache.get(key);if(!row)throw Error("missing tile");
+  if(!row.mesh)row.mesh=buildTile(g,ix,iz,tileSize,row.step);
+  const m=row.mesh;
+  for(let i=0;i<m.indices.length;i+=3){
+   const [a,b,c]=m.indices.slice(i,i+3).map(j=>m.p.slice(j*3,j*3+3)),u=b.map((v,k)=>v-a[k]),v=c.map((v,k)=>v-a[k]),d=[x-a[0],z-a[2]],det=u[0]*v[2]-u[2]*v[0];
+   const s=(d[0]*v[2]-d[1]*v[0])/det,t=(u[0]*d[1]-u[2]*d[0])/det;
+   if(s>=-1e-8&&t>=-1e-8&&s+t<=1+1e-8)return a[1]+s*u[1]+t*v[1];
+  }
+  throw Error("uncovered water sample");
+ }
+ const out={};
+ for(const key of ["lake","rivers"]){
+  const m=result[key],seen=new Set();let samples=0,maxDelta=0,hidden=0,belowDry=0,minDepth=Infinity;
+  for(let i=0;i<m.p.length/3;i++){
+   const [x,y,z]=m.p.slice(i*3,i*3+3),id=[x,y,z].map(Math.fround).join(",");if(seen.has(id))continue;seen.add(id);
+   const surface=y-.03,depth=surface-sample(x,z);samples++;maxDelta=Math.max(maxDelta,Math.abs(depth-m.depth[i]));minDepth=Math.min(minDepth,depth);if(depth<-.03)hidden++;if(depth<.05-1e-7)belowDry++;
+  }
+  out[key]={samples,maxDepthChangeM:maxDelta,minDepthM:minDepth,hiddenVertices:hidden,belowOriginalWetThreshold:belowDry};
+ }
+ // Vertex diagnostic only, not a continuous overlap or visibility proof.
+ return out;
+}
