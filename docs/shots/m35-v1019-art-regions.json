@@ -1,0 +1,78 @@
+[
+  {
+    "id": "tropical",
+    "objects": 102,
+    "triangles": 33622,
+    "counts": {
+      "tree": 23,
+      "understory": 66,
+      "rock": 10,
+      "deadwood": 3
+    },
+    "visiblePixels": {
+      "tree": 33717,
+      "understory": 5085,
+      "rock": 38,
+      "deadwood": 331
+    },
+    "groundRays": 28043,
+    "shadowPixels": 24990
+  },
+  {
+    "id": "boreal",
+    "objects": 147,
+    "triangles": 42994,
+    "counts": {
+      "tree": 29,
+      "understory": 85,
+      "rock": 28,
+      "deadwood": 5
+    },
+    "visiblePixels": {
+      "tree": 22821,
+      "understory": 3681,
+      "rock": 827,
+      "deadwood": 689
+    },
+    "groundRays": 28151,
+    "shadowPixels": 5348
+  },
+  {
+    "id": "savanna",
+    "objects": 200,
+    "triangles": 17548,
+    "counts": {
+      "tree": 7,
+      "understory": 180,
+      "rock": 12,
+      "deadwood": 1
+    },
+    "visiblePixels": {
+      "tree": 9093,
+      "understory": 1506,
+      "rock": 233,
+      "deadwood": 284
+    },
+    "groundRays": 27623,
+    "shadowPixels": 1780
+  },
+  {
+    "id": "temperate",
+    "objects": 162,
+    "triangles": 35306,
+    "counts": {
+      "tree": 20,
+      "understory": 120,
+      "rock": 18,
+      "deadwood": 4
+    },
+    "visiblePixels": {
+      "tree": 17411,
+      "understory": 1236,
+      "rock": 150,
+      "deadwood": 592
+    },
+    "groundRays": 27991,
+    "shadowPixels": 13348
+  }
+]
