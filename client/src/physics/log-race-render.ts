@@ -4,11 +4,12 @@
  * first → "The log got there first — try again!". Child / toddler profiles only (the caller decides). Text, no sound.
  * W45: a log lying at the river's edge next to the child: "Push the log into the river — then race it!".
  * W61 (S-2af7c87): the win chip counts the logs beaten on this device («Обогнано брёвен: 3»), kept in localStorage.
+ * W62: every 10th log a wooden-medal chip (S-cd95697); the toddler profile sees only «Ура!» (S-f57b40b).
  */
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { createHeightContext, type HeightContext } from '../../../shared/terrain.ts';
-import { LogRacer, wonLine, type LogRaceView } from '../../../shared/world/log-race.ts';
+import { LogRacer, medalWin, wonLine, type LogRaceView } from '../../../shared/world/log-race.ts';
 import { RiverWoodNotice } from '../../../shared/world/river-wood-notice.ts';
 import { bridgeDeckAt, riverFlow, waterAt } from '../../../shared/world/water.ts';
 import { getLocale } from '../i18n';
@@ -107,7 +108,7 @@ export class LogRaceRender {
     return this.last;
   }
 
-  update(state: GameState, dt: number, on: boolean): void {
+  update(state: GameState, dt: number, on: boolean, toddler = false): void {
     this.t += dt;
     let w;
     if (on && state.worldV === 2 && state.logs?.length) {
@@ -137,6 +138,8 @@ export class LogRaceRender {
       // W45 (S-1eb051b): a log at the water's edge — no flag yet, just the idea
       this.flag.visible = false;
       this.chip.style.background = 'rgba(120,90,60,.9)';
+      this.chip.style.border = '3px solid #e3f4ff';
+      this.chip.dataset.medal = '';
       this.chip.textContent = ru ? '🪵 Толкни бревно в реку — и обгони его!' : '🪵 Push the log into the river — then race it!';
       this.chip.hidden = false;
       return;
@@ -146,14 +149,17 @@ export class LogRaceRender {
     // the flag flutters a little and turns to the viewer
     this.flag.rotation.y = Math.atan2(me.x - v.fx, me.z - v.fz) + Math.PI / 2 + 0.25 * Math.sin(this.t * 3);
     this.cloth.scale.x = 1 + 0.08 * Math.sin(this.t * 7);
-    this.chip.style.background = v.phase === 'won' ? 'rgba(40,150,70,.92)' : v.phase === 'lost' ? 'rgba(120,90,60,.9)' : 'rgba(32,110,170,.9)';
+    const medal = v.phase === 'won' && medalWin(this.wins); // W62: a wooden medal — the chip turns wood-brown with a gold rim
+    this.chip.style.border = medal ? '3px solid #ffd76a' : '3px solid #e3f4ff';
+    this.chip.dataset.medal = medal ? '1' : '';
+    this.chip.style.background = medal ? 'rgba(150,96,44,.95)' : v.phase === 'won' ? 'rgba(40,150,70,.92)' : v.phase === 'lost' ? 'rgba(120,90,60,.9)' : 'rgba(32,110,170,.9)';
     this.chip.textContent =
       v.phase === 'run'
         ? ru
           ? `🪵 Обгони бревно до флажка! ${Math.round(v.dist)} м`
           : `🪵 Race the log to the flag! ${Math.round(v.dist)} m`
         : v.phase === 'won'
-          ? wonLine(this.wins, ru)
+          ? wonLine(this.wins, ru, toddler)
           : ru
             ? '🪵 Бревно приплыло первым — попробуй ещё!'
             : '🪵 The log got there first — try again!';

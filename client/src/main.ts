@@ -1616,7 +1616,7 @@ function frame(now: number) {
   dropRender.update(game.state, now / 1000);
   logRender.update(game.state); // ==== WORLD ==== W-C1
   fallWarn.update(game.state, dt, startProfile?.kind === 'child' || startProfile?.kind === 'toddler' || !!game.state.childMode); // ==== WORLD ==== W33 S-7a91b78: where a tree will fall (kids)
-  logRace.update(game.state, dt, startProfile?.kind === 'child' || startProfile?.kind === 'toddler' || !!game.state.childMode); // ==== WORLD ==== W41 S-fbf81c2: race the log (kids)
+  logRace.update(game.state, dt, startProfile?.kind === 'child' || startProfile?.kind === 'toddler' || !!game.state.childMode, startProfile?.kind === 'toddler'); // ==== WORLD ==== W41 S-fbf81c2: race the log (kids); W62 toddler: no numbers
   rockBurst.update(dt, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== W-C3b
   wallChunks.update(game.state, dt, (x, z) => game.heightAt(x, z), game.state.player.position); // ==== WORLD ==== W-C3c
   crocRipples.update(game.state.animals, game.waterLevel, dt); // ==== WORLD ==== a ring on the water where a croc slips in
