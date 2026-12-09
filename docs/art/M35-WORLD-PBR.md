@@ -800,3 +800,10 @@ node --input-type=module -e 'import {botanicalBoard} from "./data/art-manifest/m
 - P0 M3.8/LEAD: WD-4 physical Apple device acceptance, full Node CI, runtime integration only after authorization and verified perf; intake proposals into shared HANDOFF. No merge/deployment.
 
 Commits: 3d83a947, ae595cdd, 387549de, d9ddc11c, 482153be, 673c7c85, 34d54144, f8510fda, e7880817.
+
+## Revision 11b.2 — actual exported market benchmark pose
+Main now contains M1d bench spots and river widths in the Golden metadata (blob d28b8cad21229e87efb2e105cddf26d620e64cb3; same height and map blobs as V11b). Do not confuse authored market center or web default six-metre stand-back with the actual exported benchmark pose. At golden-market (299.6594,-94.8337), heading 1.931093, sampled height 5.68331m vs exported rounded 5.68m, the refined diagnostic mask permits placement around the pose. Same density .2 and target budgets as V11b: 1,317 candidates, 1,235 prepared, 215 selected (14/90/111 near/mid/far), 9,596 triangles. Reconstructed 6,634 selected vertices, zero diagnostic mask violations. Different pose, not a same-camera improvement comparison. Two exact regression bodies / eight assertions passed in V8 adapter; native Node runner not executed. [Actual market bench audit](../shots/m35-v11b2-market-bench.json). Other bench poses not audited in this tranche. Roads and authoritative water/field clearance still missing; no native integration or performance claims. M3.8 owns water/scene work; no duplication.
+### Intake
+- P0 WORLD: export generated road geometry and masks, not straight authored edges; reconcile metadata bench contract worldV=1 versus Golden worldV=2 before device comparison.
+- P0 M3.8/QA: use actual exported benchmark poses for matched captures; inspect market density and terrain contact.
+- P0 LEAD: retain WD-4 gate, run full native/device acceptance and intake these recommendations. No merge/deploy.
