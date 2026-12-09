@@ -72,3 +72,21 @@ Reproduce with four separate exact source checkouts at commits in actor-assembly
 `node data/art-qa/m38/export-study.mjs <actor-checkout> <equipment-checkout> <world-checkout> <lighting-checkout> <fresh-output-directory>`
 Outputs study-dry.gltf, study-wet.gltf, lighting-presets.json, study-audit.json. Hash mismatch aborts; no overwrites. Use one study at a time in a scratch importer, not gameplay. WORLD/LEAD to import after WD-4 and calibrate actual lighting with same camera and exposure. Do not expand beyond the agreed WD gate.
 Suggestions: P0 ART/M3.6 resolve residual sampled armor contacts and visually check masked boundaries before production; P0 WORLD/ART use same camera to compare dry/wet floor and validate tangent normals and actual exposure in native renderer; P1 LEAD/ART prioritize three portable NPCs and actual horse tack/rider assets over more QA infrastructure.
+
+## M3.8 fifth tranche — mounted pose studies and NPC staging
+Pin actual source rider solver and tack builder from #826 branch head 41cf567e890f1a325c38c13ad6af32954c080dad, plus canonical horse-gear.json. Existing actor asset pins remain unchanged. Chosen trail_saddle, iron_stirrups, leather_bridle for an adult tamed horse, cosmetic condition 100/100, no gameplay inventory changes. This is an unarmored hero study: do not infer armored saddle clearance.
+17 static glTF poses assembled in memory: Idle plus four phases each of Walk, Trot, Canter and Gallop. Transform hero and horse into common horse-local coordinates then rotate the whole pair to +Z. Preserve both skins and original inverse bind matrices. Freeze local node transforms and remove animations from each mounted snapshot because the static tack geometry cannot follow a separately playing gait. Native importer must verify skin deformation with non-rest local transforms (may need a constant-pose clip instead if importer reinterprets bind rest). No motion or mount/dismount playback claimed.
+| Per snapshot | Measured structural result |
+|---|---:|
+| Visible triangles | 22,242 |
+| Tack triangles | 960 |
+| Mesh primitives | 18 |
+| Reachable nodes | 83 |
+| Joints | 44 + 19 |
+| Active animation clips | 0 (intentionally static) |
+Raw solver endpoint differences over these 17 poses: foot/stirrup max 9.53e-16 m; hand/grip max 4.97e-16 m; rein endpoints 0. These are mathematical targets in source solver, NOT visual contact, physical error, skin intersection or actual Metal output. Tack builder covers saddle, stirrups, reins and bit rings only; horseshoes, blanket, saddlebags, barding and headgear not generated here. Full bridle straps and animated tack need further work. Structural assembly and source solver executed in JS isolate; Node exporter, native import, Khronos validator, visual and device checks remain pending.
+Reproduce from source checkouts pinned in actor-assembly-pins.json and mounted-study-pins.json:
+`node data/art-qa/m38/export-mounted.mjs <actor checkout> <rider checkout> <fresh output directory>`
+Expected 17 separate self-contained glTF files and audit JSON; import one at a time. No runtime/hot-file changes.
+NPC staging: pinned existing canonical resident_smith, resident_trader, resident_horsekeeper from npcs.json at 1a11acb71a652a7eb4ab0617a48154b31ed7efc7. NPC-01 has an active art scope; no three distinct portable NPC meshes located in checked sources. npc-staging-pins.json keeps actual look/portrait/clip IDs and explicit null portable assets. No invented cloned hero faces, no production claim. WORLD selects anchors; ART NPC-01 supplies independently authored faces, occupational clothing and work/talk gestures; keep same actor counts and matched camera.
+Suggestions: P0 ART/WORLD verify static mounted skin pose in native import, compare a constant-pose clip if needed; P0 ART connect dynamic tack geometry to corrected horse/rider pose including contact and full straps; P0 NPC-01 supply three portable distinct meshes for pinned canonical roles and review at phone distance. Do not bypass WD-4.
