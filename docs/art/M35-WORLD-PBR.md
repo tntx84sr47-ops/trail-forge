@@ -207,3 +207,31 @@ node data/art-manifest/m35-world-transition-preview.mjs /tmp/m35-transition.ppm 
 - P1 ART: add separately reviewed material-specific three-way junctions and sparse geometric inclusions; avoid painting a noisy border over established biome palette.
 - P1 WORLD/ART: assess near/far transition temporal stability with fixed camera paths, comparing one/two/four-tap sampling; measure Metal cost rather than assume it.
 - P0 LEAD: reconcile main/branch mergeability, route these recommendations into HANDOFF and regenerate board. Do not merge or deploy without WD-4, native capture and coordinated review.
+
+## Revision 9 — regional ground palette pilot
+Five independent Florida-inspired study profiles (hammock, pine flatwoods, wetland margin, limestone ridge, coastal dune) reuse the six V4 procedural material families at their existing metric repeats. Two continuous world-space fields (4.8m/1.25m) vary relative material weights; artist-controlled moisture/exposure adjust the weights and a trail signal can shift up to 88% of the remaining blend toward clay. This is a palette experiment, not ecological simulation, actual water, authoritative biome assignment, terrain changes or scanned Florida soils. Default-branch connector code searches for biome/wetland/WD-4 returned no matches; therefore no production biome IDs or signal sources were assumed. No runtime files touched.
+
+Executed exact new test bodies with V8 assertion adapter: 7/7 cases, 75,626 assertions; 10,800 profile/coordinate/signal combinations plus pairwise distinctness, normalized nonnegative weights, deterministic output, local continuity, moisture response, trail override and exact one-hot material endpoints. Node runner and CI not executed.
+
+Actual CPU comparison: [m35-v9-regional.png](../shots/m35-v9-regional.png), 640x256, 10 panels, 5m patches, 128px/panel. Top row is a synthetic uniform six-material blend repeated for comparison, NOT prior production visuals; bottom row shows the five neutral-signal palettes in the above order. Fixed light, same V4 maps and multiscale sampling, no weather or geometry changes. PNG encoded from CPU RGB, no independent decoder run.
+
+| Profile | Main weight(s) on board | Mean absolute linear RGB change vs uniform |
+|---|---|---:|
+| Hammock | loam 68.9%, moss 13.6% | .0829 |
+| Pine flatwoods | clay 30.7%, loam 28.9%, sand 28.2% | .0177 |
+| Wetland margin | loam 62.6%, moss 19.0% | .0809 |
+| Limestone ridge | limestone 63.3% | .0381 |
+| Coastal dune | sand 79.0% | .1125 |
+
+Hammock and wetland are still similar in palette; flatwoods shift only modestly against the uniform study baseline. These are weight/color diagnostics, not visual quality or geographic correctness scores. Ground wetness here changes material weights, not shader water response; board uses neutral signals and dry maps to isolate palette. Full six-way blend is expensive (up to 24 rotated surface samples before trilinear cost) and deliberately not a mobile runtime proposal. No new texture assets, no native performance claims.
+
+```sh
+node --test data/art-manifest/m35-regional-ground.test.mjs
+node data/art-manifest/m35-regional-preview.mjs /tmp/m35-regional.ppm 128 42
+```
+
+### V9 suggestions intake
+- P0 ART/WORLD: establish canonical region IDs and moisture/exposure inputs with WORLD; map these study profiles only after review; verify ecological visual references and actual source-map physical scale.
+- P1 ART: separate hammock/wetland via leaf-litter, roots, exposed saturated soil and region-specific geometry, not arbitrary stronger tint; improve flatwoods sand/needle detail.
+- P1 WORLD/ART: investigate sparse continuous two/three-material masks or offline splat baking with matched visual error and measured device cost. Avoid abrupt top-k selection; no six-way shader by default.
+- P0 LEAD: append accepted proposals into HANDOFF and regenerate registry; keep V9 study-only until native Golden Scene, WD-4, device acceptance and coordinated review. Independent art work continues without external CDN.
