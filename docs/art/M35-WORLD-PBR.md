@@ -918,3 +918,32 @@ node --input-type=module -e 'import {matureTreeBoard} from "./data/art-manifest/
 - P0 LEAD: review worldwide direction with world/season owners, intake recommendations into shared HANDOFF. No runtime files changed, merge or deployment.
 
 Commits: 42717c5b, 549693ee, 98219c1f, 7f5abfb3, f57ef6ee, 15083186, 9ace70f7, 92707f88, 26eb98d4, 3dd0189d, 2bc5b7d8, f775558d, c00c4121, 9f9a2e59.
+
+## Revision 10.16-ART — layered alpha-masked crowns and needle sprays
+
+Independent art tranche. Original procedural RGBA crown atlas per oak, birch, spruce and acacia; broadleaf ellipses or narrow needle ellipses, stochastic retention, color variation and vein modulation. RGB in transparent pixels has plausible base color, not full nearest-neighbor edge dilation. Leaf silhouette sprites are stylized, not scanned, botanically accurate or actual PBR normal maps. Spring/autumn retention is per shared atlas, winter leafless except spruce. Acacia seasons still generic art presets. Original wood from V10.15 retained. Layered folded cards replace opaque leaf proxies, with spruce groups sampled along primary branches. No fused branches, snow, falling leaves, mature forest scene or runtime wind. Radius and height recalculated for new geometry; no continuous collision/overlap proof.
+
+Initial spruce alpha trial reduced visible coverage 2676 to 1417 pixels. Widened needle silhouettes and layered card dimensions, adjusted downward inclination, then retested. Final matched 224px orthographic CPU board, seed42, same camera/light, nearest atlas sampling with alpha threshold 128 and alpha-tested projected planar shadows:
+
+| Form | Prior full tris | Layered tris | Prior visible pixels | Layered visible pixels |
+|---|---:|---:|---:|---:|
+| Oak | 2598 | 2118 | 4453 | 5296 |
+| Birch | 2838 | 2310 | 3022 | 3760 |
+| Spruce | 3318 | 2642 | 2676 | 3921 |
+| Acacia | 2118 | 1734 | 3146 | 4256 |
+
+Total 10872 to 8804 triangles (-19.02%). Pixel coverage is specific to one pose/angle and not a quality score. Higher projected foliage area and alpha test may increase fragment cost and shadow work despite fewer triangles. Final [comparison](../shots/m35-v1016-art-crowns-refined.svg), [initial comparison](../shots/m35-v1016-art-crowns.svg). Visual inspection: conifer silhouette improved substantially but still stylized, branch-tier gaps and broadleaf repetitions visible. No native capture.
+
+Final exact V8 regression bodies 3 cases / 1,261,312 checks, including 256 seasonal mesh cases (4 forms x16 seeds x2 LODs x2 seasons), 24 atlas parameter cases, 256 bounds variants. Independent portable export checks 74,139 (indices and decoded RGBA including alpha, material bindings). Total 1,335,451 checks, not Node CI. Portable [low-detail summer kit](../../data/art-manifest/m35-layered-crowns-64.gltf), four meshes, eight primitives, 2772 triangles, 176616-byte geometry buffer, four embedded 64px RGBA PNGs, five materials including four alpha MASK materials (cutoff .5). Linear non-mip sampler in sample; no texture compression or native glTF validation. PNG uses stored DEFLATE, no production compression; manual round trip not independent external PNG validator. Source exporter supports different resolution/LOD. Wood vertex colors, no bark texture yet; no normal/ORM textures or tangents for these crowns. No device timing claims.
+
+```sh
+node --test data/art-manifest/m35-layered-crowns.test.mjs
+node --input-type=module -e 'import {layeredCrownBoard} from "./data/art-manifest/m35-layered-crown-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-layered.svg",layeredCrownBoard(224,42).svg)'
+```
+
+### V10.16-ART suggestions intake
+- P0 ART: follow up with actual branch structure, more realistic needle/leaf atlas shapes, species-specific bark maps, old/dead wood and mixed-age forest composition. Add close-up evidence and real light under canopy, not simply additional coverage.
+- P0 ART/WORLD: compare alpha-preserving mipmaps, compressed texture alternatives, shadow passes, instancing and measured overdraw on native Apple targets; preserve earlier opaque fallback. Verify glTF with independent validator and Godot import.
+- P0 WORLD/LEAD: coordinate mixed-age forest and world climate with canonical terrain/biome owners. WD-4, Node CI, physical device validation and shared HANDOFF intake remain open. No runtime changes, merge or deployment.
+
+Commits: b589610f, 3a91c9b8, eb99a704, 01e5a5b7, 1b7d12c1, 59baf9d1, d84f8c9f, 861b7ee0, 43915a31, f6414b36.
