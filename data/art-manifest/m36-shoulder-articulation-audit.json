@@ -1,0 +1,365 @@
+{
+  "bodyBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "candidates": [
+    {
+      "deg": 1,
+      "audit": {
+        "limitDeg": 1,
+        "maxDeltaM": 0.0022729076406055385,
+        "nodes": [
+          52,
+          55
+        ],
+        "counts": [
+          {
+            "kind": 0,
+            "primitive": 0,
+            "side": 0,
+            "affected": 132
+          },
+          {
+            "kind": 0,
+            "primitive": 0,
+            "side": 1,
+            "affected": 0
+          },
+          {
+            "kind": 0,
+            "primitive": 1,
+            "side": 0,
+            "affected": 0
+          },
+          {
+            "kind": 0,
+            "primitive": 1,
+            "side": 1,
+            "affected": 132
+          },
+          {
+            "kind": 1,
+            "primitive": 0,
+            "side": 0,
+            "affected": 36
+          },
+          {
+            "kind": 1,
+            "primitive": 0,
+            "side": 1,
+            "affected": 36
+          }
+        ],
+        "clips": [
+          {
+            "name": "Idle",
+            "keys": 91,
+            "maxWeight": 0.07018163379347386,
+            "maxRequestedDeg": 0.07018163379347386
+          },
+          {
+            "name": "Walk",
+            "keys": 29,
+            "maxWeight": 0.46666341098333175,
+            "maxRequestedDeg": 0.46666341098333175
+          },
+          {
+            "name": "Run",
+            "keys": 22,
+            "maxWeight": 0.8924266445352457,
+            "maxRequestedDeg": 0.8924266445352457
+          },
+          {
+            "name": "Grip",
+            "keys": 49,
+            "maxWeight": 0.07018163379347386,
+            "maxRequestedDeg": 0.07018163379347386
+          }
+        ],
+        "addedBytes": 24568,
+        "method": "bounded pre-skin linear morph approximation of mirrored outward hinge; only middle plate and its rivet heads; not mechanical simulation"
+      },
+      "nonAttachmentShoulder": [],
+      "rivetUnexpected": 0,
+      "minRivets": 12,
+      "linkUnexpected": 0,
+      "buckleUnexpected": 0,
+      "internalUnexpected": 0
+    },
+    {
+      "deg": 2.5,
+      "audit": {
+        "limitDeg": 2.5,
+        "maxDeltaM": 0.00568189046881478,
+        "nodes": [
+          52,
+          55
+        ],
+        "counts": [
+          {
+            "kind": 0,
+            "primitive": 0,
+            "side": 0,
+            "affected": 132
+          },
+          {
+            "kind": 0,
+            "primitive": 0,
+            "side": 1,
+            "affected": 0
+          },
+          {
+            "kind": 0,
+            "primitive": 1,
+            "side": 0,
+            "affected": 0
+          },
+          {
+            "kind": 0,
+            "primitive": 1,
+            "side": 1,
+            "affected": 132
+          },
+          {
+            "kind": 1,
+            "primitive": 0,
+            "side": 0,
+            "affected": 36
+          },
+          {
+            "kind": 1,
+            "primitive": 0,
+            "side": 1,
+            "affected": 36
+          }
+        ],
+        "clips": [
+          {
+            "name": "Idle",
+            "keys": 91,
+            "maxWeight": 0.07018163379347386,
+            "maxRequestedDeg": 0.17545408448368466
+          },
+          {
+            "name": "Walk",
+            "keys": 29,
+            "maxWeight": 0.46666341098333175,
+            "maxRequestedDeg": 1.1666585274583294
+          },
+          {
+            "name": "Run",
+            "keys": 22,
+            "maxWeight": 0.8924266445352457,
+            "maxRequestedDeg": 2.231066611338114
+          },
+          {
+            "name": "Grip",
+            "keys": 49,
+            "maxWeight": 0.07018163379347386,
+            "maxRequestedDeg": 0.17545408448368466
+          }
+        ],
+        "addedBytes": 24568,
+        "method": "bounded pre-skin linear morph approximation of mirrored outward hinge; only middle plate and its rivet heads; not mechanical simulation"
+      },
+      "nonAttachmentShoulder": [
+        [
+          "M36_Limb_shoulderLames:0 / M36_Limb_shoulderTrim:0",
+          8
+        ],
+        [
+          "M36_Limb_shoulderLames:1 / M36_Limb_shoulderTrim:1",
+          8
+        ]
+      ],
+      "rivetUnexpected": 0,
+      "minRivets": 12,
+      "linkUnexpected": 0,
+      "buckleUnexpected": 0,
+      "internalUnexpected": 0
+    },
+    {
+      "deg": 4,
+      "audit": {
+        "limitDeg": 4,
+        "maxDeltaM": 0.009089899734342672,
+        "nodes": [
+          52,
+          55
+        ],
+        "counts": [
+          {
+            "kind": 0,
+            "primitive": 0,
+            "side": 0,
+            "affected": 132
+          },
+          {
+            "kind": 0,
+            "primitive": 0,
+            "side": 1,
+            "affected": 0
+          },
+          {
+            "kind": 0,
+            "primitive": 1,
+            "side": 0,
+            "affected": 0
+          },
+          {
+            "kind": 0,
+            "primitive": 1,
+            "side": 1,
+            "affected": 132
+          },
+          {
+            "kind": 1,
+            "primitive": 0,
+            "side": 0,
+            "affected": 36
+          },
+          {
+            "kind": 1,
+            "primitive": 0,
+            "side": 1,
+            "affected": 36
+          }
+        ],
+        "clips": [
+          {
+            "name": "Idle",
+            "keys": 91,
+            "maxWeight": 0.07018163379347386,
+            "maxRequestedDeg": 0.28072653517389545
+          },
+          {
+            "name": "Walk",
+            "keys": 29,
+            "maxWeight": 0.46666341098333175,
+            "maxRequestedDeg": 1.866653643933327
+          },
+          {
+            "name": "Run",
+            "keys": 22,
+            "maxWeight": 0.8924266445352457,
+            "maxRequestedDeg": 3.5697065781409827
+          },
+          {
+            "name": "Grip",
+            "keys": 49,
+            "maxWeight": 0.07018163379347386,
+            "maxRequestedDeg": 0.28072653517389545
+          }
+        ],
+        "addedBytes": 24568,
+        "method": "bounded pre-skin linear morph approximation of mirrored outward hinge; only middle plate and its rivet heads; not mechanical simulation"
+      },
+      "nonAttachmentShoulder": [
+        [
+          "M36_Limb_shoulderLames:0 / M36_Limb_shoulderTrim:0",
+          162
+        ],
+        [
+          "M36_Limb_shoulderLames:1 / M36_Limb_shoulderTrim:1",
+          162
+        ]
+      ],
+      "rivetUnexpected": 0,
+      "minRivets": 12,
+      "linkUnexpected": 28,
+      "buckleUnexpected": 0,
+      "internalUnexpected": 0
+    },
+    {
+      "deg": 6,
+      "audit": {
+        "limitDeg": 6,
+        "maxDeltaM": 0.013631388406676112,
+        "nodes": [
+          52,
+          55
+        ],
+        "counts": [
+          {
+            "kind": 0,
+            "primitive": 0,
+            "side": 0,
+            "affected": 132
+          },
+          {
+            "kind": 0,
+            "primitive": 0,
+            "side": 1,
+            "affected": 0
+          },
+          {
+            "kind": 0,
+            "primitive": 1,
+            "side": 0,
+            "affected": 0
+          },
+          {
+            "kind": 0,
+            "primitive": 1,
+            "side": 1,
+            "affected": 132
+          },
+          {
+            "kind": 1,
+            "primitive": 0,
+            "side": 0,
+            "affected": 36
+          },
+          {
+            "kind": 1,
+            "primitive": 0,
+            "side": 1,
+            "affected": 36
+          }
+        ],
+        "clips": [
+          {
+            "name": "Idle",
+            "keys": 91,
+            "maxWeight": 0.07018163379347386,
+            "maxRequestedDeg": 0.4210898027608432
+          },
+          {
+            "name": "Walk",
+            "keys": 29,
+            "maxWeight": 0.46666341098333175,
+            "maxRequestedDeg": 2.7999804658999903
+          },
+          {
+            "name": "Run",
+            "keys": 22,
+            "maxWeight": 0.8924266445352457,
+            "maxRequestedDeg": 5.354559867211474
+          },
+          {
+            "name": "Grip",
+            "keys": 49,
+            "maxWeight": 0.07018163379347386,
+            "maxRequestedDeg": 0.4210898027608432
+          }
+        ],
+        "addedBytes": 24568,
+        "method": "bounded pre-skin linear morph approximation of mirrored outward hinge; only middle plate and its rivet heads; not mechanical simulation"
+      },
+      "nonAttachmentShoulder": [
+        [
+          "M36_Limb_shoulderLames:1 / M36_Limb_shoulderTrim:1",
+          364
+        ],
+        [
+          "M36_Limb_shoulderLames:0 / M36_Limb_shoulderTrim:0",
+          360
+        ]
+      ],
+      "rivetUnexpected": 164,
+      "minRivets": 12,
+      "linkUnexpected": 132,
+      "buckleUnexpected": 0,
+      "internalUnexpected": 0
+    }
+  ],
+  "selectedDeg": 1
+}
