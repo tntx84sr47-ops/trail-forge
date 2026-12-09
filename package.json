@@ -34,6 +34,7 @@
     "server:tf2": "npm run build:server && node server/dist/tf2.mjs",
     "qa:pull": "node scripts/qa-pull.mts",
     "check:gltf": "node scripts/check-gltf.mjs",
+    "bench:mac": "node scripts/bench-mac.mjs",
     "qa:smoke": "node scripts/qa-inbox-smoke.mjs"
   },
   "devDependencies": {
