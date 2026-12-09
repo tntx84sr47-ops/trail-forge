@@ -4,8 +4,10 @@
  */
 const token=x=>typeof x==='string'&&x.length>0&&x.length<=256;
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const scopeFields=['epoch','backend','pipelineRevision','assetRevision','targetSignature'];
+const scopeKey=s=>s&&scopeFields.every(k=>token(s[k]))?JSON.stringify(scopeFields.map(k=>s[k])):null;
 export function lightingResourceKey(plan,scope){
- if(!plan?.active||!scope||!['epoch','backend','pipelineRevision','assetRevision','targetSignature'].every(k=>token(scope[k])))return null;
+ if(!plan?.active||!token(plan.profile)||!scopeKey(scope))return null;
  const q=plan.quality,e=plan.effects,v=plan.volume;
  if(!q||!e||!v)return null;
  const flags=Object.keys(e).sort().map(k=>[k,e[k]]);
@@ -16,7 +18,9 @@ export function lightingResourceKey(plan,scope){
 export function resourceAdmission(plan,scope,receipts){
  const key=lightingResourceKey(plan,scope);
  if(!key)return {ready:false,key:null,reason:'invalid-resource-scope'};
- const receipt=Array.isArray(receipts)?receipts.find(r=>r?.key===key):null;
+ const matches=Array.isArray(receipts)?receipts.filter(r=>r?.key===key):[];
+ if(matches.length>1)return {ready:false,key,reason:'ambiguous-receipt'};
+ const receipt=matches[0];
  if(!receipt)return {ready:false,key,reason:'unprepared-variant'};
  if(receipt.drawVerified!==true||receipt.completionVerified!==true||receipt.resident!==true)return {ready:false,key,reason:'incomplete-or-evicted'};
  return {ready:true,key,reason:'prepared'};
@@ -31,7 +35,7 @@ export function buildWarmupQueue(plans,scope,receipts,{allowFrontier=false}={}){
   const a=resourceAdmission(plan,scope,receipts);
   if(!a.key||seen.has(a.key))continue;
   seen.add(a.key);
-  if(!a.ready)queue.push({key:a.key,profile:plan.profile,reason:a.reason});
+  if(!a.ready)queue.push({key:a.key,scope:scopeKey(scope),profile:plan.profile,reason:a.reason});
   if(queue.length>=16)break;
  }
  return queue;
@@ -42,5 +46,7 @@ export function buildWarmupQueue(plans,scope,receipts,{allowFrontier=false}={}){
 export function nextWarmup(queue,window){
  if(!Array.isArray(queue)||!queue.length||!window||window.authority!=='world-quality'||window.safeWindow!==true||window.gameplay!==false||window.thermal!=='nominal'||window.memory!=='normal'||window.inFlight!==false||window.deviceLost!==false||window.renderFailure!==false||window.batterySaver!==false)return null;
  if(!finite(window.now)||!finite(window.expiresAt)||window.expiresAt<=window.now||window.expiresAt-window.now>10)return null;
+ const scope=scopeKey(window.scope);
+ if(!scope||queue[0]?.scope!==scope)return null;
  return queue[0];
 }
