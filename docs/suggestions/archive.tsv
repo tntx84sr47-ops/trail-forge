@@ -3882,3 +3882,6 @@ S-c290372	S-c290372	2026-12-09	LEAD	coord/HANDOFF.md:2761	a one-line "what is th
 S-797429b	S-797429b	2026-12-09	WORLD	coord/HANDOFF.md:2762	turn the child to face the water on arrival
 S-4121246	S-4121246	2026-12-09	WORLD	coord/HANDOFF.md:2762	put the 🏊 mark label clear of the bottom-right buttons (placeLabel boxes for the buttons)
 S-e5410d5	S-e5410d5	2026-12-09	WORLD	coord/HANDOFF.md:2762	a «🏊» chip on the HUD when standing on the stone: «Прыгай! / Jump!»
+S-0e342ad	S-0e342ad	2026-12-09	LEAD	coord/HANDOFF.md:2764	do WD-1 FIRST (30 min, cost-free): if Safari holds 60 FPS in the village, the urgency of Godot drops and it becomes a feature decision
+S-f80959f	S-f80959f	2026-12-09	LEAD	coord/HANDOFF.md:2764	the existing ?perf overlay should write a JSON row so WD-1 is a copy-paste
+S-65e5be6	S-65e5be6	2026-12-09	LEAD	coord/HANDOFF.md:2764	WORLD prepares a Godot iOS checklist with the exact Xcode clicks for a non-developer
