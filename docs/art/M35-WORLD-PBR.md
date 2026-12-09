@@ -639,3 +639,26 @@ node --input-type=module -e 'import {buildWeatheredLivingGltf} from "./data/art-
 - P0 LEAD: coordinate native M3.8/WD-4 acceptance and shared HANDOFF intake. No merge, deployment or runtime files changed.
 
 Commits: 734dd73b, 5d372630, 22b99ae2, bf0008b9, 40ea5ce2, 8a1b9347, 68769bad. Initial concurrent branch write returned 409; refreshed and retried the absent test file successfully without force overwrite.
+
+## Revision 11a — real Golden Scene export placement audit; WD-4 still held
+
+Checked main's WORLD contract and existing device ledger before proceeding. Golden Scene data is available; native assembly explicitly remains gated by WD-4. DEVICE-2026-12.md reports iPhone web 45–49 FPS, 1% low 33–34, below 55/40 goals; MacBook dev-server measurements are not comparable production results. Matched native rows are cloud llvmpipe only, not physical Apple devices. Do not change renderer or native runtime under this tranche.
+
+Read actual main Golden Scene JSON blob 0659471ca212b8e6591256c16b3b90a55fca01d4 and little-endian uint16 height blob 3cb0be5ad53dcec208b1960348be7dab486a920e (126,002 bytes, 251² samples, 2m grid). Bilinear interpolation is a diagnostic approximation of this export, not canonical continuous heightAt or native triangulated surface. Adapter excludes lake radius +2m, river centerline corridor 12m either side (study assumption: export lacks river width), tree .32m and rock .75m circles, building solid radii +.5m, stable bounding circle +.5m and window boundary. No field/road/trail/decorative forest masks available; zero waterDepth is intentional because the corridor is represented by blocked, not invented depths. Actual WORLD owner must provide authoritative water/trail/footprint masks and terrain samples before runtime integration. Profiles chosen for study (camp pine_flatwoods, river wetland_margin, market hammock), not source biome IDs.
+
+Exact test bodies run with V8 adapter: 2/2, 298 assertions for bilinear height, endian, boundaries, disks/corridor and invalid grid. Node runner not executed. Actual real-export diagnostic, 36m square per checkpoint, density .35, seed42, stable LOD target 20% headroom:
+| Checkpoint | Raw candidates | Prepared IDs | Selected near/mid/far | Submitted target triangles |
+|---|---:|---:|---:|---:|
+| camp | 2205 | 2141 | 27/120/182 (329) | 9024 |
+| river | 2222 | 568 | 0/0/87 (87) | 1918 |
+| market | 2209 | 1662 | 0/91/128 (219) | 5276 |
+
+6,636 candidates, 4,371 prepared IDs, 635 selected across separate checkpoint views. Independently reconstructed 13,532 selected mesh vertices: zero violations of the diagnostic mask, minimum center clearance minus radius positive per checkpoint, maximum floating-point deviation from prescribed 6mm support burial 3.78e-15m. Not proof of real gameplay exclusion or no triangle intersections. River and market checkpoint centers blocked by diagnostic masks; no near detail, river only far detail. This is a meaningful limitation, not a quality pass: broad water corridor and conservative market footprint need authoritative refinement. Work remains expensive: 1,226,306 provider calls for full preparation across all three views (offline, not per frame). No device timing.
+
+Actual positions and source IDs: [audit JSON](../shots/m35-v11a-golden-audit.json). [Top-view placement diagnostic](../shots/m35-v11a-golden-placement.svg) plots actual accepted centers and conservative masks, not rendered assets, gameplay terrain, or matched screenshots. No native Godot import, no Metal, no WD-4 release, no production integration.
+
+### V11a acceptance sequence and suggestions intake
+- P0 LEAD/WORLD: keep WD-4 locked until matched physical device runs. Existing main instructions: docs/perf/WD-2-3-HOWTO.md, actual backend reporting and 120s benchmark scenes; repeat Mac web on production at matched resolution. Target mean >=55, 1% low >=40; review thermal degradation, memory and p95/p99. Pilot content is poorer than web and not a matched visual quality comparison.
+- P0 WORLD: provide source river widths, trail/field/building masks, precise terrain sampling and revision contract. Re-run the checkpoint audit; do not put 12m assumed corridor into production.
+- P0 ART/M3.8: once authorized, import M3.5 assets into isolated native capture scene, compare material-only / detailed geometry / bounded streaming at fixed camera/preset/resolution; record actual backend, screenshots, CPU/GPU timings, triangles, draw calls, memory, thermal. Include grazing-light normal orientation, LOD transition artifacts and near-detail density at river/market. Use existing QA ownership, no duplicate Golden Scene assembly.
+- P1 ART: retain simple geometry and texture fallbacks. No merge, deployment, device claims or native runtime edits requested.
