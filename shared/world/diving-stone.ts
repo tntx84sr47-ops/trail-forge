@@ -142,3 +142,17 @@ export function swimWalkTarget(w: World2Model | undefined | null): { x: number; 
 export function showSwimButton(childMode: boolean | undefined, to: { x: number; z: number } | null, px: number, pz: number): boolean {
   return !!childMode && !!to && Math.hypot(to.x - px, to.z - pz) > SWIM_WALK.near;
 }
+
+/** W69 (S-797429b): how close to the «Go swimming» target a finished walk counts as «arrived at the stone» (m). */
+export const SWIM_ARRIVE_R = 2.5;
+
+/**
+ * The yaw that faces along the stone to the water (player yaw: forward = (sin, cos)), when (px, pz) is at the «Go
+ * swimming» target; null elsewhere or without a stone.
+ */
+export function faceWaterYaw(w: World2Model | undefined | null, px: number, pz: number): number | null {
+  const s = divingStone(w);
+  const to = swimWalkTarget(w);
+  if (!s || !to || Math.hypot(px - to.x, pz - to.z) > SWIM_ARRIVE_R) return null;
+  return Math.atan2(s.dx, s.dz);
+}

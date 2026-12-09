@@ -5,7 +5,8 @@ import { launch, tap } from './helpers/touch';
 /**
  * WORLD W64 (S-7ee2a24) in the real client: the child map (world v2) shows «🏊 Go swimming» above the goal button; a
  * real tap starts the routed walk to the bank behind the diving stone and closes the map; the child gets there.
- * Adults do not get the button. 956x440 emulated touch (not an iPhone). Shot: docs/shots/world-w64-go-swim-956x440.png.
+ * Adults do not get the button. W69 (S-797429b): on arrival the child faces along the stone to the water.
+ * 956x440 emulated touch (not an iPhone). Shots: docs/shots/world-w64-go-swim-956x440.png, world-w69-face-water-956x440.png.
  */
 test('child map: «Go swimming» walks to the swimming hole', async () => {
   test.setTimeout(300_000);
@@ -49,6 +50,24 @@ test('child map: «Go swimming» walks to the swimming hole', async () => {
   console.log('W64 end', JSON.stringify(end));
   expect(end.walking).toBe(false);
   expect(end.d).toBeLessThan(2);
+  // W69 (S-797429b): the next frames turn the child to face along the stone to the water
+  await page.waitForTimeout(600);
+  const face = await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const f = tf.cameraBasis().forward;
+    return { yaw: tf.state.player.yaw, fx: f[0], fz: f[2] };
+  });
+  console.log('W69 face', JSON.stringify(face));
+  expect(Math.sin(face.yaw)).toBeCloseTo(-0.83, 1);
+  expect(Math.cos(face.yaw)).toBeCloseTo(0.55, 1);
+  await page.addStyleTag({ content: '#storyCard, #storyPrompt, .story-card, .tf-region-card, [class*=q1-] { display: none !important }' });
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    tf.state.timeOfDay = 0.45; // the 30 s walk ran the clock into the night; daylight for the shot
+    if (tf.state.weather) tf.state.weather.kind = 'clear';
+  });
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'docs/shots/world-w69-face-water-956x440.png' });
   await browser.close();
 });
 

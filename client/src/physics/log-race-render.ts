@@ -7,13 +7,14 @@
  * W62: every 10th log a wooden-medal chip (S-cd95697); the toddler profile sees only «Ура!» (S-f57b40b).
  * W63 (S-998bf82): the toddler's run chip has no metres either: «Беги к флажку!».
  * W65 (S-e5410d5): standing on the diving stone by the swimming hole: «🏊 Прыгай в воду! / Jump in!».
+ * W69 (S-797429b): a walk that ends at the «Go swimming» target turns the child to face along the stone to the water.
  */
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import { createHeightContext, type HeightContext } from '../../../shared/terrain.ts';
 import { LogRacer, medalWin, wonLine, type LogRaceView } from '../../../shared/world/log-race.ts';
 import { RiverWoodNotice } from '../../../shared/world/river-wood-notice.ts';
-import { divingStone, onDivingStone } from '../../../shared/world/diving-stone.ts'; // W65
+import { divingStone, faceWaterYaw, onDivingStone } from '../../../shared/world/diving-stone.ts'; // W65, W69
 import { bridgeDeckAt, riverFlow, waterAt } from '../../../shared/world/water.ts';
 import { getLocale } from '../i18n';
 
@@ -45,6 +46,8 @@ export class LogRaceRender {
   /** W49 (S-69068fc): «The river brought wood!» when a washed-up log lands near the child. */
   readonly riverWood = new RiverWoodNotice();
   private readonly woodChip: HTMLDivElement;
+  /** W69: was a tap-to-walk running last frame (its end turns the child to the water at the stone). */
+  private walking = false;
   /** W65: «Jump in!» while a kid stands on the diving stone. */
   private readonly diveChip: HTMLDivElement;
   private t = 0;
@@ -132,7 +135,13 @@ export class LogRaceRender {
       const key = `${state.seed}|${state.mapId}`;
       if (w2cache?.key !== key) w2cache = { key, ctx: createHeightContext(state.seed, state.mapId, 2) };
       dive = !state.player.swimming && onDivingStone(divingStone(w2cache.ctx.world2), me.x, me.z);
+      // W69: the «Go swimming» walk just ended at the stone — face the water (the camera follows the yaw)
+      if (this.walking && !state.walkTarget) {
+        const yaw = faceWaterYaw(w2cache.ctx.world2, me.x, me.z);
+        if (yaw != null) state.player.yaw = yaw;
+      }
     }
+    this.walking = !!state.walkTarget;
     if (dive) this.diveChip.textContent = getLocale() === 'ru' ? '🏊 Прыгай в воду!' : '🏊 Jump in!';
     this.diveChip.hidden = !dive;
     // W49: wood washed up near the child — said once, for a few seconds
