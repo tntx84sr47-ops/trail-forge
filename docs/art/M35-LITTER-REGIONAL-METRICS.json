@@ -1,0 +1,939 @@
+{
+  "checks": 174860,
+  "rows": [
+    {
+      "kind": "tropical",
+      "wetness": 0,
+      "coverage": {
+        "moss": 0.3530530988706143,
+        "leaf": 0.03308115655271937,
+        "needle": 0,
+        "grit": 0.010510805359043711
+      },
+      "levels": [
+        {
+          "size": 128,
+          "luminance": 0.0657049683160637,
+          "roughness": 0.7609066233915808,
+          "meanLinearRgb": [
+            0.07525418243944573,
+            0.06717072659979709,
+            0.023066834699001938
+          ],
+          "maxNormalLengthError": 0.004670653754690002,
+          "meanVariance": 0,
+          "linearLumaError": 0
+        },
+        {
+          "size": 64,
+          "luminance": 0.06584969224264359,
+          "roughness": 0.7613549325980402,
+          "meanLinearRgb": [
+            0.0754673984002402,
+            0.06729863942074946,
+            0.023176404834248848
+          ],
+          "maxNormalLengthError": 0.004495852899795372,
+          "meanVariance": 0.00003511509966731526,
+          "linearLumaError": 0.00014472392657988165
+        },
+        {
+          "size": 32,
+          "luminance": 0.065940597958093,
+          "roughness": 0.7618183210784244,
+          "meanLinearRgb": [
+            0.0756537188142811,
+            0.06736257322276121,
+            0.023253531430162934
+          ],
+          "maxNormalLengthError": 0.004114577909133721,
+          "meanVariance": 0.000014734388205288565,
+          "linearLumaError": 0.00023562964202929193
+        },
+        {
+          "size": 16,
+          "luminance": 0.06602891473933353,
+          "roughness": 0.7622395833333341,
+          "meanLinearRgb": [
+            0.07577947300329985,
+            0.06744089254764839,
+            0.023330643057533205
+          ],
+          "maxNormalLengthError": 0.0031476796588432165,
+          "meanVariance": 0,
+          "linearLumaError": 0.0003239464232698275
+        },
+        {
+          "size": 8,
+          "luminance": 0.0661110372849788,
+          "roughness": 0.7625612745098039,
+          "meanLinearRgb": [
+            0.0758569047390596,
+            0.06752438106380095,
+            0.02341304710005931
+          ],
+          "maxNormalLengthError": 0.0003843936332625919,
+          "meanVariance": 0,
+          "linearLumaError": 0.0004060689689150965
+        },
+        {
+          "size": 4,
+          "luminance": 0.0659505282509744,
+          "roughness": 0.7627450980392159,
+          "meanLinearRgb": [
+            0.0759804008776127,
+            0.06725940718835782,
+            0.023451066527429804
+          ],
+          "maxNormalLengthError": 0.00007689054642101567,
+          "meanVariance": 0,
+          "linearLumaError": 0.00024555993491069683
+        },
+        {
+          "size": 2,
+          "luminance": 0.06633273304518883,
+          "roughness": 0.7627450980392156,
+          "meanLinearRgb": [
+            0.07619293828698791,
+            0.06770999344932102,
+            0.023655499313307585
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0006277647291251243
+        },
+        {
+          "size": 1,
+          "luminance": 0.06691678023842308,
+          "roughness": 0.7647058823529411,
+          "meanLinearRgb": [
+            0.07618538148130785,
+            0.06847816984440017,
+            0.024157632448504756
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0012118119223593765
+        }
+      ]
+    },
+    {
+      "kind": "tropical",
+      "wetness": 1,
+      "coverage": {
+        "moss": 0.3530530988706143,
+        "leaf": 0.03308115655271937,
+        "needle": 0,
+        "grit": 0.010510805359043711
+      },
+      "levels": [
+        {
+          "size": 128,
+          "luminance": 0.041679882792535566,
+          "roughness": 0.5595303404566199,
+          "meanLinearRgb": [
+            0.04961364001310042,
+            0.042093978394941806,
+            0.014216199136934934
+          ],
+          "maxNormalLengthError": 0.004670653754690002,
+          "meanVariance": 0,
+          "linearLumaError": 0
+        },
+        {
+          "size": 64,
+          "luminance": 0.04180085893007847,
+          "roughness": 0.5604607077205621,
+          "meanLinearRgb": [
+            0.04979055557662801,
+            0.04220119717043395,
+            0.0143087340470005
+          ],
+          "maxNormalLengthError": 0.004495852899795372,
+          "meanVariance": 0.00003511509966731526,
+          "linearLumaError": 0.00012097613754290248
+        },
+        {
+          "size": 32,
+          "luminance": 0.04187183410909809,
+          "roughness": 0.5617149203431362,
+          "meanLinearRgb": [
+            0.04993985455697204,
+            0.04224885987345304,
+            0.014380006215957437
+          ],
+          "maxNormalLengthError": 0.004114577909133721,
+          "meanVariance": 0.000014734388205288565,
+          "linearLumaError": 0.00019195131656252196
+        },
+        {
+          "size": 16,
+          "luminance": 0.041943957686225254,
+          "roughness": 0.5626531862745098,
+          "meanLinearRgb": [
+            0.05003498831573997,
+            0.04231666057953541,
+            0.01442719562070982
+          ],
+          "maxNormalLengthError": 0.0031476796588432165,
+          "meanVariance": 0,
+          "linearLumaError": 0.0002640748936896878
+        },
+        {
+          "size": 8,
+          "luminance": 0.04198948559817126,
+          "roughness": 0.5636029411764711,
+          "meanLinearRgb": [
+            0.05009114964949027,
+            0.04235407740356317,
+            0.01452175933048821
+          ],
+          "maxNormalLengthError": 0.0003843936332625919,
+          "meanVariance": 0,
+          "linearLumaError": 0.00030960280563569614
+        },
+        {
+          "size": 4,
+          "luminance": 0.04189057795559217,
+          "roughness": 0.5644607843137254,
+          "meanLinearRgb": [
+            0.05013250403819996,
+            0.042198649375504604,
+            0.014569716948891491
+          ],
+          "maxNormalLengthError": 0.00007689054642101567,
+          "meanVariance": 0,
+          "linearLumaError": 0.00021069516305660674
+        },
+        {
+          "size": 2,
+          "luminance": 0.04190948200844791,
+          "roughness": 0.5647058823529412,
+          "meanLinearRgb": [
+            0.05009728908160623,
+            0.042228957681259,
+            0.014635011302797585
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.00022959921591234056
+        },
+        {
+          "size": 1,
+          "luminance": 0.04187158231186641,
+          "roughness": 0.5647058823529412,
+          "meanLinearRgb": [
+            0.04970656598412723,
+            0.042311410620809675,
+            0.014443843596092545
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.00019169951933084572
+        }
+      ]
+    },
+    {
+      "kind": "boreal",
+      "wetness": 0,
+      "coverage": {
+        "moss": 0.2774484936250975,
+        "leaf": 0.011896841600278353,
+        "needle": 0.05571966902357987,
+        "grit": 0.0060738418685460475
+      },
+      "levels": [
+        {
+          "size": 128,
+          "luminance": 0.0663228305177064,
+          "roughness": 0.8696920955882227,
+          "meanLinearRgb": [
+            0.08179963764086173,
+            0.06518569374940048,
+            0.032014118915334226
+          ],
+          "maxNormalLengthError": 0.0045570905114780125,
+          "meanVariance": 0,
+          "linearLumaError": 0
+        },
+        {
+          "size": 64,
+          "luminance": 0.06644652575696347,
+          "roughness": 0.8701679304534949,
+          "meanLinearRgb": [
+            0.0819867207898993,
+            0.06529045652674635,
+            0.03213870372718516
+          ],
+          "maxNormalLengthError": 0.004312117661084525,
+          "meanVariance": 0.000005928068099110496,
+          "linearLumaError": 0.0001236952392570656
+        },
+        {
+          "size": 32,
+          "luminance": 0.06654817228059161,
+          "roughness": 0.8705461090686274,
+          "meanLinearRgb": [
+            0.08211145386486994,
+            0.06538526325019706,
+            0.03224012344015498
+          ],
+          "maxNormalLengthError": 0.003944546305671759,
+          "meanVariance": 1.662635554857222e-7,
+          "linearLumaError": 0.00022534176288520336
+        },
+        {
+          "size": 16,
+          "luminance": 0.06665316175288151,
+          "roughness": 0.8710171568627428,
+          "meanLinearRgb": [
+            0.08222209627360284,
+            0.06548718644440518,
+            0.032358841275277876
+          ],
+          "maxNormalLengthError": 0.0021046671565536634,
+          "meanVariance": 0,
+          "linearLumaError": 0.00033033123517510476
+        },
+        {
+          "size": 8,
+          "luminance": 0.06672700184658983,
+          "roughness": 0.87156862745098,
+          "meanLinearRgb": [
+            0.08222368328503372,
+            0.06558203219689468,
+            0.03243735945945426
+          ],
+          "maxNormalLengthError": 0.0003843936332625919,
+          "meanVariance": 0,
+          "linearLumaError": 0.0004041713288834292
+        },
+        {
+          "size": 4,
+          "luminance": 0.06663833758074102,
+          "roughness": 0.8720588235294121,
+          "meanLinearRgb": [
+            0.08203533618254193,
+            0.0655042178547943,
+            0.03253474374769706
+          ],
+          "maxNormalLengthError": 0.00007689054642101567,
+          "meanVariance": 0,
+          "linearLumaError": 0.00031550706303461185
+        },
+        {
+          "size": 2,
+          "luminance": 0.06667962490646989,
+          "roughness": 0.8725490196078431,
+          "meanLinearRgb": [
+            0.0817976028215048,
+            0.06563475802680144,
+            0.0325135125463931
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.00035679438876348724
+        },
+        {
+          "size": 1,
+          "luminance": 0.06623076402098274,
+          "roughness": 0.8745098039215686,
+          "meanLinearRgb": [
+            0.0822827071298148,
+            0.06480326669290577,
+            0.033104766570885055
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.00009206649672366396
+        }
+      ]
+    },
+    {
+      "kind": "boreal",
+      "wetness": 1,
+      "coverage": {
+        "moss": 0.2774484936250975,
+        "leaf": 0.011896841600278353,
+        "needle": 0.05571966902357987,
+        "grit": 0.0060738418685460475
+      },
+      "levels": [
+        {
+          "size": 128,
+          "luminance": 0.04198036853420205,
+          "roughness": 0.5974396350338139,
+          "meanLinearRgb": [
+            0.053762426174580304,
+            0.04073915433842061,
+            0.01958218208657831
+          ],
+          "maxNormalLengthError": 0.0045570905114780125,
+          "meanVariance": 0,
+          "linearLumaError": 0
+        },
+        {
+          "size": 64,
+          "luminance": 0.042092323711644314,
+          "roughness": 0.5982881433823289,
+          "meanLinearRgb": [
+            0.05390221277745987,
+            0.04084392529244615,
+            0.01968335049859612
+          ],
+          "maxNormalLengthError": 0.004312117661084525,
+          "meanVariance": 0.000005928068099110496,
+          "linearLumaError": 0.00011195517744226613
+        },
+        {
+          "size": 32,
+          "luminance": 0.042158278424645076,
+          "roughness": 0.59952512254902,
+          "meanLinearRgb": [
+            0.05399860607103435,
+            0.040899009134989894,
+            0.019767360673106464
+          ],
+          "maxNormalLengthError": 0.003944546305671759,
+          "meanVariance": 1.662635554857222e-7,
+          "linearLumaError": 0.00017790989044302874
+        },
+        {
+          "size": 16,
+          "luminance": 0.042180649733266025,
+          "roughness": 0.6006740196078431,
+          "meanLinearRgb": [
+            0.054039297315320846,
+            0.040912827679833216,
+            0.019820509243935445
+          ],
+          "maxNormalLengthError": 0.0021046671565536634,
+          "meanVariance": 0,
+          "linearLumaError": 0.00020028119906397718
+        },
+        {
+          "size": 8,
+          "luminance": 0.04221026110101611,
+          "roughness": 0.6014093137254907,
+          "meanLinearRgb": [
+            0.05414102101708594,
+            0.04091425474433415,
+            0.019916967307976055
+          ],
+          "maxNormalLengthError": 0.0003843936332625919,
+          "meanVariance": 0,
+          "linearLumaError": 0.00022989256681406334
+        },
+        {
+          "size": 4,
+          "luminance": 0.04239313107765283,
+          "roughness": 0.6019607843137254,
+          "meanLinearRgb": [
+            0.054045259499135426,
+            0.041193379038759574,
+            0.01996681744620217
+          ],
+          "maxNormalLengthError": 0.00007689054642101567,
+          "meanVariance": 0,
+          "linearLumaError": 0.00041276254345078145
+        },
+        {
+          "size": 2,
+          "luminance": 0.04266190546985659,
+          "roughness": 0.6019607843137255,
+          "meanLinearRgb": [
+            0.05448742248941627,
+            0.041428134988557436,
+            0.020062012531723232
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0006815369356545434
+        },
+        {
+          "size": 1,
+          "luminance": 0.04230988985213495,
+          "roughness": 0.6039215686274509,
+          "meanLinearRgb": [
+            0.05448027644244237,
+            0.04091519690685319,
+            0.0202885630566524
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0003295213179329015
+        }
+      ]
+    },
+    {
+      "kind": "temperate",
+      "wetness": 0,
+      "coverage": {
+        "moss": 0.056451266496463454,
+        "leaf": 0.05714093487418008,
+        "needle": 0.004835073489010501,
+        "grit": 0.007343548611974224
+      },
+      "levels": [
+        {
+          "size": 128,
+          "luminance": 0.07759357675757277,
+          "roughness": 0.8640321020984164,
+          "meanLinearRgb": [
+            0.11182340406491091,
+            0.07178801162372472,
+            0.03430935097070672
+          ],
+          "maxNormalLengthError": 0.004802003636974916,
+          "meanVariance": 0,
+          "linearLumaError": 0
+        },
+        {
+          "size": 64,
+          "luminance": 0.07779784648604442,
+          "roughness": 0.8642329197304172,
+          "meanLinearRgb": [
+            0.11206114160321624,
+            0.07198633036396866,
+            0.034474020843342584
+          ],
+          "maxNormalLengthError": 0.004312117661084525,
+          "meanVariance": 0.00003780133145666847,
+          "linearLumaError": 0.00020426972847165104
+        },
+        {
+          "size": 32,
+          "luminance": 0.07793518450762638,
+          "roughness": 0.8644722732843192,
+          "meanLinearRgb": [
+            0.11222881690499216,
+            0.07211575454996685,
+            0.03460042076854514
+          ],
+          "maxNormalLengthError": 0.004128348802530546,
+          "meanVariance": 0.000008767728384790463,
+          "linearLumaError": 0.0003416077500536102
+        },
+        {
+          "size": 16,
+          "luminance": 0.07807169930066686,
+          "roughness": 0.864813112745099,
+          "meanLinearRgb": [
+            0.11238776261229408,
+            0.07224376074867027,
+            0.0347551701086449
+          ],
+          "maxNormalLengthError": 0.002350179504618577,
+          "meanVariance": 0,
+          "linearLumaError": 0.00047812254309409496
+        },
+        {
+          "size": 8,
+          "luminance": 0.07810423783275514,
+          "roughness": 0.86531862745098,
+          "meanLinearRgb": [
+            0.11243485575606095,
+            0.0722625070880704,
+            0.0348814740945793
+          ],
+          "maxNormalLengthError": 0.0002614037425383575,
+          "meanVariance": 0,
+          "linearLumaError": 0.0005106610751823698
+        },
+        {
+          "size": 4,
+          "luminance": 0.07815834127990089,
+          "roughness": 0.8656862745098043,
+          "meanLinearRgb": [
+            0.11240785912312923,
+            0.07231925894746279,
+            0.035148150015210905
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0005647645223281206
+        },
+        {
+          "size": 2,
+          "luminance": 0.07860941237901131,
+          "roughness": 0.8666666666666667,
+          "meanLinearRgb": [
+            0.11262256186125787,
+            0.07283970940671575,
+            0.035607971739955724
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0010158356214385461
+        },
+        {
+          "size": 1,
+          "luminance": 0.07805607670009607,
+          "roughness": 0.8666666666666667,
+          "meanLinearRgb": [
+            0.1119324278369056,
+            0.07227185068231748,
+            0.03560131487502034
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0004624999425233006
+        }
+      ]
+    },
+    {
+      "kind": "temperate",
+      "wetness": 1,
+      "coverage": {
+        "moss": 0.056451266496463454,
+        "leaf": 0.05714093487418008,
+        "needle": 0.004835073489010501,
+        "grit": 0.007343548611974224
+      },
+      "levels": [
+        {
+          "size": 128,
+          "luminance": 0.049327130577387086,
+          "roughness": 0.5953141754749939,
+          "meanLinearRgb": [
+            0.07356438235932589,
+            0.04498161181401471,
+            0.021004073662201434
+          ],
+          "maxNormalLengthError": 0.004802003636974916,
+          "meanVariance": 0,
+          "linearLumaError": 0
+        },
+        {
+          "size": 64,
+          "luminance": 0.04950096092258849,
+          "roughness": 0.5961808746936011,
+          "meanLinearRgb": [
+            0.07377048326035175,
+            0.0451503740886228,
+            0.021133083563083174
+          ],
+          "maxNormalLengthError": 0.004312117661084525,
+          "meanVariance": 0.00003780133145666847,
+          "linearLumaError": 0.000173830345201402
+        },
+        {
+          "size": 32,
+          "luminance": 0.049622622395969734,
+          "roughness": 0.5973537071078439,
+          "meanLinearRgb": [
+            0.07393070912078022,
+            0.045261467140500805,
+            0.02124587725769563
+          ],
+          "maxNormalLengthError": 0.004128348802530546,
+          "meanVariance": 0.000008767728384790463,
+          "linearLumaError": 0.000295491818582648
+        },
+        {
+          "size": 16,
+          "luminance": 0.0497227235594028,
+          "roughness": 0.5984068627450976,
+          "meanLinearRgb": [
+            0.07404407982067916,
+            0.045358030154797176,
+            0.02134195322459143
+          ],
+          "maxNormalLengthError": 0.002350179504618577,
+          "meanVariance": 0,
+          "linearLumaError": 0.00039559298201571197
+        },
+        {
+          "size": 8,
+          "luminance": 0.049798196709753516,
+          "roughness": 0.5995710784313731,
+          "meanLinearRgb": [
+            0.07404893932760365,
+            0.04545622597916798,
+            0.02140026853745197
+          ],
+          "maxNormalLengthError": 0.0002614037425383575,
+          "meanVariance": 0,
+          "linearLumaError": 0.00047106613236642947
+        },
+        {
+          "size": 4,
+          "luminance": 0.04973326055114421,
+          "roughness": 0.5999999999999999,
+          "meanLinearRgb": [
+            0.07406799250310771,
+            0.04534609189164872,
+            0.0215357399456557
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0004061299737571217
+        },
+        {
+          "size": 2,
+          "luminance": 0.049950492984718604,
+          "roughness": 0.6009803921568627,
+          "meanLinearRgb": [
+            0.0742361067598403,
+            0.04558363139256368,
+            0.02169644758469547
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.000623362407331518
+        },
+        {
+          "size": 1,
+          "luminance": 0.049695932496337525,
+          "roughness": 0.6,
+          "meanLinearRgb": [
+            0.07421356838014963,
+            0.04518620438567554,
+            0.02217388479338738
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0003688019189504385
+        }
+      ]
+    },
+    {
+      "kind": "arid",
+      "wetness": 0,
+      "coverage": {
+        "moss": 0,
+        "leaf": 0.006680218499805481,
+        "needle": 0,
+        "grit": 0.0507515245606826
+      },
+      "levels": [
+        {
+          "size": 128,
+          "luminance": 0.19754916403378311,
+          "roughness": 0.92822313495714,
+          "meanLinearRgb": [
+            0.266739859284849,
+            0.18607223004884654,
+            0.10749876757485984
+          ],
+          "maxNormalLengthError": 0.0053528400262596865,
+          "meanVariance": 0,
+          "linearLumaError": 0
+        },
+        {
+          "size": 64,
+          "luminance": 0.19792655112467217,
+          "roughness": 0.9284524356618061,
+          "meanLinearRgb": [
+            0.26720210351957346,
+            0.18643526252062834,
+            0.10776847869329188
+          ],
+          "maxNormalLengthError": 0.004485260626889809,
+          "meanVariance": 0.0005848484817506598,
+          "linearLumaError": 0.0003773870908890531
+        },
+        {
+          "size": 32,
+          "luminance": 0.1982563547870014,
+          "roughness": 0.9287032781862546,
+          "meanLinearRgb": [
+            0.2675707722329008,
+            0.18676537865739937,
+            0.10798074507638704
+          ],
+          "maxNormalLengthError": 0.004114577909133721,
+          "meanVariance": 0.00039720692584705613,
+          "linearLumaError": 0.0007071907532182897
+        },
+        {
+          "size": 16,
+          "luminance": 0.19854615858851163,
+          "roughness": 0.9288143382352956,
+          "meanLinearRgb": [
+            0.2680176558544298,
+            0.18702325104648343,
+            0.10812431863455199
+          ],
+          "maxNormalLengthError": 0.0035155428935378374,
+          "meanVariance": 0.0000020255872933204564,
+          "linearLumaError": 0.0009969945547285142
+        },
+        {
+          "size": 8,
+          "luminance": 0.19883517940842219,
+          "roughness": 0.9288602941176471,
+          "meanLinearRgb": [
+            0.2681510390412463,
+            0.1873555833122626,
+            0.10844259450585923
+          ],
+          "maxNormalLengthError": 0.000753272614674616,
+          "meanVariance": 0,
+          "linearLumaError": 0.0012860153746390712
+        },
+        {
+          "size": 4,
+          "luminance": 0.19950828108707563,
+          "roughness": 0.9291666666666668,
+          "meanLinearRgb": [
+            0.2684123488231901,
+            0.18819674069299258,
+            0.10866352885923987
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0019591170532925195
+        },
+        {
+          "size": 2,
+          "luminance": 0.19989120950399056,
+          "roughness": 0.9294117647058824,
+          "meanLinearRgb": [
+            0.26855720108772496,
+            0.18872756026276036,
+            0.10828251319687036
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0023420454702074434
+        },
+        {
+          "size": 1,
+          "luminance": 0.19974038223701582,
+          "roughness": 0.9294117647058824,
+          "meanLinearRgb": [
+            0.2704977910130658,
+            0.18782077230067787,
+            0.10946171077829933
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0021912182032327032
+        }
+      ]
+    },
+    {
+      "kind": "arid",
+      "wetness": 1,
+      "coverage": {
+        "moss": 0,
+        "leaf": 0.006680218499805481,
+        "needle": 0,
+        "grit": 0.0507515245606826
+      },
+      "levels": [
+        {
+          "size": 128,
+          "luminance": 0.12690296285411576,
+          "roughness": 0.6227373908548699,
+          "meanLinearRgb": [
+            0.17691809275964246,
+            0.1180974446530188,
+            0.06685434788889325
+          ],
+          "maxNormalLengthError": 0.0053528400262596865,
+          "meanVariance": 0,
+          "linearLumaError": 0
+        },
+        {
+          "size": 64,
+          "luminance": 0.12721145234266135,
+          "roughness": 0.6242321537989968,
+          "meanLinearRgb": [
+            0.17728726648609008,
+            0.11839773435227662,
+            0.06706537228489047
+          ],
+          "maxNormalLengthError": 0.004485260626889809,
+          "meanVariance": 0.0005848484817506598,
+          "linearLumaError": 0.000308489488545588
+        },
+        {
+          "size": 32,
+          "luminance": 0.12742711745783428,
+          "roughness": 0.6260378370098043,
+          "meanLinearRgb": [
+            0.1775504152737134,
+            0.11860340933026224,
+            0.06724017752963829
+          ],
+          "maxNormalLengthError": 0.004114577909133721,
+          "meanVariance": 0.00039720692584705613,
+          "linearLumaError": 0.0005241546037185185
+        },
+        {
+          "size": 16,
+          "luminance": 0.127607510514725,
+          "roughness": 0.6272824754901951,
+          "meanLinearRgb": [
+            0.1777961951979328,
+            0.11877543656869205,
+            0.06731090279384865
+          ],
+          "maxNormalLengthError": 0.0035155428935378374,
+          "meanVariance": 0.0000020255872933204564,
+          "linearLumaError": 0.0007045476606092338
+        },
+        {
+          "size": 8,
+          "luminance": 0.12762789081358902,
+          "roughness": 0.628982843137255,
+          "meanLinearRgb": [
+            0.17806519265235876,
+            0.11871700894077436,
+            0.06737986234426226
+          ],
+          "maxNormalLengthError": 0.000753272614674616,
+          "meanVariance": 0,
+          "linearLumaError": 0.0007249279594732649
+        },
+        {
+          "size": 4,
+          "luminance": 0.12782488347315307,
+          "roughness": 0.6301470588235293,
+          "meanLinearRgb": [
+            0.17863947947135408,
+            0.1188213728488603,
+            0.06738343872629221
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.0009219206190373141
+        },
+        {
+          "size": 2,
+          "luminance": 0.1281228256208704,
+          "roughness": 0.6303921568627451,
+          "meanLinearRgb": [
+            0.17954376459737886,
+            0.11890463393374229,
+            0.06802253570713546
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.001219862766754648
+        },
+        {
+          "size": 1,
+          "luminance": 0.12895352588755077,
+          "roughness": 0.6313725490196078,
+          "meanLinearRgb": [
+            0.18116424424986022,
+            0.11953842798834562,
+            0.06847816984440017
+          ],
+          "maxNormalLengthError": 0.000015378582249425676,
+          "meanVariance": 0,
+          "linearLumaError": 0.00205056303343501
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "original procedural swatches not photo scans",
+    "authored profiles, not canonical biome IDs",
+    "periodic source and wrapped normals; no native GPU compression or mip import verification",
+    "wetness is a static material variant; no puddles or simulation"
+  ]
+}
