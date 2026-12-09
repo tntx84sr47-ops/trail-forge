@@ -94,7 +94,17 @@ export function heroAuthoredNeckOpening(root:THREE.Group,torso:THREE.Object3D){
  const v=new THREE.Vector3(),position=p.head.geometry.getAttribute('position');
  const reference=openingIndices.map(i=>[position.getX(i),position.getY(i),position.getZ(i)]);
  const top=openingIndices.map(i=>p.head.getVertexPosition(i,v).applyMatrix4(m).toArray());
- return {reference,top};
+ // Evaluate the same relative normal morphs used by the shader, then transform
+ // into torso-local normal space (inverse transpose, including age scale).
+ const nm=new THREE.Matrix3().getNormalMatrix(m),g=p.head.geometry,n=g.getAttribute('normal');
+ const targets=g.morphAttributes.normal??[],weights=p.head.morphTargetInfluences??[];
+ const delta=new THREE.Vector3();
+ const topNormals=openingIndices.map(i=>{
+  v.fromBufferAttribute(n,i);
+  for(let j=0;j<targets.length;j++){const w=weights[j]??0;if(w!==0){delta.fromBufferAttribute(targets[j]!,i);if(!g.morphTargetsRelative)delta.sub(new THREE.Vector3().fromBufferAttribute(n,i));v.addScaledVector(delta,w);}}
+  return v.applyNormalMatrix(nm).toArray();
+ });
+ return {reference,top,topNormals};
 }
 export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Group{
  const shape=heroAgeDeltas(age),offset=eyeOffset(shape.eyes);
