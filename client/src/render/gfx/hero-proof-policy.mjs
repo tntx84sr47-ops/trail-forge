@@ -1,10 +1,10 @@
 /** One definition of labels and eligibility for the matched hero lab.
  * Combined compares the same authored geometry, not the legacy hero. */
-export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck','shoulders','textiles','construction','folds','boots','proportions','neckNormals','neckColor','shoulderAnchor','shirtPattern','trouserFit','handFinish','bootFinish','trouserDQS','cuffFit','handTopology','neckShape'];
+export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck','shoulders','textiles','construction','folds','boots','proportions','neckNormals','neckColor','shoulderAnchor','shirtPattern','trouserFit','handFinish','bootFinish','trouserDQS','cuffFit','handTopology','neckShape','clavicle'];
 export const proofLabels={
  skin:['ATLAS OFF','ATLAS ON'],hair:['ORIGINAL HAIR','REGIONAL HAIR'],eyes:['ORIGINAL EYES','OPTICAL EYES'],
  brows:['BROWS OFF','BROWS ON'],lower:['LOWER FACE OFF','LOWER FACE ON'],body:['BODY LIFE OFF','BODY LIFE ON'],
- idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','ALL ART LAYERS'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK'],shoulders:['ORIGINAL SHOULDERS','ROUNDED SHOULDERS'],textiles:['ORIGINAL FABRIC','WOVEN FABRIC'],construction:['PLAIN GARMENT','CONSTRUCTION DETAILS'],folds:['STATIC FOLDS','JOINT-DRIVEN FOLDS'],boots:['ORIGINAL BOOTS','LEATHER BOOTS'],proportions:['SCALED ADULT BODY','AGE-SHAPED BODY'],neckNormals:['BRIDGE NORMALS','MATCHED EDGE NORMALS'],neckColor:['AVERAGE SKIN TONE','BOUNDARY ALBEDO'],shoulderAnchor:['ROTATING SLEEVE CAP','ANCHORED SLEEVE CAP'],shirtPattern:['RELIEF ONLY','CONSTRUCTED PLACKET'],trouserFit:['SEPARATE PELVIS / LEGS','CONTINUOUS TROUSERS'],handFinish:['ORIGINAL HAND','ARTICULATED FINISH'],bootFinish:['FLAT LEATHER','LEATHER GRAIN'],trouserDQS:['LINEAR SKINNING','DUAL QUATERNION'],cuffFit:['UNTUCKED LEG','ANKLE FIT'],handTopology:['SEPARATE DIGIT SHELLS','CONNECTED HAND'],neckShape:['ORIGINAL BRIDGE','ANATOMICAL TAPER']
+ idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','ALL ART LAYERS'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK'],shoulders:['ORIGINAL SHOULDERS','ROUNDED SHOULDERS'],textiles:['ORIGINAL FABRIC','WOVEN FABRIC'],construction:['PLAIN GARMENT','CONSTRUCTION DETAILS'],folds:['STATIC FOLDS','JOINT-DRIVEN FOLDS'],boots:['ORIGINAL BOOTS','LEATHER BOOTS'],proportions:['SCALED ADULT BODY','AGE-SHAPED BODY'],neckNormals:['BRIDGE NORMALS','MATCHED EDGE NORMALS'],neckColor:['AVERAGE SKIN TONE','BOUNDARY ALBEDO'],shoulderAnchor:['ROTATING SLEEVE CAP','ANCHORED SLEEVE CAP'],shirtPattern:['RELIEF ONLY','CONSTRUCTED PLACKET'],trouserFit:['SEPARATE PELVIS / LEGS','CONTINUOUS TROUSERS'],handFinish:['ORIGINAL HAND','ARTICULATED FINISH'],bootFinish:['FLAT LEATHER','LEATHER GRAIN'],trouserDQS:['LINEAR SKINNING','DUAL QUATERNION'],cuffFit:['UNTUCKED LEG','ANKLE FIT'],handTopology:['SEPARATE DIGIT SHELLS','CONNECTED HAND'],neckShape:['ORIGINAL BRIDGE','ANATOMICAL TAPER'],clavicle:['STATIC UPPER SHIRT','POSE-DRIVEN CLAVICLE']
 };
 export function proofBlocker(kind,s){
  if(!proofKinds.includes(kind))return 'Unknown proof';
@@ -16,7 +16,7 @@ export function proofBlocker(kind,s){
  if((kind==='trouserFit'||kind==='trouserDQS')&&(s.connected||s.fitted===false))return 'Choose fitted segmented outfit';
  if(s.trousersOn&&['combined','waist','proportions','folds','textiles','construction'].includes(kind))return 'Choose segmented trousers for this proof';
  if(kind==='neckColor'&&s.edgeReady===false)return 'Boundary albedo unavailable';
- if((kind==='shoulderAnchor'||kind==='shirtPattern')&&(s.connected||s.fitted===false||s.rounded===false))return 'Choose rounded fitted segmented outfit';
+ if((kind==='shoulderAnchor'||kind==='shirtPattern'||kind==='clavicle')&&(s.connected||s.fitted===false||s.rounded===false))return 'Choose rounded fitted segmented outfit';
  if(kind==='shirtPattern'&&(s.construction===false||s.patternReady===false))return 'Enable construction and verify pattern bindings';
  if(kind==='proportions'&&(s.connected||Math.abs((s.visualAge??14)-25)<.1))return 'Choose segmented outfit and a non-neutral age';
  if(kind==='folds'&&(s.connected||(s.foldAmount??1)<.15))return 'Choose segmented outfit and freeze a bent joint';
