@@ -1,0 +1,4384 @@
+{
+  "candidates": 1577,
+  "cached": 448,
+  "result": [
+    {
+      "name": "boundary_jitter",
+      "mode": "stateless",
+      "frames": [
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11205,
+          "tierCounts": [
+            16,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11083,
+          "tierCounts": [
+            21,
+            87,
+            69
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11226,
+          "tierCounts": [
+            16,
+            90,
+            76
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 185,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            91,
+            77
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11205,
+          "tierCounts": [
+            16,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11083,
+          "tierCounts": [
+            21,
+            87,
+            69
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11226,
+          "tierCounts": [
+            16,
+            90,
+            76
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 185,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            91,
+            77
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11205,
+          "tierCounts": [
+            16,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11083,
+          "tierCounts": [
+            21,
+            87,
+            69
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11226,
+          "tierCounts": [
+            16,
+            90,
+            76
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 185,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            91,
+            77
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11205,
+          "tierCounts": [
+            16,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11083,
+          "tierCounts": [
+            21,
+            87,
+            69
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11226,
+          "tierCounts": [
+            16,
+            90,
+            76
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 185,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            91,
+            77
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11205,
+          "tierCounts": [
+            16,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11123,
+          "tierCounts": [
+            21,
+            87,
+            71
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11083,
+          "tierCounts": [
+            21,
+            87,
+            69
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            16,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11226,
+          "tierCounts": [
+            16,
+            90,
+            76
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11195,
+          "tierCounts": [
+            21,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            88,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            89,
+            77
+          ]
+        },
+        {
+          "count": 185,
+          "triangles": 11293,
+          "tierCounts": [
+            17,
+            91,
+            77
+          ]
+        },
+        {
+          "count": 180,
+          "triangles": 11194,
+          "tierCounts": [
+            16,
+            90,
+            74
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        }
+      ],
+      "add": 1276,
+      "remove": 1275,
+      "switches": 298,
+      "tierChanges": 1393
+    },
+    {
+      "name": "boundary_jitter",
+      "mode": "stable",
+      "frames": [
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11119,
+          "tierCounts": [
+            21,
+            87,
+            70
+          ]
+        }
+      ],
+      "add": 1,
+      "remove": 1,
+      "switches": 0,
+      "tierChanges": 1
+    },
+    {
+      "name": "walk_return",
+      "mode": "stateless",
+      "frames": [
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 11580,
+          "tierCounts": [
+            22,
+            93,
+            93
+          ]
+        },
+        {
+          "count": 206,
+          "triangles": 11572,
+          "tierCounts": [
+            22,
+            92,
+            92
+          ]
+        },
+        {
+          "count": 206,
+          "triangles": 11580,
+          "tierCounts": [
+            22,
+            91,
+            93
+          ]
+        },
+        {
+          "count": 205,
+          "triangles": 11547,
+          "tierCounts": [
+            22,
+            91,
+            92
+          ]
+        },
+        {
+          "count": 201,
+          "triangles": 11504,
+          "tierCounts": [
+            22,
+            90,
+            89
+          ]
+        },
+        {
+          "count": 200,
+          "triangles": 11504,
+          "tierCounts": [
+            22,
+            89,
+            89
+          ]
+        },
+        {
+          "count": 197,
+          "triangles": 11475,
+          "tierCounts": [
+            22,
+            89,
+            86
+          ]
+        },
+        {
+          "count": 196,
+          "triangles": 11467,
+          "tierCounts": [
+            22,
+            89,
+            85
+          ]
+        },
+        {
+          "count": 194,
+          "triangles": 11459,
+          "tierCounts": [
+            22,
+            88,
+            84
+          ]
+        },
+        {
+          "count": 193,
+          "triangles": 11467,
+          "tierCounts": [
+            20,
+            88,
+            85
+          ]
+        },
+        {
+          "count": 191,
+          "triangles": 11434,
+          "tierCounts": [
+            21,
+            86,
+            84
+          ]
+        },
+        {
+          "count": 186,
+          "triangles": 11404,
+          "tierCounts": [
+            17,
+            86,
+            83
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11316,
+          "tierCounts": [
+            17,
+            86,
+            79
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11283,
+          "tierCounts": [
+            17,
+            86,
+            78
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11161,
+          "tierCounts": [
+            20,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 173,
+          "triangles": 11128,
+          "tierCounts": [
+            14,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11127,
+          "tierCounts": [
+            19,
+            86,
+            72
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            19,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11203,
+          "tierCounts": [
+            19,
+            89,
+            75
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11171,
+          "tierCounts": [
+            19,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 186,
+          "triangles": 11195,
+          "tierCounts": [
+            24,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 187,
+          "triangles": 11193,
+          "tierCounts": [
+            25,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 185,
+          "triangles": 11129,
+          "tierCounts": [
+            25,
+            89,
+            71
+          ]
+        },
+        {
+          "count": 176,
+          "triangles": 11101,
+          "tierCounts": [
+            16,
+            89,
+            71
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11181,
+          "tierCounts": [
+            16,
+            89,
+            76
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11141,
+          "tierCounts": [
+            20,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11090,
+          "tierCounts": [
+            21,
+            89,
+            71
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11199,
+          "tierCounts": [
+            21,
+            88,
+            75
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11230,
+          "tierCounts": [
+            21,
+            87,
+            76
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11227,
+          "tierCounts": [
+            21,
+            88,
+            75
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11179,
+          "tierCounts": [
+            21,
+            88,
+            72
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11211,
+          "tierCounts": [
+            21,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11184,
+          "tierCounts": [
+            21,
+            88,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            22,
+            88,
+            71
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11161,
+          "tierCounts": [
+            17,
+            88,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11252,
+          "tierCounts": [
+            17,
+            88,
+            76
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11249,
+          "tierCounts": [
+            17,
+            90,
+            75
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11209,
+          "tierCounts": [
+            17,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11137,
+          "tierCounts": [
+            17,
+            91,
+            70
+          ]
+        },
+        {
+          "count": 175,
+          "triangles": 11047,
+          "tierCounts": [
+            17,
+            91,
+            67
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11087,
+          "tierCounts": [
+            17,
+            93,
+            69
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11111,
+          "tierCounts": [
+            17,
+            91,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11127,
+          "tierCounts": [
+            17,
+            91,
+            70
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11142,
+          "tierCounts": [
+            18,
+            92,
+            72
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11117,
+          "tierCounts": [
+            16,
+            91,
+            72
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11189,
+          "tierCounts": [
+            18,
+            91,
+            75
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11156,
+          "tierCounts": [
+            16,
+            91,
+            74
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11148,
+          "tierCounts": [
+            16,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11149,
+          "tierCounts": [
+            19,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11189,
+          "tierCounts": [
+            18,
+            89,
+            76
+          ]
+        },
+        {
+          "count": 186,
+          "triangles": 11288,
+          "tierCounts": [
+            15,
+            91,
+            80
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11256,
+          "tierCounts": [
+            15,
+            90,
+            78
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11288,
+          "tierCounts": [
+            15,
+            90,
+            79
+          ]
+        },
+        {
+          "count": 186,
+          "triangles": 11311,
+          "tierCounts": [
+            15,
+            91,
+            80
+          ]
+        },
+        {
+          "count": 189,
+          "triangles": 11351,
+          "tierCounts": [
+            15,
+            92,
+            82
+          ]
+        },
+        {
+          "count": 191,
+          "triangles": 11383,
+          "tierCounts": [
+            15,
+            93,
+            83
+          ]
+        },
+        {
+          "count": 195,
+          "triangles": 11414,
+          "tierCounts": [
+            18,
+            93,
+            84
+          ]
+        },
+        {
+          "count": 191,
+          "triangles": 11383,
+          "tierCounts": [
+            15,
+            93,
+            83
+          ]
+        },
+        {
+          "count": 189,
+          "triangles": 11351,
+          "tierCounts": [
+            15,
+            92,
+            82
+          ]
+        },
+        {
+          "count": 186,
+          "triangles": 11311,
+          "tierCounts": [
+            15,
+            91,
+            80
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11288,
+          "tierCounts": [
+            15,
+            90,
+            79
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11256,
+          "tierCounts": [
+            15,
+            90,
+            78
+          ]
+        },
+        {
+          "count": 186,
+          "triangles": 11288,
+          "tierCounts": [
+            15,
+            91,
+            80
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11189,
+          "tierCounts": [
+            18,
+            89,
+            76
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11149,
+          "tierCounts": [
+            19,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11148,
+          "tierCounts": [
+            16,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11156,
+          "tierCounts": [
+            16,
+            91,
+            74
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11189,
+          "tierCounts": [
+            18,
+            91,
+            75
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11117,
+          "tierCounts": [
+            16,
+            91,
+            72
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11142,
+          "tierCounts": [
+            18,
+            92,
+            72
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11127,
+          "tierCounts": [
+            17,
+            91,
+            70
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11111,
+          "tierCounts": [
+            17,
+            91,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11087,
+          "tierCounts": [
+            17,
+            93,
+            69
+          ]
+        },
+        {
+          "count": 175,
+          "triangles": 11047,
+          "tierCounts": [
+            17,
+            91,
+            67
+          ]
+        },
+        {
+          "count": 178,
+          "triangles": 11137,
+          "tierCounts": [
+            17,
+            91,
+            70
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11209,
+          "tierCounts": [
+            17,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11249,
+          "tierCounts": [
+            17,
+            90,
+            75
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11252,
+          "tierCounts": [
+            17,
+            88,
+            76
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11161,
+          "tierCounts": [
+            17,
+            88,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            22,
+            88,
+            71
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11184,
+          "tierCounts": [
+            21,
+            88,
+            72
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11211,
+          "tierCounts": [
+            21,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11179,
+          "tierCounts": [
+            21,
+            88,
+            72
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11227,
+          "tierCounts": [
+            21,
+            88,
+            75
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11230,
+          "tierCounts": [
+            21,
+            87,
+            76
+          ]
+        },
+        {
+          "count": 184,
+          "triangles": 11199,
+          "tierCounts": [
+            21,
+            88,
+            75
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11167,
+          "tierCounts": [
+            21,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11146,
+          "tierCounts": [
+            20,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11090,
+          "tierCounts": [
+            21,
+            89,
+            71
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11154,
+          "tierCounts": [
+            20,
+            90,
+            73
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11141,
+          "tierCounts": [
+            20,
+            89,
+            74
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11181,
+          "tierCounts": [
+            16,
+            89,
+            76
+          ]
+        },
+        {
+          "count": 176,
+          "triangles": 11101,
+          "tierCounts": [
+            16,
+            89,
+            71
+          ]
+        },
+        {
+          "count": 185,
+          "triangles": 11129,
+          "tierCounts": [
+            25,
+            89,
+            71
+          ]
+        },
+        {
+          "count": 187,
+          "triangles": 11193,
+          "tierCounts": [
+            25,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 186,
+          "triangles": 11195,
+          "tierCounts": [
+            24,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11171,
+          "tierCounts": [
+            19,
+            89,
+            73
+          ]
+        },
+        {
+          "count": 183,
+          "triangles": 11203,
+          "tierCounts": [
+            19,
+            89,
+            75
+          ]
+        },
+        {
+          "count": 179,
+          "triangles": 11157,
+          "tierCounts": [
+            19,
+            87,
+            73
+          ]
+        },
+        {
+          "count": 177,
+          "triangles": 11127,
+          "tierCounts": [
+            19,
+            86,
+            72
+          ]
+        },
+        {
+          "count": 173,
+          "triangles": 11128,
+          "tierCounts": [
+            14,
+            87,
+            72
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11161,
+          "tierCounts": [
+            20,
+            88,
+            74
+          ]
+        },
+        {
+          "count": 181,
+          "triangles": 11283,
+          "tierCounts": [
+            17,
+            86,
+            78
+          ]
+        },
+        {
+          "count": 182,
+          "triangles": 11316,
+          "tierCounts": [
+            17,
+            86,
+            79
+          ]
+        },
+        {
+          "count": 186,
+          "triangles": 11404,
+          "tierCounts": [
+            17,
+            86,
+            83
+          ]
+        },
+        {
+          "count": 191,
+          "triangles": 11434,
+          "tierCounts": [
+            21,
+            86,
+            84
+          ]
+        },
+        {
+          "count": 193,
+          "triangles": 11467,
+          "tierCounts": [
+            20,
+            88,
+            85
+          ]
+        },
+        {
+          "count": 194,
+          "triangles": 11459,
+          "tierCounts": [
+            22,
+            88,
+            84
+          ]
+        },
+        {
+          "count": 196,
+          "triangles": 11467,
+          "tierCounts": [
+            22,
+            89,
+            85
+          ]
+        },
+        {
+          "count": 197,
+          "triangles": 11475,
+          "tierCounts": [
+            22,
+            89,
+            86
+          ]
+        },
+        {
+          "count": 200,
+          "triangles": 11504,
+          "tierCounts": [
+            22,
+            89,
+            89
+          ]
+        },
+        {
+          "count": 201,
+          "triangles": 11504,
+          "tierCounts": [
+            22,
+            90,
+            89
+          ]
+        },
+        {
+          "count": 205,
+          "triangles": 11547,
+          "tierCounts": [
+            22,
+            91,
+            92
+          ]
+        },
+        {
+          "count": 206,
+          "triangles": 11580,
+          "tierCounts": [
+            22,
+            91,
+            93
+          ]
+        },
+        {
+          "count": 206,
+          "triangles": 11572,
+          "tierCounts": [
+            22,
+            92,
+            92
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 11580,
+          "tierCounts": [
+            22,
+            93,
+            93
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        }
+      ],
+      "add": 608,
+      "remove": 608,
+      "switches": 232,
+      "tierChanges": 546
+    },
+    {
+      "name": "walk_return",
+      "mode": "stable",
+      "frames": [
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11653,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11652,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11652,
+          "tierCounts": [
+            22,
+            91,
+            96
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 11643,
+          "tierCounts": [
+            22,
+            91,
+            95
+          ]
+        },
+        {
+          "count": 206,
+          "triangles": 11603,
+          "tierCounts": [
+            22,
+            91,
+            93
+          ]
+        },
+        {
+          "count": 206,
+          "triangles": 11571,
+          "tierCounts": [
+            22,
+            92,
+            92
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 11611,
+          "tierCounts": [
+            22,
+            92,
+            94
+          ]
+        },
+        {
+          "count": 205,
+          "triangles": 11540,
+          "tierCounts": [
+            22,
+            92,
+            91
+          ]
+        },
+        {
+          "count": 203,
+          "triangles": 11508,
+          "tierCounts": [
+            22,
+            91,
+            90
+          ]
+        },
+        {
+          "count": 200,
+          "triangles": 11473,
+          "tierCounts": [
+            22,
+            90,
+            88
+          ]
+        },
+        {
+          "count": 203,
+          "triangles": 11475,
+          "tierCounts": [
+            26,
+            90,
+            87
+          ]
+        },
+        {
+          "count": 201,
+          "triangles": 11464,
+          "tierCounts": [
+            26,
+            90,
+            85
+          ]
+        },
+        {
+          "count": 201,
+          "triangles": 11424,
+          "tierCounts": [
+            26,
+            92,
+            83
+          ]
+        },
+        {
+          "count": 200,
+          "triangles": 11456,
+          "tierCounts": [
+            26,
+            90,
+            84
+          ]
+        },
+        {
+          "count": 201,
+          "triangles": 11464,
+          "tierCounts": [
+            26,
+            90,
+            85
+          ]
+        },
+        {
+          "count": 200,
+          "triangles": 11393,
+          "tierCounts": [
+            26,
+            92,
+            82
+          ]
+        },
+        {
+          "count": 203,
+          "triangles": 11345,
+          "tierCounts": [
+            32,
+            91,
+            80
+          ]
+        },
+        {
+          "count": 203,
+          "triangles": 11345,
+          "tierCounts": [
+            32,
+            91,
+            80
+          ]
+        },
+        {
+          "count": 199,
+          "triangles": 11225,
+          "tierCounts": [
+            32,
+            91,
+            76
+          ]
+        },
+        {
+          "count": 194,
+          "triangles": 11128,
+          "tierCounts": [
+            32,
+            90,
+            72
+          ]
+        },
+        {
+          "count": 196,
+          "triangles": 11128,
+          "tierCounts": [
+            35,
+            89,
+            72
+          ]
+        },
+        {
+          "count": 199,
+          "triangles": 11161,
+          "tierCounts": [
+            35,
+            91,
+            73
+          ]
+        },
+        {
+          "count": 202,
+          "triangles": 11193,
+          "tierCounts": [
+            37,
+            91,
+            74
+          ]
+        },
+        {
+          "count": 203,
+          "triangles": 11169,
+          "tierCounts": [
+            37,
+            93,
+            73
+          ]
+        },
+        {
+          "count": 204,
+          "triangles": 11185,
+          "tierCounts": [
+            38,
+            93,
+            73
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 11201,
+          "tierCounts": [
+            39,
+            95,
+            74
+          ]
+        },
+        {
+          "count": 204,
+          "triangles": 11097,
+          "tierCounts": [
+            39,
+            95,
+            70
+          ]
+        },
+        {
+          "count": 204,
+          "triangles": 10785,
+          "tierCounts": [
+            38,
+            96,
+            70
+          ]
+        },
+        {
+          "count": 205,
+          "triangles": 10537,
+          "tierCounts": [
+            37,
+            95,
+            73
+          ]
+        },
+        {
+          "count": 204,
+          "triangles": 9869,
+          "tierCounts": [
+            35,
+            95,
+            74
+          ]
+        },
+        {
+          "count": 207,
+          "triangles": 11045,
+          "tierCounts": [
+            37,
+            95,
+            75
+          ]
+        },
+        {
+          "count": 204,
+          "triangles": 10973,
+          "tierCounts": [
+            37,
+            95,
+            72
+          ]
+        },
+        {
+          "count": 205,
+          "triangles": 11034,
+          "tierCounts": [
+            37,
+            95,
+            73
+          ]
+        },
+        {
+          "count": 204,
+          "triangles": 10145,
+          "tierCounts": [
+            37,
+            95,
+            72
+          ]
+        },
+        {
+          "count": 207,
+          "triangles": 11077,
+          "tierCounts": [
+            38,
+            96,
+            73
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 11109,
+          "tierCounts": [
+            38,
+            96,
+            75
+          ]
+        },
+        {
+          "count": 210,
+          "triangles": 11226,
+          "tierCounts": [
+            39,
+            96,
+            75
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 10954,
+          "tierCounts": [
+            39,
+            96,
+            74
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 10439,
+          "tierCounts": [
+            39,
+            96,
+            73
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 10983,
+          "tierCounts": [
+            40,
+            96,
+            72
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 10961,
+          "tierCounts": [
+            40,
+            97,
+            71
+          ]
+        },
+        {
+          "count": 215,
+          "triangles": 11108,
+          "tierCounts": [
+            42,
+            99,
+            74
+          ]
+        },
+        {
+          "count": 217,
+          "triangles": 11220,
+          "tierCounts": [
+            43,
+            99,
+            75
+          ]
+        },
+        {
+          "count": 217,
+          "triangles": 11241,
+          "tierCounts": [
+            43,
+            99,
+            75
+          ]
+        },
+        {
+          "count": 216,
+          "triangles": 11201,
+          "tierCounts": [
+            43,
+            100,
+            73
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11176,
+          "tierCounts": [
+            44,
+            103,
+            72
+          ]
+        },
+        {
+          "count": 216,
+          "triangles": 11103,
+          "tierCounts": [
+            44,
+            103,
+            69
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 11143,
+          "tierCounts": [
+            44,
+            103,
+            71
+          ]
+        },
+        {
+          "count": 214,
+          "triangles": 11089,
+          "tierCounts": [
+            44,
+            101,
+            69
+          ]
+        },
+        {
+          "count": 214,
+          "triangles": 11128,
+          "tierCounts": [
+            44,
+            100,
+            70
+          ]
+        },
+        {
+          "count": 214,
+          "triangles": 11131,
+          "tierCounts": [
+            44,
+            99,
+            71
+          ]
+        },
+        {
+          "count": 213,
+          "triangles": 11099,
+          "tierCounts": [
+            44,
+            99,
+            70
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 220,
+          "triangles": 11188,
+          "tierCounts": [
+            44,
+            101,
+            75
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            99,
+            75
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            99,
+            75
+          ]
+        },
+        {
+          "count": 220,
+          "triangles": 11187,
+          "tierCounts": [
+            44,
+            101,
+            75
+          ]
+        },
+        {
+          "count": 220,
+          "triangles": 11188,
+          "tierCounts": [
+            44,
+            101,
+            75
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 11188,
+          "tierCounts": [
+            44,
+            99,
+            75
+          ]
+        },
+        {
+          "count": 217,
+          "triangles": 11140,
+          "tierCounts": [
+            43,
+            101,
+            73
+          ]
+        },
+        {
+          "count": 217,
+          "triangles": 11140,
+          "tierCounts": [
+            43,
+            101,
+            73
+          ]
+        },
+        {
+          "count": 216,
+          "triangles": 11076,
+          "tierCounts": [
+            42,
+            101,
+            73
+          ]
+        },
+        {
+          "count": 213,
+          "triangles": 11041,
+          "tierCounts": [
+            42,
+            101,
+            70
+          ]
+        },
+        {
+          "count": 211,
+          "triangles": 10441,
+          "tierCounts": [
+            41,
+            101,
+            69
+          ]
+        },
+        {
+          "count": 204,
+          "triangles": 10817,
+          "tierCounts": [
+            40,
+            98,
+            66
+          ]
+        },
+        {
+          "count": 208,
+          "triangles": 10977,
+          "tierCounts": [
+            41,
+            98,
+            69
+          ]
+        },
+        {
+          "count": 209,
+          "triangles": 10977,
+          "tierCounts": [
+            40,
+            98,
+            71
+          ]
+        },
+        {
+          "count": 212,
+          "triangles": 10988,
+          "tierCounts": [
+            39,
+            98,
+            75
+          ]
+        },
+        {
+          "count": 213,
+          "triangles": 10786,
+          "tierCounts": [
+            38,
+            100,
+            75
+          ]
+        },
+        {
+          "count": 212,
+          "triangles": 11003,
+          "tierCounts": [
+            39,
+            100,
+            73
+          ]
+        },
+        {
+          "count": 212,
+          "triangles": 10987,
+          "tierCounts": [
+            39,
+            102,
+            71
+          ]
+        },
+        {
+          "count": 211,
+          "triangles": 11011,
+          "tierCounts": [
+            39,
+            100,
+            72
+          ]
+        },
+        {
+          "count": 213,
+          "triangles": 11070,
+          "tierCounts": [
+            39,
+            100,
+            74
+          ]
+        },
+        {
+          "count": 211,
+          "triangles": 10998,
+          "tierCounts": [
+            39,
+            100,
+            72
+          ]
+        },
+        {
+          "count": 216,
+          "triangles": 11170,
+          "tierCounts": [
+            41,
+            102,
+            73
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 10349,
+          "tierCounts": [
+            39,
+            104,
+            76
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 10349,
+          "tierCounts": [
+            39,
+            104,
+            76
+          ]
+        },
+        {
+          "count": 215,
+          "triangles": 10173,
+          "tierCounts": [
+            38,
+            103,
+            74
+          ]
+        },
+        {
+          "count": 220,
+          "triangles": 10885,
+          "tierCounts": [
+            41,
+            105,
+            74
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 10949,
+          "tierCounts": [
+            42,
+            105,
+            71
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 11101,
+          "tierCounts": [
+            43,
+            105,
+            71
+          ]
+        },
+        {
+          "count": 223,
+          "triangles": 11152,
+          "tierCounts": [
+            43,
+            105,
+            75
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 10896,
+          "tierCounts": [
+            40,
+            104,
+            74
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 10960,
+          "tierCounts": [
+            41,
+            104,
+            74
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 10976,
+          "tierCounts": [
+            41,
+            104,
+            73
+          ]
+        },
+        {
+          "count": 220,
+          "triangles": 10944,
+          "tierCounts": [
+            40,
+            106,
+            74
+          ]
+        },
+        {
+          "count": 220,
+          "triangles": 10952,
+          "tierCounts": [
+            40,
+            105,
+            75
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 10935,
+          "tierCounts": [
+            40,
+            104,
+            74
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 11055,
+          "tierCounts": [
+            42,
+            103,
+            73
+          ]
+        },
+        {
+          "count": 218,
+          "triangles": 10959,
+          "tierCounts": [
+            42,
+            102,
+            74
+          ]
+        },
+        {
+          "count": 215,
+          "triangles": 10865,
+          "tierCounts": [
+            41,
+            101,
+            73
+          ]
+        },
+        {
+          "count": 217,
+          "triangles": 10921,
+          "tierCounts": [
+            42,
+            103,
+            72
+          ]
+        },
+        {
+          "count": 220,
+          "triangles": 11033,
+          "tierCounts": [
+            43,
+            103,
+            74
+          ]
+        },
+        {
+          "count": 219,
+          "triangles": 10969,
+          "tierCounts": [
+            41,
+            102,
+            76
+          ]
+        },
+        {
+          "count": 221,
+          "triangles": 10806,
+          "tierCounts": [
+            40,
+            104,
+            77
+          ]
+        },
+        {
+          "count": 229,
+          "triangles": 11254,
+          "tierCounts": [
+            41,
+            104,
+            84
+          ]
+        },
+        {
+          "count": 229,
+          "triangles": 11278,
+          "tierCounts": [
+            42,
+            103,
+            84
+          ]
+        },
+        {
+          "count": 231,
+          "triangles": 11422,
+          "tierCounts": [
+            44,
+            102,
+            85
+          ]
+        }
+      ],
+      "add": 357,
+      "remove": 335,
+      "switches": 102,
+      "tierChanges": 449
+    }
+  ]
+}
