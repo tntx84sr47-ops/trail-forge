@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "sourceRevision": "301cec1b27a3f8206667e910a4afedcdd3182ec7",
+  "execution": {
+    "platform": "Linux container",
+    "node": "v22.16.0",
+    "command": "node water-native-preflight.test.mjs",
+    "exitCode": 0,
+    "checks": 12353,
+    "adapters": false,
+    "scope": "synthetic fixtures and CPU wave reference plus generated source identity; not GPU parity"
+  },
+  "verifiedBlobs": {
+    "water-native-payload.mjs": "c25b96a29cfe51f05d9c31bdb61ee85eed207087",
+    "water-native-shader.mjs": "64f15bdc3c7191487092d084df7f54e3f437f525",
+    "water-wave-model.mjs": "e3217d805c79d0d3a7067bc781cf66de5cae7d58",
+    "water-native-preflight.test.mjs": "4bd625bc04e349b985b71e027369213f99aeb30c"
+  },
+  "generatedShaderBlobs": {
+    "mobile": "7631690f3275a403aeb3182eb1537c19e185bea5",
+    "balanced": "516c84b5437bc21e5b6388ac22879967cad2fe4c",
+    "high": "fc7db25fdcf8a0a4272676d64ecfa64a4b205ffd"
+  },
+  "shaderSHA256": {
+    "2": "2ceb632e1e1f026a9c6dbc8f7766cb499040d9eaf7067e6961f6d5443f412173",
+    "4": "bd756780d70d530afe3836d71c75b210be84d16c14230fd25a2176fff8291e69",
+    "6": "76e327e0f1b46e992ede552a739fce1fe344845da4f5edbb88458c0a9054fe3b"
+  },
+  "native": {
+    "status": "BLOCKED",
+    "reason": "Godot executable absent in execution container; no Metal",
+    "readbackScript": "native/water_native_preflight.gd",
+    "gpuCompile": "NOT_RUN",
+    "capture": "NOT_RUN",
+    "device": "NOT_RUN"
+  }
+}
