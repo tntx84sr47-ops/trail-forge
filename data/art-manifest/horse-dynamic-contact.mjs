@@ -33,7 +33,7 @@ function dynamicModule(){
  if(corrected&&last?.corrected){metrics.maxRootStep=Math.max(metrics.maxRootStep,len(sub(corrected[root].t,last.corrected[root].t)));metrics.maxRootRotationStepDeg=Math.max(metrics.maxRootRotationStepDeg,2*Math.acos(Math.min(1,Math.abs(dot(corrected[root].q,last.corrected[root].q))))*180/Math.PI);}
  last={meta,corrected,solution:sol.ok?sol:null};frames.push({time,distance,baseline,corrected,meta,reason:sol.ok?null:sol.reason});
  }
- const admissible=metrics.rejected===0&&metrics.correctedPenetration<=.005&&metrics.maxRootStep<=dt*4&&metrics.maxRootRotationStepDeg<=dt*120&&metrics.maxTouchdownStep<=dt*6&&metrics.maxFootStep<=dt*10;return {metrics,frames,admissible};
+ const admissible=metrics.rejected===0&&metrics.correctedPenetration<=.005&&metrics.maxRootStep<=dt*4&&metrics.maxRootRotationStepDeg<=dt*120&&metrics.maxTouchdownStep<=dt*6&&metrics.maxFootStep<=dt*10;return {metrics,frames,admissible,request:{from,to,phase:wrap(phase),destinationPhase:wrap(destinationPhase),duration,hz,slopeX,slopeZ,lock,continuous,entryRamp}};
  }
  function select(options){const baseline=replay(options);let best=baseline.admissible?baseline:null;for(let j=1;j<12;j++){const candidate=replay({...options,destinationPhase:(options.destinationPhase??options.phase)+j/12});if(candidate.admissible&&(!best||candidate.metrics.maxRootStep<best.metrics.maxRootStep))best=candidate;}return {baseline,best};}
  return {replay,select};
