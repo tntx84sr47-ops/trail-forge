@@ -807,3 +807,26 @@ Main now contains M1d bench spots and river widths in the Golden metadata (blob 
 - P0 WORLD: export generated road geometry and masks, not straight authored edges; reconcile metadata bench contract worldV=1 versus Golden worldV=2 before device comparison.
 - P0 M3.8/QA: use actual exported benchmark poses for matched captures; inspect market density and terrain contact.
 - P0 LEAD: retain WD-4 gate, run full native/device acceptance and intake these recommendations. No merge/deploy.
+
+## Revision 10.13-ART — attachment anchors, green material maps and spatial batching
+
+Independent offline art tranche. V10.12 low grass had four folded blades; new low mesh restores eight two-column curved blades at 24 triangles (40 vertices vs 28). Near grass remains 144 triangles. Fern pinnae and terminal leaflets attach at actual sampled rachis center vertices, with coincident position and flex at the anchor. 21 low / 65 near attachment pairs, unchanged 168 / 1000 triangles. Rachis center is flat at attachment, base fold ramps in along each leaflet. Separate UV islands/vertices are intentional; exact anchor coincidence is not a fused manifold or proof against entire-edge gaps, self-intersection, or visible LOD transitions. Source V10.12 retained.
+
+Original green vegetation maps for grass/fern: sRGB base color, linear tangent-space normal, ORM (metallic zero), thickness. Procedural vein/rib fields, dry edges and color variation; size 32–512, default 128. No scans or calibrated transmission data. CPU preview samples base, normal and thickness; ORM generated and tested but not used to drive preview roughness/AO. No mip validation or production texture compression.
+
+Exact V8 regression bodies: attachment 2 cases / 768,128 assertions (64 grass seeds; 128 fern variants, five wind poses, coincident anchors and nondegenerate triangles); maps 1 case / 258,066 assertions; batching 1 case / 349,096 assertions. Total 1,375,290 checks, not Node CI. Actual [matched perspective CPU comparison](../shots/m35-v1013-art-botanical.svg), 192px panels, seed42, same sampled wind pose/camera/light per family. Previous low / attached low / attached near visible pixels: grass 741/1019/1145, fern 913/1072/2447. Low coverage rises 37.52%/17.42%, same triangle counts, but these are one-pose pixel measurements and not visual quality scores. New shading and geometry are both changed. Perspective projected hard shadows and approximate tangent-space lighting remain stylized; no native screenshot.
+
+Offline spatial batch reference sorts instance IDs, groups by 2m cell and material family, splits by configurable vertex cap (925–65535), transforms positions/normals, rebases indices, retains colors, UV, flex, world wind origin, seed modulo 127, scale and source ranges. Synthetic 120 plants, 28,940 vertices / 30,080 triangles: 48/20/6 batches at caps 925/2048/65535. 6 vs 120 source objects is 95% fewer candidate mesh submissions only if rendered as one draw each; actual renderer submissions, culling, shadow passes, memory and timings unknown. Batches do not contain tangents, dynamic bounds, or a runtime wind shader; must add compatible tangent attributes, wind coordinate convention and conservative bounds before using normal maps/wind in engine. No actual scene integration. [Batch trace](../shots/m35-v1013-art-batch.json).
+
+```sh
+node --test data/art-manifest/m35-botanical-attached.test.mjs data/art-manifest/m35-green-material.test.mjs data/art-manifest/m35-botanical-batch.test.mjs
+node --input-type=module -e 'import {attachedBotanicalBoard} from "./data/art-manifest/m35-botanical-attached-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-botanical-v1013.svg",attachedBotanicalBoard(192,42).svg)'
+```
+
+### V10.13-ART suggestions intake
+- P0 ART: improve compound fern silhouette, join bases beyond single anchor, expand foliage species and build a full-scene matched perspective comparison. Retain earlier fallback.
+- P0 ART/WORLD: add batch tangent frames, wind-expanded bounds and culling tests; compare instancing vs batches including actual GPU memory, draw calls and thermal performance. Coordinate with LOD/streaming owner rather than duplicate.
+- P0 ART/M3.8: native two-sided materials, color/normal sign, mip/specular stability and proper shadow comparisons; WD-4 remains gated on physical Apple evidence, full Node CI outstanding.
+- P0 LEAD: intake proposals in shared HANDOFF; no runtime edits, merge or deployment in this tranche.
+
+Commits: da4631af, 593d0768, 5e2f322f, ff5f85e9, 4270b5ec, 6cf78227, 7ac6973b, e558032d, 76cb778e.
