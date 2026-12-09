@@ -1,0 +1,230 @@
+[
+  {
+    "metrics": {
+      "baseTriangles": 9596,
+      "extraCap": 0,
+      "added": 0,
+      "totalTriangles": 9596,
+      "candidates": 20,
+      "upgraded": 0,
+      "reject": {
+        "budget": 20,
+        "mask": 0,
+        "range": 22
+      },
+      "checks": {
+        "samples": 0,
+        "acceptedVertices": 0
+      },
+      "maxVerticalAdjustment": 0,
+      "minClearance": null,
+      "source": {
+        "metaBlob": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+        "heightBlob": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+        "mapBlob": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    },
+    "selected": []
+  },
+  {
+    "metrics": {
+      "baseTriangles": 9596,
+      "extraCap": 600,
+      "added": 528,
+      "totalTriangles": 10124,
+      "candidates": 20,
+      "upgraded": 2,
+      "reject": {
+        "budget": 18,
+        "mask": 0,
+        "range": 22
+      },
+      "checks": {
+        "samples": 540,
+        "acceptedVertices": 540
+      },
+      "maxVerticalAdjustment": 0.0000014824405594141693,
+      "minClearance": 2,
+      "source": {
+        "metaBlob": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+        "heightBlob": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+        "mapBlob": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    },
+    "selected": [
+      {
+        "index": 1,
+        "id": "667:-211",
+        "key": "[\"stone_group\",0,43,1]",
+        "target": 1,
+        "oldTriangles": 144,
+        "newTriangles": 480,
+        "delta": 336,
+        "distance": 0.6448328235707483,
+        "dy": -0.0000014824405594141693,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      },
+      {
+        "index": 18,
+        "id": "666:-204",
+        "key": "[\"stone_group\",1,45,1]",
+        "target": 1,
+        "oldTriangles": 48,
+        "newTriangles": 240,
+        "delta": 192,
+        "distance": 3.209671992891258,
+        "dy": -7.207467660422934e-7,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      }
+    ]
+  },
+  {
+    "metrics": {
+      "baseTriangles": 9596,
+      "extraCap": 1200,
+      "added": 1200,
+      "totalTriangles": 10796,
+      "candidates": 20,
+      "upgraded": 4,
+      "reject": {
+        "budget": 16,
+        "mask": 0,
+        "range": 22
+      },
+      "checks": {
+        "samples": 1260,
+        "acceptedVertices": 1260
+      },
+      "maxVerticalAdjustment": 0.0000014824405594141693,
+      "minClearance": 2,
+      "source": {
+        "metaBlob": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+        "heightBlob": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+        "mapBlob": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    },
+    "selected": [
+      {
+        "index": 1,
+        "id": "667:-211",
+        "key": "[\"stone_group\",0,43,1]",
+        "target": 1,
+        "oldTriangles": 144,
+        "newTriangles": 480,
+        "delta": 336,
+        "distance": 0.6448328235707483,
+        "dy": -0.0000014824405594141693,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      },
+      {
+        "index": 4,
+        "id": "664:-213",
+        "key": "[\"stone_group\",0,42,1]",
+        "target": 1,
+        "oldTriangles": 144,
+        "newTriangles": 480,
+        "delta": 336,
+        "distance": 0.8454993751260619,
+        "dy": -6.443153617256142e-7,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      },
+      {
+        "index": 8,
+        "id": "664:-208",
+        "key": "[\"stone_group\",0,43,1]",
+        "target": 1,
+        "oldTriangles": 144,
+        "newTriangles": 480,
+        "delta": 336,
+        "distance": 1.655900692645803,
+        "dy": 5.748671514423792e-7,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      },
+      {
+        "index": 18,
+        "id": "666:-204",
+        "key": "[\"stone_group\",1,45,1]",
+        "target": 1,
+        "oldTriangles": 48,
+        "newTriangles": 240,
+        "delta": 192,
+        "distance": 3.209671992891258,
+        "dy": -7.207467660422934e-7,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      }
+    ]
+  },
+  {
+    "metrics": {
+      "baseTriangles": 9596,
+      "extraCap": 2400,
+      "added": 2304,
+      "totalTriangles": 11900,
+      "candidates": 20,
+      "upgraded": 3,
+      "reject": {
+        "budget": 17,
+        "mask": 0,
+        "range": 22
+      },
+      "checks": {
+        "samples": 1736,
+        "acceptedVertices": 1736
+      },
+      "maxVerticalAdjustment": 0.0000013694831799641177,
+      "minClearance": 2,
+      "source": {
+        "metaBlob": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+        "heightBlob": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+        "mapBlob": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    },
+    "selected": [
+      {
+        "index": 1,
+        "id": "667:-211",
+        "key": "[\"stone_group\",0,43,0]",
+        "target": 0,
+        "oldTriangles": 144,
+        "newTriangles": 1920,
+        "delta": 1776,
+        "distance": 0.6448328235707483,
+        "dy": -0.0000013694831799641177,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      },
+      {
+        "index": 4,
+        "id": "664:-213",
+        "key": "[\"stone_group\",0,42,1]",
+        "target": 1,
+        "oldTriangles": 144,
+        "newTriangles": 480,
+        "delta": 336,
+        "distance": 0.8454993751260619,
+        "dy": -6.443153617256142e-7,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      },
+      {
+        "index": 18,
+        "id": "666:-204",
+        "key": "[\"stone_group\",1,45,1]",
+        "target": 1,
+        "oldTriangles": 48,
+        "newTriangles": 240,
+        "delta": 192,
+        "distance": 3.209671992891258,
+        "dy": -7.207467660422934e-7,
+        "minGap": -0.006000000000000227,
+        "minClearance": 2
+      }
+    ]
+  }
+]
