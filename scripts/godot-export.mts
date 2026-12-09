@@ -9,6 +9,7 @@ import { writeFileSync } from 'node:fs';
 import { createGame } from '../shared/create-game.ts';
 import { SOLID_R } from '../shared/world/village-solids.ts';
 import { createHeightContext } from '../shared/terrain.ts';
+import { benchSpots, WD_CONTRACT } from '../shared/world/bench-contract.ts';
 
 export function exportWorld(seed: number, worldV: 1 | 2, cell = 2) {
   const g = createGame({ seed, worldV });
@@ -71,6 +72,19 @@ export function exportWorld(seed: number, worldV: 1 | 2, cell = 2) {
       v.buildings.filter((b) => b.stage === 'done').map((b) => ({ type: b.type, x: r2(b.x), z: r2(b.z), rot: r2(b.rot), r: SOLID_R[b.type] ?? 0, village: v.id })),
     ),
     villages: st.villages.map((v) => ({ id: v.id, x: r2(v.center.x), z: r2(v.center.z), radius: r2(v.radius) })),
+    /** M1a: the WD benchmark contract and its spots — computed exactly as the web `?bench=1` does (shared picker) */
+    bench: {
+      contract: WD_CONTRACT,
+      spots: benchSpots(
+        {
+          camp: st.camp,
+          lake: st.lake,
+          trees: st.resources.filter((r) => r.kind === 'tree' && r.hp > 0).map((r) => [r.x, r.z] as const),
+          villages: st.villages.map((v) => v.center),
+        },
+        (x, z) => g.heightAt(x, z),
+      ).map((s) => ({ name: s.name, px: Math.round(s.px * 1e4) / 1e4, pz: Math.round(s.pz * 1e4) / 1e4, heading: Math.round(s.heading * 1e6) / 1e6 })),
+    },
   };
   return { meta, bin: Buffer.from(q.buffer), heightAt: g.heightAt };
 }

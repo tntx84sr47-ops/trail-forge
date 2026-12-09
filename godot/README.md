@@ -37,9 +37,13 @@ godot --path godot                                   # play (Godot 4.5+ on PATH)
 godot --headless --path godot --script res://tests/test_walk.gd   # physics test, exit 0 = pass
 godot --headless --path godot --script res://tests/test_wire.gd   # wire frame apply test
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver opengl3 --path godot -- --shot=/tmp/a.png --frames=40 --at=22,-62 --yaw=-2.5
-godot --path godot -- --bench=10                     # FPS JSON
+godot --path godot -- --bench=1 --expect=compat/opengl3   # M1a WD bench: contract scenes, matched rows, TF_BENCH json
+godot --headless --path godot --script res://tests/test_bench_stats.gd   # bench numbers = shared frameStats
 ```
-More options are listed at the top of `scripts/main.gd`: `--world`, `--at`, `--yaw`, `--pitch`, `--walk`, `--shot`, `--frames`, `--bench`.
+More options are listed at the top of `scripts/main.gd`: `--world`, `--at`, `--yaw`, `--pitch`, `--walk`, `--shot`, `--frames`, `--bench`, `--spots`, `--stress`, `--expect`.
+
+## WD bench (M1a, owner APPLE-FIRST M1)
+`scripts/bench.gd` runs the one benchmark contract of `shared/world/bench-contract.ts` (also the web `?bench=1`): world v1 seed 42, scenes camp / village / forest from the export's `meta.bench` (the web picker's spots), camera 6.5 m back / 3.6 m up / 18 m ahead / 60° FOV, one orbit per scene, mean FPS, frame p50/p95/p99, 1 % low (1000 / p99), > 33 ms, first → last third, draws, triangles, memory, and the renderer that actually ran — FALLBACK (exit 3) when it is not the one asked (`--expect=mobile/metal`, or the export tags `tf_mobile` / `tf_compat` / `tf_forward` / `tf_metal`). Export presets: macOS, and two iOS bench builds (`tf_bench`: starts on launch, Copy report on screen). Device steps for Viktor: docs/perf/WD-2-3-HOWTO.md; results: docs/perf/DEVICE-2026-12.md (only device rows count).
 
 ## Measured (WORLD session, Linux, no GPU)
 - `tests/test_walk.gd` (headless):
