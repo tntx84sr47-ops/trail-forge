@@ -5,7 +5,7 @@ export function createExactIKCache(trunk){
  function solve(feet,y,options={}){
   requests++;frameRequests++;
   // Only this selector's two options are supported. Delegate all others without caching.
-  const tilt=options.maxTiltDeg??20,pref=options.rootPreferenceY??y,valid=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+  const tilt=options.maxTiltDeg===undefined?20:options.maxTiltDeg,pref=options.rootPreferenceY===undefined?y:options.rootPreferenceY,valid=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
   const supported=Object.keys(options).every(k=>['rootPreferenceY','maxTiltDeg'].includes(k))&&Number.isFinite(y)&&Number.isFinite(pref)&&Number.isFinite(tilt)&&tilt>=0&&tilt<=40&&ids.every(id=>valid(feet?.[id]?.center)&&valid(feet?.[id]?.normal)&&Math.hypot(...feet[id].normal)>=1e-8);
   let key=null;
   if(supported){
