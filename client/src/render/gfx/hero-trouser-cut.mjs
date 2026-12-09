@@ -43,8 +43,12 @@ export function trouserCut(data,tailoring,build=.5){
    const src=rep.get(waist[k]),acc=[b,0,0,0,0];for(let l=0;l<4;l++)acc[skinIndices[src*4+l]]+=skinWeights[src*4+l]*(1-b);
    const ranked=acc.map((v,k)=>[k,v]).sort((a,b)=>b[1]-a[1]).slice(0,4),sum=ranked.reduce((s,p)=>s+p[1],0);for(const [id,w] of ranked){skinIndices.push(id);skinWeights.push(w/sum);}
    shade.push(shade[src]*(1-b)+.96*b);
-   if(i<steps&&j<n){const q=offset+i*(n+1)+j;indices.push(q+1,q,q+n+1,q+1,q+n+1,q+n+2);}
+
   }
  }
+ // Pick the diagonal with the strongest outward face normals. The boundary
+ // ordering remains unchanged, including the irregular source waist edge.
+ const score=tri=>{const p=tri.map(j=>positions.slice(j*3,j*3+3)),u=p[1].map((v,k)=>v-p[0][k]),v=p[2].map((v,k)=>v-p[0][k]),normal=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],c=p.reduce((a,q)=>[a[0]+q[0],a[1]+q[2]],[0,0]);return (normal[0]*c[0]+normal[2]*c[1])/Math.max(1e-12,Math.hypot(...normal)*Math.hypot(...c));};
+ for(let i=0;i<steps;i++)for(let j=0;j<n;j++){const q=offset+i*(n+1)+j,first=[[q+1,q,q+n+1],[q+1,q+n+1,q+n+2]],second=[[q+1,q,q+n+2],[q,q+n+1,q+n+2]];indices.push(...(Math.min(...first.map(score))>=Math.min(...second.map(score))?first:second).flat());}
  return {positions,uv,indices,sourceIds,skinIndices,skinWeights,shade,loops,waist:waistTop,target,rx,rz,sourceVertexCount:offset};
 }
