@@ -204,12 +204,15 @@ export class Bench {
     this.pointMs = secs > 0 ? Math.min(600, secs) * 1000 : POINT_MS;
     this.orbit = q.get('orbit') === '1' || secs > 0;
     const tiers = (q.get('tier') ?? '').split(',').filter((x): x is Q => x === 'low' || x === 'medium' || x === 'high' || x === 'ultra');
-    const ab = q.get('ab') === '1';
+    const abMode = q.get('ab');
+    const ab = abMode === '1' || abMode === '2';
     // WD-1b AUTO TEST (?bench=1&ab=1): one page, no reloads: warm-up lap, then baseline / one cost off / baseline ... on camp + forest at fixed resolution
     const COSTS: [string, string[]][] = [['shadows', ['shadow']], ['grass+undergrowth', ['grass', 'undergrowth']], ['trees', ['trees']], ['reeds+water', ['reeds', 'water']], ['characters', ['chars']]];
+    // ab=2 (round 2, per-pixel costs): render scale, shader-heavy layers, shadow filter — the round-1 result was flat (no single object class won)
+    const COSTS2: [string, string[]][] = [['render scale 1.0', ['px1']], ['render scale 1.5', ['px1.5']], ['ground+water shaders', ['groundfx', 'waterfx']], ['fog+atmosphere', ['fog']], ['shadow filter+map', ['shadowlite']]];
     this.plan = ab
-      ? [{ tier: 'high' as Q, label: 'warm-up', off: [], warm: true }, ...COSTS.flatMap(([label, off]) => [{ tier: 'high' as Q, label: 'baseline', off: [] }, { tier: 'high' as Q, label: label, off }]), { tier: 'high' as Q, label: 'baseline', off: [] }]
-      : (tiers.length ? tiers : (['low', 'medium', 'high'] as Q[])).map((t) => ({ tier: t, label: t, off: [] as string[] }));
+      ? [{ tier: 'high' as Q, label: 'warm-up', off: [], warm: true }, ...(abMode === '2' ? COSTS2 : COSTS).flatMap(([label, off]) => [{ tier: 'high' as Q, label: 'baseline', off: [] }, { tier: 'high' as Q, label: label, off }]), { tier: 'high' as Q, label: 'baseline', off: [] }]
+      : (tiers.length ? tiers : (['low', 'medium', 'high'] as Q[])).map((t) => ({ tier: t, label: t, off: (q.get('off') ?? '').split(',').filter(Boolean) })); // a manual &off=... list applies to every block
     if (ab) {
       this.pointMs = (secs > 0 ? Math.min(600, secs) : 25) * 1000;
       this.orbit = true;
