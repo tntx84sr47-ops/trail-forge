@@ -3,7 +3,8 @@
   "sourcePins": {
     "meta": "0659471ca212b8e6591256c16b3b90a55fca01d4",
     "height": "3cb0be5ad53dcec208b1960348be7dab486a920e",
-    "algorithm": "bc0906a19864df8129ce83f8191f67fc568a7717"
+    "algorithm": "bc0906a19864df8129ce83f8191f67fc568a7717",
+    "finalAlgorithm": "1729e5e2f31d281ceb337e76d4788d2ff47f2118"
   },
   "scope": "offline 500m window, 20m tiles, protected checkpoint/river/shore/building; source lattice errors only",
   "cases": [
@@ -7384,5 +7385,14 @@
       "samples": 121,
       "borderEdges": 40
     }
-  ]
+  ],
+  "welded": {
+    "triangles": 67038,
+    "vertices": 34020,
+    "outerBoundaryEdges": 1000,
+    "interiorEdges": 100057,
+    "rawBytes": 1899108,
+    "fullVertices": 63001,
+    "fullRawBytes": 3522044
+  }
 }
