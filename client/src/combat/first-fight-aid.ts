@@ -90,8 +90,9 @@ export const firstFightAid = new FirstFightAid();
 /**
  * S-ed05fea — a one-line legend for the bold zones, once per session while the first-fight overlay is on, at the first
  * danger circle that shows: what the white line means. Waits while the banner is busy (the first-fight hint first).
+ * S-c6c3fc7: hit after that, still in the first fight → the line once more.
  */
-export const legendStats = { shown: 0, last: '' };
+export const legendStats = { shown: 0, last: '', again: 0 };
 
 export function legendLine(ru: boolean): string {
   return ru ? 'Белая линия бежит к краю круга — когда дойдёт, будет удар. Выйди из круга!' : 'The white line runs to the edge — when it gets there, the hit comes. Step out!';
@@ -101,11 +102,27 @@ export class FirstFightLegend {
   private told = false;
   private seen = -1;
   private due = false;
+  /** S-c6c3fc7: hit inside a circle after the legend was said → say it once more (still in the first fight). */
+  private again = 0; // 0 = not yet, 1 = due, 2 = said again
+
+  /** A hit on the local player (gentle `tire`, Hardcore `hurt`). */
+  hit(): void {
+    if (this.told && this.again === 0) this.again = 1;
+  }
 
   /** Every frame. `telegraphs`: running count of danger circles drawn (feelStats.telegraphs). */
   tick(aidOn: boolean, telegraphs: number, ru: boolean, say: (text: string, sec: number) => void, blocked: boolean): string | null {
     if (this.seen >= 0 && telegraphs > this.seen) this.due = true;
     this.seen = telegraphs;
+    if (this.told && this.again === 1 && aidOn && !blocked) {
+      this.again = 2;
+      const l2 = legendLine(ru);
+      legendStats.shown++;
+      legendStats.again++;
+      legendStats.last = l2;
+      say(l2, 5);
+      return l2;
+    }
     if (this.told || !aidOn || !this.due || blocked) return null;
     this.told = true;
     const line = legendLine(ru);

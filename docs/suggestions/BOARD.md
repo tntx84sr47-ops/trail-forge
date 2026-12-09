@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3850** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2955** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 29
-- next (P0) 1 · open 2728 · claimed 5 · done 182 · rejected 13 · dup 2
+- **3854** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2957** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 102
+- next (P0) 1 · open 2730 · claimed 4 · done 183 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -39,7 +39,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-90dc1cf | P0 | 11 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | release Aim automatically after 20 s idle to save battery |
-| S-c6c3fc7 | P0 | 6 | COMBAT | claimed (COMBAT) | 3 | 2026-12-08 | repeat the legend once if the player is hit inside a circle in the first fight |
 | S-f57b40b | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | toddler profile: keep only «Ура!» (no number) — S-32697db |
 | S-cd95697 | P0 | 4 | WORLD | claimed (claude3) | 1 | 2026-12-08 | a small wooden medal on the 10th log |
 
@@ -66,6 +65,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
+| S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -85,7 +85,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
-| S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 
 ### WORLD (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,7 +176,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 147 | 1117 |
+| LEAD | 38 | 147 | 1119 |
 | WORLD | 1 | 16 | 285 |
 | COMBAT | 2 | 14 | 219 |
 | ITEMS | 15 | 29 | 301 |
