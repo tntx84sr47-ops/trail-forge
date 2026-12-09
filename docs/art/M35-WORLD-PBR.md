@@ -44,3 +44,29 @@ Suggestions:
 ### Revision 2 follow-up suggestions
 - P0 WORLD/ART: check imported normal-map direction and actual texture sharing in Godot; record native fixed-camera capture and memory rather than infer from export size.
 - P1 ART: replace remaining repetitive procedural details with licensed scan-derived or hand-authored ground references; review at 1m, 5m and 15m in the Golden Scene. CPU swatches are a diagnosis, not final acceptance.
+
+## Revision 3 — metric anti-tiling and distance transitions
+Implemented independent CPU reference sampler (not a Godot shader). Four smoothly weighted, independently rotated and offset samples per 4.3m cell, normals inverse-rotated into common axes before normalization; 3.7m/12m macro color variation; linear-light base-color mip averaging, normal vector averaging and squared-roughness averaging; continuous trilinear LOD based on texel footprint. Cross-material transitions preserve endpoints and blend linear color and squared roughness, not sRGB bytes. No extra source textures required. Sample cost increases: 4 rotated taps per surface (each trilinear), 8 in transition, so mobile runtime must benchmark or simplify. No performance claim.
+
+Executed from fetched repository source in V8: all eight new regression cases passed after fixing exact coarsest-mip coordinate independence (first run 7/8). A lightweight assertion adapter ran the actual test bodies; Node's test runner and full repo CI were not run in this revision. Six 128px materials, seed 42, 400 sample locations per material per distance, 7200 distance samples total, 2400 repeat-offset comparisons, 1260 seam comparisons across both axes. Baseline mean linear-color difference after exactly one source repeat was <= 4.1e-16, multiscale .00543 to .03165. Maximum seam change 1.9931e-5 across a 2 micrometer separation, tolerance 1e-4. Maximum unit normal error 3.34e-16. These establish loss of exact tile repetition and local continuity, not absence of all visible patterns.
+
+| Surface | mean absolute linear RGB delta after one tile (multiscale) |
+|---|---:|
+| forest_loam | .00543 |
+| trail_clay | .01510 |
+| river_gravel | .02332 |
+| coastal_sand | .01794 |
+| limestone_outcrop | .02178 |
+| mossy_stone | .03165 |
+
+Actual CPU comparison: [m35-distance-reference.png](../shots/m35-distance-reference.png) (576x288), 18 panels, 3 material pairs: loam/clay, gravel/sand, limestone/moss. Each pair has repeat on left and multiscale on right; both have identical 0.45m smooth transition and fixed lighting. Rows nominal 1/5/15m, equivalent orthographic patch widths at 60deg FOV. Not a perspective camera, Godot capture or GPU mip evidence. The panel size is 96px; automated distance metrics used a distinct 440px footprint. Reproduce:
+```sh
+node --test data/art-manifest/m35-world-sampling.test.mjs
+node data/art-manifest/m35-world-distance-preview.mjs /tmp/m35-distance.ppm 96 42
+```
+No licensed scans added in this revision; original procedural assets only. Native shader/import, visual acceptance, independent glTF validation, real Apple GPU measurements, main integration remain open.
+
+Suggestions:
+1. P0 WORLD/ART: compare one-, two- and four-tap variants on Metal using the same 1/5/15m scene and measured frame time, choose lowest visually equivalent variant.
+2. P1 ART: add scan-derived assets with explicit license/provenance after approval; benchmark alongside procedural materials with matched scale.
+3. P1 WORLD: use material masks from authoritative terrain and wetness, not procedural preview borders; handle normal variance/mip specular aliasing in runtime.
