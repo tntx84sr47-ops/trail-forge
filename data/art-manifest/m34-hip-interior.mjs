@@ -1,0 +1,69 @@
+/** Visual interior for the pinned lighthouse hip roof. Not a structural design.
+ * Continuous folded deck shell; clipped common rafters; simplified hip/ridge timbers.
+ * Vertical offsets keep the exterior roof footprint unchanged.
+ */
+import {hipFaceLayout,clipHalf,polygonArea} from './m34-hip-roof.mjs';
+import {SURFACES} from './m34-portable-pbr.mjs';
+import {ARCH_TILES} from './m34-architecture-tiles.mjs';
+export const INTERIOR=Object.freeze({deckTop:.002,deckBottom:.046,rafterWidth:.075,rafterDepth:.14,spacing:.48,hipWidth:.13,hipDepth:.18,hipInset:.12,hipTop:.10,edgeMargin:.075});
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(v=>v/Math.hypot(...a));
+const key=p=>p.map(v=>Math.round(v*1e8)).join(','),edgeKey=(a,b)=>[key(a),key(b)].sort().join('|');
+export function buildHipInterior({detail='near'}={}){
+ if(!['near','mid'].includes(detail))throw Error('invalid interior detail');
+ const d=INTERIOR,faces=hipFaceLayout(),groups=new Map(),edges=new Map(),parts={deck:0,rafter:0,hip:0,ridge:0},members=[];
+ function face(part,id,mat,p,uv,N){
+  const g=groups.get(mat)??{material:mat,position:[],normal:[],uv:[],triangleTiles:[],triangleFaces:[]};groups.set(mat,g);
+  const sign=dot(cross(sub(p[1],p[0]),sub(p[2],p[0])),N)>0;
+  for(let i=1;i<p.length-1;i++){for(const j of sign?[0,i,i+1]:[0,i+1,i]){g.position.push(...p[j]);g.normal.push(...N);g.uv.push(...uv[j]);}g.triangleTiles.push(id);g.triangleFaces.push(part);parts[part]++;}
+ }
+ const world=(f,p,h)=>f.basis.origin.map((v,k)=>v+f.basis.U[k]*p[0]+f.basis.V[k]*p[1]-(k===1?h:0));
+ const vertical=(p,h)=>[p[0],p[1]-h,p[2]];
+ function timber(part,id,p,grain,depth){
+  // p is a planar CCW upward-facing polygon; extrude vertically.
+  const n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0]))),q=p.map(v=>vertical(v,depth)),a=p[0];
+  function emit(ps,N,end=false){
+   const mat=end?'oak_endgrain':'oak_longgrain',m=SURFACES[mat].meters;
+   let V=end?unit(sub(ps[ps.length-1],ps[0])):grain.map((x,k)=>x-N[k]*dot(grain,N));
+   if(Math.hypot(...V)<1e-8)V=sub(ps[ps.length-1],ps[0]);V=unit(V);const U=unit(cross(V,N));
+   const center=end?ps.reduce((s,v)=>s.map((x,k)=>x+v[k]/ps.length),[0,0,0]):a;
+   const uv=ps.map(v=>[dot(sub(v,center),U)/m+(end?.43:0),dot(sub(v,center),V)/m+(end?.56:0)]);
+   face(part,id,mat,ps,uv,N);
+  }
+  emit(p,n);emit(q,n.map(v=>-v));
+  for(let i=0;i<p.length;i++){const j=(i+1)%p.length,ps=[p[i],q[i],q[j],p[j]],N=unit(cross(sub(ps[1],ps[0]),sub(ps[2],ps[0])));emit(ps,N,Math.abs(dot(N,grain))>.75);}
+ }
+ for(const f of faces){
+  const {poly,basis,index}=f,{N,U,V}=basis,m=ARCH_TILES.oak_boards.meters;
+  // Grain along eaves, boards across slope. Opposite tangent handedness below.
+  const top=poly.map(p=>world(f,p,d.deckTop)),bottom=poly.map(p=>world(f,p,d.deckBottom));
+  face('deck',index+':deckTop','oak_boards',top,poly.map(p=>[-p[1]/m,p[0]/m]),N);
+  face('deck',index+':deckBottom','oak_boards',bottom,poly.map(p=>[p[1]/m,p[0]/m]),N.map(v=>-v));
+  for(let i=0;i<f.vertices.length;i++){
+   const a=f.vertices[i],b=f.vertices[(i+1)%f.vertices.length],id=edgeKey(a,b),old=edges.get(id)??[];old.push({a,b,index});edges.set(id,old);
+  }
+  const uMin=Math.min(...poly.map(p=>p[0])),uMax=Math.max(...poly.map(p=>p[0])),vMin=Math.min(...poly.map(p=>p[1])),vMax=Math.max(...poly.map(p=>p[1])),step=d.spacing*(detail==='mid'?2:1);
+  for(let col=Math.ceil(uMin/step);col*step<=uMax;col++){
+   const u=col*step;let cut=[[u-d.rafterWidth/2,vMin],[u+d.rafterWidth/2,vMin],[u+d.rafterWidth/2,vMax],[u-d.rafterWidth/2,vMax]];
+   const eave=Math.min(...f.vertices.map(p=>p[1]));
+   for(let i=0;i<poly.length&&cut.length;i++){
+    const j=(i+1)%poly.length,a=poly[i],b=poly[j],isEave=f.vertices[i][1]<=eave+1e-9&&f.vertices[j][1]<=eave+1e-9;
+    cut=clipHalf(cut,a,b,isEave?0:d.edgeMargin*Math.hypot(...sub(b,a)));
+   }
+   if(!cut.length||polygonArea(cut)<.0075)continue;
+   const id=index+':rafter:'+col;timber('rafter',id,cut.map(p=>world(f,p,d.deckBottom)),V,d.rafterDepth);members.push({id,part:'rafter',index,polygon:cut});
+  }
+ }
+ for(const [id,e] of edges){
+  const {a,b}=e[0];
+  if(e.length===1){
+   const p=[vertical(a,d.deckTop),vertical(a,d.deckBottom),vertical(b,d.deckBottom),vertical(b,d.deckTop)],N=unit(cross(sub(p[1],p[0]),sub(p[2],p[0]))).map(v=>-v),m=SURFACES.oak_longgrain.meters,L=Math.hypot(...sub(a,b))/m,H=(d.deckBottom-d.deckTop)/m;
+   face('deck','eave:'+id,'oak_longgrain',p,[[0,0],[H,0],[H,L],[0,L]],N);continue;
+  }
+  if(e.length!==2)throw Error('nonmanifold fixture');
+  const part=Math.abs(a[1]-b[1])<1e-9?'ridge':'hip',v=sub(b,a),L=Math.hypot(...v),G=unit(v),H=unit([v[2],0,-v[0]]),start=a.map((x,k)=>x+G[k]*d.hipInset),end=b.map((x,k)=>x-G[k]*d.hipInset);
+  const p=[start.map((x,k)=>x-H[k]*d.hipWidth/2),end.map((x,k)=>x-H[k]*d.hipWidth/2),end.map((x,k)=>x+H[k]*d.hipWidth/2),start.map((x,k)=>x+H[k]*d.hipWidth/2)].map(p=>vertical(p,d.hipTop));
+  if(cross(sub(p[1],p[0]),sub(p[2],p[0]))[1]<0)p.reverse();
+  timber(part,part+':'+id,p,G,d.hipDepth);members.push({id:part+':'+id,part,edge:e.map(v=>v.index),top:p});
+ }
+ return {detail,faces,members,groups:[...groups.values()],parts,triangles:Object.values(parts).reduce((s,v)=>s+v,0),notes:'Closed deck shell, simplified timbers. Hip/ridge members offset below deck; joinery and wall bearing not modeled. Not structural or collision geometry.'};
+}
