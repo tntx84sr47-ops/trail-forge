@@ -15,6 +15,14 @@ export function triangleStrain(rest,posed){
  const max=Math.sqrt(Math.max(0,(g+h+disc)/2)),min=Math.sqrt(Math.max(0,(g+h-disc)/2));
  return {min,max,area:min*max};
 }
+/** Review-only material response. Severe distortion is flagged, never disguised with wrinkles. */
+export function wrinkleResponse(minStretch,maxStretch){
+ if(![minStretch,maxStretch].every(Number.isFinite)||minStretch<0||maxStretch<minStretch)throw Error('invalid principal stretch');
+ const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
+ const compression=smooth((.98-minStretch)/.10),tension=smooth((maxStretch-1.02)/.10);
+ const confidence=1-smooth((Math.max(1-minStretch,maxStretch-1)-.15)/.10);
+ return {normalGain:1+confidence*(.14*compression-.08*tension),roughnessDelta:confidence*(.025*compression-.012*tension),confidence,requiresFitReview:minStretch<.85||maxStretch>1.15};
+}
 export function auditPaddingStrain(doc,frames=17){
  if(!Number.isInteger(frames)||frames<2||frames>121||doc.buffers?.length!==1||doc.skins?.[0]?.joints?.length!==44)throw Error('unsupported rig');
  const s=doc.buffers[0].uri.split(',')[1],bytes=new Uint8Array(doc.buffers[0].byteLength);let j=0;
@@ -30,9 +38,10 @@ export function auditPaddingStrain(doc,frames=17){
  return skin.joints.map((i,j)=>{const w=world(i);return {q:w.q,t:add(w.t,rot(w.q,ib.slice(j*16+12,j*16+15)))};});}
  function deform(T){return verts.map((p,i)=>{let out=[0,0,0];for(let k=0;k<4;k++){const w=W[i*4+k],a=T[J[i*4+k]];if(w>0)out=add(out,mul(add(rot(a.q,p),a.t),w));}return out;});}
  const reports=[];
- for(const clip of doc.animations){const end=Math.max(...clip.samplers.map(s=>read(s.input).at(-1)));let min=Infinity,max=0,minArea=Infinity,maxArea=0,compressed=0,stretched=0,total=0;const worst=[];
-  for(let f=0;f<frames;f++){const posed=deform(transforms(clip,end*f/(frames-1)));for(let k=0;k<I.length;k+=3){const ids=I.slice(k,k+3),s=triangleStrain(ids.map(i=>verts[i]),ids.map(i=>posed[i]));min=Math.min(min,s.min);max=Math.max(max,s.max);minArea=Math.min(minArea,s.area);maxArea=Math.max(maxArea,s.area);if(s.min<.95)compressed++;if(s.max>1.05)stretched++;total++;if(s.min<.85||s.max>1.15)worst.push({frame:f,triangle:k/3,min:s.min,max:s.max});}}
-  worst.sort((a,b)=>Math.max(1-b.min,b.max-1)-Math.max(1-a.min,a.max-1));reports.push({clip:clip.name,frames,total,min,max,minArea,maxArea,compressed,stretched,severe:worst.length,worst:worst.slice(0,5)});
+ for(const clip of doc.animations){const end=Math.max(...clip.samplers.map(s=>read(s.input).at(-1)));let min=Infinity,max=0,minArea=Infinity,maxArea=0,compressed=0,stretched=0,total=0;const worst=[],responseFrames=[];
+  for(let f=0;f<frames;f++){const posed=deform(transforms(clip,end*f/(frames-1))),gains=[];for(let k=0;k<I.length;k+=3){const ids=I.slice(k,k+3),s=triangleStrain(ids.map(i=>verts[i]),ids.map(i=>posed[i]));min=Math.min(min,s.min);max=Math.max(max,s.max);minArea=Math.min(minArea,s.area);maxArea=Math.max(maxArea,s.area);if(s.min<.95)compressed++;if(s.max>1.05)stretched++;total++;gains.push(wrinkleResponse(s.min,s.max));if(s.min<.85||s.max>1.15)worst.push({frame:f,triangle:k/3,min:s.min,max:s.max});}
+   responseFrames.push({frame:f,time:end*f/(frames-1),minGain:Math.min(...gains.map(v=>v.normalGain)),maxGain:Math.max(...gains.map(v=>v.normalGain)),meanGain:gains.reduce((a,b)=>a+b.normalGain,0)/gains.length,fitFlags:gains.filter(v=>v.requiresFitReview).length});}
+  worst.sort((a,b)=>Math.max(1-b.min,b.max-1)-Math.max(1-a.min,a.max-1));reports.push({clip:clip.name,frames,total,min,max,minArea,maxArea,compressed,stretched,severe:worst.length,worst:worst.slice(0,5),responseFrames});
  }
  return {vertices:verts.length,triangles:I.length/3,reports};
 }
