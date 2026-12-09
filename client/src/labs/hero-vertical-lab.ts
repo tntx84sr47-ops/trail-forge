@@ -48,7 +48,7 @@ export function mountHeroVerticalLab():()=>void{
  setAnimationGround({heightAt:()=>0});
  const host=document.createElement('section');host.id='hero-proof-lab';host.style.cssText='position:fixed;inset:0;z-index:1000;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#252e2c;color:white;font:13px system-ui;display:flex;flex-direction:column;overflow:hidden';
  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;padding:6px;align-items:center;overflow-x:auto;flex:0 0 auto;white-space:nowrap;touch-action:pan-x';
- const mode=document.createElement('select');for(const s of ['Full body','Face','Right hand','Clothing detail','Footwear detail']){const x=document.createElement('option');x.textContent=s;mode.append(x);}
+ const mode=document.createElement('select');for(const s of ['Full body','Face','Right hand','Clothing detail','Footwear detail','Trouser detail']){const x=document.createElement('option');x.textContent=s;mode.append(x);}
  const button=(s:string)=>{const x=document.createElement('button');x.textContent=s;return x;};const turn=button('Turn'),pause=button('Pause'),save=button('PNG'),close=button('Close'),gripButton=button('Grip: open');
  const emotion=document.createElement('select');for(const value of ['quiet','focused','effort']){const opt=document.createElement('option');opt.value=value;opt.textContent='Face: '+value;emotion.append(opt);}
  const blink=button('Blink');blink.onclick=()=>blinkAuthoredHero(authored);
@@ -170,20 +170,20 @@ export function mountHeroVerticalLab():()=>void{
  const key=frozenFrameKey({width:w,height:h,ratio,angle,kind:proofType.value,atlas:heroAuthoredSkinStatus(authored),view:mode.selectedIndex,lighting:lighting.value+'|'+environment.value+'|'+profile.value});
  if(!shouldRender(proofOn,key,lastProofKey)){skipped++;host.dataset.skipped=String(skipped);frame=requestAnimationFrame(draw);return;}
  lastProofKey=proofOn?key:null;rendered++;host.dataset.rendered=String(rendered);camera.aspect=aspect;
- const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3,footwear=mode.selectedIndex===4;
- target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(footwear){const feet=proofOn?rightFeet:leftFeet;feet[0]!.getWorldPosition(footA);feet[1]!.getWorldPosition(footB);target.copy(footA).add(footB).multiplyScalar(.5);target.y+=.12;}else if(hand){wrist.getWorldPosition(target);target.y-=.04;}else if(portrait){(proofOn?head:baselineHead).getWorldPosition(target);}else if(proofOn){head.getWorldPosition(target);target.y*=clothing?.72:.59;}
+ const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3,footwear=mode.selectedIndex===4,trouserView=mode.selectedIndex===5;
+ target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(trouserView){torso.getWorldPosition(target);target.y-=.34*heroAgeArt(visualAge).height;}else if(footwear){const feet=proofOn?rightFeet:leftFeet;feet[0]!.getWorldPosition(footA);feet[1]!.getWorldPosition(footB);target.copy(footA).add(footB).multiplyScalar(.5);target.y+=.12;}else if(hand){wrist.getWorldPosition(target);target.y-=.04;}else if(portrait){(proofOn?head:baselineHead).getWorldPosition(target);}else if(proofOn){head.getWorldPosition(target);target.y*=clothing?.72:.59;}
  const shadowSize=shadowResolution(profile.value);leftLight.setShadowSize(shadowSize);rightLight.setShadowSize(shadowSize);
  leftLight.setPreset(lighting.value);rightLight.setPreset(lighting.value);leftLight.centerGround(a.root.position.x,a.root.position.z);rightLight.centerGround(b.root.position.x,b.root.position.z);host.dataset.lighting=lighting.value;
  const natural=environment.value==='clearing';leftLight.setGroundVisible(!natural);rightLight.setGroundVisible(!natural);if(natural)ensureClearings();leftClearing?.setVisible(natural);rightClearing?.setVisible(natural);if(natural){leftClearing?.center(a.root.position.x,a.root.position.z);rightClearing?.center(b.root.position.x,b.root.position.z);}host.dataset.environment=environment.value;
  if(proofOn){if(!proofTargetReady){proofTarget.copy(target);proofTargetReady=true;}target.copy(proofTarget);}
  const fullHeight=1.92*heroAgeArt(proofOn?visualAge:25).height;
- const d=footwear?Math.max(.95,.78/Math.max(.35,camera.aspect)):hand?.62:portrait?1.15:clothing?1.8:reviewDistance(fullHeight,.90,camera.aspect,camera.fov);
+ const d=trouserView?reviewDistance(1.12*heroAgeArt(visualAge).height,.76,camera.aspect,camera.fov):footwear?Math.max(.95,.78/Math.max(.35,camera.aspect)):hand?.62:portrait?1.15:clothing?1.8:reviewDistance(fullHeight,.90,camera.aspect,camera.fov);
  host.dataset.reviewAngle=reviewAngle.value;
  camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+(footwear?.19:.03),target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
  const ref=heroAuthoredNeckReference(authored),kind=proofType.value;
  const combined=proofOn&&kind==='combined',idleMetrics=idleOverlay.metrics();host.dataset.idleGate=String(idleMetrics.gate);
  const foldAmount=body.foldAmount();host.dataset.foldAmount=String(foldAmount);
- const blocker=proofOn?proofBlocker(kind,{atlasOn,atlasStatus:heroAuthoredSkinStatus(authored),surface:newFinish,connected:connectedOn,fitted:waistOn,foldAmount,visualAge,neckReady:kind==='neck'||kind==='neckNormals'||kind==='neckColor'||kind==='combined'?syncNeck(true):true,edgeReady:kind==='neckColor'?!!heroAuthoredNeckOpening(authored,torso)?.topColors:true,rounded:shouldersOn,construction:constructionOn,patternReady:body.shirtPatternMetrics().points===body.shirtPatternMetrics().expected,idleEligible:idleMetrics.eligible,idleGate:idleMetrics.gate,grip}):null;
+ const blocker=proofOn?proofBlocker(kind,{atlasOn,atlasStatus:heroAuthoredSkinStatus(authored),surface:newFinish,connected:connectedOn,fitted:waistOn,foldAmount,visualAge,neckReady:kind==='neck'||kind==='neckNormals'||kind==='neckColor'||kind==='combined'?syncNeck(true):true,edgeReady:kind==='neckColor'?!!heroAuthoredNeckOpening(authored,torso)?.topColors:true,rounded:shouldersOn,construction:constructionOn,trousersOn,patternReady:body.shirtPatternMetrics().points===body.shirtPatternMetrics().expected,idleEligible:idleMetrics.eligible,idleGate:idleMetrics.gate,grip}):null;
  const proofReady=proofOn&&!blocker;
  const matched=body.setSkinReference(matchOn&&(!proofOn||kind!=='skin'&&!combined)?ref?.linear??null:null);
  let matchStatus=proofOn&&kind==='skin'?'isolated skin A/B':!matchOn?'off':matched?'active ('+ref!.samples+' samples)':'unavailable';
