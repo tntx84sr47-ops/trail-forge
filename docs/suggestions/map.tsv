@@ -302,6 +302,7 @@ S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soo
 S-0acc36e	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	Safari gives no memory number to the page: a tab-killed-on-scene-X note is the key result, the HOWTO says so		player phone recent		coord/HANDOFF.md:2767
 S-0dd4701	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the v1 child map gets the same counter placement if it ever shows finds		player family recent		coord/HANDOFF.md:2771
 S-0e342ad	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	do WD-1 FIRST (30 min, cost-free): if Safari holds 60 FPS in the village, the urgency of Godot drops and it becomes a feature decision		player phone recent		coord/HANDOFF.md:2764
+S-0e4091a	P2	6	work	ART	open		1	2026-12-09	2026-12-09	LEAD	desktop texture path: why 3x the GPU texture MB of the phone (KTX2 vs full PNG?) - cap it at the same mip level on laptops		player phone recent		coord/HANDOFF.md:2834
 S-1ef1cc7	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	shorten village names on a crowded kid map too		player family recent	W72 claude3 elegant-bell: kid map — a crowded village name drops the word «village» (Ridge, Coast)	coord/HANDOFF.md:2778
 S-1fb3358	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	a per-device check on a real iPhone at Low (headless can only render the software path)		player phone recent		coord/HANDOFF.md:2781
 S-278c062	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the toddler map: a 🐴 at the stable instead of its name		player family recent		coord/HANDOFF.md:2785
@@ -515,7 +516,7 @@ S-84d891c	P2	6	work	ART	open		1	2026-12-07	2026-12-07	LEAD	bench ?gfx=1 ultra on
 S-89167ad	ASK	6	owner-ask	COMBAT	open		1	2026-12-07	2026-12-07	COMBAT	Hardcore bosses KO a level-5 solo adult in 11/15 — confirm with owner it is by design (K6 will look)		player owner recent		coord/HANDOFF.md:2285
 S-893717a	-	6	work	LIVEOPS	done	LIVEOPS	1	2026-12-07	2026-12-07	COMBAT	a /health field 'rosterRestored' so the owner sees it happened		player owner recent	with S-06d3063: rosterRestored in /health	coord/HANDOFF.md:2210
 S-8be2712	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a tap on a traveller gives a rumour line (RU/EN) about the next village or a quest site		player phone recent		coord/HANDOFF.md:2290
-S-8c20e37	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	count fire2 vs fire use in the perf/analytics export to see if players adopt the left button		player phone recent		coord/HANDOFF.md:2256
+S-8c20e37	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	count fire2 vs fire use in the perf/analytics export to see if players adopt the left button		player phone recent		coord/HANDOFF.md:2256
 S-8e2da54	-	6	owner-ask	LEAD	decided	Viktor	1	2026-12-07	2026-12-07	WORLD	owner's pick between a real point light (cost) and emissive only		player owner recent	Q10	coord/HANDOFF.md:2314
 S-8efc372	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	run it for the 874x402 and 844x390 sizes in the nightly (cheap: 5 s per case)		player phone recent		coord/HANDOFF.md:2367
 S-8f02ca6	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	show the upgrade cost in coloured need/have like the craft cloud so a kid sees what is missing		player family recent		coord/HANDOFF.md:2334
@@ -939,6 +940,7 @@ S-05f4d6a	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	the boss meter r
 S-0804de9	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	next seat: NPC faces / regional village buildings (755/756) at the villager builder in actors/npc-look.ts and village-solids		player recent		coord/HANDOFF.md:2747
 S-087ada6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	record the same run in Chrome on the Mac to separate Safari from the hardware		player recent		coord/HANDOFF.md:2767
 S-175df1d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	compile the shaders of horse / tack / NPC variants too (compileAsync only sees what is in the scene at boot)		player recent		coord/HANDOFF.md:2801
+S-1c49cb8	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	make the bench pre-warm each spot (teleport, wait for textures, then record) so teleport loads do not count as gameplay hitches, and ALSO report the load stall separately (it is a real cost when the hero rides fast)		player recent		coord/HANDOFF.md:2834
 S-1f99c25	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	re-run after each optimization with the same link so the table shows the trend		player recent		coord/HANDOFF.md:2829
 S-284d788	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	a soft existing ground thud with the ring (the heavy-step sample, quiet)		player recent		coord/HANDOFF.md:2784
 S-2a9515a	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	if the village row says gpu: look at what is drawn only there - water, transparent / alpha layers, shadow casters, the shadow map size, post-processing at 3x density		player recent		coord/HANDOFF.md:2801
@@ -2547,6 +2549,7 @@ S-67e0809	P3	1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	keep comedy in sa
 S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner should copy docs/workflows/pages.yml to .github/workflows		process owner		coord/HANDOFF.md:41
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
+S-062fd66	P3	0	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a "?bench=1" run in the CI nightly on a production build with SwiftShader only for draw calls and triangles (device independent)		process recent		coord/HANDOFF.md:2834
 S-1878064	P3	0	work	ART	open		1	2026-12-09	2026-12-09	LEAD	a daily LEAD pass over open art/* PRs (scripted: merge, tsc, lab smoke) so nothing waits more than a day		process recent		coord/HANDOFF.md:2760
 S-34c9bd5	P3	0	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a shadow-map size / cascade test: run &tier=medium vs high with shadows only differing		process recent		coord/HANDOFF.md:2829
 S-d253f32	P3	0	work	Grok	open		1	2026-12-09	2026-12-09	LEAD	Grok's branch arrived untested (no tests run): add a one-line "run vitest + tsc before pushing" to his checklist, same for ChatGPT		process recent		coord/HANDOFF.md:2791
