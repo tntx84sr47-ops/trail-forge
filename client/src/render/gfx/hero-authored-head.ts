@@ -34,8 +34,17 @@ export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.cloc
 /** Matched comparison on the same rig; only surface finish changes. */
 export function setHeroSurfaceFinish(root:THREE.Group,on:boolean){
  performances.get(root)?.atlas.setFinish(on);
- const hair=root.getObjectByName('hero-short-crop-ribbons');if(hair)hair.visible=on;
+ const hair=root.getObjectByName('hero-short-crop-ribbons'),regional=root.getObjectByName('hero-regional-crop-ribbons');
+ const useRegional=root.userData.regionalHair===true;
+ if(hair)hair.visible=on&&!useRegional;if(regional)regional.visible=on&&useRegional;
+ root.userData.hairFinish=on;
  const lashes=root.getObjectByName('hero-authored-lashes');if(lashes)lashes.visible=on;
+}
+export function setHeroRegionalHair(root:THREE.Group,on:boolean){
+ root.userData.regionalHair=on;
+ const finish=root.userData.hairFinish!==false;
+ const old=root.getObjectByName('hero-short-crop-ribbons'),next=root.getObjectByName('hero-regional-crop-ribbons');
+ if(old)old.visible=finish&&!on;if(next)next.visible=finish&&on;
 }
 export function setHeroAuthoredSkin(root:THREE.Group,on:boolean){performances.get(root)?.atlas.setEnabled(on);}
 export function heroAuthoredSkinStatus(root:THREE.Group):HeroAtlasStatus{return performances.get(root)?.atlas.status??'off';}
@@ -72,6 +81,7 @@ export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Gro
  const hm=actorSurfaceMaterial('hair','near');hm.vertexColors=false;hm.color.set(hair);
  const scalp=new THREE.Mesh(cap,hm);scalp.name='authored-scalp-pilot';root.add(scalp);
  const groom=buildHeroHairGroom(cap,hair);root.add(groom);
+ const regional=buildHeroHairGroom(cap,hair,620,true,age);regional.visible=false;root.add(regional);
  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);
  performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes,atlas:new HeroSkinAtlas(mat)});
