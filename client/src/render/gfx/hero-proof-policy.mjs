@@ -1,10 +1,10 @@
 /** One definition of labels and eligibility for the matched hero lab.
  * Combined compares the same authored geometry, not the legacy hero. */
-export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck','shoulders','textiles','construction','folds','boots','proportions','neckNormals','neckColor','shoulderAnchor','shirtPattern','trouserFit','handFinish','bootFinish','trouserDQS','cuffFit','handTopology'];
+export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck','shoulders','textiles','construction','folds','boots','proportions','neckNormals','neckColor','shoulderAnchor','shirtPattern','trouserFit','handFinish','bootFinish','trouserDQS','cuffFit','handTopology','neckShape'];
 export const proofLabels={
  skin:['ATLAS OFF','ATLAS ON'],hair:['ORIGINAL HAIR','REGIONAL HAIR'],eyes:['ORIGINAL EYES','OPTICAL EYES'],
  brows:['BROWS OFF','BROWS ON'],lower:['LOWER FACE OFF','LOWER FACE ON'],body:['BODY LIFE OFF','BODY LIFE ON'],
- idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','ALL ART LAYERS'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK'],shoulders:['ORIGINAL SHOULDERS','ROUNDED SHOULDERS'],textiles:['ORIGINAL FABRIC','WOVEN FABRIC'],construction:['PLAIN GARMENT','CONSTRUCTION DETAILS'],folds:['STATIC FOLDS','JOINT-DRIVEN FOLDS'],boots:['ORIGINAL BOOTS','LEATHER BOOTS'],proportions:['SCALED ADULT BODY','AGE-SHAPED BODY'],neckNormals:['BRIDGE NORMALS','MATCHED EDGE NORMALS'],neckColor:['AVERAGE SKIN TONE','BOUNDARY ALBEDO'],shoulderAnchor:['ROTATING SLEEVE CAP','ANCHORED SLEEVE CAP'],shirtPattern:['RELIEF ONLY','CONSTRUCTED PLACKET'],trouserFit:['SEPARATE PELVIS / LEGS','CONTINUOUS TROUSERS'],handFinish:['ORIGINAL HAND','ARTICULATED FINISH'],bootFinish:['FLAT LEATHER','LEATHER GRAIN'],trouserDQS:['LINEAR SKINNING','DUAL QUATERNION'],cuffFit:['UNTUCKED LEG','ANKLE FIT'],handTopology:['SEPARATE DIGIT SHELLS','CONNECTED HAND']
+ idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','ALL ART LAYERS'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK'],shoulders:['ORIGINAL SHOULDERS','ROUNDED SHOULDERS'],textiles:['ORIGINAL FABRIC','WOVEN FABRIC'],construction:['PLAIN GARMENT','CONSTRUCTION DETAILS'],folds:['STATIC FOLDS','JOINT-DRIVEN FOLDS'],boots:['ORIGINAL BOOTS','LEATHER BOOTS'],proportions:['SCALED ADULT BODY','AGE-SHAPED BODY'],neckNormals:['BRIDGE NORMALS','MATCHED EDGE NORMALS'],neckColor:['AVERAGE SKIN TONE','BOUNDARY ALBEDO'],shoulderAnchor:['ROTATING SLEEVE CAP','ANCHORED SLEEVE CAP'],shirtPattern:['RELIEF ONLY','CONSTRUCTED PLACKET'],trouserFit:['SEPARATE PELVIS / LEGS','CONTINUOUS TROUSERS'],handFinish:['ORIGINAL HAND','ARTICULATED FINISH'],bootFinish:['FLAT LEATHER','LEATHER GRAIN'],trouserDQS:['LINEAR SKINNING','DUAL QUATERNION'],cuffFit:['UNTUCKED LEG','ANKLE FIT'],handTopology:['SEPARATE DIGIT SHELLS','CONNECTED HAND'],neckShape:['ORIGINAL BRIDGE','ANATOMICAL TAPER']
 };
 export function proofBlocker(kind,s){
  if(!proofKinds.includes(kind))return 'Unknown proof';
@@ -23,7 +23,7 @@ export function proofBlocker(kind,s){
  if(kind==='construction'&&s.connected)return 'Choose segmented outfit';
  if(kind==='textiles'&&s.connected)return 'Choose segmented outfit';
  if(kind==='shoulders'&&(s.connected||s.fitted===false))return 'Choose fitted segmented outfit';
- if((kind==='neck'||kind==='neckNormals'||kind==='neckColor')&&s.neckReady===false)return 'Neck opening outside bridge bounds';
+ if((kind==='neck'||kind==='neckNormals'||kind==='neckColor'||kind==='neckShape')&&s.neckReady===false)return 'Neck opening outside bridge bounds';
  if(kind==='waist'&&s.connected)return 'Choose segmented outfit';
  if(kind==='hair'&&!s.surface)return 'Enable Surface: new';
  if(kind==='idle'&&(!s.idleEligible||s.idleGate<=.1||s.grip!==0))return 'Play Idle course with open grip for at least 2s';
