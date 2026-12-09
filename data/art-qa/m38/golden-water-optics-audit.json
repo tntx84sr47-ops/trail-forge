@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "worldRevision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+  "worldPins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "lightingPins": {
+    "revision": "7cf898a6962352c88db09878f7c04183884f1650",
+    "files": [
+      {
+        "path": "client/src/render/gfx/cinematic-lighting.mjs",
+        "sha": "45ee8539a9ed360093486a7bbbb08aacc30afbb4"
+      },
+      {
+        "path": "data/art/cinematic-lighting-v1.json",
+        "sha": "314b732674771c0a4dc99b59ae1e63727aff778a"
+      }
+    ],
+    "presets": [
+      {
+        "id": "day",
+        "hour": 13,
+        "weather": "clear"
+      },
+      {
+        "id": "sunset",
+        "hour": 17,
+        "weather": "clear"
+      },
+      {
+        "id": "rain",
+        "hour": 13,
+        "weather": "rain"
+      },
+      {
+        "id": "storm",
+        "hour": 13,
+        "weather": "storm"
+      },
+      {
+        "id": "night",
+        "hour": 0,
+        "weather": "clear"
+      }
+    ]
+  },
+  "uniquePositions": 11182,
+  "canonicalChecks": 670920,
+  "synthetic": {
+    "checks": 16010
+  },
+  "summary": {
+    "day": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.19337020148403347,
+      "minFresnel": 0.020373187841971414,
+      "maxFresnel": 0.06567082149959472,
+      "maxGlintLuminance": 0.09336405916958884,
+      "maxPathM": 6.047051128287245,
+      "maxRayError": 3.3306690738754696e-16,
+      "lighting": {
+        "sun": 3.1,
+        "moon": 0,
+        "sky": 0.8667000000000001
+      }
+    },
+    "sunset": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.18164002322295317,
+      "minFresnel": 0.020373187841971414,
+      "maxFresnel": 0.06567082149959472,
+      "maxGlintLuminance": 0.302047616225636,
+      "maxPathM": 6.047051128287245,
+      "maxRayError": 3.3306690738754696e-16,
+      "lighting": {
+        "sun": 2.05,
+        "moon": 0,
+        "sky": 0.6634
+      }
+    },
+    "rain": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.17493712820784954,
+      "minFresnel": 0.020373187841971414,
+      "maxFresnel": 0.06567082149959472,
+      "maxGlintLuminance": 0.021947668073170393,
+      "maxPathM": 6.047051128287245,
+      "maxRayError": 3.3306690738754696e-16,
+      "lighting": {
+        "sun": 1.054,
+        "moon": 0,
+        "sky": 0.7453620000000001
+      }
+    },
+    "storm": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.15241287311106672,
+      "minFresnel": 0.020373187841971414,
+      "maxFresnel": 0.06547442196627891,
+      "maxGlintLuminance": 0.005993913155512732,
+      "maxPathM": 6.100788623796709,
+      "maxRayError": 3.3306690738754696e-16,
+      "lighting": {
+        "sun": 0.372,
+        "moon": 0,
+        "sky": 0.5546880000000001
+      }
+    },
+    "night": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.161273013582364,
+      "minFresnel": 0.020373187841971414,
+      "maxFresnel": 0.06567082149959472,
+      "maxGlintLuminance": 0.01700078824768011,
+      "maxPathM": 6.047051128287245,
+      "maxRayError": 3.3306690738754696e-16,
+      "lighting": {
+        "sun": 0,
+        "moon": 0.24,
+        "sky": 0.2675
+      }
+    }
+  },
+  "calibration": [
+    {
+      "depth": 0.05,
+      "transmission": [
+        0.9445940693665233,
+        0.9809831459926365,
+        0.9716107671891228
+      ],
+      "rgb": [
+        0.1878467224230828,
+        0.2650088817059932,
+        0.1422167932462571
+      ]
+    },
+    {
+      "depth": 0.25,
+      "transmission": [
+        0.7520142543193826,
+        0.9084640160687062,
+        0.865887748059205
+      ],
+      "rgb": [
+        0.15559920195968824,
+        0.2530030857444201,
+        0.13728032724812683
+      ]
+    },
+    {
+      "depth": 0.8,
+      "transmission": [
+        0.4017199800975861,
+        0.735503485499103,
+        0.6307788205474283
+      ],
+      "rgb": [
+        0.09694237038358444,
+        0.2243688641038368,
+        0.12630251715463572
+      ]
+    },
+    {
+      "depth": 1.5,
+      "transmission": [
+        0.1808657926171221,
+        0.5621424451968224,
+        0.42147281477591764
+      ],
+      "rgb": [
+        0.05996030178797755,
+        0.1956683366741991,
+        0.11652950850241556
+      ]
+    },
+    {
+      "depth": 3,
+      "transmission": [
+        0.03271243493901982,
+        0.31600412869186245,
+        0.17763933359513498
+      ],
+      "rgb": [
+        0.03515199863182518,
+        0.1549192762623684,
+        0.10514432768786146
+      ]
+    },
+    {
+      "depth": 4.75,
+      "transmission": [
+        0.0044493378127513986,
+        0.16137894240960493,
+        0.06482914553295599
+      ],
+      "rgb": [
+        0.030419338551561058,
+        0.12932053508921454,
+        0.09987694446143938
+      ]
+    }
+  ],
+  "scope": "CPU reference; constant synthetic bottom and sky color proxy, no screen/depth texture sampling or renderer."
+}
