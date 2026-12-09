@@ -33,3 +33,21 @@ export function neckBridge(reference,top,steps=8){
  }
  return {positions,uv,indices,count:n,steps};
 }
+
+/** Blend bridge lighting normals into the actual evaluated head edge.
+ * Positions, UVs and winding unchanged; the first five rings stay untouched. */
+export function matchNeckNormals(normals,topNormals,count,steps){
+ if(normals.length!==(count+1)*(steps+1)*3||topNormals.length!==count||steps<3)return null;
+ if(topNormals.some(v=>v.length!==3||!v.every(Number.isFinite)||Math.hypot(...v)<1e-8))return null;
+ const out=Array.from(normals);
+ for(let i=steps-3;i<=steps;i++){
+  const t=(i-(steps-3))/3,w=t*t*(3-2*t);
+  for(let j=0;j<=count;j++){
+   const k=(i*(count+1)+j)*3,raw=topNormals[j%count],len=Math.hypot(...raw),target=raw.map(v=>v/len);
+   let v=target.map((x,c)=>out[k+c]*(1-w)+x*w),l=Math.hypot(...v);
+   if(l<1e-8){v=target;l=1;}
+   for(let c=0;c<3;c++)out[k+c]=v[c]/l;
+  }
+ }
+ return out;
+}
