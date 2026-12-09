@@ -352,3 +352,30 @@ node --input-type=module -e 'import {runTerrainStudy} from "./data/art-manifest/
 - P1 WORLD/ART: reserve instance counts per tier as well, add camera-distance hysteresis and budget stability, profile sample/mesh caching and avoid evaluating dense scatter in every frame. Compare device costs, not just submitted triangle count.
 - P0 ART: complete V10.5 texture and normal-seam work, keep inexpensive fallback variants; compare matched native captures with M3.8.
 - P0 LEAD: intake recommendations into HANDOFF; coordinate WD-4 and actual device acceptance. No automatic merge or deployment; independent work remains unblocked by external CDN.
+
+## Revision 10.5 — welded root UV seam normals and portable UV-ready study
+
+Implemented in an isolated adapter over V10.3 (source blob c211c48f1582078d79822689fa89eb480f395652); no change to prior geometry generators, terrain fit or runtime. Area-weighted normal sums at duplicated root side seam vertices are combined before normalization; distinct U=0/U=1 coordinates and metric longitudinal repeat remain intact. Cap ring vertices are separated from side shading, with radial UVs and a separate endgrain material primitive. Root branch junctions still overlap; no fused manifold or tangent-space normal texture is provided. Root/leaf color and roughness remain placeholder vertex colors/material factors, not new photo textures. The topology adapter explicitly checks V10.3 layout; if that generator changes, review adapter indexing.
+
+Seed 42 reference, measured angular discontinuity of duplicated side normals before/after:
+| LOD | Seam pairs | Mean before | Max before | Max after | Vertices before/after | Triangles |
+|---|---:|---:|---:|---:|---:|---:|
+| Near | 50 | 38.0507° | 69.9707° | 0° | 510 / 600 | 900 |
+| Reduced | 15 | 73.6915° | 85.1023° | 0° | 96 / 126 | 150 |
+
+The corrected shading normal is identical at each pair; this does not establish tangent continuity or native rendered appearance. Four exported variants in [m35-refined-surfaces.gltf](../../data/art-manifest/m35-refined-surfaces.gltf): 1,148 vertices, 1,674 triangles, 60,556 embedded binary bytes, six primitives and three placeholder dielectric materials. POSITION, NORMAL, COLOR_0, TEXCOORD_0, uint16 indices; separate cap material and double-sided leaves. All original triangle counts preserved. The study lays both LODs out for inspection; no runtime selection implied.
+
+Executed actual test bodies from fetched and authored source in V8 with a lightweight Node assertion/Buffer adapter: 2/2 surface cases (51,936 assertions, 128 mesh variants), 1/1 glTF case (202 assertions, two seeds, decoded accessor round trips). Node test runner, independent Khronos validation, tangent generation, native Godot import, screenshots and Apple GPU performance remain unverified.
+
+```sh
+node --test data/art-manifest/m35-refined-surface.test.mjs data/art-manifest/m35-refined-surface-gltf.test.mjs
+node --input-type=module -e 'import {buildRefinedSurfaceGltf} from "./data/art-manifest/m35-refined-surface-gltf.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-refined-surfaces.gltf",JSON.stringify(buildRefinedSurfaceGltf().doc,null,2)+"\n")'
+```
+
+### V10.5 suggestions intake (ART / WORLD / LEAD)
+- P0 ART: author or acquire verified bark/endgrain/leaf texture maps, with sRGB albedo, linear ORM and correct GL normal convention; derive tangents from corrected normals and UVs, audit mirrored/degenerate UVs and inspect grazing light. Compare against untextured V10.5 and V10.2 fallback before adoption.
+- P0 WORLD/ART: integrate only approved refined near variants using V10.4 terrain masks and measured placement budget; preserve inexpensive variants and reserve per-tier instance capacity. No new runtime hooks in this tranche.
+- P0 LEAD: reconcile branch divergence, validate glTF externally and capture actual Godot/Metal Golden Scene on iPhone and M2; transfer approved proposals into shared HANDOFF without overwriting concurrent updates.
+- P1 ART: improve branch junctions and leaf vein texture detail; compare actual shading and geometry cost, not just numeric seam improvement. Independent work does not depend on the external CDN.
+
+Commits: 034f72bd (surface preparation), 944ca1db (surface regression), fb390378 (glTF exporter), 9d954273 (glTF tests), a602a54d (portable asset). No merge or deployment requested.
