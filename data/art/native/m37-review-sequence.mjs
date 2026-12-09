@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {decodePng} from './m37-pixel-review.mjs';
 import {frameLuma,analyzeTemporal} from './m37-temporal-review.mjs';
 import {validateMotionSequence} from './m37-motion-sequence-policy.mjs';
-export function reviewSequence(path){
+export function reviewSequence(path,{includeManualSamples=false}={}){
  const file=realpathSync(path),dir=dirname(file);
  const info=statSync(file);if(!info.isFile()||info.size>4*1024*1024)throw Error('Manifest type or size');
  const m=JSON.parse(readFileSync(file,'utf8'));
@@ -31,7 +31,7 @@ export function reviewSequence(path){
   samples.push({ms:f.ms,segment:f.segment,tiles:frameLuma(frame)});
  }
  if(manual&&(width!==m.width||height!==m.height||totalBytes!==m.total_bytes))throw Error('Manual sequence dimensions or byte count mismatch');
- return {...analyzeTemporal(samples,m.thresholds),width,height,...(manual?{manualWeather:manual}:{}),provenance:{source_commit:m.source_commit,world_commit:m.world_commit,device:m.device,engine:m.engine,driver:m.driver,method:m.method,spot:m.spot,cameraLabel:m.cameraLabel},provenanceScope:'operator-supplied context and timestamps; file hashes checked, camera and hardware not independently authenticated'};
+ return {...analyzeTemporal(samples,m.thresholds),width,height,...(manual?{manualWeather:manual,...(includeManualSamples?{manualSamples:{receipt:m,samples}}:{})}:{}),provenance:{source_commit:m.source_commit,world_commit:m.world_commit,device:m.device,engine:m.engine,driver:m.driver,method:m.method,spot:m.spot,cameraLabel:m.cameraLabel},provenanceScope:'operator-supplied context and timestamps; file hashes checked, camera and hardware not independently authenticated'};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{if(process.argv.length!==3)throw Error('Usage: node m37-review-sequence.mjs <manifest.json>');console.log(JSON.stringify(reviewSequence(process.argv[2]),null,2));}
