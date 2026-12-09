@@ -7,7 +7,7 @@ export function makeSurfaceSampler(maps,meters){
  for(let i=0;i<n;i++){let j=i*8,k=i*4;for(let c=0;c<3;c++){data[j+c]=lin(maps.albedo[k+c]/255);data[j+3+c]=maps.normal[k+c]/127.5-1;}data[j+6]=maps.orm[k]/255;data[j+7]=(maps.orm[k+1]/255)**2;}
  for(let size=s;;size/=2){levels.push({size,data});if(size===1)break;const next=new Float32Array(size*size*2);for(let y=0;y<size/2;y++)for(let x=0;x<size/2;x++)for(let c=0;c<8;c++)next[(y*size/2+x)*8+c]=.25*(data[(2*y*size+2*x)*8+c]+data[(2*y*size+2*x+1)*8+c]+data[((2*y+1)*size+2*x)*8+c]+data[((2*y+1)*size+2*x+1)*8+c]);data=next;}
  const wrap=(x,n)=>((x%n)+n)%n;
- function at(level,u,v){const {size,data}=levels[level],x=u*size,y=v*size,ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,out=new Array(8).fill(0);for(let j=0;j<2;j++)for(let i=0;i<2;i++){const p=(wrap(iy+j,size)*size+wrap(ix+i,size))*8,w=(i?fx:1-fx)*(j?fy:1-fy);for(let c=0;c<8;c++)out[c]+=data[p+c]*w;}return out;}
+ function at(level,u,v){const {size,data}=levels[level];if(size===1)return Array.from(data);const x=u*size,y=v*size,ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,out=new Array(8).fill(0);for(let j=0;j<2;j++)for(let i=0;i<2;i++){const p=(wrap(iy+j,size)*size+wrap(ix+i,size))*8,w=(i?fx:1-fx)*(j?fy:1-fy);for(let c=0;c<8;c++)out[c]+=data[p+c]*w;}return out;}
  return {meters,size:s,read(u,v,footprint){let lod=Math.min(levels.length-1,Math.max(0,Math.log2(Math.max(1,footprint*s/meters)))),lo=Math.floor(lod),hi=Math.min(lo+1,levels.length-1),a=at(lo,u,v),b=at(hi,u,v);return a.map((x,c)=>x+(b[c]-x)*(lod-lo));}};
 }
 
