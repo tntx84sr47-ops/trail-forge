@@ -5,6 +5,7 @@
  * W45: a log lying at the river's edge next to the child: "Push the log into the river — then race it!".
  * W61 (S-2af7c87): the win chip counts the logs beaten on this device («Обогнано брёвен: 3»), kept in localStorage.
  * W62: every 10th log a wooden-medal chip (S-cd95697); the toddler profile sees only «Ура!» (S-f57b40b).
+ * W63 (S-998bf82): the toddler's run chip has no metres either: «Беги к флажку!».
  */
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
@@ -155,9 +156,13 @@ export class LogRaceRender {
     this.chip.style.background = medal ? 'rgba(150,96,44,.95)' : v.phase === 'won' ? 'rgba(40,150,70,.92)' : v.phase === 'lost' ? 'rgba(120,90,60,.9)' : 'rgba(32,110,170,.9)';
     this.chip.textContent =
       v.phase === 'run'
-        ? ru
-          ? `🪵 Обгони бревно до флажка! ${Math.round(v.dist)} м`
-          : `🪵 Race the log to the flag! ${Math.round(v.dist)} m`
+        ? toddler
+          ? ru
+            ? '🪵 Беги к флажку!' // W63 (S-998bf82): no metres for the toddler
+            : '🪵 Run to the flag!'
+          : ru
+            ? `🪵 Обгони бревно до флажка! ${Math.round(v.dist)} м`
+            : `🪵 Race the log to the flag! ${Math.round(v.dist)} m`
         : v.phase === 'won'
           ? wonLine(this.wins, ru, toddler)
           : ru
