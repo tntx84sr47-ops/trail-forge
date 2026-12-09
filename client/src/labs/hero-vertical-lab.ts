@@ -158,7 +158,7 @@ export function mountHeroVerticalLab():()=>void{
  if(!proofOn)body.setLife(head,connectedOn?0:breath.weight,lifeOn);
  if(connectedOn&&!proofOn)connected.sync();
  if(faceOn&&!proofOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
- const syncNeck=(on:boolean,normals=true)=>body.setNeckBridge(on?heroAuthoredNeckOpening(authored,torso):null,on,normals);
+ const syncNeck=(on:boolean,normals=true,edge=true)=>body.setNeckBridge(on?heroAuthoredNeckOpening(authored,torso):null,on,normals,edge);
  if(!proofOn)syncNeck(neckOn);
  const w=Math.max(2,canvas.clientWidth),h0=Math.max(2,canvas.clientHeight),{half,h,rightX,aspect}=splitViewport(w,h0),ratio=labPixelRatio(devicePixelRatio,profile.value);
  if(ratio!==lastRatio){renderer.setPixelRatio(ratio);lastRatio=ratio;lastW=lastH=0;}
@@ -179,7 +179,7 @@ export function mountHeroVerticalLab():()=>void{
  const ref=heroAuthoredNeckReference(authored),kind=proofType.value;
  const combined=proofOn&&kind==='combined',idleMetrics=idleOverlay.metrics();host.dataset.idleGate=String(idleMetrics.gate);
  const foldAmount=body.foldAmount();host.dataset.foldAmount=String(foldAmount);
- const blocker=proofOn?proofBlocker(kind,{atlasOn,atlasStatus:heroAuthoredSkinStatus(authored),surface:newFinish,connected:connectedOn,fitted:waistOn,foldAmount,visualAge,neckReady:kind==='neck'||kind==='neckNormals'||kind==='combined'?syncNeck(true):true,idleEligible:idleMetrics.eligible,idleGate:idleMetrics.gate,grip}):null;
+ const blocker=proofOn?proofBlocker(kind,{atlasOn,atlasStatus:heroAuthoredSkinStatus(authored),surface:newFinish,connected:connectedOn,fitted:waistOn,foldAmount,visualAge,neckReady:kind==='neck'||kind==='neckNormals'||kind==='neckColor'||kind==='combined'?syncNeck(true):true,edgeReady:kind==='neckColor'?!!heroAuthoredNeckOpening(authored,torso)?.topColors:true,rounded:shouldersOn,construction:constructionOn,patternReady:body.shirtPatternMetrics().points===body.shirtPatternMetrics().expected,idleEligible:idleMetrics.eligible,idleGate:idleMetrics.gate,grip}):null;
  const proofReady=proofOn&&!blocker;
  const matched=body.setSkinReference(matchOn&&(!proofOn||kind!=='skin'&&!combined)?ref?.linear??null:null);
  let matchStatus=proofOn&&kind==='skin'?'isolated skin A/B':!matchOn?'off':matched?'active ('+ref!.samples+' samples)':'unavailable';
@@ -196,6 +196,9 @@ export function mountHeroVerticalLab():()=>void{
    case 'construction':body.setConstruction(on);break;
    case 'textiles':body.setTextiles(on);break;
    case 'shoulders':body.setShoulderFit(on);break;
+   case 'neckColor':break;
+   case 'shoulderAnchor':body.setShoulderAnchor(on);break;
+   case 'shirtPattern':body.setShirtPattern(on);break;
    case 'neckNormals':break;
    case 'neck':break;
    case 'waist':body.setWaistFit(on);break;
@@ -204,14 +207,14 @@ export function mountHeroVerticalLab():()=>void{
    case 'combined':
     setHeroSurfaceFinish(authored,on);setHeroAuthoredSkin(authored,on);setHeroRegionalHair(authored,on);
     setHeroEyeOptics(authored,on);setHeroBrowMotion(authored,on);setHeroLowerFace(authored,on);
-    body.setWaistFit(on);body.setShoulderFit(on);body.setTextiles(on);body.setConstruction(on);body.setFolds(on);body.setBoots(on);body.setAgeBody(visualAge,on);
+    body.setWaistFit(on);body.setShoulderFit(on);body.setTextiles(on);body.setConstruction(on);body.setFolds(on);body.setBoots(on);body.setAgeBody(visualAge,on);body.setShoulderAnchor(on);body.setShirtPattern(on);
     setIdleProof(on,on);
     matchStatus=body.setSkinReference(on?ref?.linear??null:null)?'combined active':'combined '+(ref?'not applied':'reference unavailable');
     break;
    default:setHeroAuthoredSkin(authored,on);
   }
-  const neckMatched=kind==='neckNormals'?syncNeck(true,on):syncNeck(kind==='neck'||kind==='combined'?on:neckOn);
-  if((kind==='neck'||kind==='neckNormals'||kind==='combined')&&on&&!neckMatched)throw Error('Neck opening outside bridge bounds');
+  const neckMatched=kind==='neckColor'?syncNeck(true,true,on):kind==='neckNormals'?syncNeck(true,on):syncNeck(kind==='neck'||kind==='combined'?on:neckOn,true,kind!=='skin');
+  if((kind==='neck'||kind==='neckNormals'||kind==='neckColor'||kind==='combined')&&on&&!neckMatched)throw Error('Neck opening outside bridge bounds');
  };
  const labels=proofLabels[kind]??proofLabels.skin;
  labelA.textContent=proofOn?(proofReady?labels[0]:'A/B pending · not a proof'):'Original hero';
@@ -225,8 +228,8 @@ export function mountHeroVerticalLab():()=>void{
  renderer.render(right,camera);renderer.setScissorTest(false);
  host.dataset.proofSides=JSON.stringify({left:{calls,triangles:tris},right:{calls:renderer.info.render.calls-calls,triangles:renderer.info.render.triangles-tris}});
  const budget=budgetSnapshot({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,width:canvas.width,height:canvas.height,shadowSize});host.dataset.budget=JSON.stringify(budget);host.dataset.clearingAllocated=String(!!leftClearing&&!!rightClearing);
- if(proofReady)proofCaption='Same authored hero · frozen sample · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · light '+lighting.value+' · scene '+environment.value+' · '+(combined?'all layers · hair '+hairLOD.value+' · segmented · '+matchStatus+' · idle '+(idleMetrics.eligible?'eligible':'excluded')+' · bend '+foldAmount.toFixed(2):kind==='hair'?'hair LOD '+hairLOD.value:kind==='proportions'?'local age silhouette · same stature and pose':kind==='boots'?'leather silhouette / tread / original foot anchors':kind==='folds'?'joint fold weight '+foldAmount.toFixed(2):kind==='construction'?'collar / placket / cuffs · same topology':kind==='textiles'?'linen / twill · same geometry':kind==='shoulders'?'rounded sleeve / clavicle profile · fitted outfit':kind==='neckNormals'?'same geometry · edge normal continuity':kind==='neck'?'actual head boundary / neck bridge':kind==='waist'?'tucked shirt / belt · segmented outfit':kind==='body'?'breath '+breath.weight.toFixed(2)+(connectedOn?' · neck only':''):kind==='idle'?'idle gate '+idleMetrics.gate.toFixed(2)+' · sway '+idleMetrics.shift.toFixed(2):'expression '+emotion.value);
- save.disabled=proofOn&&!proofCaption;host.dataset.proofReady=String(proofReady);host.dataset.proofKind=kind;
+ if(proofReady)proofCaption='Same authored hero · frozen sample · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · light '+lighting.value+' · scene '+environment.value+' · '+(combined?'all layers · hair '+hairLOD.value+' · segmented · '+matchStatus+' · idle '+(idleMetrics.eligible?'eligible':'excluded')+' · bend '+foldAmount.toFixed(2):kind==='hair'?'hair LOD '+hairLOD.value:kind==='proportions'?'local age silhouette · same stature and pose':kind==='boots'?'leather silhouette / tread / original foot anchors':kind==='folds'?'joint fold weight '+foldAmount.toFixed(2):kind==='construction'?'collar / placket / cuffs · same topology':kind==='textiles'?'linen / twill · same geometry':kind==='shoulders'?'rounded sleeve / clavicle profile · fitted outfit':kind==='neckColor'?'same geometry · linear boundary pigment':kind==='shoulderAnchor'?'same sleeve · proximal anchoring':kind==='shirtPattern'?'same tunic · separate placket and buttons':kind==='neckNormals'?'same geometry · edge normal continuity':kind==='neck'?'actual head boundary / neck bridge':kind==='waist'?'tucked shirt / belt · segmented outfit':kind==='body'?'breath '+breath.weight.toFixed(2)+(connectedOn?' · neck only':''):kind==='idle'?'idle gate '+idleMetrics.gate.toFixed(2)+' · sway '+idleMetrics.shift.toFixed(2):'expression '+emotion.value);
+ save.disabled=proofOn&&!proofCaption;host.dataset.proofReady=String(proofReady);host.dataset.proofKind=kind;host.dataset.shirtPattern=JSON.stringify(body.shirtPatternMetrics());
  const m=connected.metrics();
  info.textContent=(proofOn?'Frozen review':'Live review · '+frameStats)+' | '+budget.geometries+' geometries / '+budget.textures+' textures | shadow '+shadowSize+' | DPR '+ratio.toFixed(2)+' | '+canvas.width+'×'+canvas.height+' px | Skin match '+matchStatus+' | Atlas '+heroAuthoredSkinStatus(authored)+(proofReady?' | Frozen matched pose | '+labels[0]+' ':' | Original ')+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
@@ -234,7 +237,7 @@ export function mountHeroVerticalLab():()=>void{
  proofButton.onclick=()=>{
   proofOn=!proofOn;proofTargetReady=false;lastProofKey=null;host.dataset.proofReady='false';frameTimes=[];frameStats='warming up';proofButton.textContent='A/B: '+(proofOn?'on':'off');
   if(proofOn){previousMode=mode.selectedIndex;previousStopped=stopped;previousAtlas=atlasOn;mode.selectedIndex=proofView(proofType.value,previousMode);stopped=true;if(proofType.value==='skin'||proofType.value==='combined')atlasOn=true;}
-  else{mode.selectedIndex=previousMode;stopped=previousStopped;atlasOn=previousAtlas;setHeroAuthoredSkin(authored,atlasOn);body.setWaistFit(waistOn);body.setShoulderFit(shouldersOn);body.setTextiles(textileOn);body.setConstruction(constructionOn);body.setFolds(foldsOn);body.setBoots(bootsOn);body.setAgeBody(visualAge,proportionsOn);body.setNeckBridge(neckOn?heroAuthoredNeckOpening(authored,torso):null,neckOn);setHeroSurfaceFinish(authored,newFinish);setHeroRegionalHair(authored,regionalHair);setHeroEyeOptics(authored,opticsOn);setHeroBrowMotion(authored,browsOn);setHeroLowerFace(authored,lowerOn);idleOverlay.setVisible(idleOn);body.setLife(head,connectedOn?0:breath.weight,lifeOn);if(connectedOn)connected.sync();}
+  else{mode.selectedIndex=previousMode;stopped=previousStopped;atlasOn=previousAtlas;setHeroAuthoredSkin(authored,atlasOn);body.setWaistFit(waistOn);body.setShoulderFit(shouldersOn);body.setTextiles(textileOn);body.setConstruction(constructionOn);body.setFolds(foldsOn);body.setBoots(bootsOn);body.setAgeBody(visualAge,proportionsOn);body.setShoulderAnchor(true);body.setShirtPattern(true);body.setNeckBridge(neckOn?heroAuthoredNeckOpening(authored,torso):null,neckOn);setHeroSurfaceFinish(authored,newFinish);setHeroRegionalHair(authored,regionalHair);setHeroEyeOptics(authored,opticsOn);setHeroBrowMotion(authored,browsOn);setHeroLowerFace(authored,lowerOn);idleOverlay.setVisible(idleOn);body.setLife(head,connectedOn?0:breath.weight,lifeOn);if(connectedOn)connected.sync();}
   setHeroAuthoredSkin(authored,atlasOn);atlasButton.textContent='Skin atlas: '+(atlasOn?'on':'off');
   pause.textContent=stopped?'Play':'Pause';save.disabled=true;
   for(const c of [mode,pause,allButton,waistButton,neckButton,shoulderButton,textileButton,constructionButton,foldsButton,bootsButton,proportionsButton,atlasButton,matchButton,hairButton,hairLOD,opticsButton,browButton,lowerButton,lifeButton,idleButton,proofType,finishButton,ageSelect,blink,facial,gripButton,emotion,outfitButton,deformButton,tailorButton,course,motionButton])c.disabled=proofOn;
