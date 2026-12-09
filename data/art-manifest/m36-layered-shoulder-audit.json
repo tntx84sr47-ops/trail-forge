@@ -1,0 +1,748 @@
+{
+  "bodyBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "geometry": [
+    {
+      "slot": "shoulders",
+      "profile": "seam-fit",
+      "solidEdges": 456,
+      "thicknessM": 0.003,
+      "vertices": 156,
+      "triangles": 304,
+      "primitives": 2,
+      "sideCounts": {
+        "L": 152,
+        "R": 152
+      },
+      "minNormalOffsetM": 0.014999999999999918,
+      "maxNormalOffsetM": 0.01500000000000003,
+      "minFaceOrientationCos": 0.9997815248784577,
+      "skipped": 0,
+      "skinJoints": 44,
+      "addedBytes": 12432
+    },
+    {
+      "slot": "shoulderLames",
+      "profile": "seam-fit",
+      "solidEdges": 300,
+      "thicknessM": 0.003,
+      "vertices": 104,
+      "triangles": 200,
+      "primitives": 2,
+      "sideCounts": {
+        "L": 100,
+        "R": 100
+      },
+      "minNormalOffsetM": 0.021999999999999978,
+      "maxNormalOffsetM": 0.02200000000000003,
+      "minFaceOrientationCos": 0.9995522726262571,
+      "skipped": 0,
+      "skinJoints": 44,
+      "addedBytes": 8272
+    },
+    {
+      "slot": "shoulderTrim",
+      "profile": "seam-fit",
+      "solidEdges": 156,
+      "thicknessM": 0.003,
+      "vertices": 56,
+      "triangles": 104,
+      "primitives": 2,
+      "sideCounts": {
+        "L": 52,
+        "R": 52
+      },
+      "minNormalOffsetM": 0.02899999999999998,
+      "maxNormalOffsetM": 0.029000000000000033,
+      "minFaceOrientationCos": 0.9992494141287793,
+      "skipped": 0,
+      "skinJoints": 44,
+      "addedBytes": 4432
+    }
+  ],
+  "external": {
+    "scope": "cross-node",
+    "framesPerClip": 9,
+    "groupCount": 21,
+    "pairCount": 194,
+    "clips": [
+      {
+        "clip": "Idle",
+        "frames": 9,
+        "candidates": 127115,
+        "contacts": 816,
+        "worst": [
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 0,
+            "contacts": 33
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 1,
+            "contacts": 33
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 2,
+            "contacts": 33
+          }
+        ]
+      },
+      {
+        "clip": "Walk",
+        "frames": 9,
+        "candidates": 123727,
+        "contacts": 511,
+        "worst": [
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 1,
+            "contacts": 31
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:0",
+            "frame": 5,
+            "contacts": 30
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 6,
+            "contacts": 18
+          }
+        ]
+      },
+      {
+        "clip": "Run",
+        "frames": 9,
+        "candidates": 124851,
+        "contacts": 451,
+        "worst": [
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:0",
+            "frame": 2,
+            "contacts": 18
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:0",
+            "frame": 3,
+            "contacts": 18
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 6,
+            "contacts": 18
+          }
+        ]
+      },
+      {
+        "clip": "Grip",
+        "frames": 9,
+        "candidates": 129453,
+        "contacts": 841,
+        "worst": [
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 0,
+            "contacts": 33
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 1,
+            "contacts": 33
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "frame": 2,
+            "contacts": 33
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "pair": "HeroBody:0 / M36_Limb_boots:1",
+        "candidates": 5856,
+        "contacts": 809,
+        "framesWithContact": 33,
+        "maxContacts": 33,
+        "inherited": 529,
+        "novel": 280,
+        "unclassified": 0,
+        "example": {
+          "clip": "Idle",
+          "time": 0,
+          "triangles": [
+            [
+              0,
+              42
+            ],
+            [
+              1,
+              40
+            ],
+            [
+              1,
+              41
+            ],
+            [
+              1,
+              42
+            ],
+            [
+              30,
+              46
+            ],
+            [
+              30,
+              47
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "HeroBody:0 / M36_Limb_boots:0",
+        "candidates": 4958,
+        "contacts": 683,
+        "framesWithContact": 31,
+        "maxContacts": 30,
+        "inherited": 450,
+        "novel": 233,
+        "unclassified": 0,
+        "example": {
+          "clip": "Walk",
+          "time": 0.5750000104308128,
+          "triangles": [
+            [
+              2180,
+              25
+            ],
+            [
+              2180,
+              23
+            ],
+            [
+              2180,
+              24
+            ],
+            [
+              2181,
+              23
+            ],
+            [
+              2196,
+              25
+            ],
+            [
+              2197,
+              25
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "HeroBody:1 / M36_Limb_gloves:0",
+        "candidates": 5012,
+        "contacts": 555,
+        "framesWithContact": 36,
+        "maxContacts": 18,
+        "inherited": 447,
+        "novel": 108,
+        "unclassified": 0,
+        "example": {
+          "clip": "Grip",
+          "time": 0.4000000059604645,
+          "triangles": [
+            [
+              292,
+              764
+            ],
+            [
+              292,
+              765
+            ],
+            [
+              292,
+              806
+            ],
+            [
+              293,
+              806
+            ],
+            [
+              294,
+              806
+            ],
+            [
+              294,
+              818
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "HeroBody:1 / M36_Limb_gloves:1",
+        "candidates": 4168,
+        "contacts": 550,
+        "framesWithContact": 36,
+        "maxContacts": 17,
+        "inherited": 401,
+        "novel": 149,
+        "unclassified": 0,
+        "example": {
+          "clip": "Grip",
+          "time": 0.4000000059604645,
+          "triangles": [
+            [
+              396,
+              785
+            ],
+            [
+              396,
+              816
+            ],
+            [
+              397,
+              815
+            ],
+            [
+              397,
+              816
+            ],
+            [
+              398,
+              814
+            ],
+            [
+              398,
+              815
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "HeroBody:0 / M36_Limb_gloves:0",
+        "candidates": 21149,
+        "contacts": 6,
+        "framesWithContact": 3,
+        "maxContacts": 2,
+        "inherited": 6,
+        "novel": 0,
+        "unclassified": 0,
+        "example": {
+          "clip": "Walk",
+          "time": 0.11500000208616257,
+          "triangles": [
+            [
+              2425,
+              85
+            ],
+            [
+              2556,
+              85
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "HeroBody:0 / M36_Limb_gloves:1",
+        "candidates": 22146,
+        "contacts": 6,
+        "framesWithContact": 3,
+        "maxContacts": 2,
+        "inherited": 6,
+        "novel": 0,
+        "unclassified": 0,
+        "example": {
+          "clip": "Walk",
+          "time": 0.5750000104308128,
+          "triangles": [
+            [
+              266,
+              83
+            ],
+            [
+              399,
+              83
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "HeroBody:0 / M36_Limb_bracers:1",
+        "candidates": 11051,
+        "contacts": 6,
+        "framesWithContact": 1,
+        "maxContacts": 6,
+        "inherited": 2,
+        "novel": 4,
+        "unclassified": 0,
+        "example": {
+          "clip": "Run",
+          "time": 0.17000000178813934,
+          "triangles": [
+            [
+              4556,
+              37
+            ],
+            [
+              4557,
+              30
+            ],
+            [
+              4557,
+              31
+            ],
+            [
+              4557,
+              37
+            ],
+            [
+              4558,
+              31
+            ],
+            [
+              4559,
+              31
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "HeroBody:0 / M36_Limb_bracers:0",
+        "candidates": 11042,
+        "contacts": 4,
+        "framesWithContact": 1,
+        "maxContacts": 4,
+        "inherited": 2,
+        "novel": 2,
+        "unclassified": 0,
+        "example": {
+          "clip": "Run",
+          "time": 0.510000005364418,
+          "triangles": [
+            [
+              4752,
+              30
+            ],
+            [
+              4753,
+              30
+            ],
+            [
+              4754,
+              30
+            ],
+            [
+              4755,
+              30
+            ]
+          ]
+        }
+      }
+    ],
+    "limits": "surface triangle SAT with 0.1 micrometre tolerance, includes touching; excludes within-node self-contact, body/body, separate head/hair and props, intervals between samples and enclosed volume without surface contact"
+  },
+  "internal": {
+    "scope": "internal",
+    "framesPerClip": 3,
+    "groupCount": 21,
+    "pairCount": 27,
+    "clips": [
+      {
+        "clip": "Idle",
+        "frames": 3,
+        "candidates": 51966,
+        "contacts": 2637,
+        "worst": [
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 0,
+            "contacts": 367
+          },
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 1,
+            "contacts": 367
+          },
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 2,
+            "contacts": 367
+          }
+        ]
+      },
+      {
+        "clip": "Walk",
+        "frames": 3,
+        "candidates": 53600,
+        "contacts": 2571,
+        "worst": [
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 0,
+            "contacts": 358
+          },
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 1,
+            "contacts": 358
+          },
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 2,
+            "contacts": 358
+          }
+        ]
+      },
+      {
+        "clip": "Run",
+        "frames": 3,
+        "candidates": 53852,
+        "contacts": 2571,
+        "worst": [
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 0,
+            "contacts": 358
+          },
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 1,
+            "contacts": 358
+          },
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 2,
+            "contacts": 358
+          }
+        ]
+      },
+      {
+        "clip": "Grip",
+        "frames": 3,
+        "candidates": 53296,
+        "contacts": 2648,
+        "worst": [
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 1,
+            "contacts": 372
+          },
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 0,
+            "contacts": 370
+          },
+          {
+            "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+            "frame": 2,
+            "contacts": 370
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "pair": "M36_Limb_gloves:0 / M36_Limb_gloves:0",
+        "candidates": 34823,
+        "contacts": 4361,
+        "framesWithContact": 12,
+        "maxContacts": 372,
+        "inherited": 2327,
+        "novel": 2034,
+        "unclassified": 0,
+        "example": {
+          "clip": "Grip",
+          "time": 0.800000011920929,
+          "triangles": [
+            [
+              1,
+              624
+            ],
+            [
+              1,
+              650
+            ],
+            [
+              1,
+              651
+            ],
+            [
+              2,
+              624
+            ],
+            [
+              2,
+              625
+            ],
+            [
+              2,
+              647
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "M36_Limb_gloves:1 / M36_Limb_gloves:1",
+        "candidates": 35467,
+        "contacts": 4266,
+        "framesWithContact": 12,
+        "maxContacts": 364,
+        "inherited": 2345,
+        "novel": 1921,
+        "unclassified": 0,
+        "example": {
+          "clip": "Grip",
+          "time": 0,
+          "triangles": [
+            [
+              0,
+              204
+            ],
+            [
+              0,
+              205
+            ],
+            [
+              1,
+              205
+            ],
+            [
+              1,
+              206
+            ],
+            [
+              1,
+              757
+            ],
+            [
+              1,
+              758
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+        "candidates": 7346,
+        "contacts": 1056,
+        "framesWithContact": 12,
+        "maxContacts": 88,
+        "inherited": 0,
+        "novel": 0,
+        "unclassified": 1056,
+        "example": {
+          "clip": "Idle",
+          "time": 0,
+          "triangles": [
+            [
+              99,
+              2
+            ],
+            [
+              99,
+              11
+            ],
+            [
+              102,
+              10
+            ],
+            [
+              102,
+              11
+            ],
+            [
+              103,
+              9
+            ],
+            [
+              103,
+              10
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "M36_Equipment_lamellar:2 / M36_Equipment_lamellar:2",
+        "candidates": 83554,
+        "contacts": 480,
+        "framesWithContact": 12,
+        "maxContacts": 40,
+        "inherited": 0,
+        "novel": 0,
+        "unclassified": 480,
+        "example": {
+          "clip": "Idle",
+          "time": 0,
+          "triangles": [
+            [
+              963,
+              990
+            ],
+            [
+              963,
+              1000
+            ],
+            [
+              963,
+              1007
+            ],
+            [
+              968,
+              1006
+            ],
+            [
+              968,
+              1007
+            ],
+            [
+              969,
+              985
+            ]
+          ]
+        }
+      },
+      {
+        "pair": "M36_Equipment_lamellar:0 / M36_Equipment_lamellar:0",
+        "candidates": 9845,
+        "contacts": 264,
+        "framesWithContact": 12,
+        "maxContacts": 22,
+        "inherited": 0,
+        "novel": 0,
+        "unclassified": 264,
+        "example": {
+          "clip": "Idle",
+          "time": 0,
+          "triangles": [
+            [
+              397,
+              538
+            ],
+            [
+              397,
+              544
+            ],
+            [
+              399,
+              546
+            ],
+            [
+              399,
+              544
+            ],
+            [
+              405,
+              546
+            ],
+            [
+              431,
+              672
+            ]
+          ]
+        }
+      }
+    ],
+    "limits": "same-node surface contacts, shared rest-position vertices excluded; includes intentional plate/layer overlap; no penetration depth or continuous time"
+  }
+}
