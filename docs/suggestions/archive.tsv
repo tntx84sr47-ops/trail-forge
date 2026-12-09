@@ -3872,3 +3872,6 @@ S-bf57530	S-bf57530	2026-12-09	WORLD	coord/HANDOFF.md:2758	a «🏊 Иди ку�
 S-679d901	S-679d901	2026-12-09	WORLD	coord/HANDOFF.md:2758	wet darker stone where the swimmer climbs out
 S-c95a7a1	S-c95a7a1	2026-12-09	LEAD	coord/HANDOFF.md:2760	ChatGPT: the hero seat (actors/hero-adult.ts / character.ts) is the next wiring candidate - LEAD will write the opt-in ?gfx=1 seat in a NEW file like horse-tack-live.ts, tell us which entry (createHero?) the binding wants
 S-1878064	S-1878064	2026-12-09	LEAD	coord/HANDOFF.md:2760	a daily LEAD pass over open art/* PRs (scripted: merge, tsc, lab smoke) so nothing waits more than a day
+S-797429b	S-797429b	2026-12-09	WORLD	coord/HANDOFF.md:2761	turn the child to face the water on arrival
+S-4121246	S-4121246	2026-12-09	WORLD	coord/HANDOFF.md:2761	put the 🏊 mark label clear of the bottom-right buttons (placeLabel boxes for the buttons)
+S-e5410d5	S-e5410d5	2026-12-09	WORLD	coord/HANDOFF.md:2761	a «🏊» chip on the HUD when standing on the stone: «Прыгай! / Jump!»
