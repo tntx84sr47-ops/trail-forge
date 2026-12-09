@@ -74,6 +74,8 @@ export type NetEvent =
   | { k: 'chatHistory' }
   | { k: 'kicked'; code: string }
   | { k: 'deleted'; code: string }
+  | { k: 'restored'; code: string } // ==== LEAD ==== SAVE-SAFE-1
+  | { k: 'worldCopies'; copies: { slot: number; from: string; to: string; at: number }[] } // ==== LEAD ==== SAVE-SAFE-1
   | { k: 'reported'; id: string }
   | { k: 'reports'; list: ChatReportRow[] }
   | { k: 'snap'; tick: number }
@@ -366,6 +368,15 @@ export class TfClient {
   reportPlayer(id: string, note = ''): void {
     this.rawSend({ t: 'report', id, note });
   }
+  // ==== LEAD ==== SAVE-SAFE-1 stage 2
+  fetchWorldCopies(): void {
+    this.rawSend({ t: 'worldCopies' });
+  }
+  restoreWorld(code: string, slot: number, pin?: string): void {
+    this.lastError = null;
+    this.rawSend({ t: 'restoreWorld', code, slot, confirm: code, ...(pin ? { pin } : {}) });
+  }
+  // ==== end LEAD ====
   fetchReports(): void {
     this.rawSend({ t: 'reports' });
   }
@@ -567,7 +578,7 @@ export class TfClient {
   }
 
   /** The world is gone for this phone (deleted by its owner, or this player was removed): back to a clean state. */
-  private dropRoom(code: string, why: 'kicked' | 'deleted'): void {
+  private dropRoom(code: string, why: 'kicked' | 'deleted' | 'restored'): void {
     if (this.room && this.room.code !== code) return;
     this.wantOnline = false;
     this.pending = null;
@@ -687,6 +698,12 @@ export class TfClient {
       case 'kicked':
       case 'roomDeleted':
         this.dropRoom(String(m.code), m.t === 'kicked' ? 'kicked' : 'deleted');
+        break;
+      case 'worldRestored': // ==== LEAD ==== SAVE-SAFE-1: the world went back to a copy; everyone re-enters from the start screen
+        this.dropRoom(String(m.code), 'restored');
+        break;
+      case 'worldCopies':
+        this.emit({ k: 'worldCopies', copies: (m.copies as { slot: number; from: string; to: string; at: number }[]) ?? [] });
         break;
       case 'said':
         this.emit({ k: 'said', id: String(m.id), key: String(m.key) });

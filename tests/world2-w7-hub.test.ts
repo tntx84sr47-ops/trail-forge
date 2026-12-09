@@ -61,7 +61,7 @@ describe('W7 hub: online rooms carry their world version (L14)', () => {
     const v1 = await makeRoom(hub);
     hub.peekSim(v2.room.code)!.game.state.captureScore = 77; // something to find again
     await hub.save();
-    const meta = [...store.m.entries()].find(([k]) => !k.startsWith('sim:'))![1];
+    const meta = [...store.m.entries()].find(([k]) => k === 'meta')![1];
     expect(meta).toContain('"worldV":2');
     expect(meta.match(/"worldV"/g)!.length).toBe(1); // the v1 room record has no field (as before)
     // restart: a new hub on the same store

@@ -1,0 +1,90 @@
+/* LEAD SAVE-SAFE-1 (board S-f8d1b6b): a copy of every family world BEFORE a new build first opens it.
+ * Rule: "family worlds are never broken by updates". The hourly ring (room-backup.ts) and the damaged-snapshot guard
+ * already save a world that failed to load. They cannot help when the new build loads the world "fine" but migrates
+ * it wrongly (items re-graded, buildings moved, a field dropped): an hour later the ring has already copied the changed
+ * world. Here the stored `sim:<code>` bytes are copied, untouched, the first time a different build opens the room:
+ *  - `simver:<code>`          the build id that last opened the room;
+ *  - `simpre:<code>:0|1`      the world exactly as the previous build left it (0 = newest; two kept, apart from the ring);
+ *  - `simpre:<code>:info`     JSON [{slot, from, to, at}] so the restore screen can say "before update abc123 (Tue 18:04)".
+ * Restore (stage 2 puts a one-tap button on it): the current world is first kept under `simbad:`, then the chosen copy
+ * is written back to `sim:`. Nothing is ever deleted except by dropping the room. */
+import type { Store } from './hub.ts';
+import { SAVE_VERSION } from '../../shared/save.ts';
+
+export const PRE_SLOTS = 2;
+export const preKey = (code: string, i: number): string => `simpre:${code}:${i}`;
+export const preInfoKey = (code: string): string => `simpre:${code}:info`;
+export const verKey = (code: string): string => `simver:${code}`;
+
+export interface PreInfo {
+  slot: number;
+  /** build that left the world (`unknown` = a room last opened before this guard existed) */
+  from: string;
+  /** build that was about to open it */
+  to: string;
+  /** hub clock, ms */
+  at: number;
+}
+
+/** The running server's build id: TF_BUILD_SHA when the deploy sets it, else the save format (a format bump still counts). */
+export function serverBuildId(): string {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  const sha = env?.TF_BUILD_SHA?.trim();
+  return sha ? sha.slice(0, 12) : `sv${SAVE_VERSION}`;
+}
+
+export class PreMigrate {
+  constructor(
+    private readonly store: Store,
+    private readonly now: () => number,
+    private readonly build: string = serverBuildId(),
+  ) {}
+
+  /** Call before a room is built from `saved`. Copies it when this build is not the one that last opened the room. True when it did. */
+  async beforeOpen(code: string, saved: string | undefined): Promise<boolean> {
+    const last = await this.store.get(verKey(code));
+    if (last === this.build) return false;
+    let copied = false;
+    if (saved !== undefined) {
+      for (let i = PRE_SLOTS - 1; i > 0; i--) {
+        const older = await this.store.get(preKey(code, i - 1));
+        if (older !== undefined) await this.store.put(preKey(code, i), older);
+      }
+      await this.store.put(preKey(code, 0), saved);
+      const infos = (await this.info(code)).filter((x) => x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 }));
+      infos.unshift({ slot: 0, from: last ?? 'unknown', to: this.build, at: this.now() });
+      await this.store.put(preInfoKey(code), JSON.stringify(infos));
+      copied = true;
+    }
+    await this.store.put(verKey(code), this.build);
+    return copied;
+  }
+
+  /** The kept copies, newest first. */
+  async info(code: string): Promise<PreInfo[]> {
+    try {
+      const raw = await this.store.get(preInfoKey(code));
+      const v = raw === undefined ? [] : (JSON.parse(raw) as PreInfo[]);
+      return Array.isArray(v) ? v.filter((x) => x && Number.isInteger(x.slot) && x.slot >= 0 && x.slot < PRE_SLOTS) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Put copy `slot` back as the room's world (the current one is kept under `simbad:`). The caller restarts the room. */
+  async restore(code: string, slot: number): Promise<boolean> {
+    if (!Number.isInteger(slot) || slot < 0 || slot >= PRE_SLOTS) return false;
+    const copy = await this.store.get(preKey(code, slot));
+    if (copy === undefined) return false;
+    const current = await this.store.get('sim:' + code);
+    if (current !== undefined) await this.store.put(`simbad:${code}:${this.now()}`, current);
+    await this.store.put('sim:' + code, copy);
+    return true;
+  }
+
+  async drop(code: string): Promise<void> {
+    for (let i = 0; i < PRE_SLOTS; i++) await this.store.del?.(preKey(code, i));
+    await this.store.del?.(preInfoKey(code));
+    await this.store.del?.(verKey(code));
+  }
+}
