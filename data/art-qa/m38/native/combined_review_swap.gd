@@ -4,6 +4,7 @@ extends RefCounted
 
 const MeshBuilder = preload("combined_review_mesh.gd")
 const Materials = preload("combined_review_materials.gd")
+const Compact = preload("combined_compact_reader.gd")
 var _world: Node3D
 var _root: Node3D
 var _bank: Materials
@@ -16,6 +17,20 @@ func _live_world() -> bool:
 	return is_instance_valid(_world) and _world.is_inside_tree() and _world.global_transform.is_equal_approx(Transform3D.IDENTITY)
 
 func stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: Array[MeshInstance3D], payload: Dictionary, shader: Shader, provenance_verified: bool, terrain_cast_shadow: bool) -> bool:
+	return _stage(world, terrain_legacy, water_legacy, payload, shader, provenance_verified, terrain_cast_shadow, null)
+
+# Digest and expected source are independently approved by WORLD/QA, never read from the bundle as trust.
+func stage_compact(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: Array[MeshInstance3D], dir: String, expected_source: Dictionary, manifest_sha256: String, expected_nodes: int, expected_bytes: int, shader: Shader, provenance_verified: bool, terrain_cast_shadow: bool) -> bool:
+	if not provenance_verified:
+		return false
+	var reader := Compact.new()
+	if not reader.open_package(dir, expected_source, manifest_sha256, expected_nodes, expected_bytes):
+		return false
+	var staged := _stage(world, terrain_legacy, water_legacy, reader.descriptor, shader, true, terrain_cast_shadow, reader)
+	reader.close()
+	return staged
+
+func _stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: Array[MeshInstance3D], payload: Dictionary, shader: Shader, provenance_verified: bool, terrain_cast_shadow: bool, reader: Compact) -> bool:
 	if is_instance_valid(_root) or not provenance_verified or not is_instance_valid(world) or not world.is_inside_tree() or not world.global_transform.is_equal_approx(Transform3D.IDENTITY):
 		return false
 	if terrain_legacy.is_empty() or water_legacy.is_empty() or world.get_node_or_null("M38CombinedReview") != null:
@@ -43,8 +58,9 @@ func stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: A
 	var candidates := {"terrain": [], "water": []}
 	var names := {}
 	var totals := {"terrain": 0, "lake": 0, "rivers": 0}
-	for raw in rows:
-		if not raw is Dictionary:
+	for i in range(rows.size()):
+		var raw: Variant = reader.next_block() if reader != null else rows[i]
+		if not raw is Dictionary or raw.is_empty():
 			root.free()
 			return false
 		var row: Dictionary = raw
@@ -69,7 +85,7 @@ func stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: A
 		candidates["terrain" if kind == "terrain" else "water"].append(node)
 		names[name_value] = true
 		totals[kind] += int(row["indices"].size() / 3)
-	if totals != {"terrain": 63792, "lake": 9505, "rivers": 9297}:
+	if totals != {"terrain": 63792, "lake": 9505, "rivers": 9297} or (reader != null and not reader.finish()):
 		root.free()
 		return false
 	_world = world
