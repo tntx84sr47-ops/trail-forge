@@ -84,7 +84,7 @@ describe('economy parity: failed and repeated commands', () => {
       expect(r.command(who, cmd as never).ok, JSON.stringify(cmd)).toBe(false);
       expect(economyPrint(s), JSON.stringify(cmd)).toBe(before);
     }
-    // container moves answer ok:true even when the core refuses (legacy dispatcher): the contract is that nothing changes
+    // container moves answer with the real result and change nothing when refused
     for (const cmd of [
       { type: 'containerPut', uid: u.dadShop, item: 'wood', qty: -1, txId: txId() },
       { type: 'containerPut', uid: u.dadShop, item: 'wood', qty: Number.NaN, txId: txId() },
@@ -92,7 +92,7 @@ describe('economy parity: failed and repeated commands', () => {
       { type: 'containerTake', uid: 'nope', item: 'wood', qty: 1, txId: txId() },
       { type: 'containerTake', uid: u.dadShop, item: 'wood', qty: -5, txId: txId() },
     ]) {
-      r.command('dad', cmd as never);
+      expect(r.command('dad', cmd as never).ok, JSON.stringify(cmd)).toBe(false);
       expect(economyPrint(s), JSON.stringify(cmd)).toBe(before);
     }
     // a far buyer
