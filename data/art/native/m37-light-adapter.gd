@@ -3,6 +3,10 @@
 # No new lights, shaders, render passes or gameplay changes.
 extends RefCounted
 
+const KeyTransition = preload("res://scripts/m37-key-transition.gd")
+var _transition = KeyTransition.new()
+var _key_gain: float = 0.0
+
 var _world_env: WorldEnvironment
 var _key: DirectionalLight3D
 var _original: Environment
@@ -72,7 +76,7 @@ func begin(world_env: WorldEnvironment, key: DirectionalLight3D, admission: Dict
 	reason = "isolated-preview" if preview else "accepted"
 	return true
 
-func apply_frame(s: Dictionary, tier: String = "medium") -> bool:
+func apply_frame(s: Dictionary, tier: String = "medium", dt: float = -1.0) -> bool:
 	if not _active:
 		return false
 	if not is_instance_valid(_world_env) or not is_instance_valid(_key) or _world_env.environment != _candidate:
@@ -105,19 +109,23 @@ func apply_frame(s: Dictionary, tier: String = "medium") -> bool:
 		restore()
 		reason = "static-sky-preview-requires-new-session"
 		return false
-	var sun: float = float(s.sun)
-	var moon: float = float(s.moon)
-	if maxf(sun, moon) < 0.025:
-		_source = "none"
-	elif _source == "sun" and sun >= 0.025 and moon < sun + 0.12:
-		_source = "sun"
-	elif _source == "moon" and moon >= 0.025 and sun < moon + 0.12:
-		_source = "moon"
-	else:
-		_source = "sun" if sun >= moon else "moon"
+	# dt=-1 is independent static capture. Continuous mode supplies real elapsed seconds.
+	if not is_finite(dt) or (dt < 0.0 and dt != -1.0) or (_sky_requested and dt != -1.0):
+		restore()
+		reason = "invalid-transition-mode"
+		return false
+	if dt == -1.0:
+		_transition.reset()
+	var key_state: Dictionary = _transition.step(float(s.sun), float(s.moon), maxf(0.0, dt))
+	if key_state.is_empty():
+		restore()
+		reason = "invalid-key-state"
+		return false
+	_source = key_state.source
+	_key_gain = float(key_state.gain)
 	var toward: Vector3 = s.sunDirection if _source != "moon" else s.moonDirection
 	var color: Color = s.sunColor if _source != "moon" else s.moonColor
-	var energy: float = 0.0 if _source == "none" else (sun if _source == "sun" else moon)
+	var energy: float = _key_gain
 	var up: Vector3 = Vector3.FORWARD if absf(toward.normalized().dot(Vector3.UP)) > 0.98 else Vector3.UP
 	# DirectionalLight3D emits along local -Z, away from the source.
 	var pose: Transform3D = _baseline.transform
@@ -126,7 +134,7 @@ func apply_frame(s: Dictionary, tier: String = "medium") -> bool:
 	_key.light_color = color.linear_to_srgb()
 	# Relative calibration anchor only: no claim of photometric equivalence.
 	_key.light_energy = float(_baseline.energy) * clampf(energy / 3.1, 0.0, 1.5)
-	_key.shadow_enabled = bool(_baseline.shadow) and tier != "low" and _source != "none"
+	_key.shadow_enabled = bool(_baseline.shadow) and tier != "low" and bool(key_state.shadowEligible)
 	var span: float = {"low": 0.0, "medium": 48.0, "high": 72.0, "ultra": 96.0}[tier]
 	_key.directional_shadow_max_distance = minf(float(_baseline.distance), maxf(1.0, span))
 	_candidate.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -170,10 +178,12 @@ func restore() -> void:
 	_sky_requested = false
 	_baseline.clear()
 	_source = "none"
+	_transition.reset()
+	_key_gain = 0.0
 	reason = "off"
 
 func effective() -> Dictionary:
-	return {"active": _active, "reason": reason, "source": _source,
+	return {"active": _active, "reason": reason, "source": _source, "key_gain": _key_gain,
 		"method": RenderingServer.get_current_rendering_method(),
 		"driver": RenderingServer.get_current_rendering_driver_name(),
 		"volume": false, "local_lights": 0, "frontier_x": false, "static_sky_preview": _sky_applied}
