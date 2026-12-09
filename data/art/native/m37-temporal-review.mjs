@@ -8,7 +8,7 @@ export function frameLuma(frame){
   if(c===4&&p[i+3]!==255)throw Error('Nonopaque frame');
   sum[t]+=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];n[t]++;
  }
- return Array.from(sum,(s,i)=>s/n[i]);
+ return Array.from(sum,(s,i)=>Math.min(255,Math.max(0,s/n[i])));
 }
 export function analyzeTemporal(samples,options){
  const {stepThreshold,reversalThreshold,maxGapMs}=options??{};
