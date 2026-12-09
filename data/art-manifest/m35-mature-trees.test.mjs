@@ -27,3 +27,14 @@ test("reduced crown retains shared cluster coordinates and upper branch",()=>{
   assert.ok(low.indices.length<high.indices.length);
  }
 });
+
+test("fuller crown proxies preserve wood, counts and seasonal behavior",()=>{
+ for(const kind of TREE_FORMS)for(let seed=0;seed<32;seed++)for(const lod of [0,1])for(const season of TREE_SEASONS){
+  const a=matureTree(kind,seed,lod,season),b=matureTree(kind,seed,lod,season,"full");
+  assert.deepEqual(a.indices,b.indices);assert.deepEqual(a.colors,b.colors);assert.deepEqual(a.uv,b.uv);
+  assert.deepEqual(a.positions.slice(0,a.woodVertexCount*3),b.positions.slice(0,b.woodVertexCount*3));
+  assert.ok(b.positions.every(Number.isFinite));
+  if(!a.leafIndices.length)assert.deepEqual(a.positions,b.positions);
+  else assert.notDeepEqual(a.positions,b.positions);
+ }
+});
