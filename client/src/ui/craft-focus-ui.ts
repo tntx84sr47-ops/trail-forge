@@ -9,7 +9,7 @@ import { focusEligible, focusOpen, FOCUS_MARKS } from '@shared/craft-focus.ts';
 import { getLocale } from '../i18n/index.ts';
 
 const CSS = `
-#tf-focus { position: fixed; left: 50%; bottom: 36%; transform: translateX(-50%); z-index: 70; display: none; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+#tf-focus { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); z-index: 70; display: none; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 #tf-focus.on { display: flex; }
 #tf-focus .pips { display: flex; gap: 6px; padding: 3px 8px; border-radius: 10px; background: rgba(12,16,12,.6); }
 #tf-focus .pips i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #c4a15a; background: transparent; }
