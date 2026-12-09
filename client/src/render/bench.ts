@@ -61,6 +61,8 @@ export interface BenchReport {
   /** WD-1b auto test result: per switched-off cost, FPS gain against the baselines around it. */
   ab?: { label: string; fps: number; baseFps: number; gain: number; low1: number }[];
   verdict?: string;
+  /** WD-1: whether the screen could be kept awake during the run. */
+  wakeLock?: 'on' | 'tap' | 'unsupported';
   /** WD-1: how this run was set up and on what. */
   setup?: { secs: number; orbit: boolean; ua: string; screen: string; cores: number; deviceMemoryGB: number | null; startedAt: string };
   /** WD-1: one Markdown row per point, ready for docs/perf/DEVICE-2026-12.md. */
@@ -132,6 +134,35 @@ export function placeOnSpot(game: Game, s: Spot, cam: THREE.PerspectiveCamera, p
   cam.position.set(c.eye[0], c.eye[1], c.eye[2]);
   cam.lookAt(c.at[0], c.at[1], c.at[2]);
   cam.updateMatrixWorld();
+}
+
+/**
+ * WD-1: a bench run takes minutes and the phone used to fall asleep in the middle (a sleeping tab stops rendering and ruins the run).
+ * Screen Wake Lock (Safari 16.4+): requested at start, re-requested when the page comes back, and — because iOS may refuse a request
+ * that is not triggered by a touch — a one-line banner "tap once to keep the screen on" turns the first touch into the request.
+ * Also set Settings > Display & Brightness > Auto-Lock > Never for the run.
+ */
+export type WakeState = 'on' | 'tap' | 'unsupported';
+export function keepScreenAwake(onState: (s: WakeState) => void): void {
+  type Sentinel = { released: boolean; release(): Promise<void>; addEventListener(t: string, f: () => void): void };
+  const nav = navigator as { wakeLock?: { request(t: 'screen'): Promise<Sentinel> } };
+  if (!nav.wakeLock) return onState('unsupported');
+  let lock: Sentinel | null = null;
+  const ask = (): void => {
+    nav.wakeLock!.request('screen').then(
+      (l) => {
+        lock = l;
+        l.addEventListener('release', () => { lock = null; });
+        onState('on');
+      },
+      () => onState('tap'),
+    );
+  };
+  ask();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !lock) ask(); });
+  const tapAsk = (): void => { if (!lock) ask(); };
+  window.addEventListener('touchend', tapAsk, { passive: true });
+  window.addEventListener('pointerup', tapAsk, { passive: true });
 }
 
 export class Bench {
@@ -208,6 +239,16 @@ export class Bench {
       'position:fixed;left:6px;top:6px;z-index:99999;margin:0;padding:6px 8px;max-width:92vw;max-height:60vh;overflow:auto;font:11px/1.25 monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:6px;pointer-events:none';
     document.body.appendChild(this.out);
     (window as unknown as { __tfBench: BenchReport }).__tfBench = this.report;
+    const wake = document.createElement('div');
+    wake.id = 'benchWake';
+    wake.style.cssText = 'position:fixed;right:8px;bottom:70px;z-index:99999;padding:4px 10px;border-radius:10px;font:600 12px system-ui;color:#fff;background:rgba(0,0,0,.6)';
+    wake.textContent = '☀ …';
+    document.body.appendChild(wake);
+    keepScreenAwake((st) => {
+      this.report.wakeLock = st;
+      wake.textContent = st === 'on' ? '☀ screen stays on' : st === 'tap' ? '👆 tap once: keep the screen on (and set Auto-Lock: Never)' : '⚠ cannot keep the screen on: set Auto-Lock: Never';
+      wake.style.background = st === 'on' ? 'rgba(20,110,50,.8)' : 'rgba(150,60,0,.9)';
+    });
     setTier(this.plan[0]!.tier);
     this.setOff?.(this.plan[0]!.off);
   }

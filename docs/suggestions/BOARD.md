@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4125** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3195** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 31
-- next (P0) 1 · open 2936 · claimed 4 · done 215 · rejected 13 · dup 2
+- **4128** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3198** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 47
+- next (P0) 1 · open 2939 · claimed 4 · done 215 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-09 01:04 | LEAD: merge friction — union merge for append-only coord files, npm run check:fast (#905) |
-| WORLD | 2026-12-09 00:29 | WORLD M1c: web Golden capture mode (?golden=1) — export-loaded Lakeside, pinned presets, n |
+| WORLD | 2026-12-09 01:09 | WORLD M1d: optional Golden bench (web ?bench=1&golden=1, Godot --golden) on the same expor |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | 2026-12-08 23:52 | ITEMS I-D9: last 5 coin gifts in the family sheet (S-124bfe4) (#872) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -172,7 +172,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 154 | 1228 |
+| LEAD | 38 | 154 | 1231 |
 | WORLD | 0 | 17 | 313 |
 | COMBAT | 3 | 11 | 227 |
 | ITEMS | 14 | 28 | 317 |
