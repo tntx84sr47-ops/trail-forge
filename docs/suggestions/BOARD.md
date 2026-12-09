@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3999** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3088** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 44
-- next (P0) 1 · open 2832 · claimed 4 · done 212 · rejected 13 · dup 2
+- **4040** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3119** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 28
+- next (P0) 1 · open 2862 · claimed 4 · done 213 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -19,7 +19,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | LEAD | 2026-12-08 22:50 | LEAD: economy parity fixtures (replay, reconnect, failed/duplicate commands) (#848) |
 | WORLD | 2026-12-08 22:50 | WORLD M1a claim: Godot bench parity + Apple export presets + checklist (#850) |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
-| ITEMS | none in last 400 |  |
+| ITEMS | 2026-12-08 23:14 | ITEMS I-D8: find an item in My storage → Family (S-5806a62) (#857) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-08 19:33 | Integrate ChatGPT #805 hero vertical slice (#814) |
@@ -44,7 +44,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (38)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -70,6 +70,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5dda9be | P1 | 7 | LEAD | open | 2 | 2026-12-09 | Family: a gentle «she is getting worn» line at 10 % so the kid repairs before it breaks |
 | S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
 | S-abd6077 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a tap on a short village name could show it in full too |
+| S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
+| S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -83,7 +85,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 | S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
-| S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -92,7 +93,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (15)
+### ITEMS (14)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-3d2022c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left) |
@@ -100,7 +101,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
 | S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
-| S-5806a62 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | ITEMS: «🔎 find an item» box above the family table (which member / village has an axe) |
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
 | S-751d910 | P1 | 8 | ITEMS | open | 2 | 2026-12-08 | S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
@@ -124,7 +124,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 99
+## Waiting for the owner (Viktor) — top 40 of 100
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -154,6 +154,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-ee9e839 | ASK | 6 | LEAD | open | 1 | 2026-12-09 | Viktor: run WD-2-3-HOWTO A (Mac, 30 min) first — it needs no signing |
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
 | S-36759df | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner P1 staged crafting of ten items with existing mastery XP and maker mark |
@@ -167,16 +168,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-6012413 | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor or LEAD: set the Worker secret QA_READ_TOKEN once so agents can `qa:pull --list --all` without asking for codes |
 | S-60d215b | ASK | 6 | ITEMS | open | 1 | 2026-12-07 | ITEMS: hide the crossbow row in the bag list itself in gentle worlds? (today: shown, not equippable — owner call) |
 | S-7f95e7e | ASK | 6 | LEAD | open | 1 | 2026-12-07 | Viktor: delete stale branch claude/world-v2-claim |
-| S-89167ad | ASK | 6 | COMBAT | open | 1 | 2026-12-07 | Hardcore bosses KO a level-5 solo adult in 11/15 — confirm with owner it is by design (K6 will look) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 153 | 1168 |
-| WORLD | 0 | 16 | 301 |
-| COMBAT | 3 | 11 | 225 |
-| ITEMS | 15 | 28 | 309 |
-| ART | 3 | 21 | 193 |
+| LEAD | 38 | 154 | 1181 |
+| WORLD | 0 | 16 | 304 |
+| COMBAT | 3 | 11 | 226 |
+| ITEMS | 14 | 28 | 311 |
+| ART | 3 | 21 | 202 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 46 |
-| Grok | 2 | 7 | 153 |
+| Grok | 2 | 6 | 154 |

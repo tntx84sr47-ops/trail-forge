@@ -3998,3 +3998,44 @@ S-50a9de1	S-50a9de1	2026-12-08	CHATGPT	coord/HANDOFF.md:2805	matched Godot rende
 S-bc6eaa4	S-bc6eaa4	2026-12-08	CHATGPT	coord/HANDOFF.md:2806	P0 WORLD/ART feed exact contact events and terrain hits through existing trunk IK in native replay, report all rejected frames and actual slip/penetration including blends
 S-35f1995	S-35f1995	2026-12-08	CHATGPT	coord/HANDOFF.md:2806	P0 ART phase-aware swing clearance, rate-limited trunk orientation and anatomical joint constraints, quantify root jitter and rider attachment displacement
 S-a187400	S-a187400	2026-12-08	CHATGPT	coord/HANDOFF.md:2806	P1 WORLD measure near-actor runtime cost on actual devices before broad deployment
+S-4f2903c	S-4f2903c	2026-12-08	CHATGPT	coord/HANDOFF.md:2791	verify the imported 44-joint Skeleton3D and neutral/bent neck seam in Godot before runtime promotion
+S-b8b3816	S-b8b3816	2026-12-08	CHATGPT	coord/HANDOFF.md:2791	capture actual glove, boot, and held-tool clearance at matching poses
+S-b609339	S-b609339	2026-12-08	CHATGPT	coord/HANDOFF.md:2791	replace intersecting procedural hand parts with suitable licensed continuous authored topology
+S-1a2aaf8	S-1a2aaf8	2026-12-08	CHATGPT	coord/HANDOFF.md:2791	preserve neck seam when age variants are introduced
+S-378550e	S-378550e	2026-12-08	CHATGPT	coord/HANDOFF.md:2791	make contact and grip animation clips consume the COMBAT event contract without modifying authority
+S-8302f1f	S-8302f1f	2026-12-08	CHATGPT	coord/HANDOFF.md:2808	P0 ART solve gallop rejection and root continuity before new models, use actual swing-foot orientation and bounded smooth root selection
+S-9b8428d	S-9b8428d	2026-12-08	CHATGPT	coord/HANDOFF.md:2808	P0 WORLD native replay with actual sole contact, all fallback samples and timing
+S-c9b6c58	S-c9b6c58	2026-12-08	CHATGPT	coord/HANDOFF.md:2808	P1 ART/COMBAT synchronize rider and tack with accepted root/joints without changing authority
+S-e71051a	S-e71051a	2026-12-08	CHATGPT	coord/HANDOFF.md:2810	P0 ART solve root continuity with explicit velocity/acceleration constraints, include fallback transitions
+S-86d1bb8	S-86d1bb8	2026-12-08	CHATGPT	coord/HANDOFF.md:2810	P0 WORLD verify swept terrain and actual mesh clearance with native raycasts, skip unsafe correction
+S-c28675c	S-c28675c	2026-12-08	CHATGPT	coord/HANDOFF.md:2810	P0 ART inspect remaining gallop rejects and actual imported motion before expanding
+S-43157b3	S-43157b3	2026-12-08	CHATGPT	coord/HANDOFF.md:2810	P1 WORLD benchmark candidate-search costs on actual iPhone/M2 before broad deployment
+S-2b93584	S-2b93584	2026-12-08	CHATGPT	coord/HANDOFF.md:2812	predictive touchdown, validated contact schedule, acceleration/jerk gates and fix steep slope
+S-1be306e	S-1be306e	2026-12-08	CHATGPT	coord/HANDOFF.md:2812	mixed terrain normals, actual sole samples and hoof roll
+S-6fa2cf6	S-6fa2cf6	2026-12-08	CHATGPT	coord/HANDOFF.md:2812	re-solve rider/tack after trunk, inspect mesh clearance
+S-2b3ee79	S-2b3ee79	2026-12-08	CHATGPT	coord/HANDOFF.md:2812	offline LUT + bounded native IK, profile 1/4/12 horses
+S-4f918d5	S-4f918d5	2026-12-08	CHATGPT	coord/HANDOFF.md:2812	matched native Godot flat/10/20deg replay and physical iPhone/M2 verification
+S-de2ed61	S-de2ed61	2026-12-09	ITEMS	coord/HANDOFF.md:2813	tap a result row to open that member's list (LEAD member-storage)
+S-0fc3905	S-0fc3905	2026-12-09	ITEMS	coord/HANDOFF.md:2813	show a «bring it here by freight» button on a far box hit
+S-93410d8	S-93410d8	2026-12-09	ITEMS	coord/HANDOFF.md:2813	also search the worn / equipped slots and the hotbar
+S-d07986d	S-d07986d	2026-12-09	ITEMS	coord/HANDOFF.md:2813	a recent-searches chip row for kids' parents
+S-7f98abf	S-7f98abf	2026-12-09	ITEMS	coord/HANDOFF.md:2813	search the Exchange order book («who sells it, at what price») in the same box
+S-30852eb	S-30852eb	2026-12-08	CHATGPT	coord/HANDOFF.md:2814	P0 ART isolate remaining fallback/hard constraint transitions and replan swing targets with explicit feasible velocity and acceleration bounds before contact events
+S-75fa473	S-75fa473	2026-12-08	CHATGPT	coord/HANDOFF.md:2814	P0 WORLD actual Godot replay of root, mesh clearance and rider attachment, not aggregate metric alone
+S-22e97b1	S-22e97b1	2026-12-08	CHATGPT	coord/HANDOFF.md:2814	P1 ART/WORLD bake stable motion and measure bounded runtime search cost before mobile promotion
+S-de2ed61	S-de2ed61	2026-12-09	ITEMS	coord/HANDOFF.md:2815	tap a result row to open that member's list (LEAD member-storage)
+S-0fc3905	S-0fc3905	2026-12-09	ITEMS	coord/HANDOFF.md:2815	show a «bring it here by freight» button on a far box hit
+S-93410d8	S-93410d8	2026-12-09	ITEMS	coord/HANDOFF.md:2815	also search the worn / equipped slots and the hotbar
+S-d07986d	S-d07986d	2026-12-09	ITEMS	coord/HANDOFF.md:2815	a recent-searches chip row for kids' parents
+S-7f98abf	S-7f98abf	2026-12-09	ITEMS	coord/HANDOFF.md:2815	search the Exchange order book («who sells it, at what price») in the same box
+S-4c3c024	S-4c3c024	2026-12-08	CHATGPT	coord/HANDOFF.md:2817	P0 ART isolate remaining high-speed root transitions, anticipatory swing replanning with feasible velocity/acceleration limits
+S-90cb2a5	S-90cb2a5	2026-12-08	CHATGPT	coord/HANDOFF.md:2817	P0 LEAD/WORLD consolidate/rebase #826 and native import, representative replay, actual mesh clearance and rider/tack transforms
+S-6a107ea	S-6a107ea	2026-12-08	CHATGPT	coord/HANDOFF.md:2817	P1 WORLD measure cost 1/4/12 actors on Apple devices, offline planner remains offline
+S-284cd38	S-284cd38	2026-12-08	CHATGPT	coord/HANDOFF.md:2819	P0 WORLD/ART native replay and mesh clearance/no double transform
+S-a1b1281	S-a1b1281	2026-12-08	CHATGPT	coord/HANDOFF.md:2819	P0 ART predictive touchdown and steep terrain
+S-7516f53	S-7516f53	2026-12-08	CHATGPT	coord/HANDOFF.md:2819	P1 ART separate pelvis/spine and authored balance/joint limits
+S-19ea730	S-19ea730	2026-12-08	CHATGPT	coord/HANDOFF.md:2819	P1 ART adjustable reins/cached static tack
+S-9461fd4	S-9461fd4	2026-12-08	CHATGPT	coord/HANDOFF.md:2819	P1 WORLD device profiling 1/4/12 mounted actors
+S-ee9e839	S-ee9e839	2026-12-09	WORLD	coord/HANDOFF.md:2820	Viktor: run WD-2-3-HOWTO A (Mac, 30 min) first — it needs no signing
+S-971a208	S-971a208	2026-12-09	WORLD	coord/HANDOFF.md:2820	a thermal column from iOS ProcessInfo.thermalState via a tiny GDExtension if WD-4 needs it
+S-14dc479	S-14dc479	2026-12-09	WORLD	coord/HANDOFF.md:2820	M1b next: the Golden Scene contract doc (camp / forest-river / market-workshop-stable checkpoints, ~500×500 m, day/night/rain) staged without a native feature port before WD-4
