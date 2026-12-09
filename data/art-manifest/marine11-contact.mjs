@@ -15,12 +15,13 @@ export function createMarineContactPilot(doc){
   const u=unit(d0),v0=sub(pole,mul(u,dot(pole,u)));if(len(v0)<1e-6)return false;const v=unit(v0),along=(l1*l1-l2*l2+d*d)/(2*d),mid=add(origin,add(mul(u,along),mul(v,Math.sqrt(Math.max(0,l1*l1-along*along)))));
   const qa=fromTo(p[b].t,sub(mid,origin)),qb=fromTo(p[c].t,sub(target,mid));p[a].q=qm(inv(par.q),qa);p[b].q=qm(inv(qa),qb);p[c].q=qm(inv(qb),orientation);return true;
  }
- function sample(kind,phase,effort=1,offset=[0,0]){
+ function sample(kind,phase,effort=1,offset=[0,0],stroke="original"){
   if(!["rowboat","ferry"].includes(kind)||!Number.isFinite(phase)||!Number.isFinite(effort)||effort<0||effort>1||!Array.isArray(offset)||offset.length!==2||!offset.every(Number.isFinite))throw Error("sample input");
+  if(!["original","compact"].includes(stroke))throw Error("stroke");
   const t=((phase%1)+1)%1,baseZ=kind==="ferry"?-1:.35,pitch=.12*effort*Math.cos(t*Math.PI*2),feetY=kind==="ferry"?.35:.08,rootY=kind==="ferry"?.76:.52,rootZ=baseZ-.24,p=rest(),cs=[];
   p[root]={t:[0,rootY+offset[0],rootZ+offset[1]],q:qx(pitch)};
   for(const [suffix,sign] of [["L",1],["R",-1]]){
-   const o=marineOarPose({kind,side:sign,phase:t,effort}),handQ=fromTo([0,-1,0],o.direction.map(x=>-x)),palm=[0,-.05,0],wrist=sub(o.grip,rot(handQ,palm)),sole=[0,-.095,.105],foot=[sign*.13,feetY,baseZ+.22],ankle=sub(foot,sole);
+   const o=stroke==="compact"?compactMarineOar({kind,side:sign,phase:t,effort}):marineOarPose({kind,side:sign,phase:t,effort}),handQ=fromTo([0,-1,0],o.direction.map(x=>-x)),palm=[0,-.05,0],wrist=sub(o.grip,rot(handQ,palm)),sole=[0,-.095,.105],foot=[sign*.13,feetY,baseZ+.22],ankle=sub(foot,sole);
    if(!solve(p,"shoulder."+suffix,"elbow."+suffix,"wrist."+suffix,wrist,handQ,[sign*.7,-1,-.25])||!solve(p,"hip."+suffix,"knee."+suffix,"ankle."+suffix,ankle,I,[sign*.35,0,1]))return {ok:false,kind,phase:t,effort,reason:"unreachable fixed seat pose"};
    for(const f of ["index","middle","ring","little","thumb"])for(let j=1;j<=3;j++)p[id(f+"."+suffix+"."+j)].q=qx(-(f==="thumb"?[.4,.5,.25]:[.85,1,.65])[j-1]);
    cs.push({suffix,grip:o.grip,footTarget:foot,palm,sole,oar:o});
@@ -29,4 +30,10 @@ export function createMarineContactPilot(doc){
   return {ok:true,kind,phase:t,effort,pose:p,contacts:cs,root:p[root].t};
  }
  return {sample,globals};
+}
+
+export function compactMarineOar({kind,side,phase,effort=1}){
+ const original=marineOarPose({kind,side,phase,effort}),t=original.phase,ease=x=>x*x*(3-2*x),drive=t<.56,q=drive?ease(t/.56):ease((t-.56)/.44),sweep=drive?-.5+q:.5-q,dip=drive?-.21-.16*Math.sin(Math.PI*q):-.21+.4*Math.sin(Math.PI*q);
+ const pivot=original.pivot,len=1.4,dy=(dip-pivot[1])*effort+(.18-pivot[1])*(1-effort),z=effort*Math.sin(sweep)*.85,dx=side*Math.sqrt(Math.max(0,len*len-dy*dy-z*z)),direction=[dx/len,dy/len,z/len],blade=pivot.map((x,i)=>x+direction[i]*len),grip=pivot.map((x,i)=>x-direction[i]*.69);
+ return {...original,direction,blade,grip,immersion:Math.max(0,-blade[1])};
 }
