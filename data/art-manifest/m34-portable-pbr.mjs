@@ -173,6 +173,8 @@ export const SURFACES=Object.freeze({
 });
 export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
  const s=Object.hasOwn(SURFACES,id)?SURFACES[id]:null; if(!s||!Number.isFinite(condition)||condition<0||condition>1||!Number.isInteger(size)||size<32||size>1024||(size&(size-1))||![0,1,2,3,4].includes(grade)||!Number.isSafeInteger(seed))throw new Error("invalid material request");
+ // Distinct deterministic material families do not share identical stain patterns.
+ seed=(seed|0)^Array.from(id).reduce((h,ch)=>Math.imul(h^ch.charCodeAt(0),16777619),2166136261);
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), wrap=(x,n)=>((x%n)+n)%n, mix=(a,b,t)=>a+(b-a)*t;
  const smooth=t=>t*t*(3-2*t), byte=v=>Math.round(clamp(v)*255), tau=Math.PI*2;
  const hash=(x,y,k)=>{let n=Math.imul(x+11,374761393)^Math.imul(y+71,668265263)^Math.imul(seed+k,1597334677);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
@@ -189,12 +191,13 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
   let h=.5,variation=0,stain=0,r=s.rough,metal=s.metal,ao=1;
   if(s.family==="metal"){
    const scratch=Math.pow(Math.max(0,Math.sin(tau*(u*21+.11*noise(u,v,4,12,7)))),12)*band(21)*(.12+.48*craft+.4*wear);
-   const hammer=noise(u,v,14,17,8),oxide=smooth(clamp((n*.7+m*.3-(.86-wear*.42-craft*.12))/.16));
-   h=.48+(.09+.16*craft)*hammer-.13*scratch+.08*f;variation=(.12+.10*craft)*(hammer-.5)-.10*scratch;stain=oxide*.95;metal=1-oxide;r=clamp(s.rough+.34*oxide+.11*wear+.13*craft+.08*scratch);ao=1-.12*scratch;
+   const forged=id==='forged_iron',hammer=noise(u,v,14,17,8),micro=noise(u,v,36,36,11),cluster=n*.28+m*.45+micro*.27,oxide=smooth(clamp((cluster-(.83-wear*(forged?.43:.36)-craft*.10))/.23));
+   const abrasion=forged?(.11+.17*craft):(.025+.08*craft),pit=oxide*(.35+.65*micro),brush=noise(u,v,40,5,12);
+   h=.48+abrasion*hammer-.10*scratch-.09*pit+.04*f;variation=(forged?.19:.09)*(hammer-.5)+.09*(brush-.5)-.09*scratch;stain=oxide*(.58+.34*micro);metal=1-oxide;r=clamp(s.rough+.38*oxide+.11*wear+.13*craft+.08*scratch);ao=1-.09*scratch-.06*pit;
   }else if(s.family==="wood"){
-   const warp=noise(u,v,4,7,7), radial=id==="oak_endgrain"?Math.cos(tau*u)+Math.cos(tau*v):u*18;
-   const rings=Math.sin(tau*(radial+(id==="oak_endgrain"?warp*.22:warp*.55))),pore=Math.pow(Math.max(0,rings),8)*band(18),grain=.5+(noise(u,v,32,5,9)-.5)*f32;
-   h=.51+.14*rings-.21*pore+.12*grain;variation=.18*rings+.18*(grain-.5);stain=(wear*.7+craft*.3)*clamp((n-.35)*1.5)*.6;r=clamp(s.rough+.13*wear+.12*craft+.12*pore);ao=1-.22*pore;
+   const end=id==='oak_endgrain',warp=noise(u,v,4,7,7),flow=noise(u,v,7,3,10),radial=end?Math.hypot(Math.sin(Math.PI*(u-.5)),Math.sin(Math.PI*(v-.5)))*7.5:u*18;
+   const rings=Math.sin(tau*(radial+warp*(end?.36:.85)+.21*flow)),pore=Math.pow(Math.max(0,rings),8)*band(18),grain=.5+(noise(u,v,32,5,9)-.5)*f32, contrast=.45+.55*flow;
+   h=.51+.13*rings*contrast-.21*pore+.16*grain;variation=.17*rings*contrast+.25*(grain-.5)+.12*(flow-.5);stain=(wear*.7+craft*.3)*clamp((n-.35)*1.5)*.6;r=clamp(s.rough+.13*wear+.12*craft+.12*pore);ao=1-.22*pore;
   }else if(s.family==="leather"){
    const grain=.5+(noise(u,v,48,48,7)-.5)*f48,crease=Math.pow(Math.max(0,Math.sin(tau*(u*5+v*3+.5*n))),12)*(.25+.75*wear);
    h=.52+.24*grain-.13*crease;variation=.16*(grain-.5)+.14*(m-.5);stain=(wear*.8+craft*.2)*clamp((n-.38)*1.7)*.6;r=clamp(s.rough+.17*wear+.10*craft+.12*crease);ao=1-.18*crease;
@@ -202,8 +205,8 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
    const k=id==="linen"?24:16,a=Math.cos(tau*k*u),b=Math.cos(tau*k*v),phase=Math.cos(tau*k*u/2)*Math.cos(tau*k*v/2),thread=mix(Math.abs(a),Math.abs(b),.5+.5*phase),weave=(thread-.5)*band(k);
    h=.52+.30*weave+.08*f;variation=.18*weave+(.06+.08*craft)*(n-.5);stain=(wear*.75+craft*.25)*clamp((m-.42)*2)*.5;r=clamp(s.rough+.04*wear+.035*craft+.03*(1-weave));ao=1-.16*Math.max(0,-weave);
   }else {
-   const veins=Math.pow(Math.max(0,Math.cos(tau*(v*5+.35*noise(u,v,5,6,7)))),20);
-   h=.25+.38*m+.21*f-.19*veins;variation=.24*(m-.5)+.12*(f-.5);stain=(wear*.7+craft*.3)*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*wear+.08*craft+.08*veins);ao=1-.18*veins;
+   const layered=id==='slate',veins=Math.pow(Math.max(0,Math.cos(tau*(v*5+.35*noise(u,v,5,6,7)))),12),pores=smooth(clamp((noise(u,v,28,28,13)-.62)/.23))*band(28);
+   h=.28+.38*m+.19*f-(layered?.24*veins:.18*pores);variation=.24*(m-.5)+.14*(f-.5)-(layered?.11*veins:.12*pores);stain=(wear*.7+craft*.3)*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*wear+.08*craft+.08*veins);ao=1-(layered?.18*veins:.18*pores);
   }
   heights[i]=h*s.relief;for(let c=0;c<3;c++)albedo[j+c]=byte(linToSrgb(clamp(mix(base[c],accent[c],stain)*(1+variation))));
   albedo[j+3]=255;orm[j]=byte(ao);orm[j+1]=byte(r);orm[j+2]=byte(metal);orm[j+3]=255;
