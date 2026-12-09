@@ -25,7 +25,7 @@ export class MarineFxPool{
  update(time,boats,water,camera={x:0,z:0},quality="near"){
   if(!Number.isFinite(time)||!Array.isArray(boats)||typeof water!=="function"||![camera.x,camera.z].every(Number.isFinite)||!["near","mid"].includes(quality))throw Error("invalid FX input");
   if(this.time!==null&&time<this.time)this.reset();this.time=time;
-  const lim=marineFxLimits,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),valid=b=>typeof b.id==="string"&&[b.x,b.z,b.yaw].every(Number.isFinite)&&typeof b.kind==="string";
+  const lim=marineFxLimits,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),valid=b=>b&&typeof b.id==="string"&&[b.x,b.z,b.yaw].every(Number.isFinite)&&["rowboat","ferry","canoe","raft","skiff","sloop","schooner","brig"].includes(b.kind);
   const selected=boats.filter(valid).sort((a,b)=>Math.hypot(a.x-camera.x,a.z-camera.z)-Math.hypot(b.x-camera.x,b.z-camera.z)||(a.id<b.id?-1:a.id>b.id?1:0)).filter((b,i,a)=>a.findIndex(q=>q.id===b.id)===i).slice(0,lim.boats);
   const ids=new Set(selected.map(b=>b.id));for(const id of this.trails.keys())if(!ids.has(id))this.trails.delete(id);
   this.splashes=this.splashes.filter(s=>ids.has(s.id)&&time-s.t<lim.splashLife);
@@ -67,7 +67,7 @@ export class MarineFxPool{
    for(const i of [0,2,1,0,3,2]){out.push(corners[i][0],hits[i].surface+.018,corners[i][1]);alphas.push(a);}
   }
   for(const b of selected){const s=this.trails.get(b.id);if(!s)continue;const p=marineFxProfile(b.kind),history=s.history;
-   for(let i=1;i<history.length;i++){const a=history[i-1],d=history[i];if(!a||!d||d.t-a.t>lim.step*1.51)continue;if(quality==="mid"&&i%2===0)continue;
+   for(let i=1;i<history.length;){const start=i-1,step=quality==="mid"&&history[i+1]&&history[i]&&history[start]&&history[i+1].t-history[start].t<=lim.step*2.01?2:1;const a=history[start],d=history[start+step];i=start+step+1;if(!a||!d||d.t-a.t>lim.step*(step+.51))continue;
     const ageA=time-a.t,ageB=time-d.t;if(ageA<0||ageB<0)continue;
     for(const side of [-1,1]){
      const point=(q,age,outer)=>{const w=p.beam*.37+p.spread*age,th=.055+.10*age;return [q.x+q.fz*side*(w+(outer?th:-th)),q.z-q.fx*side*(w+(outer?th:-th))];};
