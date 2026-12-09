@@ -1,0 +1,3 @@
+# V11d.4 broken litter twigs
+
+Separate small-scale art candidate, not replacement for existing large deadwood or living-root work. Metric bark UV, nonuniform radius, localized shallow bark indentation, jagged end faces, radial endgrain. LOD0/1/2: 624/176/32 triangles, 2/1/0 offshoots. Branch tubes overlap, are not fused; closed component topology after UV logical weld, not union manifold/self-intersection/terrain audit. 192 seeded variants, 215552 checks in JS adapter. Matched CPU images use same material/light/camera per pair; no native image, device performance or runtime placement. Next: junction visual inspection, small-twig terrain fitting, transition study, explicit shared-budget policy with stones. No main merge or runtime edits.
