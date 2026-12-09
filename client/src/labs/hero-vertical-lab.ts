@@ -16,6 +16,7 @@ import {heroAgeArt,heroVisualAgeAtLevel} from '../render/gfx/hero-age-art.ts';
 import {makeHeroLightRig} from '../render/gfx/hero-light-rig.ts';
 import {makeHeroClearing} from '../render/gfx/hero-clearing.ts';
 import {shadowResolution,budgetSnapshot} from '../render/gfx/hero-review-budget.mjs';
+import {reviewAngles,reviewDistance} from '../render/gfx/hero-review-camera.mjs';
 import {lightPresets} from '../render/gfx/hero-light-study.mjs';
 import type {HeroFaceMode} from '../render/gfx/hero-facial-performance.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
@@ -115,9 +116,10 @@ export function mountHeroVerticalLab():()=>void{
  const profile=document.createElement('select');for(const value of ['economy','balanced','native']){const opt=document.createElement('option');opt.value=value;opt.textContent='Pixels: '+value;profile.append(opt);}profile.value='balanced';
  const lighting=document.createElement('select');for(const value of Object.keys(lightPresets)){const opt=document.createElement('option');opt.value=value;opt.textContent='Light: '+value;lighting.append(opt);}lighting.value='studio';
  const environment=document.createElement('select');for(const value of ['plain','clearing']){const opt=document.createElement('option');opt.value=value;opt.textContent='Scene: '+value;environment.append(opt);}
+ const reviewAngle=document.createElement('select');for(const value of ['custom',...Object.keys(reviewAngles)]){const opt=document.createElement('option');opt.value=value;opt.textContent='Angle: '+value;reviewAngle.append(opt);}
  const detailPanel=document.createElement('div');detailPanel.style.cssText='display:none;flex:0 0 auto;max-height:26vh;overflow:auto;padding:6px;gap:6px;flex-wrap:wrap;align-items:center;touch-action:pan-y';
  const detailButton=button('Details');detailButton.setAttribute('aria-expanded','false');detailButton.onclick=()=>{const open=detailPanel.style.display==='none';detailPanel.style.display=open?'flex':'none';detailButton.setAttribute('aria-expanded',String(open));};
- bar.append(close,mode,ageSelect,turn,pause,allButton,proofType,proofButton,save,lighting,environment,detailButton);
+ bar.append(close,mode,ageSelect,turn,pause,allButton,proofType,proofButton,save,lighting,environment,reviewAngle,detailButton);
  detailPanel.append(course,profile,waistButton,neckButton,shoulderButton,textileButton,constructionButton,foldsButton,bootsButton,proportionsButton,gripButton,emotion,blink,facial,finishButton,hairButton,hairLOD,opticsButton,browButton,lowerButton,lifeButton,idleButton,atlasButton,matchButton,ageNote,outfitButton,deformButton,tailorButton,motionButton);
  for(const c of [...Array.from(bar.children),...Array.from(detailPanel.children)])if(c instanceof HTMLElement)c.style.cssText='flex:0 0 auto;min-height:36px;max-width:100%;font:inherit;';const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';const labelA=document.createElement('span'),labelB=document.createElement('span');labels.append(labelA,labelB);labelA.textContent='Original hero';labelB.textContent='Authored head + weighted outfit';
  const canvas=document.createElement('canvas');canvas.id='hero-proof-canvas';canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.id='hero-proof-status';info.style.cssText='padding:4px;flex:0 0 auto;overflow-x:auto;white-space:nowrap;max-height:32px';host.append(bar,detailPanel,labels,canvas,info);document.body.append(host);
@@ -170,7 +172,9 @@ export function mountHeroVerticalLab():()=>void{
  leftLight.setPreset(lighting.value);rightLight.setPreset(lighting.value);leftLight.centerGround(a.root.position.x,a.root.position.z);rightLight.centerGround(b.root.position.x,b.root.position.z);host.dataset.lighting=lighting.value;
  const natural=environment.value==='clearing';leftLight.setGroundVisible(!natural);rightLight.setGroundVisible(!natural);if(natural)ensureClearings();leftClearing?.setVisible(natural);rightClearing?.setVisible(natural);if(natural){leftClearing?.center(a.root.position.x,a.root.position.z);rightClearing?.center(b.root.position.x,b.root.position.z);}host.dataset.environment=environment.value;
  if(proofOn){if(!proofTargetReady){proofTarget.copy(target);proofTargetReady=true;}target.copy(proofTarget);}
- const d=footwear?Math.max(.95,.78/Math.max(.35,camera.aspect)):hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
+ const fullHeight=1.92*heroAgeArt(proofOn?visualAge:25).height;
+ const d=footwear?Math.max(.95,.78/Math.max(.35,camera.aspect)):hand?.62:portrait?1.15:clothing?1.8:reviewDistance(fullHeight,.90,camera.aspect,camera.fov);
+ host.dataset.reviewAngle=reviewAngle.value;
  camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+(footwear?.19:.03),target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
  const ref=heroAuthoredNeckReference(authored),kind=proofType.value;
  const combined=proofOn&&kind==='combined',idleMetrics=idleOverlay.metrics();host.dataset.idleGate=String(idleMetrics.gate);
@@ -236,7 +240,7 @@ export function mountHeroVerticalLab():()=>void{
  };
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
  const invalidateCapture=()=>{if(proofOn){save.disabled=true;host.dataset.proofReady='false';lastProofKey=null;}};
- profile.onchange=invalidateCapture;lighting.onchange=invalidateCapture;environment.onchange=invalidateCapture;turn.onclick=()=>{angle+=Math.PI/6;invalidateCapture();};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};
+ profile.onchange=invalidateCapture;lighting.onchange=invalidateCapture;environment.onchange=invalidateCapture;reviewAngle.onchange=()=>{if(reviewAngle.value!=='custom'){angle=reviewAngles[reviewAngle.value as keyof typeof reviewAngles];invalidateCapture();}};turn.onclick=()=>{reviewAngle.value='custom';angle+=Math.PI/6;invalidateCapture();};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};
  save.onclick=()=>{
   if(contextLost||proofOn&&(save.disabled||!proofCaption))return;
   const x=document.createElement('a');
