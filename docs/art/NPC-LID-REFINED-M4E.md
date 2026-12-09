@@ -1,0 +1,9 @@
+# M4e refinement — narrower corner and posterior return
+
+Continuation of claimed #937 / draft #910. Prior M4e residual witnesses: positive-X, blink .08/.12, gaze -16/9, patch faces 1265 and 1377, four pair occurrences. Sixteen width/lift combinations on that fixture: widths 3/5/7/9 and lifts 3.75/4/4.25/4.5mm; all 3.75mm cases retain four occurrences, all other sampled lifts clear the fixture. Eight subsequent combined width/lift/return-depth/return-Y trials on 8 poses x 12 eye/gaze combinations; narrower width=3, lift=4mm, depth=.65mm, returnY=0 selected. Compared with earlier candidate width=5/lift=3.75mm/returnY=.1mm, contacts 8 -> 4 on this tuning set (96 comparisons), visible cells 31 -> 16 across 18 full-blink views. This set is training, not final holdout. Four contacts remain.
+
+Fresh independent seven poses x 12 eye/gaze comparisons = 84: both candidates zero patch/eye pairs, zero added lining contacts, zero new self pair IDs; no self pairs, folds, degenerate faces, inconsistent winding or nonmanifold edges at these poses. Full closure, 18 new views: visible cells 35 -> 18, 13/18 fully occluded in both versions. Optical metric is depth proxy at 96², not rendered evidence. No claim of anatomy or global clearance. Original cut remains 27.56% and 4mm peak lift needs artist review. Open posterior rim still not a complete anatomical lining.
+
+Reproduce independent set: node data/art-manifest/npc-lid-refined-audit-m4e.mjs [--strict]. Actual numerical module bodies executed in JS isolate; Node CLI not run. Strict release remains HOLD.
+
+Next M4f: assess smaller aperture candidates without crossing the midline, removing jaw-support faces or damaging seams; retain previous baseline for comparison. Ownership #937 remains M4e–M4k; no concurrent work on other agents' paths. No native, export, main, merge or deployment.
