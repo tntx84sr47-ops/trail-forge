@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "pins": {
+    "marine": {
+      "revision": "0230a521cbc0f91b1668a5ebee1fb4349ba95670",
+      "path": "data/art-manifest/marine06-waterfx.mjs",
+      "sha": "43b0f787d7f868eb15107846994a14270035d9e4"
+    },
+    "rain": {
+      "revision": "c4f4d0880c5c2001263f0ec812e3f7a051cbb1db",
+      "path": "client/src/render/gfx/wet-lighting-optics.mjs",
+      "sha": "7ee2659c24a1e18a87a0158cb76b1a2d04068514"
+    },
+    "world": {
+      "revision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+      "files": [
+        {
+          "path": "godot/data/golden-v2-s42.json",
+          "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+        },
+        {
+          "path": "godot/data/golden-height-v2-s42.bin",
+          "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+        },
+        {
+          "path": "data/world-map.json",
+          "sha": "566090decf33fca3904b9d5405588c851125fda9"
+        }
+      ]
+    }
+  },
+  "checks": 273133,
+  "triangles": 18696,
+  "maxSurfaceError": 1.4210854715202004e-14,
+  "maxDepthError": 3.469446951953614e-14,
+  "maxVisualLift": 0.10294268613810997,
+  "foamSamples": 56088,
+  "foamNonzero": 16767,
+  "maxFoam": 1,
+  "rainSamples": 56088,
+  "maxRainTilt": 5.101235679545265,
+  "marine": {
+    "route": {
+      "x": 160,
+      "z": -140
+    },
+    "frames": 101,
+    "maxWake": 60,
+    "maxSplash": 4,
+    "maxWakeLiftError": 2.0469737016526324e-16,
+    "dockedCleared": true
+  },
+  "scope": "Pinned offline review geometry; marine effects use pre-smoothing sampler, not authoritative live water. Rain provider reused unchanged. No renderer or actual device."
+}
