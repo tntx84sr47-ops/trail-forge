@@ -84,10 +84,44 @@ export interface MapBox {
  * W34 (S-f7f82dc): where to put a w×h label (its centre) next to a marker at (px, py) so it covers none of `boxes`:
  * below, above, right, left, then twice as far below / above; the first free spot wins, else "below" as before.
  */
-/** W65 (S-895ddee): a label that prefers its own spot — kept where it is when it hits nothing, else placeLabel's tries. */
+/**
+ * W65 (S-895ddee): a label that prefers its own spot — kept where it is when it hits nothing, else placeLabel's tries.
+ * W68 (S-c05744c): in a crowded corner (all tries hit) it also tries the four diagonals and three steps up / down, and
+ * as a last resort takes the spot that covers the least of the other labels (never blindly the first fallback).
+ */
 export function placeLabelAt(px: number, py: number, w: number, h: number, boxes: readonly MapBox[], gap = 16): { x: number; y: number } {
-  const hit = boxes.some((b) => px - w / 2 < b.x1 && px + w / 2 > b.x0 && py - h / 2 < b.y1 && py + h / 2 > b.y0);
-  return hit ? placeLabel(px, py, w, h, boxes, gap) : { x: px, y: py };
+  const cover = (x: number, y: number): number => {
+    let a = 0;
+    for (const b of boxes) {
+      const ox = Math.min(x + w / 2, b.x1) - Math.max(x - w / 2, b.x0);
+      const oy = Math.min(y + h / 2, b.y1) - Math.max(y - h / 2, b.y0);
+      if (ox > 0 && oy > 0) a += ox * oy;
+    }
+    return a;
+  };
+  const side = gap + w / 2;
+  const tries: [number, number][] = [
+    [0, 0],
+    [0, gap],
+    [0, -gap],
+    [side, 0],
+    [-side, 0],
+    [0, 2 * gap],
+    [0, -2 * gap],
+    [side, -gap],
+    [-side, -gap],
+    [side, gap],
+    [-side, gap],
+    [0, -3 * gap],
+    [0, 3 * gap],
+  ];
+  let best = { x: px, y: py, a: Infinity };
+  for (const [dx, dy] of tries) {
+    const a = cover(px + dx, py + dy);
+    if (a === 0) return { x: px + dx, y: py + dy };
+    if (a < best.a) best = { x: px + dx, y: py + dy, a };
+  }
+  return { x: best.x, y: best.y };
 }
 
 export function placeLabel(px: number, py: number, w: number, h: number, boxes: readonly MapBox[], gap = 16): { x: number; y: number } {

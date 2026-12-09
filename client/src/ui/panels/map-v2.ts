@@ -312,6 +312,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   }
   /** W52: the camp and village names and marks drawn by drawStatic — «You» keeps off them. */
   let v2Boxes: MapBox[] = [];
+  /** W68 (S-c05744c): this frame's labels so far — the static names of the map being drawn (v2 or v1), then the goal,
+   *  ferry and pin labels as each is placed; doors and «You» keep off all of them. */
+  let frameAvoid: MapBox[] = [];
   /** W65 (S-4121246): the 🏊 mark + its name on the map canvas (side px), or null. */
   let poolBox: MapBox | null = null;
   function drawStatic(g: Game, w: World2Model, geo: ReturnType<typeof geometry>, found: Set<string>): void {
@@ -571,6 +574,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const t = performance.now() / 1000;
     const goal = mainTarget(st)?.target;
     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
+    if (!goal) canvas.dataset.goalBox = ''; // W68
     // W4c: the way to the goal along trails and over bridges (recomputed when you moved 15 m or the goal changed)
     const mePos = st.player.position;
     if (goal && (!route || route.gx !== goal.x || route.gz !== goal.z || Math.hypot(mePos.x - route.px, mePos.z - route.pz) > 15)) {
@@ -596,6 +600,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.restore();
     }
+    frameAvoid = [...v2Boxes]; // W68
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
     syncGoBtn(st, goal); // W27
     syncHorse(ctx, st, X, Z); // S-f1ed640
@@ -682,7 +687,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       // W58 (S-ebd4170): the name keeps off the village / camp / pool names and the doors already named (W34 placeLabel)
       const label = nm ? L(nm[0], nm[1]) : d.id;
       const lb = textBox(ctx, label, 0, 0);
-      const at = placeLabel(x, z, lb.x1 - lb.x0, lb.y1 - lb.y0, [...v2Boxes, ...ferryBoxes, ...doorBoxes], 14); // W65: + ferry labels
+      const at = placeLabel(x, z, lb.x1 - lb.x0, lb.y1 - lb.y0, [...frameAvoid, ...doorBoxes], 14); // W65 + W68: ferry, goal and pin labels too
       ctx.fillText(label, at.x, at.y);
       doorBoxes.push({ x0: x - 6, y0: z - 6, x1: x + 6, y1: z + 6 }, textBox(ctx, label, at.x, at.y)); // W52 + W58: the arch too
       doorLabels.push(`${d.id}:${Math.round(at.x - x)},${Math.round(at.y - z)}`);
@@ -737,7 +742,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.font = `700 ${Math.round(side / 46)}px system-ui`;
     // W52 (S-1f24c6b): «You» keeps off the camp / village / dungeon names (W34 placeLabel, as on the v1 map)
     const you = L('Вы', 'You');
-    const at = placeLabel(px, pz, ctx.measureText(you).width + 4, Math.round(side / 46) + 4, [...v2Boxes, ...ferryBoxes, ...doorBoxes]); // W65: + ferry labels
+    const at = placeLabel(px, pz, ctx.measureText(you).width + 4, Math.round(side / 46) + 4, [...frameAvoid, ...doorBoxes]); // W65 + W68
     canvas.dataset.you = `${Math.round(at.x - px)},${Math.round(at.y - pz)}`;
     ctx.fillText(you, at.x, at.y);
     canvas.dataset.ms = (performance.now() - t0).toFixed(2);
@@ -778,6 +783,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     title.textContent = st.childMode ? L('Карта мира — нажми, куда идти', 'World map — tap where to go') : L('Карта мира', 'World map'); // W31: adults too
     const goal = mainTarget(st)?.target;
     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
+    if (!goal) canvas.dataset.goalBox = ''; // W68
+    frameAvoid = [...v1Boxes]; // W68 (and the ferry no longer reads the v2 boxes on the v1 map)
     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
     syncGoBtn(st, goal);
     syncHorse(ctx, st, X, Z); // S-f1ed640
@@ -785,7 +792,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     drawWalk(ctx, st, X, Z);
     drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
-    drawMe(ctx, st, X, Z, side, v1Boxes);
+    drawMe(ctx, st, X, Z, side, frameAvoid); // W68: + goal, ferry and pin labels
   }
   /** W47 (S-3c89c35): Adam and (AI-led) Jacqueline with their names, so a child can find them on the map. */
   let companionHits: CompanionHit[] = [];
@@ -882,10 +889,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       // W65 (S-895ddee): the wait label (the kid pill too) keeps off the village / camp / pool names and the other pier's
       const bw = kid ? tw + lfs * 0.9 : tw + 4;
       const bh = kid ? lfs * 1.5 : lfs + 4;
-      const at = placeLabelAt(X(m.x) + (dx / dl) * off, Z(m.z) + (dy / dl) * off, bw, bh, [...v2Boxes, ...ferryBoxes], Math.round(bh * 0.9));
+      const at = placeLabelAt(X(m.x) + (dx / dl) * off, Z(m.z) + (dy / dl) * off, bw, bh, frameAvoid, Math.round(bh * 0.9)); // W68: frameAvoid
       const lx = at.x;
       const ly = at.y;
       ferryBoxes.push({ x0: lx - bw / 2, y0: ly - bh / 2, x1: lx + bw / 2, y1: ly + bh / 2 });
+      frameAvoid.push(ferryBoxes[ferryBoxes.length - 1]!);
       if (kid) {
         const w = bw;
         const h = bh;
@@ -929,9 +937,15 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#f6ecd2';
       const txt = `${pin.icon ?? '📍'} ${pin.label ?? L('Здесь', 'Here')}`;
-      ctx.strokeText(txt, x, z - 20);
+      // W68 (S-c05744c): above the ring unless that covers another name, then the W34 tries
+      frameAvoid.push({ x0: x - 15, y0: z - 15, x1: x + 15, y1: z + 15 });
+      const lb = textBox(ctx, txt, 0, 0);
+      const at = placeLabelAt(x, z - 20, lb.x1 - lb.x0, lb.y1 - lb.y0, frameAvoid, Math.round((lb.y1 - lb.y0) * 1.2));
+      ctx.strokeText(txt, at.x, at.y);
       ctx.fillStyle = '#7a1f14';
-      ctx.fillText(txt, x, z - 20);
+      ctx.fillText(txt, at.x, at.y);
+      frameAvoid.push(textBox(ctx, txt, at.x, at.y));
+      canvas.dataset.pinLabel = `${Math.round(at.x)},${Math.round(at.y)}`;
     }
   }
   /** Quest goal: a pulsing gold ring and "<icon> Goal" (v2 since W4c; the v1 child map since W27). */
@@ -947,7 +961,15 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
-    ctx.fillText(`${goal.icon} ${L('Цель', 'Goal')}`, x, z - 18);
+    // W68 (S-c05744c): above the ring unless that covers a village / finds / other name, then the W34 tries
+    const txt = `${goal.icon} ${L('Цель', 'Goal')}`;
+    frameAvoid.push({ x0: x - 12, y0: z - 12, x1: x + 12, y1: z + 12 });
+    const lb = textBox(ctx, txt, 0, 0);
+    const at = placeLabelAt(x, z - 18, lb.x1 - lb.x0, lb.y1 - lb.y0, frameAvoid, Math.round((lb.y1 - lb.y0) * 1.2));
+    ctx.fillText(txt, at.x, at.y);
+    const gb = textBox(ctx, txt, at.x, at.y);
+    frameAvoid.push(gb);
+    canvas.dataset.goalBox = JSON.stringify([gb.x0, gb.y0, gb.x1, gb.y1].map(Math.round)); // W68 (e2e)
   }
   /** W27 (S-4ca26a7): the child's big "go to the goal" button, shown when there is a goal a real walk away. */
   let goGoal: { x: number; z: number } | null = null;
