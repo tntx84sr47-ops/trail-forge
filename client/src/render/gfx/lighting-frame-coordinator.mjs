@@ -21,7 +21,7 @@ export function resolveLightingPlan(spec,frontier,{tier='medium',capabilities={}
  const denied=budgetRequired?validateLightingBudget(lightingBudget,nowSeconds):null;
  if(denied)return {...legacy,reason:denied,restoreValidatedBaseline:true};
  const level=budgetRequired?effectiveLightingLevel(lightingBudget):'full';
- if(level!=='full')frontierDecision=null;
+ if(level!=='full'||(budgetRequired&&lightingBudget.allowFrontier!==true))frontierDecision=null;
  // Decision must be from the authoritative Frontier session for this frame.
  // A rollback/locked decision never increases the stable baseline.
  let profile=base,renderScale=1;
