@@ -1,8 +1,8 @@
 /** Deterministic CPU visibility reference, not a GPU or frame-time measurement. */
 import {buildSlateRoof} from './m34-slate-roof.mjs';
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sub=(a,b)=>a.map((v,i)=>v-b[i]),unit=a=>a.map(v=>v/Math.hypot(...a));
-export function rasterSlate(model,view,size=192,zoom=1){
- const V=unit(view),R=unit(cross([0,1,0],V)),U=cross(V,R),center=[.6,-.6*Math.sin(model.pitch),-.6*Math.cos(model.pitch)],scale=size/1.9*zoom;
+export function rasterSlate(model,view,size=192,zoom=1,{center:customCenter,span=1.9}={}){
+ const V=unit(view),R=unit(cross([0,1,0],V)),U=cross(V,R),center=customCenter??[.6,-.6*Math.sin(model.pitch),-.6*Math.cos(model.pitch)],scale=size/span*zoom;
  const depth=new Float64Array(size*size).fill(-Infinity),hits=Array(size*size).fill(null);
  const project=p=>{const q=sub(p,center);return [size/2+dot(q,R)*scale,size/2-dot(q,U)*scale,dot(q,V)];};
  for(const g of model.groups)for(let i=0;i<g.position.length/9;i++){
@@ -16,7 +16,7 @@ export function rasterSlate(model,view,size=192,zoom=1){
    const w0=((b[1]-c[1])*(x+.5-c[0])+(c[0]-b[0])*(y+.5-c[1]))/den,w1=((c[1]-a[1])*(x+.5-c[0])+(a[0]-c[0])*(y+.5-c[1]))/den,w2=1-w0-w1;
    if(Math.min(w0,w1,w2)<-1e-9)continue;
    const z=w0*a[2]+w1*b[2]+w2*c[2],k=y*size+x;if(z<=depth[k]+1e-12)continue;depth[k]=z;
-   hits[k]={tile:g.triangleTiles[i],face:g.triangleFaces[i],N,T,B,uv:uv[0].map((v,j)=>w0*v+w1*uv[1][j]+w2*uv[2][j])};
+   hits[k]={material:g.material,tile:g.triangleTiles[i],face:g.triangleFaces[i],N,T,B,uv:uv[0].map((v,j)=>w0*v+w1*uv[1][j]+w2*uv[2][j])};
   }
  }
  return {hits,depth,view:V,size};
