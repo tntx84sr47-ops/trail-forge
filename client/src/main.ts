@@ -137,6 +137,7 @@ import { bootWorldV } from '@shared/migrate/world-version.ts';
 import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
 import { craftStyle, craftTool } from './actors/craft-motion'; // ==== ITEMS ==== OD-2c
 import { setVillagerScene } from './actors/npc-style'; // N3
+import { questSpeaker } from './actors/npc-speaker'; // ==== LEAD ==== D-2b
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -1603,7 +1604,7 @@ function frame(now: number) {
   if (jacq.root.visible) fadeIfOccluding(jacq.root, camRig.camera.position, character.root.position);
 
   // ==== WORLD begin ==== N3: who the player talks to, night (villagers gesture / sit / doze)
-  setVillagerScene(game.state.panel === 'dialog' ? game.state.dialog?.npcId : null, game.state.timeOfDay);
+  setVillagerScene(game.state.panel === 'dialog' ? game.state.dialog?.npcId : questSpeaker(), game.state.timeOfDay); // ==== LEAD ==== D-2b the quest line's speaker gestures too
   // ==== WORLD end ====
   // ==== GROK:horseAa begin ==== hide dismissed (unsummoned) mounts like ArcheAge
   fauna.sync(game.state.animals, game.state.horses.filter((h) => h.summoned !== false), game.state.npcs, dt, p.position);

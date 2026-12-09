@@ -1,3 +1,4 @@
+import { questSpeaker } from './npc-speaker'; // ==== LEAD ==== D-2b
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Poser } from './pose';
@@ -665,7 +666,7 @@ export class FaunaView {
         (m.userData.hips as THREE.Group).scale.setScalar(scale);
       }
       m.position.set(n.x, n.y, n.z);
-      m.rotation.y = m.visible ? turnToward(m.rotation.y, n.yaw, dt) : n.yaw; // ==== WORLD ==== N6 no instant spins
+      m.rotation.y = m.visible ? turnToward(m.rotation.y, questSpeaker() === n.id && focus ? Math.atan2(focus.x - n.x, focus.z - n.z) : n.yaw, dt) : n.yaw; // ==== WORLD ==== N6 no instant spins; ==== LEAD ==== D-2b the speaker faces the hero
       m.visible = true;
 
       // Hostile / hired read on cloth color

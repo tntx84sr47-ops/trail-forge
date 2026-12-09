@@ -14,6 +14,8 @@ export interface SpeakerSpot {
   /** Metres above the ground where the marker floats. */
   up: number;
   kind: 'hero' | 'companion' | 'story' | 'villager';
+  /** The villager who speaks (kind 'villager'): the client turns them to the hero and plays the talk gesture. */
+  npcId?: string;
 }
 
 export function speakerSpot(state: GameState, who: string): SpeakerSpot | null {
@@ -34,7 +36,7 @@ export function speakerSpot(state: GameState, who: string): SpeakerSpot | null {
     const d = Math.hypot(n.x - p.x, n.z - p.z);
     if (d < bd) {
       bd = d;
-      best = { x: n.x, z: n.z, up: 2.1, kind: 'villager' };
+      best = { x: n.x, z: n.z, up: 2.1, kind: 'villager', npcId: n.id };
     }
   }
   return best;

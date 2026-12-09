@@ -7,6 +7,7 @@ import type { Game } from '@shared/types.ts';
 import { readMs } from '@shared/subtitle.ts'; // ==== LEAD ==== D-1
 import { SPEED_FACTOR } from '../story-subs.ts'; // ==== LEAD ==== STORY-SUBS reader speed
 import { speakerSpot } from '@shared/speaker-spot.ts'; // ==== LEAD ==== D-2
+import { setQuestSpeaker } from '../../actors/npc-speaker'; // ==== LEAD ==== D-2b
 import { ensureQuests, mainQuest, QUESTS } from '@shared/quests.ts';
 import {
   CHOICE_SIGNAL,
@@ -236,6 +237,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
     const pr = getProjector();
     const line = sc?.lines[Math.min(cur?.idx ?? 0, (sc?.lines.length ?? 1) - 1)];
     const spot = line && pr ? speakerSpot(game.state, line.who) : null;
+    setQuestSpeaker(spot?.kind === 'villager' && cur && sc && !sc.choices?.length ? spot.npcId : null); // ==== LEAD ==== D-2b
     if (!spot || !pr || !cur || !(sc && !sc.choices?.length)) {
       talk.hidden = true;
       return;
