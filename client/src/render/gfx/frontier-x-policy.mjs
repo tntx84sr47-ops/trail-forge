@@ -25,7 +25,8 @@ export function advanceFrontier(spec,previous,ctx,w){
  let s={...previous};const result=(reason,action='hold')=>({state:s,reason,action,profile:spec.steps[s.step].id});
  const fallback=reason=>{s={...s,step:0,badWindows:0,goodSeconds:0,locked:true};return result(reason,'restore-validated-baseline');};
  if(ctx?.thermal==='critical'||ctx?.thermal==='serious'||ctx?.memoryPressure==='critical'||ctx?.deviceLost===true||ctx?.renderFailure===true)return fallback('critical-safety');
- if(ctx?.optIn!==true){s=newFrontierSession();return result('not-opted-in','restore-validated-baseline');}
+ if(ctx?.optIn===false){s=newFrontierSession();return result('not-opted-in','restore-validated-baseline');}
+ if(ctx?.optIn!==true){if(s.step>0||s.locked)return fallback('invalid-opt-in');s.goodSeconds=0;return result('invalid-opt-in');}
  if(s.locked)return result('manual-rearm-required','restore-validated-baseline');
  const denied=frontierAdmission(spec,ctx);
  if(denied){if(s.step>0)return fallback(denied);s.goodSeconds=0;return result(denied);}
@@ -37,7 +38,7 @@ export function advanceFrontier(spec,previous,ctx,w){
  }
  if(s.lastWindowEnd!==null&&w.start<s.lastWindowEnd)return result('duplicate-window');
  // Never combine headroom measured under different frame targets.
- if(s.lastMode!==ctx.mode){s.goodSeconds=0;s.badWindows=0;}
+ if(s.lastMode!==ctx.mode){s.goodSeconds=0;}
  // Recorder timestamps must be contiguous, allowing only floating-point rounding.
  if(s.lastWindowEnd!==null&&w.start>s.lastWindowEnd+1e-6){s.goodSeconds=0;}
  s.lastMode=ctx.mode;s.lastWindowEnd=w.end;
