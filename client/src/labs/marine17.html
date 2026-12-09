@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MARINE-17 single variant benchmark</title>
+<style>body{margin:0;background:#263f45;color:#f2e9d9;font:14px system-ui}header,footer{padding:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}canvas{display:block;width:100%;height:60vh}pre{white-space:pre-wrap;padding:12px;font-size:12px}button,a{font:inherit;color:inherit}</style>
+<header><strong>MARINE-17 · single renderer</strong><span id="config"></span><button id="copy" disabled>Copy report</button></header><canvas id="canvas"></canvas><footer id="status">Initializing</footer><pre id="report"></pre>
+<script type="module">
+import * as THREE from 'three';
+import {BoatView} from '../render/world2/boats-mesh.ts';
+import {Marine16View} from '../render/gfx/marine16-view.mjs';
+import {marineBenchConfig,marineBenchFrame,marineBenchSummary,selectMarineRenderer} from '../../../data/art-manifest/marine17-bench.mjs';
+const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),config=marineBenchConfig(q),c=$('canvas'),renderer=new THREE.WebGLRenderer({canvas:c,antialias:true});
+renderer.setPixelRatio(config.ratio);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.setSize(c.clientWidth,c.clientHeight,false);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb0c8cc);scene.add(new THREE.HemisphereLight(0xe0f0ec,0x786044,2));const sun=new THREE.DirectionalLight(0xffe3c3,3);sun.position.set(-8,10,5);scene.add(sun);
+const camera=new THREE.PerspectiveCamera(42,c.clientWidth/Math.max(1,c.clientHeight),.1,250);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x477e87,roughness:.4,transparent:true,opacity:.8}));water.rotation.x=-Math.PI/2;water.position.y=-.015;scene.add(water);
+// Real legacy pier builder used ONCE, outside timing, then detach only the real pier group.
+// No legacy update during candidate measurement. Both variants use identical shared fixture.
+const donor=new BoatView(),fixture={id:'fixture',owner:'village:lakeside',x:-27,y:0,z:0,yaw:0,piers:[{id:'a',shore:{x:-27,z:-6},moor:{x:-27,z:0}}]};
+donor.update({boats:[fixture]},0,0);const piers=donor.group.children.find(o=>o.name==='piers');if(!piers)throw Error('actual pier contract changed');scene.add(piers);donor.update({boats:[]},0,0);
+const active=selectMarineRenderer(config.mode,{legacy:()=>{const v=new BoatView();return {group:v.group,update:(b,t,dt)=>v.update({boats:b},0,dt)}},candidate:()=>{const v=new Marine16View();return {group:v.group,update:(b,t)=>{const s=v.update(b,{time:t,camera:camera.position,waterY:0,quality:'mobile'});if(s.boats!==b.length)throw Error('candidate coverage');}}}});
+scene.add(active.group);
+const dims=[c.clientWidth,c.clientHeight,c.width,c.height],samples=[],invalid=new Set();let start=null,previous=null,measureStart=null,lastStatus=0,report=null,finished=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)invalid.add('tab hidden')});
+c.addEventListener('webglcontextlost',e=>{e.preventDefault();invalid.add('context lost');finish();});
+$('config').textContent=JSON.stringify(config);
+function finish(){if(finished)return;finished=true;report={schema:'marine17-v1',build:typeof __TF_BUILD_SHA__==='undefined'?'unknown':__TF_BUILD_SHA__,config,viewport:dims,devicePixelRatio,navigator:navigator.userAgent,valid:invalid.size===0&&samples.length>0,invalid:[...invalid],metrics:samples.length?marineBenchSummary(samples):null};$('status').textContent=report.valid?'Finished; synthetic single-renderer benchmark':'Invalid run: '+report.invalid.join(', ');$('report').textContent=JSON.stringify(report,null,2);$('copy').disabled=false;}
+$('copy').onclick=async()=>{if(report)await navigator.clipboard.writeText(JSON.stringify(report,null,2));};
+function frame(ms){if(finished)return;try{
+ if(start===null){start=previous=ms;if(document.hidden)invalid.add('tab initially hidden');}
+ const elapsed=(ms-start)/1000,delta=ms-previous;previous=ms;
+ if(c.clientWidth!==dims[0]||c.clientHeight!==dims[1]||c.width!==dims[2]||c.height!==dims[3])invalid.add('viewport changed');
+ if(elapsed>=config.warmup&&measureStart===null)measureStart=ms;
+ const f=marineBenchFrame(config,elapsed);camera.position.set(f.camera.x,f.camera.y,f.camera.z);camera.lookAt(f.focus.x,0,f.focus.z);water.position.z=f.focus.z;
+ const a=performance.now();active.update(f.boats,elapsed,Math.min(.1,delta/1000));const updateMs=performance.now()-a;renderer.render(scene,camera);
+ if(measureStart!==null&&ms>measureStart&&delta>0)samples.push({ms:delta,updateMs,calls:renderer.info.render.calls,tris:renderer.info.render.triangles});
+ if(measureStart!==null&&ms-measureStart>=config.seconds*1000){finish();return;}
+ if(ms-lastStatus>1000){lastStatus=ms;$('status').textContent=measureStart===null?'Warmup '+elapsed.toFixed(1)+' s':'Measuring '+((ms-measureStart)/1000).toFixed(1)+' / '+config.seconds+' s';}
+ requestAnimationFrame(frame);
+ }catch(e){invalid.add(String(e));finish();}}
+requestAnimationFrame(frame);
+</script></html>
