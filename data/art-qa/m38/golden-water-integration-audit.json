@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "sourceHead": "9b556a6694e34482c825d004c501da99c45944e0",
+  "checks": 1119192,
+  "positions": 11182,
+  "stats": {
+    "mobile": {
+      "samples": 55910,
+      "rainUsed": 0,
+      "causticValid": 0,
+      "minLuminance": 0.01141750530230576,
+      "maxLuminance": 0.30701601629426234
+    },
+    "balanced": {
+      "samples": 55910,
+      "rainUsed": 22364,
+      "causticValid": 0,
+      "minLuminance": 0.01141750530230576,
+      "maxLuminance": 0.3077647718133732
+    },
+    "high": {
+      "samples": 55910,
+      "rainUsed": 22364,
+      "causticValid": 24078,
+      "minLuminance": 0.01141750530230576,
+      "maxLuminance": 0.3108528048121933
+    }
+  },
+  "packedBytes": 112812,
+  "oldBytes": 451248,
+  "maxMaskError": 0.001959724266638832,
+  "triangles": 18802,
+  "projectedIndexedMaskBytes": 22484,
+  "originalIndexedMaskBytes": 89936,
+  "synthetic": {
+    "checks": 2032,
+    "maxError": 0.0019607843137254832
+  },
+  "worldRevision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+  "lightingRevision": "7cf898a6962352c88db09878f7c04183884f1650",
+  "rainRevision": "c4f4d0880c5c2001263f0ec812e3f7a051cbb1db",
+  "scope": "CPU V8 reference with import/assertion adapters; packed expanded masks actually generated, indexed RG8 bytes projected not exported; no native rendering or actual device measurement."
+}
