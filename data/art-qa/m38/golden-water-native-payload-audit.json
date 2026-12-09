@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "pins": {
+    "revision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+    "files": [
+      {
+        "path": "godot/data/golden-v2-s42.json",
+        "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+      },
+      {
+        "path": "godot/data/golden-height-v2-s42.bin",
+        "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+      },
+      {
+        "path": "data/world-map.json",
+        "sha": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    ]
+  },
+  "checks": 63782,
+  "summary": {
+    "lake": {
+      "vertices": 5037,
+      "triangles": 9505,
+      "minNormalY": 0.9762741327285767,
+      "minClockwiseCross": 0.000019963597878813744,
+      "customBytes": 20148
+    },
+    "rivers": {
+      "vertices": 6205,
+      "triangles": 9297,
+      "minNormalY": 0.910004734992981,
+      "minClockwiseCross": 1.0477378964424133e-8,
+      "customBytes": 24820
+    }
+  },
+  "shaders": {
+    "mobile": {
+      "layers": 2,
+      "chars": 2881
+    },
+    "balanced": {
+      "layers": 4,
+      "chars": 3430
+    },
+    "high": {
+      "layers": 6,
+      "chars": 3983
+    }
+  },
+  "scope": "Actual canonical glTF and payload assembled in V8; generated shader textual contract only, not Godot compile or render."
+}
