@@ -62,18 +62,21 @@ export function refineNeckBridge(data){
   let cx=0,cz=0;for(let j=0;j<n;j++){cx+=p[start+j*3]/n;cz+=p[start+j*3+2]/n;}
   for(let j=0;j<=n;j++){const k=start+j*3,x=p[k]-cx,z=p[k+2]-cz,r=Math.hypot(x,z),front=r>1e-8?Math.max(0,z/r):0;delta[k]=-.10*x*e;delta[k+2]=-(.045+.035*front)*z*e;}
  }
- const cross=(a,b,c,d,out)=>{const x=a[b+0]-a[c],y=a[b+1]-a[c+1],z=a[b+2]-a[c+2],u=a[d]-a[c],v=a[d+1]-a[c+1],w=a[d+2]-a[c+2];out[0]=y*w-z*v;out[1]=z*u-x*w;out[2]=x*v-y*u;};
- const base=new Float64Array(indices.length),v=new Float64Array(3);
- for(let i=0;i<indices.length;i+=3){cross(p,indices[i+1]*3,indices[i]*3,indices[i+2]*3,v);base.set(v,i);}
- for(const strength of [1,.5,.25,.125,.0625]){
-  for(let k=0;k<p.length;k++)candidate[k]=p[k]+delta[k]*strength;
-  let safe=true;
-  for(let i=0;i<indices.length;i+=3){
-   cross(candidate,indices[i+1]*3,indices[i]*3,indices[i+2]*3,v);
-   const a=Math.hypot(base[i],base[i+1],base[i+2]),b=Math.hypot(...v),dot=base[i]*v[0]+base[i+1]*v[1]+base[i+2]*v[2];
-   if(a<1e-12||b<a*.75||b>a*1.35||dot<.85*a*b){safe=false;break;}
-  }
-  if(safe)return {...data,positions:candidate,anatomyStrength:strength};
+ // For each face N(s)=N0+s*N1+s²*N2. Bound the difference
+ // by the triangle inequality for all strengths in [0,s], not just one
+ // sampled endpoint. The positive quadratic root is continuous in pose.
+ let strength=1;
+ for(let i=0;i<indices.length;i+=3){
+  const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3;
+  const edge=(v,j)=>[v[j]-v[a],v[j+1]-v[a+1],v[j+2]-v[a+2]];
+  const cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  const u=edge(p,b),v=edge(p,c),du=edge(delta,b),dv=edge(delta,c),n0=cross(u,v),l=Math.hypot(...n0);
+  if(l<1e-12){strength=0;break;}
+  const a1=cross(du,v),b1=cross(u,dv),linear=Math.hypot(...a1.map((x,k)=>x+b1[k])),quadratic=Math.hypot(...cross(du,dv)),budget=.24*l;
+  if(linear+quadratic<=budget)continue;
+  const limit=2*budget/(linear+Math.sqrt(linear*linear+4*quadratic*budget));
+  strength=Math.min(strength,limit);
  }
- return {...data,anatomyStrength:0};
+ for(let k=0;k<p.length;k++)candidate[k]=p[k]+delta[k]*strength;
+ return {...data,positions:candidate,anatomyStrength:strength};
 }
