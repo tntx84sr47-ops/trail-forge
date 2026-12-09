@@ -3,7 +3,7 @@
 extends SceneTree
 const Sampler = preload("res://scripts/m37-light-sampler.gd")
 const Adapter = preload("res://scripts/m37-light-adapter.gd")
-const OPERATORS = {"linear": Environment.TONE_MAPPER_LINEAR, "reinhard": Environment.TONE_MAPPER_REINHARD,
+const OPERATORS = {"linear": Environment.TONE_MAPPER_LINEAR, "reinhard": Environment.TONE_MAPPER_REINHARDT,
 	"filmic": Environment.TONE_MAPPER_FILMIC, "aces": Environment.TONE_MAPPER_ACES}
 
 func _init() -> void:
@@ -155,7 +155,7 @@ func _run() -> void:
 	var report: Dictionary = {"schema": 1, "scope": "isolated solid-color rig; not game/device acceptance", "condition": selected, "tier": str(args.get("tier", "medium")), "method": method, "driver": driver,
 		"engine": Engine.get_version_info().string, "adapter": RenderingServer.get_video_adapter_name(), "device": OS.get_model_name(),
 		"manifest_sha256": FileAccess.get_sha256(manifest_path), "spec_sha256": FileAccess.get_sha256(spec_path),
-		"viewport": [root.size.x, root.size.y], "camera": rig.camera, "baseline_operator": original_mode, "settle_frames": frames,
+		"viewport": [root.size.x, root.size.y], "camera": rig.camera, "baseline_operator": original_mode, "exposure_setting": active.tonemap_exposure, "white_setting": active.tonemap_white, "settle_frames": frames,
 		"patch_centers": projected, "hashes": hashes, "effective": effective, "restored": env_node.environment == env and not adapter.effective().active}
 	var file := FileAccess.open(out.path_join("rig-report.json"), FileAccess.WRITE)
 	if file == null:
