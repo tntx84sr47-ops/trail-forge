@@ -28,6 +28,8 @@ test('controls folds, build hint and craft search', async () => {
   const total = await page.locator('.cs-tile').count();
   await page.fill('.cs-search', 'zzzzqq');
   await expect.poll(() => page.locator('.cs-tile').count()).toBe(0);
+  await page.fill('.cs-search', 'wood'); // an ingredient name finds the recipes that use it
+  await expect.poll(() => page.locator('.cs-tile').count()).toBeGreaterThan(0);
   await page.fill('.cs-search', '');
   await expect.poll(() => page.locator('.cs-tile').count()).toBeGreaterThan(0);
   expect(total).toBeGreaterThan(0);
