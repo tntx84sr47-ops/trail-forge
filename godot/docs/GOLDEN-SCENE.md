@@ -52,7 +52,22 @@ Native and web set the same two fields, so the captures can be compared.
 
 **Important.** In the browser, Lakeside reaches the same tier with the same required buildings and the same hearth. The **positions** of the grown buildings differ, because the live game has already ticked the village sim (its random numbers) before the fast-forward. The web shots also show no stable at Lakeside.
 
-So matched native/web captures must **load the export**, not regrow the village. A web "golden" mode that loads the export is part of the WD-4+ step.
+So matched native/web captures must **load the export**, not regrow the village.
+
+## Web Golden capture mode (M1c)
+`?golden=1&cp=camp|river|market&preset=day|night|rain[&back=m][&turn=1]` opens the Golden Scene in the web game:
+- world v2, seed 42;
+- Lakeside's finished buildings and its stable are **loaded from the export**, so positions are exact and nothing is regrown;
+- the preset is pinned every frame;
+- the hero stands `back` metres behind the checkpoint (default 6, negative = in front) and faces its heading. `turn=1` faces the other way.
+
+Like `?bench`, it restores no save, autosaves nothing and does not change the last-played world, so a family world is never touched. Status is in `window.__tfGolden`.
+
+Example, the Lakeside view from beyond the stable at night: `…/game/?golden=1&cp=market&preset=night&back=-26&turn=1`. Shots:
+- `docs/shots/world-m1c-golden-market-day-956x440.png`
+- `docs/shots/world-m1c-golden-market-night-956x440.png`
+
+Code: `client/src/render/world2/golden-mode.ts`.
 
 ## After WD-4 (not started)
 1. Godot: load `golden-v2-s42` with the existing `world.gd` terrain/forest/house loaders, plus water for the river centre lines. Then add the stable.
