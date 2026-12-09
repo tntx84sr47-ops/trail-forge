@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **3910** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3007** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2768 · claimed 1 · done 198 · rejected 13 · dup 2
+- next (P0) 1 · open 2765 · claimed 3 · done 199 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 20:03 | LEAD G-7: mentor mode (a child beside a higher-ranked adult learns x2 at a counter or in a |
-| WORLD | 2026-12-08 20:48 | WORLD W68: goal and map-pin labels join the label boxes (S-c05744c) (#829) |
+| WORLD | 2026-12-08 21:02 | WORLD W69: after «Go swimming» the child faces the water (S-797429b) (#831) |
 | COMBAT | 2026-12-08 19:15 | COMBAT S-90dc1cf: an idle kept aim is let go after 20 s (#811) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -38,10 +38,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-2e0e132 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a 🏊 hint on the map pin «warm» |
+| S-8aabb38 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | shorten «Flooded Shrine» on the kid map (an icon + first word) where Lakeside is crowded |
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (39)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -82,11 +84,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
 | S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
-
-### WORLD (1)
-| id | prio | score | to | status | ×said | last | suggestion |
-|---|---|---|---|---|---|---|---|
-| S-2e0e132 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | a 🏊 hint on the map pin «warm» |
+| S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -173,11 +171,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 148 | 1136 |
-| WORLD | 1 | 18 | 292 |
+| LEAD | 39 | 147 | 1136 |
+| WORLD | 0 | 17 | 291 |
 | COMBAT | 2 | 14 | 221 |
 | ITEMS | 15 | 28 | 305 |
-| ART | 2 | 21 | 182 |
+| ART | 2 | 22 | 181 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
-| Grok | 2 | 7 | 152 |
+| Grok | 2 | 8 | 151 |
