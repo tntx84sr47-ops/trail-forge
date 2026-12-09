@@ -1,4 +1,5 @@
 import { caravanInfo } from '@shared/caravan.ts'; // ==== LEAD ==== G-8a
+import { kidCoinsHtml, ensureKidCoinsCss } from './panels/items-kid-coins.ts'; // ==== ITEMS ==== LR-1
 import { scheduleClearHud } from './hud-clear.ts'; // ==== LEAD ====
 import { planChain, chainCraftable, chainOutputs } from '../../../shared/craft-chain.ts'; // ==== LEAD ====
 import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // ==== LEAD ====
@@ -932,6 +933,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const kid = game.state.childMode;
     const scale = c.btnScale * (kid ? 1.1 : 1); // ==== WORLD ==== G41: 1.25 made neighbour orbs overlap (Grok measured 4–7 px)
     root.classList.toggle('child-mode', kid);
+    if (kid) ensureKidCoinsCss(); // ==== ITEMS ==== LR-1
     if (kid !== lastKid) {
       lastKid = kid;
       applyTutStep();
@@ -2657,7 +2659,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           </div>${hot}${(ensureChainCss(), chainCardHtml(st, sel.id)) /* ==== LEAD ==== G-2 chain viewer fold */}</div>`;
       }
       card += itemsCard(sel, st); // ==== ITEMS ==== B4 grade frame + label, durability, repair / compare / odds
-      panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3>
+      panelEl.innerHTML = `<h3>${t('panel.inventory')}${kidCoinsHtml(st) /* ==== ITEMS ==== LR-1 child mode: coins live in the bag title */}</h3>
         ${bagTab() === 'gear' ? `<p class="muted inv-sum">🛡 ${t('inv.armor')} ${Math.min(60, gearSum('armor'))}% · 🔥 ${t('inv.warmth')} +${gearSum('warmth')} · 🎒 ${t('inv.slots')} ${st.inventory.length}/${cap}</p>` : ''} <!-- ==== LEAD ==== armour / warmth belong to the Worn tab; the Items tab label already shows the slots -->
         ${bagTabsHtml(game, st.inventory.length, cap) /* ==== LEAD ==== Backpack tabs: Items (bag grid first) / Worn (doll) */}
         ${sel && bagTab() === 'items' ? card : '' /* ==== LEAD ==== a picked item's card comes first: its In hand button must stay on screen at 956x440 */}
