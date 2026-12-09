@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
 import {defaultHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
 import {setAnimationGround} from '../actors/grounding.ts';
-import {createAuthoredHeroHead,disposeAuthoredHeroHead,updateAuthoredHeroFace,blinkAuthoredHero} from '../render/gfx/hero-authored-head.ts';
+import {createAuthoredHeroHead,disposeAuthoredHeroHead,updateAuthoredHeroFace,blinkAuthoredHero,setHeroSurfaceFinish} from '../render/gfx/hero-authored-head.ts';
 import {mountHeroFullBody,type HeroBodyAnchors} from '../render/gfx/hero-fullbody-binding.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
 import type {HeroFaceMode} from '../render/gfx/hero-facial-performance.ts';
@@ -31,7 +31,8 @@ export function mountHeroVerticalLab():()=>void{
  const emotion=document.createElement('select');for(const value of ['quiet','focused','effort']){const opt=document.createElement('option');opt.value=value;opt.textContent='Face: '+value;emotion.append(opt);}
  const blink=button('Blink');blink.onclick=()=>blinkAuthoredHero(authored);
  const facial=button('Face motion: on');let faceOn=true;facial.onclick=()=>{faceOn=!faceOn;facial.textContent='Face motion: '+(faceOn?'on':'off');};
- bar.append(mode,turn,pause,gripButton,emotion,blink,facial,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ const finishButton=button('Surface: new');let newFinish=true;finishButton.onclick=()=>{newFinish=!newFinish;setHeroSurfaceFinish(authored,newFinish);finishButton.textContent='Surface: '+(newFinish?'new':'old');};
+ bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
  const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
