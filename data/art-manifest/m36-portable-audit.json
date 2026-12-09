@@ -73,5 +73,67 @@
       "skinJoints": 44,
       "addedBytes": 87204
     }
+  ],
+  "binaryChecks": [
+    {
+      "family": "quilt",
+      "lod": "near",
+      "vertices": 2963,
+      "triangles": 3360,
+      "float32WeightError": 2.9802322387695312e-8,
+      "float32NormalError": 3.941936810303304e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    },
+    {
+      "family": "quilt",
+      "lod": "mid",
+      "vertices": 831,
+      "triangles": 768,
+      "float32WeightError": 2.9802322387695312e-8,
+      "float32NormalError": 3.8392958812139e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    },
+    {
+      "family": "lamellar",
+      "lod": "near",
+      "vertices": 5039,
+      "triangles": 5712,
+      "float32WeightError": 2.9831426218152046e-8,
+      "float32NormalError": 3.941936810303304e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    },
+    {
+      "family": "lamellar",
+      "lod": "mid",
+      "vertices": 1635,
+      "triangles": 1504,
+      "float32WeightError": 2.9802322387695312e-8,
+      "float32NormalError": 3.8392958812139e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    },
+    {
+      "family": "composite",
+      "lod": "near",
+      "vertices": 3599,
+      "triangles": 4092,
+      "float32WeightError": 2.9802322387695312e-8,
+      "float32NormalError": 3.941936810303304e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    },
+    {
+      "family": "composite",
+      "lod": "mid",
+      "vertices": 1185,
+      "triangles": 1104,
+      "float32WeightError": 2.9802322387695312e-8,
+      "float32NormalError": 3.8392958812139e-8,
+      "originalBytesUnchanged": true,
+      "originalRigAndClipsUnchanged": true
+    }
   ]
 }
