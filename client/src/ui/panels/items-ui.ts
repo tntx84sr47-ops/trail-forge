@@ -5,6 +5,7 @@
  * `itemIcon(row)` for bag cells / worn slots. Click handling is delegated (data-items-*), so hud.ts keeps no extra handlers.
  * RU/EN through i18n. Styling pass: ChatGPT later.
  */
+import { makerHtml } from './items-maker.ts'; // ==== ITEMS ==== C2-8
 import type { Game, GameState, InvStack, GearSlot } from '@shared/types.ts';
 import { GEAR, ITEMS, RECIPES, type Recipe } from '@shared/data.ts';
 import { QUALITY_GEAR, GRADE_EFFECT, cumulative, sgOf, sgSpec, sidegradesOf, type Grade, type Sidegrade } from '@shared/quality.ts';
@@ -101,7 +102,7 @@ export function itemsCard(sel: InvStack | undefined, st: GameState): string {
   if (!sel || (!isGraded(sel) && !isDurable(sel.id))) return (sel ? sheetHtml(sel, st) : '') + general; // I-B2c: plain wearables still show what they give
   const durable = sel.dur !== undefined;
   const max = rowMax(sel);
-  const by = sel.by ? `<small>${esc(t('items.made_by'))}: ${esc(sel.by)}</small>` : '';
+  const by = makerHtml(st, sel); // ==== ITEMS ==== C2-8 maker's mark: name · title · craft
   const legacy = !durable && isDurable(sel.id) ? st.toolDurability[sel.id as never] : undefined;
   const bar = durable ? durBar(sel.dur!, max) : legacy !== undefined ? durBar(legacy, 100) : '';
   const cmp = sel.uid ? `<button type="button" data-items-compare="${esc(sel.uid)}">${esc(t('items.compare'))}</button>` : '';
