@@ -1,0 +1,52 @@
+// Run: node data/art-manifest/horse-causal-pose-audit.mjs
+import {readFileSync} from 'node:fs';
+import {createCausalPose} from './horse-causal-pose-experiment.mjs';
+import {createCausalCadence} from './horse-causal-cadence.mjs';
+import {createIntegrated} from './horse-integrated-pose.mjs';
+import {createHoofContactReference} from './horse-stance-contact.mjs';
+import {createHorseTrunkSolver} from './horse-trunk-contact.mjs';
+import {createSwingRecovery} from './horse-swing-recovery.mjs';
+function makeReader(doc){
+ const ids=['FL','FR','HL','HR'],dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i])),assert=(c,m)=>{if(!c)throw Error(m);},add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=v=>mul(v,1/Math.hypot(...v)),wrap=t=>((t%1)+1)%1,cl=t=>Math.max(0,Math.min(1,t)),mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+ const qm=(a,b)=>[...add(add(mul(a.slice(0,3),b[3]),mul(b.slice(0,3),a[3])),cross(a.slice(0,3),b.slice(0,3))),a[3]*b[3]-dot(a.slice(0,3),b.slice(0,3))],rot=(q,v)=>{const u=q.slice(0,3),t=mul(cross(u,v),2);return add(v,add(mul(t,q[3]),cross(u,t)));};
+ function slerp(a,b,t){let d=dot(a,b);if(d<0){b=mul(b,-1);d=-d;}if(d>.9995)return unit(mix(a,b,t));const th=Math.acos(Math.max(-1,Math.min(1,d)));return unit(add(mul(a,Math.sin((1-t)*th)/Math.sin(th)),mul(b,Math.sin(t*th)/Math.sin(th))));}
+ function decode(s){const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',b=new Uint8Array(Math.floor(s.length*3/4));let acc=0,bits=0,n=0;for(const c of s){if(c==='=')break;const v=alphabet.indexOf(c);assert(v>=0,'base64');acc=(acc<<6)|v;bits+=6;if(bits>=8){bits-=8;b[n++]=(acc>>>bits)&255;}}return b.subarray(0,n);}
+ function reader(doc){
+  const b=decode(doc.buffers[0].uri.split(',')[1]),dv=new DataView(b.buffer,b.byteOffset,b.byteLength),parent=doc.nodes.map(()=>-1),cache=new Map();doc.nodes.forEach((n,i)=>(n.children||[]).forEach(j=>parent[j]=i));
+  function read(i){if(cache.has(i))return cache.get(i);const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],k={SCALAR:1,VEC3:3,VEC4:4}[a.type];assert(k&&a.componentType===5126&&!a.sparse&&v.buffer===0,'accessor');const base=(v.byteOffset||0)+(a.byteOffset||0),stride=v.byteStride||4*k,out=Array.from({length:a.count},(_,j)=>Array.from({length:k},(_,l)=>dv.getFloat32(base+j*stride+l*4,true)));cache.set(i,out);return out;}
+  const clips={};for(const a of doc.animations){const channels=a.channels.map(c=>{const s=a.samplers[c.sampler];assert(s.interpolation==='LINEAR','interpolation');return {node:c.target.node,path:c.target.path,t:read(s.input).map(v=>v[0]),v:read(s.output)};});clips[a.name]={duration:channels[0].t.at(-1),speed:a.extras.referenceSpeed,channels};}
+  const get=n=>doc.nodes.findIndex(v=>v.name===n),legs=ids.map(id=>{const hip=doc.nodes[get('hip.'+id)].translation,u=doc.nodes[get('knee.'+id)].translation[1],l=doc.nodes[get('ankle.'+id)].translation[1];return {id,hip,u:-u,l:-l,sole:[.0237,-(hip[1]+u+l),0]};});
+  function sample(name,time){const a=clips[name],t=wrap(time/a.duration)*a.duration,p=doc.nodes.map(n=>({t:n.translation||[0,0,0],q:n.rotation||[0,0,0,1]}));
+   for(const c of a.channels){let l=0,h=c.t.length-1;while(h-l>1){const m=(h+l)>>1;if(c.t[m]<=t)l=m;else h=m;}const u=cl((t-c.t[l])/(c.t[h]-c.t[l]));if(c.path==='rotation')p[c.node].q=slerp(c.v[l],c.v[h],u);else if(c.path==='translation')p[c.node].t=mix(c.v[l],c.v[h],u);else throw Error('track');}
+   const globals=[];function global(i){if(globals[i])return globals[i];const j=parent[i],n=p[i];if(j<0)return globals[i]=n;const g=global(j);return globals[i]={t:add(g.t,rot(g.q,n.t)),q:qm(g.q,n.q)};}
+   return {rootY:p[get('trunk')].t[1],points:legs.map(l=>{const n=global(get('ankle.'+l.id));return add(n.t,rot(n.q,l.sole));})};
+  }
+  return {sample,clips,legs};
+ }
+
+ return reader(doc);
+}
+
+
+function auditCausal(docs,reader,make,makeContact,makeTrunk,create){
+ const ids=['FL','FR','HL','HR'],assert=(c,m)=>{if(!c)throw Error(m);},dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i])),schedules=[[[0,.85],[.23,1.15],[.51,.92],[.78,1.12],[1.04,.85],[1.41,1.15]],[[0,1.15],[.13,.85],[.39,1.15],[.63,.85],[.91,1.15],[1.27,.85]]],rows=[];
+ for(const schedule of schedules)for(const slope of [-.18,-.06,.06,.18])for(const gain of [2/3]){
+  const all=[];
+  for(const doc of docs){
+   const rig=reader(doc),clip=rig.clips.Gallop,D=clip.duration,normal=[-slope,1,0].map(x=>x/Math.hypot(slope,1)),contact=makeContact(),trunk=makeTrunk(rig.legs),solver=make(contact,trunk,rig.legs);
+   const raw=(id,p,d)=>{const q=rig.sample('Gallop',p).points[ids.indexOf(id)],x=q[0]+clip.speed*d;return {center:[x,slope*x+Math.max(0,q[1]),q[2]],normal};};
+   const anchor=(id,p,d)=>{const q=raw(id,p,d).center;return {center:[q[0],slope*q[0],q[2]],normal};};
+   function run(hz,mode){const selector=createCausalPose(trunk,contact,{transfer:mode===2});const clock=create({duration:D,initial:schedule[0][1],gain,anchor}),samples=[],seen=new Map();let t=0,idx=0,rejected=0,locked=0,peak=0,prior=null,reasons={},n=0,maxAnchorDrift=0,energy=0,maxV=0,maxA=0,lastV=null,lastTime=null,lastDt=null;
+    function advanceTo(goal){while(t<goal-1e-12){while(idx+1<schedule.length&&schedule[idx+1][0]<=t+1e-12)idx++;const end=Math.min(goal,schedule[idx+1]?.[0]??Infinity);clock.advance(end-t,schedule[idx][1]);t=end;}}
+    const ticks=hz==='jitter'?Array.from({length:241},(_,i)=>i/120).flatMap((v,i)=>i===0?[v]:[(i-1)/120+(v-(i-1)/120)*(.21+.13*(i%5)),v]):Array.from({length:2*hz+1},(_,i)=>i/hz);
+    for(const goal of ticks){advanceTo(goal);const s=clock.snapshot(),x=clip.speed*s.distance,feet={};for(const id of ids){const ev=s.events[id],q=raw(id,s.phase,s.distance);if(seen.has(ev.id))maxAnchorDrift=Math.max(maxAnchorDrift,dist(seen.get(ev.id),ev.center));else seen.set(ev.id,ev.center);feet[id]={raw:q,ground:[q.center[0],slope*q.center[0],q.center[2]],event:ev};}const f={time:s.phase,epoch:s.epoch,root:[x,slope*x,0],yaw:0,feet,preferredY:rig.sample('Gallop',s.phase).rootY},rawResult=solver.solve(f),r=mode?selector.select(f,rawResult,goal):rawResult;n++;if(!r.ok){rejected++;reasons[r.reason]=(reasons[r.reason]||0)+1;prior=null;}else{for(const id of ids){assert(r.pose.jointAngles[id].every((v,j)=>v<=[72,115,100][j]+1e-7),'joint limits');if(r.contacts[id].weight===1)locked=Math.max(locked,dist(r.pose.contacts[id].center,contact.toLocal(feet[id].event.center,normal,f.root,0).center));}if(prior){const dt=goal-lastTime,d=dist(prior,r.pose.rootTranslation),v=r.pose.rootTranslation.map((x,i)=>(x-prior[i])/dt);peak=Math.max(peak,d);energy+=d*d;maxV=Math.max(maxV,d/dt);if(lastV)maxA=Math.max(maxA,dist(v,lastV)/((dt+lastDt)/2));lastV=v;lastDt=dt;}prior=r.pose.rootTranslation;lastTime=goal;}
+     if(hz!=='jitter'||Math.abs(goal*120-Math.round(goal*120))<1e-9)samples.push({s,pose:r.ok?r.pose.rootTranslation:null});
+    }assert(maxAnchorDrift===0&&locked<1e-8,'anchor drift');return {n,rejected,reasons,locked,peak,energy,maxV,maxA,samples,maxAnchorDrift,crossings:clock.snapshot().crossings};}
+   const baseline=Object.fromEntries([30,60,120,'jitter'].map(h=>[h,run(h,0)]));const runs=Object.fromEntries([30,60,120,'jitter'].map(h=>[h,run(h,2)]));let phaseError=0,distanceError=0,anchorError=0,poseError=0;for(const h of [30,60,'jitter'])for(let i=0;i<runs[h].samples.length;i++){const q=runs[h].samples[i],r=runs[120].samples[i*(h==='jitter'?1:120/h)];phaseError=Math.max(phaseError,Math.abs(q.s.phase-r.s.phase));distanceError=Math.max(distanceError,Math.abs(q.s.distance-r.s.distance));for(const id of ids){assert(q.s.events[id].id===r.s.events[id].id,'crossing mismatch');anchorError=Math.max(anchorError,dist(q.s.events[id].center,r.s.events[id].center));}assert(!!q.pose===!!r.pose,'coverage mismatch');if(q.pose)poseError=Math.max(poseError,dist(q.pose,r.pose));}assert(phaseError<1e-10&&distanceError<1e-10&&anchorError<1e-8,'partition error');all.push({runs,baseline,phaseError,distanceError,anchorError,poseError});
+  }
+  let lod=0;for(const h of [30,60,120,'jitter'])for(let i=0;i<all[0].runs[h].samples.length;i++){const q=all[0].runs[h].samples[i],r=all[1].runs[h].samples[i];assert(!!q.pose===!!r.pose,'LOD coverage');if(q.pose)lod=Math.max(lod,dist(q.pose,r.pose));}assert(lod<1e-8,'LOD mismatch');const x=all[0];rows.push({schedule:schedules.indexOf(schedule),slope,gain,rates:Object.fromEntries([30,60,120,'jitter'].map(h=>{const {samples,...m}=x.runs[h];return [h,m];})),baseline:Object.fromEntries([30,60,120,'jitter'].map(h=>{const {samples,...m}=x.baseline[h];return [h,m];})),lod,phaseError:Math.max(...all.map(x=>x.phaseError)),distanceError:Math.max(...all.map(x=>x.distanceError)),anchorError:Math.max(...all.map(x=>x.anchorError)),poseError:Math.max(...all.map(x=>x.poseError))});
+ }return rows;
+}
+const docs=['near','mid'].map(s=>JSON.parse(readFileSync(new URL('./horse-portable-'+s+'.gltf',import.meta.url),'utf8')));
+const make=(c,t,l)=>createSwingRecovery(createIntegrated,c,t,l);
+console.log(JSON.stringify(auditCausal(docs,makeReader,make,createHoofContactReference,createHorseTrunkSolver,createCausalCadence),null,2));
