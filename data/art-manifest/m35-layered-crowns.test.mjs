@@ -19,3 +19,10 @@ test("atlas transparency, deterministic coverage and winter retention",()=>{
   assert.ok(clear>0);if(kind!=="spruce"&&season==="winter")assert.equal(n,0);else assert.ok(n>0);
  }
 });
+
+test("layered bounds enclose every new vertex",()=>{
+ for(const kind of TREE_FORMS)for(let seed=0;seed<32;seed++)for(const lod of [0,1]){
+  const m=layeredTree(kind,seed,lod);
+  for(let i=0;i<m.positions.length;i+=3){assert.ok(Math.hypot(m.positions[i],m.positions[i+2])<=m.radius+1e-12);assert.ok(m.positions[i+1]<=m.height+1e-12);}
+ }
+});
