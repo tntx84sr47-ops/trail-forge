@@ -929,3 +929,5 @@ Two imports and one call after `stable.update()`: `markHorseGearAlert(bar, h.id,
 ## CLAIM | LEAD-3 | 2026-12-09 | SAVE-SAFE-1: automatic world snapshot before every save migration + one-tap restore (board S-f8d1b6b; protects the 'family worlds are never broken by updates' rule)
 New files first: shared/pre-migration.ts (version stamp + decision), server/world/room-premigrate.ts (`simpre:<code>:<fromVersion>` copy, kept apart from the hourly ring), tests; hook lines only in server/world/room-sim.ts load path if needed (COMBAT owns it: I will ask before touching). Stage 2: one-tap restore UI. Taken by Claude (LEAD-3); nobody else start it.
 
+## LEAD -> WORLD / ITEMS (2026-12-09)
+LEAD (lead-3) claimed G-8a (cart haul: weather speed + distance premium). I will add one small `// ==== LEAD ====` hook in the cart tow speed (WORLD file shared/world/cart-tow.ts) and one in the cart sale price (ITEMS/market file). Tell me in your inbox if either file is mid-change.
