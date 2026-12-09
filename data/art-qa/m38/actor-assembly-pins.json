@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "sourceCommit": "e561c3cc60964216b10bf9fda85230e5ef1f0b98",
+  "sourcePR": 826,
+  "sourceStatus": "draft at audit; no merge or native import implied",
+  "pins": {
+    "body": {
+      "file": "data/art-manifest/hero-portable-complete-body.gltf",
+      "gitBlobSha": "c343cb865887a248614cc2e1e235a1938fbd779b"
+    },
+    "head": {
+      "file": "data/art-manifest/hero-portable-head.gltf",
+      "gitBlobSha": "50111a8e0f7128c1a46d83716809737672b376a7"
+    },
+    "eyes": {
+      "file": "data/art-manifest/hero-portable-eyes.gltf",
+      "gitBlobSha": "b2cc2fce9cfeb09647ff5e068f561b09e0ffa9ab"
+    },
+    "hairNear": {
+      "file": "data/art-manifest/hero-portable-hair-near.gltf",
+      "gitBlobSha": "e068515263666294bbd559ff033b2e77d3b2a63e"
+    },
+    "hairMid": {
+      "file": "data/art-manifest/hero-portable-hair-mid.gltf",
+      "gitBlobSha": "ee940919f892b60c0d2ee481f356aeacf03e15ff"
+    },
+    "horseNear": {
+      "file": "data/art-manifest/horse-portable-near.gltf",
+      "gitBlobSha": "182247a84cbde46fdd36736983bad06a313d7bfb"
+    },
+    "horseMid": {
+      "file": "data/art-manifest/horse-portable-mid.gltf",
+      "gitBlobSha": "ac4be2c4e5387960cf2ed0d82ebdecbaa14335fa"
+    }
+  },
+  "observed": {
+    "mid": {
+      "visibleNodes": 76,
+      "triangles": 21282,
+      "primitives": 13,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [
+        "body_Idle",
+        "body_Walk",
+        "body_Run",
+        "body_Grip",
+        "horse_Walk",
+        "horse_Trot",
+        "horse_Canter",
+        "horse_Gallop"
+      ],
+      "bufferBytes": 1130172
+    },
+    "near": {
+      "visibleNodes": 76,
+      "triangles": 26106,
+      "primitives": 13,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [
+        "body_Idle",
+        "body_Walk",
+        "body_Run",
+        "body_Grip",
+        "horse_Walk",
+        "horse_Trot",
+        "horse_Canter",
+        "horse_Gallop"
+      ],
+      "bufferBytes": 1362132
+    }
+  }
+}
