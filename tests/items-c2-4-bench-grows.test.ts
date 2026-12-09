@@ -59,7 +59,7 @@ describe('C2-4 bench grows', () => {
         put(g, 'tanning_rack', 3);
       }
       g.state.craftQueue.push({ recipeId: 'plank', qty: 1, progress: 0, duration: 100 } as never);
-      for (let i = 0; i < 20; i++) g.step(1, { moveX: 0, moveZ: 0 } as never);
+      for (let i = 0; i < 400; i++) g.tick(0.05);
       return g.state.craftQueue[0]?.progress ?? 100;
     };
     expect(run(true)).toBeGreaterThan(run(false) * 1.1);
