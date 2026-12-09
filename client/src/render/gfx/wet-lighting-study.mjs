@@ -23,7 +23,7 @@ export function renderWetPanel(w,h,enhanced){
   let kind='soil',base=[.22,.135,.075],rough=.84;
   if(u<.24||u>.76){kind='grass';base=[.095,.16,.055];rough=.92;}
   else if(Math.abs(Math.sin(x*2.1+z*.7))>.88){kind='stone';base=[.28,.29,.27];rough=.77;}
-  const depression=Math.max(0,.043*(1-((x-.15)/.82)**2-((z-2.25)/1.55)**2),slope=2.0;
+  const depression=Math.max(0,.043*(1-((x-.15)/.82)**2-((z-2.25)/1.55)**2)),slope=2.0;
   const normal=norm([.095*Math.sin(x*20+z*14),1,.09*Math.cos(z*23-x*16)]),view=norm([-x,1.65,z]);
   const m=wetMaterial({kind,albedo:base.map(c=>c*(.75+.45*grain)),roughness:rough,wetness:enhanced?.91:0});
   const lambert=Math.max(0,dot(normal,sun)),diffuse=m.albedo.map(c=>c*(.50+.67*lambert));
