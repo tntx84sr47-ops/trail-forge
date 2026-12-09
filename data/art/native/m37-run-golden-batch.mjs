@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/** Run on a Mac with Godot 4.5+, in separately staged WORLD review checkout.
+/** Godot 4.5+ in a separately staged WORLD review checkout.
+ * --mode=preflight: headless import/parity on supported desktop hosts; capture: macOS/Metal only.
  * Writes only a new evidence directory; Godot import may update its own cache.
  * Does not stage files, deploy, switch production modes or claim visual acceptance. */
 import {readFileSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs';
@@ -14,13 +15,15 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const cli=process.argv.slice(2);
 const options={};
 for(const arg of cli){
- const m=/^--(godot|world-root|out|source-commit|world-commit)=(.+)$/.exec(arg);
+ const m=/^--(godot|world-root|out|source-commit|world-commit|mode)=(.+)$/.exec(arg);
  if(!m||Object.hasOwn(options,m[1]))throw Error('Unknown or duplicate argument: '+arg);
  options[m[1]]=m[2];
 }
 for(const k of ['godot','world-root','out','source-commit','world-commit'])if(!options[k])throw Error('Required --'+k+'=...');
 for(const k of ['source-commit','world-commit'])if(!/^[0-9a-f]{40}$/.test(options[k]))throw Error('Full lowercase SHA required: '+k);
-if(process.platform!=='darwin')throw Error('Actual batch requires macOS / Metal');
+const mode=options.mode??'capture';
+if(!['preflight','capture'].includes(mode))throw Error('Unknown mode: '+mode);
+if(mode==='capture'&&process.platform!=='darwin')throw Error('Actual capture requires macOS / Metal; use --mode=preflight for headless tests');
 const source=realpathSync(root),worldRoot=realpathSync(options['world-root']);
 if(source===worldRoot)throw Error('Separate WORLD review checkout required');
 const out=join(realpathSync(dirname(resolve(options.out))),basename(resolve(options.out)));
@@ -43,7 +46,7 @@ const spec=verifiedFile(source,s,'data/art/cinematic-lighting-v1.json');
 const plan=buildGoldenBatch(JSON.parse(meta),{source_commit:s,world_commit:w,world_sha256:hash(meta),height_sha256:hash(height),spec_sha256:hash(spec)});
 mkdirSync(out); // must be new, never overwrite
 const results=[];
-const state={schema:1,source_commit:s,world_commit:w,scope:'WORLD pilot static preview; not final M3.8 or performance acceptance',status:'INCOMPLETE',results:[],visualAccepted:false,deviceAccepted:false};
+const state={schema:1,source_commit:s,world_commit:w,mode,scope:mode==='preflight'?'Headless Godot import and state checks only; no graphics acceptance':'WORLD pilot static preview; not final M3.8 or performance acceptance',status:'INCOMPLETE',results:[],visualAccepted:false,deviceAccepted:false};
 const save=()=>writeFileSync(join(out,'batch-report.json'),JSON.stringify(state,null,2)+'\n');
 const godot=options.godot;
 const project=join(worldRoot,'godot');
@@ -61,8 +64,11 @@ try{
  const golden=printed(run('golden-load',['--headless','--script','res://tests/test_golden_load.gd']),'golden_load');
  if(golden?.golden_load!==true||golden.mismatches!==0||golden.stable!==true)throw Error('Missing successful WORLD golden-load report');
  const native=printed(run('native-parity',['--headless','--script','res://tests/test_m37_native.gd']),'failures');
- if(native?.failures!==0||!Number.isInteger(native.checks)||native.checks<=0)throw Error('Missing successful native parity report');
+ if(native?.suite!=='M37 native parity and restore'||native.failures!==0||!Number.isInteger(native.checks)||native.checks<5040||!Number.isFinite(native.max_error))throw Error('Missing successful native parity report');
  state.preflight={golden,native};save();
+ if(mode==='preflight'){
+  state.status='PREFLIGHT_PASS';save();console.log(JSON.stringify(state,null,2));
+ }else{
  for(const item of plan){
   const dir=join(out,item.id),expectedPath=join(out,item.id+'-expected.json');
   writeFileSync(expectedPath,JSON.stringify(item.expected,null,2)+'\n');
@@ -77,4 +83,5 @@ try{
  const verdict=checkGoldenBatch(plan,results);Object.assign(state,verdict);save();
  if(verdict.status!=='REVIEWABLE')throw Error('Cross-capture consistency rejected');
  console.log(JSON.stringify(state,null,2));
+ }
 }catch(e){state.status='REJECTED';state.error=String(e);save();console.error(String(e));process.exitCode=1;}
