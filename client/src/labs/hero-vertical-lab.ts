@@ -88,7 +88,7 @@ export function mountHeroVerticalLab():()=>void{
  const proofType=document.createElement('select');for(const value of proofKinds){const opt=document.createElement('option');opt.value=value;opt.textContent='Proof: '+value;proofType.append(opt);}
  const proofButton=button('A/B: off');let proofOn=false;
  const allButton=button('Art pilot: enable all');
- allButton.onclick=()=>{if(proofOn)return;for(const [on,control] of [[newFinish,finishButton],[atlasOn,atlasButton],[regionalHair,hairButton],[opticsOn,opticsButton],[browsOn,browButton],[lowerOn,lowerButton],[lifeOn,lifeButton],[idleOn,idleButton],[matchOn,matchButton],[faceOn,facial]] as const){if(!on)control.click();}};
+ allButton.onclick=()=>{if(proofOn)return;for(const [on,control] of [[newFinish,finishButton],[atlasOn,atlasButton],[regionalHair,hairButton],[opticsOn,opticsButton],[browsOn,browButton],[lowerOn,lowerButton],[lifeOn,lifeButton],[idleOn,idleButton],[matchOn,matchButton],[faceOn,facial],[waistOn,waistButton],[neckOn,neckButton],[shouldersOn,shoulderButton],[textileOn,textileButton],[constructionOn,constructionButton],[foldsOn,foldsButton],[bootsOn,bootsButton],[proportionsOn,proportionsButton]] as const){if(!on)control.click();}};
  let proofCaption:string|null=null;
  const ageSelect=document.createElement('select');
  for(const [value,label] of [[-1,'Matched adult A/B · age 25'],[1,'Start L1 · age 14'],[12,'Level 12'],[25,'Level 25'],[42,'Peak L42.0'],[150,'Reverse midpoint*'],[200,'Reverse end*']] as const){
@@ -175,7 +175,7 @@ export function mountHeroVerticalLab():()=>void{
  const ref=heroAuthoredNeckReference(authored),kind=proofType.value;
  const combined=proofOn&&kind==='combined',idleMetrics=idleOverlay.metrics();host.dataset.idleGate=String(idleMetrics.gate);
  const foldAmount=body.foldAmount();host.dataset.foldAmount=String(foldAmount);
- const blocker=proofOn?proofBlocker(kind,{atlasOn,atlasStatus:heroAuthoredSkinStatus(authored),surface:newFinish,connected:connectedOn,fitted:waistOn,foldAmount,visualAge,neckReady:kind==='neck'?syncNeck(true):true,idleEligible:idleMetrics.eligible,idleGate:idleMetrics.gate,grip}):null;
+ const blocker=proofOn?proofBlocker(kind,{atlasOn,atlasStatus:heroAuthoredSkinStatus(authored),surface:newFinish,connected:connectedOn,fitted:waistOn,foldAmount,visualAge,neckReady:kind==='neck'||kind==='combined'?syncNeck(true):true,idleEligible:idleMetrics.eligible,idleGate:idleMetrics.gate,grip}):null;
  const proofReady=proofOn&&!blocker;
  const matched=body.setSkinReference(matchOn&&(!proofOn||kind!=='skin'&&!combined)?ref?.linear??null:null);
  let matchStatus=proofOn&&kind==='skin'?'isolated skin A/B':!matchOn?'off':matched?'active ('+ref!.samples+' samples)':'unavailable';
@@ -199,13 +199,14 @@ export function mountHeroVerticalLab():()=>void{
    case 'combined':
     setHeroSurfaceFinish(authored,on);setHeroAuthoredSkin(authored,on);setHeroRegionalHair(authored,on);
     setHeroEyeOptics(authored,on);setHeroBrowMotion(authored,on);setHeroLowerFace(authored,on);
+    body.setWaistFit(on);body.setShoulderFit(on);body.setTextiles(on);body.setConstruction(on);body.setFolds(on);body.setBoots(on);body.setAgeBody(visualAge,on);
     setIdleProof(on,on);
     matchStatus=body.setSkinReference(on?ref?.linear??null:null)?'combined active':'combined '+(ref?'not applied':'reference unavailable');
     break;
    default:setHeroAuthoredSkin(authored,on);
   }
-  const neckMatched=syncNeck(kind==='neck'?on:neckOn);
-  if(kind==='neck'&&on&&!neckMatched)throw Error('Neck opening outside bridge bounds');
+  const neckMatched=syncNeck(kind==='neck'||kind==='combined'?on:neckOn);
+  if((kind==='neck'||kind==='combined')&&on&&!neckMatched)throw Error('Neck opening outside bridge bounds');
  };
  const labels=proofLabels[kind]??proofLabels.skin;
  labelA.textContent=proofOn?(proofReady?labels[0]:'A/B pending · not a proof'):'Original hero';
@@ -218,7 +219,7 @@ export function mountHeroVerticalLab():()=>void{
  renderer.setViewport(rightX,0,half,h);renderer.setScissor(rightX,0,half,h);
  renderer.render(right,camera);renderer.setScissorTest(false);
  const budget=budgetSnapshot({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,width:canvas.width,height:canvas.height,shadowSize});host.dataset.budget=JSON.stringify(budget);host.dataset.clearingAllocated=String(!!leftClearing&&!!rightClearing);
- if(proofReady)proofCaption='Same authored hero · frozen sample · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · light '+lighting.value+' · scene '+environment.value+' · '+(combined?'hair '+hairLOD.value+' · '+(connectedOn?'connected / neck only':'segmented / breath')+' · '+matchStatus+' · idle '+(idleMetrics.eligible?'eligible':'excluded'):kind==='hair'?'hair LOD '+hairLOD.value:kind==='proportions'?'local age silhouette · same stature and pose':kind==='boots'?'leather silhouette / tread / original foot anchors':kind==='folds'?'joint fold weight '+foldAmount.toFixed(2):kind==='construction'?'collar / placket / cuffs · same topology':kind==='textiles'?'linen / twill · same geometry':kind==='shoulders'?'rounded sleeve / clavicle profile · fitted outfit':kind==='neck'?'actual head boundary / neck bridge':kind==='waist'?'tucked shirt / belt · segmented outfit':kind==='body'?'breath '+breath.weight.toFixed(2)+(connectedOn?' · neck only':''):kind==='idle'?'idle gate '+idleMetrics.gate.toFixed(2)+' · sway '+idleMetrics.shift.toFixed(2):'expression '+emotion.value);
+ if(proofReady)proofCaption='Same authored hero · frozen sample · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · light '+lighting.value+' · scene '+environment.value+' · '+(combined?'all layers · hair '+hairLOD.value+' · segmented · '+matchStatus+' · idle '+(idleMetrics.eligible?'eligible':'excluded')+' · bend '+foldAmount.toFixed(2):kind==='hair'?'hair LOD '+hairLOD.value:kind==='proportions'?'local age silhouette · same stature and pose':kind==='boots'?'leather silhouette / tread / original foot anchors':kind==='folds'?'joint fold weight '+foldAmount.toFixed(2):kind==='construction'?'collar / placket / cuffs · same topology':kind==='textiles'?'linen / twill · same geometry':kind==='shoulders'?'rounded sleeve / clavicle profile · fitted outfit':kind==='neck'?'actual head boundary / neck bridge':kind==='waist'?'tucked shirt / belt · segmented outfit':kind==='body'?'breath '+breath.weight.toFixed(2)+(connectedOn?' · neck only':''):kind==='idle'?'idle gate '+idleMetrics.gate.toFixed(2)+' · sway '+idleMetrics.shift.toFixed(2):'expression '+emotion.value);
  save.disabled=proofOn&&!proofCaption;host.dataset.proofReady=String(proofReady);host.dataset.proofKind=kind;
  const m=connected.metrics();
  info.textContent=(proofOn?'Frozen review':'Live review · '+frameStats)+' | '+budget.geometries+' geometries / '+budget.textures+' textures | shadow '+shadowSize+' | DPR '+ratio.toFixed(2)+' | '+canvas.width+'×'+canvas.height+' px | Skin match '+matchStatus+' | Atlas '+heroAuthoredSkinStatus(authored)+(proofReady?' | Frozen matched pose | '+labels[0]+' ':' | Original ')+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
