@@ -55,5 +55,6 @@ export class WorkshopArtLayer {
    const old=this.entries.get(uid);if(!old)return;
    old.activity?.dispose();disposeWorkshopDecor(old.decor);this.entries.delete(uid);
  }
+ count():number{return this.entries.size;}
  clear():void{for(const uid of this.entries.keys())this.release(uid);}
 }
