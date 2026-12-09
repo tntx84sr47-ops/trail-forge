@@ -3,6 +3,7 @@ import {anatomicalMesh} from './anatomy-mesh.ts';
 import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroNeck,heroBoot,heroBootSole,type HeroLimb} from './hero-fullbody-model.ts';
 import type {HumanSculpt} from './human-anatomy-model.ts';
 import {GarmentMorphArt} from './actor-morph-art.ts';
+import {skinToneRatios} from './hero-neck-calibration.mjs';
 import {HeroArticulatedHand} from './hero-articulated-hand.ts';
 /** Existing animation pivots are authoritative. Internal bones copy the
  * actual child-joint quaternion, preserving IK and tools/gear transforms. */
@@ -36,7 +37,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  hide(a.torso,a.oldTorso);
  const tunic=add(a.torso,anatomicalMesh(heroTunic(o,detail),.85,'linen',detail));
  const pelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail),.85,'linen',detail));
- add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
+ const neck=add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
  const hem=new GarmentMorphArt(tunic);
  // Retain a simple belt with its own material; no claim that it is equipped gear.
  const belt=new THREE.Mesh(new THREE.TorusGeometry(.16,.012,8,36),new THREE.MeshStandardMaterial({color:'#473023',roughness:.86}));
@@ -48,7 +49,24 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
    }
  }
  for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
- return {setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
+ const base=new THREE.Color(o.skin),materials=[neck.material,...hands.map(h=>h.mesh.material)];
+ const defaults=materials.map(m=>({color:m.color.clone(),map:m.map,roughness:m.roughness,normalScale:m.normalScale.clone()}));
+ let lastReference:readonly number[]|null|undefined;
+ let matched=false;
+ const setSkinReference=(reference:readonly number[]|null)=>{
+  if(reference===lastReference)return matched;
+  lastReference=reference;
+  const q=reference?skinToneRatios(reference,[base.r,base.g,base.b]):null;
+  matched=!!q;
+  for(let i=0;i<materials.length;i++){
+   const m=materials[i]!,d=defaults[i]!;
+   m.color.copy(d.color);m.map=d.map;m.roughness=d.roughness;m.normalScale.copy(d.normalScale);
+   if(q){m.color.setRGB(q[0],q[1],q[2]);m.map=null;m.roughness=.84;m.normalScale.set(.14,.14);}
+   m.needsUpdate=true;
+  }
+  return matched;
+ };
+ return {setSkinReference,setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
