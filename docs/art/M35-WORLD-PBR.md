@@ -607,3 +607,35 @@ node --input-type=module -e 'import {runProgressiveTrace} from "./data/art-manif
 - P0 ART/WORLD: stagger upgrade admission by ID and enforce transition-aware quality budget; compare hard-cut events and fine-detail density. Avoid global periodic upgrade waves.
 - P1 WORLD: compare actual out-of-radius directional prefetch under fixed residency and real walking/running/mounted speeds; retain simple priority as control since this trace does not justify a directional default.
 - P0 LEAD: stop expanding offline studies indefinitely; route M3.5 candidate assets and acceptance checklist to native Godot/Metal QA with WORLD/M3.8, actual Node CI, authoritative terrain and device timings. Keep earlier fallback. No production integration, merge or deployment requested.
+
+## Revision 10.8-ART — aged, mossy and rain-exposed surface study (parallel art tranche)
+
+Independent from V10.8–10.11 LOD, fades and streaming. Three original procedural families: bark, leaf and stone, four presets fresh/aged/mossy/rain; continuous normalized age/wet/moss inputs. Damage uses patchy stains/pitting; growth changes color and relief on bark and stone, not leaves. Leaf aged and mossy states intentionally identical. Rain darkens and decreases roughness without modifying AO, relief or normals. No actual precipitation, water film, biological simulation, source scans or production shader. Stone is a new swatch candidate only, not an automatic replacement of existing terrain material. Same moss mask field used for bark/stone in this pilot; distinct ecological growth patterns are follow-up work.
+
+Seed 42, 128px: mean roughness fresh/aged/mossy/rain:
+| Family | Fresh | Aged | Mossy | Rain |
+|---|---:|---:|---:|---:|
+| Bark | .83915 | .85941 | .88785 | .71203 |
+| Leaf | .85179 | .87337 | .87337 | .63118 |
+| Stone | .86355 | .88464 | .90160 | .72223 |
+
+Moss mask > .25 covers 58.80% for bark and stone, zero for leaves. Mean sRGB-weighted byte luminance from mossy to rain: bark 110.79→97.80; leaf 107.85→91.68; stone 126.26→111.25. These are material diagnostics, not measured luminance of a physical surface or a quality score. Normal RGB8 length tolerance .007, nonmetallic. Wet and mossy normal maps byte-identical for each family.
+
+Executed exact test bodies in V8 assertion adapter: material 3 cases, 867,928 checks (48 material bakes in state matrix plus deterministic controls, two seeds and two sizes, periodic field comparisons, validity, rain darkening/roughness invariance, error handling). Export regression 1 case, 39 assertions, verifying byte-identical geometry and unchanged mesh/accessor/texture bindings across four states; wet and dry mossy normal PNG URIs identical. Total 867,967 checks, not Node CI. No native Godot or Khronos validator run.
+
+Actual CPU [twelve-swatch weather board](../shots/m35-v108-art-weather.svg), 112px per panel, same fixed light/exposure with approximate GGX/Smith/Schlick shading. The leaf mossy column repeats aged by design. No native screenshot, temporal weather transition or physical measurement. Original V10.7-ART geometry reused by [single-state rain glTF](../../data/art-manifest/m35-weather-living-rain-64.gltf): four displayed variants, 1,088 vertices, 1,574 triangles, unchanged 61,668-byte geometry buffer, six embedded maps (bark and leaf only), two materials. Study exporter chooses one preset, does not keep all states resident. Checked-in 64px sample is a transport prototype; actual device texture format/memory and visual acceptance unverified. Previous V10.7-ART fallback remains intact.
+
+```sh
+node --test data/art-manifest/m35-weather-material.test.mjs data/art-manifest/m35-weather-living-gltf.test.mjs
+node --input-type=module -e 'import {weatherBoardSvg} from "./data/art-manifest/m35-weather-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-weather.svg",weatherBoardSvg(112,42).svg)'
+node --input-type=module -e 'import {buildWeatheredLivingGltf} from "./data/art-manifest/m35-weather-living-gltf.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-rain-256.gltf",JSON.stringify(buildWeatheredLivingGltf(256,42,"rain").doc,null,2)+"\n")'
+```
+
+### V10.8-ART suggestions intake
+- P0 ART/WORLD: compare actual Godot material and lighting response under matched dry/rain cameras, grazing angle and mip transitions; verify tangent-space sign and native color space. Use V10.7-ART fallback until accepted.
+- P0 WORLD: support explicit datum-anchored living root placement with exclusions; coordinate with current streaming and geometry revision owners, not duplicate their work.
+- P1 ART: distinguish moss growth masks by surface and exposure, add local species-specific leaf vein/decay variants and reviewed stone mapping. Avoid repeated global weather pattern; no leaf moss in current pilot.
+- P1 ART/WORLD: study single resident dry base + wetness modulation and shared normal resources versus preset switching, with measured device GPU memory and frame-time. No ASTC or Apple performance claims.
+- P0 LEAD: coordinate native M3.8/WD-4 acceptance and shared HANDOFF intake. No merge, deployment or runtime files changed.
+
+Commits: 734dd73b, 5d372630, 22b99ae2, bf0008b9, 40ea5ce2, 8a1b9347, 68769bad. Initial concurrent branch write returned 409; refreshed and retried the absent test file successfully without force overwrite.
