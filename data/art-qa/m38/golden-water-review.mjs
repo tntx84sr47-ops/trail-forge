@@ -76,3 +76,32 @@ export function auditWaterReview(g,result){
  }
  return out;
 }
+
+export function appendWaterReview(doc,result,encode){
+ const d=JSON.parse(JSON.stringify(doc)),report={};
+ for(const k of ["nodes","meshes","materials","buffers","bufferViews","accessors"])d[k]??=[];
+ for(const key of ["lake","rivers"]){
+  const m=result[key],p=[],uv=[],col=[],dep=[],flow=[],idx=[],ids=new Map(),norm=[];
+  for(let i=0;i<m.p.length/3;i++){
+   const v=[...m.p.slice(i*3,i*3+3),...m.uv.slice(i*2,i*2+2),...m.col.slice(i*3,i*3+3),m.depth[i],...m.flow.slice(i*2,i*2+2)].map(Math.fround);
+   const k=v.join(",");let j=ids.get(k);
+   if(j===undefined){j=p.length/3;ids.set(k,j);p.push(...v.slice(0,3));uv.push(...v.slice(3,5));col.push(...v.slice(5,8));dep.push(v[8]);flow.push(...v.slice(9,11));norm.push(0,1,0);}
+   idx.push(j);
+  }
+  const n=p.length/3,put=(a,type,count,component=5126,target=34962,bounds=false)=>{
+   const bytes=new Uint8Array(a.length*(component===5123?2:4)),dv=new DataView(bytes.buffer);
+   a.forEach((v,i)=>{if(!Number.isFinite(v))throw Error("bad attribute");if(component===5123)dv.setUint16(i*2,v,true);else if(component===5125)dv.setUint32(i*4,v,true);else dv.setFloat32(i*4,v,true);});
+   const b=d.buffers.push({byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+encode(bytes)})-1,view=d.bufferViews.push({buffer:b,byteLength:bytes.length,target})-1,a0={bufferView:view,componentType:component,count,type};
+   if(bounds){const k=type==="VEC3"?3:1,min=Array(k).fill(Infinity),max=Array(k).fill(-Infinity);for(let i=0;i<a.length;i++){const v=component===5126?Math.fround(a[i]):a[i];min[i%k]=Math.min(min[i%k],v);max[i%k]=Math.max(max[i%k],v);}a0.min=min;a0.max=max;}
+   return d.accessors.push(a0)-1;
+  };
+  // Keep glTF compatible diagnostic channels; depth and flow are custom attributes, not shader implementations.
+  const POSITION=put(p,"VEC3",n,5126,34962,true),NORMAL=put(norm,"VEC3",n),TEXCOORD_0=put(uv,"VEC2",n),COLOR_0=put(col,"VEC3",n),_DEPTH=put(dep,"SCALAR",n),_FLOW=put(flow,"VEC2",n),indices=put(idx,"SCALAR",idx.length,n<=65536?5123:5125,34963,true);
+  const material=d.materials.push({name:key+"_static_water_review",pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.22},doubleSided:false})-1;
+  const mesh=d.meshes.push({primitives:[{attributes:{POSITION,NORMAL,TEXCOORD_0,COLOR_0,_DEPTH,_FLOW},indices,material}]})-1;
+  d.scenes[d.scene].nodes.push(d.nodes.push({name:key+"_water_review",mesh})-1);
+  report[key]={vertices:n,triangles:idx.length/3,originalVertices:m.p.length/3};
+ }
+ d.extras={...d.extras,waterReview:report,waterVisual:"opaque diagnostic PBR, depth palette and flat up normals; no reflection, current or physics",waterOverlapUnresolved:true};
+ return d;
+}
