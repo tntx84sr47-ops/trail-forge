@@ -2,10 +2,10 @@
 // No textures, PBR, reflections, shadows or native Godot renderer.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const srgb=v=>Math.round(255*clamp(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
-export function renderBankComparison(terrain,water,before,after,{minX,minZ,widthM,heightM,pixels=250}){
+export function renderBankComparison(terrain,water,before,after,{minX,minZ,widthM,heightM,pixels=250,waterAfter=water}){
  const W=pixels,H=Math.round(pixels*heightM/widthM),N=W*H;
  if(!Number.isInteger(W)||W<32||W>512||H<32||H>512||!Number.isFinite(minX)||!Number.isFinite(minZ)||!(widthM>0&&heightM>0)||before.length!==terrain.p.length||after.length!==terrain.p.length)throw Error('bank raster');
- function render(colors){
+ function render(colors,wet){
   const zbuf=new Float64Array(N).fill(-Infinity),rgb=new Uint8Array(N*3),mask=new Uint8Array(N);
   function paint(m,col,kind){
    for(let i=0;i<m.indices.length;i+=3){
@@ -23,10 +23,10 @@ export function renderBankComparison(terrain,water,before,after,{minX,minZ,width
    }
   }
   paint(terrain,colors,0);const uncovered=zbuf.reduce((n,x)=>n+Number(!Number.isFinite(x)),0);
-  paint(water.lake,water.lake.col,1);paint(water.rivers,water.rivers.col,2);
+  paint(wet.lake,wet.lake.col,1);paint(wet.rivers,wet.rivers.col,2);
   return {rgb,mask,zbuf,uncovered};
  }
- const a=render(before),b=render(after),width=2*W+4,out=new Uint8Array(width*H*3).fill(226);
+ const a=render(before,water),b=render(after,waterAfter),width=2*W+4,out=new Uint8Array(width*H*3).fill(226);
  let waterPixels=0,changedDryPixels=0,waterPixelChanges=0,depthChanges=0;
  for(let i=0;i<N;i++){if(a.mask[i]!==b.mask[i]||a.zbuf[i]!==b.zbuf[i])depthChanges++;
   const changed=[0,1,2].some(k=>a.rgb[i*3+k]!==b.rgb[i*3+k]);
