@@ -113,6 +113,25 @@ try{
  assert.ok(profiles[1].pixels<profiles[0].pixels&&profiles[2].pixels>profiles[0].pixels);
  await select('plain','Scene: plain');previous=await stable(previous.rendered);
  await select('studio','Light: studio');await stable(previous.rendered);await click('A/B: on');
+ const cumulative=[];
+ for(const [value,label,age] of [['1','Start L1 · age 14','14.0'],['-1','Matched adult A/B · age 25','25.0'],['42','Peak L42.0','42.0']]){
+  await select(value,label);
+  await page.waitForFunction(a=>document.querySelector('#hero-proof-lab')?.dataset.visualAge===a&&document.querySelector('#hero-proof-status')?.textContent?.includes('Atlas ready'),{timeout:30000},age);
+  await select('Full body','Full body');await select('combined','Proof: combined');await click('A/B: off');
+  const p=await stable();assert.equal(p.kind,'combined');assert.equal(p.ready,'true');
+  const evidence=await page.evaluate(()=>{
+   const root=document.querySelector('#hero-proof-lab'),canvas=document.querySelector('#hero-proof-canvas'),copy=document.createElement('canvas');
+   copy.width=canvas.width;copy.height=canvas.height;const ctx=copy.getContext('2d');ctx.drawImage(canvas,0,0);
+   const data=ctx.getImageData(0,0,copy.width,copy.height).data,half=Math.floor(copy.width/2),right=copy.width-half;
+   let changed=0,compared=0,sum=0;
+   for(let y=0;y<copy.height;y+=3)for(let x=2;x<half-2;x+=3){const a=(y*copy.width+x)*4,b=(y*copy.width+x+right)*4,d=Math.abs(data[a]-data[b])+Math.abs(data[a+1]-data[b+1])+Math.abs(data[a+2]-data[b+2]);if(d>24)changed++;sum+=d;compared++;}
+   return {changed,compared,meanRGBDelta:sum/(3*compared),sides:JSON.parse(root.dataset.proofSides)};
+  });
+  assert.ok(evidence.changed>0&&evidence.compared>100);assert.ok(evidence.sides.left.calls>0&&evidence.sides.right.calls>0);
+  assert.ok(evidence.sides.left.triangles!==evidence.sides.right.triangles);
+  await page.screenshot({path:out+'/all-layers-age-'+age+'.png'});cumulative.push({age,...p,...evidence});
+  await click('A/B: on');
+ }
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,errors},null,2));
 }finally{await browser.close();}
