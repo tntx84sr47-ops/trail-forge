@@ -888,3 +888,33 @@ node --input-type=module -e 'import {floraBoard} from "./data/art-manifest/m35-g
 - P0 ART/M3.8: native material and culling checks, physically measured Apple targets, complete Node CI and WD-4 acceptance still outstanding. Preserve existing fallbacks; intake recommendations into HANDOFF. No merge/deploy.
 
 Commits: a0cadc93, 332a4433, b6cf15bd, 8750bf5e, 2c9d83d5, b88b96b2, ba773d13, 0a3539c1.
+
+## Revision 10.15-ART — mature trees, seasonal foliage and matched crown expansion
+
+Independent worldwide nature study after V10.14-ART. Four artist-inspired mature forms: oak, birch, spruce, acacia; meter-scale curved tapered trunk, parent-center branch tubes, twig clusters, explicit pointed folded foliage spray proxies. No scans or species-level botanical accuracy; wood tubes open-ended with overlaps, no fused junctions or collision mesh. Foliage cards are opaque geometric proxies, not individual botanically scaled leaves or alpha-texture cards. Spruce remains visibly sparse, acacia winter leaf drop is a generic artistic preset, not a realistic tropical climate rule. Need regional phenology (including wet/dry seasons) before production use.
+
+Two LODs; reduced branch selection evenly spans trunk height including highest cluster. Shared cluster IDs, coordinates and per-cluster RNG preserve a subset of foliage positions for a common crown mode and season; no proof of temporal LOD stability. Spring/summer/autumn/winter change deterministic retention and color, while trunk/branch vertices and wood indices remain identical within LOD. Spruce retains foliage. No actual snow, falling leaf simulation, weather or calendar changes.
+
+| Form | Near triangles | Low triangles | Near standard visible pixels | Near full visible pixels |
+|---|---:|---:|---:|---:|
+| Oak | 2598 | 676 | 1727 | 2756 |
+| Birch | 2838 | 764 | 1207 | 1877 |
+| Spruce | 3318 | 852 | 878 | 1675 |
+| Acacia | 2118 | 588 | 1341 | 1954 |
+
+Optional full crown mode symmetrically expands proxy spray dimensions (oak 1.85x, birch 1.75x, spruce 2.7x, acacia 1.55x), not triangle count; may increase projected area, overdraw and intersections. No claim of perf neutrality. Same seed42 orthographic camera/light per comparison, 176px panels, planar hard shadows, vertex colors. Actual CPU [forms/LOD](../shots/m35-v1015-art-forms.svg), [season comparison](../shots/m35-v1015-art-seasons.svg), [standard/full crowns](../shots/m35-v1015-art-crowns.svg). Visual inspection: fuller but low-poly, especially spruce; not a mature forest quality pass or native screenshot.
+
+Final exact V8 regression bodies 3 cases / 1,432,440 assertions: 512 seasonal geometry cases (4 forms ×16 seeds ×2 LODs ×4 seasons), 128 LOD cluster pairs, 1024 crown-mode pairs; indices, finite positions, colors, UV lengths, nondegenerate standard triangles, season-invariant wood, evergreen retention, cluster IDs, full-mode topology/attributes invariance. Independent portable export accessor/normal checks 185,772; total 1,618,212 checks, not Node CI. Full-mode topology preserved, but no exhaustive expanded crown collision/overlap or triangle-area regression. [Portable full-crown summer kit](../../data/art-manifest/m35-mature-trees.gltf): eight meshes, 16,050 vertices, 13,752 triangles, 788,712-byte raw geometry buffer, POSITION/NORMAL/TEXCOORD_0/COLOR_0, seam-combined wood normals, one double-sided vertex-color material. No textures, tangents, actual native glTF validation, shadow map or measured Metal performance.
+
+```sh
+node --test data/art-manifest/m35-mature-trees.test.mjs
+node --input-type=module -e 'import {matureTreeBoard} from "./data/art-manifest/m35-mature-trees-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-crowns.svg",matureTreeBoard(176,42,"crowns").svg)'
+```
+
+### V10.15-ART suggestions intake
+- P0 ART: next prioritize true layered crown structure, dense conifer needle sprays with silhouette masks, branching junctions, species-specific bark and leaf/needle textures; compare matched close and distance views, not simply larger opaque leaves.
+- P0 ART/WORLD: build mixed-age layered forest patches with canopy, understory and open ground; regional dry/wet and seasonal rules, no assumption all trees lose leaves in winter. Preserve existing M3.5 fallbacks.
+- P0 WORLD/M3.8: coordinate canonical placement/geometry revisions and native import, device culling, material/overdraw, shadows and thermal performance; existing WD-4 gates, full Node CI and physical Apple evidence remain open.
+- P0 LEAD: review worldwide direction with world/season owners, intake recommendations into shared HANDOFF. No runtime files changed, merge or deployment.
+
+Commits: 42717c5b, 549693ee, 98219c1f, 7f5abfb3, f57ef6ee, 15083186, 9ace70f7, 92707f88, 26eb98d4, 3dd0189d, 2bc5b7d8, f775558d, c00c4121, 9f9a2e59.
