@@ -5,17 +5,21 @@ type Mesh=THREE.Mesh<THREE.BufferGeometry,THREE.Material>;
 type Warp=(x:number,y:number,z:number)=>[number,number,number];
 /** Relative morphs with matching normal deltas; created once, no per-frame
  * vertex allocation. Never attach to shared or already-morphed geometry. */
-export function morph(mesh:Mesh,name:string,warp:Warp):number{
+export function morph(mesh:Mesh,name:string,warp:Warp,preserveBaselineNormals=false):number{
  const g=mesh.geometry,p=g.getAttribute('position'),n=g.getAttribute('normal');
  if(!n)throw new Error('anatomy morph requires normals');
  const base=g.clone(),dst=base.getAttribute('position'),delta=new Float32Array(p.count*3);
+ // New opt-in channels must not introduce a normal delta merely because the
+ // original UV seam was split after its normals were computed.
+ const reference=preserveBaselineNormals?g.clone():null;reference?.computeVertexNormals();
+ const rn=reference?.getAttribute('normal')??n;
  for(let i=0;i<p.count;i++){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),v=warp(x,y,z);
    dst.setXYZ(i,...v);delta.set([v[0]-x,v[1]-y,v[2]-z],i*3);
  }
  base.computeVertexNormals();const normal=base.getAttribute('normal'),nd=new Float32Array(n.count*3);
- for(let i=0;i<n.count;i++)nd.set([normal.getX(i)-n.getX(i),normal.getY(i)-n.getY(i),normal.getZ(i)-n.getZ(i)],i*3);
- base.dispose();g.morphTargetsRelative=true;
+ for(let i=0;i<n.count;i++)nd.set([normal.getX(i)-rn.getX(i),normal.getY(i)-rn.getY(i),normal.getZ(i)-rn.getZ(i)],i*3);
+ reference?.dispose();base.dispose();g.morphTargetsRelative=true;
  const a=new THREE.Float32BufferAttribute(delta,3),b=new THREE.Float32BufferAttribute(nd,3);a.name=b.name=name;
  (g.morphAttributes.position??=[]).push(a);(g.morphAttributes.normal??=[]).push(b);
  mesh.updateMorphTargets();return mesh.morphTargetDictionary![name]!;
