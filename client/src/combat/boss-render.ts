@@ -49,6 +49,7 @@ import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-fini
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
+import { BrokenThrowCue, CLACK_GAIN, CLACK_PITCH } from './broken-throw.ts'; // S-d002f2c + S-6b586dc
 import { TierPips } from './tier-pips'; // S-79ec6c1
 import { LandMarker } from './land-marker'; // S-1c8c657
 import { firstFightAid, FirstFightLegend } from './first-fight-aid'; // S-a9f217c; S-ed05fea
@@ -113,6 +114,7 @@ export class BossRender {
   private readonly shrugs = new Map<string, number>(); // S-6d679bd
   private readonly boldZones = new BoldZonesTip(); // S-be00b74
   private readonly aimRank = new AimRankTip(); // S-3f80030
+  private readonly brokenThrow = new BrokenThrowCue(); // S-d002f2c + S-6b586dc
   private readonly tierPips = new TierPips(); // S-79ec6c1
   private landMarker: LandMarker | null = null; // S-1c8c657
   private readonly legend = new FirstFightLegend(); // S-ed05fea
@@ -191,6 +193,7 @@ export class BossRender {
 
   handle(ev: GameEvent, state: GameState): void {
     if (ev.type === 'boss') feelEvent(ev, state); // B1 C4: hit reaction + light shake
+    this.brokenThrow.handle(ev, getLocale() === 'ru', performance.now() / 1000, () => { audioEngine.play('hit-wood', state.player.position, CLACK_GAIN, 'effects', CLACK_PITCH); }, (text, sec) => this.banner.say(text, sec, 1)); // S-d002f2c + S-6b586dc
     if (((ev.type === 'mob' || ev.type === 'boss') && ev.name === 'tire') || (ev.type === 'fx' && ev.name === 'hurt')) { if ((ev as { pid?: string }).pid === state.activeId) this.legend.hit(); } // S-c6c3fc7
     if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, gentle(state)); // B1 K4
     if (ev.type === 'fx' && ev.name.startsWith('capture:')) showCaptureHint(ev.name, ev.x, ev.y, ev.z, this.banner); // B1 K6
