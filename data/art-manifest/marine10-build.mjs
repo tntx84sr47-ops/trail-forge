@@ -30,7 +30,7 @@ export function marineConstruction(r,stage,progress=1){
  const append=(a,start=0,end=a.positions.length/9)=>{for(const k of ["positions","normals","colors","uv"]){const s=k==="uv"?6:9;for(const x of a[k].slice(start*s,end*s))m[k].push(x);}};
  if(stage<2){if(stage===0)append(r.keel,0,Math.floor(3*progress)*12);else{append(r.keel);const n=r.frames.positions.length/9;append(r.frames,0,Math.floor(n/12*progress)*12);}}
  else{const prior=r.parts.filter(p=>p.stage<stage),current=r.parts.filter(p=>p.stage===stage).sort((a,b)=>a.order-b.order);if(stage===2&&progress<1){append(r.keel);append(r.frames);}
- for(const p of [...prior,...current.slice(0,Math.floor(current.length*progress))])append(r.source,p.a,p.b);}
+ for(const p of [...prior,...current.slice(0,Math.floor(current.length*progress))]){if(stage===2&&progress<1&&p.tag==="ribs")continue;append(r.source,p.a,p.b);}}
  return {stage,progress,mesh:m,triangles:m.positions.length/9};
 }
 export function marineRepair(r,condition,seed=0){
