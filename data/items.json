@@ -166,6 +166,16 @@
       "icon": "🌿",
       "stack": 50
     },
+    "sawdust": {
+      "id": "sawdust",
+      "icon": "🟤",
+      "stack": 50
+    },
+    "slag": {
+      "id": "slag",
+      "icon": "⬛",
+      "stack": 50
+    },
     "meat": {
       "id": "meat",
       "icon": "🥩",

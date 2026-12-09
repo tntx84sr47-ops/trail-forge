@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { grantByproduct } from './byproduct.ts'; // ==== ITEMS ==== C2-5
 import { benchGrowsMul } from './bench-grows.ts'; // ==== ITEMS ==== C2-4
 import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
 import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
@@ -836,6 +837,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       { type: 'craft', item: outId, icon, qty: r.qty > 0 ? r.qty * qty : 1, x: pp.x, y: pp.y + 0.6, z: pp.z },
       { type: 'toast', key: toastKey, args: { item: outId, qty: r.qty > 0 ? r.qty * qty : 1 } },
     );
+    { const bp = grantByproduct(state, seed, r.id, qty); if (bp) pending.push({ type: 'toast', key: 'toast.byproduct', args: { item: bp.item, qty: bp.qty } }); } // ==== ITEMS ==== C2-5 by-product
     preferItemsToast(pending, 0); // ==== ITEMS ==== I-B2e grade toast instead of a duplicate "Made: X" (HUD shows 2 toasts)
     if (r.output === 'trade_pack' && r.qty > 0) {
       state.tradePack = { packed: true, value: 40 + (r.meta?.labor ?? 0) };

@@ -9,6 +9,8 @@
     "goods": 4,
     "coins": 1,
     "scrap": 1.4,
+    "sawdust": 0.3,
+    "slag": 0.5,
     "meat": 1.6,
     "plank": 0.55,
     "rope": 2.7,
@@ -33,7 +35,7 @@
     "horse_blanket": 19.03
   },
   "tiers": {
-    "raw": ["wood", "stone", "fiber", "food", "hide", "scrap", "meat"],
+    "raw": ["wood", "stone", "fiber", "food", "hide", "scrap", "meat", "sawdust", "slag"],
     "mid": ["plank", "rope", "leather", "ingot", "cloth", "charcoal", "flour"],
     "goods": ["tools", "goods", "bread", "jerky", "brick", "bandage", "sling", "lasso", "hammer"]
   },
