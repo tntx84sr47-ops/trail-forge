@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "source": {
+    "metadata": "0659471ca212b8e6591256c16b3b90a55fca01d4",
+    "height": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+    "stableView": "6795872b27ccbcff42e31c7d4de67a1fa0269a56",
+    "villageMeshes": "16048f3e46c36e57f93e6f0f16d7f3892aca0902",
+    "stableRules": "0c191468b14848a4a98fb2caa31b354ef4ecaf62"
+  },
+  "parts": {
+    "stable": 36,
+    "hearth": 3,
+    "field": 5
+  },
+  "gate": {
+    "x": 310.4183649912531,
+    "z": -98.41176317095572,
+    "nominalOpeningM": 2.8,
+    "postClearanceM": 2.64
+  },
+  "stableGroundRangeM": [
+    5.687169098604358,
+    5.716403600222767
+  ],
+  "groundSampledPosts": 22,
+  "meshes": {
+    "stable": {
+      "vertices": 864,
+      "triangles": 432,
+      "minNormalDot": 0.9999999999999998
+    },
+    "hearth": {
+      "vertices": 104,
+      "triangles": 44,
+      "minNormalDot": 0.9997955682153865
+    },
+    "fire": {
+      "vertices": 36,
+      "triangles": 12,
+      "minNormalDot": 0.9980138612813079
+    },
+    "field": {
+      "vertices": 120,
+      "triangles": 60,
+      "minNormalDot": 0.9999999999999998
+    }
+  },
+  "triangles": 548,
+  "rawBufferBytes": 43752,
+  "primitiveInstances": 4
+}
