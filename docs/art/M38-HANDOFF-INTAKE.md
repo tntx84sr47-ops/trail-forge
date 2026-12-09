@@ -1,0 +1,5 @@
+# M3.8 — append-only HANDOFF intake
+
+Preserves the exact original M3.8 report from #851. LEAD: append this entry once to current coord/HANDOFF.md and regenerate the suggestion registry. This file deliberately avoids a shared-log merge conflict; it is not a replacement for the shared log.
+
+- 2026-12-08 22:48 ET | ART M3.8 claimed; QA gate implemented, actual visual acceptance BLOCKED pending WD-4 and integrated builds. Base e7df8838; docs/art/M38-GOLDEN-SCENE-ACCEPTANCE.md + data/art-qa/m38/; HOOKS none; 25 synthetic evaluator checks executed in JS isolate, Node CLI/Godot/device not run. No main or runtime change. Suggestions: (1) P0 WORLD/LEAD version one matched shot/route manifest after WD-4; (2) P1 ART/COMBAT review-only planted foot/hoof and grip-contact overlays after canonical animation events; (3) P1 WORLD raw timing/thermal logs attached to captures after device access; (4) P1 LEAD evidence-complete plus human visual signoff before native promotion; requires M1–M3 integrated candidate. LEAD reconcile append and regenerate registry on merge.
