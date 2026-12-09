@@ -37,8 +37,17 @@ export function craftProf(r: Pick<Recipe, 'meta'> | undefined): Profession | und
   if (cat === 'tools' || cat === 'materials' || cat === 'build') return 'smith';
   if (cat === 'clothes') return 'tailor';
   if (cat === 'food') return 'forager';
+  // LEAD: weapons and horse gear trained nothing (21 recipes gave no profession XP): weapons are smith work; horse gear follows its material.
+  if (cat === 'weapons') return 'smith';
+  if (cat === 'horse') {
+    const out = (r as Partial<Recipe>).output ?? '';
+    if (out === 'hay' || out === 'feed') return 'forager';
+    return HORSE_SMITH.has(out) ? 'smith' : 'tailor';
+  }
   return undefined;
 }
+/** Horse gear made of metal (the rest is leather, rope or cloth = tailor). */
+const HORSE_SMITH: ReadonlySet<string> = new Set(['horseshoe', 'iron_stirrups', 'iron_shoes', 'studded_shoes']);
 
 export function rankFromXp(xp: number): number {
   let r = 0;
