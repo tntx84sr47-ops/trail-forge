@@ -2,6 +2,7 @@
  * Alternating through-corner stones, recessed mortar core, metric side UV.
  */
 import {SURFACES} from './m34-portable-pbr.mjs';
+import {MORTAR} from './m34-lime-mortar.mjs';
 export const CORNER=Object.freeze({length:1.2,thickness:.2,course:.2,courses:6,joint:.012,recess:.008,chamfer:.003});
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>a.map(v=>v/Math.hypot(...a));
 const random=(row,axis,k,seed)=>{let h=Math.imul(row+19,374761393)^Math.imul(axis==='x'?31:73,668265263)^Math.imul(k+7,1274126177)^Math.imul(seed,1597334677);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;};
@@ -55,12 +56,13 @@ export function buildMasonryCorner({detail='near',irregular=false,seed=42}={}){
  const blocks=cornerBlocks({irregular,seed});
  // Core is a single L extrusion: no coincident faces at the return.
  const t=d.thickness-d.recess,l=d.length-(irregular?d.recess:0),p=[[d.recess,d.recess],[l,d.recess],[l,t],[t,t],[t,l],[d.recess,l]],h=d.courses*d.course-d.joint/2-d.recess;
+ const mortarMeters=irregular?MORTAR.meters:m;
  let along=0;
  for(let i=0;i<p.length;i++){
   const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
-  face('mortar','core',[[a[0],0,a[1]],[b[0],0,b[1]],[b[0],h,b[1]],[a[0],h,a[1]]],unit([dz,0,-dx]),[[along/m,0],[(along+len)/m,0],[(along+len)/m,h/m],[along/m,h/m]]);along+=len;
+  face('mortar','core',[[a[0],0,a[1]],[b[0],0,b[1]],[b[0],h,b[1]],[a[0],h,a[1]]],unit([dz,0,-dx]),[[along/mortarMeters,0],[(along+len)/mortarMeters,0],[(along+len)/mortarMeters,h/mortarMeters],[along/mortarMeters,h/mortarMeters]]);along+=len;
  }
- for(const [y,s] of [[0,-1],[h,1]])for(const q of [[[d.recess,d.recess],[l,d.recess],[l,t],[d.recess,t]],[[d.recess,t],[t,t],[t,l],[d.recess,l]]])face('mortar','core',q.map(v=>[v[0],y,v[1]]),[0,s,0],q.map(v=>[v[0]/m,v[1]/m]));
+ for(const [y,s] of [[0,-1],[h,1]])for(const q of [[[d.recess,d.recess],[l,d.recess],[l,t],[d.recess,t]],[[d.recess,t],[t,t],[t,l],[d.recess,l]]])face('mortar','core',q.map(v=>[v[0],y,v[1]]),[0,s,0],q.map(v=>[v[0]/mortarMeters,v[1]/mortarMeters]));
  for(const b of blocks)prism(b.id,b.bounds,detail==='near'?d.chamfer*(irregular?.55+1.5*random(b.row,b.axis,Math.round(b.nominal[b.axis==='x'?0:2]*100)+400,seed):1):0,'limestone');
  return {detail,irregular,seed,blocks,groups:[...groups.values()],faces,triangles:faces.reduce((s,f)=>s+f.count/3,0),notes:'Opaque visual review; mortar intentionally overlaps buried stone volume. Stone geometry is not collision geometry.'};
 }
