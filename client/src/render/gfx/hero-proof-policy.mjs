@@ -1,21 +1,22 @@
 /** One definition of labels and eligibility for the matched hero lab.
  * Combined compares the same authored geometry, not the legacy hero. */
-export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist'];
+export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck'];
 export const proofLabels={
  skin:['ATLAS OFF','ATLAS ON'],hair:['ORIGINAL HAIR','REGIONAL HAIR'],eyes:['ORIGINAL EYES','OPTICAL EYES'],
  brows:['BROWS OFF','BROWS ON'],lower:['LOWER FACE OFF','LOWER FACE ON'],body:['BODY LIFE OFF','BODY LIFE ON'],
- idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','COMBINED ART PILOT'],waist:['ORIGINAL WAIST','FITTED WAIST']
+ idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','COMBINED ART PILOT'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK']
 };
 export function proofBlocker(kind,s){
  if(!proofKinds.includes(kind))return 'Unknown proof';
  if((kind==='skin'||kind==='combined'||s.atlasOn)&&s.atlasStatus!=='ready')return 'Atlas '+s.atlasStatus;
+ if(kind==='neck'&&s.neckReady===false)return 'Neck opening outside bridge bounds';
  if(kind==='waist'&&s.connected)return 'Choose segmented outfit';
  if(kind==='hair'&&!s.surface)return 'Enable Surface: new';
  if(kind==='idle'&&(!s.idleEligible||s.idleGate<=.1||s.grip!==0))return 'Play Idle course with open grip for at least 2s';
  return null;
 }
 export function proofView(kind,previous){
- return kind==='idle'?0:(kind==='body'||kind==='waist')?3:kind==='combined'?(previous===0?0:1):1;
+ return kind==='idle'?0:(kind==='body'||kind==='waist'||kind==='neck')?3:kind==='combined'?(previous===0?0:1):1;
 }
 export function splitViewport(width,height){
  const w=Math.max(2,Math.floor(width)),h=Math.max(1,Math.floor(height)),half=Math.floor(w/2);
