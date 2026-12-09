@@ -10,7 +10,7 @@ export function marine23Smooth(mesh){
    const sum=rows.get(key)??[0,0,0];for(let j=0;j<3;j++)sum[j]+=face[j]*angle;rows.set(key,sum);
   }
  }
- for(let i=0;i<h*3;i++){const n=unit(rows.get(keys[i]));for(let k=0;k<3;k++)N[i*3+k]=n[k];}
+ for(let i=0;i<h*3;i++){const avg=unit(rows.get(keys[i])),face=mesh.normals.slice(i*3,i*3+3),n=dot(avg,face)>=Math.cos(Math.PI/6)?avg:face;for(let k=0;k<3;k++)N[i*3+k]=n[k];}
  // Hull chart: transverse section angle, longitudinal metres. Separate inner/outer charts.
  const U=[],T=[],ferry=mesh.kind==='ferry',L=mesh.L,W=mesh.W,depth=ferry?.78:.69,top=ferry?.35:.30,profile=ferry?[[0,.72],[.10,.90],[.22,1],[.78,1],[.90,.90],[1,.72]]:[[0,.76],[.16,.98],[.39,1],[.63,.91],[.82,.67],[.94,.31],[1,.075]];
  function width(t){for(let i=1;i<profile.length;i++){const [a,x]=profile[i-1],[b,y]=profile[i];if(t<=b)return W/2*(x+(y-x)*(t-a)/(b-a));}return W/2*profile.at(-1)[1];}
