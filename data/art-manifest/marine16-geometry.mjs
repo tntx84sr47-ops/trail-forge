@@ -30,8 +30,8 @@ export function buildMarine(kind,lod){
  tag="rails";for(const s of [-1,1]){
  const posts=[-2.35,-1.2,0,1.2,2.35].map(z=>{
  // Use minimum plank width across the post footprint so the base is seated inside the deck.
- const count=near?36:16,step=L/count,lo=Math.max(0,Math.floor((z-.035+L/2)/step)),hi=Math.min(count-1,Math.floor((z+.035+L/2)/step));
- let half=Infinity;for(let i=lo;i<=hi;i++)half=Math.min(half,width(i/count)-.012,width((i+1)/count)-.012);
+ let half=Infinity;for(const count of [36,16]){const step=L/count,lo=Math.max(0,Math.floor((z-.035+L/2)/step)),hi=Math.min(count-1,Math.floor((z+.035+L/2)/step));
+ for(let i=lo;i<=hi;i++)half=Math.min(half,width(i/count)-.012,width((i+1)/count)-.012);}
  return [s*(half-.05),z];
  });
  for(const [x,z] of posts)box(x,.53,z,.07,.44,.07,color(0x6e5133));
