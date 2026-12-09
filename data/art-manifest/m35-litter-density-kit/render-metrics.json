@@ -1,0 +1,78 @@
+{
+  "comparison": "V11d.7 sparse enhanced vs V11d.8 revised enhanced; same area, camera and light, placements intentionally differ",
+  "top": {
+    "before": 6302,
+    "after": 10166,
+    "groundPixels": 24564
+  },
+  "oblique": {
+    "before": 4946,
+    "after": 7816,
+    "groundPixels": 18798
+  },
+  "rejectedFirstCandidate": {
+    "sha": "f0120807f23303449923365926ba22b872960d6c",
+    "topCoverage": 0.22781305976225372,
+    "obliqueCoverage": 0.23811043728056175
+  },
+  "spacingTrials": [
+    {
+      "radius": 0.092,
+      "spacing": 0.05,
+      "scale": 1,
+      "topCoverage": 0.3379742712913206
+    },
+    {
+      "radius": 0.1,
+      "spacing": 0.063,
+      "scale": 1,
+      "topCoverage": 0.350187265917603
+    },
+    {
+      "radius": 0.1,
+      "spacing": 0.063,
+      "scale": 1.12,
+      "topCoverage": 0.391507897736525
+    },
+    {
+      "radius": 0.105,
+      "spacing": 0.07,
+      "scale": 1.12,
+      "topCoverage": 0.41385767790262173
+    }
+  ],
+  "seedAudit": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      42
+    ],
+    "pass": 17,
+    "fail": 0,
+    "vertexSamples": 110160,
+    "indexSamples": 342210,
+    "repeatBuildByteIdentical": true,
+    "runner": "JavaScript adapter, not Node CI"
+  },
+  "limitations": [
+    "orthographic CPU, not native",
+    "object mask without ground, not ground-surface coverage or artistic score",
+    "no cast shadows or inter-object collision check",
+    "fine fragments and needles remain thin/regular",
+    "seed-42 tuning, coverage not measured for other seeds"
+  ]
+}
