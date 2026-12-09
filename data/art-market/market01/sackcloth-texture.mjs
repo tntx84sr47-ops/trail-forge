@@ -2,20 +2,25 @@
 function sackclothTexture(){
   const W=128,H=128,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),tau=2*Math.PI,fract=x=>x-Math.floor(x);
   function surface(u,v){
-    const x=fract(u)*12,y=fract(v)*12,col=Math.floor(x+.5),row=Math.floor(y+.5);
-    const dx=Math.abs(x-col),dy=Math.abs(y-row),parity=((col+row)%2+2)%2;
-    const warp=Math.sqrt(Math.max(0,1-(dx/.46)**2)),weft=Math.sqrt(Math.max(0,1-(dy/.46)**2));
-    const a=warp*(parity===0?.72:.40),b=weft*(parity===1?.72:.40),visible=Math.max(warp,weft);
-    const fiber=.045*Math.sin(tau*(u*37+v*17))+.025*Math.cos(tau*(u*53-v*31));
-    const height=Math.max(a,b)+fiber*visible;
-    const value=cl(.34+.61*visible+fiber+.04*Math.cos(tau*(u*3+v*2)));
-    return {height,value,rough:cl(.88+.08*(1-visible)),stake:a>b};
+    u=fract(u);v=fract(v);
+    const x=u*12+.13*Math.sin(tau*v*3)+.05*Math.sin(tau*v*7),
+          y=v*12+.11*Math.sin(tau*u*4)+.06*Math.sin(tau*u*9);
+    const col=Math.floor(x+.5),row=Math.floor(y+.5),parity=((col+row)%2+2)%2;
+    const widthX=.47+.025*Math.sin(tau*(col/12*5+v*3)),widthY=.47+.025*Math.cos(tau*(row/12*3+u*4));
+    const warp=Math.sqrt(Math.max(0,1-(Math.abs(x-col)/widthX)**2)),weft=Math.sqrt(Math.max(0,1-(Math.abs(y-row)/widthY)**2));
+    const aa=warp*(parity===0?.66:.44),bb=weft*(parity===1?.66:.44),visible=Math.max(warp,weft),isWarp=aa>bb;
+    const fiber=.014*Math.sin(tau*(u*37+v*17))+.010*Math.cos(tau*(u*53-v*31));
+    const slub=.022*Math.sin(tau*(isWarp?u*41+v*2:v*43+u*3));
+    const wear=.024*Math.sin(tau*(u*3+v*2))+.014*Math.cos(tau*(u*2-v*5));
+    const height=Math.max(aa,bb)+fiber*visible+slub*visible;
+    const value=cl(.73+.19*visible+fiber+slub+wear);
+    return {height,value,rough:cl(.89+.045*(1-visible)+wear*.25),stake:isWarp};
   }
   const maps={baseColor:[],normal:[],roughness:[]},n8=x=>Math.round(255*cl(x)),srgb=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055;
   let min=1,max=0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     let u=(x+.5)/W,v=(y+.5)/H,s=surface(u,v),dx=(surface(u+1/W,v).height-surface(u-1/W,v).height)*.38,dy=(surface(u,v+1/H).height-surface(u,v-1/H).height)*.38,l=Math.hypot(dx,dy,1);
-    let tint=s.stake?[.98,.95,.89]:[1,.98,.94];
+    let tint=s.stake?[.99,.98,.96]:[1,.99,.97];
     maps.baseColor.push(...tint.map(k=>n8(srgb(s.value*k))));
     maps.normal.push(n8(.5-.5*dx/l),n8(.5-.5*dy/l),n8(.5+.5/l));
     maps.roughness.push(255,n8(s.rough),0);
