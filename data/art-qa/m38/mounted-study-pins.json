@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "riderCommit": "41cf567e890f1a325c38c13ad6af32954c080dad",
+  "sources": {
+    "pilot": {
+      "path": "data/art-manifest/rider-portable.mjs",
+      "sha": "d25a5fd18f316d8d359fa75166f3bd1fef2e619e"
+    },
+    "tack": {
+      "path": "data/art-manifest/rider-portable-tack.mjs",
+      "sha": "2110a4e2c517d15ede4dd140671b5ef7a32803b4"
+    },
+    "catalog": {
+      "path": "data/horse-gear.json",
+      "sha": "8bea65150d016a4a73fbdcefcf763777b73cec57"
+    }
+  },
+  "worn": {
+    "saddle": {
+      "id": "trail_saddle",
+      "cond": 100,
+      "max": 100
+    },
+    "stirrups": {
+      "id": "iron_stirrups",
+      "cond": 100,
+      "max": 100
+    },
+    "bridle": {
+      "id": "leather_bridle",
+      "cond": 100,
+      "max": 100
+    }
+  },
+  "contacts": {
+    "maxFootM": 9.522225673746189e-16,
+    "maxHandM": 4.965068306494546e-16,
+    "maxReinEndpointM": 0
+  },
+  "cases": [
+    {
+      "gait": "Idle",
+      "phase": 0,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Walk",
+      "phase": 0,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Walk",
+      "phase": 0.25,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Walk",
+      "phase": 0.5,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Walk",
+      "phase": 0.75,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Trot",
+      "phase": 0,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Trot",
+      "phase": 0.25,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Trot",
+      "phase": 0.5,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Trot",
+      "phase": 0.75,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Canter",
+      "phase": 0,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Canter",
+      "phase": 0.25,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Canter",
+      "phase": 0.5,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Canter",
+      "phase": 0.75,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Gallop",
+      "phase": 0,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Gallop",
+      "phase": 0.25,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Gallop",
+      "phase": 0.5,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    },
+    {
+      "gait": "Gallop",
+      "phase": 0.75,
+      "tackTriangles": 960,
+      "visibleNodes": 83,
+      "triangles": 22242,
+      "primitives": 18,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [],
+      "bufferBytes": 1148892
+    }
+  ]
+}
