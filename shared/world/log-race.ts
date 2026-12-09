@@ -163,9 +163,19 @@ export function stepLogRace(
 /**
  * W61 (S-2af7c87): the win line with the cheer counter — how many logs this child has beaten (kept on the device by the
  * client). The first win stays the plain «Ура!»; from the second on the count is added.
+ * W62 (S-cd95697): every 10th log is a small wooden medal. (S-f57b40b): the toddler profile gets no numbers at all.
  */
-export function wonLine(total: number, ru: boolean): string {
+export const MEDAL_EVERY = 10;
+
+/** True when this win is a medal win (10th, 20th, ... log). */
+export function medalWin(total: number): boolean {
+  return total > 0 && total % MEDAL_EVERY === 0;
+}
+
+export function wonLine(total: number, ru: boolean, toddler = false): string {
+  if (toddler) return medalWin(total) ? (ru ? '🏅 Ура! Медалька!' : '🏅 Hooray! A medal!') : ru ? '🏁 Ура!' : '🏁 Hooray!';
   const head = ru ? '🏁 Ура, бревно позади!' : '🏁 You beat the log!';
+  if (medalWin(total)) return ru ? `🏅 Деревянная медаль: ${total} брёвен обогнано!` : `🏅 A wooden medal: ${total} logs beaten!`;
   if (!(total > 1)) return head;
   return ru ? `${head} Обогнано брёвен: ${total}` : `${head} Logs beaten: ${total}`;
 }
