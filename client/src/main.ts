@@ -1195,14 +1195,20 @@ const shadowLights = new Set<THREE.Light>();
 let benchKey = '\u0000';
 function applyBenchOff(): void {
   const names = ['grass', 'undergrowth', 'trees', 'reeds', 'lake'];
-  for (const n of names) { const o = scene.getObjectByName(n); if (o) o.visible = true; }
+  scene.children.forEach((o) => { if (names.includes(o.name)) o.visible = true; }); // every top-level group of that name (two 'trees' groups can exist)
   scene.children.forEach((o) => { if (o.name.startsWith('char-') || o.name === 'fauna') o.visible = true; });
   const key = benchOff.join(',');
+  if (key !== benchKey) { try { applyQuality(); } catch (e) { console.warn('BENCHOFF applyQuality', String(e)); } } // back to the tier's own values before a new variant's overrides (round 2 changes pixel ratio, shaders, fog, shadow filter)
+  if (benchOff.includes('groundfx')) fx.groundDetail.value = 0;
+  if (benchOff.includes('waterfx')) fx.waterQ.value = 0;
+  if (benchOff.includes('fog')) atmosphere.heightFog.value = 0;
+  if (benchOff.includes('shadowlite')) { sky.sun.shadow.radius = 1; sky.sun.shadow.blurSamples = 4; if (sky.sun.shadow.mapSize.x !== 1024) { sky.sun.shadow.mapSize.set(1024, 1024); sky.sun.shadow.map?.dispose(); (sky.sun.shadow as { map: unknown }).map = null; } }
+  for (const k of benchOff) { const m = /^px([0-9.]+)$/.exec(k); if (m) renderer.setPixelRatio(Number(m[1])); }
   if (key !== benchKey) { // lights only when the variant changes (a whole-scene traverse every frame would itself cost CPU)
     benchKey = key;
     scene.traverse((o) => { const l = o as THREE.Light; if (l.isLight && (l.castShadow || shadowLights.has(l))) { shadowLights.add(l); l.castShadow = !benchOff.includes('shadow'); } });
   }
-  const hide = (n: string) => { const o = scene.getObjectByName(n); if (o) o.visible = false; };
+  const hide = (n: string) => scene.children.forEach((o) => { if (o.name === n) o.visible = false; });
   for (const k of benchOff) {
     if (k === 'grass' || k === 'undergrowth' || k === 'trees' || k === 'reeds') hide(k);
     else if (k === 'water') hide('lake');

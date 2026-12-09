@@ -79,3 +79,21 @@ test('auto A/B (?bench=1&ab=1) warms up, runs every variant and states a verdict
   await page.screenshot({ path: 'docs/shots/lead-auto-ab-956x440.png' });
   await browser.close();
 });
+
+/** WD-1b round 2 (?ab=2): per-pixel costs — render scale really changes the pixel ratio, the others run and are summarised. */
+test('auto A/B round 2 (?ab=2): render scale, shaders, fog, shadow filter', async () => {
+  test.setTimeout(900_000);
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const ctx = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto(`${APP}?gpu=1&bench=1&ab=2&secs=2`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => (window as any).__tfBench?.done === true, null, { timeout: 800_000, polling: 2000 });
+  const r = await page.evaluate(() => (window as any).__tfBench);
+  expect(r.ab.map((x: any) => x.label)).toEqual(['render scale 1.0', 'render scale 1.5', 'ground+water shaders', 'fog+atmosphere', 'shadow filter+map']);
+  const px = (label: string) => r.tiers.find((t: any) => t.label === label).points[0].pixelRatio as number;
+  expect(px('render scale 1.0')).toBe(1);
+  expect(px('render scale 1.5')).toBe(1.5); // (software GL has a fixed ratio of 1 for the baselines, so only the overrides are asserted)
+  expect(r.verdict).toMatch(/^BIGGEST WIN/);
+  await browser.close();
+});

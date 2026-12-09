@@ -4127,3 +4127,7 @@ S-f08955e	S-f08955e	2026-12-09	WORLD	coord/HANDOFF.md:2860	then ART drop-ins rep
 S-f58b480	S-f58b480	2026-12-09	LEAD	coord/HANDOFF.md:2861	if the banner stays orange on the iPhone after one tap, report it (Safari wake lock fails in low-power mode: turn Low Power Mode off)
 S-ca8de1d	S-ca8de1d	2026-12-09	LEAD	coord/HANDOFF.md:2861	after a run, show an on-screen warning if the page was hidden during it (visibilitychange) and mark the report invalid
 S-9c298a7	S-9c298a7	2026-12-09	LEAD	coord/HANDOFF.md:2861	the same keep-awake for the Godot bench later
+S-e37b8e8	S-e37b8e8	2026-12-09	LEAD	coord/HANDOFF.md:2862	if render scale shows a big gain: cap the phone tier's pixel ratio (High keeps the look at 1.4-1.5 on a 3x screen; dynamic resolution already goes there, the tier ceiling can start lower)
+S-08a987a	S-08a987a	2026-12-09	LEAD	coord/HANDOFF.md:2862	if heat is the story: a thermal governor - after 60-90 s of falling FPS lower the ratio one step before the OS throttles harder
+S-dddea87	S-dddea87	2026-12-09	LEAD	coord/HANDOFF.md:2862	a 'characters' row for the screenshot: keep the table short enough for the screen (only the verdict + table on a phone)
+S-a475d83	S-a475d83	2026-12-09	LEAD	coord/HANDOFF.md:2862	read the QA inbox from a Claude session so QA-MLMT-R53Q needs no copy-paste
