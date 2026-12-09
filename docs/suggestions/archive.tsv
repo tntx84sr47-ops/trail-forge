@@ -4268,3 +4268,6 @@ S-3760a57	S-3760a57	2026-12-09	LEAD	coord/HANDOFF.md:2908	1) the same video tric
 S-981dbd1	S-981dbd1	2026-12-09	LEAD	coord/HANDOFF.md:2909	COMBAT/WORLD: a single owner for 'what do I tap now' on foot (Mount/Call, Action, Team) so buttons stop being decided in five places
 S-fc43936	S-fc43936	2026-12-09	LEAD	coord/HANDOFF.md:2909	QUEST-UX: do not hide HUD controls for a queued scene that is not on screen yet
 S-5fe813c	S-5fe813c	2026-12-09	LEAD	coord/HANDOFF.md:2909	a real phone smoke list in coord/QA.md for the controls (call, mount, dash, moves)
+S-4fdda45	S-4fdda45	2026-12-09	LEAD	coord/HANDOFF.md:2910	sim hold: freeze the speaker's task while talking
+S-c241cdd	S-c241cdd	2026-12-09	LEAD	coord/HANDOFF.md:2910	walk-up for far speakers
+S-ef2eb85	S-ef2eb85	2026-12-09	LEAD	coord/HANDOFF.md:2910	hero speaks with the talk gesture too

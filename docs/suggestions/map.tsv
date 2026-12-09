@@ -145,6 +145,7 @@ S-5bca1b1	ASK	8	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	Viktor: on ol
 S-b7e4cd5	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-04	2026-12-04	ITEMS	run checkInvariants in the server every N minutes and log (not crash) issues for live family worlds		player family bug/save	#546 a2825bd: RoomWatch read-only invariants every 5 min, backups paused when a room gets worse	coord/HANDOFF.md:181
 S-4f65d99	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-03	2026-12-03	Claude	a red deploy = nothing reaches the phone		player bug/save phone	red-main alarm workflow: one issue per red workflow on main, closed by itself when green (this PR)	coord/HANDOFF.md:42
 S-f0a64b6	-	8	work	WORLD	done		1	2026-12-03	2026-12-03	ChatGPT	review T-26 terrain integration, old save compatibility and phone performance before adoption		player bug/save phone	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget	coord/HANDOFF.md:39
+S-4fdda45	P1	7	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	sim hold: freeze the speaker's task while talking		player bug/save recent		coord/HANDOFF.md:2910
 S-5743186	P1	7	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	Parental has 19 controls on one page: sections with a summary line and a "show advanced" fold		player family x2 recent		coord/HANDOFF.md:2761 coord/HANDOFF.md:2868
 S-5dda9be	P1	7	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	Family: a gentle «she is getting worn» line at 10 % so the kid repairs before it breaks		player family x2 recent		coord/HANDOFF.md:2777 coord/HANDOFF.md:2780
 S-65656ac	P1	7	work	LEAD	open		2	2026-12-09	2026-12-09	PERF-AUTO	after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS		player phone x2 recent		coord/HANDOFF.md:2856 coord/HANDOFF.md:2857
@@ -184,7 +185,7 @@ S-537b18f	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	a few drifti
 S-55978ea	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	WORLD: rest-stop bakes per 250 m cell (−2 at camp) only if the frame grows		player phone x2 recent	W23 gate green again: all roadside sights baked into 1 mesh + 1 water mesh (7 → 2 calls at the v2 camp; WORLD 25 → 20 / 22)	coord/HANDOFF.md:2509 coord/HANDOFF.md:2510
 S-581f045	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same dizzy look for a boss's Family stagger	323ec4d COMBAT S-581f045: the dizzy look for a boss's Family stagger (#614)	player family x2 recent	Family: a staggered boss wobbles dizzily with stars (client/src/combat/boss-render.ts)	coord/HANDOFF.md:2508 coord/HANDOFF.md:2509
 S-593d984	P1	7	work	ITEMS	open		2	2026-12-08	2026-12-08	LIVEOPS	the tag could be a button to the repair panel (tap = go repair)		player phone x2 recent		coord/HANDOFF.md:2526 coord/HANDOFF.md:2527
-S-6069e54	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a client counter of geometry uploads in ?fps=1 to see hitches on the phone		player phone x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
+S-6069e54	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a client counter of geometry uploads in ?fps=1 to see hitches on the phone		player phone x2 recent		coord/HANDOFF.md:2471 coord/HANDOFF.md:2470
 S-65563a7	P2	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	a ring that fills while the boar calms, before the Calmed line		player x4 recent		coord/HANDOFF.md:2636 coord/HANDOFF.md:2638 coord/HANDOFF.md:2640 coord/HANDOFF.md:2639
 S-6729546	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	warmer water in summer: no breath bar in Family there		player family x2 recent	W60 claude3 elegant-bell: the swimming hole is warm, still water — no breath bar there in gentle worlds; river air by the river surface	coord/HANDOFF.md:2671 coord/HANDOFF.md:2672
 S-69d3fb1	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	list which hints were seen in the parent panel		player family x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
@@ -515,7 +516,7 @@ S-2eccb89	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	delete the stray bra
 S-381b8e5	P2	6	work	AUDIO	open		1	2026-12-07	2026-12-07	WORLD	audio owner: a short region sting / ambience bed from the pack `bed` + `music` fields when the card shows		player owner recent		coord/HANDOFF.md:2401
 S-394f3e6	P2	6	work	Grok	open		1	2026-12-07	2026-12-07	WORLD	Grok/quality owner: impostors on Low at a far radius (e.g. 220 m) would bring the far hills back cheaply		player owner recent		coord/HANDOFF.md:2404
 S-39a4853	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	a 'best hub to sell' hint in My storage		player ux recent		coord/HANDOFF.md:2235
-S-3c37672	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	show a faint lead tick next to the dot while it applies (touch)		player phone recent		coord/HANDOFF.md:2279
+S-3c37672	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	show a faint lead tick next to the dot while it applies (touch)		player phone recent		coord/HANDOFF.md:2279
 S-3d0dbb7	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	the slow could end early if you crouch-walk out (a child-friendly trick)		player family recent		coord/HANDOFF.md:2202
 S-3d89818	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	night fauna still waits for the animal-AI owner		player owner recent		coord/HANDOFF.md:2416
 S-40d08fb	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	run the new phone-budget verdict on the real iPhone once and write the numbers back into data/perf-budget.json		player phone recent		coord/HANDOFF.md:2363
@@ -1081,6 +1082,7 @@ S-e516391	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT hooks waiting
 S-e5c8e4c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	hold-Make = process everything of that kind: ITEMS owns the craft window		player recent		coord/HANDOFF.md:2907
 S-ed710ce	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	hints for the remaining panels (cart, village, craftmap)		player recent		coord/HANDOFF.md:2892
 S-ed7de5e	-	4	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	the region «Finds 0/N» chips into the same label boxes (the ferry pill still brushes one)		player recent	W67 claude3 elegant-bell: «Finds n / N» counters join the v2 map label boxes	coord/HANDOFF.md:2765
+S-ef2eb85	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	hero speaks with the talk gesture too		player recent		coord/HANDOFF.md:2910
 S-ef56abc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show the copy age on the restore row		player recent		coord/HANDOFF.md:2874
 S-ef9687f	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	LEAD: reuse benchGrows reasons in the craft-rank card		player recent		coord/HANDOFF.md:2872
 S-ef9b274	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	LEAD: g25-live-hud left-hand: #stickZone (x0..382, y56..440) covers the minimap centre in left-hand layout		player recent		coord/HANDOFF.md:2886
@@ -3000,6 +3002,7 @@ S-409fb81	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	courier quest 'firs
 S-9d09e4e	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	WD-4 decision from matched rows		player terse recent		coord/HANDOFF.md:2860
 S-a2c2ac8	P3	-4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	regional village buildings under ?gfx=1		player terse recent		coord/HANDOFF.md:2893
 S-aa255e1	P3	-4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	Craft search by ingredient		player terse recent		coord/HANDOFF.md:2891
+S-c241cdd	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	walk-up for far speakers		player terse recent		coord/HANDOFF.md:2910
 S-d4a9de7	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	forest tri budget (753k)		player terse recent		coord/HANDOFF.md:2890
 S-d7b6cb0	P3	-4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD road quality factor		player terse recent		coord/HANDOFF.md:2880
 S-f7ef61d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	Controls: a Reset per fold		player terse recent		coord/HANDOFF.md:2891

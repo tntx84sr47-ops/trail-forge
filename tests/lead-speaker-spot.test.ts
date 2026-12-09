@@ -22,5 +22,6 @@ describe('D-2 speaker spot', () => {
     const r = speakerSpot(s, 'saveliy')!;
     expect(r.kind).toBe('villager');
     expect(Math.hypot(r.x - v.x, r.z - v.z)).toBeLessThan(SPEAK_RANGE);
+    expect(r.npcId).toBeTruthy(); // D-2b: the client turns this villager to the hero and plays the talk gesture
   });
 });
