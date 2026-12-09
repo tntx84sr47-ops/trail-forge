@@ -3,6 +3,8 @@
  * and a ▲ button on every waiting job that moves it one place up (the `craftMove` command, shared/craft-queue.ts).
  */
 import { craftQueueCap } from '@shared/craft-queue.ts';
+import { benchGrows } from '@shared/bench-grows.ts';
+import { L } from './text.ts';
 import type { GameState } from '@shared/types.ts';
 import { t } from '../../i18n';
 
@@ -10,6 +12,7 @@ export { craftQueueCap };
 
 const CSS = `
 .craft-sheet .cs-qslots { margin-left: 6px; font-size: 12px; opacity: .8; font-variant-numeric: tabular-nums; }
+.craft-sheet .cs-grows { margin-left: 6px; font-size: 12px; opacity: .9; color: #b9e08a; white-space: nowrap; }
 .craft-sheet .cs-jup { min-width: 34px; min-height: 34px; border-radius: 8px; font-size: 13px; margin-left: auto; }
 .craft-sheet .cs-jup + .cs-jx { margin-left: 4px; }
 @media (max-height: 460px) { .craft-sheet .cs-jup { min-width: 32px; min-height: 32px; } }
@@ -41,4 +44,26 @@ export function wireQueueUp(panel: HTMLElement, command: (c: { type: 'craftMove'
       rerender();
     }),
   );
+}
+
+const GROW_NAME: Record<string, [string, string]> = {
+  vice: ['тиски', 'vice'],
+  grindstone: ['точило', 'grindstone'],
+  tanning_rack: ['стойка для кож', 'tanning rack'],
+  fire: ['костёр', 'campfire'],
+  roof: ['крыша', 'roof'],
+  family: ['семья рядом', 'family near'],
+};
+
+/** C2-4: «⚙ +11 %» after the queue label when attachments / comfort speed the craft up; empty otherwise. Sig part for the dirty check. */
+export function growsSig(st: GameState): string {
+  const g = benchGrows(st);
+  return `${g.attach.length}${g.comfort.length}${Math.round(g.bonus * 100)}`;
+}
+export function growsHtml(st: GameState): string {
+  const g = benchGrows(st);
+  if (g.bonus <= 0) return '';
+  ensureCss();
+  const why = [...g.attach, ...g.comfort].map((k) => L(GROW_NAME[k]![0], GROW_NAME[k]![1])).join(', ');
+  return `<span class="cs-grows" data-grows="1" title="${why}">⚙ +${Math.round(g.bonus * 100)} %</span>`;
 }

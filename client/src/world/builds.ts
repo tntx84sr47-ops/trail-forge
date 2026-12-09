@@ -78,6 +78,10 @@ function makeBoxes(id:BuildId,size:readonly number[],frame=false):THREE.BufferGe
     box(0,-h*.04,0,w*.94,h*.15,d*.68);for(const z of [-d*.30,d*.30])box(0,h*.20,z,w*.94,h*.38,d*.10);box(-w*.43,h*.20,0,w*.09,h*.38,d*.68);
     for(const z of [-d*.43,d*.43]){const g=new THREE.CylinderGeometry(h*.34,h*.34,d*.10,12);g.rotateX(Math.PI/2);g.translate(0,-h*.13,z);list.push(g);}
   }
+  // ==== ITEMS ==== C2-4 bench attachments (plain boxes, read-only look)
+  else if(id==='vice'){box(0,-h*.3,0,w*.5,h*.4,d*.9);box(-w*.28,h*.15,0,w*.16,h*.5,d*.9);box(w*.28,h*.15,0,w*.16,h*.5,d*.9);box(0,h*.42,0,w*.9,h*.1,d*.3);}
+  else if(id==='grindstone'){box(0,-h*.35,0,w*.8,h*.3,d*.9);const wheel=new THREE.CylinderGeometry(h*.34,h*.34,d*.35,14);wheel.rotateX(Math.PI/2);wheel.translate(0,h*.1,0);list.push(wheel);}
+  else if(id==='tanning_rack'){for(const x of [-w*.46,w*.46])box(x,0,0,w*.08,h,d*.6);box(0,h*.42,0,w,h*.08,d*.5);box(0,0,0,w*.8,h*.08,d*.3);box(0,-h*.35,0,w*.8,h*.08,d*.3);}
   else if(id==='ward_cabinet'){box(0,0,0,w*.85,h*.88,d*.88);box(0,h*.44,0,w,h*.12,d);for(const x of [-w*.32,w*.32])box(x,-h*.43,0,w*.13,h*.14,d*.8);box(w*.22,0,d*.47,w*.09,h*.09,d*.06);}
   else box(0,0,0,w,h,d);
   const g=mergeGeometries(list,false)!;for(const q of list)q.dispose();return g;
