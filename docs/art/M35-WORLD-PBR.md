@@ -235,3 +235,40 @@ node data/art-manifest/m35-regional-preview.mjs /tmp/m35-regional.ppm 128 42
 - P1 ART: separate hammock/wetland via leaf-litter, roots, exposed saturated soil and region-specific geometry, not arbitrary stronger tint; improve flatwoods sand/needle detail.
 - P1 WORLD/ART: investigate sparse continuous two/three-material masks or offline splat baking with matched visual error and measured device cost. Avoid abrupt top-k selection; no six-way shader by default.
 - P0 LEAD: append accepted proposals into HANDOFF and regenerate registry; keep V9 study-only until native Golden Scene, WD-4, device acceptance and coordinated review. Independent art work continues without external CDN.
+
+## Revision 10 — metric ground detail geometry pilot
+Five authored, deterministic low-poly meshes (stone, root, twig, leaf, needle cluster), two mesh LODs, per-vertex linear color, explicit double-sided flags for leaf/needle. Meter-scale, +Y up. Stable 0.45m world cells with one candidate per cell; five V9 profiles control kind distribution. Three nested density tiers (1/.55/.22 of requested density); surviving instance IDs, transforms and mesh seeds remain stable. Rectangular half-open query partition avoids duplicate boundary instances. These are offline prototypes: no collision, terrain height fitting, contact shadows, material texture UVs, native instance renderer, glTF export, exclusion masks or gameplay changes. Root geometry may extend below the local reference plane intentionally; actual burial and slope alignment require authoritative terrain sampling. LOD mesh changes/density switches may pop, not proven seamless.
+
+WORLD PR #873 has a data-only 500m Golden Scene contract; V10 does not alter its canonical checkpoints or assume production biome IDs. Integration remains WORLD/LEAD-owned.
+
+Executed 11/11 exact test bodies with V8 assertion adapter: 8,712 assertions including 160 generated meshes (5 kinds x 16 seeds x 2 mesh LODs), finite/index/range checks, nondegenerate triangles, closed-mesh consistent edge pairing, deterministic mesh/scatter, partition and nested LOD. Node runner and independent mesh validator not executed. Actual depth-tested CPU render [m35-v10-geometry.png](../shots/m35-v10-geometry.png), 800x320, 10 panels. Top row without geometry; bottom with geometry; five V9 profiles in order, 2.4m patches, 160px/panel, fixed light and camera. Underlying maps are V2 procedural (not the V9 V4 enriched maps) in BOTH rows to isolate physical geometry. No cast shadows or native GPU renderer. Pixel coverage only 1.34–4.30%, so sparse geometry is a starting point, not a finished photorealistic result. PNG generated from CPU RGB, no independent decoder run.
+
+| Profile | Instances / triangles, 2.4m patch | Visible coverage |
+|---|---:|---:|
+| Hammock | 24 / 818 | 2.63% |
+| Pine flatwoods | 24 / 446 | 1.34% |
+| Wetland margin | 24 / 1153 | 4.30% |
+| Limestone ridge | 24 / 833 | 3.30% |
+| Coastal dune | 24 / 1009 | 2.73% |
+
+100m² study, seed 42, density .8, full mesh / mid / far tiers (399 / 218 / 77 instances per profile):
+| Profile | Near triangles | Mid triangles | Far triangles |
+|---|---:|---:|---:|
+| Hammock | 14975 | 3561 | 1194 |
+| Pine flatwoods | 9460 | 2343 | 713 |
+| Wetland margin | 22300 | 4864 | 1697 |
+| Limestone ridge | 15452 | 4872 | 1817 |
+| Coastal dune | 16012 | 4760 | 1721 |
+
+Counts are submitted source triangles for a single patch, not visible triangles, GPU frame time or a mobile budget. Far tier uses reduced mesh + lower density, no billboards. Do not instantiate the entire 500m window at near density. All independent commits remain on M3.5 draft branch.
+
+```sh
+node --test data/art-manifest/m35-ground-detail-mesh.test.mjs
+node data/art-manifest/m35-ground-detail-preview.mjs /tmp/m35-geometry.ppm 160 42
+```
+
+### V10 suggestions intake
+- P0 ART: improve sparse coverage, wetland root clusters, needle litter, region-specific shell fragments, shape variety, vertex normals/UVs, contact shadow evidence; use paired V4/V6 material look without double-counted detail. Export validated instancing-ready glTF asset prototypes.
+- P0 WORLD: fit to authoritative height/slope and exclusion masks, reject placement across trails/water/buildings; preserve IDs at chunk seams and design LOD hysteresis/crossfade, no unreviewed collision hooks.
+- P1 WORLD/ART: cap per-view instance/triangle counts, batch by mesh/material, evaluate visibility ranges and GPU costs on iPhone and M2; 100m² counts show wetland near tier is particularly expensive.
+- P0 LEAD: coordinate with #873 and M3.8 native capture, intake recommendations into HANDOFF and regenerate registry. No automatic merge, deploy, native approval or closure of M3.5. External source CDN is not a dependency for these independent improvements.
