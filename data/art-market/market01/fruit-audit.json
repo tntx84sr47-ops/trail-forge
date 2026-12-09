@@ -1,0 +1,275 @@
+{
+  "results": [
+    {
+      "kind": "apple",
+      "fruitCount": 12,
+      "lod": 0,
+      "minUVArea": 0.000012973961602824602,
+      "atlas": {
+        "width": 128,
+        "height": 64,
+        "maps": [
+          {
+            "name": "baseColor",
+            "pixels": 8192,
+            "min": 156,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "normal",
+            "pixels": 8192,
+            "min": 98,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "orm",
+            "pixels": 8192,
+            "min": 0,
+            "max": 255,
+            "pngBytes": 24708
+          }
+        ]
+      },
+      "triangles": 4932,
+      "vertices": 4212,
+      "materialPrimitives": 3,
+      "rawBytes": 214920,
+      "boundsMeters": [
+        [
+          -0.3199999928474426,
+          0,
+          -0.2549999952316284
+        ],
+        [
+          0.3199999928474426,
+          0.3654400110244751,
+          0.2549999952316284
+        ]
+      ],
+      "minTriangleArea": 9.742648563459966e-7,
+      "groups": [
+        {
+          "material": "Weathered pine",
+          "triangles": 2484,
+          "vertices": 2208
+        },
+        {
+          "material": "Apple skin and stems",
+          "triangles": 2304,
+          "vertices": 1716
+        },
+        {
+          "material": "Forged nail heads",
+          "triangles": 144,
+          "vertices": 288
+        }
+      ]
+    },
+    {
+      "kind": "apple",
+      "fruitCount": 12,
+      "lod": 1,
+      "minUVArea": 0.00461578369140625,
+      "atlas": {
+        "width": 128,
+        "height": 64,
+        "maps": [
+          {
+            "name": "baseColor",
+            "pixels": 8192,
+            "min": 156,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "normal",
+            "pixels": 8192,
+            "min": 98,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "orm",
+            "pixels": 8192,
+            "min": 0,
+            "max": 255,
+            "pngBytes": 24708
+          }
+        ]
+      },
+      "triangles": 1236,
+      "vertices": 1416,
+      "materialPrimitives": 2,
+      "rawBytes": 69720,
+      "boundsMeters": [
+        [
+          -0.3199999928474426,
+          0,
+          -0.25099998712539673
+        ],
+        [
+          0.3199999928474426,
+          0.3654400110244751,
+          0.25099998712539673
+        ]
+      ],
+      "minTriangleArea": 0.0000011249933838941573,
+      "groups": [
+        {
+          "material": "Weathered pine",
+          "triangles": 276,
+          "vertices": 552
+        },
+        {
+          "material": "Apple skin and stems",
+          "triangles": 960,
+          "vertices": 864
+        }
+      ]
+    },
+    {
+      "kind": "pear",
+      "fruitCount": 12,
+      "lod": 0,
+      "minUVArea": 0.000012973961602824602,
+      "atlas": {
+        "width": 128,
+        "height": 64,
+        "maps": [
+          {
+            "name": "baseColor",
+            "pixels": 8192,
+            "min": 156,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "normal",
+            "pixels": 8192,
+            "min": 98,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "orm",
+            "pixels": 8192,
+            "min": 0,
+            "max": 255,
+            "pngBytes": 24708
+          }
+        ]
+      },
+      "triangles": 4932,
+      "vertices": 4212,
+      "materialPrimitives": 3,
+      "rawBytes": 214920,
+      "boundsMeters": [
+        [
+          -0.3199999928474426,
+          0,
+          -0.2549999952316284
+        ],
+        [
+          0.3199999928474426,
+          0.41359999775886536,
+          0.2549999952316284
+        ]
+      ],
+      "minTriangleArea": 9.742648563459966e-7,
+      "groups": [
+        {
+          "material": "Weathered pine",
+          "triangles": 2484,
+          "vertices": 2208
+        },
+        {
+          "material": "Pear skin and stems",
+          "triangles": 2304,
+          "vertices": 1716
+        },
+        {
+          "material": "Forged nail heads",
+          "triangles": 144,
+          "vertices": 288
+        }
+      ]
+    },
+    {
+      "kind": "pear",
+      "fruitCount": 12,
+      "lod": 1,
+      "minUVArea": 0.00461578369140625,
+      "atlas": {
+        "width": 128,
+        "height": 64,
+        "maps": [
+          {
+            "name": "baseColor",
+            "pixels": 8192,
+            "min": 156,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "normal",
+            "pixels": 8192,
+            "min": 98,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "orm",
+            "pixels": 8192,
+            "min": 0,
+            "max": 255,
+            "pngBytes": 24708
+          }
+        ]
+      },
+      "triangles": 1236,
+      "vertices": 1416,
+      "materialPrimitives": 2,
+      "rawBytes": 69720,
+      "boundsMeters": [
+        [
+          -0.3199999928474426,
+          0,
+          -0.25099998712539673
+        ],
+        [
+          0.3199999928474426,
+          0.41359999775886536,
+          0.25099998712539673
+        ]
+      ],
+      "minTriangleArea": 0.0000011249933838941573,
+      "groups": [
+        {
+          "material": "Weathered pine",
+          "triangles": 276,
+          "vertices": 552
+        },
+        {
+          "material": "Pear skin and stems",
+          "triangles": 960,
+          "vertices": 864
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "source deterministic builds",
+    "byte-identical potato LOD0 and LOD1 baseline",
+    "finite positions/normals",
+    "Float32 triangle areas and winding",
+    "UV bounds and positive areas",
+    "ground and budget"
+  ],
+  "limitations": [
+    "fruit vertex color only; wood uses existing PBR atlas",
+    "no measured fruit intersection or support contact",
+    "no native device or Khronos test"
+  ]
+}
