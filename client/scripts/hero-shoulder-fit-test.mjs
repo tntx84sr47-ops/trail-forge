@@ -8,4 +8,6 @@ for(let i=0;i<=100;i++){
  for(let j=0;j<t.length;j++){assert.ok(t[j][1]>0&&t[j][2]>0);if(j)assert.ok(t[j][0]>t[j-1][0]);cases++;}
  assert.ok(t[1][1]>t[2][1]&&t[2][1]>t[3][1]);
 }
+// Terminal cap centre must sit inside the clavicle envelope in neutral pose.
+for(let i=0;i<=100;i++){const a=shoulderCap(i/100,1),t=shoulderTorso(i/100),end=a.at(-1);const y=.5+end[1],u=(y-t[2][0])/(t[3][0]-t[2][0]),rx=t[2][1]+(t[3][1]-t[2][1])*u;assert.ok(y>=t[2][0]&&y<=t[3][0]);assert.ok(.3+end[0]+end[3]<rx);}
 assert.ok(ratio<.05);console.log({cases,terminalCapAreaRatio:ratio});
