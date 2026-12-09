@@ -1,5 +1,5 @@
 // Original MARKET-01 procedural texture atlas. No external inputs.
-function marketAtlas(){
+function marketAtlas(kind="potato"){
   const W=128,H=64,S=64,pi=Math.PI,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
   const hash=(x,y,s)=>{let n=Math.imul(x+101,374761393)^Math.imul(y+193,668265263)^Math.imul(s+17,1442695041);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295};
   function noise(x,y,s){let a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hash(a,b,s),hash(a+1,b,s),u),mix(hash(a,b+1,s),hash(a+1,b+1,s),u),v)}
@@ -12,6 +12,11 @@ function marketAtlas(){
       const pore=Math.pow(.5+.5*Math.sin(2*pi*(v*39+.35*noise(u*7,v*8,5))),8);
       const h=.52+.22*grain-.15*pore-.16*knot+.06*g;
       return {h,albedo:[cl(.90+.10*f-.19*pore-.14*knot),cl(.86+.12*f-.18*pore-.13*knot),cl(.80+.14*f-.17*pore-.12*knot)],rough:cl(.79+.13*pore+.045*g)};
+    }
+    if(kind==="apple"||kind==="pear"){
+      const pear=kind==="pear",spot=Math.pow(noise(u*31,v*29,37),pear?4:6),mottle=noise(u*7,v*8,41),fine=noise(u*49,v*45,53);
+      const strength=pear?.17:.09,base=cl(.96-.075*mottle-strength*spot+.025*fine);
+      return {h:.55-.075*spot+.026*fine,albedo:[base,cl(base-.018*spot),cl(base-.037*spot)],rough:cl((pear?.58:.40)+.16*spot+.08*mottle)};
     }
     let eye=0;
     for(const [x,y,r] of [[.18,.25,.052],[.72,.19,.044],[.42,.63,.06],[.84,.77,.04],[.12,.88,.028]]){
