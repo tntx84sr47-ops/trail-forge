@@ -7,10 +7,11 @@ const cross=(a,b,c)=>{const u=b.map((v,i)=>v-a[i]),v=c.map((v,i)=>v-a[i]);return
 let triangles=0,minArea=Infinity,minBand=1,minOld=1,weights=0;
 for(let i=0;i<=100;i++){
  const r=trouserCut(d,t,i/100);assert.ok(r);assert.equal(r.positions.length/3,1202);assert.equal(r.indices.length/3,2060);assert.deepEqual(r.loops.map(x=>x.length).sort((a,b)=>a-b),[20,20,38]);assert.equal(r.waist.length,38);
- const edges=new Map(),weld=new Map();
+ const edges=new Map(),weld=new Map(),cuffs=new Set(r.loops.filter(l=>l.length===20).flat());
  for(let j=0;j<r.sourceIds.length;j++){
   const p=r.positions.slice(j*3,j*3+3),w=r.skinWeights.slice(j*4,j*4+4),id=r.sourceIds[j];assert.ok(w.every(v=>v>=0&&v<=1)&&Math.abs(w.reduce((a,b)=>a+b,0)-1)<1e-12);assert.ok(r.skinIndices.slice(j*4,j*4+4).every(v=>v>=0&&v<5));weights++;
   if(weld.has(id))assert.ok(p.every((v,k)=>Math.abs(v-weld.get(id)[k])<1e-12));else weld.set(id,p);
+  if(cuffs.has(id)){assert.ok(p[1]>=.217&&p[1]<=.270);assert.ok(Math.hypot(p[0]-Math.sign(p[0])*.1,p[2])<=.064);}
   if(r.waist.includes(id)){assert.ok(Math.abs(p[1]-r.target)<1e-12&&Math.abs((p[0]/r.rx)**2+(p[2]/r.rz)**2-1)<1e-12);assert.equal(w[0],1);assert.equal(r.skinIndices[j*4],0);}
  }
  for(let j=0;j<r.indices.length;j+=3){
