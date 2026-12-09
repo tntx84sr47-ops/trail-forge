@@ -12,7 +12,7 @@ export function crownAtlas(kind,size=128,seed=42,season="summer"){
  for(let j=0;j<13;j++){
   const v=.12+j*.062,spread=.39*Math.sin(Math.PI*(j+1)/15);
   for(const sign of [-1,1])for(let k=0;k<(kind==="spruce"?10:5);k++){
-   const t=(k+.5)/(kind==="spruce"?10:5),u=.5+sign*spread*t, y=v+.13*t+(r()-.5)*.035,theta=sign*(kind==="spruce"?1.1: .85)+(r()-.5)*.5,len=(kind==="spruce"?.075:.064)*(1-.35*t)*(.82+.36*r()),width=kind==="spruce"?.009:.028,keep=r(),tone=r();
+   const t=(k+.5)/(kind==="spruce"?10:5),u=.5+sign*spread*t, y=v+.13*t+(r()-.5)*.035,theta=sign*(kind==="spruce"?1.1: .85)+(r()-.5)*.5,len=(kind==="spruce"?.075:.064)*(1-.35*t)*(.82+.36*r()),width=kind==="spruce"?.018:.028,keep=r(),tone=r();
    if(keep<retention)leaves.push({u,v:y,theta,len,width,tone});
   }
  }
@@ -36,7 +36,7 @@ export function layeredTree(kind,seed=42,lod=0,season="summer"){
    const r=rng(seed^Math.imul(cl.id+1,0x49ab1)),n=kind==="spruce"?(lod?3:5):(lod?5:9);
    for(let j=0;j<n;j++){
     const a=cl.angle+tau*j/n+(r()-.5)*.45,spread=cl.size*.32*r(),q=plus(cl.center,[Math.cos(a)*spread,(r()-.5)*cl.size*.5,Math.sin(a)*spread]);
-    const length=cl.size*(kind==="spruce"?1.85:2.5)*(.88+.24*r()),width=length*(kind==="spruce"?.40:.52),d=unit([Math.cos(a),kind==="spruce"?-.12-.28*r():.15+.6*r(),Math.sin(a)]),side=unit(cross(d,[0,1,0])),up=unit(cross(side,d)),start=positions.length/3;
+    const length=cl.size*(kind==="spruce"?3.4:2.5)*(.88+.24*r()),width=length*(kind==="spruce"?.66:.52),d=unit([Math.cos(a),kind==="spruce"?-.35-.50*r():.15+.6*r(),Math.sin(a)]),side=unit(cross(d,[0,1,0])),up=unit(cross(side,d)),start=positions.length/3;
     // Folded quad, two strips (4 tris); UV 0..1 with spray base at V=0.
     const c=[.78+.18*r(),.78+.18*r(),.78+.18*r()];
     for(let k=0;k<2;k++)for(let i=-1;i<=1;i++){const p=plus(plus(plus(q,mul(d,(k-.5)*length)),mul(side,i*width*.5)),mul(up,(1-Math.abs(i))*width*.11));add(p,(i+1)/2,k,c);}
