@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "d28b8cad21229e87efb2e105cddf26d620e64cb3"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "checks": 88538,
+  "protectedBoxes": 24767,
+  "cases": [
+    {
+      "maxErrorM": 0.25,
+      "waterTiles": 145,
+      "protectedTiles": 180,
+      "triangles": 63792,
+      "vertices": 32397,
+      "interiorEdges": 95188,
+      "outerBoundaryEdges": 1000,
+      "counts": {
+        "1": 196,
+        "2": 100,
+        "5": 154,
+        "10": 175
+      },
+      "peak": 0.24987497556355454
+    },
+    {
+      "maxErrorM": 0.5,
+      "waterTiles": 145,
+      "protectedTiles": 180,
+      "triangles": 54462,
+      "vertices": 27732,
+      "interiorEdges": 81193,
+      "outerBoundaryEdges": 1000,
+      "counts": {
+        "1": 181,
+        "2": 5,
+        "5": 24,
+        "10": 415
+      },
+      "peak": 0.4996671013341496
+    },
+    {
+      "maxErrorM": 1,
+      "waterTiles": 145,
+      "protectedTiles": 180,
+      "triangles": 53870,
+      "vertices": 27436,
+      "interiorEdges": 80305,
+      "outerBoundaryEdges": 1000,
+      "counts": {
+        "1": 180,
+        "2": 1,
+        "5": 1,
+        "10": 443
+      },
+      "peak": 0.8265923843493308
+    }
+  ],
+  "samples": {
+    "lake": {
+      "vertices": 5037,
+      "centroids": 9505,
+      "hidden": 0,
+      "minClearanceM": 0.0799979353296294
+    },
+    "rivers": {
+      "vertices": 6170,
+      "centroids": 9297,
+      "hidden": 0,
+      "minClearanceM": 0.07998865754962026
+    }
+  },
+  "priorTriangles": 67038,
+  "fallbackAllMediumTriangles": 72200,
+  "fullTriangles": 125000,
+  "scope": "Static 20m stitched tiles, 2m buffer, Float32 water triangle bounding boxes protected at full resolution, checkpoint/building tiles retained, source lattice error only; no native, live LOD or actual FPS."
+}
