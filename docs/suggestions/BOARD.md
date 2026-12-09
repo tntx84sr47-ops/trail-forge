@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3876** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2976** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2743 · claimed 4 · done 189 · rejected 13 · dup 2
+- **3883** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2980** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 44
+- next (P0) 1 · open 2747 · claimed 4 · done 189 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -38,13 +38,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-895ddee | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | the kid ferry pill (W48) into the same boxes _(maybe done: 990ad354)_ |
-| S-4121246 | P0 | 4 | WORLD | claimed (claude3) | 1 | 2026-12-09 | put the 🏊 mark label clear of the bottom-right buttons (placeLabel boxes for the buttons) |
-| S-e5410d5 | P0 | 4 | WORLD | claimed (claude3) | 1 | 2026-12-09 | a «🏊» chip on the HUD when standing on the stone: «Прыгай! / Jump!» |
+| S-895ddee | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | the kid ferry pill (W48) into the same boxes _(maybe done: 990ad35)_ |
+| S-4121246 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-09 | put the 🏊 mark label clear of the bottom-right buttons (placeLabel boxes for the buttons) |
+| S-e5410d5 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-09 | a «🏊» chip on the HUD when standing on the stone: «Прыгай! / Jump!» |
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -84,11 +84,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e1a99e | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the tag in the owner's colour from the roster |
 | S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
 | S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
-| S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
 
-### WORLD (1)
+### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-797429b | P1 | 7 | WORLD | open | 2 | 2026-12-09 | turn the child to face the water on arrival |
 | S-2e0e132 | P1 | 7 | WORLD | open | 2 | 2026-12-08 | a 🏊 hint on the map pin «warm» |
 
 ### COMBAT (2)
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 147 | 1127 |
-| WORLD | 1 | 17 | 286 |
+| LEAD | 37 | 147 | 1129 |
+| WORLD | 2 | 16 | 286 |
 | COMBAT | 2 | 14 | 219 |
-| ITEMS | 15 | 28 | 302 |
-| ART | 2 | 22 | 179 |
+| ITEMS | 15 | 28 | 304 |
+| ART | 2 | 23 | 179 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 8 | 150 |
