@@ -5,6 +5,7 @@ import {setAnimationGround} from '../actors/grounding.ts';
 import {createAuthoredHeroHead,disposeAuthoredHeroHead,updateAuthoredHeroFace,blinkAuthoredHero,setHeroSurfaceFinish} from '../render/gfx/hero-authored-head.ts';
 import {mountHeroFullBody,type HeroBodyAnchors} from '../render/gfx/hero-fullbody-binding.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
+import {heroAgeArt,heroVisualAgeAtLevel} from '../render/gfx/hero-age-art.ts';
 import type {HeroFaceMode} from '../render/gfx/hero-facial-performance.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
 /** Standalone adult hero comparison; neither factory is installed in production. */
@@ -18,7 +19,9 @@ export function mountHeroVerticalLab():()=>void{
  if(!head||!torso)throw new Error('Missing hero anchors');
  for(const m of meshes(head))m.visible=false;
  for(const m of head.children)if(m.name==='hero-hair'||m.name==='hero-beard')m.visible=false;
- const authored=createAuthoredHeroHead(SKIN_TONES[look.skin]!,look.hairColor);head.add(authored);
+ let authored=createAuthoredHeroHead(SKIN_TONES[look.skin]!,look.hairColor);head.add(authored);
+ const ageBody=b.root.getObjectByName('hero-body')!,baseScale=ageBody.scale.clone();
+ let visualAge=25;
  const feet=['gear-boot-l','gear-boot-r'].map(name=>{const pivot=b.root.getObjectByName(name)?.parent;if(!pivot)throw new Error('Missing '+name);return{pivot,old:meshes(pivot)};});
  const anchors:HeroBodyAnchors={torso,oldTorso:meshes(torso),arms:[limb('gear-glove-l',false),limb('gear-glove-r',false)],legs:[limb('gear-boot-l',true),limb('gear-boot-r',true)],feet,shoeColor:look.shoeColor};
  const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:false,age:'young'};
@@ -32,7 +35,20 @@ export function mountHeroVerticalLab():()=>void{
  const blink=button('Blink');blink.onclick=()=>blinkAuthoredHero(authored);
  const facial=button('Face motion: on');let faceOn=true;facial.onclick=()=>{faceOn=!faceOn;facial.textContent='Face motion: '+(faceOn?'on':'off');};
  const finishButton=button('Surface: new');let newFinish=true;finishButton.onclick=()=>{newFinish=!newFinish;setHeroSurfaceFinish(authored,newFinish);finishButton.textContent='Surface: '+(newFinish?'new':'old');};
- bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ const ageSelect=document.createElement('select');
+ for(const [value,label] of [[1,'Start L1 · age 14'],[12,'Level 12'],[25,'Level 25'],[42,'Peak L42.0'],[150,'Reverse midpoint*'],[200,'Reverse end*']] as const){
+  const opt=document.createElement('option');opt.value=String(value);opt.textContent=label;ageSelect.append(opt);}
+ const ageNote=document.createElement('span');
+ function setAge(level:number){
+  // 200 is only a demo cap so the owner can inspect the last 100 levels.
+  visualAge=heroVisualAgeAtLevel(level,200);const p=heroAgeArt(visualAge);
+  disposeAuthoredHeroHead(authored);authored=createAuthoredHeroHead(SKIN_TONES[look.skin]!,look.hairColor,visualAge);
+  ageBody.scale.set(baseScale.x*p.width,baseScale.y*p.height,baseScale.z*p.depth);
+  authored.scale.set(p.headScale/p.width,p.headScale/p.height,p.headScale/p.depth);head.add(authored);
+  setHeroSurfaceFinish(authored,newFinish);ageNote.textContent='Age '+visualAge.toFixed(1)+(level>42?' (*demo cap 200)':'');
+ }
+ ageSelect.onchange=()=>setAge(Number(ageSelect.value));ageSelect.value='42';setAge(42);
+ bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
  const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
@@ -49,7 +65,9 @@ export function mountHeroVerticalLab():()=>void{
  const d=hand?.62:portrait?1.15:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
  camera.position.set(target.x+Math.sin(angle)*d,target.y+.03,target.z+Math.cos(angle)*d);camera.lookAt(target);camera.updateProjectionMatrix();
  renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
- renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);renderer.render(right,camera);renderer.setScissorTest(false);
+ renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);
+ if(portrait){head.getWorldPosition(target);camera.position.set(target.x+Math.sin(angle)*d,target.y+.03,target.z+Math.cos(angle)*d);camera.lookAt(target);}
+ renderer.render(right,camera);renderer.setScissorTest(false);
  info.textContent='Same Poser/ground/camera | Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris';frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
  mode.onchange=()=>{if(mode.selectedIndex===1||mode.selectedIndex===2){stopped=true;pause.textContent='Play';}};
