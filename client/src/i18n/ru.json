@@ -1908,6 +1908,7 @@
   "toast.boss_away.kid": "Друзья справились — подарок уже в сумке!",
   "toast.boss_pile": "Награда босса лежит на земле — подойди и подбери",
   "toast.boss_pile_released": "Добыча того, кто давно ушёл, теперь общая — берите",
+  "toast.boss_pile_released.kid": "Чужая добыча теперь общая",
   "toast.boss_pile.kid": "Награда на земле — подбери!",
   "toast.boss_reward.kid": "Ура! Монетки: {coins}",
   "toast.boss_gear_0": "Трофей босса: {item} — обычный",
