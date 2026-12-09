@@ -21,7 +21,7 @@ export function resolveLightingPlan(spec,frontier,{tier='medium',capabilities={}
  let profile=base,renderScale=1;
  const step=frontierDecision?.state?.step;
  const x=Number.isInteger(step)&&step>0?frontier.steps[step]:null;
- if(x&&frontierDecision.profile===x.id&&frontierDecision.state.locked===false&&frontierDecision.action!=='restore-validated-baseline'&&yes(gates,'frontierAdmitted')&&base==='ultra'&&x.required.every(k=>verified(capabilities,k))){
+ if(x&&frontierDecision.profile===x.id&&frontierDecision.state.locked===false&&frontierDecision.action!=='restore-validated-baseline'&&yes(gates,'frontierAdmitted')&&base==='ultra'&&ownership.shadow==='m37'&&ownership.fixtures==='m37'&&['shadow','fixtures','shadow2048','localLights','localShadow1'].every(k=>verified(capabilities,k))&&x.required.every(k=>verified(capabilities,k))&&(!['x-depth','x-cinema'].includes(x.id)||(ownership.fog==='m37'&&ownership.volume==='m37'&&ownership.reflection==='m37'&&ownership.legacyVolume==='disabled'&&yes(gates,'volumeAccepted')&&['fog','volume','reflection'].every(k=>verified(capabilities,k))))){
   Object.assign(q,{shadowMap:x.shadowMap,shadowSpanM:x.shadowSpanM,localLights:x.localLights,localShadowLights:x.localShadowLights});
   profile=x.id;renderScale=x.renderScale;
  }
@@ -32,7 +32,7 @@ export function resolveLightingPlan(spec,frontier,{tier='medium',capabilities={}
   shadow:own('shadow')?'m37':'existing',fixtures:own('fixtures')?'m37':'existing',
   wet:own('wet')?(verified(capabilities,'dielectricCoat')?'coat':'roughness'):'existing',
   foliage:own('foliage')?'m37':'existing',actor:own('actor')?'m37':'existing',
-  contact:own('contact')&&ownership.nativeContact!=='enabled'?'m37':'existing',
+  contact:own('contact')&&ownership.nativeContact==='disabled'?'m37':'existing',
   reflection:own('reflection')?(verified(capabilities,'screenSpaceReflections')?'local-with-environment-fallback':'environment'):'existing',
   bloom:own('bloom')&&q.bloom?'m37':'existing'
  };
@@ -56,7 +56,7 @@ export class LightingFrameCoordinator{
  reset(){this.pool.reset();this.shadow='none';this.wasActive=false;this.lastProfile=null;}
  step(spec,frontier,context,input){
   const plan=resolveLightingPlan(spec,frontier,context);
-  if(!plan.active){this.reset();return {plan,commands:null};}
+  if(!plan.active||!input||!valid3(input.viewer)||!valid3(input.anchor)){this.reset();return {plan:plan.active?{...plan,active:false,reason:'invalid-frame-input'}:plan,commands:null};}
   if(!this.wasActive||input.reset===true||this.lastProfile!==plan.profile)this.reset();
   this.wasActive=true;this.lastProfile=plan.profile;
   const light=sampleLighting(spec,{...input,tier:plan.tier});light.quality={...plan.quality};
