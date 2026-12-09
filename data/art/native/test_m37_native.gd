@@ -1,0 +1,98 @@
+# Copy to godot/tests/test_m37_native.gd with the staged sources and JSON.
+# godot --headless --path godot --script res://tests/test_m37_native.gd
+extends SceneTree
+
+const Sampler = preload("res://scripts/m37-light-sampler.gd")
+const Adapter = preload("res://scripts/m37-light-adapter.gd")
+var failures: int = 0
+var checks: int = 0
+var max_error: float = 0.0
+
+func _init() -> void:
+	call_deferred("_run")
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		if failures <= 20:
+			print("M37 FAIL: ", label)
+
+func compare(actual: float, expected: float, tolerance: float, label: String) -> void:
+	var err: float = absf(actual - expected)
+	max_error = maxf(max_error, err)
+	check(err <= tolerance, label)
+
+func _run() -> void:
+	var spec_raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/cinematic-lighting-v1.json"))
+	var parity_raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/m37-native-parity.json"))
+	if not spec_raw is Dictionary or not parity_raw is Dictionary:
+		print("M37 FAIL: missing fixture data")
+		quit(2)
+		return
+	var spec: Dictionary = spec_raw
+	var parity: Dictionary = parity_raw
+	for c in parity.cases:
+		var p: Dictionary = c.input
+		var got: Dictionary = Sampler.sample(spec, float(p.hour), str(p.weather), str(p.nextWeather), float(p.weatherMix), str(p.zone))
+		for k in c.expected:
+			var want: Variant = c.expected[k]
+			var value: Variant = got.get(k)
+			if value is Color:
+				for i in 3:
+					compare(value[i], float(want[i]), float(parity.tolerance), k)
+			elif value is Vector3:
+				for i in 3:
+					compare(value[i], float(want[i]), float(parity.tolerance), k)
+			elif value is float or value is int:
+				compare(float(value), float(want), float(parity.tolerance), k)
+			else:
+				check(false, "missing " + k)
+	var parent := Node3D.new()
+	root.add_child(parent)
+	var world_env := WorldEnvironment.new()
+	world_env.environment = Environment.new()
+	parent.add_child(world_env)
+	var key := DirectionalLight3D.new()
+	parent.add_child(key)
+	key.light_energy = 1.05
+	key.light_color = Color(0.8, 0.7, 0.6)
+	key.rotation_degrees = Vector3(-50, -35, 0)
+	key.shadow_enabled = true
+	key.directional_shadow_max_distance = 90.0
+	var original: Environment = world_env.environment
+	original.fog_enabled = true
+	original.fog_density = 0.0016
+	original.ambient_light_energy = 0.45
+	original.tonemap_exposure = 0.8
+	var old_transform: Transform3D = key.global_transform
+	var old_color: Color = key.light_color
+	var adapter = Adapter.new()
+	check(not adapter.begin(world_env, key, {}), "default off")
+	check(world_env.environment == original, "no mutation before admission")
+	check(not adapter.begin(world_env, key, {"isolated_preview": true}), "no ownership")
+	check(adapter.begin(world_env, key, {"isolated_preview": true, "exclusive_owner": true}), "isolated preview only")
+	check(world_env.environment != original, "private environment")
+	var s: Dictionary = Sampler.sample(spec, 13.0, "clear", "clear", 0.0, "camp")
+	check(adapter.apply_frame(s, "medium"), "apply valid frame")
+	var toward: Vector3 = s.sunDirection
+	check((-key.global_transform.basis.z).dot(-toward) > 0.9999, "light rays point away from source")
+	check(absf(original.fog_density - 0.0016) < 0.000001, "original fog untouched")
+	check(absf(original.ambient_light_energy - 0.45) < 0.000001, "original ambient untouched")
+	check(not world_env.environment.volumetric_fog_enabled, "no second medium")
+	check(adapter.apply_frame(s, "low"), "low profile")
+	check(not key.shadow_enabled, "low shadows off")
+	adapter.restore()
+	check(world_env.environment == original, "original environment identity restored")
+	check(key.global_transform.is_equal_approx(old_transform), "original pose restored")
+	check(key.light_color.is_equal_approx(old_color), "original color restored")
+	check(absf(key.light_energy - 1.05) < 0.000001, "original energy restored")
+	check(key.shadow_enabled and absf(key.directional_shadow_max_distance - 90.0) < 0.000001, "shadow settings restored")
+	check(adapter.begin(world_env, key, {"isolated_preview": true, "exclusive_owner": true}), "rearm")
+	s.erase("sun")
+	check(not adapter.apply_frame(s), "invalid sample rejected")
+	check(world_env.environment == original and not adapter.effective().active, "invalid sample restores baseline")
+	adapter.restore()
+	parent.queue_free()
+	print(JSON.stringify({"suite": "M37 native parity and restore", "checks": checks, "failures": failures, "max_error": max_error, "scope": "headless state only, no visual or Metal proof"}))
+	quit(1 if failures > 0 else 0)
