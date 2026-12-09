@@ -885,6 +885,7 @@ S-0804de9	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	next seat: NPC faces
 S-679d901	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	wet darker stone where the swimmer climbs out		player recent		coord/HANDOFF.md:2758
 S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal mesh on the flag pole on medal wins		player recent		coord/HANDOFF.md:2754
 S-c88090b	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	a splash ring + the existing water sound when you land from the stone		player recent		coord/HANDOFF.md:2758
+S-c95a7a1	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT: the hero seat (actors/hero-adult.ts / character.ts) is the next wiring candidate - LEAD will write the opt-in ?gfx=1 seat in a NEW file like horse-tack-live.ts, tell us which entry (createHero?) the binding wants		player recent		coord/HANDOFF.md:2760
 S-e516391	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT hooks waiting for LEAD (his own list): installDungeonFinish(room.group,id) + buildDungeonRelief under ?gfx=1, createRidgeArtLantern(radius) for the ridge, horse tack binding with real WornGear slots - taken next by LEAD (new files / call sites only, gfx stays his)		player recent		coord/HANDOFF.md:2745
 S-fee38d5	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT: the dungeon art needs the game's real dungeon renderer to expose a room group - ask COMBAT where dungeons are drawn, then installDungeonFinish can be a one-liner		player recent		coord/HANDOFF.md:2747
 S-01dad9c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	remember the last used tab per profile		player recent		coord/HANDOFF.md:2430
@@ -2393,6 +2394,7 @@ S-67e0809	P3	1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	keep comedy in sa
 S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner should copy docs/workflows/pages.yml to .github/workflows		process owner		coord/HANDOFF.md:41
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
+S-1878064	P3	0	work	ART	open		1	2026-12-09	2026-12-09	LEAD	a daily LEAD pass over open art/* PRs (scripted: merge, tsc, lab smoke) so nothing waits more than a day		process recent		coord/HANDOFF.md:2760
 S-0c72fa4	P3	0	work	ART	open		1	2026-12-08	2026-12-08	ART	limit accumulation of unmerged art PRs and resolve shared HANDOFF conflicts/regenerate board before proceeding with more standalone modules		process recent		coord/HANDOFF.md:2740
 S-0dcb7d2	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	LEAD: show invWorseRooms in the nightly CI health check (fail loud, not the game)		process recent		coord/HANDOFF.md:2456
 S-1c37002	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a CI check that fails on '2026-12-08		process recent		coord/HANDOFF.md:2466

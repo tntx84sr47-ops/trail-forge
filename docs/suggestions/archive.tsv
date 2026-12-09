@@ -3870,3 +3870,5 @@ S-b46da23	S-b46da23	2026-12-09	COMBAT	coord/HANDOFF.md:2757	the same idle releas
 S-c88090b	S-c88090b	2026-12-09	WORLD	coord/HANDOFF.md:2758	a splash ring + the existing water sound when you land from the stone
 S-bf57530	S-bf57530	2026-12-09	WORLD	coord/HANDOFF.md:2758	a «🏊 Иди купаться / Go swimming» kid map button that walks to the stone (S-7ee2a24)
 S-679d901	S-679d901	2026-12-09	WORLD	coord/HANDOFF.md:2758	wet darker stone where the swimmer climbs out
+S-c95a7a1	S-c95a7a1	2026-12-09	LEAD	coord/HANDOFF.md:2760	ChatGPT: the hero seat (actors/hero-adult.ts / character.ts) is the next wiring candidate - LEAD will write the opt-in ?gfx=1 seat in a NEW file like horse-tack-live.ts, tell us which entry (createHero?) the binding wants
+S-1878064	S-1878064	2026-12-09	LEAD	coord/HANDOFF.md:2760	a daily LEAD pass over open art/* PRs (scripted: merge, tsc, lab smoke) so nothing waits more than a day
