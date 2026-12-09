@@ -86,6 +86,7 @@ export type GameCommand =
   | { type: 'dialogQuestAccept' }
   | { type: 'dialogQuestTurnIn' }
   | { type: 'craftQueue'; recipeId: string; qty?: number }
+  | { type: 'craftFocus' } // ==== LEAD ==== CRAFT-2 stage 6: tap on a focus mark
   | { type: 'craftCancel'; index: number }
   | { type: 'setCraftMapGoal'; recipeId: string }
   | { type: 'toggleCarryAdam' }
@@ -631,7 +632,7 @@ export interface GameState {
   nearResourceId: string | null;
   dialog: import('./dialog.ts').DialogState | null;
   craftSeq?: number;
-  craftQueue: { recipeId: string; qty: number; progress: number; duration: number }[];
+  craftQueue: { recipeId: string; qty: number; progress: number; duration: number; fHit?: number; fDone?: number /* ==== LEAD ==== CRAFT-2 6 focus */ }[];
   toolDurability: Partial<Record<ItemId, number>>;
   /** Worn equipment (Rust-like clothing/armor). */
   equipment: Partial<Record<GearSlot, ItemId>>;

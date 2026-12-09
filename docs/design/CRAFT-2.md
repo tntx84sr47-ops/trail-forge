@@ -59,7 +59,7 @@
 | 3 | craft in the world: walk to station, per-craft animation, particles, sounds, ta-da | LEAD-2 (rig hooks) + ChatGPT (art) + audio lane |
 | 4 | by-products & rare procs | ITEMS |
 | 5 | workbench attachments | ITEMS + WORLD (placement) |
-| 6 | focus moment (optional) | LEAD-2 |
+| 6 | focus moment (optional) — **DONE 2026-12-09** (`shared/craft-focus.ts`, ring in `client/src/ui/craft-focus-ui.ts`) | LEAD-2 |
 | 7 | village orders | ITEMS |
 | 8 | recipes from the world, maker's mark UI | ITEMS + WORLD |
 
