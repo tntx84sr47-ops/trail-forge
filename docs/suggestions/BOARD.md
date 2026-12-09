@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4190** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3251** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 7
-- next (P0) 1 · open 2989 · claimed 4 · done 218 · rejected 13 · dup 2
+- **4201** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3262** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 52
+- next (P0) 1 · open 2999 · claimed 4 · done 219 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,12 +16,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-09 03:58 | LEAD G-8b: Courier calling — ladder, titles, cart perk, Courier card and route time line ( |
+| LEAD | 2026-12-09 08:44 | LEAD S-0519d4d: host-confirmed cleanup of empty never-played worlds (#978) |
 | WORLD | 2026-12-09 01:09 | WORLD M1d: optional Golden bench (web ?bench=1&golden=1, Godot --golden) on the same expor |
-| COMBAT | none in last 400 |  |
-| ITEMS | 2026-12-09 03:41 | ITEMS C2-5: by-products (sawdust from planks, slag from ingots) (#965) |
-| LIVEOPS | none in last 400 |  |
-| Grok/Cursor | none in last 400 |  |
+| COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
+| ITEMS | 2026-12-09 08:48 | ITEMS C2-8: maker's mark with name, title and craft on the item card (#979) |
+| LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
+| Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-09 02:49 | coord: reserve ART-11A–H hero visual block for existing ChatGPT ART branch (#935) |
 
 ## How an AI lane takes work
@@ -54,7 +54,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
-| S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
 | S-13e2433 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | 1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible |
 | S-3bed061 | P1 | 8 | LEAD | open | 2 | 2026-12-08 | S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece |
@@ -87,6 +86,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 | S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
+| S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
 
 ### COMBAT (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -172,8 +172,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 40 | 152 | 1261 |
-| WORLD | 0 | 18 | 319 |
+| LEAD | 40 | 152 | 1270 |
+| WORLD | 0 | 18 | 320 |
 | COMBAT | 4 | 11 | 228 |
 | ITEMS | 11 | 28 | 327 |
 | ART | 3 | 22 | 210 |

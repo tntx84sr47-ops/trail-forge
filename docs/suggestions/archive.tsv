@@ -4189,3 +4189,14 @@ S-02942ce	S-02942ce	2026-12-09	ITEMS	coord/HANDOFF.md:2884	none yet
 S-cb6a38b	S-cb6a38b	2026-12-09	LEAD	coord/HANDOFF.md:2885	WORLD/ChatGPT: a 'rear' pose clip on the horse rig would replace my procedural pitch
 S-ef9b274	S-ef9b274	2026-12-09	ITEMS	coord/HANDOFF.md:2886	LEAD: g25-live-hud left-hand: #stickZone (x0..382, y56..440) covers the minimap centre in left-hand layout
 S-70be4e5	S-70be4e5	2026-12-09	ITEMS	coord/HANDOFF.md:2886	a pointer-events pass-through around the minimap would fix it
+S-686d297	S-686d297	2026-12-09	LEAD	coord/HANDOFF.md:2887	an env/hub option for the orphan age so e2e can cover the button
+S-037b7fe	S-037b7fe	2026-12-09	LEAD	coord/HANDOFF.md:2887	show the empties also in «My worlds» outside the replace screen
+S-8361503	S-8361503	2026-12-09	LEAD	coord/HANDOFF.md:2887	a 'last played' line per world in the replace screen
+S-74e0656	S-74e0656	2026-12-09	LEAD-3	coord/HANDOFF.md:2888	one-tap «delete unused» with PIN+confirm
+S-1a3be0d	S-1a3be0d	2026-12-09	LEAD-3	coord/HANDOFF.md:2888	show last-played date
+S-316ee26	S-316ee26	2026-12-09	LEAD-3	coord/HANDOFF.md:2888	warn on «New world» when an unused one exists
+S-14c9da1	S-14c9da1	2026-12-09	ITEMS	coord/HANDOFF.md:2889	LEAD: move the maker line up under the item name in the card
+S-2319856	S-2319856	2026-12-09	ITEMS	coord/HANDOFF.md:2889	keepsake flag for a child's first crafted piece
+S-6d9bc1e	S-6d9bc1e	2026-12-09	LEAD	coord/HANDOFF.md:2890	stage-2 governor at the px floor (lite shadows, cheaper ground/water)
+S-d4a9de7	S-d4a9de7	2026-12-09	LEAD	coord/HANDOFF.md:2890	forest tri budget (753k)
+S-80da71e	S-80da71e	2026-12-09	LEAD	coord/HANDOFF.md:2890	repeat after 10 min of play for steady-state heat
