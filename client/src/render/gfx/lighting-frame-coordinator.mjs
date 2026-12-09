@@ -6,6 +6,7 @@ import {TemporalFixturePool,snapDirectionalAnchor} from './cinematic-lighting-te
 import {foliageDetail} from './forest-lighting-optics.mjs';
 import {volumeProfiles} from './volume-lighting-reference.mjs';
 import {validateLightingBudget,effectiveLightingLevel,constrainLightingPlan} from './lighting-load-budget.mjs';
+import {LightingQualityContinuity} from './lighting-quality-continuity.mjs';
 const tiers=['low','medium','high','ultra'];
 const valid3=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const yes=(o,k)=>o?.[k]===true;
@@ -58,12 +59,13 @@ export function resolveLightingPlan(spec,frontier,{tier='medium',capabilities={}
 }
 /** One logical instance per view. Effects only described, never installed. */
 export class LightingFrameCoordinator{
- constructor(){this.pool=new TemporalFixturePool();this.shadow='none';this.wasActive=false;this.lastProfile=null;}
- reset(){this.pool.reset();this.shadow='none';this.wasActive=false;this.lastProfile=null;}
+ constructor(){this.pool=new TemporalFixturePool();this.continuity=new LightingQualityContinuity();this.shadow='none';this.wasActive=false;this.lastProfile=null;}
+ reset(){this.pool.reset();this.continuity.reset();this.shadow='none';this.wasActive=false;this.lastProfile=null;}
  step(spec,frontier,context,input){
   const plan=resolveLightingPlan(spec,frontier,context);
   if(!plan.active||!input||!valid3(input.viewer)||!valid3(input.anchor)){this.reset();return {plan:plan.active?{...plan,active:false,reason:'invalid-frame-input'}:plan,commands:null};}
-  if(!this.wasActive||input.reset===true||this.lastProfile!==plan.profile)this.reset();
+  // Preserve retained logical slots across tier/profile changes. Hard caps still apply in pool.step.
+  if(!this.wasActive||input.reset===true)this.reset();
   this.wasActive=true;this.lastProfile=plan.profile;
   const light=sampleLighting(spec,{...input,tier:plan.tier});light.quality={...plan.quality};
   const validView=valid3(input.viewer);
@@ -77,6 +79,9 @@ export class LightingFrameCoordinator{
   }else {this.shadow='none';if(plan.effects.shadow==='m37')shadow={source:'none',anchor:null};}
   const commands={light,fixtures,shadow,foliageDetail:plan.effects.foliage==='m37'?foliageDetail(input.distance,plan.tier):null,
    fog:plan.effects.fog==='analytic'?{kind:'analytic',extinction:light.extinction}:plan.effects.fog==='single-volume'?{kind:'single-volume',extinction:light.extinction,...plan.volume}:null};
+  const continuity=this.continuity.step(plan,commands,{budget:context.lightingBudget,now:context.nowSeconds,dt:input.dt});
+  commands.fixtures=continuity.fixtures;
+  commands.qualityTransition={shadowHistoryReset:continuity.shadowHistoryReset,shadowResourceChanged:continuity.shadowResourceChanged,preparing:continuity.preparing,plannedFixtureCap:continuity.plannedFixtureCap,hardFixtureCap:continuity.hardFixtureCap};
   return {plan,commands};
  }
 }
