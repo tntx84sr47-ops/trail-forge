@@ -4,6 +4,7 @@ import { benchGrowsMul } from './bench-grows.ts'; // ==== ITEMS ==== C2-4
 import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
 import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
 import { gearOn, gearOff, gearTick, gearSpeedMul } from './horse-gear-play.ts'; // ==== LEAD ====
+import { startMove } from './horse-skills.ts'; // ==== LEAD ==== HORSE-2 4b
 import { riddenHorse as riddenHorseL } from './horse-aa.ts'; // ==== LEAD ====
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
@@ -3087,6 +3088,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           ensureHorseAa(h);
           h.follow = cmd.mode === 'stay' ? 'stay' : 'follow';
           pending.push({ type: 'toast', key: cmd.mode === 'stay' ? 'toast.horse_stay' : 'toast.horse_follow' });
+          break;
+        }
+        case 'horseMove': { // ==== LEAD ==== HORSE-2 4b bond moves
+          if (!startMove(state, cmd.move, pending)) pending.push({ type: 'toast', key: 'toast.horse_move_no' });
           break;
         }
         case 'horseDash': {

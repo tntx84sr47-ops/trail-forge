@@ -3,12 +3,12 @@
  * same horse, level 1..4 (data/horse-gear.json `bond`), and two skills act in the game today:
  *   sprint_plus (bond 2)  — the dash lasts 1 s longer;
  *   instant_accel (bond 4) — the dash is ready 5 s sooner (cooldown 30 → 25 s).
- * The other four (skid_stop, drift_turn, rear, piaffe) unlock and show in the Stable window as "soon": there is no braking /
- * drifting / rearing in the riding code yet, and this module does not pretend there is. Pure and bounded: bond cannot be
+ * The other four (skid_stop, drift_turn, rear, piaffe) became moves in stage 4b (shared/horse-skills.ts, mount-bar row). Pure and bounded: bond cannot be
  * lost, farmed by teleports or bought; only real metres ridden count (a jump of > 30 m in a tick is a teleport / call).
  * Family rules: no punishment, no decay, nothing to maintain.
  */
 import { BOND_LEVELS, bondLevel, bondSkills } from './horse-gear.ts';
+import { MOVE_SKILL } from './horse-skills.ts'; // ==== LEAD ==== HORSE-2 4b
 import type { GameEvent, GameState, HorseState } from './types.ts';
 
 export const BOND_M_PER_XP = 20;
@@ -17,7 +17,7 @@ type BondHorse = HorseState & { bondXp?: number };
 /** Skills that act today (the rest only unlock). */
 export const LIVE_SKILLS = ['sprint_plus', 'instant_accel'] as const;
 /** Skills that work in the game today: the two bond skills above plus the mount bar's call and follow. */
-export const WORKING_SKILLS: readonly string[] = ['call', 'follow', ...LIVE_SKILLS];
+export const WORKING_SKILLS: readonly string[] = ['call', 'follow', ...LIVE_SKILLS, ...Object.values(MOVE_SKILL)]; // 4b: brake, drift, rear, piaffe are moves now
 export const ALL_SKILLS = BOND_LEVELS.flatMap((b) => b.skills);
 
 export function bondInfo(h: HorseState | undefined): { level: number; xp: number; from: number; to: number | null; skills: string[]; next: string[] } {
