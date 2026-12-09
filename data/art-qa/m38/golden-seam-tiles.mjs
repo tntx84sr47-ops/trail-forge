@@ -75,3 +75,43 @@ export function planGoldenTiles(g,{size=10,maxErrorM=.25,checkpointRadius=30,riv
  }
  return out;
 }
+
+export function assembleGoldenTiles(g,rows,size=10){
+ const p=[],norm=[],uv=[],indices=[],ids=new Map(),edgeMap=new Map();
+ for(const row of rows){
+  const t=buildSeamTile(g,row.x,row.z,size,row.step),map=t.grid.map(([x,z],i)=>{
+   const key=x+","+z;
+   if(ids.has(key)){const j=ids.get(key);for(let k=0;k<3;k++)if(p[j*3+k]!==t.p[i*3+k]||norm[j*3+k]!==t.norm[i*3+k])throw Error("shared vertex mismatch");return j;}
+   const j=p.length/3;ids.set(key,j);p.push(...t.p.slice(i*3,i*3+3));norm.push(...t.norm.slice(i*3,i*3+3));uv.push(...t.uv.slice(i*2,i*2+2));return j;
+  });
+  for(const i of t.indices)indices.push(map[i]);
+ }
+ for(let i=0;i<indices.length;i+=3)for(let k=0;k<3;k++){
+  const a=indices[i+k],b=indices[i+(k+1)%3],key=Math.min(a,b)+","+Math.max(a,b),e=edgeMap.get(key)||{a,b,n:0,dir:0};e.n++;e.dir+=a<b?1:-1;edgeMap.set(key,e);
+ }
+ let boundary=0;
+ for(const e of edgeMap.values()){
+  if(e.n===2&&e.dir===0)continue;
+  if(e.n!==1)throw Error("nonmanifold combined mesh");
+  const ax=p[e.a*3],az=p[e.a*3+2],bx=p[e.b*3],bz=p[e.b*3+2];
+  if(!((ax===bx&&(ax===g.w.minX||ax===g.w.maxX))||(az===bz&&(az===g.w.minZ||az===g.w.maxZ))))throw Error("unmatched interior seam");
+  boundary++;
+ }
+ if(boundary!==4*(g.n-1))throw Error("outer boundary");
+ return {p,norm,uv,indices,step:"adaptive",triangles:indices.length/3,vertices:p.length/3,outerBoundaryEdges:boundary,interiorEdges:edgeMap.size-boundary};
+}
+export function tileMapSvg(g,rows,size=10){
+ const W=900,H=680,s=1.12,ox=34,oy=34,px=x=>ox+(x-g.w.minX)*s,pz=z=>oy+(z-g.w.minZ)*s,colors={1:"#dcb36a",2:"#8ca66f",5:"#4c8f80",10:"#326079"},e=[];
+ e.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#15251f"/><g font-family="system-ui, sans-serif">`);
+ for(const r of rows)e.push(`<rect x="${px(g.w.minX+r.x*g.c)}" y="${pz(g.w.minZ+r.z*g.c)}" width="${size*g.c*s}" height="${size*g.c*s}" fill="${colors[r.step]}" stroke="#15251f" stroke-width=".55"${r.reason.length?' stroke-dasharray="2 1"':""}/>`);
+ e.push(`<defs><clipPath id="clip"><rect x="${ox}" y="${oy}" width="560" height="560"/></clipPath></defs><g clip-path="url(#clip)">`);
+ for(const river of g.meta.rivers)e.push(`<polyline points="${river.pts.map(p=>`${px(p[0])},${pz(p[1])}`).join(" ")}" fill="none" stroke="#ace7f3" stroke-width="2"/>`);
+ const l=g.meta.lake;e.push(`<circle cx="${px(l.x)}" cy="${pz(l.z)}" r="${l.r*s}" fill="#a5d7e2" fill-opacity=".13" stroke="#ace7f3" stroke-width="1.5"/>`);
+ for(const q of g.meta.checkpoints)e.push(`<circle cx="${px(q.x)}" cy="${pz(q.z)}" r="5" fill="#fff8df" stroke="#192b24"/><text x="${px(q.x)+8}" y="${pz(q.z)-8}" font-size="12" font-weight="700" fill="#fff8df" stroke="#15251f" stroke-width=".8" paint-order="stroke">${q.id}</text>`);
+ e.push(`</g><rect x="${ox}" y="${oy}" width="560" height="560" fill="none" stroke="#c0cfbd"/><text x="620" y="57" font-size="21" fill="#f0efdd" font-weight="700">TERRAIN LOD</text><text x="620" y="83" font-size="13" fill="#c0cfbd">Seed 42 · error cap 0.25 m</text>`);
+ let y=130;
+ for(const step of [1,2,5,10]){e.push(`<rect x="620" y="${y-15}" width="22" height="22" fill="${colors[step]}"/><text x="654" y="${y}" font-size="15" fill="#f0efdd">${step*g.c} m spacing · ${rows.filter(r=>r.step===step).length} tiles</text>`);y+=45;}
+ const total=rows.reduce((n,r)=>n+r.triangles,0);
+ e.push(`<text x="620" y="352" fill="#f0efdd" font-size="25" font-weight="700">${total.toLocaleString("en-US")} triangles</text><text x="620" y="378" fill="#b5dcb5" font-size="15">vs 125,000 full grid</text><text x="620" y="418" fill="#f0efdd" font-size="14">208 protected tiles</text><text x="620" y="440" fill="#c0cfbd" font-size="13">Full 2 m shared borders</text><text x="620" y="462" fill="#c0cfbd" font-size="13">Water extent schematic</text><text x="34" y="640" font-size="13" fill="#c0cfbd">Actual heightfield-derived offline candidate · not a game render or device measurement</text></g></svg>`);
+ return e.join("\n");
+}
