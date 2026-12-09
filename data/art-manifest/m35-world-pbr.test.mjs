@@ -55,11 +55,18 @@ test("export complete material references and binary bounds",async()=>{
  const dir=await mkdtemp(join(tmpdir(),"tf-m35-"));
  try{
   const manifest=await exportWorldPbr(dir,32,42),files=new Set(await readdir(dir)),g=JSON.parse(await readFile(join(dir,"swatches.gltf"),"utf8"));
-  assert.equal(manifest.entries.length,12);assert.equal(files.size,39);assert.equal(g.materials.length,12);assert.equal(g.images.length,36);
+  assert.equal(manifest.entries.length,12);assert.equal(files.size,33);assert.equal(g.materials.length,12);assert.equal(g.images.length,30);
   for(const e of manifest.entries)for(const f of Object.values(e.maps))assert.ok(files.has(f));
   for(const im of g.images)assert.ok(files.has(im.uri));
   const bin=await readFile(join(dir,g.buffers[0].uri));assert.equal(bin.length,g.buffers[0].byteLength);
   for(const v of g.bufferViews)assert.ok(v.byteOffset%4===0&&v.byteOffset+v.byteLength<=bin.length);
+  for(let i=0;i<g.materials.length;i+=2){
+   assert.equal(g.materials[i].normalTexture.index,g.materials[i+1].normalTexture.index);
+   assert.notEqual(g.materials[i].pbrMetallicRoughness.baseColorTexture.index,g.materials[i+1].pbrMetallicRoughness.baseColorTexture.index);
+  }
+  const tangent=g.accessors[4],view=g.bufferViews[tangent.bufferView];
+  assert.equal(tangent.type,"VEC4");for(let i=0;i<4;i++)assert.deepEqual([0,1,2,3].map(c=>bin.readFloatLE(view.byteOffset+i*16+c*4)),[1,0,0,-1]);
+  for(const mesh of g.meshes)assert.equal(mesh.primitives[0].attributes.TANGENT,4);
   for(const m of g.materials){
    assert.ok(g.textures[m.normalTexture.index]);assert.equal(m.occlusionTexture.index,m.pbrMetallicRoughness.metallicRoughnessTexture.index);
   }
