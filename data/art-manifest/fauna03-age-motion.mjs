@@ -10,5 +10,6 @@ export function agePose(mesh,clip,phase,{normalized=null,worldZ=0,height=()=>0}=
  const scale=mesh.ageProfile.scale,shape=normalized??ageNormalizedMesh(mesh),fn={deer:deerPose,boar:boarPose,raccoon:raccoonPose}[mesh.kind];
  if(!fn||!ageClips[mesh.kind].includes(clip))throw Error("age clip");
  const b=fn(shape,clip,phase,{worldZ:worldZ/scale,height:(x,z)=>height(x*scale,z*scale)/scale}),periodFactor=mesh.stage==="juvenile"?.78:mesh.stage==="adultMale"?1.04:1,div=p=>p.map(x=>x*scale);
+ if(mesh.kind==="boar"&&mesh.stage==="adultMale"&&clip==="rooting"){for(const name of ["neck","head"]){const i=mesh.bones.findIndex(b=>b.name===name);b.angles[i]*=.94;}}
  return {...b,period:b.period*periodFactor,speed:b.speed*scale/periodFactor,rootY:b.rootY*scale,worldZ,targets:b.targets.map(t=>({...t,position:div(t.position),solved:div(t.solved),error:t.error*scale,lift:t.lift*scale,...(t.worldZ!==undefined?{worldZ:t.worldZ*scale}:{})})),clipMeta:{ageStage:mesh.stage,flatOnly:mesh.kind==="deer"}};
 }
