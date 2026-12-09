@@ -132,3 +132,27 @@ Suggestions:
 1. P0 ART: retrieve official diffuse/normal GL/ARM maps from an environment with CDN access and verify hashes and author/width; compare forest first, no blind bulk download.
 2. P0 WORLD/ART: avoid using 15m aerial sand as a close-detail texture; use it only as macro layer if visual tests pass.
 3. P1 LEAD: record exact identities, map hashes and physical scales of existing ground textures to avoid duplicate memory and assets.
+
+## Revision 6 — unblock with existing credited ground maps
+External CDN is not needed for this pilot. GitHub connector retrieved all six original JPEG blobs from `client/public/assets/ground/` at the branch revision, then decoded them in memory using jpeg-js v0.4.4 decoder (upstream Git blob 1982481806e5fe29bd38cb008297f35731ade20b; used only as offline evaluation tool, not vendored or added to runtime dependencies). All six maps decoded as 1024x1024 RGB. CREDITS.md identifies the ground group as Poly Haven CC0; exact individual upstream ID, physical scale and normal convention remain unverified. These are reused repository images, not newly acquired scans.
+
+| Pair | Git blob SHA diffuse | Git blob SHA normal | Invalid normal samples replaced |
+|---|---|---|---:|
+| dirt | 088eecae70231b40bcaa218484a42428c8868497 | 075954f6318c8024d3498ff6ebe145da38dc237a | .0495% |
+| rock | 21f7d1fab43f5c0930caf09a7b4d373d3645d0cc | e5bade4de50dc9f664254c810352092ec91b0ae1 | .00582% |
+| sand | e43d84e6a24edb3a4d1d7539814a622f195db0af | bca049a5f459250defa4ccef7392d294d055f5f4 | .0677% |
+
+The provisional adapter averages diffuse in linear light and normalized normal vectors, supports both GL/DX hypotheses, counts invalid normal pixels (flat fallback), explicitly supplies AO=1, authored roughness .78/.88/.91, metalness=0. It does NOT recover original roughness/AO from photos or claim a scanned full PBR set. No new runtime textures or hot files. Four new test bodies executed from fetched source in V8 via lightweight assert adapter: 4/4 passed (linear-light filtering, normal handedness/length, invalid argument guards and fallback). Native Node runner and full CI not run here.
+
+Actual CPU before/after comparison: [m35-v6-existing-ground.png](../shots/m35-v6-existing-ground.png), 768x768, 256px per tile. Columns dirt/clay, rock/limestone candidate, sand. Row 1 V4 procedural, row 2 existing map under GL hypothesis, row 3 existing map under DX hypothesis. Same light, exposure and normalized UV patch; physical source tile sizes not verified, so this is NOT a matched-meter comparison. Roughness is authored and not necessarily equal to baseline. Images show markedly richer source detail, but existing rock is brown and not confirmed limestone; sand may be compacted/coarse rather than suitable coastal sand. Do not silently replace existing palette or approve any asset solely on this board.
+
+Reproduce with a local copy of upstream jpeg-js v0.4.4 decoder (review license; use a .cjs filename for CommonJS):
+```sh
+node --test data/art-manifest/m35-legacy-ground.test.mjs
+node data/art-manifest/m35-legacy-ground-preview.mjs client/public/assets/ground /path/to/decoder.cjs /tmp/m35-existing.ppm
+```
+
+Suggestions:
+1. P0 ART/WORLD: verify exact per-file scale and normal convention against source and current terrain renderer; compare same-meter crops under Golden Scene light.
+2. P1 ART: reuse existing dirt/rock/sand as separate candidates, select regional palette by art direction rather than assuming rock is limestone; procure verified ORM when available.
+3. P0 LEAD: review connector-acquired preview and integration contract; do not wait on external CDN for independent shader or terrain tasks. Record accepted suggestions in HANDOFF; no automatic integration claimed.
