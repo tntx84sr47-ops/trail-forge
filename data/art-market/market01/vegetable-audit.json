@@ -981,10 +981,14 @@
     "prior near potato/apple/pear byte identical",
     "disjoint projected AABBs",
     "insert support",
-    "geometry/UV"
+    "geometry/UV",
+    "prior far potato/apple/pear byte identical",
+    "all vegetable projected AABBs clear of corner posts"
   ],
   "limitations": [
     "internal component overlaps intentional; not full collision audit",
     "no native render or profiling"
-  ]
+  ],
+  "pairComparisons": 192,
+  "minimumCornerClearanceM": 0.012515987240334847
 }
