@@ -1,0 +1,21 @@
+# MARINE-15 — moving sailing rig
+Continues #858 from 7bf9ba6. PR mergeable false at start; no main merge, rebase, conflict resolution, or deployment. No sailing gameplay command, speed, force, wind authority, character-control hook or inventory changes. MARINE-04 defaults retained: original and modified source generated identical JSON for all six original hull/LOD combinations in V8.
+
+## Candidate
+Three vessel families (sloop, schooner, brig), near/mid. Opt-in hull generation excludes static booms/yards; moving spars follow actual cloth top edge (square sail) or lower edge (fore-aft sail). Cloth, spar and sheet attachments share transformed geometry. Trim from -1 to +1 maps to +/- .68 rad (~39 degrees) for fore-aft and +/- .40 rad (~23 degrees) for square sails. Reef from 0 to .5 reduces main/square cloth height; fore-aft boom rises with foot, simplified study rather than historically accurate reefing. Jib remains fixed on authored stay; billow still varies with wind. Two separate fixed deck anchors per moving sail, avoiding discontinuous anchor switching across neutral trim. Square sheet endpoints match actual bottom corner vertices, fore-aft both sheets attach to clew. Each sheet has a fixed reserve 1.8 vessel lengths; sampled arc pays out from this reserve, active+stored=reserve. Almost vertical spans fall back to straight chord, which can change slack abruptly; no time-continuous spool, winch, sheave, block-and-tackle or physical tension model. Anchor positions are illustrative, not verified deck fittings. No rope/cloth/rig/hull collision, full historical rig or hands/crew interaction. No character animation in this block; MARINE-14 is a separate prerequisite, not integrated.
+
+## Evidence
+2214 discrete states = 3 vessel types x 2 LOD x 3 signed winds (-1/0/1) x 3 reef amounts (0/.25/.5) x 41 trim values. All generated successfully; 103554 numerical assertions passed in V8 on exact fetched source with Node assert/import adapters. Max sampled active length error 5.33e-15m, sheet clew matches actual vertex within numerical precision, fixed deck anchors at all tested trim positions. Max clew motion .0931m between successive .05 trim values at fixed wind/reef. Tests check finite buffers, part count, excluded static spars, sheet endpoints and reserve. No continuous collision/physics/real GPU test.
+
+| Vessel | Original near | Candidate near max | Original mid | Candidate mid max |
+|---|---:|---:|---:|---:|
+| Sloop | 4432 | 4704 | 1328 | 1412 |
+| Schooner | 5112 | 5656 | 1520 | 1688 |
+| Brig | 6184 | 7272 | 1752 | 2088 |
+
+Numbers count triangles only; separate parts need actual batching and residency profiling. No performance gain claim. Candidate adds geometry vs old model; mid reduces candidate triangle count by ~70-71%. Per-update allocations, CPU sag bisection and regenerated cloth are offline reference only. For production, cache fixed topology, use reusable vertex buffers and one batched opaque running-rig material, one shared double-sided sail material, no per-line meshes; benchmark before integrating. No real cloth shader, PBR or native export in this tranche.
+
+Reproduce node data/art-manifest/marine15-check.mjs and node data/art-manifest/marine15-preview.mjs /tmp/marine15.svg. Node CLI not run here. Actual generated CPU orthographic mesh projection docs/art/marine15-rig-preview.svg uses same sloop, camera, scale and light across port, neutral and starboard+reef samples; last panel changes both trim and reef. Not an actual game capture, not visually inspected in browser. Existing sail shape and material limitations from MARINE-04 remain.
+
+## Registry intake
+2026-12-09 | ART ChatGPT | MARINE-15 continued #858: opt-in moving spars/cloth/sheets, paired fixed anchors, line reserve, 2214/2214 discrete states, 103554 V8 assertions, six original hulls JSON-identical, actual matched sloop preview. HOOKS none. P0 LEAD/WORLD resolve branch conflicts and split into production review tranches; prioritize existing rowboat/ferry integration, avoid expanding art-only backlog. P0 ART verify rig collisions/cleats, continuous rope geometry/reef transition, character grip and working-deck clearance; P1 shared reusable rig/cloth buffers and actual Golden Scene matched renders, hardware performance; M3.4 shared materials. No authority change or deployment. LEAD append intake once.
