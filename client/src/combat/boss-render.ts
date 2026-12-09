@@ -50,6 +50,7 @@ import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
 import { BrokenThrowCue, CLACK_GAIN, CLACK_PITCH } from './broken-throw.ts'; // S-d002f2c + S-6b586dc
+import { ShakeDust, dustRing, shakeDustStats } from './shake-dust'; // S-d47587d
 import { TierPips } from './tier-pips'; // S-79ec6c1
 import { LandMarker } from './land-marker'; // S-1c8c657
 import { firstFightAid, FirstFightLegend } from './first-fight-aid'; // S-a9f217c; S-ed05fea
@@ -115,6 +116,7 @@ export class BossRender {
   private readonly boldZones = new BoldZonesTip(); // S-be00b74
   private readonly aimRank = new AimRankTip(); // S-3f80030
   private readonly brokenThrow = new BrokenThrowCue(); // S-d002f2c + S-6b586dc
+  private readonly shakeDust = new ShakeDust(); // S-d47587d
   private readonly tierPips = new TierPips(); // S-79ec6c1
   private landMarker: LandMarker | null = null; // S-1c8c657
   private readonly legend = new FirstFightLegend(); // S-ed05fea
@@ -239,6 +241,7 @@ export class BossRender {
     this.dizzyCalls.tick(dt); // S-42f44e9
     for (const uid of shakeQueue.splice(0)) { this.shrugs.set(uid, 0); shotStats.shrugs++; } // S-6d679bd
     for (const [uid, t] of this.shrugs) if (t + dt >= SHRUG_SEC) this.shrugs.delete(uid); else this.shrugs.set(uid, t + dt);
+    const shook = this.shakeDust.watch(bosses); // S-d47587d
     for (const b of bosses) {
       alive.add(b.uid);
       let v = this.views.get(b.uid);
@@ -302,6 +305,10 @@ export class BossRender {
         pose.lean += w.lean * 0.7;
         pose.yawOff += w.yawOff;
         pose.dy += w.dy;
+      }
+      if (shook.includes(b.uid) && this.dustFn && air < 0.3) { // S-d47587d: a dust ring at the feet as it shakes into a new phase
+        for (const q of dustRing(sp.x, sp.z, size * 3)) { this.dustFn('dust', q.x, this.heightAt(q.x, q.z) + 0.08, q.z, 4, Math.min(2.8, 1.1 + size * 0.5)); shakeDustStats.puffs++; } // size: height / 3
+        shakeDustStats.rings++; shakeDustStats.last = b.uid;
       }
       if (pose.dust > 0 && this.dustFn && air < 0.3) {
         // OD-2b: dust where the feet or the blow meet the ground (Squall in the air raises none)
