@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3913** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3010** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2762 · claimed 7 · done 201 · rejected 13 · dup 2
+- **3921** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3014** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 101
+- next (P0) 1 · open 2766 · claimed 5 · done 203 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 20:03 | LEAD G-7: mentor mode (a child beside a higher-ranked adult learns x2 at a counter or in a |
-| WORLD | 2026-12-08 21:20 | WORLD W70: warm pool map label + short kid door names (#834) |
+| WORLD | 2026-12-08 21:21 | WORLD W71 claim: S-c881f59 + S-b59c3af (#835) |
 | COMBAT | 2026-12-08 19:15 | COMBAT S-90dc1cf: an idle kept aim is let go after 20 s (#811) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -39,19 +39,18 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-b59c3af | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a wake ring round a wading kid's legs pointing downstream |
-| S-d002f2c | P0 | 7 | COMBAT | claimed (claude5) | 1 | 2026-12-08 | COMBAT: firing a broken sling could give a soft 'twang' + no shot instead of silence |
 | S-c881f59 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | a tiny 🎁 instead of the word on the toddler map |
-| S-6b586dc | P0 | 6 | COMBAT | claimed (claude5) | 1 | 2026-12-08 | a tap on a marked Aim/Fire could say «праща сломана — нажми её ещё раз внизу, чтобы починить» once (S-d911d1c) |
 | S-cc5e354 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | brighter / bigger boss stars on Low graphics |
 | S-d47587d | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a short dust puff at the boss feet when it shakes |
 
 ## P1 by lane
 
-### LEAD (39)
+### LEAD (38)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
 | S-8dbca3c | P1 | 12 | LEAD | open | 1 | 2026-12-08 | quests and dialogue: text only as subtitles at the bottom (a transcript); the story itself is told by cutscenes and, more often, by NPCs and the hero acting in the world  |
+| S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
@@ -68,6 +67,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
+| S-5dda9be | P1 | 7 | LEAD | open | 2 | 2026-12-09 | Family: a gentle «she is getting worn» line at 10 % so the kid repairs before it breaks |
 | S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
@@ -86,13 +86,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7c0911d | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once |
 | S-7e1a99e | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the tag in the owner's colour from the roster |
 | S-83a9e86 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a «3 in a row!» line at 3 stars for kids |
-| S-853d0ea | P1 | 7 | LEAD | open | 2 | 2026-12-08 | hide it for the toddler profile to keep the screen clean |
-| S-91ee491 | P1 | 7 | LEAD | open | 1 | 2026-12-08 | shadow box could follow the hero instead of the camera (saves ~10 m of margin) |
-| S-96b2d18 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | count 'stepped aside in time' as a small family-tip achievement |
 
-### COMBAT (2)
+### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-a3f9d80 | P1 | 8 | COMBAT | open | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
@@ -175,11 +173,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 148 | 1135 |
-| WORLD | 0 | 18 | 291 |
-| COMBAT | 2 | 12 | 219 |
-| ITEMS | 15 | 28 | 305 |
-| ART | 2 | 22 | 181 |
+| LEAD | 38 | 150 | 1136 |
+| WORLD | 0 | 17 | 292 |
+| COMBAT | 3 | 12 | 219 |
+| ITEMS | 15 | 28 | 306 |
+| ART | 2 | 21 | 182 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 8 | 151 |

@@ -1,0 +1,51 @@
+/**
+ * S-d002f2c + S-6b586dc — Fire with a broken sling (or lasso) used to be silent: the shared fire block refuses the
+ * throw (use-wear.ts `throwUse`, Classic / Hardcore only; Family still throws) and only the generic «Инструмент сломан»
+ * toast appears. Now the miss is felt and explained:
+ *  - a soft dull wooden clack (the existing 'hit-wood' sample, quiet and pitched down — no new sound);
+ *  - one COMBAT line that says how to fix it: RU «Праща сломана — нажми на неё внизу ещё раз, чтобы починить» /
+ *    EN "The sling is broken — tap it again on the bar below to repair" (a second tap on the active broken hotbar
+ *    slot opens the repair overlay, hotbar-broken.ts `repairKeyOnTap`).
+ * The line is said at most once every LINE_GAP_S seconds (wall clock) so repeated taps on Fire do not spam it; the
+ * clack plays on every refused throw. Pure (no three.js, no DOM): boss-render passes `say`, `play` and the clock.
+ */
+import type { GameEvent } from '../../../shared/types.ts';
+
+export const LINE_GAP_S = 15;
+export const CLACK_GAIN = 0.32;
+export const CLACK_PITCH = 0.72;
+export const brokenThrowStats = { clacks: 0, lines: 0, last: '' };
+
+const THROWN = new Set(['sling', 'lasso']);
+
+/** The thrown tool a «tool broken» toast is about, or null. */
+export function brokenThrowTool(ev: GameEvent): string | null {
+  if (ev.type !== 'toast' || ev.key !== 'toast.tool_broken') return null;
+  const item = (ev as { args?: { item?: unknown } }).args?.item;
+  return typeof item === 'string' && THROWN.has(item) ? item : null;
+}
+
+export function brokenThrowLine(tool: string, ru: boolean): string {
+  if (tool === 'lasso') return ru ? 'Лассо сломано — нажми на него внизу ещё раз, чтобы починить' : 'The lasso is broken — tap it again on the bar below to repair';
+  return ru ? 'Праща сломана — нажми на неё внизу ещё раз, чтобы починить' : 'The sling is broken — tap it again on the bar below to repair';
+}
+
+export class BrokenThrowCue {
+  private lastLine = -1e9;
+
+  /** Call for every game event. Returns true when the event was a refused throw. */
+  handle(ev: GameEvent, ru: boolean, now: number, play: () => void, say: (text: string, sec: number) => void): boolean {
+    const tool = brokenThrowTool(ev);
+    if (!tool) return false;
+    play();
+    brokenThrowStats.clacks++;
+    if (now - this.lastLine >= LINE_GAP_S) {
+      this.lastLine = now;
+      const line = brokenThrowLine(tool, ru);
+      say(line, 4);
+      brokenThrowStats.lines++;
+      brokenThrowStats.last = line;
+    }
+    return true;
+  }
+}
