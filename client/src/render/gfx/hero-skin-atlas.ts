@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import asset from '../../../../data/art-manifest/hero-authored-skin.json';
+import headAsset from '../../../../data/art-manifest/hero-authored-head.json';
+import {neckUVSamples,sampleNeckColor} from './hero-neck-calibration.mjs';
+export interface HeroNeckReference{rgb:number[];linear:number[];samples:number;mad:number[]}
 export type HeroAtlasStatus='off'|'loading'|'ready'|'failed';
 /** Adult reference skin only. The atlas already contains pigment, so do not
  * multiply it by the legacy flat skin tint or vertex pigment masks.
@@ -11,6 +14,8 @@ export class HeroSkinAtlas{
  private texture:THREE.Texture|undefined;
  private enabled=false;private ready=false;private failed=false;private disposed=false;
  private enhanced=true;
+ private reference:HeroNeckReference|null=null;
+ get neckReference():HeroNeckReference|null{return this.enabled&&this.ready&&!this.failed?this.reference:null;}
  constructor(material:THREE.MeshStandardMaterial){
   this.material=material;this.oldMap=material.map;this.oldColor=material.color.clone();
  }
@@ -19,7 +24,9 @@ export class HeroSkinAtlas{
   if(this.disposed)return;this.enabled=on;
   if(on&&!this.texture&&!this.failed){
    const t=new THREE.TextureLoader().load('data:image/jpeg;base64,'+asset.data,
-    ()=>{if(!this.disposed){this.ready=true;this.apply();}},
+    loaded=>{if(!this.disposed){
+     this.reference=this.readNeck(loaded);this.ready=true;this.apply();
+    }},
     undefined,()=>{if(!this.disposed){this.failed=true;this.apply();}});
    t.colorSpace=THREE.SRGBColorSpace;t.flipY=true;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
    t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;
@@ -28,6 +35,18 @@ export class HeroSkinAtlas{
   this.apply();
  }
  setFinish(on:boolean){if(!this.disposed){this.enhanced=on;this.apply();}}
+ private readNeck(texture:THREE.Texture):HeroNeckReference|null{
+  // Canvas sampling uses the same vertical orientation as the flipped OBJ atlas.
+  // This is optional; a failed read never blocks the original atlas.
+  try{
+   const image=texture.image as HTMLImageElement;
+   if(!image||image.width!==asset.width||image.height!==asset.height)return null;
+   const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
+   ctx.drawImage(image,0,0);
+   return sampleNeckColor(neckUVSamples(headAsset.head),ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+  }catch{return null;}
+ }
  private apply(){
   const m=this.material,use=this.enabled&&this.ready&&!!this.texture&&!this.failed;
   m.map=use?this.texture!:this.oldMap;
@@ -37,5 +56,5 @@ export class HeroSkinAtlas{
   m.roughness=use?.84:this.enhanced?.86:1;
   m.needsUpdate=true;
  }
- dispose(){if(this.disposed)return;this.disposed=true;this.texture?.dispose();this.texture=undefined;}
+ dispose(){if(this.disposed)return;this.disposed=true;this.texture?.dispose();this.texture=undefined;this.reference=null;}
 }
