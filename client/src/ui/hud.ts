@@ -2396,6 +2396,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       }</div>
       ${reason ? `<p class="cs-why">${reason}</p>` : ''}
       ${chainHtml /* ==== LEAD ==== CRAFT-2 */}
+      ${(ensureChainCss(), chainCardHtml(st, sel.out, true)) /* ==== LEAD ==== G-2 uses fold */}
       </div>
       <div class="cs-dfoot">
       ${qtyRow}

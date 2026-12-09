@@ -27,11 +27,12 @@ const ico = (id: string): string => String((ITEMS[id] as { icon?: string } | und
 /** True when the card has anything to say (a maker, a workshop or a use). */
 export const hasChain = (c: ItemChain): boolean => !!c.makes || c.shops.length > 0 || c.usedIn.length > 0 || c.eat;
 
-export function chainCardHtml(state: GameState, id: string): string {
+/** `usesOnly`: for the craft sheet, which already lists the recipe's inputs: only workshops, uses and price. */
+export function chainCardHtml(state: GameState, id: string, usesOnly = false): string {
   const c = itemChain(state, id);
   if (!hasChain(c)) return '';
   const rows = chainRows(c);
-  const make = c.makes
+  const make = usesOnly ? '' : c.makes
     ? `<div class="ch-sec"><b>${L('Из чего', 'Made from')}</b>${c.makes.station ? ` <small>(${esc(pick(STATION, c.makes.station))})</small>` : ''}` +
       rows.map(({ depth, node }) => {
         const ok = node.have >= node.qty;
@@ -47,12 +48,12 @@ export function chainCardHtml(state: GameState, id: string): string {
   const eat = c.eat ? `<div class="ch-sec"><small>${L('Можно съесть или выпить', 'Can be eaten or drunk')}</small></div>` : '';
   // one tap: queue the whole chain from what the bag holds (the same craftChain command as the craft sheet)
   let btn = '';
-  if (c.makes?.recipeId && rows.length) {
+  if (!usesOnly && c.makes?.recipeId && rows.length) {
     const plan = planChain(state, c.makes.recipeId, 1);
     btn = `<div class="ch-sec"><button type="button" class="ok" data-chain-make="${esc(c.makes.recipeId)}" ${plan.ok && !plan.farStations.length ? '' : 'disabled'}>⛓ ${L('Сделать всю цепочку', 'Make the whole chain')}</button>${plan.ok ? (plan.farStations.length ? ` <small>${L('нужна станция рядом: ', 'station needed nearby: ')}${esc(pick(STATION, plan.farStations[0]!))}</small>` : '') : ` <small>${L('не хватает материалов', 'missing materials')}</small>`}</div>`;
   }
   const price = `<div class="ch-sec"><small>${L('Обычная цена', 'Usually')} ≈ ${Math.round(c.price * 10) / 10} ${L('монет', 'coins')}</small></div>`;
-  return `<details class="ch-card" data-chain-card="${esc(id)}"><summary>⛓ ${L('Цепочка', 'Chain')}</summary>${make}${shops}${used}${eat}${btn}${price}</details>`;
+  return `<details class="ch-card" data-chain-card="${esc(id)}"><summary>⛓ ${usesOnly ? L('Для чего это', 'What it is for') : L('Цепочка', 'Chain')}</summary>${make}${shops}${used}${eat}${btn}${price}</details>`;
 }
 
 let cssDone = false;
