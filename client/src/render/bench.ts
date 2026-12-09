@@ -148,21 +148,39 @@ export type WakeState = 'on' | 'tap' | 'unsupported';
 export function keepScreenAwake(onState: (s: WakeState) => void): void {
   type Sentinel = { released: boolean; release(): Promise<void>; addEventListener(t: string, f: () => void): void };
   const nav = navigator as { wakeLock?: { request(t: 'screen'): Promise<Sentinel> } };
-  if (!nav.wakeLock) return onState('unsupported');
+  if (!nav.wakeLock) { /* no lock API: the video below is the only way */ }
   let lock: Sentinel | null = null;
-  const ask = (): void => {
-    nav.wakeLock!.request('screen').then(
+  let ask = (): void => {
+    nav.wakeLock?.request('screen').then(
       (l) => {
         lock = l;
         l.addEventListener('release', () => { lock = null; });
-        onState('on');
       },
-      () => onState('tap'),
+      () => undefined,
     );
   };
+  // iOS ignores or drops Screen Wake Lock in some versions (owner 2026-12-09: the screen still went dark with no touches although the banner said it stays on).
+  // Fallback that always works on iOS (the NoSleep trick): a 1.5 KB muted black video looping inline keeps the screen awake. It needs one touch to start.
+  let vid: HTMLVideoElement | null = null;
+  const playVideo = (): void => {
+    if (!vid) {
+      vid = document.createElement('video');
+      vid.setAttribute('playsinline', '');
+      vid.setAttribute('muted', '');
+      vid.muted = true;
+      vid.loop = true;
+      vid.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1';
+      vid.src = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAM4bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAmJ0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAHabWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABhW1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAUVzdGJsAAAAuXN0c2QAAAAAAAAAAQAAAKlhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAL2F2Y0MBQsAK/+EAF2dCwArZBCbARAAAAwAEAAADACg8SJkgAQAFaMuDyyAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAVwAAAFcAAAAAYc3R0cwAAAAAAAAABAAAABQAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAABQAAAAEAAAAoc3RzegAAAAAAAAAAAAAABQAAAo8AAAAKAAAACwAAAAoAAAAKAAAAFHN0Y28AAAAAAAAAAQAAA2gAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAACwG1kYXQAAAJwBgX//2zcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgxOjB4MTExIG1lPWhleCBzdWJtZT03IHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAgbWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0xIDh4OGRjdD0wIGNxbT0wIGRlYWR6b25lPTIxLDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MiBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50cmE9MCBiZnJhbWVzPTAgd2VpZ2h0cD0wIGtleWludD0yNTAga2V5aW50X21pbj01IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAF2WIhAR8mKAANiMnJyddddddddddddeAAAAABkGaOAj4RgAAAAdBmlQCPhGAAAAABkGaYBDwjAAAAAZBmoA/wjA=';
+      document.body.appendChild(vid);
+    }
+    void vid.play().then(() => onState('on'), () => onState('tap'));
+  };
+  const lockAsk = ask;
+  ask = (): void => { lockAsk(); playVideo(); };
+  onState('tap'); // honest until a touch has started the video
   ask();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !lock) ask(); });
-  const tapAsk = (): void => { if (!lock) ask(); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (!lock) lockAsk(); if (vid && vid.paused) playVideo(); } });
+  const tapAsk = (): void => { if (!lock || !vid || vid.paused) ask(); };
   window.addEventListener('touchend', tapAsk, { passive: true });
   window.addEventListener('pointerup', tapAsk, { passive: true });
 }
