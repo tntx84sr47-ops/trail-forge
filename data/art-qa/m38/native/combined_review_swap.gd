@@ -6,7 +6,7 @@ const MeshBuilder = preload("combined_review_mesh.gd")
 const Materials = preload("combined_review_materials.gd")
 var _world: Node3D
 var _root: Node3D
-var _bank: RefCounted
+var _bank: Materials
 var _legacy := {"terrain": [], "water": []}
 var _candidate := {"terrain": [], "water": []}
 var _snapshot := {}
@@ -18,7 +18,7 @@ func _live_world() -> bool:
 func stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: Array[MeshInstance3D], payload: Dictionary, shader: Shader, provenance_verified: bool, terrain_cast_shadow: bool) -> bool:
 	if is_instance_valid(_root) or not provenance_verified or not is_instance_valid(world) or not world.is_inside_tree() or not world.global_transform.is_equal_approx(Transform3D.IDENTITY):
 		return false
-	if terrain_legacy.is_empty() or water_legacy.is_empty():
+	if terrain_legacy.is_empty() or water_legacy.is_empty() or world.get_node_or_null("M38CombinedReview") != null:
 		return false
 	var seen := {}
 	for node in terrain_legacy + water_legacy:
