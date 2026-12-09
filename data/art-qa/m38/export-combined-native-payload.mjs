@@ -1,0 +1,22 @@
+// Convert only a verified fresh #938 scene package to separate native review JSON.
+import {readFileSync,lstatSync,writeFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {combinedNativePayload} from './combined-native-payload.mjs';
+const here=dirname(fileURLToPath(import.meta.url)),[dir,out]=process.argv.slice(2);
+if(!dir||!out||process.argv.length!==4)throw Error('Usage: node export-combined-native-payload.mjs <scene-dir> <new-payload.json>');
+const read=(p,max)=>{const st=lstatSync(p);assert.ok(st.isFile()&&st.size>0&&st.size<=max,'bounded regular file '+p);const b=readFileSync(p);assert.equal(b.length,st.size,'file changed');return b;};
+const audit=JSON.parse(read(resolve(here,'golden-spatial-scene-package-audit.json'),65536)),m=JSON.parse(read(resolve(dir,'manifest.json'),65536));
+assert.equal(m.schema,1);assert.equal(m.reviewOnly,true);assert.equal(m.nativeAcceptance,false);
+assert.equal(m.worldRevision,audit.worldRevision);assert.deepEqual(m.pins,audit.pins);
+const expected=audit.cases.find(c=>c.terrainSpan===m.terrainSpan&&c.waterSpan===m.waterSpan);assert.ok(expected,'unreviewed configuration');
+for(const k of ['nodes','materials','triangles','rawBytes','paddingBytes'])assert.equal(m.stats[k],expected[k],k);
+assert.equal(m.outputs.length,1);const row=m.outputs[0];assert.equal(row.path,'golden-spatial-scene.gltf');
+const data=read(resolve(dir,row.path),16000000),sha256=b=>createHash('sha256').update(b).digest('hex');
+assert.equal(data.length,row.bytes);assert.equal(data.length,expected.jsonChars);assert.equal(sha256(data),row.sha256);
+const payload=combinedNativePayload(JSON.parse(data),s=>Buffer.from(s,'base64'),expected);
+payload.source={worldRevision:m.worldRevision,pins:m.pins,terrainSpan:m.terrainSpan,waterSpan:m.waterSpan,gltfSHA256:row.sha256};
+const bytes=Buffer.from(JSON.stringify(payload));assert.ok(bytes.length<=16000000,'native JSON budget');
+writeFileSync(resolve(out),bytes,{flag:'wx'});console.log(JSON.stringify({status:'PAYLOAD_WRITTEN',bytes:bytes.length,sha256:sha256(bytes),stats:payload.stats,nativeAcceptance:false}));
