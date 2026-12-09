@@ -39,6 +39,7 @@ export function setHeroSurfaceFinish(root:THREE.Group,on:boolean){
 }
 export function setHeroAuthoredSkin(root:THREE.Group,on:boolean){performances.get(root)?.atlas.setEnabled(on);}
 export function heroAuthoredSkinStatus(root:THREE.Group):HeroAtlasStatus{return performances.get(root)?.atlas.status??'off';}
+export function heroAuthoredNeckReference(root:THREE.Group){return performances.get(root)?.atlas.neckReference??null;}
 export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Group{
  const shape=heroAgeDeltas(age),offset=eyeOffset(shape.eyes);
  const root=new THREE.Group();root.name='art-authored-hero-head';
