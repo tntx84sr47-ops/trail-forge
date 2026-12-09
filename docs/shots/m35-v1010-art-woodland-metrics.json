@@ -1,0 +1,532 @@
+{
+  "seedRange": [
+    42,
+    57
+  ],
+  "summary": {
+    "rootAffinity": {
+      "uniform": 0.20841405391628648,
+      "spatial": 0.7068719259383968,
+      "dense": 0.7081031223567686
+    },
+    "stoneAffinity": {
+      "uniform": 0.15314175515555767,
+      "spatial": 0.9385745576321832,
+      "dense": 0.7994883625145414
+    },
+    "leafShade": {
+      "uniform": 0.5060249246691125,
+      "spatial": 0.9646324377635852,
+      "dense": 0.8212704356879411
+    },
+    "leafDistanceToRoot": {
+      "uniform": 0.9630910832321564,
+      "spatial": 1.008094117684563,
+      "dense": 1.0845037458642532
+    },
+    "minimumClearanceMargin": {
+      "uniform": 0.012466992273201354,
+      "spatial": 0.014648996341392412,
+      "dense": 0.010554055081360753
+    }
+  },
+  "rows": [
+    {
+      "seed": 42,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.2660937522819178,
+        "stoneAffinity": 0.1379883855570185,
+        "leafShade": 0.557157815570918,
+        "leafDistanceToRoot": 0.8099288935701303,
+        "minimumClearanceMargin": 0.01664346569373737
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.7415883607881663,
+        "stoneAffinity": 0.9355152323210291,
+        "leafShade": 0.9552007379220839,
+        "leafDistanceToRoot": 1.1054821107887356,
+        "minimumClearanceMargin": 0.026962586121483056
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.7415883607881663,
+        "stoneAffinity": 0.8096846656684458,
+        "leafShade": 0.7555491303633332,
+        "leafDistanceToRoot": 1.0416020707068308,
+        "minimumClearanceMargin": 0.01664346569373737
+      }
+    },
+    {
+      "seed": 43,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.18848193557029388,
+        "stoneAffinity": 0.07173760639896425,
+        "leafShade": 0.3824258878755643,
+        "leafDistanceToRoot": 1.2607093406323306,
+        "minimumClearanceMargin": 0.00135035246707374
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.6968616012511786,
+        "stoneAffinity": 0.9680214863246296,
+        "leafShade": 0.9488168679948541,
+        "leafDistanceToRoot": 0.8360013263128554,
+        "minimumClearanceMargin": 0.019264821839131724
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.6968616012511786,
+        "stoneAffinity": 0.8317533139866627,
+        "leafShade": 0.7890150000230288,
+        "leafDistanceToRoot": 0.9616571547685745,
+        "minimumClearanceMargin": 0.018253581648443956
+      }
+    },
+    {
+      "seed": 44,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.24033472410643003,
+        "stoneAffinity": 0.08245402832298913,
+        "leafShade": 0.5375631168795133,
+        "leafDistanceToRoot": 0.7638284798756093,
+        "minimumClearanceMargin": 0.016639180862376174
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.6961735262289572,
+        "stoneAffinity": 0.9578160329906792,
+        "leafShade": 0.9463184260360075,
+        "leafDistanceToRoot": 0.8243103720487496,
+        "minimumClearanceMargin": 0.0008784763252656647
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.6961735262289572,
+        "stoneAffinity": 0.8285788531064305,
+        "leafShade": 0.8553446211422869,
+        "leafDistanceToRoot": 0.9943600655154642,
+        "minimumClearanceMargin": 0.0008784763252656647
+      }
+    },
+    {
+      "seed": 45,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.1052685332678787,
+        "stoneAffinity": 0.19254587539456758,
+        "leafShade": 0.4761249013279041,
+        "leafDistanceToRoot": 0.9075379746055631,
+        "minimumClearanceMargin": 0.020772441256736024
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.6783826837455345,
+        "stoneAffinity": 0.9171038186736183,
+        "leafShade": 0.9813960805648567,
+        "leafDistanceToRoot": 1.14597380780065,
+        "minimumClearanceMargin": 0.018272406276358122
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.6783826837455345,
+        "stoneAffinity": 0.7645283301060395,
+        "leafShade": 0.8388015661242946,
+        "leafDistanceToRoot": 1.1700438639944823,
+        "minimumClearanceMargin": 0.018272406276358122
+      }
+    },
+    {
+      "seed": 46,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.14879109720840147,
+        "stoneAffinity": 0.08217285800779267,
+        "leafShade": 0.5358821165260137,
+        "leafDistanceToRoot": 0.9844695634850985,
+        "minimumClearanceMargin": 0.009749760260116092
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.7218295167865033,
+        "stoneAffinity": 0.9450144027636753,
+        "leafShade": 0.9653865512100899,
+        "leafDistanceToRoot": 1.0940861792767778,
+        "minimumClearanceMargin": 0.05076313652703113
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.7218295167865033,
+        "stoneAffinity": 0.7852016697063856,
+        "leafShade": 0.8126750175023028,
+        "leafDistanceToRoot": 1.1287646893826113,
+        "minimumClearanceMargin": 0.008292859608318326
+      }
+    },
+    {
+      "seed": 47,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.14301263698488367,
+        "stoneAffinity": 0.16903847389136661,
+        "leafShade": 0.45057818436447494,
+        "leafDistanceToRoot": 1.2455697574326274,
+        "minimumClearanceMargin": 0.028253002020607626
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.6883670946175521,
+        "stoneAffinity": 0.9251426775487795,
+        "leafShade": 0.9471773829546597,
+        "leafDistanceToRoot": 1.4277036084291848,
+        "minimumClearanceMargin": 0.015813278991938018
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.6883670946175521,
+        "stoneAffinity": 0.7932048073297718,
+        "leafShade": 0.7776094363916196,
+        "leafDistanceToRoot": 1.4262565785966017,
+        "minimumClearanceMargin": 0.015813278991938018
+      }
+    },
+    {
+      "seed": 48,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.1901253243559133,
+        "stoneAffinity": 0.11181582278717624,
+        "leafShade": 0.5567163857648347,
+        "leafDistanceToRoot": 0.840964978510355,
+        "minimumClearanceMargin": 0.016302562698869844
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.7299901067360478,
+        "stoneAffinity": 0.9477046804655019,
+        "leafShade": 0.9760957208181503,
+        "leafDistanceToRoot": 0.9290717294893458,
+        "minimumClearanceMargin": 0.016302562698869844
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.7299901067360478,
+        "stoneAffinity": 0.8316852437983018,
+        "leafShade": 0.8513110613514209,
+        "leafDistanceToRoot": 1.1015995128739415,
+        "minimumClearanceMargin": 0.016302562698869844
+      }
+    },
+    {
+      "seed": 49,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.36855025548867926,
+        "stoneAffinity": 0.1699862132329447,
+        "leafShade": 0.4405685770397767,
+        "leafDistanceToRoot": 0.9145881795843983,
+        "minimumClearanceMargin": 0.02067855162658011
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.6721841333638225,
+        "stoneAffinity": 0.9051636978396197,
+        "leafShade": 0.9841423258515238,
+        "leafDistanceToRoot": 0.9194217465835453,
+        "minimumClearanceMargin": 0.00048302438704947437
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.6666709810676965,
+        "stoneAffinity": 0.7448720044978455,
+        "leafShade": 0.8216245065080265,
+        "leafDistanceToRoot": 1.034356507845782,
+        "minimumClearanceMargin": 0.00048302438704947437
+      }
+    },
+    {
+      "seed": 50,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.39573080070906114,
+        "stoneAffinity": 0.3143124506676172,
+        "leafShade": 0.75294189216214,
+        "leafDistanceToRoot": 0.9614856406486396,
+        "minimumClearanceMargin": 0.004279093758551858
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.7066979002446436,
+        "stoneAffinity": 0.9586990123063974,
+        "leafShade": 0.9787193484046957,
+        "leafDistanceToRoot": 1.12675732468675,
+        "minimumClearanceMargin": 0.015840155290402058
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.70178025780012,
+        "stoneAffinity": 0.8266355395767043,
+        "leafShade": 0.8296750572892131,
+        "leafDistanceToRoot": 1.0310189530575338,
+        "minimumClearanceMargin": 0.015840155290402058
+      }
+    },
+    {
+      "seed": 51,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.12473760796773317,
+        "stoneAffinity": 0.2426242682510773,
+        "leafShade": 0.4742466442795535,
+        "leafDistanceToRoot": 0.8964116496120754,
+        "minimumClearanceMargin": 0.009100418174191854
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.701431862899706,
+        "stoneAffinity": 0.9037455865072421,
+        "leafShade": 0.9742782738498028,
+        "leafDistanceToRoot": 0.9945301223310401,
+        "minimumClearanceMargin": 0.004702054868680888
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.701431862899706,
+        "stoneAffinity": 0.7597265720014915,
+        "leafShade": 0.8588960437798793,
+        "leafDistanceToRoot": 1.0969739062256618,
+        "minimumClearanceMargin": 0.004702054868680888
+      }
+    },
+    {
+      "seed": 52,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.2678784209406386,
+        "stoneAffinity": 0.05218893110904557,
+        "leafShade": 0.4848194932229181,
+        "leafDistanceToRoot": 0.8627207593323475,
+        "minimumClearanceMargin": 0.007788945116272622
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.6809087305437499,
+        "stoneAffinity": 0.9418549867288801,
+        "leafShade": 0.9654253075189465,
+        "leafDistanceToRoot": 0.9800222944557883,
+        "minimumClearanceMargin": 0.007788945116272622
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.71103866797835,
+        "stoneAffinity": 0.7972597173856355,
+        "leafShade": 0.8500559646499921,
+        "leafDistanceToRoot": 1.0570755322469731,
+        "minimumClearanceMargin": 0.0015177075009702723
+      }
+    },
+    {
+      "seed": 53,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.09811313222449033,
+        "stoneAffinity": 0.14560216326938302,
+        "leafShade": 0.37241029890452293,
+        "leafDistanceToRoot": 0.9020892748005634,
+        "minimumClearanceMargin": 0.010964377102567147
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.7334741390066909,
+        "stoneAffinity": 0.9556491230977565,
+        "leafShade": 0.946778687403276,
+        "leafDistanceToRoot": 0.9027605222499234,
+        "minimumClearanceMargin": 0.003987843496703142
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.7334741390066909,
+        "stoneAffinity": 0.8392182092291127,
+        "leafShade": 0.766907736286815,
+        "leafDistanceToRoot": 0.9945646999305738,
+        "minimumClearanceMargin": 0.003987843496703142
+      }
+    },
+    {
+      "seed": 54,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.3725548746604046,
+        "stoneAffinity": 0.2682594883361863,
+        "leafShade": 0.5080806638330254,
+        "leafDistanceToRoot": 1.0085693216933873,
+        "minimumClearanceMargin": 0.009546937279808793
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.7260950215081468,
+        "stoneAffinity": 0.9364676025332616,
+        "leafShade": 0.9690937615462618,
+        "leafDistanceToRoot": 1.003038857216201,
+        "minimumClearanceMargin": 0.02344395629642662
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.7260950215081468,
+        "stoneAffinity": 0.781859453659637,
+        "leafShade": 0.8461143016467519,
+        "leafDistanceToRoot": 1.0218417005019034,
+        "minimumClearanceMargin": 0.02344395629642662
+      }
+    },
+    {
+      "seed": 55,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.16188801515339993,
+        "stoneAffinity": 0.09547882444630477,
+        "leafShade": 0.5284684158458572,
+        "leafDistanceToRoot": 0.9959540599241953,
+        "minimumClearanceMargin": 0.023029177590877137
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.7322994840249695,
+        "stoneAffinity": 0.9357173311464563,
+        "leafShade": 0.9859480579856295,
+        "leafDistanceToRoot": 0.9267526937630836,
+        "minimumClearanceMargin": 0.010664891815266059
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.7322994840249695,
+        "stoneAffinity": 0.7982996051853666,
+        "leafShade": 0.8335077018768217,
+        "leafDistanceToRoot": 1.0452112214357563,
+        "minimumClearanceMargin": 0.010664891815266059
+      }
+    },
+    {
+      "seed": 56,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.050466251207925986,
+        "stoneAffinity": 0.15610841139510614,
+        "leafShade": 0.6489862792964431,
+        "leafDistanceToRoot": 1.000407849468876,
+        "minimumClearanceMargin": 0.001779572543814889
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.7250983430459058,
+        "stoneAffinity": 0.9231971860349802,
+        "leafShade": 0.9542119371783025,
+        "leafDistanceToRoot": 0.850282526432393,
+        "minimumClearanceMargin": 0.001779572543814889
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.7250983430459058,
+        "stoneAffinity": 0.7852479994349884,
+        "leafShade": 0.8833475307500845,
+        "leafDistanceToRoot": 1.0972331677126208,
+        "minimumClearanceMargin": 0.001779572543814889
+      }
+    },
+    {
+      "seed": 57,
+      "uniform": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.2125975005325318,
+        "stoneAffinity": 0.1579542814213829,
+        "leafShade": 0.3894281218123406,
+        "leafDistanceToRoot": 1.0542216085383052,
+        "minimumClearanceMargin": 0.002594037919040365
+      },
+      "spatial": {
+        "triangles": 5440,
+        "objects": 35,
+        "rootAffinity": 0.6785683102227734,
+        "stoneAffinity": 0.9603800648324253,
+        "leafShade": 0.9551295369782226,
+        "leafDistanceToRoot": 1.063310661087986,
+        "minimumClearanceMargin": 0.01743622886758528
+      },
+      "dense": {
+        "triangles": 4738,
+        "objects": 61,
+        "rootAffinity": 0.6785683102227734,
+        "stoneAffinity": 0.8140578155598426,
+        "leafShade": 0.7698922953211873,
+        "leafDistanceToRoot": 1.1495003090327378,
+        "minimumClearanceMargin": 0.011989043859527343
+      }
+    }
+  ],
+  "visiblePixels": {
+    "full": [
+      543,
+      563,
+      876
+    ],
+    "close": [
+      488,
+      1099,
+      1475
+    ]
+  },
+  "modeOrder": [
+    "uniform",
+    "spatial",
+    "dense"
+  ]
+}
