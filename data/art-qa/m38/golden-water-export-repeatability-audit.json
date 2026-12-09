@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "pins": {
+    "revision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+    "files": [
+      {
+        "path": "godot/data/golden-v2-s42.json",
+        "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+      },
+      {
+        "path": "godot/data/golden-height-v2-s42.bin",
+        "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+      },
+      {
+        "path": "data/world-map.json",
+        "sha": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    ]
+  },
+  "mode": "Two independent full in-memory assemblies in V8; imported functions adapted; SHA256 implementation verified against empty and abc vectors; no Node filesystem process",
+  "runs": 2,
+  "bytesCompared": 6019157,
+  "hashes": {
+    "golden-water-staging.gltf": {
+      "bytes": 3587958,
+      "sha256": "f16d8fb6d9d3e6009906ce1e1f48e326872dad6b305c7028375d5283c05b57b3"
+    },
+    "lake-water-mask.rg8": {
+      "bytes": 10074,
+      "sha256": "b1446f0a0b7fa63c39e4d3df4e8da93e22b092c9622cd747568d7059252fc938"
+    },
+    "rivers-water-mask.rg8": {
+      "bytes": 12410,
+      "sha256": "59eca95fb0d17f2cca02d75987265a34349923c1538c2d22f63d673f59a52295"
+    },
+    "manifest.json": {
+      "bytes": 1577,
+      "sha256": "9b8a7eb99dab24dee0eeca3981d1236c72745eef7fe66d012316f111b8a83574"
+    },
+    "native-payload.json": {
+      "bytes": 2407138,
+      "sha256": "18146d23d212af442ec7d95fa9dd7b3aa3f4c4814f72dedb9881d4cd068da682"
+    }
+  },
+  "stats": {
+    "lake": {
+      "vertices": 5037,
+      "triangles": 9505,
+      "rg8Bytes": 10074
+    },
+    "rivers": {
+      "vertices": 6205,
+      "triangles": 9297,
+      "rg8Bytes": 12410
+    }
+  },
+  "negativeCases": [
+    {
+      "name": "corrupt lake mask",
+      "error": "digest lake-water-mask.rg8"
+    },
+    {
+      "name": "duplicate output",
+      "error": "output inventory"
+    },
+    {
+      "name": "payload mismatch",
+      "error": "payload channel identity"
+    },
+    {
+      "name": "self-consistent tampered sidecar",
+      "error": "mask mismatch lake 0"
+    }
+  ]
+}
