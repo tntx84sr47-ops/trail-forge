@@ -2,6 +2,7 @@ import type { Game } from '@shared/index.ts';
 import type * as THREE from 'three';
 import type { Q } from './quality';
 import type { GpuMem } from './gpu-mem';
+import { benchAutoSend, sendBench } from './bench-send.ts'; // ==== PERF-AUTO-1 ====
 import { benchCamera, benchSpots, frameStats, matchedRow, MATCHED_HEADER, type BenchSpot } from '@shared/world/bench-contract.ts';
 import { goldenSpots } from './world2/golden-mode'; // M1d
 
@@ -40,6 +41,10 @@ export interface BenchPointResult {
 }
 export interface BenchTier {
   tier: Q;
+  /** WD-1b auto test: which cost was switched off in this block (label), and whether it is only the warm-up lap. */
+  label?: string;
+  off?: string[];
+  warm?: boolean;
   points: BenchPointResult[];
   meanMs: number;
   p95Ms: number;
@@ -53,6 +58,9 @@ export interface BenchReport {
   viewport: string;
   dpr: number;
   tiers: BenchTier[];
+  /** WD-1b auto test result: per switched-off cost, FPS gain against the baselines around it. */
+  ab?: { label: string; fps: number; baseFps: number; gain: number; low1: number }[];
+  verdict?: string;
   /** WD-1: how this run was set up and on what. */
   setup?: { secs: number; orbit: boolean; ua: string; screen: string; cores: number; deviceMemoryGB: number | null; startedAt: string };
   /** WD-1: one Markdown row per point, ready for docs/perf/DEVICE-2026-12.md. */
@@ -134,7 +142,8 @@ export class Bench {
   private readonly game: Game;
   private readonly setTier: (q: Q) => void;
   private readonly mem?: () => GpuMem;
-  private readonly tiers: Q[];
+  private readonly plan: { tier: Q; label: string; off: string[]; warm?: boolean }[];
+  private readonly setOff?: (off: string[]) => void;
   private readonly pointMs: number;
   private readonly orbit: boolean;
   private readonly only: string[] | null;
@@ -153,19 +162,29 @@ export class Bench {
   private cur: BenchTier;
   private out: HTMLPreElement;
 
-  constructor(game: Game, setTier: (q: Q) => void, meta: { build: string; renderer: string; mem?: () => GpuMem }) {
+  constructor(game: Game, setTier: (q: Q) => void, meta: { build: string; renderer: string; mem?: () => GpuMem; setOff?: (off: string[]) => void }) {
     this.game = game;
     this.setTier = setTier;
     this.mem = meta.mem;
+    this.setOff = meta.setOff;
     // WD-1 device run: ?bench=1&secs=120&tier=high&spots=camp,village,forest&orbit=1
     const q = new URLSearchParams(location.search);
     const secs = Math.max(0, Number(q.get('secs')) || 0);
     this.pointMs = secs > 0 ? Math.min(600, secs) * 1000 : POINT_MS;
     this.orbit = q.get('orbit') === '1' || secs > 0;
     const tiers = (q.get('tier') ?? '').split(',').filter((x): x is Q => x === 'low' || x === 'medium' || x === 'high' || x === 'ultra');
-    this.tiers = tiers.length ? tiers : ['low', 'medium', 'high'];
+    const ab = q.get('ab') === '1';
+    // WD-1b AUTO TEST (?bench=1&ab=1): one page, no reloads: warm-up lap, then baseline / one cost off / baseline ... on camp + forest at fixed resolution
+    const COSTS: [string, string[]][] = [['shadows', ['shadow']], ['grass+undergrowth', ['grass', 'undergrowth']], ['trees', ['trees']], ['reeds+water', ['reeds', 'water']], ['characters', ['chars']]];
+    this.plan = ab
+      ? [{ tier: 'high' as Q, label: 'warm-up', off: [], warm: true }, ...COSTS.flatMap(([label, off]) => [{ tier: 'high' as Q, label: 'baseline', off: [] }, { tier: 'high' as Q, label: label, off }]), { tier: 'high' as Q, label: 'baseline', off: [] }]
+      : (tiers.length ? tiers : (['low', 'medium', 'high'] as Q[])).map((t) => ({ tier: t, label: t, off: [] as string[] }));
+    if (ab) {
+      this.pointMs = (secs > 0 ? Math.min(600, secs) : 25) * 1000;
+      this.orbit = true;
+    }
     const sp = (q.get('spots') ?? '').split(',').filter(Boolean);
-    this.only = sp.length ? sp : null;
+    this.only = sp.length ? sp : ab ? ['camp', 'forest'] : null;
     this.report = {
       done: false,
       build: meta.build,
@@ -177,7 +196,7 @@ export class Bench {
       rows: [],
       matched: [],
     };
-    this.cur = this.newTier(this.tiers[0]!);
+    this.cur = this.newTier(this.plan[0]!);
     this.out = document.createElement('pre');
     if (!q.has('bench')) {
       // M1c ?golden without ?bench: a capture session only, no run, no overlay, the player's quality tier
@@ -189,11 +208,12 @@ export class Bench {
       'position:fixed;left:6px;top:6px;z-index:99999;margin:0;padding:6px 8px;max-width:92vw;max-height:60vh;overflow:auto;font:11px/1.25 monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:6px;pointer-events:none';
     document.body.appendChild(this.out);
     (window as unknown as { __tfBench: BenchReport }).__tfBench = this.report;
-    setTier(this.tiers[0]!);
+    setTier(this.plan[0]!.tier);
+    this.setOff?.(this.plan[0]!.off);
   }
 
-  private newTier(tier: Q): BenchTier {
-    return { tier, points: [], meanMs: 0, p95Ms: 0, maxCalls: 0, maxTriangles: 0 };
+  private newTier(it: { tier: Q; label: string; off: string[]; warm?: boolean }): BenchTier {
+    return { tier: it.tier, label: it.label, off: it.off, ...(it.warm ? { warm: true } : {}), points: [], meanMs: 0, p95Ms: 0, maxCalls: 0, maxTriangles: 0 };
   }
 
   /** Before render: pin the world (noon, clear sky), put the hero and the camera on the current spot. */
@@ -340,16 +360,19 @@ export class Bench {
       this.closeTier();
       this.tierIx++;
       this.spotIx = -1;
-      if (this.tierIx >= this.tiers.length) {
+      if (this.tierIx >= this.plan.length) {
         this.phase = 'done';
+        this.setOff?.([]);
+        this.summarize();
         this.report.done = true;
         this.active = false;
         this.show();
         console.log('TF_BENCH ' + JSON.stringify(this.report));
         return;
       }
-      this.cur = this.newTier(this.tiers[this.tierIx]!);
-      this.setTier(this.tiers[this.tierIx]!);
+      this.cur = this.newTier(this.plan[this.tierIx]!);
+      this.setTier(this.plan[this.tierIx]!.tier);
+      this.setOff?.(this.plan[this.tierIx]!.off);
       this.phase = 'warm';
       this.phaseAt = now;
       this.spots = [];
@@ -359,6 +382,33 @@ export class Bench {
     this.phase = 'settle';
     this.phaseAt = now;
     this.show();
+  }
+
+  /** WD-1b: the FPS gain of switching each cost off, against the mean of the two baselines around it (heat drifts, so a single baseline lies). */
+  private summarize(): void {
+    const tiers = this.report.tiers;
+    if (!tiers.some((t) => t.label && t.label !== t.tier && t.label !== 'warm-up')) return;
+    const fps = (t: BenchTier) => (t.meanMs > 0 ? 1000 / t.meanMs : 0);
+    const low1 = (t: BenchTier) => Math.min(...t.points.map((p) => p.low1Fps ?? 0));
+    const real = tiers.filter((t) => !t.warm);
+    const out: NonNullable<BenchReport['ab']> = [];
+    for (let i = 0; i < real.length; i++) {
+      const t = real[i]!;
+      if (t.label === 'baseline') continue;
+      const before = real[i - 1];
+      const after = real[i + 1];
+      const bases = [before, after].filter((x): x is BenchTier => !!x && x.label === 'baseline');
+      const baseFps = bases.length ? bases.reduce((a, b) => a + fps(b), 0) / bases.length : 0;
+      out.push({ label: t.label ?? '', fps: Math.round(fps(t)), baseFps: Math.round(baseFps), gain: Math.round(fps(t) - baseFps), low1: low1(t) });
+    }
+    this.report.ab = out;
+    const best = [...out].sort((a, b) => b.gain - a.gain)[0];
+    const drift = real.filter((t) => t.label === 'baseline').map((t) => Math.round(fps(t)));
+    this.report.verdict = best
+      ? `BIGGEST WIN: switching off ${best.label} = +${best.gain} FPS (${best.baseFps} -> ${best.fps}). Baselines drifted ${drift.join(' / ')} FPS (heat).`
+      : 'no result';
+    const rows = this.report.rows ?? [];
+    this.report.rows = [`AUTO A/B: ${this.report.verdict}`, ...out.map((o) => `| ${o.label} | base ${o.baseFps} | off ${o.fps} | gain ${o.gain >= 0 ? '+' : ''}${o.gain} FPS | 1% low ${o.low1} |`), '', ...rows];
   }
 
   private show(): void {
@@ -396,5 +446,10 @@ export class Bench {
       else share.textContent = 'Share not supported';
     });
     share.style.left = '168px';
+    // ==== PERF-AUTO-1 ==== one tap (or `&send=1`: no tap) sends the report to the QA inbox and shows its code
+    const send = mk('benchSend', 'Send', () => void doSend());
+    send.style.left = '324px';
+    const doSend = async () => { send.textContent = 'Sending…'; send.textContent = await sendBench(this.report, MATCHED_HEADER, JSON.stringify(this.report)); };
+    if (benchAutoSend()) void doSend();
   }
 }
