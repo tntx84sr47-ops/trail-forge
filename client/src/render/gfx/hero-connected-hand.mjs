@@ -51,9 +51,9 @@ export function connectedHand(side=1,detail='near'){
   // Finger loops start at negative X, through positive Z, to positive X.
   // Thumb starts on palm side and transitions to a slightly splayed digit.
   for(let j=1;j<=steps;j++){
-   const t=j/steps,ring=[],f=smooth(t/.35),r=d.width*(.98-.22*t)*Math.sqrt(Math.max(.08,1-(Math.max(0,t-.82)/.22)**2)),y=d.y-d.length*t;
+   const t=j/steps,ring=[],f=smooth(t/.35),r=d.width*(k===4?1:.86)*(.98-.22*t)*Math.sqrt(Math.max(.08,1-(Math.max(0,t-.82)/.22)**2)),y=d.y-d.length*t;
    for(let i=0;i<n;i++){
-    const a=Math.PI-i*2*Math.PI/n,p=point(loop[i]),cx=d.x-(k===4?.016*Math.sin(t*Math.PI*.5):0),cz=d.z+(k===4?.003*Math.sin(t*Math.PI):0);
+    const a=(k===4?Math.PI*.75:Math.PI)-i*2*Math.PI/n,p=point(loop[i]),cx=d.x-(k===4?.016*Math.sin(t*Math.PI*.5):0),cz=d.z+(k===4?.003*Math.sin(t*Math.PI):0);
     const q=[cx+r*Math.cos(a),y,cz+r*.85*Math.sin(a)];
     const p2=p.map((v,h)=>v*(1-f)+q[h]*f);
     // Make transition progress longitudinally even at low t.
