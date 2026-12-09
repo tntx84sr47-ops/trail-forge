@@ -1,0 +1,877 @@
+{
+  "bodyBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "results": [
+    {
+      "profile": "short-cuff",
+      "total": 2383,
+      "inherited": 1321,
+      "novel": 1062,
+      "unclassified": 0,
+      "mask": [
+        {
+          "primitive": 1,
+          "originalIndexAccessor": 13,
+          "maskedIndexAccessor": 286,
+          "removed": 1736,
+          "remaining": 420
+        },
+        {
+          "primitive": 2,
+          "originalIndexAccessor": 20,
+          "maskedIndexAccessor": 287,
+          "removed": 256,
+          "remaining": 640
+        }
+      ],
+      "geometry": [
+        {
+          "slot": "gloves",
+          "profile": "short-cuff",
+          "vertices": 972,
+          "triangles": 1736,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 868,
+            "R": 868
+          },
+          "minNormalOffsetM": 0.0013599999999999671,
+          "maxNormalOffsetM": 0.0016000000000000521,
+          "minFaceOrientationCos": 0.989294695587136,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 76512
+        },
+        {
+          "slot": "bracers",
+          "profile": "short-cuff",
+          "vertices": 92,
+          "triangles": 108,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 54,
+            "R": 54
+          },
+          "minNormalOffsetM": 0.005999999999999972,
+          "maxNormalOffsetM": 0.00600000000000004,
+          "minFaceOrientationCos": 0.9973580945212083,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 6904
+        },
+        {
+          "slot": "greaves",
+          "profile": "short-cuff",
+          "vertices": 148,
+          "triangles": 216,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 108,
+            "R": 108
+          },
+          "minNormalOffsetM": 0.006399999999999992,
+          "maxNormalOffsetM": 0.008000000000000012,
+          "minFaceOrientationCos": 0.9991761806201321,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 11360
+        },
+        {
+          "slot": "boots",
+          "profile": "short-cuff",
+          "vertices": 198,
+          "triangles": 256,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 128,
+            "R": 128
+          },
+          "minNormalOffsetM": 0.002799999999999986,
+          "maxNormalOffsetM": 0.0028000000000000147,
+          "minFaceOrientationCos": 0.9999323968807116,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 15000
+        }
+      ],
+      "report": {
+        "framesPerClip": 3,
+        "groupCount": 15,
+        "pairCount": 92,
+        "clips": [
+          {
+            "clip": "Idle",
+            "frames": 3,
+            "candidates": 35421,
+            "contacts": 630,
+            "worst": [
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 0,
+                "contacts": 52
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 1,
+                "contacts": 52
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 2,
+                "contacts": 52
+              }
+            ]
+          },
+          {
+            "clip": "Walk",
+            "frames": 3,
+            "candidates": 34763,
+            "contacts": 522,
+            "worst": [
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:0",
+                "frame": 1,
+                "contacts": 50
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 0,
+                "contacts": 47
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 2,
+                "contacts": 47
+              }
+            ]
+          },
+          {
+            "clip": "Run",
+            "frames": 3,
+            "candidates": 35442,
+            "contacts": 601,
+            "worst": [
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 0,
+                "contacts": 63
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 2,
+                "contacts": 63
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:0",
+                "frame": 1,
+                "contacts": 58
+              }
+            ]
+          },
+          {
+            "clip": "Grip",
+            "frames": 3,
+            "candidates": 37261,
+            "contacts": 630,
+            "worst": [
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 0,
+                "contacts": 52
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 1,
+                "contacts": 52
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 2,
+                "contacts": 52
+              }
+            ]
+          }
+        ],
+        "pairs": [
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "candidates": 4506,
+            "contacts": 556,
+            "framesWithContact": 12,
+            "maxContacts": 63,
+            "inherited": 312,
+            "novel": 244,
+            "unclassified": 0,
+            "example": {
+              "clip": "Run",
+              "time": 0,
+              "triangles": [
+                [
+                  4,
+                  76
+                ],
+                [
+                  6,
+                  80
+                ],
+                [
+                  7,
+                  80
+                ],
+                [
+                  8,
+                  76
+                ],
+                [
+                  9,
+                  74
+                ],
+                [
+                  9,
+                  75
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_gloves:1",
+            "candidates": 19845,
+            "contacts": 443,
+            "framesWithContact": 12,
+            "maxContacts": 38,
+            "inherited": 230,
+            "novel": 213,
+            "unclassified": 0,
+            "example": {
+              "clip": "Idle",
+              "time": 0,
+              "triangles": [
+                [
+                  387,
+                  134
+                ],
+                [
+                  387,
+                  135
+                ],
+                [
+                  396,
+                  124
+                ],
+                [
+                  396,
+                  125
+                ],
+                [
+                  396,
+                  126
+                ],
+                [
+                  396,
+                  127
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_gloves:0",
+            "candidates": 19240,
+            "contacts": 419,
+            "framesWithContact": 12,
+            "maxContacts": 36,
+            "inherited": 232,
+            "novel": 187,
+            "unclassified": 0,
+            "example": {
+              "clip": "Idle",
+              "time": 0,
+              "triangles": [
+                [
+                  2544,
+                  129
+                ],
+                [
+                  2544,
+                  130
+                ],
+                [
+                  2555,
+                  135
+                ],
+                [
+                  2555,
+                  136
+                ],
+                [
+                  2555,
+                  137
+                ],
+                [
+                  2555,
+                  138
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:0",
+            "candidates": 3195,
+            "contacts": 388,
+            "framesWithContact": 10,
+            "maxContacts": 58,
+            "inherited": 222,
+            "novel": 166,
+            "unclassified": 0,
+            "example": {
+              "clip": "Run",
+              "time": 0.3400000035762787,
+              "triangles": [
+                [
+                  2163,
+                  82
+                ],
+                [
+                  2163,
+                  83
+                ],
+                [
+                  2166,
+                  83
+                ],
+                [
+                  2166,
+                  84
+                ],
+                [
+                  2167,
+                  83
+                ],
+                [
+                  2180,
+                  88
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:2 / M36_Limb_greaves:0",
+            "candidates": 1560,
+            "contacts": 166,
+            "framesWithContact": 10,
+            "maxContacts": 20,
+            "inherited": 64,
+            "novel": 102,
+            "unclassified": 0,
+            "example": {
+              "clip": "Idle",
+              "time": 0,
+              "triangles": [
+                [
+                  288,
+                  105
+                ],
+                [
+                  289,
+                  105
+                ],
+                [
+                  290,
+                  69
+                ],
+                [
+                  290,
+                  105
+                ],
+                [
+                  291,
+                  69
+                ],
+                [
+                  292,
+                  69
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:2 / M36_Limb_greaves:1",
+            "candidates": 1290,
+            "contacts": 166,
+            "framesWithContact": 8,
+            "maxContacts": 38,
+            "inherited": 66,
+            "novel": 100,
+            "unclassified": 0,
+            "example": {
+              "clip": "Run",
+              "time": 0.3400000035762787,
+              "triangles": [
+                [
+                  553,
+                  81
+                ],
+                [
+                  625,
+                  54
+                ],
+                [
+                  625,
+                  55
+                ],
+                [
+                  625,
+                  61
+                ],
+                [
+                  626,
+                  54
+                ],
+                [
+                  626,
+                  90
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:2 / M36_Limb_boots:1",
+            "candidates": 3069,
+            "contacts": 162,
+            "framesWithContact": 4,
+            "maxContacts": 45,
+            "inherited": 130,
+            "novel": 32,
+            "unclassified": 0,
+            "example": {
+              "clip": "Run",
+              "time": 0,
+              "triangles": [
+                [
+                  452,
+                  71
+                ],
+                [
+                  453,
+                  71
+                ],
+                [
+                  454,
+                  71
+                ],
+                [
+                  454,
+                  72
+                ],
+                [
+                  454,
+                  73
+                ],
+                [
+                  455,
+                  73
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:2 / M36_Limb_boots:0",
+            "candidates": 2765,
+            "contacts": 83,
+            "framesWithContact": 2,
+            "maxContacts": 47,
+            "inherited": 65,
+            "novel": 18,
+            "unclassified": 0,
+            "example": {
+              "clip": "Run",
+              "time": 0.3400000035762787,
+              "triangles": [
+                [
+                  132,
+                  69
+                ],
+                [
+                  132,
+                  70
+                ],
+                [
+                  132,
+                  71
+                ],
+                [
+                  133,
+                  71
+                ],
+                [
+                  134,
+                  71
+                ],
+                [
+                  134,
+                  72
+                ]
+              ]
+            }
+          }
+        ],
+        "limits": "surface triangle SAT with 0.1 micrometre tolerance, includes touching; excludes within-node self-contact, body/body, separate head/hair and props, intervals between samples and enclosed volume without surface contact"
+      },
+      "restoredSourceMeshExactly": true
+    },
+    {
+      "profile": "seam-fit",
+      "total": 817,
+      "inherited": 556,
+      "novel": 261,
+      "unclassified": 0,
+      "mask": [
+        {
+          "primitive": 1,
+          "originalIndexAccessor": 13,
+          "maskedIndexAccessor": 286,
+          "removed": 1640,
+          "remaining": 516
+        },
+        {
+          "primitive": 2,
+          "originalIndexAccessor": 20,
+          "maskedIndexAccessor": 287,
+          "removed": 128,
+          "remaining": 768
+        }
+      ],
+      "geometry": [
+        {
+          "slot": "gloves",
+          "profile": "seam-fit",
+          "vertices": 922,
+          "triangles": 1640,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 820,
+            "R": 820
+          },
+          "minNormalOffsetM": 0.0013599999999999671,
+          "maxNormalOffsetM": 0.0016000000000000521,
+          "minFaceOrientationCos": 0.989294695587136,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 72536
+        },
+        {
+          "slot": "bracers",
+          "profile": "seam-fit",
+          "vertices": 92,
+          "triangles": 108,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 54,
+            "R": 54
+          },
+          "minNormalOffsetM": 0.005999999999999972,
+          "maxNormalOffsetM": 0.00600000000000004,
+          "minFaceOrientationCos": 0.9973580945212083,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 6904
+        },
+        {
+          "slot": "greaves",
+          "profile": "seam-fit",
+          "vertices": 124,
+          "triangles": 178,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 89,
+            "R": 89
+          },
+          "minNormalOffsetM": 0.006399999999999992,
+          "maxNormalOffsetM": 0.008000000000000012,
+          "minFaceOrientationCos": 0.9991761806201321,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 9504
+        },
+        {
+          "slot": "boots",
+          "profile": "seam-fit",
+          "vertices": 132,
+          "triangles": 128,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 64,
+            "R": 64
+          },
+          "minNormalOffsetM": 0.0027999999999999883,
+          "maxNormalOffsetM": 0.0028000000000000147,
+          "minFaceOrientationCos": 0.9999533493390316,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 9744
+        }
+      ],
+      "report": {
+        "framesPerClip": 3,
+        "groupCount": 15,
+        "pairCount": 92,
+        "clips": [
+          {
+            "clip": "Idle",
+            "frames": 3,
+            "candidates": 27906,
+            "contacts": 273,
+            "worst": [
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 0,
+                "contacts": 33
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 1,
+                "contacts": 33
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 2,
+                "contacts": 33
+              }
+            ]
+          },
+          {
+            "clip": "Walk",
+            "frames": 3,
+            "candidates": 27262,
+            "contacts": 129,
+            "worst": [
+              {
+                "pair": "HeroBody:1 / M36_Limb_gloves:0",
+                "frame": 0,
+                "contacts": 15
+              },
+              {
+                "pair": "HeroBody:1 / M36_Limb_gloves:1",
+                "frame": 0,
+                "contacts": 15
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:0",
+                "frame": 1,
+                "contacts": 15
+              }
+            ]
+          },
+          {
+            "clip": "Run",
+            "frames": 3,
+            "candidates": 27589,
+            "contacts": 137,
+            "worst": [
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 0,
+                "contacts": 16
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 2,
+                "contacts": 16
+              },
+              {
+                "pair": "HeroBody:1 / M36_Limb_gloves:0",
+                "frame": 0,
+                "contacts": 15
+              }
+            ]
+          },
+          {
+            "clip": "Grip",
+            "frames": 3,
+            "candidates": 29759,
+            "contacts": 278,
+            "worst": [
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 0,
+                "contacts": 33
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 1,
+                "contacts": 33
+              },
+              {
+                "pair": "HeroBody:0 / M36_Limb_boots:1",
+                "frame": 2,
+                "contacts": 33
+              }
+            ]
+          }
+        ],
+        "pairs": [
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:1",
+            "candidates": 2106,
+            "contacts": 254,
+            "framesWithContact": 10,
+            "maxContacts": 33,
+            "inherited": 154,
+            "novel": 100,
+            "unclassified": 0,
+            "example": {
+              "clip": "Idle",
+              "time": 0,
+              "triangles": [
+                [
+                  0,
+                  42
+                ],
+                [
+                  1,
+                  40
+                ],
+                [
+                  1,
+                  41
+                ],
+                [
+                  1,
+                  42
+                ],
+                [
+                  30,
+                  46
+                ],
+                [
+                  30,
+                  47
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:0 / M36_Limb_boots:0",
+            "candidates": 1462,
+            "contacts": 198,
+            "framesWithContact": 8,
+            "maxContacts": 28,
+            "inherited": 122,
+            "novel": 76,
+            "unclassified": 0,
+            "example": {
+              "clip": "Idle",
+              "time": 0,
+              "triangles": [
+                [
+                  2158,
+                  52
+                ],
+                [
+                  2158,
+                  53
+                ],
+                [
+                  2158,
+                  54
+                ],
+                [
+                  2159,
+                  52
+                ],
+                [
+                  2189,
+                  47
+                ],
+                [
+                  2189,
+                  48
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:1 / M36_Limb_gloves:0",
+            "candidates": 1685,
+            "contacts": 183,
+            "framesWithContact": 12,
+            "maxContacts": 18,
+            "inherited": 147,
+            "novel": 36,
+            "unclassified": 0,
+            "example": {
+              "clip": "Grip",
+              "time": 0.800000011920929,
+              "triangles": [
+                [
+                  292,
+                  764
+                ],
+                [
+                  292,
+                  765
+                ],
+                [
+                  292,
+                  806
+                ],
+                [
+                  293,
+                  806
+                ],
+                [
+                  294,
+                  806
+                ],
+                [
+                  294,
+                  818
+                ]
+              ]
+            }
+          },
+          {
+            "pair": "HeroBody:1 / M36_Limb_gloves:1",
+            "candidates": 1409,
+            "contacts": 182,
+            "framesWithContact": 12,
+            "maxContacts": 17,
+            "inherited": 133,
+            "novel": 49,
+            "unclassified": 0,
+            "example": {
+              "clip": "Grip",
+              "time": 0.800000011920929,
+              "triangles": [
+                [
+                  396,
+                  785
+                ],
+                [
+                  396,
+                  816
+                ],
+                [
+                  397,
+                  815
+                ],
+                [
+                  397,
+                  816
+                ],
+                [
+                  398,
+                  814
+                ],
+                [
+                  398,
+                  815
+                ]
+              ]
+            }
+          }
+        ],
+        "limits": "surface triangle SAT with 0.1 micrometre tolerance, includes touching; excludes within-node self-contact, body/body, separate head/hair and props, intervals between samples and enclosed volume without surface contact"
+      },
+      "restoredSourceMeshExactly": true
+    }
+  ]
+}
