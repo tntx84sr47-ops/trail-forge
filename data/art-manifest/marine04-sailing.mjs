@@ -3,7 +3,7 @@ export function sailingSpec(kind){
  const presets={sloop:{L:7.6,W:2.55,deck:.68,draft:.86,masts:[{z:.45,h:5.5}],style:"fore-aft",paint:0x49635a},schooner:{L:12.4,W:3.65,deck:.94,draft:1.18,masts:[{z:-1.42,h:7.2},{z:2.05,h:6.65}],style:"fore-aft",paint:0x365d65},brig:{L:18.5,W:5.4,deck:1.46,draft:1.82,masts:[{z:-2.35,h:10.4},{z:3.1,h:9.65}],style:"square",paint:0x68443a}};
  const s=presets[kind];if(!s)throw Error("unknown sailing study");return {kind,...s};
 }
-export function buildSailingHull(kind,lod){
+export function buildSailingHull(kind,lod,{movingSpars=false}={}){
  if(!["near","mid"].includes(lod))throw Error("lod");
  const s=sailingSpec(kind),{L,W,deck,draft,masts,style,paint}=s,near=lod==="near",P=[],N=[],C=[],U=[],tags={};let tag="hull";
  const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/Math.hypot(...a));
@@ -33,8 +33,8 @@ export function buildSailingHull(kind,lod){
   const base=[0,deck,m.z],head=[0,deck+m.h,m.z],r=W*.033;sockets["mast"+i]=base;tag="masts";rod(base,head,r,K,rgb(0x936e43));
   rod([0,deck+m.h*.77,m.z],[0,deck+m.h*1.065,m.z],r*.55,K,rgb(0xa28252));
   tag="standing-rig";for(const side of [-1,1])for(const offset of (near?[-.065,.035]:[-.02])){const t=m.z/L+.5+offset;rod([side*(half(t)-.09),sheer(t)+railH*.55,(t-.5)*L],[0,deck+m.h*.86,m.z],.014*(W/2.55)**.4,near?4:3,rgb(0x554b39));}
-  if(style==="square"){for(const [level,f] of [[.81,.92],[.51,1]]){tag="yards";const y=deck+m.h*level,span=W*f;rod([-span,y,m.z],[span,y,m.z],r*.43,K,rgb(0x8c693e));rig.push({id:"mast"+i+"-square"+level,mast:i,type:"square",origin:[0,y,m.z],width:span*1.84,height:m.h*(level===.81?.24:.26),bottomShift:.12*W});}}
-  else{tag="booms";const z=m.z-L*(kind==="sloop"?.36:.22),y=deck+m.h*.19;rod([0,y,m.z],[0,y,z],r*.48,K,rgb(0x916b40));rig.push({id:"mast"+i+"-main",mast:i,type:"fore-aft",origin:[0,deck+m.h*.90,m.z],width:m.z-z,height:m.h*.71,bottomShift:0});}
+  if(style==="square"){for(const [level,f] of [[.81,.92],[.51,1]]){tag="yards";const y=deck+m.h*level,span=W*f;if(!movingSpars)rod([-span,y,m.z],[span,y,m.z],r*.43,K,rgb(0x8c693e));rig.push({id:"mast"+i+"-square"+level,mast:i,type:"square",origin:[0,y,m.z],width:span*1.84,height:m.h*(level===.81?.24:.26),bottomShift:.12*W});}}
+  else{tag="booms";const z=m.z-L*(kind==="sloop"?.36:.22),y=deck+m.h*.19;if(!movingSpars)rod([0,y,m.z],[0,y,z],r*.48,K,rgb(0x916b40));rig.push({id:"mast"+i+"-main",mast:i,type:"fore-aft",origin:[0,deck+m.h*.90,m.z],width:m.z-z,height:m.h*.71,bottomShift:0});}
  }
  tag="stays";for(let i=0;i<masts.length;i++){const m=masts[i],a=[0,deck+m.h*.91,m.z],z=i+1<masts.length?masts[i+1].z:L*.47,y=i+1<masts.length?deck+masts[i+1].h*.55:sheer(.97)+.18;rod(a,[0,y,z],.018,near?4:3,rgb(0x65533b));}
  const front=masts.at(-1),jibFoot=sheer(.95)+.25;rig.push({id:"jib",mast:masts.length-1,type:"jib",origin:[0,deck+front.h*.88,front.z],width:L*.45-front.z,height:deck+front.h*.88-jibFoot,bottomShift:0});
