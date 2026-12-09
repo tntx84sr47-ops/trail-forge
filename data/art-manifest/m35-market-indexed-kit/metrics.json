@@ -1,0 +1,18 @@
+{
+  "checks": 408255,
+  "nodes": 215,
+  "meshes": 46,
+  "triangles": 9596,
+  "uniqueCorners": 11811,
+  "projectedVerticesBefore": 5655,
+  "projectedVerticesAfter": 2304,
+  "geometryBefore": 514198,
+  "geometryAfter": 243240,
+  "accessorsBefore": 464,
+  "accessorsAfter": 289,
+  "bufferSizes": [
+    119964,
+    119868,
+    3408
+  ]
+}
