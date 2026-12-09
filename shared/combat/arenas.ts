@@ -60,7 +60,7 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
   const c = ensureCombat(state) as ReturnType<typeof ensureCombat> & { clock?: number };
   c.clock = (c.clock ?? 0) + dt;
   const rec = arenaRecords(state);
-  keepBossPiles(state); // LEAD P0-2: boss loot on the ground waits for its player
+  keepBossPiles(state, env.events); // LEAD P0-2: boss loot on the ground waits for its player; S-12097b3 released after the owner is offline 10 min
   const live = bossesOf(state);
   const players = playersOf(state);
   tellReturned(state, dt, players, env);

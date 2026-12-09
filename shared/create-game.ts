@@ -4,6 +4,8 @@ import { benchGrowsMul } from './bench-grows.ts'; // ==== ITEMS ==== C2-4
 import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
 import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
 import { gearOn, gearOff, gearTick, gearSpeedMul } from './horse-gear-play.ts'; // ==== LEAD ====
+import { startMove } from './horse-skills.ts'; // ==== LEAD ==== HORSE-2 4b
+import { bondCallMax } from './horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { riddenHorse as riddenHorseL } from './horse-aa.ts'; // ==== LEAD ====
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
@@ -58,7 +60,7 @@ import {
   type ResourceKind,
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
-import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS, HORSE_CALL_MAX } from './travel.ts';
+import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS } from './travel.ts';
 import { aaRideMul, ensureHorseAa, feedHorse, horseBagPut, horseBagTake, horseTakeDamage, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
@@ -203,6 +205,7 @@ import { coinGift } from './coin-gift.ts'; // ==== LEAD ==== S-e8a914e
 import { familyGoalCommand } from './family-goal.ts'; // ==== LEAD ==== S-7480564
 import { grantStartCapital, regrantVillages } from './start-capital.ts'; // ==== LEAD ==== starting capital
 import { keeperStep } from './shop-keeper.ts'; // ==== LEAD ==== G-5b shopkeeper stands at the shop
+import { benchSpeed, benchXp } from './bench-mentor.ts'; // ==== LEAD ==== CRAFT-2 child at the bench with a higher-ranked adult
 import { walkPathTick } from './world/walk-v2.ts';
 import { animalResting } from './world/animal-lod.ts'; // ==== WORLD ==== W30
 import { faceClearView } from './world/spawn-view.ts'; // ==== WORLD ==== W32
@@ -1783,7 +1786,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // standing still you see the hero work and sparks fly at each stroke.
       if (state.craftQueue.length) {
         const job = state.craftQueue[0]!;
-        job.progress += dt * benchGrowsMul(state, state.activeId, RECIPES.find((x) => x.id === job.recipeId)?.meta?.cat); // ==== ITEMS ==== C2-4
+        job.progress += dt * benchGrowsMul(state, state.activeId, RECIPES.find((x) => x.id === job.recipeId)?.meta?.cat) * benchSpeed(state, job.recipeId); // ==== ITEMS ==== C2-4 x ==== LEAD ==== CRAFT-2 mentored child crafts 15 % faster
         craftStrokeTs[state.activeId] = (craftStrokeTs[state.activeId] ?? 0) + dt;
         if (craftStrokeTs[state.activeId]! >= CRAFT_STROKE_SEC) {
           craftStrokeTs[state.activeId] = 0;
@@ -1803,6 +1806,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const r = RECIPES.find((x) => x.id === job.recipeId);
           state.craftQueue.shift();
           if (r) completeRecipe(r, job.qty, 'toast.craft_done');
+          if (r) benchXp(state, pending, r.id, job.qty); // ==== LEAD ==== CRAFT-2 mentor bonus XP
         }
       } else craftStrokeTs[state.activeId] = 0;
 
@@ -3067,7 +3071,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (!h) break;
           ensureHorseAa(h);
           const p = state.player.position;
-          const far = Math.hypot(h.x - p.x, h.z - p.z) > HORSE_CALL_MAX && h.summoned;
+          const far = Math.hypot(h.x - p.x, h.z - p.z) > bondCallMax(h) && h.summoned; // ==== LEAD ==== HORSE-2 4c
           if (far) {
             pending.push({ type: 'toast', key: 'toast.horse_far' });
             break;
@@ -3085,6 +3089,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           ensureHorseAa(h);
           h.follow = cmd.mode === 'stay' ? 'stay' : 'follow';
           pending.push({ type: 'toast', key: cmd.mode === 'stay' ? 'toast.horse_stay' : 'toast.horse_follow' });
+          break;
+        }
+        case 'horseMove': { // ==== LEAD ==== HORSE-2 4b bond moves
+          if (!startMove(state, cmd.move, pending)) pending.push({ type: 'toast', key: 'toast.horse_move_no' });
           break;
         }
         case 'horseDash': {

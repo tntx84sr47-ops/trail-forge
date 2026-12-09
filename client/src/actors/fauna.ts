@@ -10,6 +10,7 @@ import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
 import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
+import { applyMoveCue } from './horse-move-cue.ts'; // ==== LEAD ==== HORSE-2 4b rear / piaffe cue
 import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 import { haptics } from '../feel/haptics.ts';
@@ -632,6 +633,7 @@ export class FaunaView {
       m.visible = true;
       paintHorse(m, h); // ==== WORLD ==== WQ3 H1a: own coat, marking, size; wild horses carry no tack
       syncHorseTackArt(m, h, distance); // ==== LEAD ==== ?gfx=1: the horse's real worn gear by ChatGPT's tack art
+      applyMoveCue(m, h, performance.now() / 1000); // ==== LEAD ==== HORSE-2 4b rear / piaffe
     }
     const alive = new Set(npcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {
