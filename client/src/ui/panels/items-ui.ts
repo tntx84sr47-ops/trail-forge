@@ -22,6 +22,7 @@ import { esc } from '../gicon';
 import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
 import { gearSheetLines, mountItemsPc, toolSheetLines, tipCtx } from './items-pc.ts';
+import { chainHtml } from './lead-chain.ts'; // LEAD G-2
 import { mountWorkshops } from './items-workshops.ts'; // IP1
 import { mountStorage } from './items-storage.ts'; // IP2
 import { mountBoard } from './items-board.ts'; // I-F2
@@ -92,7 +93,12 @@ const CSS = `
 const nm = (id: string) => t('item.' + id);
 
 /** Extra lines for the bag's selected-item card: grade frame + name, durability bar, maker, and the three action buttons. */
+// ==== LEAD begin ==== G-2 chain lines under every card
 export function itemsCard(sel: InvStack | undefined, st: GameState): string {
+  return itemsCardBase(sel, st) + chainHtml(sel, st);
+}
+// ==== LEAD end ====
+function itemsCardBase(sel: InvStack | undefined, st: GameState): string {
   const general = `<div class="ix-btns" data-items-general><button type="button" data-items-repair="">🔧 ${esc(t('items.repair'))}</button><button type="button" data-items-odds>${esc(t('items.details'))}</button></div>${tackHtml(sel, st)}`;
   // I9: graded vegetables (crop grade + eat that grade), charcoal as fertilizer next to a growing plot
   if (sel?.id === CROP_ITEM) return cropCard(sel);
