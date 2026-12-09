@@ -1,0 +1,3 @@
+# V11c.8 experimental unified cap instancing
+
+Alternative to portable m35-market-stone-kit. Includes wood, botanical and stone UV improvements and dry/wet limestone variants; requires EXT_mesh_gpu_instancing. 277 to 236 candidate primitive submissions, not measured GPU draws. Original 215 source nodes plus 17 cap nodes, 9596 instanced triangles. Shares stone geometry; adds 2240 bytes of TRS. Texture budget is theoretical ASTC block storage including full mip chain, not compressed assets or actual device memory. No quality or native compatibility claim; retain portable fallback. Evaluate ASTC 4x4 and 6x6 with normal-map error and actual device profiling. No runtime edit or merge.
