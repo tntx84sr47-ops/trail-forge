@@ -514,3 +514,31 @@ node --input-type=module -e 'import {runStreamingTrace} from "./data/art-manifes
 - P0 WORLD/ART: V10.10 split preparation into candidate/vertex work units with explicit sample/work quotas, cache mesh templates and reuse terrain queries; test progress, invalidation and starvation under a moving camera. Counts first, actual milliseconds on iPhone/M2 later.
 - P0 WORLD: supply authoritative revision identity and conservative masks, define finite world bounds, admission recovery for over-capacity active sets, and pin resources for fade tails until renderer completion. Add frustum/occlusion and native streaming ownership.
 - P0 LEAD: coordinate with WORLD #873, M3.8 and WD-4, intake recommendations into HANDOFF; run actual Node CI/native acceptance. No merge, deployment or production configuration chosen.
+
+## Revision 10.10 — incremental terrain work quotas and mesh template reuse
+
+Independent offline scheduler addresses V10.9's peak 102,142 terrain queries per step. Resumable per-candidate generator yields at each terrain-provider cache miss; retains partial candidate state between steps, shares exact coordinate samples across its three variants, and reuses bounded LRU mesh templates (64 default; 60 encountered). Terrain sampling must be pure for the revision. Near/mid/far single-candidate variant selection matches V10.7's isolated generous-budget preparation; no arbitrary lower-resolution height approximations. Partial chunks expose only completed fitted candidates. Limits separately bound provider calls, candidate completions, chunk admission attempts, resident chunks and raw candidate counts. LOD and fade retain original 12,000 submitted triangle cap. Revision identity includes caller terrain revision, profile, seed and density; changing identity clears partial jobs, templates, selection and outgoing fades. Caller must change terrain revision when height/masks change.
+
+4/4 exact test bodies executed in V8 assertion adapter, 495 assertions: five-profile output parity, quota compliance, stationary convergence, revision cancellation including fade tails, movement and teleport bounds. Separate complete-fit comparison on 615 candidates (447 accepted): byte-equivalent JSON of prepared variants, 107,715 original vs 97,994 incremental provider calls (-9.02%); 60 template builds and 1,335 hits. Node test runner not executed.
+
+Matched V10.9 246-step synthetic route, same terrain/density/camera and caps, with an additional stationary convergence tail measured separately. [Actual trace](../shots/m35-v1010-incremental-trace.json).
+
+| Query quota per step | Peak provider calls | Full-ready steps / 246 | Mean selected targets | Peak triangles | Pending at route end | Extra steps to settle |
+|---|---:|---:|---:|---:|---:|---:|
+| 8192 | 8192 | 0 | 178.93 | 11999 | 23 | 108 |
+| 16384 | 16384 | 0 | 186.21 | 12000 | 20 | 47 |
+| 32768 | 32768 | 89 | 189.22 | 11998 | 14 | 16 |
+
+Baseline V10.9: 102,142 peak calls, 201 fully ready steps, 4,399 peak prepared items. Incremental mode 32,768: 67.9% lower peak provider calls, same peak 4,399 prepared items, 40 peak chunks, 4,609 peak raw candidates, 70 zero-query steps, 120 template builds / 45,929 hits over two revisions. Each mode converged in the stationary tail. The lower quotas demonstrate a real readiness tradeoff: they never fully caught up on the main route. Total route query counts are not a like-for-like full-work comparison because preparation may remain pending or be evicted; use the separate complete-fit comparison for reuse efficiency. Peak count is not CPU milliseconds or a device benchmark.
+
+No time-budget guarantee: generating mesh templates, vertex transformations between yields, scatter, candidate sorting, target/fade planning, and GC are unmeasured and not all individually time-sliced. Partial readiness can cause visible entry changes; nearest-first work may starve distant chunks during continuous movement. Cache bounds count objects rather than bytes; no native resource pinning, async worker, actual world provider, frustum culling or Godot/Metal integration. Synthetic step cadence is not actual FPS. The 32,768 quota is a comparison candidate, not approved iPhone setting.
+
+```sh
+node --test data/art-manifest/m35-incremental-detail.test.mjs
+node --input-type=module -e 'import {runIncrementalTrace} from "./data/art-manifest/m35-incremental-trace.mjs"; console.log(JSON.stringify(runIncrementalTrace()))'
+```
+
+### V10.10 suggestions intake
+- P0 WORLD/ART: add camera-direction prefetch, age-based fairness, coarse-first progressive variants and explicit pending backlog limits; compare against full-ready control without sacrificing terrain exclusions.
+- P0 WORLD: implement actual worker or time-sliced native preparation, record elapsed CPU/GC time, allocations and byte-residency; adapt quota to measured frame headroom, not presumed Apple performance.
+- P0 LEAD: coordinate M3.8/WD-4 and native Godot acceptance; run Node CI and actual device captures. Intake recommendations into HANDOFF. No merge or deployment requested.
