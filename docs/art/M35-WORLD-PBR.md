@@ -70,3 +70,32 @@ Suggestions:
 1. P0 WORLD/ART: compare one-, two- and four-tap variants on Metal using the same 1/5/15m scene and measured frame time, choose lowest visually equivalent variant.
 2. P1 ART: add scan-derived assets with explicit license/provenance after approval; benchmark alongside procedural materials with matched scale.
 3. P1 WORLD: use material masks from authoritative terrain and wetness, not procedural preview borders; handle normal variance/mip specular aliasing in runtime.
+
+## Revision 4 — authored ground inclusions, matched source-map comparison
+Added deterministic metric-scale leaf litter with veins, twigs, fragments, rounded pebbles, shell ridges, limestone pits and moss clusters. Stamps wrap around tile boundaries, skip subpixel details, blend linear color and roughness and combine added height slopes with the previous tangent normals. Wet/dry share geometry, coverage and normal maps. Original procedural art, no scan/photo asset or external license claimed.
+
+Actual CPU render at identical light and scale, seed 42, 256px per panel, top BEFORE / bottom AFTER:
+- [forest soil / clay / gravel](../shots/m35-v4-detail-1.png)
+- [sand / limestone / moss](../shots/m35-v4-detail-2.png)
+
+| Material | Coverage of added details | Mean absolute base-color byte change |
+|---|---:|---:|
+| forest loam | 6.21% | 1.174 |
+| trail clay | .97% | .093 |
+| river gravel | 6.03% | 1.314 |
+| coastal sand | .59% | .112 |
+| limestone | 1.02% | .162 |
+| mossy stone | 5.91% | .708 |
+
+These are local additions, especially subtle for clay/sand/limestone, not a photorealism score. Actual images still reveal flatness, uniformity and stylized forms. V4 remains a candidate; no claim of native rendering, FPS or scan-based quality. Seven new regression test bodies executed from fetched source in V8 with lightweight assert adapter; 7/7 passed (determinism, wet/dry normals and coverage, opacity, nonmetal, darkening, unit normals, input guards and no source mutation). Node test runner and revised exporter execution pending. The optional exporter variant retains baseline default and same map count; use a fresh output dir to avoid overwrite.
+
+```sh
+node --test data/art-manifest/m35-world-details.test.mjs
+node data/art-manifest/m35-world-detail-preview.mjs /tmp/m35-detail.ppm 256 42
+node data/art-manifest/m35-world-export.mjs /tmp/m35-v4 256 42 detail
+```
+
+Suggestions:
+1. P0 ART: assess larger licensed scan-derived surface samples with documented provenance; prioritize soil, clay and limestone where the local additions are not a sufficient visual leap.
+2. P1 ART/WORLD: near-camera leaves and stones should optionally become sparse geometry with matching texture palette; bake-only details do not change silhouette.
+3. P0 LEAD: execute both exporter variants, validate PNG/glTF, and retain prior baseline until native visual comparison passes.

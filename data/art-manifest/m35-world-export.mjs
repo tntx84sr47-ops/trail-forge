@@ -4,6 +4,7 @@ import {resolve,join} from "node:path";
 import {deflateSync} from "node:zlib";
 import {pathToFileURL} from "node:url";
 import {WORLD_SURFACES,bakeWorldSurface} from "./m35-world-pbr.mjs";
+import {enrichGround} from "./m35-world-details.mjs";
 
 function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 function chunk(type,data){const t=Buffer.from(type,"ascii"),out=Buffer.alloc(12+data.length);out.writeUInt32BE(data.length,0);t.copy(out,4);data.copy(out,8);out.writeUInt32BE(crc32(Buffer.concat([t,data])),8+data.length);return out;}
@@ -13,16 +14,17 @@ export function pngRGBA(size,rgba,srgb=false){
  const scan=Buffer.alloc(size*(size*4+1));for(let y=0;y<size;y++)Buffer.from(rgba.subarray(y*size*4,(y+1)*size*4)).copy(scan,y*(size*4+1)+1);
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk("IHDR",ihdr),...(srgb?[chunk("sRGB",Buffer.from([0]))]:[]),chunk("IDAT",deflateSync(scan,{level:9})),chunk("IEND",Buffer.alloc(0))]);
 }
-export async function exportWorldPbr(out,size=256,seed=42){
+export async function exportWorldPbr(out,size=256,seed=42,variant="baseline"){
+ if(!["baseline","detail"].includes(variant))throw Error("invalid surface variant");
  const root=resolve(out);await mkdir(root,{recursive:true});
  const entries=[];
  for(const [id,s] of Object.entries(WORLD_SURFACES))for(const [state,wet] of [["dry",0],["wet",1]]){
-  const maps=bakeWorldSurface(id,size,wet,seed);
+  const baked=bakeWorldSurface(id,size,wet,seed),maps=variant==="detail"?enrichGround(id,baked,s.meters,wet,seed):baked;
   const names={baseColor:id+"-"+state+"-basecolor.png",normal:id+"-normal.png",orm:id+"-"+state+"-orm.png"};
   for(const [name,bytes,srgb] of [[names.baseColor,maps.albedo,true],[names.normal,maps.normal,false],[names.orm,maps.orm,false]])if(state==="dry"||name!==names.normal)await writeFile(join(root,name),pngRGBA(size,bytes,srgb));
-  entries.push({id,state,wetness:wet,metersPerRepeat:s.meters,resolution:size,source:"original procedural M3.5",maps:names});
+  entries.push({id,state,wetness:wet,metersPerRepeat:s.meters,resolution:size,source:"original procedural M3.5 "+variant,maps:names});
  }
- const manifest={version:2,seed,normalConvention:"OpenGL +Y tangent space",baseColorSpace:"sRGB",normalColorSpace:"linear",ormColorSpace:"linear",ormChannels:{R:"occlusion",G:"roughness",B:"metallic"},sampler:{wrapS:"repeat",wrapT:"repeat",mipmaps:true},entries};
+ const manifest={version:2,seed,variant,normalConvention:"OpenGL +Y tangent space",baseColorSpace:"sRGB",normalColorSpace:"linear",ormColorSpace:"linear",ormChannels:{R:"occlusion",G:"roughness",B:"metallic"},sampler:{wrapS:"repeat",wrapT:"repeat",mipmaps:true},entries};
  await writeFile(join(root,"manifest.json"),JSON.stringify(manifest,null,2)+"\n");
  // glTF material swatch board: 12 XY panels, dry above wet; no scene lighting baked in.
  const positions=new Float32Array([-0.45,-0.45,0,0.45,-0.45,0,0.45,0.45,0,-0.45,0.45,0]);
@@ -45,6 +47,6 @@ export async function exportWorldPbr(out,size=256,seed=42){
  return manifest;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- const [, ,out,size="256",seed="42"]=process.argv;if(!out)throw Error("Usage: node m35-world-export.mjs OUTPUT_DIR [SIZE] [SEED]");
- const m=await exportWorldPbr(out,Number(size),Number(seed));console.log("Exported",m.entries.length,"surface states");
+ const [, ,out,size="256",seed="42",variant="baseline"]=process.argv;if(!out)throw Error("Usage: node m35-world-export.mjs OUTPUT_DIR [SIZE] [SEED] [baseline|detail]");
+ const m=await exportWorldPbr(out,Number(size),Number(seed),variant);console.log("Exported",m.entries.length,"surface states");
 }
