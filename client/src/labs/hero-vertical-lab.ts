@@ -15,6 +15,7 @@ import {heroMotionCourse,type HeroMotionCourse} from '../render/gfx/hero-cinemat
 import {heroAgeArt,heroVisualAgeAtLevel} from '../render/gfx/hero-age-art.ts';
 import {makeHeroLightRig} from '../render/gfx/hero-light-rig.ts';
 import {makeHeroClearing} from '../render/gfx/hero-clearing.ts';
+import {shadowResolution,budgetSnapshot} from '../render/gfx/hero-review-budget.mjs';
 import {lightPresets} from '../render/gfx/hero-light-study.mjs';
 import type {HeroFaceMode} from '../render/gfx/hero-facial-performance.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
@@ -160,11 +161,12 @@ export function mountHeroVerticalLab():()=>void{
  const w=Math.max(2,canvas.clientWidth),h0=Math.max(2,canvas.clientHeight),{half,h,rightX,aspect}=splitViewport(w,h0),ratio=labPixelRatio(devicePixelRatio,profile.value);
  if(ratio!==lastRatio){renderer.setPixelRatio(ratio);lastRatio=ratio;lastW=lastH=0;}
  if(w!==lastW||h!==lastH){renderer.setSize(w,h,false);lastW=w;lastH=h;}
- const key=frozenFrameKey({width:w,height:h,ratio,angle,kind:proofType.value,atlas:heroAuthoredSkinStatus(authored),view:mode.selectedIndex,lighting:lighting.value+'|'+environment.value});
+ const key=frozenFrameKey({width:w,height:h,ratio,angle,kind:proofType.value,atlas:heroAuthoredSkinStatus(authored),view:mode.selectedIndex,lighting:lighting.value+'|'+environment.value+'|'+profile.value});
  if(!shouldRender(proofOn,key,lastProofKey)){skipped++;host.dataset.skipped=String(skipped);frame=requestAnimationFrame(draw);return;}
  lastProofKey=proofOn?key:null;rendered++;host.dataset.rendered=String(rendered);camera.aspect=aspect;
  const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3,footwear=mode.selectedIndex===4;
  target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(footwear){const feet=proofOn?rightFeet:leftFeet;feet[0]!.getWorldPosition(footA);feet[1]!.getWorldPosition(footB);target.copy(footA).add(footB).multiplyScalar(.5);target.y+=.12;}else if(hand){wrist.getWorldPosition(target);target.y-=.04;}else if(portrait){(proofOn?head:baselineHead).getWorldPosition(target);}else if(proofOn){head.getWorldPosition(target);target.y*=clothing?.72:.59;}
+ const shadowSize=shadowResolution(profile.value);leftLight.setShadowSize(shadowSize);rightLight.setShadowSize(shadowSize);
  leftLight.setPreset(lighting.value);rightLight.setPreset(lighting.value);leftLight.centerGround(a.root.position.x,a.root.position.z);rightLight.centerGround(b.root.position.x,b.root.position.z);host.dataset.lighting=lighting.value;
  const natural=environment.value==='clearing';leftLight.setGroundVisible(!natural);rightLight.setGroundVisible(!natural);if(natural)ensureClearings();leftClearing?.setVisible(natural);rightClearing?.setVisible(natural);if(natural){leftClearing?.center(a.root.position.x,a.root.position.z);rightClearing?.center(b.root.position.x,b.root.position.z);}host.dataset.environment=environment.value;
  if(proofOn){if(!proofTargetReady){proofTarget.copy(target);proofTargetReady=true;}target.copy(proofTarget);}
@@ -215,10 +217,11 @@ export function mountHeroVerticalLab():()=>void{
  const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
  renderer.setViewport(rightX,0,half,h);renderer.setScissor(rightX,0,half,h);
  renderer.render(right,camera);renderer.setScissorTest(false);
+ const budget=budgetSnapshot({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,width:canvas.width,height:canvas.height,shadowSize});host.dataset.budget=JSON.stringify(budget);host.dataset.clearingAllocated=String(!!leftClearing&&!!rightClearing);
  if(proofReady)proofCaption='Same authored hero · frozen sample · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · light '+lighting.value+' · scene '+environment.value+' · '+(combined?'hair '+hairLOD.value+' · '+(connectedOn?'connected / neck only':'segmented / breath')+' · '+matchStatus+' · idle '+(idleMetrics.eligible?'eligible':'excluded'):kind==='hair'?'hair LOD '+hairLOD.value:kind==='proportions'?'local age silhouette · same stature and pose':kind==='boots'?'leather silhouette / tread / original foot anchors':kind==='folds'?'joint fold weight '+foldAmount.toFixed(2):kind==='construction'?'collar / placket / cuffs · same topology':kind==='textiles'?'linen / twill · same geometry':kind==='shoulders'?'rounded sleeve / clavicle profile · fitted outfit':kind==='neck'?'actual head boundary / neck bridge':kind==='waist'?'tucked shirt / belt · segmented outfit':kind==='body'?'breath '+breath.weight.toFixed(2)+(connectedOn?' · neck only':''):kind==='idle'?'idle gate '+idleMetrics.gate.toFixed(2)+' · sway '+idleMetrics.shift.toFixed(2):'expression '+emotion.value);
  save.disabled=proofOn&&!proofCaption;host.dataset.proofReady=String(proofReady);host.dataset.proofKind=kind;
  const m=connected.metrics();
- info.textContent=(proofOn?'Frozen review':'Live review · '+frameStats)+' | DPR '+ratio.toFixed(2)+' | '+canvas.width+'×'+canvas.height+' px | Skin match '+matchStatus+' | Atlas '+heroAuthoredSkinStatus(authored)+(proofReady?' | Frozen matched pose | '+labels[0]+' ':' | Original ')+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
+ info.textContent=(proofOn?'Frozen review':'Live review · '+frameStats)+' | '+budget.geometries+' geometries / '+budget.textures+' textures | shadow '+shadowSize+' | DPR '+ratio.toFixed(2)+' | '+canvas.width+'×'+canvas.height+' px | Skin match '+matchStatus+' | Atlas '+heroAuthoredSkinStatus(authored)+(proofReady?' | Frozen matched pose | '+labels[0]+' ':' | Original ')+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
  let previousMode=0,previousStopped=false,previousAtlas=true;
  proofButton.onclick=()=>{
