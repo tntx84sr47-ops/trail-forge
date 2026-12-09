@@ -104,13 +104,14 @@ export function mountHeroVerticalLab():()=>void{
  const camera=new THREE.PerspectiveCamera(35,1,.01,80);let frame=0,time=0,last=0,angle=.18,speed0=0,phase=0,stopped=false,closed=false,grip=0;
  const wrist=b.root.getObjectByName('gear-glove-r')!,baselineHead=a.root.getObjectByName('gear-hat')!.parent!,target=new THREE.Vector3(),proofTarget=new THREE.Vector3();
  let proofTargetReady=false,lastProofKey:string|null=null,lastW=0,lastH=0,lastRatio=0;
- let rendered=0,skipped=0,frameTimes:number[]=[];let frameStats='warming up',lastStats=0;
+ let contextLost=false,rendered=0,skipped=0,frameTimes:number[]=[];let frameStats='warming up',lastStats=0;
  const leftFeet=['gear-boot-l','gear-boot-r'].map(n=>a.root.getObjectByName(n)!);
  const rightFeet=['gear-boot-l','gear-boot-r'].map(n=>b.root.getObjectByName(n)!);
  const footA=new THREE.Vector3(),footB=new THREE.Vector3();let footDifference=0;
  let currentAnim='idle',lastTool:string|null=null,heading=0,accel=0,yawRate=0;
  course.onchange=()=>{idleOverlay.reset();cinematic.reset();time=0;speed0=0;phase=0;};
  function draw(now:number){if(closed)return;const interval=last?now-last:0,dt=Math.min(.1,interval/1000);last=now;
+ if(contextLost||document.hidden){frame=requestAnimationFrame(draw);return;}
  if(!proofOn&&!document.hidden&&interval>0&&interval<1000){frameTimes.push(interval);if(frameTimes.length>120)frameTimes.shift();}
  if(now-lastStats>1000){lastStats=now;const m=summarizeFrameTimes(frameTimes);frameStats=m?'RAF '+m.fps.toFixed(1)+' fps / p95 '+m.p95.toFixed(1)+' ms':'warming up';}
  if(!proofOn&&!stopped){
@@ -181,7 +182,7 @@ export function mountHeroVerticalLab():()=>void{
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
  let previousMode=0,previousStopped=false,previousAtlas=true;
  proofButton.onclick=()=>{
-  proofOn=!proofOn;proofTargetReady=false;lastProofKey=null;frameTimes=[];frameStats='warming up';proofButton.textContent='A/B: '+(proofOn?'on':'off');
+  proofOn=!proofOn;proofTargetReady=false;lastProofKey=null;host.dataset.proofReady='false';frameTimes=[];frameStats='warming up';proofButton.textContent='A/B: '+(proofOn?'on':'off');
   if(proofOn){previousMode=mode.selectedIndex;previousStopped=stopped;previousAtlas=atlasOn;mode.selectedIndex=proofView(proofType.value,previousMode);stopped=true;if(proofType.value==='skin'||proofType.value==='combined')atlasOn=true;}
   else{mode.selectedIndex=previousMode;stopped=previousStopped;atlasOn=previousAtlas;setHeroSurfaceFinish(authored,newFinish);setHeroRegionalHair(authored,regionalHair);setHeroEyeOptics(authored,opticsOn);setHeroBrowMotion(authored,browsOn);setHeroLowerFace(authored,lowerOn);idleOverlay.setVisible(idleOn);body.setLife(head,connectedOn?0:breath.weight,lifeOn);if(connectedOn)connected.sync();}
   setHeroAuthoredSkin(authored,atlasOn);atlasButton.textContent='Skin atlas: '+(atlasOn?'on':'off');
@@ -189,9 +190,10 @@ export function mountHeroVerticalLab():()=>void{
   for(const c of [mode,pause,allButton,atlasButton,matchButton,hairButton,hairLOD,opticsButton,browButton,lowerButton,lifeButton,idleButton,proofType,finishButton,ageSelect,blink,facial,gripButton,emotion,outfitButton,deformButton,tailorButton,course,motionButton])c.disabled=proofOn;
  };
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
- turn.onclick=()=>{angle+=Math.PI/6;if(proofOn){save.disabled=true;lastProofKey=null;}};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};
+ const invalidateCapture=()=>{if(proofOn){save.disabled=true;host.dataset.proofReady='false';lastProofKey=null;}};
+ profile.onchange=invalidateCapture;turn.onclick=()=>{angle+=Math.PI/6;invalidateCapture();};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};
  save.onclick=()=>{
-  if(proofOn&&(save.disabled||!proofCaption))return;
+  if(contextLost||proofOn&&(save.disabled||!proofCaption))return;
   const x=document.createElement('a');
   if(proofOn){
    // Keep labels and camera metadata inside the actual exported PNG.
@@ -207,8 +209,9 @@ export function mountHeroVerticalLab():()=>void{
   }else{x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';}
   x.click();
  };
- canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();save.disabled=true;lastProofKey=null;});
- canvas.addEventListener('webglcontextrestored',()=>{lastProofKey=null;});
- function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);idleOverlay.restore();cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
+ const resizeObserver=new ResizeObserver(invalidateCapture);resizeObserver.observe(canvas);
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;save.disabled=true;host.dataset.proofReady='false';lastProofKey=null;info.textContent='WebGL context lost · waiting for restore';});
+ canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;lastProofKey=null;lastW=lastH=lastRatio=0;});
+ function finish(){if(closed)return;closed=true;resizeObserver.disconnect();cancelAnimationFrame(frame);idleOverlay.restore();cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
 }
