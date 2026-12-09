@@ -4256,3 +4256,7 @@ S-ed9e5b3	S-ed9e5b3	2026-12-09	LEAD	coord/HANDOFF.md:2902	whistle range by bond 
 S-ba70d74	S-ba70d74	2026-12-09	LEAD	coord/HANDOFF.md:2902	a Brake tap that also stops the follow-me string
 S-460d4d6	S-460d4d6	2026-12-09	LEAD	coord/HANDOFF.md:2903	WORLD: client/src/ui/panels/map-v2.ts:1131 still shows the map 'Call horse' only inside HORSE_CALL_MAX (160 m), switch it to bondCallMax(horse) so the map button matches the whistle
 S-939904f	S-939904f	2026-12-09	LEAD	coord/HANDOFF.md:2903	HORSE-2 §5.4 is then fully done; next in the doc is only art/clips
+S-235726d	S-235726d	2026-12-09	LEAD	coord/HANDOFF.md:2904	collision for the boulder/arch (WORLD)
+S-0f5e032	S-0f5e032	2026-12-09	LEAD	coord/HANDOFF.md:2904	the same landmarks at the 8 dungeon entrances
+S-24ab5ef	S-24ab5ef	2026-12-09	LEAD	coord/HANDOFF.md:2904	landmark kind by region (stone-arch ridge, spring-cairn meadow)
+S-bf5931b	S-bf5931b	2026-12-09	LEAD	coord/HANDOFF.md:2905	ITEMS: expose a 'gradeBonus' param on the roll if there is not one
