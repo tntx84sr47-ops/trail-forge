@@ -75,6 +75,18 @@ try{
  await page.screenshot({path:out+'/boot-comparison.png'});
  await click('Turn');const bootsSide=await stable(boots.rendered);
  await page.screenshot({path:out+'/boot-side-comparison.png'});
+ await click('A/B: on');
+ const ages=[];
+ for(const [value,label,age] of [['1','Start L1 · age 14','14.0'],['42','Peak L42.0','42.0']]){
+  await select(value,label);
+  await page.waitForFunction(a=>document.querySelector('#hero-proof-lab')?.dataset.visualAge===a&&document.querySelector('#hero-proof-status')?.textContent?.includes('Atlas ready'),{timeout:30000},age);
+  await select('proportions','Proof: proportions');await click('A/B: off');
+  const p=await stable();assert.equal(p.kind,'proportions');assert.equal(p.ready,'true');
+  await page.screenshot({path:out+'/age-'+age+'-comparison.png'});ages.push({age,...p});
+  await click('A/B: on');
+ }
+ await select('-1','Matched adult A/B · age 25');
+ await page.waitForFunction(()=>document.querySelector('#hero-proof-lab')?.dataset.visualAge==='25.0'&&document.querySelector('#hero-proof-status')?.textContent?.includes('Atlas ready'),{timeout:30000});
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,errors},null,2));
 }finally{await browser.close();}
