@@ -22,18 +22,18 @@ const zeroVolume=()=>({steps:0,maxDistance:0,scale:0});
 /** Only lower M3.7-owned resource ceilings. Existing effects remain owned elsewhere.
  * Re-resolve stable (no Frontier X) before calling when level != full.
  */
-export function constrainLightingPlan(plan,level){
+export function constrainLightingPlan(plan,level,capabilities={}){
  if(!plan.active||level==='full')return plan;
  if(!lightingLevels.includes(level)||plan.profile.startsWith('x-'))throw Error('Resolve stable plan before lighting constraints');
  const q={...plan.quality},e={...plan.effects};let volume={...plan.volume};
  // Drop expensive optional effects first; preserve key, ambient, exposure and basic atmosphere.
- if(e.fog==='single-volume'){e.fog='analytic';volume=zeroVolume();}
+ if(e.fog==='single-volume'){e.fog='analytic';volume=zeroVolume();q.volumetric=false;}
  if(e.reflection==='local-with-environment-fallback')e.reflection='environment';
- if(e.bloom==='m37')e.bloom='off'; // explicit owned disable, not release to old writer
+ if(e.bloom==='m37'){e.bloom='off';q.bloom=false;} // explicit owned disable, not release to old writer
  if(e.fixtures==='m37')q.localShadowLights=0;
  if(level==='reduced'||level==='minimum'){
   if(e.fixtures==='m37')q.localLights=Math.min(q.localLights,2);
-  if(e.shadow==='m37'){q.shadowMap=Math.min(q.shadowMap,1024);q.shadowSpanM=q.shadowMap?Math.min(q.shadowSpanM,48):0;}
+  if(e.shadow==='m37'){q.shadowMap=capabilities.shadow1024===true&&capabilities.paths?.shadow1024===true?Math.min(q.shadowMap,1024):0;q.shadowSpanM=q.shadowMap?Math.min(q.shadowSpanM,48):0;}
   if(e.contact==='m37')e.contact='off';
  }
  if(level==='minimum'){
