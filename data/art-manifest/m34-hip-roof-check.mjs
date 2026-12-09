@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {buildHipRoof,clipHalf,polygonArea,HIP_CAP} from './m34-hip-roof.mjs';
 import {ROOF_PATCH} from './m34-slate-roof.mjs';
-let checks=0,largestOutside=0,minClearance=Infinity;const ck=(v,m)=>{assert.ok(v,m);checks++};
+let checks=0,largestOutside=0,minClearance=Infinity,maxReconstruction=0;const ck=(v,m)=>{assert.ok(v,m);checks++};
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],side=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
 const inside=(p,poly)=>poly.every((q,i)=>side(q,poly[(i+1)%poly.length],p)>=-1e-8);
 const rows=[];
@@ -17,6 +17,9 @@ for(const seed of [0,42,2026]){
   for(const p of t.polygon)for(let i=0;i<f.poly.length;i++){const v=side(f.poly[i],f.poly[(i+1)%f.poly.length],p);largestOutside=Math.max(largestOutside,-v);ck(v>=-1e-8,'clipped bounds');}
  }
  for(const f of near.faces){
+  for(const [i,p] of f.poly.entries()){
+   const b=f.basis,w=b.origin.map((v,k)=>v+b.U[k]*p[0]+b.V[k]*p[1]),err=Math.hypot(...sub(w,f.vertices[i]));maxReconstruction=Math.max(maxReconstruction,err);ck(err<1e-9,'actual 3D face reconstruction');
+  }
   const caps=near.caps.filter(c=>c.index===f.index),eave=Math.min(...f.vertices.map(p=>p[1]));
   const clear=HIP_CAP.raise-(ROOF_PATCH.baseOffset+ROOF_PATCH.thickness+ROOF_PATCH.tileLength*ROOF_PATCH.lift)/f.basis.N[1];minClearance=Math.min(minClearance,clear);ck(clear>0,'cap clearance bound');
   for(let i=0;i<f.poly.length;i++){
@@ -45,4 +48,4 @@ for(const seed of [0,42,2026]){
  cmp(b,z,f=>f!=='cap');
  rows.push({seed,tiles:near.tiles.length,clipped:near.tiles.filter(t=>t.area<t.rawArea-1e-9).length,near:near.triangles,edge:edge.triangles,bare:bare.triangles});
 }
-console.log(JSON.stringify({checks,largestOutside,minClearance,rows}));
+console.log(JSON.stringify({checks,largestOutside,minClearance,maxReconstruction,rows}));
