@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "status": "preview-only; not production accepted",
+  "checks": [
+    "client/src/render/gfx/cinematic-lighting-check.mjs",
+    "client/src/render/gfx/frontier-x-check.mjs",
+    "client/src/render/gfx/cinematic-lighting-temporal-check.mjs",
+    "client/src/render/gfx/actor-lighting-check.mjs",
+    "client/src/render/gfx/forest-lighting-check.mjs",
+    "client/src/render/gfx/wet-lighting-check.mjs",
+    "client/src/render/gfx/volume-lighting-check.mjs",
+    "client/src/render/gfx/lighting-frame-coordinator-check.mjs",
+    "client/src/render/gfx/single-key-transition-check.mjs",
+    "client/src/render/gfx/environment-adaptation-check.mjs",
+    "client/src/render/gfx/display-tone-check.mjs",
+    "client/src/render/gfx/material-calibration-check.mjs",
+    "client/src/render/gfx/lighting-load-budget-check.mjs",
+    "client/src/render/gfx/lighting-quality-continuity-check.mjs",
+    "client/src/render/gfx/lighting-resource-preparation-check.mjs",
+    "client/src/render/gfx/lighting-residency-check.mjs",
+    "client/src/render/gfx/lighting-integration-audit-check.mjs",
+    "data/art/native/m37-capture-evidence-check.mjs"
+  ],
+  "nativeFiles": [
+    {
+      "source": "data/art/native/m37-light-sampler.gd",
+      "destination": "scripts/m37-light-sampler.gd"
+    },
+    {
+      "source": "data/art/native/m37-light-adapter.gd",
+      "destination": "scripts/m37-light-adapter.gd"
+    },
+    {
+      "source": "data/art/native/m37-key-transition.gd",
+      "destination": "scripts/m37-key-transition.gd"
+    },
+    {
+      "source": "data/art/native/m37-environment-adaptation.gd",
+      "destination": "scripts/m37-environment-adaptation.gd"
+    },
+    {
+      "source": "data/art/native/m37-pipeline-diagnostics.gd",
+      "destination": "scripts/m37-pipeline-diagnostics.gd"
+    },
+    {
+      "source": "data/art/native/test_m37_native.gd",
+      "destination": "tests/test_m37_native.gd"
+    },
+    {
+      "source": "data/art/native/m37_capture.gd",
+      "destination": "tests/m37_capture.gd"
+    },
+    {
+      "source": "data/art/native/m37_calibration.gd",
+      "destination": "tests/m37_calibration.gd"
+    },
+    {
+      "source": "data/art/native/m37-native-parity.json",
+      "destination": "tests/m37-native-parity.json"
+    },
+    {
+      "source": "data/art/native/m37-calibration-v1.json",
+      "destination": "data/m37-calibration-v1.json"
+    },
+    {
+      "source": "data/art/cinematic-lighting-v1.json",
+      "destination": "data/cinematic-lighting-v1.json"
+    }
+  ],
+  "requiredNativeGate": [
+    "Godot parse/import",
+    "native parity and restore",
+    "matched Metal visual capture",
+    "WD-4/M3.8 acceptance",
+    "native host ownership, readiness, budget and rollback integration"
+  ],
+  "note": "The manifest lists exact staging files and all portable suites. Stage only into WORLD private review worktree."
+}
