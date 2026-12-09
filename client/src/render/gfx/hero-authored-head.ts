@@ -29,9 +29,9 @@ function geometry(data:MeshData,delta:number[],offset:readonly number[]):THREE.B
  g.computeBoundingSphere();return g;
 }
 type EyeRig={pivot:THREE.Group;mesh:THREE.Mesh<THREE.BufferGeometry,THREE.MeshPhysicalMaterial>;center:THREE.Vector3;equator:THREE.Vector3};
-const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:EyeRig[];lashes:THREE.Mesh;atlas:HeroSkinAtlas;optics:boolean;sample:import('./hero-facial-performance.ts').FaceSample}>();
+const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:EyeRig[];lashes:THREE.Mesh;atlas:HeroSkinAtlas;optics:boolean;brows:boolean;sample:import('./hero-facial-performance.ts').FaceSample}>();
 export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
- const p=performances.get(root);if(p){const sample=p.clock.update(dt,mode,speed);p.sample=sample;applyFaceSample(p.head,p.eyes.map(e=>e.pivot),sample);syncEyeOptics(p.eyes,p.optics,sample);updateHeroLashes(p.lashes,sample);}
+ const p=performances.get(root);if(p){const sample=p.clock.update(dt,mode,speed);p.sample=sample;applyFaceSample(p.head,p.eyes.map(e=>e.pivot),sample,p.brows);syncEyeOptics(p.eyes,p.optics,sample);updateHeroLashes(p.lashes,sample);}
 }
 function syncEyeOptics(eyes:EyeRig[],on:boolean,sample:import('./hero-facial-performance.ts').FaceSample){
  const angles=on?binocularAngles(eyes.map(e=>e.equator.toArray()),sample.yaw,sample.pitch,3):null;
@@ -47,6 +47,10 @@ export function setHeroEyeOptics(root:THREE.Group,on:boolean){
  const materials=new Set(p.eyes.map(e=>e.mesh.material));
  for(const m of materials){m.clearcoat=on?.85:0;m.clearcoatRoughness=.12;m.roughness=on?.36:.25;m.needsUpdate=true;}
  syncEyeOptics(p.eyes,on,p.sample);
+}
+export function setHeroBrowMotion(root:THREE.Group,on:boolean){
+ const p=performances.get(root);if(!p||p.brows===on)return;
+ p.brows=on;applyFaceSample(p.head,p.eyes.map(e=>e.pivot),p.sample,on);syncEyeOptics(p.eyes,p.optics,p.sample);
 }
 export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.clock.blink();}
 /** Matched comparison on the same rig; only surface finish changes. */
@@ -121,7 +125,7 @@ export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Gro
  const regional=buildHeroHairGroom(softCap,hair,620,true,age);regional.visible=false;root.add(regional);
  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);
- performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes,atlas:new HeroSkinAtlas(mat),optics:false,sample:{leftBlink:0,rightBlink:0,jaw:0,yaw:0,pitch:0}});
+ performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes,atlas:new HeroSkinAtlas(mat),optics:false,brows:false,sample:{leftBlink:0,rightBlink:0,jaw:0,yaw:0,pitch:0}});
  return root;
 }
 /** Each head owns its eye and optional atlas texture; shared microdetail maps survive. */
