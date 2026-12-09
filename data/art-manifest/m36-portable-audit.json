@@ -1,0 +1,77 @@
+{
+  "baseBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "audits": [
+    {
+      "family": "quilt",
+      "lod": "near",
+      "vertices": 2963,
+      "triangles": 3360,
+      "primitives": 2,
+      "patches": 177,
+      "minRadialClearanceM": 0.007,
+      "maxWeightError": 2.220446049250313e-16,
+      "skinJoints": 44,
+      "addedBytes": 221644
+    },
+    {
+      "family": "quilt",
+      "lod": "mid",
+      "vertices": 831,
+      "triangles": 768,
+      "primitives": 2,
+      "patches": 85,
+      "minRadialClearanceM": 0.007,
+      "maxWeightError": 2.220446049250313e-16,
+      "skinJoints": 44,
+      "addedBytes": 61116
+    },
+    {
+      "family": "lamellar",
+      "lod": "near",
+      "vertices": 5039,
+      "triangles": 5712,
+      "primitives": 3,
+      "patches": 301,
+      "minRadialClearanceM": 0.007,
+      "maxWeightError": 2.220446049250313e-16,
+      "skinJoints": 44,
+      "addedBytes": 376924
+    },
+    {
+      "family": "lamellar",
+      "lod": "mid",
+      "vertices": 1635,
+      "triangles": 1504,
+      "primitives": 3,
+      "patches": 169,
+      "minRadialClearanceM": 0.007,
+      "maxWeightError": 2.220446049250313e-16,
+      "skinJoints": 44,
+      "addedBytes": 120204
+    },
+    {
+      "family": "composite",
+      "lod": "near",
+      "vertices": 3599,
+      "triangles": 4092,
+      "primitives": 3,
+      "patches": 211,
+      "minRadialClearanceM": 0.007,
+      "maxWeightError": 2.220446049250313e-16,
+      "skinJoints": 44,
+      "addedBytes": 269284
+    },
+    {
+      "family": "composite",
+      "lod": "mid",
+      "vertices": 1185,
+      "triangles": 1104,
+      "primitives": 3,
+      "patches": 119,
+      "minRadialClearanceM": 0.007,
+      "maxWeightError": 2.220446049250313e-16,
+      "skinJoints": 44,
+      "addedBytes": 87204
+    }
+  ]
+}
