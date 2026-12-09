@@ -16,13 +16,13 @@ export function buildDensityLitterKit(assets,seed=42){
  const rng=(()=>{let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}})(),placements=[];
  // Identical object identities, positions, orientations and scales in both variants.
  // Four pockets of litter, with a deliberately less cluttered central corridor.
- const pockets=[[-.14,-.13],[.14,-.13],[-.15,.14],[.14,.13]];
+ const pockets=[[-.12,-.12],[.12,-.12],[-.12,.12],[.12,.12]];
  function scatter(i,r){const [cx,cz]=pockets[i%pockets.length],a=rng()*Math.PI*2,d=Math.sqrt(rng())*r;return [cx+Math.cos(a)*d,cz+Math.sin(a)*d]}
- for(let i=0;i<36;i++){const [x,z]=scatter(i,.055);placements.push({kind:"leaf",x,z,yaw:rng()*Math.PI*2,scale:.72+rng()*.32,style:i%3,lod:i<3?0:i<14?1:2,layer:i%3*.001})}
+ for(let i=0;i<36;i++){let [x,z]=scatter(i,0.105);let bestDistance=-1,bestX=x,bestZ=z;for(let j=0;j<28;j++){const [px,pz]=scatter(i,0.105),d=Math.min(1,...placements.filter(p=>p.kind==="leaf").map(p=>Math.hypot(px-p.x,pz-p.z)));if(d>bestDistance){bestDistance=d;bestX=px;bestZ=pz}if(d>=0.07)break}x=bestX;z=bestZ;placements.push({kind:"leaf",x,z,yaw:rng()*Math.PI*2,scale:0.8064+rng()*0.35840000000000005,style:i%3,lod:i<3?0:i<14?1:2,layer:i%3*.001})}
  for(let i=0;i<5;i++)placements.push({kind:"stone",x:(i%2?1:-1)*(.10+rng()*.095),z:(rng()-.5)*.36,yaw:rng()*6.283,scale:.55+rng()*.3,style:i%3,lod:i===2?0:1,layer:0});
  for(let i=0;i<3;i++)placements.push({kind:"twig",x:(rng()-.5)*.25,z:(rng()-.5)*.25,yaw:rng()*6.283,scale:.66+rng()*.2,lod:i===1?0:1,layer:.002});
- for(let i=0;i<68;i++){const [x,z]=scatter(i,.049);placements.push({kind:"needle",x,z,yaw:rng()*6.283,scale:.32+rng()*.22,lod:0,layer:.001})}
- for(let i=0;i<48;i++){const [x,z]=scatter(i,.077);placements.push({kind:"fragment",x,z,yaw:rng()*6.283,scale:.19+rng()*.25,lod:2,layer:.001})}
+ for(let i=0;i<68;i++){const [x,z]=scatter(i,.095);placements.push({kind:"needle",x,z,yaw:rng()*6.283,scale:.32+rng()*.22,lod:0,layer:.001})}
+ for(let i=0;i<48;i++){const [x,z]=scatter(i,.10);placements.push({kind:"fragment",x,z,yaw:rng()*6.283,scale:.19+rng()*.25,lod:2,layer:.001})}
  const height=(x,z)=>.018*x+.012*z;
  const materialIndex=n=>{const i=materialDefs.findIndex(q=>q[0]===n);if(i<0)throw Error("unknown material "+n);return i};
  function ground(){const p=[],n=[],uv=[],t=[],idx=[],N=[-.018,1,-.012],nl=Math.hypot(...N),T=[1,.018,0],tl=Math.hypot(...T);for(let j=0;j<=8;j++)for(let i=0;i<=8;i++){const x=(i/8-.5)*span,z=(j/8-.5)*span;p.push(x,height(x,z),z);n.push(...N.map(v=>v/nl));t.push(...T.map(v=>v/tl),-1);uv.push(i/8*3,j/8*3)}for(let j=0;j<8;j++)for(let i=0;i<8;i++){const a=j*9+i,b=a+1,c=a+9,d=c+1;idx.push(a,c,b,b,c,d)}return {name:"loam_moss",positions:p,normals:n,uv,tangents:t,indices:idx}}
