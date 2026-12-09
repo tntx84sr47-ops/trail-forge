@@ -356,7 +356,7 @@ export function tickJobs(state: GameState, env: Env): void {
         const pay = wageDue(si.spec, j.units, j.done + k) - wageDue(si.spec, j.units, j.done);
         j.esc -= pay;
         vil.stock.coins += pay;
-        if (hp) helperXp(state, env, hp, j.recipe, k); // G-5c
+        if (hp) helperXp(state, env, hp, j.recipe, k, helpers.get(site) ?? []); // G-5c / G-7
         if (pay > 0 && w.id) (p.earn ??= {})[w.id] = (p.earn[w.id] ?? 0) + pay;
         j.done += k;
         wearSite(p, site, k * T); // I-E7
