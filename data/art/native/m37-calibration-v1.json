@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "status": "isolated calibration candidate; no gameplay or device acceptance",
+  "camera": {
+    "position": [
+      0,
+      3.8,
+      8.4
+    ],
+    "target": [
+      0,
+      0.8,
+      0
+    ],
+    "fov": 43,
+    "viewport": [
+      1280,
+      720
+    ]
+  },
+  "patches": [
+    {
+      "id": "black",
+      "linear": [
+        0.018,
+        0.018,
+        0.018
+      ],
+      "roughness": 1,
+      "metalness": 0
+    },
+    {
+      "id": "gray18",
+      "linear": [
+        0.18,
+        0.18,
+        0.18
+      ],
+      "roughness": 1,
+      "metalness": 0
+    },
+    {
+      "id": "white",
+      "linear": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "roughness": 1,
+      "metalness": 0
+    },
+    {
+      "id": "skin-light",
+      "linear": [
+        0.48,
+        0.25,
+        0.15
+      ],
+      "roughness": 0.64,
+      "metalness": 0
+    },
+    {
+      "id": "skin-dark",
+      "linear": [
+        0.12,
+        0.065,
+        0.035
+      ],
+      "roughness": 0.64,
+      "metalness": 0
+    },
+    {
+      "id": "linen",
+      "linear": [
+        0.72,
+        0.68,
+        0.53
+      ],
+      "roughness": 0.86,
+      "metalness": 0
+    },
+    {
+      "id": "leather",
+      "linear": [
+        0.16,
+        0.075,
+        0.035
+      ],
+      "roughness": 0.72,
+      "metalness": 0
+    },
+    {
+      "id": "iron",
+      "linear": [
+        0.52,
+        0.55,
+        0.58
+      ],
+      "roughness": 0.38,
+      "metalness": 0.82
+    },
+    {
+      "id": "wet-stone",
+      "linear": [
+        0.16,
+        0.19,
+        0.18
+      ],
+      "roughness": 0.16,
+      "metalness": 0
+    },
+    {
+      "id": "leaf",
+      "linear": [
+        0.11,
+        0.29,
+        0.065
+      ],
+      "roughness": 0.73,
+      "metalness": 0
+    },
+    {
+      "id": "wood",
+      "linear": [
+        0.26,
+        0.14,
+        0.075
+      ],
+      "roughness": 0.78,
+      "metalness": 0
+    },
+    {
+      "id": "water-proxy",
+      "linear": [
+        0.08,
+        0.16,
+        0.19
+      ],
+      "roughness": 0.08,
+      "metalness": 0
+    }
+  ],
+  "conditions": [
+    {
+      "id": "dawn",
+      "hour": 6.5,
+      "weather": "clear",
+      "zone": "camp"
+    },
+    {
+      "id": "noon",
+      "hour": 13,
+      "weather": "clear",
+      "zone": "camp"
+    },
+    {
+      "id": "sunset",
+      "hour": 17,
+      "weather": "clear",
+      "zone": "camp"
+    },
+    {
+      "id": "night",
+      "hour": 0,
+      "weather": "clear",
+      "zone": "camp"
+    },
+    {
+      "id": "rain",
+      "hour": 13,
+      "weather": "rain",
+      "zone": "camp"
+    },
+    {
+      "id": "storm",
+      "hour": 13,
+      "weather": "storm",
+      "zone": "camp"
+    },
+    {
+      "id": "fog",
+      "hour": 6.5,
+      "weather": "fog",
+      "zone": "forest"
+    },
+    {
+      "id": "workshop",
+      "hour": 17,
+      "weather": "clear",
+      "zone": "workshop"
+    }
+  ],
+  "operators": [
+    "baseline",
+    "linear",
+    "reinhard",
+    "filmic",
+    "aces"
+  ],
+  "comparison": "same geometry, sample, camera, exposure; change tone operator only; baseline is actual isolated rig initial operator, not shipped game",
+  "notes": [
+    "All swatches are authored solid-color proxies, not imported PBR textures.",
+    "Water and leaf are opaque material probes, not water/foliage shaders.",
+    "Do not use these captures to certify performance or actual Golden Scene."
+  ]
+}
