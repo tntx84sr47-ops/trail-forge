@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "pins": {
+    "metadata": {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    "height": {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    "map": {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  },
+  "source": {
+    "lakeArea": 17832.37646119378,
+    "riverArea": 4379.56071189566,
+    "riverSections": [
+      {
+        "id": "ridge_run",
+        "width": 5,
+        "points": 31,
+        "areaM2": 525.1683889004098,
+        "downstreamRises": 0
+      },
+      {
+        "id": "quiet",
+        "width": 5,
+        "points": 92,
+        "areaM2": 2157.3529364873007,
+        "downstreamRises": 0
+      },
+      {
+        "id": "lake_outflow",
+        "width": 8,
+        "points": 47,
+        "areaM2": 1697.0393865079486,
+        "downstreamRises": 0
+      }
+    ],
+    "ford": {
+      "x": 248.34,
+      "z": -43.78,
+      "surfaceM": 4.09,
+      "groundBilinearM": 3.2089212489512744,
+      "depthM": 0.8810787510487255,
+      "exportDepthM": 0.9
+    }
+  },
+  "meshes": {
+    "lake": {
+      "vertices": 28422,
+      "triangles": 9474,
+      "minDepthM": 0.04999999999999982,
+      "maxDepthM": 4.759805467807322,
+      "areaM2": 17832.376461193762
+    },
+    "rivers": {
+      "vertices": 27711,
+      "triangles": 9237,
+      "minDepthM": 0.04999999999999716,
+      "maxDepthM": 0.9494960539127897,
+      "areaM2": 4379.560711895654
+    }
+  },
+  "scope": "static source-width surface against 2m planar terrain; no bridge or overlap removal, no shader/physics parity"
+}
