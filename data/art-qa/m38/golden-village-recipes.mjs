@@ -96,3 +96,12 @@ export function appendVillageRecipes(doc,recipes,encode){
  d.extras={...d.extras,proceduralVillageReview:true,recipeStats:stats,notLiveMaterialParity:true};
  return d;
 }
+
+export function stablePlanSvg(recipes){
+ const ox=255,oy=215,s=43,colors={0x7a5634:"#99734a",0x5b3d24:"#62452d",0x6e5a44:"#baa07d",0x4f7f95:"#72adbb",0xc9a95a:"#d6b661"},e=[];
+ e.push(`<svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500"><rect width="760" height="500" fill="#182a25"/><g font-family="system-ui,sans-serif"><text x="34" y="38" font-size="22" fill="#f1e9d1" font-weight="700">LAKESIDE STABLE · 9 × 6.5 m</text><rect x="${ox-4.5*s}" y="${oy-3.25*s}" width="${9*s}" height="${6.5*s}" fill="#c8b38b" fill-opacity=".22" stroke="#82937d" stroke-dasharray="5 4"/>`);
+ const ordered=[...recipes.stable].sort((a,b)=>(a.id==="lean_to"?-1:b.id==="lean_to"?1:0));
+ for(const r of ordered){const [x,z]=r.local,[w,,d]=r.size;const fill=colors[r.color]||"#b9a88a";e.push(`<rect x="${ox+(x-w/2)*s}" y="${oy+(z-d/2)*s}" width="${w*s}" height="${d*s}" rx="1" fill="${fill}" ${r.id==="lean_to"?'fill-opacity=".2" stroke="#ddbd88" stroke-dasharray="4 3"':'stroke="#1b241d" stroke-width=".6"'}/>`);}
+ e.push(`<path d="M${ox-1.32*s} ${oy+3.5*s}H${ox+1.32*s}" stroke="#e8d08d" stroke-width="2"/><text x="${ox}" y="${oy+4*s}" font-size="13" fill="#f2dca0" text-anchor="middle">2.64 m post clearance</text><path d="M${ox} ${oy+3.8*s}v35" stroke="#f2dca0" stroke-width="2"/><text x="${ox}" y="${oy+5*s}" text-anchor="middle" font-size="12" fill="#f2dca0">GATE TOWARD VILLAGE</text><text x="490" y="100" font-size="17" font-weight="600" fill="#eee9d7">Source geometry</text><text x="490" y="130" font-size="14" fill="#d6e0ca">19 fence posts + 3 roof posts</text><text x="490" y="154" font-size="14" fill="#d6e0ca">8 rails · lean-to · back wall</text><text x="490" y="178" font-size="14" fill="#d6e0ca">Water trough · hay rack</text><text x="490" y="222" font-size="14" fill="#d6e0ca">Roof shown translucent</text><text x="490" y="246" font-size="14" fill="#d6e0ca">Plan view, not rendered game</text><text x="34" y="475" font-size="12" fill="#aabdb0">Source-derived offline review · layout preserved · no runtime changes</text></g></svg>`);
+ return e.join("\n");
+}
