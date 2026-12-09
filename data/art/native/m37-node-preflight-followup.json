@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "sourceCommit": "b9dff9411780c71c9f09cfb3a52c4127ca882d72",
+  "runnerCommit": "60e652cd9eab7b5317f9da1781a9764b2bad8ffb",
+  "runtime": "Node v22.16.0 Linux",
+  "scope": "Actual Node execution of byte-verified portable code; synthetic runner fixtures; not Godot/Metal",
+  "files": {
+    "client/src/render/gfx/display-tone-reference.mjs": "aa8608a1394888d2b8fc2f944797f52b7b24e72e",
+    "client/src/render/gfx/display-tone-check.mjs": "ced9d52fbb92850e09c4efe2187339817204ad69",
+    "client/src/render/gfx/lighting-residency-policy.mjs": "785963345c60d20f0447e7053d6281506acb2578",
+    "client/src/render/gfx/lighting-resource-preparation.mjs": "e6080f291e678c081fd27acda7e3410e976de79a",
+    "client/src/render/gfx/lighting-residency-check.mjs": "3ff1a49e555a919b9c0a73e978d26cd9ecdb9488",
+    "data/art/native/m37-run-golden-batch.mjs": "3ac2ee5da56679b432b04e35582d0de76cf3d2db"
+  },
+  "suites": [
+    {
+      "name": "M37 tone",
+      "assertions": 90394,
+      "status": "PASS"
+    },
+    {
+      "name": "M37 residency",
+      "assertions": 4819,
+      "status": "PASS"
+    }
+  ],
+  "assertions": 95213,
+  "runnerSyntax": "node --check PASS",
+  "runnerCases": [
+    {
+      "case": "synthetic successful preflight",
+      "exit": 0,
+      "status": "PREFLIGHT_PASS"
+    },
+    {
+      "case": "stub import prints SCRIPT ERROR despite exit 0",
+      "exit": 1,
+      "status": "REJECTED"
+    },
+    {
+      "case": "trivial native check count",
+      "exit": 1,
+      "status": "REJECTED"
+    },
+    {
+      "case": "native failure marker",
+      "exit": 1,
+      "status": "REJECTED"
+    },
+    {
+      "case": "Linux capture",
+      "exit": 1,
+      "status": "no-report"
+    },
+    {
+      "case": "invalid mode",
+      "exit": 1,
+      "status": "no-report"
+    },
+    {
+      "case": "missing executable",
+      "exit": 1,
+      "status": "REJECTED"
+    }
+  ],
+  "limitations": [
+    "Local files reconstructed from connector source and verified via git hash-object before execution.",
+    "Runner process tests used two temporary synthetic Git repositories and a deliberately fake Godot executable. No real Godot or project import, parity execution, graphics, device measurements or screenshots.",
+    "GitHub DNS still unavailable in local container; no full repository clone or full 19-suite Node run."
+  ],
+  "nativeAccepted": false,
+  "visualAccepted": false,
+  "deviceAccepted": false
+}
