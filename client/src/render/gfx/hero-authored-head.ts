@@ -8,6 +8,7 @@ import {finishHeroSkin} from './hero-skin-finish.ts';
 import {createHeroLashes,updateHeroLashes} from './hero-lash-groom.ts';
 import {buildHeroHairGroom} from './hero-hair-groom.ts';
 import {clipHairCap,hairLODCount} from './hero-hairline.mjs';
+import {compactEye,binocularAngles} from './hero-eye-optics.mjs';
 import {installAuthoredFaceTargets,applyFaceSample,weldFaceNormals,HeroFaceClock,type HeroFaceMode} from './hero-facial-performance.ts';
 type MeshData={positions:number[];uv:number[];indices:number[];sourceMap:number[]};
 /** CC0 authored MakeHuman topology. Male pilot with interpolated source age shapes;
@@ -27,9 +28,24 @@ function geometry(data:MeshData,delta:number[],offset:readonly number[]):THREE.B
  weldFaceNormals(g,data.sourceMap);
  g.computeBoundingSphere();return g;
 }
-const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[];lashes:THREE.Mesh;atlas:HeroSkinAtlas}>();
+type EyeRig={pivot:THREE.Group;mesh:THREE.Mesh<THREE.BufferGeometry,THREE.MeshPhysicalMaterial>;center:THREE.Vector3;equator:THREE.Vector3};
+const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:EyeRig[];lashes:THREE.Mesh;atlas:HeroSkinAtlas;optics:boolean;sample:import('./hero-facial-performance.ts').FaceSample}>();
 export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
- const p=performances.get(root);if(p){const sample=p.clock.update(dt,mode,speed);applyFaceSample(p.head,p.eyes,sample);updateHeroLashes(p.lashes,sample);}
+ const p=performances.get(root);if(p){const sample=p.clock.update(dt,mode,speed);p.sample=sample;applyFaceSample(p.head,p.eyes.map(e=>e.pivot),sample);syncEyeOptics(p.eyes,p.optics,sample);updateHeroLashes(p.lashes,sample);}
+}
+function syncEyeOptics(eyes:EyeRig[],on:boolean,sample:import('./hero-facial-performance.ts').FaceSample){
+ const angles=on?binocularAngles(eyes.map(e=>e.equator.toArray()),sample.yaw,sample.pitch,3):null;
+ for(let i=0;i<eyes.length;i++){
+  const e=eyes[i]!,p=on?e.equator:e.center;
+  e.pivot.position.copy(p);e.mesh.position.copy(e.center).sub(p);
+  e.pivot.rotation.set(angles?.[i]?.[0]??sample.pitch,angles?.[i]?.[1]??sample.yaw,0,'YXZ');
+ }
+}
+export function setHeroEyeOptics(root:THREE.Group,on:boolean){
+ const p=performances.get(root);if(!p)return;
+ p.optics=on;
+ for(const e of p.eyes){const m=e.mesh.material;m.clearcoat=on?.85:0;m.clearcoatRoughness=.12;m.roughness=on?.36:.25;m.needsUpdate=true;}
+ syncEyeOptics(p.eyes,on,p.sample);
 }
 export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.clock.blink();}
 /** Matched comparison on the same rig; only surface finish changes. */
@@ -66,17 +82,19 @@ export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Gro
  const head=new THREE.Mesh(g,mat);head.name='authored-head';head.castShadow=true;root.add(head);
  const tex=new THREE.TextureLoader().load('data:image/png;base64,'+eyeTexture.data);
  tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=true;
- const eyeGeo=geometry(asset.eyes,shape.eyes,offset),ep=eyeGeo.getAttribute('position'),ei=eyeGeo.index!;
- const eyeMat=new THREE.MeshStandardMaterial({map:tex,roughness:.25}),eyes:THREE.Mesh[]=[];
+ const eyeGeo=geometry(asset.eyes,shape.eyes,offset);
+ const eyeMat=new THREE.MeshPhysicalMaterial({map:tex,roughness:.25,clearcoat:0,clearcoatRoughness:.12}),eyes:EyeRig[]=[];
  for(const sign of [-1,1]){
-  const ids:number[]=[],center=new THREE.Vector3(),box=new THREE.Box3();
-  for(let i=0;i<ei.count;i+=3){const tri=[ei.getX(i),ei.getX(i+1),ei.getX(i+2)];
-   if(!tri.every(j=>ep.getX(j)*sign>0))continue;
-   ids.push(...tri);for(const j of tri)box.expandByPoint(new THREE.Vector3().fromBufferAttribute(ep,j));}
-  if(!ids.length)continue;
-  box.getCenter(center);
-  const eg=eyeGeo.clone();eg.setIndex(ids);eg.translate(-center.x,-center.y,-center.z);eg.computeBoundingSphere();
-  const eye=new THREE.Mesh(eg,eyeMat);eye.position.copy(center);eye.name='authored-eye';root.add(eye);eyes.push(eye);
+  const data=compactEye(Array.from(eyeGeo.getAttribute('position').array),Array.from(eyeGeo.getAttribute('normal').array),Array.from(eyeGeo.getAttribute('uv').array),Array.from(eyeGeo.index!.array),sign);
+  if(!data)continue;
+  const eg=new THREE.BufferGeometry();
+  eg.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));
+  eg.setAttribute('normal',new THREE.Float32BufferAttribute(data.normals,3));
+  eg.setAttribute('uv',new THREE.Float32BufferAttribute(data.uv,2));eg.setIndex(data.indices);eg.computeBoundingSphere();
+  const center=new THREE.Vector3().fromArray(data.center),equator=new THREE.Vector3().fromArray(data.pivot);
+  const pivot=new THREE.Group();pivot.position.copy(center);pivot.name='hero-eye-pivot';
+  const eye=new THREE.Mesh(eg,eyeMat);eye.name='authored-eye';pivot.add(eye);root.add(pivot);
+  eyes.push({pivot,mesh:eye,center,equator});
  }
  eyeGeo.dispose();
  // Hair cap follows the imported skull. No legacy sphere intersecting eyes.
@@ -102,7 +120,7 @@ export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Gro
  const regional=buildHeroHairGroom(softCap,hair,620,true,age);regional.visible=false;root.add(regional);
  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);
- performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes,atlas:new HeroSkinAtlas(mat)});
+ performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes,atlas:new HeroSkinAtlas(mat),optics:false,sample:{leftBlink:0,rightBlink:0,jaw:0,yaw:0,pitch:0}});
  return root;
 }
 /** Each head owns its eye and optional atlas texture; shared microdetail maps survive. */
