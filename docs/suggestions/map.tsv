@@ -316,6 +316,7 @@ S-278c062	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the toddler map: a
 S-314ba4e	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	stage 2: Settings → Family world → «Вернуть мир как до обновления» for the parent PIN-free adult profile		player family recent		coord/HANDOFF.md:2874
 S-3193f9c	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	thermal: schedule a lower px after 90 s sustained (dynamic resolution already moves, give it a heat signal: fpsLast < 0.8 x fpsFirst)		player phone recent		coord/HANDOFF.md:2829
 S-376941a	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	try the tier 'medium' on the phone and compare px and FPS (one more link)		player phone recent		coord/HANDOFF.md:2829
+S-3f49b27	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	hide a hint after the 3rd open		player ux recent		coord/HANDOFF.md:2892
 S-56477d6	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	tap a short door name to show the full name for 2 s		player phone recent	W73 claude3 elegant-bell: kid map — tap a short door name to see the full name for 2 s; door names never leave the map	coord/HANDOFF.md:2778
 S-5a8b561	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the v1 child map could get the same 🎁 counters		player family recent		coord/HANDOFF.md:2785
 S-676c962	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	report the micro-bench ms per frame per scene in the table, not only gains (a budget in ms: 16.7 ms for 60 FPS, the phone tier target <= 12 ms to leave headroom for heat)		player phone recent		coord/HANDOFF.md:2863
@@ -513,7 +514,7 @@ S-4178739	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	WORLD	a region-complete 
 S-4890db8	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	add a phone-tier (LITE) member to the storm once PvP rooms exist. OSS: fast-check 4.11 MIT PILOT (own dependency PR when needed); no dependency added		player phone recent		coord/HANDOFF.md:2205
 S-4a895f8	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	storage totals in the family ledger panel		player family recent		coord/HANDOFF.md:2219
 S-4ab6f63	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	watermill/windmill/forge pack props to the village owner		player owner recent		coord/HANDOFF.md:2394
-S-4b35df1	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	weather owner: the pack `weather` weights per region		player owner recent		coord/HANDOFF.md:2401
+S-4b35df1	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	weather owner: the pack `weather` weights per region		player owner recent		coord/HANDOFF.md:2401
 S-4bab88a	ASK	6	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right		player owner recent		coord/HANDOFF.md:2235
 S-4f810b8	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	1) owner: say which lane matters most this week		player owner recent		coord/HANDOFF.md:2234
 S-524d126	ASK	6	owner-ask	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner)		player owner recent		coord/HANDOFF.md:2204
@@ -1004,7 +1005,7 @@ S-60bb978	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	once the biggest cos
 S-65e5be6	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD prepares a Godot iOS checklist with the exact Xcode clicks for a non-developer		player recent		coord/HANDOFF.md:2764
 S-679d901	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	wet darker stone where the swimmer climbs out		player recent		coord/HANDOFF.md:2758
 S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal mesh on the flag pole on medal wins		player recent		coord/HANDOFF.md:2754
-S-6d9bc1e	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	stage-2 governor at the px floor (lite shadows, cheaper ground/water)	c19b565 WD-1b stage 2 governor (lite shadows/ground/water at the density floor) + window	player recent		coord/HANDOFF.md:2890
+S-6d9bc1e	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	stage-2 governor at the px floor (lite shadows, cheaper ground/water)		player recent		coord/HANDOFF.md:2890
 S-70be4e5	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	ITEMS	a pointer-events pass-through around the minimap would fix it		player recent		coord/HANDOFF.md:2886
 S-74a8d9e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a bot that rebases open green PRs so lanes stop racing		player recent		coord/HANDOFF.md:2859
 S-78ce55d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the following horse waits a few metres back at the swimming hole (not between camera and stone)		player recent		coord/HANDOFF.md:2775
@@ -1049,6 +1050,7 @@ S-d7d6334	P3	4	work	AUDIO	open		1	2026-12-09	2026-12-09	LEAD	listen to the ferry
 S-ddc91bb	ASK	4	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md) so WD-4 can unlock assembly		process phone owner recent		coord/HANDOFF.md:2838
 S-dede105	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	WORLD	a smaller ring each few seconds while swimming (calm wake)		player recent		coord/HANDOFF.md:2769
 S-e516391	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT hooks waiting for LEAD (his own list): installDungeonFinish(room.group,id) + buildDungeonRelief under ?gfx=1, createRidgeArtLantern(radius) for the ridge, horse tack binding with real WornGear slots - taken next by LEAD (new files / call sites only, gfx stays his)		player recent		coord/HANDOFF.md:2745
+S-ed710ce	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	hints for the remaining panels (cart, village, craftmap)		player recent		coord/HANDOFF.md:2892
 S-ed7de5e	-	4	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	the region «Finds 0/N» chips into the same label boxes (the ferry pill still brushes one)		player recent	W67 claude3 elegant-bell: «Finds n / N» counters join the v2 map label boxes	coord/HANDOFF.md:2765
 S-ef56abc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show the copy age on the restore row		player recent		coord/HANDOFF.md:2874
 S-ef9687f	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	LEAD: reuse benchGrows reasons in the craft-rank card		player recent		coord/HANDOFF.md:2872
