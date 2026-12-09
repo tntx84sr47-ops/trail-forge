@@ -61,12 +61,12 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  const pelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail),.85,'linen',detail));
  const neck=add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
  const bridge=new THREE.Mesh(new THREE.BufferGeometry(),neck.material.clone());bridge.name='art-hero-neck-bridge';bridge.visible=false;bridge.frustumCulled=false;bridge.castShadow=true;bridge.receiveShadow=true;a.torso.add(bridge);
- let bridgeLast:number[]|null=null,bridgeBase=new THREE.Color(o.skin).toArray();let edgeMaterial=false;
- function setNeckBridge(opening:{reference:number[][];top:number[][];topNormals:number[][];topColors:number[][]|null}|null,on:boolean,normalMatch=true,edgeMatch=true){
-  if(!on||!opening){bridge.visible=false;neck.visible=true;return false;}
-  const key=[...opening.reference.flat(),...opening.top.flat(),...opening.topNormals.flat(),Number(normalMatch),Number(edgeMatch),...(edgeMatch?opening.topColors?.flat()??[]:[]),...bridgeBase];
+ let bridgeLast:number[]|null=null,bridgeBase=new THREE.Color(o.skin).toArray();let edgeMaterial=false,anatomyStrength=0;
+ function setNeckBridge(opening:{reference:number[][];top:number[][];topNormals:number[][];topColors:number[][]|null}|null,on:boolean,normalMatch=true,edgeMatch=true,anatomy=true){
+  if(!on||!opening){anatomyStrength=0;bridge.visible=false;neck.visible=true;return false;}
+  const key=[...opening.reference.flat(),...opening.top.flat(),...opening.topNormals.flat(),Number(normalMatch),Number(edgeMatch),Number(anatomy),...(edgeMatch?opening.topColors?.flat()??[]:[]),...bridgeBase];
   if(bridgeLast&&key.length===bridgeLast.length&&key.every((v,i)=>Math.abs(v-bridgeLast![i]!)<1e-7)){bridge.visible=true;neck.visible=false;return true;}
-  const data=neckBridge(opening.reference,opening.top);if(!data){bridge.visible=false;neck.visible=true;return false;}
+  const data=neckBridge(opening.reference,opening.top,8,anatomy);if(!data){bridge.visible=false;neck.visible=true;return false;}
   const g=bridge.geometry,old=g.getAttribute('position');
   if(!old||old.count!==data.positions.length/3){
    g.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3).setUsage(THREE.DynamicDrawUsage));
@@ -82,7 +82,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
   for(let i=0;i<=data.steps;i++){const first=i*(data.count+1),last=first+data.count;v.fromBufferAttribute(n,first);w.fromBufferAttribute(n,last);v.add(w).normalize();n.setXYZ(first,v.x,v.y,v.z);n.setXYZ(last,v.x,v.y,v.z);}
   const matched=normalMatch?matchNeckNormals(Array.from(n.array),opening.topNormals,data.count,data.steps):Array.from(n.array);if(!matched){bridge.visible=false;neck.visible=true;return false;}
   (n.array as Float32Array).set(matched);n.needsUpdate=true;
-  bridgeLast=key;bridge.visible=true;neck.visible=false;return true;
+  anatomyStrength=data.anatomyStrength??0;bridgeLast=key;bridge.visible=true;neck.visible=false;return true;
  }
  const hem=new GarmentMorphArt(tunic),breathIndex=morph(tunic,'artBreath',breathingWarp,true);
  const fittedTunic=add(a.torso,anatomicalMesh(heroTunic(o,detail,true),.85,'linen',detail));
@@ -156,7 +156,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  };
  function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=belt.visible=outfitVisible&&!fitted;pelvis.visible=outfitVisible&&!fitted&&!trouserOverlay;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedBelt.visible=outfitVisible&&fitted;fittedPelvis.visible=outfitVisible&&fitted&&!trouserOverlay;for(const l of limbs)l.mesh.visible=outfitVisible&&(!trouserOverlay||!l.mesh.name.endsWith('leg'));for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;for(const l of limbs)if(l.mesh.visible)l.sync();syncPattern();}
  syncOutfit();
- return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setBoots,setAgeBody,setHandDetail(on:boolean){for(const h of hands)h.setDetail(on);},setConnectedHands(on:boolean){for(const h of hands)h.setConnected(on);},handMetrics(){return hands.map(h=>h.metrics());},setCuffFit(on:boolean){for(const l of limbs)l.setCuffFit(on);},setBootDetail(on:boolean){bootFinish.setDetail(on);},setShirtPattern(on:boolean){patternOn=on;syncPattern();},shirtPatternMetrics(){return shirtPattern.metrics();},setShoulderAnchor(on:boolean){for(const l of roundedArms)l.setAnchor(on);},setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},limbSyncMetrics(){return {visible:limbs.filter(l=>l.mesh.visible).length,total:limbs.length,updates:limbs.reduce((s,l)=>s+l.metrics(),0)};},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},setTrouserOverlay(on:boolean){trouserOverlay=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,neckMetrics(){return {strength:anatomyStrength};},setTextiles,setConstruction,setBoots,setAgeBody,setHandDetail(on:boolean){for(const h of hands)h.setDetail(on);},setConnectedHands(on:boolean){for(const h of hands)h.setConnected(on);},handMetrics(){return hands.map(h=>h.metrics());},setCuffFit(on:boolean){for(const l of limbs)l.setCuffFit(on);},setBootDetail(on:boolean){bootFinish.setDetail(on);},setShirtPattern(on:boolean){patternOn=on;syncPattern();},shirtPatternMetrics(){return shirtPattern.metrics();},setShoulderAnchor(on:boolean){for(const l of roundedArms)l.setAnchor(on);},setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},limbSyncMetrics(){return {visible:limbs.filter(l=>l.mesh.visible).length,total:limbs.length,updates:limbs.reduce((s,l)=>s+l.metrics(),0)};},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},setTrouserOverlay(on:boolean){trouserOverlay=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){bootFinish.dispose();shirtPattern.dispose();textiles.dispose();bridge.geometry.dispose();bridge.material.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
