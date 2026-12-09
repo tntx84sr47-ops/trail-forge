@@ -67,8 +67,8 @@ interface SiteEnv {
   waterLevel: number;
 }
 
-/** A flat, dry spot just outside the village's building ring, the gate facing the village. */
-function siteFor(v: VillageState, env: SiteEnv): { x: number; z: number; yaw: number } | null {
+/** A flat, dry spot just outside the village's building ring, the gate facing the village. (M1b: also used by the Golden Scene.) */
+export function stableSite(v: VillageState, env: SiteEnv): { x: number; z: number; yaw: number } | null {
   const rIn = 5 + Math.max(6, v.radius * 0.55) + STABLE.d + 3;
   let best: { x: number; z: number; yaw: number; score: number } | null = null;
   for (let ring = 0; ring < 3; ring++) {
@@ -102,7 +102,7 @@ export function ensureStables(state: GameState, env: SiteEnv): StableRec[] {
     if (list.some((s) => s.villageId === vid)) continue;
     const v = state.villages.find((q) => q.id === vid);
     if (!v) continue;
-    const site = siteFor(v, env);
+    const site = stableSite(v, env);
     if (!site) continue;
     list.push({ id: `stable:${vid}`, villageId: vid, ...site, cap: STABLE.cap[vid] ?? STABLE_CAP_DEFAULT, owed: 0 });
   }
