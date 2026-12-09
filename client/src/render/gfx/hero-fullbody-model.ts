@@ -2,7 +2,7 @@ import {loft,ring,hexRGB,blendRGB,gauss,type Surface,type Vec3} from './anatomy-
 import type {HumanSculpt} from './human-anatomy-model.ts';
 import {waistRings,tuckedFoldMask} from './hero-waist-fit.mjs';
 import {shoulderCap,shoulderTorso} from './hero-shoulder-fit.mjs';
-import {bootProfile,soleProfile,leatherDetails,soleDetail,BOOT_LIMITS} from './hero-boot-study.mjs';
+import {bootProfile,soleProfile,leatherDetails,soleDetail,BOOT_LIMITS,recessBootCollar} from './hero-boot-study.mjs';
 export type HeroLimb='arm'|'leg';
 export const HERO_JOINT_Y={arm:-.30,leg:-.40} as const;
 export function heroJointWeight(y:number,kind:HeroLimb):number{
@@ -84,11 +84,11 @@ export function heroBootSole(detail:'near'|'mid'='near'):Surface{
 
 /** Replacement boot on the original foot anchor. Tread relief stays above floor. */
 export function heroLeatherBoot(color:string,detail:'near'|'mid'='near'):Surface{
- const c=hexRGB(color);
- return loft(bootProfile().map(([y,z,rx,rz]:number[])=>ring(0,y,z,rx,rz)),detail==='near'?48:24,4,'human',c,(p,_t,a)=>{
+ const c=hexRGB(color),segments=detail==='near'?48:24;
+ return recessBootCollar(loft(bootProfile().map(([y,z,rx,rz]:number[])=>ring(0,y,z,rx,rz)),segments,4,'human',c,(p,_t,a)=>{
   const d=leatherDetails(p[0],p[1],p[2],a).d;
   return [p[0]+Math.cos(a)*d,p[1],Math.max(BOOT_LIMITS.heel,Math.min(BOOT_LIMITS.toe,p[2]+Math.sin(a)*d))];
- },(p,_t,a)=>{const t=leatherDetails(p[0],p[1],p[2],a).tone;return [c[0]*t,c[1]*t,c[2]*t];});
+ },(p,_t,a)=>{const t=leatherDetails(p[0],p[1],p[2],a).tone;return [c[0]*t,c[1]*t,c[2]*t];}),segments);
 }
 export function heroLeatherSole(detail:'near'|'mid'='near'):Surface{
  const c=hexRGB('#29221c');
