@@ -712,5 +712,61 @@
       }
     ],
     "limits": "same-node surface contacts, shared rest-position vertices excluded; includes intentional plate/layer overlap; no penetration depth or continuous time"
-  }
+  },
+  "familyChecks": [
+    {
+      "family": "quilt",
+      "lod": "near",
+      "triangles": 6434,
+      "externalContacts": 817,
+      "shoulderExternal": [],
+      "shoulderInternal": [],
+      "internalContacts": 10691
+    },
+    {
+      "family": "quilt",
+      "lod": "mid",
+      "triangles": 3346,
+      "externalContacts": 817,
+      "shoulderExternal": [],
+      "shoulderInternal": [],
+      "internalContacts": 9371
+    },
+    {
+      "family": "lamellar",
+      "lod": "near",
+      "triangles": 9106,
+      "externalContacts": 817,
+      "shoulderExternal": [],
+      "shoulderInternal": [],
+      "internalContacts": 13945
+    },
+    {
+      "family": "lamellar",
+      "lod": "mid",
+      "triangles": 4402,
+      "externalContacts": 817,
+      "shoulderExternal": [],
+      "shoulderInternal": [],
+      "internalContacts": 10427
+    },
+    {
+      "family": "composite",
+      "lod": "near",
+      "triangles": 5686,
+      "externalContacts": 817,
+      "shoulderExternal": [],
+      "shoulderInternal": [],
+      "internalContacts": 12203
+    },
+    {
+      "family": "composite",
+      "lod": "mid",
+      "triangles": 3802,
+      "externalContacts": 817,
+      "shoulderExternal": [],
+      "shoulderInternal": [],
+      "internalContacts": 10247
+    }
+  ]
 }
