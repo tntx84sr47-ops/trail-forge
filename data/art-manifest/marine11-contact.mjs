@@ -29,7 +29,7 @@ export function createMarineContactPilot(doc){
   const g=globals(p);for(const c of cs){let w=g[id("wrist."+c.suffix)],a=g[id("ankle."+c.suffix)];c.hand=add(w.t,rot(w.q,c.palm));c.foot=add(a.t,rot(a.q,c.sole));}
   return {ok:true,kind,phase:t,effort,pose:p,contacts:cs,root:p[root].t};
  }
- return {sample,globals};
+ return {sample,globals,rest,solve,id};
 }
 
 export function compactMarineOar({kind,side,phase,effort=1}){
