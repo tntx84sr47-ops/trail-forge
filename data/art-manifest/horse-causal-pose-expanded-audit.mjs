@@ -1,4 +1,5 @@
-// Run: node data/art-manifest/horse-fixed-pose-audit.mjs
+// Run: node data/art-manifest/horse-causal-pose-expanded-audit.mjs [slope]
+// Optional slope argument: -.18, -.06, .06, .18; split large audits.
 import {readFileSync} from 'node:fs';
 import {createCausalPoseExpanded,reSolveRender} from './horse-causal-pose-expanded.mjs';
 import {createCausalCadence} from './horse-causal-cadence.mjs';
@@ -30,10 +31,10 @@ function makeReader(doc){
 
 
 
-function auditFixed(docs,reader,make,makeContact,makeTrunk,create,selectorFactory,driverFactory){
+function auditFixed(docs,reader,make,makeContact,makeTrunk,create,selectorFactory,driverFactory,slopes=[-.18,-.06,.06,.18]){
  const ids=['FL','FR','HL','HR'],dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i])),assert=(v,m)=>{if(!v)throw Error(m);},rows=[];
  const schedules=[[[0,.85],[.23,1.15],[.51,.92],[.78,1.12],[1.04,.85],[1.41,1.15]],[[0,1.15],[.13,.85],[.39,1.15],[.63,.85],[.91,1.15],[1.27,.85]]];
- for(const schedule of schedules)for(const slope of [-.18,-.06,.06,.18]){
+ for(const schedule of schedules)for(const slope of slopes){
   const lods=[];
   for(const doc of docs){
    const rig=reader(doc),clip=rig.clips.Gallop,normal=[-slope,1,0].map(x=>x/Math.hypot(slope,1)),contact=makeContact(),trunk=makeTrunk(rig.legs),solver=make(contact,trunk,rig.legs);
@@ -55,4 +56,6 @@ function auditFixed(docs,reader,make,makeContact,makeTrunk,create,selectorFactor
 }
 const docs=['near','mid'].map(s=>JSON.parse(readFileSync(new URL('./horse-portable-'+s+'.gltf',import.meta.url),'utf8')));
 const make=(c,t,l)=>createSwingRecovery(createIntegrated,c,t,l);
-console.log(JSON.stringify(auditFixed(docs,makeReader,make,createHoofContactReference,createHorseTrunkSolver,createCausalCadence,createCausalPoseExpanded,createFixedPoseDriver),null,2));
+const slopes=process.argv[2]===undefined?[-.18,-.06,.06,.18]:[Number(process.argv[2])];
+if(slopes.some(s=>![-.18,-.06,.06,.18].includes(s)))throw Error('unsupported slope fixture');
+console.log(JSON.stringify(auditFixed(docs,makeReader,make,createHoofContactReference,createHorseTrunkSolver,createCausalCadence,createCausalPoseExpanded,createFixedPoseDriver,slopes),null,2));
