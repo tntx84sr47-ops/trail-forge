@@ -321,3 +321,34 @@ node data/art-manifest/m35-refined-ground-preview.mjs /tmp/m35-refined.ppm 192 4
 - P0 ART: weld shading normals across duplicated root UV seam, improve caps/junctions and texture bark/leaf detail before exporting refined assets. Confirm that projected shadow approximation is visually useful against real native lighting.
 - P0 WORLD/ART: preserve V10.2 low-cost variants, cap refined meshes to close camera ranges, use stable IDs and exclusion/height masks; do not multiply density and triangle counts indiscriminately.
 - P0 LEAD: coordinate native import and matched capture with WORLD and M3.8, intake these proposals into HANDOFF. Continue V10.4 terrain-fit/placement tests independently; no merge/deployment requested.
+
+## Revision 10.4 — terrain fitting and balanced placement budgets
+Independent placement adapter for V10/V10.2/V10.3 mesh candidates. WORLD supplies height, blocked flag, water depth and conservative clearance from forbidden regions. Estimate local slope from central differences, construct a right-handed tangent basis, rotate and scale the exact candidate mesh, reject forbidden footprint/vertex samples and excessive slope/curvature, fit the lowest relative vertex to terrain with 6mm burial. This is sampled vertex support, not continuous triangle collision or a proof against floating parts/penetration on arbitrary terrain. The provider must supply reliable clearance and terrain at the required resolution. Defaults (3/9/16m view ranges, 32deg slope, 55mm maximum tangent-plane departure, 12,000 triangles, 500 instances) are experimental parameters, not hardware-derived limits. No runtime, collision, water, terrain or canonical WORLD files changed.
+
+Initial nearest-first budget study exposed starvation of middle/far tiers: 23 accepted instances, 11,999 triangles, only one far instance. Corrected by reserving 45/35/20% triangle shares and attempting cheaper variants when a candidate exceeds its tier budget. Unused shares are not borrowed; geometry selection and distance sorting may change discontinuously as camera moves. The global instance cap can still starve farther tiers when saturated, and budget rejections can precede terrain validation. These are known follow-up issues, not solved streaming/hysteresis. Reuse sampled vertex heights for curvature checks.
+
+Executed exact test bodies with V8 assertion adapter: final suite 5/5, 145 assertions, including planar slope contact across all five families and three tiers, right-handed orthonormal transforms, synthetic blocked/water/clearance/slope/curvature cases, duplicate guards, order-independent selection and tier reservation/fallback. Node runner/CI not executed.
+
+Actual synthetic 20m x 20m wetland study, seed 42, camera [0,4.5], 1,577 raw candidates. Same terrain and budget before/after balancing:
+| | Nearest-first | Balanced |
+|---|---:|---:|
+| Accepted | 23 | 174 |
+| Submitted triangles | 11999 | 11166 |
+| Near instances / tris | 19 / 11954 | 14 / 5397 |
+| Mid instances / tris | 3 / 42 | 87 / 4200 |
+| Far instances / tris | 1 / 3 | 73 / 1569 |
+
+Unbounded control: 438 accepted, 36,888 triangles (same distance limits); balanced retains 174 instances at 69.7% fewer triangles than unbounded. Independently reconstructed all 6,904 selected mesh vertices in the balanced study; zero sampled exclusion violations; maximum deviation from the prescribed minimum contact clearance 4.50e-16 m (floating-point numerical residual, not terrain accuracy). No slope/relief rejections on this specific map; those branches are covered by separate synthetic tests. Rejection counts are order-dependent, not a census of all invalid candidates.
+
+Actual CPU top-view diagnostic images: [nearest-first](../shots/m35-v104-terrain-fit.png) and [balanced](../shots/m35-v104-terrain-fit-balanced.png), 512x256 each. Left raw candidate dots; right accepted placement centers colored by tier; blue water, tan blocked ground, green permitted ground, red camera. These are placement diagnostics, not 3D renders or actual Golden Scene terrain. PNG independent decoder not run. No native FPS/memory evidence.
+
+```sh
+node --test data/art-manifest/m35-terrain-fit.test.mjs
+node --input-type=module -e 'import {runTerrainStudy} from "./data/art-manifest/m35-terrain-fit-study.mjs"; const s=runTerrainStudy(); console.log(s.fit.triangles,s.tiers,s.fit.rejected)'
+```
+
+### V10.4 suggestions intake
+- P0 WORLD: expose authoritative height/clearance provider from Golden Scene #873; ensure continuous conservative masks for buildings, trails and water; test actual irregular terrain, not just sampled vertices.
+- P1 WORLD/ART: reserve instance counts per tier as well, add camera-distance hysteresis and budget stability, profile sample/mesh caching and avoid evaluating dense scatter in every frame. Compare device costs, not just submitted triangle count.
+- P0 ART: complete V10.5 texture and normal-seam work, keep inexpensive fallback variants; compare matched native captures with M3.8.
+- P0 LEAD: intake recommendations into HANDOFF; coordinate WD-4 and actual device acceptance. No automatic merge or deployment; independent work remains unblocked by external CDN.
