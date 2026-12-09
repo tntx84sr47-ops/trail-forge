@@ -1186,6 +1186,7 @@ if ('getBattery' in navigator) {
 
 let bootDismissed = false;
 let shotSpot: Spot | null = null;
+const benchDyn = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dyn') === '1'; // ==== LEAD ==== WD-1: measure WITH dynamic resolution (what play does)
 const bench = benchRequested()
   ? new Bench(
       game,
@@ -1221,6 +1222,7 @@ function visibleBox(root: THREE.Object3D): THREE.Box3 | null {
 }
 // ==== LEAD end ====
 function frame(now: number) {
+  const cpu0 = performance.now(); // ==== LEAD ==== WD-1: JS time of this frame (bench: CPU- vs GPU-bound)
   if (audioLabMode) return;
   if ((window as unknown as { __tfIdle?: boolean }).__tfIdle) {
     requestAnimationFrame(frame);
@@ -1236,7 +1238,7 @@ function frame(now: number) {
   const dt = Math.min(0.05, rawMs / 1000);
   last = now;
 
-  if (autoQActive && !bench && !game.state.batterySaver) { const nr = dynRes.frame(now, rawMs); if (nr !== null) { renderer.setPixelRatio(nr); if (graphicsRequested(location.search)) composer?.setPixelRatio(nr); } } // ==== LEAD ==== dynamic resolution
+  if (autoQActive && (!bench || benchDyn) && !game.state.batterySaver) { const nr = dynRes.frame(now, rawMs); if (nr !== null) { renderer.setPixelRatio(nr); if (graphicsRequested(location.search)) composer?.setPixelRatio(nr); } } // ==== LEAD ==== dynamic resolution
   if (autoQActive && !bench && game.state.panel !== 'menu' && !game.state.batterySaver && getGfxMode() === 'auto') {
     const next = autoQ.frame(now, rawMs, game.state.quality);
     if (next) {
@@ -1745,7 +1747,7 @@ function frame(now: number) {
   if (useComposer && composer) composer.render();
   else renderer.render(scene, camRig.camera);
   frameProbe(now, game.state.player.position, character.root.position, camRig.camera.position, game.heightAt(game.state.player.position.x, game.state.player.position.z), !!game.state.player.mounted); // ==== LEAD ==== ?probe=1 measurement only
-  bench?.sample(now, renderer.info);
+  bench?.sample(now, renderer.info, performance.now() - cpu0, renderer.getPixelRatio()); // ==== LEAD ==== WD-1
   {
     const g = drawGov.update(now, renderer.info.render.calls, {
       shadowsOn: renderer.shadowMap.enabled,
@@ -1844,4 +1846,6 @@ setAnimationGround(gameGround(game));
 const wire = wireWorld({ ambience, camera: camRig.camera, drawCalls: () => renderer.info.render.calls, get game() { return game; }, parent: canvas.parentElement ?? document.body, scene });
 if (new URLSearchParams(location.search).get('animlab') === '1') void import('./actors/anim-lab').then(m => m.mountAnimLab());
 if (new URLSearchParams(location.search).get('moblab') === '1') void import('./mobs/mob-lab').then(m => m.mountMobLab());
+// ==== LEAD ==== WD-1: device run showed a 4.5 s freeze in the first seconds at camp (shaders compiled on first use). Compile what the scene already holds in parallel (KHR_parallel_shader_compile) before the first frames; never blocks, never throws.
+try { void (renderer as unknown as { compileAsync?: (o: THREE.Object3D, c: THREE.Camera) => Promise<unknown> }).compileAsync?.(scene, camRig.camera)?.catch(() => undefined); } catch { /* old driver: first-use compile as before */ }
 requestAnimationFrame(frame);
