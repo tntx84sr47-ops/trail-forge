@@ -2528,3 +2528,7 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
 .tf-horse-moves button b { font-size: 18px; font-weight: 400; }
 .tf-horse-moves button.hot { background: #5a3a18; border-color: #e6c46e; color: #fff4dc; }
 .tf-horse-moves button:disabled { opacity: .45; }
+
+/* LEAD (live-game check 2026-12-09, 956x440): the open bar was 4 rows / 170 px and covered the hero. Riding drops the buttons that do nothing on a horse you sit on. */
+.tf-horse-aa.riding [data-ha="summon"], .tf-horse-aa.riding [data-ha="mode"], .tf-horse-aa.riding [data-ha="dismiss"] { display: none; }
+.tf-horse-aa .tf-horse-aa-toggle { order: 9; }

@@ -34,6 +34,9 @@ export function mountHorseMoves(root: HTMLElement, getGame: () => Game): HorseMo
       const h = riddenHorse(g.state);
       const hide = !g.state.player.mounted || !h || !!g.state.panel || !!g.state.dialog || !!g.state.quests?.scenes?.length;
       const list = hide ? [] : knownMoves(h);
+      const bar = document.getElementById('tf-horse-aa');
+      if (bar && !bar.hidden) row.style.bottom = `${Math.round(window.innerHeight - bar.getBoundingClientRect().top + 6)}px`; // sits right above the bar, whatever its height
+      else row.style.bottom = '';
       if (!list.length) { if (!row.hidden) { row.hidden = true; row.innerHTML = ''; sig = ''; } return; }
       const now = moveNow(h);
       const next = [L('ru', 'en'), ...list.map((m) => `${m}${moveBlock(g.state, m) ? 0 : 1}${now === m ? 1 : 0}`)].join('|');
