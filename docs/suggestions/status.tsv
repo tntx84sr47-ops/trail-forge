@@ -439,3 +439,5 @@ date	id	status	by	target	note
 2026-12-09	S-124bfe4	done	claude-items	ITEMS	I-D9: last 5 coin gifts under Give coins in the family sheet (shared/gift-log.ts + items-gift-log.ts, 3 marked lines in LEAD coin-gift-ui.ts)
 2026-12-09	S-perfauto1	done	claude-items	LEAD	PERF-AUTO-1: bench run sends its report to the QA inbox by itself (&send=1) or with one Send tap; owner no longer copy-pastes
 2026-12-09	S-69a680b	done	claude-items	ITEMS	I-D11: item gifts (one-sided exchange) listed in Last gifts, act item_gift
+2026-12-09	S-3d2022c	done	claude-items	ITEMS	LR-1: child mode hides the coins/score row; coins show in the bag title chip
+2026-12-09	S-43c97d3	done	claude-items	ITEMS	LR-1: child mode no longer shows the coins line in the HUD column
