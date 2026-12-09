@@ -24,7 +24,7 @@ import type { GameEvent, GameState, InvStack, NpcState, PlacedBuild } from './ty
 import { ITEMS, type ItemId } from './data.ts';
 import { addGradedStack, addItem, plainTotal, putUnique, takePlain } from './inventory.ts';
 import { CONTAINER_REACH, isContainer, slotsOf, storeOf } from './container.ts';
-import { itemProf, shiftXp, standerOf } from './shop-work.ts'; // ==== LEAD ==== G-5c
+import { apprenticeOf, counterXp, standerOf } from './shop-work.ts'; // ==== LEAD ==== G-5c
 import { headlineTitle } from './guild-titles.ts';
 import { can, logChange } from './rights.ts';
 import { itemPrice } from './economy.ts';
@@ -48,6 +48,8 @@ export interface Shop {
   keeper?: string;
   /** G-5c: a family member standing at the counter (member id); valid only while he is online and close (shop-work.ts standerOf). */
   stand?: string;
+  /** G-7: a child learning beside the adult at the counter (apprentice). */
+  app?: string;
   /** G-9: the shop's book (what came in, what went out), for the Ledger screen. Counters only; the coins themselves are elsewhere. */
   book?: ShopBook;
 }
@@ -309,8 +311,7 @@ export function shopBuy(state: GameState, env: Env, cmd: Extract<ShopCommand, { 
   bookOf(b.shop).fam += total; // G-9
   bookOf(b.shop).famN += cmd.qty;
   tally(b.shop, row.id, cmd.qty);
-  const st = standerOf(state, b); // G-5c: a family buyer served by the member at the counter
-  if (st && st !== pid) shiftXp(state, env, st, itemProf(row.id), cmd.qty);
+  counterXp(state, env, b, row.id, cmd.qty, pid); // G-5c / G-7: a family buyer served by the member (and apprentice) at the counter
   toast(env, 'toast.shop_bought', { n: cmd.qty, item: cmd.item, coins: total }, pid);
   if (b.owner) toast(env, 'toast.shop_sold', { n: cmd.qty, item: cmd.item, coins: total }, b.owner);
   return 'ok';
@@ -536,7 +537,7 @@ export function tickShops(state: GameState, env: Env): void {
         bk.npcN += n;
         bk.cut += cut;
         tally(shop, item, n);
-        if (stander) shiftXp(state, env, stander, itemProf(item), n); // G-5c
+        if (stander) counterXp(state, env, b, item, n); // G-5c / G-7
       }
       shop.acc[item] = Math.min(acc, 2); // a blocked shelf (empty treasury, full village) never saves up a burst
     }
@@ -573,7 +574,7 @@ export function tickShops(state: GameState, env: Env): void {
         bk.npcN += n;
         bk.cut += cut;
         tally(shop, row.id, n);
-        if (stander) shiftXp(state, env, stander, itemProf(row.id), n); // G-5c
+        if (stander) counterXp(state, env, b, row.id, n); // G-5c / G-7
       }
       shop.acc[row.id] = Math.min(acc, 2);
     }
@@ -606,6 +607,7 @@ export function shopView(state: GameState, pid: string, uid: string) {
   return { uid, name: shop.name, mine, owner: b.owner ?? '', till: mine ? shop.till : 0, sold: shop.sold, rows, village: villageFor(state, b), tier: lvl, tierKey: t.key, slots: slotsOf(b), foot: t.foot * (shop.keeper ? KEEPER_FOOT : 1), upgrade: mine ? upgradeQuote(state, b, pid) : null,
     keeper: shop.keeper ? { id: shop.keeper, profession: state.npcs.find((n) => n.id === shop.keeper)?.profession ?? '' } : null,
     stand: standerOf(state, b), // G-5c: the member at the counter now (or null)
+    app: apprenticeOf(state, b), // G-7: the child learning beside him (or null)
     canHire: mine && !shop.keeper && lvl >= KEEPER_MIN_TIER ? !!keeperCandidate(state, b) : false };
 }
 
