@@ -1,10 +1,11 @@
 // M3.6: portable source-fitted limb overlays; no external dependencies.
-export function buildLimbEquipment(base,slot){
+export function buildLimbEquipment(base,slot,profile='original'){
+ if(!['original','short-cuff'].includes(profile))throw Error('unknown limb profile');
  const specs={
-  gloves:{source:1,offset:.0016,metal:false,select:p=>Math.abs(p[0])>.25&&p[1]<.92,color:[.115,.072,.038]},
+  gloves:{source:1,offset:.0016,metal:false,select:p=>Math.abs(p[0])>.25&&p[1]<(profile==='short-cuff'?.89:.92),color:[.115,.072,.038]},
   bracers:{source:0,offset:.006,metal:true,select:p=>Math.abs(p[0])>.25&&p[1]>.91&&p[1]<1.115&&p[2]<.012,color:[.29,.31,.32]},
   greaves:{source:0,offset:.008,metal:true,select:p=>Math.abs(p[0])>.023&&p[1]>.195&&p[1]<.48&&p[2]>-.025,color:[.31,.33,.34]},
-  boots:{source:2,offset:.0028,metal:false,select:p=>p[1]>.037&&p[1]<.1951,color:[.105,.065,.033]}
+  boots:{source:2,offset:.0028,metal:false,select:p=>p[1]>.037&&p[1]<(profile==='short-cuff'?.165:.1951),color:[.105,.065,.033]}
  };
  const spec=specs[slot];if(!spec)throw Error("unknown slot");
  const d=JSON.parse(JSON.stringify(base)),skin=d.skins[0],p0=d.meshes[0].primitives[spec.source];
@@ -49,6 +50,6 @@ export function buildLimbEquipment(base,slot){
  const mesh=d.meshes.push({name:"M36 "+slot,primitives})-1,node=d.nodes.push({name:"M36_Limb_"+slot,mesh,skin:0})-1;
  d.scenes[d.scene||0].nodes.push(node);while(bytes.length%4)bytes.push(0);let enc="";for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0,v=(a<<16)|(b<<8)|c;enc+=abc[v>>18&63]+abc[v>>12&63]+(i+1<bytes.length?abc[v>>6&63]:"=")+(i+2<bytes.length?abc[v&63]:"=");}d.buffers[0]={byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+enc};
  const vertices=surfaces.reduce((a,s)=>a+s.p.length/3,0),triangles=sideCounts.L+sideCounts.R;if(triangles>2200||vertices>1400)throw Error("limb budget");
- const audit={slot,vertices,triangles,primitives:2,sideCounts,minNormalOffsetM:minGap,maxNormalOffsetM:maxGap,minFaceOrientationCos:minFaceCos,skipped,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};
+ const audit={slot,profile,vertices,triangles,primitives:2,sideCounts,minNormalOffsetM:minGap,maxNormalOffsetM:maxGap,minFaceOrientationCos:minFaceCos,skipped,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};
  d.asset.extras={...d.asset.extras,m36Limb:audit};return {doc:d,audit,sourceMap};
 }
