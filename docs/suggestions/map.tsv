@@ -348,6 +348,7 @@ S-e40530f	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	a splash rin
 S-ecbe598	ASK	6	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 main + golden runs		player owner recent		coord/HANDOFF.md:2860
 S-f001da6	P2	6	work	ART	open		1	2026-12-09	2026-12-09	LEAD	judge the tack on an iPhone profile (perf budget: <= 2 extra meshes on body/head, shoes only near) before ?gfx=1 becomes default		player phone recent		coord/HANDOFF.md:2747
 S-f58b480	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if the banner stays orange on the iPhone after one tap, report it (Safari wake lock fails in low-power mode: turn Low Power Mode off)		player phone recent		coord/HANDOFF.md:2861
+S-f78bb5b	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	phone check of draw calls with faces on		player phone recent		coord/HANDOFF.md:2893
 S-f80959f	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the existing ?perf overlay should write a JSON row so WD-1 is a copy-paste		player phone recent		coord/HANDOFF.md:2764
 S-fb10da1	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	ride camera: the horse is rarely seen from the side - add a stable-sheet turntable (stable-ui) so the new tack is visible where the family looks at it		player family recent		coord/HANDOFF.md:2747
 S-ffa0b3b	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	LEAD: the count in the kid profile (S-faf11be)		player family recent		coord/HANDOFF.md:2754
@@ -513,7 +514,7 @@ S-40d08fb	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	run the new phone-bu
 S-4178739	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	WORLD	a region-complete reward when n = N (ITEMS / album owner)		player owner recent		coord/HANDOFF.md:2396
 S-4890db8	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	add a phone-tier (LITE) member to the storm once PvP rooms exist. OSS: fast-check 4.11 MIT PILOT (own dependency PR when needed); no dependency added		player phone recent		coord/HANDOFF.md:2205
 S-4a895f8	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	storage totals in the family ledger panel		player family recent		coord/HANDOFF.md:2219
-S-4ab6f63	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	watermill/windmill/forge pack props to the village owner		player owner recent		coord/HANDOFF.md:2394
+S-4ab6f63	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	watermill/windmill/forge pack props to the village owner		player owner recent		coord/HANDOFF.md:2394
 S-4b35df1	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	weather owner: the pack `weather` weights per region		player owner recent		coord/HANDOFF.md:2401
 S-4bab88a	ASK	6	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right		player owner recent		coord/HANDOFF.md:2235
 S-4f810b8	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	1) owner: say which lane matters most this week		player owner recent		coord/HANDOFF.md:2234
@@ -1008,6 +1009,7 @@ S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal
 S-6d9bc1e	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	stage-2 governor at the px floor (lite shadows, cheaper ground/water)		player recent		coord/HANDOFF.md:2890
 S-70be4e5	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	ITEMS	a pointer-events pass-through around the minimap would fix it		player recent		coord/HANDOFF.md:2886
 S-74a8d9e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a bot that rebases open green PRs so lanes stop racing		player recent		coord/HANDOFF.md:2859
+S-77f6f1f	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	workshop equipment art in the sawmill/workshops		player recent		coord/HANDOFF.md:2893
 S-78ce55d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the following horse waits a few metres back at the swimming hole (not between camera and stone)		player recent		coord/HANDOFF.md:2775
 S-7d939b4	ASK	4	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md)		process phone owner recent		coord/HANDOFF.md:2854
 S-8060ee1	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	bench auto-restarts a run invalidated by hiding		player recent		coord/HANDOFF.md:2883
@@ -2654,6 +2656,7 @@ S-34c9bd5	P3	0	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a shadow-map size /
 S-603f265	P3	0	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the same auto test for the MacBook on the PRODUCTION build (the Pages link)		process recent		coord/HANDOFF.md:2858
 S-686d297	P3	0	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	an env/hub option for the orphan age so e2e can cover the button		process recent		coord/HANDOFF.md:2887
 S-8c85f84	P3	0	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	split the 1228-file vitest into 2 shards in CI for ~6 min per run		process recent		coord/HANDOFF.md:2859
+S-98697ef	P3	0	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	wire npc-profession-costume (aprons, harness) next		process recent		coord/HANDOFF.md:2893
 S-a475d83	P3	0	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	read the QA inbox from a Claude session so QA-MLMT-R53Q needs no copy-paste		process recent		coord/HANDOFF.md:2862
 S-c8c3424	P3	0	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	use the same micro-bench as the CI nightly budget on a real device later (device farm)		process recent		coord/HANDOFF.md:2863
 S-d253f32	P3	0	work	Grok	open		1	2026-12-09	2026-12-09	LEAD	Grok's branch arrived untested (no tests run): add a one-line "run vitest + tsc before pushing" to his checklist, same for ChatGPT		process recent		coord/HANDOFF.md:2791
@@ -2961,6 +2964,7 @@ S-1a3be0d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show last-played 
 S-335d212	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	colour per speaker		player terse recent		coord/HANDOFF.md:2879
 S-409fb81	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	courier quest 'first far delivery'		player terse recent		coord/HANDOFF.md:2880
 S-9d09e4e	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	WD-4 decision from matched rows		player terse recent		coord/HANDOFF.md:2860
+S-a2c2ac8	P3	-4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	regional village buildings under ?gfx=1		player terse recent		coord/HANDOFF.md:2893
 S-aa255e1	P3	-4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	Craft search by ingredient		player terse recent		coord/HANDOFF.md:2891
 S-d4a9de7	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	forest tri budget (753k)		player terse recent		coord/HANDOFF.md:2890
 S-d7b6cb0	P3	-4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD road quality factor		player terse recent		coord/HANDOFF.md:2880
