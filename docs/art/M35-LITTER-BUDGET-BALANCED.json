@@ -1,0 +1,84 @@
+{
+  "checks": 306552,
+  "results": [
+    {
+      "name": "mid-first",
+      "cap": 3000,
+      "peak": 3000,
+      "mean": 2993.850622406639,
+      "changes": 38,
+      "jitter": 0,
+      "meanNear": 0,
+      "meanMid": 25.08298755186722,
+      "meanNeedleNear": 0,
+      "meanDeferred": 71.57261410788382,
+      "proxyQuality": 73.99397667499487
+    },
+    {
+      "name": "balanced",
+      "cap": 3000,
+      "peak": 3000,
+      "mean": 2997.2655601659753,
+      "changes": 69,
+      "jitter": 2,
+      "meanNear": 2.4107883817427385,
+      "meanMid": 17.8298755186722,
+      "meanNeedleNear": 0.14522821576763487,
+      "meanDeferred": 72.61825726141079,
+      "proxyQuality": 74.50248220748037
+    },
+    {
+      "name": "mid-first",
+      "cap": 4514,
+      "peak": 4514,
+      "mean": 4484.0248962655605,
+      "changes": 71,
+      "jitter": 0,
+      "meanNear": 0.04149377593360996,
+      "meanMid": 62.3402489626556,
+      "meanNeedleNear": 0,
+      "meanDeferred": 38.82572614107884,
+      "proxyQuality": 141.33911139794162
+    },
+    {
+      "name": "balanced",
+      "cap": 4514,
+      "peak": 4514,
+      "mean": 4496.04979253112,
+      "changes": 104,
+      "jitter": 0,
+      "meanNear": 5.568464730290456,
+      "meanMid": 30.07883817427386,
+      "meanNeedleNear": 0,
+      "meanDeferred": 58.49792531120332,
+      "proxyQuality": 125.28730370845952
+    },
+    {
+      "name": "mid-first",
+      "cap": 6000,
+      "peak": 5998,
+      "mean": 5754.49377593361,
+      "changes": 180,
+      "jitter": 0,
+      "meanNear": 4.20746887966805,
+      "meanMid": 87.04564315352697,
+      "meanNeedleNear": 0.004149377593360996,
+      "meanDeferred": 12.734439834024895,
+      "proxyQuality": 197.9113914969249
+    },
+    {
+      "name": "balanced",
+      "cap": 6000,
+      "peak": 5998,
+      "mean": 5837.8008298755185,
+      "changes": 124,
+      "jitter": 0,
+      "meanNear": 7.630705394190872,
+      "meanMid": 55.33195020746888,
+      "meanNeedleNear": 0,
+      "meanDeferred": 31.497925311203318,
+      "proxyQuality": 180.3814516858417
+    }
+  ],
+  "method": "same 241 synthetic camera frames, fixed 15% hysteresis, 65% upgrade budget initial mid pass; near pass then reclaim unused mid budget; quality proxy arbitrary 2.4/1/0 weighted inverse scaled distance, not visual acceptance"
+}
