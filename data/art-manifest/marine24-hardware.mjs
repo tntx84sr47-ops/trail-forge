@@ -17,10 +17,10 @@ export function marine24Hardware(mesh){
  let start=0;for(const [name,count] of Object.entries(mesh.tags)){if(!["rowlocks","cleats"].includes(name)){for(let j=start*9;j<(start+count)*9;j++){P.push(mesh.positions[j]);N.push(mesh.normals[j]);C.push(mesh.colors[j]);}for(let j=start*6;j<(start+count)*6;j++)U.push(mesh.uv[j]);tags[name]=count;}start+=count;}
  const fittings=[];
  // Low-profile forged swivel sockets. Open bearing insert is deferred; shaft clearance, not grip/support.
- tag="rowlocks-iron";for(const key of ["oarL","oarR"]){const p=mesh.sockets[key],from=P.length/9;shoe([p[0],p[1]-.105,p[2]],.092,.108,.025,.014,iron);turned(p,1,[[-.080,.033],[-.064,.032],[-.052,.021]],near?10:6,iron);fittings.push({kind:"socket",key,pivot:p,start:from,count:P.length/9-from});}
+ tag="rowlocks-iron";for(const key of ["oarL","oarR"]){const p=mesh.sockets[key],from=P.length/9;shoe([p[0],p[1]-.105,p[2]],.092,.108,.025,.014,iron);turned(p,1,[[-.080,.033],[-.064,.032],[-.052,.021]],near?8:4,iron);fittings.push({kind:"socket",key,pivot:p,start:from,count:P.length/9-from});}
  if(mesh.kind==="ferry"){
  tag="cleats-wood";for(const z of [-2.8,2.8])for(const side of [-1,1])shoe([side*.59,.344,z],.118,.116,.031,.012,wood);
- tag="cleats-iron";for(const z of [-2.8,2.8])for(const side of [-1,1]){const x=side*.59,from=P.length/9;turned([x,.375,z],1,[[0,.037],[.025,.026],[.067,.03]],near?8:6,iron);turned([x,.447,z],0,[[-.099,.010],[-.077,.022],[-.033,.029],[.033,.029],[.077,.022],[.099,.010]],near?8:6,iron);fittings.push({kind:"cleat",start:from,count:P.length/9-from,pivot:[x,.447,z]});}
+ tag="cleats-iron";for(const z of [-2.8,2.8])for(const side of [-1,1]){const x=side*.59,from=P.length/9;turned([x,.375,z],1,[[0,.037],[.025,.026],[.067,.03]],near?8:4,iron);turned([x,.447,z],0,near?[[-.099,.010],[-.077,.022],[-.033,.029],[.033,.029],[.077,.022],[.099,.010]]:[[-.099,.010],[-.045,.029],[.045,.029],[.099,.010]],near?8:4,iron);fittings.push({kind:"cleat",start:from,count:P.length/9-from,pivot:[x,.447,z]});}
  }
  return {...mesh,positions:P,normals:N,colors:C,uv:U,tags,fittings,marine24Hardware:true};
 }
