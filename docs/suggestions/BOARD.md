@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **3868** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2968** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 102
+- possibly already done (a later commit matches; check before taking): 29
 - next (P0) 1 · open 2739 · claimed 3 · done 186 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 19:06 | LEAD G-5c: work shifts (stand at the counter / join a workshop crew: trade XP, keeper-like |
 | WORLD | 2026-12-08 19:05 | WORLD W62: log race wooden medal + toddler line (S-cd95697, S-f57b40b) (#808) |
-| COMBAT | 2026-12-08 18:59 | COMBAT S-c6c3fc7: the first-fight legend once more after a hit (#807) |
+| COMBAT | 2026-12-08 19:15 | COMBAT S-90dc1cf: an idle kept aim is let go after 20 s (#811) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
