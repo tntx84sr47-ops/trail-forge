@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "base": "4b9bb53aa95ba05d6c082fecc1727e444bf62f31",
+  "node": {
+    "version": "v22.16.0",
+    "platform": "Linux",
+    "command": "node water-native-guard.test.mjs",
+    "exitCode": 0,
+    "checks": 81,
+    "documentRejections": 20,
+    "manifestRejections": 8,
+    "validCliRuns": 1,
+    "subprocessRuns": 30,
+    "existingOutputPreserved": true,
+    "adapters": false,
+    "firstRun": "fixture assertion API ambiguity; fixed and rerun successfully",
+    "verifiedGitBlobs": {
+      "water-native-payload.mjs": "c25b96a29cfe51f05d9c31bdb61ee85eed207087",
+      "water-native-guard.mjs": "da75c0fe1e9d3d9000f1bb4e2556c82f4b3d88b8",
+      "export-water-native-payload.mjs": "32055596ea862c57e859e3bb75ea2550a5047372",
+      "water-interaction-pins.json": "2722139034f10b4b9bd9073a0437143b5de105b7",
+      "water-native-guard.test.mjs": "994d7e925e8552b37e148732c56a84d0c1bdb558"
+    }
+  },
+  "canonical": {
+    "worldRevision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+    "scope": "V8 full canonical in-memory assembly with import adapters; synthetic manifest metadata, not actual filesystem SHA256",
+    "lake": {
+      "vertices": 5037,
+      "triangles": 9505,
+      "maskBytes": 20148
+    },
+    "rivers": {
+      "vertices": 6205,
+      "triangles": 9297,
+      "maskBytes": 24820
+    },
+    "serializedGltfChars": 3587958,
+    "payloadIdentical": true,
+    "manifestStructureAccepted": true
+  },
+  "native": {
+    "status": "BLOCKED",
+    "reason": "Godot absent in available Linux container; no Metal",
+    "compile": "NOT_RUN",
+    "capture": "NOT_RUN",
+    "fullCanonicalNodeExport": "NOT_RUN"
+  }
+}
