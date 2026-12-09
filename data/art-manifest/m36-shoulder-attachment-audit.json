@@ -775,5 +775,214 @@
       }
     ],
     "limits": "same-node surface contacts, shared rest-position vertices excluded; includes intentional plate/layer overlap; no penetration depth or continuous time"
-  }
+  },
+  "finish": {
+    "applied": [
+      {
+        "name": "M36 shoulders",
+        "kind": "steel",
+        "textures": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "name": "M36 shoulderLames",
+        "kind": "steel",
+        "textures": [
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "name": "M36 shoulderTrim",
+        "kind": "bronze",
+        "textures": [
+          8,
+          9,
+          10
+        ]
+      },
+      {
+        "name": "M36 shoulderStraps",
+        "kind": "leather",
+        "textures": [
+          11,
+          12,
+          13
+        ]
+      }
+    ],
+    "kinds": [
+      {
+        "base": 5,
+        "orm": 6,
+        "normal": 7,
+        "audit": {
+          "kind": "steel",
+          "size": 128,
+          "marks": 28,
+          "scratchPixels": 301,
+          "roughnessMin": 85,
+          "roughnessMax": 153,
+          "metallic": 255
+        },
+        "checks": [
+          {
+            "map": "base",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          },
+          {
+            "map": "orm",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          },
+          {
+            "map": "normal",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          }
+        ]
+      },
+      {
+        "base": 8,
+        "orm": 9,
+        "normal": 10,
+        "audit": {
+          "kind": "bronze",
+          "size": 128,
+          "marks": 28,
+          "scratchPixels": 301,
+          "roughnessMin": 108,
+          "roughnessMax": 176,
+          "metallic": 255
+        },
+        "checks": [
+          {
+            "map": "base",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          },
+          {
+            "map": "orm",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          },
+          {
+            "map": "normal",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          }
+        ]
+      },
+      {
+        "base": 11,
+        "orm": 12,
+        "normal": 13,
+        "audit": {
+          "kind": "leather",
+          "size": 128,
+          "marks": 16,
+          "scratchPixels": 172,
+          "roughnessMin": 196,
+          "roughnessMax": 236,
+          "metallic": 0
+        },
+        "checks": [
+          {
+            "map": "base",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          },
+          {
+            "map": "orm",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          },
+          {
+            "map": "normal",
+            "bytes": 49348,
+            "pixels": 16384,
+            "crcAndAdler": true
+          }
+        ]
+      }
+    ],
+    "textureCount": 9,
+    "pngBytes": 444132,
+    "estimatedRGBA8BaseBytes": 589824
+  },
+  "familyChecks": [
+    {
+      "family": "quilt",
+      "lod": "near",
+      "frames": 3,
+      "triangles": 6842,
+      "external": 817,
+      "internal": 10691,
+      "shoulderContacts": 0,
+      "textureCount": 9
+    },
+    {
+      "family": "quilt",
+      "lod": "mid",
+      "frames": 3,
+      "triangles": 3754,
+      "external": 817,
+      "internal": 9371,
+      "shoulderContacts": 0,
+      "textureCount": 9
+    },
+    {
+      "family": "lamellar",
+      "lod": "near",
+      "frames": 3,
+      "triangles": 9514,
+      "external": 817,
+      "internal": 13945,
+      "shoulderContacts": 0,
+      "textureCount": 9
+    },
+    {
+      "family": "lamellar",
+      "lod": "mid",
+      "frames": 9,
+      "triangles": 4810,
+      "external": 2619,
+      "internal": 10427,
+      "shoulderContacts": 0,
+      "textureCount": 9
+    },
+    {
+      "family": "composite",
+      "lod": "near",
+      "frames": 3,
+      "triangles": 6094,
+      "external": 817,
+      "internal": 12203,
+      "shoulderContacts": 0,
+      "textureCount": 9
+    },
+    {
+      "family": "composite",
+      "lod": "mid",
+      "frames": 3,
+      "triangles": 4210,
+      "external": 817,
+      "internal": 10247,
+      "shoulderContacts": 0,
+      "textureCount": 9
+    }
+  ]
 }
