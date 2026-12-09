@@ -39,3 +39,12 @@ test("adversarial changes never exceed submitted geometry and draw caps",()=>{
   f=g;
  }
 });
+
+test("reverse fade preserves each variant's exact pixel mask at zero elapsed time",()=>{
+ const a=p("x",0),b=p("x",1);
+ let f=step([a],null);f=step([b],f);const g=step([a],f,{dt:0});
+ for(let y=0;y<64;y++)for(let x=0;x<64;x++)for(const d of f.draws){
+  const e=g.draws.find(e=>e.variant.actualTier===d.variant.actualTier);
+  assert.equal(keepDetailPixel(d.role,d.threshold,x,y,42,d.invert),keepDetailPixel(e.role,e.threshold,x,y,42,e.invert));
+ }
+});
