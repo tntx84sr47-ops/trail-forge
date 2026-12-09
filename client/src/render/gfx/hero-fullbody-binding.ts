@@ -9,12 +9,14 @@ import {skinToneRatios} from './hero-neck-calibration.mjs';
 import {HeroArticulatedHand} from './hero-articulated-hand.ts';
 import {makeHeroTextiles} from './hero-textiles.ts';
 import {makeGarmentConstruction} from './hero-garment-detail.ts';
+import {foldWeights,jointFold} from './hero-joint-folds.mjs';
 /** Existing animation pivots are authoritative. Internal bones copy the
  * actual child-joint quaternion, preserving IK and tools/gear transforms. */
 export class HeroWeightedLimb {
  readonly mesh:THREE.SkinnedMesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
  private readonly lower=new THREE.Bone();
  private readonly source:THREE.Object3D;
+ private readonly foldIndices:number[];private folds=false;private amount=0;
  constructor(kind:HeroLimb,o:HumanSculpt,source:THREE.Object3D,detail:'near'|'mid'='near',roundedSide=0){
    this.source=source;
    const m=anatomicalMesh(heroClothedLimb(o,kind,detail,roundedSide),.85,'linen',detail),g=m.geometry,p=g.getAttribute('position');
@@ -26,8 +28,12 @@ export class HeroWeightedLimb {
    this.mesh.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton([upper,this.lower]));
    this.mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,-.3,0),1.05);
    this.mesh.castShadow=true;this.mesh.receiveShadow=true;
+   this.foldIndices=[1,-1].map(side=>morph(this.mesh,'artJointFold'+side,(x,y,z)=>jointFold(kind,side,x,y,z),true));
  }
- sync(){this.lower.quaternion.copy(this.source.quaternion);}
+ sync(){this.lower.quaternion.copy(this.source.quaternion);this.applyFolds();}
+ private applyFolds(){const w=foldWeights(this.source.quaternion.toArray());this.amount=Math.max(...w);const influences=this.mesh.morphTargetInfluences;if(influences)for(let i=0;i<2;i++)influences[this.foldIndices[i]!]=this.folds?w[i]!:0;}
+ setFolds(on:boolean){this.folds=on;this.applyFolds();}
+ foldAmount(){return this.mesh.visible?this.amount:0;}
  dispose(){this.mesh.skeleton.dispose();this.mesh.geometry.dispose();this.mesh.material.dispose();this.mesh.removeFromParent();}
 }
 interface LimbAnchors{upper:THREE.Object3D;lower:THREE.Object3D;oldUpper:readonly THREE.Object3D[];oldLower:readonly THREE.Object3D[]}
@@ -123,7 +129,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  };
  function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=pelvis.visible=belt.visible=outfitVisible&&!fitted;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedPelvis.visible=fittedBelt.visible=outfitVisible&&fitted;for(const l of limbs)l.mesh.visible=outfitVisible;for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;}
  syncOutfit();
- return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){textiles.dispose();bridge.geometry.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
