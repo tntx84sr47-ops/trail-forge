@@ -10,13 +10,13 @@ function geometry(mesh){
  g.setIndex(new THREE.BufferAttribute(m.indices,1));g.computeBoundingSphere();return g;
 }
 export class Marine16View{
- constructor(){
+ constructor({materialBundle=null,geometryFactory=geometry}={}){
   this.group=new THREE.Group();this.group.name='marine16-opt-in';this.model=new MarineBoatPresentation();
-  this.material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.84,metalness:0});
+  this.materialBundle=materialBundle;this.material=materialBundle?.material??new THREE.MeshStandardMaterial({vertexColors:true,roughness:.84,metalness:0});
   this.geos=new Map();this.batches=new Map();this.dummy=new THREE.Object3D();this.local=new THREE.Matrix4();this.world=new THREE.Matrix4();this.direction=new THREE.Vector3();this.negY=new THREE.Vector3(0,-1,0);this.disposed=false;
-  for(const kind of ['rowboat','ferry'])for(const lod of ['near','mid'])this.geos.set(kind+'-'+lod,geometry(buildMarine(kind,lod)));
+  for(const kind of ['rowboat','ferry'])for(const lod of ['near','mid'])this.geos.set(kind+'-'+lod,geometryFactory(buildMarine(kind,lod)));
   // One mid oar geometry for all boats, independent of body LOD.
-  this.geos.set('oars',geometry(buildOar('mid')));
+  this.geos.set('oars',geometryFactory(buildOar('mid')));
  }
  ensure(key,n){
   let b=this.batches.get(key);if(!n){if(b){b.mesh.count=0;b.mesh.visible=false;}return null;}
@@ -33,7 +33,7 @@ export class Marine16View{
   }im.instanceMatrix.needsUpdate=true;im.computeBoundingSphere();}
   return data.stats;
  }
- dispose(){if(this.disposed)return;this.disposed=true;for(const b of this.batches.values()){this.group.remove(b.mesh);b.mesh.dispose();}for(const g of this.geos.values())g.dispose();this.material.dispose();this.batches.clear();this.geos.clear();this.model.reset();}
+ dispose(){if(this.disposed)return;this.disposed=true;for(const b of this.batches.values()){this.group.remove(b.mesh);b.mesh.dispose();}for(const g of this.geos.values())g.dispose();if(this.materialBundle)this.materialBundle.dispose();else this.material.dispose();this.batches.clear();this.geos.clear();this.model.reset();}
 }
 // Explicit gate, defaults off. Caller retains existing piers and must suppress only old boat bodies/oars.
 export function marine16Enabled(search){return new URLSearchParams(search).get('marine16')==='1';}
