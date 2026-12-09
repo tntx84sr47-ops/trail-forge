@@ -142,7 +142,7 @@ export function mountHeroVerticalLab():()=>void{
  const d=hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
  camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+.03,target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
  const ref=heroAuthoredNeckReference(authored),kind=proofType.value;
- const combined=proofOn&&kind==='combined',idleMetrics=idleOverlay.metrics();
+ const combined=proofOn&&kind==='combined',idleMetrics=idleOverlay.metrics();host.dataset.idleGate=String(idleMetrics.gate);
  const blocker=proofOn?proofBlocker(kind,{atlasOn,atlasStatus:heroAuthoredSkinStatus(authored),surface:newFinish,idleEligible:idleMetrics.eligible,idleGate:idleMetrics.gate,grip}):null;
  const proofReady=proofOn&&!blocker;
  const matched=body.setSkinReference(matchOn&&(!proofOn||kind!=='skin'&&!combined)?ref?.linear??null:null);
