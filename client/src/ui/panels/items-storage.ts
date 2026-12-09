@@ -13,6 +13,7 @@ import { ensureItemsCss } from './items-art.ts';
 import { L, esc, memberName, nameOf, txId } from './text.ts';
 import { familyLedger } from '@shared/family-ledger.ts';
 import { MEMBER_STORAGE_CSS, memberStorageHtml } from './member-storage.ts'; // ==== LEAD ==== S-3b396b9
+import { ITEMS_FIND_CSS, findBoxHtml, findResultsHtml } from './items-find.ts'; // ==== ITEMS ==== I-D8
 
 const CSS = `
 #tf-storage[hidden], #tf-store-chip[hidden] { display: none !important; }
@@ -160,6 +161,8 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
   let tick = 0;
   let fam = false; // I-D5: family ledger tab
   let who = ''; // ==== LEAD ==== S-3b396b9 member whose things are shown
+  let q = ''; // ==== ITEMS ==== I-D8 «find an item» query
+  { const st = document.createElement('style'); st.textContent = ITEMS_FIND_CSS; document.head.append(st); } // ==== ITEMS ==== I-D8
   { const st = document.createElement('style'); st.textContent = MEMBER_STORAGE_CSS; document.head.append(st); } // ==== LEAD ====
 
   const open = () => {
@@ -172,6 +175,13 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
   document.addEventListener('click', (ev) => {
     const el = (ev.target as HTMLElement | null)?.closest?.('[data-items-storage]');
     if (el) open();
+  });
+  sheet.addEventListener('input', (ev) => { // ==== ITEMS ==== I-D8
+    const el = ev.target as HTMLInputElement;
+    if (!el.matches?.('[data-st-find]')) return;
+    q = el.value;
+    const out = sheet.querySelector('[data-st-find-out]');
+    if (out) out.innerHTML = findResultsHtml(getGame(), q); // results only; the next render rebuilds and gives focus back
   });
   sheet.addEventListener('click', (ev) => {
     const el = (ev.target as HTMLElement).closest('[data-st]') as HTMLElement | null;
@@ -204,10 +214,12 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
     const v = storageView(g.state, g.state.activeId);
     const showFam = fam && !g.state.childMode;
     const whoHtml = showFam && who ? memberStorageHtml(g, who) : ''; // ==== LEAD ==== S-3b396b9
-    const next = JSON.stringify([v, L('ru', 'en'), !!g.state.childMode, showFam, showFam ? familyLedger(g.state) : 0, whoHtml]);
+    const next = JSON.stringify([v, L('ru', 'en'), !!g.state.childMode, showFam, showFam ? familyLedger(g.state) : 0, whoHtml, showFam && !who ? findResultsHtml(g, q) : 0 /* ==== ITEMS ==== I-D8 */]);
     if (next === sig) return;
     sig = next;
     sheet.classList.toggle('kid', !!g.state.childMode);
+    const fi = document.activeElement as HTMLInputElement | null; // ==== ITEMS ==== I-D8 keep typing focus across the rebuild
+    const keep = fi?.matches?.('[data-st-find]') ? [fi.selectionStart ?? q.length, fi.selectionEnd ?? q.length] : null;
     const kid = !!g.state.childMode;
     const body = v.villages.length || v.freight.length || v.saddlebag ? horseHtml(g, v) + v.villages.map((r) => villageHtml(g, r)).join('') + (kid ? '' : freightHtml(g, v)) : `<p class="tf-site-muted">${L('Пока нигде ничего не лежит.', 'Nothing is stored anywhere yet.')}</p>`;
     sheet.innerHTML = `
@@ -218,8 +230,9 @@ export function mountStorage(root: HTMLElement, getGame: () => Game): { update(g
         <button type="button" class="tf-site-x" data-items-board="1" aria-label="${L('Производство', 'Production')}">📋</button>
         <button type="button" class="tf-site-x" data-st="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
-      ${showFam ? whoHtml || familyHtml(g) /* ==== LEAD ==== S-3b396b9 */ : `<div class="tf-site-scroll">${body}</div>`}
+      ${showFam ? whoHtml || findBoxHtml(g, q) + familyHtml(g) /* ==== LEAD ==== S-3b396b9 / ITEMS I-D8 */ : `<div class="tf-site-scroll">${body}</div>`}
       <p class="tf-site-muted">${L('Забрать можно только в той деревне, где лежит.', 'You can take things only in the village where they are.')}</p>`;
+    if (keep) { const ni = sheet.querySelector('[data-st-find]') as HTMLInputElement | null; if (ni) { ni.focus(); ni.setSelectionRange(keep[0]!, keep[1]!); } } // ==== ITEMS ==== I-D8
   }
 
   return {
