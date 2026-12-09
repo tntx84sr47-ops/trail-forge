@@ -27,8 +27,8 @@ export function renderForestPanel(enhanced){
  const {branches,crowns}=forestScene(),out=[];
  out.push('<rect width="600" height="360" fill="#9daea9"/>');
  // Fixed ground grid: only lighting changes; crown ray intersections give dappled shade.
- for(let z=-35;z<10;z+=.55)for(let x=-16;x<16;x+=.55){
-  const p=[x+.275,0,z+.275],pts=[[x,0,z],[x+.55,0,z],[x+.55,0,z+.55],[x,0,z+.55]].map(project);
+ for(let z=-35;z<10;z+=.9)for(let x=-16;x<16;x+=.9){
+  const p=[x+.45,0,z+.45],pts=[[x,0,z],[x+.9,0,z],[x+.9,0,z+.9],[x,0,z+.9]].map(project);
   if(pts.every(v=>v[0]<0)||pts.every(v=>v[0]>600)||pts.every(v=>v[1]>360))continue;
   const c=canopyVisibility(p,L,crowns),shade=enhanced?(.38*c.indirect+.62*c.direct):.72;
   const detail=.91+.09*Math.sin(x*12.3+z*8.1),path=Math.abs(p[0])<1.25;
@@ -44,12 +44,12 @@ export function renderForestPanel(enhanced){
   }else{
    const p=project(o.center),rx=o.radii[0]*p[2],ry=o.radii[1]*p[2];
    // Fixed crown proxy sample facets on both sides, no new geometry in candidate.
-   for(let j=0;j<7;j++)for(let i=0;i<9;i++){
-    const u=(i-4)/4.4,v=(j-3)/3.4;if(u*u+v*v>1)continue;
+   for(let j=0;j<5;j++)for(let i=0;i<5;i++){
+    const u=(i-2)/2.3,v=(j-2)/2.3;if(u*u+v*v>1)continue;
     const n=unit([u,-v,Math.sqrt(Math.max(0,1-u*u-v*v))]),w=[o.center[0]+u*o.radii[0],o.center[1]-v*o.radii[1],o.center[2]];
     const front=clamp(dot(n,L)),f=leafLight({kind:o.kind,normal:n,light:L,albedo:o.albedo,thickness:.48,shadowVisibility:1});
     const c=enhanced?f.total.map((x,k)=>x*.86+o.albedo[k]*.32):o.albedo.map(x=>x*(.42+.74*front));
-    out.push('<ellipse cx="'+(p[0]+u*rx).toFixed(2)+'" cy="'+(p[1]+v*ry).toFixed(2)+'" rx="'+(rx*.265).toFixed(2)+'" ry="'+(ry*.31).toFixed(2)+'" fill="'+rgb(fogged(c,w,enhanced))+'"/>');
+    out.push('<ellipse cx="'+(p[0]+u*rx).toFixed(2)+'" cy="'+(p[1]+v*ry).toFixed(2)+'" rx="'+(rx*.40).toFixed(2)+'" ry="'+(ry*.40).toFixed(2)+'" fill="'+rgb(fogged(c,w,enhanced))+'"/>');
    }
   }
  }
