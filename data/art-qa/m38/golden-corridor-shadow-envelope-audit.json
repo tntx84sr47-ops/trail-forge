@@ -1,0 +1,651 @@
+{
+  "schema": 1,
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "worldMetaBlob": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+  "worldHeightBlob": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+  "lightingPins": {
+    "revision": "7cf898a6962352c88db09878f7c04183884f1650",
+    "files": [
+      {
+        "path": "client/src/render/gfx/cinematic-lighting.mjs",
+        "sha": "45ee8539a9ed360093486a7bbbb08aacc30afbb4"
+      },
+      {
+        "path": "data/art/cinematic-lighting-v1.json",
+        "sha": "314b732674771c0a4dc99b59ae1e63727aff778a"
+      }
+    ],
+    "presets": [
+      {
+        "id": "day",
+        "hour": 13,
+        "weather": "clear"
+      },
+      {
+        "id": "sunset",
+        "hour": 17,
+        "weather": "clear"
+      },
+      {
+        "id": "rain",
+        "hour": 13,
+        "weather": "rain"
+      },
+      {
+        "id": "storm",
+        "hour": 13,
+        "weather": "storm"
+      },
+      {
+        "id": "night",
+        "hour": 0,
+        "weather": "clear"
+      }
+    ]
+  },
+  "settings": {
+    "depthM": 90,
+    "padM": 2,
+    "aspect": 2.172727272727273
+  },
+  "lights": [
+    {
+      "id": "pilot",
+      "direction": [
+        -0.3686878264946124,
+        0.766044443118978,
+        0.5265407845183633
+      ]
+    },
+    {
+      "id": "day",
+      "direction": [
+        -0.06638050687841,
+        0.8346980081537373,
+        0.5466926590788912
+      ],
+      "sun": 3.1
+    },
+    {
+      "id": "sunset",
+      "direction": [
+        -0.7924993379832449,
+        0.4460294390496426,
+        0.4159357387832642
+      ],
+      "sun": 2.05
+    }
+  ],
+  "checks": 11664,
+  "mesh": {
+    "triangles": 63792,
+    "vertices": 32397
+  },
+  "cases": [
+    {
+      "span": 60,
+      "light": "pilot",
+      "views": 108,
+      "blocks": {
+        "min": 9,
+        "max": 19,
+        "mean": 14.462962962962964
+      },
+      "triangles": {
+        "min": 7044,
+        "max": 22410,
+        "mean": 14703.87037037037
+      },
+      "offBlocks": {
+        "min": 0,
+        "max": 5,
+        "mean": 2.314814814814815
+      },
+      "offTriangles": {
+        "min": 0,
+        "max": 7360,
+        "mean": 2235.1481481481483
+      },
+      "posesWithOffscreen": 105,
+      "per": {
+        "golden-camp": {
+          "blocks": {
+            "min": 9,
+            "max": 18,
+            "mean": 12.916666666666666
+          },
+          "triangles": {
+            "min": 7044,
+            "max": 18910,
+            "mean": 12680.333333333334
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 4,
+            "mean": 1.8888888888888888
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 3832,
+            "mean": 1675.111111111111
+          }
+        },
+        "golden-river": {
+          "blocks": {
+            "min": 13,
+            "max": 19,
+            "mean": 15.5
+          },
+          "triangles": {
+            "min": 11830,
+            "max": 21884,
+            "mean": 17246.555555555555
+          },
+          "offBlocks": {
+            "min": 1,
+            "max": 5,
+            "mean": 2.5555555555555554
+          },
+          "offTriangles": {
+            "min": 198,
+            "max": 7360,
+            "mean": 2782.9444444444443
+          }
+        },
+        "golden-market": {
+          "blocks": {
+            "min": 12,
+            "max": 17,
+            "mean": 14.972222222222221
+          },
+          "triangles": {
+            "min": 8332,
+            "max": 22410,
+            "mean": 14184.722222222223
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 5,
+            "mean": 2.5
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 5970,
+            "mean": 2247.3888888888887
+          }
+        }
+      }
+    },
+    {
+      "span": 60,
+      "light": "day",
+      "views": 108,
+      "blocks": {
+        "min": 8,
+        "max": 16,
+        "mean": 12.944444444444445
+      },
+      "triangles": {
+        "min": 6190,
+        "max": 20302,
+        "mean": 13397.425925925925
+      },
+      "offBlocks": {
+        "min": 0,
+        "max": 4,
+        "mean": 1.6481481481481481
+      },
+      "offTriangles": {
+        "min": 0,
+        "max": 5142,
+        "mean": 1592.0925925925926
+      },
+      "posesWithOffscreen": 92,
+      "per": {
+        "golden-camp": {
+          "blocks": {
+            "min": 8,
+            "max": 16,
+            "mean": 11.86111111111111
+          },
+          "triangles": {
+            "min": 6190,
+            "max": 17246,
+            "mean": 11428.944444444445
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 4,
+            "mean": 1.2777777777777777
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 3500,
+            "mean": 1155.3333333333333
+          }
+        },
+        "golden-river": {
+          "blocks": {
+            "min": 11,
+            "max": 16,
+            "mean": 13.722222222222221
+          },
+          "triangles": {
+            "min": 12672,
+            "max": 20302,
+            "mean": 16060.666666666666
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 4,
+            "mean": 2
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 5142,
+            "mean": 2179.722222222222
+          }
+        },
+        "golden-market": {
+          "blocks": {
+            "min": 10,
+            "max": 16,
+            "mean": 13.25
+          },
+          "triangles": {
+            "min": 6796,
+            "max": 19356,
+            "mean": 12702.666666666666
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 4,
+            "mean": 1.6666666666666667
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 3616,
+            "mean": 1441.2222222222222
+          }
+        }
+      }
+    },
+    {
+      "span": 60,
+      "light": "sunset",
+      "views": 108,
+      "blocks": {
+        "min": 10,
+        "max": 26,
+        "mean": 18.52777777777778
+      },
+      "triangles": {
+        "min": 8512,
+        "max": 30384,
+        "mean": 18808
+      },
+      "offBlocks": {
+        "min": 1,
+        "max": 10,
+        "mean": 4.675925925925926
+      },
+      "offTriangles": {
+        "min": 500,
+        "max": 11484,
+        "mean": 4705.092592592592
+      },
+      "posesWithOffscreen": 108,
+      "per": {
+        "golden-camp": {
+          "blocks": {
+            "min": 10,
+            "max": 23,
+            "mean": 15.083333333333334
+          },
+          "triangles": {
+            "min": 8512,
+            "max": 21574,
+            "mean": 14451.944444444445
+          },
+          "offBlocks": {
+            "min": 1,
+            "max": 8,
+            "mean": 3.5555555555555554
+          },
+          "offTriangles": {
+            "min": 828,
+            "max": 5544,
+            "mean": 3068.277777777778
+          }
+        },
+        "golden-river": {
+          "blocks": {
+            "min": 17,
+            "max": 25,
+            "mean": 20.77777777777778
+          },
+          "triangles": {
+            "min": 14514,
+            "max": 30240,
+            "mean": 22348.722222222223
+          },
+          "offBlocks": {
+            "min": 1,
+            "max": 9,
+            "mean": 5.194444444444445
+          },
+          "offTriangles": {
+            "min": 872,
+            "max": 11484,
+            "mean": 5678.055555555556
+          }
+        },
+        "golden-market": {
+          "blocks": {
+            "min": 15,
+            "max": 26,
+            "mean": 19.72222222222222
+          },
+          "triangles": {
+            "min": 13886,
+            "max": 30384,
+            "mean": 19623.333333333332
+          },
+          "offBlocks": {
+            "min": 1,
+            "max": 10,
+            "mean": 5.277777777777778
+          },
+          "offTriangles": {
+            "min": 500,
+            "max": 10426,
+            "mean": 5368.944444444444
+          }
+        }
+      }
+    },
+    {
+      "span": 100,
+      "light": "pilot",
+      "views": 108,
+      "blocks": {
+        "min": 5,
+        "max": 10,
+        "mean": 7.592592592592593
+      },
+      "triangles": {
+        "min": 12308,
+        "max": 32428,
+        "mean": 21601.296296296296
+      },
+      "offBlocks": {
+        "min": 0,
+        "max": 3,
+        "mean": 0.9629629629629629
+      },
+      "offTriangles": {
+        "min": 0,
+        "max": 8908,
+        "mean": 2630.685185185185
+      },
+      "posesWithOffscreen": 74,
+      "per": {
+        "golden-camp": {
+          "blocks": {
+            "min": 5,
+            "max": 10,
+            "mean": 7.25
+          },
+          "triangles": {
+            "min": 12308,
+            "max": 28148,
+            "mean": 19565.222222222223
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 3,
+            "mean": 0.9444444444444444
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 8640,
+            "mean": 2645.277777777778
+          }
+        },
+        "golden-river": {
+          "blocks": {
+            "min": 6,
+            "max": 10,
+            "mean": 7.888888888888889
+          },
+          "triangles": {
+            "min": 16348,
+            "max": 32428,
+            "mean": 23425.222222222223
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 3,
+            "mean": 0.8611111111111112
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 8908,
+            "mean": 2357.5
+          }
+        },
+        "golden-market": {
+          "blocks": {
+            "min": 6,
+            "max": 9,
+            "mean": 7.638888888888889
+          },
+          "triangles": {
+            "min": 13728,
+            "max": 29746,
+            "mean": 21813.444444444445
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 3,
+            "mean": 1.0833333333333333
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 7014,
+            "mean": 2889.277777777778
+          }
+        }
+      }
+    },
+    {
+      "span": 100,
+      "light": "day",
+      "views": 108,
+      "blocks": {
+        "min": 3,
+        "max": 10,
+        "mean": 7.037037037037037
+      },
+      "triangles": {
+        "min": 6300,
+        "max": 32986,
+        "mean": 20038.796296296296
+      },
+      "offBlocks": {
+        "min": 0,
+        "max": 3,
+        "mean": 0.6574074074074074
+      },
+      "offTriangles": {
+        "min": 0,
+        "max": 6742,
+        "mean": 1813.0555555555557
+      },
+      "posesWithOffscreen": 63,
+      "per": {
+        "golden-camp": {
+          "blocks": {
+            "min": 3,
+            "max": 10,
+            "mean": 6.722222222222222
+          },
+          "triangles": {
+            "min": 6300,
+            "max": 25842,
+            "mean": 17546.944444444445
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 3,
+            "mean": 0.6388888888888888
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 6434,
+            "mean": 1746.2777777777778
+          }
+        },
+        "golden-river": {
+          "blocks": {
+            "min": 6,
+            "max": 10,
+            "mean": 7.444444444444445
+          },
+          "triangles": {
+            "min": 17038,
+            "max": 32986,
+            "mean": 22520.944444444445
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 2,
+            "mean": 0.7222222222222222
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 6742,
+            "mean": 1923.6666666666667
+          }
+        },
+        "golden-market": {
+          "blocks": {
+            "min": 5,
+            "max": 9,
+            "mean": 6.944444444444445
+          },
+          "triangles": {
+            "min": 13728,
+            "max": 27030,
+            "mean": 20048.5
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 2,
+            "mean": 0.6111111111111112
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 5150,
+            "mean": 1769.2222222222222
+          }
+        }
+      }
+    },
+    {
+      "span": 100,
+      "light": "sunset",
+      "views": 108,
+      "blocks": {
+        "min": 5,
+        "max": 15,
+        "mean": 9.407407407407407
+      },
+      "triangles": {
+        "min": 11966,
+        "max": 43804,
+        "mean": 26220.62962962963
+      },
+      "offBlocks": {
+        "min": 0,
+        "max": 5,
+        "mean": 2.111111111111111
+      },
+      "offTriangles": {
+        "min": 0,
+        "max": 17036,
+        "mean": 5605.222222222223
+      },
+      "posesWithOffscreen": 101,
+      "per": {
+        "golden-camp": {
+          "blocks": {
+            "min": 5,
+            "max": 11,
+            "mean": 7.611111111111111
+          },
+          "triangles": {
+            "min": 11966,
+            "max": 30794,
+            "mean": 20343.055555555555
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 4,
+            "mean": 1.3611111111111112
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 10296,
+            "mean": 3504.777777777778
+          }
+        },
+        "golden-river": {
+          "blocks": {
+            "min": 8,
+            "max": 15,
+            "mean": 10.36111111111111
+          },
+          "triangles": {
+            "min": 21216,
+            "max": 43804,
+            "mean": 29995.055555555555
+          },
+          "offBlocks": {
+            "min": 0,
+            "max": 5,
+            "mean": 2.361111111111111
+          },
+          "offTriangles": {
+            "min": 0,
+            "max": 17036,
+            "mean": 6629.277777777777
+          }
+        },
+        "golden-market": {
+          "blocks": {
+            "min": 7,
+            "max": 13,
+            "mean": 10.25
+          },
+          "triangles": {
+            "min": 17784,
+            "max": 40314,
+            "mean": 28323.777777777777
+          },
+          "offBlocks": {
+            "min": 1,
+            "max": 5,
+            "mean": 2.611111111111111
+          },
+          "offTriangles": {
+            "min": 1750,
+            "max": 12032,
+            "mean": 6681.611111111111
+          }
+        }
+      }
+    }
+  ],
+  "scope": "Offline conservative shadow caster candidates for truncated frustum model only. No native cascade configuration, screen receiver validation, engine draw call or GPU measurements; no shadow state changes."
+}
