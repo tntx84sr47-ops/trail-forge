@@ -310,5 +310,247 @@
       "originalBytesUnchanged": true,
       "originalRigAndClipsUnchanged": true
     }
+  ],
+  "poseChecks": [
+    {
+      "family": "quilt",
+      "lod": "near",
+      "restMinM": 0.0069999507798065574,
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 51731,
+          "minProjectedGapM": 0.0069283550508873,
+          "maxProjectedGapChangeM": 0.00007202067178865498,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 51731,
+          "minProjectedGapM": 0.006502570511658795,
+          "maxProjectedGapChangeM": 0.0004973841687056666,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 51731,
+          "minProjectedGapM": 0.006023449572465138,
+          "maxProjectedGapChangeM": 0.0009765051078993239,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 51731,
+          "minProjectedGapM": 0.00692834927167634,
+          "maxProjectedGapChangeM": 0.00007202360192747146,
+          "negativeProjectedGapCount": 0
+        }
+      ],
+      "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+    },
+    {
+      "family": "quilt",
+      "lod": "mid",
+      "restMinM": 0.006999953502470013,
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 14807,
+          "minProjectedGapM": 0.006959621027460769,
+          "maxProjectedGapChangeM": 0.00006012105870976947,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 14807,
+          "minProjectedGapM": 0.006573501543489629,
+          "maxProjectedGapChangeM": 0.0004264612388080683,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 14807,
+          "minProjectedGapM": 0.00615633759547821,
+          "maxProjectedGapChangeM": 0.0008436251868194876,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 14807,
+          "minProjectedGapM": 0.006959617712446555,
+          "maxProjectedGapChangeM": 0.000060123795691056914,
+          "negativeProjectedGapCount": 0
+        }
+      ],
+      "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+    },
+    {
+      "family": "lamellar",
+      "lod": "near",
+      "restMinM": 0.0069999507798065574,
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 84439,
+          "minProjectedGapM": 0.006938922000458782,
+          "maxProjectedGapChangeM": 0.00007359229998326125,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 84439,
+          "minProjectedGapM": 0.006593826523490671,
+          "maxProjectedGapChangeM": 0.0006323562322649925,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 84439,
+          "minProjectedGapM": 0.006195402552943957,
+          "maxProjectedGapChangeM": 0.0014018572437471087,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 84439,
+          "minProjectedGapM": 0.006938921043969503,
+          "maxProjectedGapChangeM": 0.00007359866529674935,
+          "negativeProjectedGapCount": 0
+        }
+      ],
+      "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+    },
+    {
+      "family": "lamellar",
+      "lod": "mid",
+      "restMinM": 0.006999953502470013,
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 27115,
+          "minProjectedGapM": 0.006959621027460769,
+          "maxProjectedGapChangeM": 0.00007359229998326125,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 27115,
+          "minProjectedGapM": 0.006573501543489629,
+          "maxProjectedGapChangeM": 0.0006323562322649925,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 27115,
+          "minProjectedGapM": 0.00615633759547821,
+          "maxProjectedGapChangeM": 0.0014018572437471087,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 27115,
+          "minProjectedGapM": 0.006959617712446555,
+          "maxProjectedGapChangeM": 0.00007359866529674935,
+          "negativeProjectedGapCount": 0
+        }
+      ],
+      "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+    },
+    {
+      "family": "composite",
+      "lod": "near",
+      "restMinM": 0.0069999507798065574,
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 46189,
+          "minProjectedGapM": 0.006938922000458782,
+          "maxProjectedGapChangeM": 0.00007029308103135429,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 46189,
+          "minProjectedGapM": 0.006593826523490671,
+          "maxProjectedGapChangeM": 0.0005889087424510789,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 46189,
+          "minProjectedGapM": 0.006195402552943957,
+          "maxProjectedGapChangeM": 0.001293934426218564,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 46189,
+          "minProjectedGapM": 0.006938921043969503,
+          "maxProjectedGapChangeM": 0.00007029986657411044,
+          "negativeProjectedGapCount": 0
+        }
+      ],
+      "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+    },
+    {
+      "family": "composite",
+      "lod": "mid",
+      "restMinM": 0.006999953502470013,
+      "reports": [
+        {
+          "clip": "Idle",
+          "frames": 17,
+          "vertexComparisons": 20315,
+          "minProjectedGapM": 0.006959621027460769,
+          "maxProjectedGapChangeM": 0.00006775517848194024,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Walk",
+          "frames": 17,
+          "vertexComparisons": 20315,
+          "minProjectedGapM": 0.006573501543489629,
+          "maxProjectedGapChangeM": 0.0005711176994207673,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Run",
+          "frames": 17,
+          "vertexComparisons": 20315,
+          "minProjectedGapM": 0.00615633759547821,
+          "maxProjectedGapChangeM": 0.001293934426218564,
+          "negativeProjectedGapCount": 0
+        },
+        {
+          "clip": "Grip",
+          "frames": 17,
+          "vertexComparisons": 20315,
+          "minProjectedGapM": 0.006959617712446555,
+          "maxProjectedGapChangeM": 0.00006776065570788387,
+          "negativeProjectedGapCount": 0
+        }
+      ],
+      "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+    }
   ]
 }
