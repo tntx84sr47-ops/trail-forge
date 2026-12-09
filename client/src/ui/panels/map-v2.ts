@@ -27,6 +27,7 @@ import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } fro
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { HORSE_CALL_MAX } from '@shared/travel.ts'; // S-f1ed640
+import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -235,6 +236,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const horseBtn = goBtn.cloneNode() as HTMLButtonElement;
   horseBtn.id = 'mapHorse';
   Object.assign(horseBtn.style, { right: 'auto', left: '10px', border: '2px solid #6b4423', background: '#9a6a3c' } satisfies Partial<CSSStyleDeclaration>);
+  // W64 (S-7ee2a24): child map — «🏊 Go swimming» walks to the diving stone at the swimming hole (above the goal button)
+  const swimBtn = goBtn.cloneNode() as HTMLButtonElement;
+  swimBtn.id = 'mapGoSwim';
+  Object.assign(swimBtn.style, { border: '2px solid #1f5f8a', background: '#3d8cc4' } satisfies Partial<CSSStyleDeclaration>);
   const card = document.createElement('div');
   card.id = 'mapV2Switch';
   Object.assign(card.style, {
@@ -251,7 +256,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const liveopsChip = document.createElement('div');
   liveopsChip.id = 'mapV2Liveops';
   liveopsChip.hidden = true;
-  frame.append(clip, title, seasonChip, liveopsChip, close, zoomBtn, toV1, toV2, goBtn, horseBtn, card); // W39: canvas inside its zoom clip
+  frame.append(clip, title, seasonChip, liveopsChip, close, zoomBtn, toV1, toV2, goBtn, horseBtn, swimBtn, card); // W39: canvas inside its zoom clip
   layer.append(frame);
   root.append(layer);
 
@@ -571,6 +576,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
     syncGoBtn(st, goal); // W27
     syncHorse(ctx, st, X, Z); // S-f1ed640
+    syncSwim(st, w); // W64
     // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
     drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, t);
@@ -918,6 +924,17 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     goBtn.dataset.to = show && pin ? 'pin' : show ? 'goal' : '';
     goBtn.textContent = pin ? L('⭐ Идти туда', '⭐ Walk there') : L('⭐ Идти к цели', '⭐ Go to the goal');
   }
+  /** W64 (S-7ee2a24): «🏊 Go swimming» for a child away from the swimming hole; sits above the goal button when both show. */
+  let swimTo: { x: number; z: number } | null = null;
+  function syncSwim(st: Game['state'], w: World2Model | null | undefined): void {
+    const to = swimWalkTarget(w);
+    const p = st.player.position;
+    swimTo = showSwimButton(st.childMode, to, p.x, p.z) ? to : null;
+    swimBtn.style.display = swimTo ? '' : 'none';
+    swimBtn.textContent = L('🏊 Иди купаться', '🏊 Go swimming');
+    const goShown = goBtn.style.display !== 'none';
+    swimBtn.style.bottom = goShown ? `${Math.round(18 + (goBtn.offsetHeight || 48))}px` : '10px';
+  }
   /** S-f1ed640: the child's horse on the map, and one button that always does something: call it (near) or walk to it (far). */
   let horseAct: { call: true } | { x: number; z: number } | null = null;
   function syncHorse(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number): void {
@@ -1030,6 +1047,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       zoomBtn.style.display = asMap ? '' : 'none'; // W39
       card.style.display = asMap ? 'none' : 'block';
       goBtn.style.display = 'none'; // W27: draw() shows it again for a child with a goal
+      swimBtn.style.display = 'none'; // W64: draw() shows it again (v2, child)
       toV1.style.display = v2 && canSwitch() ? '' : 'none';
       toV1.textContent = L('↩ Наш мир v1', '↩ Family world v1');
       toV2.style.display = !v2 && asMap && !getGame().state.childMode && canSwitch() ? '' : 'none'; // W31
@@ -1145,6 +1163,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.preventDefault();
     e.stopPropagation();
     if (goGoal) startWalk(goGoal);
+  });
+  swimBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (swimTo) startWalk(swimTo); // W64
   });
   // A transparent button laid exactly over the minimap opens this map (W31: the v1 map too): always in v2, in v1 only for the host who may
   // switch worlds and not at a village (there the minimap's own tap opens the village panel). Only the round minimap

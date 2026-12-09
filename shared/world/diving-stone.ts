@@ -122,3 +122,23 @@ export function onDivingStone(s: DivingStone | null, x: number, z: number): bool
   const across = rx * s.dz - rz * s.dx;
   return Math.abs(along) <= s.len / 2 && Math.abs(across) <= s.wid / 2;
 }
+
+/**
+ * W64 (S-7ee2a24): the child map's «Go swimming» walks to the bank right behind the stone, `behind` m back from its bank
+ * end: the walk planner keeps a margin off the river (shared/world/path.ts), so the stone top itself is not a walk goal;
+ * from there the child steps forward onto the stone.
+ */
+export const SWIM_WALK = { behind: 3, near: 20 } as const;
+
+/** Where the «Go swimming» walk ends, or null when this world has no stone. */
+export function swimWalkTarget(w: World2Model | undefined | null): { x: number; z: number } | null {
+  const s = divingStone(w);
+  if (!s) return null;
+  const back = s.len / 2 + SWIM_WALK.behind;
+  return { x: s.x - s.dx * back, z: s.z - s.dz * back };
+}
+
+/** Show the button: a child, a stone in this world, and not already at the pool (within SWIM_WALK.near m). */
+export function showSwimButton(childMode: boolean | undefined, to: { x: number; z: number } | null, px: number, pz: number): boolean {
+  return !!childMode && !!to && Math.hypot(to.x - px, to.z - pz) > SWIM_WALK.near;
+}
