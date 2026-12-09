@@ -17,6 +17,7 @@ import { drawFrac, isBow, steadiness } from '../../../shared/combat/bow-draw.ts'
 import { aimFriction, autoRefire, autoRelease, canRecharge, targetAngle } from '../../../shared/combat/aim-assist.ts';
 import { registerCombatLayer } from './layers';
 import { slingInput, type Cmd } from './sling-input';
+import { AimIdle } from './aim-idle'; // S-90dc1cf
 
 
 /** For tests / e2e (`__tfB1.sling`). */
@@ -32,6 +33,7 @@ export class SlingCharge {
   private prevRaw = false;
   private autoCd = 0;
   private onFor = 0;
+  private readonly aimIdle = new AimIdle(); // S-90dc1cf
   private readonly group = new THREE.Group();
   private readonly cord: THREE.LineLoop;
   private readonly pouch: THREE.Mesh;
@@ -114,6 +116,8 @@ export class SlingCharge {
       }
       if (auto.length) this.autoCd = 0.15;
     }
+    // S-90dc1cf: a kept aim with nothing happening for 20 s is let go (battery)
+    if (this.aimIdle.tick(state.player.aiming, state.player.yaw, state.player.pitch, slingStats.throws + slingStats.looses + slingStats.auto + state.projectiles.length, held, !!state.panel, performance.now() / 1000)) this.command?.({ type: 'aim', on: false });
     this.prev = held && sling;
     this.prevRaw = held;
     const held2 = sling && state.player.aiming ? rangedHeld(state) : -1;
