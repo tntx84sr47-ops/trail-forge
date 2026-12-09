@@ -45,7 +45,7 @@ export function auditFinishPNG(uri,size=128){
 }
 
 export function applyShoulderFinish(base){
- const d=JSON.parse(JSON.stringify(base)),rules={"M36 shoulders":"steel","M36 shoulderLames":"steel","M36 shoulderTrim":"bronze","M36 shoulderStraps":"leather"},kinds=new Map(),applied=[];
+ const d=JSON.parse(JSON.stringify(base)),rules={"M36 shoulders":"steel","M36 shoulderLames":"steel","M36 shoulderTrim":"bronze","M36 shoulderStraps":"leather","M36 shoulderLinks":"leather"},kinds=new Map(),applied=[];
  d.images??=[];d.textures??=[];d.samplers??=[];
  if(d.asset.extras?.m36ShoulderFinish)throw Error("finish already applied");
  const sampler=d.samplers.push({magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497})-1;
