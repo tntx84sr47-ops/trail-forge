@@ -212,6 +212,7 @@ function fmt(key: string, args?: Record<string, string | number>, rich = false) 
       } else if (k === 'station') shown = rich ? esc(t('station.' + shown)) : t('station.' + shown);
       else if (k === 'type' && has('vbt.' + shown)) shown = rich ? esc(t('vbt.' + shown)) : t('vbt.' + shown); // ==== WORLD ==== village building names in toasts
       else if (k === 'tier' && has('vtier.' + shown)) shown = rich ? esc(t('vtier.' + shown)) : t('vtier.' + shown); // ==== LEAD ==== village tier names (was the raw key "hamlet")
+      else if (k === 'prof' && has('prof.' + shown)) shown = rich ? esc(t('prof.' + shown)) : t('prof.' + shown); // ==== LEAD ==== G-7b trade names in toasts
       else if (rich) shown = k === 'icon' ? ico(shown) : esc(shown);
       s = s.replace(`{${k}}`, shown);
     }

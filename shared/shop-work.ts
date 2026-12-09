@@ -57,7 +57,7 @@ const xpOf = (state: GameState, pid: string, p: Profession): number => ((state.s
 export const shiftRank = (state: GameState, pid: string, p: Profession | undefined): number => (p ? rankFromXp(xpOf(state, pid, p)) : 0);
 
 /** n XP in trade p for member pid (any member, not only the active one); stops at the shift cap; one toast per new rank. */
-export function shiftXp(state: GameState, env: Env, pid: string, p: Profession | undefined, n: number): void {
+export function shiftXp(state: GameState, env: Env, pid: string, p: Profession | undefined, n: number, by?: string): void {
   if (!p || !(n > 0)) return;
   const rec = state.skills?.[skillKey(state, pid)] as ({ xp?: Partial<Record<Profession, number>> } & object) | undefined;
   if (!rec) return;
@@ -69,6 +69,24 @@ export function shiftXp(state: GameState, env: Env, pid: string, p: Profession |
   xp[p] = Math.min(cap, cur + Math.floor(n));
   const after = rankFromXp(xp[p]!);
   if (after > before) env.events.push({ type: 'toast', key: `toast.prof_up_${p}`, args: { rank: after }, pid });
+  if (by && after >= SHIFT_RANK_CAP && before < SHIFT_RANK_CAP) graduate(state, env, pid, by, p);
+}
+
+/** G-7b: a child who reaches the basics (rank SHIFT_RANK_CAP) beside a mentor graduates: both get a toast, the family book keeps it (once per child and trade). */
+export interface Grad {
+  kid: string;
+  by: string;
+  prof: Profession;
+}
+export const gradsOf = (state: GameState): Grad[] => ((state.market as { grads?: Grad[] } | undefined)?.grads ?? []);
+function graduate(state: GameState, env: Env, kid: string, by: string, prof: Profession): void {
+  const m = state.market as ({ grads?: Grad[] } & object) | undefined;
+  if (!m) return;
+  const list = (m.grads ??= []);
+  if (list.some((g) => g.kid === kid && g.prof === prof)) return;
+  list.push({ kid, by, prof });
+  if (list.length > 60) list.shift();
+  env.events.push({ type: 'toast', key: 'toast.mentor_grad', args: { prof }, pid: kid }, { type: 'toast', key: 'toast.mentor_taught', args: { prof }, pid: by });
 }
 
 /** Who is standing at this counter right now (online and close), else null. */
@@ -87,11 +105,14 @@ export function apprenticeOf(state: GameState, b: PlacedBuild): string | null {
   return p && Math.hypot(b.x - p.x, b.z - p.z) <= SHIFT_REACH ? pid : null;
 }
 /** Does pid learn at MENTOR_MUL here? A child, with an adult among `peers` who ranks higher in trade p. */
-export function mentored(state: GameState, pid: string, p: Profession | undefined, peers: readonly string[]): boolean {
-  if (!p || !isChild(state, pid)) return false;
+export function mentorOf(state: GameState, pid: string, p: Profession | undefined, peers: readonly string[]): string | undefined {
+  if (!p || !isChild(state, pid)) return undefined;
   const mine = shiftRank(state, pid, p);
-  return peers.some((q) => q !== pid && !isChild(state, q) && shiftRank(state, q, p) > mine);
+  let best: string | undefined;
+  for (const q of peers) if (q !== pid && !isChild(state, q) && shiftRank(state, q, p) > mine && (!best || shiftRank(state, q, p) > shiftRank(state, best, p))) best = q;
+  return best;
 }
+export const mentored = (state: GameState, pid: string, p: Profession | undefined, peers: readonly string[]): boolean => !!mentorOf(state, pid, p, peers);
 /** XP of one sale at a counter: the member standing there (unless he is the buyer) and the apprentice (x MENTOR_MUL when mentored). */
 export function counterXp(state: GameState, env: Env, b: PlacedBuild, item: string, n: number, buyer?: string): void {
   const st = standerOf(state, b);
@@ -99,7 +120,10 @@ export function counterXp(state: GameState, env: Env, b: PlacedBuild, item: stri
   const p = itemProf(item);
   if (st !== buyer) shiftXp(state, env, st, p, n);
   const app = apprenticeOf(state, b);
-  if (app && app !== buyer) shiftXp(state, env, app, p, n * (mentored(state, app, p, [st]) ? MENTOR_MUL : 1));
+  if (app && app !== buyer) {
+    const by = mentorOf(state, app, p, [st]);
+    shiftXp(state, env, app, p, n * (by ? MENTOR_MUL : 1), by);
+  }
 }
 
 const clearShifts = (state: GameState, pid: string): void => {
@@ -191,7 +215,8 @@ export const helpAdd = (state: GameState, pid: string, recipeId: string): number
 export function helperXp(state: GameState, env: Env, pid: string, recipeId: string, units: number, peers: readonly string[] = []): void {
   const r = RECIPES.find((x) => x.id === recipeId);
   const p = r ? craftProf(r) : undefined;
-  shiftXp(state, env, pid, p, units * (mentored(state, pid, p, peers) ? MENTOR_MUL : 1)); // G-7
+  const by = mentorOf(state, pid, p, peers); // G-7
+  shiftXp(state, env, pid, p, units * (by ? MENTOR_MUL : 1), by);
 }
 
 /** UI read model of a workshop post: is the member standing in the crew, which trade it teaches, his rank and whether the basics are done. */
