@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {anatomicalMesh} from './anatomy-mesh.ts';
-import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroWaistBelt,heroNeck,heroBoot,heroBootSole,type HeroLimb} from './hero-fullbody-model.ts';
+import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroWaistBelt,heroNeck,heroBoot,heroBootSole,heroLeatherBoot,heroLeatherSole,type HeroLimb} from './hero-fullbody-model.ts';
 import type {HumanSculpt} from './human-anatomy-model.ts';
 import {GarmentMorphArt,morph} from './actor-morph-art.ts';
 import {neckWarp,breathingWarp} from './hero-body-life.mjs';
@@ -102,7 +102,9 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
      if(kind==='arm'){baseArms.push(m);const alt=new HeroWeightedLimb(kind,o,l.lower,detail,l.upper.position.x<0?-1:1);l.upper.add(alt.mesh);roundedArms.push(alt);limbs.push(alt);const hand=new HeroArticulatedHand(o.skin,l.upper.position.x<0?-1:1,detail);l.lower.add(hand.mesh);hands.push(hand);}
    }
  }
- for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
+ const oldBoots:THREE.Object3D[]=[],leatherBoots:THREE.Object3D[]=[];
+ for(const f of a.feet??[]){hide(f.pivot,f.old);oldBoots.push(add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76)),add(f.pivot,anatomicalMesh(heroBootSole(detail),.9)));leatherBoots.push(add(f.pivot,anatomicalMesh(heroLeatherBoot(a.shoeColor??'#4a3020',detail),.79)),add(f.pivot,anatomicalMesh(heroLeatherSole(detail),.92)));}
+ function setBoots(on:boolean){for(const m of oldBoots)m.visible=!on;for(const m of leatherBoots)m.visible=on;}setBoots(false);
  const textiles=makeHeroTextiles();
  const construction=[...([tunic,fittedTunic,roundedTunic] as const).map(m=>makeGarmentConstruction(m,'torso')),...([pelvis,fittedPelvis] as const).map(m=>makeGarmentConstruction(m,'pelvis')),...limbs.map(l=>makeGarmentConstruction(l.mesh,l.mesh.name.endsWith('arm')?'arm':'leg'))];
  function setConstruction(on:boolean){for(const c of construction)c.set(on);}
@@ -129,7 +131,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  };
  function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=pelvis.visible=belt.visible=outfitVisible&&!fitted;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedPelvis.visible=fittedBelt.visible=outfitVisible&&fitted;for(const l of limbs)l.mesh.visible=outfitVisible;for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;}
  syncOutfit();
- return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setBoots,setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){textiles.dispose();bridge.geometry.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
