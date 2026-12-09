@@ -18,3 +18,12 @@ test("seasonal wood invariance, foliage retention and geometry integrity",()=>{
   }
  }
 });
+
+test("reduced crown retains shared cluster coordinates and upper branch",()=>{
+ for(const kind of TREE_FORMS)for(let seed=0;seed<32;seed++){
+  const high=matureTree(kind,seed,0),low=matureTree(kind,seed,1);
+  for(const c of low.clusters)assert.deepEqual(c,high.clusters.find(x=>x.id===c.id));
+  assert.equal(Math.max(...low.clusters.map(x=>x.id)),Math.max(...high.clusters.map(x=>x.id)));
+  assert.ok(low.indices.length<high.indices.length);
+ }
+});
