@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {anatomicalMesh} from './anatomy-mesh.ts';
 import {loft,ring,hexRGB,blendRGB,gauss,type Surface} from './anatomy-surface.ts';
+import {digitPose,handSurface,handAgeWidth} from './hero-hand-study.mjs';
 
 type Side=-1|1;
 type Digit={x:number;z:number;y:number;length:number;width:number;thumb:boolean};
@@ -13,14 +14,17 @@ const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
 export class HeroArticulatedHand{
  readonly mesh:THREE.SkinnedMesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
  private readonly chains:THREE.Bone[][]=[];
- private grip=0;
+ private grip=0;private speed=0;private detailed=false;private age=25;private lastShape='';
+ private readonly baseP:Float32Array;private readonly detailP:Float32Array;private readonly baseC:Float32Array;private readonly detailC:Float32Array;private readonly centers:Float32Array;
  constructor(skin:string,side:Side,detail:'near'|'mid'='near'){
   const c=hexRGB(skin),s:Surface={positions:[],indices:[],uv:[],colors:[]};
-  const ids:number[]=[],weights:number[]=[],root=new THREE.Bone(),bones=[root];
-  const add=(part:Surface,weight:(x:number,y:number,z:number)=>[number,number,number])=>{
+  const ids:number[]=[],weights:number[]=[],detailP:number[]=[],detailC:number[]=[],centers:number[]=[],root=new THREE.Bone(),bones=[root],tone=new THREE.Color();
+  const add=(part:Surface,weight:(x:number,y:number,z:number)=>[number,number,number],digit:Digit|null=null)=>{
    const start=s.positions.length/3;s.positions.push(...part.positions);s.colors.push(...part.colors);s.uv.push(...part.uv);
    for(const i of part.indices)s.indices.push(start+i);
-   for(let i=0;i<part.positions.length;i+=3){const [a,b,w]=weight(part.positions[i]!,part.positions[i+1]!,part.positions[i+2]!);ids.push(a,b,0,0);weights.push(1-w,w,0,0);}
+   for(let i=0;i<part.positions.length;i+=3){const [a,b,w]=weight(part.positions[i]!,part.positions[i+1]!,part.positions[i+2]!);ids.push(a,b,0,0);weights.push(1-w,w,0,0);
+    const v=handSurface(part.positions.slice(i,i+3),digit);detailP.push(...v.position);centers.push(digit?.x??0,digit?.z??0);
+    const rgb=part.colors.slice(i,i+3).map((x,j)=>Math.min(1,x*v.tone[j]!));tone.setRGB(rgb[0]!,rgb[1]!,rgb[2]!,THREE.SRGBColorSpace);tone.lerp(new THREE.Color('#b99a89'),.42*v.nail);detailC.push(...tone.toArray());}
   };
   add(loft([ring(0,-.065,.002,.032,.013),ring(0,-.044,.001,.037,.017),
    ring(0,-.020,0,.033,.018),ring(0,.006,0,.026,.023),ring(0,.018,0,.026,.023)],
@@ -46,9 +50,10 @@ export class HeroArticulatedHand{
     (_x,y)=>{const t=(d.y-y)/step;
      if(t<.20)return [0,base,smooth((t+.28)/.48)];
      if(t<1.25)return [base,base+1,smooth((t-.75)/.5)];
-     return [base+1,base+2,smooth((t-1.75)/.5)];});
+     return [base+1,base+2,smooth((t-1.75)/.5)];},d);
   }
   const m=anatomicalMesh(s,.66),g=m.geometry;
+  this.baseP=Float32Array.from(g.getAttribute('position').array);this.detailP=Float32Array.from(detailP);this.baseC=Float32Array.from(g.getAttribute('color').array);this.detailC=Float32Array.from(detailC);this.centers=Float32Array.from(centers);
   g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ids,4));
   g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
   this.mesh=new THREE.SkinnedMesh(g,m.material);this.mesh.name='art-hero-hand';
@@ -62,13 +67,23 @@ export class HeroArticulatedHand{
  /** grip 0..1 is an explicit visual pose; equipment logic remains upstream. */
  update(dt:number,grip:number,speed:number){
   const target=clamp(grip),alpha=1-Math.exp(-Math.max(0,dt)*14);this.grip+=(target-this.grip)*alpha;
-  const walk=clamp(speed/3.4)*.09;
+  this.speed=speed;this.applyPose();
+ }
+ private applyPose(){const walk=clamp(this.speed/3.4)*.09;
   for(let i=0;i<this.chains.length;i++){
    const b=this.chains[i]!,thumb=i===4,g=this.grip;
+   if(this.detailed){const pose=digitPose(i,this.side,g,this.speed);for(let j=0;j<3;j++)b[j]!.rotation.set(pose[j]![0]!,pose[j]![1]!,pose[j]![2]!);continue;}
    b[0]!.rotation.set(-(thumb?.22:.12)-g*(thumb?.43:1.0)-walk,0,thumb?this.side*(.47-.28*g):this.side*(i-1.5)*.047*(1-g));
    b[1]!.rotation.x=-(thumb?.15:.20)-g*(thumb?.48:1.13);
    b[2]!.rotation.x=-.08-g*(thumb?.30:.72);
   }
+ }
+ setDetail(on:boolean){this.detailed=on;this.applyShape();this.applyPose();}
+ setAge(age:number){this.age=age;this.applyShape();}
+ private applyShape(){const key=Number(this.detailed)+':'+this.age;if(key===this.lastShape)return;this.lastShape=key;
+  const g=this.mesh.geometry,p=g.getAttribute('position'),c=g.getAttribute('color'),src=this.detailed?this.detailP:this.baseP;
+  for(let i=0;i<p.count;i++){const k=i*3,cx=this.centers[i*2]!,cz=this.centers[i*2+1]!,y=src[k+1]!,w=handAgeWidth(this.age,y);p.setXYZ(i,cx+(src[k]!-cx)*w,y,cz+(src[k+2]!-cz)*w);}
+  (c.array as Float32Array).set(this.detailed?this.detailC:this.baseC);p.needsUpdate=c.needsUpdate=true;g.computeVertexNormals();
  }
  dispose(){this.mesh.skeleton.dispose();this.mesh.geometry.dispose();this.mesh.material.dispose();this.mesh.removeFromParent();}
 }
