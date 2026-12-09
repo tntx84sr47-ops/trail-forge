@@ -22,6 +22,9 @@ test('bench run: custom seconds, one tier, chosen scenes, table rows and buttons
     expect(p.low1Fps).toBeLessThanOrEqual(p.fpsFirst + p.fpsLast + 1000);
     expect(p.worstMs).toBeGreaterThanOrEqual(p.p99Ms);
     expect(p.calls).toBeGreaterThan(0);
+    expect(p.cpuMs).toBeGreaterThan(0); // WD-1: JS time per frame
+    expect(['cpu', 'gpu', 'mixed']).toContain(p.bound);
+    expect(p.pixelRatio).toBeGreaterThan(0);
   }
   expect(r.rows).toHaveLength(2);
   expect(r.rows[0]).toMatch(/^\| 956x440 @/);

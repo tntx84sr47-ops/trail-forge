@@ -26,6 +26,12 @@ export interface BenchPointResult {
   slow33?: number;
   fpsFirst?: number;
   fpsLast?: number;
+  /** WD-1: JS time of a frame (game update + draw submission), mean / p95 ms, and the verdict: cpu = JS is most of the frame (look at villagers, UI, physics), gpu = the frame waits for the GPU (look at fill rate, shadows, post, overdraw). */
+  cpuMs?: number;
+  cpuP95Ms?: number;
+  bound?: 'cpu' | 'gpu' | 'mixed';
+  /** Render pixel ratio at the end of the point (with &dyn=1 it moves; without, it is the tier's fixed ratio). */
+  pixelRatio?: number;
   /** Chrome-only JS heap (MB); Safari has no such API, read memory in Web Inspector > Timelines / Xcode. */
   jsHeapMB?: number;
   /** P1: GPU memory at the end of the point (MB): GL textures, GL buffers, scene textures (deduped, estimated). */
@@ -134,6 +140,8 @@ export class Bench {
   private phaseAt = 0;
   private phase: 'warm' | 'settle' | 'record' | 'done' = 'warm';
   private ms: number[] = [];
+  private cpu: number[] = [];
+  private pr = 0;
   private calls = 0;
   private live = { triangles: 0, geometries: 0, textures: 0, programs: 0 };
   private lastNow = 0;
@@ -197,6 +205,7 @@ export class Bench {
       this.phaseAt = now;
       this.rec0 = now;
       this.ms = [];
+      this.cpu = [];
       this.calls = 0;
       this.live = { triangles: 0, geometries: 0, textures: 0, programs: 0 };
     } else if (this.phase === 'record' && now - this.phaseAt > this.pointMs) {
@@ -209,12 +218,16 @@ export class Bench {
   }
 
   /** After render: collect this frame. */
-  sample(now: number, info: THREE.WebGLInfo): void {
+  sample(now: number, info: THREE.WebGLInfo, cpuMs = 0, pixelRatio = 0): void {
+    this.pr = pixelRatio;
     if (!this.active) return;
     const dt = this.lastNow ? now - this.lastNow : 0;
     this.lastNow = now;
     if (this.phase !== 'record') return;
-    if (dt > 0) this.ms.push(dt);
+    if (dt > 0) {
+      this.ms.push(dt);
+      this.cpu.push(cpuMs);
+    }
     this.calls = Math.max(this.calls, info.render.calls);
     this.live = {
       triangles: Math.max(this.live.triangles, info.render.triangles),
@@ -227,6 +240,14 @@ export class Bench {
   private finishPoint(): void {
     const fs = frameStats(this.ms); // M1a: the contract's numbers (the Godot bench computes the same)
     const live = this.live;
+<<<<<<< HEAD
+=======
+    const p99 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))]! : 0;
+    const third = Math.floor(this.ms.length / 3);
+    const cs = [...this.cpu].sort((a, b) => a - b);
+    const cpuMean = cs.length ? cs.reduce((a, b) => a + b, 0) / cs.length : 0;
+    const share = mean > 0 ? cpuMean / mean : 0;
+>>>>>>> origin/main
     const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize;
     const point = {
       name: this.spots[this.spotIx]!.name,
@@ -236,6 +257,7 @@ export class Bench {
       geometries: live.geometries,
       textures: live.textures,
       programs: live.programs,
+<<<<<<< HEAD
       meanMs: fs.meanMs,
       p95Ms: fs.p95Ms,
       p99Ms: fs.p99Ms,
@@ -244,6 +266,20 @@ export class Bench {
       slow33: fs.slow33,
       fpsFirst: fs.fpsFirst,
       fpsLast: fs.fpsLast,
+=======
+      meanMs: Math.round(mean * 10) / 10,
+      p95Ms: Math.round(p95 * 10) / 10,
+      p99Ms: Math.round(p99 * 10) / 10,
+      low1Fps: p99 > 0 ? Math.round(1000 / p99) : 0,
+      worstMs: Math.round((sorted[sorted.length - 1] ?? 0) * 10) / 10,
+      slow33: sorted.filter((x) => x > 33.4).length,
+      fpsFirst: fpsOf(this.ms.slice(0, third)),
+      fpsLast: fpsOf(this.ms.slice(this.ms.length - third)),
+      cpuMs: Math.round(cpuMean * 10) / 10,
+      cpuP95Ms: Math.round((cs[Math.min(cs.length - 1, Math.floor(cs.length * 0.95))] ?? 0) * 10) / 10,
+      pixelRatio: Math.round(this.pr * 100) / 100,
+      bound: (share > 0.7 ? 'cpu' : share < 0.4 ? 'gpu' : 'mixed') as 'cpu' | 'gpu' | 'mixed',
+>>>>>>> origin/main
       ...(heap ? { jsHeapMB: Math.round(heap / 1048576) } : {}),
       mem: this.memPoint(),
     };
@@ -251,6 +287,7 @@ export class Bench {
     const r = this.report;
     const pr = point.mem;
     // | device | build | tier | scene | secs | mean FPS | 1% low | worst ms | >33 ms | first -> last third | draws | tris | GPU tex MB | note |
+<<<<<<< HEAD
     r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} |  |`);
     const ua = navigator.userAgent;
     const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'browser';
@@ -273,6 +310,9 @@ export class Bench {
         note: '',
       }),
     );
+=======
+    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fpsOf(sorted)} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
+>>>>>>> origin/main
   }
 
   private memPoint(): BenchPointResult['mem'] {

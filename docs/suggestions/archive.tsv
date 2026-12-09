@@ -3895,7 +3895,7 @@ S-59732d2	S-59732d2	2026-12-09	LEAD	coord/HANDOFF.md:2767	WD-2 needs the Godot i
 S-c6b7b36	S-c6b7b36	2026-12-08	LEAD	coord/HANDOFF.md:2768	quest «Научи ученика» (mentor gets a title when the apprentice reaches rank 3)
 S-d3c22ea	S-d3c22ea	2026-12-08	LEAD	coord/HANDOFF.md:2768	mentor also gets a small XP share
 S-7922e10	S-7922e10	2026-12-08	LEAD	coord/HANDOFF.md:2768	apprentice pose at the counter (render lane)
-S-a4a8d73	S-a4a8d73	2026-12-08	LEAD	coord/HANDOFF.md:2768	mentor bonus for real crafting at a shared bench (needs ITEMS craft hook)
+S-a4a8d73	S-1a48c20	2026-12-08	LEAD	coord/HANDOFF.md:2768	mentor bonus for real crafting at a shared bench (needs ITEMS craft hook)
 S-c05ebb5	S-c05ebb5	2026-12-08	LEAD	coord/HANDOFF.md:2768	a «taught by» line in the ledger
 S-c049797	S-c049797	2026-12-09	WORLD	coord/HANDOFF.md:2769	Grok/audio: the existing water splash sound on __tfCrocRipples swim / log events (S-c88090b)
 S-4245123	S-4245123	2026-12-09	WORLD	coord/HANDOFF.md:2769	rings for other players entering the water too (room players)
@@ -3977,3 +3977,24 @@ S-f563c2d	S-f563c2d	2026-12-08	CHATGPT	coord/HANDOFF.md:2799	P1 WORLD measure 1/
 S-8214b43	S-8214b43	2026-12-09	WORLD	coord/HANDOFF.md:2800	bigger drops for the horse in the shallows
 S-3a6800c	S-3a6800c	2026-12-09	WORLD	coord/HANDOFF.md:2800	wet footprints on the bank for a few seconds after wading
 S-abd6077	S-abd6077	2026-12-09	WORLD	coord/HANDOFF.md:2800	a tap on a short village name could show it in full too
+S-2a9515a	S-2a9515a	2026-12-09	LEAD	coord/HANDOFF.md:2801	if the village row says gpu: look at what is drawn only there - water, transparent / alpha layers, shadow casters, the shadow map size, post-processing at 3x density
+S-5624456	S-5624456	2026-12-09	LEAD	coord/HANDOFF.md:2801	if cpu: villagers' rigs (35 skinned meshes, bake in world2/rig-batch.ts), HUD updates (renderPresence / innerText showed in the profile), UI reflows
+S-175df1d	S-175df1d	2026-12-09	LEAD	coord/HANDOFF.md:2801	compile the shaders of horse / tack / NPC variants too (compileAsync only sees what is in the scene at boot)
+S-9238b1e	S-9238b1e	2026-12-09	LEAD	coord/HANDOFF.md:2801	the first run was in the in-app browser (a chat app) whose viewport changed during the run (440x748 -> 440x956): repeat in plain Safari
+S-1c3c18c	S-1c3c18c	2026-12-08	LEAD	coord/HANDOFF.md:2802	ship the recorded logs as a cross-client conformance pack for the native client
+S-1690b4b	S-1690b4b	2026-12-08	LEAD	coord/HANDOFF.md:2802	make containerPut/Take return the real result (small ITEMS follow-up)
+S-5ee65d1	S-5ee65d1	2026-12-08	LEAD	coord/HANDOFF.md:2802	glTF validation smoke in LEAD CI
+S-4f42231	S-4f42231	2026-12-08	LEAD	coord/HANDOFF.md:2802	quest "Teach an apprentice" (mentor title at rank 3)
+S-1a48c20	S-1a48c20	2026-12-08	LEAD	coord/HANDOFF.md:2802	mentor bonus for real crafting at a shared bench (needs ITEMS hook)
+S-a061825	S-a061825	2026-12-08	CHATGPT	coord/HANDOFF.md:2804	P0 WORLD/ART native replay of root/attachment transforms and rider/tack alignment
+S-2720d0e	S-2720d0e	2026-12-08	CHATGPT	coord/HANDOFF.md:2804	P0 ART continuous stance anchors and filtered orientation, no popping at feasibility boundaries
+S-3833bff	S-3833bff	2026-12-08	CHATGPT	coord/HANDOFF.md:2804	P1 ART validated joint swing/twist envelopes and continuous authored anatomy
+S-c4f10fb	S-c4f10fb	2026-12-08	CHATGPT	coord/HANDOFF.md:2804	P1 WORLD measure per-actor IK cost before enabling beyond near horses
+S-fc8e245	S-fc8e245	2026-12-08	CHATGPT	coord/HANDOFF.md:2805	separate authored dismount and alternative side/build/interrupt sequences
+S-19e5bc4	S-19e5bc4	2026-12-08	CHATGPT	coord/HANDOFF.md:2805	clearance gate for obstacles/horse/rider
+S-b963f58	S-b963f58	2026-12-08	CHATGPT	coord/HANDOFF.md:2805	actual stance-foot lock and slope IK, provisional <5mm flat-ground sole target
+S-6235723	S-6235723	2026-12-08	CHATGPT	coord/HANDOFF.md:2805	comparable-interval drift and offline phase LUT not runtime brute-force
+S-50a9de1	S-50a9de1	2026-12-08	CHATGPT	coord/HANDOFF.md:2805	matched Godot render and physical iPhone/M2 tests before promotion
+S-bc6eaa4	S-bc6eaa4	2026-12-08	CHATGPT	coord/HANDOFF.md:2806	P0 WORLD/ART feed exact contact events and terrain hits through existing trunk IK in native replay, report all rejected frames and actual slip/penetration including blends
+S-35f1995	S-35f1995	2026-12-08	CHATGPT	coord/HANDOFF.md:2806	P0 ART phase-aware swing clearance, rate-limited trunk orientation and anatomical joint constraints, quantify root jitter and rider attachment displacement
+S-a187400	S-a187400	2026-12-08	CHATGPT	coord/HANDOFF.md:2806	P1 WORLD measure near-actor runtime cost on actual devices before broad deployment
