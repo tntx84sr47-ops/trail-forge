@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import asset from '../../../../data/art-manifest/hero-authored-skin.json';
 import headAsset from '../../../../data/art-manifest/hero-authored-head.json';
-import {neckUVSamples,sampleNeckColor} from './hero-neck-calibration.mjs';
+import {neckUVSamples,sampleNeckColor,sampleEdgeLinear} from './hero-neck-calibration.mjs';
+import {neckBoundary} from './hero-neck-bridge.mjs';
+const edgeIndices=neckBoundary(headAsset.head.positions,headAsset.head.indices,headAsset.head.sourceMap) as number[]|null;
 export interface HeroNeckReference{rgb:number[];linear:number[];samples:number;mad:number[]}
 export type HeroAtlasStatus='off'|'loading'|'ready'|'failed';
 /** Adult reference skin only. The atlas already contains pigment, so do not
@@ -15,6 +17,8 @@ export class HeroSkinAtlas{
  private enabled=false;private ready=false;private failed=false;private disposed=false;
  private enhanced=true;
  private reference:HeroNeckReference|null=null;
+ private edge:number[][]|null=null;
+ get edgeColors(){return this.enabled&&this.ready&&!this.failed?this.edge:null;}
  get neckReference():HeroNeckReference|null{return this.enabled&&this.ready&&!this.failed?this.reference:null;}
  constructor(material:THREE.MeshStandardMaterial){
   this.material=material;this.oldMap=material.map;this.oldColor=material.color.clone();
@@ -44,7 +48,9 @@ export class HeroSkinAtlas{
    const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
    const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
    ctx.drawImage(image,0,0);
-   return sampleNeckColor(neckUVSamples(headAsset.head),ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+   const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+   this.edge=edgeIndices?sampleEdgeLinear(edgeIndices.map(i=>[headAsset.head.uv[i*2]!,headAsset.head.uv[i*2+1]!]),data,canvas.width,canvas.height):null;
+   return sampleNeckColor(neckUVSamples(headAsset.head),data,canvas.width,canvas.height);
   }catch{return null;}
  }
  private apply(){
@@ -56,5 +62,5 @@ export class HeroSkinAtlas{
   m.roughness=use?.84:this.enhanced?.86:1;
   m.needsUpdate=true;
  }
- dispose(){if(this.disposed)return;this.disposed=true;this.texture?.dispose();this.texture=undefined;this.reference=null;}
+ dispose(){if(this.disposed)return;this.disposed=true;this.texture?.dispose();this.texture=undefined;this.reference=null;this.edge=null;}
 }
