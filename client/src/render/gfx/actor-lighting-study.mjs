@@ -53,7 +53,7 @@ export function renderContactStudy(width,height,enhanced){
   const foot=contacts.find(c=>((x-c.x)/(.48*c.rx))**2+((z-c.z)/(.55*c.rz))**2<1);
   const tile=(Math.floor(x*3)+Math.floor(z*3))%2===0?.95:1;
   const occ=enhanced?contactTransmittance({x,z,receiver:'floor'},contacts):1;
-  const rgb=foot?displayRGB(shadeActorProbe({kind:foot.x<0?'leather':'hoof',albedo:[.12,.075,.045],normal:normalize([(x-foot.x)*1.7,1,(z-foot.z)*1.4]),view:[0,1,0],light:[-.5,.7,.4],enhanced})):displayRGB(shadeActorProbe({kind:'ground',albedo:[.20*tile,.23*tile,.19*tile],normal:[0,1,0],view:[0,1,0],light:[-.5,.7,.4],direct:.26,ambient:.85,occlusion:occ,enhanced}));
+  const rgb=foot?displayRGB(shadeActorProbe({kind:foot.x<0?'leather':'hoof',albedo:[.12,.075,.045],normal:normalize([(x-foot.x)*1.7,1,(z-foot.z)*1.4]),view:[0,1,0],light:[-.5,.7,.4],enhanced:true})):displayRGB(shadeActorProbe({kind:'ground',albedo:[.20*tile,.23*tile,.19*tile],normal:[0,1,0],view:[0,1,0],light:[-.5,.7,.4],direct:.26,ambient:.85,occlusion:occ,enhanced:true}));
   pixels.set([...rgb,255],(j*width+i)*4);
  }
  return pixels;
