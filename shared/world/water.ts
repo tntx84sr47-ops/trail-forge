@@ -16,6 +16,7 @@ import type { HeightContext } from '../terrain.ts';
 import type { Bridge } from './roads.ts';
 import type { River } from './rivers.ts';
 import { leftRiver, poolCalm, riverAirStep } from './warm-pool.ts';
+import { divingStone, onDivingStone } from './diving-stone.ts';
 
 export type WaterKind = 'dry' | 'shallow' | 'ford' | 'deep';
 export type WaterSource = 'lake' | 'river' | null;
@@ -198,6 +199,20 @@ export function applyWater2(p: Walker, v: Air, c: HeightContext, dt: number, rul
     }
     p.swimming = false;
     p.inWater = false;
+    return null;
+  }
+  // W63 (S-c6f903c): the flat diving stone by the swimming hole — stand on its top; a swimmer at the surface climbs
+  // onto it (a diver deep under the lip passes below)
+  const stone = divingStone(c.world2);
+  if (stone && onDivingStone(stone, p.position.x, p.position.z) && p.position.y < stone.y + foot + 0.6 && p.position.y > stone.y - 1.2) {
+    if (p.position.y <= stone.y + foot) {
+      p.position.y = stone.y + foot;
+      if (p.velocity.y < 0) p.velocity.y = 0;
+      p.grounded = true;
+    }
+    p.swimming = false;
+    p.inWater = false;
+    leftRiver(p);
     return null;
   }
   const hit = waterAt(c, p.position.x, p.position.z, rules.swimDepth);

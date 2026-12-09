@@ -14,6 +14,7 @@ import type { World2Model } from '@shared/world/index.ts';
 import { bakeGround, REGION_GROUND, SDF_PER_M, SURFACE_STEP } from './world2/ground-bake';
 import { createGradedTerrainGeometry } from './world2/terrain-stream';
 import { createRiverMeshes } from './world2/rivers-mesh';
+import { createDivingStoneMesh } from './world2/diving-stone-mesh'; // W63
 import { LAKE_LEAVES, lakeDriftDir } from '@shared/world/lake-leaves.ts'; // W51
 import { wantExtraTerrainNormals } from './terrain-normals.ts';
 
@@ -397,6 +398,8 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
   if (w2) {
     // Rivers and bridges ride along with the terrain (rebuilt with it); they never block camera rays.
     const water = createRiverMeshes(w2, game.state.mapId === 'florida');
+    const stone = createDivingStoneMesh(w2); // W63 (S-c6f903c): the flat stone by the swimming hole
+    if (stone) water.add(stone);
     water.traverse((o) => (o.raycast = () => {}));
     mesh.add(water);
   }
