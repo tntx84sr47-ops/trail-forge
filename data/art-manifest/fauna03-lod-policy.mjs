@@ -9,7 +9,7 @@ export function faunaLodAdvice({kind,previous="mid",pixels,clip,visible=true,fla
  else if(previous==="near")tier=pixels<96?(canFar&&pixels<=40?"far":"mid"):"near";
  else if(previous==="mid")tier=pixels>=120?"near":canFar&&pixels<=40?"far":"mid";
  else tier=pixels>=120?"near":!canFar||pixels>=52?"mid":"far";
- return {tier,poseHz:tier==="near"?60:tier==="mid"?30:15,reason:tier==="far"?"flat supported clip":!canFar?"preserve base clip or terrain":"screen hysteresis",simulationUnaffected:true};
+ return {tier,poseHz:tier==="near"?60:tier==="mid"?30:pixels<=20?15:kind==="deer"?20:30,reason:tier==="far"?"flat supported clip":!canFar?"preserve base clip or terrain":"screen hysteresis",simulationUnaffected:true};
 }
 export function faunaPaletteKey(kind,individual,tier){
  if(!Number.isSafeInteger(individual)||!["near","mid","far"].includes(tier))throw Error("palette key");const s=farSource(kind),n=(Math.imul(individual|0,2654435761)>>>0)%s.variants.length;
