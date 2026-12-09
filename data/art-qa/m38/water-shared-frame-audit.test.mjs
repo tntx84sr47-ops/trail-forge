@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {auditSharedWaterFrames} from './water-shared-frame-audit.mjs';
+const block=(name,kind='lake')=>({name,kind,positions:[2,1,3],normals:[0,1,0],colors:[.2,.3,.4],depth:[.2],flow:[.3,.4],masks:[128,70,0,0]});
+const a=block('a'),b=block('b'),c=block('c','rivers');
+const same=auditSharedWaterFrames({blocks:[a,b,c]});
+assert.equal(same.sharedPositions,1);assert.equal(same.sameKind.pairs,1);assert.equal(same.crossKind.pairs,2);
+assert.equal(same.sameKind.samples,18);assert.equal(same.crossKind.samples,36);
+assert.equal(same.sameKind.maxNormalDelta,0);assert.equal(same.crossKind.maxFoamDelta,0);
+const changed=block('b');changed.depth[0]=.08;changed.masks[0]=250;
+const diff=auditSharedWaterFrames({blocks:[a,changed]});
+assert.equal(diff.sameKind.sourceDifferent,1);assert.ok(diff.sameKind.maxNormalDelta>0);assert.ok(diff.sameKind.maxFoamDelta>0);
+const separate=block('b');separate.positions[0]+=.1;
+assert.equal(auditSharedWaterFrames({blocks:[a,separate]}).sharedPositions,0);
+console.log(JSON.stringify({checks:11}));
