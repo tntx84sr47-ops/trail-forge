@@ -1,0 +1,98 @@
+{
+  "source": "market-crate.mjs",
+  "checksExecuted": [
+    "deterministic repeated build",
+    "finite geometry",
+    "matching attribute counts",
+    "valid UInt16 indices",
+    "unit vertex normals",
+    "positive outward Float32 faces",
+    "ground origin and bounds",
+    "provisional triangle limits",
+    "LOD reduction"
+  ],
+  "results": [
+    {
+      "lod": 0,
+      "triangles": 3928,
+      "vertices": 3172,
+      "materialPrimitives": 3,
+      "rawBytes": 137760,
+      "boundsMeters": [
+        [
+          -0.3199999928474426,
+          0,
+          -0.2549999952316284
+        ],
+        [
+          0.3199999928474426,
+          0.4490000009536743,
+          0.2549999952316284
+        ]
+      ],
+      "minTriangleArea": 0.000002736470635246949,
+      "groups": [
+        {
+          "material": "Weathered pine",
+          "triangles": 2484,
+          "vertices": 2208
+        },
+        {
+          "material": "Earthy potatoes",
+          "triangles": 1300,
+          "vertices": 676
+        },
+        {
+          "material": "Forged nail heads",
+          "triangles": 144,
+          "vertices": 288
+        }
+      ]
+    },
+    {
+      "lod": 1,
+      "triangles": 744,
+      "vertices": 812,
+      "materialPrimitives": 2,
+      "rawBytes": 33696,
+      "boundsMeters": [
+        [
+          -0.3199999928474426,
+          0,
+          -0.25099998712539673
+        ],
+        [
+          0.3199999928474426,
+          0.4490000009536743,
+          0.25099998712539673
+        ]
+      ],
+      "minTriangleArea": 0.0007650407506466267,
+      "groups": [
+        {
+          "material": "Weathered pine",
+          "triangles": 276,
+          "vertices": 552
+        },
+        {
+          "material": "Earthy potatoes",
+          "triangles": 468,
+          "vertices": 260
+        }
+      ]
+    }
+  ],
+  "notExecuted": [
+    "Khronos validator",
+    "Godot import",
+    "Node CLI",
+    "render comparison",
+    "device profiling",
+    "collision/produce intersection review"
+  ],
+  "suggestions": [
+    "P1 ART: atlas nail detail or eliminate metal primitive if real profiling indicates draw pressure.",
+    "P1 QA: inspect raised display insert and potato contact from eye-level and low camera; run Khronos validator and Godot import.",
+    "P2 WORLD: integrate only after M3.8 review and WD-4; no economy ID or collision authority changes."
+  ]
+}

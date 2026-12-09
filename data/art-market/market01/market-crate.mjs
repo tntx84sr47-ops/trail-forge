@@ -12,7 +12,7 @@ function buildMarketCrate(lod=0) {
   }
   function vert(g,p,n,c){let idx=g.p.length/3;g.p.push(...p);g.n.push(...n);g.c.push(...c);return idx}
   function board(center,size,bevel,color,phase=0,group=0){
-    const g=groups[group],h=size.map(x=>x/2),r=lod===0?Math.min(bevel,...h.map(x=>x*.45)):0;
+    const g=groups[group],h=size.map(x=>x/2),r=lod===0&&group!==2?Math.min(bevel,...h.map(x=>x*.45)):0;
     for(let axis=0;axis<3;axis++)for(let sign of [-1,1]){
       let u=(axis+1)%3,v=(axis+2)%3;
       const steps=k=>r?[-h[k],-h[k]+r,h[k]-r,h[k]]:[-h[k],h[k]];
@@ -55,9 +55,11 @@ function buildMarketCrate(lod=0) {
     for(let z of [-.208,.208])board([sign*.272,.181,z],[.055,.312,.055],.006,edge,sign+z*12);
     board([0,.014,sign*.165],[.64,.028,.065],.004,edge,sign);
   }
+  // Raised display insert physically supports the shallow produce layer.
+  board([0,.251,0],[.554,.022,.411],.004,tint(edge,.78),7);
   if(lod===0)for(let x of [-.267,.267])for(let z of [-1,1])for(let y of [.112,.214,.316])board([x,y,z*.253],[.012,.012,.004],.0015,[.10,.095,.083],x+y,2);
   const crops=[[-.21,.326,-.115,.078,.049,.061],[-.06,.332,-.135,.088,.058,.063],[.11,.323,-.125,.076,.05,.069],[.23,.325,-.11,.067,.05,.057],[-.23,.329,.045,.071,.055,.074],[-.078,.345,.025,.091,.062,.071],[.086,.345,.036,.083,.059,.076],[.235,.334,.045,.066,.051,.064],[-.14,.326,.15,.092,.05,.062],[.034,.326,.15,.077,.048,.058],[.18,.322,.15,.068,.051,.061],[-.009,.402,-.047,.073,.047,.067],[.145,.39,.026,.072,.047,.059]];
-  for(let [i,q] of crops.entries())potato(q.slice(0,3),q.slice(3),i*.73,[.36+(i%3)*.035,.24+(i%4)*.019,.12+(i%2)*.024]);
+  for(let [i,q] of crops.entries())potato([q[0],i<11?.262+q[4]*.96:q[1],q[2]],q.slice(3),i*.73,[.36+(i%3)*.035,.24+(i%4)*.019,.12+(i%2)*.024]);
   // Pack Float32 attributes and UInt16 indices in one aligned, embedded glTF buffer.
   const bytes=[],views=[],accessors=[],primitives=[],stats=[];
   function add(values,type,kind,target){
