@@ -9,12 +9,14 @@ export function handDigits(side){return [
  {x:.026*side,z:-.001,y:-.050,length:.052,width:.0085,thumb:false},
  {x:-.033*side,z:.013,y:-.022,length:.048,width:.014,thumb:true}
 ];}
+// Offline diagonal choices from the 42 grip/speed training poses; no runtime fitting.
+const diagonalFlips={near:new Set([285,287,291,293,294,299,300,301,302,307,308,311,312,313,314,317,318,323,324,343,344,345,346,349,350,355,356,382,384,385,387,389,390,395,396,397,398,403,404,407,408,409,410,413,414,419,420,439,440,441,442,445,446,451,452,477,480,481,483,485,486,489,491,492,493,494,497,499,500,503,504,505,506,509,510,513,515,516,535,536,537,538,541,542,547,548,575,576,577,578,581,584,587,588,589,590,595,596,599,600,601,602,605,606,611,612,631,632,633,634,637,638,643,644,669,671,675,677,678,682,683,684,685,686,687,690,691,692,695,696,698,699,706,707,727,728,729,730,736,737,738,739]),mid:new Set([285,286,291,292,293,294,295,296,303,304,306,319,320,321,322,325,326,331,332,341,342,343,345,347,348,349,350,353,355,359,360,361,362,375,376,377,378,381,382,387,388,398,400,401,403,404,405,406,409,411,415,417,418,431,432,433,434,437,438,443,444,455,456,459,460,461,465,467,471,472,473,474,487,488,489,490,493,494,499,500,509,511,514,515,518,519,522,523,524,526,530,531,543,544,545,546,552,553,554,555])};
 export function connectedHand(side=1,detail='near'){
  const digits=handDigits(1),positions=[],indices=[],uv=[],skinIndices=[],skinWeights=[],owners=[];
  const add=(p,digit=-1,weights=[[0,1]])=>{const id=positions.length/3;positions.push(...p);uv.push((p[0]+.06)/.12,(p[1]+.14)/.17);owners.push(digit);
  const pairs=weights.filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]);for(let i=0;i<4;i++){skinIndices.push(pairs[i]?.[0]??0);skinWeights.push(pairs[i]?.[1]??0);}return id;};
  const tri=(a,b,c)=>{if(a!==b&&b!==c&&a!==c)indices.push(a,b,c);};
- const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};
+ let quadIndex=0;const quad=(a,b,c,d)=>{if(diagonalFlips[detail].has(quadIndex++)){tri(a,b,d);tri(b,c,d);}else{tri(a,b,c);tri(a,c,d);}};
  const rows=8,cols=16,front=[],back=[];
  const boundaries=[-.036,-.0165,.001,.018,.035];
  for(let j=0;j<=rows;j++){
