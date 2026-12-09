@@ -1051,6 +1051,7 @@ S-930f1a0	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	zoom-in (W39) re-pl
 S-9449096	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Godot loads golden-v2-s42 after WD-4		player recent		coord/HANDOFF.md:2854
 S-97fc559	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	one line under every window title saying what it is for (6-year-old reader, icon + 4 words)		player recent		coord/HANDOFF.md:2873
 S-987f61c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	story step 'teach an apprentice' reading market.grads (story lane)		player recent		coord/HANDOFF.md:2855
+S-98a7500	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if lite=0 has no hitch, make stage 2 uniform-only forever		player recent		coord/HANDOFF.md:2912
 S-9a459c6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	G-8b Courier calling (rank and titles from deliveries) — LEAD claims it next	8ce1ac4 LEAD G-8b: Courier calling — ladder, titles, cart perk, Courier card and route t	player recent		coord/HANDOFF.md:2876
 S-9c298a7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the same keep-awake for the Godot bench later		player recent		coord/HANDOFF.md:2861
 S-9d44d2c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	Hero window (60 controls, 1064 px): split into 3 tabs (Look / Clothes / Name) like the bag tabs		player recent		coord/HANDOFF.md:2761
@@ -1075,6 +1076,7 @@ S-cb6a38b	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD/ChatGPT: a 'r
 S-cd438d8	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	market.ts routeFactor to road metres (ITEMS)		player recent		coord/HANDOFF.md:2876
 S-d26db52	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	remember the Craft tab per session only if the user changed it (today it always resets on open)		player recent		coord/HANDOFF.md:2868
 S-d271129	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD road quality (dirt vs paved) as a speed factor		player recent		coord/HANDOFF.md:2876
+S-d6c1054	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	log hitches >200 ms with a reason tag in the bench		player recent		coord/HANDOFF.md:2912
 S-d7460c3	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	CHATGPT	individual brows/lashes/grooms/beards with attachment		player recent		coord/HANDOFF.md:2853
 S-d7d6334	P3	4	work	AUDIO	open		1	2026-12-09	2026-12-09	LEAD	listen to the ferry bell once on a phone: tests prove spectrum and loudness, not taste (owner rule: new sounds must be realistic)		process phone owner recent		coord/HANDOFF.md:2791
 S-ddc91bb	ASK	4	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md) so WD-4 can unlock assembly		process phone owner recent		coord/HANDOFF.md:2838
