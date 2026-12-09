@@ -29,7 +29,8 @@ export function advanceFrontier(spec,previous,ctx,w){
  const denied=frontierAdmission(spec,ctx);
  if(denied){if(s.step>0)return fallback(denied);s.goodSeconds=0;return result(denied);}
  if(!hasFeatures(spec.steps[s.step],ctx))return fallback('feature-lost');
- if(!windowValid(w)||w.end-w.start<spec.admission.minimumWindowSeconds){
+ if(spec.steps[s.step].id==='x-cinema'&&ctx.mode!=='cinematic')return fallback('cinematic-opt-in-ended');
+ if(!windowValid(w)||!number(ctx.nowSeconds)||ctx.nowSeconds<w.end||ctx.nowSeconds-w.end>spec.admission.minimumWindowSeconds||w.end-w.start<spec.admission.minimumWindowSeconds){
    if(s.step>0)return fallback('telemetry-missing');
    s.goodSeconds=0;return result('telemetry-missing');
  }
