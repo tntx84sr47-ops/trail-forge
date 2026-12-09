@@ -513,6 +513,8 @@
   "toast.horse_move_piaffe.kid": "Гордый шаг на месте.",
   "toast.horse_move_no": "Сейчас нельзя",
   "toast.horse_move_no.kid": "Сейчас нельзя",
+  "toast.focus_hit": "В точку!",
+  "toast.focus_hit.kid": "В точку!",
   "toast.horse_dash_no": "Рывок не готов (или несёте тюк)",
   "toast.horse_bag_put": "В сумку лошади",
   "toast.horse_bag_take": "Из сумки лошади",

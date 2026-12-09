@@ -5,6 +5,7 @@ import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ===
 import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
 import { gearOn, gearOff, gearTick, gearSpeedMul } from './horse-gear-play.ts'; // ==== LEAD ====
 import { startMove } from './horse-skills.ts'; // ==== LEAD ==== HORSE-2 4b
+import { focusTick, focusTap, focusBonus } from './craft-focus.ts'; // ==== LEAD ==== CRAFT-2 6
 import { bondCallMax } from './horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { riddenHorse as riddenHorseL } from './horse-aa.ts'; // ==== LEAD ====
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
@@ -793,7 +794,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     );
   }
   /** Finish a recipe: items go to the bag, placeables appear in front of the player. */
-  function completeRecipe(r: (typeof RECIPES)[number], qty: number, toastKey: string) {
+  function completeRecipe(r: (typeof RECIPES)[number], qty: number, toastKey: string, focus = 0) { // ==== LEAD ==== CRAFT-2 6 focus
     const outId = recipeOutputId(r);
     const icon = recipeIcon(r);
     const pp = state.player.position;
@@ -832,7 +833,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.build.canPlace = canPlace(placeId, px, state.build.ghostY, pz, state.build.rot).ok;
       state.panel = null;
       pending.push({ type: 'toast', key: 'toast.build_drag' });
-    } else if (craftOutput(state, r, qty, seed, pending)) { // ==== ITEMS ==== T-18 station wear + unique durable outputs
+    } else if (craftOutput(state, r, qty, seed, pending, focus)) { // ==== ITEMS ==== T-18 station wear + unique durable outputs
     } else if (r.qty > 0) {
       addItem(state.inventory, r.output, r.qty * qty);
     }
@@ -1787,6 +1788,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (state.craftQueue.length) {
         const job = state.craftQueue[0]!;
         job.progress += dt * benchGrowsMul(state, state.activeId, RECIPES.find((x) => x.id === job.recipeId)?.meta?.cat) * benchSpeed(state, job.recipeId); // ==== ITEMS ==== C2-4 x ==== LEAD ==== CRAFT-2 mentored child crafts 15 % faster
+        focusTick(job, !!state.childMode); // ==== LEAD ==== CRAFT-2 6: passed marks close, the child's come by themselves
         craftStrokeTs[state.activeId] = (craftStrokeTs[state.activeId] ?? 0) + dt;
         if (craftStrokeTs[state.activeId]! >= CRAFT_STROKE_SEC) {
           craftStrokeTs[state.activeId] = 0;
@@ -1805,7 +1807,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         if (job.progress >= job.duration) {
           const r = RECIPES.find((x) => x.id === job.recipeId);
           state.craftQueue.shift();
-          if (r) completeRecipe(r, job.qty, 'toast.craft_done');
+          if (r) completeRecipe(r, job.qty, 'toast.craft_done', focusBonus(job)); // ==== LEAD ==== CRAFT-2 6
           if (r) benchXp(state, pending, r.id, job.qty); // ==== LEAD ==== CRAFT-2 mentor bonus XP
         }
       } else craftStrokeTs[state.activeId] = 0;
@@ -2704,6 +2706,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'setCraftMapGoal': {
           state.craftGoalId = cmd.recipeId;
           pending.push({ type: 'toast', key: 'toast.goal_set' });
+          break;
+        }
+        case 'craftFocus': { // ==== LEAD ==== CRAFT-2 stage 6
+          focusTap(state, (id) => RECIPES.find((x) => x.id === id)?.output, pending);
           break;
         }
         case 'craftQueue': {

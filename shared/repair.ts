@@ -338,16 +338,16 @@ export function craftMastery(state: GameState, r: Recipe): { s: number; cap: Gra
 }
 
 /** Exact odds (percent per grade) the player would get right now for this recipe — for the UI "chances" view. */
-export function craftOdds(state: GameState, r: Recipe) {
+export function craftOdds(state: GameState, r: Recipe, bonus = 0) { // ==== LEAD ==== CRAFT-2 6: optional focus bonus (mastery points)
   const m = craftMastery(state, r);
-  return { ...m, dist: craftDistribution(m.s, m.cap) };
+  return { ...m, dist: craftDistribution(Math.min(1, m.s + Math.max(0, bonus)), m.cap) };
 }
 
 /**
  * Hook for completeRecipe: wears the station used, and makes durable outputs as unique rows
  * (quality roll for QUALITY_GEAR, Standard for other durable items). Returns true if it delivered the output.
  */
-export function craftOutput(state: GameState, r: Recipe, qty: number, seed: number, events: GameEvent[]): boolean {
+export function craftOutput(state: GameState, r: Recipe, qty: number, seed: number, events: GameEvent[], focus = 0): boolean { // ==== LEAD ==== CRAFT-2 6 focus bonus
   const st = nearStationBuild(state, r.meta?.station);
   if (st) {
     const h = { dur: stationDur(st) };
@@ -368,7 +368,7 @@ export function craftOutput(state: GameState, r: Recipe, qty: number, seed: numb
     return false;
   }
   const q = QUALITY_GEAR.has(r.output);
-  const dist = q ? craftOdds(state, r).dist : null;
+  const dist = q ? craftOdds(state, r, focus).dist : null;
   const job = `${r.id}:${Math.floor(state.simTime * 10)}:${state.craftSeq ?? 0}`;
   for (let i = 0; i < r.qty * qty; i++) {
     const g = dist ? rollGrade(dist, jobRoll(seed, job, i)) : 0;

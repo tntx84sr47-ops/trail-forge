@@ -5,6 +5,7 @@ import { installLanternLights } from './render/lantern-lights.ts'; // ==== LEAD 
 import { useHintsOf } from './start/hint-scope.ts'; // ==== LEAD ==== S-e17e9e9
 import { stationYaw, turnToward } from './actors/craft-stage.ts'; // ==== LEAD ====
 import { craftReveal } from './ui/craft-reveal.ts'; // ==== LEAD ====
+import { craftFocusUi } from './ui/craft-focus-ui.ts'; // ==== LEAD ==== CRAFT-2 6
 import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
 import { frameProbe } from './debug/frame-probe.ts'; // ==== LEAD ====
 import { setCompanionFeature } from '../../shared/companion-feature.ts'; // ==== LEAD ====
@@ -1676,6 +1677,7 @@ function frame(now: number) {
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt, game, character.poser, renderer.info.render.calls);
   mobRender.update(game.state, dt, camRig.camera);
+  craftFocusUi(game); // ==== LEAD ==== CRAFT-2 6 focus ring
   bossRender.update(game.state, dt, camRig.camera);
   dropRender.update(game.state, now / 1000);
   logRender.update(game.state); // ==== WORLD ==== W-C1
