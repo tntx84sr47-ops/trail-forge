@@ -4,6 +4,7 @@ import './s1-ui.css';
 import { tx, L } from '../start/start-ui';
 import { roomLink, type ChatLine, type ChatReportRow, type NetMember, type TfClient } from '../net/tf-client';
 import { toNetChat } from '../net/chat-channel.ts';
+import { mountWorldCopies, wireWorldCopies } from './world-copies.ts'; // ==== LEAD ==== SAVE-SAFE-1
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -327,6 +328,7 @@ export function mountS1Ui(o: { parent: HTMLElement; net: TfClient; store: Pick<S
         body.appendChild(rl);
       }
 
+      mountWorldCopies(body, net, room.code, () => (room.hasPin && /^\d{4}$/.test(pin.value) ? pin.value : undefined), toast, renderWorld); // ==== LEAD ==== SAVE-SAFE-1
       const del = el('button', 's1-act danger', confirmDelete ? tx('owner.delete_confirm') : tx('owner.delete_world'));
       del.type = 'button';
       del.id = 's1-delete';
@@ -353,6 +355,7 @@ export function mountS1Ui(o: { parent: HTMLElement; net: TfClient; store: Pick<S
   };
 
   /* ---------- wiring ---------- */
+  wireWorldCopies(net, () => net.room?.code ?? null, toast, () => { if (!world.hidden) renderWorld(); }); // ==== LEAD ==== SAVE-SAFE-1
   net.on((e) => {
     if (e.k === 'room') {
       btn.hidden = !e.room;

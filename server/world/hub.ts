@@ -6,6 +6,7 @@ import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../sha
 import { RoomSim } from './room-sim.ts';
 import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
+import { PreMigrate } from './room-premigrate.ts'; // ==== LEAD ==== SAVE-SAFE-1
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
 import { worldCapError, hostedList } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
@@ -133,6 +134,7 @@ export class Hub {
   private lastJoin = new Map<string, number>();
   private readonly now: () => number;
   private readonly backups: RoomBackups;
+  private readonly premig: PreMigrate; // ==== LEAD ==== SAVE-SAFE-1
   private readonly daily: RoomDaily; // ==== LEAD ==== Q9
   private readonly roomOpts: Pick<RoomSimOpts, 'phys' | 'mobPhys'>; // ==== COMBAT ==== C-A4
   readonly watch: RoomWatch; // ==== LIVEOPS ==== S-b7e4cd5
@@ -145,6 +147,7 @@ export class Hub {
     this.rnd = opts.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
     this.phraseOk = opts.phraseOk ?? ((k) => /^[a-z0-9_.-]{1,40}$/.test(k));
     this.backups = new RoomBackups(store, this.now);
+    this.premig = new PreMigrate(store, this.now); // ==== LEAD ==== SAVE-SAFE-1
     this.daily = new RoomDaily(store, this.now); // ==== LEAD ==== Q9
     this.roomOpts = opts.room ?? {}; // ==== COMBAT ==== C-A4
     this.watch = new RoomWatch(this.now, opts.invEveryMs); // ==== LIVEOPS ==== S-b7e4cd5
@@ -198,6 +201,7 @@ export class Hub {
     this.dirty.delete(code);
     await this.store.del?.('sim:' + code);
     await this.backups.drop(code); // COMBAT: backups go with the room
+    await this.premig.drop(code); // ==== LEAD ==== SAVE-SAFE-1
   }
 
   private hex(n: number) {
@@ -234,6 +238,7 @@ export class Hub {
     let s = this.sims.get(code);
     if (s) return s;
     const saved = await this.store.get('sim:' + code);
+    if (await this.premig.beforeOpen(code, saved)) console.warn('[tf2] room', code, 'copied before a new build opened it'); // ==== LEAD ==== SAVE-SAFE-1
     const r = this.rooms[code]!;
     // COMBAT room-backup.ts: a damaged stored world opens from the newest good backup (the damaged bytes are kept)
     s = await this.backups.open(code, saved, (save) => new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save, worldV: r.worldV ?? 1, ...physOptsFor(this.sims.values(), this.roomOpts) })); // ==== COMBAT ==== C-A4 physics opts (capped)
@@ -528,6 +533,36 @@ export class Hub {
         if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
         return this.send(c, { t: 'reports', list: room.reports ?? [] });
       }
+      // ==== LEAD ==== SAVE-SAFE-1 stage 2: the host sees the copies made before updates and can put one back
+      case 'worldCopies': {
+        const room = c.room ? this.rooms[c.room] : null;
+        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        return this.send(c, { t: 'worldCopies', code: room.code, copies: await this.premig.info(room.code) });
+      }
+      case 'restoreWorld': {
+        const code = String(m.code ?? '').toUpperCase().trim();
+        const room = this.rooms[code];
+        if (!room) return this.send(c, { t: 'error', k: 'no_room' });
+        if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
+        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+        const live = this.sims.get(code);
+        this.sims.delete(code); // nothing may autosave the old world over the copy
+        this.dirty.delete(code);
+        if (!(await this.premig.restore(code, Number(m.slot)))) {
+          if (live) this.sims.set(code, live);
+          return this.send(c, { t: 'error', k: 'no_copy' });
+        }
+        live?.dispose();
+        this.watch.forget(code);
+        this.vitals.forget(code);
+        for (const k of this.roomConns(code)) {
+          this.send(k, { t: 'worldRestored', code });
+          k.room = null;
+        }
+        return;
+      }
+      // ==== end LEAD ====
       case 'setPin': {
         const room = c.room ? this.rooms[c.room] : null;
         if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });

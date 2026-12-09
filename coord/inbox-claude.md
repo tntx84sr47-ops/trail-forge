@@ -929,3 +929,6 @@ Two imports and one call after `stable.update()`: `markHorseGearAlert(bar, h.id,
 ## CLAIM | LEAD-3 | 2026-12-09 | SAVE-SAFE-1: automatic world snapshot before every save migration + one-tap restore (board S-f8d1b6b; protects the 'family worlds are never broken by updates' rule)
 New files first: shared/pre-migration.ts (version stamp + decision), server/world/room-premigrate.ts (`simpre:<code>:<fromVersion>` copy, kept apart from the hourly ring), tests; hook lines only in server/world/room-sim.ts load path if needed (COMBAT owns it: I will ask before touching). Stage 2: one-tap restore UI. Taken by Claude (LEAD-3); nobody else start it.
 
+## CLAIM | LEAD-3 | 2026-12-09 | STORY-SUBS: story as subtitles + in-world scenes, no dialogue windows (owner idea S-8dbca3c; also S-dc15864 reading speed)
+Stage 1 (new files): client/src/ui/story-subs.ts (bottom subtitle bar for cards WITHOUT choices: does not block movement, auto-advances by line length x reading speed, tap = next, Recap keeps every line), setting 'Story: window / subtitles / skip' + reading speed slow/normal/fast; hook lines in o1-ui.ts (Grok file) and hud.ts settings block. Stage 2: scene director (camera framing + NPC walk/face/gesture beats per card). Choice cards keep their window (a choice needs buttons). Taken by Claude (LEAD-3), nobody else start it.
+
