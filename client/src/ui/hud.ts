@@ -47,7 +47,7 @@ import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== 
 import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items-ui.ts'; // ==== ITEMS ==== B4 + Grok bag sg
 import { craftQualityRow } from './panels/items-ui.ts'; // ==== ITEMS ==== I-E3
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
-import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
+import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp, growsHtml, growsSig } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
 import { itemTip } from '@shared/item-tip.ts'; // ==== ITEMS ==== I-C5
 import { recipeShown } from '@shared/craft.ts'; // ==== ITEMS ==== RANGED-1 Hardcore-only recipes
@@ -2258,6 +2258,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       st.craftQueue.map((j) => j.recipeId + j.qty).join(','),
       st.unlockedRecipes.length,
       near,
+      growsSig(st), // ==== ITEMS ==== C2-4
       Math.floor(st.labor.points),
       st.craftGoalId,
       `${st.familyMode ? 1 : 0}${st.parental?.hardcoreUnlocked ? 1 : 0}${(st.combat as { hc?: number } | undefined)?.hc ?? 0}`, // ==== WORLD ==== S-59456e1: mode flips the Hardcore-only recipes
@@ -2425,7 +2426,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
     const queue = st.craftQueue.length
       ? `<div class="cs-queue">
-          <span class="cs-qlabel">${t('craft.queue')}${queueSlotsHtml(st) /* ==== ITEMS ==== IQ1 */}</span>
+          <span class="cs-qlabel">${t('craft.queue')}${queueSlotsHtml(st) /* ==== ITEMS ==== IQ1 */}${growsHtml(st) /* ==== ITEMS ==== C2-4 */}</span>
           ${st.craftQueue
             .map((j, i) => {
               const r = RECIPES.find((x) => x.id === j.recipeId);

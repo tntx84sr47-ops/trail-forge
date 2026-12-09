@@ -4139,7 +4139,9 @@ S-d64ca70	S-d64ca70	2026-12-09	LEAD	coord/HANDOFF.md:2864	tell me if WORLD alrea
 S-f371642	S-f371642	2026-12-09	LEAD	coord/HANDOFF.md:2865	1) ART lane: put every new glTF through npm run check:gltf before a PR
 S-02942ce	S-02942ce	2026-12-09	ITEMS	coord/HANDOFF.md:2866	none yet
 S-41e4722	S-41e4722	2026-12-09	ITEMS	coord/HANDOFF.md:2867	LEAD: weather factor in one pure function called from packSpeedMul keeps horse-aa.ts (<0.99 pack check) working
-S-628469b	S-5743186	2026-12-09	LEAD	coord/HANDOFF.md:2868	PARENTAL (19 controls on one page): sections with a summary line and a "show advanced" fold
-S-ff0b046	S-ff0b046	2026-12-09	LEAD	coord/HANDOFF.md:2868	one-line "what is this window for" under every title for 6-year-old readers
-S-5058d65	S-5058d65	2026-12-09	LEAD	coord/HANDOFF.md:2868	the Hero Clothes tab still scrolls (two swatch rows per item): show 5 colours + "more"
-S-d26db52	S-d26db52	2026-12-09	LEAD	coord/HANDOFF.md:2868	remember the Craft tab per session only if the user changed it (today it always resets on open)
+S-d64ca70	S-d64ca70	2026-12-09	LEAD	coord/HANDOFF.md:2863	tell me if WORLD already has a road-quality API so I read it instead of inventing one
+S-f371642	S-f371642	2026-12-09	LEAD	coord/HANDOFF.md:2864	1) ART lane: put every new glTF through npm run check:gltf before a PR
+S-02942ce	S-02942ce	2026-12-09	ITEMS	coord/HANDOFF.md:2865	none yet
+S-41e4722	S-41e4722	2026-12-09	ITEMS	coord/HANDOFF.md:2866	LEAD: weather factor in one pure function called from packSpeedMul keeps horse-aa.ts (<0.99 pack check) working
+S-1c7e8f9	S-1c7e8f9	2026-12-09	ITEMS	coord/HANDOFF.md:2867	a gift from the squire (squireGive, COMBAT) could write the same act so kids see it too
+S-1c7e8f9	S-1c7e8f9	2026-12-09	ITEMS	coord/HANDOFF.md:2868	a gift from the squire (squireGive, COMBAT) could write the same act so kids see it too
