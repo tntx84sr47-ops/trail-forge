@@ -24,8 +24,8 @@ function xchg(r: RoomSim, give: Record<string, number>, take: Record<string, num
   r.command('dad', { type: 'exchangeOffer', id, items: give, coins: 0 });
   r.command('jac', { type: 'exchangeOffer', id, items: take, coins: 0 });
   const rev = r.game.state.market!.trades[id]!.rev ?? 0;
-  r.command('dad', { type: 'exchangeConfirm', id, rev, txId: 'dad:c' });
-  r.command('jac', { type: 'exchangeConfirm', id, rev, txId: 'jac:c' });
+  r.command('dad', { type: 'exchangeConfirm', id, rev });
+  r.command('jac', { type: 'exchangeConfirm', id, rev });
 }
 
 describe('I-D11 item gifts', () => {
