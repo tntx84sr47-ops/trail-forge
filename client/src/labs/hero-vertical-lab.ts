@@ -42,18 +42,18 @@ export function mountHeroVerticalLab():()=>void{
  const facial=button('Face motion: on');let faceOn=true;facial.onclick=()=>{faceOn=!faceOn;facial.textContent='Face motion: '+(faceOn?'on':'off');};
  const finishButton=button('Surface: new');let newFinish=true;finishButton.onclick=()=>{newFinish=!newFinish;setHeroSurfaceFinish(authored,newFinish);finishButton.textContent='Surface: '+(newFinish?'new':'old');};
  const ageSelect=document.createElement('select');
- for(const [value,label] of [[1,'Start L1 · age 14'],[12,'Level 12'],[25,'Level 25'],[42,'Peak L42.0'],[150,'Reverse midpoint*'],[200,'Reverse end*']] as const){
+ for(const [value,label] of [[-1,'Matched adult A/B · age 25'],[1,'Start L1 · age 14'],[12,'Level 12'],[25,'Level 25'],[42,'Peak L42.0'],[150,'Reverse midpoint*'],[200,'Reverse end*']] as const){
   const opt=document.createElement('option');opt.value=String(value);opt.textContent=label;ageSelect.append(opt);}
  const ageNote=document.createElement('span');
  function setAge(level:number){
   // 200 is only a demo cap so the owner can inspect the last 100 levels.
-  visualAge=heroVisualAgeAtLevel(level,200);const p=heroAgeArt(visualAge);
+  visualAge=level===-1?25:heroVisualAgeAtLevel(level,200);const p=heroAgeArt(visualAge);
   disposeAuthoredHeroHead(authored);authored=createAuthoredHeroHead(SKIN_TONES[look.skin]!,look.hairColor,visualAge);
   ageBody.scale.set(baseScale.x*p.width,baseScale.y*p.height,baseScale.z*p.depth);
   authored.scale.set(p.headScale/p.width,p.headScale/p.height,p.headScale/p.depth);head.add(authored);
   setHeroSurfaceFinish(authored,newFinish);ageNote.textContent='Age '+visualAge.toFixed(1)+(level>42?' (*demo cap 200)':'');
  }
- ageSelect.onchange=()=>setAge(Number(ageSelect.value));ageSelect.value='42';setAge(42);
+ ageSelect.onchange=()=>setAge(Number(ageSelect.value));ageSelect.value='-1';setAge(-1);
  const outfitButton=button('Outfit: segmented');outfitButton.onclick=()=>{connectedOn=!connectedOn;body.setOutfitVisible(!connectedOn);connected.setVisible(connectedOn);outfitButton.textContent='Outfit: '+(connectedOn?'connected pilot':'segmented');};
  const deformButton=button('Skinning: LBS');let correctedOn=false;
  deformButton.onclick=()=>{if(!connectedOn)outfitButton.click();correctedOn=!correctedOn;connected.setCorrection(correctedOn);deformButton.textContent='Skinning: '+(correctedOn?'DQS':'LBS');};
@@ -68,7 +68,7 @@ export function mountHeroVerticalLab():()=>void{
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
  const left=scene(),right=scene();left.add(a.root);right.add(b.root);
  const camera=new THREE.PerspectiveCamera(35,1,.01,80);let frame=0,time=0,last=0,angle=.18,speed0=0,phase=0,stopped=false,closed=false,grip=0;
- const wrist=b.root.getObjectByName('gear-glove-r')!,target=new THREE.Vector3();
+ const wrist=b.root.getObjectByName('gear-glove-r')!,baselineHead=a.root.getObjectByName('gear-hat')!.parent!,target=new THREE.Vector3();
  const leftFeet=['gear-boot-l','gear-boot-r'].map(n=>a.root.getObjectByName(n)!);
  const rightFeet=['gear-boot-l','gear-boot-r'].map(n=>b.root.getObjectByName(n)!);
  const footA=new THREE.Vector3(),footB=new THREE.Vector3();let footDifference=0;
@@ -90,15 +90,15 @@ export function mountHeroVerticalLab():()=>void{
  if(faceOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
  const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);renderer.setSize(w,h,false);camera.aspect=half/h;
  const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3;
- target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}
+ target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}else if(portrait){baselineHead.getWorldPosition(target);}
  const d=hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
  camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+.03,target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
  renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
  renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);
- if(portrait){head.getWorldPosition(target);camera.position.set(target.x+Math.sin(angle)*d,target.y+.03,target.z+Math.cos(angle)*d);camera.lookAt(target);}
+ // Both renders deliberately use the same camera; age previews may differ in height.
  renderer.render(right,camera);renderer.setScissorTest(false);
  const m=connected.metrics();
- info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (includes age/rig) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
+ info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
  turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
