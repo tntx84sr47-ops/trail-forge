@@ -122,7 +122,8 @@ export function mountHeroVerticalLab():()=>void{
  const canvas=document.createElement('canvas');canvas.id='hero-proof-canvas';canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.id='hero-proof-status';info.style.cssText='padding:4px;flex:0 0 auto;overflow-x:auto;white-space:nowrap;max-height:32px';host.append(bar,detailPanel,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(labPixelRatio(devicePixelRatio,profile.value));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  const leftLight=makeHeroLightRig(),rightLight=makeHeroLightRig(),left=leftLight.scene,right=rightLight.scene;left.add(a.root);right.add(b.root);
- const leftClearing=makeHeroClearing(),rightClearing=makeHeroClearing();left.add(leftClearing.root);right.add(rightClearing.root);
+ let leftClearing:ReturnType<typeof makeHeroClearing>|null=null,rightClearing:ReturnType<typeof makeHeroClearing>|null=null;
+ function ensureClearings(){if(!leftClearing){leftClearing=makeHeroClearing();left.add(leftClearing.root);}if(!rightClearing){rightClearing=makeHeroClearing();right.add(rightClearing.root);}}
  // Dedicated lab: allow existing visible meshes to cast and receive outdoor shadows.
  for(const root of [a.root,b.root])root.traverse(m=>{if(m instanceof THREE.Mesh){m.castShadow=true;m.receiveShadow=true;}});
  const camera=new THREE.PerspectiveCamera(35,1,.01,80);let frame=0,time=0,last=0,angle=.18,speed0=0,phase=0,stopped=false,closed=false,grip=0;
@@ -165,7 +166,7 @@ export function mountHeroVerticalLab():()=>void{
  const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3,footwear=mode.selectedIndex===4;
  target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(footwear){const feet=proofOn?rightFeet:leftFeet;feet[0]!.getWorldPosition(footA);feet[1]!.getWorldPosition(footB);target.copy(footA).add(footB).multiplyScalar(.5);target.y+=.12;}else if(hand){wrist.getWorldPosition(target);target.y-=.04;}else if(portrait){(proofOn?head:baselineHead).getWorldPosition(target);}else if(proofOn){head.getWorldPosition(target);target.y*=clothing?.72:.59;}
  leftLight.setPreset(lighting.value);rightLight.setPreset(lighting.value);leftLight.centerGround(a.root.position.x,a.root.position.z);rightLight.centerGround(b.root.position.x,b.root.position.z);host.dataset.lighting=lighting.value;
- const natural=environment.value==='clearing';leftLight.setGroundVisible(!natural);rightLight.setGroundVisible(!natural);leftClearing.setVisible(natural);rightClearing.setVisible(natural);leftClearing.center(a.root.position.x,a.root.position.z);rightClearing.center(b.root.position.x,b.root.position.z);host.dataset.environment=environment.value;
+ const natural=environment.value==='clearing';leftLight.setGroundVisible(!natural);rightLight.setGroundVisible(!natural);if(natural)ensureClearings();leftClearing?.setVisible(natural);rightClearing?.setVisible(natural);if(natural){leftClearing?.center(a.root.position.x,a.root.position.z);rightClearing?.center(b.root.position.x,b.root.position.z);}host.dataset.environment=environment.value;
  if(proofOn){if(!proofTargetReady){proofTarget.copy(target);proofTargetReady=true;}target.copy(proofTarget);}
  const d=footwear?Math.max(.95,.78/Math.max(.35,camera.aspect)):hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
  camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+(footwear?.19:.03),target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
@@ -251,6 +252,6 @@ export function mountHeroVerticalLab():()=>void{
  const resizeObserver=new ResizeObserver(invalidateCapture);resizeObserver.observe(canvas);
  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;save.disabled=true;host.dataset.proofReady='false';lastProofKey=null;info.textContent='WebGL context lost · waiting for restore';});
  canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;lastProofKey=null;lastW=lastH=lastRatio=0;});
- function finish(){if(closed)return;closed=true;resizeObserver.disconnect();cancelAnimationFrame(frame);idleOverlay.restore();cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();leftClearing.dispose();rightClearing.dispose();leftLight.dispose();rightLight.dispose();renderer.dispose();renderer.forceContextLoss();host.remove();}
+ function finish(){if(closed)return;closed=true;resizeObserver.disconnect();cancelAnimationFrame(frame);idleOverlay.restore();cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();leftClearing?.dispose();rightClearing?.dispose();leftLight.dispose();rightLight.dispose();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
 }
