@@ -542,3 +542,36 @@ node --input-type=module -e 'import {runIncrementalTrace} from "./data/art-manif
 - P0 WORLD/ART: add camera-direction prefetch, age-based fairness, coarse-first progressive variants and explicit pending backlog limits; compare against full-ready control without sacrificing terrain exclusions.
 - P0 WORLD: implement actual worker or time-sliced native preparation, record elapsed CPU/GC time, allocations and byte-residency; adapt quota to measured frame headroom, not presumed Apple performance.
 - P0 LEAD: coordinate M3.8/WD-4 and native Godot acceptance; run Node CI and actual device captures. Intake recommendations into HANDOFF. No merge or deployment requested.
+
+## Revision 10.7-ART — living roots and mixed leaf silhouettes (parallel art tranche)
+
+This is independent from V10.7–10.10 temporal LOD, fade, streaming and incremental preparation. Parent-first root plans attach child starts at analytical parent centerline, taper to 2.5% of initial radius, and place distal tips below deliberate local y=0 ground datum. Junctions overlap, not fused or independently proven manifold. Coarse parent tessellation and visibility require review. Living root caps use bark, not exposed endgrain. V10.4 minimum-vertex burial must NOT be reused directly for living roots: it would lift intentionally buried ends. Need explicit datum anchoring and authoritative terrain/exclusion checks.
+
+Leaf litter mixes four stylized forms (oak-lobed, magnolia-like, gum-lobed, willow-like), not botanical accuracy claims. Reduced LOD preserves first four leaves' form/dimensions/age and first three branches' analytical parameters. No proof of pop-free transitions. Original V10.6 maps reused, no new scans, no runtime integration.
+
+| Variant | V10.6 vertices / triangles | V10.7-ART vertices / triangles |
+|---|---:|---:|
+| Root near | 600 / 900 | 540 / 800 |
+| Root reduced | 126 / 150 | 126 / 150 |
+| Leaf near | 378 / 576 | 378 / 576 |
+| Leaf reduced | 44 / 48 | 44 / 48 |
+
+Executed exact new test bodies in V8 assertion adapter: 2 cases, 357,458 checks across 64 seeds × 2 families × 2 LODs = 256 variants. Valid indices, finite data, nondegenerate triangles, unit normals, orthogonal tangent basis, no degenerate/mixed-handedness UVs, positive aggregate root signed volume (not manifold proof), buried distal ends, smaller child radius, nested LOD parameters, upward leaf faces and distinct profiles. Independent glTF accessor round trips 17,854 checks. Total 375,312 checks, not Node CI.
+
+Portable [living ground 64px glTF](../../data/art-manifest/m35-living-ground-64.gltf) includes 1,088 vertices, 1,574 triangles, 61,668 geometry bytes, six embedded PNG maps, two materials, four displayed variants. POSITION/NORMAL/TANGENT/TEXCOORD_0, uint16 indices, explicit datum/placement extras; removes unused COLOR_0 buffer and endgrain material from this study. Compared to V10.6 geometry buffer 78,924 bytes, reduction 21.86%; this is serialized binary, not GPU memory or FPS. Both LODs are study objects, not intended simultaneous production rendering.
+
+Matched CPU [geometry comparison](../shots/m35-v107-living-ground.svg), 160px/panel, seed 42, shared V10.6 256px maps and approximate illumination/camera/scale within each row; old roots use endgrain, new caps use bark. Flat y=0 clipping plane; no shadows or terrain coupling. Root covered pixels 1,558 → 1,241; leaves 2,733 → 3,000. Mean full-panel RGB difference 3.306 and 2.733 bytes/channel respectively. Root coverage decreases deliberately with burial; neither coverage nor color difference is a quality score. No native screenshot or FPS claims.
+
+```sh
+node --test data/art-manifest/m35-living-ground.test.mjs
+node --input-type=module -e 'import {livingGroundBoardSvg} from "./data/art-manifest/m35-living-ground-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-v107-art.svg",livingGroundBoardSvg(160,42).svg)'
+node --input-type=module -e 'import {buildLivingGroundGltf} from "./data/art-manifest/m35-living-ground-gltf.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-living-256.gltf",JSON.stringify(buildLivingGroundGltf(256,42).doc,null,2)+"\n")'
+```
+
+### V10.7-ART suggestions intake
+- P0 WORLD/ART: implement separate datum-anchored terrain fitting and invalidate caches by geometry revision before living root adoption; preserve end burial, slope/exclusion safety on actual terrain. Do not change existing V10.7–10.10 planner from art tranche.
+- P0 ART: inspect branch intersections at grazing angles and improve joined topology; independent Khronos validation, actual Godot import and Metal capture required. Retain V10.6 fallback.
+- P1 ART: add distinct age/moisture material states, species-specific vein patterns and economical macro variation; measure compressed textures and mips on Apple hardware.
+- P0 LEAD: coordinate M3.8/WD-4, review branch divergence, intake recommendations into shared HANDOFF. No merge/deployment or runtime edits.
+
+Commits: 6a30c729, 86c31805, c8c63e37, 22ded1bf, ee6a4fe5, 14086411.
