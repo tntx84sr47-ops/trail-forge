@@ -2,14 +2,15 @@
 import {createMarineContactPilot} from './marine11-contact.mjs';
 import {buildFishingArt} from './marine03-fishing.mjs';
 import {buildWreck} from './marine05-wreck.mjs';
-export function marineCargoStudy(doc,kind,{height=.65,destination=.80,reach=.65,load=.5}={}){
+export function marineCargoStudy(doc,kind,{height=.65,destination=.80,reach=.55,load=.5,style='balanced'}={}){
  if(!["fish-crate","cargo_barrel"].includes(kind)||![height,destination,reach,load].every(Number.isFinite)||height<0||destination<0||load<0||load>1||reach<.45||reach>.9)throw Error("cargo study input");
+ if(!["original","balanced"].includes(style))throw Error("style");
  const rig=createMarineContactPilot(doc),root=rig.id("core"),I=[0,0,0,1],smooth=t=>t*t*(3-2*t),cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,barrel=kind==="cargo_barrel",mesh=barrel?buildWreck(kind,"near"):buildFishingArt(kind,"near"),half=barrel?.335:.2175,gripY=barrel?.45:.241,back=barrel?.356:.31,low=Math.min(height,destination),top=Math.max(height,destination);
  function sample(t){
   if(!Number.isFinite(t)||t<0||t>1)throw Error("cargo phase");
   // Start already grasped. Lift, transfer, lower. No walking or reach-to-grasp clip.
   const lift=smooth(cl(t/.25)),lower=smooth(cl((t-.75)/.25)),transfer=smooth(cl((t-.25)/.5)),base=mix(height,destination,transfer)+(.12+.06*load)*(lift-lower),z=reach+.035*Math.sin(Math.PI*transfer)**2,object=[0,base,z];
-  const p=rig.rest(),hands=[],feet=[],pitch=.10+.12*load+.16*(1-lift+lower),rootY=.76-.09*load-.08*Math.max(0,.65-base),rootZ=-.055;
+  const p=rig.rest(),hands=[],feet=[],pitch=style==='original'?.10+.12*load+.16*(1-lift+lower):.10+.05*load+.08*(1-lift+lower),rootY=.76-.09*load-.08*Math.max(0,.65-base),rootZ=style==='original'?-.055:.02;
   p[root]={t:[0,rootY,rootZ],q:[Math.sin(pitch/2),0,0,Math.cos(pitch/2)]};
   for(const [suffix,sign] of [["L",1],["R",-1]]){
    const target=[sign*half,base+gripY,z],handQ=[0,0,Math.sin(-sign*Math.PI/4),Math.cos(-sign*Math.PI/4)],wrist=[target[0]+sign*.05,target[1],target[2]],sole=[sign*.16,0,.04],ankle=[sole[0],sole[1]+.095,sole[2]-.105];
