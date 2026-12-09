@@ -35,10 +35,11 @@ function auditRecovery(docs,slopes,reader,makeContact,makeTrunk,makeMemo,makeBas
  const ids=['FL','FR','HL','HR'],assert=(v,m)=>{if(!v)throw Error(m);},rows=[];
  const schedules=[[[0,.85],[.23,1.15],[.51,.92],[.78,1.12],[1.04,.85],[1.41,1.15]],[[0,1.15],[.13,.85],[.39,1.15],[.63,.85],[.91,1.15],[1.27,.85]],[[0,1],[.17,1.14],[.38,.86],[.57,1.08],[.88,.89],[1.13,1.13],[1.66,.94]],[[0,.93],[.09,1.15],[.33,.85],[.47,1.11],[.82,.87],[1.08,1.15],[1.58,.85]]];
  for(let si=0;si<schedules.length;si++)for(const slope of slopes[si<2?0:1])for(let di=0;di<docs.length;di++){
- const schedule=schedules[si],rig=reader(docs[di]),clip=rig.clips.Gallop,normal=[-slope,1,0].map(x=>x/Math.hypot(slope,1));let refCalls=0,refTransforms=0,peakRefCalls=0,peakNewCalls=0,frames=0,accepted=0,rejected=0,swing=0,maxLocked=0;
+ const schedule=schedules[si],rig=reader(docs[di]),clip=rig.clips.Gallop,normal=[-slope,1,0].map(x=>x/Math.hypot(slope,1));let refCalls=0,refTransforms=0,newTransforms=0,peakRefCalls=0,peakNewCalls=0,frames=0,accepted=0,rejected=0,swing=0,maxLocked=0;
  const rc=makeContact(),pc=makeContact(),baseTrunk=makeTrunk(rig.legs),memo=makeMemo(rig.legs);
  const refContact={...rc,toLocal(...x){refTransforms++;return rc.toLocal(...x);}},refTrunk={solve(...x){refCalls++;return baseTrunk.solve(...x);}};
- const ref=makeSwing(makeBase,refContact,refTrunk,rig.legs),prepared=makePrepared(makeBase,pc,memo,rig.legs);
+ const preparedContact={...pc,toLocal(...x){newTransforms++;return pc.toLocal(...x);}};
+ const ref=makeSwing(makeBase,refContact,refTrunk,rig.legs),prepared=makePrepared(makeBase,preparedContact,memo,rig.legs);
  const raw=(id,p,d)=>{const q=rig.sample('Gallop',p).points[ids.indexOf(id)],x=q[0]+clip.speed*d;return {center:[x,slope*x+Math.max(0,q[1]),q[2]],normal};};
  const anchor=(id,p,d)=>{const q=raw(id,p,d).center;return {center:[q[0],slope*q[0],q[2]],normal};};
  const clock=createClock({duration:clip.duration,initial:schedule[0][1],gain:2/3,anchor});let time=0,idx=0;
@@ -46,7 +47,7 @@ function auditRecovery(docs,slopes,reader,makeContact,makeTrunk,makeMemo,makeBas
  for(const goal of ticks){while(time<goal-1e-12){while(idx+1<schedule.length&&schedule[idx+1][0]<=time+1e-12)idx++;const end=Math.min(goal,schedule[idx+1]?.[0]??Infinity);clock.advance(end-time,schedule[idx][1]);time=end;}
  const s=clock.snapshot(),x=clip.speed*s.distance,feet={};for(const id of ids){const q=raw(id,s.phase,s.distance);feet[id]={raw:q,ground:[q.center[0],slope*q.center[0],q.center[2]],event:s.events[id]};}const f={time:s.phase,epoch:s.epoch,root:[x,slope*x,0],yaw:0,feet,preferredY:rig.sample('Gallop',s.phase).rootY};
  const start=refCalls,startNew=memo.stats().calls;memo.begin();const b=ref.solve(f),p=prepared.solve(f);assert(JSON.stringify(b)===JSON.stringify(p),'raw recovery mismatch '+JSON.stringify({si,slope,di,goal,b,p}));peakRefCalls=Math.max(peakRefCalls,refCalls-start);peakNewCalls=Math.max(peakNewCalls,memo.stats().calls-startNew);frames++;if(p.ok){accepted++;if(p.quality==='swing-adjusted')swing++;for(const id of ids)if(p.contacts[id].weight===1)maxLocked=Math.max(maxLocked,Math.hypot(...p.pose.contacts[id].center.map((v,k)=>v-p.targets[id].center[k])));}else rejected++;
- }assert(maxLocked<1e-8,'locked drift');rows.push({si,slope,di,frames,accepted,rejected,swing,refCalls,refTransforms,peakRefCalls,peakNewCalls,maxLocked,prepared:prepared.stats(),memo:memo.stats()});
+ }assert(maxLocked<1e-8,'locked drift');rows.push({si,slope,di,frames,accepted,rejected,swing,refCalls,refTransforms,newTransforms,peakRefCalls,peakNewCalls,maxLocked,prepared:prepared.stats(),memo:memo.stats()});
  }return rows;
 }
 const docs=['near','mid'].map(s=>JSON.parse(readFileSync(new URL('./horse-portable-'+s+'.gltf',import.meta.url),'utf8')));
