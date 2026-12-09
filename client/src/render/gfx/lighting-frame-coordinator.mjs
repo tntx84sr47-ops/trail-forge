@@ -42,7 +42,7 @@ export function resolveLightingPlan(spec,frontier,{tier='medium',capabilities={}
   foliage:own('foliage')?'m37':'existing',actor:own('actor')?'m37':'existing',
   contact:own('contact')&&ownership.nativeContact==='disabled'?'m37':'existing',
   reflection:own('reflection')?(verified(capabilities,'screenSpaceReflections')?'local-with-environment-fallback':'environment'):'existing',
-  bloom:own('bloom')&&q.bloom?'m37':'existing'
+  bloom:own('bloom')?(q.bloom?'m37':'off'):'existing'
  };
  let volume={steps:0,maxDistance:0,scale:0};
  const volumeAllowed=own('volume')&&ownership.fog==='m37'&&effects.fog==='analytic'&&ownership.legacyVolume==='disabled'&&verified(capabilities,'volumetricFog')&&yes(gates,'volumeAccepted');
@@ -64,7 +64,12 @@ export class LightingFrameCoordinator{
  reset(){this.pool.reset();this.continuity.reset();this.shadow='none';this.wasActive=false;this.lastProfile=null;}
  step(spec,frontier,context,input){
   const plan=resolveLightingPlan(spec,frontier,context);
-  if(!plan.active||!input||!valid3(input.viewer)||!valid3(input.anchor)){this.reset();return {plan:plan.active?{...plan,active:false,reason:'invalid-frame-input'}:plan,commands:null};}
+  if(context?.frontierDecision?.action==='restore-validated-baseline'&&this.wasActive){this.reset();return {plan:{...plan,active:false,reason:'frontier-restore',restoreValidatedBaseline:true},commands:null};}
+  if(!plan.active||!input||!valid3(input.viewer)||!valid3(input.anchor)){
+   const restore=this.wasActive||plan.restoreValidatedBaseline===true;
+   this.reset();
+   return {plan:{...plan,active:false,reason:plan.active?'invalid-frame-input':plan.reason,restoreValidatedBaseline:restore},commands:null};
+  }
   // Host preflights a proposed plan before committing it; never compile here.
   // On an unprepared committed plan, request independently validated safe baseline.
   if(context.requirePreparedResources===true||context.resourceScope!=null){
