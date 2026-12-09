@@ -27,7 +27,17 @@ export function buildMarine(kind,lod){
  }else{
  tag="endwalls";for(const t of [0,1]){const center=[0,.08,(t-.5)*L];for(let j=0;j<R;j++){const a=point(t,j),b=point(t,j+1);if(t===0)tri(center,b,a,color(0x674a34));else tri(center,a,b,color(0x674a34));}const a=point(t,0),b=point(t,R);if(t===0)tri(center,a,b,color(0x674a34));else tri(center,b,a,color(0x674a34));}
  tag="deck";const count=near?36:16;for(let i=0;i<count;i++){const a=i/count,b=(i+1)/count,t=(a+b)/2,half=Math.min(width(a),width(b))-.012;box(0,.305,(t-.5)*L,half*2,.09,L/count-.003,color(0xa18053,.91+(i%5)*.025));}
- tag="rails";for(const s of [-1,1]){for(const z of [-2.35,-1.2,0,1.2,2.35])box(s*(width(z/L+.5)-.055),.55,z,.07,.4,.07,color(0x6e5133));box(s*(W/2-.07),.735,0,.075,.065,3.0,color(0x765638));for(const z of [-1.95,1.95])box(s*(W/2-.13),.735,z,.075,.065,1.0,color(0x765638),-s*Math.sign(z)*.16);}
+ tag="rails";for(const s of [-1,1]){
+ const posts=[-2.35,-1.2,0,1.2,2.35].map(z=>{
+ // Use minimum plank width across the post footprint so the base is seated inside the deck.
+ const count=near?36:16,step=L/count,lo=Math.max(0,Math.floor((z-.035+L/2)/step)),hi=Math.min(count-1,Math.floor((z+.035+L/2)/step));
+ let half=Infinity;for(let i=lo;i<=hi;i++)half=Math.min(half,width(i/count)-.012,width((i+1)/count)-.012);
+ return [s*(half-.05),z];
+ });
+ for(const [x,z] of posts)box(x,.53,z,.07,.44,.07,color(0x6e5133));
+ // Rail ends meet post centres; contiguous segments share the same attachment point.
+ for(let i=1;i<posts.length;i++){const [ax,az]=posts[i-1],[bx,bz]=posts[i];box((ax+bx)/2,.735,(az+bz)/2,.075,.065,Math.hypot(bx-ax,bz-az)+.035,color(0x765638),Math.atan2(bx-ax,bz-az));}
+ }
  tag="cleats";for(const z of [-2.8,2.8])for(const s of [-1,1]){box(s*.59,.39,z,.12,.08,.12,color(0x67482c));box(s*.59,.45,z,.19,.045,.075,color(0x4d3927));}
  }
  tag="rowlocks";for(const s of [-1,1]){const x=s*(ferry?1.03:.60),z=ferry?-1.0:.35,y=ferry?.43:.34;box(x,y-.055,z,.10,.10,.12,color(0x694b2d));if(near){for(const d of [-1,1])box(x+d*.042,y+.015,z,.025,.09,.07,color(0x554e43));}}
