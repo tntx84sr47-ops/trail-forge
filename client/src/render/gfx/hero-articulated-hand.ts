@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {anatomicalMesh} from './anatomy-mesh.ts';
 import {loft,ring,hexRGB,blendRGB,gauss,type Surface} from './anatomy-surface.ts';
 import {digitPose,handSurface,handAgeWidth} from './hero-hand-study.mjs';
+import {connectedHand,handDigits} from './hero-connected-hand.mjs';
+type HandBuffers={geometry:THREE.BufferGeometry;baseP:Float32Array;detailP:Float32Array;baseC:Float32Array;detailC:Float32Array;centers:Float32Array};
 
 type Side=-1|1;
 type Digit={x:number;z:number;y:number;length:number;width:number;thumb:boolean};
@@ -14,9 +16,10 @@ const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
 export class HeroArticulatedHand{
  readonly mesh:THREE.SkinnedMesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
  private readonly chains:THREE.Bone[][]=[];
- private grip=0;private speed=0;private detailed=false;private age=25;private lastShape='';
+ private grip=0;private speed=0;private detailed=false;private age=25;private lastShape='';private connected=false;private connectedBuffers:HandBuffers|null=null;private readonly legacyGeometry:THREE.BufferGeometry;private readonly skinColor:string;private readonly quality:'near'|'mid';
  private readonly baseP:Float32Array;private readonly detailP:Float32Array;private readonly baseC:Float32Array;private readonly detailC:Float32Array;private readonly centers:Float32Array;
  constructor(skin:string,side:Side,detail:'near'|'mid'='near'){
+  this.skinColor=skin;this.quality=detail;
   const c=hexRGB(skin),s:Surface={positions:[],indices:[],uv:[],colors:[]};
   const ids:number[]=[],weights:number[]=[],detailP:number[]=[],detailC:number[]=[],centers:number[]=[],root=new THREE.Bone(),bones=[root],tone=new THREE.Color();
   const add=(part:Surface,weight:(x:number,y:number,z:number)=>[number,number,number],digit:Digit|null=null)=>{
@@ -56,6 +59,7 @@ export class HeroArticulatedHand{
   this.baseP=Float32Array.from(g.getAttribute('position').array);this.detailP=Float32Array.from(detailP);this.baseC=Float32Array.from(g.getAttribute('color').array);this.detailC=Float32Array.from(detailC);this.centers=Float32Array.from(centers);
   g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ids,4));
   g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
+  this.legacyGeometry=g;
   this.mesh=new THREE.SkinnedMesh(g,m.material);this.mesh.name='art-hero-hand';
   this.mesh.add(root);this.mesh.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton(bones));
   this.mesh.position.y=-.28;
@@ -78,12 +82,21 @@ export class HeroArticulatedHand{
    b[2]!.rotation.x=-.08-g*(thumb?.30:.72);
   }
  }
+ private ensureConnected(){if(this.connectedBuffers)return this.connectedBuffers;
+  const h=connectedHand(this.side,this.quality),digits=handDigits(this.side),base=hexRGB(this.skinColor),s:Surface={positions:h.positions,indices:h.indices,uv:h.uv,colors:[]};
+  const detailP:number[]=[],detailC:number[]=[],centers:number[]=[],tone=new THREE.Color(),nail=new THREE.Color('#b99a89');
+  for(let i=0;i<h.owners.length;i++){const d=digits[h.owners[i]!]??null,p=h.positions.slice(i*3,i*3+3),v=handSurface(p,d);s.colors.push(...base);detailP.push(...v.position);centers.push(d?.x??0,d?.z??0);const rgb=base.map((x,j)=>Math.min(1,x*v.tone[j]!));tone.setRGB(rgb[0]!,rgb[1]!,rgb[2]!,THREE.SRGBColorSpace).lerp(nail,.42*v.nail);detailC.push(...tone.toArray());}
+  const m=anatomicalMesh(s,.66),g=m.geometry;m.material.dispose();g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(h.skinIndices,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(h.skinWeights,4));
+  this.connectedBuffers={geometry:g,baseP:Float32Array.from(g.getAttribute('position').array),detailP:Float32Array.from(detailP),baseC:Float32Array.from(g.getAttribute('color').array),detailC:Float32Array.from(detailC),centers:Float32Array.from(centers)};return this.connectedBuffers;
+ }
+ setConnected(on:boolean){if(this.connected===on)return;this.connected=on;this.mesh.geometry=on?this.ensureConnected().geometry:this.legacyGeometry;this.lastShape='';this.applyShape();}
+ metrics(){return {connected:this.connected,allocated:!!this.connectedBuffers,vertices:this.mesh.geometry.getAttribute('position').count,triangles:(this.mesh.geometry.index?.count??0)/3,bones:this.mesh.skeleton.bones.length};}
  setDetail(on:boolean){this.detailed=on;this.applyShape();this.applyPose();}
  setAge(age:number){this.age=age;this.applyShape();}
  private applyShape(){const key=Number(this.detailed)+':'+this.age;if(key===this.lastShape)return;this.lastShape=key;
-  const g=this.mesh.geometry,p=g.getAttribute('position'),c=g.getAttribute('color'),src=this.detailed?this.detailP:this.baseP;
-  for(let i=0;i<p.count;i++){const k=i*3,cx=this.centers[i*2]!,cz=this.centers[i*2+1]!,y=src[k+1]!,w=handAgeWidth(this.age,y);p.setXYZ(i,cx+(src[k]!-cx)*w,y,cz+(src[k+2]!-cz)*w);}
-  (c.array as Float32Array).set(this.detailed?this.detailC:this.baseC);p.needsUpdate=c.needsUpdate=true;g.computeVertexNormals();
+  const g=this.mesh.geometry,p=g.getAttribute('position'),c=g.getAttribute('color'),b=this.connected?this.ensureConnected():this,src=this.detailed?b.detailP:b.baseP;
+  for(let i=0;i<p.count;i++){const k=i*3,cx=b.centers[i*2]!,cz=b.centers[i*2+1]!,y=src[k+1]!,w=handAgeWidth(this.age,y);p.setXYZ(i,cx+(src[k]!-cx)*w,y,cz+(src[k+2]!-cz)*w);}
+  (c.array as Float32Array).set(this.detailed?b.detailC:b.baseC);p.needsUpdate=c.needsUpdate=true;g.computeVertexNormals();
  }
- dispose(){this.mesh.skeleton.dispose();this.mesh.geometry.dispose();this.mesh.material.dispose();this.mesh.removeFromParent();}
+ dispose(){this.mesh.skeleton.dispose();this.legacyGeometry.dispose();this.connectedBuffers?.geometry.dispose();this.mesh.material.dispose();this.mesh.removeFromParent();}
 }
