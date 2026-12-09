@@ -5,17 +5,23 @@ import {sampleLighting,chooseShadow} from './cinematic-lighting.mjs';
 import {TemporalFixturePool,snapDirectionalAnchor} from './cinematic-lighting-temporal.mjs';
 import {foliageDetail} from './forest-lighting-optics.mjs';
 import {volumeProfiles} from './volume-lighting-reference.mjs';
+import {validateLightingBudget,effectiveLightingLevel,constrainLightingPlan} from './lighting-load-budget.mjs';
 const tiers=['low','medium','high','ultra'];
 const valid3=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const yes=(o,k)=>o?.[k]===true;
 const allowed=(c,k)=>yes(c,k);
 const verified=(c,k)=>allowed(c,k)&&yes(c?.paths,k);
-export function resolveLightingPlan(spec,frontier,{tier='medium',capabilities={},gates={},ownership={},frontierDecision=null}={}){
+export function resolveLightingPlan(spec,frontier,{tier='medium',capabilities={},gates={},ownership={},frontierDecision=null,lightingBudget=null,nowSeconds=null,requireLightingBudget=false}={}){
  const base=tiers.includes(tier)?tier:'medium';
  const q={...spec.tiers[base]};
  const active=yes(gates,'wd4')&&yes(gates,'m38')&&yes(gates,'adapter')&&yes(gates,'rollback')&&ownership.lighting==='m37'&&verified(capabilities,'lighting');
  const legacy={active:false,tier:base,profile:'existing',reason:'acceptance-or-ownership',effects:{fog:'existing',shadow:'existing',fixtures:'existing',wet:'existing',foliage:'existing',actor:'existing',contact:'existing',reflection:'existing',bloom:'existing'},volume:{steps:0,maxDistance:0,scale:0},renderScale:1};
  if(!active)return legacy;
+ const budgetRequired=requireLightingBudget||lightingBudget!==null;
+ const denied=budgetRequired?validateLightingBudget(lightingBudget,nowSeconds):null;
+ if(denied)return {...legacy,reason:denied,restoreValidatedBaseline:true};
+ const level=budgetRequired?effectiveLightingLevel(lightingBudget):'full';
+ if(level!=='full')frontierDecision=null;
  // Decision must be from the authoritative Frontier session for this frame.
  // A rollback/locked decision never increases the stable baseline.
  let profile=base,renderScale=1;
@@ -48,7 +54,7 @@ export function resolveLightingPlan(spec,frontier,{tier='medium',capabilities={}
  if(effects.fixtures==='m37'&&!verified(capabilities,'localShadow2'))q.localShadowLights=Math.min(q.localShadowLights,1);
  if(effects.fixtures==='m37'&&!verified(capabilities,'localShadow1'))q.localShadowLights=0;
  if(effects.fixtures==='m37'&&!verified(capabilities,'localLights')){q.localLights=0;q.localShadowLights=0;}
- return {active:true,tier:base,profile,quality:q,effects,volume,renderScale};
+ return constrainLightingPlan({active:true,tier:base,profile,quality:q,effects,volume,renderScale},level,capabilities);
 }
 /** One logical instance per view. Effects only described, never installed. */
 export class LightingFrameCoordinator{
@@ -64,11 +70,11 @@ export class LightingFrameCoordinator{
   let fixtures=null,shadow=null;
   if(plan.effects.fixtures==='m37'&&validView){fixtures=this.pool.step(spec,light,Array.isArray(input.fixtures)?input.fixtures:[],input.viewer,Math.max(0,Number.isFinite(input.dt)?input.dt:0));}
   else this.pool.reset();
-  if(plan.effects.shadow==='m37'){
+  if(plan.effects.shadow==='m37'&&plan.quality.shadowMap>0&&plan.quality.shadowSpanM>0){
    this.shadow=chooseShadow(light,this.shadow,spec.limits.shadowSwitchHysteresis);
    const direction=this.shadow==='sun'?light.sunDirection:light.moonDirection;
    shadow={source:this.shadow,anchor:this.shadow!=='none'&&valid3(input.anchor)?snapDirectionalAnchor(input.anchor,direction,plan.quality.shadowSpanM,plan.quality.shadowMap):null};
-  }else this.shadow='none';
+  }else {this.shadow='none';if(plan.effects.shadow==='m37')shadow={source:'none',anchor:null};}
   const commands={light,fixtures,shadow,foliageDetail:plan.effects.foliage==='m37'?foliageDetail(input.distance,plan.tier):null,
    fog:plan.effects.fog==='analytic'?{kind:'analytic',extinction:light.extinction}:plan.effects.fog==='single-volume'?{kind:'single-volume',extinction:light.extinction,...plan.volume}:null};
   return {plan,commands};
