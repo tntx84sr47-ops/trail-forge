@@ -63,6 +63,11 @@ try{
  await click('A/B: on');await select('construction','Proof: construction');await click('A/B: off');
  const construction=await stable();assert.equal(construction.kind,'construction');assert.equal(construction.ready,'true');
  await page.screenshot({path:out+'/construction-comparison.png'});
+ await click('A/B: on');await select('locomotion','Start / walk / run / stop');
+ await page.waitForFunction(()=>Number(document.querySelector('#hero-proof-lab')?.dataset.foldAmount)>.35,{timeout:60000});
+ await select('folds','Proof: folds');await click('A/B: off');
+ const folds=await stable();assert.equal(folds.kind,'folds');assert.equal(folds.ready,'true');
+ await page.screenshot({path:out+'/joint-fold-comparison.png'});
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,errors},null,2));
 }finally{await browser.close();}
