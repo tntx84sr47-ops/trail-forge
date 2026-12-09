@@ -947,3 +947,34 @@ node --input-type=module -e 'import {layeredCrownBoard} from "./data/art-manifes
 - P0 WORLD/LEAD: coordinate mixed-age forest and world climate with canonical terrain/biome owners. WD-4, Node CI, physical device validation and shared HANDOFF intake remain open. No runtime changes, merge or deployment.
 
 Commits: b589610f, 3a91c9b8, eb99a704, 01e5a5b7, 1b7d12c1, 59baf9d1, d84f8c9f, 861b7ee0, 43915a31, f6414b36.
+
+## Revision 10.17-ART — deadwood, species bark and eye-level mixed forest
+
+Independent offline art study. New original fallen log, hollow stump and standing snag, two LODs, separate bark/cut/interior index groups, jagged terminal rings and broken branch stubs. The stump cavity has a geometric wall and floor, not a flat painted hole. Overlapping tubes, distinct UV islands and double-sided preview; no claim of fused manifold, certified outward winding, collision or navmesh. No actual decay simulation. Low versus near changes branch count and ring resolution; no temporal LOD transition proof.
+
+| Asset | Near triangles | Low triangles |
+|---|---:|---:|
+| Fallen log | 420 | 128 |
+| Hollow stump | 308 | 112 |
+| Snag | 420 | 128 |
+
+New original periodic bark fields: oak, birch, spruce, acacia and deadwood, each with sRGB albedo, linear tangent-space normal and ORM (metallic zero); 15 generated map types, not source scans. Procedural birch lenticels/scars, vertical fissures, spruce plates and deadwood moss color. Species-inspired approximation only, UV scale not calibrated physically. Maps baked on demand (32–512px), no standalone production textures or native material integration. Scene and close-up renderer sample only bark albedo; normals and ORM generated/tested but not evaluated visually in this tranche.
+
+Mixed forest is a deliberately authored flat-ground perspective study, not a Golden Scene placement or real forest inventory. Camera eye 1.68m, same camera, light and 13 main tree positions and mesh recipes across both modes; mixed ages represented by scale .40–1.22 only, not actual age-dependent anatomy. Mixed adds 4 deadwood objects and 24 low understory plants. No collision, overlap or authoritative terrain/water/trail mask validation. Triangles exclude ground. Uniform 13 objects/12400 triangles; mixed 41/16184 (+30.52% geometry, +215.38% placements). Actual CPU [eye-level comparison](../shots/m35-v1017-art-forest.svg) at 352x216 per panel, seed42: visible tree/deadwood/understory pixels 29653/0/0 versus 27149/5210/797; total object-visible pixels 29653 versus 33156. Planar alpha-tested ground shadow pixels 17371 versus 17465. Simple perspective-correct raster, distance fog, procedural flat ground, face lighting, nearest texture sampling, hard ground shadows only. No near-plane clipping (triangles crossing near plane omitted); no self/canopy shadows, realistic volumetric scattering or actual game renderer. [Metrics](../shots/m35-v1017-art-forest.json). Visual inspection: recognizable birch and mixed-scale woodland, but still sparse, flat, polygonal and not an art acceptance pass.
+
+Actual [deadwood close-ups](../shots/m35-v1017-art-deadwood.svg), six 224px panels, matched camera per form, bark albedo and projected planar shadows. The hollow stump cavity is visible; rim and low-poly surfaces remain stylized, exposed wood uses vertex color, not endgrain maps. No photorealism claim.
+
+Exact V8 test bodies: deadwood 1 case / 101120 assertions (192 variants, deterministic arrays, UV length, seam coincidence, valid indices, nondegenerate triangles, cavity checks); bark 1 case / 62725 assertions (periodicity, deterministic maps, channel validity); mixed forest 1 case / 144 assertions (16 seeds, same tree placement, counts and source triangle budget). Total 163989 checks, not Node CI. No independent glTF/native Godot/Metal/device profiling in this tranche.
+
+```sh
+node --test data/art-manifest/m35-deadwood.test.mjs data/art-manifest/m35-species-bark.test.mjs data/art-manifest/m35-mixed-forest.test.mjs
+node --input-type=module -e 'import {mixedForestBoard} from "./data/art-manifest/m35-mixed-forest-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-forest.svg",mixedForestBoard(352,216,42).svg)'
+node --input-type=module -e 'import {deadwoodBoard} from "./data/art-manifest/m35-deadwood-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-deadwood.svg",deadwoodBoard(224,42).svg)'
+```
+
+### V10.17-ART suggestions intake
+- P0 ART: next address the flat barren ground and insufficient canopy depth in eye-level preview. Layer terrain contours, leaf litter, roots, grass, moss and irregular edge transitions; use species bark normal/ORM and endgrain, improve stump/branch silhouette and actual age-dependent tree anatomy.
+- P0 ART/WORLD: compare a dense layered forest and distinct global landscape studies (boreal, temperate, tropical, arid) at matched player-height cameras; coordinate canonical biome rules, trail/terrain masks, collision and regional weather with owners.
+- P0 WORLD/M3.8: actual native import and shadow/alpha overdraw, texture memory, batching and physical iPhone/M2 timing; full Node CI, WD-4 and shared HANDOFF intake remain open. No runtime changes, merge or deployment.
+
+Commits: ab4ca922, 6560d2de, 65310a15, 7a06cce1, 2ef77ed7, 2bd1caaf, 62bc02f8, 92d6153d, 95a1b66b, 65c50680, c9724f91.
