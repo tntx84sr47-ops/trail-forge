@@ -19,7 +19,15 @@ export function mapDisplay(rgb,ev=0,mode='candidate'){
  // Preserve chromatic direction by scaling all channels together first.
  // If out of gamut, compress chroma toward equal-luma gray, not individual channels.
  const scaled=c.map(x=>x/(Y+k)),peak=Math.max(...scaled);
- const chroma=peak>1?(1-t)/(peak-t):1;
+ // Reserve SDR highlight headroom for saturated colors when luminance permits.
+ // Above the knee the chroma excursion approaches the ceiling smoothly.
+ // At extreme luminance (t >= .985), neutral highlights must still approach white.
+ const ceiling=t<.985?.985:1,span=ceiling-t,excursion=peak-t;
+ let chroma=1;
+ if(excursion>0&&span>0){
+  const q=excursion/span,knee=.82;
+  if(q>knee)chroma=(knee+(1-knee)*(-Math.expm1(-(q-knee)/(1-knee))))/q;
+ }
  return scaled.map(x=>clamp(t+(x-t)*chroma));
 }
 export function encodeSDR(rgb){
