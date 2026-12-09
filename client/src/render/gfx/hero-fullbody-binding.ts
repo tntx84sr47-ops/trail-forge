@@ -4,6 +4,7 @@ import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroWa
 import type {HumanSculpt} from './human-anatomy-model.ts';
 import {GarmentMorphArt,morph} from './actor-morph-art.ts';
 import {neckWarp,breathingWarp} from './hero-body-life.mjs';
+import {neckBridge} from './hero-neck-bridge.mjs';
 import {skinToneRatios} from './hero-neck-calibration.mjs';
 import {HeroArticulatedHand} from './hero-articulated-hand.ts';
 /** Existing animation pivots are authoritative. Internal bones copy the
@@ -39,6 +40,24 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  const tunic=add(a.torso,anatomicalMesh(heroTunic(o,detail),.85,'linen',detail));
  const pelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail),.85,'linen',detail));
  const neck=add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
+ const bridge=new THREE.Mesh(new THREE.BufferGeometry(),neck.material);bridge.name='art-hero-neck-bridge';bridge.visible=false;bridge.frustumCulled=false;bridge.castShadow=true;bridge.receiveShadow=true;a.torso.add(bridge);
+ let bridgeLast:number[]|null=null;
+ function setNeckBridge(opening:{reference:number[][];top:number[][]}|null,on:boolean){
+  if(!on||!opening){bridge.visible=false;neck.visible=true;return false;}
+  const key=[...opening.reference.flat(),...opening.top.flat()];
+  if(bridgeLast&&key.length===bridgeLast.length&&key.every((v,i)=>Math.abs(v-bridgeLast![i]!)<1e-7)){bridge.visible=true;neck.visible=false;return true;}
+  const data=neckBridge(opening.reference,opening.top);if(!data){bridge.visible=false;neck.visible=true;return false;}
+  const g=bridge.geometry,old=g.getAttribute('position');
+  if(!old||old.count!==data.positions.length/3){
+   g.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3).setUsage(THREE.DynamicDrawUsage));
+   g.setAttribute('uv',new THREE.Float32BufferAttribute(data.uv,2));g.setIndex(data.indices);
+   const color=new THREE.Color(o.skin),rgb=new Float32Array(data.positions.length);for(let i=0;i<rgb.length;i+=3)rgb.set([color.r,color.g,color.b],i);
+   g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+  }else{(old.array as Float32Array).set(data.positions);old.needsUpdate=true;}
+  g.computeVertexNormals();const n=g.getAttribute('normal'),v=new THREE.Vector3(),w=new THREE.Vector3();
+  for(let i=0;i<=data.steps;i++){const first=i*(data.count+1),last=first+data.count;v.fromBufferAttribute(n,first);w.fromBufferAttribute(n,last);v.add(w).normalize();n.setXYZ(first,v.x,v.y,v.z);n.setXYZ(last,v.x,v.y,v.z);}n.needsUpdate=true;
+  bridgeLast=key;bridge.visible=true;neck.visible=false;return true;
+ }
  const hem=new GarmentMorphArt(tunic),breathIndex=morph(tunic,'artBreath',breathingWarp,true);
  const fittedTunic=add(a.torso,anatomicalMesh(heroTunic(o,detail,true),.85,'linen',detail));
  const fittedPelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail,true),.85,'linen',detail));
@@ -92,7 +111,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  };
  function syncOutfit(){tunic.visible=pelvis.visible=belt.visible=outfitVisible&&!fitted;fittedTunic.visible=fittedPelvis.visible=fittedBelt.visible=outfitVisible&&fitted;for(const l of limbs)l.mesh.visible=outfitVisible;}
  syncOutfit();
- return {setSkinReference,setLife,setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
- dispose(){for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
+ dispose(){bridge.geometry.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
