@@ -17,6 +17,7 @@ export function proofBlocker(kind,s){
  if(s.trousersOn&&['combined','waist','proportions','folds','textiles','construction'].includes(kind))return 'Choose segmented trousers for this proof';
  if(kind==='neckColor'&&s.edgeReady===false)return 'Boundary albedo unavailable';
  if((kind==='shoulderAnchor'||kind==='shirtPattern'||kind==='clavicle')&&(s.connected||s.fitted===false||s.rounded===false))return 'Choose rounded fitted segmented outfit';
+ if(kind==='clavicle'&&s.claviclePotential!==undefined&&s.claviclePotential<=.005)return 'Freeze a raised or swinging shoulder';
  if(kind==='shirtPattern'&&(s.construction===false||s.patternReady===false))return 'Enable construction and verify pattern bindings';
  if(kind==='proportions'&&(s.connected||Math.abs((s.visualAge??14)-25)<.1))return 'Choose segmented outfit and a non-neutral age';
  if(kind==='folds'&&(s.connected||(s.foldAmount??1)<.15))return 'Choose segmented outfit and freeze a bent joint';
