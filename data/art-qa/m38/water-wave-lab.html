@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>M3.8 water wave CPU review</title>
+<style>body{font:16px system-ui;background:#17292e;color:#e3f0ec;max-width:900px;margin:24px auto;padding:12px}canvas{width:100%;height:auto;border-radius:8px}label{display:inline-block;margin:8px}small{display:block;color:#b9c9c5}</style>
+<h1>Water micro-wave reference</h1><p>Matched software shading, not engine rendering or a GPU benchmark. Left: flat normal. Right: dynamic normal. Same camera, base color and light.</p>
+<canvas id="view" width="640" height="200"></canvas>
+<label>Quality <select id="quality"><option value="2">Mobile / 2</option><option value="4" selected>Balanced / 4</option><option value="6">High / 6</option></select></label>
+<label>Wind <input id="wind" type="range" min="0" max="1" step=".01" value=".85"></label>
+<label>Depth <input id="depth" type="range" min=".05" max="4.75" step=".05" value="1"></label>
+<label><input id="animate" type="checkbox" checked> Animate</label>
+<small>Reference normal field only. No reflection lookup, refraction, foam, sky integration or physical wave displacement. Run with an HTTP server from repository root.</small>
+<script type="module">
+import {waveSample,waveNormal,waterFresnel} from './water-wave-model.mjs';
+import {waterPalette} from './water-appearance.mjs';
+const c=document.querySelector('#view'),ctx=c.getContext('2d'),img=ctx.createImageData(c.width,c.height),q=document.querySelector('#quality'),w=document.querySelector('#wind'),d=document.querySelector('#depth'),anim=document.querySelector('#animate');
+let t=0,last=performance.now();const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},light=norm([-.32,.7,.4]),view=norm([0,.65,.76]),half=norm(light.map((x,i)=>x+view[i])),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),srgb=x=>Math.round(255*Math.max(0,Math.min(1,x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055)));
+function frame(now){if(anim.checked)t=(t+Math.min(.1,(now-last)/1000))%600;last=now;const depth=+d.value,wind=+w.value,quality=+q.value,color=waterPalette(depth).color;
+for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const pos=x%320,z=y*.024,wx=pos*.024;
+const n=x<320?[0,1,0]:waveNormal([0,1,0],waveSample({x:wx,z,time:t,depth,wind,heading:.7,quality,footprint:.024}));
+const diffuse=.5+.5*Math.max(0,dot(n,light)),f=waterFresnel(dot(n,view)),spec=Math.pow(Math.max(0,dot(n,half)),85)*.65,idx=(y*c.width+x)*4;
+for(let k=0;k<3;k++)img.data[idx+k]=srgb(color[k]*diffuse*(1-f)+[.38,.55,.68][k]*f+spec);img.data[idx+3]=255;}
+ctx.putImageData(img,0,0);ctx.fillStyle='#fff';ctx.font='13px system-ui';ctx.fillText('FLAT',12,20);ctx.fillText('DYNAMIC',332,20);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></html>
