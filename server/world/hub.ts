@@ -533,6 +533,36 @@ export class Hub {
         if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
         return this.send(c, { t: 'reports', list: room.reports ?? [] });
       }
+      // ==== LEAD ==== SAVE-SAFE-1 stage 2: the host sees the copies made before updates and can put one back
+      case 'worldCopies': {
+        const room = c.room ? this.rooms[c.room] : null;
+        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        return this.send(c, { t: 'worldCopies', code: room.code, copies: await this.premig.info(room.code) });
+      }
+      case 'restoreWorld': {
+        const code = String(m.code ?? '').toUpperCase().trim();
+        const room = this.rooms[code];
+        if (!room) return this.send(c, { t: 'error', k: 'no_room' });
+        if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+        if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
+        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+        const live = this.sims.get(code);
+        this.sims.delete(code); // nothing may autosave the old world over the copy
+        this.dirty.delete(code);
+        if (!(await this.premig.restore(code, Number(m.slot)))) {
+          if (live) this.sims.set(code, live);
+          return this.send(c, { t: 'error', k: 'no_copy' });
+        }
+        live?.dispose();
+        this.watch.forget(code);
+        this.vitals.forget(code);
+        for (const k of this.roomConns(code)) {
+          this.send(k, { t: 'worldRestored', code });
+          k.room = null;
+        }
+        return;
+      }
+      // ==== end LEAD ====
       case 'setPin': {
         const room = c.room ? this.rooms[c.room] : null;
         if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
