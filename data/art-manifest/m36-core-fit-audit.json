@@ -1,0 +1,419 @@
+{
+  "bodyBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "records": [
+    {
+      "geometry": {
+        "family": "quilt",
+        "lod": "near",
+        "fit": "core-fit",
+        "vertices": 3555,
+        "triangles": 4076,
+        "primitives": 3,
+        "patches": 214,
+        "closedPanels": 5,
+        "closedEdges": 210,
+        "hardwarePieces": 5,
+        "metalThicknessM": 0.0024,
+        "minRadialClearanceM": 0.007,
+        "maxWeightError": 2.220446049250313e-16,
+        "skinJoints": 44,
+        "textureCount": 5,
+        "textureResolution": 64,
+        "addedBytes": 266196
+      },
+      "binary": {
+        "vertices": 3555,
+        "triangles": 4076,
+        "float32WeightError": 2.9802322387695312e-8,
+        "float32NormalError": 4.2007902045781975e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "poses": {
+        "family": "quilt",
+        "lod": "near",
+        "restMinM": 0.0069999507798065574,
+        "reports": [
+          {
+            "clip": "Idle",
+            "frames": 17,
+            "vertexComparisons": 60435,
+            "minProjectedGapM": 0.0069388707457215424,
+            "maxProjectedGapChangeM": 0.00007202067178865498,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Walk",
+            "frames": 17,
+            "vertexComparisons": 60435,
+            "minProjectedGapM": 0.006569637275326289,
+            "maxProjectedGapChangeM": 0.0005515682531618896,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Run",
+            "frames": 17,
+            "vertexComparisons": 60435,
+            "minProjectedGapM": 0.0061481237131832955,
+            "maxProjectedGapChangeM": 0.0011221659110626052,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Grip",
+            "frames": 17,
+            "vertexComparisons": 60435,
+            "minProjectedGapM": 0.006938865786291973,
+            "maxProjectedGapChangeM": 0.00007202360192747146,
+            "negativeProjectedGapCount": 0
+          }
+        ],
+        "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+      }
+    },
+    {
+      "geometry": {
+        "family": "quilt",
+        "lod": "mid",
+        "fit": "core-fit",
+        "vertices": 1051,
+        "triangles": 988,
+        "primitives": 3,
+        "patches": 110,
+        "closedPanels": 5,
+        "closedEdges": 90,
+        "hardwarePieces": 5,
+        "metalThicknessM": 0.0024,
+        "minRadialClearanceM": 0.007,
+        "maxWeightError": 2.220446049250313e-16,
+        "skinJoints": 44,
+        "textureCount": 5,
+        "textureResolution": 64,
+        "addedBytes": 77396
+      },
+      "binary": {
+        "vertices": 1051,
+        "triangles": 988,
+        "float32WeightError": 2.9802322387695312e-8,
+        "float32NormalError": 3.8266639634798594e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "poses": {
+        "family": "quilt",
+        "lod": "mid",
+        "restMinM": 0.006999953502470013,
+        "reports": [
+          {
+            "clip": "Idle",
+            "frames": 17,
+            "vertexComparisons": 17867,
+            "minProjectedGapM": 0.006950415311822016,
+            "maxProjectedGapChangeM": 0.00006012105870976947,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Walk",
+            "frames": 17,
+            "vertexComparisons": 17867,
+            "minProjectedGapM": 0.006573501543489629,
+            "maxProjectedGapChangeM": 0.0004264612388080683,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Run",
+            "frames": 17,
+            "vertexComparisons": 17867,
+            "minProjectedGapM": 0.00615633759547821,
+            "maxProjectedGapChangeM": 0.0008436251868194876,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Grip",
+            "frames": 17,
+            "vertexComparisons": 17867,
+            "minProjectedGapM": 0.006950413414004511,
+            "maxProjectedGapChangeM": 0.000060123795691056914,
+            "negativeProjectedGapCount": 0
+          }
+        ],
+        "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+      }
+    },
+    {
+      "geometry": {
+        "family": "lamellar",
+        "lod": "near",
+        "fit": "core-fit",
+        "vertices": 5255,
+        "triangles": 6748,
+        "primitives": 3,
+        "patches": 338,
+        "closedPanels": 125,
+        "closedEdges": 5970,
+        "hardwarePieces": 125,
+        "metalThicknessM": 0.0024,
+        "minRadialClearanceM": 0.007,
+        "maxWeightError": 2.220446049250313e-16,
+        "skinJoints": 44,
+        "textureCount": 5,
+        "textureResolution": 64,
+        "addedBytes": 397828
+      },
+      "binary": {
+        "vertices": 5255,
+        "triangles": 6748,
+        "float32WeightError": 2.9802322387695312e-8,
+        "float32NormalError": 4.064302583373092e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "poses": {
+        "family": "lamellar",
+        "lod": "near",
+        "restMinM": 0.0069999507798065574,
+        "reports": [
+          {
+            "clip": "Idle",
+            "frames": 17,
+            "vertexComparisons": 89335,
+            "minProjectedGapM": 0.0069531818426549164,
+            "maxProjectedGapChangeM": 0.00007359229998326125,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Walk",
+            "frames": 17,
+            "vertexComparisons": 89335,
+            "minProjectedGapM": 0.006593826523490671,
+            "maxProjectedGapChangeM": 0.0006323562322649925,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Run",
+            "frames": 17,
+            "vertexComparisons": 89335,
+            "minProjectedGapM": 0.006195402552943957,
+            "maxProjectedGapChangeM": 0.0014018572437471087,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Grip",
+            "frames": 17,
+            "vertexComparisons": 89335,
+            "minProjectedGapM": 0.006953180041337551,
+            "maxProjectedGapChangeM": 0.00007359866529674935,
+            "negativeProjectedGapCount": 0
+          }
+        ],
+        "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+      }
+    },
+    {
+      "geometry": {
+        "family": "lamellar",
+        "lod": "mid",
+        "fit": "core-fit",
+        "vertices": 1775,
+        "triangles": 2044,
+        "primitives": 3,
+        "patches": 194,
+        "closedPanels": 85,
+        "closedEdges": 1530,
+        "hardwarePieces": 5,
+        "metalThicknessM": 0.0024,
+        "minRadialClearanceM": 0.007,
+        "maxWeightError": 2.220446049250313e-16,
+        "skinJoints": 44,
+        "textureCount": 5,
+        "textureResolution": 64,
+        "addedBytes": 132964
+      },
+      "binary": {
+        "vertices": 1775,
+        "triangles": 2044,
+        "float32WeightError": 2.9802322387695312e-8,
+        "float32NormalError": 3.8266639634798594e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "poses": {
+        "family": "lamellar",
+        "lod": "mid",
+        "restMinM": 0.006999953502470013,
+        "reports": [
+          {
+            "clip": "Idle",
+            "frames": 17,
+            "vertexComparisons": 30175,
+            "minProjectedGapM": 0.006950415311822016,
+            "maxProjectedGapChangeM": 0.00007359229998326125,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Walk",
+            "frames": 17,
+            "vertexComparisons": 30175,
+            "minProjectedGapM": 0.006573501543489629,
+            "maxProjectedGapChangeM": 0.0006323562322649925,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Run",
+            "frames": 17,
+            "vertexComparisons": 30175,
+            "minProjectedGapM": 0.00615633759547821,
+            "maxProjectedGapChangeM": 0.0014018572437471087,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Grip",
+            "frames": 17,
+            "vertexComparisons": 30175,
+            "minProjectedGapM": 0.006950413414004511,
+            "maxProjectedGapChangeM": 0.00007359866529674935,
+            "negativeProjectedGapCount": 0
+          }
+        ],
+        "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+      }
+    },
+    {
+      "geometry": {
+        "family": "composite",
+        "lod": "near",
+        "fit": "core-fit",
+        "vertices": 3005,
+        "triangles": 3328,
+        "primitives": 3,
+        "patches": 248,
+        "closedPanels": 35,
+        "closedEdges": 1650,
+        "hardwarePieces": 35,
+        "metalThicknessM": 0.0024,
+        "minRadialClearanceM": 0.007,
+        "maxWeightError": 2.220446049250313e-16,
+        "skinJoints": 44,
+        "textureCount": 5,
+        "textureResolution": 64,
+        "addedBytes": 224308
+      },
+      "binary": {
+        "vertices": 3005,
+        "triangles": 3328,
+        "float32WeightError": 2.9802322387695312e-8,
+        "float32NormalError": 4.064302583373092e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "poses": {
+        "family": "composite",
+        "lod": "near",
+        "restMinM": 0.0069999507798065574,
+        "reports": [
+          {
+            "clip": "Idle",
+            "frames": 17,
+            "vertexComparisons": 51085,
+            "minProjectedGapM": 0.0069531818426549164,
+            "maxProjectedGapChangeM": 0.00006775517848194024,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Walk",
+            "frames": 17,
+            "vertexComparisons": 51085,
+            "minProjectedGapM": 0.006593826523490671,
+            "maxProjectedGapChangeM": 0.0005711176994207673,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Run",
+            "frames": 17,
+            "vertexComparisons": 51085,
+            "minProjectedGapM": 0.006195402552943957,
+            "maxProjectedGapChangeM": 0.001293934426218564,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Grip",
+            "frames": 17,
+            "vertexComparisons": 51085,
+            "minProjectedGapM": 0.006953180041337551,
+            "maxProjectedGapChangeM": 0.00006776065570788387,
+            "negativeProjectedGapCount": 0
+          }
+        ],
+        "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+      }
+    },
+    {
+      "geometry": {
+        "family": "composite",
+        "lod": "mid",
+        "fit": "core-fit",
+        "vertices": 1375,
+        "triangles": 1444,
+        "primitives": 3,
+        "patches": 144,
+        "closedPanels": 35,
+        "closedEdges": 630,
+        "hardwarePieces": 5,
+        "metalThicknessM": 0.0024,
+        "minRadialClearanceM": 0.007,
+        "maxWeightError": 2.220446049250313e-16,
+        "skinJoints": 44,
+        "textureCount": 5,
+        "textureResolution": 64,
+        "addedBytes": 102164
+      },
+      "binary": {
+        "vertices": 1375,
+        "triangles": 1444,
+        "float32WeightError": 2.9802322387695312e-8,
+        "float32NormalError": 3.8266639634798594e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "poses": {
+        "family": "composite",
+        "lod": "mid",
+        "restMinM": 0.006999953502470013,
+        "reports": [
+          {
+            "clip": "Idle",
+            "frames": 17,
+            "vertexComparisons": 23375,
+            "minProjectedGapM": 0.006950415311822016,
+            "maxProjectedGapChangeM": 0.00006775517848194024,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Walk",
+            "frames": 17,
+            "vertexComparisons": 23375,
+            "minProjectedGapM": 0.006573501543489629,
+            "maxProjectedGapChangeM": 0.0005711176994207673,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Run",
+            "frames": 17,
+            "vertexComparisons": 23375,
+            "minProjectedGapM": 0.00615633759547821,
+            "maxProjectedGapChangeM": 0.001293934426218564,
+            "negativeProjectedGapCount": 0
+          },
+          {
+            "clip": "Grip",
+            "frames": 17,
+            "vertexComparisons": 23375,
+            "minProjectedGapM": 0.006950413414004511,
+            "maxProjectedGapChangeM": 0.00006776065570788387,
+            "negativeProjectedGapCount": 0
+          }
+        ],
+        "method": "sampled vertex versus rest-corresponding skinned triangle; core radial projection only, not collision or visual proof"
+      }
+    }
+  ]
+}
