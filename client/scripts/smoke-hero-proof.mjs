@@ -63,6 +63,11 @@ try{
  await click('A/B: on');await select('neckColor','Proof: neckColor');await click('A/B: off');
  const neckColor=await stable();assert.equal(neckColor.ready,'true');assert.equal(neckColor.kind,'neckColor');
  await page.screenshot({path:out+'/neck-color-comparison.png'});
+ await click('A/B: on');await select('neckShape','Proof: neckShape');await click('A/B: off');
+ const neckShape=await stable();assert.equal(neckShape.kind,'neckShape');assert.equal(neckShape.ready,'true');
+ const neckShapeMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.neckShape));assert.ok(neckShapeMetrics.strength>0&&neckShapeMetrics.strength<=1);
+ await page.screenshot({path:out+'/neck-shape-comparison.png'});
+ await click('Turn');await stable(neckShape.rendered);await page.screenshot({path:out+'/neck-shape-side.png'});
  await click('A/B: on');await select('shoulders','Proof: shoulders');await click('A/B: off');
  const shoulders=await stable();assert.equal(shoulders.kind,'shoulders');assert.equal(shoulders.ready,'true');
  await page.screenshot({path:out+'/shoulder-comparison.png'});
@@ -196,5 +201,5 @@ try{
  }
  await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,errors},null,2));
 }finally{await browser.close();}
