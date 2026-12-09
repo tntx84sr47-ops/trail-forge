@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "claim": 941,
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "d28b8cad21229e87efb2e105cddf26d620e64cb3"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "checks": 1363820,
+  "cases": [
+    {
+      "span": 100,
+      "blocks": 42,
+      "vertices": 45933,
+      "waterVertices": 11512,
+      "stats": {
+        "nodes": 42,
+        "triangles": 82594,
+        "byKind": {
+          "terrain": 63792,
+          "lake": 9505,
+          "rivers": 9297
+        }
+      },
+      "rawBytes": 2700820,
+      "jsonChars": 8967161
+    },
+    {
+      "span": 60,
+      "blocks": 114,
+      "vertices": 48185,
+      "waterVertices": 11708,
+      "stats": {
+        "nodes": 114,
+        "triangles": 82594,
+        "byKind": {
+          "terrain": 63792,
+          "lake": 9505,
+          "rivers": 9297
+        }
+      },
+      "rawBytes": 2803056,
+      "jsonChars": 9232246
+    }
+  ],
+  "negative": [
+    {
+      "name": "duplicate root",
+      "error": "root inventory"
+    },
+    {
+      "name": "translated node",
+      "error": "node layout"
+    },
+    {
+      "name": "wrong material",
+      "error": "primitive layout"
+    },
+    {
+      "name": "view alias",
+      "error": "view identity"
+    },
+    {
+      "name": "misaligned offset",
+      "error": "view layout POSITION"
+    },
+    {
+      "name": "overlap",
+      "error": "vertex attributes"
+    },
+    {
+      "name": "wrong bounds",
+      "error": "bounds"
+    },
+    {
+      "name": "wrong mask normalized",
+      "error": "accessor layout _WATER_MASK"
+    },
+    {
+      "name": "wrong count",
+      "error": "triangle receipt"
+    },
+    {
+      "name": "missing attribute",
+      "error": "attribute set"
+    }
+  ],
+  "scope": "Full canonical 100m and 60m combined glTF in-memory conversions with V8 import/encoding adapters; exact scalar readback and reversed index checks. No native Godot or actual filesystem run."
+}
