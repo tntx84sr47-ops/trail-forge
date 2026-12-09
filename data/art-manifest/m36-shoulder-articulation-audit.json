@@ -361,7 +361,7 @@
       "internalUnexpected": 0
     }
   ],
-  "selectedDeg": 1,
+  "selectedDeg": 2,
   "fine": [
     {
       "deg": 1,
@@ -396,5 +396,17 @@
       "minBuckles": 4,
       "minTongues": 4
     }
-  ]
+  ],
+  "dense": {
+    "deg": 2,
+    "externalSamples": 68,
+    "internalSamples": 36,
+    "unrelatedShoulder": 0,
+    "unexpected": 0,
+    "minRivets": 12,
+    "minEndpoints": 8,
+    "minBuckles": 4,
+    "minTongues": 4,
+    "pass": true
+  }
 }
