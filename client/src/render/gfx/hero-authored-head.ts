@@ -38,13 +38,14 @@ function syncEyeOptics(eyes:EyeRig[],on:boolean,sample:import('./hero-facial-per
  for(let i=0;i<eyes.length;i++){
   const e=eyes[i]!,p=on?e.equator:e.center;
   e.pivot.position.copy(p);e.mesh.position.copy(e.center).sub(p);
-  e.pivot.rotation.set(angles?.[i]?.[0]??sample.pitch,angles?.[i]?.[1]??sample.yaw,0,'YXZ');
+  e.pivot.rotation.set(angles?.[i]?.[0]??sample.pitch,angles?.[i]?.[1]??sample.yaw,0,on?'YXZ':'XYZ');
  }
 }
 export function setHeroEyeOptics(root:THREE.Group,on:boolean){
- const p=performances.get(root);if(!p)return;
+ const p=performances.get(root);if(!p||p.optics===on)return;
  p.optics=on;
- for(const e of p.eyes){const m=e.mesh.material;m.clearcoat=on?.85:0;m.clearcoatRoughness=.12;m.roughness=on?.36:.25;m.needsUpdate=true;}
+ const materials=new Set(p.eyes.map(e=>e.mesh.material));
+ for(const m of materials){m.clearcoat=on?.85:0;m.clearcoatRoughness=.12;m.roughness=on?.36:.25;m.needsUpdate=true;}
  syncEyeOptics(p.eyes,on,p.sample);
 }
 export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.clock.blink();}
