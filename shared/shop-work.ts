@@ -8,6 +8,9 @@
  *  - jobShift {site, on}: a member joins the crew of a workshop of the village he is in. He works one job alongside its crew:
  *    +HELP_BASE (+HELP_PER_RANK per rank in that trade) work speed, and every unit finished under his hands is 1 XP in the
  *    recipe's trade. One post at a time: a counter shift and a workshop shift end each other.
+ *  - G-7 MENTOR MODE: a child (profile 'child') beside an adult who has a higher rank in that trade learns MENTOR_MUL times as fast:
+ *    at a counter the child joins the adult as the apprentice (one adult + one apprentice per counter), in a workshop both join the crew.
+ *    The child still does the work for real (his XP only comes from the units sold / finished); the adult's own XP is unchanged.
  *  - Shifts teach the basics only: XP stops at rank SHIFT_RANK_CAP (mastery still comes from making the goods). A shift
  *    ends by itself when the member goes offline or walks away; offline characters never earn from it (no AFK farming).
  *  - Village (NPC) shopkeepers and crews have no ranks in this game, so they earn nothing; nothing is minted: only XP and speed.
@@ -25,6 +28,10 @@ export const SHIFT_REACH = CONTAINER_REACH + 1.5;
 export const SHIFT_RANK_CAP = 3;
 export const HELP_BASE = 0.5;
 export const HELP_PER_RANK = 0.1;
+/** G-7 mentor mode: a child learns this many times faster beside an adult who knows the trade better. */
+export const MENTOR_MUL = 2;
+
+export const isChild = (state: GameState, pid: string): boolean => state.players?.[pid]?.profile === 'child';
 
 export type ShiftResult = 'ok' | 'bad' | 'far' | 'denied' | 'taken' | 'offline';
 interface Env {
@@ -72,8 +79,34 @@ export function standerOf(state: GameState, b: PlacedBuild): string | null {
   return p && Math.hypot(b.x - p.x, b.z - p.z) <= SHIFT_REACH ? pid : null;
 }
 
+/** The child learning beside the adult at this counter (online, close, and an adult is standing), else null. */
+export function apprenticeOf(state: GameState, b: PlacedBuild): string | null {
+  const pid = (b as StandBuild).shop?.app;
+  if (!pid || !isOnline(state, pid) || !standerOf(state, b)) return null;
+  const p = posOf(state, pid);
+  return p && Math.hypot(b.x - p.x, b.z - p.z) <= SHIFT_REACH ? pid : null;
+}
+/** Does pid learn at MENTOR_MUL here? A child, with an adult among `peers` who ranks higher in trade p. */
+export function mentored(state: GameState, pid: string, p: Profession | undefined, peers: readonly string[]): boolean {
+  if (!p || !isChild(state, pid)) return false;
+  const mine = shiftRank(state, pid, p);
+  return peers.some((q) => q !== pid && !isChild(state, q) && shiftRank(state, q, p) > mine);
+}
+/** XP of one sale at a counter: the member standing there (unless he is the buyer) and the apprentice (x MENTOR_MUL when mentored). */
+export function counterXp(state: GameState, env: Env, b: PlacedBuild, item: string, n: number, buyer?: string): void {
+  const st = standerOf(state, b);
+  if (!st) return;
+  const p = itemProf(item);
+  if (st !== buyer) shiftXp(state, env, st, p, n);
+  const app = apprenticeOf(state, b);
+  if (app && app !== buyer) shiftXp(state, env, app, p, n * (mentored(state, app, p, [st]) ? MENTOR_MUL : 1));
+}
+
 const clearShifts = (state: GameState, pid: string): void => {
-  for (const b of state.builds as StandBuild[]) if (b.shop?.stand === pid) delete b.shop.stand;
+  for (const b of state.builds as StandBuild[]) {
+    if (b.shop?.stand === pid) delete b.shop.stand;
+    if (b.shop?.app === pid) delete b.shop.app;
+  }
   const p = (state.market as { prod?: Prod } | undefined)?.prod;
   if (p?.shift) delete p.shift[pid];
 };
@@ -83,17 +116,30 @@ export function shopStand(state: GameState, cmd: { type: 'shopStand'; uid: strin
   const b = state.builds.find((x) => x.uid === cmd.uid) as StandBuild | undefined;
   if (!b || !isContainer(b) || !b.shop || typeof cmd.on !== 'boolean') return 'bad';
   if (!cmd.on) {
+    if (b.shop.app === pid) {
+      delete b.shop.app;
+      return 'ok';
+    }
     if (b.shop.stand !== pid && b.owner !== pid) return 'denied';
     delete b.shop.stand;
+    delete b.shop.app; // no adult at the counter: the apprentice goes too
     return 'ok';
   }
   if (!isOnline(state, pid)) return 'offline';
   if (b.owner !== pid && b.access !== 'family' && b.access !== 'public') return 'denied';
   if (Math.hypot(b.x - state.player.position.x, b.z - state.player.position.z) > CONTAINER_REACH) return 'far';
   const cur = standerOf(state, b);
-  if (cur && cur !== pid) return 'taken';
+  if (cur === pid) return 'ok';
+  if (cur) {
+    // G-7: a child may join an adult at the counter as the apprentice (one apprentice per counter)
+    if (!isChild(state, pid) || isChild(state, cur) || apprenticeOf(state, b)) return 'taken';
+    clearShifts(state, pid);
+    b.shop.app = pid;
+    return 'ok';
+  }
   clearShifts(state, pid);
   b.shop.stand = pid;
+  delete b.shop.app;
   return 'ok';
 }
 
@@ -142,9 +188,10 @@ export const helpAdd = (state: GameState, pid: string, recipeId: string): number
   return HELP_BASE + HELP_PER_RANK * shiftRank(state, pid, r ? craftProf(r) : undefined);
 };
 /** A finished unit under a helper's hands: 1 XP each in the recipe's trade. */
-export function helperXp(state: GameState, env: Env, pid: string, recipeId: string, units: number): void {
+export function helperXp(state: GameState, env: Env, pid: string, recipeId: string, units: number, peers: readonly string[] = []): void {
   const r = RECIPES.find((x) => x.id === recipeId);
-  shiftXp(state, env, pid, r ? craftProf(r) : undefined, units);
+  const p = r ? craftProf(r) : undefined;
+  shiftXp(state, env, pid, p, units * (mentored(state, pid, p, peers) ? MENTOR_MUL : 1)); // G-7
 }
 
 /** UI read model of a workshop post: is the member standing in the crew, which trade it teaches, his rank and whether the basics are done. */
@@ -154,5 +201,6 @@ export function shiftInfo(state: GameState, pid: string, site: string) {
   const prof = rec ? craftProf(rec) : undefined;
   const p = (state.market as { prod?: Prod } | undefined)?.prod;
   const rank = shiftRank(state, pid, prof);
-  return { on: p?.shift?.[pid] === site, prof, rank, capped: rank >= SHIFT_RANK_CAP, add: HELP_BASE + HELP_PER_RANK * rank };
+  const peers = Object.keys(p?.shift ?? {}).filter((q) => p!.shift![q] === site && q !== pid && isOnline(state, q));
+  return { on: p?.shift?.[pid] === site, prof, rank, capped: rank >= SHIFT_RANK_CAP, add: HELP_BASE + HELP_PER_RANK * rank, mentor: mentored(state, pid, prof, peers) };
 }

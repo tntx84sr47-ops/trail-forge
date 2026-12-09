@@ -11,12 +11,12 @@ export const tradeName = (p?: string): string => (p && TRADE[p] ? L(TRADE[p]![0]
 /** Signature part: re-render when the post changes. */
 export const shiftSig = (g: Game, site: string): string => {
   const i = shiftInfo(g.state, g.state.activeId, site);
-  return `${i.on}:${i.rank}`;
+  return `${i.on}:${i.rank}:${i.mentor}`;
 };
 /** `attr` is the panel's own data attribute (`data-ws` / `data-sm`); the click handler turns attr="shift" into a jobShift command. */
 export function shiftHtml(g: Game, site: string, attr: string): string {
   ensureItemsCss('lead-shift-css', CSS);
   const i = shiftInfo(g.state, g.state.activeId, site);
   const learn = i.prof ? `${L('учит', 'teaches')}: ${tradeName(i.prof)} · ${L('ранг', 'rank')} ${i.rank}${i.capped ? ` (${L('азы пройдены, дальше — своими руками', 'basics done, mastery comes from making things')})` : ` ${L('из', 'of')} ${SHIFT_RANK_CAP}`}` : '';
-  return `<div class="tf-site-shift" data-shift-card><button type="button" class="tf-site-go${i.on ? '' : ' claim'}" ${attr}="shift">🧑‍🔧 ${i.on ? L('Выйти из бригады', 'Leave the crew') : L('Встать в бригаду', 'Join the crew')}</button><small class="tf-site-muted">${L('Вы работаете вместе с бригадой и быстрее делаете заказ', 'You work with the crew and the job goes faster')}${learn ? ` · ${learn}` : ''}</small></div>`;
+  return `<div class="tf-site-shift" data-shift-card><button type="button" class="tf-site-go${i.on ? '' : ' claim'}" ${attr}="shift">🧑‍🔧 ${i.on ? L('Выйти из бригады', 'Leave the crew') : L('Встать в бригаду', 'Join the crew')}</button><small class="tf-site-muted">${L('Вы работаете вместе с бригадой и быстрее делаете заказ', 'You work with the crew and the job goes faster')}${learn ? ` · ${learn}` : ''}${i.mentor ? ` · 🎓 ${L('наставник рядом: опыт ×2', 'mentor beside you: XP x2')}` : ''}</small></div>`;
 }
