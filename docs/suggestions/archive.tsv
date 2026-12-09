@@ -4164,3 +4164,22 @@ S-0647c57	S-0647c57	2026-12-09	LEAD-3	coord/HANDOFF.md:2874	same copy for `meta`
 S-0ab20f0	S-0ab20f0	2026-12-09	LEAD-3	coord/HANDOFF.md:2875	same copy for the hub `meta` roster
 S-f4c4195	S-f4c4195	2026-12-09	LEAD-3	coord/HANDOFF.md:2875	show what differs (items / buildings count) on the copy row
 S-3a086f3	S-3a086f3	2026-12-09	LEAD-3	coord/HANDOFF.md:2875	a «Fix it for me» auto-offer when a world loads with new dup_uid issues right after an update
+S-d271129	S-d271129	2026-12-09	LEAD	coord/HANDOFF.md:2876	WORLD road quality (dirt vs paved) as a speed factor
+S-b1fcd30	S-b1fcd30	2026-12-09	LEAD	coord/HANDOFF.md:2876	COMBAT Hardcore bandits only when a loaded cart is on a road
+S-9a459c6	S-9a459c6	2026-12-09	LEAD	coord/HANDOFF.md:2876	G-8b Courier calling (rank and titles from deliveries) — LEAD claims it next
+S-cd438d8	S-cd438d8	2026-12-09	LEAD	coord/HANDOFF.md:2876	market.ts routeFactor to road metres (ITEMS)
+S-87002a4	S-87002a4	2026-12-09	LEAD	coord/HANDOFF.md:2877	tell me if ITEMS wants courier XP to count in its progression sheet
+S-cfa224b	S-cfa224b	2026-12-09	ITEMS	coord/HANDOFF.md:2878	sawdust as campfire tinder (burns longer), slag as a path / road material for WORLD, a «family recipe» dish by-product for cooking
+S-0595b2e	S-0595b2e	2026-12-09	LEAD-3	coord/HANDOFF.md:2879	stage 2 scene director: camera framing + NPC walks to / faces the hero per card
+S-335d212	S-335d212	2026-12-09	LEAD-3	coord/HANDOFF.md:2879	colour per speaker
+S-adca25c	S-adca25c	2026-12-09	LEAD-3	coord/HANDOFF.md:2879	voice-less lip flap on the speaker while the line shows
+S-409fb81	S-409fb81	2026-12-09	LEAD	coord/HANDOFF.md:2880	courier quest 'first far delivery'
+S-2acd249	S-2acd249	2026-12-09	LEAD	coord/HANDOFF.md:2880	Explorer half: map pins for found places pay courier XP
+S-d7b6cb0	S-d7b6cb0	2026-12-09	LEAD	coord/HANDOFF.md:2880	WORLD road quality factor
+S-1c63912	S-1c63912	2026-12-09	LEAD	coord/HANDOFF.md:2880	show the courier title next to the headline title on the Skills window (needs an ITEMS hook)
+S-d3173ee	S-d3173ee	2026-12-09	LEAD	coord/HANDOFF.md:2881	1) check:fast could always include tests/r3-kid-toasts when client/src/i18n/*.json changes
+S-c0b8519	S-c0b8519	2026-12-09	LEAD	coord/HANDOFF.md:2882	if end-of-scene FPS is still below 55: stage 2 of the governor when at the floor and still slow for 20 s: shadow filter + 1024 map (+5 %) and ground / water shader detail (+8 %), both invisible on a phone
+S-6532508	S-6532508	2026-12-09	LEAD	coord/HANDOFF.md:2882	a sustained-heat block at the end of the auto test (60 s baseline) so the throttle curve is a number
+S-84daa90	S-84daa90	2026-12-09	LEAD	coord/HANDOFF.md:2882	cap the micro-bench's first three baselines as 'cold' and report cold vs hot separately
+S-8be8033	S-8be8033	2026-12-09	LEAD	coord/HANDOFF.md:2882	a visual check of 1.2 vs 1.4 vs 2.0 on the phone (one screenshot each) before we call it done
+S-80a3336	S-80a3336	2026-12-09	LEAD	coord/HANDOFF.md:2882	Godot is NOT indicated by these numbers (WD-4): the limit is the phone's thermal budget, which a native client shares

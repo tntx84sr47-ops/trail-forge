@@ -1,9 +1,12 @@
 /** LEAD perf (owner 2026-12-07: "I want even better quality, not worse"). Dynamic resolution, like consoles do: keep every
  *  High / Ultra feature (shadows, atmosphere, far grass and trees) and move only the render density between `min` and the
  *  tier's own pixel ratio so frames stay inside the phone's budget. Judged on 2 s windows, small steps (0.1), climbs only
- *  when frames are clearly fast, so it never flickers between sizes. Pure: main.ts applies the number it returns. */
+ *  when frames are clearly fast, so it never flickers between sizes. Pure: main.ts applies the number it returns.
+ *  WD-1b round 3 (owner iPhone, 2026-12-09): the phone runs the High scene at ~63 FPS cold and settles at ~33 FPS fixed-density after about two
+ *  minutes (heat); render scale 2 -> 1.5 is worth +8 FPS (25 %), more than every other lever together. The floor went 1.4 -> 1.2 so a hot phone
+ *  has headroom (sharpness gives way only when the frame budget is already missed, never on a cold phone). */
 export type DynResOpts = { windowMs: number; slowMs: number; fastMs: number; step: number; min: number };
-export const DYNRES_DEFAULTS: DynResOpts = { windowMs: 2000, slowMs: 17.5, fastMs: 13.5, step: 0.1, min: 1.4 };
+export const DYNRES_DEFAULTS: DynResOpts = { windowMs: 2000, slowMs: 17.5, fastMs: 13.5, step: 0.1, min: 1.2 };
 
 export class DynRes {
   private start = -1;
