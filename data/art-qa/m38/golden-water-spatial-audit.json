@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "d28b8cad21229e87efb2e105cddf26d620e64cb3"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "checks": 782287,
+  "base": {
+    "triangles": 18802,
+    "vertices": 11242,
+    "rawBytes": 787332
+  },
+  "cases": [
+    {
+      "span": 40,
+      "nodes": 57,
+      "vertices": 11962,
+      "triangles": 18802,
+      "rawBytes": 830532,
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 0,
+            "max": 17488,
+            "mean": 6343.416666666667
+          },
+          "blocks": {
+            "min": 0,
+            "max": 51,
+            "mean": 18.555555555555557
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 973,
+            "max": 13855,
+            "mean": 7047.888888888889
+          },
+          "blocks": {
+            "min": 3,
+            "max": 39,
+            "mean": 20.22222222222222
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 0,
+            "max": 15804,
+            "mean": 6365.305555555556
+          },
+          "blocks": {
+            "min": 0,
+            "max": 46,
+            "mean": 18.555555555555557
+          }
+        }
+      }
+    },
+    {
+      "span": 60,
+      "nodes": 33,
+      "vertices": 11708,
+      "triangles": 18802,
+      "rawBytes": 815292,
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 0,
+            "max": 17722,
+            "mean": 6647.833333333333
+          },
+          "blocks": {
+            "min": 0,
+            "max": 30,
+            "mean": 11.11111111111111
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 1657,
+            "max": 14686,
+            "mean": 7708.361111111111
+          },
+          "blocks": {
+            "min": 3,
+            "max": 24,
+            "mean": 12.722222222222221
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 0,
+            "max": 16361,
+            "mean": 6856.305555555556
+          },
+          "blocks": {
+            "min": 0,
+            "max": 27,
+            "mean": 11.166666666666666
+          }
+        }
+      }
+    },
+    {
+      "span": 100,
+      "nodes": 17,
+      "vertices": 11512,
+      "triangles": 18802,
+      "rawBytes": 803532,
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 0,
+            "max": 17520,
+            "mean": 7244.861111111111
+          },
+          "blocks": {
+            "min": 0,
+            "max": 15,
+            "mean": 6.333333333333333
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 2588,
+            "max": 15530,
+            "mean": 8761.583333333334
+          },
+          "blocks": {
+            "min": 3,
+            "max": 14,
+            "mean": 7.583333333333333
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 0,
+            "max": 18163,
+            "mean": 7483.972222222223
+          },
+          "blocks": {
+            "min": 0,
+            "max": 16,
+            "mean": 6.305555555555555
+          }
+        }
+      }
+    },
+    {
+      "span": 200,
+      "nodes": 9,
+      "vertices": 11414,
+      "triangles": 18802,
+      "rawBytes": 797652,
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 1812,
+            "max": 18802,
+            "mean": 9055.666666666666
+          },
+          "blocks": {
+            "min": 1,
+            "max": 9,
+            "mean": 4.194444444444445
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 5154,
+            "max": 16848,
+            "mean": 12187.611111111111
+          },
+          "blocks": {
+            "min": 2,
+            "max": 7,
+            "mean": 4.833333333333333
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 0,
+            "max": 18802,
+            "mean": 8782.611111111111
+          },
+          "blocks": {
+            "min": 0,
+            "max": 9,
+            "mean": 3.7222222222222223
+          }
+        }
+      }
+    },
+    {
+      "span": 500,
+      "nodes": 2,
+      "vertices": 11242,
+      "triangles": 18802,
+      "rawBytes": 787332,
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 9297,
+            "max": 18802,
+            "mean": 13521.444444444445
+          },
+          "blocks": {
+            "min": 1,
+            "max": 2,
+            "mean": 1.4444444444444444
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 9297,
+            "max": 18802,
+            "mean": 18537.972222222223
+          },
+          "blocks": {
+            "min": 1,
+            "max": 2,
+            "mean": 1.9722222222222223
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 9297,
+            "max": 18802,
+            "mean": 15369.638888888889
+          },
+          "blocks": {
+            "min": 1,
+            "max": 2,
+            "mean": 1.6388888888888888
+          }
+        }
+      }
+    }
+  ],
+  "scope": "Exact encoded attribute and index membership checks; 540 conservative camera AABB samples, no occlusion/actual GPU draws, shader or native import. V8 adapters, in-memory only."
+}
