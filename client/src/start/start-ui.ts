@@ -525,10 +525,10 @@ export function screenWorlds(sh: Shell, o: { list: WorldRow[]; current: string |
   });
 }
 
-export type ReplaceChoice = { k: 'replace'; id: string; pin?: string } | { k: 'cancel' };
+export type ReplaceChoice = { k: 'replace'; id: string; pin?: string } | { k: 'empties'; pin?: string } | { k: 'cancel' };
 
 /** The family already keeps 5 worlds. The player picks which one goes (nothing is pre-selected), then confirms it. */
-export function screenReplace(sh: Shell, o: { list: WorldRow[]; max: number; error?: string; pickCode?: string; askPin?: boolean; mode: 'replace' | 'remove' }): Promise<ReplaceChoice> {
+export function screenReplace(sh: Shell, o: { list: WorldRow[]; max: number; error?: string; pickCode?: string; askPin?: boolean; mode: 'replace' | 'remove'; empties?: { code: string; name: string }[] }): Promise<ReplaceChoice> {
   return new Promise((res) => {
     let pick: string | null = o.pickCode ?? null;
     const s = screen();
@@ -561,6 +561,23 @@ export function screenReplace(sh: Shell, o: { list: WorldRow[]; max: number; err
       rows.appendChild(row);
     }
     sc.appendChild(rows);
+    // ==== LEAD ==== S-0519d4d: worlds nobody ever played or built in (made by an old bug) can go in one confirmed step
+    const empt = o.empties ?? [];
+    if (o.mode === 'replace' && empt.length) {
+      const names = empt.map((x) => `«${x.name || x.code}»`).join(', ');
+      sc.appendChild(el('p', 'st-note', L(`Пустые миры, в которых никто не играл и ничего не строил: ${names}. Их можно убрать — остальные миры не тронем.`, `Empty worlds nobody played or built in: ${names}. You can remove them — your other worlds stay untouched.`)));
+      const eb = btn(L(`Убрать пустые миры (${empt.length})`, `Remove empty worlds (${empt.length})`), 'ghost', 'wd-empties');
+      let armed = false;
+      eb.onclick = () => {
+        if (!armed) {
+          armed = true;
+          eb.textContent = L(`Да, убрать пустых миров: ${empt.length}`, `Yes, remove ${empt.length} empty world(s)`);
+          return;
+        }
+        res({ k: 'empties', ...(pin?.value ? { pin: pin.value } : {}) });
+      };
+      sc.appendChild(eb);
+    }
     let pin: HTMLInputElement | null = null;
     if (o.askPin) {
       const f = el('div', 'st-field');

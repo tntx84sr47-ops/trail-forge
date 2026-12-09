@@ -154,6 +154,38 @@ function deleteRemote(profile: DeviceProfile, store: StorageLike, code: string, 
   });
 }
 
+/** ==== LEAD ==== S-0519d4d: one short connection for the empty-world cleanup. scan → the worlds nobody ever played; clean → remove the confirmed ones. Best effort: no answer = nothing found / nothing removed. */
+function orphanRemote(profile: DeviceProfile, store: StorageLike, op: { scan: true } | { clean: string[]; pin?: string }): Promise<{ code: string; name: string }[] | string[]> {
+  return new Promise((resolve) => {
+    const prevRoom = store.getItem('tf_room');
+    const net = new TfClient({
+      url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),
+      identity: () => identityOf(profile),
+      storage: store,
+      resume: false,
+    });
+    let done = false;
+    const end = (r: { code: string; name: string }[] | string[]) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      net.disconnect();
+      if (prevRoom) store.setItem('tf_room', prevRoom);
+      resolve(r);
+    };
+    const timer = setTimeout(() => end([]), 6_000);
+    net.on((e) => {
+      if (e.k === 'status' && e.status === 'online') {
+        if ('scan' in op) net.scanOrphans();
+        else net.cleanOrphans(op.clean, op.pin);
+      } else if (e.k === 'orphans') end(e.list);
+      else if (e.k === 'orphansCleaned') end(e.removed);
+      else if (e.k === 'error') end([]);
+    });
+    net.connect();
+  });
+}
+
 /** The server allows one join/create per 1.5 s per player: a quick second try (after a delete, a wrong code) waits it out once instead of showing an error. */
 async function connectPatient(profile: DeviceProfile, store: StorageLike, act: { create: NewWorld } | { join: string }): Promise<Joined> {
   const r = await connectWorld(profile, store, act);
@@ -461,7 +493,7 @@ export async function runStartFlow(): Promise<StartResult> {
           for (;;) {
             const rows = rowsOf([], sl);
             const d = await screenReplace(sh, { list: rows, max: MAX_SOLO, mode: 'replace', error: rerr });
-            if (d.k === 'cancel') break;
+            if (d.k !== 'replace') break; // ==== LEAD ==== S-0519d4d (the empties button exists only for online worlds)
             await deleteSoloSlot(d.id);
             sl = await listSoloSlots(soloName).catch(() => [] as SoloSlot[]);
             ok = true;
@@ -478,9 +510,19 @@ export async function runStartFlow(): Promise<StartResult> {
         let rerr: string | undefined;
         let askPin = false;
         freed = false;
+        let empties = (await orphanRemote(profile, store, { scan: true })) as { code: string; name: string }[]; // ==== LEAD ==== S-0519d4d
         for (;;) {
-          const d = await screenReplace(sh, { list: replaceable(worldsOf(store)).map((x) => ({ id: x.code, kind: 'online' as const, name: x.name, mapId: x.mapId, worldV: x.worldV, mine: x.mine })), max: MAX_WORLDS, mode: 'replace', error: rerr, askPin });
+          const d = await screenReplace(sh, { list: replaceable(worldsOf(store)).map((x) => ({ id: x.code, kind: 'online' as const, name: x.name, mapId: x.mapId, worldV: x.worldV, mine: x.mine })), max: MAX_WORLDS, mode: 'replace', error: rerr, askPin, empties }); // ==== LEAD ==== S-0519d4d
           if (d.k === 'cancel') break;
+          if (d.k === 'empties') { // ==== LEAD ==== S-0519d4d: the player confirmed «remove the empty worlds»
+            const gone = (await orphanRemote(profile, store, { clean: empties.map((x) => x.code), pin: d.pin })) as string[];
+            for (const code of gone) saveWorlds(store, forgetWorld(loadWorlds(store), code));
+            empties = empties.filter((x) => !gone.includes(x.code));
+            if (!atWorldCap(worldsOf(store))) { freed = true; break; }
+            rerr = gone.length ? undefined : errText('pin_wrong');
+            askPin = !gone.length;
+            continue;
+          }
           const old = worldsOf(store).find((x) => x.code === d.id);
           if (!old) break;
           const r = await removeWorld(profile, store, old, d.pin);
