@@ -1,5 +1,5 @@
 /** Evidence gate for native M3.7 captures. This is NOT visual or device acceptance.
- * CLI: node data/art/native/m37-capture-evidence.mjs <capture-directory> [method] [driver]
+ * CLI: node data/art/native/m37-capture-evidence.mjs <capture-directory> [method] [driver] [expected-provenance.json]
  */
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -8,7 +8,16 @@ const roles=['before','after','restored'];
 const sha=x=>typeof x==='string'&&/^[0-9a-f]{64}$/i.test(x);
 export function inspectEvidence(report,images,expected={method:'mobile',driver:'metal'}){
  const issues=[],warn=[];const fail=(ok,m)=>{if(!ok)issues.push(m);};
- fail(report?.schema===2,'schema');
+ fail([2,3].includes(report?.schema),'schema');
+ if(expected.requireProvenance===true)fail(report?.schema===3,'schema 3 provenance required');
+ if(report?.schema===3){
+  for(const k of ['world_sha256','height_sha256'])fail(sha(report[k]),'invalid '+k);
+  for(const k of ['source_commit','world_commit'])fail(typeof report[k]==='string'&&/^[0-9a-f]{40}$/i.test(report[k]),'invalid '+k);
+  fail(Number.isFinite(report.spot_ground_y),'invalid ground height');
+  fail(typeof report.height_path==='string'&&report.height_path.endsWith('.bin'),'height path');
+  fail(report.camera_contract&&['back','up','look','lookUp','fovY','near','far'].every(k=>Number.isFinite(report.camera_contract[k])),'camera contract');
+  for(const k of ['world_sha256','height_sha256','source_commit','world_commit','spec_sha256','spot','world'])if(expected[k]!==undefined)fail(report[k]===expected[k],'provenance mismatch '+k);
+ }else warn.push('legacy schema 2: no world/grid revision evidence; recapture before Golden Scene acceptance');
  fail(report?.saved===true,'saved');
  fail(report?.method===expected.method&&report?.driver===expected.driver,'renderer mismatch');
  fail(report?.effective?.active===true&&report?.effective?.method===report?.method&&report?.effective?.driver===report?.driver,'effective renderer');
@@ -52,15 +61,16 @@ export function inspectPng(bytes){
  // Container-level check only: full pixel decoding / visual review still required.
  return {valid:width>0&&height>0&&idat&&ended,width,height};
 }
-export function runCaptureEvidence(folder,method='mobile',driver='metal'){
+export function runCaptureEvidence(folder,method='mobile',driver='metal',expectedFile=null){
  const report=JSON.parse(readFileSync(join(folder,'report.json'),'utf8')),images={};
  for(const k of roles){
   const bytes=readFileSync(join(folder,k+'.png'));
   images[k]={...inspectPng(bytes),sha:createHash('sha256').update(bytes).digest('hex')};
  }
- return inspectEvidence(report,images,{method,driver});
+ const expected=expectedFile?JSON.parse(readFileSync(expectedFile,'utf8')):{};
+ return inspectEvidence(report,images,{...expected,method,driver,requireProvenance:true});
 }
 if(process.argv[1]?.endsWith('m37-capture-evidence.mjs')){
- try{const result=runCaptureEvidence(process.argv[2],process.argv[3],process.argv[4]);console.log(JSON.stringify(result,null,2));process.exitCode=result.status==='REVIEWABLE'?0:1;}
+ try{const result=runCaptureEvidence(process.argv[2],process.argv[3],process.argv[4],process.argv[5]);console.log(JSON.stringify(result,null,2));process.exitCode=result.status==='REVIEWABLE'?0:1;}
  catch(e){console.error(String(e));process.exitCode=2;}
 }
