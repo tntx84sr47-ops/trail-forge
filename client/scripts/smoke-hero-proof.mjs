@@ -15,6 +15,18 @@ try{
  const click=async label=>page.evaluate(label=>{const x=[...document.querySelectorAll('#hero-proof-lab button')].find(e=>e.textContent===label);if(!x||x.disabled)throw Error('Unavailable button '+label);x.click();},label);
  const select=async(value,text)=>page.evaluate(({value,text})=>{const x=[...document.querySelectorAll('#hero-proof-lab select')].find(e=>[...e.options].some(o=>o.value===value&&o.textContent===text));if(!x||x.disabled)throw Error('Unavailable select '+text);x.value=value;x.dispatchEvent(new Event('change',{bubbles:true}));},{value,text});
  const read=()=>page.evaluate(()=>{const root=document.querySelector('#hero-proof-lab'),c=document.querySelector('#hero-proof-canvas');return {rendered:Number(root.dataset.rendered),skipped:Number(root.dataset.skipped||0),ready:root.dataset.proofReady,kind:root.dataset.proofKind,width:c.width,height:c.height,cssWidth:c.clientWidth,cssHeight:c.clientHeight};});
+ const stable=async(previous=0)=>{
+  await page.waitForFunction(n=>{const r=document.querySelector('#hero-proof-lab');return r?.dataset.proofReady==='true'&&Number(r.dataset.rendered)>n;},{timeout:30000},previous);
+  // A ResizeObserver may invalidate after an otherwise successful frame. Wait
+  // for the final ready frame to survive multiple RAF cache hits.
+  for(let attempt=0;attempt<6;attempt++){
+   const before=await read();
+   await page.waitForFunction(n=>{const r=document.querySelector('#hero-proof-lab');return r?.dataset.proofReady==='true'&&Number(r.dataset.skipped||0)>n+10;},{timeout:15000},before.skipped);
+   const after=await read();
+   if(after.ready==='true'&&before.rendered===after.rendered&&before.width===after.width&&before.height===after.height)return after;
+  }
+  throw Error('Frozen proof failed to stabilize');
+ };
  await click('Details');
  await select('idle','Idle / posture review');
  await click('Art pilot: enable all');
@@ -23,18 +35,15 @@ try{
  await page.waitForFunction(()=>Number(document.querySelector('#hero-proof-lab')?.dataset.idleGate)>.9,{timeout:10000});
  await select('combined','Proof: combined');
  await click('A/B: off');
- await page.waitForFunction(()=>document.querySelector('#hero-proof-lab')?.dataset.proofReady==='true',{timeout:30000});
- const a=await read();
+ const a=await stable();
  assert.equal(a.kind,'combined');assert.ok(a.cssHeight>150&&a.width<=2*a.cssWidth+1);
  await page.waitForFunction(n=>Number(document.querySelector('#hero-proof-lab')?.dataset.skipped)>n+10,{timeout:10000},a.skipped);
- const b=await read();assert.equal(a.rendered,b.rendered);
+ const b=await read();assert.equal(a.rendered,b.rendered);assert.equal(b.ready,'true');
  await page.screenshot({path:out+'/landscape.png'});
  await click('Turn');
- await page.waitForFunction(n=>Number(document.querySelector('#hero-proof-lab')?.dataset.rendered)>n&&document.querySelector('#hero-proof-lab')?.dataset.proofReady==='true',{timeout:10000},b.rendered);
- const c=await read();
+ const c=await stable(b.rendered);
  await page.setViewport({width:390,height:844,deviceScaleFactor:3});
- await page.waitForFunction(n=>Number(document.querySelector('#hero-proof-lab')?.dataset.rendered)>n&&document.querySelector('#hero-proof-lab')?.dataset.proofReady==='true',{timeout:15000},c.rendered);
- const d=await read();assert.ok(d.cssHeight>300&&d.width<=2*d.cssWidth+1);
+ const d=await stable(c.rendered);assert.equal(d.ready,'true');assert.ok(d.cssHeight>300&&d.width<=2*d.cssWidth+1);
  await page.screenshot({path:out+'/portrait.png'});
  await click('A/B: on');
  await page.waitForFunction(()=>document.querySelector('#hero-proof-lab')?.dataset.proofReady==='false',{timeout:10000});
