@@ -5,7 +5,7 @@ const load=n=>JSON.parse(readFileSync(new URL('../../data/art-manifest/'+n+'.jso
 const a=load('hero-authored-head'),y=load('hero-authored-morphs'),t=load('hero-authored-age-targets');
 const ids=neckBoundary(a.head.positions,a.head.indices,a.head.sourceMap);
 assert.equal(ids.length,46);assert.equal(new Set(ids).size,46);
-let states=0,minArea=Infinity,maxError=0,refinedStates=0,minRatio=Infinity,maxRatio=0,minDot=1,maxMove=0;const strengths={};
+let states=0,minArea=Infinity,maxError=0,refinedStates=0,minRatio=Infinity,maxRatio=0,minDot=1,maxMove=0;const strengths={};let sweepFrames=0,maxStep=0,maxStrengthStep=0;
 for(const [age,c,m] of [[14,.28,0],[25,0,0],[42,0,.30]]){
  const morph=k=>a[k].positions.map((x,i)=>x+y[k][i]*(1-c-m)+(t.child[k][i]??y[k][i])*c+(t.old[k][i]??y[k][i])*m);
  const ep=morph('eyes'),mid=k=>{const v=ep.filter((_,i)=>i%3===k);return(Math.min(...v)+Math.max(...v))/2;},off=[mid(0),mid(1)-.03,mid(2)-.14],p=morph('head').map((v,i)=>v-off[i%3]);
@@ -21,10 +21,20 @@ for(const [age,c,m] of [[14,.28,0],[25,0,0],[42,0,.30]]){
   for(let i=0;i<top.length;i++)maxError=Math.max(maxError,Math.hypot(...b.positions.slice((b.steps*(b.count+1)+i)*3,(b.steps*(b.count+1)+i)*3+3).map((v,k)=>v-top[i][k])));
   for(let i=0;i<b.indices.length;i+=3){const [u,v,w]=b.indices.slice(i,i+3).map(j=>b.positions.slice(j*3,j*3+3)),x=v.map((a,k)=>a-u[k]),z=w.map((a,k)=>a-u[k]);minArea=Math.min(minArea,.5*Math.hypot(x[1]*z[2]-x[2]*z[1],x[2]*z[0]-x[0]*z[2],x[0]*z[1]-x[1]*z[0]));states++;}
  }
+ // Fine pose sweep: compare correction offsets, not base head motion.
+ let previous=null,previousStrength=null;
+ for(let i=0;i<=360;i++){
+  const a=i*Math.PI/180,pitch=.17*Math.sin(a),yaw=.17*Math.sin(2*a+.4),roll=.17*Math.cos(a);
+  const top=ref.map(([x,y,z])=>{const p=[x,y*Math.cos(pitch)-z*Math.sin(pitch),y*Math.sin(pitch)+z*Math.cos(pitch)],q=[p[0]*Math.cos(yaw)+p[2]*Math.sin(yaw),p[1],-p[0]*Math.sin(yaw)+p[2]*Math.cos(yaw)];return [q[0]*Math.cos(roll)-q[1]*Math.sin(roll),.84+q[0]*Math.sin(roll)+q[1]*Math.cos(roll),q[2]];});
+  const base=neckBridge(ref,top),d=neckBridge(ref,top,8,true);assert.ok(base&&d);
+  const delta=d.positions.map((x,j)=>x-base.positions[j]);
+  if(previous){for(let j=0;j<delta.length;j+=3)maxStep=Math.max(maxStep,Math.hypot(delta[j]-previous[j],delta[j+1]-previous[j+1],delta[j+2]-previous[j+2]));maxStrengthStep=Math.max(maxStrengthStep,Math.abs(d.anatomyStrength-previousStrength));}
+  previous=delta;previousStrength=d.anatomyStrength;sweepFrames++;
+ }
  assert.equal(neckBridge(ref,ref),null);console.log('age',age,'boundary',ids.length);
 }
 assert.equal(states,59616);assert.equal(maxError,0);assert.ok(minArea>1e-6);
-assert.equal(refinedStates,59616);assert.ok(maxMove>.004&&maxMove<.012);console.log({states,minArea,maxError,refinedStates,minRatio,maxRatio,minDot,maxMove,strengths});
+assert.equal(refinedStates,59616);assert.ok(maxMove>.004&&maxMove<.012);assert.equal(sweepFrames,1083);assert.ok(maxStep<.002);console.log({states,minArea,maxError,refinedStates,minRatio,maxRatio,minDot,maxMove,strengths,sweepFrames,maxStep,maxStrengthStep});
 
 let normalStates=0,maxSeamError=0;
 for(let pose=-30;pose<=30;pose++){
