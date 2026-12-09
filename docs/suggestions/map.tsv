@@ -963,12 +963,15 @@ S-65e5be6	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD prepares a Go
 S-679d901	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	wet darker stone where the swimmer climbs out		player recent		coord/HANDOFF.md:2758
 S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal mesh on the flag pole on medal wins		player recent		coord/HANDOFF.md:2754
 S-78ce55d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the following horse waits a few metres back at the swimming hole (not between camera and stone)		player recent		coord/HANDOFF.md:2775
+S-7d939b4	ASK	4	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md)		process phone owner recent		coord/HANDOFF.md:2854
 S-8660d32	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a small leader line from a moved label to its mark		player recent		coord/HANDOFF.md:2773
+S-87e9b71	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	bench ?bench=1&golden=1 = time the 3 Golden checkpoints		player recent		coord/HANDOFF.md:2854
 S-884f117	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	CHATGPT	skin PBR/LOD and compact shipping buffers		player recent		coord/HANDOFF.md:2853
 S-8d681cc	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	LEAD	merge ART / Grok / COMBAT PRs daily by script (mergeall.sh) so nothing waits for days		player recent		coord/HANDOFF.md:2791
 S-8f5eb42	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	WORLD	dungeon door names avoid the DOM buttons the same way		player recent		coord/HANDOFF.md:2765
 S-9238b1e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the first run was in the in-app browser (a chat app) whose viewport changed during the run (440x748 -> 440x956): repeat in plain Safari		player recent		coord/HANDOFF.md:2801
 S-930f1a0	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	zoom-in (W39) re-places labels at the new scale		player recent		coord/HANDOFF.md:2773
+S-9449096	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Godot loads golden-v2-s42 after WD-4		player recent		coord/HANDOFF.md:2854
 S-9d44d2c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	Hero window (60 controls, 1064 px): split into 3 tabs (Look / Clothes / Name) like the bag tabs		player recent		coord/HANDOFF.md:2761
 S-9d9f295	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	🎉 could pop (scale 1→1.3→1) the first time the map opens after a region completes		player recent		coord/HANDOFF.md:2785
 S-a9a2ffc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	CHATGPT	P0 native eyelid/eye/lip/mouth collision and actual expression playback		player recent		coord/HANDOFF.md:2853
@@ -1016,7 +1019,7 @@ S-14555cb	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	Grok/Cursor	"missing ite
 S-14624e1	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART distinguish lake and saline coast plant palettes in the final Florida vegetation art bible		player recent		coord/HANDOFF.md:2696
 S-15e1cc8	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	show the bond level next to the horse name on the mount bar		player recent		coord/HANDOFF.md:2473
 S-15f7bb1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show last-played date and a mini preview on each world row		player recent		coord/HANDOFF.md:2431
-S-1690b4b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	make containerPut/Take return the real result (small ITEMS follow-up)		player recent		coord/HANDOFF.md:2802
+S-1690b4b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	make containerPut/Take return the real result (small ITEMS follow-up)	6801b4ef LEAD: containerPut/Take answer with the real result (#885)	player recent		coord/HANDOFF.md:2802
 S-16c19c1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ChatGPT	LEAD review non-canonical scene studies against existing story and Jacqueline feature gate before adapting them		player recent		coord/HANDOFF.md:2703
 S-1783b51	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ART	develop textured UV/material master and high/low LOD before multiplying model to other lanterns		player recent		coord/HANDOFF.md:2739
 S-17c35f5	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	CHATGPT	PBR skin/normal maps and facial LOD		player recent		coord/HANDOFF.md:2844

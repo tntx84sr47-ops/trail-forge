@@ -4096,3 +4096,6 @@ S-b07dd9a	S-b07dd9a	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	authored facial cor
 S-d7460c3	S-d7460c3	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	individual brows/lashes/grooms/beards with attachment
 S-884f117	S-884f117	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	skin PBR/LOD and compact shipping buffers
 S-d6ab15f	S-d6ab15f	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	Golden Scene and physical Apple memory/frame-time validation before promotion
+S-87e9b71	S-87e9b71	2026-12-09	WORLD	coord/HANDOFF.md:2854	bench ?bench=1&golden=1 = time the 3 Golden checkpoints
+S-9449096	S-9449096	2026-12-09	WORLD	coord/HANDOFF.md:2854	Godot loads golden-v2-s42 after WD-4
+S-7d939b4	S-7d939b4	2026-12-09	WORLD	coord/HANDOFF.md:2854	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md)

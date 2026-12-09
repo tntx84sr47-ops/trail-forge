@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4097** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3171** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2912 · claimed 4 · done 215 · rejected 13 · dup 2
+- **4100** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3174** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 29
+- next (P0) 1 · open 2915 · claimed 4 · done 215 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -124,7 +124,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 101
+## Waiting for the owner (Viktor) — top 40 of 102
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -172,7 +172,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 154 | 1214 |
+| LEAD | 38 | 154 | 1216 |
 | WORLD | 0 | 17 | 310 |
 | COMBAT | 3 | 11 | 227 |
 | ITEMS | 14 | 28 | 315 |
