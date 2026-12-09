@@ -391,6 +391,7 @@
   "toast.craft_locked": "Blueprint locked",
   "toast.craft_done": "Done: {item} ×{qty}",
   "toast.byproduct": "Also left over: {item} ×{qty}",
+  "toast.byproduct.kid": "Left over: {item} ×{qty}",
   "toast.coin_gift_sent.kid": "You gave {n} 🪙",
   "toast.coin_gift_got.kid": "A gift: {n} 🪙",
   "toast.coin_gift_short.kid": "Not enough coins",

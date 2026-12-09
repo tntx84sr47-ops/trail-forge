@@ -391,6 +391,7 @@
   "toast.craft_locked": "Чертёж закрыт",
   "toast.craft_done": "Готово: {item} ×{qty}",
   "toast.byproduct": "Заодно осталось: {item} ×{qty}",
+  "toast.byproduct.kid": "Осталось: {item} ×{qty}",
   "toast.coin_gift_sent.kid": "Подарила {n} 🪙",
   "toast.coin_gift_got.kid": "Тебе подарок: {n} 🪙",
   "toast.coin_gift_short.kid": "Мало монет",
