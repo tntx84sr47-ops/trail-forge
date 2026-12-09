@@ -27,3 +27,20 @@ export function soleDetail(y,a){
  const t=clamp((y+.009)/.023),lug=(.5+.5*Math.cos(a*28))**3;
  return {d:.0022*lug*(1-t),tone:.89+.08*lug};
 }
+
+/** Replace the solid top disk with a recessed cuff rim and inner wall.
+ * Keep the original bottom cap, exterior, and foot envelope. */
+export function recessBootCollar(surface,segments){
+ const {positions,indices,uv,colors}=surface,n=positions.length/3-2,start=n-segments,topCenter=n+1;
+ if(start<0||indices.slice(-segments*3).some((v,i)=>i%3===0&&v!==topCenter))return surface;
+ positions.length-=3;uv.length-=2;colors.length-=3;indices.length-=segments*3;
+ const inner=positions.length/3;
+ for(let ring=0;ring<2;ring++)for(let j=0;j<segments;j++){
+  const i=start+j,x=positions[i*3],y=positions[i*3+1],z=positions[i*3+2],r=Math.hypot(x,z),k=r>0?Math.max(0,r-.0055)/r:1;
+  positions.push(x*k,y-(ring?.018:0),z*k);uv.push(j/segments,ring?.94:.99);colors.push(...colors.slice(i*3,i*3+3).map(v=>v*(ring?.52:.76)));
+ }
+ for(let j=0;j<segments;j++){const k=(j+1)%segments,a=start+j,b=start+k,c=inner+j,d=inner+k,e=c+segments,f=d+segments;indices.push(a,c,b,b,c,d,c,e,d,d,e,f);}
+ const center=positions.length/3,y=positions[(inner+segments)*3+1];positions.push(0,y,0);uv.push(.5,.94);colors.push(.14,.10,.075);
+ for(let j=0;j<segments;j++)indices.push(center,inner+segments+(j+1)%segments,inner+segments+j);
+ return surface;
+}
