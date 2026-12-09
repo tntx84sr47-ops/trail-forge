@@ -2,6 +2,7 @@
 export function buildLimbEquipment(base,slot,profile='original'){
  if(!['original','short-cuff','seam-fit'].includes(profile))throw Error('unknown limb profile');
  const specs={
+ shoulders:{source:0,offset:.015,metal:true,select:p=>Math.abs(p[0])>.28&&p[1]>1.31&&p[1]<1.54,color:[.30,.32,.33]},
   gloves:{source:1,offset:.0016,metal:false,select:p=>Math.abs(p[0])>.25&&p[1]<(profile==='seam-fit'?.86:profile==='short-cuff'?.89:.92),color:[.115,.072,.038]},
   bracers:{source:0,offset:.006,metal:true,select:p=>Math.abs(p[0])>.25&&p[1]>.91&&p[1]<1.115&&p[2]<.012,color:[.29,.31,.32]},
   greaves:{source:0,offset:.008,metal:true,select:p=>Math.abs(p[0])>.023&&p[1]>(profile==='seam-fit'?.22:.195)&&p[1]<.48&&p[2]>-.025,color:[.31,.33,.34]},
@@ -17,7 +18,7 @@ export function buildLimbEquipment(base,slot,profile='original'){
  function read(id){const a=d.accessors[id],v=d.bufferViews[a.bufferView],n=dims[a.type],s=a.componentType===5126?4:2,o=(v.byteOffset||0)+(a.byteOffset||0);if(v.byteStride||![5123,5126].includes(a.componentType))throw Error("format");return Array.from({length:a.count*n},(_,i)=>s===4?dv.getFloat32(o+i*s,true):dv.getUint16(o+i*s,true));}
  const p=read(p0.attributes.POSITION),n=read(p0.attributes.NORMAL),uv=read(p0.attributes.TEXCOORD_0),j=read(p0.attributes.JOINTS_0),w=read(p0.attributes.WEIGHTS_0),ix=read(p0.indices),at=(a,i,s=3)=>a.slice(i*s,i*s+s);
  const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a);
- const surfaces=[],sourceMap=[],sideCounts={L:0,R:0};let minGap=Infinity,maxGap=0,minFaceCos=1,skipped=0;
+ const surfaces=[],sourceMap=[],sideCounts={L:0,R:0};let minGap=Infinity,maxGap=0,minFaceCos=1,skipped=0,solidEdges=0;
  // The source carries UV seams and disconnected hand digits. Keep exact per-vertex weights;
  // no welding across anatomical components and no assumption that the source is a manifold.
  for(const sign of [1,-1]){
@@ -37,7 +38,24 @@ export function buildLimbEquipment(base,slot,profile='original'){
   // Offset copies can invert tiny source triangles; reject rather than silently emit them.
   const good=[];for(let k=0;k<index.length;k+=3){const [a,b,c]=index.slice(k,k+3),P=[a,b,c].map(i=>at(p,ids[i])),Q=[a,b,c].map(i=>at(s.p,i)),u=cross(sub(P[1],P[0]),sub(P[2],P[0])),v=cross(sub(Q[1],Q[0]),sub(Q[2],Q[0]));if(len(u)<1e-10||len(v)<1e-10){skipped++;continue;}const cos=dot(u,v)/(len(u)*len(v));if(cos<=0){skipped++;continue;}minFaceCos=Math.min(minFaceCos,cos);good.push(a,b,c);}
   if(skipped)throw Error("invalid offset faces "+skipped);
-  s.ix=good;sideCounts[side]=good.length/3;sourceMap.push({side,sourcePrimitive:spec.source,vertexIds:ids,faceIds});
+  s.ix=good;
+  if(slot==="shoulders"){
+   const count=s.p.length/3,thickness=.003,edges=new Map(),key=i=>at(s.p,i).map(x=>Math.round(x*1e6)).join(",");
+   for(let k=0;k<good.length;k+=3)for(let j=0;j<3;j++){const a=good[k+j],b=good[k+(j+1)%3],ka=key(a),kb=key(b),k2=ka<kb?ka+"|"+kb:kb+"|"+ka,entry=edges.get(k2)||[];entry.push({a,b,ka,kb});edges.set(k2,entry);}
+   for(const group of edges.values())if(group.length>2||group.length===2&&group[0].ka===group[1].ka)throw Error("shoulder source topology");
+   for(let i=0;i<count;i++){const q=at(s.p,i),n=at(s.n,i);s.p.push(...q.map((x,j)=>x-n[j]*thickness));s.n.push(...n.map(x=>-x));s.uv.push(...at(s.uv,i,2));s.j.push(...at(s.j,i,4));s.w.push(...at(s.w,i,4));s.c.push(...at(s.c,i).map(x=>x*.7));}
+   const ix=[...good];for(let k=0;k<good.length;k+=3)ix.push(good[k]+count,good[k+2]+count,good[k+1]+count);
+   for(const group of edges.values())if(group.length===1){const {a,b}=group[0];ix.push(b,a,a+count,b,a+count,b+count);}
+   s.ix=ix;
+   const check=new Map();for(let k=0;k<ix.length;k+=3)for(let j=0;j<3;j++){const a=key(ix[k+j]),b=key(ix[k+(j+1)%3]),id=a<b?a+"|"+b:b+"|"+a,entry=check.get(id)||[0,0];entry[0]++;entry[1]+=a<b?1:-1;check.set(id,entry);}
+   for(const [n,orientation] of check.values())if(n!==2||orientation!==0)throw Error("shoulder solid topology");
+   solidEdges+=check.size;
+   // Area-weighted normal approximation on each layer; side walls share perimeter vertices.
+   const nn=Array(s.p.length).fill(0);for(let k=0;k<ix.length;k+=3){const [a,b,c]=ix.slice(k,k+3),q=cross(sub(at(s.p,b),at(s.p,a)),sub(at(s.p,c),at(s.p,a)));if(len(q)<1e-10)throw Error("shoulder degenerate");for(const id of [a,b,c])for(let j=0;j<3;j++)nn[id*3+j]+=q[j];}
+   for(let i=0;i<s.p.length/3;i++){const q=at(nn,i),n=len(q);if(n<1e-10)throw Error("shoulder normal");for(let j=0;j<3;j++)s.n[i*3+j]=q[j]/n;}
+  }
+  sideCounts[side]=s.ix.length/3;
+  if(slot!=="shoulders")sourceMap.push({side,sourcePrimitive:spec.source,vertexIds:ids,faceIds});
   surfaces.push(s);
  }
  if(sideCounts.L!==sideCounts.R)throw Error("asymmetric source count");
@@ -50,6 +68,6 @@ export function buildLimbEquipment(base,slot,profile='original'){
  const mesh=d.meshes.push({name:"M36 "+slot,primitives})-1,node=d.nodes.push({name:"M36_Limb_"+slot,mesh,skin:0})-1;
  d.scenes[d.scene||0].nodes.push(node);while(bytes.length%4)bytes.push(0);let enc="";for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0,v=(a<<16)|(b<<8)|c;enc+=abc[v>>18&63]+abc[v>>12&63]+(i+1<bytes.length?abc[v>>6&63]:"=")+(i+2<bytes.length?abc[v&63]:"=");}d.buffers[0]={byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+enc};
  const vertices=surfaces.reduce((a,s)=>a+s.p.length/3,0),triangles=sideCounts.L+sideCounts.R;if(triangles>2200||vertices>1400)throw Error("limb budget");
- const audit={slot,profile,vertices,triangles,primitives:2,sideCounts,minNormalOffsetM:minGap,maxNormalOffsetM:maxGap,minFaceOrientationCos:minFaceCos,skipped,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};
+ const audit={slot,profile,solidEdges,thicknessM:slot==='shoulders'?.003:0,vertices,triangles,primitives:2,sideCounts,minNormalOffsetM:minGap,maxNormalOffsetM:maxGap,minFaceOrientationCos:minFaceCos,skipped,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};
  d.asset.extras={...d.asset.extras,m36Limb:audit};return {doc:d,audit,sourceMap};
 }
