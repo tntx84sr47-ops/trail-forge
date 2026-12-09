@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { createHeightContext } from '../shared/terrain.ts';
-import { divingStone, onDivingStone, showSwimButton, swimWalkTarget, SWIM_WALK } from '../shared/world/diving-stone.ts';
+import { divingStone, faceWaterYaw, onDivingStone, showSwimButton, swimWalkTarget, SWIM_ARRIVE_R, SWIM_WALK } from '../shared/world/diving-stone.ts';
 
 /** W64 (S-7ee2a24): the child map's «🏊 Go swimming» — walks the child to the diving stone at the swimming hole. */
 describe('W64 go swimming', () => {
@@ -49,4 +49,15 @@ describe('W64 go swimming', () => {
     expect(onDivingStone(s, pl.position.x, pl.position.z)).toBe(true);
     expect(pl.position.y).toBeCloseTo(s.y + 1, 1);
   }, 120_000);
+
+  it('W69: at the target the child faces along the stone to the water; elsewhere no turn', () => {
+    const c = createHeightContext(7, 'moontrail', 2);
+    const s = divingStone(c.world2)!;
+    const to = swimWalkTarget(c.world2)!;
+    const yaw = faceWaterYaw(c.world2, to.x + 1, to.z)!;
+    expect(Math.sin(yaw)).toBeCloseTo(s.dx, 5);
+    expect(Math.cos(yaw)).toBeCloseTo(s.dz, 5);
+    expect(faceWaterYaw(c.world2, to.x + SWIM_ARRIVE_R + 0.5, to.z)).toBeNull();
+    expect(faceWaterYaw(null, to.x, to.z)).toBeNull();
+  });
 });
