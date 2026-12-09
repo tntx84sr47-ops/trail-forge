@@ -1,10 +1,11 @@
 // Original MARKET-01 wicker study. Run node market-basket.mjs.
+import {wickerTexture} from './wicker-texture.mjs';
 function buildBasket(lod=0){
   if(lod!==0&&lod!==1)throw Error("LOD");
-  const p=[],n=[],c=[],ix=[],tau=2*Math.PI;
+  const p=[],n=[],c=[],ix=[],uv=[],wallIndices=[],tau=2*Math.PI;
   const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{let l=Math.hypot(...a);if(l<1e-10)throw Error("zero vector");return mul(a,1/l)},cl=x=>Math.max(0,Math.min(1,x));
   const shade=(k)=>[.41,.245,.112].map(v=>cl(v*k));
-  function vert(pos,norm,color){let i=p.length/3;p.push(...pos);n.push(...norm);c.push(...color);return i}
+  function vert(pos,norm,color,tex=[0,0]){let i=p.length/3;p.push(...pos);n.push(...norm);c.push(...color);uv.push(...tex);return i}
   function tri(a,b,d){let v=i=>p.slice(3*i,3*i+3),nv=i=>n.slice(3*i,3*i+3);let normal=cross(sub(v(b),v(a)),sub(v(d),v(a)));if(Math.hypot(...normal)<1e-10)throw Error("degenerate");if(dot(normal,add(add(nv(a),nv(b)),nv(d)))<0)[b,d]=[d,b];ix.push(a,b,d)}
   function quad(a,b,d,e){tri(a,b,d);tri(a,d,e)}
   function rad(y){const t=Math.max(0,Math.min(1,y/.255));return [.185+.065*t+.009*Math.sin(Math.PI*t),.145+.055*t+.007*Math.sin(Math.PI*t)]}
@@ -42,8 +43,9 @@ function buildBasket(lod=0){
     if(clearance<=0)throw Error("nominal crossing clearance");
   }else{
     // Thick shell, colored weave bands; deliberately not transparent at distant LOD.
-    const bands=6;let surfaces=[];
-    for(let side of [1,-1]){let rings=[];for(let j=0;j<=bands;j++){let y=.013+.239*j/bands,row=[];for(let i=0;i<steps;i++){let a=tau*i/steps,offset=side*.007,normal=unit([side*Math.cos(a),-side*.24,side*Math.sin(a)]),f=1+.13*Math.cos(i*Math.PI+j*Math.PI)+.09*Math.sin(j*2.3);row.push(vert(center(y,a,offset),normal,shade(side===1?f:f*.81)))}rings.push(row)}surfaces.push(rings);for(let j=0;j<bands;j++)for(let i=0;i<steps;i++)quad(rings[j][i],rings[j][(i+1)%steps],rings[j+1][(i+1)%steps],rings[j+1][i])}
+    const bands=6;let surfaces=[],wallStart=ix.length;
+    for(let side of [1,-1]){let rings=[];for(let j=0;j<=bands;j++){let y=.013+.239*j/bands,row=[];for(let i=0;i<=steps;i++){let a=tau*(i===steps?0:i)/steps,offset=side*.007,normal=unit([side*Math.cos(a),-side*.24,side*Math.sin(a)]),f=1+.05*Math.sin(a*3+j*.4);row.push(vert(center(y,a,offset),normal,shade(side===1?f:f*.81),[side===1?i/steps:1-i/steps,(y-.022)/(12*.0195)]))}rings.push(row)}surfaces.push(rings);for(let j=0;j<bands;j++)for(let i=0;i<steps;i++)quad(rings[j][i],rings[j][i+1],rings[j+1][i+1],rings[j+1][i])}
+    wallIndices.push(...ix.splice(wallStart));
     // Dedicated horizontal normals for wall top and bottom bridges.
     for(let end of [0,bands]){let y=.013+.239*end/bands,normal=[0,end===0?-1:1,0],rings=[];for(let side of [1,-1])rings.push(Array.from({length:steps},(_,i)=>vert(center(y,tau*i/steps,side*.007),normal,shade(.88))));for(let i=0;i<steps;i++)quad(rings[0][i],rings[0][(i+1)%steps],rings[1][(i+1)%steps],rings[1][i])}
   }
@@ -56,15 +58,19 @@ function buildBasket(lod=0){
   }
   const count=p.length/3,bounds=[[Infinity,Infinity,Infinity],[-Infinity,-Infinity,-Infinity]];let minArea=Infinity;
   for(let i=0;i<count;i++){let v=p.slice(i*3,i*3+3).map(Math.fround),nn=n.slice(i*3,i*3+3).map(Math.fround);if(!v.every(Number.isFinite)||Math.abs(Math.hypot(...nn)-1)>1e-6)throw Error("vertex audit");for(let k=0;k<3;k++){bounds[0][k]=Math.min(bounds[0][k],v[k]);bounds[1][k]=Math.max(bounds[1][k],v[k])}}
-  for(let i=0;i<ix.length;i+=3){let [a,b,d]=ix.slice(i,i+3);if(Math.max(a,b,d)>=count||Math.min(a,b,d)<0)throw Error("index");let v=i=>p.slice(i*3,i*3+3).map(Math.fround),nn=i=>n.slice(i*3,i*3+3).map(Math.fround),face=cross(sub(v(b),v(a)),sub(v(d),v(a))),area=Math.hypot(...face)/2;if(area<1e-10||dot(face,add(add(nn(a),nn(b)),nn(d)))<=0)throw Error("face winding");minArea=Math.min(minArea,area)}
-  if(bounds[0][1]<-1e-6||bounds[0][1]>1e-6||bounds[1][1]>.31||ix.length/3>(lod===0?6500:1200)||count>=65536)throw Error("budget");
+  const allIndices=ix.concat(wallIndices);let minUVArea=Infinity;for(let i=0;i<allIndices.length;i+=3){let [a,b,d]=allIndices.slice(i,i+3);if(Math.max(a,b,d)>=count||Math.min(a,b,d)<0)throw Error("index");let v=i=>p.slice(i*3,i*3+3).map(Math.fround),nn=i=>n.slice(i*3,i*3+3).map(Math.fround),face=cross(sub(v(b),v(a)),sub(v(d),v(a))),area=Math.hypot(...face)/2;if(area<1e-10||dot(face,add(add(nn(a),nn(b)),nn(d)))<=0)throw Error("face winding");minArea=Math.min(minArea,area)}
+  for(let i=0;i<wallIndices.length;i+=3){let [a,b,d]=wallIndices.slice(i,i+3).map(k=>uv.slice(k*2,k*2+2).map(Math.fround));let area=Math.abs((b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]))/2;if(area<1e-10)throw Error("UV area");minUVArea=Math.min(minUVArea,area)}
+  if(bounds[0][1]<-1e-6||bounds[0][1]>1e-6||bounds[1][1]>.31||allIndices.length/3>(lod===0?6500:1200)||count>=65536)throw Error("budget");
   const bytes=[],views=[],acc=[];
-  function pack(arr,type,width,target){while(bytes.length%4)bytes.push(0);let offset=bytes.length,size=type===5126?4:2,buf=new ArrayBuffer(arr.length*size),dv=new DataView(buf);arr.forEach((x,i)=>type===5126?dv.setFloat32(i*4,x,true):dv.setUint16(i*2,x,true));for(const x of new Uint8Array(buf))bytes.push(x);let bufferView=views.length;views.push({buffer:0,byteOffset:offset,byteLength:buf.byteLength,target});let a={bufferView,componentType:type,count:arr.length/width,type:width===3?"VEC3":"SCALAR"};if(target===34962&&acc.length===0){a.min=bounds[0];a.max=bounds[1]}acc.push(a);return acc.length-1}
+  function pack(arr,type,width,target){while(bytes.length%4)bytes.push(0);let offset=bytes.length,size=type===5126?4:2,buf=new ArrayBuffer(arr.length*size),dv=new DataView(buf);arr.forEach((x,i)=>type===5126?dv.setFloat32(i*4,x,true):dv.setUint16(i*2,x,true));for(const x of new Uint8Array(buf))bytes.push(x);let bufferView=views.length;views.push({buffer:0,byteOffset:offset,byteLength:buf.byteLength,target});let a={bufferView,componentType:type,count:arr.length/width,type:width===3?"VEC3":width===2?"VEC2":"SCALAR"};if(target===34962&&acc.length===0){a.min=bounds[0];a.max=bounds[1]}acc.push(a);return acc.length-1}
   let attributes={POSITION:pack(p,5126,3,34962),NORMAL:pack(n,5126,3,34962),COLOR_0:pack(c,5126,3,34962)},indices=pack(ix,5123,1,34963),alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",encoded="";
+  let primitives=[{attributes,indices,material:0,mode:4}],texture=null;
+  if(lod===1){let wallAttributes={...attributes,TEXCOORD_0:pack(uv,5126,2,34962)};primitives.push({attributes:wallAttributes,indices:pack(wallIndices,5123,1,34963),material:1,mode:4});texture=wickerTexture()}
   for(let i=0;i<bytes.length;i+=3){let x=bytes[i]<<16|(bytes[i+1]||0)<<8|(bytes[i+2]||0);encoded+=alphabet[x>>18&63]+alphabet[x>>12&63]+(i+1<bytes.length?alphabet[x>>6&63]:"=")+(i+2<bytes.length?alphabet[x&63]:"=")}
-  const report={lod,triangles:ix.length/3,vertices:count,rawBytes:bytes.length,materialPrimitives:1,boundsMeters:bounds,minTriangleArea:minArea,stakes:lod===0?20:0,rows:lod===0?12:6,nominalWeaveCrossings:lod===0?240:0};
-  const gltf={asset:{version:"2.0",generator:"Trail Frontier MARKET-01 wicker study"},scene:0,scenes:[{nodes:[0]}],nodes:[{name:"WickerBasket_LOD"+lod,mesh:0}],meshes:[{primitives:[{attributes,indices,material:0,mode:4}]}],materials:[{name:"Dry willow wicker",pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.89}}],buffers:[{byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+encoded}],bufferViews:views,accessors:acc,extras:{study:true,source:"market-basket.mjs",provenance:"original procedural geometry",units:"meters",lod}};
-  return {gltf,report,geometry:{p,n,c,ix}};
+  const report={lod,triangles:allIndices.length/3,vertices:count,rawBytes:bytes.length,materialPrimitives:primitives.length,texturedTriangles:wallIndices.length/3,minUVArea:lod===1?minUVArea:null,texture: texture?{width:texture.width,height:texture.height,maps:texture.stats}:null,boundsMeters:bounds,minTriangleArea:minArea,stakes:lod===0?20:0,rows:lod===0?12:6,nominalWeaveCrossings:lod===0?240:0};
+  const gltf={asset:{version:"2.0",generator:"Trail Frontier MARKET-01 wicker study"},scene:0,scenes:[{nodes:[0]}],nodes:[{name:"WickerBasket_LOD"+lod,mesh:0}],meshes:[{primitives}],materials:[{name:"Dry willow wicker",pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.89}}],buffers:[{byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+encoded}],bufferViews:views,accessors:acc,extras:{study:true,source:"market-basket.mjs",provenance:"original procedural geometry",units:"meters",lod}};
+  if(texture){gltf.materials.push({name:"Wicker relief shell",pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],baseColorTexture:{index:0},metallicFactor:0,roughnessFactor:1,metallicRoughnessTexture:{index:2}},normalTexture:{index:1,scale:.8}});gltf.images=texture.images;gltf.textures=texture.images.map((_,source)=>({source,sampler:0}));gltf.samplers=[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}]}
+  return {gltf,report,geometry:{p,n,c,ix:allIndices}};
 }
 export {buildBasket};
 import {writeFileSync} from 'node:fs';
