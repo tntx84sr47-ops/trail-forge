@@ -8,7 +8,7 @@
       "orb": "crouch",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 899,371..939,411 of 956x440"
+      "note": "rect 877,344..918,385 of 956x440"
     },
     {
       "vp": "956x440",
@@ -23,7 +23,7 @@
       "orb": "jump",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 824,371..873,420 of 956x440"
+      "note": "rect 824,336..873,385 of 956x440"
     },
     {
       "vp": "956x440",
@@ -38,7 +38,7 @@
       "orb": "action",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 755,367..822,434 of 956x440"
+      "note": "rect 755,318..822,385 of 956x440"
     },
     {
       "vp": "956x440",
@@ -54,7 +54,7 @@
       "orb": "party",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 755,371..796,411 of 956x440"
+      "note": "rect 755,344..796,385 of 956x440"
     },
     {
       "vp": "956x440",
@@ -69,7 +69,7 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
     },
     {
       "vp": "844x390",
@@ -77,7 +77,7 @@
       "orb": "crouch",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 787,321..827,361 of 844x390"
+      "note": "rect 765,294..806,335 of 844x390"
     },
     {
       "vp": "844x390",
@@ -92,7 +92,7 @@
       "orb": "jump",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 712,321..761,370 of 844x390"
+      "note": "rect 712,286..761,335 of 844x390"
     },
     {
       "vp": "844x390",
@@ -107,7 +107,7 @@
       "orb": "action",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 643,317..710,384 of 844x390"
+      "note": "rect 643,268..710,335 of 844x390"
     },
     {
       "vp": "844x390",
@@ -123,7 +123,7 @@
       "orb": "party",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 643,321..684,361 of 844x390"
+      "note": "rect 643,294..684,335 of 844x390"
     },
     {
       "vp": "844x390",
@@ -138,7 +138,7 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
     },
     {
       "vp": "568x320",
@@ -146,7 +146,7 @@
       "orb": "crouch",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 511,251..551,291 of 568x320"
+      "note": "rect 489,224..530,265 of 568x320"
     },
     {
       "vp": "568x320",
@@ -161,7 +161,7 @@
       "orb": "jump",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 436,251..485,300 of 568x320"
+      "note": "rect 436,216..485,265 of 568x320"
     },
     {
       "vp": "568x320",
@@ -176,7 +176,7 @@
       "orb": "action",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 367,247..434,314 of 568x320"
+      "note": "rect 367,198..434,265 of 568x320"
     },
     {
       "vp": "568x320",
@@ -184,7 +184,7 @@
       "orb": "action",
       "check": "covered by another control at its centre (layout the editor allowed)",
       "status": "PASS",
-      "note": "covered by hb "
+      "note": "covered by party"
     },
     {
       "vp": "568x320",
@@ -192,15 +192,14 @@
       "orb": "party",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 367,251..408,291 of 568x320"
+      "note": "rect 367,224..408,265 of 568x320"
     },
     {
       "vp": "568x320",
       "saved": "edited on 1180x820 (tablet), pushed to the bottom-right",
       "orb": "party",
-      "check": "covered by another control at its centre (layout the editor allowed)",
-      "status": "PASS",
-      "note": "covered by hb "
+      "check": "real tap reaches the orb",
+      "status": "PASS"
     },
     {
       "vp": "568x320",
@@ -208,7 +207,220 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 877,344..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 869,336..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 851,318..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 877,344..918,385 of 956x440"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "956x440",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "fire2,aim,fire"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 765,294..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 757,286..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 739,268..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 765,294..806,335 of 844x390"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "844x390",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "fire2,aim,fire"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 489,224..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "crouch",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 481,216..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "jump",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 463,198..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "action",
+      "check": "covered by another control at its centre (layout the editor allowed)",
+      "status": "PASS",
+      "note": "covered by party"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "fully on screen",
+      "status": "PASS",
+      "note": "rect 489,224..530,265 of 568x320"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "party",
+      "check": "real tap reaches the orb",
+      "status": "PASS"
+    },
+    {
+      "vp": "568x320",
+      "saved": "edited on 956x440 (phone), only Action pushed to the bottom-right corner",
+      "orb": "-",
+      "check": "orbs not rendered (no weapon etc.)",
+      "status": "PASS",
+      "note": "fire2,aim,fire"
     },
     {
       "vp": "956x440",
@@ -279,7 +491,7 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
     },
     {
       "vp": "844x390",
@@ -350,7 +562,7 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
     },
     {
       "vp": "568x320",
@@ -421,7 +633,7 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
     },
     {
       "vp": "956x440",
@@ -429,7 +641,7 @@
       "orb": "crouch",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 879,350..919,390 of 956x440"
+      "note": "rect 877,344..918,385 of 956x440"
     },
     {
       "vp": "956x440",
@@ -444,7 +656,7 @@
       "orb": "jump",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 805,350..854,399 of 956x440"
+      "note": "rect 805,336..854,385 of 956x440"
     },
     {
       "vp": "956x440",
@@ -459,7 +671,7 @@
       "orb": "action",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 755,350..822,417 of 956x440"
+      "note": "rect 755,318..822,385 of 956x440"
     },
     {
       "vp": "956x440",
@@ -475,7 +687,7 @@
       "orb": "party",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 755,350..796,390 of 956x440"
+      "note": "rect 755,344..796,385 of 956x440"
     },
     {
       "vp": "956x440",
@@ -490,7 +702,7 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
     },
     {
       "vp": "844x390",
@@ -498,7 +710,7 @@
       "orb": "crouch",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 767,300..807,340 of 844x390"
+      "note": "rect 765,294..806,335 of 844x390"
     },
     {
       "vp": "844x390",
@@ -513,7 +725,7 @@
       "orb": "jump",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 693,300..742,349 of 844x390"
+      "note": "rect 693,286..742,335 of 844x390"
     },
     {
       "vp": "844x390",
@@ -528,7 +740,7 @@
       "orb": "action",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 643,300..710,367 of 844x390"
+      "note": "rect 643,268..710,335 of 844x390"
     },
     {
       "vp": "844x390",
@@ -544,7 +756,7 @@
       "orb": "party",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 643,300..684,340 of 844x390"
+      "note": "rect 643,294..684,335 of 844x390"
     },
     {
       "vp": "844x390",
@@ -559,7 +771,7 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
     },
     {
       "vp": "568x320",
@@ -567,7 +779,7 @@
       "orb": "crouch",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 491,230..531,270 of 568x320"
+      "note": "rect 489,224..530,265 of 568x320"
     },
     {
       "vp": "568x320",
@@ -582,7 +794,7 @@
       "orb": "jump",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 417,230..466,279 of 568x320"
+      "note": "rect 417,216..466,265 of 568x320"
     },
     {
       "vp": "568x320",
@@ -597,7 +809,7 @@
       "orb": "action",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 367,230..434,297 of 568x320"
+      "note": "rect 367,198..434,265 of 568x320"
     },
     {
       "vp": "568x320",
@@ -613,7 +825,7 @@
       "orb": "party",
       "check": "fully on screen",
       "status": "PASS",
-      "note": "rect 367,230..408,270 of 568x320"
+      "note": "rect 367,224..408,265 of 568x320"
     },
     {
       "vp": "568x320",
@@ -628,7 +840,7 @@
       "orb": "-",
       "check": "orbs not rendered (no weapon etc.)",
       "status": "PASS",
-      "note": "aim,fire"
+      "note": "fire2,aim,fire"
     }
   ]
 }

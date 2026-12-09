@@ -483,6 +483,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let focusRecipeId: string | null = null;
   /** Craft menu: tab, selected recipe, batch size, last render signature, list scroll. */
   let craftTab: 'all' | 'can' | CraftCat = 'all';
+  let craftQ = ''; // ==== LEAD ==== S-79d10da: name search (ignores the tab while something is typed)
   let craftFirstOpen = false; // ==== LEAD ==== S-79d10da: the window OPENS on "Can make" (a short list) when something is makeable, else on All
   let craftSel: string | null = null;
   let craftQty = 1;
@@ -2255,6 +2256,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     return [
       getLocale(),
       craftTab,
+      craftQ,
       craftSel,
       craftQty,
       st.inventory.map((i) => i.id + i.qty).join(','),
@@ -2285,8 +2287,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       craftFirstOpen = false;
       if (!craftSel0) craftTab = views.some(canOrChain) ? 'can' : 'all';
     }
+    const qn = craftQ.trim().toLowerCase();
     const inTab = (v: CraftView) =>
-      craftTab === 'all' ? true : craftTab === 'can' ? canOrChain(v) : recipeCat(v.r) === craftTab;
+      qn ? v.name.toLowerCase().includes(qn) : craftTab === 'all' ? true : craftTab === 'can' ? canOrChain(v) : recipeCat(v.r) === craftTab;
     // ready first, then makeable through a chain, then closest to ready, locked last
     const rank = (v: CraftView) => (v.locked ? 3 : v.can ? 0 : chainIds.has(v.r.id) ? 0.5 : v.stationOk ? 1 + v.missing * 0.01 : 2);
     const list = views.filter(inTab).sort((a, b) => rank(a) - rank(b));
@@ -2456,6 +2459,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" class="cs-map" data-cmap="1">${gi('map')}</button>
         <button type="button" class="pn-x" data-x="1" aria-label="${t('ui.close')}">✕</button>
       </div>
+      <input type="search" class="cs-search" placeholder="${getLocale() === 'ru' ? '🔎 Найти предмет' : '🔎 Find an item'}" value="${craftQ.replace(/"/g, '&quot;')}" />
       <div class="cs-tabs">${tabs}</div>
       <div class="cs-body">
         <div class="cs-list">${tiles}</div>
@@ -2469,8 +2473,15 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     (panelEl.querySelector('.cs-dscroll') as HTMLElement).scrollTop = keepDetail;
     panelEl.querySelector('[data-x]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: null }));
     panelEl.querySelector('[data-cmap]')?.addEventListener('click', () => game.command({ type: 'openPanel', panel: 'craftmap' }));
+    panelEl.querySelector<HTMLInputElement>('.cs-search')?.addEventListener('input', (e) => { // ==== LEAD ====
+      craftQ = (e.target as HTMLInputElement).value;
+      renderCraftPanel();
+      const el = panelEl.querySelector<HTMLInputElement>('.cs-search');
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    });
     panelEl.querySelectorAll<HTMLElement>('[data-ctab]').forEach((b) =>
       b.addEventListener('click', () => {
+        craftQ = '';
         craftTab = b.dataset.ctab as typeof craftTab;
         list2.scrollTop = 0;
         const first = RECIPES.map(craftView).filter((v) =>
@@ -2734,19 +2745,27 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       );
     } else if (p === 'controls') {
       const c = game.state.controls;
+      const R = (ru: string, en: string) => (getLocale() === 'ru' ? ru : en); // ==== LEAD ====
       panelEl.innerHTML = `<h3 data-i18n="menu.controls">Controls</h3>
+        <p class="win-hint">${R('Как управлять: взгляд, кнопки, раскладка.', 'How you steer: look, buttons, layout.')}</p>
         ${profilePickerHtml(game)}
+        <details class="pr-sec" data-sec="c-look" open><summary>${R('Взгляд и камера', 'Look and camera')}</summary>
         <label class="row">Look sense <input id="cSense" type="range" min="35" max="220" value="${Math.round(c.lookSense * 100)}"/></label>
         <label class="row"><input id="cInvert" type="checkbox" ${c.invertY ? 'checked' : ''}/> Invert look Y</label>
+        <label class="row"><input id="cAuto" type="checkbox" ${c.autoCam ? 'checked' : ''}/> Auto camera behind</label>
+        </details>
+        <details class="pr-sec" data-sec="c-btn"><summary>${R('Кнопки и раскладка', 'Buttons and layout')}</summary>
         <label class="row">Button size <input id="cScale" type="range" min="80" max="130" value="${Math.round(c.btnScale * 100)}"/></label>
         <label class="row">Opacity <input id="cOp" type="range" min="35" max="100" value="${Math.round(c.opacity * 100)}"/></label>
         <label class="row"><input id="cLeft" type="checkbox" ${c.leftHand ? 'checked' : ''}/> Left-hand layout</label>
-        <label class="row"><input id="cAuto" type="checkbox" ${c.autoCam ? 'checked' : ''}/> Auto camera behind</label>
-        <label class="row"><input id="cJob" type="checkbox" ${game.state.loadout?.autoJob && !game.state.familyMode ? 'checked' : ''} ${game.state.familyMode ? 'disabled' : ''}/> ${t('ld.auto')}${game.state.familyMode ? ' · ' + t('ld.auto_family') : ''}</label> <!-- ==== LEAD ==== loadout -->
-        <label class="row">${t('story.mode')}: <select id="cStory"><option value="full" ${currentStoryMode() === 'full' ? 'selected' : ''}>${getLocale() === 'ru' ? 'окно' : 'window'}</option><option value="subs" ${currentStoryMode() === 'subs' ? 'selected' : ''}>${getLocale() === 'ru' ? 'субтитры' : 'subtitles'}</option><option value="skip" ${currentStoryMode() === 'skip' ? 'selected' : ''}>${t('story.mode_skip')}</option></select> <select id="cRead">${(['slow', 'normal', 'fast'] as const).map((v) => `<option value="${v}" ${readSpeed() === v ? 'selected' : ''}>${getLocale() === 'ru' ? { slow: 'читаю медленно', normal: 'читаю обычно', fast: 'читаю быстро' }[v] : { slow: 'slow reader', normal: 'normal reader', fast: 'fast reader' }[v]}</option>`).join('')}</select></label> <!-- ==== LEAD ==== QUEST-UX-1 + STORY-SUBS -->
         <label class="row"><input id="cEdit" type="checkbox" ${layoutEdit ? 'checked' : ''}/> Layout editor (drag buttons)</label>
         <label class="row ui-scale-row">${t('keys.uiscale')} <input id="cUi" type="range" min="70" max="160" value="${Math.round(loadUiScale() * 100)}"/></label> <!-- ==== LEAD ==== -->
         <button type="button" id="cKeys">⌨ ${t('keys.open')}</button> <!-- ==== LEAD ==== -->
+        </details>
+        <details class="pr-sec" data-sec="c-game"><summary>${R('Игра и сюжет', 'Game and story')}</summary>
+        <label class="row"><input id="cJob" type="checkbox" ${game.state.loadout?.autoJob && !game.state.familyMode ? 'checked' : ''} ${game.state.familyMode ? 'disabled' : ''}/> ${t('ld.auto')}${game.state.familyMode ? ' · ' + t('ld.auto_family') : ''}</label> <!-- ==== LEAD ==== loadout -->
+        <label class="row">${t('story.mode')}: <select id="cStory"><option value="full" ${currentStoryMode() === 'full' ? 'selected' : ''}>${getLocale() === 'ru' ? 'окно' : 'window'}</option><option value="subs" ${currentStoryMode() === 'subs' ? 'selected' : ''}>${getLocale() === 'ru' ? 'субтитры' : 'subtitles'}</option><option value="skip" ${currentStoryMode() === 'skip' ? 'selected' : ''}>${t('story.mode_skip')}</option></select> <select id="cRead">${(['slow', 'normal', 'fast'] as const).map((v) => `<option value="${v}" ${readSpeed() === v ? 'selected' : ''}>${getLocale() === 'ru' ? { slow: 'читаю медленно', normal: 'читаю обычно', fast: 'читаю быстро' }[v] : { slow: 'slow reader', normal: 'normal reader', fast: 'fast reader' }[v]}</option>`).join('')}</select></label> <!-- ==== LEAD ==== QUEST-UX-1 + STORY-SUBS -->
+        </details>
         <button type="button" id="cReset">Reset defaults</button>
         <button type="button" data-x="1">✕</button>`;
       const persist = () => {
@@ -2950,15 +2969,17 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const wardHtml = game.state.ward.on
         ? `<div class="row"><small>${t('build.territory')}: ${t('build.days_left').replace('{d}', String(Math.ceil(game.state.ward.upkeepDays)))}</small><button data-ba="upkeep">${t('build.upkeep')}</button></div>`
         : '';
+      const RB = (ru: string, en: string) => (getLocale() === 'ru' ? ru : en); // ==== LEAD ====
       panelEl.innerHTML = `<h3>${t('panel.build')}</h3>
+        <p class="win-hint">${RB('Выберите постройку и материал, затем «Поставить».', 'Pick a piece and a material, then Place.')}</p>
         ${nearHtml}${wardHtml}
         <small class="hint">${t('mat.hint')}</small>
-        <div class="row">${BUILDABLES.map((b) => `<button data-b="${b.id}" class="${buildablePic(b.id) ? 'has-pic' : ''}">${buildablePic(b.id, 'bd-pic')}<span>${bldName(b.id)}</span></button>`).join('')}</div>
-        <div class="row">
+        <details class="pr-sec" data-sec="b-pieces" open><summary>${RB('Что строить', 'What to build')}</summary><div class="row">${BUILDABLES.map((b) => `<button data-b="${b.id}" class="${buildablePic(b.id) ? 'has-pic' : ''}">${buildablePic(b.id, 'bd-pic')}<span>${bldName(b.id)}</span></button>`).join('')}</div></details>
+        <details class="pr-sec" data-sec="b-mat" open><summary>${RB('Материал', 'Material')}</summary><div class="row">
           <button data-mat="wood">${t('mat.wood')}</button>
           <button data-mat="stone">${t('mat.stone')}</button>
           <button data-mat="metal">${t('mat.metal')}</button>
-        </div>
+        </div></details>
         <div class="row build-actions">
           <button data-ba="place">${t('build.place')}</button>
           <button data-ba="rotate">${t('build.rotate')}</button>

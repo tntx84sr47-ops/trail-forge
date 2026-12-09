@@ -155,6 +155,7 @@ test('keys screen: rebind Jump to Z, the old owner of a taken key is told, Reset
     try { localStorage.removeItem('tf-bindings'); } catch { /* */ }
     (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: 'controls' });
   });
+  await page.evaluate(() => document.querySelectorAll('details.pr-sec').forEach((d) => ((d as HTMLDetailsElement).open = true)));
   await page.waitForSelector('#cKeys');
   await page.evaluate(() => (document.getElementById('cKeys') as HTMLElement).click());
   await page.waitForSelector('.kp-key');
@@ -269,6 +270,7 @@ test('desktop: the HUD is scaled 1.5x at 1920x1080 (?desk=1) and the phone geome
   await big.screenshot({ path: 'docs/shots/lead-pc-desktop-1920x1080.png' });
   // the user's UI-size slider multiplies the automatic zoom and survives a reload
   await big.evaluate(() => (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'openPanel', panel: 'controls' }));
+  await big.evaluate(() => document.querySelectorAll('details.pr-sec').forEach((d) => ((d as HTMLDetailsElement).open = true)));
   await big.waitForSelector('#cUi');
   await big.locator('#cUi').evaluate((el: HTMLInputElement) => {
     el.value = '80';
@@ -339,6 +341,7 @@ test('gamepad rebinding: click a slot, press a pad button, the owner swaps, it i
     });
     (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: 'controls' });
   });
+  await page.evaluate(() => document.querySelectorAll('details.pr-sec').forEach((d) => ((d as HTMLDetailsElement).open = true)));
   await page.waitForSelector('#cKeys');
   await page.click('#cKeys');
   await page.waitForSelector('.kp-padkey[data-pa="jump"]');

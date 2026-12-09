@@ -2516,3 +2516,8 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
 .pr-sec > summary::-webkit-details-marker { display: none; }
 .pr-sec > summary::before { content: '▸'; margin-right: 8px; transition: transform .15s; }
 .pr-sec[open] > summary::before { transform: rotate(90deg); }
+
+/* ==== LEAD begin ==== S-79d10da window hints + craft search */
+.win-hint { margin: 2px 0 8px; font: 500 13px Outfit, system-ui, sans-serif; color: rgba(255,241,201,.75); }
+.cs-search { width: 100%; min-height: 44px; box-sizing: border-box; margin: 0 0 6px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.3); color: #fff; font: 600 15px Outfit, system-ui, sans-serif; }
+/* ==== LEAD end ==== */

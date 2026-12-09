@@ -22,4 +22,17 @@ describe('dynamic resolution', () => {
   it('a new tier cap never raises the density above the cap', () => {
     const d = new DynRes(2); d.setCap(1.5); expect(d.current).toBe(1.5);
   });
+
+  it('stage 2: still slow after 3 windows at the floor -> lite on; clearly fast again -> lite off; never on above the floor', () => {
+    const d = new DynRes(2);
+    let t = 0;
+    const run = (ms: number, windows: number) => { for (let w = 0; w < windows; w++) for (let i = 0; i < 125; i++) { t += 16; d.frame(t, ms); } };
+    for (let i = 0; i < 20 && d.current > 1.2; i++) run(25, 1); // 2 -> 1.2 floor
+    expect(d.current).toBe(1.2);
+    expect(d.lite).toBe(false);
+    run(25, 3);
+    expect(d.lite).toBe(true);
+    run(10, 2);
+    expect(d.lite).toBe(false);
+  });
 });
