@@ -379,3 +379,24 @@ node --input-type=module -e 'import {buildRefinedSurfaceGltf} from "./data/art-m
 - P1 ART: improve branch junctions and leaf vein texture detail; compare actual shading and geometry cost, not just numeric seam improvement. Independent work does not depend on the external CDN.
 
 Commits: 034f72bd (surface preparation), 944ca1db (surface regression), fb390378 (glTF exporter), 9d954273 (glTF tests), a602a54d (portable asset). No merge or deployment requested.
+
+## Revision 10.5b — original textured bark, endgrain and dry leaves
+Continues existing V10.5 seam-welded UV-ready export without duplicating or replacing it. Three original procedural dielectric PBR materials, each with 128x128 RGBA8 base color (sRGB-tagged), tangent-space normal (linear, GL convention), and ORM (linear, R AO/G roughness/B metallic zero). Bark repeats in U/V; endgrain and leaf use clamp. Bark uses longitudinal irregular ridges and cracks, endgrain radial growth patterns, leaf midrib/lateral microstructure, color variation and roughness. These are stylized authored procedural candidates, not scanned textures or a claim of photorealistic fidelity. Stone/twig/needle textures remain outside this tranche.
+
+Added area-weighted UV derivative tangent frames, orthogonalized to prepared normals, with side seam accumulation and tangent handedness. Not a MikkTSpace equivalence claim. Tests found zero degenerate UV triangles or tangent fallbacks for tested meshes. Four portable mesh variants, 1,148 vertices and 1,674 triangles (unchanged geometry), 65,148 embedded geometry bytes; nine external PNGs totaling 591,672 bytes (stored DEFLATE, uncompressed payload; optimize delivery separately). glTF and maps are in [m35-textured-detail](../../data/art-manifest/m35-textured-detail/). Base color textures replace old dark vertex colors to avoid multiplying two dark albedos; leaf individual vertex hue variation therefore is not retained in this study. Samplers request mip filtering; actual importer/texture residency unverified.
+
+Executed 5/5 exact test bodies in V8 with lightweight assertion adapter and a stored-DEFLATE decoder adapter: 375,500 assertions; 12 generated material maps sets (3 materials x 2 seeds x 2 sizes), byte-level PNG scanline round trips and Adler validation, normal length quantization bounds, map role tags, 64 tangent mesh variants, tangent orthogonality/unit length/handedness/seam equality, glTF image/material links. Native Node runner/zlib, independent PNG validator, Khronos validator and Godot importer not executed.
+
+Actual matched CPU raster: [m35-v105b-textured.png](../shots/m35-v105b-textured.png), 576x384, rows root fan and leaf litter; columns V10.5 vertex colors, textured base color only, textured base color + tangent normal and ORM. Same UV-ready geometry, top view, fixed light, same BRDF, neutral background; no shadows, mip filtering, or native GPU evidence. Root 2,239 covered pixels, mean absolute linear shading delta .02075 full PBR vs albedo only; leaf 4,249 pixels, delta .00442. These are shading differences, not improvement scores; leaf microrelief remains subtle and cap appearance is not isolated in this top view.
+
+```sh
+node --test data/art-manifest/m35-textured-detail.test.mjs
+node --input-type=module -e 'import {buildTexturedDetailGltf} from "./data/art-manifest/m35-textured-detail-gltf.mjs"; import {mkdirSync,writeFileSync} from "node:fs"; const root="/tmp/m35-textured-detail"; mkdirSync(root,{recursive:true}); const g=buildTexturedDetailGltf(); for(const [name,data] of Object.entries(g.files))writeFileSync(root+"/"+name,data);writeFileSync(root+"/m35-textured-detail.gltf",JSON.stringify(g.doc,null,2));'
+node --input-type=module -e 'import {renderTexturedDetailBoard} from "./data/art-manifest/m35-textured-detail-preview.mjs";import {detailPng} from "./data/art-manifest/m35-textured-detail-gltf.mjs";import {writeFileSync} from "node:fs";const b=renderTexturedDetailBoard();writeFileSync("/tmp/m35-textured.png",detailPng(b.width,b.height,b.rgb,true));'
+```
+
+### V10.5b suggestions intake
+- P0 ART: inspect actual Godot grazing-light normal orientation, tangent handedness and cap appearance; improve bark natural irregularity, dry-leaf vein realism and retained per-instance color variation. Add stone/twig/needle textures without duplicating existing surface assets.
+- P1 ART/WORLD: compare compressed texture payloads/mip memory and mobile sampling cost; retain untextured V10.5 as baseline and cheap distant fallback. No hardware savings claimed.
+- P0 WORLD: continue V10.6 stable LOD selection and instance tier caps; connect authoritative terrain provider only with WORLD ownership.
+- P0 LEAD: run native Node tests, Khronos validation and matched Golden Scene captures with M3.8; intake proposals into HANDOFF and coordinate WD-4. No runtime edits, merge or deployment requested.
