@@ -272,3 +272,28 @@ node data/art-manifest/m35-ground-detail-preview.mjs /tmp/m35-geometry.ppm 160 4
 - P0 WORLD: fit to authoritative height/slope and exclusion masks, reject placement across trails/water/buildings; preserve IDs at chunk seams and design LOD hysteresis/crossfade, no unreviewed collision hooks.
 - P1 WORLD/ART: cap per-view instance/triangle counts, batch by mesh/material, evaluate visibility ranges and GPU costs on iPhone and M2; 100m² counts show wetland near tier is particularly expensive.
 - P0 LEAD: coordinate with #873 and M3.8 native capture, intake recommendations into HANDOFF and regenerate registry. No automatic merge, deploy, native approval or closure of M3.5. External source CDN is not a dependency for these independent improvements.
+
+## Revision 10.2 — clustered geometry and portable glTF
+Five metric cluster prototypes (root fan, leaf litter, pine litter, stone group, driftwood) compose V10 meshes with deterministic offsets, scale and yaw. Two mesh LODs preserve a nested prefix of component types. These are composed intersecting meshes, not continuous branching root anatomy; there is no terrain fitting, contact shadow, UV/texture authoring, scatter integration or runtime change. Cluster materials are double-sided because they mix open and closed components. The standalone source mesh audit confirms positive signed volume for closed stone/root/twig; it does not prove self-intersection absence or perfect normals.
+
+Actual self-contained [m35-ground-clusters.gltf](../../data/art-manifest/m35-ground-clusters.gltf) contains 20 named meshes/nodes (10 kinds × 2 mesh LODs), 1,014 vertices and 1,598 triangles across ALL displayed variants, 46,100 binary bytes embedded as a data URI. POSITION float32 with min/max, area-weighted NORMAL float32, linear COLOR_0 float32, uint16 indices, two dielectric materials. Nodes arranged as a study grid, not a world scene; no native instancing extension or automatic LOD switching. The low and high variants coexist in the study, not an instruction to render both in production.
+
+| Cluster | Near triangles | Reduced triangles |
+|---|---:|---:|
+| Root fan | 336 | 64 |
+| Leaf litter | 184 | 24 |
+| Pine litter | 109 | 9 |
+| Stone group | 144 | 48 |
+| Driftwood | 288 | 64 |
+
+Executed 7/7 test bodies with V8 assertion adapter, 39,570 assertions: 192 closed mesh signed-volume checks, 320 generated cluster meshes across 5 types/32 seeds/2 LODs, deterministic and nested parts, finite vertices and unit normals, actual decoded glTF binary length, buffer alignment, position bounds, color range and index range. Node runner, Khronos validator and actual Godot import not run. No new V10.2 raster capture; V10 board remains prior evidence only. No external assets used.
+
+```sh
+node --test data/art-manifest/m35-ground-cluster.test.mjs
+node --input-type=module -e 'import {buildGroundClusterGltf} from "./data/art-manifest/m35-ground-cluster-gltf.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-ground-clusters.gltf",JSON.stringify(buildGroundClusterGltf().doc,null,2)+"\\n")'
+```
+
+### V10.2 suggestions intake
+- P0 ART: compare imported meshes at grazing angles, author branching root silhouettes and richer litter rather than just intersecting parts; add UVs, physically reviewed material palettes and contact shadows. Check normals of open leaves and fine needles with back-face lighting.
+- P0 WORLD/ART: map cluster density and placement to authoritative height, trail and wetland exclusions, using a measured near/mid/far budget; avoid submitting a cluster on top of every prior single-object cell.
+- P0 LEAD: run Khronos validation and native import in isolated scene; coordinate actual Golden Scene captures with M3.8 and WD-4, intake proposals into HANDOFF. No automatic merge or closure.
