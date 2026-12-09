@@ -1,0 +1,323 @@
+{
+  "schema": 1,
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "d28b8cad21229e87efb2e105cddf26d620e64cb3"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "checks": 6288,
+  "poses": 540,
+  "cases": [
+    {
+      "terrainSpan": 500,
+      "waterSpan": 500,
+      "nodes": 3,
+      "materials": 3,
+      "sourceBuffers": 21,
+      "buffers": 1,
+      "triangles": 82594,
+      "rawBytes": 2595556,
+      "paddingBytes": 4,
+      "jsonChars": 3465857,
+      "meanTriangles": {
+        "min": 73089,
+        "max": 82594,
+        "mean": 79601.68518518518
+      },
+      "meanBlocks": {
+        "min": 2,
+        "max": 3,
+        "mean": 2.685185185185185
+      },
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 73089,
+            "max": 82594,
+            "mean": 77313.44444444444
+          },
+          "blocks": {
+            "min": 2,
+            "max": 3,
+            "mean": 2.4444444444444446
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 73089,
+            "max": 82594,
+            "mean": 82329.97222222222
+          },
+          "blocks": {
+            "min": 2,
+            "max": 3,
+            "mean": 2.9722222222222223
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 73089,
+            "max": 82594,
+            "mean": 79161.63888888889
+          },
+          "blocks": {
+            "min": 2,
+            "max": 3,
+            "mean": 2.638888888888889
+          }
+        }
+      }
+    },
+    {
+      "terrainSpan": 60,
+      "waterSpan": 60,
+      "nodes": 114,
+      "materials": 3,
+      "sourceBuffers": 669,
+      "buffers": 1,
+      "triangles": 82594,
+      "rawBytes": 2803056,
+      "paddingBytes": 24,
+      "jsonChars": 3878648,
+      "meanTriangles": {
+        "min": 6090,
+        "max": 70344,
+        "mean": 32133.75925925926
+      },
+      "meanBlocks": {
+        "min": 7,
+        "max": 89,
+        "mean": 41.75
+      },
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 6090,
+            "max": 70344,
+            "mean": 31458.11111111111
+          },
+          "blocks": {
+            "min": 7,
+            "max": 89,
+            "mean": 40.94444444444444
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 17095,
+            "max": 52982,
+            "mean": 33322.75
+          },
+          "blocks": {
+            "min": 26,
+            "max": 66,
+            "mean": 43.22222222222222
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 6186,
+            "max": 63637,
+            "mean": 31620.416666666668
+          },
+          "blocks": {
+            "min": 12,
+            "max": 78,
+            "mean": 41.083333333333336
+          }
+        }
+      }
+    },
+    {
+      "terrainSpan": 60,
+      "waterSpan": 100,
+      "nodes": 98,
+      "materials": 3,
+      "sourceBuffers": 541,
+      "buffers": 1,
+      "triangles": 82594,
+      "rawBytes": 2791284,
+      "paddingBytes": 12,
+      "jsonChars": 3837501,
+      "meanTriangles": {
+        "min": 6186,
+        "max": 70142,
+        "mean": 32893.06481481482
+      },
+      "meanBlocks": {
+        "min": 8,
+        "max": 75,
+        "mean": 36.824074074074076
+      },
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 6620,
+            "max": 70142,
+            "mean": 32055.13888888889
+          },
+          "blocks": {
+            "min": 8,
+            "max": 75,
+            "mean": 36.166666666666664
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 17200,
+            "max": 54556,
+            "mean": 34375.97222222222
+          },
+          "blocks": {
+            "min": 25,
+            "max": 57,
+            "mean": 38.083333333333336
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 6186,
+            "max": 65439,
+            "mean": 32248.083333333332
+          },
+          "blocks": {
+            "min": 12,
+            "max": 67,
+            "mean": 36.22222222222222
+          }
+        }
+      }
+    },
+    {
+      "terrainSpan": 100,
+      "waterSpan": 60,
+      "nodes": 58,
+      "materials": 3,
+      "sourceBuffers": 389,
+      "buffers": 1,
+      "triangles": 82594,
+      "rawBytes": 2712592,
+      "paddingBytes": 24,
+      "jsonChars": 3697591,
+      "meanTriangles": {
+        "min": 6300,
+        "max": 74858,
+        "mean": 36837.92592592593
+      },
+      "meanBlocks": {
+        "min": 3,
+        "max": 51,
+        "mean": 22.86111111111111
+      },
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 6300,
+            "max": 74858,
+            "mean": 35841.11111111111
+          },
+          "blocks": {
+            "min": 3,
+            "max": 51,
+            "mean": 22.38888888888889
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 18287,
+            "max": 57568,
+            "mean": 38154.083333333336
+          },
+          "blocks": {
+            "min": 11,
+            "max": 40,
+            "mean": 23.944444444444443
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 12502,
+            "max": 68875,
+            "mean": 36518.583333333336
+          },
+          "blocks": {
+            "min": 5,
+            "max": 46,
+            "mean": 22.25
+          }
+        }
+      }
+    },
+    {
+      "terrainSpan": 100,
+      "waterSpan": 100,
+      "nodes": 42,
+      "materials": 3,
+      "sourceBuffers": 261,
+      "buffers": 1,
+      "triangles": 82594,
+      "rawBytes": 2700820,
+      "paddingBytes": 12,
+      "jsonChars": 3656486,
+      "meanTriangles": {
+        "min": 6300,
+        "max": 75307,
+        "mean": 37597.23148148148
+      },
+      "meanBlocks": {
+        "min": 3,
+        "max": 36,
+        "mean": 17.935185185185187
+      },
+      "views": {
+        "golden-camp": {
+          "triangles": {
+            "min": 6300,
+            "max": 75307,
+            "mean": 36438.13888888889
+          },
+          "blocks": {
+            "min": 3,
+            "max": 36,
+            "mean": 17.61111111111111
+          }
+        },
+        "golden-river": {
+          "triangles": {
+            "min": 18300,
+            "max": 59458,
+            "mean": 39207.305555555555
+          },
+          "blocks": {
+            "min": 10,
+            "max": 30,
+            "mean": 18.805555555555557
+          }
+        },
+        "golden-market": {
+          "triangles": {
+            "min": 12502,
+            "max": 70677,
+            "mean": 37146.25
+          },
+          "blocks": {
+            "min": 5,
+            "max": 35,
+            "mean": 17.38888888888889
+          }
+        }
+      }
+    }
+  ],
+  "scope": "Full combined terrain+water only, in-memory glTF with exact buffer view and accessor parity, conservative same-camera AABB candidate counts. V8 adapters; no GPU draw count, native import or actual file export."
+}
