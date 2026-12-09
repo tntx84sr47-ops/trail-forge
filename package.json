@@ -33,10 +33,13 @@
     "build:server": "esbuild server/world/node-server.ts --bundle --platform=node --format=esm --packages=external --outfile=server/dist/tf2.mjs",
     "server:tf2": "npm run build:server && node server/dist/tf2.mjs",
     "qa:pull": "node scripts/qa-pull.mts",
+    "check:gltf": "node scripts/check-gltf.mjs",
+    "bench:mac": "node scripts/bench-mac.mjs",
     "qa:smoke": "node scripts/qa-inbox-smoke.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
+    "gltf-validator": "^2.0.0-dev.3.10",
     "puppeteer-core": "^24.43.1",
     "typescript": "5.8",
     "vite": "^8.4.0",

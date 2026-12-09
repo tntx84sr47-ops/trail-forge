@@ -3982,7 +3982,7 @@ S-5624456	S-5624456	2026-12-09	LEAD	coord/HANDOFF.md:2801	if cpu: villagers' rig
 S-175df1d	S-175df1d	2026-12-09	LEAD	coord/HANDOFF.md:2801	compile the shaders of horse / tack / NPC variants too (compileAsync only sees what is in the scene at boot)
 S-9238b1e	S-9238b1e	2026-12-09	LEAD	coord/HANDOFF.md:2801	the first run was in the in-app browser (a chat app) whose viewport changed during the run (440x748 -> 440x956): repeat in plain Safari
 S-1c3c18c	S-1c3c18c	2026-12-08	LEAD	coord/HANDOFF.md:2802	ship the recorded logs as a cross-client conformance pack for the native client
-S-1690b4b	S-1690b4b	2026-12-08	LEAD	coord/HANDOFF.md:2802	make containerPut/Take return the real result (small ITEMS follow-up)
+S-1690b4b	S-0a92197	2026-12-08	LEAD	coord/HANDOFF.md:2802	make containerPut/Take return the real result (small ITEMS follow-up)
 S-5ee65d1	S-5ee65d1	2026-12-08	LEAD	coord/HANDOFF.md:2802	glTF validation smoke in LEAD CI
 S-4f42231	S-4f42231	2026-12-08	LEAD	coord/HANDOFF.md:2802	quest "Teach an apprentice" (mentor title at rank 3)
 S-1a48c20	S-1a48c20	2026-12-08	LEAD	coord/HANDOFF.md:2802	mentor bonus for real crafting at a shared bench (needs ITEMS hook)
@@ -4209,3 +4209,25 @@ S-98697ef	S-98697ef	2026-12-09	LEAD	coord/HANDOFF.md:2893	wire npc-profession-co
 S-a2c2ac8	S-a2c2ac8	2026-12-09	LEAD	coord/HANDOFF.md:2893	regional village buildings under ?gfx=1
 S-77f6f1f	S-77f6f1f	2026-12-09	LEAD	coord/HANDOFF.md:2893	workshop equipment art in the sawmill/workshops
 S-f78bb5b	S-f78bb5b	2026-12-09	LEAD	coord/HANDOFF.md:2893	phone check of draw calls with faces on
+S-6f9bd73	S-6f9bd73	2026-12-09	LEAD	coord/HANDOFF.md:2894	ART/ChatGPT: fix the 8 assets (re-export rocks with clamped vertex colours, give the fauna skins a valid skeleton root) then run npm run check:gltf -- --update to lock the lower counts
+S-c5166c0	S-c5166c0	2026-12-09	LEAD	coord/HANDOFF.md:2894	ART: run npm run check:gltf on #826 glTFs before the PR (their new files must have 0 errors)
+S-742bcf4	S-742bcf4	2026-12-09	LEAD	coord/HANDOFF.md:2894	Godot import smoke (headless import of the same set) once the WORLD lane has the godot binary in CI
+S-1f7b9d3	S-1f7b9d3	2026-12-09	LEAD	coord/HANDOFF.md:2895	1) read open PRs (gh api repos/tntx84sr47-ops/trail-forge/pulls) before claiming a board item
+S-99003f2	S-99003f2	2026-12-09	LEAD	coord/HANDOFF.md:2896	1) first real run on Viktor's Mac
+S-094adce	S-094adce	2026-12-08	LEAD	coord/HANDOFF.md:2897	the pile-owner tag (S-03cb5b1) could say 'free to take' once released
+S-a818867	S-a818867	2026-12-08	LEAD	coord/HANDOFF.md:2897	COMBAT: confirm 10 min is right for Hardcore (maybe shorter/longer there)
+S-a280117	S-a280117	2026-12-08	LEAD	coord/HANDOFF.md:2898	client 'Restore previous version' button in the room menu for an adult, only while alone in the room
+S-d30ed7b	S-d30ed7b	2026-12-08	LEAD	coord/HANDOFF.md:2898	show the copy times in the Ledger/room card
+S-502e3c7	S-502e3c7	2026-12-08	LEAD	coord/HANDOFF.md:2898	CI step: open the last-main world fixture with the new build and fail if it needs a pre copy without a matching migration note
+S-375b57e	S-375b57e	2026-12-08	LEAD	coord/HANDOFF.md:2899	helper pose for the child (holds the board / pumps the bellows) via craft-motion.ts
+S-fd02feb	S-fd02feb	2026-12-08	LEAD	coord/HANDOFF.md:2899	'Mentoring' chip with the x1.15 in the craft sheet
+S-fd9e407	S-4f42231	2026-12-08	LEAD	coord/HANDOFF.md:2899	quest 'Teach an apprentice' at mentor title rank 3
+S-0a92197	S-0a92197	2026-12-08	LEAD	coord/HANDOFF.md:2899	make containerPut/Take return the real result (ITEMS)
+S-2839de3	S-2839de3	2026-12-08	LEAD	coord/HANDOFF.md:2900	shot + e2e at 956x440 once a browser exists
+S-7c2b04e	S-7c2b04e	2026-12-08	LEAD	coord/HANDOFF.md:2900	quest 'Teach an apprentice'
+S-3146fed	S-3146fed	2026-12-08	LEAD	coord/HANDOFF.md:2900	helper pose in craft-motion.ts
+S-cf3b0fe	S-cf3b0fe	2026-12-09	LEAD	coord/HANDOFF.md:2901	WORLD/ChatGPT: real rear and piaffe clips on the horse rig to replace my procedural pitch
+S-ed9e5b3	S-ed9e5b3	2026-12-09	LEAD	coord/HANDOFF.md:2901	whistle range by bond (HORSE-2 §5.4, still open)
+S-ba70d74	S-ba70d74	2026-12-09	LEAD	coord/HANDOFF.md:2901	a Brake tap that also stops the follow-me string
+S-460d4d6	S-460d4d6	2026-12-09	LEAD	coord/HANDOFF.md:2902	WORLD: client/src/ui/panels/map-v2.ts:1131 still shows the map 'Call horse' only inside HORSE_CALL_MAX (160 m), switch it to bondCallMax(horse) so the map button matches the whistle
+S-939904f	S-939904f	2026-12-09	LEAD	coord/HANDOFF.md:2902	HORSE-2 §5.4 is then fully done; next in the doc is only art/clips

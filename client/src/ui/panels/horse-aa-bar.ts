@@ -20,6 +20,7 @@ import { L, esc } from './text.ts';
 import { mountHorseBagSheet } from './horse-bag-sheet.ts';
 import { markHorseGearAlert } from '../horse-broken.ts'; // ==== WORLD ==== S-020bc54
 import { wornOf } from '@shared/horse-gear-play.ts'; // ==== WORLD ==== S-020bc54
+import { mountHorseMoves } from './horse-moves.ts'; // ==== LEAD ==== HORSE-2 4b bond moves
 
 export interface HorseAaBarUi {
   update(game: Game): void;
@@ -27,6 +28,7 @@ export interface HorseAaBarUi {
 
 export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAaBarUi {
   const bagSheet = mountHorseBagSheet(root, getGame);
+  const moves = mountHorseMoves(root, getGame); // ==== LEAD ==== HORSE-2 4b
   const stable = mountStable(getGame); // LEAD HORSE-2: Stable sheet (8 gear slots)
   const bar = document.createElement('div');
   bar.id = 'tf-horse-aa';
@@ -106,6 +108,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
   const bHome = bar.querySelector('[data-ha="dismiss"]') as HTMLButtonElement;
   return {
     update(g) {
+      moves.update(g); // ==== LEAD ==== HORSE-2 4b: brake / drift / rear / piaffe, only the known ones, hides itself
       if (g.state.panel || g.state.dialog) {
         bar.hidden = true;
         bagSheet.setOpen(false);
