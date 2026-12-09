@@ -5,6 +5,9 @@ extends RefCounted
 
 const KeyTransition = preload("res://scripts/m37-key-transition.gd")
 var _transition = KeyTransition.new()
+const EnvironmentAdaptation = preload("res://scripts/m37-environment-adaptation.gd")
+var _adaptation = EnvironmentAdaptation.new()
+var _environment_state: Dictionary = {}
 var _key_gain: float = 0.0
 
 var _world_env: WorldEnvironment
@@ -116,11 +119,18 @@ func apply_frame(s: Dictionary, tier: String = "medium", dt: float = -1.0) -> bo
 		return false
 	if dt == -1.0:
 		_transition.reset()
+		_adaptation.reset()
 	var key_state: Dictionary = _transition.step(float(s.sun), float(s.moon), maxf(0.0, dt))
 	if key_state.is_empty():
 		restore()
 		reason = "invalid-key-state"
 		return false
+	var env_state: Dictionary = _adaptation.step(s, maxf(0.0, dt))
+	if env_state.is_empty():
+		restore()
+		reason = "invalid-environment-state"
+		return false
+	_environment_state = env_state
 	_source = key_state.source
 	_key_gain = float(key_state.gain)
 	var toward: Vector3 = s.sunDirection if _source != "moon" else s.moonDirection
@@ -138,15 +148,15 @@ func apply_frame(s: Dictionary, tier: String = "medium", dt: float = -1.0) -> bo
 	var span: float = {"low": 0.0, "medium": 48.0, "high": 72.0, "ultra": 96.0}[tier]
 	_key.directional_shadow_max_distance = minf(float(_baseline.distance), maxf(1.0, span))
 	_candidate.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_candidate.ambient_light_color = (s.skyColor as Color).linear_to_srgb()
+	_candidate.ambient_light_color = (env_state.skyColor as Color).linear_to_srgb()
 	_candidate.ambient_light_sky_contribution = 0.0
-	_candidate.ambient_light_energy = _original.ambient_light_energy * clampf(float(s.sky) / 0.81, 0.0, 2.0)
-	_candidate.tonemap_exposure = _original.tonemap_exposure * clampf(float(s.exposureGain), 0.5, 2.0)
+	_candidate.ambient_light_energy = _original.ambient_light_energy * clampf(float(env_state.sky) / 0.81, 0.0, 2.0)
+	_candidate.tonemap_exposure = _original.tonemap_exposure * clampf(float(env_state.exposureGain), 0.5, 2.0)
 	_candidate.volumetric_fog_enabled = false
 	_candidate.fog_enabled = _original.fog_enabled
-	_candidate.fog_light_color = (s.horizonColor as Color).linear_to_srgb()
+	_candidate.fog_light_color = (env_state.horizonColor as Color).linear_to_srgb()
 	# Match the baseline at the authored noon extinction. Actual optical mapping needs calibration.
-	_candidate.fog_density = clampf(_original.fog_density * float(s.extinction) / 0.0009, 0.0, 0.04)
+	_candidate.fog_density = clampf(_original.fog_density * float(env_state.extinction) / 0.0009, 0.0, 0.04)
 	# Static preview only: updating procedural sky can rebuild radiance cubemaps.
 	# Never enable this path for continuous world frames without measured cost.
 	if _preview_sky != null:
@@ -179,11 +189,13 @@ func restore() -> void:
 	_baseline.clear()
 	_source = "none"
 	_transition.reset()
+	_adaptation.reset()
+	_environment_state.clear()
 	_key_gain = 0.0
 	reason = "off"
 
 func effective() -> Dictionary:
-	return {"active": _active, "reason": reason, "source": _source, "key_gain": _key_gain,
+	return {"active": _active, "reason": reason, "source": _source, "key_gain": _key_gain, "environment_ev": _environment_state.get("exposureEV", 0.0), "environment_sky": _environment_state.get("sky", 0.0), "environment_extinction": _environment_state.get("extinction", 0.0),
 		"method": RenderingServer.get_current_rendering_method(),
 		"driver": RenderingServer.get_current_rendering_driver_name(),
 		"volume": false, "local_lights": 0, "frontier_x": false, "static_sky_preview": _sky_applied}
