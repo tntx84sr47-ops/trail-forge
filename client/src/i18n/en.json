@@ -513,6 +513,8 @@
   "toast.horse_move_piaffe.kid": "A proud trot on the spot.",
   "toast.horse_move_no": "Not now",
   "toast.horse_move_no.kid": "Not now",
+  "toast.focus_hit": "Focused!",
+  "toast.focus_hit.kid": "Focused!",
   "toast.horse_dash_no": "Dash not ready (or pack equipped)",
   "toast.horse_bag_put": "Into the horse bag",
   "toast.horse_bag_take": "From the horse bag",
