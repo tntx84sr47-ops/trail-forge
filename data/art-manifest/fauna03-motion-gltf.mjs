@@ -1,4 +1,4 @@
-import {motionPlan} from "./fauna03-motion-plan.mjs";
+import {motionPlan,motionGait} from "./fauna03-motion-plan.mjs";
 import {motionMath,prepareMotionRig,solveMotion3D} from "./fauna03-motion-ik.mjs";
 import {exportDeer} from "./fauna02-deer-gltf.mjs";
 import {coatBase64} from "./fauna02-deer-coat-gltf.mjs";
@@ -8,8 +8,8 @@ export function spatialPairs(kind){
 }
 export function spatialReviewTrack(mesh,from,to,{fps=60,curvature=.25,span=3,height=()=>0,rig=prepareMotionRig(mesh)}={}){
  if(!Number.isInteger(fps)||fps<30||fps>120)throw Error("fps");
- const start=-.5,end=span+.5,options={curvature,span},a=motionPlan(mesh,from,to,start,options),b=motionPlan(mesh,from,to,end,options),duration=b.time-a.time,N=Math.ceil(duration*fps),frames=[];
- for(let i=0;i<=N;i++){const time=duration*i/N,want=a.time+time;let lo=start,hi=end;for(let j=0;j<40;j++){const mid=(lo+hi)/2;if(motionPlan(mesh,from,to,mid,options).time<want)lo=mid;else hi=mid;}
+ const start=-.5,end=span+.5,options={curvature,span},a=motionPlan(mesh,from,to,start,options),b=motionPlan(mesh,from,to,end,options),duration=b.time-a.time,N=Math.ceil(duration*fps),frames=[],A=motionGait(mesh.kind,from),B=motionGait(mesh.kind,to),cad=mesh.stage==="juvenile"?.78:mesh.stage==="adultMale"?1.04:1,integral=u=>u<=0?0:u>=span?u-span/2:span*((u/span)**3-.5*(u/span)**4),clock=u=>cad*(A.period*u+(B.period-A.period)*integral(u));
+ for(let i=0;i<=N;i++){const time=duration*i/N,want=a.time+time;let lo=start,hi=end;for(let j=0;j<40;j++){const mid=(lo+hi)/2;if(clock(mid)<want)lo=mid;else hi=mid;}
  const cycle=i===0?start:i===N?end:(lo+hi)/2,plan=motionPlan(mesh,from,to,cycle,options),p=solveMotion3D(mesh,plan,{rig,height});
  if(!p.reachable)throw Error("unreachable review pose");
  frames.push({time,cycle,rootY:p.rootY,rotations:p.rotations,root:[p.root.x,0,p.root.z],heading:p.root.yaw,contacts:p.targets.map(t=>({leg:t.leg,stance:t.stance,world:t.world,lift:t.lift}))});}
