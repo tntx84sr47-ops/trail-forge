@@ -18,27 +18,29 @@ export async function exportWorldPbr(out,size=256,seed=42){
  const entries=[];
  for(const [id,s] of Object.entries(WORLD_SURFACES))for(const [state,wet] of [["dry",0],["wet",1]]){
   const maps=bakeWorldSurface(id,size,wet,seed);
-  const names={baseColor:id+"-"+state+"-basecolor.png",normal:id+"-"+state+"-normal.png",orm:id+"-"+state+"-orm.png"};
-  for(const [name,bytes,srgb] of [[names.baseColor,maps.albedo,true],[names.normal,maps.normal,false],[names.orm,maps.orm,false]])await writeFile(join(root,name),pngRGBA(size,bytes,srgb));
+  const names={baseColor:id+"-"+state+"-basecolor.png",normal:id+"-normal.png",orm:id+"-"+state+"-orm.png"};
+  for(const [name,bytes,srgb] of [[names.baseColor,maps.albedo,true],[names.normal,maps.normal,false],[names.orm,maps.orm,false]])if(state==="dry"||name!==names.normal)await writeFile(join(root,name),pngRGBA(size,bytes,srgb));
   entries.push({id,state,wetness:wet,metersPerRepeat:s.meters,resolution:size,source:"original procedural M3.5",maps:names});
  }
- const manifest={version:1,seed,normalConvention:"OpenGL +Y tangent space",baseColorSpace:"sRGB",normalColorSpace:"linear",ormColorSpace:"linear",ormChannels:{R:"occlusion",G:"roughness",B:"metallic"},sampler:{wrapS:"repeat",wrapT:"repeat",mipmaps:true},entries};
+ const manifest={version:2,seed,normalConvention:"OpenGL +Y tangent space",baseColorSpace:"sRGB",normalColorSpace:"linear",ormColorSpace:"linear",ormChannels:{R:"occlusion",G:"roughness",B:"metallic"},sampler:{wrapS:"repeat",wrapT:"repeat",mipmaps:true},entries};
  await writeFile(join(root,"manifest.json"),JSON.stringify(manifest,null,2)+"\n");
  // glTF material swatch board: 12 XY panels, dry above wet; no scene lighting baked in.
  const positions=new Float32Array([-0.45,-0.45,0,0.45,-0.45,0,0.45,0.45,0,-0.45,0.45,0]);
  const normals=new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]);
  const uv=new Float32Array([0,1,1,1,1,0,0,0]);const indices=new Uint16Array([0,1,2,0,2,3]);
- const buffers=[positions,normals,uv,indices].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength));
+ const tangents=new Float32Array([1,0,0,-1,1,0,0,-1,1,0,0,-1,1,0,0,-1]);
+ const buffers=[positions,normals,uv,indices,tangents].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength));
  const bin=Buffer.concat(buffers);await writeFile(join(root,"swatches.bin"),bin);
  let offset=0;const bufferViews=buffers.map((b,i)=>{const v={buffer:0,byteOffset:offset,byteLength:b.length,target:i===3?34963:34962};offset+=b.length;return v;});
- const images=[],textures=[],materials=[],meshes=[],nodes=[];
+ const images=[],textures=[],materials=[],meshes=[],nodes=[],textureByUri=new Map();
+ function texture(uri){if(!textureByUri.has(uri)){const i=images.length;images.push({uri});textures.push({sampler:0,source:i});textureByUri.set(uri,i);}return textureByUri.get(uri); }
  for(const [i,e] of entries.entries()){
-  const start=images.length;for(const uri of Object.values(e.maps)){images.push({uri});textures.push({sampler:0,source:textures.length});}
-  materials.push({name:e.id+"-"+e.state,pbrMetallicRoughness:{baseColorTexture:{index:start},metallicRoughnessTexture:{index:start+2},metallicFactor:1,roughnessFactor:1},normalTexture:{index:start+1},occlusionTexture:{index:start+2}});
-  meshes.push({primitives:[{attributes:{POSITION:0,NORMAL:1,TEXCOORD_0:2},indices:3,material:i}]});
+  const base=texture(e.maps.baseColor),normal=texture(e.maps.normal),orm=texture(e.maps.orm);
+  materials.push({name:e.id+"-"+e.state,pbrMetallicRoughness:{baseColorTexture:{index:base},metallicRoughnessTexture:{index:orm},metallicFactor:1,roughnessFactor:1},normalTexture:{index:normal},occlusionTexture:{index:orm}});
+  meshes.push({primitives:[{attributes:{POSITION:0,NORMAL:1,TEXCOORD_0:2,TANGENT:4},indices:3,material:i}]});
   nodes.push({name:e.id+"-"+e.state,mesh:i,translation:[Math.floor(i/2)*1.05, i%2?-1.05:0,0]});
  }
- const gltf={asset:{version:"2.0",generator:"Trail Frontier M3.5"},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,textures,images,samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],buffers:[{uri:"swatches.bin",byteLength:bin.length}],bufferViews,accessors:[{bufferView:0,componentType:5126,count:4,type:"VEC3",min:[-.45,-.45,0],max:[.45,.45,0]},{bufferView:1,componentType:5126,count:4,type:"VEC3"},{bufferView:2,componentType:5126,count:4,type:"VEC2"},{bufferView:3,componentType:5123,count:6,type:"SCALAR",min:[0],max:[3]}]};
+ const gltf={asset:{version:"2.0",generator:"Trail Frontier M3.5"},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,textures,images,samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],buffers:[{uri:"swatches.bin",byteLength:bin.length}],bufferViews,accessors:[{bufferView:0,componentType:5126,count:4,type:"VEC3",min:[-.45,-.45,0],max:[.45,.45,0]},{bufferView:1,componentType:5126,count:4,type:"VEC3"},{bufferView:2,componentType:5126,count:4,type:"VEC2"},{bufferView:3,componentType:5123,count:6,type:"SCALAR",min:[0],max:[3]},{bufferView:4,componentType:5126,count:4,type:"VEC4"}]};
  await writeFile(join(root,"swatches.gltf"),JSON.stringify(gltf,null,2)+"\n");
  return manifest;
 }
