@@ -7,8 +7,8 @@ const Adapter = preload("res://scripts/m37-light-adapter.gd")
 func _init() -> void:
 	call_deferred("_run")
 
-func _shot(path: String) -> bool:
-	for i in 12:
+func _shot(path: String, settle_frames: int) -> bool:
+	for i in settle_frames:
 		await process_frame
 		await RenderingServer.frame_post_draw
 	var img: Image = root.get_texture().get_image()
@@ -82,14 +82,22 @@ func _run() -> void:
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder)) != OK:
 		quit(2)
 		return
+	# Do not mix stale captures with a failed run.
+	for filename in ["before.png", "after.png", "restored.png", "report.json"]:
+		if FileAccess.file_exists(folder.path_join(filename)):
+			print("M37_CAPTURE: output already exists; use an empty directory")
+			quit(2)
+			return
+	var settle_frames: int = clampi(int(args.get("settle_frames", 120)), 12, 600)
+	var static_sky: bool = str(args.get("static_sky", "1")) == "1"
 	var before: String = folder.path_join("before.png")
 	var after: String = folder.path_join("after.png")
 	var restored: String = folder.path_join("restored.png")
 	var adapter = Adapter.new()
-	if not await _shot(before):
+	if not await _shot(before, settle_frames):
 		quit(2)
 		return
-	if not adapter.begin(envs[0], keys[0], {"isolated_preview": true, "exclusive_owner": true}):
+	if not adapter.begin(envs[0], keys[0], {"isolated_preview": true, "exclusive_owner": true, "static_sky_preview": static_sky}):
 		quit(2)
 		return
 	var hour: float = float(args.get("hour", 17.0))
@@ -102,10 +110,13 @@ func _run() -> void:
 		quit(2)
 		return
 	var effective: Dictionary = adapter.effective()
-	var after_ok: bool = await _shot(after)
+	var after_ok: bool = await _shot(after, settle_frames)
 	adapter.restore()
-	var restored_ok: bool = await _shot(restored)
-	var report: Dictionary = {"scope": "isolated visual capture, not a benchmark", "spot": spot.name, "world": str(args.get("world", "res://data/world-v1-s42")), "hour": hour, "weather": weather, "zone": zone, "tier": tier, "method": method, "driver": driver, "adapter": RenderingServer.get_video_adapter_name(), "camera_position": str(cam.position), "camera_basis": str(cam.global_transform.basis), "viewport": str(root.size), "effective": effective, "before": before, "after": after, "restored": restored, "saved": after_ok and restored_ok}
+	var restored_ok: bool = await _shot(restored, settle_frames)
+	var report: Dictionary = {"schema": 2, "settle_frames": settle_frames, "static_sky_requested": static_sky, "engine": Engine.get_version_info().string, "device": OS.get_model_name(), "build": FileAccess.get_file_as_string("res://data/build.txt").strip_edges() if FileAccess.file_exists("res://data/build.txt") else "dev", "spec_sha256": FileAccess.get_sha256("res://data/cinematic-lighting-v1.json"), "scope": "isolated visual capture, not a benchmark", "spot": spot.name, "world": str(args.get("world", "res://data/world-v1-s42")), "hour": hour, "weather": weather, "zone": zone, "tier": tier, "method": method, "driver": driver, "adapter": RenderingServer.get_video_adapter_name(), "camera_position": str(cam.position), "camera_basis": str(cam.global_transform.basis), "viewport": str(root.size), "effective": effective, "before": before, "after": after, "restored": restored, "saved": after_ok and restored_ok}
+	if after_ok and restored_ok:
+		report["hashes"] = {"before": FileAccess.get_sha256(before), "after": FileAccess.get_sha256(after), "restored": FileAccess.get_sha256(restored)}
+		report["restore_effective"] = adapter.effective()
 	print("M37_CAPTURE ", JSON.stringify(report))
 	var report_file := FileAccess.open(folder.path_join("report.json"), FileAccess.WRITE)
 	if report_file != null:
