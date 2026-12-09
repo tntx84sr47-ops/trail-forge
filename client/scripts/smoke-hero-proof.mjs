@@ -93,6 +93,12 @@ try{
  await click('A/B: on');await select('trouserFit','Proof: trouserFit');await click('A/B: off');
  const trouserMotion=await stable();assert.equal(trouserMotion.ready,'true');
  await page.screenshot({path:out+'/trouser-motion-comparison.png'});
+ await click('A/B: on');await select('trouserDQS','Proof: trouserDQS');await click('A/B: off');
+ const trouserDQS=await stable();assert.equal(trouserDQS.ready,'true');assert.equal(trouserDQS.kind,'trouserDQS');
+ const deformation=()=>page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.trouserDeformation));
+ const dqsMetrics=await deformation();assert.ok(dqsMetrics.correction&&dqsMetrics.rigid&&dqsMetrics.allocated&&dqsMetrics.updates>0);
+ await page.screenshot({path:out+'/trouser-dqs-comparison.png'});
+ await stable();assert.equal((await deformation()).updates,dqsMetrics.updates);
  await click('A/B: on');await select('idle','Idle / posture review');
  await page.waitForFunction(()=>Number(document.querySelector('#hero-proof-lab')?.dataset.idleGate)>.9,{timeout:30000});
  await select('boots','Proof: boots');await click('A/B: off');
@@ -100,7 +106,20 @@ try{
  await page.screenshot({path:out+'/boot-comparison.png'});
  await click('Turn');const bootsSide=await stable(boots.rendered);
  await page.screenshot({path:out+'/boot-side-comparison.png'});
+ await click('A/B: on');await select('bootFinish','Proof: bootFinish');await click('A/B: off');
+ const leather=await stable();assert.equal(leather.ready,'true');assert.equal(leather.kind,'bootFinish');
+ await page.screenshot({path:out+'/boot-leather-comparison.png'});
+ await click('A/B: on');await select('handFinish','Proof: handFinish');await click('A/B: off');
+ const handOpen=await stable();assert.equal(handOpen.ready,'true');
+ await page.screenshot({path:out+'/hand-open-comparison.png'});
+ await click('A/B: on');await click('Grip: open');
+ await new Promise(r=>setTimeout(r,900));
+ await select('handFinish','Proof: handFinish');await click('A/B: off');
+ const handClosed=await stable();assert.equal(handClosed.ready,'true');
+ await page.screenshot({path:out+'/hand-grip-comparison.png'});
  await click('A/B: on');
+ await click('Grip: closed');
+ const limbMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.limbSync));assert.equal(limbMetrics.visible,4);assert.equal(limbMetrics.total,6);
  const ages=[];
  for(const [value,label,age] of [['1','Start L1 · age 14','14.0'],['42','Peak L42.0','42.0']]){
   await select(value,label);
@@ -165,5 +184,5 @@ try{
  }
  await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,handOpen,handClosed,limbMetrics,errors},null,2));
 }finally{await browser.close();}
