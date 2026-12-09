@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {decodePng} from './m37-pixel-review.mjs';
 import {frameLuma,analyzeTemporal} from './m37-temporal-review.mjs';
 import {validateMotionSequence} from './m37-motion-sequence-policy.mjs';
+import {frameTileRGB} from './m37-tile-chroma.mjs';
 export function reviewSequence(path,{includeManualSamples=false}={}){
  const file=realpathSync(path),dir=dirname(file);
  const info=statSync(file);if(!info.isFile()||info.size>4*1024*1024)throw Error('Manifest type or size');
@@ -28,7 +29,7 @@ export function reviewSequence(path,{includeManualSamples=false}={}){
   const frame=decodePng(bytes);
   if(width&&(width!==frame.width||height!==frame.height))throw Error('Resolution changed; split capture');
   width=frame.width;height=frame.height;
-  samples.push({ms:f.ms,segment:f.segment,tiles:frameLuma(frame)});
+  samples.push({ms:f.ms,segment:f.segment,tiles:frameLuma(frame),...(manual&&includeManualSamples?{rgbTiles:frameTileRGB(frame)}:{})});
  }
  if(manual&&(width!==m.width||height!==m.height||totalBytes!==m.total_bytes))throw Error('Manual sequence dimensions or byte count mismatch');
  return {...analyzeTemporal(samples,m.thresholds),width,height,...(manual?{manualWeather:manual,...(includeManualSamples?{manualSamples:{receipt:m,samples}}:{})}:{}),provenance:{source_commit:m.source_commit,world_commit:m.world_commit,device:m.device,engine:m.engine,driver:m.driver,method:m.method,spot:m.spot,cameraLabel:m.cameraLabel},provenanceScope:'operator-supplied context and timestamps; file hashes checked, camera and hardware not independently authenticated'};
