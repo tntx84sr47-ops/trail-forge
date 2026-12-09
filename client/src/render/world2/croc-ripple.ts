@@ -6,6 +6,7 @@
  * float (shared/world/water-entry.ts); in world v2 every ring sits on the local water surface (river or lake).
  * W71 (S-b59c3af): a wake round the hero's legs while wading a v2 river — an oval stretched downstream along the current
  * (shared/world/wade-wake.ts), plus a small ring shed every 0.6 s that drifts away with the water. No new sound.
+ * W73 (S-78e6a68): drops kicked up round the feet when the hero runs through the shallows (./splash-drops.ts).
  */
 import * as THREE from 'three';
 import type { AnimalState, GameState } from '@shared/index.ts';
@@ -13,6 +14,7 @@ import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { RIVER_CURRENT, waterAt } from '@shared/world/water.ts';
 import { WaterEntryWatch } from '@shared/world/water-entry.ts';
 import { wadeWake } from '@shared/world/wade-wake.ts';
+import { SplashDrops } from './splash-drops';
 
 const LIFE = 1.6;
 const MAX = 14;
@@ -21,7 +23,9 @@ const SHED_EVERY = 0.6;
 
 export class CrocRipples {
   readonly group = new THREE.Group();
-  readonly stats = { rings: 0, waterY: NaN, swim: 0, log: 0, lastY: NaN, wake: false, shed: 0, wakeX: NaN, wakeZ: NaN, wakeUx: NaN, wakeUz: NaN };
+  /** W73: running-through-the-shallows drops (declared before stats: stats.splash points at its counters). */
+  readonly splash = new SplashDrops();
+  readonly stats = { splash: this.splash.stats, rings: 0, waterY: NaN, swim: 0, log: 0, lastY: NaN, wake: false, shed: 0, wakeX: NaN, wakeZ: NaN, wakeUx: NaN, wakeUz: NaN };
   private entries = new WaterEntryWatch();
   private ctx: { key: string; c: HeightContext } | null = null;
   private last = new Map<string, string>();
@@ -39,6 +43,7 @@ export class CrocRipples {
     this.wake.add(this.wakeRing);
     this.wake.visible = false;
     this.group.add(this.wake);
+    this.group.add(this.splash.points);
   }
 
   private hctx(st: GameState): HeightContext {
@@ -71,6 +76,20 @@ export class CrocRipples {
       }
     }
     this.updateWake(st, dt);
+    if (st?.player) {
+      // W73: the local water under the hero (world v2: a river or the lake rim)
+      const p = st.player;
+      let surface = NaN;
+      let depth = 0;
+      if (st.worldV === 2) {
+        const h = waterAt(this.hctx(st), p.position.x, p.position.z, 1.3);
+        if (h.kind !== 'dry') {
+          surface = h.surface;
+          depth = h.depth;
+        }
+      }
+      this.splash.update(p, surface, depth, dt);
+    }
     for (let i = this.live.length - 1; i >= 0; i--) {
       const r = this.live[i]!;
       r.t += dt;

@@ -69,6 +69,9 @@ const ROAD_COLOR: Record<string, string> = {
   karst: '#a49d8d',
   grass: '#7f8f4f',
 };
+/** W73: how long a tapped short door name shows in full (ms). */
+const FULL_NAME_MS = 2000;
+
 const VILLAGE_NAME: Record<string, [string, string]> = {
   lakeside: ['Приозёрная', 'Lakeside'],
   forest: ['Лесная', 'Forest village'],
@@ -538,6 +541,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     v2Boxes = boxes;
   }
 
+  /** W73 (S-56477d6): this frame's shortened door names (tap → the full name) and the doors showing it until when. */
+  let shortDoorHits: { id: string; box: MapBox }[] = [];
+  const fullUntil = new Map<string, number>();
   let route: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
   let haulRoute: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
   function draw(): void {
@@ -708,6 +714,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const doorBoxes: MapBox[] = []; // W52
     const doorLabels: string[] = []; // W58
     const shortDoors: string[] = []; // W70
+    shortDoorHits = []; // W73
     let doorsOffEdge = 0; // W72 QA
     for (const d of doors) {
       const x = X(d.x);
@@ -732,7 +739,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       // W70 (S-8aabb38): on the kid map a name that still covers another label (crowded Lakeside) or runs off the map's
       // edge (Sunken Galleon at the east coast) shows its short form
       const offEdge = (px: number, wd: number) => px - wd / 2 < 1 || px + wd / 2 > side - 1;
-      if (st.childMode && (labelHits(at.x, at.y, lb.x1 - lb.x0, lb.y1 - lb.y0, avoid) || offEdge(at.x, lb.x1 - lb.x0))) {
+      const fullNow = (fullUntil.get(d.id) ?? 0) > performance.now(); // W73 (S-56477d6): tapped — the full name for 2 s
+      if (st.childMode && !fullNow && (labelHits(at.x, at.y, lb.x1 - lb.x0, lb.y1 - lb.y0, avoid) || offEdge(at.x, lb.x1 - lb.x0))) {
         const short = shortName(label);
         const sb = textBox(ctx, short, 0, 0);
         const sat = placeLabelAt(x, z + 14, sb.x1 - sb.x0, sb.y1 - sb.y0, avoid, 14);
@@ -741,7 +749,35 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
           lb = sb;
           at = sat;
           shortDoors.push(d.id);
+          shortDoorHits.push({ id: d.id, box: textBox(ctx, label, at.x, at.y) });
         }
+      }
+      // W73: a name that would still leave the map — a cut name is worse than a brush with a label: the kid map takes
+      // the short form, and every map nudges it back inside
+      if (offEdge(at.x, lb.x1 - lb.x0)) {
+        if (st.childMode && !fullNow) {
+          const short = shortName(label);
+          if (short !== label) {
+            label = short;
+            lb = textBox(ctx, short, 0, 0);
+            shortDoors.push(d.id);
+            shortDoorHits.push({ id: d.id, box: textBox(ctx, label, at.x, at.y) });
+          }
+        }
+        const hw = (lb.x1 - lb.x0) / 2;
+        const nx = Math.max(hw + 1, Math.min(side - hw - 1, at.x));
+        if (nx !== at.x) {
+          at = { ...at, x: nx };
+          const hb = shortDoorHits[shortDoorHits.length - 1];
+          if (hb?.id === d.id) hb.box = textBox(ctx, label, at.x, at.y);
+        }
+      }
+      if (fullNow) {
+        // a soft card behind the full name so it reads over whatever it covers for these 2 s
+        const fb = textBox(ctx, label, at.x, at.y);
+        ctx.fillStyle = 'rgba(246,236,210,.92)';
+        ctx.fillRect(fb.x0 - 2, fb.y0 - 1, fb.x1 - fb.x0 + 4, fb.y1 - fb.y0 + 2);
+        ctx.fillStyle = '#3d2860';
       }
       ctx.fillText(label, at.x, at.y);
       if (offEdge(at.x, lb.x1 - lb.x0)) doorsOffEdge++; // W72 QA
@@ -751,6 +787,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.doorLabels = doorLabels.join(';'); // W58 QA
     canvas.dataset.doorShort = shortDoors.join(','); // W70 QA
     canvas.dataset.doorOffEdge = String(doorsOffEdge); // W72 QA
+    canvas.dataset.doorShortBoxes = JSON.stringify(shortDoorHits.map((h) => [h.id, ...[h.box.x0, h.box.y0, h.box.x1, h.box.y1].map(Math.round)])); // W73 QA (map units)
     canvas.dataset.doors = String(doors.length);
     canvas.dataset.doorIds = doors.map((d) => d.id).join(',');
 
@@ -1270,6 +1307,22 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
     if (!g.state.childMode) return;
+    // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk)
+    if (g.state.worldV === 2 && shortDoorHits.length) {
+      const r0 = canvas.getBoundingClientRect();
+      const s0 = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+      const hx = ((e.clientX - r0.left) * s0) / Math.max(1, r0.width);
+      const hy = ((e.clientY - r0.top) * s0) / Math.max(1, r0.height);
+      const hit = shortDoorHits.find((h) => hx >= h.box.x0 - 4 && hx <= h.box.x1 + 4 && hy >= h.box.y0 - 4 && hy <= h.box.y1 + 4);
+      if (hit) {
+        e.preventDefault();
+        e.stopPropagation();
+        fullUntil.set(hit.id, performance.now() + FULL_NAME_MS);
+        canvas.dataset.doorFull = hit.id;
+        draw();
+        return;
+      }
+    }
     const w = g.state.worldV === 2 ? getModel(g) : null;
     if (g.state.worldV === 2 && !w) return;
     const r = canvas.getBoundingClientRect();
