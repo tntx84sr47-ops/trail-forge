@@ -1,0 +1,11 @@
+# ART-09q — reversible skin continuity pilot
+Stacked on ART-09p in PR #890. No native M3, gameplay or equipment changes.
+
+- Neutral authored head: 4435 render vertices; lowest 6% by vertical position yields 43 distinct UV samples. Decode existing CC0 atlas locally, sample corresponding pixels (flipped OBJ UV orientation), reject black/white/transparent/insufficient/high dispersion samples. Median sRGB channels converted to linear. One optional canvas read per loaded head, not per frame.
+- Neck and both articulated hand materials receive bounded ratios relative to the selected base complexion. Preserve vertex pigment; remove neck procedural albedo only when matched, align nominal roughness and reduce existing normal strength. Restore prior material values and texture on disable/failure. No new textures/draws, no change to topology, bones, rig or source palette. This is a single adult-atlas calibration experiment, not proof of skin continuity or full PBR.
+- Skin match defaults OFF, independent toggle in the web hero lab. The earlier atlas A/B disables body calibration to isolate the existing atlas preset. Actual image decode, UV orientation, seam position, skin tone and memory remain unverified.
+- Exact committed pure functions executed in JS isolate on actual head UVs and synthetic 128px RGB(190,141,116) input: 43 UV samples, 31 distinct texels, recovered median exactly, linear [.514918,.266356,.174647]; 9/9 assertions passed including rejection and conversion tests. Node entrypoint client/scripts/hero-neck-calibration-test.mjs added but not independently run. No tsc/browser/device test, no screenshot.
+
+## Handoff recommendations
+P0 LEAD/QA: tsc/build; inspect Skin match OFF/ON with atlas ready, same camera/light/pose at collar and hands, check skin reference availability and actual sampled colour, verify reset and low-memory devices. Reject if UV sample hits wrong region or creates mismatch. Need real paired renders.
+P1 ART: acquire compatible licensed authored normal/roughness and independent age-specific skin references; no generated noise substituted for authored maps. Validate skin contact and neck geometry across motion and ages; calibrate hand pigment separately if needed. Share source and measurements with native M3 owner. Keep recommendations in central register at integration; avoid concurrent shared HANDOFF writes here.
