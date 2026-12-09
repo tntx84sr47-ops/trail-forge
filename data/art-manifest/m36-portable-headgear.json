@@ -1,0 +1,257 @@
+{
+  "schema": 1,
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "parent": "body.HeadAttachment",
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "exclusiveGroup": "headgear",
+  "skeletonPolicy": "rigid child, no new skeleton; attach once to existing neck/head attachment",
+  "hairPolicy": {
+    "tested": "existing short crop near and mid",
+    "visibility": "retain tested crop; unknown hairstyle requires separate fit; restore hair state when unequipped",
+    "unknownAge": "unsupported until fit to actual age-specific head"
+  },
+  "sources": {
+    "hero-portable-head.gltf": "50111a8e0f7128c1a46d83716809737672b376a7",
+    "hero-portable-hair-near.gltf": "e068515263666294bbd559ff033b2e77d3b2a63e",
+    "hero-portable-hair-mid.gltf": "ee940919f892b60c0d2ee481f356aeacf03e15ff",
+    "hero-portable-export.mjs": "3306504ab1702cc7cd6c4440deee381373e63139"
+  },
+  "preview": "m36-headgear-iron-mid.gltf",
+  "generator": "m36-portable-headgear.mjs",
+  "variants": [
+    {
+      "family": "cloth",
+      "lod": "near",
+      "vertices": 1472,
+      "triangles": 2688,
+      "manifoldEdges": 4032,
+      "thicknessM": 0.004,
+      "coverage": {
+        "head": {
+          "tested": 2064,
+          "minGapM": 0.02632836775699668,
+          "uncovered": 33416
+        },
+        "hairNear": {
+          "tested": 5131,
+          "minGapM": 0.013071362507907719,
+          "uncovered": 0
+        },
+        "hairMid": {
+          "tested": 1611,
+          "minGapM": 0.013168379598377106,
+          "uncovered": 0
+        }
+      },
+      "sampleCount": 42222,
+      "factor": 1.1692553029828,
+      "binary": {
+        "vertices": 1472,
+        "triangles": 2688,
+        "weightError": 0,
+        "normalError": 4.407803466666138e-8,
+        "bindError": 0,
+        "bytes": 80896,
+        "skinJoints": 0,
+        "morphTargets": 0
+      }
+    },
+    {
+      "family": "cloth",
+      "lod": "mid",
+      "vertices": 452,
+      "triangles": 768,
+      "manifoldEdges": 1152,
+      "thicknessM": 0.004,
+      "coverage": {
+        "head": {
+          "tested": 2064,
+          "minGapM": 0.025091001069777102,
+          "uncovered": 33416
+        },
+        "hairNear": {
+          "tested": 5131,
+          "minGapM": 0.012371546731161975,
+          "uncovered": 0
+        },
+        "hairMid": {
+          "tested": 1611,
+          "minGapM": 0.012982317352280948,
+          "uncovered": 0
+        }
+      },
+      "sampleCount": 42222,
+      "factor": 1.1692553029828,
+      "binary": {
+        "vertices": 452,
+        "triangles": 768,
+        "weightError": 0,
+        "normalError": 4.173347267766303e-8,
+        "bindError": 0,
+        "bytes": 24496,
+        "skinJoints": 0,
+        "morphTargets": 0
+      }
+    },
+    {
+      "family": "iron",
+      "lod": "near",
+      "vertices": 1472,
+      "triangles": 2688,
+      "manifoldEdges": 4032,
+      "thicknessM": 0.0026,
+      "coverage": {
+        "head": {
+          "tested": 2208,
+          "minGapM": 0.02346145761764057,
+          "uncovered": 33272
+        },
+        "hairNear": {
+          "tested": 5131,
+          "minGapM": 0.013177976609166642,
+          "uncovered": 0
+        },
+        "hairMid": {
+          "tested": 1611,
+          "minGapM": 0.013241230737278537,
+          "uncovered": 0
+        }
+      },
+      "sampleCount": 42222,
+      "factor": 1.1692553029828,
+      "binary": {
+        "vertices": 1472,
+        "triangles": 2688,
+        "weightError": 0,
+        "normalError": 3.9056094136569186e-8,
+        "bindError": 0,
+        "bytes": 80896,
+        "skinJoints": 0,
+        "morphTargets": 0
+      }
+    },
+    {
+      "family": "iron",
+      "lod": "mid",
+      "vertices": 452,
+      "triangles": 768,
+      "manifoldEdges": 1152,
+      "thicknessM": 0.0026,
+      "coverage": {
+        "head": {
+          "tested": 2208,
+          "minGapM": 0.02324851610012177,
+          "uncovered": 33272
+        },
+        "hairNear": {
+          "tested": 5131,
+          "minGapM": 0.011397802845792782,
+          "uncovered": 0
+        },
+        "hairMid": {
+          "tested": 1611,
+          "minGapM": 0.012737638501595705,
+          "uncovered": 0
+        }
+      },
+      "sampleCount": 42222,
+      "factor": 1.1692553029828,
+      "binary": {
+        "vertices": 452,
+        "triangles": 768,
+        "weightError": 0,
+        "normalError": 3.8636230437205654e-8,
+        "bindError": 0,
+        "bytes": 24496,
+        "skinJoints": 0,
+        "morphTargets": 0
+      }
+    },
+    {
+      "family": "conical",
+      "lod": "near",
+      "vertices": 1472,
+      "triangles": 2688,
+      "manifoldEdges": 4032,
+      "thicknessM": 0.0026,
+      "coverage": {
+        "head": {
+          "tested": 2408,
+          "minGapM": 0.01774349238955719,
+          "uncovered": 33072
+        },
+        "hairNear": {
+          "tested": 5131,
+          "minGapM": 0.01658318701953561,
+          "uncovered": 0
+        },
+        "hairMid": {
+          "tested": 1611,
+          "minGapM": 0.017316302557920132,
+          "uncovered": 0
+        }
+      },
+      "sampleCount": 42222,
+      "factor": 1.126347941817789,
+      "binary": {
+        "vertices": 1472,
+        "triangles": 2688,
+        "weightError": 0,
+        "normalError": 4.152384147637633e-8,
+        "bindError": 0,
+        "bytes": 80896,
+        "skinJoints": 0,
+        "morphTargets": 0
+      }
+    },
+    {
+      "family": "conical",
+      "lod": "mid",
+      "vertices": 452,
+      "triangles": 768,
+      "manifoldEdges": 1152,
+      "thicknessM": 0.0026,
+      "coverage": {
+        "head": {
+          "tested": 2440,
+          "minGapM": 0.017372365016466385,
+          "uncovered": 33040
+        },
+        "hairNear": {
+          "tested": 5131,
+          "minGapM": 0.015358779409326798,
+          "uncovered": 0
+        },
+        "hairMid": {
+          "tested": 1611,
+          "minGapM": 0.016814321093107404,
+          "uncovered": 0
+        }
+      },
+      "sampleCount": 42222,
+      "factor": 1.126347941817789,
+      "binary": {
+        "vertices": 452,
+        "triangles": 768,
+        "weightError": 0,
+        "normalError": 3.6328636321414365e-8,
+        "bindError": 0,
+        "bytes": 24496,
+        "skinJoints": 0,
+        "morphTargets": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Neutral adult and eight binary combinations of existing three head morphs; no age-specific fit",
+    "Ray test against actual lining triangles at input vertices, not full mesh intersection or interpolation proof",
+    "No straps, faceguard, rivets or detailed authored textures yet",
+    "No Godot import, gameplay slot mapping or Apple render verified"
+  ]
+}
