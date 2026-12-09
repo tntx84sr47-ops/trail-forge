@@ -36,6 +36,7 @@ test('G33: saved orb layouts on other screen sizes', async () => {
     await page.waitForTimeout(600);
     await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'controls' }));
     await page.waitForTimeout(900);
+    await page.evaluate(() => document.querySelectorAll('details.pr-sec').forEach((d) => ((d as HTMLDetailsElement).open = true)));
     await page.evaluate(() => document.querySelector('#cEdit')?.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(300);
     await tap(cdp, await centerOf(page, '#cEdit'), 70);

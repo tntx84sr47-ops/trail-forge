@@ -386,6 +386,7 @@ let contrastPass: ShaderPass | null = null;
 const drawGov = new DrawGovernor();
 const autoQ = new AutoQuality();
 let autoQChanging = false;
+let dynLiteOn = false;
 const dynRes = new DynRes(Math.min(window.devicePixelRatio, 2)); // ==== LEAD ==== owner: better quality, not worse — keep High, move only density
 let craftFace: number | null = null; // ==== LEAD ==== CRAFT-2
 queueMicrotask(() => setCaptureRenderer(() => renderer.render(scene, camRig.camera))); // ==== LEAD ==== perf: screenshots render a fresh frame
@@ -1285,6 +1286,13 @@ function frame(now: number) {
   last = now;
 
   if (autoQActive && (!bench || benchDyn) && !game.state.batterySaver) { const nr = dynRes.frame(now, rawMs); if (nr !== null) { renderer.setPixelRatio(nr); if (graphicsRequested(location.search)) composer?.setPixelRatio(nr); } } // ==== LEAD ==== dynamic resolution
+  // ==== LEAD begin ==== dynamic resolution stage 2: at the density floor and still slow -> lite shadow filter + ground/water shaders; back to the tier's values when it recovers
+  if (autoQActive && (!bench || benchDyn) && dynRes.lite !== dynLiteOn) {
+    dynLiteOn = dynRes.lite;
+    if (dynLiteOn) { sky.sun.shadow.radius = 2; sky.sun.shadow.blurSamples = 6; fx.groundDetail.value = Math.min(fx.groundDetail.value, 1); fx.waterQ.value = Math.min(fx.waterQ.value, 1); }
+    else { try { applyQuality(); } catch (e) { console.warn('dynlite applyQuality', String(e)); } }
+  }
+  // ==== LEAD end ====
   if (autoQActive && !bench && game.state.panel !== 'menu' && !game.state.batterySaver && getGfxMode() === 'auto') {
     const next = autoQ.frame(now, rawMs, game.state.quality);
     if (next) {
