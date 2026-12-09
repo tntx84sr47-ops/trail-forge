@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4115** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3185** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 2
-- next (P0) 1 · open 2926 · claimed 4 · done 215 · rejected 13 · dup 2
+- **4119** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3189** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 46
+- next (P0) 1 · open 2930 · claimed 4 · done 215 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,11 +18,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-09 00:41 | LEAD G-7b: mentor graduation (toasts, family-book record, 🎓 row) (#891) |
 | WORLD | 2026-12-09 00:29 | WORLD M1c: web Golden capture mode (?golden=1) — export-loaded Lakeside, pinned presets, n |
-| COMBAT | none in last 400 |  |
+| COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | 2026-12-08 23:52 | ITEMS I-D9: last 5 coin gifts in the family sheet (S-124bfe4) (#872) |
-| LIVEOPS | none in last 400 |  |
+| LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | none in last 400 |  |
+| ChatGPT/art | 2026-12-08 19:33 | Integrate ChatGPT #805 hero vertical slice (#814) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -172,10 +172,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 154 | 1221 |
+| LEAD | 38 | 154 | 1224 |
 | WORLD | 0 | 17 | 313 |
 | COMBAT | 3 | 11 | 227 |
-| ITEMS | 14 | 28 | 316 |
+| ITEMS | 14 | 28 | 317 |
 | ART | 3 | 20 | 207 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 47 |
