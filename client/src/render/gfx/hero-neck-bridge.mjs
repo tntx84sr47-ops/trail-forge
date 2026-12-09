@@ -18,7 +18,7 @@ export function neckBoundary(positions,indices,sourceMap){
  if(Math.abs(area)<1e-6)return null;if(area<0)ids.reverse();
  return ids;
 }
-export function neckBridge(reference,top,steps=8){
+export function neckBridge(reference,top,steps=8,anatomy=false){
  if(reference.length!==top.length||top.length<12||top.some(p=>p.length!==3||!p.every(Number.isFinite)||p[1]<=.625))return null;
  const n=top.length,center=[0,2].map(k=>reference.reduce((s,v)=>s+v[k],0)/n);
  const angles=reference.map(v=>Math.atan2(v[2]-center[1],v[0]-center[0]));
@@ -31,7 +31,8 @@ export function neckBridge(reference,top,steps=8){
    if(i<steps&&j<n){const q=i*(n+1)+j;indices.push(q,q+n+1,q+1,q+1,q+n+1,q+n+2);}
   }
  }
- return {positions,uv,indices,count:n,steps};
+ const result={positions,uv,indices,count:n,steps};
+ return anatomy?refineNeckBridge(result):result;
 }
 
 /** Blend bridge lighting normals into the actual evaluated head edge.
@@ -50,4 +51,29 @@ export function matchNeckNormals(normals,topNormals,count,steps){
   }
  }
  return out;
+}
+
+/** Bounded anatomical taper. Reject candidates that distort a source face.
+ * Attachment rings and their exact positions are unchanged. */
+export function refineNeckBridge(data){
+ const {positions:p,indices,count:n,steps}=data,delta=new Float64Array(p.length),candidate=p.slice();
+ for(let i=1;i<steps;i++){
+  const t=i/steps,e=Math.sin(Math.PI*t)**2,start=i*(n+1)*3;
+  let cx=0,cz=0;for(let j=0;j<n;j++){cx+=p[start+j*3]/n;cz+=p[start+j*3+2]/n;}
+  for(let j=0;j<=n;j++){const k=start+j*3,x=p[k]-cx,z=p[k+2]-cz,r=Math.hypot(x,z),front=r>1e-8?Math.max(0,z/r):0;delta[k]=-.10*x*e;delta[k+2]=-(.045+.035*front)*z*e;}
+ }
+ const cross=(a,b,c,d,out)=>{const x=a[b+0]-a[c],y=a[b+1]-a[c+1],z=a[b+2]-a[c+2],u=a[d]-a[c],v=a[d+1]-a[c+1],w=a[d+2]-a[c+2];out[0]=y*w-z*v;out[1]=z*u-x*w;out[2]=x*v-y*u;};
+ const base=new Float64Array(indices.length),v=new Float64Array(3);
+ for(let i=0;i<indices.length;i+=3){cross(p,indices[i+1]*3,indices[i]*3,indices[i+2]*3,v);base.set(v,i);}
+ for(const strength of [1,.5,.25,.125,.0625]){
+  for(let k=0;k<p.length;k++)candidate[k]=p[k]+delta[k]*strength;
+  let safe=true;
+  for(let i=0;i<indices.length;i+=3){
+   cross(candidate,indices[i+1]*3,indices[i]*3,indices[i+2]*3,v);
+   const a=Math.hypot(base[i],base[i+1],base[i+2]),b=Math.hypot(...v),dot=base[i]*v[0]+base[i+1]*v[1]+base[i+2]*v[2];
+   if(a<1e-12||b<a*.75||b>a*1.35||dot<.85*a*b){safe=false;break;}
+  }
+  if(safe)return {...data,positions:candidate,anatomyStrength:strength};
+ }
+ return {...data,anatomyStrength:0};
 }
