@@ -26,13 +26,15 @@ export class MarineBoatPresentation{
  if(!b||typeof b.id!=="string"||seen.has(b.id)||typeof b.owner!=="string"||![b.x,b.z,b.yaw].every(Number.isFinite))continue;
  seen.add(b.id);const kind=marineBoatKind(b),old=this.cache.get(b.id),surface=Number.isFinite(b.y)?b.y:waterY,dist=Math.hypot(b.x-camera.x,b.z-camera.z),lod=marineLod(dist,old?.kind===kind?old.lod:"mid",quality),occupied=marineBoatOccupied(b);
  const dt=old?time-old.time:0,delta=old?Math.hypot(b.x-old.x,b.z-old.z):0,angle=old?Math.abs(Math.atan2(Math.sin(b.yaw-old.yaw),Math.cos(b.yaw-old.yaw))):0,nominal=kind==="ferry"?3.5:4.2,valid=old&&old.kind===kind&&dt>0&&dt<=.5&&delta<=Math.max(1,nominal*dt*2.5)&&angle<=1.35;
- const speed=valid?Math.min(nominal,delta/dt):0,effort=b.rower?Math.max(0,Math.min(1,(speed-.08)/.65)):0;
- const phase=valid?old.phase+dt*(.45+.45*effort):0;
+ const repeated=old&&old.kind===kind&&dt===0&&delta===0&&angle===0;
+ const speed=valid?Math.min(nominal,delta/dt):0,target=b.rower?Math.max(0,Math.min(1,(speed-.08)/.65)):0;
+ const effort=b.rower?(repeated?old.effort:valid?old.effort+(target-old.effort)*(1-Math.exp(-dt*12)):0):0;
+ const phase=repeated?old.phase:valid?old.phase+dt*(.45+.45*effort):0;
  const body={id:b.id,kind,lod,x:b.x,y:surface,z:b.z,yaw:b.yaw,occupied,effort};
  // Keep all rider-relative geometry at canonical surface. No scale, offset or bob.
  buckets[kind+"-"+lod].push(body);
  for(const side of [-1,1]){const o=marineOarPose({kind,side,phase,effort});oars.push({id:b.id,side,body,pivot:o.pivot,direction:o.direction,effort,phase});}
- this.cache.set(b.id,{kind,lod,time,x:b.x,z:b.z,yaw:b.yaw,phase});
+ this.cache.set(b.id,{kind,lod,time,x:b.x,z:b.z,yaw:b.yaw,phase,effort});
  }
  for(const id of this.cache.keys())if(!seen.has(id))this.cache.delete(id);
  const bodyBatches=Object.values(buckets).filter(a=>a.length).length;
