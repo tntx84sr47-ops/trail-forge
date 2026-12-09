@@ -4,7 +4,7 @@ function riderModule(){
  function qm(a,b){return [...add(add(mul(a.slice(0,3),b[3]),mul(b.slice(0,3),a[3])),cross(a.slice(0,3),b.slice(0,3))),a[3]*b[3]-dot(a.slice(0,3),b.slice(0,3))];}
  const rot=(q,v)=>qm(qm(q,[...v,0]),inv(q)).slice(0,3);
  function fromTo(a,b){a=unit(a);b=unit(b);const d=dot(a,b);return d<-.999999?[...unit(cross(a,Math.abs(a[0])<.9?[1,0,0]:[0,1,0])),0]:unit([...cross(a,b),1+d]);}
- function slerp(a,b,t){let d=dot(a,b);if(d<0){b=mul(b,-1);d=-d;}if(d>.9995)return unit(mix(a,b,t));const th=Math.acos(cl(d,-1,1));return add(mul(a,Math.sin((1-t)*th)/Math.sin(th)),mul(b,Math.sin(t*th)/Math.sin(th)));}
+ function slerp(a,b,t){a=unit(a);b=unit(b);let d=dot(a,b);if(d<0){b=mul(b,-1);d=-d;}if(d>.9995)return unit(mix(a,b,t));const th=Math.acos(cl(d,-1,1));return unit(add(mul(a,Math.sin((1-t)*th)/Math.sin(th)),mul(b,Math.sin(t*th)/Math.sin(th))));}
  function prepare(doc,bytes){const nodes=doc.nodes,ids=new Map(nodes.map((n,i)=>[n.name,i])),parent=nodes.map(()=>-1);nodes.forEach((n,i)=>(n.children||[]).forEach(j=>{parent[j]=i;}));const id=n=>{if(!ids.has(n))throw Error('missing node '+n);return ids.get(n);};
  const dv=bytes&&new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength), cache=new Map();
  function read(i){if(cache.has(i))return cache.get(i);const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],k={SCALAR:1,VEC3:3,VEC4:4}[a.type];if(!dv||!k||a.componentType!==5126||a.sparse||v.buffer!==0)throw Error('unsupported track accessor '+i);const base=(a.byteOffset||0)+(v.byteOffset||0),stride=v.byteStride||4*k;const out=Array.from({length:a.count},(_,j)=>Array.from({length:k},(_,l)=>dv.getFloat32(base+j*stride+l*4,true)));cache.set(i,out);return out;}
