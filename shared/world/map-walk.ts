@@ -84,6 +84,22 @@ export interface MapBox {
  * W34 (S-f7f82dc): where to put a w×h label (its centre) next to a marker at (px, py) so it covers none of `boxes`:
  * below, above, right, left, then twice as far below / above; the first free spot wins, else "below" as before.
  */
+/** W70: true when a w×h label centred at (x, y) overlaps any box. */
+export function labelHits(x: number, y: number, w: number, h: number, boxes: readonly MapBox[]): boolean {
+  return boxes.some((b) => x - w / 2 < b.x1 && x + w / 2 > b.x0 && y - h / 2 < b.y1 && y + h / 2 > b.y0);
+}
+
+/**
+ * W70 (S-8aabb38): the short form of a place name for a crowded kid map — its last word («Flooded Shrine» → «Shrine»,
+ * «Затопленное святилище» → «святилище», capitalised); one-word names stay as they are.
+ */
+export function shortName(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2) return name;
+  const w = words[words.length - 1]!;
+  return w.charAt(0).toUpperCase() + w.slice(1);
+}
+
 /**
  * W65 (S-895ddee): a label that prefers its own spot — kept where it is when it hits nothing, else placeLabel's tries.
  * W68 (S-c05744c): in a crowded corner (all tries hit) it also tries the four diagonals and three steps up / down, and

@@ -28,3 +28,14 @@ describe('W65 placeLabelAt', () => {
     expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
   });
 });
+
+describe('W70 shortName / labelHits', () => {
+  it('last word, capitalised; one word unchanged', async () => {
+    const { shortName, labelHits } = await import('../shared/world/map-walk.ts');
+    expect(shortName('Flooded Shrine')).toBe('Shrine');
+    expect(shortName('Затопленное святилище')).toBe('Святилище');
+    expect(shortName('Roots')).toBe('Roots');
+    expect(labelHits(10, 10, 4, 4, [{ x0: 11, y0: 11, x1: 20, y1: 20 }])).toBe(true);
+    expect(labelHits(0, 0, 4, 4, [{ x0: 11, y0: 11, x1: 20, y1: 20 }])).toBe(false);
+  });
+});
