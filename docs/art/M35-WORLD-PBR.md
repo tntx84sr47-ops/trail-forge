@@ -400,3 +400,30 @@ node --input-type=module -e 'import {renderTexturedDetailBoard} from "./data/art
 - P1 ART/WORLD: compare compressed texture payloads/mip memory and mobile sampling cost; retain untextured V10.5 as baseline and cheap distant fallback. No hardware savings claimed.
 - P0 WORLD: continue V10.6 stable LOD selection and instance tier caps; connect authoritative terrain provider only with WORLD ownership.
 - P0 LEAD: run native Node tests, Khronos validation and matched Golden Scene captures with M3.8; intake proposals into HANDOFF and coordinate WD-4. No runtime edits, merge or deployment requested.
+
+## Revision 10.6 — authored root bark, endgrain and leaf PBR candidates
+
+Original deterministic procedural albedo, tangent-space normal (+Y in UV basis), and packed ORM (AO/roughness/metallic=0) for three material families. Bark is periodic in U and V, with longitudinal grain, fissures and sparse lichen; endgrain and leaf use clamp samplers and authored growth rings/splits or vein/mottling fields. No external source bytes or photogrammetry. Resolution 32–1024, baker default 256. RGB8 data maps are linear; only albedo PNG receives sRGB tag. Normal strength is authored in UV units, not a measured physical displacement; texel density differs with root diameter and leaf size.
+
+At 256px seed 42: bark red range 100–148, mean roughness .83915, max decoded normal length error .005042; endgrain 89–164, .89560, .004609; leaf 114–178, .85185, .004053. These are diagnostics, not a photorealism rating. Periodic field checked at 100 positions across both axes; no claim of mip stability or calibrated scanned appearance.
+
+V10.6 area-weighted tangent reference projects accumulated UV derivatives onto normal plane, preserves mirrored handedness, combines root seam pairs before normalization and rejects degenerate triangles or mixed vertex UV signs. Not certified MikkTSpace; native importer equivalence, tangent-space sign under actual backend and backface shading still require visual review. No change to previous geometry or runtime. New textured study omits old vertex COLOR_0 binding to avoid double-darkening authored albedo; old color accessors remain in its binary, so optimization is still possible. Three materials, nine embedded PNG images, four geometry variants, 1,148 vertices and 1,674 triangles. Geometry binary 78,924 bytes vs 60,556 previously. Checked-in 64px self-contained study is a low-resolution transport sample, not a final texture budget. Generator can produce 128/256px or larger offline; PNG uses RGB lossless stored DEFLATE, not production compression. Actual GPU allocation unknown.
+
+Checks executed in V8 from fetched/authored source: material suite 3 cases / 452,244 assertions; tangent suite 1 case / 112,673 assertions across 128 variants; independent PNG/export round-trip verification 115,016 checks, including all 64px RGB samples, chunk CRC, zlib stored blocks and Adler checksum, and tangent buffer ranges. Total 679,933 checks; not a full Node CI run. The committed Node zlib regression test remains to be run in Node. No Khronos validator, native Godot, Metal, or actual device benchmarks.
+
+Matched top-view CPU before/after [V10.6 comparison board](../shots/m35-v106-textured.svg): 144px per panel, 256px source textures, same geometry, camera and approximate lighting; roots 1,569 covered pixels in both versions, mean visible RGB difference 14.55 bytes/channel; leaves 3,270 covered pixels in both, difference 8.52. This is an appearance-change measurement, not a quality score. Simple depth test and diffuse/specular approximation, no shadows, mip filtering, native screenshot or measured frame time. Endgrain is less visible in top view; grazing-angle and close-up native reviews remain necessary.
+
+```sh
+node --test data/art-manifest/m35-refined-material.test.mjs data/art-manifest/m35-refined-tangent.test.mjs data/art-manifest/m35-refined-textured-gltf.test.mjs
+node --input-type=module -e 'import {buildTexturedRefinedGltf} from "./data/art-manifest/m35-refined-textured-gltf.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-textured-256.gltf",JSON.stringify(buildTexturedRefinedGltf(256,42).doc,null,2)+"\n")'
+node --input-type=module -e 'import {texturedRefinedBoardSvg} from "./data/art-manifest/m35-refined-textured-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-v106.svg",texturedRefinedBoardSvg(144,42).svg)'
+```
+
+### V10.6 suggestions intake
+- P0 ART/WORLD: run independent glTF validation, actual Godot import and a grazing-light/front/back normal orientation comparison. Audit tangent signs, mip stability and color space; keep V10.5 fallback until acceptance.
+- P0 ART: remove repeated exposed cut-end look on living roots by designing tapered/buried junctions; review endgrain only where exposed wood is appropriate. Improve leaf species silhouettes and moisture/weathering variation without excessive tiling.
+- P1 ART: generate compressed mobile candidates (compare suitable ASTC formats and mip-chain budgets on actual Apple hardware); remove unused vertex color accessors/buffer data from optimized export. No measured GPU savings claimed.
+- P0 WORLD: keep terrain exclusions and per-tier limits, tackle temporal LOD stability and reserved instance capacity before integrating dense refined ground.
+- P0 LEAD: reconcile divergent branch, coordinate with M3.8/WD-4; review and intake recommendations into shared HANDOFF. No merge or deployment in this tranche.
+
+Commits: 81a642c9, 9aad16ef, 99a67638, 9fdf6d93, 687680bd, e8e75249, 6d5f369b, ec2cd0f6, ffd45ff0. Study files are isolated in M3.5 branch; no runtime files modified.
