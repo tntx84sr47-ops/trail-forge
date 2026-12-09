@@ -5,6 +5,7 @@ extends SceneTree
 const Sampler = preload("res://scripts/m37-light-sampler.gd")
 const Adapter = preload("res://scripts/m37-light-adapter.gd")
 const KeyTransition = preload("res://scripts/m37-key-transition.gd")
+const EnvironmentAdaptation = preload("res://scripts/m37-environment-adaptation.gd")
 var failures: int = 0
 var checks: int = 0
 var max_error: float = 0.0
@@ -135,6 +136,29 @@ func _run() -> void:
 	check(adapter.effective().source == "sun" and absf(float(adapter.effective().key_gain) - old_gain) <= 0.020000001, "adapter does not flip bright key")
 	adapter.restore()
 	check(world_env.environment == original and key.global_transform.is_equal_approx(old_transform), "continuous restore")
+	# Independent native environment rate and reset checks.
+	var adaptation = EnvironmentAdaptation.new()
+	var bright: Dictionary = {"exposureGain": pow(2.0, -0.65), "sky": 1.0, "extinction": 0.001,
+		"skyColor": Color(0.7, 0.8, 0.9), "horizonColor": Color(0.8, 0.8, 0.8)}
+	var dark: Dictionary = {"exposureGain": pow(2.0, 0.65), "sky": 0.18, "extinction": 0.02,
+		"skyColor": Color(0.1, 0.2, 0.3), "horizonColor": Color(0.1, 0.1, 0.2)}
+	var adapted: Dictionary = adaptation.step(bright, 0.0)
+	compare(float(adapted.exposureEV), -0.65, 0.000001, "initial exposure")
+	for i in 60:
+		adapted = adaptation.step(dark, 1.0 / 60.0)
+	compare(float(adapted.exposureEV), -0.2, 0.000001, "one second EV ramp")
+	adaptation.reset()
+	adapted = adaptation.step(bright, 0.0)
+	adapted = adaptation.step(dark, 100.0)
+	compare(float(adapted.exposureEV), -0.605, 0.000001, "suspension cap")
+	check(adaptation.step({}, 0.1).is_empty(), "reject missing adaptation sample")
+	check(adapter.begin(world_env, key, {"isolated_preview": true, "exclusive_owner": true}), "environment continuous preview")
+	check(adapter.apply_frame(noon, "medium", 0.0), "environment first")
+	var old_ev: float = float(adapter.effective().environment_ev)
+	check(adapter.apply_frame(night, "medium", 1.0 / 60.0), "environment second")
+	check(absf(float(adapter.effective().environment_ev) - old_ev) <= 0.00750001, "native exposure rise bounded")
+	adapter.restore()
+	check(world_env.environment == original and not adapter.effective().active, "environment rollback")
 	parent.queue_free()
 	print(JSON.stringify({"suite": "M37 native parity and restore", "checks": checks, "failures": failures, "max_error": max_error, "scope": "headless state only, no visual or Metal proof"}))
 	quit(1 if failures > 0 else 0)
