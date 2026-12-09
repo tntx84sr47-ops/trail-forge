@@ -95,6 +95,12 @@ try{
  await click('A/B: on');await select('shoulderAnchor','Proof: shoulderAnchor');await click('A/B: off');
  const shoulderAnchor=await stable();assert.equal(shoulderAnchor.ready,'true');assert.equal(shoulderAnchor.kind,'shoulderAnchor');
  await page.screenshot({path:out+'/shoulder-anchor-comparison.png'});
+ await click('A/B: on');
+ await select('clavicle','Proof: clavicle');
+ await page.waitForFunction(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.clavicle).potential>.015,{timeout:60000});
+ await click('A/B: off');const clavicle=await stable();assert.equal(clavicle.kind,'clavicle');assert.equal(clavicle.ready,'true');
+ const clavicleMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.clavicle));assert.ok(clavicleMetrics.enabled&&Math.max(...clavicleMetrics.weights)>.005);
+ await page.screenshot({path:out+'/clavicle-comparison.png'});
  await click('A/B: on');await select('trouserFit','Proof: trouserFit');await click('A/B: off');
  const trouserMotion=await stable();assert.equal(trouserMotion.ready,'true');
  await page.screenshot({path:out+'/trouser-motion-comparison.png'});
@@ -201,5 +207,5 @@ try{
  }
  await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,shoulderAnchor,clavicle,clavicleMetrics,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,errors},null,2));
 }finally{await browser.close();}
