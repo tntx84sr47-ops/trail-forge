@@ -2475,3 +2475,18 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
 .q1-talk[hidden] { display: none !important; }
 @keyframes q1-talk-bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -4px; } }
 @media (prefers-reduced-motion: reduce) { .q1-talk { animation: none; } }
+
+/* ==== LEAD ==== S-79d10da (owner: windows must be simple and finger-friendly): every control in a window is at least 44 px on a phone.
+   Audit at 956x440: Controls had 10 and Parental 12 controls under 44 px (sliders 16 px, toggles 26 px, selects 21 px, number /
+   password inputs 24 px), Craft 15 (tabs 36 px, − / + 34 px, ✕ 40 px). */
+@media (max-height: 520px), (pointer: coarse) {
+  #panel input[type="checkbox"], .panel input[type="checkbox"] { width: 44px; height: 44px; accent-color: #c4a15a; flex: none; }
+  #panel input[type="range"], .panel input[type="range"] { height: 44px; min-width: 140px; }
+  #panel select, .panel select, #panel input[type="number"], .panel input[type="number"], #panel input[type="password"], .panel input[type="password"] { min-height: 44px; font-size: 16px; }
+  #panel label.row, .panel label.row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  #panel .cs-tab, .panel .cs-tab { min-height: 44px; }
+  #panel .cs-qty button, .panel .cs-qty button { min-width: 44px; min-height: 44px; }
+  #panel .cs-map, .panel .cs-map { min-height: 44px; }
+  .pn-head .pn-x, #panel .pn-x, .panel .pn-x { min-width: 44px; min-height: 44px; }
+  #panel [data-chat-tab], .panel [data-chat-tab] { min-height: 44px; }
+}
