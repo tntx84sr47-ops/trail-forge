@@ -36,13 +36,13 @@ export function mediumDensity(y,{baseDensity=.018,baseY=0,heightFalloff=.10}={})
 /** Camera-to-opaque-depth integration. No fake rays behind surfaces.
  * sample(point) -> {extinction,albedo,visibility,light}; unknown visibility = zero.
  * Integral over each cell is exact for a constant source and extinction. */
-export function integrateVolume({origin,direction,depth,tier='high',sample,cosTheta=0,g=.35,experimentalVerified=false}){
+export function integrateVolume({origin,direction,depth,tier='high',sample,cosTheta=0,g=.35,experimentalVerified=false,sampleOffset=.5}){
  const p=volumeProfiles[tier]??volumeProfiles.low,d=vec(direction)?norm(direction):null;
  if(!p.steps||!d||!vec(origin)||typeof sample!=='function'||!Number.isFinite(depth)||depth<=0||(tier==='experimental'&&!experimentalVerified))return {transmission:1,radiance:[0,0,0],samples:0};
  const length=Math.min(depth,p.maxDistance),ds=length/p.steps,phase=phaseGain(cosTheta,g);
  let T=1,samples=0;const radiance=[0,0,0];
  for(let i=0;i<p.steps;i++){
-  const point=origin.map((x,k)=>x+d[k]*(i+.5)*ds),m=sample(point)??{},sigma=clamp(m.extinction,0,.25);
+  const point=origin.map((x,k)=>x+d[k]*(i+clamp(sampleOffset,.001,.999))*ds),m=sample(point)??{},sigma=clamp(m.extinction,0,.25);
   const weight=-Math.expm1(-sigma*ds),visibility=clamp(m.visibility),albedo=clamp(m.albedo,0,.95);
   const light=vec(m.light)?m.light:[0,0,0];
   for(let k=0;k<3;k++)radiance[k]+=T*weight*visibility*albedo*phase*clamp(light[k],0,4);
