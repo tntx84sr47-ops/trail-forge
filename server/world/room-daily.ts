@@ -5,7 +5,9 @@
  *  - restore(code, from): only while nobody is in the room (no live client keeps an old diff baseline). The current stored
  *    world is first copied to `simprev:<code>:<time>` (nothing is ever lost), the chosen copy must load cleanly, otherwise
  *    the previous world is put back and the call reports `copy_unreadable`.
- * Copies: h0 / h1 / h2 = hourly ring (newest first), day = daily copy. */
+ * Copies: h0 / h1 / h2 = hourly ring (newest first), day = daily copy, pre0 / pre1 = the stored world exactly as it was
+ * BEFORE a load changed it (a save migration / normalisation; keepPreMigration): load -> save round-trips byte-identically, so
+ * any difference at open time means the engine rewrote the world, and the original bytes are kept (ring of 2, newest first). */
 import type { Store } from './hub.ts';
 import type { RoomSim } from './room-sim.ts';
 import { BACKUP_SLOTS, backupKey } from './room-backup.ts';
@@ -16,9 +18,37 @@ const dailyTimeKey = (code: string): string => `simday:${code}:t`;
 const hourTimeKey = (code: string): string => `simbak:${code}:t`;
 export const prevKey = (code: string, now: number): string => `simprev:${code}:${now}`;
 
-export type CopyId = 'h0' | 'h1' | 'h2' | 'day';
-export const COPY_IDS: CopyId[] = ['h0', 'h1', 'h2', 'day'];
-export const copyKey = (code: string, id: CopyId): string => (id === 'day' ? dailyKey(code) : backupKey(code, Number(id.slice(1))));
+export const PRE_SLOTS = 2;
+export const preKey = (code: string, i: number): string => `simpre:${code}:${i}`;
+const preTimeKey = (code: string): string => `simpre:${code}:t`;
+export type CopyId = 'h0' | 'h1' | 'h2' | 'day' | 'pre0' | 'pre1';
+export const COPY_IDS: CopyId[] = ['h0', 'h1', 'h2', 'day', 'pre0', 'pre1'];
+export const copyKey = (code: string, id: CopyId): string =>
+  id === 'day' ? dailyKey(code) : id.startsWith('pre') ? preKey(code, Number(id.slice(3))) : backupKey(code, Number(id.slice(1)));
+
+/**
+ * Right after a room is opened from its stored world: when the loaded world no longer saves back to the same bytes (the
+ * engine migrated or normalised it), keep the stored bytes as `simpre:<code>:0` (the older one moves to :1). Opening the same
+ * unchanged world again never adds a copy. Only for a world that loaded fine and was not itself restored from a backup.
+ * True when a copy was written. Never throws into the hub: a store failure just means no extra copy.
+ */
+export async function keepPreMigration(store: Store, now: () => number, code: string, saved: string | undefined, sim: RoomSim): Promise<boolean> {
+  try {
+    if (saved === undefined || sim.loadFailed || sim.restoredFrom !== null) return false;
+    if (sim.save() === saved) return false;
+    const newest = await store.get(preKey(code, 0));
+    if (newest === saved) return false;
+    for (let i = PRE_SLOTS - 1; i > 0; i--) {
+      const older = await store.get(preKey(code, i - 1));
+      if (older !== undefined) await store.put(preKey(code, i), older);
+    }
+    await store.put(preKey(code, 0), saved);
+    await store.put(preTimeKey(code), String(now()));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export class RoomDaily {
   private last = new Map<string, number>();
@@ -49,11 +79,12 @@ export class RoomDaily {
     const out: { id: CopyId; bytes: number; at: number | null }[] = [];
     const ht = Number(await this.store.get(hourTimeKey(code))) || null;
     const dt = Number(await this.store.get(dailyTimeKey(code))) || null;
+    const pt = Number(await this.store.get(preTimeKey(code))) || null;
     for (const id of COPY_IDS) {
-      if (id !== 'day' && Number(id.slice(1)) >= BACKUP_SLOTS) continue;
+      if (id.startsWith('h') && Number(id.slice(1)) >= BACKUP_SLOTS) continue;
       const v = await this.store.get(copyKey(code, id));
       if (v === undefined) continue;
-      out.push({ id, bytes: v.length, at: id === 'day' ? dt : id === 'h0' ? ht : null });
+      out.push({ id, bytes: v.length, at: id === 'day' ? dt : id === 'h0' ? ht : id === 'pre0' ? pt : null });
     }
     return out;
   }

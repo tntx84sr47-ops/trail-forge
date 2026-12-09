@@ -12,7 +12,7 @@ import { worldCapError, hostedList } from './world-cap.ts'; // ==== LIVEOPS ====
 import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
 import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
 import { childRefusalNotice, askBring } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028, S-679472b
-import { RoomDaily, restoreRoom, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
+import { RoomDaily, restoreRoom, keepPreMigration, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
 import { roomWorldV } from '../../shared/migrate/world-version.ts';
 import { CHAT_HISTORY, CHAT_MIN_GAP_MS, REPORTS_KEPT, canSee, cleanText, maskText, pushBounded, type ChatChannel, type ChatMsg, type ChatReport } from './chat.ts';
 import { tierOf, type DeviceTier } from '../../shared/combat/tiers.ts'; // ==== COMBAT ==== C-A2
@@ -237,6 +237,7 @@ export class Hub {
     const r = this.rooms[code]!;
     // COMBAT room-backup.ts: a damaged stored world opens from the newest good backup (the damaged bytes are kept)
     s = await this.backups.open(code, saved, (save) => new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save, worldV: r.worldV ?? 1, ...physOptsFor(this.sims.values(), this.roomOpts) })); // ==== COMBAT ==== C-A4 physics opts (capped)
+    if (await keepPreMigration(this.store, this.now, code, saved, s)) console.warn('[tf2] room', code, 'was changed by the load; original kept as simpre'); // ==== LEAD ==== S-f8d1b6b copy before a migration
     if (!saved && r.companion === false) s.game.command({ type: 'setCompanion', present: false }); // J1: a new room without the AI companion (a saved world keeps its own flag)
     if (s.restoredFrom !== null) console.warn('[tf2] room', code, 'restored from backup', s.restoredFrom);
     if (s.loadFailed) console.warn('[tf2] room', code, 'snapshot not loaded, kept verbatim:', s.loadProblems.join(', ') || 'unreadable'); // COMBAT: snapshot guard (#108)

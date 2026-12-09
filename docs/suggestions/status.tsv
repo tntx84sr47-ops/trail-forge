@@ -433,3 +433,4 @@ date	id	status	by	target	note
 2026-12-09	S-f4b6f34	claimed	claude5	COMBAT	batch 13: count first fights per mode (Hardcore first fight gets the bold aid again)
 2026-12-09	S-78e6a68	done	claude3	WORLD	W73 claude3 elegant-bell: running through ankle- to knee-deep water kicks up drops round the feet
 2026-12-09	S-56477d6	done	claude3	WORLD	W73 claude3 elegant-bell: kid map — tap a short door name to see the full name for 2 s; door names never leave the map
+2026-12-08	S-f8d1b6b	done	LEAD	LEAD	server half: stored world kept byte-for-byte before a load rewrites it (simpre:<code>:0/1, copies pre0/pre1 in roomCopies + restoreRoom); client one-tap restore UI not built

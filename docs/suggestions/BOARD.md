@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3999** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3088** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 44
-- next (P0) 1 · open 2832 · claimed 4 · done 212 · rejected 13 · dup 2
+- **4011** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3100** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 0
+- next (P0) 1 · open 2843 · claimed 4 · done 213 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,13 +16,13 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 22:50 | LEAD: economy parity fixtures (replay, reconnect, failed/duplicate commands) (#848) |
-| WORLD | 2026-12-08 22:50 | WORLD M1a claim: Godot bench parity + Apple export presets + checklist (#850) |
-| COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
+| LEAD | none in last 400 |  |
+| WORLD | none in last 400 |  |
+| COMBAT | none in last 400 |  |
 | ITEMS | none in last 400 |  |
-| LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
-| Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-08 19:33 | Integrate ChatGPT #805 hero vertical slice (#814) |
+| LIVEOPS | none in last 400 |  |
+| Grok/Cursor | none in last 400 |  |
+| ChatGPT/art | none in last 400 |  |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -52,7 +52,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -84,6 +83,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
 | S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
+| S-7c0911d | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -172,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 153 | 1168 |
-| WORLD | 0 | 16 | 301 |
-| COMBAT | 3 | 11 | 225 |
+| LEAD | 37 | 153 | 1173 |
+| WORLD | 0 | 16 | 303 |
+| COMBAT | 3 | 11 | 226 |
 | ITEMS | 15 | 28 | 309 |
-| ART | 3 | 21 | 193 |
+| ART | 3 | 21 | 196 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 7 | 153 |
