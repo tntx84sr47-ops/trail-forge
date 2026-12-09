@@ -454,3 +454,29 @@ node --input-type=module -e 'import {runLodTrace} from "./data/art-manifest/m35-
 - P0 ART/WORLD: prototype a bounded two-variant dither/crossfade policy that accounts for BOTH meshes against triangle and instance budgets; test actual camera paths and fitted transform deltas. Do not call hysteresis a visual fade.
 - P0 WORLD: revision-scoped chunk cache and invalidation, frustum/occlusion filtering, stable priority and bounded upgrade cooldown; measure cache build time and memory.
 - P0 LEAD: coordinate native acceptance with M3.8, #873 and WD-4; run Node tests and actual iPhone/M2 captures. Intake proposals into HANDOFF; no runtime edits, merge or deployment requested.
+
+## Revision 10.8 — bounded complementary LOD fade planner
+Offline reference operating on V10.7 selected targets, not a renderer or Godot shader. Each ID has at most two submitted variants, with complementary deterministic pixel-threshold masks and a nominal .24s transition. Entry/exit use one variant. A reversal swaps endpoints and inverts mask polarity, preserving the exact sampled pixel assignment at zero elapsed time. A third target during a fade keeps the dominant endpoint and restarts; this may visibly jump. When an outgoing draw cannot fit, the planner hard-cuts rather than exceeding triangle or submitted-instance caps. The target planner must leave explicit headroom if fades are desired. Identity assumes static prepared transforms and terrain snapshot; no mesh morphing, continuous geometric coverage guarantee, temporal antialiasing, world-anchored mask, camera frustum or GPU measurement. Different silhouettes and fitted Y positions can reveal holes or ghosting even with complementary thresholds; native rendering must be assessed. Dither reference uses screen-pixel coordinates with a stable seed; movement shimmer is not ruled out.
+
+Final exact test bodies executed in V8 with a lightweight assertion adapter: 5/5 cases, 73,380 assertions including 20,480 pixel threshold combinations, reversal pixel continuity (8,192 checks), entry/exit/endpoints, fallback, retargeting and 200 adversarial frames with reverse input order and both submitted variants counted. Node runner/CI not executed.
+
+Actual matched synthetic walk/return sequence, 448 cached IDs, 241 positions per mode, 723 planner evaluations. Same path, terrain, .24s nominal duration, 1/60s synthetic timestep and total per-tier limits 5400/4200/2400 triangles and 70/150/280 submitted instances. Reserve is deducted from base target triangle and instance caps, not from total caps. [Frame-by-frame trace](../shots/m35-v108-transition-trace.json).
+
+| Reserved headroom | Hard-cut events | Peak submitted triangles | Peak submitted instances | Mean selected targets | Peak concurrent active fades | Retargeted events |
+|---|---:|---:|---:|---:|---:|---:|
+| 0% | 287 | 11722 | 242 | 215.85 | 53 | 1 |
+| 15% | 39 | 11562 | 243 | 202.32 | 67 | 53 |
+| 25% | 5 | 10974 | 231 | 189.33 | 74 | 41 |
+
+Relative to no reservation, 15% reduces hard-cut events by 86.4% at 6.3% lower mean target count; 25% reduces events by 98.3% at 12.3% lower target count. Different reservations change the target selection itself, so these are whole-policy comparisons on one path, not a controlled same-target fade-completion ratio. Hard-cut events do not include third-target retarget discontinuities. Recommended first native comparison: 15% and 25%, no automatic production choice. No proof of seamless visuals or FPS improvement. No runtime files changed.
+
+```sh
+node --test data/art-manifest/m35-lod-transition.test.mjs
+node --input-type=module -e 'import {runTransitionStudy} from "./data/art-manifest/m35-lod-transition-study.mjs"; console.log(JSON.stringify(runTransitionStudy()))'
+```
+
+### V10.8 suggestions intake
+- P0 WORLD/ART: measure native dither with opaque/depth-compatible material and stable per-instance seed, verify shadow passes, grazing angles, TAA/no TAA and fitted transform differences. Compare 15/25% reservations and actual Apple GPU cost.
+- P1 ART/WORLD: reduce abrupt third-target retargeting and prioritize costly near silhouette transitions, without exceeding both budgets. Test rapid camera turns, teleports, moving terrain and low frame-rate dt.
+- P0 WORLD: V10.9 bounded revision-scoped cache, chunk streaming/eviction and validation of canonical terrain provider; cache must not survive geometry or mask revisions.
+- P0 LEAD: reconcile main/branch divergence, route recommendations to shared HANDOFF, run Node/CI and native M3.8/WD-4 device acceptance. No merge/deployment requested.
