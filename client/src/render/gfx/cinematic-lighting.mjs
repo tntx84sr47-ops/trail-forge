@@ -1,6 +1,6 @@
 /** M3.7 — deterministic portable art lighting. No renderer, game state, or clock ownership. */
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const mix=(a,b,t)=>a+(b-a)*t;
+const mix=(a,b,t)=>t<=0?a:t>=1?b:a+(b-a)*t;
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 const finite=(x,fallback)=>Number.isFinite(x)?x:fallback;
 export const wrapHour=h=>((finite(h,13)%24)+24)%24;
