@@ -183,7 +183,7 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
  const linToSrgb=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055;
  const base=s.base.map(x=>srgbToLin(x/255)),accent=s.accent.map(x=>srgbToLin(x/255)),wear=1-condition,craft=(4-grade)/4;
  // Owner tuning: modestly amplify mid-life patina; preserve both new and fully worn endpoints.
- const visibleWear=wear+.48*wear*(1-wear);
+ const visibleWear=wear+(s.family==='metal'?.24:.32)*wear*(1-wear);
  // Keep feature frequencies fixed in metres; attenuate near Nyquist rather than enlarge pores.
  const band=(cycles)=>smooth(clamp((size/(2*cycles)-1)/2));
  const f64=band(64),f48=band(48),f32=band(32);
