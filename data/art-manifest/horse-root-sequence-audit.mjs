@@ -42,8 +42,9 @@ function sequenceAudit(make,makeContact,makeTrunk,docs,plan){
   for(const hz of [30,60,120]){const stride=120/hz;for(let i=stride;i<frames.length;i+=stride){const j=i-stride,a=frames[i],b=frames[j],rawA=a.result.ok?a.result.pose.rootTranslation:[0,a.preferredY,0],rawB=b.result.ok?b.result.pose.rootTranslation:[0,b.preferredY,0],newA=poses[i]?.rootTranslation||[0,a.preferredY,0],newB=poses[j]?.rootTranslation||[0,b.preferredY,0],d1=dist(rawA,rawB),d2=dist(newA,newB);stats.before[hz]=Math.max(stats.before[hz]||0,d1);stats.after[hz]=Math.max(stats.after[hz]||0,d2);if(hz===120){stats.sumSquaredStepBefore+=d1*d1;stats.sumSquaredStepAfter+=d2*d2;stats.worstRootSpeedBefore=Math.max(stats.worstRootSpeedBefore,d1*hz);stats.worstRootSpeedAfter=Math.max(stats.worstRootSpeedAfter,d2*hz);}}}
  }
  for(const frames of [[],[{time:NaN,preferredY:0,result:{ok:false}}],[{time:0,preferredY:0,result:{ok:false}},{time:1/60,preferredY:0,result:{ok:false}}]]){let failed=false;try{plan(frames,null);}catch{failed=true;}assert(failed,'invalid sequence accepted');stats.invalidRejected++;}
- assert(stats.frames===36*121&&stats.maxTargetErrorM<1e-8&&stats.maxLockedChangeM<1e-8&&stats.maxLODDeltaM<1e-8,'sequence regression');
- assert(stats.sumSquaredStepAfter<stats.sumSquaredStepBefore&&[30,60,120].every(hz=>stats.after[hz]<=stats.before[hz]+1e-8),'continuity regression');return stats;
+ assert(stats.frames===36*121&&stats.rejected===0&&stats.maxTargetErrorM<1e-8&&stats.maxLockedChangeM<1e-8&&stats.maxLODDeltaM<1e-8,'sequence regression');
+ assert(stats.sumSquaredStepAfter<stats.sumSquaredStepBefore&&[30,60,120].every(hz=>stats.after[hz]<=stats.before[hz]+1e-8),'continuity regression');
+ assert(stats.after[30]<.17&&stats.after[60]<.15&&stats.after[120]<.15,'matched fixture peak regression');return stats;
 }
 
 const docs=['near','mid'].map(s=>JSON.parse(readFileSync(new URL('./horse-portable-'+s+'.gltf',import.meta.url),'utf8')));
