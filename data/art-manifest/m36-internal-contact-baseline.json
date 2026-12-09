@@ -1,0 +1,677 @@
+{
+  "bodyBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "reports": [
+    {
+      "family": "quilt",
+      "scope": "internal",
+      "framesPerClip": 3,
+      "groupCount": 7,
+      "pairCount": 6,
+      "clips": [
+        {
+          "clip": "Idle",
+          "frames": 3,
+          "candidates": 4542,
+          "contacts": 186,
+          "worst": [
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 0,
+              "contacts": 40
+            },
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 1,
+              "contacts": 40
+            },
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 2,
+              "contacts": 40
+            }
+          ]
+        },
+        {
+          "clip": "Walk",
+          "frames": 3,
+          "candidates": 4489,
+          "contacts": 186,
+          "worst": [
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 0,
+              "contacts": 40
+            },
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 1,
+              "contacts": 40
+            },
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 2,
+              "contacts": 40
+            }
+          ]
+        },
+        {
+          "clip": "Run",
+          "frames": 3,
+          "candidates": 4542,
+          "contacts": 186,
+          "worst": [
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 0,
+              "contacts": 40
+            },
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 1,
+              "contacts": 40
+            },
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 2,
+              "contacts": 40
+            }
+          ]
+        },
+        {
+          "clip": "Grip",
+          "frames": 3,
+          "candidates": 4542,
+          "contacts": 186,
+          "worst": [
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 0,
+              "contacts": 40
+            },
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 1,
+              "contacts": 40
+            },
+            {
+              "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+              "frame": 2,
+              "contacts": 40
+            }
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "pair": "M36_Equipment_quilt:2 / M36_Equipment_quilt:2",
+          "candidates": 2598,
+          "contacts": 480,
+          "framesWithContact": 12,
+          "maxContacts": 40,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 480,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                3,
+                30
+              ],
+              [
+                3,
+                40
+              ],
+              [
+                3,
+                47
+              ],
+              [
+                8,
+                46
+              ],
+              [
+                8,
+                47
+              ],
+              [
+                9,
+                25
+              ]
+            ]
+          }
+        },
+        {
+          "pair": "M36_Equipment_quilt:0 / M36_Equipment_quilt:0",
+          "candidates": 9845,
+          "contacts": 264,
+          "framesWithContact": 12,
+          "maxContacts": 22,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 264,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                397,
+                538
+              ],
+              [
+                397,
+                544
+              ],
+              [
+                399,
+                546
+              ],
+              [
+                399,
+                544
+              ],
+              [
+                405,
+                546
+              ],
+              [
+                431,
+                672
+              ]
+            ]
+          }
+        }
+      ],
+      "limits": "same-node surface contacts, shared rest-position vertices excluded; includes intentional plate/layer overlap; no penetration depth or continuous time"
+    },
+    {
+      "family": "lamellar",
+      "scope": "internal",
+      "framesPerClip": 3,
+      "groupCount": 7,
+      "pairCount": 6,
+      "clips": [
+        {
+          "clip": "Idle",
+          "frames": 3,
+          "candidates": 31365,
+          "contacts": 450,
+          "worst": [
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 0,
+              "contacts": 88
+            },
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 1,
+              "contacts": 88
+            },
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 2,
+              "contacts": 88
+            }
+          ]
+        },
+        {
+          "clip": "Walk",
+          "frames": 3,
+          "candidates": 31298,
+          "contacts": 450,
+          "worst": [
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 0,
+              "contacts": 88
+            },
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 1,
+              "contacts": 88
+            },
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 2,
+              "contacts": 88
+            }
+          ]
+        },
+        {
+          "clip": "Run",
+          "frames": 3,
+          "candidates": 31345,
+          "contacts": 450,
+          "worst": [
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 0,
+              "contacts": 88
+            },
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 1,
+              "contacts": 88
+            },
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 2,
+              "contacts": 88
+            }
+          ]
+        },
+        {
+          "clip": "Grip",
+          "frames": 3,
+          "candidates": 31365,
+          "contacts": 450,
+          "worst": [
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 0,
+              "contacts": 88
+            },
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 1,
+              "contacts": 88
+            },
+            {
+              "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+              "frame": 2,
+              "contacts": 88
+            }
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "pair": "M36_Equipment_lamellar:1 / M36_Equipment_lamellar:2",
+          "candidates": 7346,
+          "contacts": 1056,
+          "framesWithContact": 12,
+          "maxContacts": 88,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 1056,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                99,
+                2
+              ],
+              [
+                99,
+                11
+              ],
+              [
+                102,
+                10
+              ],
+              [
+                102,
+                11
+              ],
+              [
+                103,
+                9
+              ],
+              [
+                103,
+                10
+              ]
+            ]
+          }
+        },
+        {
+          "pair": "M36_Equipment_lamellar:2 / M36_Equipment_lamellar:2",
+          "candidates": 83554,
+          "contacts": 480,
+          "framesWithContact": 12,
+          "maxContacts": 40,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 480,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                963,
+                990
+              ],
+              [
+                963,
+                1000
+              ],
+              [
+                963,
+                1007
+              ],
+              [
+                968,
+                1006
+              ],
+              [
+                968,
+                1007
+              ],
+              [
+                969,
+                985
+              ]
+            ]
+          }
+        },
+        {
+          "pair": "M36_Equipment_lamellar:0 / M36_Equipment_lamellar:0",
+          "candidates": 9845,
+          "contacts": 264,
+          "framesWithContact": 12,
+          "maxContacts": 22,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 264,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                397,
+                538
+              ],
+              [
+                397,
+                544
+              ],
+              [
+                399,
+                546
+              ],
+              [
+                399,
+                544
+              ],
+              [
+                405,
+                546
+              ],
+              [
+                431,
+                672
+              ]
+            ]
+          }
+        }
+      ],
+      "limits": "same-node surface contacts, shared rest-position vertices excluded; includes intentional plate/layer overlap; no penetration depth or continuous time"
+    },
+    {
+      "family": "composite",
+      "scope": "internal",
+      "framesPerClip": 3,
+      "groupCount": 7,
+      "pairCount": 6,
+      "clips": [
+        {
+          "clip": "Idle",
+          "frames": 3,
+          "candidates": 17757,
+          "contacts": 405,
+          "worst": [
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 0,
+              "contacts": 57
+            },
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 1,
+              "contacts": 57
+            },
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 2,
+              "contacts": 57
+            }
+          ]
+        },
+        {
+          "clip": "Walk",
+          "frames": 3,
+          "candidates": 17728,
+          "contacts": 405,
+          "worst": [
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 0,
+              "contacts": 57
+            },
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 1,
+              "contacts": 57
+            },
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 2,
+              "contacts": 57
+            }
+          ]
+        },
+        {
+          "clip": "Run",
+          "frames": 3,
+          "candidates": 17790,
+          "contacts": 405,
+          "worst": [
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 0,
+              "contacts": 57
+            },
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 1,
+              "contacts": 57
+            },
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 2,
+              "contacts": 57
+            }
+          ]
+        },
+        {
+          "clip": "Grip",
+          "frames": 3,
+          "candidates": 17757,
+          "contacts": 405,
+          "worst": [
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 0,
+              "contacts": 57
+            },
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 1,
+              "contacts": 57
+            },
+            {
+              "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+              "frame": 2,
+              "contacts": 57
+            }
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "pair": "M36_Equipment_composite:1 / M36_Equipment_composite:2",
+          "candidates": 5574,
+          "contacts": 684,
+          "framesWithContact": 12,
+          "maxContacts": 57,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 684,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                103,
+                2
+              ],
+              [
+                103,
+                10
+              ],
+              [
+                103,
+                11
+              ],
+              [
+                103,
+                9
+              ],
+              [
+                111,
+                122
+              ],
+              [
+                111,
+                131
+              ]
+            ]
+          }
+        },
+        {
+          "pair": "M36_Equipment_composite:2 / M36_Equipment_composite:2",
+          "candidates": 30811,
+          "contacts": 480,
+          "framesWithContact": 12,
+          "maxContacts": 40,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 480,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                363,
+                390
+              ],
+              [
+                363,
+                400
+              ],
+              [
+                363,
+                407
+              ],
+              [
+                368,
+                406
+              ],
+              [
+                368,
+                407
+              ],
+              [
+                369,
+                385
+              ]
+            ]
+          }
+        },
+        {
+          "pair": "M36_Equipment_composite:0 / M36_Equipment_composite:0",
+          "candidates": 9845,
+          "contacts": 264,
+          "framesWithContact": 12,
+          "maxContacts": 22,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 264,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                397,
+                538
+              ],
+              [
+                397,
+                544
+              ],
+              [
+                399,
+                546
+              ],
+              [
+                399,
+                544
+              ],
+              [
+                405,
+                546
+              ],
+              [
+                431,
+                672
+              ]
+            ]
+          }
+        },
+        {
+          "pair": "M36_Equipment_composite:0 / M36_Equipment_composite:2",
+          "candidates": 18240,
+          "contacts": 192,
+          "framesWithContact": 12,
+          "maxContacts": 16,
+          "inherited": 0,
+          "novel": 0,
+          "unclassified": 192,
+          "example": {
+            "clip": "Idle",
+            "time": 0,
+            "triangles": [
+              [
+                625,
+                168
+              ],
+              [
+                625,
+                170
+              ],
+              [
+                626,
+                168
+              ],
+              [
+                626,
+                170
+              ],
+              [
+                627,
+                168
+              ],
+              [
+                627,
+                169
+              ]
+            ]
+          }
+        }
+      ],
+      "limits": "same-node surface contacts, shared rest-position vertices excluded; includes intentional plate/layer overlap; no penetration depth or continuous time"
+    }
+  ]
+}
