@@ -4070,3 +4070,6 @@ S-376941a	S-376941a	2026-12-09	LEAD	coord/HANDOFF.md:2829	try the tier 'medium' 
 S-34c9bd5	S-34c9bd5	2026-12-09	LEAD	coord/HANDOFF.md:2829	a shadow-map size / cascade test: run &tier=medium vs high with shadows only differing
 S-3193f9c	S-3193f9c	2026-12-09	LEAD	coord/HANDOFF.md:2829	thermal: schedule a lower px after 90 s sustained (dynamic resolution already moves, give it a heat signal: fpsLast < 0.8 x fpsFirst)
 S-1f99c25	S-1f99c25	2026-12-09	LEAD	coord/HANDOFF.md:2829	re-run after each optimization with the same link so the table shows the trend
+S-1c49cb8	S-1c49cb8	2026-12-09	LEAD	coord/HANDOFF.md:2834	make the bench pre-warm each spot (teleport, wait for textures, then record) so teleport loads do not count as gameplay hitches, and ALSO report the load stall separately (it is a real cost when the hero rides fast)
+S-0e4091a	S-0e4091a	2026-12-09	LEAD	coord/HANDOFF.md:2834	desktop texture path: why 3x the GPU texture MB of the phone (KTX2 vs full PNG?) - cap it at the same mip level on laptops
+S-062fd66	S-062fd66	2026-12-09	LEAD	coord/HANDOFF.md:2834	a "?bench=1" run in the CI nightly on a production build with SwiftShader only for draw calls and triangles (device independent)
