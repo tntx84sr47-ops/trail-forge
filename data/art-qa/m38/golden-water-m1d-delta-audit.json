@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "oldWorld": {
+    "revision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+    "files": [
+      {
+        "path": "godot/data/golden-v2-s42.json",
+        "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+      },
+      {
+        "path": "godot/data/golden-height-v2-s42.bin",
+        "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+      },
+      {
+        "path": "data/world-map.json",
+        "sha": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    ]
+  },
+  "newWorld": {
+    "revision": "939c391d9763337245ef592cca4b5871f2644520",
+    "files": [
+      {
+        "path": "godot/data/golden-v2-s42.json",
+        "sha": "d28b8cad21229e87efb2e105cddf26d620e64cb3"
+      },
+      {
+        "path": "godot/data/golden-height-v2-s42.bin",
+        "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+      },
+      {
+        "path": "data/world-map.json",
+        "sha": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    ]
+  },
+  "checks": 22491,
+  "changes": [
+    {
+      "path": "/contract/benchViews",
+      "type": "added"
+    },
+    {
+      "path": "/rivers/0/width",
+      "type": "added"
+    },
+    {
+      "path": "/rivers/1/width",
+      "type": "added"
+    },
+    {
+      "path": "/rivers/2/width",
+      "type": "added"
+    },
+    {
+      "path": "/half",
+      "type": "added"
+    },
+    {
+      "path": "/origin",
+      "type": "added"
+    },
+    {
+      "path": "/heightFile",
+      "type": "added"
+    },
+    {
+      "path": "/lakeRadius",
+      "type": "added"
+    },
+    {
+      "path": "/deco",
+      "type": "added"
+    },
+    {
+      "path": "/buildings",
+      "type": "added"
+    },
+    {
+      "path": "/spawn",
+      "type": "added"
+    },
+    {
+      "path": "/bench",
+      "type": "added"
+    }
+  ],
+  "glTFChars": 3587958,
+  "glTFIdentical": true,
+  "maskBytesIdentical": 22484,
+  "stats": {
+    "lake": {
+      "vertices": 5037,
+      "glTFMaskBytes": 20148,
+      "rg8Bytes": 10074,
+      "floatMaskBytes": 40296
+    },
+    "rivers": {
+      "vertices": 6205,
+      "glTFMaskBytes": 24820,
+      "rg8Bytes": 12410,
+      "floatMaskBytes": 49640
+    }
+  },
+  "worldBaseline": {
+    "pr": 906,
+    "worldScriptBlob": "944aa8190461e4a8ff09756ba145f922684d343e",
+    "riverCaptureBlob": "1d7eee2a04b08344d00fbc3ca31f5bf2574dd7d5",
+    "marketCaptureBlob": "f0a741e5430890c39cb445e442c168f8005fa2ef",
+    "scope": "existing WORLD software GL baseline, placeholder hero/buildings/water; no M3.8 candidate rendered"
+  },
+  "scope": "V8 in-memory comparison with import/encoding adapters; no native execution. Keep old pinned manifest unchanged; new WORLD metadata only proven compatible for offline export, not physics or live terrain LOD."
+}
