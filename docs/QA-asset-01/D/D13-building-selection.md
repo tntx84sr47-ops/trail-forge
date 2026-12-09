@@ -1,0 +1,10 @@
+# QA-D D13 — sticky building selection ordering regression (D-27)
+Pinned main 5770891690a2d2edc3bebccd21eb23474b52f3d7. client/src/world/lod-band.ts blob 2129b60f5c29b7b6a31c79c16601b98675a0e615. Actual V8 execution of exact source with TS-only annotations removed. No runtime edits. BuildView.sync calls bandKeep with a set of current mesh IDs and cap=28, draw radius=160m.
+
+## Reproducer
+bandKeep initializes keep with distance-sorted existing entries. While under capacity it appends fresh entries (sorted among themselves), but does not re-sort the mixed keep array before reading its last element as the farthest. The new entry may be closer than an existing entry. Example: cap=2, old at 150m, new1 at 10m, new2 at 20m. Original returns [new1,old], expected [new1,new2]; 20 < 150*0.88, so hysteresis permits replacement. Cap still obeyed. Proposed experiment adds a sort immediately after push (not committed to runtime).
+
+## Evidence
+- 1,134 deliberately targeted cases (caps 2..28, initially shown count 1..cap-1, fresh steps 1/2/3): all original results retain a distant old object, all proposed results replace eligible distant object(s); zero cap violations.
+- 5,000 deterministic generated cases (LCG seed 123456789; caps 1..28, 1..80 unique IDs, distances [0,210), ~40% previous shown), compared against an independent selection oracle that finds the actual farthest by a scan. Original differs in 1,310 cases; proposed differs in 0. Both satisfy count limit. For all 1,310 differences, one more original update on identical distances with its new shown set converges to proposed first-call result. Thus demonstrated transient misselection, not persistent missing buildings; visible impact and repeated moving-camera churn not yet measured. 26.2% is only the rate in the synthetic sample, not a production incidence estimate.
+- Owner action: maintain sorted invariant or explicitly locate farthest after filling. Test partial occupancy + newcomers + cap, preserve hysteresis and count. Keep existing world policy, no threshold changes. Actual Three/renderer/device tests not executed.
