@@ -186,7 +186,7 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
  const visibleWear=wear+(s.family==='metal'?.24:.32)*wear*(1-wear);
  // Keep feature frequencies fixed in metres; attenuate near Nyquist rather than enlarge pores.
  const band=(cycles)=>smooth(clamp((size/(2*cycles)-1)/2));
- const f64=band(64),f48=band(48),f32=band(32);
+ const f64=band(64),f48=band(48),f32=band(32),f96=band(96);
  const albedo=new Uint8Array(size*size*4),normal=new Uint8Array(albedo.length),orm=new Uint8Array(albedo.length),heights=new Float32Array(size*size);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const u=x/size,v=y/size,i=y*size+x,j=i*4,n=noise(u,v,5,5,1),m=noise(u,v,18,18,2),f=.5+(noise(u,v,64,64,3)-.5)*f64;
@@ -194,12 +194,26 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
   if(s.family==="metal"){
    const scratch=Math.pow(Math.max(0,Math.sin(tau*(u*21+.11*noise(u,v,4,12,7)))),12)*band(21)*(.12+.48*craft+.4*visibleWear);
    const forged=id==='forged_iron',hammer=noise(u,v,14,17,8),micro=noise(u,v,36,36,11),cluster=n*.28+m*.45+micro*.27,oxide=smooth(clamp((cluster-(.83-visibleWear*(forged?.43:.36)-craft*.10))/.23));
-   const abrasion=forged?(.11+.17*craft):(.025+.08*craft),pit=oxide*(.35+.65*micro),brush=noise(u,v,40,5,12);
-   h=.48+abrasion*hammer-.10*scratch-.09*pit+.04*f;variation=(forged?.19:.09)*(hammer-.5)+.09*(brush-.5)-.09*scratch;stain=oxide*(.58+.34*micro);metal=1-oxide;r=clamp(s.rough+.38*oxide+.11*visibleWear+.13*craft+.08*scratch);ao=1-.09*scratch-.06*pit;
+   const abrasion=forged?(.11+.17*craft):(.025+.08*craft),brush=noise(u,v,40,5,12);
+   // Preserve the previous corrosion envelope and metallic coverage exactly. Subdivide
+   // the surface inside that envelope with resolution-filtered pits and hammer facets.
+   const finePit=.5+(noise(u,v,96,96,14)-.5)*f96,cell=.5+(noise(u,v,48,48,15)-.5)*f48;
+   const pit=oxide*(.35+.65*micro),microPit=oxide*(finePit-.5),facet=forged?(cell-.5)*(.06+.04*craft):(cell-.5)*.014;
+   h=.48+abrasion*hammer+facet-.10*scratch-.09*pit-.12*microPit+.04*f;
+   variation=(forged?.19:.09)*(hammer-.5)+.09*(brush-.5)-.09*scratch+.045*(cell-.5)-.035*microPit;
+   stain=oxide*(.58+.34*micro+.09*(finePit-.5));metal=1-oxide;r=clamp(s.rough+.38*oxide+.11*visibleWear+.13*craft+.08*scratch+.035*microPit);ao=1-.09*scratch-.06*pit-.018*Math.max(0,microPit);
   }else if(s.family==="wood"){
-   const end=id==='oak_endgrain',warp=noise(u,v,4,7,7),flow=noise(u,v,7,3,10),radial=end?Math.hypot(Math.sin(Math.PI*(u-.5)),Math.sin(Math.PI*(v-.5)))*7.5:u*18;
-   const rings=Math.sin(tau*(radial+warp*(end?.36:.85)+.21*flow)),pore=Math.pow(Math.max(0,rings),8)*band(18),grain=.5+(noise(u,v,32,5,9)-.5)*f32, contrast=.45+.55*flow;
-   h=.51+.13*rings*contrast-.21*pore+.16*grain;variation=.17*rings*contrast+.25*(grain-.5)+.12*(flow-.5);stain=(visibleWear*.7+craft*.3)*clamp((n-.35)*1.5)*.6;r=clamp(s.rough+.13*visibleWear+.12*craft+.12*pore);ao=1-.22*pore;
+   const end=id==='oak_endgrain',warp=noise(u,v,4,7,7),flow=noise(u,v,7,3,10);
+   // Periodic long-axis meander with a local knot-shaped deflection; integer
+   // ring winding preserves repeat boundaries. End grain uses an offset pith.
+   const dx=Math.sin(tau*(u-.31))/tau,dy=Math.sin(tau*(v-.63))/tau;
+   const knot=Math.exp(-((dx/.075)**2+(dy/.12)**2))*Math.sin(tau*(u-.31));
+   const meander=.85*Math.sin(tau*v)+.32*Math.sin(2*tau*v+.7)+1.15*(warp-.5)+2.7*knot;
+   const radial=end?Math.hypot(Math.sin(Math.PI*(u-.43)),Math.sin(Math.PI*(v-.56)))*7.5:u*18;
+   const phase=radial+(end?.55*(warp-.5)+.38*(flow-.5):meander+.42*(flow-.5));
+   const rings=Math.sin(tau*phase),vessel=.45+.55*noise(u,v,11,5,16),pore=Math.pow(Math.max(0,rings),10)*band(18)*vessel;
+   const grain=.5+(noise(u,v,32,5,9)-.5)*f32,fibre=.5+(noise(u,v,64,8,17)-.5)*f64,contrast=.35+.65*flow;
+   h=.51+.10*rings*contrast-.21*pore+.16*grain+.08*(fibre-.5);variation=.13*rings*contrast+.25*(grain-.5)+.12*(flow-.5)+.11*(fibre-.5);stain=(visibleWear*.7+craft*.3)*clamp((n-.35)*1.5)*.6;r=clamp(s.rough+.13*visibleWear+.12*craft+.12*pore);ao=1-.22*pore;
   }else if(s.family==="leather"){
    const grain=.5+(noise(u,v,48,48,7)-.5)*f48,crease=Math.pow(Math.max(0,Math.sin(tau*(u*5+v*3+.5*n))),12)*(.25+.75*visibleWear);
    h=.52+.24*grain-.13*crease;variation=.16*(grain-.5)+.14*(m-.5);stain=(visibleWear*.8+craft*.2)*clamp((n-.38)*1.7)*.6;r=clamp(s.rough+.17*visibleWear+.10*craft+.12*crease);ao=1-.18*crease;
