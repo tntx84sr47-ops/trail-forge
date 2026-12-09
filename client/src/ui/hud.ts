@@ -2290,7 +2290,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     const qn = craftQ.trim().toLowerCase();
     const inTab = (v: CraftView) =>
-      qn ? v.name.toLowerCase().includes(qn) : craftTab === 'all' ? true : craftTab === 'can' ? canOrChain(v) : recipeCat(v.r) === craftTab;
+      qn ? v.name.toLowerCase().includes(qn) || Object.keys(v.r.cost).some((id) => itemName(id).toLowerCase().includes(qn)) : craftTab === 'all' ? true : craftTab === 'can' ? canOrChain(v) : recipeCat(v.r) === craftTab;
     // ready first, then makeable through a chain, then closest to ready, locked last
     const rank = (v: CraftView) => (v.locked ? 3 : v.can ? 0 : chainIds.has(v.r.id) ? 0.5 : v.stationOk ? 1 + v.missing * 0.01 : 2);
     const list = views.filter(inTab).sort((a, b) => rank(a) - rank(b));
@@ -2461,7 +2461,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" class="cs-map" data-cmap="1">${gi('map')}</button>
         <button type="button" class="pn-x" data-x="1" aria-label="${t('ui.close')}">✕</button>
       </div>
-      <input type="search" class="cs-search" placeholder="${getLocale() === 'ru' ? '🔎 Найти предмет' : '🔎 Find an item'}" value="${craftQ.replace(/"/g, '&quot;')}" />
+      <input type="search" class="cs-search" placeholder="${getLocale() === 'ru' ? '🔎 Предмет или материал' : '🔎 Item or material'}" value="${craftQ.replace(/"/g, '&quot;')}" />
       <div class="cs-tabs">${tabs}</div>
       <div class="cs-body">
         <div class="cs-list">${tiles}</div>
