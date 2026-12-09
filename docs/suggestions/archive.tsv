@@ -4065,3 +4065,8 @@ S-8838cb5	S-8838cb5	2026-12-08	LEAD	coord/HANDOFF.md:2831	add a combat/world pac
 S-171c286	S-171c286	2026-12-08	LEAD	coord/HANDOFF.md:2831	fix containerPut/Take ok result (ITEMS)
 S-cbce62c	S-cbce62c	2026-12-09	ITEMS	coord/HANDOFF.md:2832	a short line «+5 from Dad» as a kid toast when a gift arrives while online
 S-69a680b	S-69a680b	2026-12-09	ITEMS	coord/HANDOFF.md:2832	also list item gifts / transfers from the change log in the same block
+S-a1768ba	S-a1768ba	2026-12-09	LEAD	coord/HANDOFF.md:2829	WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows)
+S-376941a	S-376941a	2026-12-09	LEAD	coord/HANDOFF.md:2829	try the tier 'medium' on the phone and compare px and FPS (one more link)
+S-34c9bd5	S-34c9bd5	2026-12-09	LEAD	coord/HANDOFF.md:2829	a shadow-map size / cascade test: run &tier=medium vs high with shadows only differing
+S-3193f9c	S-3193f9c	2026-12-09	LEAD	coord/HANDOFF.md:2829	thermal: schedule a lower px after 90 s sustained (dynamic resolution already moves, give it a heat signal: fpsLast < 0.8 x fpsFirst)
+S-1f99c25	S-1f99c25	2026-12-09	LEAD	coord/HANDOFF.md:2829	re-run after each optimization with the same link so the table shows the trend
