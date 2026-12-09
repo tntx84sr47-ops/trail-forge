@@ -4264,3 +4264,7 @@ S-6b889d1	S-6b889d1	2026-12-09	LEAD	coord/HANDOFF.md:2906	1) highlight the match
 S-aa83911	S-aa83911	2026-12-09	LEAD	coord/HANDOFF.md:2907	ITEMS: show the focus bonus in the craft-odds view
 S-12f0b19	S-12f0b19	2026-12-09	LEAD	coord/HANDOFF.md:2907	crafting journal (first craft of each recipe, date, maker) needs a GameState field + save slice: an ITEMS/save-owner call
 S-e5c8e4c	S-e5c8e4c	2026-12-09	LEAD	coord/HANDOFF.md:2907	hold-Make = process everything of that kind: ITEMS owns the craft window
+S-3760a57	S-3760a57	2026-12-09	LEAD	coord/HANDOFF.md:2908	1) the same video trick as an opt-in 'keep screen on' switch in game settings for long sessions
+S-981dbd1	S-981dbd1	2026-12-09	LEAD	coord/HANDOFF.md:2909	COMBAT/WORLD: a single owner for 'what do I tap now' on foot (Mount/Call, Action, Team) so buttons stop being decided in five places
+S-fc43936	S-fc43936	2026-12-09	LEAD	coord/HANDOFF.md:2909	QUEST-UX: do not hide HUD controls for a queued scene that is not on screen yet
+S-5fe813c	S-5fe813c	2026-12-09	LEAD	coord/HANDOFF.md:2909	a real phone smoke list in coord/QA.md for the controls (call, mount, dash, moves)
