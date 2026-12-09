@@ -361,24 +361,23 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.textBaseline = 'middle';
     ctx.font = `italic 600 ${Math.round(side / 36)}px Georgia, serif`;
     ctx.fillStyle = 'rgba(70,50,25,.55)';
+    const regionBoxes: MapBox[] = []; // W67: the counters do not move onto a region name either
     for (const r of regionList()) {
       const n = r.name ?? { ru: REGION_NAME[r.id]?.[0] ?? r.id, en: REGION_NAME[r.id]?.[1] ?? r.id };
       ctx.fillText(L(n.ru, n.en), X(r.centre[0]), Z(r.centre[1]) - side / 40);
+      regionBoxes.push(textBox(ctx, L(n.ru, n.en), X(r.centre[0]), Z(r.centre[1]) - side / 40));
     }
     // T33e: region finds — "Finds n / N" under each region name, a ribbon diamond on every claimed one (unclaimed stay a surprise)
     const fc = findCtx(g);
     const per = findsByRegion(g.state, fc);
-    ctx.font = `700 ${Math.round(side / 52)}px system-ui`;
+    // W67 (S-ed7de5e): the counters are drawn after the village / camp / pool names (below), placed clear of them
+    const findLabels: { tx: string; x: number; y: number; done: boolean }[] = [];
     for (const r of regionList()) {
       const c = per[r.id];
       if (!c) continue;
       const tx = L(`Находки ${c.found} / ${c.total}`, `Finds ${c.found} / ${c.total}`);
       const y = Z(r.centre[1]) - side / 40 - side / 34; // above the region name (the village icon sits below it)
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(246,236,210,.9)';
-      ctx.strokeText(tx, X(r.centre[0]), y);
-      ctx.fillStyle = c.found >= c.total ? '#2f6b2a' : '#8a4a12';
-      ctx.fillText(tx, X(r.centre[0]), y);
+      findLabels.push({ tx, x: X(r.centre[0]), y, done: c.found >= c.total });
     }
     for (const f of findsClaimed(g.state, fc)) {
       const x = X(f.x);
@@ -478,6 +477,23 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.fillStyle = '#3d2a14';
     ctx.fillText(L('Лагерь', 'Camp'), X(st.camp.x), Z(st.camp.z) + 14);
     boxes.push(textBox(ctx, L('Лагерь', 'Camp'), X(st.camp.x), Z(st.camp.z) + 14)); // W52 (the star itself is where «You» starts)
+    // W67 (S-ed7de5e, S-fecb9e8): «Finds n / N» keeps its spot above the region name unless it would cover a village /
+    // camp / pool name (or another counter); then the W34 tries move it. Doors, ferry labels and «You» avoid it in turn.
+    ctx.font = `700 ${Math.round(side / 52)}px system-ui`;
+    const placed: string[] = [];
+    for (const f of findLabels) {
+      const b = textBox(ctx, f.tx, 0, 0);
+      const at = placeLabelAt(f.x, f.y, b.x1 - b.x0, b.y1 - b.y0, [...boxes, ...regionBoxes], Math.round((b.y1 - b.y0) * 1.1));
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(246,236,210,.9)';
+      ctx.strokeText(f.tx, at.x, at.y);
+      ctx.fillStyle = f.done ? '#2f6b2a' : '#8a4a12';
+      ctx.fillText(f.tx, at.x, at.y);
+      boxes.push(textBox(ctx, f.tx, at.x, at.y));
+      placed.push(`${Math.round(at.x - f.x)},${Math.round(at.y - f.y)}`);
+    }
+    canvas.dataset.findsMoved = placed.filter((p) => p !== '0,0').length.toString(); // W67 (e2e)
+    canvas.dataset.findBoxes = JSON.stringify(boxes.slice(-findLabels.length).map((b) => [b.x0, b.y0, b.x1, b.y1].map(Math.round)));
     v2Boxes = boxes;
   }
 
