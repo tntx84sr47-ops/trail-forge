@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "rest": "neutral adult only",
+  "assets": {
+    "body": {
+      "file": "hero-portable-outfit.gltf",
+      "origin": [
+        0,
+        0,
+        0
+      ]
+    },
+    "head": {
+      "file": "hero-portable-head.gltf",
+      "origin": [
+        0,
+        1.76,
+        0
+      ],
+      "hideNodes": [
+        "eyes"
+      ],
+      "note": "provisional anchor; verify neck fit"
+    },
+    "eyes": {
+      "file": "hero-portable-eyes.gltf",
+      "parent": "head",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "pivots": [
+        "EyeNegativeX",
+        "EyePositiveX"
+      ]
+    },
+    "hair": {
+      "near": "hero-portable-hair-near.gltf",
+      "mid": "hero-portable-hair-mid.gltf",
+      "parent": "head",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "exclusive": true
+    }
+  },
+  "qa": {
+    "eyeMaxRestAlignmentM": 7.873954783692776e-9,
+    "hairMidExactPrefix": true,
+    "eyeTexture": {
+      "width": 1024,
+      "height": 1024,
+      "bytes": 610817
+    },
+    "componentAudits": {
+      "head": {
+        "vertices": 4531,
+        "triangles": 8612,
+        "weightError": 0,
+        "normalError": 3.991648545031978e-8,
+        "bindError": 0,
+        "bytes": 356324,
+        "skinJoints": 0,
+        "morphTargets": 3
+      },
+      "eyes": {
+        "vertices": 96,
+        "triangles": 172,
+        "weightError": 0,
+        "normalError": 3.482346278005366e-8,
+        "bindError": 0,
+        "bytes": 4104,
+        "skinJoints": 0,
+        "morphTargets": 0
+      },
+      "near": {
+        "vertices": 5131,
+        "triangles": 3994,
+        "weightError": 0,
+        "normalError": 4.142126197592688e-8,
+        "bindError": 0,
+        "bytes": 207996,
+        "skinJoints": 0,
+        "morphTargets": 0
+      },
+      "mid": {
+        "vertices": 1611,
+        "triangles": 1354,
+        "weightError": 0,
+        "normalError": 4.142126197592688e-8,
+        "bindError": 0,
+        "bytes": 65436,
+        "skinJoints": 0,
+        "morphTargets": 0
+      },
+      "outfit": {
+        "vertices": 2732,
+        "triangles": 4840,
+        "weightError": 2.9802322387695312e-8,
+        "normalError": 4.180058521541241e-8,
+        "bindError": 4.2915344167226976e-8,
+        "bytes": 215392,
+        "skinJoints": 9,
+        "morphTargets": 0
+      }
+    }
+  },
+  "limitations": [
+    "No engine scene or native import verified",
+    "Head attachment approximate",
+    "No hands, boots, neck or age-specific hair yet",
+    "Original head glTF retains untextured placeholder eyes; hide them when attaching textured eyes",
+    "Hair and eye palette fixed"
+  ]
+}
