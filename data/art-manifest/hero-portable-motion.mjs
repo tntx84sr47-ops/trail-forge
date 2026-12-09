@@ -7,8 +7,8 @@ function rotate(q,v){return qm(qm(q,[...v,0]),inv(q)).slice(0,3);}
 function fromTo(a,b){a=unit(a);b=unit(b);const d=dot(a,b);if(d<-.999999){const axis=unit(cross(a,Math.abs(a[0])<.9?[1,0,0]:[0,1,0]));return [...axis,0];}return unit([...cross(a,b),1+d]);}
 export const HERO_CLIPS=[
  {name:'Idle',duration:3,speed:0,stance:1,lift:0,drop:.025},
- {name:'Walk',duration:.92,speed:1.2,stance:.62,lift:.085,drop:.075},
- {name:'Run',duration:.68,speed:2.6,stance:.42,lift:.15,drop:.105},
+ {name:'Walk',duration:.92,speed:1.2,stance:.62,lift:.085,drop:.105},
+ {name:'Run',duration:.68,speed:2.6,stance:.42,lift:.15,drop:.125},
  {name:'Grip',duration:1.6,speed:0,stance:1,lift:0,drop:.025}
 ];
 function legTarget(spec,p,phase){if(!spec.speed)return {p:[...p],stance:true};const t=phase-Math.floor(phase),step=spec.speed*spec.duration*spec.stance,half=step/2;
