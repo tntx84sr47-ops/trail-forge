@@ -837,3 +837,22 @@ Actual generated files: [kit](../../data/art-manifest/m35-market-bench-kit/). Co
 ### Intake
 - P0 M3.8/QA: import each glTF separately into the same isolated authorized scene, restore worldOrigin, use the same camera/exposure/lighting, compare close crops of the five textured instances and frame timing. Do not load both at once; 215 nodes are not guaranteed native batching.
 - P0 WORLD: authoritative road and water masks; reconcile benchmark contract version. P0 LEAD: retain WD-4 until device gate and full Node/Khronos validation; route to HANDOFF. No merge/deployment.
+
+## Revision 11c.2 — full material coverage of the market benchmark kit
+
+Independent asset-only extension of V11c. Three new original repeating 64px PBR material families (limestone, dry pine needle, leaf fragment), nine PNG maps, existing bark and refined leaf/endgrain maps reused. All 215 selected placements now have a textured variant, including mixed clusters whose children are assigned their own material families. 43 non-refined unique meshes use dominant-face planar projection with per-triangle duplicated vertices, original smoothed normals and explicit orthogonal tangents. This is a diagnostic fallback, not authored botanical/wood grain UVs or seamless triplanar blending; projection discontinuities, grain orientation and shading at face boundaries need visual inspection. No change to triangle coordinates, winding, placement matrices, terrain-fit or total count. Both new control/PBR documents share the same grouped primitive geometry and culling policy; control uses vertex colors, PBR textures replace old colors. No claim of same vertex layout or material submissions as V11c.
+
+| Metric | V11c | V11c.2 |
+|---|---:|---:|
+| Selected objects | 215 | 215 |
+| Textured objects | 5 | 215 |
+| Unique meshes | 46 | 46 |
+| Submitted triangles | 9596 | 9596 |
+| Shared raw geometry buffer | 163572 bytes | 514200 bytes before splitting |
+| Additional texture payload | 0 | 148683 bytes |
+
+V11c.2 has 219 candidate primitive submissions (not measured draw calls), 5,655 projected vertices in addition to original retained buffer data; some old accessors are unused. The shared buffer is 3.14x the previous size, a material memory tradeoff, not optimization. Initial large-file publication failed; split at buffer-view boundaries into four files of 149738/149932/149968/64560 bytes, total 514198 bytes (two trailing alignment bytes omitted). Verified all 514,164 referenced buffer-view bytes exactly match pre-split data. All four buffers, two glTFs, nine new maps and metrics are published in [market full kit](../../data/art-manifest/m35-market-full-kit/). Existing nine PNGs referenced from sibling m35-textured-detail; keep relative directories when importing. [Actual texture contact sheet](../shots/m35-v11c2-map-board.png) shows rows limestone, needle, leaf fragment; columns albedo, normal, ORM; no scene rendering. Numerical V8 audit: 36,560 checks including exact oriented Float32 triangle coordinate multisets, shared accessor identities, normalized orthogonal tangent frames, nonmetallic/normal map bounds and submitted count. No independent glTF validator, native importer, Node CI, post-publish binary readback, rendered scene A/B, physical Apple performance or road-mask acceptance. 
+### Intake
+- P0 ART: reduce projected vertex duplication/unused buffers with indexed UV charts, continuous grain orientation on root/twig and needle silhouettes; compare native close-ups, not just texture swatches.
+- P0 QA/M3.8: import control and PBR separately at identical worldOrigin/camera/lighting; confirm every external texture and split geometry buffer loads, inspect normal orientation and projection seams. Measure actual submissions, RAM, GPU frame times and thermal behavior. 
+- P0 WORLD/LEAD: authoritative road masks, benchmark version and WD-4 device acceptance still gated. No runtime changes, merge or deployment.
