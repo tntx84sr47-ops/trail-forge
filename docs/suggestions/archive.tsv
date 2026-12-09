@@ -4053,3 +4053,6 @@ S-7c37f40	S-7c37f40	2026-12-08	CHATGPT	coord/HANDOFF.md:2824	P1 baked phase LUT 
 S-ee9e839	S-ee9e839	2026-12-09	WORLD	coord/HANDOFF.md:2825	Viktor: run WD-2-3-HOWTO A (Mac, 30 min) first — it needs no signing
 S-971a208	S-971a208	2026-12-09	WORLD	coord/HANDOFF.md:2825	a thermal column from iOS ProcessInfo.thermalState via a tiny GDExtension if WD-4 needs it
 S-14dc479	S-14dc479	2026-12-09	WORLD	coord/HANDOFF.md:2825	M1b next: the Golden Scene contract doc (camp / forest-river / market-workshop-stable checkpoints, ~500×500 m, day/night/rain) staged without a native feature port before WD-4
+S-31883e4	S-31883e4	2026-12-09	WORLD	coord/HANDOFF.md:2827	web ?golden=1 mode that loads the export for matched captures
+S-5619940	S-5619940	2026-12-09	WORLD	coord/HANDOFF.md:2827	WD bench spots = the 3 Golden checkpoints
+S-ddc91bb	S-ddc91bb	2026-12-09	WORLD	coord/HANDOFF.md:2827	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md) so WD-4 can unlock assembly
