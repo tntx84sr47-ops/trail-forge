@@ -21,8 +21,8 @@ export function mapDisplay(rgb,ev=0,mode='candidate'){
  const scaled=c.map(x=>x/(Y+k)),peak=Math.max(...scaled);
  // Reserve SDR highlight headroom for saturated colors when luminance permits.
  // Above the knee the chroma excursion approaches the ceiling smoothly.
- // At extreme luminance (t >= .985), neutral highlights must still approach white.
- const ceiling=t<.985?.985:1,span=ceiling-t,excursion=peak-t;
+ // Smoothly release headroom near white rather than create a threshold discontinuity.
+ const h=clamp((t-.95)/.05),ceiling=1-.015*(1-h*h*(3-2*h)),span=ceiling-t,excursion=peak-t;
  let chroma=1;
  if(excursion>0&&span>0){
   const q=excursion/span,knee=.82;
