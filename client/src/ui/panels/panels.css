@@ -1,6 +1,6 @@
 /* T-22 (Q1) and T-23 (W1) client panels. Every layer is click-through; only buttons take touches (48 px targets). */
 #q1-layer, #w1-landmarks { position: fixed; inset: 0; pointer-events: none; z-index: 8; font-family: Outfit, system-ui, sans-serif; color: var(--ink, #eef3ea); }
-#q1-layer [hidden], #w1-landmarks [hidden], .w1-crate[hidden], .w1-crate-chip[hidden], .pn-toast[hidden] { display: none !important; }
+#q1-layer [hidden], #w1-landmarks [hidden], .w1-crate[hidden], .w1-crate-chip[hidden], .pn-toast[hidden], .tf-site[hidden], .tf-site-chip[hidden], .tf-site [hidden] { display: none !important; }
 
 .q1-pin { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(max(6px, env(safe-area-inset-bottom)) + 50px); z-index: 8; width: min(440px, calc(100vw - 420px)); box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 3px 10px; border-radius: 14px; background: rgba(8,14,11,.78); border: 1px solid rgba(196,161,90,.55); font: 600 13px/1.15 Outfit, system-ui, sans-serif; text-shadow: 0 1px 2px #000; }
 .q1-pin { pointer-events: auto; cursor: pointer; touch-action: manipulation; }
@@ -373,6 +373,10 @@ canvas.w1-footprint { position: fixed; inset: 0; width: 100vw; height: 100vh; po
 .tf-site-go { flex: 1; min-height: 48px; border-radius: 10px; border: 1px solid #9ec27a; background: #3f6b3a; color: #f2f7ec; font: 700 15px Outfit, system-ui, sans-serif; }
 .tf-site-go.claim { background: #c4a15a; color: #1b160a; border-color: #e6c46e; }
 .tf-site-go:disabled { opacity: .45; }
+#tf-sawmill .tf-site-tools { margin: 6px 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#tf-sawmill .tf-site-tools.worn { color: #ff9a8a; }
+#tf-sawmill .tf-site-tools button { min-height: 48px; padding: 2px 12px; border-radius: 8px; border: 1px solid #e8bd68; background: rgba(232,189,104,.14); color: var(--ink, #eef3ea); font: 600 13px Outfit, system-ui, sans-serif; }
+#tf-sawmill .tf-site-tools button:disabled { opacity: .5; }
 /* G329: phone — sawmill/site sheet compact padding */
 @media (max-width: 420px) {
   .tf-site {
@@ -1746,6 +1750,16 @@ body:has(#gatherBar:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(sa
   .tf-book-row { gap: 4px; margin-bottom: 4px; }
   .tf-book-row button { min-height: 36px; padding: 3px 8px; font-size: 12px; }
 }
+/* ITEMS I-D6: goods strip = one swipe row with right-edge fade (class .end removes it) */
+.tf-book-row.tf-book-goods {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: 12px;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.tf-book-row.tf-book-goods::-webkit-scrollbar { display: none; }
+.tf-book-row.tf-book-goods.end { -webkit-mask-image: none; mask-image: none; }
+.tf-book-row.tf-book-goods button { flex: 0 0 auto; white-space: nowrap; }
 .tf-book-depth { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
 .tf-book-depth ul { list-style: none; margin: 0; padding: 6px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 13px; }
 /* G694: phone — book depth list denser */
