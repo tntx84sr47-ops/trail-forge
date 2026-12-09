@@ -1003,3 +1003,34 @@ node --input-type=module -e 'import {forestLightBoard} from "./data/art-manifest
 - P0 WORLD/M3.8: use validated terrain/root adapter, verify native Godot/Metal import, mip/alpha overdraw, batching, memory/thermal/frame time on target Apple devices. Full Node CI, WD-4 and shared HANDOFF intake remain open. No runtime changes, merge or deployment.
 
 Commits: 3750ef23, 99e02c1e, 405c9f34, 697b6031, 26a77896, eb08f462, 2aab8641, 6293f181, 85fb4b98.
+
+## Revision 10.19-ART — four worldwide player-height landscape studies
+
+Independent offline regional art work, not canonical WORLD biome IDs, geography, or production placement. Four artist-authored profiles: tropical (scaled oak-like broad canopy proxy, fan palms/broadleaf understory), boreal (spruce/birch, saplings/heather/tussock, mossy stone and gravel), savanna (sparse acacia and dry tussocks), temperate (autumn oak/birch, heather/broadleaf/tussocks). Tropical canopy is reused temperate oak geometry, NOT new tropical species anatomy. Region-specific analytic terrain, trail width/curvature, ground material IDs, cover, atmosphere and light. Region placement uses deterministic seeded candidates, source triangle cap 43000, conservative trail-center clearance using low tree vertices and full other asset radius, partial same-family spacing. No cross-family overlap guarantee, actual terrain collision, validated log fit, ecology, traversal, water, seasonal simulation or native world mapping. Upper canopy may overhang trail. Ground geometry not included in cap. Quotas are targets, not guarantees (tropical plant target 150 not achieved; boreal standard plant target 90 not achieved).
+
+Actual [standard four-region board](../shots/m35-v1019-art-regions.svg) and [foreground/ridge variant](../shots/m35-v1019-art-regions-foreground.svg), 320x192 pixels per region, seed42, shared eye height 1.68m and camera lens, different terrain, palette and light per region. CPU perspective-correct raster, alpha mask, approximate vertex-projected terrain shadows, filtered ground base/normal/AO, bark albedo and distance haze. No full BRDF, near-plane clipping, self-shadowing, volumetric light, or native screenshot. Foreground variant prioritizes candidate placements near camera, uses low plant meshes in the prioritized candidates, leaves tree/rock/deadwood records identical, adds two analytic painted distant ridge silhouettes to sky rays only (not traversable terrain, geometry or shadows).
+
+| Region | Standard objects / triangles | Foreground objects / triangles | Standard visible understory px | Foreground visible understory px |
+|---|---:|---:|---:|---:|
+| Tropical | 102 / 33622 | 99 / 31042 | 5085 | 3120 |
+| Boreal | 147 / 42994 | 152 / 42810 | 3681 | 4649 |
+| Savanna | 200 / 17548 | 200 / 17548 | 1506 | 2914 |
+| Temperate | 162 / 35306 | 162 / 34150 | 1236 | 1730 |
+
+Standard compositions: tree/understory/rock/deadwood 23/66/10/3 tropical, 29/85/28/5 boreal, 7/180/12/1 savanna, 20/120/18/4 temperate. Foreground understory count 63/90/180/120 respectively. Near (<10m depth-coordinate) understory counts standard 17/17/33/29, foreground 19/45/66/50. Tropical visible coverage worsens (-38.64%) despite additional nearby candidates; retain standard tropical as current art candidate, foreground for other three (+26.30% boreal, +93.49% savanna, +39.97% temperate). This is a provisional visual choice, not a native quality or performance gate. Pixel coverage is measured one camera/seed, not an artistic quality score. Both boards preserved. [Standard metrics](../shots/m35-v1019-art-regions.json), [foreground metrics](../shots/m35-v1019-art-regions-foreground.json).
+
+Visual inspection: regions distinguishable, but simplified tree silhouettes, sparse ground cover, abrupt horizon and repeating texture detail remain; ridge layer improves depth but is a stylized backdrop. No BDO/RDR2 quality claim. Real tropical canopy, conifer architecture, continuous savanna grass carpet and dense autumn ground cover needed.
+
+Final exact V8 test bodies: 3 cases / 45802 assertions, including 32 region/seed standard compositions, 32 foreground pairs, 10004 terrain samples and 256 downward rays, mask/normal validity, deterministic placement, cap and large scenery preservation. No full Node CI or native engine/device execution.
+
+```sh
+node --test data/art-manifest/m35-regional-landscapes.test.mjs
+node --input-type=module -e 'import {regionalBoard} from "./data/art-manifest/m35-regional-landscapes-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-regions.svg",regionalBoard(320,192,42,"foreground").svg)'
+```
+
+### V10.19-ART suggestions intake
+- P0 ART: improve silhouettes and continuous ground coverage rather than adding arbitrary counts; actual tropical tree forms with buttress roots and vine layers, savanna grass carpet, spruce crown structure and autumn forest litter. Keep matched camera controls and separate regional material/lighting decisions.
+- P0 ART/WORLD: replace painted ridge placeholders with actual bounded terrain and distant canopy/rock LODs after coordinating canonical world owner. Improve foreground placement using visibility/occlusion checks across multiple player cameras, no duplication of runtime streaming work.
+- P0 WORLD/M3.8/LEAD: agree authoritative biome/season and terrain interfaces, import chosen art assets in Godot, measure actual alpha overdraw, draw calls, memory/frame time on physical iPhone and M2, run full Node CI and WD-4 gates. Intake into shared HANDOFF. No runtime changes, merge or deployment.
+
+Commits: e70676ae, 83c258db, faad8b83, ac8f4ae7, ff817a02, 6685a12a, 32ee2b64, 425bc273, 91072367, 00e05a1e.
