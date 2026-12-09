@@ -14,6 +14,10 @@ const SKY_INTERVAL: float = 1.0
 const SKY_MIN_DELTA: float = 0.025
 const CAPTURE_SETTLE_FRAMES: int = 120
 const CAPTURE_ROOT: String = "user://m37-interactive-captures"
+const SEQUENCE_INTERVAL_US: int = 100000
+const SEQUENCE_MAX_US: int = 18000000
+const SEQUENCE_MAX_FRAMES: int = 120
+const SEQUENCE_MAX_BYTES: int = 134217728
 var _world: Node3D
 var _environment: WorldEnvironment
 var _key: DirectionalLight3D
@@ -47,6 +51,7 @@ var _restore_note: String = "Restore: not checked"
 var _capture_busy: bool = false
 var _capture_note: String = ""
 var _capture_button: Button
+var _sequence_button: Button
 var _controls_layer: CanvasLayer
 var _tier_index: int = 1
 var _candidate: bool = false
@@ -146,6 +151,7 @@ func _create_controls() -> void:
 	_sky_button = _button(motion, "Sky trial", _toggle_sky)
 	_button(motion, "Exit", _exit_preview)
 	_capture_button = _button(column, "Capture A / B / restored (static)", _capture_triplet)
+	_sequence_button = _button(column, "Record weather transition (motion)", _capture_sequence)
 
 func _button(parent: Control, label: String, callback: Callable) -> Button:
 	var b := Button.new()
@@ -334,6 +340,7 @@ func _update_status() -> void:
 	if not _capture_note.is_empty():
 		_status.text += "\n" + _capture_note
 	_capture_button.disabled = _continuous or _capture_busy or not _ready
+	_sequence_button.disabled = not (_continuous and _candidate and _ready) or _capture_busy
 	_sky_button.disabled = not (_candidate and _continuous)
 	_sky_button.text = "Sky trial on" if _motion_sky != null else "Sky trial off"
 	_play_button.disabled = not (_candidate and _continuous)
@@ -550,6 +557,174 @@ func _capture_triplet() -> void:
 	print("M37_MANUAL_CAPTURE ", JSON.stringify({"status": report.status if file != null else "RECEIPT_WRITE_FAILED", "folder": folder}))
 	if not final_ok:
 		_abort("Manual capture restoration failed.")
+		return
+	_update_status()
+
+# Manual motion sampling: actual post-draw timestamps; PNG encoding affects cadence.
+# The clock stays at one hour. One weather change, no moving camera or user controls.
+func _sequence_pins() -> Dictionary:
+	var pins: Dictionary = {}
+	var re := RegEx.new()
+	re.compile("^[0-9a-f]{40}$")
+	for arg in OS.get_cmdline_user_args():
+		for k in ["source_commit", "world_commit"]:
+			var prefix: String = "--" + k + "="
+			if arg.begins_with(prefix):
+				var value: String = arg.trim_prefix(prefix)
+				if pins.has(k) or re.search(value) == null:
+					return {}
+				pins[k] = value
+	return pins if pins.size() == 2 else {}
+
+func _capture_sequence() -> void:
+	if not _ready or _capture_busy or not _continuous or not _candidate:
+		return
+	var pins: Dictionary = _sequence_pins()
+	if pins.is_empty():
+		_capture_note = "Sequence requires --source_commit and --world_commit (full SHA)"
+		_update_status()
+		return
+	var base: String = ProjectSettings.globalize_path(CAPTURE_ROOT)
+	if DirAccess.make_dir_recursive_absolute(base) != OK:
+		_capture_note = "Cannot create sequence root"
+		_update_status()
+		return
+	var folder: String = base.path_join("sequence-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+	if DirAccess.dir_exists_absolute(folder) or DirAccess.make_dir_absolute(folder) != OK:
+		_capture_note = "Cannot create new sequence folder"
+		_update_status()
+		return
+	_capture_busy = true
+	var from_index: int = _weather_index
+	var to_index: int = (from_index + 1) % WEATHER.size()
+	_restart_session()
+	if not _ready:
+		return
+	_controls_layer.visible = false
+	var camera_state: Dictionary = _camera_receipt()
+	var report: Dictionary = {"schema": 1, "capture_kind": "m37-interactive-weather-sequence",
+		"status": "INCOMPLETE", "source_commit": pins.source_commit, "world_commit": pins.world_commit,
+		"device": OS.get_model_name(), "engine": str(Engine.get_version_info().string),
+		"driver": RenderingServer.get_current_rendering_driver_name(), "method": RenderingServer.get_current_rendering_method(),
+		"spot": str(_spots[_spot_index].name), "cameraLabel": "fixed Golden Scene camera",
+		"camera": camera_state, "hour": _hour, "tier": TIERS[_tier_index],
+		"weather_from": WEATHER[from_index], "weather_to": WEATHER[to_index], "sky_trial": _motion_sky != null,
+		"thresholds": {"stepThreshold": 12.0, "reversalThreshold": 8.0, "maxGapMs": 250.0},
+		"scope": "manual sampled weather transition; not FPS or native acceptance",
+		"spec_sha256": FileAccess.get_sha256("res://data/cinematic-lighting-v1.json"),
+		"world_sha256": FileAccess.get_sha256("res://data/golden-v2-s42.json"),
+		"height_sha256": FileAccess.get_sha256("res://data/golden-height-v2-s42.bin"),
+		"preview_sha256": FileAccess.get_sha256("res://tests/m37_interactive_preview.gd"),
+		"frames": [], "visualAccepted": false, "deviceAccepted": false}
+	var error: String = "" if bool(camera_state.current) else "Camera not current"
+	for i in CAPTURE_SETTLE_FRAMES:
+		if not error.is_empty():
+			break
+		await process_frame
+		await RenderingServer.frame_post_draw
+		if not _ready or _camera_receipt() != camera_state:
+			error = "Camera/window changed during sequence settling"
+	var start_us: int = Time.get_ticks_usec()
+	var last_tick: int = start_us
+	var last_sample: int = start_us - SEQUENCE_INTERVAL_US
+	var elapsed: float = 0.0
+	var transitioned: bool = false
+	var total_bytes: int = 0
+	var size: Vector2i = Vector2i.ZERO
+	while error.is_empty():
+		await process_frame
+		var now: int = Time.get_ticks_usec()
+		if not _ready or _camera_receipt() != camera_state or now - start_us > SEQUENCE_MAX_US:
+			error = "Sequence cancelled, resized or wall-time budget exceeded"
+			break
+		var dt: float = clampf(float(now - last_tick) / 1000000.0, 0.0, 0.1)
+		last_tick = now
+		elapsed += dt
+		if not transitioned and elapsed >= 1.0:
+			transitioned = true
+			_weather_from = from_index
+			_weather_index = to_index
+			_weather_mix = 0.0
+		if transitioned:
+			_weather_mix = minf(1.0, _weather_mix + dt / WEATHER_SECONDS)
+		if not _apply(dt):
+			return
+		await RenderingServer.frame_post_draw
+		var drawn_us: int = Time.get_ticks_usec()
+		if not _ready or _camera_receipt() != camera_state or drawn_us - start_us > SEQUENCE_MAX_US:
+			error = "Sequence frame invalid or wall-time budget exceeded"
+			break
+		if drawn_us - last_sample < SEQUENCE_INTERVAL_US:
+			continue
+		if report.frames.size() >= SEQUENCE_MAX_FRAMES:
+			error = "Sequence frame budget exceeded"
+			break
+		var img: Image = root.get_texture().get_image()
+		if img == null or img.is_empty() or img.get_width() * img.get_height() > 2073600:
+			error = "Empty or oversized sequence image"
+			break
+		if size == Vector2i.ZERO:
+			size = img.get_size()
+		elif size != img.get_size():
+			error = "Sequence image dimensions changed"
+			break
+		img.convert(Image.FORMAT_RGB8)
+		var png: PackedByteArray = img.save_png_to_buffer()
+		if png.is_empty() or total_bytes + png.size() > SEQUENCE_MAX_BYTES:
+			error = "Sequence PNG byte budget exceeded"
+			break
+		var filename: String = "frame-%04d.png" % (report.frames.size() + 1)
+		var path: String = folder.path_join(filename)
+		var file := FileAccess.open(path, FileAccess.WRITE) if not FileAccess.file_exists(path) else null
+		if file == null:
+			error = "Sequence PNG open failed"
+			break
+		file.store_buffer(png)
+		var write_error: Error = file.get_error()
+		file.close()
+		var sha: String = FileAccess.get_sha256(path)
+		if write_error != OK or sha.length() != 64:
+			error = "Sequence PNG write/hash failed"
+			break
+		total_bytes += png.size()
+		var effective: Dictionary = _adapter.effective()
+		report.frames.append({"file": filename, "ms": float(drawn_us - start_us) / 1000.0,
+			"segment": "fixed-weather-transition", "sha256": sha, "sim_seconds": elapsed,
+			"weather_mix": _weather_mix if transitioned else 0.0, "key": effective.source,
+			"ev": effective.environment_ev, "gain": effective.key_gain, "sky_updates": _sky_updates})
+		last_sample = drawn_us
+		if elapsed >= 7.0 and transitioned and _weather_mix >= 1.0:
+			break
+	_adapter.restore()
+	_clear_sky_trial()
+	var restored: bool = _check_restore("sequence-finish")
+	_candidate = false
+	_running = false
+	_weather_index = from_index
+	_weather_from = from_index
+	_weather_mix = 1.0
+	report["baseline_restored"] = restored
+	report["width"] = size.x
+	report["height"] = size.y
+	report["total_bytes"] = total_bytes
+	if error.is_empty() and restored and report.frames.size() >= 3 and transitioned and elapsed >= 7.0:
+		report.status = "CAPTURED"
+	else:
+		report.status = "REJECTED"
+		report["error"] = error if not error.is_empty() else "Incomplete sequence or restoration"
+	var receipt_name: String = "sequence.json" if report.status == "CAPTURED" else "sequence-rejected.json"
+	var receipt_path: String = folder.path_join(receipt_name)
+	var receipt := FileAccess.open(receipt_path, FileAccess.WRITE) if not FileAccess.file_exists(receipt_path) else null
+	if receipt != null:
+		receipt.store_string(JSON.stringify(report, "\t"))
+		receipt.close()
+	_capture_busy = false
+	_controls_layer.visible = true
+	_last_tick_us = Time.get_ticks_usec()
+	_capture_note = "Sequence " + str(report.status) + ": " + folder if receipt != null else "Sequence receipt write failed"
+	print("M37_MANUAL_SEQUENCE ", JSON.stringify({"status": report.status if receipt != null else "RECEIPT_WRITE_FAILED", "folder": folder}))
+	if not restored:
+		_abort("Sequence restoration failed.")
 		return
 	_update_status()
 
