@@ -11,21 +11,53 @@ export function buildEquipment(base,family="lamellar",lod="near"){
  const tris=[];for(let k=0;k<ix.length;k+=3){const ids=ix.slice(k,k+3),[a,b,c]=ids.map(at);if([a,b,c].some(v=>Math.abs(v[0])>.285)||Math.max(a[1],b[1],c[1])<1||Math.min(a[1],b[1],c[1])>1.43)continue;tris.push({ids,a,e:sub(b,a),f:sub(c,a)});}
  function sample(y,t,offset){const dir=[Math.sin(t),0,Math.cos(t)],o=[0,y,0];let best=null;for(const tri of tris){const h=cross(dir,tri.f),det=dot(tri.e,h);if(Math.abs(det)<1e-10)continue;const s=sub(o,tri.a),u=dot(s,h)/det;if(u< -1e-7||u>1+1e-7)continue;const q=cross(s,tri.e),v=dot(dir,q)/det;if(v< -1e-7||u+v>1+1e-7)continue;const r=dot(tri.f,q)/det;if(r<=0||best&&r<=best.r)continue;best={r,ids:tri.ids,bary:[1-u-v,u,v]};}
  if(!best)throw Error("unfitted "+y+" "+t);const weights=new Map();best.ids.forEach((id,k)=>{for(let j=0;j<4;j++){const w=Math.max(0,best.bary[k])*ws[id*4+j];if(w>0)weights.set(js[id*4+j],(weights.get(js[id*4+j])||0)+w);}});const top=[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4),sum=top.reduce((s,v)=>s+v[1],0);if(!(sum>0))throw Error("weights");while(top.length<4)top.push([0,0]);return {p:[dir[0]*(best.r+offset),y,dir[2]*(best.r+offset)],j:top.map(v=>v[0]),w:top.map(v=>v[1]/sum)};}
- const surfaces=new Map(),palette={padding:[.29,.235,.14],leather:[.16,.085,.041],iron:[.35,.38,.39]};let patches=0,minClearance=Infinity;
- function patch(name,y0,y1,t0,t1,ny,nt,offset,shade){if(!surfaces.has(name))surfaces.set(name,{p:[],uv:[],j:[],w:[],c:[],ix:[]});const s=surfaces.get(name),start=s.p.length/3;patches++;
- for(let a=0;a<=ny;a++)for(let b=0;b<=nt;b++){const u=b/nt,v=a/ny,off=offset(u,v),q=sample(y0+(y1-y0)*v,t0+(t1-t0)*u,off);minClearance=Math.min(minClearance,off);s.p.push(...q.p);s.uv.push(u,1-v);s.j.push(...q.j);s.w.push(...q.w);s.c.push(...palette[name].map(c=>c*shade(u,v)));}
- for(let a=0;a<ny;a++)for(let b=0;b<nt;b++){const i=start+a*(nt+1)+b,j=i+1,k=i+nt+1,l=k+1;s.ix.push(i,j,k,j,l,k);}}
+ const surfaces=new Map(),palette={padding:[.29,.235,.14],leather:[.16,.085,.041],iron:[.35,.38,.39]};let patches=0,minClearance=Infinity,closedPanels=0,closedEdges=0,hardwarePieces=0;const thickness=.0024;
+ // Closed metal panels: front/back grids plus perimeter walls, all using the same interpolated skin.
+ function patch(name,y0,y1,t0,t1,ny,nt,offset,shade,solid=0){
+  if(!surfaces.has(name))surfaces.set(name,{p:[],uv:[],j:[],w:[],c:[],ix:[]});
+  const s=surfaces.get(name),start=s.p.length/3,n=(ny+1)*(nt+1),firstIndex=s.ix.length;patches++;
+  for(let layer=0;layer<(solid?2:1);layer++)for(let a=0;a<=ny;a++)for(let b=0;b<=nt;b++){
+   const u=b/nt,v=a/ny,off=offset(u,v)-layer*solid,q=sample(y0+(y1-y0)*v,t0+(t1-t0)*u,off);minClearance=Math.min(minClearance,off);
+   s.p.push(...q.p);s.uv.push(u,1-v);s.j.push(...q.j);s.w.push(...q.w);
+   s.c.push(...palette[name].map(c=>c*shade(u,v)*(layer?.72:1)));
+  }
+  for(let a=0;a<ny;a++)for(let b=0;b<nt;b++){const i=start+a*(nt+1)+b,j=i+1,k=i+nt+1,l=k+1;s.ix.push(i,j,k,j,l,k);if(solid)s.ix.push(i+n,k+n,j+n,j+n,k+n,l+n);}
+  if(solid){
+   const rim=[];
+   for(let b=0;b<nt;b++)rim.push(start+b);
+   for(let a=0;a<ny;a++)rim.push(start+a*(nt+1)+nt);
+   for(let b=nt;b>0;b--)rim.push(start+ny*(nt+1)+b);
+   for(let a=ny;a>0;a--)rim.push(start+a*(nt+1));
+   for(let k=0;k<rim.length;k++){const a=rim[k],b=rim[(k+1)%rim.length];s.ix.push(b,a,a+n,b,a+n,b+n);}
+   // Validate manifold edges and opposite directed incidence for this exact panel.
+   const edges=new Map();for(let k=firstIndex;k<s.ix.length;k+=3)for(let j=0;j<3;j++){const a=s.ix[k+j],b=s.ix[k+(j+1)%3],key=Math.min(a,b)+":"+Math.max(a,b),e=edges.get(key)||[0,0];e[0]++;e[1]+=a<b?1:-1;edges.set(key,e);}
+   for(const [count,orientation] of edges.values())if(count!==2||orientation!==0)throw Error("nonmanifold solid panel");
+   closedPanels++;closedEdges+=edges.size;
+  }
+ }
+ // Domed rivet caps on the outside of the plates. Base is concealed in the underlying metal.
+ function rivet(y,t,off,ry,rt){
+  const name="iron",s=surfaces.get(name),start=s.p.length/3,segments=6;
+  const add=(yy,tt,oo,u,v,shade)=>{const q=sample(yy,tt,oo);s.p.push(...q.p);s.uv.push(u,v);s.j.push(...q.j);s.w.push(...q.w);s.c.push(...palette[name].map(c=>c*shade));};
+  add(y,t,off+.0025,.5,.5,1.25);
+  for(let k=0;k<segments;k++){const a=k*Math.PI*2/segments;add(y+ry*Math.sin(a),t+rt*Math.cos(a),off,.5+.5*Math.cos(a),.5+.5*Math.sin(a),.88);}
+  for(let k=0;k<segments;k++)s.ix.push(start,start+1+k,start+1+(k+1)%segments);
+  hardwarePieces++;
+ }
  const near=lod==="near",full=2*Math.PI,cols=near?24:16,rows=near?6:4;
  // Full circumference below armholes; upper chest and back extend separately.
- for(const [y0,y1,t0,t1,columns,rn] of [[1.025,1.335,0,full,cols,rows],[1.335,1.435,-.82,.82,near?8:5,2],[1.335,1.435,Math.PI-.82,Math.PI+.82,near?8:5,2]])for(let r=0;r<rn;r++)for(let c=0;c<columns;c++)patch("padding",y0+r*(y1-y0)/rn,y0+(r+1)*(y1-y0)/rn,t0+c*(t1-t0)/columns,t0+(c+1)*(t1-t0)/columns,near?3:2,near?3:2,(u,v)=>.007+.009*Math.sin(Math.PI*u)*Math.sin(Math.PI*v),(u,v)=>.68+.32*Math.sin(Math.PI*u)*Math.sin(Math.PI*v));
+ for(const [y0,y1,t0,t1,columns,rn] of [[1.025,1.335,0,full,cols,rows],[1.335,1.435,-.82,.82,near?8:5,2],[1.335,1.435,Math.PI-.82,Math.PI+.82,near?8:5,2]])for(let r=0;r<rn;r++)for(let c=0;c<columns;c++)patch("padding",y0+r*(y1-y0)/rn,y0+(r+1)*(y1-y0)/rn,t0+c*(t1-t0)/columns,t0+(c+1)*(t1-t0)/columns,near?(family==='quilt'?3:2):2,near?(family==='quilt'?3:2):2,(u,v)=>.007+.009*Math.sin(Math.PI*u)*Math.sin(Math.PI*v),(u,v)=>.68+.32*Math.sin(Math.PI*u)*Math.sin(Math.PI*v));
  patch("leather",1.041,1.081,0,full,2,near?48:24,()=>.025,()=>.92);
- if(family!=="quilt"){const n=family==="composite"?5:near?12:8,m=family==="composite"?3:5;for(const center of [0,Math.PI])for(let r=0;r<m;r++)for(let c=0;c<n;c++){const arc=.81,span=2*arc/n,step=.32/m,t0=center-arc+c*span+.004,t1=center-arc+(c+1)*span-.004,y0=1.09+r*step;patch("iron",y0,y0+step*(family==="composite"?1.025:1.09),t0,t1,near?3:2,near?3:2,(u,v)=>.030+.006*(1-v)+.003*Math.sin(Math.PI*u),(u,v)=>.8+.2*Math.sin(Math.PI*u)*Math.sin(Math.PI*v));}for(const center of [0,Math.PI])for(const sign of [-1,1])patch("leather",1.095,1.425,center+sign*.83-.026,center+sign*.83+.026,near?12:6,2,()=>.029,()=>.78);}
+ if(family!=="quilt"){const n=family==="composite"?5:near?12:8,m=family==="composite"?3:5;for(const center of [0,Math.PI])for(let r=0;r<m;r++)for(let c=0;c<n;c++){const arc=.81,span=2*arc/n,step=.32/m,t0=center-arc+c*span+.004,t1=center-arc+(c+1)*span-.004,y0=1.09+r*step;patch("iron",y0,y0+step*(family==="composite"?1.025:1.09),t0,t1,near?2:1,near?2:1,(u,v)=>.030+.006*(1-v)+.003*Math.sin(Math.PI*u),(u,v)=>.8+.2*Math.sin(Math.PI*u)*Math.sin(Math.PI*v),thickness);if(near){const u=.5,v=.76;rivet(y0+(y0+step*(family==='composite'?1.025:1.09)-y0)*v,t0+(t1-t0)*u,.030+.006*(1-v)+.003,.0035,.018);}}for(const center of [0,Math.PI])for(const sign of [-1,1])patch("leather",1.095,1.425,center+sign*.83-.026,center+sign*.83+.026,near?12:6,2,()=>.029,()=>.78);}
+ // Belt closure uses four thick metal edges and a central pin; remains visual-only.
+ const buckleParts=[[1.048,1.055,-.13,.13],[1.067,1.074,-.13,.13],[1.055,1.067,-.13,-.09],[1.055,1.067,.09,.13],[1.058,1.063,-.10,.10]];
+ for(const [a,b,c,e] of buckleParts){patch("iron",a,b,c,e,1,near?3:1,()=>.031,()=>.98,thickness);hardwarePieces++;}
  function write(values,type,component=5126,target=34962,range=false){const n=sizes[type],size=component===5126?4:2;while(bytes.length%4)bytes.push(0);const off=bytes.length,b=new Uint8Array(values.length*size),v=new DataView(b.buffer);values.forEach((x,i)=>{if(!Number.isFinite(x))throw Error("nonfinite");if(size===4)v.setFloat32(i*4,x,true);else{if(x<0||x>65535||!Number.isInteger(x))throw Error("index");v.setUint16(i*2,x,true);}});for(const x of b)bytes.push(x);const bufferView=d.bufferViews.push({buffer:0,byteOffset:off,byteLength:b.length,target})-1,a={bufferView,componentType:component,count:values.length/n,type};if(range){a.min=Array(n).fill(Infinity);a.max=Array(n).fill(-Infinity);values.forEach((x,i)=>{const j=i%n,v=size===4?Math.fround(x):x;a.min[j]=Math.min(a.min[j],v);a.max[j]=Math.max(a.max[j],v);});}return d.accessors.push(a)-1;}
  let triangles=0,vertices=0,maxWeightError=0;const primitives=[];
- for(const [name,s] of surfaces){const nn=Array(s.p.length).fill(0),count=s.p.length/3,q=i=>s.p.slice(i*3,i*3+3);for(let k=0;k<s.ix.length;k+=3){const [a,b,c]=s.ix.slice(k,k+3),v=cross(sub(q(b),q(a)),sub(q(c),q(a)));if(Math.hypot(...v)<1e-10||dot(v,[q(a)[0],0,q(a)[2]])<=0)throw Error("bad face");for(const id of [a,b,c])for(let j=0;j<3;j++)nn[id*3+j]+=v[j];}
+ for(const [name,s] of surfaces){const nn=Array(s.p.length).fill(0),count=s.p.length/3,q=i=>s.p.slice(i*3,i*3+3);for(let k=0;k<s.ix.length;k+=3){const [a,b,c]=s.ix.slice(k,k+3),v=cross(sub(q(b),q(a)),sub(q(c),q(a)));if(Math.hypot(...v)<1e-10)throw Error("degenerate face");for(const id of [a,b,c])for(let j=0;j<3;j++)nn[id*3+j]+=v[j];}
  const normals=[];for(let i=0;i<count;i++){const v=nn.slice(i*3,i*3+3),l=Math.hypot(...v);if(l<1e-10)throw Error("normal");normals.push(...v.map(x=>x/l));maxWeightError=Math.max(maxWeightError,Math.abs(s.w.slice(i*4,i*4+4).reduce((a,b)=>a+b,0)-1));if(s.j.slice(i*4,i*4+4).some(j=>j<0||j>=44))throw Error("joint");}
  const material=d.materials.push({name:"M36 "+name,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:name==="iron"?.78:0,roughnessFactor:name==="iron"?.53:name==="leather"?.79:.94},doubleSided:false})-1;
  primitives.push({attributes:{POSITION:write(s.p,"VEC3",5126,34962,true),NORMAL:write(normals,"VEC3"),TEXCOORD_0:write(s.uv,"VEC2"),COLOR_0:write(s.c,"VEC3"),JOINTS_0:write(s.j,"VEC4",5123),WEIGHTS_0:write(s.w,"VEC4")},indices:write(s.ix,"SCALAR",5123,34963),material});triangles+=s.ix.length/3;vertices+=count;}
- if(triangles>(near?7000:2500)||primitives.length>3||maxWeightError>1e-6)throw Error("budget "+triangles);
- const mesh=d.meshes.push({name:"M36 "+family+" "+lod,primitives})-1,node=d.nodes.push({name:"M36_Equipment_"+family,mesh,skin:0})-1;d.scenes[d.scene||0].nodes.push(node);while(bytes.length%4)bytes.push(0);let enc="";for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0,v=(a<<16)|(b<<8)|c;enc+=abc[v>>18&63]+abc[v>>12&63]+(i+1<bytes.length?abc[v>>6&63]:"=")+(i+2<bytes.length?abc[v&63]:"=");}d.buffers[0]={byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+enc};const audit={family,lod,vertices,triangles,primitives:primitives.length,patches,minRadialClearanceM:minClearance,maxWeightError,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};d.asset.extras={...d.asset.extras,m36:audit};return {doc:d,audit};
+ if(triangles>(near?10000:3500)||primitives.length>3||maxWeightError>1e-6)throw Error("budget "+triangles);
+ const mesh=d.meshes.push({name:"M36 "+family+" "+lod,primitives})-1,node=d.nodes.push({name:"M36_Equipment_"+family,mesh,skin:0})-1;d.scenes[d.scene||0].nodes.push(node);while(bytes.length%4)bytes.push(0);let enc="";for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0,v=(a<<16)|(b<<8)|c;enc+=abc[v>>18&63]+abc[v>>12&63]+(i+1<bytes.length?abc[v>>6&63]:"=")+(i+2<bytes.length?abc[v&63]:"=");}d.buffers[0]={byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+enc};const audit={family,lod,vertices,triangles,primitives:primitives.length,patches,closedPanels,closedEdges,hardwarePieces,metalThicknessM:thickness,minRadialClearanceM:minClearance,maxWeightError,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};d.asset.extras={...d.asset.extras,m36:audit};return {doc:d,audit};
 }
