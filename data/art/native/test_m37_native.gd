@@ -61,6 +61,13 @@ func _run() -> void:
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 90.0
 	var original: Environment = world_env.environment
+	var original_sky := Sky.new()
+	var original_sky_material := ProceduralSkyMaterial.new()
+	original_sky_material.sky_top_color = Color(0.36, 0.56, 0.86)
+	original_sky.sky_material = original_sky_material
+	original.sky = original_sky
+	original.background_mode = Environment.BG_SKY
+	var old_sky_color: Color = original_sky_material.sky_top_color
 	original.fog_enabled = true
 	original.fog_density = 0.0016
 	original.ambient_light_energy = 0.45
@@ -92,6 +99,20 @@ func _run() -> void:
 	s.erase("sun")
 	check(not adapter.apply_frame(s), "invalid sample rejected")
 	check(world_env.environment == original and not adapter.effective().active, "invalid sample restores baseline")
+	adapter.restore()
+	check(adapter.begin(world_env, key, {"isolated_preview": true, "exclusive_owner": true, "static_sky_preview": true}), "sky preview admitted")
+	var night: Dictionary = Sampler.sample(spec, 0.0, "clear", "clear", 0.0, "camp")
+	check(adapter.apply_frame(night, "medium"), "static sky frame")
+	check(world_env.environment.sky != original_sky, "private sky")
+	check(world_env.environment.sky.sky_material != original_sky_material, "private sky material")
+	check(original_sky_material.sky_top_color.is_equal_approx(old_sky_color), "shared sky untouched")
+	var preview_material: ProceduralSkyMaterial = world_env.environment.sky.sky_material as ProceduralSkyMaterial
+	var wanted_color: Color = night.skyColor
+	check(preview_material.sky_top_color.is_equal_approx(wanted_color.linear_to_srgb()), "night palette")
+	check(adapter.effective().static_sky_preview, "actual sky state recorded")
+	check(not adapter.apply_frame(night, "medium"), "no continuous static sky updates")
+	check(world_env.environment == original and original.sky == original_sky, "restore sky identity")
+	check(original_sky_material.sky_top_color.is_equal_approx(old_sky_color), "restore sky color")
 	adapter.restore()
 	parent.queue_free()
 	print(JSON.stringify({"suite": "M37 native parity and restore", "checks": checks, "failures": failures, "max_error": max_error, "scope": "headless state only, no visual or Metal proof"}))
