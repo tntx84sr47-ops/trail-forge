@@ -33,6 +33,14 @@ func _run() -> void:
 	if not spec_raw is Dictionary:
 		quit(2)
 		return
+	# Caller pins exact reviewed source and WORLD export revision; these labels are not authentication.
+	var commit_re := RegEx.new()
+	commit_re.compile("^[0-9a-fA-F]{40}$")
+	for k in ["source_commit", "world_commit"]:
+		if commit_re.search(str(args.get(k, ""))) == null:
+			print("M37_CAPTURE: missing full commit SHA: ", k)
+			quit(2)
+			return
 	var world_path: String = str(args.get("world", "res://data/golden-v2-s42"))
 	var world = load("res://scripts/world.gd").new()
 	root.add_child(world)
@@ -126,7 +134,7 @@ func _run() -> void:
 	var after_ok: bool = await _shot(after, settle_frames)
 	adapter.restore()
 	var restored_ok: bool = await _shot(restored, settle_frames)
-	var report: Dictionary = {"schema": 2, "settle_frames": settle_frames, "static_sky_requested": static_sky, "engine": Engine.get_version_info().string, "device": OS.get_model_name(), "build": FileAccess.get_file_as_string("res://data/build.txt").strip_edges() if FileAccess.file_exists("res://data/build.txt") else "dev", "spec_sha256": FileAccess.get_sha256("res://data/cinematic-lighting-v1.json"), "scope": "isolated visual capture, not a benchmark", "spot": spot.name, "world": world_path, "world_sha256": world_hash, "height_sha256": height_hash, "height_path": height_path + ".bin", "spot_ground_y": gy, "camera_contract": c, "source_commit": str(args.get("source_commit", "")), "world_commit": str(args.get("world_commit", "")), "hour": hour, "weather": weather, "zone": zone, "tier": tier, "method": method, "driver": driver, "adapter": RenderingServer.get_video_adapter_name(), "camera_position": str(cam.position), "camera_basis": str(cam.global_transform.basis), "viewport": str(root.size), "effective": effective, "before": before, "after": after, "restored": restored, "saved": after_ok and restored_ok}
+	var report: Dictionary = {"schema": 3, "settle_frames": settle_frames, "static_sky_requested": static_sky, "engine": Engine.get_version_info().string, "device": OS.get_model_name(), "build": FileAccess.get_file_as_string("res://data/build.txt").strip_edges() if FileAccess.file_exists("res://data/build.txt") else "dev", "spec_sha256": FileAccess.get_sha256("res://data/cinematic-lighting-v1.json"), "scope": "isolated visual capture, not a benchmark", "spot": spot.name, "world": world_path, "world_sha256": world_hash, "height_sha256": height_hash, "height_path": height_path + ".bin", "spot_ground_y": gy, "camera_contract": c, "source_commit": str(args.get("source_commit", "")), "world_commit": str(args.get("world_commit", "")), "hour": hour, "weather": weather, "zone": zone, "tier": tier, "method": method, "driver": driver, "adapter": RenderingServer.get_video_adapter_name(), "camera_position": str(cam.position), "camera_basis": str(cam.global_transform.basis), "viewport": str(root.size), "effective": effective, "before": before, "after": after, "restored": restored, "saved": after_ok and restored_ok}
 	if after_ok and restored_ok:
 		report["hashes"] = {"before": FileAccess.get_sha256(before), "after": FileAccess.get_sha256(after), "restored": FileAccess.get_sha256(restored)}
 		report["restore_effective"] = adapter.effective()
