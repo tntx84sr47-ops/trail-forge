@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4136** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3206** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 47
-- next (P0) 1 · open 2947 · claimed 4 · done 215 · rejected 13 · dup 2
+- **4140** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3210** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 50
+- next (P0) 1 · open 2951 · claimed 4 · done 215 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-08 23:52 | ITEMS I-D9: last 5 coin gifts in the family sheet (S-124bfe4) (#872) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-08 19:33 | Integrate ChatGPT #805 hero vertical slice (#814) |
+| ChatGPT/art | 2026-12-09 02:49 | coord: reserve ART-11A–H hero visual block for existing ChatGPT ART branch (#935) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -52,7 +52,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
 | S-32e541c | P1 | 10 | LEAD | open | 5 | 2026-12-06 | Family tip card "wolves take turns — step back while one winds up" |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-0519d4d | P1 | 8 | LEAD | open | 2 | 2026-12-08 | LEAD: clean up orphan worlds made by bug |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -172,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 156 | 1236 |
+| LEAD | 38 | 156 | 1238 |
 | WORLD | 0 | 17 | 313 |
 | COMBAT | 3 | 11 | 227 |
-| ITEMS | 14 | 27 | 319 |
-| ART | 3 | 20 | 208 |
+| ITEMS | 14 | 27 | 320 |
+| ART | 3 | 20 | 209 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 47 |
 | Grok | 2 | 5 | 155 |
