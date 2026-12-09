@@ -37,7 +37,8 @@
     "data/art/native/m37-preflight-receipt-check.mjs",
     "client/src/render/gfx/m37-interactive-motion-check.mjs",
     "client/src/render/gfx/m37-sky-cadence-check.mjs",
-    "data/art/native/m37-review-manual-triplet-check.mjs"
+    "data/art/native/m37-review-manual-triplet-check.mjs",
+    "data/art/native/m37-motion-sequence-check.mjs"
   ],
   "nativeFiles": [
     {
