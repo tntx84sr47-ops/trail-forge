@@ -2601,8 +2601,33 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   panelEl.addEventListener('pointerdown', (e) => { panelFingers.add(e.pointerId); }, true);
   for (const ev of ['pointerup', 'pointercancel'] as const) window.addEventListener(ev, (e) => { panelFingers.delete(e.pointerId); }, true);
   let e1Keep = 0;
+  // ==== LEAD begin ==== S-79d10da: one line under the title of a window that has none, so a child knows what it is for
+  const WIN_HINT: Record<string, [string, string]> = {
+    inventory: ['Всё, что у вас с собой. Нажмите вещь — появится, что с ней можно сделать.', 'Everything you carry. Tap an item to see what you can do with it.'],
+    journal: ['Что вы уже сделали и узнали.', 'What you have done and learned so far.'],
+    skills: ['Навыки растут, когда вы ими пользуетесь.', 'Skills grow as you use them.'],
+    hero: ['Как выглядит ваш герой.', 'How your hero looks.'],
+    travel: ['Выберите, куда отправиться.', 'Pick where to travel.'],
+    market: ['Покупайте и продавайте вещи.', 'Buy and sell things.'],
+    exchange: ['Меняйтесь вещами с другими.', 'Swap things with others.'],
+    album: ['Ваши снимки.', 'Your photos.'],
+    minigames: ['Игры, чтобы отдохнуть.', 'Games to relax with.'],
+  };
+  function addWinHint(): void {
+    const p = game.state.panel;
+    const h = p ? WIN_HINT[p] : undefined;
+    if (!h || panelEl.querySelector('.win-hint')) return;
+    const h3 = panelEl.querySelector('h3');
+    if (!h3) return;
+    const el = document.createElement('p');
+    el.className = 'win-hint';
+    el.textContent = getLocale() === 'ru' ? h[0] : h[1];
+    h3.insertAdjacentElement('afterend', el);
+  }
+  // ==== LEAD end ====
   function renderPanel() {
     renderPanelInner();
+    addWinHint(); // ==== LEAD ====
     frameGenericPanel();
     const p = game.state.panel;
     if (p === 'market' || p === 'exchange') {

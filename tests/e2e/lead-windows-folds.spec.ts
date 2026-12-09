@@ -19,6 +19,10 @@ test('controls folds, build hint and craft search', async () => {
   await page.waitForSelector('[data-b]');
   expect(await page.locator('.win-hint').count()).toBe(1);
   expect(await page.locator('details[data-sec="b-pieces"] [data-b]').first().isVisible()).toBe(true);
+  for (const pn of ['inventory', 'journal', 'skills']) {
+    await open(pn);
+    await expect.poll(() => page.locator('.win-hint').count(), { message: pn }).toBeGreaterThan(0);
+  }
   await open('craft');
   await page.waitForSelector('.cs-search');
   const total = await page.locator('.cs-tile').count();
