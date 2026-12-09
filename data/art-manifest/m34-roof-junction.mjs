@@ -27,13 +27,15 @@ export function buildRoofJunction({detail='near',pitch=.42,trim=true,seed=42}={}
    const sign=side===0?-1:1,N=[0,co,sign*s],a=ridge(x0,0,h,side),b=ridge(x1,0,h,side),e=ridge(x0,c.wing,h,side),f=ridge(x1,c.wing,h,side);
    const u0=x0/m,u1=x1/m,v0=0,v1=c.wing/m;
    quad('ridge',id,'slate',[a,b,f,e],N,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]]);
-   if(!base){const q=ridge(x0,c.wing,h-thick,side),w=ridge(x1,c.wing,h-thick,side);
-    quad('ridge',id,'slate',[e,f,w,q],[0,-s,sign*co],[[u0,0],[u1,0],[u1,thick/co/m],[u0,thick/co/m]]);
-   }
+   const q=ridge(x0,c.wing,h-thick,side),w=ridge(x1,c.wing,h-thick,side),a0=ridge(x0,0,h-thick,side),b0=ridge(x1,0,h-thick,side);
+   // Side of folded strip is vertical in world Y; close the visible ends.
+   quad('ridge',id,'slate',[e,f,w,q],[0,0,sign],[[u0,0],[u1,0],[u1,thick/co/m],[u0,thick/co/m]]);
+   for(const [p,dir] of [[[a,e,q,a0],-1],[[b,f,w,b0],1]])quad('ridge',id,'slate',p,[dir,0,0],[[0,0],[c.wing/m,0],[c.wing/m,thick/co/m],[0,thick/co/m]]);
+   if(base)quad('ridge',id,'slate',[a0,b0,w,q],N.map(x=>-x),[[u0,v0],[u1,v0],[u1,v1],[u0,v1]]);
   }
  }
  if(trim){
-  strip('ridge-under',0,d.width,c.offset,0,true);
+  strip('ridge-under',0,d.width,c.offset,.004,true);
   for(let i=0;i<c.segments;i++){const a=i*d.width/c.segments,b=(i+1)*d.width/c.segments;strip('ridge-cap-'+i,a+(i?c.gap/2:0),b-(i<c.segments-1?c.gap/2:0),c.offset+c.thickness,c.thickness,false);}
   // Timber boxes use a local right-handed U/V/N basis, then rigid transform.
   function timber(part,id,side,x0,x1,v0,v1,h0,h1,grainAxis){
@@ -44,6 +46,8 @@ export function buildRoofJunction({detail='near',pitch=.42,trim=true,seed=42}={}
     const p=[a,b,c,e].map(i=>local(...pts[i])),N=unit(cross(sub(p[1],p[0]),sub(p[2],p[0]))),end=axis===grainAxis,material=end?'oak_endgrain':'oak_longgrain',meter=SURFACES[material].meters;
     const axes=[0,1,2].filter(k=>k!==axis),va=end?axes[1]:grainAxis,ua=axes.find(k=>k!==va),center=pts[a].map((v,k)=>(v+pts[c][k])/2);
     const uv=[a,b,c,e].map(i=>[(pts[i][ua]-(end?center[ua]:0))/meter+(end?.43:0),(pts[i][va]-(end?center[va]:0))/meter+(end?.56:0)]);
+    const du=uv[1][0]-uv[0][0],dv=uv[1][1]-uv[0][1],eu=uv[2][0]-uv[0][0],ev=uv[2][1]-uv[0][1];
+    if(du*ev-dv*eu<0)for(const t of uv)t[0]=(end?.86:0)-t[0];
     quad(part,id,material,p,N,uv);
    }
   }
@@ -52,5 +56,5 @@ export function buildRoofJunction({detail='near',pitch=.42,trim=true,seed=42}={}
    for(let i=0;i<4;i++){const x=.15+i*.3;timber('rafter','rafter-'+side+'-'+i,side,x-c.rafterWidth/2,x+c.rafterWidth/2,.06,d.length-c.fasciaWidth-.002,-c.rafterDepth,-.004,1);}
   }
  }
- return {detail,pitch,trim,groups:[...groups.values()],parts,triangles:Object.values(parts).reduce((a,b)=>a+b,0),notes:'Open ridge cap ends and surface-only undercap; simplified rafters and fascia. Review geometry only.'};
+ return {detail,pitch,trim,groups:[...groups.values()],parts,triangles:Object.values(parts).reduce((a,b)=>a+b,0),notes:'Closed exposed ridge ends, undercap with underside; cap underside omitted where seated on undercap. Simplified rafters and fascia. Review geometry only.'};
 }
