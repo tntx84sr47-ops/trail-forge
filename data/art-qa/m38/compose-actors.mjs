@@ -62,7 +62,7 @@ export function inspectAssembly(d){
   for(const a of d.animations||[]){for(const s of a.samplers){refs(s.input,"accessors");refs(s.output,"accessors");}for(const c of a.channels)if(!visited.has(c.target.node)||!a.samplers[c.sampler])throw Error("unreachable animation target");}
   const named=name=>{const x=[...visited].filter(i=>d.nodes[i].name===name);if(x.length!==1)throw Error("expected "+name);return x[0]};
   const head=named("HeroHeadKit");if(parents.get(head)!==named("HeadAttachment"))throw Error("head not on neck socket");
-  for(const name of ["head","EyeNegativeX","EyePositiveX","Scalp","HairRibbons"])if(parents.get(named(name))!==head)throw Error(name+" attachment");
+  for(const name of ["head","EyeNegativeX","EyePositiveX","Scalp","HairRibbons"]){const matches=(d.nodes[head].children||[]).filter(i=>d.nodes[i].name===name);if(matches.length!==1||parents.get(matches[0])!==head)throw Error(name+" attachment");}
   if([...visited].some(i=>d.nodes[i].name==="eyes"||d.nodes[i].name==="DisabledLegacyEyes"))throw Error("legacy eyes visible");
   return {visibleNodes:visited.size,triangles,primitives,joints:d.skins.map(s=>s.joints.length),animations:d.animations.map(a=>a.name),bufferBytes:d.buffers.reduce((n,b)=>n+b.byteLength,0)};
 }
