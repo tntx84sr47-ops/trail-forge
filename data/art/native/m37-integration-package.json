@@ -28,7 +28,8 @@
     "client/src/render/gfx/shadow-toe-study-check.mjs",
     "client/src/render/gfx/fire-light-study-check.mjs",
     "client/src/render/gfx/interior-light-study-check.mjs",
-    "client/src/render/gfx/actor-highlight-study-check.mjs"
+    "client/src/render/gfx/actor-highlight-study-check.mjs",
+    "client/src/render/gfx/frontier-x-telemetry-check.mjs"
   ],
   "nativeFiles": [
     {
