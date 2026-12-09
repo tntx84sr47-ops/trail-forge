@@ -13,7 +13,30 @@
         0
       ],
       "legacy": "hero-portable-outfit.gltf",
-      "skinJoints": 44
+      "skinJoints": 44,
+      "animations": [
+        {
+          "name": "Idle",
+          "duration": 3,
+          "referenceSpeed": 0
+        },
+        {
+          "name": "Walk",
+          "duration": 0.92,
+          "referenceSpeed": 1.2
+        },
+        {
+          "name": "Run",
+          "duration": 0.68,
+          "referenceSpeed": 2.6
+        },
+        {
+          "name": "Grip",
+          "duration": 1.6,
+          "referenceSpeed": 0
+        }
+      ],
+      "motion": "In-place procedural study. Do not drive gameplay movement, action events, or contact authority from these clips. Reference speeds differ from current gameplay; retime or regenerate with native integration."
     },
     "head": {
       "file": "hero-portable-head.gltf",
@@ -124,6 +147,16 @@
       "neckSeamMaxM": 5.424022675448725e-8,
       "neckWeightError": 0,
       "degenerateTriangles": 0
+    },
+    "motion": {
+      "clips": 4,
+      "channels": 176,
+      "channelKeyframes": 8404,
+      "binaryBytes": 505808,
+      "maxFloat32QuaternionError": 3.755685495931971e-8,
+      "maxFloat32LoopError": 7.10295151172227e-17,
+      "sourceSampleMaxIKErrorM": 8.551465370822905e-16,
+      "sourceSampleMaxStanceDriftM": 1.1158466332997326e-15
     }
   },
   "limitations": [
@@ -132,6 +165,6 @@
     "Head seam exact in neutral pose; independent head must follow neck attachment",
     "Original head glTF retains untextured placeholder eyes; hide them when attaching textured eyes",
     "Hair and eye palette fixed",
-    "No authored motion clips or age-dependent extremities"
+    "Four procedural clips, no authored mocap, transitions, terrain contacts, authoritative action timing or age-specific motion; not visual acceptance."
   ]
 }
