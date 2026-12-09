@@ -42,3 +42,19 @@ export function skinToneRatios(target,base){
  const q=target.map((x,i)=>x/base[i]);
  return q.some(x=>x<.45||x>2.2)?null:q;
 }
+
+/** Linear-light bilinear sampling at texel centers, matching clamp-to-edge UVs. */
+export function sampleEdgeLinear(uv,rgba,width,height){
+ if(width<2||height<2||rgba.length!==width*height*4||uv.some(p=>p.length!==2||p.some(v=>!Number.isFinite(v)||v<0||v>1)))return null;
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ return uv.map(([u,v])=>{
+  const x=clamp(u*width-.5,0,width-1),y=clamp((1-v)*height-.5,0,height-1),x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(width-1,x0+1),y1=Math.min(height-1,y0+1),a=x-x0,b=y-y0;
+  return [0,1,2].map(c=>(srgbLinear(rgba[(y0*width+x0)*4+c])*(1-a)+srgbLinear(rgba[(y0*width+x1)*4+c])*a)*(1-b)+(srgbLinear(rgba[(y1*width+x0)*4+c])*(1-a)+srgbLinear(rgba[(y1*width+x1)*4+c])*a)*b);
+ });
+}
+export function bridgeEdgeColors(base,edge,steps){
+ if(base.length!==3||edge.length<12||[base,...edge].some(p=>p.length!==3||p.some(v=>!Number.isFinite(v)||v<0||v>1))||steps<3)return null;
+ const out=[],n=edge.length;
+ for(let i=0;i<=steps;i++){const t=i/steps,w=t*t*(3-2*t);for(let j=0;j<=n;j++)out.push(...base.map((c,k)=>c+(edge[j%n][k]-c)*w));}
+ return out;
+}
