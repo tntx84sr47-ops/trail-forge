@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "scope": "M1d isolated water-only comparison, not acceptance or a benchmark result",
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "baseline": {
+    "pr": 906,
+    "renderer": "cloud software GL (per WORLD report)",
+    "capture": "docs/shots/world-m1d-godot-golden-river-956x440.png",
+    "blob": "1d7eee2a04b08344d00fbc3ca31f5bf2574dd7d5",
+    "limitations": [
+      "placeholder avatar and buildings",
+      "flat alpha river strips",
+      "not Apple FPS"
+    ]
+  },
+  "camera": {
+    "source": "M1d existing bench contract",
+    "viewport": [
+      956,
+      440
+    ],
+    "spot": {
+      "name": "golden-river",
+      "px": 242.58,
+      "pz": -42.0999,
+      "heading": 1.8546,
+      "gy": 5
+    },
+    "back": 6.5,
+    "up": 3.6,
+    "look": 18,
+    "lookUp": 1.2,
+    "fovY": 60,
+    "near": 0.08,
+    "far": 1600
+  },
+  "sequence": [
+    "fresh baseline",
+    "static candidate (both flags false)",
+    "dynamic candidate (host verified, fixed time 5s; wind .6, heading .7, foam .6)",
+    "restored baseline"
+  ],
+  "keepFixed": [
+    "camera transform and projection",
+    "lighting and exposure",
+    "resolution and renderer",
+    "hero position and animation pose",
+    "terrain and visibility LOD",
+    "weather and clock",
+    "all non-water resources"
+  ],
+  "checks": [
+    {
+      "id": "water-bank",
+      "require": "Inspect near/far shoreline for overrun, dry gaps and z-fighting; no tolerance claimed before native capture"
+    },
+    {
+      "id": "ford",
+      "require": "Visible surface at expected ford, no abrupt steps; physics remains unchanged"
+    },
+    {
+      "id": "junction",
+      "require": "Inspect overlap and visual lift against original hydrology; no actor/boat clipping claim"
+    },
+    {
+      "id": "normal",
+      "require": "No inverted culling, seams or excessive specular flicker"
+    },
+    {
+      "id": "restore",
+      "require": "Original water nodes and exact original visibility restored; candidate nodes absent after deferred deletion"
+    },
+    {
+      "id": "cost",
+      "require": "Record actual draws, triangles and frame-time deltas; opaque replaces rather than overlays alpha strips"
+    }
+  ],
+  "nativeStatus": "NOT_RUN",
+  "notes": "Use existing QA F evidence format; baseline screenshot is not a matched candidate pair. Host must stage approved geometry on M1d, not replace terrain or collision."
+}
