@@ -12,6 +12,7 @@ import {buildGoldenBatch,checkGoldenBatch} from './m37-golden-batch-plan.mjs';
 import {runCaptureEvidence,inspectPng} from './m37-capture-evidence.mjs';
 import {reviewCapturePixels} from './m37-pixel-review.mjs';
 import {auditGoldenGround} from './m37-golden-ground-audit.mjs';
+import {checkGoldenReceipt,parityContract,checkNativeReceipt} from './m37-preflight-receipt.mjs';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const cli=process.argv.slice(2);
@@ -44,7 +45,9 @@ for(const entry of manifest.nativeFiles){
 for(const path of ['godot/project.godot','godot/scripts/world.gd','godot/tests/test_golden_load.gd'])verifiedFile(worldRoot,w,path);
 const meta=verifiedFile(worldRoot,w,'godot/data/golden-v2-s42.json'),height=verifiedFile(worldRoot,w,'godot/data/golden-height-v2-s42.bin');
 if(height.length!==251*251*2)throw Error('Unexpected height-grid byte count');
-const groundAudit=auditGoldenGround(JSON.parse(meta),height);
+const metadata=JSON.parse(meta);
+const groundAudit=auditGoldenGround(metadata,height);
+const contract=parityContract(JSON.parse(verifiedFile(source,s,'data/art/native/m37-native-parity.json')));
 const spec=verifiedFile(source,s,'data/art/cinematic-lighting-v1.json');
 const plan=buildGoldenBatch(JSON.parse(meta),{source_commit:s,world_commit:w,world_sha256:hash(meta),height_sha256:hash(height),spec_sha256:hash(spec)});
 mkdirSync(out); // must be new, never overwrite
@@ -60,17 +63,15 @@ function run(label,args,timeout=180000){
  if(r.error||r.status!==0||/SCRIPT ERROR|Parse Error|Failed to load script/i.test(log))throw Error(label+' failed; inspect log');
  return log;
 }
-function printed(log,key){for(const line of log.split(/\r?\n/)){try{const j=JSON.parse(line.trim());if(Object.hasOwn(j,key))return j;}catch{}}return null;}
 save();
 try{
  state.groundAudit=groundAudit;save();
  if(groundAudit.status!=='GROUND_DATA_PASS')throw Error('Offline WORLD ground audit rejected');
  run('import',['--headless','--import'],300000);
- const golden=printed(run('golden-load',['--headless','--script','res://tests/test_golden_load.gd']),'golden_load');
- if(golden?.golden_load!==true||golden.mismatches!==0||golden.stable!==true)throw Error('Missing successful WORLD golden-load report');
- const native=printed(run('native-parity',['--headless','--script','res://tests/test_m37_native.gd']),'failures');
- if(native?.suite!=='M37 native parity and restore'||native.failures!==0||!Number.isInteger(native.checks)||native.checks<5040||!Number.isFinite(native.max_error))throw Error('Missing successful native parity report');
- state.preflight={golden,native};save();
+ const golden=checkGoldenReceipt(run('golden-load',['--headless','--script','res://tests/test_golden_load.gd']),metadata);
+ state.preflight={golden,contract};save();
+ const native=checkNativeReceipt(run('native-parity',['--headless','--script','res://tests/test_m37_native.gd']),contract);
+ state.preflight.native=native;save();
  if(mode==='preflight'){
   state.status='PREFLIGHT_PASS';save();console.log(JSON.stringify(state,null,2));
  }else{
