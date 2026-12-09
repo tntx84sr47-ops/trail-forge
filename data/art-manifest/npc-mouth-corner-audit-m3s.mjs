@@ -1,0 +1,25 @@
+// node data/art-manifest/npc-mouth-corner-audit-m3s.mjs [--strict]
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {readMesh,transverse,prepareEye,compareEye} from './npc-eye-surface-m3l.mjs';
+import {repairFaceMorph,certifyFaceMorphs} from './npc-facial-repair.mjs';
+import {jawTopology,fitJaw,jawCandidate,jawError} from './npc-jaw-hinge-m3q.mjs';
+import {restoreJawArea} from './npc-jaw-area-m3q.mjs';
+import {jawEdges,jawStrain,protectedJawDelta} from './npc-jaw-strain-m3q.mjs';
+import {projectJawEdges,jawEdgeWitnesses} from './npc-jaw-edge-project-m3r.mjs';
+import {compareSelfContact} from './npc-jaw-self-contact-m3r.mjs';
+import {cornerTopology} from './npc-mouth-corner-topology-m3s.mjs';
+import {diffuseCorner} from './npc-mouth-corner-diffuse-m3s.mjs';
+const read=f=>JSON.parse(readFileSync(new URL(f,import.meta.url),'utf8'));
+const a=readMesh(read('./hero-portable-head.gltf'),0),b=readMesh(read('./hero-portable-head-repaired.gltf'),0),top=jawTopology(a),fit=fitJaw(top),edges=jawEdges(top);
+const repair=h=>restoreJawArea(a,h,top,repairFaceMorph,{lockAnchors:true});
+let q=repair(jawCandidate(b,top,fit,{strength:1,rings:6,neckRings:6}));
+for(let i=0;i<3;i++)q=repair(projectJawEdges(q,top,edges.all,{cap:6,floor:.3,passes:30}));
+const witnesses=jawEdgeWitnesses(q,top,edges.all),region=cornerTopology(q,top,edges.all,witnesses),diffusion=diffuseCorner(q,top,witnesses,{rings:11,blend:1,power:1});
+let v=repair(diffusion.head);for(let i=0;i<2;i++)v=repair(projectJawEdges(v,top,edges.all,{cap:2.5,floor:.15,passes:30}));
+const cert=certifyFaceMorphs(a.p,a.ix,v.d),protectedRegions=protectedJawDelta(b,v,top),ed=read('./hero-portable-eyes.gltf'),eyes=ed.nodes.map(n=>prepareEye(readMesh(ed,n.mesh,n.translation))),eye=compareEye(b,v,eyes),eyeAdded=eye.reduce((s,x)=>s+x.newPairs,0),eyeRemoved=eye.reduce((s,x)=>s+x.removedPairs,0);
+assert.deepEqual(v.p,b.p);assert.deepEqual(v.ix,b.ix);assert.deepEqual(v.d.slice(0,2),b.d.slice(0,2));assert.ok(cert.certified&&Object.values(protectedRegions).every(x=>x===0)&&eyeAdded===0&&eyeRemoved===0);
+const weights=[0,.25,.5,.75,1],held=Array.from({length:24},(_,i)=>(i+.5)/24),self=compareSelfContact(b,v,top,transverse,weights),extra=compareSelfContact(b,v,top,transverse,held);
+const metrics=[['M3k',b],['M3r',q],['M3s',v]].map(([id,h])=>({id,fit:jawError(h,top,fit),half:jawStrain(h,top,edges.all,.5),full:jawStrain(h,top,edges.all,1),worst:jawEdgeWitnesses(h,top,edges.all).slice(0,3)}));
+const strictPass=cert.certified&&[...self,...extra].every(x=>x.after===0)&&metrics[2].full.max<=1&&eyeAdded===0;
+console.log(JSON.stringify({region,active:diffusion.active,cert,protectedRegions,eye:{cases:eye.length,added:eyeAdded,removed:eyeRemoved},self,extra,metrics,strictPass},null,2));if(process.argv.includes('--strict')&&!strictPass)process.exitCode=1;
