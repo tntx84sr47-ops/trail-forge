@@ -9,6 +9,7 @@ import { createFarImpostor, createMidBuilding, type BuildLod } from './build-lod
 import { disposeLodHolder, isLodHolder, lodHolder, showLod } from './build-lod-cache.ts'; // ==== WORLD ==== W20 keep built LOD levels // WORLD W-A1: buildLodLevel → bandLevel
 import { bandKeep, bandLevel } from './lod-band.ts'; // ==== WORLD ==== W-A1
 import { BUILD_LOD_MID, BUILD_LOD_NEAR } from './build-lod-budget.ts'; // ==== WORLD ==== W-A1
+import { WorkshopArtLive } from './workshop-art-live.ts'; // ==== LEAD ==== workshop art in the game
 import { createNativeBuildingMesh, setFallbackVillageNight } from './village-meshes.ts';
 import { loadModelKit, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, setVillageNight, VILLAGE_MODEL_META, type BuildingModel, type PaintedId } from '../render/models.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -105,6 +106,7 @@ export class BuildView {
   private grid=new THREE.GridHelper(6,6,0x7dba6a,0x7dba6a);
   private ghostId:BuildId|null=null;
   private meshes=new Map<string,THREE.Object3D>();
+  private workshopArt=new WorkshopArtLive(); // ==== LEAD ====
   private knownStages=new Map<string,string>();
   private seenWorld=false;
   private wardRing:THREE.Mesh;
@@ -132,7 +134,7 @@ export class BuildView {
     const color=ok?0x78d698:0xe17d67;this.ghost.material.color.setHex(color);this.ghost.material.emissive.setHex(color);this.ghostEdges.material.color.setHex(color);(this.grid.material as THREE.LineBasicMaterial).color.setHex(color);
     this.ghost.position.set(x,y+def.size[1]/2,z);this.ghost.rotation.y=rot;this.ghost.visible=true;this.grid.position.set(x,y+.025,z);this.grid.scale.setScalar(def.snap||1);this.grid.visible=true;void mat;
   }
-  private drop(id:string,m:THREE.Object3D){this.group.remove(m);if(isLodHolder(m))disposeLodHolder(m);/* ==== WORLD ==== W20 */else if(!m.userData.sharedGeometry)m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.geometry?.dispose();});this.meshes.delete(id);}
+  private drop(id:string,m:THREE.Object3D){this.workshopArt.release(id); /* ==== LEAD ==== */this.group.remove(m);if(isLodHolder(m))disposeLodHolder(m);/* ==== WORLD ==== W20 */else if(!m.userData.sharedGeometry)m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.geometry?.dispose();});this.meshes.delete(id);}
   private puff(b:PlacedBuild){for(let j=0;j<12;j++){const i=this.dustIndex++%48,k=i*3,a=j*Math.PI*2/12;this.dustPositions[k]=b.x+Math.cos(a)*.3;this.dustPositions[k+1]=b.y+.18;this.dustPositions[k+2]=b.z+Math.sin(a)*.3;this.dustVelocity[k]=Math.cos(a)*1.2;this.dustVelocity[k+1]=.5+j*.03;this.dustVelocity[k+2]=Math.sin(a)*1.2;this.dustLife[i]=1;}}
   private tickDust(dt:number){let active=false;for(let i=0;i<48;i++){if(this.dustLife[i]!<=0)continue;const k=i*3;this.dustLife[i]=Math.max(0,this.dustLife[i]!-dt*2.3);for(let j=0;j<3;j++)this.dustPositions[k+j]=this.dustPositions[k+j]!+this.dustVelocity[k+j]!*dt;active=active||this.dustLife[i]!>0;}this.dust.visible=active;if(active){this.dustGeo.attributes.position!.needsUpdate=true;this.dustGeo.attributes.life!.needsUpdate=true;}}
   sync(builds:PlacedBuild[],wardOn:boolean,camp:{x:number;y:number;z:number},radius:number,focus?:{x:number;z:number},state?:GameState,heightAt?:(x:number,z:number)=>number,previousCalls=0){
@@ -155,6 +157,7 @@ export class BuildView {
       m.position.set(b.x,b.y+lift+bounce,b.z);m.rotation.y=b.rot+(b.id==='door'&&b.open?Math.PI/2:0);m.visible=true;
     }
     for(const [id,m] of this.meshes)if(!keep.has(id))this.drop(id,m);
+    this.workshopArt.sync(near,this.meshes,state,previousCalls); // ==== LEAD ==== workshop art layer
     for(const b of builds)this.knownStages.set(b.uid,b.stage??'done');this.seenWorld=true;
     this.wardRing.visible=wardOn&&radius>.4;this.wardRing.position.set(camp.x,camp.y+.08,camp.z);if(radius!==this.wardRadius&&radius>.4){this.wardRadius=radius;this.wardRing.geometry.dispose();this.wardRing.geometry=new THREE.RingGeometry(radius-.4,radius,64);}this.tickDust(dt);
     if(state&&heightAt){
