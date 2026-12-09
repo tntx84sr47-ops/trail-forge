@@ -4,6 +4,7 @@ import {heroAgeDeltas} from './hero-age-art.ts';
 import eyeTexture from '../../../../data/art-manifest/hero-authored-eye-texture.json';
 import {actorSurfaceMaterial} from './actor-surface-material.ts';
 import {finishHeroSkin} from './hero-skin-finish.ts';
+import {createHeroLashes,updateHeroLashes} from './hero-lash-groom.ts';
 import {buildHeroHairGroom} from './hero-hair-groom.ts';
 import {installAuthoredFaceTargets,applyFaceSample,weldFaceNormals,HeroFaceClock,type HeroFaceMode} from './hero-facial-performance.ts';
 type MeshData={positions:number[];uv:number[];indices:number[];sourceMap:number[]};
@@ -24,15 +25,16 @@ function geometry(data:MeshData,delta:number[],offset:readonly number[]):THREE.B
  weldFaceNormals(g,data.sourceMap);
  g.computeBoundingSphere();return g;
 }
-const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[]}>();
+const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[];lashes:THREE.Mesh}>();
 export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
- const p=performances.get(root);if(p)applyFaceSample(p.head,p.eyes,p.clock.update(dt,mode,speed));
+ const p=performances.get(root);if(p){const sample=p.clock.update(dt,mode,speed);applyFaceSample(p.head,p.eyes,sample);updateHeroLashes(p.lashes,sample);}
 }
 export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.clock.blink();}
 /** Matched comparison on the same rig; only surface finish changes. */
 export function setHeroSurfaceFinish(root:THREE.Group,on:boolean){
  const head=performances.get(root)?.head;if(head){const m=head.material as THREE.MeshStandardMaterial;m.vertexColors=on;m.normalScale.set(on?.22:.48,on?.22:.48);m.roughness=on?.86:1;m.needsUpdate=true;}
  const hair=root.getObjectByName('hero-short-crop-ribbons');if(hair)hair.visible=on;
+ const lashes=root.getObjectByName('hero-authored-lashes');if(lashes)lashes.visible=on;
 }
 export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Group{
  const shape=heroAgeDeltas(age),offset=eyeOffset(shape.eyes);
@@ -67,7 +69,8 @@ export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Gro
  const scalp=new THREE.Mesh(cap,hm);scalp.name='authored-scalp-pilot';root.add(scalp);
  const groom=buildHeroHairGroom(cap,hair);root.add(groom);
  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
- performances.set(root,{clock:new HeroFaceClock(),head,eyes});
+ const lashes=createHeroLashes(age,offset,hair);root.add(lashes);
+ performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes});
  return root;
 }
 /** Each head owns only its eye texture; shared microdetail maps survive. */
