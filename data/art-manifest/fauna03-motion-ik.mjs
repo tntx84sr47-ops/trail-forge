@@ -21,6 +21,7 @@ export function solveMotion3D(mesh,plan,{height=()=>0,posture=1}={}){
  const rootY=low<=high?cl(desired,low,high):high;tr=fk(rootY);
  for(const t of targets){const l=mesh.legs[t.leg],parent=tr[mesh.bones[l.upper].parent],A=tr[l.upper].p,delta=sub(t.position,A),d=len(delta),r=cl(d,Math.abs(t.L1-t.L2)+1e-7,t.L1+t.L2-1e-7),u=unit(delta),pole=rot(parent.q,[0,0,l.type==="front"?1:-1]),bend=unit(sub(pole,mul(u,dot(pole,u)))),along=(t.L1**2-t.L2**2+r*r)/(2*r),off=Math.sqrt(Math.max(0,t.L1**2-along**2)),B=add(A,add(mul(u,along),mul(bend,off))),C=add(A,mul(u,r)),upper=qm(align(rot(parent.q,sub(l.knee,l.hip)),sub(B,A)),parent.q),lower=qm(align(rot(upper,sub(l.ankle,l.knee)),sub(C,B)),upper);
  rotations[l.upper]=qm(qi(parent.q),upper);rotations[l.lower]=qm(qi(upper),lower);rotations[l.hoof]=qm(qi(lower),t.footQ);t.error=Math.abs(d-r);t.solved=C;
+ if(mesh.kind==="raccoon"&&l.digits?.length&&!t.stance){const flex=cl(t.lift/Math.max(cfg.lift,1e-8),0,1);for(let k=0;k<l.digits.length;k++){const spread=(k-2)*.018*flex;rotations[l.digits[k]]=qm(axis(-(.14+.015*(2-Math.abs(k-2)))*flex,0),axis(spread,1));}}
  }
  return {rootY,rotations,targets,root,plan,pitch,roll,twist,reachable:low<=high&&targets.every(t=>t.error<1e-6),space:"root-local quaternion, external world heading"};
 }
