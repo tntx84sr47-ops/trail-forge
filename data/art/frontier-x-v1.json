@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "id": "frontier-x",
+  "status": "experimental-contract",
+  "defaultEnabled": false,
+  "allowedPlatforms": [
+    "macOS",
+    "iOS",
+    "iPadOS"
+  ],
+  "requiredBackend": "Metal",
+  "notes": "Capability and measured headroom only; no device-name allowlist. No production runtime activation until WD-4 and M3.8 acceptance.",
+  "targets": {
+    "interactive": {
+      "fps": 60,
+      "p95Ms": 20,
+      "p99Ms": 33.3,
+      "over33Fraction": 0.01
+    },
+    "cinematic": {
+      "fps": 30,
+      "p95Ms": 36,
+      "p99Ms": 50,
+      "over50Fraction": 0.01
+    }
+  },
+  "admission": {
+    "minimumStableSeconds": 120,
+    "minimumWindowSeconds": 30,
+    "minimumThermal": "nominal",
+    "minimumFreeWorkingSetMiB": 512,
+    "maximumMemoryPressure": "normal",
+    "minimumShadowTextureSize": 4096
+  },
+  "guard": {
+    "windowsToDemote": 2,
+    "secondsBetweenPromotions": 120,
+    "requireManualRearm": true,
+    "criticalImmediate": true
+  },
+  "steps": [
+    {
+      "id": "ultra",
+      "shadowMap": 2048,
+      "shadowSpanM": 96,
+      "localLights": 5,
+      "localShadowLights": 1,
+      "renderScale": 1,
+      "required": []
+    },
+    {
+      "id": "x-light",
+      "shadowMap": 4096,
+      "shadowSpanM": 112,
+      "localLights": 6,
+      "localShadowLights": 1,
+      "renderScale": 1,
+      "required": [
+        "shadow4096"
+      ]
+    },
+    {
+      "id": "x-depth",
+      "shadowMap": 4096,
+      "shadowSpanM": 128,
+      "localLights": 8,
+      "localShadowLights": 2,
+      "renderScale": 1,
+      "required": [
+        "shadow4096",
+        "localShadow2",
+        "volumetricFog",
+        "screenSpaceReflections"
+      ]
+    },
+    {
+      "id": "x-cinema",
+      "shadowMap": 4096,
+      "shadowSpanM": 128,
+      "localLights": 8,
+      "localShadowLights": 2,
+      "renderScale": 1.25,
+      "required": [
+        "shadow4096",
+        "localShadow2",
+        "volumetricFog",
+        "screenSpaceReflections",
+        "supersample125"
+      ]
+    }
+  ],
+  "research": [
+    {
+      "id": "advancedGI",
+      "gate": "renderer implementation, cost and parity validation"
+    },
+    {
+      "id": "hardwareRayTracing",
+      "gate": "engine feature support and actual backend/device verification; no inference from chip name"
+    },
+    {
+      "id": "denseFoliage",
+      "gate": "world streaming and memory stress"
+    },
+    {
+      "id": "clothHair",
+      "gate": "asset and compute budgets"
+    },
+    {
+      "id": "highResolutionTextures",
+      "gate": "texture streaming, residency and pressure"
+    }
+  ]
+}
