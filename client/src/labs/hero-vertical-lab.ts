@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {frameMetrics} from './hero-frame-metrics.mjs';
 import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
 import {defaultHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
 import {setAnimationGround} from '../actors/grounding.ts';
@@ -67,7 +68,9 @@ export function mountHeroVerticalLab():()=>void{
  const device=document.createElement('select');for(const [value,label] of [['desktop','M2 / desktop profile'],['phone','iPhone profile']]){const opt=document.createElement('option');opt.value=value!;opt.textContent=label!;device.append(opt);}
  const distance=document.createElement('select');for(const [value,label] of [['1','Normal distance'],['3','Mid distance'],['9','Far distance']]){const opt=document.createElement('option');opt.value=value!;opt.textContent=label!;distance.append(opt);}
  const resetDetail=()=>{detailState.average=detailState.bad=detailState.good=detailState.penalty=0;};
- bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,outfitButton,deformButton,tailorButton,course,motionButton,device,distance,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ const view=document.createElement('select');for(const [value,label] of [['split','Compare both'],['original','Original only'],['candidate','Candidate only']]){const opt=document.createElement('option');opt.value=value!;opt.textContent=label!;view.append(opt);}
+ const resetStats=button('Reset stats'),report=button('QA JSON');
+ bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,outfitButton,deformButton,tailorButton,course,motionButton,device,distance,view,resetStats,report,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
  const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
  function applyPixelRatio(){renderer.setPixelRatio(Math.min(devicePixelRatio||1,profile==='phone'?1.5:2));}
@@ -81,10 +84,15 @@ export function mountHeroVerticalLab():()=>void{
  const footA=new THREE.Vector3(),footB=new THREE.Vector3();let footDifference=0;
  let currentAnim='idle',lastTool:string|null=null,heading=0,accel=0,yawRate=0;
  course.onchange=()=>{cinematic.reset();time=0;speed0=0;phase=0;};
- const frameWindow=new Float64Array(240);let sampleCount=0,frameIndex=0,lastStats=0,p95=0,effectiveDqs=false,oldW=0,oldH=0;
+ const frameWindow=new Float64Array(240);let sampleCount=0,frameIndex=0,lastStats=0,effectiveDqs=false,oldW=0,oldH=0;
+ let stats=frameMetrics([]),lastCalls=0,lastTris=0,originalCalls=0,originalTris=0;
+ function resetMeasurement(){sampleCount=frameIndex=lastStats=0;last=0;stats=frameMetrics([]);resetDetail();}
+ resetStats.onclick=resetMeasurement;bar.addEventListener('change',resetMeasurement);bar.addEventListener('click',e=>{if(e.target instanceof HTMLButtonElement&&e.target!==report&&e.target!==save&&e.target!==close)resetMeasurement();});
+ document.addEventListener('visibilitychange',resetMeasurement);
+ report.onclick=()=>{const payload={schema:1,profile,view:view.value,age:visualAge,level:detail,course:course.value,paused:stopped,connected:connectedOn,tailored:tailoredOn,requestedDqs:correctedOn,effectiveDqs,motion:motionOn,viewport:[canvas.clientWidth,canvas.clientHeight],dpr:renderer.getPixelRatio(),frame:frameMetrics(frameWindow.slice(0,sampleCount)),draws:{original:originalCalls,candidate:lastCalls},triangles:{original:originalTris,candidate:lastTris},rendererResources:{geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures},note:'rAF intervals, not isolated GPU times; current rolling window; hidden-tab transitions reset samples'};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='hero-qa.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  function draw(now:number){if(closed)return;const rawMs=last?now-last:0,dt=Math.min(.1,rawMs/1000);last=now;
- if(rawMs>0&&rawMs<250){frameWindow[frameIndex]=rawMs;frameIndex=(frameIndex+1)%frameWindow.length;sampleCount=Math.min(sampleCount+1,frameWindow.length);}
- if(now-lastStats>=500&&sampleCount){const sorted=Array.from(frameWindow.slice(0,sampleCount)).sort((a,b)=>a-b);p95=sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]!;lastStats=now;}
+ if(!document.hidden&&rawMs>0&&Number.isFinite(rawMs)){frameWindow[frameIndex]=rawMs;frameIndex=(frameIndex+1)%frameWindow.length;sampleCount=Math.min(sampleCount+1,frameWindow.length);}
+ if(now-lastStats>=500&&sampleCount){stats=frameMetrics(frameWindow.slice(0,sampleCount));lastStats=now;}
  if(!stopped){
   cinematic.restore();time+=dt;const sample=heroMotionCourse(time,course.value as HeroMotionCourse);
   const speed=sample.speed;heading=sample.heading;currentAnim=sample.anim;
@@ -96,7 +104,7 @@ export function mountHeroVerticalLab():()=>void{
   footDifference=0;for(let i=0;i<2;i++){leftFeet[i]!.getWorldPosition(footA);rightFeet[i]!.getWorldPosition(footB);footDifference=Math.max(footDifference,Math.abs(footA.y-footB.y));}
   body.update(dt,speed,accel,yawRate,phase,tool?sample.grip:grip);speed0=speed;
  }else body.update(dt,0,0,0,phase,grip);
- const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);if(w!==oldW||h!==oldH){renderer.setSize(w,h,false);oldW=w;oldH=h;}camera.aspect=half/h;
+ const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=view.value==='split'?Math.floor(w/2):w;if(w!==oldW||h!==oldH){renderer.setSize(w,h,false);oldW=w;oldH=h;}camera.aspect=half/h;
  const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3;
  target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}
  const d=(hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect)))*Number(distance.value);
@@ -109,15 +117,19 @@ export function mountHeroVerticalLab():()=>void{
  if(connectedOn)connected.sync();
  if(faceOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
  camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+.03,target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
- renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
- renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);
+ renderer.info.reset();renderer.setScissorTest(true);
+ if(view.value!=='candidate'){renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);}
+ const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
+ const rightX=view.value==='split'?half:0;
+ renderer.setViewport(rightX,0,w-rightX,h);renderer.setScissor(rightX,0,w-rightX,h);
  if(portrait){head.getWorldPosition(target);camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+.03,target.z+Math.cos(angle+heading)*d);camera.lookAt(target);}
- renderer.render(right,camera);renderer.setScissorTest(false);
+ if(view.value!=='original')renderer.render(right,camera);renderer.setScissorTest(false);
+ originalCalls=calls;originalTris=tris;lastCalls=renderer.info.render.calls-calls;lastTris=renderer.info.render.triangles-tris;
  const m=connected.metrics();
- info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | LOD '+detail+' | rAF p95 '+p95.toFixed(1)+' ms (two views) | DPR '+renderer.getPixelRatio().toFixed(1)+' | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (includes age/rig) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
+ info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | LOD '+detail+' | rAF p95 '+(stats.p95??0).toFixed(1)+' ms ('+view.value+', n='+stats.samples+', long='+stats.longFrames+') | DPR '+renderer.getPixelRatio().toFixed(1)+' | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (includes age/rig) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
  turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
- function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
+ function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',resetMeasurement);cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
 }
