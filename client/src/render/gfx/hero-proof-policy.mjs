@@ -31,7 +31,7 @@ export function proofBlocker(kind,s){
  return null;
 }
 export function proofView(kind,previous){
- return kind==='trouserFit'||kind==='trouserDQS'?5:kind==='handFinish'||kind==='handTopology'?2:kind==='bootFinish'||kind==='cuffFit'?4:(kind==='neckNormals'||kind==='neckColor')?1:kind==='proportions'?0:kind==='boots'?4:kind==='idle'?0:(kind==='body'||kind==='waist'||kind==='neck'||kind==='shoulders'||kind==='textiles'||kind==='construction'||kind==='folds'||kind==='shoulderAnchor'||kind==='shirtPattern')?3:kind==='combined'?(previous===1?1:0):1;
+ return kind==='trouserFit'||kind==='trouserDQS'?5:kind==='handFinish'||kind==='handTopology'?2:kind==='bootFinish'||kind==='cuffFit'?4:(kind==='neckNormals'||kind==='neckColor')?1:kind==='proportions'?0:kind==='boots'?4:kind==='idle'?0:(kind==='body'||kind==='waist'||kind==='neck'||kind==='shoulders'||kind==='textiles'||kind==='construction'||kind==='folds'||kind==='shoulderAnchor'||kind==='shirtPattern'||kind==='clavicle')?3:kind==='combined'?(previous===1?1:0):1;
 }
 export function splitViewport(width,height){
  const w=Math.max(2,Math.floor(width)),h=Math.max(1,Math.floor(height)),half=Math.floor(w/2);
