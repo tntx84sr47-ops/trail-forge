@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3868** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2968** distinct after merging repeats (`map.tsv`)
+- **3871** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2971** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 29
-- next (P0) 1 · open 2739 · claimed 3 · done 186 · rejected 13 · dup 2
+- next (P0) 1 · open 2742 · claimed 1 · done 188 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -38,8 +38,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-c6f903c | P0 | 7 | WORLD | claimed (claude3) | 4 | 2026-12-08 | a flat stone on the bank to jump in from |
-| S-998bf82 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | the toddler run chip without the metres too («Беги к флажку!») |
 
 ## P1 by lane
 
@@ -175,10 +173,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 148 | 1126 |
-| WORLD | 1 | 16 | 285 |
+| LEAD | 38 | 148 | 1127 |
+| WORLD | 1 | 17 | 286 |
 | COMBAT | 2 | 14 | 219 |
-| ITEMS | 15 | 28 | 302 |
+| ITEMS | 15 | 27 | 303 |
 | ART | 2 | 22 | 177 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |

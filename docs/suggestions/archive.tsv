@@ -3867,3 +3867,6 @@ S-b46da23	S-b46da23	2026-12-09	COMBAT	coord/HANDOFF.md:2754	the same idle releas
 S-c365033	S-c365033	2026-12-09	COMBAT	coord/HANDOFF.md:2757	shorter (10 s) on battery saver
 S-5584f2f	S-5584f2f	2026-12-09	COMBAT	coord/HANDOFF.md:2757	a soft fade of the arc in the last 2 s
 S-b46da23	S-b46da23	2026-12-09	COMBAT	coord/HANDOFF.md:2757	the same idle release for the build ghost
+S-c88090b	S-c88090b	2026-12-09	WORLD	coord/HANDOFF.md:2758	a splash ring + the existing water sound when you land from the stone
+S-bf57530	S-bf57530	2026-12-09	WORLD	coord/HANDOFF.md:2758	a «🏊 Иди купаться / Go swimming» kid map button that walks to the stone (S-7ee2a24)
+S-679d901	S-679d901	2026-12-09	WORLD	coord/HANDOFF.md:2758	wet darker stone where the swimmer climbs out
