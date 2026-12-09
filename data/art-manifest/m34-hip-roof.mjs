@@ -26,8 +26,8 @@ export function clipHalf(poly,a,b,offset=0){
 export function hipFaceLayout(){
  const spec=SLATE_ROOFS.find(s=>s.id==='lighthouse'),origin=[0,spec.top+spec.rise,0];
  return roofFaces(spec).map((vertices,index)=>{
-  const N=unit(cross(sub(vertices[1],vertices[0]),sub(vertices[2],vertices[0]))),basis=architectureFaceBasis('roof',N,{origin});
-  const poly=vertices.map(p=>{const q=sub(p,origin);return [dot(q,basis.U),dot(q,basis.V)];});
+  const N=unit(cross(sub(vertices[1],vertices[0]),sub(vertices[2],vertices[0]))),planeOffset=dot(sub(vertices[0],origin),N),planeOrigin=origin.map((v,k)=>v+N[k]*planeOffset),basis=architectureFaceBasis('roof',N,{origin:planeOrigin});
+  const poly=vertices.map(p=>{const q=sub(p,planeOrigin);return [dot(q,basis.U),dot(q,basis.V)];});
   return {index,vertices,poly,basis};
  });
 }
