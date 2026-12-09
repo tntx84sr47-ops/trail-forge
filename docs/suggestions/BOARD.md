@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3877** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2977** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 45
-- next (P0) 1 · open 2747 · claimed 2 · done 188 · rejected 13 · dup 2
+- **3876** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2976** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 28
+- next (P0) 1 · open 2743 · claimed 4 · done 189 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 19:06 | LEAD G-5c: work shifts (stand at the counter / join a workshop crew: trade XP, keeper-like |
-| WORLD | 2026-12-08 19:23 | WORLD W63: diving stone by the swimming hole + toddler run chip (S-c6f903c, S-998bf82) (#8 |
+| WORLD | 2026-12-08 19:39 | WORLD W64: kid map «Go swimming» (S-7ee2a24) (#815) |
 | COMBAT | 2026-12-08 19:15 | COMBAT S-90dc1cf: an idle kept aim is let go after 20 s (#811) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-08 18:50 | ChatGPT horse tack art on the live horse (?gfx=1) (#803) |
+| ChatGPT/art | 2026-12-08 19:33 | Integrate ChatGPT #805 hero vertical slice (#814) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -38,7 +38,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-7ee2a24 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | the map button «🏊 Go swimming» in summer for the child |
+| S-895ddee | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | the kid ferry pill (W48) into the same boxes _(maybe done: 990ad354)_ |
+| S-4121246 | P0 | 4 | WORLD | claimed (claude3) | 1 | 2026-12-09 | put the 🏊 mark label clear of the bottom-right buttons (placeLabel boxes for the buttons) |
+| S-e5410d5 | P0 | 4 | WORLD | claimed (claude3) | 1 | 2026-12-09 | a «🏊» chip on the HUD when standing on the stone: «Прыгай! / Jump!» |
 
 ## P1 by lane
 
@@ -174,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 147 | 1129 |
-| WORLD | 1 | 16 | 286 |
+| LEAD | 38 | 147 | 1127 |
+| WORLD | 1 | 17 | 286 |
 | COMBAT | 2 | 14 | 219 |
-| ITEMS | 15 | 28 | 304 |
-| ART | 2 | 23 | 179 |
+| ITEMS | 15 | 28 | 302 |
+| ART | 2 | 22 | 179 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 8 | 150 |
