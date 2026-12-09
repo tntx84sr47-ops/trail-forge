@@ -481,6 +481,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   let focusRecipeId: string | null = null;
   /** Craft menu: tab, selected recipe, batch size, last render signature, list scroll. */
   let craftTab: 'all' | 'can' | CraftCat = 'all';
+  let craftFirstOpen = false; // ==== LEAD ==== S-79d10da: the window OPENS on "Can make" (a short list) when something is makeable, else on All
   let craftSel: string | null = null;
   let craftQty = 1;
   let craftSig = '';
@@ -1840,6 +1841,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     };
   }
 
+  let heroTab: 'body' | 'hair' | 'clothes' = 'body'; // ==== LEAD ==== S-79d10da: 10 rows in one 1000 px scroll -> three short tabs
   function renderHeroPanel() {
     const look = game.state.heroLook;
     const chips = (key: string, list: readonly string[], cur: string) =>
@@ -1859,17 +1861,18 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const female = look.gender === 'female';
     panelEl.innerHTML = `<div class="hero-sheet">
       <div class="hp-head"><h3>${t('hero.title')}</h3></div>
+      <div class="hp-tabs" role="tablist">${(['body', 'hair', 'clothes'] as const).map((k) => `<button type="button" role="tab" class="hp-tab${heroTab === k ? ' on' : ''}" data-htab="${k}" aria-selected="${heroTab === k}">${t('hero.tab.' + k)}</button>`).join('')}</div>
       <div class="hp-body">
-        <div class="hp-row"><label>${t('hero.gender')}</label>${chips('gender', ['male', 'female'], look.gender)}</div>
+        ${heroTab === 'body' ? `<div class="hp-row"><label>${t('hero.gender')}</label>${chips('gender', ['male', 'female'], look.gender)}</div>
         <div class="hp-row"><label>${t('hero.height')}</label>${slider('height', look.height)}</div>
         <div class="hp-row"><label>${t('hero.build')}</label>${slider('build', look.build)}</div>
-        <div class="hp-row"><label>${t('hero.skin')}</label>${swatches('skin', SKIN_TONES, look.skin)}</div>
-        <div class="hp-row"><label>${t('hero.hairStyle')}</label>${chips('hairStyle', HAIR_STYLES, look.hairStyle)}</div>
+        <div class="hp-row"><label>${t('hero.skin')}</label>${swatches('skin', SKIN_TONES, look.skin)}</div>` : ''}
+        ${heroTab === 'hair' ? `<div class="hp-row"><label>${t('hero.hairStyle')}</label>${chips('hairStyle', HAIR_STYLES, look.hairStyle)}</div>
         <div class="hp-row"><label>${t('hero.hairColor')}</label>${swatches('hairColor', HAIR_COLORS, look.hairColor)}</div>
-        ${female ? '' : `<div class="hp-row"><label>${t('hero.beard')}</label>${chips('beard', BEARD_STYLES, look.beard)}</div>`}
-        <div class="hp-row"><label>${t('hero.top')}</label>${chips('top', TOP_STYLES, look.top)}${swatches('topColor', CLOTH_COLORS, look.topColor)}</div>
+        ${female ? '' : `<div class="hp-row"><label>${t('hero.beard')}</label>${chips('beard', BEARD_STYLES, look.beard)}</div>`}` : ''}
+        ${heroTab === 'clothes' ? `<div class="hp-row"><label>${t('hero.top')}</label>${chips('top', TOP_STYLES, look.top)}${swatches('topColor', CLOTH_COLORS, look.topColor)}</div>
         <div class="hp-row"><label>${t('hero.bottom')}</label>${chips('bottom', BOTTOM_STYLES, look.bottom)}${swatches('bottomColor', CLOTH_COLORS, look.bottomColor)}</div>
-        <div class="hp-row"><label>${t('hero.shoes')}</label>${chips('shoes', SHOE_STYLES, look.shoes)}${swatches('shoeColor', SHOE_COLORS, look.shoeColor)}</div>
+        <div class="hp-row"><label>${t('hero.shoes')}</label>${chips('shoes', SHOE_STYLES, look.shoes)}${swatches('shoeColor', SHOE_COLORS, look.shoeColor)}</div>` : ''}
       </div>
       <div class="hp-foot"><button type="button" class="tr-go" data-hdone="1">${t('hero.done')}</button></div>
     </div>`;
@@ -1880,6 +1883,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       });
     });
     panelEl.onclick = (ev) => {
+      const tabEl = (ev.target as HTMLElement).closest('[data-htab]') as HTMLElement | null; // ==== LEAD ==== S-79d10da
+      if (tabEl) {
+        heroTab = tabEl.dataset.htab as typeof heroTab;
+        renderHeroPanel();
+        return;
+      }
       const el = (ev.target as HTMLElement).closest('[data-hk],[data-hdone]') as HTMLElement | null;
       if (!el) return;
       if (el.dataset.hdone) {
@@ -2258,6 +2267,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
 
   function renderCraftPanel() {
     const st = game.state;
+    const craftSel0 = !!focusRecipeId; // a recipe was asked for by name (a goal / hint): keep All so it is visible
     if (focusRecipeId) {
       craftSel = focusRecipeId;
       craftTab = 'all';
@@ -2268,6 +2278,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const views = RECIPES.filter((r) => recipeShown(game.state, r)).map(craftView); // ==== ITEMS ==== RANGED-1
     const chainIds = new Set(chainCraftable(st).filter((c) => !c.farStations.length).map((c) => c.recipeId)); // ==== LEAD ==== CRAFT-2 ⛓
     const canOrChain = (v: CraftView) => v.can || chainIds.has(v.r.id); // ==== LEAD ====
+    if (craftFirstOpen) { // ==== LEAD ==== S-79d10da: first render after opening: a child sees what she can make now, not 80 tiles
+      craftFirstOpen = false;
+      if (!craftSel0) craftTab = views.some(canOrChain) ? 'can' : 'all';
+    }
     const inTab = (v: CraftView) =>
       craftTab === 'all' ? true : craftTab === 'can' ? canOrChain(v) : recipeCat(v.r) === craftTab;
     // ready first, then makeable through a chain, then closest to ready, locked last
@@ -2903,6 +2917,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     } else if (p === 'hero') {
       renderHeroPanel();
     } else if (p === 'craft' || p === 'blueprints') {
+      craftFirstOpen = p === 'craft'; // ==== LEAD ====
       renderCraftPanel();
     } else if (p === 'build') {
       const me = game.state.player.position;

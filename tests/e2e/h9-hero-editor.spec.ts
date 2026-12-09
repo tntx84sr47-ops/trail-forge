@@ -52,10 +52,12 @@ test('H9: hero is a separate adult model; character editor works by touch; Jacqu
   expect((await look()).gender).toBe('female');
   expect(await page.locator('[data-hk="beard"]').count(), 'beard row hidden for women').toBe(0);
   await tapEl('[data-hk="gender"][data-hv="male"]');
+  await tapEl('[data-hk="skin"][data-hv="3"]'); // body tab
+  await tapEl('[data-htab="hair"]'); // LEAD S-79d10da: the window has Body / Hair / Clothes tabs
   await tapEl('[data-hk="hairStyle"][data-hv="long"]');
   await tapEl('[data-hk="hairColor"][data-hv="#a8742f"]');
-  await tapEl('[data-hk="skin"][data-hv="3"]');
   await tapEl('[data-hk="beard"][data-hv="full"]');
+  await tapEl('[data-htab="clothes"]');
   await tapEl('[data-hk="topColor"][data-hv="#c4553a"]');
   await tapEl('[data-hk="bottom"][data-hv="shorts"]');
   await tapEl('[data-hk="shoes"][data-hv="sneakers"]');
