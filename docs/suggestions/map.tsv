@@ -1044,6 +1044,7 @@ S-77a41f7	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART audit Horse.gl
 S-77c61c0	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART use identity-specific face meshes and genuine eyelid geometry in the next rig		player recent		coord/HANDOFF.md:2704
 S-78a0afb	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART create grade-specific stitch/rivet/trim silhouettes without turning every Legendary item gold		player recent		coord/HANDOFF.md:2712
 S-78bf3cd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the headline title on the shop sign and next to the name in rooms		player recent		coord/HANDOFF.md:2441
+S-7922e10	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	apprentice pose at the counter (render lane)		player recent		coord/HANDOFF.md:2768
 S-792749d	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	LEAD: the hero's own groundFix line could now go (patch makes it ~0)		player recent		coord/HANDOFF.md:2455
 S-7991e47	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	toast "You are now a Journeyman Smith" on rank-up (today the toast says only the rank)		player recent		coord/HANDOFF.md:2441
 S-79a2b38	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the ferry could pick up lake logs as freight (S-94ec81a)		player recent		coord/HANDOFF.md:2590
@@ -1094,6 +1095,7 @@ S-9d6697b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the QA list view 
 S-a0df0b1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a gentle pulse on the badge the first time it appears		player recent		coord/HANDOFF.md:2665
 S-a0f94ec	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	show real installed module and condition in inspection panel		player recent		coord/HANDOFF.md:2730
 S-a26d338	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	ART	capture paired T1–T3 and five trade scenes in same camera/lighting; user requests real screenshots, no concept presented as result		player recent		coord/HANDOFF.md:2729
+S-a4a8d73	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	mentor bonus for real crafting at a shared bench (needs ITEMS craft hook)		player recent		coord/HANDOFF.md:2768
 S-a4ca803	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART fit the procedural horse saddle to a continuous withers contour for each adult breed		player recent		coord/HANDOFF.md:2687
 S-a4f6673	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a v1 graded mesh like v2 would remove the coarse grid altogether (big, only if v1 stays long)		player recent		coord/HANDOFF.md:2455
 S-a5bcb98	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add a separate shallow-water plant density pass with real shoreline cross-section before live rollout		player recent		coord/HANDOFF.md:2698
@@ -1118,12 +1120,14 @@ S-bddc1b6	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	S-mergeempty static
 S-bf7366c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ChatGPT	LEAD provide keyboard focus and text labels on MacBook equipment and quest views		player recent		coord/HANDOFF.md:2705
 S-bf9ba34	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	the repair quote could point to the nearest workbench on the map when no kit is carried		player recent		coord/HANDOFF.md:2633
 S-c059b6c	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ART	bake cloth texture/patch variation into existing torso batch if extra draw calls threaten 150 target		player recent		coord/HANDOFF.md:2719
+S-c05ebb5	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a «taught by» line in the ledger		player recent		coord/HANDOFF.md:2768
 S-c0ea0ca	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add occupation-specific tabletop compositions to the room previews before approving live placement		player recent		coord/HANDOFF.md:2699
 S-c1f573f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	COMBAT	a faint campfire icon on the minimap at dusk in Hardcore		player recent		coord/HANDOFF.md:2497
 S-c29bda9	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	regenerate suggestions after preserving append-only journal on rebase	ceb16aa suggestions: repair archive.tsv after a HANDOFF rebase (conflict marker + glued	player recent		coord/HANDOFF.md:2732
 S-c425912	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ChatGPT	WORLD feed speaker/listener state from the actual dialogue controller into dedicated expression pivots		player recent		coord/HANDOFF.md:2702
 S-c4523a2	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add a lead-change animation for turns during canter with an optional side-by-side slow-motion view		player recent		coord/HANDOFF.md:2689
 S-c485315	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ChatGPT	WORLD calibrate rider seat height against the new anatomy before switching rigs		player recent		coord/HANDOFF.md:2687
+S-c6b7b36	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	quest «Научи ученика» (mentor gets a title when the apprentice reaches rank 3)		player recent		coord/HANDOFF.md:2768
 S-c8304e2	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a village gift at each new standing (a recipe or a seed, never coins)		player recent		coord/HANDOFF.md:2685
 S-c8c7f0f	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART calibrate gaze to actual listener eye position rather than a fixed offset		player recent		coord/HANDOFF.md:2704
 S-c905439	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	I had skipped that step in my earlier PRs)		player recent		coord/HANDOFF.md:2642
@@ -1140,6 +1144,7 @@ S-d086dd6	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	ART	verify paired pieces
 S-d105667	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	inspect under-arm/back/cloak clipping and apron layering on body types		player recent		coord/HANDOFF.md:2719
 S-d156857	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	K12+K17 could run nightly with a ±10 % diff alert		player recent		coord/HANDOFF.md:2446
 S-d21ca2e	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART vary roof construction and foundation shape by region instead of relying on colour alone		player recent		coord/HANDOFF.md:2691
+S-d3c22ea	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	mentor also gets a small XP share		player recent		coord/HANDOFF.md:2768
 S-d3e89f0	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	adults: «To my horse» could set a map pin (W-pin) instead of a walk		player recent		coord/HANDOFF.md:2657
 S-d40052a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	compare legacy worn pack/blanket + newer slot snapshot, removal, coat repaint and GLB transitions		player recent		coord/HANDOFF.md:2735
 S-d53ff79	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a visible avatar pose at the counter / bench (WORLD/render lane)		player recent		coord/HANDOFF.md:2755
