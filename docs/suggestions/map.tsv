@@ -957,9 +957,11 @@ S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rath
 S-05f4d6a	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	the boss meter ring thicker on Low		player recent		coord/HANDOFF.md:2781
 S-0804de9	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	next seat: NPC faces / regional village buildings (755/756) at the villager builder in actors/npc-look.ts and village-solids		player recent		coord/HANDOFF.md:2747
 S-087ada6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	record the same run in Chrome on the Mac to separate Safari from the hardware		player recent		coord/HANDOFF.md:2767
+S-0b0d989	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	a per-window "where is my stuff" search for the 82-recipe Craft All tab (type 3 letters)		player recent		coord/HANDOFF.md:2873
 S-0d32928	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	client may use the false reply to skip optimistic UI		player recent		coord/HANDOFF.md:2839
 S-1757048	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	recipes could pick the attachment that helps them (grindstone for tools / weapons) in stage 5		player recent		coord/HANDOFF.md:2871
 S-175df1d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	compile the shaders of horse / tack / NPC variants too (compileAsync only sees what is in the scene at boot)		player recent		coord/HANDOFF.md:2801
+S-1794e88	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the Build window (42 buttons) groups by kind with a "recent 4" row on top		player recent		coord/HANDOFF.md:2873
 S-1c49cb8	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	make the bench pre-warm each spot (teleport, wait for textures, then record) so teleport loads do not count as gameplay hitches, and ALSO report the load stall separately (it is a real cost when the hero rides fast)		player recent		coord/HANDOFF.md:2834
 S-1f99c25	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	re-run after each optimization with the same link so the table shows the trend		player recent		coord/HANDOFF.md:2829
 S-284d788	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	a soft existing ground thud with the ring (the heavy-step sample, quiet)		player recent		coord/HANDOFF.md:2784
@@ -972,6 +974,7 @@ S-36f5e4d	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	grey grit with the
 S-38fbac6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	keep the A/B switches: they work on every future build		player recent		coord/HANDOFF.md:2856
 S-3bf7572	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	snow puffs instead of dust on snow tiles		player recent		coord/HANDOFF.md:2784
 S-4245123	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	rings for other players entering the water too (room players)		player recent		coord/HANDOFF.md:2769
+S-464ea27	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the Controls window (17 controls, 895 px) gets the same folds: look sense / buttons / profile		player recent		coord/HANDOFF.md:2873
 S-5058d65	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	the Hero Clothes tab still scrolls (two swatch rows per item): show 5 colours + "more"		player recent		coord/HANDOFF.md:2868
 S-5619940	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	WD bench spots = the 3 Golden checkpoints		player recent		coord/HANDOFF.md:2838
 S-5624456	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if cpu: villagers' rigs (35 skinned meshes, bake in world2/rig-batch.ts), HUD updates (renderPresence / innerText showed in the profile), UI reflows		player recent		coord/HANDOFF.md:2801
@@ -993,6 +996,7 @@ S-8f5eb42	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	WORLD	dungeon door name
 S-9238b1e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the first run was in the in-app browser (a chat app) whose viewport changed during the run (440x748 -> 440x956): repeat in plain Safari		player recent		coord/HANDOFF.md:2801
 S-930f1a0	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	zoom-in (W39) re-places labels at the new scale		player recent		coord/HANDOFF.md:2773
 S-9449096	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Godot loads golden-v2-s42 after WD-4		player recent		coord/HANDOFF.md:2854
+S-97fc559	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	one line under every window title saying what it is for (6-year-old reader, icon + 4 words)		player recent		coord/HANDOFF.md:2873
 S-987f61c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	story step 'teach an apprentice' reading market.grads (story lane)		player recent		coord/HANDOFF.md:2855
 S-9c298a7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the same keep-awake for the Godot bench later		player recent		coord/HANDOFF.md:2861
 S-9d44d2c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	Hero window (60 controls, 1064 px): split into 3 tabs (Look / Clothes / Name) like the bag tabs		player recent		coord/HANDOFF.md:2761

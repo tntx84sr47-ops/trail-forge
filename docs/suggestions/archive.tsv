@@ -4154,3 +4154,7 @@ S-02942ce	S-02942ce	2026-12-09	ITEMS	coord/HANDOFF.md:2870	none yet
 S-b26f3d5	S-b26f3d5	2026-12-09	ITEMS	coord/HANDOFF.md:2871	WORLD/ART give the three pieces proper art (they are plain boxes now)
 S-1757048	S-1757048	2026-12-09	ITEMS	coord/HANDOFF.md:2871	recipes could pick the attachment that helps them (grindstone for tools / weapons) in stage 5
 S-ef9687f	S-ef9687f	2026-12-09	ITEMS	coord/HANDOFF.md:2872	LEAD: reuse benchGrows reasons in the craft-rank card
+S-97fc559	S-97fc559	2026-12-09	LEAD	coord/HANDOFF.md:2873	one line under every window title saying what it is for (6-year-old reader, icon + 4 words)
+S-464ea27	S-464ea27	2026-12-09	LEAD	coord/HANDOFF.md:2873	the Controls window (17 controls, 895 px) gets the same folds: look sense / buttons / profile
+S-1794e88	S-1794e88	2026-12-09	LEAD	coord/HANDOFF.md:2873	the Build window (42 buttons) groups by kind with a "recent 4" row on top
+S-0b0d989	S-0b0d989	2026-12-09	LEAD	coord/HANDOFF.md:2873	a per-window "where is my stuff" search for the 82-recipe Craft All tab (type 3 letters)

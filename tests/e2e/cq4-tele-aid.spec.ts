@@ -69,6 +69,8 @@ test('CQ4-6: contrast switch draws the colour-free telegraph overlay @956x440', 
 
   // the player turns on «contrast» with a real tap (Settings → parental / accessibility)
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'parental' }));
+  await page.waitForSelector('#a-contrast', { state: 'attached', timeout: 15_000 });
+  await page.evaluate(() => { document.querySelectorAll('details.pr-sec').forEach((d) => ((d as HTMLDetailsElement).open = true));  });
   await page.waitForSelector('#a-contrast', { state: 'visible', timeout: 15_000 });
   await page.evaluate(() => document.getElementById('a-contrast')?.scrollIntoView({ block: 'center' }));
   await tap(cdp, await centerOf(page, '#a-contrast'));

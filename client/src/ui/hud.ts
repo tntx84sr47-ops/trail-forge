@@ -3103,38 +3103,45 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       );
     } else if (p === 'parental') {
       const par = game.state.parental;
+      const R = (ru: string, en: string) => (getLocale() === 'ru' ? ru : en);
+      // ==== LEAD ==== S-79d10da: 19 controls on one page -> four labelled folds (Profile and PIN open, the rest closed), RU / EN labels
+      const sec = (key: string, title: string, body: string, open = false) => `<details class="pr-sec" data-sec="${key}"${open ? ' open' : ''}><summary>${title}</summary>${body}</details>`;
       panelEl.innerHTML = `<h3>${t('menu.parental')}</h3>
-        <label class="row">${t('menu.profile') || 'Profile'}
+        ${sec('who', R('Профиль и PIN', 'Profile and PIN'), `        <label class="row">${t('menu.profile') || 'Profile'}
           <select id="prof"><option value="child">child</option><option value="adult">adult</option></select>
         </label>
         <label class="row">PIN <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="****"/></label>
         <div class="row">
-          <button data-p="setpin">Set PIN</button>
-          <button data-p="unlock">Unlock</button>
+          <button data-p="setpin">${R('Задать PIN', 'Set PIN')}</button>
+          <button data-p="unlock">${R('Открыть', 'Unlock')}</button>
         </div>
-        <label class="row">Break min <input id="brk" type="number" min="15" max="120" value="${par.breakMinutes}"/></label>
-        <label class="row">Quiet <input id="q0" type="number" min="0" max="23" value="${par.quietStartHour}"/>–
+`, true)}
+        ${sec('time', R('Время игры', 'Play time'), `        <label class="row">${R('Перерыв, мин', 'Break min')} <input id="brk" type="number" min="15" max="120" value="${par.breakMinutes}"/></label>
+        <label class="row">${R('Тихие часы', 'Quiet')} <input id="q0" type="number" min="0" max="23" value="${par.quietStartHour}"/>–
           <input id="q1" type="number" min="0" max="23" value="${par.quietEndHour}"/></label>
-        <label class="row">Co-op seat
+`)}
+        ${sec('coop', R('Играем вместе', 'Playing together'), `        <label class="row">${R('Кто играет', 'Co-op seat')}
           <select id="seat"><option value="parent">parent</option><option value="child">child</option></select>
         </label>
         <div class="row">
-          <button data-p="goal">Helper: goal</button>
-          <button data-p="gift">Helper: gift</button>
-          <button data-p="ack">Ack break</button>
+          <button data-p="goal">${R('Помощь: цель', 'Helper: goal')}</button>
+          <button data-p="gift">${R('Помощь: подарок', 'Helper: gift')}</button>
+          <button data-p="ack">${R('Принять перерыв', 'Ack break')}</button>
           <button data-p="hints">${t('parent.reset_hints')}</button><!-- ==== COMBAT ==== S-bec0ae1 show the one-time fight hints again -->
         </div>
-        <div class="a11y-block">
-          <label><input type="checkbox" id="a-contrast" ${game.state.a11y.contrast ? 'checked' : ''}/> contrast</label>
-          <label><input type="checkbox" id="a-onehand" ${game.state.a11y.oneHand ? 'checked' : ''}/> one-hand</label>
-          <label><input type="checkbox" id="a-cb" ${game.state.a11y.colorblind ? 'checked' : ''}/> colorblind</label>
-          <label><input type="checkbox" id="a-vib" ${game.state.a11y.vibrate ? 'checked' : ''}/> vibrate</label>
+        <p class="hint">${R('Входящие', 'Inbox')}: ${game.state.coop.helperInbox.map((h) => h.kind + ':' + h.payload).join(', ') || '—'}</p>
+`)}
+        ${sec('a11y', R('Доступность', 'Accessibility'), `        <div class="a11y-block">
+          <label><input type="checkbox" id="a-contrast" ${game.state.a11y.contrast ? 'checked' : ''}/> ${R('контраст', 'contrast')}</label>
+          <label><input type="checkbox" id="a-onehand" ${game.state.a11y.oneHand ? 'checked' : ''}/> ${R('одной рукой', 'one-hand')}</label>
+          <label><input type="checkbox" id="a-cb" ${game.state.a11y.colorblind ? 'checked' : ''}/> ${R('для дальтоников', 'colorblind')}</label>
+          <label><input type="checkbox" id="a-vib" ${game.state.a11y.vibrate ? 'checked' : ''}/> ${R('вибрация', 'vibrate')}</label>
           <!-- ==== GROK:calmFx begin ==== -->
           <label><input type="checkbox" id="a-calm" ${calmEffectsOn() ? 'checked' : ''}/> ${t('a11y.calm')}</label>
           <!-- ==== GROK:calmFx end ==== -->
-          <label>text <input id="a-scale" type="range" min="85" max="140" value="${Math.round(game.state.a11y.textScale * 100)}"/></label>
+          <label>${R('текст', 'text')} <input id="a-scale" type="range" min="85" max="140" value="${Math.round(game.state.a11y.textScale * 100)}"/></label>
         </div>
-        <p class="hint">Inbox: ${game.state.coop.helperInbox.map((h) => h.kind + ':' + h.payload).join(', ') || '—'}</p>
+`)}
         <button data-x="1">✕</button>`;
       (panelEl.querySelector('#prof') as HTMLSelectElement).value = par.profile;
       (panelEl.querySelector('#seat') as HTMLSelectElement).value = game.state.coop.seat;

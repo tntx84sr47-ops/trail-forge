@@ -39,6 +39,7 @@ test('S-bec0ae1: parent reset brings the fight hints back', async () => {
   expect(await hints(), 'no repeat before the reset').toBe(before);
   await page.evaluate(() => { (window as any).__tf.state.combat.mobs.length = 0; });
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'parental' }));
+  await page.evaluate(() => { document.querySelectorAll('details.pr-sec').forEach((d) => ((d as HTMLDetailsElement).open = true));  });
   const btn = page.locator('[data-p="hints"]');
   await expect(btn).toBeVisible();
   await btn.click();

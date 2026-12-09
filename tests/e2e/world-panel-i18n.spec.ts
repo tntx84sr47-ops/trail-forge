@@ -33,6 +33,8 @@ const panelText = (page: import('@playwright/test').Page, p: string) =>
   page.evaluate(async (p) => {
     (window as any).__tf.command({ type: 'openPanel', panel: p });
     await new Promise((r) => setTimeout(r, p === 'photo' ? 900 : 400));
+    document.querySelectorAll('details.pr-sec').forEach((d) => ((d as HTMLDetailsElement).open = true)); // LEAD S-79d10da: Parental folds
+    await new Promise((r) => setTimeout(r, 100));
     return (document.getElementById('panel') as HTMLElement).innerText;
   }, p);
 
