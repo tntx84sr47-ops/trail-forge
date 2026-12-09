@@ -19,7 +19,8 @@
     "client/src/render/gfx/lighting-resource-preparation-check.mjs",
     "client/src/render/gfx/lighting-residency-check.mjs",
     "client/src/render/gfx/lighting-integration-audit-check.mjs",
-    "data/art/native/m37-capture-evidence-check.mjs"
+    "data/art/native/m37-capture-evidence-check.mjs",
+    "data/art/native/m37-golden-batch-check.mjs"
   ],
   "nativeFiles": [
     {
@@ -74,5 +75,5 @@
     "WD-4/M3.8 acceptance",
     "native host ownership, readiness, budget and rollback integration"
   ],
-  "note": "The manifest lists exact staging files and all portable suites. Stage only into WORLD private review worktree."
+  "note": "Exact staging files and portable suites. Stage only into WORLD private review worktree. For actual Mac preview batch, see docs/art/M37-GOLDEN-BATCH.md."
 }
