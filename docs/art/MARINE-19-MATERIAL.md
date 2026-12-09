@@ -1,0 +1,21 @@
+# MARINE-19 — shared oak material A/B pilot
+Continues #899 from f3e97b3805f9f0b2a59bd3e6301399c8ad51a937. #847 M3.4 still unmerged, main does not contain its generator. Pinned source: commit ee839c4d0f1794635d0c8aa644974d5320b5218a, data/art-manifest/m34-portable-pbr.mjs blob e87f37376c495879a4c46290e4943a1491bb00d7. Relative albedo adapter MARINE-07 blob ba497d3d20bc9b9d695e5adadce6b08f4e8ba24f, from #858. Generated one oak_longgrain texture set, grade 2, condition .72, seed 42, size 128, tile .6m. No copied generator or runtime cross-branch dependency. Generated base64 RGBA8 module contains source pins and inputs. Temporary review payload; consolidate with shared M3.4 asset pipeline when available. No metal or endgrain map, wetness, AO, weather effects, shadow changes, character/grasp or gameplay. Dark fittings still wood-mapped approximation, not physically correct metal. Relative albedo modulation preserves vertex palette; source modulation is modest (R byte 235–255). No claim of substantial visual quality gain without actual render.
+
+## Integration
+Opt-in dependency injection in Marine16View constructor; existing callers unchanged. PBR lab passes materialBundle and geometryFactory; one material and three shared DataTextures for all five geometry sets in one view. Albedo sRGB; normals and packed ORM linear; roughness from green channel, metallic constant 0, AO omitted. Repeat/mipmapped, no per-boat texture duplication or per-part material split. Tangent-space UVs from metric projection (deck/seats transverse, hull/floor longitudinal, posts vertical, oar longitudinal). Per-face projection may introduce seams; ray inspection and true art review needed. UV/tangent included in vertex weld key. Source position/normal/color arrays unchanged. Bundle owns textures and disposes them with view. Browser DataTexture upload and shader compatibility unverified. No runtime hook or PBR in main.
+
+| Geometry | Flat bytes | Textured bytes |
+|---|---:|---:|
+| rowboat near | 201672 | 328584 |
+| rowboat mid | 61848 | 100632 |
+| ferry near | 138540 | 235260 |
+| ferry mid | 60276 | 100644 |
+| oar mid | 9360 | 16056 |
+| Total | 471696 | 781176 |
+
+Extra geometry 309480 bytes (~302 KiB, +65.6%); 196608 texture bytes base level (~192 KiB), theoretical complete RGBA8 mip chain 262140 bytes (~256 KiB). Total candidate geometry + texture mip payload ~1,043,316 bytes (~0.995 MiB), versus flat geometry 471696 bytes, excludes engine copies/material/instance matrix overhead, actual GPU residency/compression not measured. Same triangle topology and nominal batch count by construction, not measured GPU calls or FPS. Added tangent/texture sampling may cost performance; compare real device runs before adoption.
+
+## Reproduce and evidence
+node data/art-manifest/marine19-check.mjs (CLI not executed here). Exact fetched source and audit executed in V8 with import/Node assert adapters: 323798 numerical assertions PASS. All indexed source attributes reconstruct exactly in Float32, noncollapsed UV area, orthogonal unit tangents, map dimensions and channel checks. Texture bytes generated in V8 from exact pinned M3.4 and adapter; no Node/tsc/Vite/WebGL/CI/native/device results. docs/art/marine19-map-preview.svg actual decoded maps averaged to 32px, not shaded render. DEV /src/labs/marine19.html compares actual same-geometry flat vs oak PBR, quarter/deck/side, rowboat/ferry, identical camera and lighting, captures PNG. No browser execution or screenshot verified here. This is visual comparison only, not MARINE-17 performance harness. Use real screenshot pairs before selecting material; after visual approval extend single-renderer bench for PBR option. No default activation.
+
+2026-12-09 | ART ChatGPT | MARINE-19 #899 shared pinned M3.4 oak maps, metric UV/tangent-safe index, opt-in view bundle, matched visual lab and actual map preview, 323798 V8 checks PASS. HOOKS none. P0 LEAD/WORLD verify #899 merge status/build and actual Golden scene; P0 ART review actual screenshot quality, material seams, metallic fittings, full occupant fit, coordinate M3.4 shared runtime residency; P1 measured single-renderer PBR delta on iPhone/M2, add true metal/endgrain only within measured budget. No merge/deploy. LEAD append once.
