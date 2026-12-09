@@ -589,5 +589,18 @@
         "minTongues": 4
       }
     }
-  ]
+  ],
+  "controls": {
+    "positive": {
+      "planned": 1680,
+      "unexpected": 0,
+      "minSeated": 4
+    },
+    "negative": {
+      "planned": 1272,
+      "unexpected": 408,
+      "minSeated": 3
+    },
+    "mutation": "anchor 0 assigned to next leather link; no geometry changed"
+  }
 }
