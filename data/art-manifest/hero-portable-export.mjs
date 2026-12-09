@@ -16,7 +16,7 @@ export function heroGltfBuilder(){
   if(range){a.min=Array(n).fill(Infinity);a.max=Array(n).fill(-Infinity);for(let i=0;i<values.length;i++){let j=i%n,v=component===5126?Math.fround(values[i]):values[i];a.min[j]=Math.min(a.min[j],v);a.max[j]=Math.max(a.max[j],v);}}
   return doc.accessors.push(a)-1;
  }
- function finish(){while(bytes.length%4)bytes.push(0);doc.buffers=[{byteLength:bytes.length,uri:'data:application/octet-stream;base64,'+encode(bytes)}];return doc;}
+ function finish(){while(bytes.length%4)bytes.push(0);doc.buffers=[{byteLength:bytes.length,uri:'data:application/octet-stream;base64,'+encode(bytes)}];if(!doc.skins.length)delete doc.skins;return doc;}
  return {doc,accessor,finish};
 }
 export function weldedNormals(p,indices,ids){
@@ -54,4 +54,19 @@ export function portableHead(base,young,expression){
  }
  doc.scenes[0].nodes=[0,1];doc.asset.extras={source:base.source,young:young.source,expression:expression.source,limitations:'Neutral adult head study, local head anchor; eyes untextured, no hair/neck/age interpolation; position-only expression targets.'};
  return finish();
+}
+
+// Validate generated binary payload and the specific portable hero skin contract.
+// Not a substitute for Khronos validator or an actual Godot import.
+export function auditPortableGltf(doc){
+ const uri=doc.buffers[0].uri.split(',')[1],alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+ const bytes=[];for(let i=0;i<uri.length;i+=4){const a=alphabet.indexOf(uri[i]),b=alphabet.indexOf(uri[i+1]),c=alphabet.indexOf(uri[i+2]),d=alphabet.indexOf(uri[i+3]);if(a<0||b<0)throw Error('bad base64');const v=(a<<18)|(b<<12)|((c<0?0:c)<<6)|(d<0?0:d);bytes.push((v>>>16)&255);if(c>=0)bytes.push((v>>>8)&255);if(d>=0)bytes.push(v&255);}
+ if(bytes.length!==doc.buffers[0].byteLength)throw Error('binary length');
+ const dv=new DataView(Uint8Array.from(bytes).buffer);
+ function read(i){const a=doc.accessors[i],b=doc.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[a.type],s=a.componentType===5126?4:2,offset=(b.byteOffset??0)+(a.byteOffset??0);if(offset%4||a.count*n*s>b.byteLength||offset+a.count*n*s>bytes.length)throw Error('accessor range');return Array.from({length:a.count*n},(_,j)=>a.componentType===5126?dv.getFloat32(offset+j*s,true):dv.getUint16(offset+j*s,true));}
+ let triangles=0,vertices=0,weightError=0,normalError=0,bindError=0;
+ for(const m of doc.meshes)for(const p of m.primitives){const n=doc.accessors[p.attributes.POSITION].count,ix=read(p.indices),positions=read(p.attributes.POSITION),normals=read(p.attributes.NORMAL);vertices+=n;triangles+=ix.length/3;if(ix.some(i=>i>=n)||ix.length%3||!positions.every(Number.isFinite))throw Error('indices/positions');for(let i=0;i<normals.length;i+=3)normalError=Math.max(normalError,Math.abs(Math.hypot(...normals.slice(i,i+3))-1));for(const [key,id] of Object.entries(p.attributes)){if(doc.accessors[id].count!==n)throw Error('attribute count '+key);}for(const target of p.targets??[])if(read(target.POSITION).length!==positions.length)throw Error('morph count');if(p.attributes.JOINTS_0!==undefined){const joints=read(p.attributes.JOINTS_0),weights=read(p.attributes.WEIGHTS_0);if(joints.some(i=>i>=doc.skins[0].joints.length)||weights.some(w=>!Number.isFinite(w)||w<0||w>1))throw Error('weights/joints');for(let i=0;i<weights.length;i+=4)weightError=Math.max(weightError,Math.abs(weights.slice(i,i+4).reduce((s,v)=>s+v,0)-1));}}
+ for(const skin of doc.skins??[]){const worlds=new Map(),walk=(i,p)=>{const n=doc.nodes[i],t=(n.translation??[0,0,0]).map((x,j)=>x+p[j]);worlds.set(i,t);for(const child of n.children??[])walk(child,t);};walk(skin.skeleton,[0,0,0]);const ib=read(skin.inverseBindMatrices);for(let i=0;i<skin.joints.length;i++){const t=worlds.get(skin.joints[i]);if(!t)throw Error('disconnected skeleton');for(let j=0;j<3;j++)bindError=Math.max(bindError,Math.abs(ib[i*16+12+j]+t[j]));}}
+ if(weightError>1e-5||normalError>1e-5||bindError>1e-5)throw Error('numerical tolerance');
+ return {vertices,triangles,weightError,normalError,bindError,bytes:bytes.length,skinJoints:doc.skins?.[0]?.joints.length??0,morphTargets:doc.meshes[0].primitives[0].targets?.length??0};
 }
