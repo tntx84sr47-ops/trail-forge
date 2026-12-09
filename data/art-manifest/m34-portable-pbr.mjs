@@ -171,36 +171,39 @@ export const SURFACES=Object.freeze({
     "relief": 0.0012
   }
 });
-export function bakeMaterial(id,size=256,grade=2,seed=42){
- const s=SURFACES[id]; if(!s||!Number.isInteger(size)||size<32||size>1024||(size&(size-1))||![0,1,2,3,4].includes(grade)||!Number.isSafeInteger(seed))throw new Error("invalid material request");
+export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
+ const s=Object.hasOwn(SURFACES,id)?SURFACES[id]:null; if(!s||!Number.isFinite(condition)||condition<0||condition>1||!Number.isInteger(size)||size<32||size>1024||(size&(size-1))||![0,1,2,3,4].includes(grade)||!Number.isSafeInteger(seed))throw new Error("invalid material request");
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), wrap=(x,n)=>((x%n)+n)%n, mix=(a,b,t)=>a+(b-a)*t;
  const smooth=t=>t*t*(3-2*t), byte=v=>Math.round(clamp(v)*255), tau=Math.PI*2;
  const hash=(x,y,k)=>{let n=Math.imul(x+11,374761393)^Math.imul(y+71,668265263)^Math.imul(seed+k,1597334677);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;};
  function noise(u,v,nx,ny,k){const x=u*nx,y=v*ny,ix=Math.floor(x),iy=Math.floor(y),a=smooth(x-ix),b=smooth(y-iy),h=(i,j)=>hash(wrap(i,nx),wrap(j,ny),k);return mix(mix(h(ix,iy),h(ix+1,iy),a),mix(h(ix,iy+1),h(ix+1,iy+1),a),b);}
  const srgbToLin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
  const linToSrgb=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055;
- const base=s.base.map(x=>srgbToLin(x/255)),accent=s.accent.map(x=>srgbToLin(x/255)),wear=(4-grade)/4;
+ const base=s.base.map(x=>srgbToLin(x/255)),accent=s.accent.map(x=>srgbToLin(x/255)),wear=1-condition,craft=(4-grade)/4;
+ // Keep feature frequencies fixed in metres; attenuate near Nyquist rather than enlarge pores.
+ const band=(cycles)=>smooth(clamp((size/(2*cycles)-1)/2));
+ const f64=band(64),f48=band(48),f32=band(32);
  const albedo=new Uint8Array(size*size*4),normal=new Uint8Array(albedo.length),orm=new Uint8Array(albedo.length),heights=new Float32Array(size*size);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-  const u=x/size,v=y/size,i=y*size+x,j=i*4,n=noise(u,v,5,5,1),m=noise(u,v,18,18,2),f=noise(u,v,Math.min(64,size/4),Math.min(64,size/4),3);
+  const u=x/size,v=y/size,i=y*size+x,j=i*4,n=noise(u,v,5,5,1),m=noise(u,v,18,18,2),f=.5+(noise(u,v,64,64,3)-.5)*f64;
   let h=.5,variation=0,stain=0,r=s.rough,metal=s.metal,ao=1;
   if(s.family==="metal"){
-   const scratch=Math.pow(Math.max(0,Math.sin(tau*(u*21+.11*noise(u,v,4,12,7)))),24);
-   const hammer=noise(u,v,14,17,8),oxide=smooth(clamp((n*.7+m*.3-(.76-wear*.35))/.16));
-   h=.48+.25*hammer-.13*scratch+.08*f;variation=.22*(hammer-.5)-.10*scratch;stain=oxide*.95;metal=1-oxide;r=clamp(s.rough+.34*oxide+.12*wear+.08*scratch);ao=1-.12*scratch;
+   const scratch=Math.pow(Math.max(0,Math.sin(tau*(u*21+.11*noise(u,v,4,12,7)))),12)*band(21)*(.12+.48*craft+.4*wear);
+   const hammer=noise(u,v,14,17,8),oxide=smooth(clamp((n*.7+m*.3-(.86-wear*.42-craft*.12))/.16));
+   h=.48+(.09+.16*craft)*hammer-.13*scratch+.08*f;variation=(.12+.10*craft)*(hammer-.5)-.10*scratch;stain=oxide*.95;metal=1-oxide;r=clamp(s.rough+.34*oxide+.11*wear+.13*craft+.08*scratch);ao=1-.12*scratch;
   }else if(s.family==="wood"){
    const warp=noise(u,v,4,7,7), radial=id==="oak_endgrain"?Math.cos(tau*u)+Math.cos(tau*v):u*18;
-   const rings=Math.sin(tau*(radial+(id==="oak_endgrain"?warp*.22:warp*.55))),pore=Math.pow(Math.max(0,rings),14),grain=noise(u,v,32,5,9);
-   h=.51+.14*rings-.21*pore+.12*grain;variation=.18*rings+.18*(grain-.5);stain=wear*clamp((n-.45)*1.5)*.6;r=clamp(s.rough+.13*wear+.12*pore);ao=1-.22*pore;
+   const rings=Math.sin(tau*(radial+(id==="oak_endgrain"?warp*.22:warp*.55))),pore=Math.pow(Math.max(0,rings),8)*band(18),grain=.5+(noise(u,v,32,5,9)-.5)*f32;
+   h=.51+.14*rings-.21*pore+.12*grain;variation=.18*rings+.18*(grain-.5);stain=(wear*.7+craft*.3)*clamp((n-.35)*1.5)*.6;r=clamp(s.rough+.13*wear+.12*craft+.12*pore);ao=1-.22*pore;
   }else if(s.family==="leather"){
-   const grain=noise(u,v,Math.min(48,size/4),Math.min(48,size/4),7),crease=Math.pow(Math.max(0,Math.sin(tau*(u*5+v*3+.5*n))),18);
-   h=.52+.24*grain-.13*crease;variation=.16*(grain-.5)+.14*(m-.5);stain=wear*clamp((n-.43)*1.7)*.6;r=clamp(s.rough+.17*wear+.12*crease);ao=1-.18*crease;
+   const grain=.5+(noise(u,v,48,48,7)-.5)*f48,crease=Math.pow(Math.max(0,Math.sin(tau*(u*5+v*3+.5*n))),12)*(.25+.75*wear);
+   h=.52+.24*grain-.13*crease;variation=.16*(grain-.5)+.14*(m-.5);stain=(wear*.8+craft*.2)*clamp((n-.38)*1.7)*.6;r=clamp(s.rough+.17*wear+.10*craft+.12*crease);ao=1-.18*crease;
   }else if(s.family==="textile"){
-   const k=Math.min(id==="linen"?24:16,size/4),a=Math.sin(tau*k*u),b=Math.sin(tau*k*v),weave=a*b;
-   h=.52+.22*weave+.08*f;variation=.12*weave+.10*(n-.5);stain=wear*clamp((m-.52)*2)*.5;r=clamp(s.rough+.05*wear+.06*(1-weave));ao=1-.16*Math.max(0,-weave);
+   const k=id==="linen"?24:16,a=Math.cos(tau*k*u),b=Math.cos(tau*k*v),phase=Math.cos(tau*k*u/2)*Math.cos(tau*k*v/2),thread=mix(Math.abs(a),Math.abs(b),.5+.5*phase),weave=(thread-.5)*band(k);
+   h=.52+.30*weave+.08*f;variation=.18*weave+(.06+.08*craft)*(n-.5);stain=(wear*.75+craft*.25)*clamp((m-.42)*2)*.5;r=clamp(s.rough+.04*wear+.035*craft+.03*(1-weave));ao=1-.16*Math.max(0,-weave);
   }else {
    const veins=Math.pow(Math.max(0,Math.cos(tau*(v*5+.35*noise(u,v,5,6,7)))),20);
-   h=.25+.38*m+.21*f-.19*veins;variation=.24*(m-.5)+.12*(f-.5);stain=wear*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*wear+.08*veins);ao=1-.18*veins;
+   h=.25+.38*m+.21*f-.19*veins;variation=.24*(m-.5)+.12*(f-.5);stain=(wear*.7+craft*.3)*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*wear+.08*craft+.08*veins);ao=1-.18*veins;
   }
   heights[i]=h*s.relief;for(let c=0;c<3;c++)albedo[j+c]=byte(linToSrgb(clamp(mix(base[c],accent[c],stain)*(1+variation))));
   albedo[j+3]=255;orm[j]=byte(ao);orm[j+1]=byte(r);orm[j+2]=byte(metal);orm[j+3]=255;
