@@ -4099,3 +4099,10 @@ S-d6ab15f	S-d6ab15f	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	Golden Scene and ph
 S-87e9b71	S-87e9b71	2026-12-09	WORLD	coord/HANDOFF.md:2854	bench ?bench=1&golden=1 = time the 3 Golden checkpoints
 S-9449096	S-9449096	2026-12-09	WORLD	coord/HANDOFF.md:2854	Godot loads golden-v2-s42 after WD-4
 S-7d939b4	S-7d939b4	2026-12-09	WORLD	coord/HANDOFF.md:2854	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md)
+S-987f61c	S-987f61c	2026-12-09	LEAD	coord/HANDOFF.md:2855	story step 'teach an apprentice' reading market.grads (story lane)
+S-cab0f64	S-cab0f64	2026-12-09	LEAD	coord/HANDOFF.md:2855	graduate gift (cosmetic title) once a title system exists
+S-ff86270	S-ff86270	2026-12-09	LEAD	coord/HANDOFF.md:2855	e2e + screenshot of the 🎓 row
+S-55b75e3	S-55b75e3	2026-12-09	LEAD	coord/HANDOFF.md:2856	likely first fixes (to confirm with the A/B): undergrowth stops casting shadows (49k triangles of ground plants nobody sees shadows of), tree shadows only for the nearest N trees or a cheap shadow proxy, grass density by distance on the phone tier - all keep High's look (owner: better quality, not worse, only density)
+S-3346a3d	S-3346a3d	2026-12-09	LEAD	coord/HANDOFF.md:2856	the village row is slow for another reason (189k triangles): look at reeds 56k and the transparent layers (water, reeds) = fill rate
+S-38fbac6	S-38fbac6	2026-12-09	LEAD	coord/HANDOFF.md:2856	keep the A/B switches: they work on every future build
+S-c2b7194	S-c2b7194	2026-12-09	LEAD	coord/HANDOFF.md:2856	WORLD owns render/terrain.ts: LEAD will send the exact edits to WORLD or make them LEAD-marked and tiny

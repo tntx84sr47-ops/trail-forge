@@ -1189,6 +1189,21 @@ if ('getBattery' in navigator) {
 let bootDismissed = false;
 let shotSpot: Spot | null = null;
 const benchDyn = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dyn') === '1'; // ==== LEAD ==== WD-1: measure WITH dynamic resolution (what play does)
+// ==== LEAD begin ==== WD-1 A/B: ?bench=1&off=shadow,grass,undergrowth,trees,reeds,water,chars hides one cost at a time so the phone shows which one the frame pays for
+const benchOff = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('off') ?? '').split(',').filter(Boolean) : [];
+function applyBenchOff(): void {
+  const hide = (n: string) => { const o = scene.getObjectByName(n); if (o) o.visible = false; };
+  for (const k of benchOff) {
+    if (k === 'shadow') scene.traverse((o) => { const l = o as THREE.Light; if (l.isLight && l.castShadow) l.castShadow = false; });
+    else if (k === 'grass') hide('grass');
+    else if (k === 'undergrowth') hide('undergrowth');
+    else if (k === 'trees') hide('trees');
+    else if (k === 'reeds') hide('reeds');
+    else if (k === 'water') { hide('lake'); }
+    else if (k === 'chars') scene.children.forEach((o) => { if (o.name.startsWith('char-') || o.name === 'fauna') o.visible = false; });
+  }
+}
+// ==== LEAD end ====
 const bench = benchRequested()
   ? new Bench(
       game,
@@ -1617,6 +1632,7 @@ function frame(now: number) {
   wire.update(dt);
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
+  if (bench && benchOff.length) applyBenchOff(); // ==== LEAD ==== WD-1 A/B switches
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
   ambience.updateFrame(game, character.poser, dt);
   sfx.master = game.state.audio.master;

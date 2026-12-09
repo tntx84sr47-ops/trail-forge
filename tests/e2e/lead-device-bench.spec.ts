@@ -33,3 +33,23 @@ test('bench run: custom seconds, one tier, chosen scenes, table rows and buttons
   await page.screenshot({ path: 'docs/shots/lead-device-bench-956x440.png' });
   await browser.close();
 });
+
+/** WD-1 A/B: &off=... hides one cost at a time (the triangle count drops) so the phone can show what the frame pays for. */
+test('bench A/B switches: off=grass,undergrowth,trees,shadow lowers the camp triangle count', async () => {
+  test.setTimeout(400_000);
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const run = async (q: string) => {
+    const ctx = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(`${APP}?gpu=1&bench=1&secs=4&tier=high&spots=camp${q}`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => (window as any).__tfBench?.done === true, null, { timeout: 300_000, polling: 1000 });
+    const tris = await page.evaluate(() => (window as any).__tfBench.tiers[0].points[0].triangles as number);
+    await ctx.close();
+    return tris;
+  };
+  const base = await run('');
+  const off = await run('&off=grass,undergrowth,trees,shadow');
+  expect(off).toBeLessThan(base * 0.8);
+  await browser.close();
+});
