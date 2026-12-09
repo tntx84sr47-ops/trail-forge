@@ -1,0 +1,21 @@
+// Separate compact package, never overwrite the expanded source or original water receipt.
+import {readFileSync,lstatSync,mkdirSync,writeFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {packCombinedNative,unpackCombinedNative} from './combined-native-compact.mjs';
+const here=dirname(fileURLToPath(import.meta.url)),[input,out]=process.argv.slice(2);
+if(!input||!out||process.argv.length!==4)throw Error('Usage: node export-compact-native-payload.mjs <verified-expanded-payload.json> <new-output-dir>');
+const stat=lstatSync(resolve(input));assert.ok(stat.isFile()&&stat.size>0&&stat.size<=16000000,'bounded regular input');
+const bytes=readFileSync(resolve(input));assert.equal(bytes.length,stat.size);
+const p=JSON.parse(bytes),audit=JSON.parse(readFileSync(resolve(here,'golden-spatial-scene-package-audit.json'),'utf8'));
+assert.equal(p.source?.worldRevision,audit.worldRevision);assert.deepEqual(p.source.pins,audit.pins);assert.match(p.source.gltfSHA256,/^[a-f0-9]{64}$/);
+const expected=audit.cases.find(c=>c.terrainSpan===p.source.terrainSpan&&c.waterSpan===p.source.waterSpan);assert.ok(expected);
+assert.equal(p.stats.nodes,expected.nodes);assert.equal(p.stats.triangles,expected.triangles);
+const {descriptor,binary}=packCombinedNative(p),round=unpackCombinedNative(descriptor,binary);
+assert.deepEqual(round,p);
+const encoded=Buffer.from(JSON.stringify(descriptor)),sha256=b=>createHash('sha256').update(b).digest('hex'),entries=[['combined-native.json',encoded],['combined-native.bin',binary]];
+const manifest={schema:1,format:'M38-COMPACT-NATIVE-LE',reviewOnly:true,nativeAcceptance:false,source:p.source,expandedSHA256:sha256(bytes),stats:p.stats,outputs:entries.map(([path,b])=>({path,bytes:b.length,sha256:sha256(b)}))};
+mkdirSync(resolve(out),{recursive:false});for(const [name,b] of entries)writeFileSync(resolve(out,name),b,{flag:'wx'});writeFileSync(resolve(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({status:'COMPACT_WRITTEN',sourceBytes:bytes.length,outputBytes:encoded.length+binary.length,nativeAcceptance:false}));
