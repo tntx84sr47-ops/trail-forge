@@ -1,10 +1,10 @@
 /** One definition of labels and eligibility for the matched hero lab.
  * Combined compares the same authored geometry, not the legacy hero. */
-export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck','shoulders','textiles','construction','folds','boots','proportions'];
+export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck','shoulders','textiles','construction','folds','boots','proportions','neckNormals'];
 export const proofLabels={
  skin:['ATLAS OFF','ATLAS ON'],hair:['ORIGINAL HAIR','REGIONAL HAIR'],eyes:['ORIGINAL EYES','OPTICAL EYES'],
  brows:['BROWS OFF','BROWS ON'],lower:['LOWER FACE OFF','LOWER FACE ON'],body:['BODY LIFE OFF','BODY LIFE ON'],
- idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','ALL ART LAYERS'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK'],shoulders:['ORIGINAL SHOULDERS','ROUNDED SHOULDERS'],textiles:['ORIGINAL FABRIC','WOVEN FABRIC'],construction:['PLAIN GARMENT','CONSTRUCTION DETAILS'],folds:['STATIC FOLDS','JOINT-DRIVEN FOLDS'],boots:['ORIGINAL BOOTS','LEATHER BOOTS'],proportions:['SCALED ADULT BODY','AGE-SHAPED BODY']
+ idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','ALL ART LAYERS'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK'],shoulders:['ORIGINAL SHOULDERS','ROUNDED SHOULDERS'],textiles:['ORIGINAL FABRIC','WOVEN FABRIC'],construction:['PLAIN GARMENT','CONSTRUCTION DETAILS'],folds:['STATIC FOLDS','JOINT-DRIVEN FOLDS'],boots:['ORIGINAL BOOTS','LEATHER BOOTS'],proportions:['SCALED ADULT BODY','AGE-SHAPED BODY'],neckNormals:['BRIDGE NORMALS','MATCHED EDGE NORMALS']
 };
 export function proofBlocker(kind,s){
  if(!proofKinds.includes(kind))return 'Unknown proof';
@@ -16,14 +16,14 @@ export function proofBlocker(kind,s){
  if(kind==='construction'&&s.connected)return 'Choose segmented outfit';
  if(kind==='textiles'&&s.connected)return 'Choose segmented outfit';
  if(kind==='shoulders'&&(s.connected||s.fitted===false))return 'Choose fitted segmented outfit';
- if(kind==='neck'&&s.neckReady===false)return 'Neck opening outside bridge bounds';
+ if((kind==='neck'||kind==='neckNormals')&&s.neckReady===false)return 'Neck opening outside bridge bounds';
  if(kind==='waist'&&s.connected)return 'Choose segmented outfit';
  if(kind==='hair'&&!s.surface)return 'Enable Surface: new';
  if(kind==='idle'&&(!s.idleEligible||s.idleGate<=.1||s.grip!==0))return 'Play Idle course with open grip for at least 2s';
  return null;
 }
 export function proofView(kind,previous){
- return kind==='proportions'?0:kind==='boots'?4:kind==='idle'?0:(kind==='body'||kind==='waist'||kind==='neck'||kind==='shoulders'||kind==='textiles'||kind==='construction'||kind==='folds')?3:kind==='combined'?(previous===1?1:0):1;
+ return kind==='neckNormals'?1:kind==='proportions'?0:kind==='boots'?4:kind==='idle'?0:(kind==='body'||kind==='waist'||kind==='neck'||kind==='shoulders'||kind==='textiles'||kind==='construction'||kind==='folds')?3:kind==='combined'?(previous===1?1:0):1;
 }
 export function splitViewport(width,height){
  const w=Math.max(2,Math.floor(width)),h=Math.max(1,Math.floor(height)),half=Math.floor(w/2);
