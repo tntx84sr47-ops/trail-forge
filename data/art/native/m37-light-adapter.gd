@@ -1,0 +1,140 @@
+# M3.7 native candidate — WORLD installs after review; not wired to production.
+# Owns one existing directional light and one private copy of Environment.
+# No new lights, shaders, render passes or gameplay changes.
+extends RefCounted
+
+var _world_env: WorldEnvironment
+var _key: DirectionalLight3D
+var _original: Environment
+var _candidate: Environment
+var _baseline: Dictionary = {}
+var _source: String = "none"
+var _active: bool = false
+var reason: String = "off"
+
+func begin(world_env: WorldEnvironment, key: DirectionalLight3D, admission: Dictionary) -> bool:
+	if _active:
+		return false
+	if not is_instance_valid(world_env) or not is_instance_valid(key) or world_env.environment == null:
+		reason = "missing-existing-nodes"
+		return false
+	# Isolated preview is explicitly restricted to an owner-controlled QA scene.
+	# Production uses actual WD-4/M3.8 gates, backend and independently verified path.
+	var preview: bool = admission.get("isolated_preview", false) == true
+	var method: String = RenderingServer.get_current_rendering_method()
+	var driver: String = RenderingServer.get_current_rendering_driver_name()
+	if not preview:
+		for gate in ["wd4", "m38", "adapter_verified", "rollback_verified", "exclusive_owner"]:
+			if admission.get(gate, false) != true:
+				reason = "missing-gate:" + gate
+				return false
+		if driver != "metal" or method not in ["mobile", "forward_plus"]:
+			reason = "backend-unverified"
+			return false
+	if admission.get("exclusive_owner", false) != true:
+		reason = "not-owner"
+		return false
+	_world_env = world_env
+	_key = key
+	_original = world_env.environment
+	# Only mutate top-level properties, not shared sky/material subresources.
+	_candidate = _original.duplicate() as Environment
+	if _candidate == null:
+		reason = "environment-copy-failed"
+		return false
+	_baseline = {"transform": key.global_transform, "energy": key.light_energy,
+		"color": key.light_color, "shadow": key.shadow_enabled,
+		"distance": key.directional_shadow_max_distance}
+	_world_env.environment = _candidate
+	_active = true
+	_source = "none"
+	reason = "isolated-preview" if preview else "accepted"
+	return true
+
+func apply_frame(s: Dictionary, tier: String = "medium") -> bool:
+	if not _active:
+		return false
+	if not is_instance_valid(_world_env) or not is_instance_valid(_key) or _world_env.environment != _candidate:
+		restore()
+		reason = "ownership-lost"
+		return false
+	for k in ["sun", "moon", "sky", "exposureGain", "extinction"]:
+		var v: Variant = s.get(k)
+		if not (v is float or v is int) or not is_finite(float(v)) or float(v) < 0.0:
+			restore()
+			reason = "invalid-scalar:" + k
+			return false
+	for k in ["sunColor", "moonColor", "skyColor", "horizonColor"]:
+		var v: Variant = s.get(k)
+		if not v is Color or not is_finite(v.r) or not is_finite(v.g) or not is_finite(v.b):
+			restore()
+			reason = "invalid-color:" + k
+			return false
+	for k in ["sunDirection", "moonDirection"]:
+		var v: Variant = s.get(k)
+		if not v is Vector3 or not v.is_finite() or v.length_squared() < 0.000001:
+			restore()
+			reason = "invalid-direction:" + k
+			return false
+	if tier not in ["low", "medium", "high", "ultra"]:
+		restore()
+		reason = "unknown-tier"
+		return false
+	var sun: float = float(s.sun)
+	var moon: float = float(s.moon)
+	if maxf(sun, moon) < 0.025:
+		_source = "none"
+	elif _source == "sun" and sun >= 0.025 and moon < sun + 0.12:
+		_source = "sun"
+	elif _source == "moon" and moon >= 0.025 and sun < moon + 0.12:
+		_source = "moon"
+	else:
+		_source = "sun" if sun >= moon else "moon"
+	var toward: Vector3 = s.sunDirection if _source != "moon" else s.moonDirection
+	var color: Color = s.sunColor if _source != "moon" else s.moonColor
+	var energy: float = 0.0 if _source == "none" else (sun if _source == "sun" else moon)
+	var up: Vector3 = Vector3.FORWARD if absf(toward.normalized().dot(Vector3.UP)) > 0.98 else Vector3.UP
+	# DirectionalLight3D emits along local -Z, away from the source.
+	var pose: Transform3D = _baseline.transform
+	pose.basis = Basis.looking_at(-toward.normalized(), up)
+	_key.global_transform = pose
+	_key.light_color = color.linear_to_srgb()
+	# Relative calibration anchor only: no claim of photometric equivalence.
+	_key.light_energy = float(_baseline.energy) * clampf(energy / 3.1, 0.0, 1.5)
+	_key.shadow_enabled = bool(_baseline.shadow) and tier != "low" and _source != "none"
+	var span: float = {"low": 0.0, "medium": 48.0, "high": 72.0, "ultra": 96.0}[tier]
+	_key.directional_shadow_max_distance = minf(float(_baseline.distance), maxf(1.0, span))
+	_candidate.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_candidate.ambient_light_color = (s.skyColor as Color).linear_to_srgb()
+	_candidate.ambient_light_sky_contribution = 0.0
+	_candidate.ambient_light_energy = _original.ambient_light_energy * clampf(float(s.sky) / 0.81, 0.0, 2.0)
+	_candidate.tonemap_exposure = _original.tonemap_exposure * clampf(float(s.exposureGain), 0.5, 2.0)
+	_candidate.volumetric_fog_enabled = false
+	_candidate.fog_enabled = _original.fog_enabled
+	_candidate.fog_light_color = (s.horizonColor as Color).linear_to_srgb()
+	# Match the baseline at the authored noon extinction. Actual optical mapping needs calibration.
+	_candidate.fog_density = clampf(_original.fog_density * float(s.extinction) / 0.0009, 0.0, 0.04)
+	return true
+
+func restore() -> void:
+	if _active:
+		if is_instance_valid(_world_env) and _world_env.environment == _candidate:
+			_world_env.environment = _original
+		if is_instance_valid(_key):
+			_key.global_transform = _baseline.transform
+			_key.light_energy = float(_baseline.energy)
+			_key.light_color = _baseline.color
+			_key.shadow_enabled = bool(_baseline.shadow)
+			_key.directional_shadow_max_distance = float(_baseline.distance)
+	_active = false
+	_candidate = null
+	_original = null
+	_baseline.clear()
+	_source = "none"
+	reason = "off"
+
+func effective() -> Dictionary:
+	return {"active": _active, "reason": reason, "source": _source,
+		"method": RenderingServer.get_current_rendering_method(),
+		"driver": RenderingServer.get_current_rendering_driver_name(),
+		"volume": false, "local_lights": 0, "frontier_x": false}
