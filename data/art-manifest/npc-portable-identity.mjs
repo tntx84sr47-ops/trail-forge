@@ -11,7 +11,7 @@ export const npcPortraitProfiles=profiles;
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x);},gauss=(x,m,s)=>Math.exp(-(((x-m)/s)**2));
 // Freeze the complete neck seam and shared scalp; protect both eye sockets.
 export function identityPoint(p,v){
- const [x,y,z]=p,a=Math.abs(x),mask=smooth((y+.115)/.045)*(1-smooth((y-.045)/.012)),eye=1-gauss(a,.038,.027)*gauss(y,.030,.033)*smooth((z-.085)/.035),front=smooth((z+.015)/.085),w=mask*eye;
+ const [x,y,z]=p,a=Math.abs(x),mask=smooth((y+.115)/.045)*(1-smooth((y-.044)/.012)),eye=smooth((Math.hypot(a-.038,y-.030,z-.140)-.031)/.025),front=smooth((z+.015)/.085),w=mask*eye;
  return [x+x*w*(v.jaw*gauss(y,-.076,.041)+v.cheek*gauss(y,-.013,.040))*front,
  y+w*v.chin*gauss(y,-.085,.030)*gauss(a,0,.042)*front,
  z+w*front*(v.nose*gauss(a,0,.024)*gauss(y,.002,.035)+v.brow*gauss(a,.038,.028)*gauss(y,.044,.020)+v.chin*.40*gauss(a,0,.044)*gauss(y,-.085,.035))];
