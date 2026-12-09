@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "category": "harvest trees",
+  "source": {
+    "metadata": "0659471ca212b8e6591256c16b3b90a55fca01d4",
+    "height": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+  },
+  "pins": {
+    "nature/PineTree_1": {
+      "path": "client/public/assets/nature/PineTree_1.glb",
+      "sha": "ad802951468ccc02465a2a0ee1b4a7395acc28fb",
+      "bytes": 106060
+    },
+    "nature/CommonTree_2": {
+      "path": "client/public/assets/nature/CommonTree_2.glb",
+      "sha": "e2555c67e165b79deaa6af905ed59eaaa705ad4e",
+      "bytes": 162108
+    },
+    "nature/BirchTree_1": {
+      "path": "client/public/assets/nature/BirchTree_1.glb",
+      "sha": "f471d85eacf2d55daaf5eb2adc384f0fa6fc9401",
+      "bytes": 98204
+    },
+    "nature/PineTree_3": {
+      "path": "client/public/assets/nature/PineTree_3.glb",
+      "sha": "99b4a0d0c2b588482fc75b6ed11bef14c3c5fbf3",
+      "bytes": 131548
+    }
+  },
+  "instances": 87,
+  "propTriangles": 194473,
+  "propPrimitives": 218,
+  "rawBufferBytes": 484828,
+  "byTemplate": {
+    "nature/PineTree_1": {
+      "instances": 22,
+      "triangles": 1911,
+      "primitives": 2
+    },
+    "nature/CommonTree_2": {
+      "instances": 22,
+      "triangles": 2950,
+      "primitives": 2
+    },
+    "nature/BirchTree_1": {
+      "instances": 22,
+      "triangles": 1704,
+      "primitives": 4
+    },
+    "nature/PineTree_3": {
+      "instances": 21,
+      "triangles": 2383,
+      "primitives": 2
+    }
+  }
+}
