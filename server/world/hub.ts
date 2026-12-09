@@ -6,6 +6,7 @@ import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../sha
 import { RoomSim } from './room-sim.ts';
 import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
+import { fillPlayed, nextPlayed } from './world-usage.ts'; // ==== LEAD ==== ORPHAN-1
 import { PreMigrate } from './room-premigrate.ts'; // ==== LEAD ==== SAVE-SAFE-1
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
@@ -76,6 +77,8 @@ interface Room {
   host: string;
   members: string[];
   created: number;
+  /** ==== LEAD ==== ORPHAN-1: game minutes played in this world (absent = not measured yet) */
+  played?: number;
   /** Member who became Jacqueline for good (first child login). */
   jacBy?: string;
   /** Guest / test room: expires EMPTY_ROOM_TTL_MS after the last visit. Family worlds are persistent. */
@@ -164,6 +167,7 @@ export class Hub {
       this.rooms = meta.rooms;
     }
     await this.gc();
+    if (await fillPlayed(this.rooms, (c) => this.store.get('sim:' + c))) this.metaDirty = true; // ==== LEAD ==== ORPHAN-1 (read only: rooms without a measure get one from their snapshot)
   }
 
   /** Delete rooms that have had nobody online for EMPTY_ROOM_TTL_MS (their world, members' links included). Returns removed codes. */
@@ -690,6 +694,7 @@ export class Hub {
       this.dirty.delete(code);
       const sim = this.sims.get(code);
       if (sim) await this.store.put('sim:' + code, this.vitals.snap(code, sim.save())); // ==== LIVEOPS ==== S-159782a snapshot size (value unchanged)
+      if (sim) { const pm = nextPlayed(this.rooms[code]?.played, sim.game.state.simTime); if (pm !== undefined && this.rooms[code]) { this.rooms[code]!.played = pm; this.metaDirty = true; } } // ==== LEAD ==== ORPHAN-1
       if (sim) this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family'); // ==== LIVEOPS ==== S-b7e4cd5 read-only check, never throws
       if (sim && this.watch.allowBackup(code)) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts); LIVEOPS: paused while the world is worse than at load
       if (sim) await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)

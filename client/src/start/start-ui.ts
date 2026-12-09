@@ -19,6 +19,8 @@ import {
 import { getLocale, setLocale, type Locale } from '../i18n';
 import { ADULT_AGE, AGE_MAX, AGE_MIN, NAME_MAX, cleanName, kindForAge, type DeviceProfile, type ProfileKind } from './profiles';
 import { normalizeCode } from '../net/tf-client';
+import { usageOf } from '../hosted-worlds'; // ==== LEAD ==== ORPHAN-1
+import { looksUnused } from '../../../shared/world-hint.ts'; // ==== LEAD ==== ORPHAN-1
 
 
 type Tx = Record<string, unknown>;
@@ -496,6 +498,16 @@ const verName = (v: 1 | 2) => (v === 2 ? L('большой мир', 'big world')
 const worldLine = (w: WorldRow) =>
   w.kind === 'solo' ? `${L('Без интернета', 'Offline')} · ${verName(w.worldV)}` : `${mapName(w.mapId ?? 'moontrail')} · ${verName(w.worldV)} · ${w.mine === false ? L('гость', 'guest') : L('ваш', 'yours')}`;
 const leaves = (w: WorldRow) => w.kind === 'online' && w.mine === false;
+/** ==== LEAD ==== ORPHAN-1: «played 4 min · 1 person» + a calm «looks unused» when little was played by one person (a hint, never an action). */
+function usageEl(w: WorldRow): HTMLElement | null {
+  const u = w.kind === 'online' && w.mine !== false ? usageOf(w.id) : undefined;
+  if (!u || u.played === undefined) return null;
+  const t = u.played >= 120 ? L(`${Math.round(u.played / 60)} ч`, `${Math.round(u.played / 60)} h`) : L(`${u.played} мин`, `${u.played} min`);
+  const unused = looksUnused(u.played, u.members);
+  const d = el('div', `kd${unused ? ' unused' : ''}`, `${L('играли', 'played')} ${t} · ${u.members} ${L('чел.', u.members === 1 ? 'person' : 'people')}${unused ? ` · ${L('похоже на пустой мир', 'looks unused')}` : ''}`);
+  d.dataset.usage = unused ? 'unused' : 'used';
+  return d;
+}
 
 export type WorldsChoice = { k: 'play'; id: string } | { k: 'remove'; id: string } | { k: 'back' };
 
@@ -510,6 +522,7 @@ export function screenWorlds(sh: Shell, o: { list: WorldRow[]; current: string |
       const row = el('div', `st-wrow${w.id === o.current ? ' active' : ''}`, '', { 'data-code': w.id });
       const info = el('div', 'st-winfo');
       info.append(el('div', 'nm', w.name || w.id), el('div', 'kd', worldLine(w)));
+      { const ue = usageEl(w); if (ue) info.append(ue); } // ==== LEAD ==== ORPHAN-1
       const play = btn(L('Играть', 'Play'), 'primary sm', `wd-play-${w.id}`);
       play.dataset.play = w.id;
       play.onclick = () => res({ k: 'play', id: w.id });
@@ -553,6 +566,7 @@ export function screenReplace(sh: Shell, o: { list: WorldRow[]; max: number; err
       const row = el('button', 'st-wrow pick', '', { type: 'button', 'data-code': w.id, id: `wd-pick-${w.id}` });
       const info = el('div', 'st-winfo');
       info.append(el('div', 'nm', w.name || w.id), el('div', 'kd', worldLine(w)));
+      { const ue = usageEl(w); if (ue) info.append(ue); } // ==== LEAD ==== ORPHAN-1
       row.appendChild(info);
       row.onclick = () => {
         pick = w.id;

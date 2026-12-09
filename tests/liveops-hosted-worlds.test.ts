@@ -25,7 +25,7 @@ describe('S-017ac69 hosted worlds in welcome', () => {
     expect(l).toHaveLength(HOSTED_LIST_MAX);
     expect(l[0]!.code).toBe('R13AAAA');
     expect(l.some((w) => w.code === 'TEMP01' || w.code === 'OTHER1')).toBe(false);
-    expect(l[0]).toEqual({ code: 'R13AAAA', name: 'W13', map: 'moontrail', worldV: 2, seed: 7 });
+    expect(l[0]).toEqual({ code: 'R13AAAA', name: 'W13', map: 'moontrail', worldV: 2, seed: 7, members: 1 }); // LEAD ORPHAN-1: people count
   });
 
   it('phone: adds the missing hosted worlds as its own at the end, keeps everything it had, ignores junk', () => {

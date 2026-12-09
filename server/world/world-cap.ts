@@ -37,12 +37,15 @@ export interface HostedWorld {
   map: 'moontrail' | 'florida';
   worldV: 1 | 2;
   seed: number;
+  /** ==== LEAD ==== ORPHAN-1: game minutes played (absent = unknown) and people who ever joined */
+  played?: number;
+  members?: number;
 }
 export const HOSTED_LIST_MAX = 10;
 
 /** The persistent worlds this player hosts, newest first (temp rooms never). Codes go only to their own host's token. */
 export function hostedList(
-  rooms: Record<string, CapRoom & { code: string; name: string; created: number; map?: 'moontrail' | 'florida'; worldV?: 1 | 2 }>,
+  rooms: Record<string, CapRoom & { code: string; name: string; created: number; map?: 'moontrail' | 'florida'; worldV?: 1 | 2; played?: number; members?: string[] }>,
   pid: string,
   seedOf: (code: string) => number,
 ): HostedWorld[] {
@@ -50,5 +53,5 @@ export function hostedList(
     .filter((r) => r.host === pid && !r.temp)
     .sort((a, b) => b.created - a.created)
     .slice(0, HOSTED_LIST_MAX)
-    .map((r) => ({ code: r.code, name: r.name, map: r.map ?? 'moontrail', worldV: r.worldV === 2 ? 2 : 1, seed: seedOf(r.code) }));
+    .map((r) => ({ code: r.code, name: r.name, map: r.map ?? 'moontrail', worldV: r.worldV === 2 ? 2 : 1, seed: seedOf(r.code), ...(r.played !== undefined ? { played: r.played } : {}), members: r.members?.length ?? 1 })); // ==== LEAD ==== ORPHAN-1
 }
