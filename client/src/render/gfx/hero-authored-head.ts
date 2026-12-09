@@ -7,6 +7,7 @@ import {HeroSkinAtlas,type HeroAtlasStatus} from './hero-skin-atlas.ts';
 import {finishHeroSkin} from './hero-skin-finish.ts';
 import {createHeroLashes,updateHeroLashes} from './hero-lash-groom.ts';
 import {buildHeroHairGroom} from './hero-hair-groom.ts';
+import {clipHairCap,hairLODCount} from './hero-hairline.mjs';
 import {installAuthoredFaceTargets,applyFaceSample,weldFaceNormals,HeroFaceClock,type HeroFaceMode} from './hero-facial-performance.ts';
 type MeshData={positions:number[];uv:number[];indices:number[];sourceMap:number[]};
 /** CC0 authored MakeHuman topology. Male pilot with interpolated source age shapes;
@@ -34,17 +35,26 @@ export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.cloc
 /** Matched comparison on the same rig; only surface finish changes. */
 export function setHeroSurfaceFinish(root:THREE.Group,on:boolean){
  performances.get(root)?.atlas.setFinish(on);
- const hair=root.getObjectByName('hero-short-crop-ribbons'),regional=root.getObjectByName('hero-regional-crop-ribbons');
- const useRegional=root.userData.regionalHair===true;
- if(hair)hair.visible=on&&!useRegional;if(regional)regional.visible=on&&useRegional;
  root.userData.hairFinish=on;
+ syncHairVisibility(root);
  const lashes=root.getObjectByName('hero-authored-lashes');if(lashes)lashes.visible=on;
 }
+export type HeroHairLOD='near'|'mid'|'far';
+function syncHairVisibility(root:THREE.Group){
+ const regional=root.userData.regionalHair===true,finish=root.userData.hairFinish!==false;
+ const count=hairLODCount(root.userData.hairLOD??'near');
+ for(const [name,active] of [['hero-short-crop-ribbons',!regional],['hero-regional-crop-ribbons',regional]] as const){
+  const mesh=root.getObjectByName(name) as THREE.Mesh|undefined;
+  if(mesh){mesh.visible=finish&&active&&count>0;mesh.geometry.setDrawRange(0,count*18);}
+ }
+ const oldCap=root.getObjectByName('authored-scalp-pilot'),nextCap=root.getObjectByName('authored-scalp-regional');
+ if(oldCap)oldCap.visible=!regional;if(nextCap)nextCap.visible=regional;
+}
 export function setHeroRegionalHair(root:THREE.Group,on:boolean){
- root.userData.regionalHair=on;
- const finish=root.userData.hairFinish!==false;
- const old=root.getObjectByName('hero-short-crop-ribbons'),next=root.getObjectByName('hero-regional-crop-ribbons');
- if(old)old.visible=finish&&!on;if(next)next.visible=finish&&on;
+ root.userData.regionalHair=on;syncHairVisibility(root);
+}
+export function setHeroHairLOD(root:THREE.Group,lod:HeroHairLOD){
+ root.userData.hairLOD=lod;syncHairVisibility(root);
 }
 export function setHeroAuthoredSkin(root:THREE.Group,on:boolean){performances.get(root)?.atlas.setEnabled(on);}
 export function heroAuthoredSkinStatus(root:THREE.Group):HeroAtlasStatus{return performances.get(root)?.atlas.status??'off';}
@@ -81,7 +91,15 @@ export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Gro
  const hm=actorSurfaceMaterial('hair','near');hm.vertexColors=false;hm.color.set(hair);
  const scalp=new THREE.Mesh(cap,hm);scalp.name='authored-scalp-pilot';root.add(scalp);
  const groom=buildHeroHairGroom(cap,hair);root.add(groom);
- const regional=buildHeroHairGroom(cap,hair,620,true,age);regional.visible=false;root.add(regional);
+ const cut=clipHairCap(Array.from(pos.array),Array.from(g.getAttribute('normal').array),Array.from(g.getAttribute('uv').array),Array.from(idx.array),age);
+ const softCap=new THREE.BufferGeometry();
+ softCap.setAttribute('position',new THREE.Float32BufferAttribute(cut.positions,3));
+ softCap.setAttribute('normal',new THREE.Float32BufferAttribute(cut.normals,3));
+ softCap.setAttribute('uv',new THREE.Float32BufferAttribute(cut.uv,2));
+ softCap.setAttribute('hairlineDistance',new THREE.Float32BufferAttribute(cut.distance,1));
+ softCap.setIndex(cut.indices);softCap.computeBoundingSphere();
+ const softScalp=new THREE.Mesh(softCap,hm);softScalp.name='authored-scalp-regional';softScalp.visible=false;root.add(softScalp);
+ const regional=buildHeroHairGroom(softCap,hair,620,true,age);regional.visible=false;root.add(regional);
  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);
  performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes,atlas:new HeroSkinAtlas(mat)});
