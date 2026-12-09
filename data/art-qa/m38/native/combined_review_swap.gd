@@ -150,7 +150,7 @@ func select_static(terrain: bool, water: bool) -> bool:
 # WORLD/M3.7 supply a single frozen or advancing frame sample. No autonomous clock.
 # Invalid/revoked approval fails back to the original static candidate materials.
 func set_water_frame(time_s: float, wind: float, heading: float, foam: float, native_verified: bool) -> bool:
-	if not native_verified or not _selected["water"] or not _group_valid("water") or not is_instance_valid(_bank) or not _bank.can_set_frame(time_s, wind, heading, foam):
+	if not native_verified or not _selected["water"] or not _group_valid("water") or not is_instance_valid(_bank) or not _bank.frame_values_valid(time_s, wind, heading, foam) or (not _dynamic_active and not _bank.interface_valid()):
 		disable_dynamic_water()
 		return false
 	var shared := _bank.dynamic_water()
