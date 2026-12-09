@@ -352,7 +352,7 @@ S-78999cd	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART stage shot/rev
 S-7a51143	-	6	work	WORLD	done	claude3	3	2026-12-08	2026-12-08	WORLD	a log that reaches the lake outlet could become a free wood pile at the next bank (a river delivers wood)		player x3 recent	W43: a log the river carries into the lake (it strands at the mouth) or one felled into the lake washes up as a wood pile on the nearest bank once it settles (washedUpAt in shared/world/logs.ts)	coord/HANDOFF.md:2566 coord/HANDOFF.md:2567 coord/HANDOFF.md:2568
 S-7db82c2	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	ART	compare elder posture and child energy on real device, keep gestures understated		player family recent		coord/HANDOFF.md:2720
 S-7e87e08	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a parent cap on a child's stall (S-fe1c8bb): max price band or max units per day		player family recent		coord/HANDOFF.md:2450
-S-7ee2a24	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the map button «🏊 Go swimming» in summer for the child		player family recent		coord/HANDOFF.md:2680
+S-7ee2a24	P0	6	work	WORLD	claimed	claude3	1	2026-12-08	2026-12-08	WORLD	the map button «🏊 Go swimming» in summer for the child		player family recent	W64 claude3 elegant-bell: kid map button «🏊 Go swimming» walks to the diving stone	coord/HANDOFF.md:2680
 S-7fae96a	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	count river wood in the kid's day summary		player family recent		coord/HANDOFF.md:2637
 S-806503e	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	let the horse carry the child along the same route when mounted		player family recent	W28: already true since W23 (the walk drives the mount); guard test in tests/world-w22-map-walk.test.ts	coord/HANDOFF.md:2487
 S-8599e4a	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART capture the same grove at dawn/noon/dusk/night on physical MacBook and iPhone against the existing GLB forest		player phone recent		coord/HANDOFF.md:2708
@@ -501,7 +501,7 @@ S-c3a605a	P2	6	work	ART	open		1	2026-12-07	2026-12-07	ITEMS	a kid-mode simplifie
 S-c3f68a6	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	worn-out shoes show a "re-shoe" hint on the rail chip		player ux recent		coord/HANDOFF.md:2282
 S-c765836	-	6	owner-ask	WORLD	done		1	2026-12-07	2026-12-07	LEAD	WORLD: the g-graphics 150-call budget needs a real owner	59291cbd WORLD W23 (S-c765836): WORLD owns the 150-call frame budget (#586)	player owner recent	W23 claude3: DRAW-BUDGET.md + census + gate e2e; WORLD cuts 26 -> 22; overs sent to owners	coord/HANDOFF.md:2338
 S-c98f009	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	tap the ⭐ row to open the full odds bars		player phone recent		coord/HANDOFF.md:2335
-S-d43074b	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	warn when a child's coins sit in escrow > 1 day		player family recent		coord/HANDOFF.md:2307
+S-d43074b	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	warn when a child's coins sit in escrow > 1 day		player family recent		coord/HANDOFF.md:2307
 S-d80cc8d	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Backpack paper-doll slots: bigger tap targets on 844x390		player phone recent		coord/HANDOFF.md:2400
 S-d916282	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a bench as a safe night spot in Family (sleep there)		player family recent		coord/HANDOFF.md:2270
 S-da0b940	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	use a touchscreen tap at its centre as world2-w3-map does		player phone recent		coord/HANDOFF.md:2308
