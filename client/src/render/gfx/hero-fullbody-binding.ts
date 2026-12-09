@@ -21,7 +21,7 @@ export class HeroWeightedLimb {
  private readonly lower=new THREE.Bone();
  private readonly source:THREE.Object3D;
  private readonly anchor=new THREE.Bone();private readonly shoulderSource:THREE.Object3D|null;private anchored=true;
- private readonly foldIndices:number[];private folds=false;private amount=0;
+ private readonly foldIndices:number[];private folds=false;private amount=0;private lastQ='';private lastShoulder='';private syncCount=0;
  constructor(kind:HeroLimb,o:HumanSculpt,source:THREE.Object3D,detail:'near'|'mid'='near',roundedSide=0){
    this.source=source;this.shoulderSource=roundedSide?source.parent:null;
    const m=anatomicalMesh(heroClothedLimb(o,kind,detail,roundedSide),.85,'linen',detail),g=m.geometry,p=g.getAttribute('position');
@@ -35,8 +35,9 @@ export class HeroWeightedLimb {
    this.mesh.castShadow=true;this.mesh.receiveShadow=true;
    this.foldIndices=[1,-1].map(side=>morph(this.mesh,'artJointFold'+side,(x,y,z)=>jointFold(kind,side,x,y,z),true));
  }
- sync(){this.lower.quaternion.copy(this.source.quaternion);this.applyFolds();this.syncAnchor();}
- private syncAnchor(){if(this.anchored&&this.shoulderSource)this.anchor.quaternion.fromArray(shoulderAnchorQuaternion(this.shoulderSource.quaternion.toArray()));else this.anchor.quaternion.identity();}
+ sync(force=false){if(!force&&!this.mesh.visible)return;const key=this.source.quaternion.toArray().join(',');if(force||key!==this.lastQ){this.lastQ=key;this.lower.quaternion.copy(this.source.quaternion);this.applyFolds();this.syncCount++;}this.syncAnchor();}
+ metrics(){return this.syncCount;}
+ private syncAnchor(){const key=this.anchored&&this.shoulderSource?this.shoulderSource.quaternion.toArray().join(','):'off';if(key===this.lastShoulder)return;this.lastShoulder=key;if(this.anchored&&this.shoulderSource)this.anchor.quaternion.fromArray(shoulderAnchorQuaternion(this.shoulderSource.quaternion.toArray()));else this.anchor.quaternion.identity();}
  setAnchor(on:boolean){this.anchored=on;this.syncAnchor();}
  private applyFolds(){const w=foldWeights(this.source.quaternion.toArray());this.amount=Math.max(...w);const influences=this.mesh.morphTargetInfluences;if(influences)for(let i=0;i<2;i++)influences[this.foldIndices[i]!]=this.folds?w[i]!:0;}
  setFolds(on:boolean){this.folds=on;this.applyFolds();}
@@ -148,9 +149,9 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
   if(!edgeMaterial){bridge.material.copy(neck.material);bridge.material.needsUpdate=true;}
   return matched;
  };
- function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=belt.visible=outfitVisible&&!fitted;pelvis.visible=outfitVisible&&!fitted&&!trouserOverlay;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedBelt.visible=outfitVisible&&fitted;fittedPelvis.visible=outfitVisible&&fitted&&!trouserOverlay;for(const l of limbs)l.mesh.visible=outfitVisible&&(!trouserOverlay||!l.mesh.name.endsWith('leg'));for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;syncPattern();}
+ function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=belt.visible=outfitVisible&&!fitted;pelvis.visible=outfitVisible&&!fitted&&!trouserOverlay;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedBelt.visible=outfitVisible&&fitted;fittedPelvis.visible=outfitVisible&&fitted&&!trouserOverlay;for(const l of limbs)l.mesh.visible=outfitVisible&&(!trouserOverlay||!l.mesh.name.endsWith('leg'));for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;for(const l of limbs)if(l.mesh.visible)l.sync();syncPattern();}
  syncOutfit();
- return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setBoots,setAgeBody,setHandDetail(on:boolean){for(const h of hands)h.setDetail(on);},setBootDetail(on:boolean){bootFinish.setDetail(on);},setShirtPattern(on:boolean){patternOn=on;syncPattern();},shirtPatternMetrics(){return shirtPattern.metrics();},setShoulderAnchor(on:boolean){for(const l of roundedArms)l.setAnchor(on);},setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},setTrouserOverlay(on:boolean){trouserOverlay=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setBoots,setAgeBody,setHandDetail(on:boolean){for(const h of hands)h.setDetail(on);},setBootDetail(on:boolean){bootFinish.setDetail(on);},setShirtPattern(on:boolean){patternOn=on;syncPattern();},shirtPatternMetrics(){return shirtPattern.metrics();},setShoulderAnchor(on:boolean){for(const l of roundedArms)l.setAnchor(on);},setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},limbSyncMetrics(){return {visible:limbs.filter(l=>l.mesh.visible).length,total:limbs.length,updates:limbs.reduce((s,l)=>s+l.metrics(),0)};},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},setTrouserOverlay(on:boolean){trouserOverlay=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){bootFinish.dispose();shirtPattern.dispose();textiles.dispose();bridge.geometry.dispose();bridge.material.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
