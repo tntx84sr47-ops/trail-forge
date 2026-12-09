@@ -56,7 +56,7 @@ export function matureTree(kind,seed=42,lod=0,season="summer",crownMode="standar
    let c=evergreen?[.055,.16,.085]:kind==="acacia"?[.135,.24,.065]:season==="autumn"?mix([.36,.105,.025],[.57,.36,.065],tone):season==="spring"?[.14,.33,.065]:[.075,.235,.042];
    c=c.map(v=>v*(.76+.42*tone));
    // Crossed pointed leaf sprays, explicit geometry; no alpha cards or canopy blobs.
-   const b0=plus(q,d.map(v=>-v*length*.54*fullness)),b1=plus(q,d.map(v=>v*length*.54*fullness)),left=plus(q,side.map(v=>v*width*fullness)),right=plus(q,side.map(v=>-v*width)),ridge=plus(q,up.map(v=>v*width*.22*fullness));
+   const b0=plus(q,d.map(v=>-v*length*.54*fullness)),b1=plus(q,d.map(v=>v*length*.54*fullness)),left=plus(q,side.map(v=>v*width*fullness)),right=plus(q,side.map(v=>-v*width*fullness)),ridge=plus(q,up.map(v=>v*width*.22*fullness));
    const A=add(b0,c,.5,0),B=add(left,c,0,.5),C=add(ridge,c.map(v=>v*1.08),.5,.5),D=add(right,c,1,.5),E=add(b1,c,.5,1);
    leafIndices.push(A,B,C,A,C,D,B,E,C,C,E,D);
   }
