@@ -60,3 +60,6 @@ More options are listed at the top of `scripts/main.gd`: `--world`, `--at`, `--y
 - iOS: export project only. It needs a Mac, Xcode and the Apple Team ID in the preset.
 
 Details: docs/qa/WB3-GODOT-EXPORTS.md.
+
+## Golden Scene contract (M1b)
+`npx tsx scripts/golden-export.mts` writes `data/golden-v2-s42.json` + `data/golden-height-v2-s42.bin`: a 500 × 500 m window of the real v2 world with the camp, the lake_outflow ford and Lakeside grown to a village (market, workshop, hall, stable). It is data only until the WD-4 gate. See [docs/GOLDEN-SCENE.md](docs/GOLDEN-SCENE.md).
