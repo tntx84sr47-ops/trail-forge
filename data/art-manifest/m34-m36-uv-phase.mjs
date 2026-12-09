@@ -1,0 +1,59 @@
+/** Offline UV phase diversity for M36 iron equipment. Only periodic ORM; no local masks. */
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function decode(uri){
+ if(typeof uri!=='string'||!uri.startsWith('data:application/octet-stream;base64,'))throw Error('embedded buffer required');
+ const s=uri.split(',')[1],out=new Uint8Array(Math.floor(s.length*3/4)-(s.endsWith('==')?2:s.endsWith('=')?1:0));
+ let j=0;for(let i=0;i<s.length;i+=4){const a=ABC.indexOf(s[i]),b=ABC.indexOf(s[i+1]),c=Math.max(0,ABC.indexOf(s[i+2])),d=Math.max(0,ABC.indexOf(s[i+3])),v=(a<<18)|(b<<12)|(c<<6)|d;out[j++]=v>>>16;if(j<out.length)out[j++]=v>>>8;if(j<out.length)out[j++]=v;}
+ return out;
+}
+function encode(bytes){let s='';for(let i=0;i<bytes.length;i+=3){const v=(bytes[i]<<16)|((bytes[i+1]??0)<<8)|(bytes[i+2]??0);s+=ABC[v>>>18]+ABC[(v>>>12)&63]+(i+1<bytes.length?ABC[(v>>>6)&63]:'=')+(i+2<bytes.length?ABC[v&63]:'=');}return 'data:application/octet-stream;base64,'+s;}
+export function phaseIslands(uv,indices,seed=42){
+ if(!(uv instanceof Float32Array)||uv.length%2||!uv.length||!Number.isSafeInteger(seed)||indices.length%3||!indices.length||uv.some(x=>!Number.isFinite(x)))throw Error('invalid island inputs');
+ const n=uv.length/2,parent=Int32Array.from({length:n},(_,i)=>i);
+ const root=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+ const union=(a,b)=>{a=root(a);b=root(b);if(a!==b)parent[Math.max(a,b)]=Math.min(a,b);};
+ for(let k=0;k<indices.length;k+=3){const a=indices[k],b=indices[k+1],c=indices[k+2];if([a,b,c].some(i=>!Number.isInteger(i)||i<0||i>=n))throw Error('index bounds');union(a,b);union(a,c);}
+ const groups=new Map();for(let i=0;i<n;i++){const r=root(i);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(i);}
+ const result=uv.slice(),islands=[];let ordinal=0;
+ // Low discrepancy phases; neighboring generation-order components differ without random collisions.
+ const fract=x=>x-Math.floor(x),offset=fract((seed>>>0)*.6180339887498949);
+ for(const ids of groups.values()){
+  const phase=[fract(offset+ordinal*.6180339887498949),fract(offset*.73+ordinal*.4142135623730951)];ordinal++;
+  for(const i of ids){result[i*2]=uv[i*2]+phase[0];result[i*2+1]=uv[i*2+1]+phase[1];}
+  islands.push({firstVertex:ids[0],vertices:ids.length,phase});
+ }
+ return {uv:result,islands};
+}
+export function diversifyM36Iron(input,seed=42){
+ if(!input?.asset?.extras?.m34Bridge||input.asset.extras.m34Phase||input.buffers?.length!==1)throw Error('requires unmodified M34 bridge review copy with one buffer');
+ const d=JSON.parse(JSON.stringify(input)),old=decode(d.buffers[0].uri);if(old.length!==d.buffers[0].byteLength)throw Error('buffer length');
+ const dv=new DataView(old.buffer),pieces=[],report=[];let offset=old.length;
+ function accessor(id,type,allowed){
+  const a=d.accessors[id],b=d.bufferViews[a?.bufferView],off=(b?.byteOffset??0)+(a?.byteOffset??0);
+  if(!a||!b||b.buffer!==0||b.byteStride||a.sparse||a.normalized||a.type!==type||!allowed.includes(a.componentType)||!Number.isInteger(a.count)||a.count<1)throw Error('unsupported accessor');
+  const dim=type==='VEC2'?2:1,bytes=a.componentType===5123?2:4,end=off+a.count*dim*bytes;
+  if(off%bytes||end>old.length||end>(b.byteOffset??0)+b.byteLength)throw Error('accessor bounds');
+  return Array.from({length:a.count*dim},(_,i)=>a.componentType===5126?dv.getFloat32(off+i*4,true):a.componentType===5123?dv.getUint16(off+i*2,true):dv.getUint32(off+i*4,true));
+ }
+ const meshes=new Set((d.nodes??[]).filter(n=>/^M36_Equipment_/.test(n.name??'')).map(n=>n.mesh));
+ for(const n of d.nodes??[])if(meshes.has(n.mesh)&&!/^M36_Equipment_/.test(n.name??''))throw Error('shared mesh outside scope');
+ for(const mi of meshes)for(const p of d.meshes[mi].primitives){
+  const m=d.materials[p.material];if(m?.name!=='M36 iron')continue;
+  const q=m.pbrMetallicRoughness,t=q?.metallicRoughnessTexture,s=d.samplers[d.textures[t?.index]?.sampler];
+  if(!t||t.texCoord>0||t.extensions||m.normalTexture||m.occlusionTexture||m.emissiveTexture||q.baseColorTexture||m.extensions||p.extensions||p.mode!==undefined&&p.mode!==4||s?.wrapS!==10497||s?.wrapT!==10497)throw Error('phase requires exclusive repeat ORM on UV0');
+  const source=p.attributes.TEXCOORD_0,uv=Float32Array.from(accessor(source,'VEC2',[5126])),indices=accessor(p.indices,'SCALAR',[5123,5125]);
+  if(uv.length/2!==d.accessors[p.attributes.POSITION].count)throw Error('UV count');
+  const phased=phaseIslands(uv,indices,seed),bytes=new Uint8Array(phased.uv.length*4),view=new DataView(bytes.buffer);
+  phased.uv.forEach((x,i)=>view.setFloat32(i*4,x,true));
+  const pad=(4-offset%4)%4;if(pad){pieces.push(new Uint8Array(pad));offset+=pad;}
+  const bv=d.bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes.length,target:34962})-1;
+  const aid=d.accessors.push({bufferView:bv,componentType:5126,count:uv.length/2,type:'VEC2'})-1;
+  p.attributes.TEXCOORD_0=aid;pieces.push(bytes);offset+=bytes.length;
+  report.push({mesh:mi,sourceUV:source,outputUV:aid,islands:phased.islands,vertices:uv.length/2,bytes:bytes.length});
+ }
+ if(!report.length)throw Error('no compatible M36 iron equipment');
+ const data=new Uint8Array(offset);data.set(old);let at=old.length;for(const p of pieces){data.set(p,at);at+=p.length;}
+ d.buffers[0]={...d.buffers[0],byteLength:data.length,uri:encode(data)};
+ const audit={seed,primitives:report.length,islandCount:report.reduce((a,b)=>a+b.islands.length,0),additionalBufferBytes:data.length-old.length,report};
+ d.asset.extras={...d.asset.extras,m34Phase:audit};return {doc:d,audit};
+}
