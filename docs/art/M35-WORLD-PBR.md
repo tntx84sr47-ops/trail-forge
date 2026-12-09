@@ -480,3 +480,37 @@ node --input-type=module -e 'import {runTransitionStudy} from "./data/art-manife
 - P1 ART/WORLD: reduce abrupt third-target retargeting and prioritize costly near silhouette transitions, without exceeding both budgets. Test rapid camera turns, teleports, moving terrain and low frame-rate dt.
 - P0 WORLD: V10.9 bounded revision-scoped cache, chunk streaming/eviction and validation of canonical terrain provider; cache must not survive geometry or mask revisions.
 - P0 LEAD: reconcile main/branch divergence, route recommendations to shared HANDOFF, run Node/CI and native M3.8/WD-4 device acceptance. No merge/deployment requested.
+
+## Revision 10.9 — bounded chunk residency and revision-safe streaming study
+
+Independent synchronous chunk cache and orchestration reference (not engine streaming). World-meter half-open rectangles, deterministic near-first requests, bounded resident chunk and item counts, inactive LRU eviction, bounded build calls per step. Default study geometry: 8m chunks and 18m request radius (covers V10.7's 17m far exit distance for centers); up to 40 chunks and two build attempts per step. The trace uses a 10,000-item limit and density .35. Active chunks can be truncated by count, pending by build budget or item cap; oversized chunks cannot enter cache. Under insufficient item capacity, active chunks can block new admissions, and oversized chunks may be retried. Counts are not byte bounds or memory measurements. Chunk-level build callbacks run synchronously and may be expensive; no worker, elapsed-time deadline, actual file loading, GPU upload or visibility culling. Retained inactive chunks are not submitted as current target items. Fade tails may still reference previously selected geometry until transition completes; native resource pinning/retirement is not implemented.
+
+Revision token must change when terrain heights, exclusion masks, geometry, profile/seed/density or other preparation inputs change; not automatically fingerprinted. On revision change, cache, target history and outgoing fades are cleared so stale geometry cannot persist through new water/building masks. Teleports without a revision change may retain old fade tails for their bounded duration. V10.7 stable LOD and V10.8 fade are composed with 20% experimental target headroom and original hard caps. No authoritative Golden Scene provider or runtime hooks changed.
+
+Exact test bodies executed via V8 assertion adapter: 5/5, 586 assertions; negative coordinates, half-open chunk partition equal to whole-rectangle scatter, gradual admission, LRU eviction, teleport, residency bounds, invalid/oversized payloads and immediate revision reset of prior selected/fading geometry. Node runner/CI not executed.
+
+Actual synthetic 80m walk and return, initial/rest positions, then teleport to [500,500] with revision change; 246 planner steps. [Full trace](../shots/m35-v109-streaming-trace.json).
+| Metric | Result |
+|---|---:|
+| Chunk builds | 165 |
+| Active chunk hits (per-step) | 6262 |
+| Evictions / revision invalidations | 100 / 40 |
+| Peak resident chunks / prepared items | 40 / 4399 |
+| Peak submitted triangles | 12000 |
+| Steps with no pending active chunk | 201 / 246 |
+| Steps with zero builds | 163 / 246 |
+| Peak build attempts per step | 2 |
+| Peak terrain sample calls per step | 102142 |
+| Total terrain sample calls | 6878028 |
+
+At teleport, 40 chunks invalidated; two rebuilt, 23 pending; last frame 25 active chunks, 2755 items, no pending and zero sample calls. Counts do not demonstrate a frame-time or RAM saving on Apple. Peak 102,142 terrain queries is a serious CPU scheduling warning: limiting chunk callbacks alone does not bound per-frame preparation cost. This is the next bottleneck; do not enable synchronous full-chunk preparation every frame in production.
+
+```sh
+node --test data/art-manifest/m35-detail-chunk-cache.test.mjs
+node --input-type=module -e 'import {runStreamingTrace} from "./data/art-manifest/m35-streaming-trace.mjs"; console.log(JSON.stringify(runStreamingTrace()))'
+```
+
+### V10.9 suggestions intake
+- P0 WORLD/ART: V10.10 split preparation into candidate/vertex work units with explicit sample/work quotas, cache mesh templates and reuse terrain queries; test progress, invalidation and starvation under a moving camera. Counts first, actual milliseconds on iPhone/M2 later.
+- P0 WORLD: supply authoritative revision identity and conservative masks, define finite world bounds, admission recovery for over-capacity active sets, and pin resources for fade tails until renderer completion. Add frustum/occlusion and native streaming ownership.
+- P0 LEAD: coordinate with WORLD #873, M3.8 and WD-4, intake recommendations into HANDOFF; run actual Node CI/native acceptance. No merge, deployment or production configuration chosen.
