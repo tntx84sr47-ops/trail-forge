@@ -21,7 +21,7 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
-import { labelHits, mapTapToWorld, mapWalkAllowed, placeLabel, placeLabelAt, shortName, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
+import { labelHits, mapTapToWorld, shortVillage, mapWalkAllowed, placeLabel, placeLabelAt, shortName, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
@@ -375,13 +375,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // T33e: region finds — "Finds n / N" under each region name, a ribbon diamond on every claimed one (unclaimed stay a surprise)
     const fc = findCtx(g);
     const per = findsByRegion(g.state, fc);
-    const tod = !!opts.toddler?.(); // W71 (S-c881f59): a toddler cannot read yet
+    const tod = !!opts.toddler?.(); // W71 (S-c881f59): a toddler cannot read yet; W72 (S-87475a2): 🎉 for a whole region
     // W67 (S-ed7de5e): the counters are drawn after the village / camp / pool names (below), placed clear of them
     const findLabels: { tx: string; x: number; y: number; done: boolean }[] = [];
     for (const r of regionList()) {
       const c = per[r.id];
       if (!c) continue;
-      const tx = tod ? `🎁 ${c.found} / ${c.total}` : L(`Находки ${c.found} / ${c.total}`, `Finds ${c.found} / ${c.total}`); // W71
+      const tx = tod ? `${c.found >= c.total ? '🎉' : '🎁'} ${c.found} / ${c.total}` : L(`Находки ${c.found} / ${c.total}`, `Finds ${c.found} / ${c.total}`); // W71
       const y = Z(r.centre[1]) - side / 40 - side / 34; // above the region name (the village icon sits below it)
       findLabels.push({ tx, x: X(r.centre[0]), y, done: c.found >= c.total });
     }
@@ -456,11 +456,28 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const nb = textBox(ctx, nm, x, z + r + 9);
       boxes.push({ x0: x - r, y0: z - r, x1: x + r, y1: z + r }, nb);
       poolBox = { x0: Math.min(x - r, nb.x0), y0: z - r, x1: Math.max(x + r, nb.x1), y1: nb.y1 }; // W65: the swim button keeps off it
+      // W72 (S-a78f4e5): the toddler cannot read «warm» — a small 🔥 by the pool says it
+      canvas.dataset.poolFire = tod && warm ? '1' : '';
+      if (tod && warm) {
+        // right, left, then above the ring: the first side clear of the dungeon arches (drawn on top later) and labels
+        const hw = fpx * 0.45;
+        const arches = doors.map((d) => ({ x0: X(d.x) - 7, y0: Z(d.z) - 7, x1: X(d.x) + 7, y1: Z(d.z) + 7 }));
+        const sides = [[x + r + hw, z - r * 0.45], [x - r - hw, z - r * 0.45], [x, z - r - hw]] as const;
+        const [fx, fz] = sides.find(([sx, sz]) => !labelHits(sx, sz, hw * 2, hw * 2, [...arches, ...boxes])) ?? sides[0];
+        ctx.font = `${Math.round(fpx * 0.85)}px system-ui`;
+        ctx.fillText('🔥', fx, fz);
+        const fb = { x0: fx - hw, y0: fz - hw, x1: fx + hw, y1: fz + hw };
+        boxes.push(fb);
+        poolBox = { x0: Math.min(poolBox.x0, fb.x0), y0: Math.min(poolBox.y0, fb.y0), x1: Math.max(poolBox.x1, fb.x1), y1: poolBox.y1 };
+        canvas.dataset.poolFire = `1:${Math.round(fx - x)},${Math.round(fz - z)}`;
+        ctx.font = `600 ${Math.round(side / 48)}px system-ui`;
+      }
       canvas.dataset.pool = `${Math.round(w.pool.x)},${Math.round(w.pool.z)}`;
     } else {
       canvas.dataset.pool = '';
       poolBox = null;
     }
+    const shortVillages: string[] = []; // W72
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
@@ -478,9 +495,23 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.strokeRect(x - 4, z + 1, 8, 5);
       const n = VILLAGE_NAME[v.id];
       ctx.fillStyle = '#3d2a14';
-      ctx.fillText(n ? L(n[0], n[1]) : v.id, x, z + 14);
-      boxes.push({ x0: x - 7, y0: z - 7, x1: x + 7, y1: z + 7 }, textBox(ctx, n ? L(n[0], n[1]) : v.id, x, z + 14)); // W52
+      let vl = n ? L(n[0], n[1]) : v.id;
+      // W72 (S-1ef1cc7): on the kid map a village name that covers a region name, a dungeon arch, the pool or another
+      // village (or runs off the edge) drops the word «village» — same spot, narrower, so never worse
+      if (st.childMode) {
+        const fb = textBox(ctx, vl, x, z + 14);
+        const fw = fb.x1 - fb.x0;
+        const crowd = [...boxes, ...regionBoxes, ...doors.map((d) => ({ x0: X(d.x) - 6, y0: Z(d.z) - 6, x1: X(d.x) + 6, y1: Z(d.z) + 6 }))];
+        const sv = shortVillage(vl);
+        if (sv !== vl && (labelHits(x, z + 14, fw, fb.y1 - fb.y0, crowd) || fb.x0 < 1 || fb.x1 > side - 1)) {
+          vl = sv;
+          shortVillages.push(v.id);
+        }
+      }
+      ctx.fillText(vl, x, z + 14);
+      boxes.push({ x0: x - 7, y0: z - 7, x1: x + 7, y1: z + 7 }, textBox(ctx, vl, x, z + 14)); // W52
     }
+    canvas.dataset.villageShort = shortVillages.join(','); // W72 QA
     ctx.fillStyle = '#e07b2a';
     star(ctx, X(st.camp.x), Z(st.camp.z), 7);
     ctx.fillStyle = '#3d2a14';
@@ -677,6 +708,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const doorBoxes: MapBox[] = []; // W52
     const doorLabels: string[] = []; // W58
     const shortDoors: string[] = []; // W70
+    let doorsOffEdge = 0; // W72 QA
     for (const d of doors) {
       const x = X(d.x);
       const z = Z(d.z);
@@ -712,11 +744,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
         }
       }
       ctx.fillText(label, at.x, at.y);
+      if (offEdge(at.x, lb.x1 - lb.x0)) doorsOffEdge++; // W72 QA
       doorBoxes.push({ x0: x - 6, y0: z - 6, x1: x + 6, y1: z + 6 }, textBox(ctx, label, at.x, at.y)); // W52 + W58: the arch too
       doorLabels.push(`${d.id}:${Math.round(at.x - x)},${Math.round(at.y - z)}`);
     }
     canvas.dataset.doorLabels = doorLabels.join(';'); // W58 QA
     canvas.dataset.doorShort = shortDoors.join(','); // W70 QA
+    canvas.dataset.doorOffEdge = String(doorsOffEdge); // W72 QA
     canvas.dataset.doors = String(doors.length);
     canvas.dataset.doorIds = doors.map((d) => d.id).join(',');
 

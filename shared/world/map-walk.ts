@@ -100,6 +100,13 @@ export function shortName(name: string): string {
   return w.charAt(0).toUpperCase() + w.slice(1);
 }
 
+/** W72 (S-1ef1cc7): a village's short name on a crowded kid map — «Forest village» → «Forest» (RU names are one word). */
+export function shortVillage(name: string): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2 || !/^(village|деревня|село)$/i.test(words[words.length - 1]!)) return name;
+  return words.slice(0, -1).join(' ');
+}
+
 /**
  * W65 (S-895ddee): a label that prefers its own spot — kept where it is when it hits nothing, else placeLabel's tries.
  * W68 (S-c05744c): in a crowded corner (all tries hit) it also tries the four diagonals and three steps up / down, and

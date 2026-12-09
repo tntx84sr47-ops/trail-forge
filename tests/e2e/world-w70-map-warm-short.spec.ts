@@ -34,12 +34,14 @@ test('kid map: warm pool name; crowded door names shortened', async () => {
   const { browser, page } = await openMap(true, false);
   const d = await page.evaluate(() => {
     const c = document.getElementById('mapV2Canvas')!;
-    return { warm: c.dataset.poolWarm, short: c.dataset.doorShort, labels: c.dataset.doorLabels };
+    return { warm: c.dataset.poolWarm, short: c.dataset.doorShort, labels: c.dataset.doorLabels, off: c.dataset.doorOffEdge };
   });
   console.log('W70 kid', JSON.stringify(d));
   expect(d.warm).toBe('1');
-  // the east-coast Sunken Galleon ran off the map's edge before W70 — now it reads «Galleon»
-  expect((d.short ?? '').split(',')).toContain('sunken_galleon');
+  // the east-coast Sunken Galleon ran off the map's edge before W70 — now every door name stays inside the map (short
+  // or moved: W72's shorter village names can free its spot)
+  expect(d.off).toBe('0');
+  for (const id of (d.short ?? '').split(',').filter(Boolean)) expect(d.labels).toContain(`${id}:`);
   await page.screenshot({ path: 'docs/shots/world-w70-map-warm-short-956x440.png' });
   await browser.close();
 });
