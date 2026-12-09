@@ -1027,6 +1027,7 @@ S-59732d2	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	WD-2 needs the Godot
 S-6048ade	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	the same Low boost for the boss tier pips and the land marker		player recent		coord/HANDOFF.md:2781
 S-60bb978	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	once the biggest cost is known, the fix PR re-runs this same link so the delta is in the table		player recent		coord/HANDOFF.md:2858
 S-65e5be6	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD prepares a Godot iOS checklist with the exact Xcode clicks for a non-developer		player recent		coord/HANDOFF.md:2764
+S-6762fd8	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	LEAD	dungeon-specific props (flooded shrine reeds, root caves roots)		player recent		coord/HANDOFF.md:2911
 S-679d901	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	wet darker stone where the swimmer climbs out		player recent		coord/HANDOFF.md:2758
 S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal mesh on the flag pole on medal wins		player recent		coord/HANDOFF.md:2754
 S-6b889d1	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	1) highlight the matched ingredient in the tile		player recent		coord/HANDOFF.md:2906
@@ -2960,6 +2961,7 @@ S-67d861f	P3	-2	work	ITEMS	open		1	2026-12-05	2026-12-05	WORLD	ITEMS: e1-market 
 S-6cf9d6f	P3	-2	work	LEAD	open		4	2026-12-05	2026-12-05	Grok	earthworks preview		player terse x4		coord/HANDOFF.md:598 coord/HANDOFF.md:600 coord/HANDOFF.md:627 coord/HANDOFF.md:629
 S-72b1e3f	P3	-2	work	LEAD	open		1	2026-12-05	2026-12-05	Grok	Lead G45 bag guest crash		player bug/save terse		coord/HANDOFF.md:257
 S-efa9357	P3	-2	work	LEAD	open		2	2026-12-05	2026-12-05	Grok	types.ts uid on family/exchangeOffer		player family terse x2		coord/HANDOFF.md:308 coord/HANDOFF.md:310
+S-235726d	P3	-3	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	collision for the boulder/arch (WORLD)		player terse x2 recent		coord/HANDOFF.md:2904 coord/HANDOFF.md:2911
 S-1271376	P3	-3	work	LIVEOPS	open		2	2026-12-08	2026-12-08	LIVEOPS	/health: worldCapRefusals counter		player terse x2 recent		coord/HANDOFF.md:2468 coord/HANDOFF.md:2467
 S-6105617	P3	-3	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	adults could opt in via Settings		player terse x2 recent		coord/HANDOFF.md:2548 coord/HANDOFF.md:2549
 S-7c2b04e	P3	-3	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	quest 'Teach an apprentice'		player terse x2 recent		coord/HANDOFF.md:2900 coord/HANDOFF.md:2901
@@ -2996,7 +2998,6 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-1a3be0d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show last-played date		player terse recent		coord/HANDOFF.md:2888
-S-235726d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	collision for the boulder/arch (WORLD)		player terse recent		coord/HANDOFF.md:2904
 S-335d212	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	colour per speaker		player terse recent		coord/HANDOFF.md:2879
 S-409fb81	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	courier quest 'first far delivery'		player terse recent		coord/HANDOFF.md:2880
 S-9d09e4e	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	WD-4 decision from matched rows		player terse recent		coord/HANDOFF.md:2860
