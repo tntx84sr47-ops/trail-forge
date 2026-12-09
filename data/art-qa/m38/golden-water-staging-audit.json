@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "pins": {
+    "revision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+    "files": [
+      {
+        "path": "godot/data/golden-v2-s42.json",
+        "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+      },
+      {
+        "path": "godot/data/golden-height-v2-s42.bin",
+        "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+      },
+      {
+        "path": "data/world-map.json",
+        "sha": "566090decf33fca3904b9d5405588c851125fda9"
+      }
+    ]
+  },
+  "checks": 44986,
+  "maxError": 0.00195972457820294,
+  "stats": {
+    "lake": {
+      "vertices": 5037,
+      "glTFMaskBytes": 20148,
+      "rg8Bytes": 10074,
+      "floatMaskBytes": 40296
+    },
+    "rivers": {
+      "vertices": 6205,
+      "glTFMaskBytes": 24820,
+      "rg8Bytes": 12410,
+      "floatMaskBytes": 49640
+    }
+  },
+  "terrainBytes": 1899108,
+  "oldWaterBytes": 832300,
+  "packedWaterBytes": 787332,
+  "fullPackedBytes": 2686440,
+  "triangles": 18802,
+  "scope": "Actual in-memory full terrain + water glTF; independent validator/native import not run; sidecars not written to disk."
+}
