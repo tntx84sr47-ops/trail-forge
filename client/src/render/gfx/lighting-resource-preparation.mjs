@@ -2,6 +2,7 @@
  * WORLD supplies current renderer epoch, actual variant fingerprint and receipts.
  * Never prepare resources from frame coordinator, and never treat preload as completion.
  */
+import {planResidency} from './lighting-residency-policy.mjs';
 const token=x=>typeof x==='string'&&x.length>0&&x.length<=256;
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const scopeFields=['epoch','backend','pipelineRevision','assetRevision','targetSignature'];
@@ -48,5 +49,13 @@ export function nextWarmup(queue,window){
  if(!finite(window.now)||!finite(window.expiresAt)||window.expiresAt<=window.now||window.expiresAt-window.now>10)return null;
  const scope=scopeKey(window.scope);
  if(!scope||queue[0]?.scope!==scope)return null;
- return queue[0];
+ const job=queue[0];
+ // Host must supply actual snapshot + conservative upper bound before requesting native preparation.
+ // Optional only for existing offline labs. This function never releases or allocates.
+ if(window.requireResidency===true||window.residency!=null){
+  if(window.residency?.epoch!==window.scope.epoch||window.memory!==window.residency.pressure||window.deviceLost!==window.residency.deviceLost||window.request?.key!==job.key)return null;
+  const d=planResidency(window.residency,window.request);
+  if(d.action!=='prepare')return null;
+ }
+ return job;
 }
