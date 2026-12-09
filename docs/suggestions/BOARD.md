@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3921** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3014** distinct after merging repeats (`map.tsv`)
+- **3925** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3018** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 101
-- next (P0) 1 · open 2766 · claimed 5 · done 203 · rejected 13 · dup 2
+- next (P0) 1 · open 2770 · claimed 4 · done 204 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 20:03 | LEAD G-7: mentor mode (a child beside a higher-ranked adult learns x2 at a counter or in a |
 | WORLD | 2026-12-08 21:21 | WORLD W71 claim: S-c881f59 + S-b59c3af (#835) |
-| COMBAT | 2026-12-08 19:15 | COMBAT S-90dc1cf: an idle kept aim is let go after 20 s (#811) |
+| COMBAT | 2026-12-08 21:28 | COMBAT S-d002f2c + S-6b586dc: a broken sling clacks and says how to repair (#836) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
@@ -40,7 +40,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-b59c3af | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a wake ring round a wading kid's legs pointing downstream |
 | S-c881f59 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | a tiny 🎁 instead of the word on the toddler map |
-| S-cc5e354 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | brighter / bigger boss stars on Low graphics |
 | S-d47587d | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a short dust puff at the boss feet when it shakes |
 
 ## P1 by lane
@@ -173,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 150 | 1136 |
+| LEAD | 38 | 151 | 1137 |
 | WORLD | 0 | 17 | 292 |
-| COMBAT | 3 | 12 | 219 |
+| COMBAT | 3 | 12 | 221 |
 | ITEMS | 15 | 28 | 306 |
 | ART | 2 | 21 | 182 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
-| Grok | 2 | 8 | 151 |
+| Grok | 2 | 7 | 152 |
