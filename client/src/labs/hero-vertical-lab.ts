@@ -91,7 +91,7 @@ export function mountHeroVerticalLab():()=>void{
  textileButton.onclick=()=>{textileOn=!textileOn;body.setTextiles(textileOn);textileButton.textContent='Textiles: '+(textileOn?'woven':'original');};
  const shoulderButton=button('Shoulders: rounded');let shouldersOn=true;body.setShoulderFit(true);
  shoulderButton.onclick=()=>{shouldersOn=!shouldersOn;body.setShoulderFit(shouldersOn);shoulderButton.textContent='Shoulders: '+(shouldersOn?'rounded':'original');};
- const neckShapeButton=button('Neck shape: on');let neckShapeOn=true;
+ const neckShapeButton=button('Neck shape: off');let neckShapeOn=false;
  neckShapeButton.onclick=()=>{neckShapeOn=!neckShapeOn;neckShapeButton.textContent='Neck shape: '+(neckShapeOn?'on':'off');};
  const neckButton=button('Neck: matched');let neckOn=true;
  neckButton.onclick=()=>{neckOn=!neckOn;neckButton.textContent='Neck: '+(neckOn?'matched':'original');};
