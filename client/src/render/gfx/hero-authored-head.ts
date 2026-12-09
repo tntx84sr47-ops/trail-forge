@@ -1,25 +1,24 @@
 import * as THREE from 'three';
 import asset from '../../../../data/art-manifest/hero-authored-head.json';
-import shape from '../../../../data/art-manifest/hero-authored-morphs.json';
+import {heroAgeDeltas} from './hero-age-art.ts';
 import eyeTexture from '../../../../data/art-manifest/hero-authored-eye-texture.json';
 import {actorSurfaceMaterial} from './actor-surface-material.ts';
 import {finishHeroSkin} from './hero-skin-finish.ts';
 import {buildHeroHairGroom} from './hero-hair-groom.ts';
 import {installAuthoredFaceTargets,applyFaceSample,weldFaceNormals,HeroFaceClock,type HeroFaceMode} from './hero-facial-performance.ts';
 type MeshData={positions:number[];uv:number[];indices:number[];sourceMap:number[]};
-/** CC0 authored MakeHuman topology. Fixed adult male pilot, not the age-14
- * model. Preserve original UVs and weld smooth normals by source vertex. */
+/** CC0 authored MakeHuman topology. Male pilot with interpolated source age shapes;
+ * not a scanned age-14 model. Preserve original UVs and weld smooth normals by source vertex. */
 // The young-adult target moves the eyes as well as the head. Compute a
 // single rigid offset from the *morphed* eye bounds, not from raw mesh data.
 // Match the legacy adult eye anchor; head/eye/neck keep a common transform.
-function eyeOffset():[number,number,number]{
- const p=asset.eyes.positions.map((v,i)=>v+(shape.eyes[i]??0));
+function eyeOffset(delta:readonly number[]):[number,number,number]{
+ const p=asset.eyes.positions.map((v,i)=>v+(delta[i]??0));
  const mid=(axis:number)=>{let lo=Infinity,hi=-Infinity;for(let i=axis;i<p.length;i+=3){lo=Math.min(lo,p[i]!);hi=Math.max(hi,p[i]!);}return (lo+hi)/2;};
  return [mid(0),mid(1)-.03,mid(2)-.14];
 }
-const OFFSET=eyeOffset();
-function geometry(data:MeshData,delta:number[]):THREE.BufferGeometry{
- const p=data.positions.map((v,i)=>v+(delta[i]??0)-OFFSET[i%3]!);
+function geometry(data:MeshData,delta:number[],offset:readonly number[]):THREE.BufferGeometry{
+ const p=data.positions.map((v,i)=>v+(delta[i]??0)-offset[i%3]!);
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(data.uv,2));g.setIndex(data.indices);g.computeVertexNormals();
  weldFaceNormals(g,data.sourceMap);
@@ -35,13 +34,14 @@ export function setHeroSurfaceFinish(root:THREE.Group,on:boolean){
  const head=performances.get(root)?.head;if(head){const m=head.material as THREE.MeshStandardMaterial;m.vertexColors=on;m.normalScale.set(on?.22:.48,on?.22:.48);m.roughness=on?.86:1;m.needsUpdate=true;}
  const hair=root.getObjectByName('hero-short-crop-ribbons');if(hair)hair.visible=on;
 }
-export function createAuthoredHeroHead(skin:string,hair:string):THREE.Group{
+export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Group{
+ const shape=heroAgeDeltas(age),offset=eyeOffset(shape.eyes);
  const root=new THREE.Group();root.name='art-authored-hero-head';
- const g=geometry(asset.head,shape.head),mat=finishHeroSkin(g,skin);
+ const g=geometry(asset.head,shape.head,offset),mat=finishHeroSkin(g,skin);
  const head=new THREE.Mesh(g,mat);head.name='authored-head';head.castShadow=true;root.add(head);
  const tex=new THREE.TextureLoader().load('data:image/png;base64,'+eyeTexture.data);
  tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=true;
- const eyeGeo=geometry(asset.eyes,shape.eyes),ep=eyeGeo.getAttribute('position'),ei=eyeGeo.index!;
+ const eyeGeo=geometry(asset.eyes,shape.eyes,offset),ep=eyeGeo.getAttribute('position'),ei=eyeGeo.index!;
  const eyeMat=new THREE.MeshStandardMaterial({map:tex,roughness:.25}),eyes:THREE.Mesh[]=[];
  for(const sign of [-1,1]){
   const ids:number[]=[],center=new THREE.Vector3(),box=new THREE.Box3();
