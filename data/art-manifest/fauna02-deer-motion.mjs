@@ -15,7 +15,7 @@ export function deerPose(mesh,clip,phase){
  }
  // Quiet alert, feed and ear/tail motion. Grazing is a lowered-head study, not mouth-ground validated.
  const id=name=>mesh.bones.findIndex(b=>b.name===name);
- if(clip==="graze"){const blend=.5-.5*Math.cos(tau*p);angles[id("neck")]=1.1*blend;angles[id("head")]=.32*blend;}
+ if(clip==="graze"){const blend=.5-.5*Math.cos(tau*p);angles[id("neck")]=.8*blend;angles[id("head")]=.06*blend;}
  else {angles[id("neck")]=(clip==="alert"?-.09:-.025)+.035*Math.sin(tau*p);angles[id("head")]=.025*Math.cos(tau*p);}
  angles[id("tail")]=.11*Math.sin(tau*p+.4);angles[id("earL")]=.07*Math.sin(tau*p*2);angles[id("earR")]=.06*Math.cos(tau*p*2);
  return {clip,phase:p,period:cfg.period,speed:cfg.stride/cfg.period,rootY,angles,targets};
