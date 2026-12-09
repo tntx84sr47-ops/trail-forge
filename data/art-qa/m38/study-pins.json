@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "worldCommit": "17bcc5d309adf65d354c598421f7063576a74e7a",
+  "lightingCommit": "1483fc6eb896ad9064f596bd3d6c1f96e662f564",
+  "sourceFiles": {
+    "worldPbr": {
+      "path": "data/art-manifest/m35-world-pbr.mjs",
+      "sha": "8f882f8c716928fbc11f90dc87f186c4282121d7"
+    },
+    "worldDetails": {
+      "path": "data/art-manifest/m35-world-details.mjs",
+      "sha": "e52e71fe95643122decd77f132314099426a720d"
+    },
+    "worldExporter": {
+      "path": "data/art-manifest/m35-world-export.mjs",
+      "sha": "a8409a8005a018e281750a1d8cf62ab5551739ee"
+    },
+    "lightingModel": {
+      "path": "client/src/render/gfx/cinematic-lighting.mjs",
+      "sha": "45ee8539a9ed360093486a7bbbb08aacc30afbb4"
+    },
+    "lightingSpec": {
+      "path": "data/art/cinematic-lighting-v1.json",
+      "sha": "314b732674771c0a4dc99b59ae1e63727aff778a"
+    }
+  },
+  "observed": {
+    "dry": {
+      "visibleNodes": 89,
+      "triangles": 24264,
+      "primitives": 30,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [
+        "body_Idle",
+        "body_Walk",
+        "body_Run",
+        "body_Grip",
+        "horse_Walk",
+        "horse_Trot",
+        "horse_Canter",
+        "horse_Gallop"
+      ],
+      "bufferBytes": 1391180,
+      "images": 15,
+      "materials": 26
+    },
+    "wet": {
+      "visibleNodes": 89,
+      "triangles": 24264,
+      "primitives": 30,
+      "joints": [
+        44,
+        19
+      ],
+      "animations": [
+        "body_Idle",
+        "body_Walk",
+        "body_Run",
+        "body_Grip",
+        "horse_Walk",
+        "horse_Trot",
+        "horse_Canter",
+        "horse_Gallop"
+      ],
+      "bufferBytes": 1391180,
+      "images": 15,
+      "materials": 26
+    }
+  },
+  "textureSize": 128,
+  "surfaceSamples": {
+    "forest_loam": {
+      "0": {
+        "roughness": 0.8593838560814951,
+        "meters": 1
+      },
+      "1": {
+        "roughness": 0.6450820025275735,
+        "meters": 1
+      }
+    },
+    "trail_clay": {
+      "0": {
+        "roughness": 0.7813840379901961,
+        "meters": 1.2
+      },
+      "1": {
+        "roughness": 0.565786563648897,
+        "meters": 1.2
+      }
+    },
+    "river_gravel": {
+      "0": {
+        "roughness": 0.830959903492647,
+        "meters": 0.8
+      },
+      "1": {
+        "roughness": 0.5706365847120098,
+        "meters": 0.8
+      }
+    }
+  },
+  "lighting": [
+    {
+      "id": "camp_day",
+      "sun": 3.1,
+      "moon": 0,
+      "sky": 0.81,
+      "exposureEV": -0.3,
+      "shadow": "sun"
+    },
+    {
+      "id": "forest_rain",
+      "sun": 1.054,
+      "moon": 0,
+      "sky": 0.536382,
+      "exposureEV": -0.01999999999999999,
+      "shadow": "sun"
+    },
+    {
+      "id": "market_dusk",
+      "sun": 2.05,
+      "moon": 0,
+      "sky": 0.6386000000000001,
+      "exposureEV": -0.05,
+      "shadow": "sun"
+    },
+    {
+      "id": "stable_night",
+      "sun": 0,
+      "moon": 0.21,
+      "sky": 0.22790000000000002,
+      "exposureEV": 0.545,
+      "shadow": "moon"
+    }
+  ],
+  "notes": "V8 actual source assembly with M3.6 RGB PNG encoder adapter; production CLI uses pinned M3.5 RGBA PNG encoder. No engine render."
+}
