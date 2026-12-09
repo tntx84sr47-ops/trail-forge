@@ -63,7 +63,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  const bridge=new THREE.Mesh(new THREE.BufferGeometry(),neck.material.clone());bridge.name='art-hero-neck-bridge';bridge.visible=false;bridge.frustumCulled=false;bridge.castShadow=true;bridge.receiveShadow=true;a.torso.add(bridge);
  let bridgeLast:number[]|null=null,bridgeBase=new THREE.Color(o.skin).toArray();let edgeMaterial=false,anatomyStrength=0;
  function setNeckBridge(opening:{reference:number[][];top:number[][];topNormals:number[][];topColors:number[][]|null}|null,on:boolean,normalMatch=true,edgeMatch=true,anatomy=true){
-  if(!on||!opening){anatomyStrength=0;bridge.visible=false;neck.visible=true;return false;}
+  if(!on||!opening){anatomyStrength=0;bridgeLast=null;bridge.visible=false;neck.visible=true;return false;}
   const key=[...opening.reference.flat(),...opening.top.flat(),...opening.topNormals.flat(),Number(normalMatch),Number(edgeMatch),Number(anatomy),...(edgeMatch?opening.topColors?.flat()??[]:[]),...bridgeBase];
   if(bridgeLast&&key.length===bridgeLast.length&&key.every((v,i)=>Math.abs(v-bridgeLast![i]!)<1e-7)){bridge.visible=true;neck.visible=false;return true;}
   const data=neckBridge(opening.reference,opening.top,8,anatomy);if(!data){bridge.visible=false;neck.visible=true;return false;}
