@@ -1,0 +1,593 @@
+{
+  "bodyBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "results": [
+    {
+      "family": "quilt",
+      "lod": "near",
+      "frames": 12,
+      "geometry": {
+        "slot": "shoulderBuckles",
+        "vertices": 528,
+        "triangles": 176,
+        "primitives": 1,
+        "buckles": 4,
+        "volumes": [
+          2.024800000000015e-7,
+          1.0934000000000125e-8,
+          2.0248000000000045e-7,
+          1.0934000000000085e-8,
+          2.0248000000000198e-7,
+          1.0933999999999957e-8,
+          2.024800000000025e-7,
+          1.0934000000000351e-8
+        ],
+        "solidEdges": 264,
+        "anchors": [
+          {
+            "index": 0,
+            "firstTriangle": 0,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 0,
+            "linkTriangleCount": 68,
+            "center": [
+              0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 1,
+            "firstTriangle": 44,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 68,
+            "linkTriangleCount": 68,
+            "center": [
+              0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          },
+          {
+            "index": 2,
+            "firstTriangle": 88,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 136,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 3,
+            "firstTriangle": 132,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 204,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          }
+        ]
+      },
+      "binary": {
+        "vertices": 528,
+        "triangles": 176,
+        "float32WeightError": 1.6298145055770874e-8,
+        "float32NormalError": 2.5805047654259283e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "triangles": 7674,
+      "external": {
+        "planned": 1680,
+        "unexpected": 0,
+        "minSeated": 4,
+        "minTongues": 0
+      },
+      "internal": {
+        "planned": 528,
+        "unexpected": 0,
+        "minSeated": 0,
+        "minTongues": 4
+      }
+    },
+    {
+      "family": "quilt",
+      "lod": "mid",
+      "frames": 12,
+      "geometry": {
+        "slot": "shoulderBuckles",
+        "vertices": 528,
+        "triangles": 176,
+        "primitives": 1,
+        "buckles": 4,
+        "volumes": [
+          2.024800000000015e-7,
+          1.0934000000000125e-8,
+          2.0248000000000045e-7,
+          1.0934000000000085e-8,
+          2.0248000000000198e-7,
+          1.0933999999999957e-8,
+          2.024800000000025e-7,
+          1.0934000000000351e-8
+        ],
+        "solidEdges": 264,
+        "anchors": [
+          {
+            "index": 0,
+            "firstTriangle": 0,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 0,
+            "linkTriangleCount": 68,
+            "center": [
+              0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 1,
+            "firstTriangle": 44,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 68,
+            "linkTriangleCount": 68,
+            "center": [
+              0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          },
+          {
+            "index": 2,
+            "firstTriangle": 88,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 136,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 3,
+            "firstTriangle": 132,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 204,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          }
+        ]
+      },
+      "binary": {
+        "vertices": 528,
+        "triangles": 176,
+        "float32WeightError": 1.6298145055770874e-8,
+        "float32NormalError": 2.5805047654259283e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "triangles": 4586,
+      "external": {
+        "planned": 1680,
+        "unexpected": 0,
+        "minSeated": 4,
+        "minTongues": 0
+      },
+      "internal": {
+        "planned": 528,
+        "unexpected": 0,
+        "minSeated": 0,
+        "minTongues": 4
+      }
+    },
+    {
+      "family": "lamellar",
+      "lod": "near",
+      "frames": 12,
+      "geometry": {
+        "slot": "shoulderBuckles",
+        "vertices": 528,
+        "triangles": 176,
+        "primitives": 1,
+        "buckles": 4,
+        "volumes": [
+          2.024800000000015e-7,
+          1.0934000000000125e-8,
+          2.0248000000000045e-7,
+          1.0934000000000085e-8,
+          2.0248000000000198e-7,
+          1.0933999999999957e-8,
+          2.024800000000025e-7,
+          1.0934000000000351e-8
+        ],
+        "solidEdges": 264,
+        "anchors": [
+          {
+            "index": 0,
+            "firstTriangle": 0,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 0,
+            "linkTriangleCount": 68,
+            "center": [
+              0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 1,
+            "firstTriangle": 44,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 68,
+            "linkTriangleCount": 68,
+            "center": [
+              0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          },
+          {
+            "index": 2,
+            "firstTriangle": 88,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 136,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 3,
+            "firstTriangle": 132,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 204,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          }
+        ]
+      },
+      "binary": {
+        "vertices": 528,
+        "triangles": 176,
+        "float32WeightError": 1.6298145055770874e-8,
+        "float32NormalError": 2.5805047654259283e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "triangles": 10346,
+      "external": {
+        "planned": 1680,
+        "unexpected": 0,
+        "minSeated": 4,
+        "minTongues": 0
+      },
+      "internal": {
+        "planned": 528,
+        "unexpected": 0,
+        "minSeated": 0,
+        "minTongues": 4
+      }
+    },
+    {
+      "family": "lamellar",
+      "lod": "mid",
+      "frames": 36,
+      "geometry": {
+        "slot": "shoulderBuckles",
+        "vertices": 528,
+        "triangles": 176,
+        "primitives": 1,
+        "buckles": 4,
+        "volumes": [
+          2.024800000000015e-7,
+          1.0934000000000125e-8,
+          2.0248000000000045e-7,
+          1.0934000000000085e-8,
+          2.0248000000000198e-7,
+          1.0933999999999957e-8,
+          2.024800000000025e-7,
+          1.0934000000000351e-8
+        ],
+        "solidEdges": 264,
+        "anchors": [
+          {
+            "index": 0,
+            "firstTriangle": 0,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 0,
+            "linkTriangleCount": 68,
+            "center": [
+              0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 1,
+            "firstTriangle": 44,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 68,
+            "linkTriangleCount": 68,
+            "center": [
+              0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          },
+          {
+            "index": 2,
+            "firstTriangle": 88,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 136,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 3,
+            "firstTriangle": 132,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 204,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          }
+        ]
+      },
+      "binary": {
+        "vertices": 528,
+        "triangles": 176,
+        "float32WeightError": 1.6298145055770874e-8,
+        "float32NormalError": 2.5805047654259283e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "triangles": 5642,
+      "external": {
+        "planned": 5053,
+        "unexpected": 0,
+        "minSeated": 4,
+        "minTongues": 0
+      },
+      "internal": {
+        "planned": 1584,
+        "unexpected": 0,
+        "minSeated": 0,
+        "minTongues": 4
+      }
+    },
+    {
+      "family": "composite",
+      "lod": "near",
+      "frames": 12,
+      "geometry": {
+        "slot": "shoulderBuckles",
+        "vertices": 528,
+        "triangles": 176,
+        "primitives": 1,
+        "buckles": 4,
+        "volumes": [
+          2.024800000000015e-7,
+          1.0934000000000125e-8,
+          2.0248000000000045e-7,
+          1.0934000000000085e-8,
+          2.0248000000000198e-7,
+          1.0933999999999957e-8,
+          2.024800000000025e-7,
+          1.0934000000000351e-8
+        ],
+        "solidEdges": 264,
+        "anchors": [
+          {
+            "index": 0,
+            "firstTriangle": 0,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 0,
+            "linkTriangleCount": 68,
+            "center": [
+              0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 1,
+            "firstTriangle": 44,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 68,
+            "linkTriangleCount": 68,
+            "center": [
+              0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          },
+          {
+            "index": 2,
+            "firstTriangle": 88,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 136,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 3,
+            "firstTriangle": 132,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 204,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          }
+        ]
+      },
+      "binary": {
+        "vertices": 528,
+        "triangles": 176,
+        "float32WeightError": 1.6298145055770874e-8,
+        "float32NormalError": 2.5805047654259283e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "triangles": 6926,
+      "external": {
+        "planned": 1680,
+        "unexpected": 0,
+        "minSeated": 4,
+        "minTongues": 0
+      },
+      "internal": {
+        "planned": 528,
+        "unexpected": 0,
+        "minSeated": 0,
+        "minTongues": 4
+      }
+    },
+    {
+      "family": "composite",
+      "lod": "mid",
+      "frames": 12,
+      "geometry": {
+        "slot": "shoulderBuckles",
+        "vertices": 528,
+        "triangles": 176,
+        "primitives": 1,
+        "buckles": 4,
+        "volumes": [
+          2.024800000000015e-7,
+          1.0934000000000125e-8,
+          2.0248000000000045e-7,
+          1.0934000000000085e-8,
+          2.0248000000000198e-7,
+          1.0933999999999957e-8,
+          2.024800000000025e-7,
+          1.0934000000000351e-8
+        ],
+        "solidEdges": 264,
+        "anchors": [
+          {
+            "index": 0,
+            "firstTriangle": 0,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 0,
+            "linkTriangleCount": 68,
+            "center": [
+              0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 1,
+            "firstTriangle": 44,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 68,
+            "linkTriangleCount": 68,
+            "center": [
+              0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          },
+          {
+            "index": 2,
+            "firstTriangle": 88,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 136,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.38436857610940933,
+              1.312871366739273,
+              -0.031483208760619164
+            ]
+          },
+          {
+            "index": 3,
+            "firstTriangle": 132,
+            "triangleCount": 44,
+            "frameCount": 32,
+            "linkFirstTriangle": 204,
+            "linkTriangleCount": 68,
+            "center": [
+              -0.35556501895189285,
+              1.308482974767685,
+              0.07107008062303066
+            ]
+          }
+        ]
+      },
+      "binary": {
+        "vertices": 528,
+        "triangles": 176,
+        "float32WeightError": 1.6298145055770874e-8,
+        "float32NormalError": 2.5805047654259283e-8,
+        "originalBytesUnchanged": true,
+        "originalRigAndClipsUnchanged": true
+      },
+      "triangles": 5042,
+      "external": {
+        "planned": 1680,
+        "unexpected": 0,
+        "minSeated": 4,
+        "minTongues": 0
+      },
+      "internal": {
+        "planned": 528,
+        "unexpected": 0,
+        "minSeated": 0,
+        "minTongues": 4
+      }
+    }
+  ]
+}
