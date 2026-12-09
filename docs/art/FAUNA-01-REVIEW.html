@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trail Frontier · FAUNA-01 geometry review</title>
+<style>body{margin:20px;background:#19231f;color:#eae5d9;font:15px system-ui}h1{font-size:22px}p{max-width:850px;color:#c5d1c5}#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1100px}article{background:#25322a;border:1px solid #526157;border-radius:8px;padding:9px}canvas{display:block;width:100%;background:#26382e;border-radius:5px}button{margin-top:8px;padding:7px 12px;border-radius:5px;border:1px solid #91a28d;background:#d6dfcc;color:#152119}label{display:block;margin:12px 0}small{display:block}input{width:min(450px,75%)}@media(max-width:540px){body{margin:8px}#grid{gap:6px}article{padding:4px}}</style>
+<h1>FAUNA-01 · matched LOD geometry review</h1>
+<p>Same pose, camera, lighting and metric scale in both columns. Software triangle preview of actual source meshes, not a Godot/game screenshot and not a production before/after.</p>
+<label>Camera azimuth <input id="yaw" type="range" min="-180" max="180" value="42" step="1"> <output id="angle">42°</output></label>
+<div id="grid"></div>
+<script type="module">
+import {buildFauna} from "../../data/art-manifest/fauna01-mesh.mjs";
+import {faunaGltf} from "../../data/art-manifest/fauna01-gltf.mjs";
+const grid=document.querySelector("#grid"),yaw=document.querySelector("#yaw"),angle=document.querySelector("#angle"),items=[];
+for(const kind of ["deer","boar","raccoon"])for(const tier of ["near","mid"]){
+ const m=buildFauna(kind,tier),a=document.createElement("article"),title=document.createElement("strong"),canvas=document.createElement("canvas"),b=document.createElement("button");
+ title.textContent=kind+" · "+tier+" · "+m.indices.length/3+" tris";canvas.width=480;canvas.height=340;b.textContent="Export glTF";
+ b.onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(faunaGltf(m))],{type:"model/gltf+json"}));const link=document.createElement("a");link.href=url;link.download=kind+"-"+tier+".gltf";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ a.append(title,canvas,b);grid.append(a);items.push({m,canvas});
+}
+function render({m,canvas},az){
+ const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height,k=130,ground=290,cs=Math.cos(az),sn=Math.sin(az),e=.19;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle="#26382e";ctx.fillRect(0,0,w,h);ctx.strokeStyle="#526b55";ctx.beginPath();ctx.moveTo(20,ground);ctx.lineTo(w-20,ground);ctx.stroke();
+ ctx.fillStyle="#bdcbbb";ctx.font="11px system-ui";ctx.fillText("1 m",13,ground-k+4);ctx.strokeStyle="#849786";ctx.beginPath();ctx.moveTo(20,ground);ctx.lineTo(20,ground-k);ctx.lineTo(28,ground-k);ctx.stroke();
+ const p=m.positions,n=m.normals,c=m.colors,ii=m.indices,projected=[];
+ for(let i=0;i<p.length;i+=3){const [x,y,z]=p.slice(i,i+3),u=x*cs-z*sn,d=x*sn+z*cs;projected.push([w/2+u*k,ground-(y*Math.cos(e)-d*Math.sin(e))*k,d*Math.cos(e)+y*Math.sin(e)]);}
+ const triangles=[];for(let i=0;i<ii.length;i+=3){const ids=ii.slice(i,i+3),pts=ids.map(j=>projected[j]);const area=(pts[1][0]-pts[0][0])*(pts[2][1]-pts[0][1])-(pts[1][1]-pts[0][1])*(pts[2][0]-pts[0][0]);if(area>=0)continue;const mean=q=>ids.reduce((s,j)=>s+c[j*3+q],0)/3;const light=ids.reduce((s,j)=>s+Math.max(0,n[j*3]*.35+n[j*3+1]*.8+n[j*3+2]*.48),0)/3;const rgb=[0,1,2].map(q=>Math.round(255*Math.pow(Math.min(1,mean(q)*(.42+.65*light)),1/2.2)));triangles.push({pts,depth:pts.reduce((s,v)=>s+v[2],0)/3,color:"rgb("+rgb.join(",")+")"});}
+ triangles.sort((a,b)=>a.depth-b.depth);for(const t of triangles){ctx.fillStyle=t.color;ctx.strokeStyle=t.color;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(t.pts[0][0],t.pts[0][1]);ctx.lineTo(t.pts[1][0],t.pts[1][1]);ctx.lineTo(t.pts[2][0],t.pts[2][1]);ctx.closePath();ctx.fill();ctx.stroke();}
+}
+function draw(){angle.textContent=yaw.value+"°";for(const item of items)render(item,Number(yaw.value)*Math.PI/180);}
+yaw.addEventListener("input",draw);draw();
+</script>
