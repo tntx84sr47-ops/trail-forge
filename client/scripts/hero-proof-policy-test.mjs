@@ -6,6 +6,6 @@ for(const k of proofKinds)for(const atlasOn of [false,true])for(const atlasStatu
  const want=(!(k==='skin'||k==='combined'||atlasOn)||atlasStatus==='ready')&&(k!=='hair'||surface)&&(k!=='idle'||idleEligible&&idleGate>.1&&grip===0);
  const got=proofBlocker(k,s)===null;assert.equal(got,want);if(got)ready++;states++;
 }
-for(const k of proofKinds)for(let previous=0;previous<4;previous++){assert.equal(proofView(k,previous),k==='idle'?0:(k==='body'||k==='waist'||k==='neck'||k==='shoulders')?3:k==='combined'?(previous===0?0:1):1);assert.equal(proofLabels[k].length,2);views++;}
+for(const k of proofKinds)for(let previous=0;previous<4;previous++){assert.equal(proofView(k,previous),k==='idle'?0:(k==='body'||k==='waist'||k==='neck'||k==='shoulders'||k==='textiles')?3:k==='combined'?(previous===0?0:1):1);assert.equal(proofLabels[k].length,2);views++;}
 for(let w=2;w<=2048;w++)for(const h of [1,390,440,844,1024]){const v=splitViewport(w,h);assert.equal(v.rightX-v.half,w%2);assert.equal(v.rightX+v.half,w);assert.equal(v.aspect,v.half/h);viewportStates++;}
 assert.ok(proofBlocker('invalid',{}));console.log({states,ready,views,viewportStates});
