@@ -40,10 +40,11 @@ export function mountHeroVerticalLab():()=>void{
  const emotion=document.createElement('select');for(const value of ['quiet','focused','effort']){const opt=document.createElement('option');opt.value=value;opt.textContent='Face: '+value;emotion.append(opt);}
  const blink=button('Blink');blink.onclick=()=>blinkAuthoredHero(authored);
  const facial=button('Face motion: on');let faceOn=true;facial.onclick=()=>{faceOn=!faceOn;facial.textContent='Face motion: '+(faceOn?'on':'off');};
- const finishButton=button('Surface: new');let newFinish=true;finishButton.onclick=()=>{newFinish=!newFinish;setHeroSurfaceFinish(authored,newFinish);finishButton.textContent='Surface: '+(newFinish?'new':'old');};
+ const finishButton=button('Surface: new');let newFinish=true;finishButton.onclick=()=>{newFinish=!newFinish;setHeroSurfaceFinish(authored,newFinish);finishButton.textContent='Surface: '+(newFinish?'new':'old');if(proofOn)save.disabled=true;};
  const atlasButton=button('Skin atlas: on');let atlasOn=true;
  atlasButton.onclick=()=>{atlasOn=!atlasOn;setHeroAuthoredSkin(authored,atlasOn);atlasButton.textContent='Skin atlas: '+(atlasOn?'on':'off');};
  const proofButton=button('Skin A/B: off');let proofOn=false;
+ let proofCaption:string|null=null;
  const ageSelect=document.createElement('select');
  for(const [value,label] of [[-1,'Matched adult A/B · age 25'],[1,'Start L1 · age 14'],[12,'Level 12'],[25,'Level 25'],[42,'Peak L42.0'],[150,'Reverse midpoint*'],[200,'Reverse end*']] as const){
   const opt=document.createElement('option');opt.value=String(value);opt.textContent=label;ageSelect.append(opt);}
@@ -99,7 +100,7 @@ export function mountHeroVerticalLab():()=>void{
  const proofReady=proofOn&&heroAuthoredSkinStatus(authored)==='ready';
  labelA.textContent=proofOn?(proofReady?'Same hero · atlas OFF':'Skin A/B pending · not a proof'):'Original hero';
  labelB.textContent=proofOn?(proofReady?'Same hero · atlas ON':'Atlas '+heroAuthoredSkinStatus(authored)):'Authored head + weighted outfit';
- save.disabled=proofOn&&!proofReady;
+ save.disabled=true;proofCaption=null;
  renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);
  if(proofReady){setHeroAuthoredSkin(authored,false);try{renderer.render(right,camera);}finally{setHeroAuthoredSkin(authored,true);}}
  else renderer.render(left,camera);
@@ -107,6 +108,8 @@ export function mountHeroVerticalLab():()=>void{
  // Equal widths prevent a one-pixel projection discrepancy on odd canvas sizes.
  renderer.setViewport(half,0,half,h);renderer.setScissor(half,0,w-half,h);
  renderer.render(right,camera);renderer.setScissorTest(false);
+ if(proofReady)proofCaption='Same hero · frozen pose · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · surface '+(newFinish?'new':'old');
+ save.disabled=proofOn&&!proofCaption;
  const m=connected.metrics();
  info.textContent='Atlas '+heroAuthoredSkinStatus(authored)+(proofReady?' | Frozen matched pose | Atlas OFF ':' | Original ')+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
@@ -120,9 +123,9 @@ export function mountHeroVerticalLab():()=>void{
   for(const c of [mode,pause,atlasButton,ageSelect,blink,facial,gripButton,emotion,outfitButton,deformButton,tailorButton,course,motionButton])c.disabled=proofOn;
  };
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
- turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};
+ turn.onclick=()=>{angle+=Math.PI/6;if(proofOn)save.disabled=true;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};
  save.onclick=()=>{
-  if(proofOn&&(save.disabled||heroAuthoredSkinStatus(authored)!=='ready'))return;
+  if(proofOn&&(save.disabled||!proofCaption||heroAuthoredSkinStatus(authored)!=='ready'))return;
   const x=document.createElement('a');
   if(proofOn){
    // Keep labels and camera metadata inside the actual exported PNG.
@@ -131,7 +134,7 @@ export function mountHeroVerticalLab():()=>void{
    ctx.fillStyle='#252e2c';ctx.fillRect(0,0,out.width,header);
    ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.textAlign='center';
    ctx.fillText('ATLAS OFF',out.width*.25,27);ctx.fillText('ATLAS ON',out.width*.75,27);
-   ctx.font='14px system-ui';ctx.fillText('Same hero · frozen pose · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · surface '+(newFinish?'new':'old'),out.width/2,54);
+   ctx.font='14px system-ui';ctx.fillText(proofCaption!,out.width/2,54,out.width-12);
    ctx.drawImage(canvas,0,header);
    x.href=out.toDataURL('image/png');x.download='hero-skin-matched-before-after.png';
   }else{x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';}
