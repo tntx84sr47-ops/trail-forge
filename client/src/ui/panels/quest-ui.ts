@@ -5,6 +5,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { readMs } from '@shared/subtitle.ts'; // ==== LEAD ==== D-1
+import { SPEED_FACTOR } from '../story-subs.ts'; // ==== LEAD ==== STORY-SUBS reader speed
 import { speakerSpot } from '@shared/speaker-spot.ts'; // ==== LEAD ==== D-2
 import { ensureQuests, mainQuest, QUESTS } from '@shared/quests.ts';
 import {
@@ -24,7 +25,7 @@ import {
 } from './q1-data.ts';
 import { L, esc, loc, nameOf } from './text.ts';
 import { holdGate } from '../input-hold.ts'; // LEAD (G1)
-import { currentStoryMode, recapPush, skipLoop } from '../story-skip.ts'; // LEAD QUEST-UX-1 Q-A
+import { currentStoryMode, recapPush, skipLoop, readSpeed } from '../story-skip.ts'; // LEAD QUEST-UX-1 Q-A
 import { wantQuestsTab } from './chapters.ts'; // LEAD QUEST-UX-1 Q-C
 
 export type Projector = (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean };
@@ -391,7 +392,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
         if (k !== lineKey) {
           lineKey = k;
           lineAt = Date.now();
-        } else if (Date.now() - lineAt >= readMs(scNow.lines[Math.min(cur.idx, scNow.lines.length - 1)]![loc()].length)) {
+        } else if (Date.now() - lineAt >= readMs(scNow.lines[Math.min(cur.idx, scNow.lines.length - 1)]![loc()].length) * SPEED_FACTOR[readSpeed()]) {
           lineKey = '';
           advance(game);
         }

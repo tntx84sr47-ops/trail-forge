@@ -57,7 +57,7 @@ import { markGatherRing } from './gather-ring-broken.ts'; // ==== WORLD ==== S-8
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
 import { dollExtrasHtml, dollToolbarHtml, compareHtml, betterIdx, onlyBetter, cellBadge, wearBadge, wearUpClass, bindLoadout, bagTab, bagTabsHtml } from './loadout-ui.ts'; // ==== LEAD ==== loadout / GEAR-UX-1
-import { currentStoryMode, setStoryMode } from './story-skip.ts'; // ==== LEAD ==== QUEST-UX-1
+import { currentStoryMode, setStoryMode, readSpeed, setReadSpeed } from './story-skip.ts'; // ==== LEAD ==== QUEST-UX-1
 import { chainCardHtml, ensureChainCss } from './item-chain-card.ts'; // ==== LEAD ==== G-2 chain viewer
 import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
@@ -2741,7 +2741,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <label class="row"><input id="cLeft" type="checkbox" ${c.leftHand ? 'checked' : ''}/> Left-hand layout</label>
         <label class="row"><input id="cAuto" type="checkbox" ${c.autoCam ? 'checked' : ''}/> Auto camera behind</label>
         <label class="row"><input id="cJob" type="checkbox" ${game.state.loadout?.autoJob && !game.state.familyMode ? 'checked' : ''} ${game.state.familyMode ? 'disabled' : ''}/> ${t('ld.auto')}${game.state.familyMode ? ' · ' + t('ld.auto_family') : ''}</label> <!-- ==== LEAD ==== loadout -->
-        <label class="row"><input id="cStory" type="checkbox" ${currentStoryMode() === 'skip' ? 'checked' : ''}/> ${t('story.mode')}: ${t('story.mode_skip')}</label> <!-- ==== LEAD ==== QUEST-UX-1 -->
+        <label class="row">${t('story.mode')}: <select id="cStory"><option value="full" ${currentStoryMode() === 'full' ? 'selected' : ''}>${getLocale() === 'ru' ? 'окно' : 'window'}</option><option value="subs" ${currentStoryMode() === 'subs' ? 'selected' : ''}>${getLocale() === 'ru' ? 'субтитры' : 'subtitles'}</option><option value="skip" ${currentStoryMode() === 'skip' ? 'selected' : ''}>${t('story.mode_skip')}</option></select> <select id="cRead">${(['slow', 'normal', 'fast'] as const).map((v) => `<option value="${v}" ${readSpeed() === v ? 'selected' : ''}>${getLocale() === 'ru' ? { slow: 'читаю медленно', normal: 'читаю обычно', fast: 'читаю быстро' }[v] : { slow: 'slow reader', normal: 'normal reader', fast: 'fast reader' }[v]}</option>`).join('')}</select></label> <!-- ==== LEAD ==== QUEST-UX-1 + STORY-SUBS -->
         <label class="row"><input id="cEdit" type="checkbox" ${layoutEdit ? 'checked' : ''}/> Layout editor (drag buttons)</label>
         <label class="row ui-scale-row">${t('keys.uiscale')} <input id="cUi" type="range" min="70" max="160" value="${Math.round(loadUiScale() * 100)}"/></label> <!-- ==== LEAD ==== -->
         <button type="button" id="cKeys">⌨ ${t('keys.open')}</button> <!-- ==== LEAD ==== -->
@@ -2784,7 +2784,8 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         persist();
       });
       panelEl.querySelector('#cJob')?.addEventListener('change', (e) => game.command({ type: 'loadout', op: 'auto', on: (e.target as HTMLInputElement).checked } as never)); // ==== LEAD ====
-      panelEl.querySelector('#cStory')?.addEventListener('change', (e) => setStoryMode((e.target as HTMLInputElement).checked ? 'skip' : 'full')); // ==== LEAD ====
+      panelEl.querySelector('#cStory')?.addEventListener('change', (e) => setStoryMode((e.target as HTMLSelectElement).value as 'full' | 'subs' | 'skip')); // ==== LEAD ====
+      panelEl.querySelector('#cRead')?.addEventListener('change', (e) => setReadSpeed((e.target as HTMLSelectElement).value as 'slow' | 'normal' | 'fast')); // ==== LEAD ==== STORY-SUBS
       panelEl.querySelector('#cAuto')?.addEventListener('change', (e) => {
         game.command({ type: 'setControls', autoCam: (e.target as HTMLInputElement).checked });
         persist();
