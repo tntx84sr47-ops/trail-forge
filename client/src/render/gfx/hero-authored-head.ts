@@ -3,6 +3,7 @@ import asset from '../../../../data/art-manifest/hero-authored-head.json';
 import {heroAgeDeltas} from './hero-age-art.ts';
 import eyeTexture from '../../../../data/art-manifest/hero-authored-eye-texture.json';
 import {actorSurfaceMaterial} from './actor-surface-material.ts';
+import {HeroSkinAtlas,type HeroAtlasStatus} from './hero-skin-atlas.ts';
 import {finishHeroSkin} from './hero-skin-finish.ts';
 import {createHeroLashes,updateHeroLashes} from './hero-lash-groom.ts';
 import {buildHeroHairGroom} from './hero-hair-groom.ts';
@@ -25,17 +26,19 @@ function geometry(data:MeshData,delta:number[],offset:readonly number[]):THREE.B
  weldFaceNormals(g,data.sourceMap);
  g.computeBoundingSphere();return g;
 }
-const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[];lashes:THREE.Mesh}>();
+const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[];lashes:THREE.Mesh;atlas:HeroSkinAtlas}>();
 export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
  const p=performances.get(root);if(p){const sample=p.clock.update(dt,mode,speed);applyFaceSample(p.head,p.eyes,sample);updateHeroLashes(p.lashes,sample);}
 }
 export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.clock.blink();}
 /** Matched comparison on the same rig; only surface finish changes. */
 export function setHeroSurfaceFinish(root:THREE.Group,on:boolean){
- const head=performances.get(root)?.head;if(head){const m=head.material as THREE.MeshStandardMaterial;m.vertexColors=on;m.normalScale.set(on?.22:.48,on?.22:.48);m.roughness=on?.86:1;m.needsUpdate=true;}
+ performances.get(root)?.atlas.setFinish(on);
  const hair=root.getObjectByName('hero-short-crop-ribbons');if(hair)hair.visible=on;
  const lashes=root.getObjectByName('hero-authored-lashes');if(lashes)lashes.visible=on;
 }
+export function setHeroAuthoredSkin(root:THREE.Group,on:boolean){performances.get(root)?.atlas.setEnabled(on);}
+export function heroAuthoredSkinStatus(root:THREE.Group):HeroAtlasStatus{return performances.get(root)?.atlas.status??'off';}
 export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Group{
  const shape=heroAgeDeltas(age),offset=eyeOffset(shape.eyes);
  const root=new THREE.Group();root.name='art-authored-hero-head';
@@ -70,11 +73,12 @@ export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Gro
  const groom=buildHeroHairGroom(cap,hair);root.add(groom);
  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);
- performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes});
+ performances.set(root,{clock:new HeroFaceClock(),head,eyes,lashes,atlas:new HeroSkinAtlas(mat)});
  return root;
 }
-/** Each head owns only its eye texture; shared microdetail maps survive. */
+/** Each head owns its eye and optional atlas texture; shared microdetail maps survive. */
 export function disposeAuthoredHeroHead(root:THREE.Group):void{
+ performances.get(root)?.atlas.dispose();
  const materials=new Set<THREE.Material>();const textures=new Set<THREE.Texture>();
  root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material as THREE.MeshStandardMaterial;materials.add(m);if(o.name==='authored-eye'&&m.map)textures.add(m.map);}});
  for(const t of textures)t.dispose();for(const m of materials)m.dispose();performances.delete(root);root.removeFromParent();
