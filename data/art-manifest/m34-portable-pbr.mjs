@@ -182,6 +182,8 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
  const srgbToLin=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
  const linToSrgb=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055;
  const base=s.base.map(x=>srgbToLin(x/255)),accent=s.accent.map(x=>srgbToLin(x/255)),wear=1-condition,craft=(4-grade)/4;
+ // Owner tuning: modestly amplify mid-life patina; preserve both new and fully worn endpoints.
+ const visibleWear=wear+.48*wear*(1-wear);
  // Keep feature frequencies fixed in metres; attenuate near Nyquist rather than enlarge pores.
  const band=(cycles)=>smooth(clamp((size/(2*cycles)-1)/2));
  const f64=band(64),f48=band(48),f32=band(32);
@@ -190,23 +192,23 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
   const u=x/size,v=y/size,i=y*size+x,j=i*4,n=noise(u,v,5,5,1),m=noise(u,v,18,18,2),f=.5+(noise(u,v,64,64,3)-.5)*f64;
   let h=.5,variation=0,stain=0,r=s.rough,metal=s.metal,ao=1;
   if(s.family==="metal"){
-   const scratch=Math.pow(Math.max(0,Math.sin(tau*(u*21+.11*noise(u,v,4,12,7)))),12)*band(21)*(.12+.48*craft+.4*wear);
-   const forged=id==='forged_iron',hammer=noise(u,v,14,17,8),micro=noise(u,v,36,36,11),cluster=n*.28+m*.45+micro*.27,oxide=smooth(clamp((cluster-(.83-wear*(forged?.43:.36)-craft*.10))/.23));
+   const scratch=Math.pow(Math.max(0,Math.sin(tau*(u*21+.11*noise(u,v,4,12,7)))),12)*band(21)*(.12+.48*craft+.4*visibleWear);
+   const forged=id==='forged_iron',hammer=noise(u,v,14,17,8),micro=noise(u,v,36,36,11),cluster=n*.28+m*.45+micro*.27,oxide=smooth(clamp((cluster-(.83-visibleWear*(forged?.43:.36)-craft*.10))/.23));
    const abrasion=forged?(.11+.17*craft):(.025+.08*craft),pit=oxide*(.35+.65*micro),brush=noise(u,v,40,5,12);
-   h=.48+abrasion*hammer-.10*scratch-.09*pit+.04*f;variation=(forged?.19:.09)*(hammer-.5)+.09*(brush-.5)-.09*scratch;stain=oxide*(.58+.34*micro);metal=1-oxide;r=clamp(s.rough+.38*oxide+.11*wear+.13*craft+.08*scratch);ao=1-.09*scratch-.06*pit;
+   h=.48+abrasion*hammer-.10*scratch-.09*pit+.04*f;variation=(forged?.19:.09)*(hammer-.5)+.09*(brush-.5)-.09*scratch;stain=oxide*(.58+.34*micro);metal=1-oxide;r=clamp(s.rough+.38*oxide+.11*visibleWear+.13*craft+.08*scratch);ao=1-.09*scratch-.06*pit;
   }else if(s.family==="wood"){
    const end=id==='oak_endgrain',warp=noise(u,v,4,7,7),flow=noise(u,v,7,3,10),radial=end?Math.hypot(Math.sin(Math.PI*(u-.5)),Math.sin(Math.PI*(v-.5)))*7.5:u*18;
    const rings=Math.sin(tau*(radial+warp*(end?.36:.85)+.21*flow)),pore=Math.pow(Math.max(0,rings),8)*band(18),grain=.5+(noise(u,v,32,5,9)-.5)*f32, contrast=.45+.55*flow;
-   h=.51+.13*rings*contrast-.21*pore+.16*grain;variation=.17*rings*contrast+.25*(grain-.5)+.12*(flow-.5);stain=(wear*.7+craft*.3)*clamp((n-.35)*1.5)*.6;r=clamp(s.rough+.13*wear+.12*craft+.12*pore);ao=1-.22*pore;
+   h=.51+.13*rings*contrast-.21*pore+.16*grain;variation=.17*rings*contrast+.25*(grain-.5)+.12*(flow-.5);stain=(visibleWear*.7+craft*.3)*clamp((n-.35)*1.5)*.6;r=clamp(s.rough+.13*visibleWear+.12*craft+.12*pore);ao=1-.22*pore;
   }else if(s.family==="leather"){
-   const grain=.5+(noise(u,v,48,48,7)-.5)*f48,crease=Math.pow(Math.max(0,Math.sin(tau*(u*5+v*3+.5*n))),12)*(.25+.75*wear);
-   h=.52+.24*grain-.13*crease;variation=.16*(grain-.5)+.14*(m-.5);stain=(wear*.8+craft*.2)*clamp((n-.38)*1.7)*.6;r=clamp(s.rough+.17*wear+.10*craft+.12*crease);ao=1-.18*crease;
+   const grain=.5+(noise(u,v,48,48,7)-.5)*f48,crease=Math.pow(Math.max(0,Math.sin(tau*(u*5+v*3+.5*n))),12)*(.25+.75*visibleWear);
+   h=.52+.24*grain-.13*crease;variation=.16*(grain-.5)+.14*(m-.5);stain=(visibleWear*.8+craft*.2)*clamp((n-.38)*1.7)*.6;r=clamp(s.rough+.17*visibleWear+.10*craft+.12*crease);ao=1-.18*crease;
   }else if(s.family==="textile"){
    const k=id==="linen"?24:16,a=Math.cos(tau*k*u),b=Math.cos(tau*k*v),phase=Math.cos(tau*k*u/2)*Math.cos(tau*k*v/2),thread=mix(Math.abs(a),Math.abs(b),.5+.5*phase),weave=(thread-.5)*band(k);
-   h=.52+.30*weave+.08*f;variation=.18*weave+(.06+.08*craft)*(n-.5);stain=(wear*.75+craft*.25)*clamp((m-.42)*2)*.5;r=clamp(s.rough+.04*wear+.035*craft+.03*(1-weave));ao=1-.16*Math.max(0,-weave);
+   h=.52+.30*weave+.08*f;variation=.18*weave+(.06+.08*craft)*(n-.5);stain=(visibleWear*.75+craft*.25)*clamp((m-.42)*2)*.5;r=clamp(s.rough+.04*visibleWear+.035*craft+.03*(1-weave));ao=1-.16*Math.max(0,-weave);
   }else {
    const layered=id==='slate',veins=Math.pow(Math.max(0,Math.cos(tau*(v*5+.35*noise(u,v,5,6,7)))),12),pores=smooth(clamp((noise(u,v,28,28,13)-.62)/.23))*band(28);
-   h=.28+.38*m+.19*f-(layered?.24*veins:.18*pores);variation=.24*(m-.5)+.14*(f-.5)-(layered?.11*veins:.12*pores);stain=(wear*.7+craft*.3)*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*wear+.08*craft+.08*veins);ao=1-(layered?.18*veins:.18*pores);
+   h=.28+.38*m+.19*f-(layered?.24*veins:.18*pores);variation=.24*(m-.5)+.14*(f-.5)-(layered?.11*veins:.12*pores);stain=(visibleWear*.7+craft*.3)*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*visibleWear+.08*craft+.08*veins);ao=1-(layered?.18*veins:.18*pores);
   }
   heights[i]=h*s.relief;for(let c=0;c<3;c++)albedo[j+c]=byte(linToSrgb(clamp(mix(base[c],accent[c],stain)*(1+variation))));
   albedo[j+3]=255;orm[j]=byte(ao);orm[j+1]=byte(r);orm[j+2]=byte(metal);orm[j+3]=255;
