@@ -3,11 +3,12 @@ import {deerPose} from "./fauna02-deer-motion.mjs";
 export function exportDeer(mesh,poseFn,{fps=60,clips=["walk","trot","idle","alert","graze"]}={}){
  if(!Number.isInteger(fps)||fps<30||fps>120)throw Error("fps 30..120");
  const bytes=[],views=[],accessors=[];
- function add(values,type,component,target,range=false){while(bytes.length%4)bytes.push(0);const off=bytes.length,dim={SCALAR:1,VEC3:3,VEC4:4,MAT4:16}[type],size=component===5126?4:2;const b=new ArrayBuffer(values.length*size),d=new DataView(b);
+ function add(values,type,component,target,range=false){while(bytes.length%4)bytes.push(0);const off=bytes.length,dim={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[type],size=component===5126?4:2;const b=new ArrayBuffer(values.length*size),d=new DataView(b);
  for(let i=0;i<values.length;i++)if(component===5126)d.setFloat32(i*size,values[i],true);else d.setUint16(i*size,values[i],true);for(const x of new Uint8Array(b))bytes.push(x);
  const view={buffer:0,byteOffset:off,byteLength:b.byteLength};if(target)view.target=target;views.push(view);const a={bufferView:views.length-1,componentType:component,count:values.length/dim,type};if(range){a.min=Array(dim).fill(Infinity);a.max=Array(dim).fill(-Infinity);for(let i=0;i<values.length;i++){let q=i%dim,v=component===5126?Math.fround(values[i]):values[i];a.min[q]=Math.min(a.min[q],v);a.max[q]=Math.max(a.max[q],v);}}
  accessors.push(a);return accessors.length-1;}
  const attributes={POSITION:add(mesh.positions,"VEC3",5126,34962,true),NORMAL:add(mesh.normals,"VEC3",5126,34962),COLOR_0:add(mesh.colors,"VEC3",5126,34962),JOINTS_0:add(mesh.joints,"VEC4",5123,34962),WEIGHTS_0:add(mesh.weights,"VEC4",5126,34962)};
+ if(mesh.uv){if(mesh.uv.length!==mesh.positions.length/3*2||mesh.tangents?.length!==mesh.positions.length/3*4)throw Error("UV/tangent size");attributes.TEXCOORD_0=add(mesh.uv,"VEC2",5126,34962);attributes.TANGENT=add(mesh.tangents,"VEC4",5126,34962);}
  const indices=add(mesh.indices,"SCALAR",5123,34963),nodes=[{name:"deer_"+mesh.tier,mesh:0,skin:0}];
  mesh.bones.forEach(b=>{const p=b.parent<0?[0,0,0]:mesh.bones[b.parent].pos;nodes.push({name:b.name,translation:b.pos.map((x,j)=>x-p[j])});});mesh.bones.forEach((b,i)=>{if(b.parent>=0)(nodes[b.parent+1].children??=[]).push(i+1);});
  const ibm=mesh.bones.flatMap(b=>[1,0,0,0,0,1,0,0,0,0,1,0,-b.pos[0],-b.pos[1],-b.pos[2],1]);const inverseBindMatrices=add(ibm,"MAT4",5126);
