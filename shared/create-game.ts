@@ -200,6 +200,7 @@ import { coinGift } from './coin-gift.ts'; // ==== LEAD ==== S-e8a914e
 import { familyGoalCommand } from './family-goal.ts'; // ==== LEAD ==== S-7480564
 import { grantStartCapital, regrantVillages } from './start-capital.ts'; // ==== LEAD ==== starting capital
 import { keeperStep } from './shop-keeper.ts'; // ==== LEAD ==== G-5b shopkeeper stands at the shop
+import { benchSpeed, benchXp } from './bench-mentor.ts'; // ==== LEAD ==== CRAFT-2 child at the bench with a higher-ranked adult
 import { walkPathTick } from './world/walk-v2.ts';
 import { animalResting } from './world/animal-lod.ts'; // ==== WORLD ==== W30
 import { faceClearView } from './world/spawn-view.ts'; // ==== WORLD ==== W32
@@ -1776,7 +1777,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // standing still you see the hero work and sparks fly at each stroke.
       if (state.craftQueue.length) {
         const job = state.craftQueue[0]!;
-        job.progress += dt;
+        job.progress += dt * benchSpeed(state, job.recipeId); // ==== LEAD ==== CRAFT-2 mentored child crafts 15 % faster
         craftStrokeTs[state.activeId] = (craftStrokeTs[state.activeId] ?? 0) + dt;
         if (craftStrokeTs[state.activeId]! >= CRAFT_STROKE_SEC) {
           craftStrokeTs[state.activeId] = 0;
@@ -1796,6 +1797,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const r = RECIPES.find((x) => x.id === job.recipeId);
           state.craftQueue.shift();
           if (r) completeRecipe(r, job.qty, 'toast.craft_done');
+          if (r) benchXp(state, pending, r.id, job.qty); // ==== LEAD ==== CRAFT-2 mentor bonus XP
         }
       } else craftStrokeTs[state.activeId] = 0;
 
