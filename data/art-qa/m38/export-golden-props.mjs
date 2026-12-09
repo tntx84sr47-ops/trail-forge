@@ -1,0 +1,30 @@
+// M3.8 source-pinned full prop review export. Shared mesh data is not GPU instancing.
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {readGolden,stageGolden} from './golden-landscape.mjs';
+import {assembleGoldenTiles} from './golden-seam-tiles.mjs';
+import {terrainReviewGltf} from './golden-landscape-review.mjs';
+import {parseStaticGlb,buildPropRoster,composeStaticProps} from './golden-props.mjs';
+const here=dirname(fileURLToPath(import.meta.url)),load=n=>JSON.parse(readFileSync(resolve(here,n),'utf8'));
+const source=load('golden-landscape-audit.json'),seams=load('golden-seam-audit.json');
+const audits=['tree','rock','village'].map(k=>load('golden-'+k+'-props-audit.json'));
+const [root,out]=process.argv.slice(2);
+if(!out)throw Error('Usage: node export-golden-props.mjs <world checkout> <fresh output directory>');
+function pinned(p){const b=readFileSync(resolve(root,p.path));if(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')!==p.sha)throw Error('changed source '+p.path);return b;}
+const encode=b=>Buffer.from(b).toString('base64');
+const g=readGolden(JSON.parse(pinned(source.pins.metadata).toString('utf8')),pinned(source.pins.height)),stage=stageGolden(g),roster=buildPropRoster(stage);
+const mesh=assembleGoldenTiles(g,seams.tiles),terrain=terrainReviewGltf(g,mesh,encode,{name:'GoldenAdaptiveTerrain'});
+const templates={};
+for(const audit of audits)for(const [key,p] of Object.entries(audit.pins))templates[key]=parseStaticGlb(pinned(p),encode);
+const doc=composeStaticProps(terrain,templates,roster);
+const sum=k=>audits.reduce((n,a)=>n+a[k],0);
+if(roster.instances.length!==sum('instances')||doc.extras.propTriangles!==sum('propTriangles')||doc.extras.propPrimitives!==sum('propPrimitives'))throw Error('prop audit regression');
+if(doc.buffers.reduce((n,b)=>n+b.byteLength,0)!==seams.welded.rawBytes+sum('rawBufferBytes'))throw Error('shared buffer regression');
+const summary={studyOnly:true,instances:roster.instances.length,templates:Object.keys(templates).length,triangles:mesh.triangles+doc.extras.propTriangles,primitiveInstances:1+doc.extras.propPrimitives,rawBufferBytes:doc.buffers.reduce((n,b)=>n+b.byteLength,0),omitted:roster.omitted};
+mkdirSync(resolve(out),{recursive:false});
+writeFileSync(resolve(out,'golden-props-review.gltf'),JSON.stringify(doc),{flag:'wx'});
+writeFileSync(resolve(out,'golden-prop-roster.json'),JSON.stringify(roster,null,2)+'\n',{flag:'wx'});
+writeFileSync(resolve(out,'golden-props-summary.json'),JSON.stringify(summary,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify(summary,null,2));
