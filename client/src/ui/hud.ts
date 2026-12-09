@@ -1,3 +1,4 @@
+import { caravanInfo } from '@shared/caravan.ts'; // ==== LEAD ==== G-8a
 import { scheduleClearHud } from './hud-clear.ts'; // ==== LEAD ====
 import { planChain, chainCraftable, chainOutputs } from '../../../shared/craft-chain.ts'; // ==== LEAD ====
 import { companionFeatureOn } from '../../../shared/companion-feature.ts'; // ==== LEAD ====
@@ -3361,6 +3362,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       panelEl.innerHTML = `<h3>${t('cart.title')}</h3>
         <p class="hint">${c ? fmt('cart.load_info', { n: cargoCount(c), max: CART_CAPACITY }) + (c.hitchedHorseId ? ' · ' + t('cart.caravan') : '') : t('cart.none')}</p>
         ${c && !near ? `<p class="hint">${t('toast.cart_far')}</p>` : ''}
+        ${(() => { const ci = caravanInfo(game.state); return ci.hauling ? `<p class="hint" data-caravan="${Math.round(ci.mul * 100)}">${fmt('cart.caravan_speed', { pct: Math.round(ci.mul * 100), wx: t('cart.wx_' + ci.weather) })}${ci.mud ? ' · ' + t('cart.mud') : ''}</p>` : ''; })()} <!-- ==== LEAD ==== G-8a -->
         ${trader && wish ? `<p class="hint">${fmt('cart.wish', { item: t('cart.item.' + wish) })}</p>` : `<p class="hint">${t('cart.no_trader')}</p>`}
         <div class="cart-list">${rows}</div>
         <button type="button" data-x="1">✕</button>`;
