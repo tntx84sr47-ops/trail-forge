@@ -57,6 +57,9 @@ try{
  await click('A/B: on');await select('shoulders','Proof: shoulders');await click('A/B: off');
  const shoulders=await stable();assert.equal(shoulders.kind,'shoulders');assert.equal(shoulders.ready,'true');
  await page.screenshot({path:out+'/shoulder-comparison.png'});
+ await click('A/B: on');await select('textiles','Proof: textiles');await click('A/B: off');
+ const textiles=await stable();assert.equal(textiles.kind,'textiles');assert.equal(textiles.ready,'true');
+ await page.screenshot({path:out+'/textile-comparison.png'});
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,errors},null,2));
 }finally{await browser.close();}
