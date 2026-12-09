@@ -4,7 +4,7 @@
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=v=>{const t=clamp(v);return t*t*(3-2*t);};
 const band=(v,lo,hi,edge)=>smooth((v-lo)/edge)*smooth((hi-v)/edge);
-const ridge=(v,w)=>Math.exp(-(v/w)**2);
+const ridge=(v,w)=>Math.exp(-((v/w)**2));
 export function garmentConstruction(part,x,y,z){
  const theta=Math.atan2(z,x),front=smooth((z-.035)/.055),side=Math.abs(Math.cos(theta));
  let raise=0,shade=0;
