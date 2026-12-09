@@ -575,3 +575,35 @@ node --input-type=module -e 'import {buildLivingGroundGltf} from "./data/art-man
 - P0 LEAD: coordinate M3.8/WD-4, review branch divergence, intake recommendations into shared HANDOFF. No merge/deployment or runtime edits.
 
 Commits: 6a30c729, 86c31805, c8c63e37, 22ded1bf, ee6a4fe5, 14086411.
+
+## Revision 10.11 — coarse-first preparation and directional work priority
+
+Offline study over V10.10: optional fit tier list defaults to original [0,1,2]; separate [2] coarse pass and [1,0] refinement pass preserve independent terrain validation for each variant. Ready coarse variants become available immediately, then validated finer variants merge by stable ID. Uses 65% coarse work reservation and remaining work for refinement, with unused work available to coarse preparation; independent pass completion counter (not unique candidate counter). Near-first chunk admissions and coarse work ranking can favor a point 6m ahead in observed travel direction; age credit reduces prolonged waiting, but does not guarantee fairness. Prediction is disabled for zero displacement and jumps above 4m per step. This is directional prioritization within the existing active 18m radius, NOT out-of-radius prefetch or a native streaming implementation. Periodic 12-step relaxation of the prior quality floor allows upgrades, but may cause more target churn. Both passes can repeat coordinate queries; no approximation of terrain or masks.
+
+Executed 3/3 exact new test bodies in V8 assertion adapter, 293 assertions: split-pass exact variant equality across five profiles, strict call/completion/residency and submitted geometry limits, partial readiness and actual quality upgrade, stationary convergence and revision reset. Node runner/CI and native renderer not executed.
+
+Matched V10.10 246-step 80m walk/return/teleport route, same 16,384 provider-call limit and 192 completion limit (new completion unit is a pass), same density, total 12,000 triangle cap, cache count caps and synthetic terrain. Three modes: old all-tier candidate fitting, coarse-first without prediction, coarse-first with 6m directional priority. [Actual trace](../shots/m35-v1011-progressive-trace.json). Baseline coarse-ready count is fully prepared chunks because baseline exposes no separate coarse pass; this compares availability of basic geometry, not identical quality.
+
+| Metric | V10.10 | Coarse-first | Coarse-first + direction |
+|---|---:|---:|---:|
+| All active chunks basic-ready steps / 246 | 0 | 134 | 134 |
+| Mean fraction basic-ready | 55.49% | 88.79% | 88.82% |
+| All active chunks fully ready steps | 0 | 1 | 1 |
+| Mean selected targets | 186.21 | 189.17 | 189.17 |
+| Mean near high-detail selected targets | 9.17 | 8.83 | 8.83 |
+| Peak submitted triangles | 12000 | 12000 | 12000 |
+| Peak provider calls / step | 16384 | 16384 | 16384 |
+| Forced hard-cut events | 4918 | 5127 | 5127 |
+| Extra stationary steps to full readiness | 47 | 48 | 48 |
+
+Basic availability improves substantially, but fine-detail readiness does not; directional priority adds only 0.033 percentage points in mean basic-ready fraction on this route. Hard-cut events increase 4.25%, mean near high-detail targets decrease about 3.8%. All modes converge in the stationary tail. No claim of seamless rendering, reduced CPU milliseconds, lower memory or real device FPS. Do not promote this as a blanket quality win; it is a useful candidate for faster baseline coverage. Test walking, running and mounted motion with real world masks and measured frame timings before selecting policy.
+
+```sh
+node --test data/art-manifest/m35-progressive-detail.test.mjs
+node --input-type=module -e 'import {runProgressiveTrace} from "./data/art-manifest/m35-progressive-trace.mjs"; console.log(JSON.stringify(runProgressiveTrace()))'
+```
+
+### V10.11 suggestions intake
+- P0 ART/WORLD: stagger upgrade admission by ID and enforce transition-aware quality budget; compare hard-cut events and fine-detail density. Avoid global periodic upgrade waves.
+- P1 WORLD: compare actual out-of-radius directional prefetch under fixed residency and real walking/running/mounted speeds; retain simple priority as control since this trace does not justify a directional default.
+- P0 LEAD: stop expanding offline studies indefinitely; route M3.5 candidate assets and acceptance checklist to native Godot/Metal QA with WORLD/M3.8, actual Node CI, authoritative terrain and device timings. Keep earlier fallback. No production integration, merge or deployment requested.
