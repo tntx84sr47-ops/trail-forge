@@ -60,6 +60,9 @@ try{
  await click('A/B: on');await select('neckNormals','Proof: neckNormals');await click('A/B: off');
  const neckNormals=await stable();assert.equal(neckNormals.kind,'neckNormals');assert.equal(neckNormals.ready,'true');
  await page.screenshot({path:out+'/neck-normal-comparison.png'});
+ await click('A/B: on');await select('neckColor','Proof: neckColor');await click('A/B: off');
+ const neckColor=await stable();assert.equal(neckColor.ready,'true');assert.equal(neckColor.kind,'neckColor');
+ await page.screenshot({path:out+'/neck-color-comparison.png'});
  await click('A/B: on');await select('shoulders','Proof: shoulders');await click('A/B: off');
  const shoulders=await stable();assert.equal(shoulders.kind,'shoulders');assert.equal(shoulders.ready,'true');
  await page.screenshot({path:out+'/shoulder-comparison.png'});
@@ -69,11 +72,19 @@ try{
  await click('A/B: on');await select('construction','Proof: construction');await click('A/B: off');
  const construction=await stable();assert.equal(construction.kind,'construction');assert.equal(construction.ready,'true');
  await page.screenshot({path:out+'/construction-comparison.png'});
+ await click('A/B: on');await select('shirtPattern','Proof: shirtPattern');await click('A/B: off');
+ const shirtPattern=await stable();assert.equal(shirtPattern.ready,'true');
+ const patternMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.shirtPattern));
+ assert.equal(patternMetrics.points,patternMetrics.expected);assert.ok(patternMetrics.triangles>300);
+ await page.screenshot({path:out+'/shirt-pattern-comparison.png'});
  await click('A/B: on');await select('locomotion','Start / walk / run / stop');
  await page.waitForFunction(()=>Number(document.querySelector('#hero-proof-lab')?.dataset.foldAmount)>.35,{timeout:60000});
  await select('folds','Proof: folds');await click('A/B: off');
  const folds=await stable();assert.equal(folds.kind,'folds');assert.equal(folds.ready,'true');
  await page.screenshot({path:out+'/joint-fold-comparison.png'});
+ await click('A/B: on');await select('shoulderAnchor','Proof: shoulderAnchor');await click('A/B: off');
+ const shoulderAnchor=await stable();assert.equal(shoulderAnchor.ready,'true');assert.equal(shoulderAnchor.kind,'shoulderAnchor');
+ await page.screenshot({path:out+'/shoulder-anchor-comparison.png'});
  await click('A/B: on');await select('idle','Idle / posture review');
  await page.waitForFunction(()=>Number(document.querySelector('#hero-proof-lab')?.dataset.idleGate)>.9,{timeout:30000});
  await select('boots','Proof: boots');await click('A/B: off');
@@ -146,5 +157,5 @@ try{
  }
  await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,shirtPattern,patternMetrics,shoulderAnchor,errors},null,2));
 }finally{await browser.close();}
