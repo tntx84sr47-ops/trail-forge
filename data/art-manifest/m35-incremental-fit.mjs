@@ -19,8 +19,8 @@ export function createFitTemplates(limit=64){
  return {get,stats:()=>({hits,builds,resident:map.size}),clear:()=>map.clear()};
 }
 export function* incrementalFitCandidate(p,templates,options={}){
- const {maxSlope=32,maxGap=.055,burial=.006,refined=true}=options;
- if(!p||typeof p.id!=="string"||!Object.hasOwn(clusters,p.kind)||![p.x,p.z,p.scale,p.yaw].every(Number.isFinite)||p.scale<=0||p.scale>4||!Number.isSafeInteger(p.meshSeed)||!templates||typeof templates.get!=="function"||![maxSlope,maxGap,burial].every(Number.isFinite)||maxSlope<0||maxSlope>=85||maxGap<0||burial<0||typeof refined!=="boolean")throw Error("invalid candidate");
+ const {maxSlope=32,maxGap=.055,burial=.006,refined=true,tiers=[0,1,2]}=options;
+ if(!p||typeof p.id!=="string"||!Object.hasOwn(clusters,p.kind)||![p.x,p.z,p.scale,p.yaw].every(Number.isFinite)||p.scale<=0||p.scale>4||!Number.isSafeInteger(p.meshSeed)||!templates||typeof templates.get!=="function"||![maxSlope,maxGap,burial].every(Number.isFinite)||maxSlope<0||maxSlope>=85||maxGap<0||burial<0||typeof refined!=="boolean"||!Array.isArray(tiers)||!tiers.length||new Set(tiers).size!==tiers.length||!tiers.every(t=>[0,1,2].includes(t)))throw Error("invalid candidate");
  const memo=new Map(),variants=[null,null,null];
  function* read(x,z){
   const key=x+":"+z;if(memo.has(key))return memo.get(key);
@@ -32,7 +32,7 @@ export function* incrementalFitCandidate(p,templates,options={}){
  const dx=((yield* read(p.x+e,p.z)).height-(yield* read(p.x-e,p.z)).height)/(2*e),dz=((yield* read(p.x,p.z+e)).height-(yield* read(p.x,p.z-e)).height)/(2*e);
  const slope=Math.atan(Math.hypot(dx,dz))*180/Math.PI;if(slope>maxSlope)return null;
  const up=unit([-dx,1,-dz]),yaw=[Math.cos(p.yaw),0,Math.sin(p.yaw)],right=unit(yaw.map((v,j)=>v-dot(yaw,up)*up[j])),forward=cross(right,up);
- for(let tier=0;tier<3;tier++){
+ for(const tier of tiers){
   const {kind,meshLod,refined:useRefined,mesh}=templates.get(p.kind,p.meshSeed,tier,refined),tris=mesh.indices.length/3;
   let radius=0;const local=[];
   for(let i=0;i<mesh.positions.length;i+=3){
