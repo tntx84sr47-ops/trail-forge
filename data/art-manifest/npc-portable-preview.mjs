@@ -1,0 +1,14 @@
+// Offline geometry contact sheet: actual mesh positions, normals, colors; not Godot.
+export function portraitSheet(source,variants,decode){
+ const W=100,H=120,scale=330,cols=4,panels=[{id:'base',doc:source},...variants],out=[];
+ function raster(doc,yaw){
+  const read=decode(doc),p=doc.meshes[0].primitives[0],v=read(p.attributes.POSITION),norm=read(p.attributes.NORMAL),ix=read(p.indices),color=p.attributes.COLOR_0===undefined?null:read(p.attributes.COLOR_0),depth=new Float64Array(W*H).fill(-Infinity),rgb=new Uint32Array(W*H);
+  const c=Math.cos(yaw),s=Math.sin(yaw),pts=[];
+  for(let i=0;i<v.length;i+=3){const x=v[i],y=v[i+1],z=v[i+2],nx=c*norm[i]+s*norm[i+2],ny=norm[i+1],nz=-s*norm[i]+c*norm[i+2],shade=.28+.72*Math.max(0,nx*-.35+ny*.58+nz*.735);pts.push([W/2+scale*(c*x+s*(z-.045)),H/2-scale*(y-.006),-s*x+c*z,...(color?color.slice(i,i+3):[.48,.29,.19]).map(x=>Math.pow(Math.max(0,x*shade),1/2.2)*255)]);}
+  for(let t=0;t<ix.length;t+=3){const a=pts[ix[t]],b=pts[ix[t+1]],c=pts[ix[t+2]],den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<1e-9)continue;for(let y=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])));y<=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],c[1])));y++)for(let x=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0])));x<=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],c[0])));x++){const u=((b[1]-c[1])*(x+.5-c[0])+(c[0]-b[0])*(y+.5-c[1]))/den,w=((c[1]-a[1])*(x+.5-c[0])+(a[0]-c[0])*(y+.5-c[1]))/den,k=1-u-w;if(Math.min(u,w,k)<-1e-8)continue;const z=u*a[2]+w*b[2]+k*c[2],i=y*W+x;if(z<=depth[i])continue;depth[i]=z;const ch=[3,4,5].map(j=>Math.min(255,Math.max(0,Math.round((u*a[j]+w*b[j]+k*c[j])/8)*8)));rgb[i]=((ch[0]<<16)|(ch[1]<<8)|ch[2])+1;}}
+  const paths=new Map();for(let y=0;y<H;y++)for(let x=0;x<W;){const color=rgb[y*W+x];let end=x+1;while(end<W&&rgb[y*W+end]===color)end++;if(color)paths.set(color,(paths.get(color)||'')+'M'+x+' '+y+'h'+(end-x)+'v1h-'+(end-x)+'z');x=end;}
+  return [...paths].map(([c,d])=>'<path fill="#'+(c-1).toString(16).padStart(6,'0')+'" d="'+d+'"/>').join('');
+ }
+ for(let i=0;i<panels.length;i++){const p=panels[i],x=12+(i%cols)*218,y=36+Math.floor(i/cols)*149;out.push('<g transform="translate('+x+' '+y+')"><rect width="208" height="140" rx="5" fill="#34373b"/><g transform="translate(3 0)">'+raster(p.doc,0)+'</g><g transform="translate(105 0)">'+raster(p.doc,.62)+'</g><text x="104" y="131" fill="#e9e6dc" font-size="11" text-anchor="middle">'+p.id+'</text></g>');}
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="894" height="350" viewBox="0 0 894 350"><rect width="894" height="350" fill="#202225"/><text x="12" y="20" font-family="sans-serif" font-size="13" fill="#eee">M3i | actual head mesh, front + 3/4 | no separate eyes, hair or engine render</text><g font-family="sans-serif" shape-rendering="crispEdges">'+out.join('')+'</g></svg>';
+}
