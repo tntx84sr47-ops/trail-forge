@@ -54,6 +54,10 @@ test('I-D8: find an item in My storage → Family (956x440)', async () => {
   const sc = await page.evaluate(() => { const el = document.querySelector('#tf-storage .tf-site-scroll') as HTMLElement; return { sw: el.scrollWidth, cw: el.clientWidth }; });
   expect(sc.sw).toBeLessThanOrEqual(sc.cw + 1);
   await page.screenshot({ path: 'docs/shots/items-d8-find-en-956x440.png' });
+  await tapSel(page, cdp, '#tf-storage [data-find-item="stone"] [data-find-hit="box"]'); // a hit row opens that member's own list
+  await expect(page.locator('#tf-storage [data-ms-who]')).toBeVisible();
+  await tapSel(page, cdp, '#tf-storage [data-ms-who] [data-st="who"]'); // back to the family view
+  await expect(page.locator('#tf-storage [data-st-findbox]')).toBeVisible();
   await input.fill('топор');
   await expect(page.locator('#tf-storage [data-find-item="axe"]')).toBeVisible();
   await input.fill('zzzz');
