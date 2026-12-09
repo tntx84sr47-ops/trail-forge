@@ -5,6 +5,7 @@ import {fitLivingRoot} from "./m35-living-root-fit.mjs";
 import {groundCluster} from "./m35-ground-cluster.mjs";
 export const PATCH=4.8;
 export const COMPOSITION_COUNTS=Object.freeze({root:5,leaf:18,stone:12});
+export const DENSE_COUNTS=Object.freeze({root:5,leaf:36,stone:20});
 const sat=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=sat(x);return x*x*(3-2*x);};
 function hash(x,z,s){let h=Math.imul(x,374761393)^Math.imul(z,668265263)^Math.imul(s,1597334677);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;}
 export function compositionSignals(x,z){
@@ -29,8 +30,9 @@ export function compositionWeights(x,z,mode="spatial"){
  const s=compositionSignals(x,z),clay=.10+.80*s.trail,stone=(1-clay)*(.08+.50*s.rock),loam=1-clay-stone;
  return {weights:[loam,clay,stone],wet:.12+.82*s.moisture};
 }
-export function buildComposition(seed=42,mode="spatial"){
- if(!Number.isSafeInteger(seed)||!["uniform","spatial"].includes(mode))throw Error("invalid composition");
+export function buildComposition(seed=42,mode="spatial",budget="matched"){
+ if(!Number.isSafeInteger(seed)||!["uniform","spatial"].includes(mode)||!["matched","dense"].includes(budget))throw Error("invalid composition");
+ const counts=budget==="dense"?DENSE_COUNTS:COMPOSITION_COUNTS;
  const pool=[];
  for(let iz=0;iz<16;iz++)for(let ix=0;ix<16;ix++){
   const x=(ix-7.5)*.29+(hash(ix,iz,seed+1)-.5)*.12,z=(iz-7.5)*.29+(hash(ix,iz,seed+2)-.5)*.12;
@@ -47,9 +49,9 @@ export function buildComposition(seed=42,mode="spatial"){
   const ranked=pool.map(p=>({...p,score:score(p)})).sort((a,b)=>b.score-a.score||a.id-b.id);
   let count=0;
   for(const p of ranked){
-   if(count===COMPOSITION_COUNTS[kind])break;if(used.has(p.id))continue;
+   if(count===counts[kind])break;if(used.has(p.id))continue;
    // Identical per-kind geometry complexity and scale in both controls.
-   const scale=kind==="root"?.75:kind==="stone"?.78:.85,lod=kind==="root"?0:1;
+   const scale=kind==="root"?.75:kind==="stone"?.78:.85,lod=kind==="root"&&(budget==="matched"||count<2)?0:1;
    const m=kind==="stone"?groundCluster("stone_group",p.meshSeed,lod):livingGroundMesh(kind==="root"?"root_fan":"leaf_litter",p.meshSeed,lod);
    const sample=compositionTerrain(p.x,p.z);
    let radius=0,placement=null;
@@ -64,9 +66,9 @@ export function buildComposition(seed=42,mode="spatial"){
    if(selected.some(o=>o.kind===kind&&Math.hypot(o.x-p.x,o.z-p.z)<o.radius+radius+.025))continue;
    selected.push({...p,kind,scale,lod,radius,placement,triangles:m.indices.length/3,signals:compositionSignals(p.x,p.z)});used.add(p.id);count++;
   }
-  if(count!==COMPOSITION_COUNTS[kind])throw Error("incomplete matched object budget: "+kind);
+  if(count!==counts[kind])throw Error("incomplete matched object budget: "+kind);
  }
- return {mode,seed,objects:selected,triangles:selected.reduce((s,p)=>s+p.triangles,0)};
+ return {mode,seed,budget,objects:selected,triangles:selected.reduce((s,p)=>s+p.triangles,0)};
 }
 export function compositionMetrics(scene){
  const roots=scene.objects.filter(o=>o.kind==="root"),stones=scene.objects.filter(o=>o.kind==="stone"),leaves=scene.objects.filter(o=>o.kind==="leaf");
