@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {buildEquipment} from './m36-portable-equipment.mjs';
+import {auditPoses} from './m36-portable-pose-audit.mjs';
 export function verifyEquipment(base,result){
  const {doc:d,audit}=result,fail=m=>{throw Error(m)},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
  function decode(uri){const s=uri.split(",")[1],a=[];for(let i=0;i<s.length;i+=4){const [x,y,z,w]=s.slice(i,i+4).split("").map(c=>abc.indexOf(c)),v=(x<<18)|(y<<12)|(Math.max(z,0)<<6)|Math.max(w,0);a.push(v>>16&255);if(z>=0)a.push(v>>8&255);if(w>=0)a.push(v&255);}return Uint8Array.from(a);}
@@ -17,6 +18,6 @@ export function verifyEquipment(base,result){
  if(vertices!==audit.vertices||triangles!==audit.triangles||weightError>1e-6||normalError>1e-6)fail("float32 audit");
  return {vertices,triangles,float32WeightError:weightError,float32NormalError:normalError,originalBytesUnchanged:true,originalRigAndClipsUnchanged:true};
 }
-const [input,out]=process.argv.slice(2);if(!input)throw Error('pass the M3 portable complete body glTF path');
+const args=process.argv.slice(2),poses=args.includes('--poses'),[input,out]=args.filter(x=>x!=='--poses');if(!input)throw Error('pass the M3 portable complete body glTF path');
 const base=JSON.parse(readFileSync(input,'utf8'));if(out)mkdirSync(out,{recursive:true});
-for(const family of ['quilt','lamellar','composite'])for(const lod of ['near','mid']){const result=buildEquipment(base,family,lod);console.log(JSON.stringify({family,lod,...verifyEquipment(base,result)}));if(out)writeFileSync(join(out,'m36-'+family+'-'+lod+'.gltf'),JSON.stringify(result.doc),{flag:'wx'});}
+for(const family of ['quilt','lamellar','composite'])for(const lod of ['near','mid']){const result=buildEquipment(base,family,lod);console.log(JSON.stringify({family,lod,...verifyEquipment(base,result)}));if(poses){const report=auditPoses(base,result);console.log(JSON.stringify(report));if(report.reports.some(r=>r.negativeProjectedGapCount>0))throw Error('negative projected gap');}if(out)writeFileSync(join(out,'m36-'+family+'-'+lod+'.gltf'),JSON.stringify(result.doc),{flag:'wx'});}
