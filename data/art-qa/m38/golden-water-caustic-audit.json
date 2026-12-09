@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "pins": {
+    "marine": {
+      "revision": "0230a521cbc0f91b1668a5ebee1fb4349ba95670",
+      "path": "data/art-manifest/marine06-waterfx.mjs",
+      "sha": "43b0f787d7f868eb15107846994a14270035d9e4"
+    },
+    "rain": {
+      "revision": "c4f4d0880c5c2001263f0ec812e3f7a051cbb1db",
+      "path": "client/src/render/gfx/wet-lighting-optics.mjs",
+      "sha": "7ee2659c24a1e18a87a0158cb76b1a2d04068514"
+    },
+    "world": {
+      "revision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+      "files": [
+        {
+          "path": "godot/data/golden-v2-s42.json",
+          "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+        },
+        {
+          "path": "godot/data/golden-height-v2-s42.bin",
+          "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+        },
+        {
+          "path": "data/world-map.json",
+          "sha": "566090decf33fca3904b9d5405588c851125fda9"
+        }
+      ]
+    }
+  },
+  "lightingPins": {
+    "revision": "7cf898a6962352c88db09878f7c04183884f1650",
+    "files": [
+      {
+        "path": "client/src/render/gfx/cinematic-lighting.mjs",
+        "sha": "45ee8539a9ed360093486a7bbbb08aacc30afbb4"
+      },
+      {
+        "path": "data/art/cinematic-lighting-v1.json",
+        "sha": "314b732674771c0a4dc99b59ae1e63727aff778a"
+      }
+    ],
+    "presets": [
+      {
+        "id": "day",
+        "hour": 13,
+        "weather": "clear"
+      },
+      {
+        "id": "sunset",
+        "hour": 17,
+        "weather": "clear"
+      },
+      {
+        "id": "rain",
+        "hour": 13,
+        "weather": "rain"
+      },
+      {
+        "id": "storm",
+        "hour": 13,
+        "weather": "storm"
+      },
+      {
+        "id": "night",
+        "hour": 0,
+        "weather": "clear"
+      }
+    ]
+  },
+  "fixture": {
+    "checks": 1018,
+    "changed": 997
+  },
+  "checks": 594142,
+  "summary": {
+    "day": {
+      "samples": 37604,
+      "valid": 30802,
+      "folded": 0,
+      "changed": 29371,
+      "min": 0.9400931154598802,
+      "max": 1.0855653194334014,
+      "mean": 1.0012831534718194
+    },
+    "sunset": {
+      "samples": 37604,
+      "valid": 30802,
+      "folded": 0,
+      "changed": 29537,
+      "min": 0.9034622630485607,
+      "max": 1.1832625599950404,
+      "mean": 1.0038341847762604
+    },
+    "rain": {
+      "samples": 37604,
+      "valid": 30800,
+      "folded": 0,
+      "changed": 28960,
+      "min": 0.9755320593918695,
+      "max": 1.0317963131758143,
+      "mean": 1.0004549744711837
+    },
+    "storm": {
+      "samples": 37604,
+      "valid": 30792,
+      "folded": 0,
+      "changed": 27680,
+      "min": 0.9937976557875259,
+      "max": 1.007420477717993,
+      "mean": 1.0000890512134455
+    },
+    "night": {
+      "samples": 37604,
+      "valid": 0,
+      "folded": 0,
+      "changed": 0,
+      "min": 1,
+      "max": 1,
+      "mean": 1
+    }
+  },
+  "marine": {
+    "route": {
+      "x": 160,
+      "z": -140
+    },
+    "frames": 101,
+    "accepted": 4980,
+    "rejected": 0,
+    "maxLift": 0.03,
+    "maxError": 4.163336342344337e-17,
+    "peak": 60
+  },
+  "scope": "Forward ray Jacobian candidate on assumed horizontal bottom, not rendered or physically reconstructed; MARINE alignment checks vertices and finite probes only; no authoritative actor events."
+}
