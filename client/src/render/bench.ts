@@ -18,6 +18,15 @@ export interface BenchPointResult {
   programs: number;
   meanMs: number;
   p95Ms: number;
+  /** WD-1 (device run): 1 % low = 1000 / p99 frame ms; worst frame; frames slower than 33 ms (a visible hitch); FPS of the first and the last third of the point (throttling shows as a drop). */
+  p99Ms?: number;
+  low1Fps?: number;
+  worstMs?: number;
+  slow33?: number;
+  fpsFirst?: number;
+  fpsLast?: number;
+  /** Chrome-only JS heap (MB); Safari has no such API, read memory in Web Inspector > Timelines / Xcode. */
+  jsHeapMB?: number;
   /** P1: GPU memory at the end of the point (MB): GL textures, GL buffers, scene textures (deduped, estimated). */
   mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number };
 }
@@ -36,6 +45,10 @@ export interface BenchReport {
   viewport: string;
   dpr: number;
   tiers: BenchTier[];
+  /** WD-1: how this run was set up and on what. */
+  setup?: { secs: number; orbit: boolean; ua: string; screen: string; cores: number; deviceMemoryGB: number | null; startedAt: string };
+  /** WD-1: one Markdown row per point, ready for docs/perf/DEVICE-2026-12.md. */
+  rows?: string[];
 }
 
 export interface Spot {
@@ -47,6 +60,7 @@ export interface Spot {
 
 const SETTLE_MS = 700;
 const POINT_MS = 3000;
+const fpsOf = (ms: number[]): number => (ms.length ? Math.round(1000 / (ms.reduce((a, b) => a + b, 0) / ms.length)) : 0);
 const WARM_MS = 3500;
 
 export function benchRequested(): boolean {
@@ -123,7 +137,11 @@ export class Bench {
   private readonly game: Game;
   private readonly setTier: (q: Q) => void;
   private readonly mem?: () => GpuMem;
-  private readonly tiers: Q[] = ['low', 'medium', 'high'];
+  private readonly tiers: Q[];
+  private readonly pointMs: number;
+  private readonly orbit: boolean;
+  private readonly only: string[] | null;
+  private rec0 = 0;
   private tierIx = 0;
   private spots: Spot[] = [];
   private spotIx = -1;
@@ -140,6 +158,15 @@ export class Bench {
     this.game = game;
     this.setTier = setTier;
     this.mem = meta.mem;
+    // WD-1 device run: ?bench=1&secs=120&tier=high&spots=camp,village,forest&orbit=1
+    const q = new URLSearchParams(location.search);
+    const secs = Math.max(0, Number(q.get('secs')) || 0);
+    this.pointMs = secs > 0 ? Math.min(600, secs) * 1000 : POINT_MS;
+    this.orbit = q.get('orbit') === '1' || secs > 0;
+    const tiers = (q.get('tier') ?? '').split(',').filter((x): x is Q => x === 'low' || x === 'medium' || x === 'high' || x === 'ultra');
+    this.tiers = tiers.length ? tiers : ['low', 'medium', 'high'];
+    const sp = (q.get('spots') ?? '').split(',').filter(Boolean);
+    this.only = sp.length ? sp : null;
     this.report = {
       done: false,
       build: meta.build,
@@ -147,6 +174,8 @@ export class Bench {
       viewport: `${window.innerWidth}x${window.innerHeight}`,
       dpr: window.devicePixelRatio,
       tiers: [],
+      setup: { secs: this.pointMs / 1000, orbit: this.orbit, ua: navigator.userAgent, screen: `${screen.width}x${screen.height}`, cores: navigator.hardwareConcurrency || 0, deviceMemoryGB: (navigator as { deviceMemory?: number }).deviceMemory ?? null, startedAt: new Date().toISOString() },
+      rows: [],
     };
     this.cur = this.newTier(this.tiers[0]!);
     this.out = document.createElement('pre');
@@ -179,14 +208,17 @@ export class Bench {
     } else if (this.phase === 'settle' && now - this.phaseAt > SETTLE_MS) {
       this.phase = 'record';
       this.phaseAt = now;
+      this.rec0 = now;
       this.ms = [];
       this.calls = 0;
       this.live = { triangles: 0, geometries: 0, textures: 0, programs: 0 };
-    } else if (this.phase === 'record' && now - this.phaseAt > POINT_MS) {
+    } else if (this.phase === 'record' && now - this.phaseAt > this.pointMs) {
       this.next(now);
     }
-    const s = this.spots[Math.max(0, this.spotIx)];
-    if (!s || this.phase === 'done') return;
+    const s0 = this.spots[Math.max(0, this.spotIx)];
+    if (!s0 || this.phase === 'done') return;
+    // WD-1: a slow full turn while recording, so the view (and the streaming) changes like in play
+    const s = this.orbit && this.phase === 'record' ? { ...s0, heading: s0.heading + ((now - this.rec0) / this.pointMs) * Math.PI * 2 } : s0;
     placeOnSpot(this.game, s, cam);
   }
 
@@ -211,7 +243,10 @@ export class Bench {
     const mean = sorted.length ? sorted.reduce((a, b) => a + b, 0) / sorted.length : 0;
     const p95 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))]! : 0;
     const live = this.live;
-    this.cur.points.push({
+    const p99 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))]! : 0;
+    const third = Math.floor(this.ms.length / 3);
+    const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize;
+    const point = {
       name: this.spots[this.spotIx]!.name,
       frames: sorted.length,
       calls: this.calls,
@@ -221,8 +256,20 @@ export class Bench {
       programs: live.programs,
       meanMs: Math.round(mean * 10) / 10,
       p95Ms: Math.round(p95 * 10) / 10,
+      p99Ms: Math.round(p99 * 10) / 10,
+      low1Fps: p99 > 0 ? Math.round(1000 / p99) : 0,
+      worstMs: Math.round((sorted[sorted.length - 1] ?? 0) * 10) / 10,
+      slow33: sorted.filter((x) => x > 33.4).length,
+      fpsFirst: fpsOf(this.ms.slice(0, third)),
+      fpsLast: fpsOf(this.ms.slice(this.ms.length - third)),
+      ...(heap ? { jsHeapMB: Math.round(heap / 1048576) } : {}),
       mem: this.memPoint(),
-    });
+    };
+    this.cur.points.push(point);
+    const r = this.report;
+    const pr = point.mem;
+    // | device | build | tier | scene | secs | mean FPS | 1% low | worst ms | >33 ms | first -> last third | draws | tris | GPU tex MB | note |
+    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fpsOf(sorted)} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} |  |`);
   }
 
   private memPoint(): BenchPointResult['mem'] {
@@ -251,7 +298,10 @@ export class Bench {
   private next(now: number): void {
     if (this.phase === 'record') this.finishPoint();
     this.spotIx++;
-    if (!this.spots.length) this.spots = pickSpots(this.game);
+    if (!this.spots.length) {
+      this.spots = pickSpots(this.game);
+      if (this.only) this.spots = this.spots.filter((x) => this.only!.includes(x.name));
+    }
     if (this.spotIx >= this.spots.length) {
       this.closeTier();
       this.tierIx++;
@@ -283,6 +333,34 @@ export class Bench {
     for (const t of r.tiers) {
       lines.push(`${t.tier}: mean ${t.meanMs} ms · p95 ${t.p95Ms} ms · calls ≤${t.maxCalls} · tris ≤${t.maxTriangles}`);
     }
+    if (r.done) {
+      lines.push('', ...(r.rows ?? []));
+    }
     this.out.textContent = lines.join('\n');
+    if (r.done && !document.getElementById('benchCopy')) this.addButtons();
+  }
+
+  /** WD-1: after the run: one tap copies the whole report (JSON + table rows) or shares it (the iPhone share sheet). */
+  private addButtons(): void {
+    const text = () => `${(this.report.rows ?? []).join('\n')}\n\n${JSON.stringify(this.report)}`;
+    const mk = (id: string, label: string, fn: () => void) => {
+      const b = document.createElement('button');
+      b.id = id;
+      b.textContent = label;
+      b.style.cssText = 'position:fixed;z-index:100000;bottom:12px;min-width:140px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #fff;background:#1d6b3a;color:#fff;font:700 16px system-ui';
+      b.onclick = fn;
+      document.body.appendChild(b);
+      return b;
+    };
+    const copy = mk('benchCopy', 'Copy report', () => {
+      void navigator.clipboard?.writeText(text()).then(() => (copy.textContent = 'Copied ✓'), () => (copy.textContent = 'Copy failed'));
+    });
+    copy.style.left = '12px';
+    const share = mk('benchShare', 'Share', () => {
+      const nav = navigator as { share?: (d: { title: string; text: string }) => Promise<void> };
+      if (nav.share) void nav.share({ title: 'Trail Frontier bench', text: text() }).catch(() => undefined);
+      else share.textContent = 'Share not supported';
+    });
+    share.style.left = '168px';
   }
 }
