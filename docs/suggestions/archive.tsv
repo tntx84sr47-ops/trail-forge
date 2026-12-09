@@ -3977,3 +3977,7 @@ S-f563c2d	S-f563c2d	2026-12-08	CHATGPT	coord/HANDOFF.md:2799	P1 WORLD measure 1/
 S-8214b43	S-8214b43	2026-12-09	WORLD	coord/HANDOFF.md:2800	bigger drops for the horse in the shallows
 S-3a6800c	S-3a6800c	2026-12-09	WORLD	coord/HANDOFF.md:2800	wet footprints on the bank for a few seconds after wading
 S-abd6077	S-abd6077	2026-12-09	WORLD	coord/HANDOFF.md:2800	a tap on a short village name could show it in full too
+S-2a9515a	S-2a9515a	2026-12-09	LEAD	coord/HANDOFF.md:2801	if the village row says gpu: look at what is drawn only there - water, transparent / alpha layers, shadow casters, the shadow map size, post-processing at 3x density
+S-5624456	S-5624456	2026-12-09	LEAD	coord/HANDOFF.md:2801	if cpu: villagers' rigs (35 skinned meshes, bake in world2/rig-batch.ts), HUD updates (renderPresence / innerText showed in the profile), UI reflows
+S-175df1d	S-175df1d	2026-12-09	LEAD	coord/HANDOFF.md:2801	compile the shaders of horse / tack / NPC variants too (compileAsync only sees what is in the scene at boot)
+S-9238b1e	S-9238b1e	2026-12-09	LEAD	coord/HANDOFF.md:2801	the first run was in the in-app browser (a chat app) whose viewport changed during the run (440x748 -> 440x956): repeat in plain Safari
