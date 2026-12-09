@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "worldScriptBlob": "944aa8190461e4a8ff09756ba145f922684d343e",
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "d28b8cad21229e87efb2e105cddf26d620e64cb3"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "checks": 8,
+  "rows": {
+    "lake": {
+      "vertices": 5037,
+      "centroids": 9505,
+      "levels": {
+        "1": {
+          "samples": 14542,
+          "hidden": 0,
+          "near": 0,
+          "minClearanceM": 0.0799979353296294,
+          "maxTerrainRiseM": 0,
+          "maxTerrainDropM": 0
+        },
+        "5": {
+          "samples": 14542,
+          "hidden": 647,
+          "near": 257,
+          "minClearanceM": -2.009764887273195,
+          "maxTerrainRiseM": 2.4536729509974977,
+          "maxTerrainDropM": 0.013664900004369152
+        },
+        "25": {
+          "samples": 14542,
+          "hidden": 1733,
+          "near": 92,
+          "minClearanceM": -2.2558967545884663,
+          "maxTerrainRiseM": 2.7549626127964437,
+          "maxTerrainDropM": 1.0483267695836544
+        }
+      }
+    },
+    "rivers": {
+      "vertices": 6170,
+      "centroids": 9297,
+      "levels": {
+        "1": {
+          "samples": 15467,
+          "hidden": 0,
+          "near": 0,
+          "minClearanceM": 0.07998865754962026,
+          "maxTerrainRiseM": 0,
+          "maxTerrainDropM": 0
+        },
+        "5": {
+          "samples": 15467,
+          "hidden": 11342,
+          "near": 218,
+          "minClearanceM": -2.6740314466645945,
+          "maxTerrainRiseM": 3.1391786575317386,
+          "maxTerrainDropM": 0.6014784991804847
+        },
+        "25": {
+          "samples": 15467,
+          "hidden": 15049,
+          "near": 20,
+          "minClearanceM": -4.388528850997682,
+          "maxTerrainRiseM": 4.928982925415038,
+          "maxTerrainDropM": 0.5860942990915645
+        }
+      }
+    }
+  },
+  "riskChunks": [
+    {
+      "cx": 1,
+      "cz": 0,
+      "step5": 1385,
+      "step25": 1777
+    },
+    {
+      "cx": 0,
+      "cz": 1,
+      "step5": 1499,
+      "step25": 1771
+    },
+    {
+      "cx": 1,
+      "cz": 1,
+      "step5": 533,
+      "step25": 514
+    },
+    {
+      "cx": 2,
+      "cz": 1,
+      "step5": 119,
+      "step25": 599
+    },
+    {
+      "cx": 3,
+      "cz": 1,
+      "step5": 183,
+      "step25": 227
+    },
+    {
+      "cx": 0,
+      "cz": 2,
+      "step5": 354,
+      "step25": 398
+    },
+    {
+      "cx": 1,
+      "cz": 2,
+      "step5": 1498,
+      "step25": 1756
+    },
+    {
+      "cx": 2,
+      "cz": 2,
+      "step5": 237,
+      "step25": 467
+    },
+    {
+      "cx": 3,
+      "cz": 2,
+      "step5": 798,
+      "step25": 1444
+    },
+    {
+      "cx": 1,
+      "cz": 3,
+      "step5": 735,
+      "step25": 919
+    },
+    {
+      "cx": 2,
+      "cz": 3,
+      "step5": 1437,
+      "step25": 1757
+    },
+    {
+      "cx": 3,
+      "cz": 3,
+      "step5": 1799,
+      "step25": 2458
+    },
+    {
+      "cx": 3,
+      "cz": 4,
+      "step5": 1330,
+      "step25": 2016
+    },
+    {
+      "cx": 4,
+      "cz": 4,
+      "step5": 557,
+      "step25": 791
+    }
+  ],
+  "scope": "Vertices and triangle centroids only; evaluates each LOD independently, not actual camera LOD selection or continuous intersection. Executed in V8 with import adapters, no Godot run.",
+  "ford": {
+    "x": 248.34,
+    "z": -43.78,
+    "terrain": [
+      {
+        "step": 1,
+        "height": 3.2114310526847856
+      },
+      {
+        "step": 5,
+        "height": 3.267869991779333
+      },
+      {
+        "step": 25,
+        "height": 5.213416841697693
+      }
+    ]
+  },
+  "fullResolutionChunkTriangles": 5000,
+  "mediumChunkTriangles": 200,
+  "farChunkTriangles": 8
+}

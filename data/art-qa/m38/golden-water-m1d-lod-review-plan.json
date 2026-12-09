@@ -1,0 +1,157 @@
+{
+  "chunks": [
+    {
+      "cx": 1,
+      "cz": 0,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 1385,
+        "far": 1777
+      }
+    },
+    {
+      "cx": 0,
+      "cz": 1,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 1499,
+        "far": 1771
+      }
+    },
+    {
+      "cx": 1,
+      "cz": 1,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 533,
+        "far": 514
+      }
+    },
+    {
+      "cx": 2,
+      "cz": 1,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 119,
+        "far": 599
+      }
+    },
+    {
+      "cx": 3,
+      "cz": 1,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 183,
+        "far": 227
+      }
+    },
+    {
+      "cx": 0,
+      "cz": 2,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 354,
+        "far": 398
+      }
+    },
+    {
+      "cx": 1,
+      "cz": 2,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 1498,
+        "far": 1756
+      }
+    },
+    {
+      "cx": 2,
+      "cz": 2,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 237,
+        "far": 467
+      }
+    },
+    {
+      "cx": 3,
+      "cz": 2,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 798,
+        "far": 1444
+      }
+    },
+    {
+      "cx": 1,
+      "cz": 3,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 735,
+        "far": 919
+      }
+    },
+    {
+      "cx": 2,
+      "cz": 3,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 1437,
+        "far": 1757
+      }
+    },
+    {
+      "cx": 3,
+      "cz": 3,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 1799,
+        "far": 2458
+      }
+    },
+    {
+      "cx": 3,
+      "cz": 4,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 1330,
+        "far": 2016
+      }
+    },
+    {
+      "cx": 4,
+      "cz": 4,
+      "requiredStep": 1,
+      "risk": {
+        "medium": 557,
+        "far": 791
+      }
+    }
+  ],
+  "counts": {
+    "all": 25,
+    "pinned": 14,
+    "unpinned": 11
+  },
+  "triangleScenarios": [
+    {
+      "step": 1,
+      "baseline": 125000,
+      "pinned": 125000,
+      "extra": 0
+    },
+    {
+      "step": 5,
+      "baseline": 5000,
+      "pinned": 72200,
+      "extra": 67200
+    },
+    {
+      "step": 25,
+      "baseline": 200,
+      "pinned": 70088,
+      "extra": 69888
+    }
+  ],
+  "scope": "Conservative diagnostic only. Not a live LOD selection or recommended production budget; seam transitions and unsampled intersections remain unverified.",
+  "checks": 7
+}
