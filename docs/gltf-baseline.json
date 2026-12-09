@@ -1,0 +1,324 @@
+{
+ "client/public/assets/characters/glb/Adventurer.glb": {
+  "bytes": 894392,
+  "errors": 13020,
+  "warnings": 8,
+  "triangles": 6796,
+  "textures": 0
+ },
+ "client/public/assets/characters/glb/Casual.glb": {
+  "bytes": 804896,
+  "errors": 0,
+  "warnings": 8,
+  "triangles": 6396,
+  "textures": 0
+ },
+ "client/public/assets/fauna/Deer.glb": {
+  "bytes": 662108,
+  "errors": 1,
+  "warnings": 2,
+  "triangles": 2096,
+  "textures": 0
+ },
+ "client/public/assets/fauna/Fox.glb": {
+  "bytes": 590112,
+  "errors": 1,
+  "warnings": 2,
+  "triangles": 1848,
+  "textures": 0
+ },
+ "client/public/assets/fauna/Horse.glb": {
+  "bytes": 682356,
+  "errors": 1,
+  "warnings": 2,
+  "triangles": 2182,
+  "textures": 0
+ },
+ "client/public/assets/fauna/Stag.glb": {
+  "bytes": 685176,
+  "errors": 1,
+  "warnings": 2,
+  "triangles": 3667,
+  "textures": 0
+ },
+ "client/public/assets/nature/BirchTree_1.glb": {
+  "bytes": 98204,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1704,
+  "textures": 0
+ },
+ "client/public/assets/nature/BirchTree_2.glb": {
+  "bytes": 90348,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1567,
+  "textures": 0
+ },
+ "client/public/assets/nature/BirchTree_3.glb": {
+  "bytes": 99468,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1730,
+  "textures": 0
+ },
+ "client/public/assets/nature/BushBerries_1.glb": {
+  "bytes": 50896,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 891,
+  "textures": 0
+ },
+ "client/public/assets/nature/Bush_1.glb": {
+  "bytes": 21348,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 364,
+  "textures": 0
+ },
+ "client/public/assets/nature/Bush_2.glb": {
+  "bytes": 16100,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 266,
+  "textures": 0
+ },
+ "client/public/assets/nature/CommonTree_1.glb": {
+  "bytes": 158708,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 2888,
+  "textures": 0
+ },
+ "client/public/assets/nature/CommonTree_2.glb": {
+  "bytes": 162108,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 2950,
+  "textures": 0
+ },
+ "client/public/assets/nature/CommonTree_3.glb": {
+  "bytes": 89340,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1584,
+  "textures": 0
+ },
+ "client/public/assets/nature/CommonTree_4.glb": {
+  "bytes": 76780,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1351,
+  "textures": 0
+ },
+ "client/public/assets/nature/Flowers.glb": {
+  "bytes": 26560,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 408,
+  "textures": 0
+ },
+ "client/public/assets/nature/Grass.glb": {
+  "bytes": 12632,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 192,
+  "textures": 0
+ },
+ "client/public/assets/nature/Grass_Short.glb": {
+  "bytes": 12656,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 192,
+  "textures": 0
+ },
+ "client/public/assets/nature/PalmTree_1.glb": {
+  "bytes": 100824,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1772,
+  "textures": 0
+ },
+ "client/public/assets/nature/PalmTree_2.glb": {
+  "bytes": 71184,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1232,
+  "textures": 0
+ },
+ "client/public/assets/nature/PalmTree_3.glb": {
+  "bytes": 88128,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1496,
+  "textures": 0
+ },
+ "client/public/assets/nature/PalmTree_4.glb": {
+  "bytes": 63764,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1052,
+  "textures": 0
+ },
+ "client/public/assets/nature/PineTree_1.glb": {
+  "bytes": 106060,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1911,
+  "textures": 0
+ },
+ "client/public/assets/nature/PineTree_2.glb": {
+  "bytes": 93688,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1681,
+  "textures": 0
+ },
+ "client/public/assets/nature/PineTree_3.glb": {
+  "bytes": 131548,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 2383,
+  "textures": 0
+ },
+ "client/public/assets/nature/PineTree_4.glb": {
+  "bytes": 94396,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1695,
+  "textures": 0
+ },
+ "client/public/assets/nature/PineTree_5.glb": {
+  "bytes": 87452,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1566,
+  "textures": 0
+ },
+ "client/public/assets/nature/Plant_1.glb": {
+  "bytes": 18416,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 295,
+  "textures": 0
+ },
+ "client/public/assets/nature/Plant_2.glb": {
+  "bytes": 16040,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 218,
+  "textures": 0
+ },
+ "client/public/assets/nature/Plant_3.glb": {
+  "bytes": 34872,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 600,
+  "textures": 0
+ },
+ "client/public/assets/nature/Rock_1.glb": {
+  "bytes": 5516,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 70,
+  "textures": 0
+ },
+ "client/public/assets/nature/Rock_2.glb": {
+  "bytes": 6100,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 80,
+  "textures": 0
+ },
+ "client/public/assets/nature/Rock_3.glb": {
+  "bytes": 5812,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 72,
+  "textures": 0
+ },
+ "client/public/assets/nature/Rock_Moss_1.glb": {
+  "bytes": 6560,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 70,
+  "textures": 0
+ },
+ "client/public/assets/nature/Rock_Moss_2.glb": {
+  "bytes": 7084,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 78,
+  "textures": 0
+ },
+ "client/public/assets/rocks/rock_a.glb": {
+  "bytes": 43380,
+  "errors": 1017,
+  "warnings": 0,
+  "triangles": 320,
+  "textures": 0
+ },
+ "client/public/assets/rocks/rock_b.glb": {
+  "bytes": 43384,
+  "errors": 927,
+  "warnings": 0,
+  "triangles": 320,
+  "textures": 0
+ },
+ "client/public/assets/rocks/rock_c.glb": {
+  "bytes": 43380,
+  "errors": 963,
+  "warnings": 0,
+  "triangles": 320,
+  "textures": 0
+ },
+ "client/public/assets/village/barn.glb": {
+  "bytes": 179332,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1638,
+  "textures": 0
+ },
+ "client/public/assets/village/hall.glb": {
+  "bytes": 300324,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 2758,
+  "textures": 0
+ },
+ "client/public/assets/village/house_a.glb": {
+  "bytes": 205268,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1878,
+  "textures": 0
+ },
+ "client/public/assets/village/house_b.glb": {
+  "bytes": 258824,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 2374,
+  "textures": 0
+ },
+ "client/public/assets/village/house_c.glb": {
+  "bytes": 206520,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1890,
+  "textures": 0
+ },
+ "client/public/assets/village/tower.glb": {
+  "bytes": 44732,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 398,
+  "textures": 0
+ },
+ "client/public/assets/village/workshop.glb": {
+  "bytes": 217808,
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 1994,
+  "textures": 0
+ }
+}
