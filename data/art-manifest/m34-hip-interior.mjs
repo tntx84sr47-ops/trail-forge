@@ -8,8 +8,8 @@ import {ARCH_TILES} from './m34-architecture-tiles.mjs';
 export const INTERIOR=Object.freeze({deckTop:.002,deckBottom:.046,rafterWidth:.075,rafterDepth:.14,spacing:.48,hipWidth:.13,hipDepth:.18,hipInset:.12,hipTop:.10,edgeMargin:.075,plateWidth:.12,plateDepth:.12,wallOverhang:.64,bearingLength:.10});
 const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(v=>v/Math.hypot(...a));
 const key=p=>p.map(v=>Math.round(v*1e8)).join(','),edgeKey=(a,b)=>[key(a),key(b)].sort().join('|');
-export function buildHipInterior({detail='near'}={}){
- if(!['near','mid'].includes(detail))throw Error('invalid interior detail');
+export function buildHipInterior({detail='near',joinery=false}={}){
+ if(!['near','mid'].includes(detail)||typeof joinery!=='boolean')throw Error('invalid interior detail');
  const d=INTERIOR,faces=hipFaceLayout(),groups=new Map(),edges=new Map(),parts={deck:0,rafter:0,hip:0,ridge:0,plate:0,bearing:0},members=[];
  function face(part,id,mat,p,uv,N){
   const g=groups.get(mat)??{material:mat,position:[],normal:[],uv:[],triangleTiles:[],triangleFaces:[]};groups.set(mat,g);
@@ -48,7 +48,10 @@ export function buildHipInterior({detail='near'}={}){
    const eave=Math.min(...f.vertices.map(p=>p[1]));
    for(let i=0;i<poly.length&&cut.length;i++){
     const j=(i+1)%poly.length,a=poly[i],b=poly[j],isEave=f.vertices[i][1]<=eave+1e-9&&f.vertices[j][1]<=eave+1e-9;
-    cut=clipHalf(cut,a,b,isEave?0:d.edgeMargin*Math.hypot(...sub(b,a)));
+    // Horizontal signed distance to an internal edge equals slope-space
+    // signed area times N.y divided by the horizontal edge length.
+    const e=sub(f.vertices[j],f.vertices[i]),margin=joinery?d.hipWidth/2*Math.hypot(e[0],e[2])/N[1]:d.edgeMargin*Math.hypot(...sub(b,a));
+    cut=clipHalf(cut,a,b,isEave?0:margin);
    }
    if(!cut.length||polygonArea(cut)<.0075)continue;
    const id=index+':rafter:'+Math.round(u/d.spacing);timber('rafter',id,cut.map(p=>world(f,p,d.deckBottom)),V,d.rafterDepth);members.push({id,part:'rafter',index,polygon:cut});
@@ -82,5 +85,5 @@ export function buildHipInterior({detail='near'}={}){
    const p=[[x0,eaveY,z0],[x0,eaveY,z1],[x1,eaveY,z1],[x1,eaveY,z0]];timber('plate','plate:'+id,p,G,d.plateDepth);members.push({id:'plate:'+id,part:'plate',top:p});
   }
  }
- return {detail,faces,members,groups:[...groups.values()],parts,triangles:Object.values(parts).reduce((s,v)=>s+v,0),notes:'Closed deck shell, simplified timbers. Hip/ridge members offset below deck; tapered common-rafter bearing shoes on assumed wall plate; hip joinery and wall contact not validated. Not structural or collision geometry.'};
+ return {detail,joinery,faces,members,groups:[...groups.values()],parts,triangles:Object.values(parts).reduce((s,v)=>s+v,0),notes:'Closed deck shell, simplified timbers. Hip/ridge members offset below deck; tapered common-rafter bearing shoes on assumed wall plate; hip joinery and wall contact not validated. Not structural or collision geometry.'};
 }
