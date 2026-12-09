@@ -6,6 +6,7 @@ import { decodeAppearance, defaultAppearance, encodeAppearance } from '../../sha
 import { RoomSim } from './room-sim.ts';
 import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
+import { PreMigrate } from './room-premigrate.ts'; // ==== LEAD ==== SAVE-SAFE-1
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
 import { worldCapError, hostedList } from './world-cap.ts'; // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
@@ -133,6 +134,7 @@ export class Hub {
   private lastJoin = new Map<string, number>();
   private readonly now: () => number;
   private readonly backups: RoomBackups;
+  private readonly premig: PreMigrate; // ==== LEAD ==== SAVE-SAFE-1
   private readonly daily: RoomDaily; // ==== LEAD ==== Q9
   private readonly roomOpts: Pick<RoomSimOpts, 'phys' | 'mobPhys'>; // ==== COMBAT ==== C-A4
   readonly watch: RoomWatch; // ==== LIVEOPS ==== S-b7e4cd5
@@ -145,6 +147,7 @@ export class Hub {
     this.rnd = opts.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
     this.phraseOk = opts.phraseOk ?? ((k) => /^[a-z0-9_.-]{1,40}$/.test(k));
     this.backups = new RoomBackups(store, this.now);
+    this.premig = new PreMigrate(store, this.now); // ==== LEAD ==== SAVE-SAFE-1
     this.daily = new RoomDaily(store, this.now); // ==== LEAD ==== Q9
     this.roomOpts = opts.room ?? {}; // ==== COMBAT ==== C-A4
     this.watch = new RoomWatch(this.now, opts.invEveryMs); // ==== LIVEOPS ==== S-b7e4cd5
@@ -198,6 +201,7 @@ export class Hub {
     this.dirty.delete(code);
     await this.store.del?.('sim:' + code);
     await this.backups.drop(code); // COMBAT: backups go with the room
+    await this.premig.drop(code); // ==== LEAD ==== SAVE-SAFE-1
   }
 
   private hex(n: number) {
@@ -234,6 +238,7 @@ export class Hub {
     let s = this.sims.get(code);
     if (s) return s;
     const saved = await this.store.get('sim:' + code);
+    if (await this.premig.beforeOpen(code, saved)) console.warn('[tf2] room', code, 'copied before a new build opened it'); // ==== LEAD ==== SAVE-SAFE-1
     const r = this.rooms[code]!;
     // COMBAT room-backup.ts: a damaged stored world opens from the newest good backup (the damaged bytes are kept)
     s = await this.backups.open(code, saved, (save) => new RoomSim({ seed: roomSeed(code), mapId: r.map ?? 'moontrail', hardcore: r.mode === 'hardcore', save, worldV: r.worldV ?? 1, ...physOptsFor(this.sims.values(), this.roomOpts) })); // ==== COMBAT ==== C-A4 physics opts (capped)
