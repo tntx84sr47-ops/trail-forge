@@ -183,3 +183,27 @@ node --test data/art-manifest/m35-world-sampling.test.mjs
 - P1 WORLD/ART: compare off / strength .25 / .5 with fixed exposure and moving camera (wet gravel, grazing light); record temporal highlight variance, frame time, memory, and near detail retention on Apple devices. Do not enable on the strength of synthetic tests.
 - P1 WORLD: benchmark one/two/four tap sampling separately from normal variance; preserve approved art and don't duplicate M3.7 lighting changes.
 - P0 LEAD: keep V7 experimental, append these proposals to central HANDOFF and regenerate board only through coordinated ownership. Continue independent material work; do not wait on external CDN. No merge or deployment requested.
+
+## Revision 8 — natural metric material borders
+Independent offline transition candidate. Three profiles (woodland, shoreline, rock/moss) use 0.55/0.38/0.26 m nominal blend widths and 0.38/0.22/0.18 m maximum perturbation, respectively. World-coordinate two-scale continuous noise breaks straight edges; footprint-dependent attenuation removes subpixel noise and widens the reference ramp. Authoritative signed distance remains an input: no change to terrain, collision, biome assignment, water level, or gameplay. Raw weight is passed to the existing smooth blend exactly once. Existing sampling and runtime untouched; the shoreline profile represents gravel/sand material borders, not actual water interaction.
+
+Executed exact transition test bodies in V8 with assertion adapter: 4/4 tests, 135,907 assertions, 3,000 coordinate/footprint combinations, 63,000 distance evaluations plus determinism repeats, endpoint bounds, monotonicity at fixed world position, continuity, different seed, far-noise attenuation and input guards. Node runner/CI not run. Actual CPU output from repository source: [m35-v8-transition.png](../shots/m35-v8-transition.png), 576x192, 12 panels. Each adjacent pair plain ramp (left) and natural (right); pairs woodland/clay, gravel/sand, limestone/moss; top row 2m patch, bottom row 6m patch. Identical V4 source maps, multiscale samples, fixed light and exposure. Straight authoritative edge chosen to isolate effect; not a terrain screenshot or proof of production improvement. No new scanned maps.
+
+| Profile | nominal width | max offset | Pixels with >.05 weight change, 2m / 6m |
+|---|---:|---:|---:|
+| woodland | .55m | .38m | 19.11% / 8.79% |
+| shoreline | .38m | .22m | 13.12% / 6.46% |
+| rock/moss | .26m | .18m | 11.50% / 4.75% |
+
+Weight change is a mask metric, not a quality or frame-rate score. The render uses a synthetic straight SDF; no evidence of arbitrary curved SDFs, 3-way intersections, chunk-origin integration or native texture filtering yet. PNG generated from CPU RGB with lossless uncompressed DEFLATE; external PNG decoder not run.
+
+```sh
+node --test data/art-manifest/m35-world-transition.test.mjs
+node data/art-manifest/m35-world-transition-preview.mjs /tmp/m35-transition.ppm 96 42
+```
+
+### V8 suggestions intake
+- P0 WORLD: expose authoritative metric boundary distance with stable global coordinates; confirm chunk seams and region ownership, including shore collision and terrain deformation.
+- P1 ART: add separately reviewed material-specific three-way junctions and sparse geometric inclusions; avoid painting a noisy border over established biome palette.
+- P1 WORLD/ART: assess near/far transition temporal stability with fixed camera paths, comparing one/two/four-tap sampling; measure Metal cost rather than assume it.
+- P0 LEAD: reconcile main/branch mergeability, route these recommendations into HANDOFF and regenerate board. Do not merge or deploy without WD-4, native capture and coordinated review.
