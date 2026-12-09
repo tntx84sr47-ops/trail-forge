@@ -4121,3 +4121,6 @@ S-c4b98d0	S-c4b98d0	2026-12-09	LEAD	coord/HANDOFF.md:2858	QA inbox read access f
 S-06584f0	S-06584f0	2026-12-09	LEAD	coord/HANDOFF.md:2859	CI could skip Tests for coord/docs-only pushes (workflow edit, needs owner OK: .github/workflows is closed to lanes)
 S-8c85f84	S-8c85f84	2026-12-09	LEAD	coord/HANDOFF.md:2859	split the 1228-file vitest into 2 shards in CI for ~6 min per run
 S-74a8d9e	S-74a8d9e	2026-12-09	LEAD	coord/HANDOFF.md:2859	a bot that rebases open green PRs so lanes stop racing
+S-ecbe598	S-ecbe598	2026-12-09	WORLD	coord/HANDOFF.md:2860	Viktor runs WD-2/3 main + golden runs
+S-9d09e4e	S-9d09e4e	2026-12-09	WORLD	coord/HANDOFF.md:2860	WD-4 decision from matched rows
+S-f08955e	S-f08955e	2026-12-09	WORLD	coord/HANDOFF.md:2860	then ART drop-ins replace the boxes at the same positions

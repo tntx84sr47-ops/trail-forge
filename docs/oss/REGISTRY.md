@@ -298,3 +298,4 @@
 | 2026-12-09 | WORLD | Golden Scene contract (M1b) | (none: window cut + export from shared/ rules; Terrain3D stays READ for after WD-4) | — | 0 | READ | data contract only before WD-4; no library needed. |
 | 2026-12-08 | LEAD | G-2 item chain viewer (what makes it / what it is for) | none: Factorio / Anno production-chain panels, design reference only | — | 0 | READ | a 100-line read model over data/recipes.json + production.json; no graph library needed at depth 3 |
 | 2026-12-09 | WORLD | Web golden capture mode (M1c) | (none: URL params + the existing export and bench no-save path) | — | 0 | READ | no library needed; capture tools like Playwright (Apache-2.0, already a dev dependency) take the shots. |
+| 2026-12-09 | WORLD | Golden bench web + Godot (M1d) | (none: reuses the M1a recorder and world.gd loader; Terrain3D stays READ) | — | 0 | READ | origin offset + river strips are ~60 lines of GDScript; no library needed before WD-4. |

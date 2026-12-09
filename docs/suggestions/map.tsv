@@ -328,6 +328,7 @@ S-c881f59	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	a tiny 🎁 
 S-cbce62c	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	a short line «+5 from Dad» as a kid toast when a gift arrives while online		player family recent		coord/HANDOFF.md:2832
 S-d6ab15f	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	CHATGPT	Golden Scene and physical Apple memory/frame-time validation before promotion		player phone recent		coord/HANDOFF.md:2853
 S-e40530f	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	a splash ring when a kid jumps off the stone		player family recent	W66 claude3 elegant-bell: a ripple ring where the hero enters swimming water (jump off the stone)	coord/HANDOFF.md:2765
+S-ecbe598	ASK	6	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 main + golden runs		player owner recent		coord/HANDOFF.md:2860
 S-f001da6	P2	6	work	ART	open		1	2026-12-09	2026-12-09	LEAD	judge the tack on an iPhone profile (perf budget: <= 2 extra meshes on body/head, shoes only near) before ?gfx=1 becomes default		player phone recent		coord/HANDOFF.md:2747
 S-f80959f	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the existing ?perf overlay should write a JSON row so WD-1 is a copy-paste		player phone recent		coord/HANDOFF.md:2764
 S-fb10da1	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	ride camera: the horse is rarely seen from the side - add a stable-sheet turntable (stable-ui) so the new tack is visible where the family looks at it		player family recent		coord/HANDOFF.md:2747
@@ -997,6 +998,7 @@ S-ddc91bb	ASK	4	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs W
 S-dede105	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	WORLD	a smaller ring each few seconds while swimming (calm wake)		player recent		coord/HANDOFF.md:2769
 S-e516391	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT hooks waiting for LEAD (his own list): installDungeonFinish(room.group,id) + buildDungeonRelief under ?gfx=1, createRidgeArtLantern(radius) for the ridge, horse tack binding with real WornGear slots - taken next by LEAD (new files / call sites only, gfx stays his)		player recent		coord/HANDOFF.md:2745
 S-ed7de5e	-	4	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	the region «Finds 0/N» chips into the same label boxes (the ferry pill still brushes one)		player recent	W67 claude3 elegant-bell: «Finds n / N» counters join the v2 map label boxes	coord/HANDOFF.md:2765
+S-f08955e	P3	4	work	ART	open		1	2026-12-09	2026-12-09	WORLD	then ART drop-ins replace the boxes at the same positions		player recent		coord/HANDOFF.md:2860
 S-f30da89	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	a faint wake behind the ridden horse in fords too		player recent		coord/HANDOFF.md:2782
 S-fcba6d6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	hit row on a far box: a «bring here by freight» chip		player recent		coord/HANDOFF.md:2820
 S-fe99c41	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the same face-the-thing turn for «To my horse» and companions		player recent		coord/HANDOFF.md:2775
@@ -2890,6 +2892,7 @@ S-5dbf984	P3	-3	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	tune kg values on
 S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says yes/no		player owner terse		coord/HANDOFF.md:48
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
+S-9d09e4e	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	WD-4 decision from matched rows		player terse recent		coord/HANDOFF.md:2860
 S-167f4fa	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	region names as soft boxes		player terse recent		coord/HANDOFF.md:2683
 S-171c286	P3	-4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	fix containerPut/Take ok result (ITEMS)		player terse recent		coord/HANDOFF.md:2831
 S-19e5bc4	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	CHATGPT	clearance gate for obstacles/horse/rider		player terse recent		coord/HANDOFF.md:2805
