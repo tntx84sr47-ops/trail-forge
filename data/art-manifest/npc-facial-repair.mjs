@@ -1,0 +1,19 @@
+// M3k: local projected-area morph repair. Offline, not physical facial simulation.
+function repairModule(){
+ const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),cl=x=>Math.max(0,Math.min(1,x));
+ function prepare(p,ix){if(p.length%3||ix.length%3||!p.every(Number.isFinite)||ix.some(i=>!Number.isInteger(i)||i<0||i>=p.length/3))throw Error('invalid face geometry');const map=new Map(),ids=[],pos=[],adj=[];for(let i=0;i<p.length;i+=3){const q=p.slice(i,i+3),key=q.join(',');if(!map.has(key)){map.set(key,pos.length);pos.push(q);adj.push(new Set());}ids.push(map.get(key));}const tri=[];for(let i=0;i<ix.length;i+=3){const [a,b,c]=ix.slice(i,i+3).map(x=>ids[x]),e=sub(pos[b],pos[a]),f=sub(pos[c],pos[a]),n=cross(e,f),l=dot(n,n);if(l<1e-24)throw Error('degenerate rest');tri.push({a,b,c,e,f,n:mul(n,1/l)});for(const [u,v] of [[a,b],[b,c],[c,a]]){adj[u].add(v);adj[v].add(u);}}return {ids,pos,adj,tri};}
+ function minimum(t,d){const {a,b,c,e,f,n}=t,u=sub(d[b],d[a]),v=sub(d[c],d[a]),B=dot(n,add(cross(u,f),cross(e,v))),C=dot(n,cross(u,v)),x=C>0?cl(-B/(2*C)):1,end=1+B+C,mid=1+B*x+C*x*x;return mid<end?{v:mid,x}:{v:end,x:1};}
+ function solve(p,ix,delta,{passes=100,margin=.12}={}){if(delta.length!==p.length||!delta.every(Number.isFinite)||!Number.isInteger(passes)||passes<1||passes>500||!Number.isFinite(margin)||margin<=0||margin>=.8)throw Error('invalid morph repair');const {ids,pos,adj,tri}=prepare(p,ix),d=pos.map(()=>[0,0,0]),count=pos.map(()=>0);for(let i=0;i<ids.length;i++){const j=ids[i];d[j]=add(d[j],delta.slice(i*3,i*3+3));count[j]++;}for(let j=0;j<d.length;j++)d[j]=mul(d[j],1/count[j]);const original=d.map(v=>[...v]);let active=new Set(d.map((v,i)=>len(v)>1e-8?i:-1).filter(i=>i>=0));for(let j=0;j<2;j++)active=new Set([...active,...[...active].flatMap(i=>[...adj[i]])]);
+ function stats(){let bad=0,min=1;for(const t of tri){const m=minimum(t,d).v;bad+=+(m<margin-1e-6);min=Math.min(min,m);}return {bad,min,peak:Math.max(...d.map(len)),energy:d.reduce((s,v)=>s+len(v)**2,0),maxChange:Math.max(...d.map((v,i)=>len(sub(v,original[i]))))};}
+ const before=stats();for(let pass=0;pass<passes;pass++){let bad=0;for(const t of tri){const m=minimum(t,d);if(m.v>=margin||m.x<1e-6)continue;bad++;const {a,b,c,e,f,n}=t,u=add(e,mul(sub(d[b],d[a]),m.x)),v=add(f,mul(sub(d[c],d[a]),m.x)),gb=mul(cross(v,n),m.x),gc=mul(cross(n,u),m.x),ga=mul(add(gb,gc),-1),gs=[ga,gb,gc],ii=[a,b,c],den=gs.reduce((s,g,j)=>s+(active.has(ii[j])?dot(g,g):0),0);if(den<1e-16)continue;const step=(margin+.025-m.v)/den;for(let j=0;j<3;j++)if(active.has(ii[j]))d[ii[j]]=add(d[ii[j]],mul(gs[j],step));}if(!bad)break;}
+ return {before,after:stats(),delta:ids.flatMap(i=>d[i])};
+ }
+ // For disjoint channel supports on each triangle, individual exact quadratic minima
+ // are sufficient for the entire three-dimensional weight cube. Otherwise mark
+ // overlap and do not claim continuous combined certification.
+ function certify(p,ix,deltas,margin=.10){const {ids,pos,tri}=prepare(p,ix);if(!deltas.length||deltas.some(d=>d.length!==p.length||!d.every(Number.isFinite)))throw Error('invalid certification data');const ds=deltas.map(d=>{const x=pos.map(()=>null);for(let i=0;i<ids.length;i++){const v=d.slice(i*3,i*3+3),j=ids[i];if(x[j]&&len(sub(x[j],v))>1e-8)throw Error('unwelded delta');x[j]=v;}return x;});let min=1,bad=0,overlap=0;for(const t of tri){const active=ds.filter(d=>len(sub(d[t.b],d[t.a]))+len(sub(d[t.c],d[t.a]))>0);if(active.length>1)overlap++;for(const d of active){const v=minimum(t,d).v;min=Math.min(min,v);bad+=+(v<margin);}}return {min,bad,overlap,certified:bad===0&&overlap===0};}
+ return {solve,certify};
+}
+const repair=repairModule();
+export const repairFaceMorph=repair.solve;
+export const certifyFaceMorphs=repair.certify;
