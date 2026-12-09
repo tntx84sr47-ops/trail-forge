@@ -104,7 +104,7 @@ export function heroAuthoredNeckOpening(root:THREE.Group,torso:THREE.Object3D){
   for(let j=0;j<targets.length;j++){const w=weights[j]??0;if(w!==0){delta.fromBufferAttribute(targets[j]!,i);if(!g.morphTargetsRelative)delta.sub(new THREE.Vector3().fromBufferAttribute(n,i));v.addScaledVector(delta,w);}}
   return v.applyNormalMatrix(nm).toArray();
  });
- return {reference,top,topNormals};
+ return {reference,top,topNormals,topColors:p.atlas.edgeColors};
 }
 export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Group{
  const shape=heroAgeDeltas(age),offset=eyeOffset(shape.eyes);
