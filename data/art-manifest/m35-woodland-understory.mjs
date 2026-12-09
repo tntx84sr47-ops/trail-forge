@@ -61,9 +61,11 @@ export function carpetAt(x,z,seed=42,footprint=.01){
  const moss=(1-s.trail)*s.moisture*sm((.5+.25*Math.sin(x*11+Math.cos(z*7))+.25*Math.sin(z*13+x*2)-.48)/.35)*.65;
  return {leaf:mask*(1-s.trail),color,relief,moss};
 }
-export function buildUnderstory(seed=42,triangleBudget=4200){
- if(!Number.isSafeInteger(seed)||!Number.isSafeInteger(triangleBudget)||triangleBudget<0||triangleBudget>100000)throw Error("invalid understory budget");
+export function buildUnderstory(seed=42,triangleBudget=4200,policy="priority"){
+ if(!Number.isSafeInteger(seed)||!Number.isSafeInteger(triangleBudget)||triangleBudget<0||triangleBudget>100000||!["priority","balanced"].includes(policy))throw Error("invalid understory budget");
  const base=buildComposition(seed,"spatial","dense"),objects=[],pool=[],limits={grass:100,fern:18,moss:42},counts={grass:0,fern:0,moss:0};let triangles=0;
+ const desired={grass:2400,fern:756,moss:420},spent={grass:0,fern:0,moss:0};
+ const caps=Object.fromEntries(Object.entries(desired).map(([k,v])=>[k,policy==="balanced"?Math.floor(Math.min(v,triangleBudget*v/3576)):triangleBudget]));
  for(let j=0;j<25;j++)for(let i=0;i<25;i++){
   const x=(i-12)*.18+(hash(i,j,seed+31)-.5)*.09,z=(j-12)*.18+(hash(i,j,seed+32)-.5)*.09,s=compositionSignals(x,z),rank=hash(i,j,seed+33);
   pool.push({id:j*25+i,x,z,signals:s,rank,meshSeed:seed+j*25+i,yaw:tau*hash(i,j,seed+34)});
@@ -74,11 +76,11 @@ export function buildUnderstory(seed=42,triangleBudget=4200){
   for(const p of pool.slice().sort((a,b)=>score(b)-score(a)||a.id-b.id)){
    if(counts[kind]>=limits[kind])break;if(used.has(p.id))continue;
    const lod=kind==="fern"?1:kind==="moss"?1:0,scale=.72+.38*p.rank,m=understoryMesh(kind,p.meshSeed,lod),radius=m.radius*scale,tris=m.indices.length/3,t=compositionTerrain(p.x,p.z);
-   if(t.blocked||t.clearance<radius||triangles+tris>triangleBudget)continue;
+   if(t.blocked||t.clearance<radius||triangles+tris>triangleBudget||spent[kind]+tris>caps[kind])continue;
    if(base.objects.some(o=>o.kind==="stone"&&Math.hypot(o.x-p.x,o.z-p.z)<o.radius+radius*.55))continue;
    if(objects.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<(o.radius+radius)*.68))continue;
-   objects.push({...p,kind,lod,scale,radius,triangles:tris});used.add(p.id);triangles+=tris;counts[kind]++;
+   objects.push({...p,kind,lod,scale,radius,triangles:tris});used.add(p.id);triangles+=tris;spent[kind]+=tris;counts[kind]++;
   }
  }
- return {seed,base,objects,counts,triangles,totalTriangles:base.triangles+triangles};
+ return {seed,policy,base,objects,counts,triangles,totalTriangles:base.triangles+triangles};
 }
