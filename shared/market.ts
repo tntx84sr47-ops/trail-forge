@@ -6,6 +6,7 @@
  * - every money move is one command with an optional unique `txId`; a repeated id changes nothing.
  * Deterministic: no random numbers, only state and sim time. Three-free, so vitest imports it directly.
  */
+import { logItemGift } from './gift-log.ts'; // ==== ITEMS ==== I-D11
 import { tickBook } from './orderbook.ts';
 import { tickJobs } from './production.ts';
 import { tickContracts } from './contracts.ts';
@@ -870,6 +871,9 @@ export function exchangeConfirm(state: GameState, env: MarketEnv, cmd: { id: str
   }
   A.coins += ob.coins - oa.coins;
   B.coins += oa.coins - ob.coins;
+  // ==== ITEMS ==== I-D11 one-sided exchange = item gift, logged for the family gift list
+  logItemGift(state, x.a, x.b, oa, ob, movedA.map((r) => r.id));
+  logItemGift(state, x.b, x.a, ob, oa, movedB.map((r) => r.id));
   closeExchange(state, x.id);
   toast(env, 'toast.exch_done', undefined, x.a);
   toast(env, 'toast.exch_done', undefined, x.b);
