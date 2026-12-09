@@ -97,3 +97,23 @@ test('auto A/B round 2 (?ab=2): render scale, shaders, fog, shadow filter', asyn
   expect(r.verdict).toMatch(/^BIGGEST WIN/);
   await browser.close();
 });
+
+
+/** WD-1b round 3 (?ab=3, micro-bench): synchronous renders without vsync, every variant three times; the summary names a win with its run count and the baseline spread. */
+test('auto A/B micro-bench (?ab=3): vsync-free, 3 passes, median gain', async () => {
+  test.setTimeout(1_200_000);
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const ctx = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto(`${APP}?gpu=1&bench=1&ab=3&n=3`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => (window as any).__tfBench?.done === true, null, { timeout: 1_100_000, polling: 2000 });
+  const r = await page.evaluate(() => (window as any).__tfBench);
+  expect(r.ab).toHaveLength(10);
+  for (const x of r.ab) expect(x.low1).toBe(3); // each variant ran in all three passes
+  expect(r.verdict).toMatch(/median of 3 runs\. Baseline spread \d+ %/);
+  // the micro-bench is deterministic in what it draws: grass+undergrowth really cut triangles
+  const tri = (label: string) => r.tiers.find((t: any) => t.label === label).points[0].triangles as number;
+  expect(tri('grass+undergrowth')).toBeLessThan(tri('baseline') * 0.9);
+  await browser.close();
+});

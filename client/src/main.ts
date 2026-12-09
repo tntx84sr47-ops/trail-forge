@@ -1228,6 +1228,8 @@ const bench = benchRequested()
         renderer: String(gl.getParameter(gl.RENDERER) || ''),
         mem: () => gpuMemory(scene, renderer),
         setOff: (o) => { benchOff = o; }, // ==== LEAD ==== WD-1b auto A/B
+        applyOff: () => applyBenchOff(), // ==== LEAD ==== WD-1b micro-bench
+        renderOnce: () => { applyBenchOff(); renderer.render(scene, camRig.camera); gl.finish(); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }, // ==== LEAD ==== WD-1b micro-bench: one render waited for
       },
     )
   : null;
