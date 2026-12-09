@@ -24,6 +24,12 @@ function marketAtlas(kind="potato"){
       const base=cl(.92-.075*mottle-.09*fleck-.045*vein);
       return {h:.52+.08*vein-.055*fleck+.02*g,albedo:[base,cl(base-.015*fleck),cl(base-.03*fleck)],rough:cl((kind==="onion"?.58:.73)+.12*mottle)};
     }
+    if(kind==="stall"){
+      const tau=2*pi,warp=.5+.5*Math.sin(tau*(u*19+.08*Math.sin(v*tau*3))),weft=.5+.5*Math.sin(tau*(v*19+.07*Math.sin(u*tau*4)));
+      const thread=Math.max(warp,weft),wear=noise(u*6,v*5,73),stain=Math.pow(noise(u*9,v*7,31),3),hem=Math.exp(-Math.pow((v-.025)*50,2))+Math.exp(-Math.pow((v-.975)*50,2));
+      const value=cl(.83+.10*thread+.07*wear-.13*stain-.12*hem);
+      return {h:.48+.10*thread+.08*hem+.025*g,albedo:[value,cl(value-.025*stain),cl(value-.05*stain)],rough:cl(.83+.10*wear)};
+    }
     let eye=0;
     for(const [x,y,r] of [[.18,.25,.052],[.72,.19,.044],[.42,.63,.06],[.84,.77,.04],[.12,.88,.028]]){
       const dx=Math.min(Math.abs(u-x),1-Math.abs(u-x)),dy=v-y;eye=Math.max(eye,Math.exp(-(dx*dx+dy*dy)/(r*r)));
