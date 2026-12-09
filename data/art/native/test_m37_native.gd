@@ -78,6 +78,7 @@ func _run() -> void:
 	var old_color: Color = key.light_color
 	var adapter = Adapter.new()
 	check(not adapter.begin(world_env, key, {}), "default off")
+	check(not adapter.begin(world_env, key, {"wd4": true, "m38": true, "adapter_verified": true, "rollback_verified": true, "exclusive_owner": true}), "production disabled until native host integration")
 	check(world_env.environment == original, "no mutation before admission")
 	check(not adapter.begin(world_env, key, {"isolated_preview": true}), "no ownership")
 	check(adapter.begin(world_env, key, {"isolated_preview": true, "exclusive_owner": true}), "isolated preview only")
@@ -132,8 +133,13 @@ func _run() -> void:
 	var noon: Dictionary = Sampler.sample(spec, 13.0, "clear", "clear", 0.0, "camp")
 	check(adapter.apply_frame(noon, "medium", 0.0), "continuous first frame")
 	var old_gain: float = float(adapter.effective().key_gain)
+	var bright_pose: Transform3D = key.global_transform
+	var bright_color: Color = key.light_color
 	check(adapter.apply_frame(night, "medium", 1.0 / 60.0), "continuous transition frame")
 	check(adapter.effective().source == "sun" and absf(float(adapter.effective().key_gain) - old_gain) <= 0.020000001, "adapter does not flip bright key")
+	check(key.global_transform.is_equal_approx(bright_pose) and key.light_color.is_equal_approx(bright_color), "retiring source retains pose and color")
+	check(not adapter.apply_frame(noon, "medium"), "mixed mode rejected")
+	check(world_env.environment == original, "mixed mode restores baseline")
 	adapter.restore()
 	check(world_env.environment == original and key.global_transform.is_equal_approx(old_transform), "continuous restore")
 	# Independent native environment rate and reset checks.
