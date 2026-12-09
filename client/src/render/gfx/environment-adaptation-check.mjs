@@ -7,7 +7,7 @@ let checks=0;const check=(x,m)=>{checks++;assert.ok(x,m);};
 const a=new EnvironmentAdaptation();
 const bright={exposureGain:2**(-.65),sky:1,extinction:.001,skyColor:[.7,.8,.9],horizonColor:[.8,.8,.8]};
 const dark={exposureGain:2**.65,sky:.18,extinction:.02,skyColor:[.1,.2,.3],horizonColor:[.1,.1,.2]};
-let s=a.step(bright,0);check(s.exposureEV===-.65,'initialize');
+let s=a.step(bright,0);check(Math.abs(s.exposureEV+.65)<1e-12,'initialize');
 let rise=null,fall=null;
 for(let i=1;i<=240;i++){
  const p=s;s=a.step(dark,1/60);
@@ -27,7 +27,7 @@ for(const dt of [1/30,1/60,1/120]){
  a.reset();a.step(bright,0);for(let i=0;i<Math.round(1/dt);i++)s=a.step(dark,dt);
  check(Math.abs(s.exposureEV-(-.20))<1e-10,'one second frame rate invariance');
 }
-a.reset();a.step(dark,0);check(a.step(bright,0).exposureEV===.65,'zero dt');
+a.reset();a.step(dark,0);check(Math.abs(a.step(bright,0).exposureEV-.65)<1e-12,'zero dt');
 for(const p of [{...dark,sky:NaN},{...dark,exposureGain:0},{...dark,skyColor:[2,0,0]}]){
  let rejected=false;try{a.step(p,.1)}catch{rejected=true;}check(rejected,'invalid target');
 }
