@@ -45,7 +45,7 @@ export function buildDeer(tier="near"){
  let area=0;for(let j=0;j<N;j++){const a=pos(prev[j]),b=pos(prev[(j+1)%N]);area+=(a[0]-mid[0])*(b[2]-mid[2])-(a[2]-mid[2])*(b[0]-mid[0]);}
  const a0=Math.atan2(P[prev[0]*3+2]-mid[2],P[prev[0]*3]-mid[0]),dir=area>=0?1:-1;
  const spec=[
- [mix(hip,knee,.34),.078,.087,[[upper,1]],brown],
+ [mix(hip,knee,.72),.050,.056,[[upper,.8],[bones[upper].parent,.2]],brown],
  [mix(hip,knee,.83),.039,.051,[[upper,.84],[lower,.16]],brown],
  [knee,.039,.043,[[upper,.5],[lower,.5]],brown],
  [mix(knee,ankle,.20),.032,.038,[[upper,.12],[lower,.88]],brown],
