@@ -1,5 +1,6 @@
 import {loft,ring,hexRGB,blendRGB,gauss,type Surface,type Vec3} from './anatomy-surface.ts';
 import type {HumanSculpt} from './human-anatomy-model.ts';
+import {waistRings,tuckedFoldMask} from './hero-waist-fit.mjs';
 export type HeroLimb='arm'|'leg';
 export const HERO_JOINT_Y={arm:-.30,leg:-.40} as const;
 export function heroJointWeight(y:number,kind:HeroLimb):number{
@@ -33,23 +34,29 @@ export function skinHeroYZ(y:number,z:number,kind:HeroLimb,bend:number):[number,
  const j=HERO_JOINT_Y[kind],w=heroJointWeight(y,kind),co=Math.cos(bend),si=Math.sin(bend);
  return [y*(1-w)+(j+(y-j)*co-z*si)*w,z*(1-w)+((y-j)*si+z*co)*w];
 }
-export function heroTunic(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
+export function heroTunic(o:HumanSculpt,detail:'near'|'mid'='near',tucked=false):Surface{
  const w=.88+o.build*.30,c=hexRGB(o.top);
- const keys=[ring(0,-.105,0,.180*w,.132),ring(0,-.045,0,.179*w,.130),
- ring(0,.07,0,.166*w,.119),ring(0,.18,-.008,.161*w,.121),
+ const lower=tucked?waistRings(o.build).shirt.map(([y,x,z]:number[])=>ring(0,y,0,x,z)):[ring(0,-.105,0,.180*w,.132),ring(0,-.045,0,.179*w,.130),ring(0,.07,0,.166*w,.119)];
+ const keys=[...lower,ring(0,.18,-.008,.161*w,.121),
  ring(0,.30,-.009,.173*w,.132),ring(0,.43,.006,.221*w,.145),
  ring(0,.50,-.003,.265*w,.116),ring(0,.55,-.005,.225*w,.103),
  ring(0,.605,0,.097,.075),ring(0,.65,0,.063,.059)];
  return loft(keys,detail==='near'?48:24,detail==='near'?4:2,'human',c,(p,_t,a)=>{
    const [x,y,z]=p,lower=gauss(y,.02,.17);
    const fold=.008*Math.sin(a*9+y*17)*lower+.003*Math.sin(a*13-y*23)*gauss(y,.37,.20);
-   return [x+Math.cos(a)*fold,y,z+Math.sin(a)*fold];
+   const f=fold*(tucked?tuckedFoldMask(y):1);return [x+Math.cos(a)*f,y,z+Math.sin(a)*f];
  },(p,_t,a)=>blendRGB(c,[.15,.12,.09],.06+.04*Math.cos(a*9+p[1]*17)+.05*gauss(p[1],.07,.08)));
 }
-export function heroPelvis(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
+export function heroPelvis(o:HumanSculpt,detail:'near'|'mid'='near',tucked=false):Surface{
  const c=hexRGB(o.bottom),w=.88+o.build*.30;
  return loft([ring(0,-.16,0,.135*w,.087),ring(0,-.11,0,.180*w,.112),
- ring(0,-.045,0,.204*w,.13),ring(0,.025,0,.192*w,.127),ring(0,.095,0,.155*w,.105)],detail==='near'?36:20,3,'human',c);
+ ring(0,-.045,0,.204*w,.13),ring(0,.025,0,.192*w,.127),...(tucked?waistRings(o.build).trousers.map(([y,x,z]:number[])=>ring(0,y,0,x,z)):[ring(0,.095,0,.155*w,.105)])],detail==='near'?36:20,3,'human',c);
+}
+export function heroWaistBelt(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
+ const keys=waistRings(o.build).belt.map(([y,x,z]:number[])=>ring(0,y,0,x,z));
+ // Closed internal cap faces are omitted: this is an external band, not a solid disk.
+ const segments=detail==='near'?48:24,s=loft(keys,segments,2,'human',hexRGB('#473023'));
+ const count=s.positions.length/3-2;s.positions.length=count*3;s.colors.length=count*3;s.uv.length=count*2;s.indices=s.indices.filter((_,i)=>i<s.indices.length-segments*6);return s;
 }
 export function heroNeck(o:HumanSculpt):Surface{
  return loft([ring(0,.565,-.004,.060,.060),ring(0,.635,-.004,.061,.061),ring(0,.71,0,.055,.052),ring(0,.735,.008,.064,.064)],24,3,'human',hexRGB(o.skin));
