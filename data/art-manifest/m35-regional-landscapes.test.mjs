@@ -17,3 +17,12 @@ test("terrain bounds, floor masks and sampled ray intersections",()=>{
   for(let i=0;i<64;i++){const h=regionRay(id,[(i-32)*.25,4,i*.4],[.12,-.8,.21]);assert.ok(h&&h.gap>=-1e-10&&h.gap<=.001);}
  }
 });
+
+test("foreground candidate retains large scenery and budget",()=>{
+ for(const id of REGIONS)for(let seed=42;seed<50;seed++){
+  const a=buildRegion(id,seed),b=buildRegion(id,seed,43000,"foreground");assert.deepEqual(b,buildRegion(id,seed,43000,"foreground"));
+  assert.deepEqual(a.objects.filter(o=>o.family!=="understory"),b.objects.filter(o=>o.family!=="understory"));
+  assert.ok(b.triangles<=b.cap);assert.ok(b.counts.understory>0);
+  for(const o of b.objects)assert.ok((Math.abs(o.x-regionTrail(id,o.z))-REGION_STYLE[id].trailWidth*.65)/1.03>=o.footprint+.06);
+ }
+});
