@@ -58,6 +58,8 @@ export type GameCommand =
   | { type: 'horseMode'; mode: 'follow' | 'stay' }
   /** G150 ArcheAge: Dash +50% speed for a few seconds while mounted. */
   | { type: 'horseDash' }
+  /** HORSE-2 stage 4b: a bond move (brake / drift / rear / piaffe) while riding. */ // ==== LEAD ====
+  | { type: 'horseMove'; move: 'skid' | 'drift' | 'rear' | 'piaffe' } // ==== LEAD ====
   /** G150 ArcheAge: dismiss / unsummon the tamed horse. */
   | { type: 'horseDismiss' }
   /** G153: claim nearest bed/tent as Rust-like sleeping bag (respawn). */
@@ -331,6 +333,8 @@ export interface HorseState {
   /** G157: saddlebag (weight-capped personal stash on the horse). */
   bag?: InvStack[];
   bagWeight?: number;
+  /** HORSE-2 stage 4b (LEAD): the bond move running now, seconds left, rest before the next one. */
+  move?: 'skid' | 'drift' | 'rear' | 'piaffe'; moveT?: number; moveCd?: number; // ==== LEAD ====
 }
 
 export type NpcJob = 'wander' | 'gather' | 'build' | 'social' | 'rest' | 'hunt' | 'care' | 'home';

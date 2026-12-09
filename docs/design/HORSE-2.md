@@ -61,7 +61,7 @@ Existing items map in, nothing is lost: `saddle` → trail saddle, `pack_saddle`
 2. **Hook** (with Grok / ITEMS): `horseRideMul` × gear speed, dash × stamina, saddlebag × carry; existing tack becomes slots.
 3. **Window**: a Stable / Horse window — horse in the middle (RDR2 style), 8 slots around it, stats bars with the gear diff,
    care buttons (brush / feed / water / pat), bond progress with the next skill. 956×440 first.
-4. **Bond & skills**: bond XP from riding with care; skills (skid stop, drift, rear, instant accel, piaffe) on the
+4. **Bond & skills** (4a bond DONE; 4b moves DONE 2026-12-09, `shared/horse-skills.ts`: brake, drift, rear, piaffe as mount-bar moves, shared 2.5 s rest, no cost; whistle range by bond still open): bond XP from riding with care; skills (skid stop, drift, rear, instant accel, piaffe) on the
    mount bar; whistle range by bond.
 5. **Art** (ChatGPT): 3 sets × 8 slots on the horse model, manes / tails, coat dirt that brushing cleans.
 6. **Breeds & stables**: 4 classes × 3 breeds, personal ±5 % roll, village stables keep extra horses and their gear.

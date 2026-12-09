@@ -13,6 +13,7 @@ import { packSpeedMul } from './market.ts';
 import { itemQty, takeItem, addItem } from './inventory.ts';
 import { canPutInSaddlebag } from './horse-pack-split.ts';
 import { bondDashExtra, bondCdCut } from './horse-bond.ts'; // ==== LEAD ==== HORSE-2 stage 4a
+import { moveSpeedMul, tickMove } from './horse-skills.ts'; // ==== LEAD ==== HORSE-2 stage 4b
 
 export type HorseFollowMode = 'follow' | 'stay';
 
@@ -186,7 +187,7 @@ export function aaRideMul(state: GameState): number {
   if (!h) return AA_HORSE.rideMul;
   ensureHorseAa(h);
   const dash = (h.dashT ?? 0) > 0 ? AA_HORSE.dashMul : 1;
-  return AA_HORSE.rideMul * dash * horseBagSpeedMul(h) * horseLivingMul(h);
+  return AA_HORSE.rideMul * dash * horseBagSpeedMul(h) * horseLivingMul(h) * moveSpeedMul(h); // ==== LEAD ==== HORSE-2 4b: a bond move
 }
 
 export function canHorseDash(
@@ -229,6 +230,7 @@ export function tickHorseAa(
     ensureHorseAa(h);
     h.dashT = Math.max(0, (h.dashT ?? 0) - dt);
     h.dashCd = Math.max(0, (h.dashCd ?? 0) - dt);
+    tickMove(h, dt); // ==== LEAD ==== HORSE-2 4b
     // G168: hunger drain + stamina regen (Dash burns stamina up front)
     const riding = !!(h.mounted || (state.player.mounted && riddenHorse(state)?.id === h.id));
     const drain = riding ? AA_HORSE.hungerDrainRide : AA_HORSE.hungerDrainIdle;
