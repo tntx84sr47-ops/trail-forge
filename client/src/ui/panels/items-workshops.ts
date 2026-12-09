@@ -15,6 +15,7 @@ import { mountGuide } from './items-guide.ts'; // I-D2
 import { ensureItemsCss } from './items-art.ts';
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
+import { shiftHtml, shiftSig } from './shift-ui.ts'; // ==== LEAD ==== G-5c
 
 const KIND: Record<string, [string, string, string]> = {
   tannery: ['🟫', 'Дубильня', 'Tannery'],
@@ -131,6 +132,7 @@ export function mountWorkshops(
         );
     } else if (act === 'claim') g.command({ type: 'jobClaim', site: open, txId: tx } as never);
     else if (act === 'cancel') g.command({ type: 'jobCancel', id: el.dataset.id, txId: tx } as never);
+    else if (act === 'shift') g.command({ type: 'jobShift', site: open, on: !shiftSig(g, open).startsWith('true') } as never); // ==== LEAD ==== G-5c
     else if (act === 'fix') g.command({ type: 'siteRepair', site: open, txId: tx } as never); // I-E7
     else if (act === 'smith') g.command({ type: 'siteRepair', site: open, by: 'smith', txId: tx } as never); // I-E10
     sig = '';
@@ -150,7 +152,7 @@ export function mountWorkshops(
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
     const worth = workshopWorth(g.state, open, units, q.wage, hubSel, rid);
     const hints = q.reason === 'need' ? chainHints(g.state, q.inputs, q.have) : [];
-    const next = JSON.stringify([open, rid, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, view.fed, L('ru', 'en')]);
+    const next = JSON.stringify([open, rid, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, view.fed, shiftSig(g, open), L('ru', 'en')]);
     if (next === sig) return;
     sig = next;
     const kind = site.kind;
@@ -252,6 +254,7 @@ export function mountWorkshops(
         ${worthLine}${hintLine}
         <h4>${L('Бригада', 'Crew')}</h4>
         ${crew}
+        ${shiftHtml(g, open, 'data-ws')}
         ${toolsLine}
         ${fedLine}
         <h4>${L('Очередь', 'Queue')}</h4>

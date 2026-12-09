@@ -6,6 +6,7 @@ import type { Game } from '@shared/types.ts';
 import { jobQuote, jobView, sitesOf } from '@shared/production.ts';
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
+import { shiftHtml, shiftSig } from './shift-ui.ts'; // ==== LEAD ==== G-5c
 
 export interface SawmillUi {
   update(game: Game): void;
@@ -89,6 +90,11 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
       sig = '';
       return render(g);
     }
+    if (act === 'shift') {
+      g.command({ type: 'jobShift', site: openSite, on: !shiftSig(g, openSite).startsWith('true') } as never); // ==== LEAD ==== G-5c
+      sig = '';
+      return render(g);
+    }
     if (act === 'claim') {
       g.command({ type: 'jobClaim', site: openSite, txId: txId(g.state.activeId) });
       sig = '';
@@ -124,6 +130,7 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
       q.crew,
       view.jobs.map((j) => `${j.id}:${j.state}:${j.done}/${j.units}:${j.eta}`).join(','),
       view.crew.map((c) => c.id + c.profession).join(','),
+      shiftSig(g, openSite),
       L('x', 'x'),
     ].join('|');
     if (next === sig) return;
@@ -183,6 +190,7 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
         <p class="tf-site-muted">${L('1 дерево → 2 доски', '1 wood → 2 planks')} · ${L('плата', 'wage')} ${site.wagePerUnit}</p>
         <h4>${L('Бригада', 'Crew')}</h4>
         ${crew}
+        ${shiftHtml(g, openSite, 'data-sm')}
         <h4>${L('Очередь', 'Queue')}</h4>
         ${jobs}
         <h4>${L('Ваш ящик', 'Your box')}</h4>
