@@ -3,6 +3,7 @@ import {createHeroAdult,disposeRig} from '../actors/hero-adult.ts';
 import {defaultHeroLook,SKIN_TONES} from '../../../shared/hero-look.ts';
 import {setAnimationGround} from '../actors/grounding.ts';
 import {createAuthoredHeroHead,disposeAuthoredHeroHead,updateAuthoredHeroFace,blinkAuthoredHero,setHeroSurfaceFinish} from '../render/gfx/hero-authored-head.ts';
+import {mountConnectedOutfit} from '../render/gfx/hero-connected-outfit.ts';
 import {mountHeroFullBody,type HeroBodyAnchors} from '../render/gfx/hero-fullbody-binding.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
 import {heroAgeArt,heroVisualAgeAtLevel} from '../render/gfx/hero-age-art.ts';
@@ -26,6 +27,8 @@ export function mountHeroVerticalLab():()=>void{
  const anchors:HeroBodyAnchors={torso,oldTorso:meshes(torso),arms:[limb('gear-glove-l',false),limb('gear-glove-r',false)],legs:[limb('gear-boot-l',true),limb('gear-boot-r',true)],feet,shoeColor:look.shoeColor};
  const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:false,age:'young'};
  const body=mountHeroFullBody(anchors,o);
+ const connected=mountConnectedOutfit(ageBody,anchors,look.topColor,look.bottomColor);
+ let connectedOn=false;connected.setVisible(false);
  setAnimationGround({heightAt:()=>0});
  const host=document.createElement('section');host.style.cssText='position:fixed;inset:0;background:#252e2c;color:white;font:13px system-ui;display:flex;flex-direction:column';
  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap';
@@ -48,7 +51,8 @@ export function mountHeroVerticalLab():()=>void{
   setHeroSurfaceFinish(authored,newFinish);ageNote.textContent='Age '+visualAge.toFixed(1)+(level>42?' (*demo cap 200)':'');
  }
  ageSelect.onchange=()=>setAge(Number(ageSelect.value));ageSelect.value='42';setAge(42);
- bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ const outfitButton=button('Outfit: segmented');outfitButton.onclick=()=>{connectedOn=!connectedOn;body.setOutfitVisible(!connectedOn);connected.setVisible(connectedOn);outfitButton.textContent='Outfit: '+(connectedOn?'connected pilot':'segmented');};
+ bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,outfitButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
  const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
@@ -58,6 +62,7 @@ export function mountHeroVerticalLab():()=>void{
  function draw(now:number){if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
  if(!stopped){time+=dt;const t=time%12,speed=t<2?0:t<6?1.6:t<10?3.4:0,anim=speed===0?'idle':speed<2?'walk':'run';
  for(const rig of [a,b]){rig.setAnim(anim);rig.root.position.z+=speed*dt;rig.update(dt);}phase+=speed*dt*5;body.update(dt,speed,dt>0?(speed-speed0)/dt:0,0,phase,grip);speed0=speed;}else body.update(dt,0,0,0,phase,grip);
+ if(connectedOn)connected.sync();
  if(faceOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
  const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);renderer.setSize(w,h,false);camera.aspect=half/h;
  const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2;
@@ -72,6 +77,6 @@ export function mountHeroVerticalLab():()=>void{
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
  mode.onchange=()=>{if(mode.selectedIndex===1||mode.selectedIndex===2){stopped=true;pause.textContent='Play';}};
  turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
- function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
+ function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
 }
