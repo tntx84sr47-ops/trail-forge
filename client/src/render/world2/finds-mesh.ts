@@ -8,6 +8,7 @@ import type { Game } from '@shared/types.ts';
 import { findKey, findsOn, regionFinds } from '@shared/world/region-packs.ts';
 import { roadsideCtx } from './roadside-mesh';
 import { RegionPropsView } from './region-props-mesh';
+import { LandmarksView } from './landmarks-live'; // ==== LEAD ==== scenic landmark art beside the finds
 
 const MAX = 48;
 
@@ -29,12 +30,13 @@ export class FindsView {
   /** T33d: the region props ride along (drawn and culled near the player; no extra hook in main.ts). */
   readonly props = new RegionPropsView();
   private me = new THREE.Vector3();
+  private landmarks = new LandmarksView(); // ==== LEAD ====
 
   constructor() {
     this.stake.name = 'finds-stakes';
     this.ribbon.name = 'finds-ribbons';
     this.stake.count = this.ribbon.count = 0;
-    this.group.add(this.stake, this.ribbon, this.props.group);
+    this.group.add(this.stake, this.ribbon, this.props.group, this.landmarks.group); // ==== LEAD ==== landmarks
     if (typeof window !== 'undefined') (window as unknown as { __tfRegionProps?: unknown }).__tfRegionProps = this.props.stats;
   }
 
@@ -42,6 +44,7 @@ export class FindsView {
     const st = game.state;
     const pp = st.player.position;
     this.props.update(game, this.me.set(pp.x, pp.y, pp.z));
+    this.landmarks.update(game); // ==== LEAD ====
     const c = findsOn(st) ? roadsideCtx(game) : null;
     const known = st.discovered ?? [];
     const sig = c ? `${st.seed}|${st.mapId}|${known.length}|${st.terrainDelta?.rev ?? 0}` : 'none'; // W13: re-stake after an earthwork

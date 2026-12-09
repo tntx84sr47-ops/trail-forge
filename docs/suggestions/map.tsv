@@ -991,6 +991,7 @@ S-087ada6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	record the same run 
 S-0ab20f0	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	same copy for the hub `meta` roster		player recent		coord/HANDOFF.md:2875
 S-0b0d989	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	a per-window "where is my stuff" search for the 82-recipe Craft All tab (type 3 letters)		player recent		coord/HANDOFF.md:2873
 S-0d32928	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	client may use the false reply to skip optimistic UI		player recent		coord/HANDOFF.md:2839
+S-0f5e032	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	LEAD	the same landmarks at the 8 dungeon entrances		player recent		coord/HANDOFF.md:2904
 S-14c9da1	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	LEAD: move the maker line up under the item name in the card	8c38a42 ITEMS C2-8: maker's mark with name, title and craft on the item card (#979)	player recent		coord/HANDOFF.md:2889
 S-1757048	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	recipes could pick the attachment that helps them (grindstone for tools / weapons) in stage 5		player recent		coord/HANDOFF.md:2871
 S-175df1d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	compile the shaders of horse / tack / NPC variants too (compileAsync only sees what is in the scene at boot)		player recent		coord/HANDOFF.md:2801
@@ -999,6 +1000,7 @@ S-1c49cb8	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	make the bench pre-wa
 S-1c63912	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	show the courier title next to the headline title on the Skills window (needs an ITEMS hook)		player recent		coord/HANDOFF.md:2880
 S-1f99c25	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	re-run after each optimization with the same link so the table shows the trend		player recent		coord/HANDOFF.md:2829
 S-20e22be	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	install attachments (vise/loom/grindstone) visuals via workshop-installed-equipment		player recent		coord/HANDOFF.md:2894
+S-24ab5ef	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	landmark kind by region (stone-arch ridge, spring-cairn meadow)		player recent		coord/HANDOFF.md:2904
 S-284d788	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	a soft existing ground thud with the ring (the heavy-step sample, quiet)		player recent		coord/HANDOFF.md:2784
 S-2a9515a	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	if the village row says gpu: look at what is drawn only there - water, transparent / alpha layers, shadow casters, the shadow map size, post-processing at 3x density		player recent		coord/HANDOFF.md:2801
 S-2acd249	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	Explorer half: map pins for found places pay courier XP		player recent		coord/HANDOFF.md:2880
@@ -1053,6 +1055,7 @@ S-b07dd9a	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	CHATGPT	authored facial c
 S-b1fcd30	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	LEAD	COMBAT Hardcore bandits only when a loaded cart is on a road		player recent		coord/HANDOFF.md:2876
 S-b26f3d5	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	ITEMS	WORLD/ART give the three pieces proper art (they are plain boxes now)		player recent		coord/HANDOFF.md:2871
 S-bb74f29	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	a thin dark outline on Low stars for bright snow scenes		player recent		coord/HANDOFF.md:2781
+S-bf5931b	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	ITEMS: expose a 'gradeBonus' param on the roll if there is not one		player recent		coord/HANDOFF.md:2905
 S-c049797	P3	4	work	Grok	open		1	2026-12-09	2026-12-09	WORLD	Grok/audio: the existing water splash sound on __tfCrocRipples swim / log events (S-c88090b)		player recent		coord/HANDOFF.md:2769
 S-c05744c	-	4	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	the quest «Goal» label and the WQ4 pin into the same boxes		player recent	W68 claude3 elegant-bell: quest «Goal» and map-pin labels join the label boxes (v2 and the v1 child map)	coord/HANDOFF.md:2771
 S-c2b7194	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD owns render/terrain.ts: LEAD will send the exact edits to WORLD or make them LEAD-marked and tiny		player recent		coord/HANDOFF.md:2856
@@ -2983,6 +2986,7 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-1a3be0d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show last-played date		player terse recent		coord/HANDOFF.md:2888
+S-235726d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	collision for the boulder/arch (WORLD)		player terse recent		coord/HANDOFF.md:2904
 S-335d212	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	colour per speaker		player terse recent		coord/HANDOFF.md:2879
 S-409fb81	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	courier quest 'first far delivery'		player terse recent		coord/HANDOFF.md:2880
 S-9d09e4e	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	WD-4 decision from matched rows		player terse recent		coord/HANDOFF.md:2860
