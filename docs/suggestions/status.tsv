@@ -436,3 +436,4 @@ date	id	status	by	target	note
 2026-12-09	S-5806a62	done	claude-items	ITEMS	I-D8: find an item in My storage → Family (shared/item-find.ts + items-find.ts); branch claude/items-progression-d1
 2026-12-09	S-ec87e0a	done	claude-items	ITEMS	already there: stable-ui «Shoe» button (WORLD H6c) shows with 4 horseshoes in the bag for any profile; kid mode not blocked
 2026-12-09	S-5806a62	done	claude-items	ITEMS	I-D8b: a find result row opens that member list (reuses data-st=who)
+2026-12-09	S-124bfe4	done	claude-items	ITEMS	I-D9: last 5 coin gifts under Give coins in the family sheet (shared/gift-log.ts + items-gift-log.ts, 3 marked lines in LEAD coin-gift-ui.ts)

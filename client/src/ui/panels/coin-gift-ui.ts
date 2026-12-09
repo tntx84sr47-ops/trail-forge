@@ -7,6 +7,7 @@ import type { Game, GameState } from '@shared/types.ts';
 import { giftRefusal, purseKind } from '@shared/coin-gift.ts';
 import { acct } from '@shared/market.ts';
 import { L, esc, localToast, memberName, txId } from './text.ts';
+import { giftLogHtml, giftLogSig } from './items-gift-log.ts'; // ==== ITEMS ==== I-D9
 
 const AMOUNTS = [1, 5, 10] as const;
 
@@ -21,7 +22,7 @@ const others = (s: GameState): string[] => Object.keys(s.players).filter((id) =>
 
 /** Changes when any number on the gift rows changes (family-ui compares it before re-rendering). */
 export function giftSig(s: GameState): string {
-  return others(s).map((id) => `${id}:${acct(s, id)!.coins}`).join(',');
+  return others(s).map((id) => `${id}:${acct(s, id)!.coins}`).join(',') + '|' + giftLogSig(s); // ==== ITEMS ==== I-D9
 }
 
 export function giftRowsHtml(s: GameState): string {
@@ -37,7 +38,7 @@ export function giftRowsHtml(s: GameState): string {
         <span><b>${esc(memberName(s, id))}</b> · ${purseWord(s, id)} ${acct(s, id)!.coins}</span>${btns}</div>`;
     })
     .join('');
-  return `<h4>${L('Подарить монеты', 'Give coins')}</h4>${rows}`;
+  return `<h4>${L('Подарить монеты', 'Give coins')}</h4>${rows}${giftLogHtml(s)}`; // ==== ITEMS ==== I-D9
 }
 
 /** Click on a 🎁 button: gives the coins; a refusal already shows its own toast from the game. */
