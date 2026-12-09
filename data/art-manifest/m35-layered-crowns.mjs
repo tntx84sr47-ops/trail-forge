@@ -45,5 +45,6 @@ export function layeredTree(kind,seed=42,lod=0,season="summer"){
   }
  }
  const indices=[...old.woodIndices,...leafIndices];
- return {...old,positions,colors,uv,indices,leafIndices,cards,crownMode:"layered"};
+ let radius=0,height=0;for(let i=0;i<positions.length;i+=3){radius=Math.max(radius,Math.hypot(positions[i],positions[i+2]));height=Math.max(height,positions[i+1]);}
+ return {...old,positions,colors,uv,indices,leafIndices,cards,radius,height,crownMode:"layered"};
 }
