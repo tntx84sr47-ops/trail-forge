@@ -1,3 +1,4 @@
+import {filterNormalRoughness} from "./m35-normal-filter.mjs";
 // M3.5 offline world-space sampling reference; not a runtime shader.
 export function makeSurfaceSampler(maps,meters){
  if(!Number.isFinite(meters)||meters<=0||!Number.isInteger(maps.size)||maps.size<2||(maps.size&(maps.size-1))!==0)throw Error("invalid sampler");
@@ -12,12 +13,12 @@ export function makeSurfaceSampler(maps,meters){
 }
 
 export function worldMaterial(sampler,x,z,footprint,seed=42,mode="multiscale"){
- if(![x,z,footprint].every(Number.isFinite)||footprint<=0||!Number.isSafeInteger(seed)||!["multiscale","repeat"].includes(mode))throw Error("invalid world sample");
+ if(![x,z,footprint].every(Number.isFinite)||footprint<=0||!Number.isSafeInteger(seed)||!["multiscale","repeat","multiscale-aa","repeat-aa"].includes(mode))throw Error("invalid world sample");
  const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t;
  const hash=(i,j,k)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul((seed|0)+k,1597334677);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;};
  function noise(x,z,k){const i=Math.floor(x),j=Math.floor(z),u=smooth(x-i),v=smooth(z-j);return mix(mix(hash(i,j,k),hash(i+1,j,k),u),mix(hash(i,j+1,k),hash(i+1,j+1,k),u),v);}
  let p;
- if(mode==="repeat")p=sampler.read(x/sampler.meters,z/sampler.meters,footprint);
+ if(mode==="repeat"||mode==="repeat-aa")p=sampler.read(x/sampler.meters,z/sampler.meters,footprint);
  else{
   const cell=4.3,i=Math.floor(x/cell),j=Math.floor(z/cell),fx=smooth(x/cell-i),fy=smooth(z/cell-j);
   p=new Array(8).fill(0);
@@ -31,7 +32,13 @@ export function worldMaterial(sampler,x,z,footprint,seed=42,mode="multiscale"){
   const macro=noise(x/12,z/12,51),mid=noise(x/3.7,z/3.7,52),gain=.81+.26*macro+.13*mid;
   for(let c=0;c<3;c++)p[c]*=gain;
  }
- const len=Math.hypot(p[3],p[4],p[5]);return {base:p.slice(0,3).map(clamp),normal:len>1e-8?p.slice(3,6).map(x=>x/len):[0,0,1],ao:clamp(p[6]),roughness:Math.sqrt(clamp(p[7]))};
+ const len=Math.hypot(p[3],p[4],p[5]),roughness=Math.sqrt(clamp(p[7]));
+ const base=p.slice(0,3).map(clamp),ao=clamp(p[6]);
+ if(mode.endsWith("-aa")){
+  const f=filterNormalRoughness(p.slice(3,6),roughness,.5);
+  return {base,normal:f.normal,ao,roughness:f.roughness};
+ }
+ return {base,normal:len>1e-8?p.slice(3,6).map(x=>x/len):[0,0,1],ao,roughness};
 }
 
 export function blendWorldMaterials(a,b,weight){
