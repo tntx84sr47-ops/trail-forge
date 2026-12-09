@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {neckUVSamples,sampleNeckColor,srgbLinear,skinToneRatios} from '../src/render/gfx/hero-neck-calibration.mjs';
+const {head}=JSON.parse(readFileSync(new URL('../../data/art-manifest/hero-authored-head.json',import.meta.url),'utf8'));
+const p=neckUVSamples(head),w=128,h=128,rgba=new Uint8Array(w*h*4);
+for(let i=0;i<rgba.length;i+=4)rgba.set([190,141,116,255],i);
+assert.ok(p.length>=12);
+assert.deepEqual(sampleNeckColor(p,rgba,w,h)?.rgb,[190,141,116]);
+assert.equal(sampleNeckColor(p.slice(0,5),rgba,w,h),null);
+assert.equal(sampleNeckColor(p,new Uint8Array(rgba.length),w,h),null);
+assert.equal(sampleNeckColor(p,rgba,w-1,h),null);
+assert.deepEqual(skinToneRatios([.5,.4,.3],[.5,.4,.3]),[1,1,1]);
+assert.equal(skinToneRatios([.9,.4,.3],[.1,.4,.3]),null);
+assert.equal(skinToneRatios([NaN,.4,.3],[.5,.4,.3]),null);
+assert.ok(Math.abs(srgbLinear(128)-.2158605)<1e-6);
+console.log('9 skin calibration assertions passed; neutral neck UV samples:',p.length);
