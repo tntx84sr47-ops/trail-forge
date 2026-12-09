@@ -23,3 +23,12 @@ test("leaf carpet bounds and trail suppression",()=>{
   if(compositionSignals(x,z).trail===1){assert.equal(a.leaf,0);assert.equal(a.moss,0);}
  }
 });
+
+test("balanced allocation keeps all three families at low budgets",()=>{
+ for(let seed=42;seed<58;seed++)for(const budget of [300,600,1200,2400,4200]){
+  const a=buildUnderstory(seed,budget,"balanced");assert.ok(a.triangles<=budget);
+  for(const kind of ["grass","fern","moss"])assert.ok(a.counts[kind]>0);
+  assert.deepEqual(a,buildUnderstory(seed,budget,"balanced"));
+  for(const o of a.objects)assert.ok(compositionTerrain(o.x,o.z).clearance>=o.radius);
+ }
+});
