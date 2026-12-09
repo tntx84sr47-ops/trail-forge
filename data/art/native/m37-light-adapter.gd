@@ -9,6 +9,9 @@ var _original: Environment
 var _candidate: Environment
 var _baseline: Dictionary = {}
 var _source: String = "none"
+var _preview_sky: ProceduralSkyMaterial
+var _sky_applied: bool = false
+var _sky_requested: bool = false
 var _active: bool = false
 var reason: String = "off"
 
@@ -42,6 +45,24 @@ func begin(world_env: WorldEnvironment, key: DirectionalLight3D, admission: Dict
 	if _candidate == null:
 		reason = "environment-copy-failed"
 		return false
+	_sky_requested = preview and admission.get("static_sky_preview", false) == true
+	_sky_applied = false
+	if _sky_requested:
+		if _original.sky == null or not _original.sky.sky_material is ProceduralSkyMaterial:
+			_candidate = null
+			_original = null
+			reason = "unsupported-preview-sky"
+			return false
+		var sky_copy: Sky = _original.sky.duplicate() as Sky
+		_preview_sky = _original.sky.sky_material.duplicate() as ProceduralSkyMaterial
+		if sky_copy == null or _preview_sky == null:
+			_candidate = null
+			_original = null
+			_preview_sky = null
+			reason = "sky-copy-failed"
+			return false
+		sky_copy.sky_material = _preview_sky
+		_candidate.sky = sky_copy
 	_baseline = {"transform": key.global_transform, "energy": key.light_energy,
 		"color": key.light_color, "shadow": key.shadow_enabled,
 		"distance": key.directional_shadow_max_distance}
@@ -64,9 +85,9 @@ func apply_frame(s: Dictionary, tier: String = "medium") -> bool:
 			restore()
 			reason = "invalid-scalar:" + k
 			return false
-	for k in ["sunColor", "moonColor", "skyColor", "horizonColor"]:
+	for k in ["sunColor", "moonColor", "skyColor", "groundColor", "horizonColor"]:
 		var v: Variant = s.get(k)
-		if not v is Color or not is_finite(v.r) or not is_finite(v.g) or not is_finite(v.b):
+		if not v is Color or not is_finite(v.r) or not is_finite(v.g) or not is_finite(v.b) or minf(v.r, minf(v.g, v.b)) < 0.0 or maxf(v.r, maxf(v.g, v.b)) > 1.0:
 			restore()
 			reason = "invalid-color:" + k
 			return false
@@ -79,6 +100,10 @@ func apply_frame(s: Dictionary, tier: String = "medium") -> bool:
 	if tier not in ["low", "medium", "high", "ultra"]:
 		restore()
 		reason = "unknown-tier"
+		return false
+	if _sky_requested and _sky_applied:
+		restore()
+		reason = "static-sky-preview-requires-new-session"
 		return false
 	var sun: float = float(s.sun)
 	var moon: float = float(s.moon)
@@ -114,6 +139,17 @@ func apply_frame(s: Dictionary, tier: String = "medium") -> bool:
 	_candidate.fog_light_color = (s.horizonColor as Color).linear_to_srgb()
 	# Match the baseline at the authored noon extinction. Actual optical mapping needs calibration.
 	_candidate.fog_density = clampf(_original.fog_density * float(s.extinction) / 0.0009, 0.0, 0.04)
+	# Static preview only: updating procedural sky can rebuild radiance cubemaps.
+	# Never enable this path for continuous world frames without measured cost.
+	if _preview_sky != null:
+		var sky_color: Color = s.skyColor
+		var horizon: Color = s.horizonColor
+		var ground: Color = s.groundColor
+		_preview_sky.sky_top_color = sky_color.linear_to_srgb()
+		_preview_sky.sky_horizon_color = horizon.linear_to_srgb()
+		_preview_sky.ground_horizon_color = horizon.lerp(ground, 0.35).linear_to_srgb()
+		_preview_sky.ground_bottom_color = ground.linear_to_srgb()
+		_sky_applied = true
 	return true
 
 func restore() -> void:
@@ -129,6 +165,9 @@ func restore() -> void:
 	_active = false
 	_candidate = null
 	_original = null
+	_preview_sky = null
+	_sky_applied = false
+	_sky_requested = false
 	_baseline.clear()
 	_source = "none"
 	reason = "off"
@@ -137,4 +176,4 @@ func effective() -> Dictionary:
 	return {"active": _active, "reason": reason, "source": _source,
 		"method": RenderingServer.get_current_rendering_method(),
 		"driver": RenderingServer.get_current_rendering_driver_name(),
-		"volume": false, "local_lights": 0, "frontier_x": false}
+		"volume": false, "local_lights": 0, "frontier_x": false, "static_sky_preview": _sky_applied}
