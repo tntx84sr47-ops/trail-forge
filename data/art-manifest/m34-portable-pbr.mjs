@@ -244,7 +244,31 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
    stain=(visibleWear*.75+craft*.25)*clamp((m-.42)*2)*.5;r=clamp(s.rough+.04*visibleWear+.035*craft+.03*(1-weave));ao=1-.16*Math.max(0,-weave);
   }else {
    const layered=id==='slate',veins=Math.pow(Math.max(0,Math.cos(tau*(v*5+.35*noise(u,v,5,6,7)))),12),pores=smooth(clamp((noise(u,v,28,28,13)-.62)/.23))*band(28);
-   h=.28+.38*m+.19*f-(layered?.24*veins:.18*pores);variation=.24*(m-.5)+.14*(f-.5)-(layered?.11*veins:.12*pores);stain=(visibleWear*.7+craft*.3)*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*visibleWear+.08*craft+.08*veins);ao=1-(layered?.18*veins:.18*pores);
+   // Intrinsic mineral structure independent of condition. Retain the established ORM/wear.
+   const mineral=(noise(u,v,41,37,31)-.5)*band(41),crystal=(noise(u,v,79,83,32)-.5)*band(83);
+   if(layered){
+    const bend=.29*(noise(u,v,6,3,33)-.5)+.09*Math.sin(tau*u*2);
+    const bedding=7*v+bend,lamina=Math.cos(tau*bedding),thin=Math.pow(Math.max(0,Math.cos(tau*(bedding*3+.24*noise(u,v,11,6,34)))),14)*band(21);
+    const broken=.35+.65*noise(u,v,13,5,35),cleavage=(lamina*.085-.10*thin)*broken;
+    const flake=(noise(u,v,37,12,36)-.5)*band(37);
+    h=.28+.38*m+.19*f-.24*veins+cleavage+.10*flake+.035*crystal;
+    variation=.24*(m-.5)+.14*(f-.5)-.11*veins+.065*lamina*broken-.085*thin*broken+.09*flake+.025*crystal;
+   }else{
+    // Rounded cavities of different size rather than uniformly scattered noise.
+    const cells=24,px=u*cells+.24*(noise(u,v,8,8,33)-.5),py=v*cells+.24*(noise(u,v,8,8,34)-.5),ix=Math.floor(px),iy=Math.floor(py);
+    let cavity=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+     const a=ix+dx,b=iy+dy,wx=wrap(a,cells),wy=wrap(b,cells);
+     const x=px-a-.2-.6*hash(wx,wy,35),y=py-b-.2-.6*hash(wx,wy,36);
+     const radius=.09+.24*hash(wx,wy,37),depth=.25+.75*hash(wx,wy,38);
+     cavity=Math.max(cavity,(1-smooth(clamp(Math.hypot(x,y*1.25)/radius)))*depth);
+    }
+    cavity*=band(24);
+    const fleck=smooth(clamp((mineral-.04)/.30))*band(41);
+    h=.28+.38*m+.19*f-.18*pores-.20*cavity+.07*mineral+.055*crystal;
+    variation=.24*(m-.5)+.14*(f-.5)-.12*pores-.11*cavity+.075*mineral+.045*fleck+.035*crystal;
+   }
+   stain=(visibleWear*.7+craft*.3)*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*visibleWear+.08*craft+.08*veins);ao=1-(layered?.18*veins:.18*pores);
   }
   heights[i]=h*s.relief;for(let c=0;c<3;c++)albedo[j+c]=byte(linToSrgb(clamp(mix(base[c],accent[c],stain)*(1+variation))));
   albedo[j+3]=255;orm[j]=byte(ao);orm[j+1]=byte(r);orm[j+2]=byte(metal);orm[j+3]=255;
