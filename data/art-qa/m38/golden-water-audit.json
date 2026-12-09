@@ -65,5 +65,27 @@
       "areaM2": 4379.560711895654
     }
   },
-  "scope": "static source-width surface against 2m planar terrain; no bridge or overlap removal, no shader/physics parity"
+  "scope": "static source-width surface against 2m planar terrain; no bridge or overlap removal, no shader/physics parity",
+  "adaptiveTerrainFit": {
+    "lake": {
+      "samples": 5015,
+      "maxDepthChangeM": 0.05998325010212646,
+      "minDepthM": 0.04999999999998739,
+      "hiddenVertices": 0,
+      "belowOriginalWetThreshold": 0
+    },
+    "rivers": {
+      "samples": 6148,
+      "maxDepthChangeM": 1.9095836023552692e-14,
+      "minDepthM": 0.0499999999999825,
+      "hiddenVertices": 0,
+      "belowOriginalWetThreshold": 0
+    }
+  },
+  "portable": {
+    "lakeVertices": 5015,
+    "riverVertices": 6149,
+    "rawBytes": 737450,
+    "degenerateFloatTriangles": 0
+  }
 }
