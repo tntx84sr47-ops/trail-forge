@@ -87,6 +87,15 @@ try{
  }
  await select('-1','Matched adult A/B · age 25');
  await page.waitForFunction(()=>document.querySelector('#hero-proof-lab')?.dataset.visualAge==='25.0'&&document.querySelector('#hero-proof-status')?.textContent?.includes('Atlas ready'),{timeout:30000});
+ await select('combined','Proof: combined');await click('A/B: off');
+ let previous=await stable();const lights=[];
+ for(const key of ['morning','noon','sunset','overcast']){
+  await select(key,'Light: '+key);
+  const l=await stable(previous.rendered);assert.equal(l.kind,'combined');assert.equal(l.ready,'true');
+  assert.equal(await page.evaluate(()=>document.querySelector('#hero-proof-lab').dataset.lighting),key);
+  await page.screenshot({path:out+'/light-'+key+'.png'});lights.push({key,...l});previous=l;
+ }
+ await select('studio','Light: studio');await stable(previous.rendered);await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,errors},null,2));
 }finally{await browser.close();}
