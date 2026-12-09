@@ -744,5 +744,433 @@
       }
     ],
     "limits": "same-node surface contacts, shared rest-position vertices excluded; includes intentional plate/layer overlap; no penetration depth or continuous time"
-  }
+  },
+  "familyChecks": [
+    {
+      "family": "quilt",
+      "lod": "near",
+      "frames": 3,
+      "geometry": [
+        {
+          "slot": "shoulders",
+          "profile": "seam-fit",
+          "wornVertices": 46,
+          "solidEdges": 456,
+          "thicknessM": 0.003,
+          "vertices": 156,
+          "triangles": 304,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 152,
+            "R": 152
+          },
+          "minNormalOffsetM": 0.014999999999999918,
+          "maxNormalOffsetM": 0.01500000000000003,
+          "minFaceOrientationCos": 0.9997815248784577,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 12432
+        },
+        {
+          "slot": "shoulderLames",
+          "profile": "seam-fit",
+          "wornVertices": 40,
+          "solidEdges": 300,
+          "thicknessM": 0.003,
+          "vertices": 104,
+          "triangles": 200,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 100,
+            "R": 100
+          },
+          "minNormalOffsetM": 0.021999999999999978,
+          "maxNormalOffsetM": 0.02200000000000003,
+          "minFaceOrientationCos": 0.9995522726262571,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 8272
+        },
+        {
+          "slot": "shoulderTrim",
+          "profile": "seam-fit",
+          "wornVertices": 28,
+          "solidEdges": 156,
+          "thicknessM": 0.003,
+          "vertices": 56,
+          "triangles": 104,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 52,
+            "R": 52
+          },
+          "minNormalOffsetM": 0.02899999999999998,
+          "maxNormalOffsetM": 0.029000000000000033,
+          "minFaceOrientationCos": 0.9992494141287793,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 4432
+        }
+      ],
+      "triangles": 6738,
+      "externalContacts": 817,
+      "internalContacts": 10691,
+      "shoulderContacts": []
+    },
+    {
+      "family": "quilt",
+      "lod": "mid",
+      "frames": 3,
+      "geometry": [
+        {
+          "slot": "shoulders",
+          "profile": "seam-fit",
+          "wornVertices": 46,
+          "solidEdges": 456,
+          "thicknessM": 0.003,
+          "vertices": 156,
+          "triangles": 304,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 152,
+            "R": 152
+          },
+          "minNormalOffsetM": 0.014999999999999918,
+          "maxNormalOffsetM": 0.01500000000000003,
+          "minFaceOrientationCos": 0.9997815248784577,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 12432
+        },
+        {
+          "slot": "shoulderLames",
+          "profile": "seam-fit",
+          "wornVertices": 40,
+          "solidEdges": 300,
+          "thicknessM": 0.003,
+          "vertices": 104,
+          "triangles": 200,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 100,
+            "R": 100
+          },
+          "minNormalOffsetM": 0.021999999999999978,
+          "maxNormalOffsetM": 0.02200000000000003,
+          "minFaceOrientationCos": 0.9995522726262571,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 8272
+        },
+        {
+          "slot": "shoulderTrim",
+          "profile": "seam-fit",
+          "wornVertices": 28,
+          "solidEdges": 156,
+          "thicknessM": 0.003,
+          "vertices": 56,
+          "triangles": 104,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 52,
+            "R": 52
+          },
+          "minNormalOffsetM": 0.02899999999999998,
+          "maxNormalOffsetM": 0.029000000000000033,
+          "minFaceOrientationCos": 0.9992494141287793,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 4432
+        }
+      ],
+      "triangles": 3650,
+      "externalContacts": 817,
+      "internalContacts": 9371,
+      "shoulderContacts": []
+    },
+    {
+      "family": "lamellar",
+      "lod": "near",
+      "frames": 3,
+      "geometry": [
+        {
+          "slot": "shoulders",
+          "profile": "seam-fit",
+          "wornVertices": 46,
+          "solidEdges": 456,
+          "thicknessM": 0.003,
+          "vertices": 156,
+          "triangles": 304,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 152,
+            "R": 152
+          },
+          "minNormalOffsetM": 0.014999999999999918,
+          "maxNormalOffsetM": 0.01500000000000003,
+          "minFaceOrientationCos": 0.9997815248784577,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 12432
+        },
+        {
+          "slot": "shoulderLames",
+          "profile": "seam-fit",
+          "wornVertices": 40,
+          "solidEdges": 300,
+          "thicknessM": 0.003,
+          "vertices": 104,
+          "triangles": 200,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 100,
+            "R": 100
+          },
+          "minNormalOffsetM": 0.021999999999999978,
+          "maxNormalOffsetM": 0.02200000000000003,
+          "minFaceOrientationCos": 0.9995522726262571,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 8272
+        },
+        {
+          "slot": "shoulderTrim",
+          "profile": "seam-fit",
+          "wornVertices": 28,
+          "solidEdges": 156,
+          "thicknessM": 0.003,
+          "vertices": 56,
+          "triangles": 104,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 52,
+            "R": 52
+          },
+          "minNormalOffsetM": 0.02899999999999998,
+          "maxNormalOffsetM": 0.029000000000000033,
+          "minFaceOrientationCos": 0.9992494141287793,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 4432
+        }
+      ],
+      "triangles": 9410,
+      "externalContacts": 817,
+      "internalContacts": 13945,
+      "shoulderContacts": []
+    },
+    {
+      "family": "lamellar",
+      "lod": "mid",
+      "frames": 9,
+      "geometry": [
+        {
+          "slot": "shoulders",
+          "profile": "seam-fit",
+          "wornVertices": 46,
+          "solidEdges": 456,
+          "thicknessM": 0.003,
+          "vertices": 156,
+          "triangles": 304,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 152,
+            "R": 152
+          },
+          "minNormalOffsetM": 0.014999999999999918,
+          "maxNormalOffsetM": 0.01500000000000003,
+          "minFaceOrientationCos": 0.9997815248784577,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 12432
+        },
+        {
+          "slot": "shoulderLames",
+          "profile": "seam-fit",
+          "wornVertices": 40,
+          "solidEdges": 300,
+          "thicknessM": 0.003,
+          "vertices": 104,
+          "triangles": 200,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 100,
+            "R": 100
+          },
+          "minNormalOffsetM": 0.021999999999999978,
+          "maxNormalOffsetM": 0.02200000000000003,
+          "minFaceOrientationCos": 0.9995522726262571,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 8272
+        },
+        {
+          "slot": "shoulderTrim",
+          "profile": "seam-fit",
+          "wornVertices": 28,
+          "solidEdges": 156,
+          "thicknessM": 0.003,
+          "vertices": 56,
+          "triangles": 104,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 52,
+            "R": 52
+          },
+          "minNormalOffsetM": 0.02899999999999998,
+          "maxNormalOffsetM": 0.029000000000000033,
+          "minFaceOrientationCos": 0.9992494141287793,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 4432
+        }
+      ],
+      "triangles": 4706,
+      "externalContacts": 2619,
+      "internalContacts": 10427,
+      "shoulderContacts": []
+    },
+    {
+      "family": "composite",
+      "lod": "near",
+      "frames": 3,
+      "geometry": [
+        {
+          "slot": "shoulders",
+          "profile": "seam-fit",
+          "wornVertices": 46,
+          "solidEdges": 456,
+          "thicknessM": 0.003,
+          "vertices": 156,
+          "triangles": 304,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 152,
+            "R": 152
+          },
+          "minNormalOffsetM": 0.014999999999999918,
+          "maxNormalOffsetM": 0.01500000000000003,
+          "minFaceOrientationCos": 0.9997815248784577,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 12432
+        },
+        {
+          "slot": "shoulderLames",
+          "profile": "seam-fit",
+          "wornVertices": 40,
+          "solidEdges": 300,
+          "thicknessM": 0.003,
+          "vertices": 104,
+          "triangles": 200,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 100,
+            "R": 100
+          },
+          "minNormalOffsetM": 0.021999999999999978,
+          "maxNormalOffsetM": 0.02200000000000003,
+          "minFaceOrientationCos": 0.9995522726262571,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 8272
+        },
+        {
+          "slot": "shoulderTrim",
+          "profile": "seam-fit",
+          "wornVertices": 28,
+          "solidEdges": 156,
+          "thicknessM": 0.003,
+          "vertices": 56,
+          "triangles": 104,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 52,
+            "R": 52
+          },
+          "minNormalOffsetM": 0.02899999999999998,
+          "maxNormalOffsetM": 0.029000000000000033,
+          "minFaceOrientationCos": 0.9992494141287793,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 4432
+        }
+      ],
+      "triangles": 5990,
+      "externalContacts": 817,
+      "internalContacts": 12203,
+      "shoulderContacts": []
+    },
+    {
+      "family": "composite",
+      "lod": "mid",
+      "frames": 3,
+      "geometry": [
+        {
+          "slot": "shoulders",
+          "profile": "seam-fit",
+          "wornVertices": 46,
+          "solidEdges": 456,
+          "thicknessM": 0.003,
+          "vertices": 156,
+          "triangles": 304,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 152,
+            "R": 152
+          },
+          "minNormalOffsetM": 0.014999999999999918,
+          "maxNormalOffsetM": 0.01500000000000003,
+          "minFaceOrientationCos": 0.9997815248784577,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 12432
+        },
+        {
+          "slot": "shoulderLames",
+          "profile": "seam-fit",
+          "wornVertices": 40,
+          "solidEdges": 300,
+          "thicknessM": 0.003,
+          "vertices": 104,
+          "triangles": 200,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 100,
+            "R": 100
+          },
+          "minNormalOffsetM": 0.021999999999999978,
+          "maxNormalOffsetM": 0.02200000000000003,
+          "minFaceOrientationCos": 0.9995522726262571,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 8272
+        },
+        {
+          "slot": "shoulderTrim",
+          "profile": "seam-fit",
+          "wornVertices": 28,
+          "solidEdges": 156,
+          "thicknessM": 0.003,
+          "vertices": 56,
+          "triangles": 104,
+          "primitives": 2,
+          "sideCounts": {
+            "L": 52,
+            "R": 52
+          },
+          "minNormalOffsetM": 0.02899999999999998,
+          "maxNormalOffsetM": 0.029000000000000033,
+          "minFaceOrientationCos": 0.9992494141287793,
+          "skipped": 0,
+          "skinJoints": 44,
+          "addedBytes": 4432
+        }
+      ],
+      "triangles": 4106,
+      "externalContacts": 817,
+      "internalContacts": 10247,
+      "shoulderContacts": []
+    }
+  ]
 }
