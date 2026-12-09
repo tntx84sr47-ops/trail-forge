@@ -3,6 +3,7 @@ import type { Game } from '@shared/types.ts';
 import { findsOn, regionFinds } from '@shared/world/region-packs.ts';
 import { landmarkGeometry, type LandmarkArt } from '../gfx/landmark-art';
 import { roadsideCtx } from './roadside-mesh';
+import worldMap from '../../../../data/world-map.json';
 
 /** LEAD (owner 2026-12-09: ChatGPT's art must be in the game): the scenic landmarks of landmark-art.ts (stone arch, mossy boulder, fallen giant, spring cairn)
  *  stand 6 m beside the region finds of a Moontrail world, so a child who follows a find marker also meets something to look at. Visual only (no collision,
@@ -55,6 +56,20 @@ export class LandmarksView {
           m.castShadow = false; m.receiveShadow = true; m.raycast = () => undefined;
           m.visible = false;
           this.built.set(f.id, m);
+          this.group.add(m);
+        }
+      }
+      if (c) { // the eight dungeon entrances get a stone arch 9 m beside them (the way in is already marked; the arch says "something old is here")
+        for (const d of (worldMap as unknown as { dungeonEntrances?: { id: string; x: number; z: number }[] }).dungeonEntrances ?? []) {
+          let h = 0;
+          for (const ch of d.id) h = (h * 31 + ch.charCodeAt(0)) | 0;
+          const a = (((h >>> 0) >>> 3) % 628) / 100;
+          const x = d.x + Math.cos(a) * 9, z = d.z + Math.sin(a) * 9;
+          const m = new THREE.Mesh(this.geo('stone-arch'), this.mat);
+          m.position.set(x, game.heightAt(x, z) - 0.08, z);
+          m.rotation.y = a + Math.PI / 2;
+          m.castShadow = false; m.receiveShadow = true; m.raycast = () => undefined; m.visible = false;
+          this.built.set('dungeon:' + d.id, m);
           this.group.add(m);
         }
       }
