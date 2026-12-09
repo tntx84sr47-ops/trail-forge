@@ -4053,3 +4053,13 @@ S-7c37f40	S-7c37f40	2026-12-08	CHATGPT	coord/HANDOFF.md:2824	P1 baked phase LUT 
 S-ee9e839	S-ee9e839	2026-12-09	WORLD	coord/HANDOFF.md:2825	Viktor: run WD-2-3-HOWTO A (Mac, 30 min) first — it needs no signing
 S-971a208	S-971a208	2026-12-09	WORLD	coord/HANDOFF.md:2825	a thermal column from iOS ProcessInfo.thermalState via a tiny GDExtension if WD-4 needs it
 S-14dc479	S-14dc479	2026-12-09	WORLD	coord/HANDOFF.md:2825	M1b next: the Golden Scene contract doc (camp / forest-river / market-workshop-stable checkpoints, ~500×500 m, day/night/rain) staged without a native feature port before WD-4
+S-47e6148	S-47e6148	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	P0 native head/eye/hair/neck fit and body color
+S-60747cc	S-60747cc	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	independent female/older shapes and silhouettes
+S-43327eb	S-43327eb	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	brows/lashes/beard/grooms
+S-139f727	S-139f727	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	calibrated PBR skin textures and expression-preserving facial LOD
+S-23e58bd	S-23e58bd	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	real Apple 1/4/12-character profiling and shared data
+S-a1768ba	S-a1768ba	2026-12-09	LEAD	coord/HANDOFF.md:2829	WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows)
+S-376941a	S-376941a	2026-12-09	LEAD	coord/HANDOFF.md:2829	try the tier 'medium' on the phone and compare px and FPS (one more link)
+S-34c9bd5	S-34c9bd5	2026-12-09	LEAD	coord/HANDOFF.md:2829	a shadow-map size / cascade test: run &tier=medium vs high with shadows only differing
+S-3193f9c	S-3193f9c	2026-12-09	LEAD	coord/HANDOFF.md:2829	thermal: schedule a lower px after 90 s sustained (dynamic resolution already moves, give it a heat signal: fpsLast < 0.8 x fpsFirst)
+S-1f99c25	S-1f99c25	2026-12-09	LEAD	coord/HANDOFF.md:2829	re-run after each optimization with the same link so the table shows the trend
