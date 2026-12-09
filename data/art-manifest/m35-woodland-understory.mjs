@@ -46,12 +46,13 @@ export function understoryMesh(kind,seed=42,lod=0){
 // Coverage is continuous and trail-suppressed; not a geometry or alpha-cutout layer.
 export function carpetAt(x,z,seed=42,footprint=.01){
  if(![x,z,footprint].every(Number.isFinite)||footprint<=0||!Number.isSafeInteger(seed))throw Error("invalid carpet sample");
- const s=compositionSignals(x,z),density=(.20+.60*s.shade+.18*s.moisture)*(1-s.trail),cell=.13;
+ const s=compositionSignals(x,z),cell=.13;
  let mask=0,color=[0,0,0],relief=0;
  const ix=Math.floor(x/cell),iz=Math.floor(z/cell);
  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
-  const a=ix+i,b=iz+j,h=hash(a,b,seed+91);if(h>density)continue;
+  const a=ix+i,b=iz+j,h=hash(a,b,seed+91);
   const cx=(a+.18+.64*hash(a,b,seed+92))*cell,cz=(b+.18+.64*hash(a,b,seed+93))*cell,yaw=tau*hash(a,b,seed+94),c=Math.cos(yaw),sn=Math.sin(yaw);
+  const local=compositionSignals(cx,cz),density=(.20+.60*local.shade+.18*local.moisture)*(1-local.trail);if(h>density)continue;
   const u=(x-cx)*c+(z-cz)*sn,v=-(x-cx)*sn+(z-cz)*c,len=.041+.035*hash(a,b,seed+95),width=.016+.015*hash(a,b,seed+96);
   const t=u/len,edge=Math.hypot(t,v/(width*Math.max(.45,1-.35*Math.abs(t)))),aa=Math.min(.65,footprint/(width*2)),m=1-sm((edge-(1-aa))/(2*aa));
   if(m>mask){mask=m;const age=hash(a,b,seed+97),vein=Math.exp(-Math.abs(v)*240)*.17;
