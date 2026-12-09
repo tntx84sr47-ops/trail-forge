@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "base": "da7f0ec9225a01fc34b9f399380fb1cd149d3332",
+  "execution": {
+    "node": "v22.16.0",
+    "platform": "Linux",
+    "command": "node water-export-receipt.test.mjs",
+    "exitCode": 0,
+    "assertions": 29,
+    "subprocesses": 8,
+    "adapters": false,
+    "scope": "Synthetic six-vertex filesystem bundle, temporary synthetic baseline, real Node crypto and subprocesses; canonical scene not exported."
+  },
+  "verifiedGitBlobs": {
+    "verify-water-export-receipt.mjs": "535b174e3ba276dac53aa0b4031c480acefb6667",
+    "water-bundle-verify.mjs": "2346c8ecdc561488bd1d7d6ffed0cf64ed30c9ac",
+    "water-export-receipt.mjs": "537a34759be06efca029c6ecd7c83f33533d7075",
+    "water-interaction-pins.json": "2722139034f10b4b9bd9073a0437143b5de105b7",
+    "water-native-guard.mjs": "da75c0fe1e9d3d9000f1bb4e2556c82f4b3d88b8",
+    "water-native-payload.mjs": "c25b96a29cfe51f05d9c31bdb61ee85eed207087",
+    "water-export-receipt.test.mjs": "b97422e900c08162ddd96fea422f5362f4870bb9"
+  },
+  "cases": [
+    {
+      "case": "exact synthetic baseline",
+      "result": "MATCH exit 0"
+    },
+    {
+      "case": "manifest formatting only",
+      "result": "MISMATCH exit 1"
+    },
+    {
+      "case": "internally consistent changed glTF",
+      "result": "MISMATCH exit 1"
+    },
+    {
+      "case": "corrupt sidecar",
+      "result": "rejected"
+    },
+    {
+      "case": "missing sidecar",
+      "result": "rejected"
+    },
+    {
+      "case": "symbolic link",
+      "result": "rejected"
+    },
+    {
+      "case": "oversized manifest",
+      "result": "rejected"
+    },
+    {
+      "case": "wrong baseline pins",
+      "result": "rejected"
+    }
+  ],
+  "canonical": {
+    "baseline": "golden-water-export-repeatability-audit.json",
+    "status": "NOT_RUN",
+    "reason": "Direct GitHub access failed DNS Could not resolve host: github.com; no full pinned local checkout or connector-to-container binary transfer found."
+  },
+  "native": {
+    "status": "BLOCKED",
+    "reason": "Godot executable not installed; Metal not available"
+  }
+}
