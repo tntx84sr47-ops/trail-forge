@@ -39,6 +39,9 @@ var _sky_palette: Array[Color] = []
 var _sky_elapsed: float = 0.0
 var _sky_updates: int = 0
 var _sky_note: String = ""
+var _baseline_snapshot: Dictionary = {}
+var _restore_checks: int = 0
+var _restore_note: String = "Restore: not checked"
 var _tier_index: int = 1
 var _candidate: bool = false
 var _status: Label
@@ -89,6 +92,10 @@ func _start() -> void:
 		return
 	_environment = envs[0]
 	_key = keys[0]
+	_baseline_snapshot = _snapshot_baseline()
+	if _baseline_snapshot.is_empty():
+		_abort("Missing baseline for restoration checks.")
+		return
 	_camera = Camera3D.new()
 	root.add_child(_camera)
 	_camera.fov = float(_camera_contract.get("fovY", 60))
@@ -225,12 +232,67 @@ func _advance_sky(sample: Dictionary, dt: float) -> void:
 	_sky_updates += 1
 	_sky_elapsed = 0.0
 
+# Independent reviewer-side readback of the original resources and touched properties.
+# Object identity and authored fields, not pixel equivalence or GPU allocation cleanup.
+func _snapshot_baseline() -> Dictionary:
+	if not is_instance_valid(_environment) or not is_instance_valid(_key) or _environment.environment == null:
+		return {}
+	var env: Environment = _environment.environment
+	var sky: Sky = env.sky
+	var mat: Material = sky.sky_material if sky != null else null
+	var state: Dictionary = {
+		"environment": env, "sky": sky, "sky_material": mat,
+		"ambient_source": env.ambient_light_source, "ambient_color": env.ambient_light_color,
+		"ambient_sky": env.ambient_light_sky_contribution, "ambient_energy": env.ambient_light_energy,
+		"exposure": env.tonemap_exposure, "volume": env.volumetric_fog_enabled,
+		"fog": env.fog_enabled, "fog_color": env.fog_light_color, "fog_density": env.fog_density,
+		"key_transform": _key.global_transform, "key_energy": _key.light_energy,
+		"key_color": _key.light_color, "key_shadow": _key.shadow_enabled,
+		"key_shadow_distance": _key.directional_shadow_max_distance
+	}
+	if mat is ProceduralSkyMaterial:
+		var sm: ProceduralSkyMaterial = mat as ProceduralSkyMaterial
+		state["sky_top"] = sm.sky_top_color
+		state["sky_horizon"] = sm.sky_horizon_color
+		state["ground_horizon"] = sm.ground_horizon_color
+		state["ground_bottom"] = sm.ground_bottom_color
+	return state
+
+func _check_restore(label: String) -> bool:
+	var actual: Dictionary = _snapshot_baseline()
+	var mismatches: Array[String] = []
+	if _baseline_snapshot.is_empty() or actual.is_empty():
+		mismatches.append("missing-state")
+	else:
+		for field in _baseline_snapshot:
+			if not actual.has(field):
+				mismatches.append(str(field))
+				continue
+			if field == "key_transform":
+				var before: Transform3D = _baseline_snapshot[field]
+				var after: Transform3D = actual[field]
+				if not before.is_equal_approx(after):
+					mismatches.append(str(field))
+			elif _baseline_snapshot[field] != actual[field]:
+				mismatches.append(str(field))
+		if actual.size() != _baseline_snapshot.size():
+			mismatches.append("field-count")
+	_restore_checks += 1
+	_restore_note = "Restore %d: %s" % [_restore_checks, "PASS" if mismatches.is_empty() else "FAIL"]
+	print(JSON.stringify({"m37_preview_restore": mismatches.is_empty(), "label": label,
+		"checks": _restore_checks, "fields": _baseline_snapshot.size(), "mismatches": mismatches,
+		"scope": "object identity and property readback only", "visualAccepted": false, "deviceAccepted": false}))
+	return mismatches.is_empty()
+
 func _restart_session() -> void:
 	if not _ready:
 		return
 	# Restore before switching modes; discard trial-owned resource references.
 	_adapter.restore()
 	_clear_sky_trial()
+	if not _check_restore("session-restart"):
+		_abort("Baseline restoration mismatch.")
+		return
 	_running = false
 	_weather_from = _weather_index
 	_weather_mix = 1.0
@@ -261,7 +323,7 @@ func _update_status() -> void:
 		var effective: Dictionary = _adapter.effective()
 		diagnostics = "Key: %s | EV: %+.3f | gain: %.3f" % [effective.source, effective.environment_ev, effective.key_gain]
 	var hour_minutes: int = floori(_hour * 60.0) % 1440
-	_status.text = mode + " | " + str(_spots[_spot_index].name) + "\n" + motion + " | %02d:%02d | %s | %s\n" % [floori(float(hour_minutes) / 60.0), hour_minutes % 60, weather, TIERS[_tier_index]] + diagnostics + "\n" + backend + " | isolated preview"
+	_status.text = mode + " | " + str(_spots[_spot_index].name) + "\n" + motion + " | %02d:%02d | %s | %s\n" % [floori(float(hour_minutes) / 60.0), hour_minutes % 60, weather, TIERS[_tier_index]] + diagnostics + " | " + _restore_note + "\n" + backend + " | isolated preview"
 	_sky_button.disabled = not (_candidate and _continuous)
 	_sky_button.text = "Sky trial on" if _motion_sky != null else "Sky trial off"
 	_play_button.disabled = not (_candidate and _continuous)
@@ -347,6 +409,10 @@ func _exit_preview() -> void:
 	_running = false
 	_adapter.restore()
 	_clear_sky_trial()
+	if not _check_restore("exit"):
+		push_error("M37 interactive preview: exit restoration mismatch.")
+		quit(2)
+		return
 	quit(0)
 
 func _abort(message: String) -> void:
@@ -354,5 +420,7 @@ func _abort(message: String) -> void:
 	_running = false
 	_adapter.restore()
 	_clear_sky_trial()
+	if not _baseline_snapshot.is_empty():
+		_check_restore("abort")
 	push_error("M37 interactive preview: " + message)
 	quit(2)
