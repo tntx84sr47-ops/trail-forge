@@ -1,29 +1,32 @@
 {
-  "schema": 1,
+  "schema": 2,
   "units": "metres",
   "up": "+Y",
   "forward": "+Z",
   "rest": "neutral adult only",
   "assets": {
     "body": {
-      "file": "hero-portable-outfit.gltf",
+      "file": "hero-portable-complete-body.gltf",
       "origin": [
         0,
         0,
         0
-      ]
+      ],
+      "legacy": "hero-portable-outfit.gltf",
+      "skinJoints": 44
     },
     "head": {
       "file": "hero-portable-head.gltf",
       "origin": [
         0,
-        1.76,
+        0,
         0
       ],
       "hideNodes": [
         "eyes"
       ],
-      "note": "provisional anchor; verify neck fit"
+      "note": "Attach to HeadAttachment child of neck bone; avoid adding world Y offset twice.",
+      "parent": "body.HeadAttachment"
     },
     "eyes": {
       "file": "hero-portable-eyes.gltf",
@@ -109,13 +112,26 @@
         "skinJoints": 9,
         "morphTargets": 0
       }
+    },
+    "completeBody": {
+      "vertices": 4678,
+      "triangles": 8404,
+      "skinJoints": 44,
+      "weightError": 2.9802322387695312e-8,
+      "normalError": 4.180058521541241e-8,
+      "bindError": 4.2915344167226976e-8,
+      "bytes": 371344,
+      "neckSeamMaxM": 5.424022675448725e-8,
+      "neckWeightError": 0,
+      "degenerateTriangles": 0
     }
   },
   "limitations": [
     "No engine scene or native import verified",
-    "Head attachment approximate",
-    "No hands, boots, neck or age-specific hair yet",
+    "Neutral adult only; procedural intersecting fingers/palm and garment/boot overlap, clearance unverified",
+    "Head seam exact in neutral pose; independent head must follow neck attachment",
     "Original head glTF retains untextured placeholder eyes; hide them when attaching textured eyes",
-    "Hair and eye palette fixed"
+    "Hair and eye palette fixed",
+    "No authored motion clips or age-dependent extremities"
   ]
 }
