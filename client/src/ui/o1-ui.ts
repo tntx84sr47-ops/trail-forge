@@ -5,7 +5,8 @@ import { PROFILE_IDS, type ProfileId } from '@shared/profiles.ts';
 import { t, getLocale } from '../i18n';
 import { canonWho, canonSpeakerName } from '../i18n/canon.ts';
 import { holdGate } from './input-hold.ts'; // LEAD (G1)
-import { currentStoryMode, recapPush, skipLoop } from './story-skip.ts'; // LEAD QUEST-UX-1 Q-A
+import { currentStoryMode, recapPush, skipLoop, readSpeed } from './story-skip.ts'; // LEAD QUEST-UX-1 Q-A
+import { SubsClock, asSubtitle, ensureSubsCss, subsHtml } from './story-subs.ts'; // ==== LEAD ==== STORY-SUBS
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -42,6 +43,14 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
   prompt.className = 'story-prompt';
   prompt.hidden = true;
   root.append(card, prompt);
+  // ==== LEAD ==== STORY-SUBS begin
+  const subs = document.createElement('div');
+  subs.id = 'storySubs';
+  subs.className = 'story-subs';
+  subs.hidden = true;
+  root.append(subs);
+  const subsClock = new SubsClock();
+  // ==== LEAD ==== STORY-SUBS end
 
   let cardSig = '';
   let promptSig = '';
@@ -85,6 +94,7 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
     if (c && drives(gs, c) && !(c.choices.length && c.idx >= c.lines.length - 1)) cmd({ type: 'storyAdvance' });
   });
   prompt.addEventListener('click', () => cmd({ type: 'action' }));
+  subs.addEventListener('click', () => { if (!subs.classList.contains('watch')) cmd({ type: 'storyAdvance' }); }); // ==== LEAD ==== STORY-SUBS: a tap moves on
 
   return {
     update(game) {
@@ -98,6 +108,28 @@ export function mountStoryUi(root: HTMLElement, getGame: () => Game): StoryUi {
         return;
       }
       if (c && drives(game.state, c)) recapCard(c); // shown cards are kept in the Recap too (deduplicated)
+      // ==== LEAD ==== STORY-SUBS begin: mode «subs» shows a card line as a subtitle that moves on by itself
+      if (c && hold.mayOpen(card.hidden, game.state) && asSubtitle(currentStoryMode(), c)) {
+        ensureSubsCss();
+        const mine = drives(game.state, c);
+        const text = t(c.lines[c.idx]!);
+        const w = lineWho(c);
+        const more = c.idx < c.lines.length - 1;
+        const html = subsHtml(w.name, w.icon, text, mine, more);
+        if (subs.innerHTML !== html) subs.innerHTML = html;
+        subs.classList.toggle('watch', !mine);
+        subs.hidden = false;
+        if (!card.hidden) card.hidden = true;
+        cardSig = '';
+        if (mine && subsClock.tick(`${c.lines[0]}|${c.idx}|${getLocale()}`, text, readSpeed(), performance.now())) cmd({ type: 'storyAdvance' });
+        root.classList.remove('story-near'); // a card is up: no action prompt under it (as the window does)
+        if (!prompt.hidden) prompt.hidden = true;
+        promptSig = '';
+        return;
+      }
+      if (!subs.hidden) subs.hidden = true;
+      subsClock.reset();
+      // ==== LEAD ==== STORY-SUBS end
       if (!c || !hold.mayOpen(card.hidden, game.state)) { // LEAD (G1): never pops up under a held Fire / aim
         if (!card.hidden) card.hidden = true;
         cardSig = '';

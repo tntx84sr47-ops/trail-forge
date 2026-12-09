@@ -6,7 +6,7 @@
  *  - Nothing is lost: every card, shown or skipped, is kept in the Recap (last 30 entries) that the Quest log shows.
  * Pure browser-side; the game state is only touched through the existing commands (questScene / storySkip).
  */
-export type StoryMode = 'full' | 'skip';
+export type StoryMode = 'full' | 'subs' | 'skip';
 export interface RecapEntry { id: string; who: string; text: string; t: number }
 
 const MODE_KEY = 'tf-story-mode';
@@ -16,7 +16,8 @@ export const RECAP_MAX = 30;
 const store = (): Storage | null => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 export function storyMode(): StoryMode {
-  return store()?.getItem(MODE_KEY) === 'skip' ? 'skip' : 'full';
+  const v = store()?.getItem(MODE_KEY);
+  return v === 'skip' || v === 'subs' ? v : 'full';
 }
 export function setStoryMode(m: StoryMode): void {
   try { store()?.setItem(MODE_KEY, m); } catch { /* private mode: setting lasts until reload */ }
@@ -53,4 +54,16 @@ export function skipLoop(step: () => string | null, max = 40): number {
     n++;
   }
   return n;
+}
+
+/* STORY-SUBS: reader speed for subtitles (slow / normal / fast), kept like the mode. */
+const SPEED_KEY = 'tf-read-speed';
+let memSpeed: string | null = null;
+export function readSpeed(): 'slow' | 'normal' | 'fast' {
+  const v = memSpeed ?? store()?.getItem(SPEED_KEY);
+  return v === 'slow' || v === 'fast' ? v : 'normal';
+}
+export function setReadSpeed(v: 'slow' | 'normal' | 'fast'): void {
+  memSpeed = v;
+  try { store()?.setItem(SPEED_KEY, v); } catch { /* private mode */ }
 }
