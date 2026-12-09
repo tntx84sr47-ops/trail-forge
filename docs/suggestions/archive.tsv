@@ -4183,3 +4183,7 @@ S-6532508	S-6532508	2026-12-09	LEAD	coord/HANDOFF.md:2882	a sustained-heat block
 S-84daa90	S-84daa90	2026-12-09	LEAD	coord/HANDOFF.md:2882	cap the micro-bench's first three baselines as 'cold' and report cold vs hot separately
 S-8be8033	S-8be8033	2026-12-09	LEAD	coord/HANDOFF.md:2882	a visual check of 1.2 vs 1.4 vs 2.0 on the phone (one screenshot each) before we call it done
 S-80a3336	S-80a3336	2026-12-09	LEAD	coord/HANDOFF.md:2882	Godot is NOT indicated by these numbers (WD-4): the limit is the phone's thermal budget, which a native client shares
+S-bf85cc6	S-bf85cc6	2026-12-09	LEAD	coord/HANDOFF.md:2883	show a small saver icon in the HUD with a tap to override
+S-8060ee1	S-8060ee1	2026-12-09	LEAD	coord/HANDOFF.md:2883	bench auto-restarts a run invalidated by hiding
+S-02942ce	S-02942ce	2026-12-09	ITEMS	coord/HANDOFF.md:2884	none yet
+S-cb6a38b	S-cb6a38b	2026-12-09	LEAD	coord/HANDOFF.md:2885	WORLD/ChatGPT: a 'rear' pose clip on the horse rig would replace my procedural pitch

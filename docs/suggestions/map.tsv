@@ -329,6 +329,7 @@ S-a1768ba	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD: triangle bud
 S-a3c3e65	P2	6	work	ITEMS	open		1	2026-12-09	2026-12-09	ITEMS	a hit in someone's bag could show a «ask to give» nudge for kids		player family recent		coord/HANDOFF.md:2820
 S-a78f4e5	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	a small 🔥 badge by the warm pool on the toddler map		player family recent	W72 claude3 elegant-bell: toddler map — a small 🔥 by the warm pool, on the side clear of dungeon arches	coord/HANDOFF.md:2778
 S-bf57530	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	a «🏊 Иди купаться / Go swimming» kid map button that walks to the stone (S-7ee2a24)		player family recent	duplicate of S-7ee2a24 (W64 kid map «Go swimming», merged)	coord/HANDOFF.md:2758
+S-bf85cc6	P2	6	work	ART	open		1	2026-12-09	2026-12-09	LEAD	show a small saver icon in the HUD with a tap to override		player phone recent		coord/HANDOFF.md:2883
 S-c0b8519	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	if end-of-scene FPS is still below 55: stage 2 of the governor when at the floor and still slow for 20 s: shadow filter + 1024 map (+5 %) and ground / water shader detail (+8 %), both invisible on a phone		player phone recent		coord/HANDOFF.md:2882
 S-c290372	P2	6	work	ART	open		1	2026-12-09	2026-12-09	LEAD	a one-line "what is this window for" hint under every title for 6-year-old readers (icon + 4 words)		player ux recent		coord/HANDOFF.md:2761
 S-c881f59	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	a tiny 🎁 instead of the word on the toddler map		player family recent	W71 claude3 elegant-bell: the toddler map shows «🎁 n / N» instead of the word «Finds»	coord/HANDOFF.md:2771
@@ -511,7 +512,7 @@ S-4a895f8	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	storage totals in t
 S-4ab6f63	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	watermill/windmill/forge pack props to the village owner		player owner recent		coord/HANDOFF.md:2394
 S-4b35df1	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	weather owner: the pack `weather` weights per region		player owner recent		coord/HANDOFF.md:2401
 S-4bab88a	ASK	6	owner-ask	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right		player owner recent		coord/HANDOFF.md:2235
-S-4f810b8	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	1) owner: say which lane matters most this week		player owner recent		coord/HANDOFF.md:2234
+S-4f810b8	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	1) owner: say which lane matters most this week		player owner recent		coord/HANDOFF.md:2234
 S-524d126	ASK	6	owner-ask	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	workshop output feeds the village's own stock when nobody claims for a day (NPC use, never deleted — ask owner)		player owner recent		coord/HANDOFF.md:2204
 S-55764ba	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	album owner: the first-arrival card could add a page "We reached the Old pinewood"		player owner recent		coord/HANDOFF.md:2401
 S-5c1c0c9	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Hub's G-lane owner: review the 3 hook lines		player owner recent		coord/HANDOFF.md:2210
@@ -1000,6 +1001,7 @@ S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal
 S-74a8d9e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a bot that rebases open green PRs so lanes stop racing		player recent		coord/HANDOFF.md:2859
 S-78ce55d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the following horse waits a few metres back at the swimming hole (not between camera and stone)		player recent		coord/HANDOFF.md:2775
 S-7d939b4	ASK	4	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md)		process phone owner recent		coord/HANDOFF.md:2854
+S-8060ee1	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	bench auto-restarts a run invalidated by hiding		player recent		coord/HANDOFF.md:2883
 S-84daa90	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	cap the micro-bench's first three baselines as 'cold' and report cold vs hot separately		player recent		coord/HANDOFF.md:2882
 S-8660d32	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a small leader line from a moved label to its mark		player recent		coord/HANDOFF.md:2773
 S-87002a4	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	tell me if ITEMS wants courier XP to count in its progression sheet		player recent		coord/HANDOFF.md:2877
@@ -1029,6 +1031,7 @@ S-c88090b	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	a splash ring + th
 S-c95a7a1	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT: the hero seat (actors/hero-adult.ts / character.ts) is the next wiring candidate - LEAD will write the opt-in ?gfx=1 seat in a NEW file like horse-tack-live.ts, tell us which entry (createHero?) the binding wants		player recent		coord/HANDOFF.md:2760
 S-ca8de1d	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	after a run, show an on-screen warning if the page was hidden during it (visibilitychange) and mark the report invalid		player recent		coord/HANDOFF.md:2861
 S-cab0f64	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	graduate gift (cosmetic title) once a title system exists		player recent		coord/HANDOFF.md:2855
+S-cb6a38b	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD/ChatGPT: a 'rear' pose clip on the horse rig would replace my procedural pitch		player recent		coord/HANDOFF.md:2885
 S-cd438d8	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	market.ts routeFactor to road metres (ITEMS)		player recent		coord/HANDOFF.md:2876
 S-d26db52	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	remember the Craft tab per session only if the user changed it (today it always resets on open)		player recent		coord/HANDOFF.md:2868
 S-d271129	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD road quality (dirt vs paved) as a speed factor		player recent		coord/HANDOFF.md:2876
@@ -2797,6 +2800,7 @@ S-4cb2722	-	0	work	WORLD	rejected	LEAD	3	2026-12-05	2026-12-05	Grok	cart Sell % 
 S-c23b359	P3	0	work	LEAD	open		1	2026-12-05	2026-12-05	Grok	Lead GROK:parental block		player family bug/save terse		coord/HANDOFF.md:383
 S-eb8c928	P3	0	work	COMBAT	open		2	2026-12-05	2026-12-05	WORLD	COMBAT: right-arm Poser sign note (+z = outward) is in inbox-claude from N1, now confirmed by the wave probe		process x2		coord/HANDOFF.md:620 coord/HANDOFF.md:728
 S-869f412	P3	0	work	LEAD	open		4	2026-12-03	2026-12-03	Grok	separate browser correctness from thermal FPS		player phone terse x4		coord/inbox-grok.md:55 coord/inbox-grok.md:61 coord/inbox-grok.md:60 coord/inbox-grok.md:62
+S-02942ce	P3	-1	work	LEAD	open		4	2026-12-09	2026-12-09	ITEMS	none yet		player terse x4 recent		coord/HANDOFF.md:2866 coord/HANDOFF.md:2865 coord/HANDOFF.md:2870 coord/HANDOFF.md:2884
 S-c365033	P3	-1	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	shorter (10 s) on battery saver		player phone terse x2 recent		coord/HANDOFF.md:2754 coord/HANDOFF.md:2757
 S-7998b2d	P3	-1	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	bow in Family gets the same		player family terse x2 recent		coord/HANDOFF.md:2553 coord/HANDOFF.md:2554
 S-8b466a5	P3	-1	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	brand banner on the family wagon		player family terse x2 recent		coord/HANDOFF.md:2688 coord/HANDOFF.md:2743
@@ -2874,7 +2878,6 @@ S-bd8c6ff	P3	-1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	accessible star/
 S-c4e41cc	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT sends the dramaturgy as a diff to docs/story/ and RU/EN text fixes as a patch to data/story/*.json		process		coord/HANDOFF.md:19
 S-d15eb95	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	run both tsc/Vitest and labs, leave opt-in until QA		process		coord/HANDOFF.md:67
 S-d1a0820	P3	-1	work	ITEMS	open		1	?	?	?	Shader compile smoke test across quality tiers		process		coord/visual-01-production.md:23
-S-02942ce	P3	-2	work	LEAD	open		3	2026-12-09	2026-12-09	ITEMS	none yet		player terse x3 recent		coord/HANDOFF.md:2866 coord/HANDOFF.md:2865 coord/HANDOFF.md:2870
 S-17ca968	P3	-2	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Hardcore wording «уйди с линии удара»		player terse x3 recent		coord/HANDOFF.md:2671 coord/HANDOFF.md:2672 coord/HANDOFF.md:2673
 S-1a3c39a	P3	-2	work	LEAD	open		1	2026-12-08	2026-12-08	Grok/Cursor	"Go to Dad" one-tap follow		player phone terse recent		coord/HANDOFF.md:2790
 S-ecceb06	P3	-2	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	Adam waves when the child arrives		player family terse recent		coord/HANDOFF.md:2644
