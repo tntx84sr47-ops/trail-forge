@@ -31,7 +31,8 @@
     "client/src/render/gfx/actor-highlight-study-check.mjs",
     "client/src/render/gfx/frontier-x-telemetry-check.mjs",
     "data/art/native/m37-stage-plan-check.mjs",
-    "data/art/native/m37-stage-native-check.mjs"
+    "data/art/native/m37-stage-native-check.mjs",
+    "data/art/native/m37-golden-ground-audit-check.mjs"
   ],
   "nativeFiles": [
     {
