@@ -64,7 +64,7 @@ export class LightingFrameCoordinator{
  reset(){this.pool.reset();this.continuity.reset();this.shadow='none';this.wasActive=false;this.lastProfile=null;}
  step(spec,frontier,context,input){
   const plan=resolveLightingPlan(spec,frontier,context);
-  if(context?.frontierDecision?.action==='restore-validated-baseline'&&this.wasActive){this.reset();return {plan:{...plan,active:false,reason:'frontier-restore',restoreValidatedBaseline:true},commands:null};}
+  if(plan.active&&context?.frontierDecision?.action==='restore-validated-baseline'&&this.lastProfile?.startsWith('x-')){this.reset();return {plan:{...plan,active:false,reason:'frontier-restore',restoreValidatedBaseline:true},commands:null};}
   if(!plan.active||!input||!valid3(input.viewer)||!valid3(input.anchor)){
    const restore=this.wasActive||plan.restoreValidatedBaseline===true;
    this.reset();
