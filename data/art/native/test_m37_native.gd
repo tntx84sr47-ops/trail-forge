@@ -4,6 +4,7 @@ extends SceneTree
 
 const Sampler = preload("res://scripts/m37-light-sampler.gd")
 const Adapter = preload("res://scripts/m37-light-adapter.gd")
+const KeyTransition = preload("res://scripts/m37-key-transition.gd")
 var failures: int = 0
 var checks: int = 0
 var max_error: float = 0.0
@@ -114,6 +115,26 @@ func _run() -> void:
 	check(world_env.environment == original and original.sky == original_sky, "restore sky identity")
 	check(original_sky_material.sky_top_color.is_equal_approx(old_sky_color), "restore sky color")
 	adapter.restore()
+	# Continuous mode never changes source at nonzero gain.
+	var temporal = KeyTransition.new()
+	var state: Dictionary = temporal.step(1.0, 0.0, 0.0)
+	var switches: int = 0
+	for i in 180:
+		var next: Dictionary = temporal.step(0.0, 0.7, 1.0 / 60.0)
+		check(absf(float(next.gain) - float(state.gain)) <= 0.020000001, "key gain slew")
+		if next.source != state.source:
+			switches += 1
+			check(float(next.gain) == 0.0 and not next.shadowEligible, "dark handover")
+		state = next
+	check(switches == 1 and state.source == "moon" and absf(float(state.gain) - 0.7) < 0.000001, "one settled handover")
+	check(adapter.begin(world_env, key, {"isolated_preview": true, "exclusive_owner": true}), "continuous preview")
+	var noon: Dictionary = Sampler.sample(spec, 13.0, "clear", "clear", 0.0, "camp")
+	check(adapter.apply_frame(noon, "medium", 0.0), "continuous first frame")
+	var old_gain: float = float(adapter.effective().key_gain)
+	check(adapter.apply_frame(night, "medium", 1.0 / 60.0), "continuous transition frame")
+	check(adapter.effective().source == "sun" and absf(float(adapter.effective().key_gain) - old_gain) <= 0.020000001, "adapter does not flip bright key")
+	adapter.restore()
+	check(world_env.environment == original and key.global_transform.is_equal_approx(old_transform), "continuous restore")
 	parent.queue_free()
 	print(JSON.stringify({"suite": "M37 native parity and restore", "checks": checks, "failures": failures, "max_error": max_error, "scope": "headless state only, no visual or Metal proof"}))
 	quit(1 if failures > 0 else 0)
