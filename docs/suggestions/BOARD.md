@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4269** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3306** distinct after merging repeats (`map.tsv`)
+- **4272** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3309** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 53
-- next (P0) 1 · open 3043 · claimed 4 · done 219 · rejected 13 · dup 2
+- next (P0) 1 · open 3046 · claimed 4 · done 219 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -66,6 +66,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-70d2956 | P1 | 8 | LEAD | open | 1 | 2026-12-06 | Family: a one-line hint «караван приходит каждые 5 мин» under an empty side |
+| S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
 | S-5743186 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | Parental has 19 controls on one page: sections with a summary line and a "show advanced" fold |
 | S-5dda9be | P1 | 7 | LEAD | open | 2 | 2026-12-09 | Family: a gentle «she is getting worn» line at 10 % so the kid repairs before it breaks |
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
@@ -86,7 +87,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
-| S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 
 ### COMBAT (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -172,7 +172,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 40 | 153 | 1289 |
+| LEAD | 40 | 153 | 1292 |
 | WORLD | 0 | 17 | 328 |
 | COMBAT | 4 | 11 | 230 |
 | ITEMS | 11 | 28 | 337 |
