@@ -47,5 +47,6 @@ export function refinedGroundMesh(kind,seed=42,lod=0){
    }
   }
  }
+ if(kind==="leaf_litter")for(let i=0;i<indices.length;i+=3)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];
  return {kind,lod,positions,indices,colors,uv,doubleSided:kind==="leaf_litter"};
 }
