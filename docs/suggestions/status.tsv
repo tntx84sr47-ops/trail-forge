@@ -402,3 +402,4 @@ date	id	status	by	target	note
 2026-12-09	S-c05744c	claimed	claude3	WORLD	W68 claude3 elegant-bell: the quest «Goal» label and the map pin label join the v2 map label boxes
 2026-12-09	S-c05744c	done	claude3	WORLD	W68 claude3 elegant-bell: quest «Goal» and map-pin labels join the label boxes (v2 and the v1 child map)
 2026-12-09	S-797429b	claimed	claude3	WORLD	W69 claude3 elegant-bell: after «Go swimming» the child turns to face the stone and the water
+2026-12-09	S-797429b	done	claude3	WORLD	W69 claude3 elegant-bell: the Go swimming walk ends with the child facing along the stone to the water
