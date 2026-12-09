@@ -63,6 +63,8 @@ export interface BenchReport {
   verdict?: string;
   /** WD-1: whether the screen could be kept awake during the run. */
   wakeLock?: 'on' | 'tap' | 'unsupported';
+  /** Page was hidden or Battery Saver was on during the run: the numbers are NOT real play (saver = 30 FPS cap, density 1). */
+  invalid?: string;
   /** WD-1: how this run was set up and on what. */
   setup?: { secs: number; orbit: boolean; ua: string; screen: string; cores: number; deviceMemoryGB: number | null; startedAt: string };
   /** WD-1: one Markdown row per point, ready for docs/perf/DEVICE-2026-12.md. */
@@ -267,6 +269,14 @@ export class Bench {
       wake.textContent = st === 'on' ? '☀ screen stays on' : st === 'tap' ? '👆 tap once: keep the screen on (and set Auto-Lock: Never)' : '⚠ cannot keep the screen on: set Auto-Lock: Never';
       wake.style.background = st === 'on' ? 'rgba(20,110,50,.8)' : 'rgba(150,60,0,.9)';
     });
+    const flag = (why: string): void => {
+      this.report.invalid = why;
+      wake.textContent = '⚠ ' + why;
+      wake.style.background = 'rgba(170,20,20,.92)';
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flag('page was hidden: repeat the run, keep the screen on'); });
+    const tf = (window as unknown as { __tf?: { state?: { batterySaver?: boolean } } }).__tf;
+    window.setInterval(() => { if (tf?.state?.batterySaver) flag('Battery Saver is on: numbers are capped (30 FPS)'); }, 1000);
     setTier(this.plan[0]!.tier);
     this.setOff?.(this.plan[0]!.off);
   }

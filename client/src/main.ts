@@ -1169,22 +1169,36 @@ let lastAudioMaster = game.state.audio.master;
 let lastFrameAt = 0;
 const TARGET_SAVER_MS = 1000 / 30;
 
+// ==== LEAD begin ==== BUG (found in the owner's iPhone bench, 2026-12-09: 20 FPS flat, render scale 1, grass 40 %, music off): the page going to the
+// background (a notification, another tab, a lock-screen blink) switched Battery Saver ON and NOTHING ever switched it off again, so one glance away
+// left the whole session at 30 FPS cap / density 1 / soft profile. Now the saver follows its two reasons and ends with them: hidden -> on, visible again
+// -> off (unless the battery is low), battery < 20 % and not charging -> on, recovered or charging -> off.
+let saverHidden = false;
+let saverLow = false;
+const saverSync = (): void => {
+  const want = saverHidden || saverLow;
+  if (game.state.batterySaver !== want) game.command({ type: 'setBatterySaver', on: want });
+};
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) game.command({ type: 'setBatterySaver', on: true });
+  saverHidden = document.hidden;
+  saverSync();
 });
 
 if ('getBattery' in navigator) {
-  void (navigator as Navigator & { getBattery?: () => Promise<{ level: number; addEventListener: Function }> })
+  void (navigator as Navigator & { getBattery?: () => Promise<{ level: number; charging: boolean; addEventListener: Function }> })
     .getBattery?.()
     .then((bat) => {
       const check = () => {
-        if (bat.level < 0.2) game.command({ type: 'setBatterySaver', on: true });
+        saverLow = bat.level < 0.2 && !bat.charging;
+        saverSync();
       };
       check();
       bat.addEventListener('levelchange', check);
+      bat.addEventListener('chargingchange', check);
     })
     .catch(() => undefined);
 }
+// ==== LEAD end ====
 
 let bootDismissed = false;
 let shotSpot: Spot | null = null;
