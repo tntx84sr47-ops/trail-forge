@@ -84,6 +84,12 @@ export interface MapBox {
  * W34 (S-f7f82dc): where to put a w×h label (its centre) next to a marker at (px, py) so it covers none of `boxes`:
  * below, above, right, left, then twice as far below / above; the first free spot wins, else "below" as before.
  */
+/** W65 (S-895ddee): a label that prefers its own spot — kept where it is when it hits nothing, else placeLabel's tries. */
+export function placeLabelAt(px: number, py: number, w: number, h: number, boxes: readonly MapBox[], gap = 16): { x: number; y: number } {
+  const hit = boxes.some((b) => px - w / 2 < b.x1 && px + w / 2 > b.x0 && py - h / 2 < b.y1 && py + h / 2 > b.y0);
+  return hit ? placeLabel(px, py, w, h, boxes, gap) : { x: px, y: py };
+}
+
 export function placeLabel(px: number, py: number, w: number, h: number, boxes: readonly MapBox[], gap = 16): { x: number; y: number } {
   const tries: [number, number][] = [
     [0, gap],
