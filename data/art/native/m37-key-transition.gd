@@ -32,4 +32,4 @@ func step(sun: float, moon: float, dt: float) -> Dictionary:
 				source = target
 		else:
 			gain = move_toward(gain, desired, delta)
-	return {"source": source, "gain": gain, "shadowEligible": source != "none" and gain >= 0.025}
+	return {"source": source, "gain": gain, "shadowEligible": source != "none" and gain >= 0.025, "retiring": target != source}
