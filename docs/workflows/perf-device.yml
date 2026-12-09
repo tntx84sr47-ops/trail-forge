@@ -1,0 +1,26 @@
+# LEAD WD-7 — nightly + on-demand device performance check. COPY to .github/workflows/perf-device.yml (agents may not edit that folder).
+# Needs one repository secret: BROWSERSTACK_BASIC = base64("username:accessKey") of a BrowserStack account that has real iPhones.
+name: Perf device
+on:
+  schedule: [{ cron: '17 7 * * *' }]
+  workflow_dispatch:
+    inputs:
+      plan: { description: 'baseline | ablation | full', default: 'baseline' }
+      url: { description: 'game URL (default: the live Pages build)', default: '' }
+jobs:
+  iphone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Bench on a real iPhone
+        env: { BROWSERSTACK_BASIC: '${{ secrets.BROWSERSTACK_BASIC }}' }
+        run: node scripts/perf/run.mjs --target iphone --plan "${{ inputs.plan || 'baseline' }}" ${{ inputs.url && format('--url {0}', inputs.url) || '' }} --history docs/perf/history.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: perf-results, path: perf-results/ }
+      - name: Summary
+        if: always()
+        run: cat perf-results/*.md >> "$GITHUB_STEP_SUMMARY" || true

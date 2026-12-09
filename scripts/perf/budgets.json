@@ -1,0 +1,5 @@
+{
+  "_note": "Owner targets (docs/perf/WD-1-HOWTO.md): mean >= 55 FPS, 1% low >= 40, almost no frame over 33 ms, no FPS fall over a scene. A missing number is not checked.",
+  "default": { "meanFps": 55, "low1Fps": 40, "slow33Share": 0.01, "thermalKeep": 0.9, "maxMemMB": 1024 },
+  "mac-safari": { "meanFps": 60, "low1Fps": 45 }
+}
