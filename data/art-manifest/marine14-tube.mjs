@@ -9,6 +9,7 @@ export function ropeTube(points,{radius=.014,sides=6}={}){
   const nr=Array.from({length:sides},(_,j)=>add(mul(u,Math.cos(j*2*Math.PI/sides)),mul(w,Math.sin(j*2*Math.PI/sides))));norm.push(nr);rings.push(nr.map(n=>add(points[i],mul(n,radius))));
  }
  const positions=[],normals=[],colors=[],uv=[];function vertex(i,j){positions.push(...rings[i][j%sides]);normals.push(...norm[i][j%sides]);colors.push(.36,.245,.115);uv.push(j/sides,lengths[i]/.14);}
- for(let i=0;i<points.length-1;i++)for(let j=0;j<sides;j++){vertex(i,j);vertex(i,j+1);vertex(i+1,j+1);vertex(i,j);vertex(i+1,j+1);vertex(i+1,j);}
+ function tri(a,b,c){const p=rings[a[0]][a[1]%sides],q=rings[b[0]][b[1]%sides],r=rings[c[0]][c[1]%sides],n=cross(sub(q,p),sub(r,p)),mean=add(add(norm[a[0]][a[1]%sides],norm[b[0]][b[1]%sides]),norm[c[0]][c[1]%sides]);if(dot(n,mean)<=0)throw Error("rope bend exceeds tube frame budget");vertex(...a);vertex(...b);vertex(...c);}
+ for(let i=0;i<points.length-1;i++)for(let j=0;j<sides;j++){tri([i,j],[i,j+1],[i+1,j+1]);tri([i,j],[i+1,j+1],[i+1,j]);}
  return {positions,normals,colors,uv,sockets:{start:points[0],end:points.at(-1)},triangles:positions.length/9,length:lengths.at(-1)};
 }
