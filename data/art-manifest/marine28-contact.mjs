@@ -15,13 +15,14 @@ export function createMarine28Pilot(doc){
   const u=unit(d0),v0=sub(pole,mul(u,dot(pole,u)));if(len(v0)<1e-6)return false;const v=unit(v0),along=(l1*l1-l2*l2+d*d)/(2*d),mid=add(origin,add(mul(u,along),mul(v,Math.sqrt(Math.max(0,l1*l1-along*along)))));
   const qa=fromTo(p[b].t,sub(mid,origin)),qb=fromTo(p[c].t,sub(target,mid));p[a].q=qm(inv(par.q),qa);p[b].q=qm(inv(qa),qb);p[c].q=qm(inv(qb),orientation);return true;
  }
- function sample(kind,phase,effort=1,offset=[0,0],pitchAmplitude=.12){
+ function sample(kind,phase,effort=1,offset=[0,0],pitchAmplitude=.12,footZ=.22){
   if(!["rowboat","ferry"].includes(kind)||!Number.isFinite(phase)||!Number.isFinite(effort)||effort<0||effort>1||!Array.isArray(offset)||offset.length!==2||!offset.every(Number.isFinite))throw Error("sample input");
+  if(!Number.isFinite(footZ)||footZ<.1||footZ>.85)throw Error("footZ");
   if(!Number.isFinite(pitchAmplitude)||pitchAmplitude<0||pitchAmplitude>.24)throw Error("pitch");
   const t=((phase%1)+1)%1,baseZ=kind==="ferry"?-1:.35,pitch=pitchAmplitude*effort*Math.cos(t*Math.PI*2),feetY=kind==="ferry"?.35:.08,rootY=kind==="ferry"?.76:.52,rootZ=baseZ-.24,p=rest(),cs=[];
   p[root]={t:[0,rootY+offset[0],rootZ+offset[1]],q:qx(pitch)};
   for(const [suffix,sign] of [["L",1],["R",-1]]){
-   const o=marine27ShortPose({kind,side:sign,phase:t,effort}),handQ=fromTo([0,-1,0],o.direction.map(x=>-x)),palm=[0,-.05,0],wrist=sub(o.grip,rot(handQ,palm)),sole=[0,-.095,.105],foot=[sign*.13,feetY,baseZ+.22],ankle=sub(foot,sole);
+   const o=marine27ShortPose({kind,side:sign,phase:t,effort}),handQ=fromTo([0,-1,0],o.direction.map(x=>-x)),palm=[0,-.05,0],wrist=sub(o.grip,rot(handQ,palm)),sole=[0,-.095,.105],foot=[sign*.13,feetY,baseZ+footZ],ankle=sub(foot,sole);
    if(!solve(p,"shoulder."+suffix,"elbow."+suffix,"wrist."+suffix,wrist,handQ,[sign*.7,-1,-.25])||!solve(p,"hip."+suffix,"knee."+suffix,"ankle."+suffix,ankle,I,[sign*.35,0,1]))return {ok:false,kind,phase:t,effort,reason:"unreachable fixed seat pose"};
    for(const f of ["index","middle","ring","little","thumb"])for(let j=1;j<=3;j++)p[id(f+"."+suffix+"."+j)].q=qx(-(f==="thumb"?[.4,.5,.25]:[.85,1,.65])[j-1]);
    cs.push({suffix,grip:o.grip,footTarget:foot,palm,sole,oar:o});
