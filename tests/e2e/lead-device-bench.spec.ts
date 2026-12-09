@@ -53,3 +53,27 @@ test('bench A/B switches: off=grass,undergrowth,trees,shadow lowers the camp tri
   expect(off).toBeLessThan(base * 0.8);
   await browser.close();
 });
+
+/** WD-1b: the AUTO test runs the whole A/B comparison by itself and states the verdict (software GL here: proves the machinery, not a phone). */
+test('auto A/B (?bench=1&ab=1) warms up, runs every variant and states a verdict', async () => {
+  test.setTimeout(900_000);
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const ctx = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto(`${APP}?gpu=1&bench=1&ab=1&secs=2`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => (window as any).__tfBench?.done === true, null, { timeout: 800_000, polling: 2000 });
+  const r = await page.evaluate(() => (window as any).__tfBench);
+  expect(r.tiers[0].warm).toBe(true);
+  expect(r.tiers.map((t: any) => t.label).slice(1)).toEqual(['baseline', 'shadows', 'baseline', 'grass+undergrowth', 'baseline', 'trees', 'baseline', 'reeds+water', 'baseline', 'characters', 'baseline']);
+  expect(r.ab.map((x: any) => x.label)).toEqual(['shadows', 'grass+undergrowth', 'trees', 'reeds+water', 'characters']);
+  expect(r.verdict).toMatch(/^BIGGEST WIN: switching off /);
+  expect(r.rows[0]).toMatch(/^AUTO A\/B: /);
+  // every variant really changed what is drawn
+  const tri = (label: string) => r.tiers.find((t: any) => t.label === label).points[0].triangles as number;
+  expect(tri('grass+undergrowth')).toBeLessThan(tri('baseline') * 0.9);
+  expect(tri('trees')).toBeLessThan(tri('baseline'));
+  await expect(page.locator('#benchCopy')).toBeVisible();
+  await page.screenshot({ path: 'docs/shots/lead-auto-ab-956x440.png' });
+  await browser.close();
+});

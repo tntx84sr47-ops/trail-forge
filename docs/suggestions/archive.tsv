@@ -4114,3 +4114,7 @@ S-1d8ff62	S-1d8ff62	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2857	LIVEOPS: a CI job
 S-65656ac	S-65656ac	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2857	after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS
 S-de98aba	S-de98aba	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2857	the census harness (docs/qa/perf-offenders.cjs) forces every group visible, so it counts Jacqueline's 85k tris although she is hidden in the live client: say so in its header or skip hidden groups
 S-74f0378	S-74f0378	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2857	trees 125–146k, grass 108–132k, undergrowth 73–100k and terrain 75k tris (shadow pass included) are the biggest GPU lines at camp / hill: WORLD to decide which to thin first, measured by the same bench pair
+S-603f265	S-603f265	2026-12-09	LEAD	coord/HANDOFF.md:2858	the same auto test for the MacBook on the PRODUCTION build (the Pages link)
+S-0155492	S-0155492	2026-12-09	LEAD	coord/HANDOFF.md:2858	add a thermal variant: a final 60 s baseline to measure the heat drop
+S-60bb978	S-60bb978	2026-12-09	LEAD	coord/HANDOFF.md:2858	once the biggest cost is known, the fix PR re-runs this same link so the delta is in the table
+S-c4b98d0	S-c4b98d0	2026-12-09	LEAD	coord/HANDOFF.md:2858	QA inbox read access for Claude sessions (the report is there, but a cloud session cannot read it today - ask ITEMS / LIVEOPS) so no copy-paste is needed
