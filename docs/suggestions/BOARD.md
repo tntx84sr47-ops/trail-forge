@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4232** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3291** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 9
-- next (P0) 1 · open 3028 · claimed 4 · done 219 · rejected 13 · dup 2
+- **4257** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3294** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 53
+- next (P0) 1 · open 3031 · claimed 4 · done 219 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,12 +16,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-09 08:44 | LEAD S-0519d4d: host-confirmed cleanup of empty never-played worlds (#978) |
+| LEAD | 2026-12-09 10:50 | LEAD queue: HORSE-2 4b+4c, GLTF-CI, bench mentor, pre-migration copy, boss pile release, b |
 | WORLD | 2026-12-09 01:09 | WORLD M1d: optional Golden bench (web ?bench=1&golden=1, Godot --golden) on the same expor |
-| COMBAT | none in last 400 |  |
+| COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | 2026-12-09 08:48 | ITEMS C2-8: maker's mark with name, title and craft on the item card (#979) |
-| LIVEOPS | none in last 400 |  |
-| Grok/Cursor | none in last 400 |  |
+| LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
+| Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-09 02:49 | coord: reserve ART-11A–H hero visual block for existing ChatGPT ART branch (#935) |
 
 ## How an AI lane takes work
@@ -70,10 +70,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5dda9be | P1 | 7 | LEAD | open | 2 | 2026-12-09 | Family: a gentle «she is getting worn» line at 10 % so the kid repairs before it breaks |
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
 | S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
+| S-99003f2 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | 1) first real run on Viktor's Mac |
 | S-abd6077 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a tap on a short village name could show it in full too |
+| S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) _(maybe done: af62519)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
+| S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
 | S-32697db | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: hide the number, keep "again!" |
@@ -84,9 +87,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
-| S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
-| S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
-| S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
 
 ### COMBAT (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -172,10 +172,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 40 | 154 | 1282 |
+| LEAD | 40 | 153 | 1285 |
 | WORLD | 0 | 17 | 326 |
 | COMBAT | 4 | 11 | 229 |
-| ITEMS | 11 | 27 | 334 |
+| ITEMS | 11 | 28 | 334 |
 | ART | 3 | 22 | 213 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 47 |
