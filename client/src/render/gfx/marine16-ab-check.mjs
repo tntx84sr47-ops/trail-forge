@@ -13,3 +13,17 @@ shouldThrow=true;on.update(state,0,.016);assert.ok(find(on,'boat-b1').visible&&f
 shouldThrow=false;coverage=false;const miss=createMarine16BoatView(Legacy,'?marine16=1',cam,factory);miss.update(state,0,.016);assert.ok(find(miss,'boat-b1').visible&&find(miss,'boat-oars').visible);assert.ok(disposals===2);
 coverage=true;const end=createMarine16BoatView(Legacy,'?marine16=1',cam,factory);end.update(state,0,.016);end.dispose();assert.ok(find(end,'boat-b1').visible&&find(end,'boat-oars').visible&&disposals===3);
 console.log('MARINE-16 wrapper PASS: default-off, exact coverage, retained piers, exception fallback, mismatch fallback, dispose');
+
+
+// Additional optional guard regression. The previous default-off and failure tests remain.
+const guarded=createMarine16BoatView(Legacy,'?marine16=1&marine18guard=1',cam,factory);
+const guardedCount=calls;
+for(const extra of [{cart:'p'},{horses:['p']},{led:{p:['h']}},{riders:['p']},{passenger:'p'},{rower:'player'}]){
+ guarded.update({boats:[{id:'b1',...extra}]},0,.016);
+ assert.ok(find(guarded,'boat-b1').visible&&find(guarded,'boat-oars').visible&&!find(guarded,'marine16-opt-in').visible);
+}
+assert.ok(calls===guardedCount);
+guarded.update({boats:[{id:'b1',rower:'npc'}]},0,.016);
+assert.ok(calls===guardedCount+1&&!find(guarded,'boat-b1').visible&&find(guarded,'marine16-opt-in').visible);
+guarded.dispose();
+console.log('MARINE-18 guarded fallback PASS: six occupied cases and recovery');
