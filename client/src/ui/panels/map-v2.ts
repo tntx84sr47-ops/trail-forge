@@ -101,6 +101,8 @@ export interface MapV2Opts {
   canSwitchWorld?: () => boolean;
   /** Reload into a world version (default: `?world=<v>`; the autosave flushes on pagehide). */
   goWorld?: (v: 1 | 2) => void;
+  /** W71 (S-c881f59): the toddler profile plays — the map shows «🎁 n / N» instead of the word «Finds». */
+  toddler?: () => boolean;
 }
 
 export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2Opts = {}): MapV2 {
@@ -373,12 +375,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // T33e: region finds — "Finds n / N" under each region name, a ribbon diamond on every claimed one (unclaimed stay a surprise)
     const fc = findCtx(g);
     const per = findsByRegion(g.state, fc);
+    const tod = !!opts.toddler?.(); // W71 (S-c881f59): a toddler cannot read yet
     // W67 (S-ed7de5e): the counters are drawn after the village / camp / pool names (below), placed clear of them
     const findLabels: { tx: string; x: number; y: number; done: boolean }[] = [];
     for (const r of regionList()) {
       const c = per[r.id];
       if (!c) continue;
-      const tx = L(`Находки ${c.found} / ${c.total}`, `Finds ${c.found} / ${c.total}`);
+      const tx = tod ? `🎁 ${c.found} / ${c.total}` : L(`Находки ${c.found} / ${c.total}`, `Finds ${c.found} / ${c.total}`); // W71
       const y = Z(r.centre[1]) - side / 40 - side / 34; // above the region name (the village icon sits below it)
       findLabels.push({ tx, x: X(r.centre[0]), y, done: c.found >= c.total });
     }
@@ -500,6 +503,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     canvas.dataset.findsMoved = placed.filter((p) => p !== '0,0').length.toString(); // W67 (e2e)
     canvas.dataset.findBoxes = JSON.stringify(boxes.slice(-findLabels.length).map((b) => [b.x0, b.y0, b.x1, b.y1].map(Math.round)));
+    canvas.dataset.findTexts = findLabels.map((f) => f.tx).join(';'); // W71 QA
     v2Boxes = boxes;
   }
 
@@ -520,7 +524,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}`; // W70: the warm-pool name follows the mode // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}`; // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
