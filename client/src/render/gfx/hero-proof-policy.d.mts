@@ -1,4 +1,4 @@
-export type ProofKind='skin'|'hair'|'eyes'|'brows'|'lower'|'body'|'idle'|'combined'|'waist'|'neck'|'shoulders'|'textiles'|'construction'|'folds'|'boots'|'proportions'|'neckNormals'|'neckColor'|'shoulderAnchor'|'shirtPattern'|'trouserFit'|'handFinish'|'bootFinish'|'trouserDQS'|'cuffFit'|'handTopology'|'neckShape';
+export type ProofKind='skin'|'hair'|'eyes'|'brows'|'lower'|'body'|'idle'|'combined'|'waist'|'neck'|'shoulders'|'textiles'|'construction'|'folds'|'boots'|'proportions'|'neckNormals'|'neckColor'|'shoulderAnchor'|'shirtPattern'|'trouserFit'|'handFinish'|'bootFinish'|'trouserDQS'|'cuffFit'|'handTopology'|'neckShape'|'clavicle';
 export const proofKinds:readonly ProofKind[];
 export const proofLabels:Record<string,readonly [string,string]>;
 export function proofBlocker(kind:string,s:{atlasOn:boolean;atlasStatus:string;surface:boolean;connected?:boolean;fitted?:boolean;foldAmount?:number;visualAge?:number;neckReady?:boolean;edgeReady?:boolean;rounded?:boolean;construction?:boolean;patternReady?:boolean;trousersOn?:boolean;bootsOn?:boolean;idleEligible:boolean;idleGate:number;grip:number}):string|null;
