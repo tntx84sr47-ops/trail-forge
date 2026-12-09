@@ -925,3 +925,7 @@ Two imports and one call after `stable.update()`: `markHorseGearAlert(bar, h.id,
 - Cause: LEAD S-aedfecc (d043715) and LIVEOPS S-d911d1c (#724) both added the starting tools to `repairTargets` within an hour, with the same `t:<tool>` keys → every broken starting tool was listed twice and both rows were `.on`.
 - #769 removed the LIVEOPS copy (client/src/ui/starter-repair.ts + its 2 lines in repair-panel.ts); LEAD's block stays. `tests/e2e/lead-gather-broken.spec.ts` is green on main again (checked after the merge, 1/1); liveops-hotbar-repair-tap now asserts the row is listed once.
 - Same PR: the broken icon's red slash (items-art.ts) is visible again — its own grayscale filter was greying the slash; LIVEOPS broken-worn CSS replaces the filter with a veil (ITEMS may drop the filter in items-art.ts later, then the override can go).
+
+## CLAIM | LEAD-3 | 2026-12-09 | SAVE-SAFE-1: automatic world snapshot before every save migration + one-tap restore (board S-f8d1b6b; protects the 'family worlds are never broken by updates' rule)
+New files first: shared/pre-migration.ts (version stamp + decision), server/world/room-premigrate.ts (`simpre:<code>:<fromVersion>` copy, kept apart from the hourly ring), tests; hook lines only in server/world/room-sim.ts load path if needed (COMBAT owns it: I will ask before touching). Stage 2: one-tap restore UI. Taken by Claude (LEAD-3); nobody else start it.
+
