@@ -1,4 +1,28 @@
 // M3.6: procedural torso armour fitted to actual M3 44-joint body; no runtime deps.
+function makeMaterialTexture(kind,size=64){
+ if(!["padding","leather","iron"].includes(kind)||size!==64)throw Error("unsupported material");
+ const wrap=x=>(x+size)%size,cl=x=>Math.round(Math.max(0,Math.min(255,x))),height=[],rough=[];
+ const noise=(x,y)=>{let v=Math.imul(wrap(x)+19,374761393)^Math.imul(wrap(y)+31,668265263);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295;};
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const n=noise(x,y),s=Math.sin(2*Math.PI*x/size),t=Math.cos(2*Math.PI*y/size),warp=Math.sin(2*Math.PI*x/4),weft=Math.sin(2*Math.PI*y/4);
+  if(kind==="padding"){height.push(.46+.11*warp+.11*weft+.075*warp*weft+.055*(n-.5));rough.push(.88+.06*n);}
+  else if(kind==="leather"){height.push(.5+.065*Math.sin(2*Math.PI*(x+y)/8)+.1*(n-.5)+.03*s*t);rough.push(.72+.13*n);}
+  else{height.push(.5+.022*(n-.5)+.025*Math.sin(2*Math.PI*x/16)*Math.cos(2*Math.PI*y/16));rough.push(.43+.14*n+.055*s*t);}
+ }
+ const h=(x,y)=>height[wrap(y)*size+wrap(x)],normal=[],orm=[];
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const a=(h(x-1,y)-h(x+1,y))*.75,b=(h(x,y-1)-h(x,y+1))*.75,l=Math.hypot(a,b,1);normal.push(cl(127.5+127.5*a/l),cl(127.5+127.5*b/l),cl(127.5+127.5/l));orm.push(255,cl(rough[y*size+x]*255),kind==="iron"?255:0);}
+ // PNG: RGB8, filter 0, zlib stored blocks. Self-contained deterministic source, no package dependency.
+ function png(rgb){const bytes=[137,80,78,71,13,10,26,10],be=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255];
+  const crc=a=>{let c=0xffffffff;for(const v of a){c^=v;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;};
+  function chunk(name,data){const body=[...name].map(c=>c.charCodeAt(0)).concat(data);bytes.push(...be(data.length),...body,...be(crc(body)));}
+  const rows=[];for(let y=0;y<size;y++)rows.push(0,...rgb.slice(y*size*3,(y+1)*size*3));
+  const z=[0x78,0x01];let a=1,b=0;for(const v of rows){a=(a+v)%65521;b=(b+a)%65521;}
+  for(let i=0;i<rows.length;i+=65535){const block=rows.slice(i,i+65535),n=block.length;z.push(i+n===rows.length?1:0,n&255,n>>>8,(~n)&255,((~n)>>>8)&255,...block);}
+  z.push(...be((b<<16)|a));chunk("IHDR",[...be(size),...be(size),8,2,0,0,0]);chunk("IDAT",z);chunk("IEND",[]);
+  const abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";let enc="";for(let i=0;i<bytes.length;i+=3){const v=(bytes[i]<<16)|((bytes[i+1]||0)<<8)|(bytes[i+2]||0);enc+=abc[v>>18&63]+abc[v>>12&63]+(i+1<bytes.length?abc[v>>6&63]:"=")+(i+2<bytes.length?abc[v&63]:"=");}
+  return {uri:"data:image/png;base64,"+enc,bytes:bytes.length};
+ }
+ return {normal:png(normal),orm:png(orm),normalPixels:normal,ormPixels:orm,size};
+}
 export function buildEquipment(base,family="lamellar",lod="near"){
  if(!["quilt","lamellar","composite"].includes(family)||!["near","mid"].includes(lod))throw Error("unknown variant");
  const d=JSON.parse(JSON.stringify(base)),g=d.meshes[0].primitives[0];if(d.skins[0].joints.length!==44||d.nodes[0].name!=="HeroBody")throw Error("rig mismatch");
@@ -56,8 +80,14 @@ export function buildEquipment(base,family="lamellar",lod="near"){
  let triangles=0,vertices=0,maxWeightError=0;const primitives=[];
  for(const [name,s] of surfaces){const nn=Array(s.p.length).fill(0),count=s.p.length/3,q=i=>s.p.slice(i*3,i*3+3);for(let k=0;k<s.ix.length;k+=3){const [a,b,c]=s.ix.slice(k,k+3),v=cross(sub(q(b),q(a)),sub(q(c),q(a)));if(Math.hypot(...v)<1e-10)throw Error("degenerate face");for(const id of [a,b,c])for(let j=0;j<3;j++)nn[id*3+j]+=v[j];}
  const normals=[];for(let i=0;i<count;i++){const v=nn.slice(i*3,i*3+3),l=Math.hypot(...v);if(l<1e-10)throw Error("normal");normals.push(...v.map(x=>x/l));maxWeightError=Math.max(maxWeightError,Math.abs(s.w.slice(i*4,i*4+4).reduce((a,b)=>a+b,0)-1));if(s.j.slice(i*4,i*4+4).some(j=>j<0||j>=44))throw Error("joint");}
- const material=d.materials.push({name:"M36 "+name,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:name==="iron"?.78:0,roughnessFactor:name==="iron"?.53:name==="leather"?.79:.94},doubleSided:false})-1;
+ const tex=makeMaterialTexture(name);d.images??=[];d.textures??=[];d.samplers??=[];
+ const sampler=d.samplers.push({magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497})-1;
+ const texture=(kind,asset)=>{const source=d.images.push({name:"M36 "+name+" "+kind,uri:asset.uri})-1;return d.textures.push({source,sampler})-1;};
+ const orm=texture("ORM",tex.orm);
+ // Metal side-wall UVs are degenerate until the atlas pass; do not attach a normal map to those faces.
+ const normalTexture=name==="iron"?{}:{normalTexture:{index:texture("normal",tex.normal),scale:name==="padding"?.65:.4}};
+ const material=d.materials.push({name:"M36 "+name,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:name==="iron"?.78:0,roughnessFactor:1,metallicRoughnessTexture:{index:orm}},...normalTexture,doubleSided:false})-1;
  primitives.push({attributes:{POSITION:write(s.p,"VEC3",5126,34962,true),NORMAL:write(normals,"VEC3"),TEXCOORD_0:write(s.uv,"VEC2"),COLOR_0:write(s.c,"VEC3"),JOINTS_0:write(s.j,"VEC4",5123),WEIGHTS_0:write(s.w,"VEC4")},indices:write(s.ix,"SCALAR",5123,34963),material});triangles+=s.ix.length/3;vertices+=count;}
  if(triangles>(near?10000:3500)||primitives.length>3||maxWeightError>1e-6)throw Error("budget "+triangles);
- const mesh=d.meshes.push({name:"M36 "+family+" "+lod,primitives})-1,node=d.nodes.push({name:"M36_Equipment_"+family,mesh,skin:0})-1;d.scenes[d.scene||0].nodes.push(node);while(bytes.length%4)bytes.push(0);let enc="";for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0,v=(a<<16)|(b<<8)|c;enc+=abc[v>>18&63]+abc[v>>12&63]+(i+1<bytes.length?abc[v>>6&63]:"=")+(i+2<bytes.length?abc[v&63]:"=");}d.buffers[0]={byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+enc};const audit={family,lod,vertices,triangles,primitives:primitives.length,patches,closedPanels,closedEdges,hardwarePieces,metalThicknessM:thickness,minRadialClearanceM:minClearance,maxWeightError,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};d.asset.extras={...d.asset.extras,m36:audit};return {doc:d,audit};
+ const mesh=d.meshes.push({name:"M36 "+family+" "+lod,primitives})-1,node=d.nodes.push({name:"M36_Equipment_"+family,mesh,skin:0})-1;d.scenes[d.scene||0].nodes.push(node);while(bytes.length%4)bytes.push(0);let enc="";for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0,v=(a<<16)|(b<<8)|c;enc+=abc[v>>18&63]+abc[v>>12&63]+(i+1<bytes.length?abc[v>>6&63]:"=")+(i+2<bytes.length?abc[v&63]:"=");}d.buffers[0]={byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+enc};const audit={family,lod,vertices,triangles,primitives:primitives.length,patches,closedPanels,closedEdges,hardwarePieces,metalThicknessM:thickness,minRadialClearanceM:minClearance,maxWeightError,skinJoints:44,textureCount:(d.images?.length??0)-(base.images?.length??0),textureResolution:64,addedBytes:bytes.length-base.buffers[0].byteLength};d.asset.extras={...d.asset.extras,m36:audit};return {doc:d,audit};
 }
