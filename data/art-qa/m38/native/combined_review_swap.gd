@@ -12,6 +12,8 @@ var _legacy := {"terrain": [], "water": []}
 var _candidate := {"terrain": [], "water": []}
 var _snapshot := {}
 var _selected := {"terrain": false, "water": false}
+var _static_water: Dictionary = {}
+var _dynamic_active := false
 
 func _live_world() -> bool:
 	return is_instance_valid(_world) and _world.is_inside_tree() and _world.global_transform.is_equal_approx(Transform3D.IDENTITY)
@@ -57,6 +59,7 @@ func _stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: 
 	root.visible = false
 	var candidates := {"terrain": [], "water": []}
 	var names := {}
+	var static_water := {}
 	var totals := {"terrain": 0, "lake": 0, "rivers": 0}
 	for i in range(rows.size()):
 		var raw: Variant = reader.next_block() if reader != null else rows[i]
@@ -79,6 +82,8 @@ func _stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: 
 		node.name = "M38_" + name_value
 		node.mesh = mesh
 		node.material_override = material
+		if kind != "terrain":
+			static_water[node.get_instance_id()] = material
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if kind == "terrain" and terrain_cast_shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.visible = false
 		root.add_child(node)
@@ -93,6 +98,8 @@ func _stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: 
 	_bank = bank
 	_legacy = {"terrain": terrain_legacy.duplicate(), "water": water_legacy.duplicate()}
 	_candidate = candidates
+	_static_water = static_water
+	_dynamic_active = false
 	_snapshot.clear()
 	_selected = {"terrain": false, "water": false}
 	world.add_child(root)
@@ -100,19 +107,21 @@ func _stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: 
 	return true
 
 func _group_valid(group: String) -> bool:
-	if not _live_world() or not is_instance_valid(_root) or _root.get_parent() != _world or not _candidate.has(group):
+	if not _live_world() or not is_instance_valid(_root) or _root.get_parent() != _world or not _root.global_transform.is_equal_approx(Transform3D.IDENTITY) or not _candidate.has(group):
 		return false
 	for node in _legacy[group]:
 		if not is_instance_valid(node) or node.is_queued_for_deletion() or node.get_parent() != _world:
 			return false
 	for node in _candidate[group]:
-		if not is_instance_valid(node) or node.is_queued_for_deletion() or node.get_parent() != _root:
+		if not is_instance_valid(node) or node.is_queued_for_deletion() or node.get_parent() != _root or not node.transform.is_equal_approx(Transform3D.IDENTITY):
 			return false
 	return true
 
 # Validate both groups before touching visibility. A failed precondition leaves both unchanged.
 func select_static(terrain: bool, water: bool) -> bool:
 	if not _group_valid("terrain") or not _group_valid("water"):
+		return false
+	if not disable_dynamic_water():
 		return false
 	var wanted := {"terrain": terrain, "water": water}
 	for group in ["terrain", "water"]:
@@ -138,12 +147,52 @@ func select_static(terrain: bool, water: bool) -> bool:
 		_selected[group] = wanted[group]
 	return true
 
-# No independent timing, no dynamic activation yet. 03D owns verified material updates.
+# WORLD/M3.7 supply a single frozen or advancing frame sample. No autonomous clock.
+# Invalid/revoked approval fails back to the original static candidate materials.
+func set_water_frame(time_s: float, wind: float, heading: float, foam: float, native_verified: bool) -> bool:
+	if not native_verified or not _selected["water"] or not _group_valid("water") or not is_instance_valid(_bank) or not _bank.frame_values_valid(time_s, wind, heading, foam) or (not _dynamic_active and not _bank.interface_valid()):
+		disable_dynamic_water()
+		return false
+	var shared := _bank.dynamic_water()
+	if shared == null:
+		disable_dynamic_water()
+		return false
+	# Validate every node before publishing a frame; no partially updated set.
+	for node in _candidate["water"]:
+		var original: Variant = _static_water.get(node.get_instance_id())
+		if not original is StandardMaterial3D or node.material_override != (shared if _dynamic_active else original):
+			disable_dynamic_water()
+			return false
+	_bank.apply_frame(time_s, wind, heading, foam)
+	if not _dynamic_active:
+		for node in _candidate["water"]:
+			node.material_override = shared
+		_dynamic_active = true
+	return true
+
+# Restore every surviving water block even after a damaged preview node.
+func disable_dynamic_water() -> bool:
+	var complete := true
+	if is_instance_valid(_bank):
+		_bank.disable_dynamic()
+	for node in _candidate["water"]:
+		if not is_instance_valid(node):
+			complete = false
+			continue
+		var original: Variant = _static_water.get(node.get_instance_id())
+		if not original is StandardMaterial3D:
+			complete = false
+			continue
+		if node.material_override != original:
+			node.material_override = original
+	_dynamic_active = false
+	return complete
+
 func get_review_state() -> Dictionary:
-	return {"staged": is_instance_valid(_root), "terrain": _selected["terrain"], "water": _selected["water"], "terrain_blocks": _candidate["terrain"].size(), "water_blocks": _candidate["water"].size()}
+	return {"staged": is_instance_valid(_root), "terrain": _selected["terrain"], "water": _selected["water"], "dynamic_water": _dynamic_active, "terrain_blocks": _candidate["terrain"].size(), "water_blocks": _candidate["water"].size()}
 
 func restore() -> bool:
-	var complete := true
+	var complete := disable_dynamic_water()
 	if is_instance_valid(_root):
 		_root.visible = false
 	for group in ["terrain", "water"]:
@@ -166,6 +215,8 @@ func restore() -> bool:
 	_bank = null
 	_legacy = {"terrain": [], "water": []}
 	_candidate = {"terrain": [], "water": []}
+	_static_water.clear()
+	_dynamic_active = false
 	_snapshot.clear()
 	_selected = {"terrain": false, "water": false}
 	return complete

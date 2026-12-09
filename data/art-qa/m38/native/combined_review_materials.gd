@@ -56,9 +56,36 @@ func static_for(kind: String, material_id: int) -> StandardMaterial3D:
 func dynamic_water() -> ShaderMaterial:
 	return _dynamic
 
-func reset() -> void:
+# Shader interface is checked only after the host reports actual native channel/GPU verification.
+func frame_values_valid(time_s: float, wind: float, heading: float, foam: float) -> bool:
+	return _dynamic != null and _dynamic.shader != null and is_finite(time_s) and absf(time_s) <= 600.0 and is_finite(wind) and wind >= 0.0 and wind <= 1.0 and is_finite(heading) and absf(heading) <= TAU and is_finite(foam) and foam >= 0.0 and foam <= 1.0
+
+func interface_valid() -> bool:
+	if _dynamic == null or _dynamic.shader == null:
+		return false
+	var required := {"review_enabled": TYPE_BOOL, "attributes_verified": TYPE_BOOL, "review_time_s": TYPE_FLOAT, "wind_strength": TYPE_FLOAT, "wind_heading": TYPE_FLOAT, "foam_strength": TYPE_FLOAT}
+	for uniform in _dynamic.shader.get_shader_uniform_list():
+		var key: Variant = uniform.get("name")
+		if required.has(key) and uniform.get("type") == required[key]:
+			required.erase(key)
+	return required.is_empty()
+
+# All water blocks share exactly this material. No per-block clock or transform.
+func apply_frame(time_s: float, wind: float, heading: float, foam: float) -> void:
+	_dynamic.set_shader_parameter("review_time_s", time_s)
+	_dynamic.set_shader_parameter("wind_strength", wind)
+	_dynamic.set_shader_parameter("wind_heading", heading)
+	_dynamic.set_shader_parameter("foam_strength", foam)
+	_dynamic.set_shader_parameter("attributes_verified", true)
+	_dynamic.set_shader_parameter("review_enabled", true)
+
+func disable_dynamic() -> void:
 	if _dynamic != null:
 		_dynamic.set_shader_parameter("review_enabled", false)
 		_dynamic.set_shader_parameter("attributes_verified", false)
+		_dynamic.set_shader_parameter("foam_strength", 0.0)
+
+func reset() -> void:
+	disable_dynamic()
 	_static.clear()
 	_dynamic = null
