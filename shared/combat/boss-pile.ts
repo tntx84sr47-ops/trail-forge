@@ -19,8 +19,10 @@ import type { ItemId } from '../data.ts';
 import type { BossReward } from '../loot.ts';
 import { itemMax, mintUid } from '../repair.ts';
 
-/** A ground drop that may belong to one member (boss loot). */
-export type OwnedDrop = GroundDrop & { own?: string };
+/** A ground drop that may belong to one member (boss loot). `offAt` = sim time the owner was first seen offline; `rel` = released to everyone. */
+export type OwnedDrop = GroundDrop & { own?: string; offAt?: number; rel?: true };
+/** Sim seconds an owner may stay offline before his piles are released to every member (S-12097b3). */
+export const RELEASE_SEC = 10 * 60;
 /** Owner of a pile, if it has one. */
 export const pileOwner = (d: GroundDrop): string | undefined => (d as OwnedDrop).own;
 /** May the active member pick this pile up? Owned piles: only their owner. */
@@ -68,6 +70,35 @@ export function dropBossPile(state: GameState, pid: string, r: BossReward, x: nu
 }
 
 /** Ground drops expire at 180 s (create-game); boss piles (`bp…`) are held below that, so boss loot is never lost. */
-export function keepBossPiles(state: GameState): void {
-  for (const d of state.drops ?? []) if (d.id.startsWith('bp') && d.t > 170) d.t = 1;
+export function keepBossPiles(state: GameState, events?: GameEvent[]): void {
+  releaseOwnedPiles(state, events);
+  for (const d of state.drops ?? []) if (d.id.startsWith('bp') && !(d as OwnedDrop).rel && d.t > 170) d.t = 1;
+}
+
+/**
+ * S-12097b3: a pile whose owner has been offline for RELEASE_SEC of running world time becomes everyone's (the `own` tag is
+ * dropped, `rel` marks it): a family room is not blocked by loot nobody can take. The clock only runs while the world runs
+ * and while the owner is not online; the owner coming back resets it. A released pile that is plain stuff then ages out like
+ * any ground drop (180 s); a unique gear row never expires (ITEMS rule), so a trophy is never lost. Nothing is minted or deleted.
+ */
+export function releaseOwnedPiles(state: GameState, events?: GameEvent[]): number {
+  const now = state.simTime ?? 0;
+  let n = 0;
+  for (const d of state.drops ?? []) {
+    const o = d as OwnedDrop;
+    if (o.own === undefined) continue;
+    if (state.players?.[o.own]?.online) {
+      if (o.offAt !== undefined) delete o.offAt;
+      continue;
+    }
+    o.offAt ??= now;
+    if (now - o.offAt >= RELEASE_SEC) {
+      delete o.own;
+      delete o.offAt;
+      o.rel = true;
+      n++;
+    }
+  }
+  if (n && events) events.push({ type: 'toast', key: 'toast.boss_pile_released' } as GameEvent);
+  return n;
 }

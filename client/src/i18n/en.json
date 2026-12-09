@@ -1907,6 +1907,7 @@
   "toast.boss_away": "While you were away your party dealt with the boss — your share is in your bag",
   "toast.boss_away.kid": "Your friends did it — a present is in your bag!",
   "toast.boss_pile": "The boss left its reward on the ground — walk over it to pick it up",
+  "toast.boss_pile_released": "Loot left by someone who is away is now free to take",
   "toast.boss_pile.kid": "The reward is on the ground — go get it!",
   "toast.boss_reward.kid": "Hooray! Coins: {coins}",
   "toast.boss_gear_0": "Boss trophy: {item} (Common)",
