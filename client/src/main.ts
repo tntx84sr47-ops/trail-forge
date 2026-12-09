@@ -93,6 +93,7 @@ import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './rend
 import { instrumentGl, memRequested, gpuMemory } from './render/gpu-mem';
 import { initAssetLoader, loadTexture, loaderStats, trackModelLoads, afterFirstFrame } from './assets/loader';
 import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render/quality';
+import { ablate, parseAblations } from './render/ablate'; // ==== LEAD ==== WD-6
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
@@ -411,7 +412,7 @@ function applyQuality() {
     autoQ.reset(performance.now());
   }
   lastGovQuality = q;
-  const p = profileFor(q, { software: isSoftware, saver: game.state.batterySaver, dpr: window.devicePixelRatio });
+  const p = ablate(profileFor(q, { software: isSoftware, saver: game.state.batterySaver, dpr: window.devicePixelRatio }), parseAblations(location.search)); // ==== LEAD ==== WD-6: ?abl= is bench-only attribution
   gfx.p = p;
   fx.groundDetail.value = p.groundDetail;
   setGrassDensity(grass, p.grassDensity);
