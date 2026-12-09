@@ -397,3 +397,5 @@ date	id	status	by	target	note
 2026-12-09	S-1c18232	done	claude3	WORLD	W66 claude3 elegant-bell: a ripple ring where a log starts to float
 2026-12-09	S-ed7de5e	claimed	claude3	WORLD	W67 claude3 elegant-bell: the region «Finds 0/N» counters join the v2 map label boxes
 2026-12-09	S-fecb9e8	claimed	claude3	WORLD	W67 claude3 elegant-bell: same as S-ed7de5e (POI finds counters into the same boxes)
+2026-12-09	S-ed7de5e	done	claude3	WORLD	W67 claude3 elegant-bell: «Finds n / N» counters join the v2 map label boxes
+2026-12-09	S-fecb9e8	done	claude3	WORLD	W67 claude3 elegant-bell: done with S-ed7de5e
