@@ -932,3 +932,6 @@ New files first: shared/pre-migration.ts (version stamp + decision), server/worl
 ## CLAIM | LEAD-3 | 2026-12-09 | STORY-SUBS: story as subtitles + in-world scenes, no dialogue windows (owner idea S-8dbca3c; also S-dc15864 reading speed)
 Stage 1 (new files): client/src/ui/story-subs.ts (bottom subtitle bar for cards WITHOUT choices: does not block movement, auto-advances by line length x reading speed, tap = next, Recap keeps every line), setting 'Story: window / subtitles / skip' + reading speed slow/normal/fast; hook lines in o1-ui.ts (Grok file) and hud.ts settings block. Stage 2: scene director (camera framing + NPC walk/face/gesture beats per card). Choice cards keep their window (a choice needs buttons). Taken by Claude (LEAD-3), nobody else start it.
 
+## CLAIM | LEAD-3 | 2026-12-09 | ORPHAN-1: show which hosted worlds look unused (board S-0519d4d; orphan worlds from the old start bug still eat the 5 slots)
+Server: Room.played (game minutes, filled at autosave + once at init from the snapshot), hostedList carries played + members (server/world/world-usage.ts new; 3 hook lines in hub.ts, 1 in world-cap.ts). Client: «Мои миры» and «Нужно место» rows show 'played N min · M people' and a calm 'looks unused' mark; NEVER deletes anything by itself (owner confirms + PIN as today). Taken by Claude (LEAD-3).
+
