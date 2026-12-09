@@ -1,0 +1,20 @@
+# MARINE-27 — connected mounts, immersion and paired oar redesign
+Continues #899 from 4d0397a8e7679940d74cea6311f6a9205991a907. No main, runtime, authoritative sockets, player animation, gameplay, or deployment changes.
+
+## Supported lift and immersion
+Two tapered chamfered timber risers per candidate hull (32 triangles each), lower embedded in original gunwale or deck and upper into lifted socket shoe. Lift remains +.12m rowboat/+ .06m ferry. Exact triangle contact audit finds positive intersections with actual hull/rim/deck and respective shoe for all eight mounts across both LODs. This proves mesh surfaces intersect intentionally, not structural strength, watertight joints, load-bearing physics or bearing articulation. Body triangles now 2036/764 rowboat near/mid and 2370/1142 ferry near/mid (+64 each). 
+marine27Pose blend=1 restores original blade tip Y and Z by adjusting direction and X while preserving normalized direction, 1.4m outboard and .69m inboard reference lever. Blend search 0/.25/.5/.75/1 passed 732/732 samples per kind per blend on supported bodies. Dense selected blend=1 original-length collar oar: 9640/9640 sampled body surface checks clear (241 phases x 5 efforts x 2 sides x 2 LOD x 2 craft); 10,554,609 tested candidate triangle pairs. No continuous or containment proof. 
+Full-effort mean submerged area fraction of actual blade region (axial >=.78m) in flat y=0 water, equally sampled phases separately by stroke/recovery:
+| craft | original drive | raised only drive | restored tip drive | original recovery | raised only recovery | restored tip recovery |
+|---|---:|---:|---:|---:|---:|---:|
+| rowboat | 94.87% | 60.93% | 86.85% | 22.79% | 6.96% | 18.94% |
+| ferry | 89.08% | 73.02% | 84.57% | 19.80% | 11.99% | 18.13% |
+Tip restoration does not restore full blade immersion/orientation, water forces or propulsion. Unshortened grip Y shifts +.17914m rowboat/+ .08957m ferry.
+
+## Pair blocker and short rowboat oar
+Actual synchronized left/right triangle test 1205 sampled states per kind, both old and lifted original-length collar variants: rowboat 0/1205 clear, ferry 1205/1205 clear. The original long handles intersect across the narrow rowboat centre. This is a real mesh surface intersection, not just the radial envelope. The candidate rowboat-specific loom scales only source positive local Y by .70 (full inboard end .78 -> .546m, reference grip .69 -> .483m). Outboard vertices exactly preserved; collar added after scaling; recompute normals/UV. Ferry retains long oar. No new triangles compared to collar candidate (180 per oar). Short geometry and grip transform match; 1205/1205 synchronized pairs clear, 4820/4820 sampled body checks clear across both LODs. Maximum grip target displacement from old animation .28027m; lateral magnitude .19576–.21322m; Y +.05642–.19836m. Requires separate retargeting of hero/NPC arms, wrists and seated posture. No physical hand grip, paired asymmetric phases, continuous sweep, mechanical swivel connection or water behavior verified. Not approved for production. 
+Actual top projection docs/art/marine27-pair-preview.svg uses source triangles and transformed grip dots at rest; painter ordering, not WebGL or animation screenshot. No real device, shader, CI or visual acceptance.
+
+## Evidence and next
+Exact source + test logic executed in V8 with Node import/assert adapters: marine27-check.mjs 18322 assertions PASS (including retained long-pair rejection); marine27-short-check.mjs 8616 PASS. Total 26938 assertions. 9640 long supported +4820 short body states, plus synchronized pair tests. Node CLI not run. 
+P0 MARINE-28 use pinned actual hero rig from MARINE-11, retarget short rowboat and raised ferry grip, test both arms/feet/seat/hand contact and anatomical constraints, verify character/gear collisions. P0 proper swivel support and continuous swept clearance; real browser MARINE-21 build/capture gate; WORLD review lifted art pivot vs authoritative state and immersion. Retain optional candidates; no hook/deploy. LEAD append once.
