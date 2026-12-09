@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import expressions from '../../../../data/art-manifest/hero-authored-expression.json';
 import {buildBrowTargets,browNames,browGoal,stepBrow} from './hero-brow-motion.mjs';
+import {buildLowerTargets,lowerNames,lowerGoal,stepLower} from './hero-lower-face.mjs';
 
 const clamp=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const ease=(x:number)=>{const t=clamp(x);return t*t*(3-2*t);};
 export type HeroFaceMode='quiet'|'focused'|'effort';
-export type FaceSample={leftBlink:number;rightBlink:number;jaw:number;yaw:number;pitch:number;brows?:number[]};
+export type FaceSample={leftBlink:number;rightBlink:number;jaw:number;yaw:number;pitch:number;brows?:number[];lower?:number[]};
 
 /** Absolute-time blink envelope: quicker closing than opening, no eye scaling.
  * Uses fixed seed per actor and bounded gaze; no global Math.random. */
@@ -17,7 +18,7 @@ export function blinkEnvelope(t:number):number{
 }
 export class HeroFaceClock{
  private time=0;private next=2.1;private blinkAt=-1;private seed:number;
- private brows=[0,0,0,0];
+ private brows=[0,0,0,0];private lower=[0,0,0,0];
  private gazeAt=0;private yaw=0;private pitch=0;private ty=0;private tp=0;private jaw=0;
  constructor(seed=72){this.seed=seed>>>0;}
  private random(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296;}
@@ -32,8 +33,9 @@ export class HeroFaceClock{
   const desired=exertion*(.65+.35*Math.sin(this.time*(mode==='effort'?5.4:2.4)));
   this.jaw+=(desired-this.jaw)*(1-Math.exp(-dt*6));
   this.brows=stepBrow(this.brows,browGoal(mode,speed,this.yaw,this.pitch,this.time),dt);
+  this.lower=stepLower(this.lower,lowerGoal(mode,speed,this.yaw,this.jaw,this.time),dt);
   const age=this.blinkAt<0?-1:this.time-this.blinkAt;
-  return {leftBlink:blinkEnvelope(age),rightBlink:blinkEnvelope(age-.008),jaw:this.jaw,yaw:this.yaw,pitch:this.pitch,brows:this.brows};
+  return {leftBlink:blinkEnvelope(age),rightBlink:blinkEnvelope(age-.008),jaw:this.jaw,yaw:this.yaw,pitch:this.pitch,brows:this.brows,lower:this.lower};
  }
 }
 /** Original UV-seam duplicates share the source id and hence exact deltas.
@@ -48,7 +50,8 @@ export function installAuthoredFaceTargets(g:THREE.BufferGeometry,sourceMap:read
  g.morphTargetsRelative=true;g.morphAttributes.position=[];g.morphAttributes.normal=[];
  const blocked=expressions.targets.filter(t=>t.name.includes('closure')).flatMap(t=>t.data.filter((_v,i)=>i%4===0));
  const regional=buildBrowTargets(Array.from(p.array),sourceMap,blocked);
- const targets=[...expressions.targets.map(entry=>{const sparse=new Map<number,number[]>();for(let j=0;j<entry.data.length;j+=4)sparse.set(entry.data[j]!,entry.data.slice(j+1,j+4));return {name:entry.name,delta:sourceMap.flatMap(id=>sparse.get(id)??[0,0,0])};}),...regional];
+ const lower=buildLowerTargets(Array.from(p.array),sourceMap,blocked);
+ const targets=[...expressions.targets.map(entry=>{const sparse=new Map<number,number[]>();for(let j=0;j<entry.data.length;j+=4)sparse.set(entry.data[j]!,entry.data.slice(j+1,j+4));return {name:entry.name,delta:sourceMap.flatMap(id=>sparse.get(id)??[0,0,0])};}),...regional,...lower];
  for(const entry of targets){
   const delta=new Float32Array(entry.delta),absolute=new Float32Array(p.count*3);
   for(let i=0;i<p.count;i++)absolute.set([p.getX(i)+delta[i*3]!,p.getY(i)+delta[i*3+1]!,p.getZ(i)+delta[i*3+2]!],i*3);
@@ -60,8 +63,8 @@ export function installAuthoredFaceTargets(g:THREE.BufferGeometry,sourceMap:read
  }
  g.computeBoundingSphere();
 }
-export function applyFaceSample(mesh:THREE.Mesh,eyes:readonly THREE.Object3D[],sample:FaceSample,browsEnabled=false){
+export function applyFaceSample(mesh:THREE.Mesh,eyes:readonly THREE.Object3D[],sample:FaceSample,browsEnabled=false,lowerEnabled=false){
  const d=mesh.morphTargetDictionary,w=mesh.morphTargetInfluences;
- if(d&&w){w[d['eye-left-closure']!]=clamp(sample.leftBlink);w[d['eye-right-closure']!]=clamp(sample.rightBlink);w[d['mouth-open']!]=clamp(sample.jaw,0,.22);for(let i=0;i<browNames.length;i++){const id=d[browNames[i]!];if(id!==undefined)w[id]=browsEnabled?clamp(sample.brows?.[i]??0,0,.65):0;}}
+ if(d&&w){w[d['eye-left-closure']!]=clamp(sample.leftBlink);w[d['eye-right-closure']!]=clamp(sample.rightBlink);w[d['mouth-open']!]=clamp(sample.jaw,0,.22);for(let i=0;i<browNames.length;i++){const id=d[browNames[i]!];if(id!==undefined)w[id]=browsEnabled?clamp(sample.brows?.[i]??0,0,.65):0;}for(let i=0;i<lowerNames.length;i++){const id=d[lowerNames[i]!];if(id!==undefined)w[id]=lowerEnabled?clamp(sample.lower?.[i]??0,0,.55):0;}}
  for(const eye of eyes){eye.rotation.y=clamp(sample.yaw,-.18,.18);eye.rotation.x=clamp(sample.pitch,-.10,.10);}
 }
