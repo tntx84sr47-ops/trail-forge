@@ -21,11 +21,11 @@
           ],
           "max": [
             1.3899999856948853,
-            2.6624999046325684,
+            2.6514999866485596,
             0.7714999914169312
           ]
         },
-        "triangles": 1296,
+        "triangles": 1392,
         "primitives": 1
       },
       {
@@ -245,7 +245,7 @@
         "primitives": 2
       }
     ],
-    "triangles": 36178,
+    "triangles": 36274,
     "primitives": 25,
     "pairChecks": 18,
     "minProjectedGapMeters": 0.05000000953674322
@@ -272,11 +272,11 @@
           ],
           "max": [
             1.3899999856948853,
-            2.6624999046325684,
+            2.6514999866485596,
             0.7714999914169312
           ]
         },
-        "triangles": 1296,
+        "triangles": 1392,
         "primitives": 1
       },
       {
@@ -448,7 +448,7 @@
         "primitives": 2
       }
     ],
-    "triangles": 29070,
+    "triangles": 29166,
     "primitives": 17,
     "pairChecks": 11,
     "minProjectedGapMeters": 0.030000009536743144
@@ -475,11 +475,11 @@
           ],
           "max": [
             1.3899999856948853,
-            2.6624999046325684,
+            2.6514999866485596,
             0.7714999914169312
           ]
         },
-        "triangles": 1296,
+        "triangles": 1392,
         "primitives": 1
       },
       {
@@ -579,7 +579,7 @@
         "primitives": 2
       }
     ],
-    "triangles": 17680,
+    "triangles": 17776,
     "primitives": 9,
     "pairChecks": 3,
     "minProjectedGapMeters": 0.14147686275547233
