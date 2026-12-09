@@ -3948,3 +3948,12 @@ S-d253f32	S-d253f32	2026-12-09	LEAD	coord/HANDOFF.md:2791	Grok's branch arrived 
 S-52a900b	S-52a900b	2026-12-09	LEAD	coord/HANDOFF.md:2791	CI main alarm already exists (Red main alarm); add `tsc -p client` to it
 S-d7d6334	S-d7d6334	2026-12-09	LEAD	coord/HANDOFF.md:2791	listen to the ferry bell once on a phone: tests prove spectrum and loudness, not taste (owner rule: new sounds must be realistic)
 S-8d681cc	S-8d681cc	2026-12-09	LEAD	coord/HANDOFF.md:2791	merge ART / Grok / COMBAT PRs daily by script (mergeall.sh) so nothing waits for days
+S-4f2903c	S-4f2903c	2026-12-08	CHATGPT	coord/HANDOFF.md:2792	verify the imported 44-joint Skeleton3D and neutral/bent neck seam in Godot before runtime promotion
+S-b8b3816	S-b8b3816	2026-12-08	CHATGPT	coord/HANDOFF.md:2792	capture actual glove, boot, and held-tool clearance at matching poses
+S-b609339	S-b609339	2026-12-08	CHATGPT	coord/HANDOFF.md:2792	replace intersecting procedural hand parts with suitable licensed continuous authored topology
+S-1a2aaf8	S-1a2aaf8	2026-12-08	CHATGPT	coord/HANDOFF.md:2792	preserve neck seam when age variants are introduced
+S-378550e	S-378550e	2026-12-08	CHATGPT	coord/HANDOFF.md:2792	make contact and grip animation clips consume the COMBAT event contract without modifying authority
+S-b56176b	S-b56176b	2026-12-08	CHATGPT	coord/HANDOFF.md:2793	inspect pelvis drop, foot roll and silhouette on actual Godot rig before promoting clips
+S-9d3b2c7	S-9d3b2c7	2026-12-08	CHATGPT	coord/HANDOFF.md:2793	test interpolated contact and transitions at 30/60/120Hz and authoritative movement speed
+S-7b28f95	S-7b28f95	2026-12-08	CHATGPT	coord/HANDOFF.md:2793	use licensed authored or motion-capture animations for quality target rather than treating procedural loops as final
+S-6e451fd	S-6e451fd	2026-12-08	CHATGPT	coord/HANDOFF.md:2793	verify real Godot import and matched screenshots before adding further unreviewed clips
