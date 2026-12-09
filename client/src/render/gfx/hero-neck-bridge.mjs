@@ -31,7 +31,7 @@ export function neckBridge(reference,top,steps=8,anatomy=false){
    if(i<steps&&j<n){const q=i*(n+1)+j;indices.push(q,q+n+1,q+1,q+1,q+n+1,q+n+2);}
   }
  }
- const result={positions,uv,indices,count:n,steps};
+ const result={positions,uv,indices,count:n,steps,anatomyStrength:0};
  return anatomy?refineNeckBridge(result):result;
 }
 
