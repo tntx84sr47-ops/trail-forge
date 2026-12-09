@@ -10,7 +10,11 @@ const fixture=[{"id":"forged_iron","grade":0,"condition":1,"channels":{"metal":9
 let checks=0;const ck=(v,m)=>{assert.ok(v,m);checks++};
 for(const {id,grade,condition,channels} of fixture){
  const a=bakeMaterial(id,128,grade,42,condition);
- for(const [k,h] of Object.entries(channels))ck((k==='metal'?fnv(a.orm,2):fnv(a[k]))===h,id+' baseline');
+ for(const [k,h] of Object.entries(channels)){
+  // v16 deliberately revises leather/textile color and normals; their original ORM stays pinned.
+  if(['vegetable_leather','waxed_leather','linen','wool'].includes(id)&&k!=='orm')continue;
+  ck((k==='metal'?fnv(a.orm,2):fnv(a[k]))===h,id+' baseline');
+ }
 }
 let worst=0;
 for(const id of ['oak_longgrain','oak_endgrain','forged_iron','polished_steel'])for(const n of [64,128,256])for(const g of [0,4])for(const condition of [1,.5,0]){
