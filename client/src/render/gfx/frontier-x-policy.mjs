@@ -1,9 +1,10 @@
 /** Frontier X policy only: native WORLD owns capability probes, telemetry, renderer and rollback. */
 const number=x=>typeof x==='number'&&Number.isFinite(x);
 const validFraction=x=>number(x)&&x>=0&&x<=1;
-export function newFrontierSession(){return {step:0,badWindows:0,goodSeconds:0,lastPromotionAt:null,lastWindowEnd:null,locked:false};}
+export function newFrontierSession(){return {step:0,badWindows:0,goodSeconds:0,lastPromotionAt:null,lastWindowEnd:null,lastMode:null,locked:false};}
 export function frontierAdmission(spec,ctx){
- if(!ctx?.optIn)return 'not-opted-in';
+ if(ctx?.optIn!==true)return 'not-opted-in';
+ if(!['interactive','cinematic'].includes(ctx.mode))return 'invalid-mode';
  if(!spec.allowedPlatforms.includes(ctx.platform)||ctx.backend!==spec.requiredBackend)return 'backend';
  if(ctx.wd4Accepted!==true||ctx.m38Accepted!==true||ctx.rollbackReady!==true)return 'acceptance';
  if(!number(ctx.maxShadowTextureSize)||ctx.maxShadowTextureSize<spec.admission.minimumShadowTextureSize)return 'texture-limit';
@@ -13,7 +14,7 @@ export function frontierAdmission(spec,ctx){
  return null;
 }
 function windowValid(w){
- return w&&number(w.start)&&number(w.end)&&w.end>w.start&&number(w.p95Ms)&&w.p95Ms>0&&number(w.p99Ms)&&w.p99Ms>=w.p95Ms&&validFraction(w.over33Fraction)&&validFraction(w.over50Fraction)&&number(w.fps)&&w.fps>0&&w.complete===true;
+ return w&&number(w.start)&&number(w.end)&&w.end>w.start&&number(w.p95Ms)&&w.p95Ms>0&&number(w.p99Ms)&&w.p99Ms>=w.p95Ms&&validFraction(w.over33Fraction)&&validFraction(w.over50Fraction)&&w.over50Fraction<=w.over33Fraction&&number(w.fps)&&w.fps>0&&w.complete===true;
 }
 const hasFeatures=(step,ctx)=>step.required.every(x=>ctx.verifiedFeatures.includes(x));
 /** Only accepts complete, non-overlapping monotonic windows from the existing WD recorder.
@@ -24,7 +25,7 @@ export function advanceFrontier(spec,previous,ctx,w){
  let s={...previous};const result=(reason,action='hold')=>({state:s,reason,action,profile:spec.steps[s.step].id});
  const fallback=reason=>{s={...s,step:0,badWindows:0,goodSeconds:0,locked:true};return result(reason,'restore-validated-baseline');};
  if(ctx?.thermal==='critical'||ctx?.thermal==='serious'||ctx?.memoryPressure==='critical'||ctx?.deviceLost===true||ctx?.renderFailure===true)return fallback('critical-safety');
- if(!ctx?.optIn){s=newFrontierSession();return result('not-opted-in','restore-validated-baseline');}
+ if(ctx?.optIn!==true){s=newFrontierSession();return result('not-opted-in','restore-validated-baseline');}
  if(s.locked)return result('manual-rearm-required','restore-validated-baseline');
  const denied=frontierAdmission(spec,ctx);
  if(denied){if(s.step>0)return fallback(denied);s.goodSeconds=0;return result(denied);}
@@ -35,8 +36,11 @@ export function advanceFrontier(spec,previous,ctx,w){
    s.goodSeconds=0;return result('telemetry-missing');
  }
  if(s.lastWindowEnd!==null&&w.start<s.lastWindowEnd)return result('duplicate-window');
- if(s.lastWindowEnd!==null&&w.start>s.lastWindowEnd+1)s.goodSeconds=0;
- s.lastWindowEnd=w.end;
+ // Never combine headroom measured under different frame targets.
+ if(s.lastMode!==ctx.mode){s.goodSeconds=0;s.badWindows=0;}
+ // Recorder timestamps must be contiguous, allowing only floating-point rounding.
+ if(s.lastWindowEnd!==null&&w.start>s.lastWindowEnd+1e-6){s.goodSeconds=0;}
+ s.lastMode=ctx.mode;s.lastWindowEnd=w.end;
  const t=ctx.mode==='cinematic'?spec.targets.cinematic:spec.targets.interactive;
  const bad=w.p95Ms>t.p95Ms||w.p99Ms>t.p99Ms||w.fps<t.fps*.90||(ctx.mode==='cinematic'?w.over50Fraction>t.over50Fraction:w.over33Fraction>t.over33Fraction);
  if(bad){s.goodSeconds=0;s.badWindows++;
@@ -45,7 +49,8 @@ export function advanceFrontier(spec,previous,ctx,w){
  }
  s.badWindows=0;
  // Promotion requires measured margin, not just meeting frame target. Cinematic is explicit.
- const margin=w.p95Ms<=t.p95Ms*.75&&w.p99Ms<=t.p99Ms*.85&&w.fps>=t.fps*.97;
+ const tailMargin=ctx.mode==='cinematic'?w.over50Fraction<=t.over50Fraction*.5:w.over33Fraction<=t.over33Fraction*.5;
+ const margin=w.p95Ms<=t.p95Ms*.75&&w.p99Ms<=t.p99Ms*.85&&w.fps>=t.fps*.97&&tailMargin;
  s.goodSeconds=margin?s.goodSeconds+w.end-w.start:0;
  const next=spec.steps[s.step+1];
  if(!next)return result('top-tier');
