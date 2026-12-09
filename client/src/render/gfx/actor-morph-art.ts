@@ -5,7 +5,7 @@ type Mesh=THREE.Mesh<THREE.BufferGeometry,THREE.Material>;
 type Warp=(x:number,y:number,z:number)=>[number,number,number];
 /** Relative morphs with matching normal deltas; created once, no per-frame
  * vertex allocation. Never attach to shared or already-morphed geometry. */
-function morph(mesh:Mesh,name:string,warp:Warp):number{
+export function morph(mesh:Mesh,name:string,warp:Warp):number{
  const g=mesh.geometry,p=g.getAttribute('position'),n=g.getAttribute('normal');
  if(!n)throw new Error('anatomy morph requires normals');
  const base=g.clone(),dst=base.getAttribute('position'),delta=new Float32Array(p.count*3);
