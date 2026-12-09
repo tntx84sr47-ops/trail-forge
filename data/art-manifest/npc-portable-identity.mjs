@@ -27,14 +27,14 @@ export function decodePortrait(doc){
  const dv=new DataView(Uint8Array.from(out).buffer);
  return id=>{const a=doc.accessors[id],v=doc.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],s=a.componentType===5126?4:2;if(!n||![5126,5123].includes(a.componentType)||a.sparse||v.buffer!==0)throw Error('unsupported portrait accessor');return Array.from({length:a.count*n},(_,i)=>{const p=(v.byteOffset||0)+(a.byteOffset||0)+Math.floor(i/n)*(v.byteStride||s*n)+i%n*s;return s===4?dv.getFloat32(p,true):dv.getUint16(p,true);});};
 }
-export function buildNpcPortrait(source,profile,builder,weldedNormals){
+export function buildNpcPortrait(source,profile,builder,weldedNormals,{point=identityPoint,color=portraitColor}={}){
  const read=decodePortrait(source),prim=source.meshes[0].primitives[0],p=read(prim.attributes.POSITION),indices=read(prim.indices),uv=read(prim.attributes.TEXCOORD_0),ids=[],positions=[],colors=[];
  // Weld exact duplicate position coordinates across UV seams, retaining split UV vertices.
- for(let i=0;i<p.length;i+=3){const x=p.slice(i,i+3);ids.push(x.join(','));positions.push(...identityPoint(x,profile));colors.push(...portraitColor(x,profile));}
+ for(let i=0;i<p.length;i+=3){const x=p.slice(i,i+3);ids.push(x.join(','));positions.push(...point(x,profile));colors.push(...color(x,profile));}
  const {doc,accessor,finish}=builder(),normal=weldedNormals(positions,indices,ids);
  doc.materials=[{name:'Skin '+profile.id,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.76-profile.weather*.04}}];
  const attributes={POSITION:accessor(positions,'VEC3',5126,34962,true),NORMAL:accessor(normal,'VEC3',5126,34962),TEXCOORD_0:accessor(uv,'VEC2',5126,34962),COLOR_0:accessor(colors,'VEC3',5126,34962)};
- const targets=prim.targets.map(t=>{const delta=read(t.POSITION),d=[];for(let i=0;i<p.length;i+=3){const base=p.slice(i,i+3),moved=identityPoint(base.map((x,j)=>x+delta[i+j]),profile);d.push(...moved.map((x,j)=>x-positions[i+j]));}return {POSITION:accessor(d,'VEC3',5126,34962,true)};});
+ const targets=prim.targets.map(t=>{const delta=read(t.POSITION),d=[];for(let i=0;i<p.length;i+=3){const base=p.slice(i,i+3),moved=point(base.map((x,j)=>x+delta[i+j]),profile);d.push(...moved.map((x,j)=>x-positions[i+j]));}return {POSITION:accessor(d,'VEC3',5126,34962,true)};});
  doc.meshes=[{name:'NPC '+profile.id,primitives:[{attributes,indices:accessor(indices,'SCALAR',5123,34963),material:0,targets}],weights:targets.map(()=>0),extras:{targetNames:source.meshes[0].extras.targetNames}}];doc.nodes=[{name:'head',mesh:0}];doc.scenes[0].nodes=[0];
  doc.asset.extras={source:source.asset.extras,profile:profile.id,contract:'Adult head-local +Z forward; same scalp and neck seam, separate shared eyes/hair. Procedural identity and vertex color study, not authored final art.'};
  return finish();
