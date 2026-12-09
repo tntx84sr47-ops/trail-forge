@@ -6,6 +6,8 @@ import {createAuthoredHeroHead,disposeAuthoredHeroHead,updateAuthoredHeroFace,bl
 import {mountConnectedOutfit} from '../render/gfx/hero-connected-outfit.ts';
 import {mountHeroFullBody,type HeroBodyAnchors} from '../render/gfx/hero-fullbody-binding.ts';
 import {releaseActorSurfaceMaps} from '../render/gfx/actor-surface-material.ts';
+import {HeroCinematicOverlay} from '../render/gfx/hero-cinematic-overlay.ts';
+import {heroMotionCourse,type HeroMotionCourse} from '../render/gfx/hero-cinematic-motion.mjs';
 import {heroAgeArt,heroVisualAgeAtLevel} from '../render/gfx/hero-age-art.ts';
 import type {HeroFaceMode} from '../render/gfx/hero-facial-performance.ts';
 import type {HumanSculpt} from '../render/gfx/human-anatomy-model.ts';
@@ -27,6 +29,7 @@ export function mountHeroVerticalLab():()=>void{
  const anchors:HeroBodyAnchors={torso,oldTorso:meshes(torso),arms:[limb('gear-glove-l',false),limb('gear-glove-r',false)],legs:[limb('gear-boot-l',true),limb('gear-boot-r',true)],feet,shoeColor:look.shoeColor};
  const o:HumanSculpt={skin:SKIN_TONES[look.skin]!,hair:look.hairColor,top:look.topColor,bottom:look.bottomColor,build:look.build,female:false,age:'young'};
  const body=mountHeroFullBody(anchors,o);
+ const cinematic=new HeroCinematicOverlay(torso,head,anchors.arms[0]!.upper,anchors.arms[1]!.upper);
  const connected=mountConnectedOutfit(ageBody,anchors,look.topColor,look.bottomColor);
  let connectedOn=false;connected.setVisible(false);
  setAnimationGround({heightAt:()=>0});
@@ -56,32 +59,45 @@ export function mountHeroVerticalLab():()=>void{
  deformButton.onclick=()=>{if(!connectedOn)outfitButton.click();correctedOn=!correctedOn;connected.setCorrection(correctedOn);deformButton.textContent='Skinning: '+(correctedOn?'DQS':'LBS');};
  const tailorButton=button('Tailoring: off');let tailoredOn=false;
  tailorButton.onclick=()=>{if(!connectedOn)outfitButton.click();tailoredOn=!tailoredOn;connected.setTailoring(tailoredOn);tailorButton.textContent='Tailoring: '+(tailoredOn?'on':'off');};
- bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,outfitButton,deformButton,tailorButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ const course=document.createElement('select');for(const [value,label] of [['locomotion','Start / walk / run / stop'],['turn','Turning course'],['work','Tool / craft poses']]){const opt=document.createElement('option');opt.value=value!;opt.textContent=label!;course.append(opt);}
+ const motionButton=button('Motion: baseline');let motionOn=false;
+ motionButton.onclick=()=>{motionOn=!motionOn;if(!motionOn)cinematic.restore();motionButton.textContent='Motion: '+(motionOn?'cinematic':'baseline');};
+ bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,ageSelect,ageNote,outfitButton,deformButton,tailorButton,course,motionButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
  const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
  const left=scene(),right=scene();left.add(a.root);right.add(b.root);
  const camera=new THREE.PerspectiveCamera(35,1,.01,80);let frame=0,time=0,last=0,angle=.18,speed0=0,phase=0,stopped=false,closed=false,grip=0;
  const wrist=b.root.getObjectByName('gear-glove-r')!,target=new THREE.Vector3();
+ let currentAnim='idle',lastTool:string|null=null,heading=0,accel=0,yawRate=0;
+ course.onchange=()=>{cinematic.reset();time=0;speed0=0;phase=0;};
  function draw(now:number){if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
- if(!stopped){time+=dt;const t=time%12,speed=t<2?0:t<6?1.6:t<10?3.4:0,anim=speed===0?'idle':speed<2?'walk':'run';
- for(const rig of [a,b]){rig.setAnim(anim);rig.root.position.z+=speed*dt;rig.update(dt);}phase+=speed*dt*5;body.update(dt,speed,dt>0?(speed-speed0)/dt:0,0,phase,grip);speed0=speed;}else body.update(dt,0,0,0,phase,grip);
+ if(!stopped){
+  cinematic.restore();time+=dt;const sample=heroMotionCourse(time,course.value as HeroMotionCourse);
+  const speed=sample.speed;heading=sample.heading;currentAnim=sample.anim;
+  const tool=currentAnim==='swing_axe'?'axe':currentAnim==='craft'?'hammer':null;
+  for(const rig of [a,b]){rig.setAnim(currentAnim);rig.root.rotation.y=heading;rig.root.position.x+=Math.sin(heading)*speed*dt;rig.root.position.z+=Math.cos(heading)*speed*dt;if(tool!==lastTool)rig.holdTool?.(tool);rig.update(dt);}
+  lastTool=tool;phase=b.poser.phase;
+  const signals=cinematic.update(dt,speed,heading,phase,currentAnim,motionOn);
+  accel=signals.acceleration;yawRate=signals.turn;
+  body.update(dt,speed,accel,yawRate,phase,tool?sample.grip:grip);speed0=speed;
+ }else body.update(dt,0,0,0,phase,grip);
  if(connectedOn)connected.sync();
  if(faceOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
  const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);renderer.setSize(w,h,false);camera.aspect=half/h;
  const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3;
- target.set(0,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}
+ target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}
  const d=hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
- camera.position.set(target.x+Math.sin(angle)*d,target.y+.03,target.z+Math.cos(angle)*d);camera.lookAt(target);camera.updateProjectionMatrix();
+ camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+.03,target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
  renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
  renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);
  if(portrait){head.getWorldPosition(target);camera.position.set(target.x+Math.sin(angle)*d,target.y+.03,target.z+Math.cos(angle)*d);camera.lookAt(target);}
  renderer.render(right,camera);renderer.setScissorTest(false);
  const m=connected.metrics();
- info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris'+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
+ info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
  turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
- function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
+ function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
 }
