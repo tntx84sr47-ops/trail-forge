@@ -1,23 +1,48 @@
 {
-  "source": "market-crate.mjs",
+  "source": "market-crate.mjs + market-atlas.mjs",
   "checksExecuted": [
-    "deterministic repeated build",
-    "finite geometry",
-    "matching attribute counts",
-    "valid UInt16 indices",
-    "unit vertex normals",
-    "positive outward Float32 faces",
-    "ground origin and bounds",
-    "provisional triangle limits",
-    "LOD reduction"
+    "previous geometry checks repeated",
+    "deterministic LOD0 regeneration",
+    "both LOD triangle counts unchanged",
+    "UVs within assigned atlas tiles",
+    "all Float32 UV triangles positive area",
+    "texture generation deterministic"
   ],
   "results": [
     {
       "lod": 0,
+      "minUVArea": 0.000012973961602824602,
+      "atlas": {
+        "width": 128,
+        "height": 64,
+        "maps": [
+          {
+            "name": "baseColor",
+            "pixels": 8192,
+            "min": 156,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "normal",
+            "pixels": 8192,
+            "min": 98,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "orm",
+            "pixels": 8192,
+            "min": 0,
+            "max": 255,
+            "pngBytes": 24708
+          }
+        ]
+      },
       "triangles": 3928,
-      "vertices": 3172,
+      "vertices": 3471,
       "materialPrimitives": 3,
-      "rawBytes": 137760,
+      "rawBytes": 176292,
       "boundsMeters": [
         [
           -0.3199999928474426,
@@ -40,7 +65,7 @@
         {
           "material": "Earthy potatoes",
           "triangles": 1300,
-          "vertices": 676
+          "vertices": 975
         },
         {
           "material": "Forged nail heads",
@@ -51,10 +76,38 @@
     },
     {
       "lod": 1,
+      "minUVArea": 0.0076929706847295165,
+      "atlas": {
+        "width": 128,
+        "height": 64,
+        "maps": [
+          {
+            "name": "baseColor",
+            "pixels": 8192,
+            "min": 156,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "normal",
+            "pixels": 8192,
+            "min": 98,
+            "max": 255,
+            "pngBytes": 24708
+          },
+          {
+            "name": "orm",
+            "pixels": 8192,
+            "min": 0,
+            "max": 255,
+            "pngBytes": 24708
+          }
+        ]
+      },
       "triangles": 744,
-      "vertices": 812,
+      "vertices": 981,
       "materialPrimitives": 2,
-      "rawBytes": 33696,
+      "rawBytes": 47628,
       "boundsMeters": [
         [
           -0.3199999928474426,
@@ -77,7 +130,7 @@
         {
           "material": "Earthy potatoes",
           "triangles": 468,
-          "vertices": 260
+          "vertices": 429
         }
       ]
     }
@@ -86,13 +139,13 @@
     "Khronos validator",
     "Godot import",
     "Node CLI",
-    "render comparison",
+    "tangent-space rendered normal review",
+    "matched render",
     "device profiling",
-    "collision/produce intersection review"
+    "contact review"
   ],
   "suggestions": [
-    "P1 ART: atlas nail detail or eliminate metal primitive if real profiling indicates draw pressure.",
-    "P1 QA: inspect raised display insert and potato contact from eye-level and low camera; run Khronos validator and Godot import.",
-    "P2 WORLD: integrate only after M3.8 review and WD-4; no economy ID or collision authority changes."
+    "Review normal-map convention and tangent generation in Godot.",
+    "128x64 atlas is an inexpensive procedural baseline; increase resolution only on matched visual evidence."
   ]
 }
