@@ -16,7 +16,7 @@ export function marine19MapMesh(mesh,tile=.6){
   let v=axis.map((x,j)=>x-dot(axis,n)*n[j]);
   if(Math.hypot(...v)<.12){const alt=Math.abs(n[1])<.8?[0,1,0]:[1,0,0];v=alt.map((x,j)=>x-dot(alt,n)*n[j]);}
   v=unit(v);const u=unit(cross(v,n));axisCounts[tag]=(axisCounts[tag]??0)+1;
-  for(let j=0;j<3;j++){const p=P.slice(i+j*3,i+j*3+3);U.push(dot(p,u)/tile,dot(p,v)/tile);T.push(...u,1);}
+  for(let j=0;j<3;j++){const p=P.slice(i+j*3,i+j*3+3),k=i/3+j;if(tag==='hull'&&mesh.marine23HullUV){U.push(...mesh.marine23HullUV.slice(k*2,k*2+2).map(x=>x*.6/tile));T.push(...mesh.marine23HullTangents.slice(k*4,k*4+4));}else{U.push(dot(p,u)/tile,dot(p,v)/tile);T.push(...u,1);}}
  }
  return {...mesh,uv:U,tangents:T,axisCounts};
 }
