@@ -4076,3 +4076,5 @@ S-062fd66	S-062fd66	2026-12-09	LEAD	coord/HANDOFF.md:2834	a "?bench=1" run in th
 S-31883e4	S-31883e4	2026-12-09	WORLD	coord/HANDOFF.md:2838	web ?golden=1 mode that loads the export for matched captures
 S-5619940	S-5619940	2026-12-09	WORLD	coord/HANDOFF.md:2838	WD bench spots = the 3 Golden checkpoints
 S-ddc91bb	S-ddc91bb	2026-12-09	WORLD	coord/HANDOFF.md:2838	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md) so WD-4 can unlock assembly
+S-0d32928	S-0d32928	2026-12-09	LEAD	coord/HANDOFF.md:2839	client may use the false reply to skip optimistic UI
+S-2b7f3bb	S-2b7f3bb	2026-12-09	LEAD	coord/HANDOFF.md:2839	same real-result audit for other legacy core cases

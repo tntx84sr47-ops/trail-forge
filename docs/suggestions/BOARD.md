@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4077** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3153** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2894 · claimed 4 · done 215 · rejected 13 · dup 2
+- **4079** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3155** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 29
+- next (P0) 1 · open 2896 · claimed 4 · done 215 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,8 +16,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 23:50 | LEAD: conformance pack of recorded economy sessions + disk replay test (#871) |
-| WORLD | 2026-12-08 23:41 | WORLD M1a: one WD bench contract (web + Godot), Apple export presets, WD-2/3 checklist (#8 |
+| LEAD | 2026-12-09 00:11 | LEAD: containerPut/Take answer with the real result (#885) |
+| WORLD | 2026-12-09 00:07 | WORLD M1b: Golden Scene contract (500 m window of the real v2 world, 3 checkpoints, preset |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | 2026-12-08 23:52 | ITEMS I-D9: last 5 coin gifts in the family sheet (S-124bfe4) (#872) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -172,7 +172,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 152 | 1202 |
+| LEAD | 39 | 152 | 1204 |
 | WORLD | 0 | 17 | 308 |
 | COMBAT | 3 | 11 | 227 |
 | ITEMS | 13 | 28 | 313 |

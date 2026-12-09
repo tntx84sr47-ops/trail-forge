@@ -939,11 +939,13 @@ S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rath
 S-05f4d6a	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	the boss meter ring thicker on Low		player recent		coord/HANDOFF.md:2781
 S-0804de9	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	next seat: NPC faces / regional village buildings (755/756) at the villager builder in actors/npc-look.ts and village-solids		player recent		coord/HANDOFF.md:2747
 S-087ada6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	record the same run in Chrome on the Mac to separate Safari from the hardware		player recent		coord/HANDOFF.md:2767
+S-0d32928	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	client may use the false reply to skip optimistic UI		player recent		coord/HANDOFF.md:2839
 S-175df1d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	compile the shaders of horse / tack / NPC variants too (compileAsync only sees what is in the scene at boot)		player recent		coord/HANDOFF.md:2801
 S-1c49cb8	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	make the bench pre-warm each spot (teleport, wait for textures, then record) so teleport loads do not count as gameplay hitches, and ALSO report the load stall separately (it is a real cost when the hero rides fast)		player recent		coord/HANDOFF.md:2834
 S-1f99c25	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	re-run after each optimization with the same link so the table shows the trend		player recent		coord/HANDOFF.md:2829
 S-284d788	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	a soft existing ground thud with the ring (the heavy-step sample, quiet)		player recent		coord/HANDOFF.md:2784
 S-2a9515a	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	if the village row says gpu: look at what is drawn only there - water, transparent / alpha layers, shadow casters, the shadow map size, post-processing at 3x density		player recent		coord/HANDOFF.md:2801
+S-2b7f3bb	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	same real-result audit for other legacy core cases		player recent		coord/HANDOFF.md:2839
 S-2ec05b7	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	a small ground crack decal for the stone bosses only		player recent		coord/HANDOFF.md:2784
 S-31883e4	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	web ?golden=1 mode that loads the export for matched captures		player recent		coord/HANDOFF.md:2838
 S-36f5e4d	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	COMBAT	grey grit with the dust on sand, as footfalls do		player recent		coord/HANDOFF.md:2784
@@ -1007,7 +1009,7 @@ S-14555cb	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	Grok/Cursor	"missing ite
 S-14624e1	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART distinguish lake and saline coast plant palettes in the final Florida vegetation art bible		player recent		coord/HANDOFF.md:2696
 S-15e1cc8	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	show the bond level next to the horse name on the mount bar		player recent		coord/HANDOFF.md:2473
 S-15f7bb1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show last-played date and a mini preview on each world row		player recent		coord/HANDOFF.md:2431
-S-1690b4b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	make containerPut/Take return the real result (small ITEMS follow-up)		player recent		coord/HANDOFF.md:2802
+S-1690b4b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	make containerPut/Take return the real result (small ITEMS follow-up)	6801b4ef LEAD: containerPut/Take answer with the real result (#885)	player recent		coord/HANDOFF.md:2802
 S-16c19c1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ChatGPT	LEAD review non-canonical scene studies against existing story and Jacqueline feature gate before adapting them		player recent		coord/HANDOFF.md:2703
 S-1783b51	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ART	develop textured UV/material master and high/low LOD before multiplying model to other lanterns		player recent		coord/HANDOFF.md:2739
 S-17e33ff	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the same toast for the 2nd player in co-op when the pile lands near them		player recent		coord/HANDOFF.md:2637
