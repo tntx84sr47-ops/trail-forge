@@ -1,0 +1,31 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { test, expect } from '@playwright/test';
+import { launch } from './helpers/touch';
+
+/** LEAD G-2 chain viewer: pick a plank in the bag → the item card has a closed «⛓ Chain» fold; open it → "Made from wood 1/1",
+ *  the sawmill, and what a plank is used for. 956x440, RU and EN. NOT RUN in the authoring session (no Chromium: BLOCKED). */
+for (const lang of ['en', 'ru'] as const) {
+  test(`item card chain fold @956x440 ${lang}`, async () => {
+    test.setTimeout(180_000);
+    const { browser, page } = await launch({ width: 956, height: 440 }, `?jac=0&lang=${lang}`);
+    await page.evaluate(() => {
+      const tf = (window as any).__tf; document.getElementById('tutSkip')?.click();
+      tf.state.inventory.length = 0;
+      tf.state.inventory.push({ id: 'plank', qty: 2 }, { id: 'wood', qty: 1 });
+      tf.command({ type: 'openPanel', panel: 'inventory' });
+    });
+    await page.waitForTimeout(800);
+    await page.evaluate(() => (document.querySelector('[data-inv="0"]') as HTMLElement).click());
+    await page.waitForTimeout(300);
+    const fold = page.locator('details.ch-card');
+    await expect(fold).toHaveCount(1);
+    await expect(fold).not.toHaveAttribute('open', '');
+    await fold.locator('summary').click();
+    await expect(fold).toContainText('1/1');
+    await expect(fold).toContainText(lang === 'ru' ? 'лесопилка' : 'Sawmill');
+    const box = await fold.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(956);
+    await page.screenshot({ path: `docs/shots/lead-item-chain-${lang}-956x440.png` });
+    await browser.close();
+  });
+}
