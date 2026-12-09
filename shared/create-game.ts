@@ -4,6 +4,7 @@ import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ===
 import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
 import { gearOn, gearOff, gearTick, gearSpeedMul } from './horse-gear-play.ts'; // ==== LEAD ====
 import { riddenHorse as riddenHorseL } from './horse-aa.ts'; // ==== LEAD ====
+import { cartHaulMul } from './cart-haul.ts'; // ==== LEAD ==== G-8a
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
@@ -1498,7 +1499,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.labor.lastWallMs = nowWall;
 
       // ==== GROK:horseAa begin ==== rideMul ≈ ArcheAge 9 m/s; Dash stacks while dashT > 0
-      const speedMul = (p.mounted ? aaRideMul(state) * gearSpeedMul(riddenHorseL(state)) /* ==== LEAD ==== HORSE-2 gear */ : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
+      const speedMul = (p.mounted ? aaRideMul(state) * gearSpeedMul(riddenHorseL(state)) /* ==== LEAD ==== HORSE-2 gear */ * cartHaulMul(state, riddenHorseL(state)) /* ==== LEAD ==== G-8a cart load + weather */ : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
       // ==== GROK:horseAa end ====
       const canSprint = p.sprinting && v.stamina > 1 && (p.mounted || !state.market.packs[state.activeId]);
       const SW = BALANCE.swim;
