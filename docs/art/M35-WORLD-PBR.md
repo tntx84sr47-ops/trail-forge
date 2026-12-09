@@ -1034,3 +1034,32 @@ node --input-type=module -e 'import {regionalBoard} from "./data/art-manifest/m3
 - P0 WORLD/M3.8/LEAD: agree authoritative biome/season and terrain interfaces, import chosen art assets in Godot, measure actual alpha overdraw, draw calls, memory/frame time on physical iPhone and M2, run full Node CI and WD-4 gates. Intake into shared HANDOFF. No runtime changes, merge or deployment.
 
 Commits: e70676ae, 83c258db, faad8b83, ac8f4ae7, ff817a02, 6685a12a, 32ee2b64, 425bc273, 91072367, 00e05a1e.
+
+## Revision 10.20-ART — tropical buttress anatomy and placement study
+
+Independent tropical art prototype following V10.19. New original tropical-inspired tree (not a botanically identified species): tapered trunk with four radial basal buttress lobes integrated into ring geometry, branching canopy with folded alpha cards, hanging vine tubes from actual branch centerline endpoints. Phase-aligned ring sampling retains all four root peaks in both LODs; initial sampled mesh failed footprint check and was revised before commit. Near/low triangles 2664/760; seed42 height 15.171/15.148m, lower local radial footprint 1.717m both, primary branches 8/6, vines 4/3. Overlapping open tubes, no sealed collision mesh, actual roots not terrain-draped, no fused branch junctions, physical wind or verified vine attachment across deformation. Existing oak alpha atlas and bark albedo deliberately reused as temporary material proxies; no new texture sets. Vine tubes currently share bark material group in preview. Crown LOD random ordering not fully stable.
+
+Matched replacement preserves original position/scale/seed/yaw and non-tree records, rejects enlarged footprints violating trail, tree spacing or triangle cap. Seed42 5/23 replacements, 1 trail rejection and 17 spacing rejections; 33622 to 35428 triangles, 102 objects in both. Across 16 seeds, 0–5 accepted replacements; seeds48 and51 accept none. Original assumption every scene would support replacement failed, so explicit fallback and rejection accounting retained. Replanting uses bounded greedy outward/longitudinal slot search, lower radial footprints including scaled vertices below 1.8m, tree spacing, trail clearance and conservative rock/deadwood disk exclusion; understory overlap permitted. Retains all non-tree placements and original candidate tree scales/seeds/yaws, can omit rejected trees. Seed42 20/23 trees replaced, 3 omitted, 99 objects/35584 triangles, maximum displacement 8.746m. Across 16 seeds 17–21 of 23 trees fit. No canonical terrain, global optimization, full geometry collision, ground/root fit, log fit, crown overlap, navigation or runtime performance proof. Study cap 43000 excludes analytic ground.
+
+Actual [three-way eye-level CPU board](../shots/m35-v1020-art-tropical.svg), seed42, 320x192 per panel, same terrain, eye 1.68m, lens and light:
+| Variant | Objects | Source triangles | New trees | Visible tree pixels | Visible understory pixels |
+|---|---:|---:|---:|---:|---:|
+| V10.19 control | 102 | 33622 | 0 | 33717 | 5085 |
+| Matched slots | 102 | 35428 | 5 | 36003 | 4837 |
+| Replanted | 99 | 35584 | 20 | 27132 | 5391 |
+
+Replanted trees occupy less screen area (-19.53%) and reveal more understory (+6.02%) relative to control; not a quality score. Visible root flares and vines differentiate silhouette, but polygonal roots may float/clip on slope because center-height anchoring remains a preview approximation; canopy gaps, generic bark, repeating broadleaf atlas, low resolution and fog remain. No artistic acceptance or game capture. [Matched slot trials](../shots/m35-v1020-art-slots.json), [replant trials](../shots/m35-v1020-art-replant.json), [render diagnostics](../shots/m35-v1020-art-tropical.json).
+
+Executed exact V8 test bodies 3 cases / 242031 assertions: 227520 geometry assertions (64 mesh variants) and 14511 final scene assertions (16 matched and 16 replanted seeds, deterministic layouts, guard/rejection accounting and caps). Full Node CI/native import/Metal/device performance not run.
+
+```sh
+node --test data/art-manifest/m35-tropical-tree.test.mjs data/art-manifest/m35-tropical-scene.test.mjs
+node --input-type=module -e 'import {tropicalBoard} from "./data/art-manifest/m35-tropical-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-tropical.svg",tropicalBoard(320,192,42).svg)'
+```
+
+### V10.20-ART suggestions intake
+- P0 ART: improve root-fin topology and terrain fitting (reuse validated datum/drape ideas; do not blindly lift base), distinctive tropical leaf/bark textures, smoother vine attachment and close-up evidence. Keep V10.19 fallback and both placement controls.
+- P0 ART: next independent global art blocks: continuous savanna grass cover, better spruce architecture, actual mountain terrain and water-edge studies. These were not completed in this tranche.
+- P0 WORLD/M3.8/LEAD: coordinate canonical terrain and placement/collision interfaces before adoption. Native Godot import, Metal, measured Apple performance, Node CI and WD-4 remain open. Shared HANDOFF not edited; intake recommendations here. No merge/deployment/runtime changes.
+
+Commits: 448e7640, 20f2845b, 5e17d9c9, af8ecbc9, 76c0e0d4, 11bc5084, 5388e63b, a1496371, e48af01e, 831e513f, 808978dc.
