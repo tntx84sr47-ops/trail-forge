@@ -87,6 +87,7 @@ import {
   cargoCount,
   traderWish,
 } from './trade-route.ts';
+import { ROAD_ON, caravanSpeedMul } from './caravan.ts'; // ==== LEAD ==== G-8a
 import {
   DAY_SEC,
   UPKEEP_COST,
@@ -1500,6 +1501,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // ==== GROK:horseAa begin ==== rideMul ≈ ArcheAge 9 m/s; Dash stacks while dashT > 0
       const speedMul = (p.mounted ? aaRideMul(state) * gearSpeedMul(riddenHorseL(state)) /* ==== LEAD ==== HORSE-2 gear */ : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
       // ==== GROK:horseAa end ====
+      // ==== LEAD begin ==== G-8a: a loaded cart slows its hauler by load and road weather (mud off the road in rain, v2 only)
+      const caravanMul = caravanSpeedMul(state, state.activeId, terrainBase.world2 ? (terrainBase.world2.roadAt(p.position.x, p.position.z)?.w ?? 0) > ROAD_ON : undefined);
+      // ==== LEAD end ====
       const canSprint = p.sprinting && v.stamina > 1 && (p.mounted || !state.market.packs[state.activeId]);
       const SW = BALANCE.swim;
       const swimNow = !!p.swimming && !p.mounted;
@@ -1507,7 +1511,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         ? canSprint
           ? SW.sprintSpeed
           : SW.speed
-        : (p.crouching ? 1.6 : canSprint ? 6.4 : state.childMode && moving ? 5.2 : 3.8) * speedMul * (p.aiming ? 0.55 : 1);
+        : (p.crouching ? 1.6 : canSprint ? 6.4 : state.childMode && moving ? 5.2 : 3.8) * speedMul * caravanMul * (p.aiming ? 0.55 : 1);
 
       const inputLen = Math.hypot(moveX, moveZ);
       let ix = 0;

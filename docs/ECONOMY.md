@@ -726,3 +726,10 @@ a toast for both ("you learned the basics" / "you taught the basics"), and a rec
 kept by `ensureMarket`, max 60). The family book shows a 🎓 row per graduate (`familyLedger(state).grads`). Nothing is minted.
 `mentorOf(state, pid, prof, peers)` names the mentor (the highest-ranked adult peer); `mentored()` is its boolean form.
 Quest hook for later: the record is the signal source for a story step "teach an apprentice" (not wired into the story chain: that is the story lane's content).
+
+## Caravans (G-8a)
+`shared/caravan.ts` (LEAD, economy half of GUILD-ECONOMY-1 §4.8). A hitched cart with goods on it slows its hauler: the load costs up to -30 % (linear in `cargoCount / CART_CAPACITY`),
+weather multiplies (clear 1, fog 0.95, rain 0.88, storm 0.75) and in rain or storm off the road (world v2, `world2.roadAt` weight <= 0.3) the ground is mud (x0.88). Never below x0.55.
+An empty cart, an unhitched cart, a cart left more than `CART_REACH` behind and a walker without a cart are never slowed. Read-only: `caravanInfo` is the read model (cart panel line
+"Hauling: speed 55 % (storm)"), nothing is saved or minted. One hook in `create-game.ts` (LEAD block next to the horse speed). Far villages already pay more for the same goods
+(`market.ts routeFactor` on trade packs; freight quotes use road metres); this is the cost side of that trade. Not here: road-quality data (WORLD) and Hardcore road bandits (COMBAT).
