@@ -2,6 +2,7 @@ name: Deploy game to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore: ['coord/**', 'docs/**', '**/*.md'] # LEAD: doc-only pushes (about 2 in 3 recent main commits) no longer restart a ~18 min run
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,7 +10,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false # same: the running deploy finishes, then the newest commit deploys
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,15 +21,10 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      # P1: encoded pictures (KTX2 / WebP / AVIF) by content hash — only new or changed art is encoded
-      - uses: actions/cache@v4
-        with:
-          path: .cache/tf-assets
-          key: tf-assets-${{ hashFiles('client/assets.config.mjs', 'client/scripts/build-assets.mjs') }}-${{ github.sha }}
-          restore-keys: |
-            tf-assets-${{ hashFiles('client/assets.config.mjs', 'client/scripts/build-assets.mjs') }}-
-            tf-assets-
-      - run: npm run build
+      # root tsc follows imports into client/ (three, vite types)
+      - run: npm --prefix client ci
+      # Tests run in tests.yml and locally before every push; a slow CI test must never block the phone's build.
+      - run: npx tsc --noEmit && npx vite build && node scripts/stage-client-game.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
