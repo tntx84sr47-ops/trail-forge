@@ -11,9 +11,12 @@ export const SEAM_PROFILES=Object.freeze({
 const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t,fract=x=>x-Math.floor(x);
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
 const byte=x=>Math.round(clamp(x)*255),lin=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;},srgb=x=>byte(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055);
-function profile(id){if(!Object.hasOwn(SEAM_PROFILES,id))throw Error('unknown seam profile');return SEAM_PROFILES[id];}
-export function seamSample(id,u,v,grade=2,seed=42){
- const p=profile(id);if(![u,v].every(Number.isFinite)||u<0||u>1||v<0||v>1||![0,1,2,3,4].includes(grade)||!Number.isSafeInteger(seed))throw Error('invalid seam sample');
+function profile(id,dimensions){if(!Object.hasOwn(SEAM_PROFILES,id))throw Error('unknown seam profile');const p=SEAM_PROFILES[id];if(dimensions===undefined)return p;if(!Array.isArray(dimensions)||dimensions.length!==2||dimensions.some(v=>!Number.isFinite(v)||v<.02||v>.30))throw Error('unsupported panel dimensions');return {...p,width:dimensions[0],height:dimensions[1],inset:Math.min(p.inset,Math.min(...dimensions)*.12)};}
+export function seamSample(id,u,v,grade=2,seed=42,dimensions){
+ return sampleProfile(profile(id,dimensions),u,v,grade,seed);
+}
+function sampleProfile(p,u,v,grade,seed){
+ if(![u,v].every(Number.isFinite)||u<0||u>1||v<0||v>1||![0,1,2,3,4].includes(grade)||!Number.isSafeInteger(seed))throw Error('invalid seam sample');
  const x=u*p.width,y=v*p.height,craft=(4-grade)/4;
  let stitch=0,groove=0,edge=0,hole=0;
  const rail=(cross,along,start,end)=>{
@@ -36,8 +39,8 @@ function bilinear(a,n,u,v,k){
  const x=fract(u)*n,y=fract(v)*n,i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,at=(x,y)=>a[((y%n)*n+x%n)*4+k];
  return mix(mix(at(i,j),at(i+1,j),fx),mix(at(i,j+1),at(i+1,j+1),fx),fy);
 }
-export function bakeSeamPanel(id,size=256,grade=2,seed=42,condition=1){
- const p=profile(id);if(![64,128,256,512,1024].includes(size)||!Number.isFinite(condition)||condition<0||condition>1)throw Error('invalid panel size/condition');
+export function bakeSeamPanel(id,size=256,grade=2,seed=42,condition=1,dimensions){
+ const p=profile(id,dimensions);if(![64,128,256,512,1024].includes(size)||!Number.isFinite(condition)||condition<0||condition>1)throw Error('invalid panel size/condition');
  const spec=SURFACES[p.material],base=bakeMaterial(p.material,size,grade,seed,condition),albedo=new Uint8Array(size*size*4),normal=new Uint8Array(albedo.length),orm=new Uint8Array(albedo.length);
  const plain={size,albedo:new Uint8Array(albedo.length),normal:new Uint8Array(albedo.length),orm:new Uint8Array(albedo.length)};
  const heights=new Float32Array(size*size),mask=new Float32Array(size*size),wear=1-condition;
@@ -46,7 +49,7 @@ export function bakeSeamPanel(id,size=256,grade=2,seed=42,condition=1){
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const u=(x+.5)/size,v=(y+.5)/size,j=(y*size+x)*4;
   let st=0,gr=0,ed=0,h=0,ho=0;
-  for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const q=seamSample(id,(x+(sx+.5)/4)/size,(y+(sy+.5)/4)/size,grade,seed);st+=q.stitch/16;gr+=q.groove/16;ed+=q.edge/16;h+=q.height/16;ho+=q.hole/16;}
+  for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const q=sampleProfile(p,(x+(sx+.5)/4)/size,(y+(sy+.5)/4)/size,grade,seed);st+=q.stitch/16;gr+=q.groove/16;ed+=q.edge/16;h+=q.height/16;ho+=q.hole/16;}
   st*=fade;gr*=fade;ed*=fade;h*=fade;ho*=fade;heights[y*size+x]=h;mask[y*size+x]=st;
   const tu=u*p.width/spec.meters,tv=v*p.height/spec.meters;
   for(let k=0;k<4;k++)for(const key of ['albedo','normal','orm'])plain[key][j+k]=Math.round(bilinear(base[key],size,tu,tv,k));
