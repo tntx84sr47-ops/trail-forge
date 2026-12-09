@@ -99,3 +99,36 @@ Suggestions:
 1. P0 ART: assess larger licensed scan-derived surface samples with documented provenance; prioritize soil, clay and limestone where the local additions are not a sufficient visual leap.
 2. P1 ART/WORLD: near-camera leaves and stones should optionally become sparse geometry with matching texture palette; bake-only details do not change silhouette.
 3. P0 LEAD: execute both exporter variants, validate PNG/glTF, and retain prior baseline until native visual comparison passes.
+
+## Revision 5 — CC0 scan import pilot, blocked on source bytes
+Poly Haven asset license https://polyhaven.com/license verified 2026-12-08; individual source pages and physical widths recorded in m35-scan-candidates.json. Six candidates, not approved replacements. Coast Sand 01 is aerial at 15m (512px = ~34 texels/m, insufficient for close-up); Rock 01 is not proven limestone. Repository CREDITS.md already identifies older Poly Haven ground maps, but only aggregate provenance and diffuse/normal pairs; no verified exact per-file identity or source hash. Keep baseline and no duplicated runtime assets. API and CDN access failed (DNS resolution and download failure); zero new scan files imported. Do not fabricate source hashes or claim that official previews represent our game.
+
+Offline converter requires Python 3.9+, Pillow and NumPy. Supply a reviewed local manifest of this shape (placeholders are deliberately invalid until filled):
+```json
+{
+  "id": "forest_loam",
+  "asset": "forest_floor",
+  "sourceUrl": "https://polyhaven.com/a/forest_floor",
+  "license": "CC0-1.0",
+  "meters": 2.1,
+  "normalConvention": "GL",
+  "maps": {
+    "baseColor": {"file": "diff.png", "sha256": "REPLACE_WITH_VERIFIED_SHA256"},
+    "normal": {"file": "nor_gl.png", "sha256": "REPLACE_WITH_VERIFIED_SHA256"},
+    "orm": {"file": "arm.png", "sha256": "REPLACE_WITH_VERIFIED_SHA256"}
+  }
+}
+```
+Hashes verify local content, not independently authenticate license/provider. Prefer lossless packed ARM (AO/Rough/Metal) and normal. Converter rejects unreviewed source URL shape, invalid license, bad dimensions/paths/hashes, metallic ground, invalid normals, and upsampling; averages linear color, normal vectors and squared roughness; exports sRGB-tagged color and untagged linear data maps with manifest. No auto-download or engine dependency.
+```sh
+python -m unittest discover -s data/art-manifest -p 'test_m35_scan_import.py' -v
+node data/art-manifest/m35-world-export.mjs /tmp/m35-v4 512 42 detail
+python data/art-manifest/m35_scan_import.py /tmp/scan-spec.json /tmp/source-maps /tmp/scan-out --size 512
+python data/art-manifest/m35_scan_compare.py /tmp/m35-v4 /tmp/scan-out /tmp/m35-scan-compare.png
+```
+Executed seven unittest cases on synthetic 512px source maps in Python (Pillow 12.3.0, numpy 2.3.5), all passed, ~0.45s; local importer and test Git blob hashes matched repo. Comparison script is authored but not executed; real candidate render and native comparison blocked. It uses fixed physical patch widths 1/5/15m, identical lighting/exposure, bilinear sampling plus 16 subpixel samples. Not a native camera/GPU mip benchmark. No wet variant manufactured from a pre-wet source.
+
+Suggestions:
+1. P0 ART: retrieve official diffuse/normal GL/ARM maps from an environment with CDN access and verify hashes and author/width; compare forest first, no blind bulk download.
+2. P0 WORLD/ART: avoid using 15m aerial sand as a close-detail texture; use it only as macro layer if visual tests pass.
+3. P1 LEAD: record exact identities, map hashes and physical scales of existing ground textures to avoid duplicate memory and assets.

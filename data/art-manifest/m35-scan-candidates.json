@@ -16,19 +16,25 @@
       "id": "trail_clay",
       "asset": "forest_ground_04",
       "url": "https://polyhaven.com/a/forest_ground_04",
-      "notes": "dry forest ground, candidate for compacted trail, verify width and visual fit"
+      "notes": "dry forest ground; candidate for compacted trail, visual fit unverified",
+      "meters": 3.2,
+      "author": "Rob Tuytel; Rico Cilliers (minor adjustment)"
     },
     {
       "id": "river_gravel",
       "asset": "gravel_ground_01",
       "url": "https://polyhaven.com/a/gravel_ground_01",
-      "notes": "compact gravel candidate, not necessarily rounded river stones"
+      "notes": "compact gravel candidate, not necessarily rounded river stones",
+      "meters": 3,
+      "author": "Rob Tuytel"
     },
     {
       "id": "coastal_sand",
       "asset": "coast_sand_01",
       "url": "https://polyhaven.com/a/coast_sand_01",
-      "notes": "aerial/damp; not approved for close-up or dry state"
+      "notes": "aerial/damp; not approved for close-up or dry state",
+      "meters": 15,
+      "author": "Rob Tuytel"
     },
     {
       "id": "limestone_outcrop",
@@ -42,7 +48,9 @@
       "id": "mossy_stone",
       "asset": "mossy_rock",
       "url": "https://polyhaven.com/a/mossy_rock",
-      "notes": "moss/lichen, width to verify"
+      "notes": "moss/lichen, physical width verified",
+      "meters": 3,
+      "author": "Rob Tuytel"
     }
   ],
   "existingRepository": {
