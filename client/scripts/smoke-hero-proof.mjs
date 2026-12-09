@@ -20,7 +20,7 @@ try{
  await click('Art pilot: enable all');
  await click('Details');
  await page.waitForFunction(()=>document.querySelector('#hero-proof-status')?.textContent?.includes('Atlas ready'),{timeout:30000});
- await page.waitForFunction(()=>document.querySelector('#hero-proof-status')?.textContent?.includes('idle 0.00'),{timeout:10000});
+ await page.waitForFunction(()=>Number(document.querySelector('#hero-proof-lab')?.dataset.idleGate)>.9,{timeout:10000});
  await select('combined','Proof: combined');
  await click('A/B: off');
  await page.waitForFunction(()=>document.querySelector('#hero-proof-lab')?.dataset.proofReady==='true',{timeout:30000});
