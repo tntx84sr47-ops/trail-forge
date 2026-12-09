@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import asset from '../../../../data/art-manifest/hero-authored-head.json';
 import {heroAgeDeltas} from './hero-age-art.ts';
+import {heroDetailPolicy,type HeroDetailLevel} from './hero-detail-policy.mjs';
 import eyeTexture from '../../../../data/art-manifest/hero-authored-eye-texture.json';
 import {actorSurfaceMaterial} from './actor-surface-material.ts';
 import {finishHeroSkin} from './hero-skin-finish.ts';
@@ -24,15 +25,29 @@ function geometry(data:MeshData,delta:number[],offset:readonly number[]):THREE.B
  weldFaceNormals(g,data.sourceMap);
  g.computeBoundingSphere();return g;
 }
-const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[]}>();
+const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[];level:HeroDetailLevel;elapsed:number;finish:boolean;maps:{normalMap:THREE.Texture|null;roughnessMap:THREE.Texture|null};groom:THREE.Mesh;scalp:THREE.Mesh}>();
 export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
- const p=performances.get(root);if(p)applyFaceSample(p.head,p.eyes,p.clock.update(dt,mode,speed));
+ const p=performances.get(root);if(!p)return;
+ const hz=heroDetailPolicy(p.level,'desktop').faceHz;
+ if(hz===0)return;p.elapsed+=Math.max(0,Math.min(.1,dt));
+ if(p.elapsed>=1/hz){const step=p.elapsed;p.elapsed=0;applyFaceSample(p.head,p.eyes,p.clock.update(step,mode,speed));}
 }
 export function blinkAuthoredHero(root:THREE.Group){performances.get(root)?.clock.blink();}
 /** Matched comparison on the same rig; only surface finish changes. */
 export function setHeroSurfaceFinish(root:THREE.Group,on:boolean){
  const head=performances.get(root)?.head;if(head){const m=head.material as THREE.MeshStandardMaterial;m.vertexColors=on;m.normalScale.set(on?.22:.48,on?.22:.48);m.roughness=on?.86:1;m.needsUpdate=true;}
- const hair=root.getObjectByName('hero-short-crop-ribbons');if(hair)hair.visible=on;
+ const p=performances.get(root);if(p){p.finish=on;p.groom.visible=on&&p.level>0;}
+}
+/** LOD uses a deterministic prefix of hair ribbons, not a new hairstyle.
+ * The full head mesh remains at every tier; no false claim of decimation. */
+export function setHeroHeadDetail(root:THREE.Group,level:HeroDetailLevel){
+ const p=performances.get(root);if(!p||p.level===level)return;
+ p.level=level;p.elapsed=0;const policy=heroDetailPolicy(level,'desktop');
+ p.groom.visible=p.finish&&level>0;p.groom.geometry.setDrawRange(0,policy.hairTriangles*3);
+ const mat=p.head.material as THREE.MeshStandardMaterial;
+ mat.normalMap=policy.normalDetail?p.maps.normalMap:null;mat.roughnessMap=policy.normalDetail?p.maps.roughnessMap:null;mat.needsUpdate=true;
+ p.head.castShadow=policy.shadow;p.scalp.castShadow=false;
+ if(level===0){p.head.morphTargetInfluences?.fill(0);for(const eye of p.eyes)eye.rotation.set(0,0,0);}
 }
 export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Group{
  const shape=heroAgeDeltas(age),offset=eyeOffset(shape.eyes);
@@ -67,7 +82,7 @@ export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Gro
  const scalp=new THREE.Mesh(cap,hm);scalp.name='authored-scalp-pilot';root.add(scalp);
  const groom=buildHeroHairGroom(cap,hair);root.add(groom);
  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
- performances.set(root,{clock:new HeroFaceClock(),head,eyes});
+ performances.set(root,{clock:new HeroFaceClock(),head,eyes,level:2,elapsed:0,finish:true,maps:{normalMap:mat.normalMap,roughnessMap:mat.roughnessMap},groom,scalp});
  return root;
 }
 /** Each head owns only its eye texture; shared microdetail maps survive. */
