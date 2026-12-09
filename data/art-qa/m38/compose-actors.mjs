@@ -66,5 +66,5 @@ export function inspectAssembly(d){
   for(const name of ["head","EyeNegativeX","EyePositiveX","Scalp","HairRibbons"]){const matches=(d.nodes[head].children||[]).filter(i=>d.nodes[i].name===name);if(matches.length!==1||parents.get(matches[0])!==head)throw Error(name+" attachment");}
   const helmet=[...visited].filter(i=>d.nodes[i].name==="HeroHelmet");if(helmet.length>1||helmet.length&&parents.get(helmet[0])!==named("HeadAttachment"))throw Error("helmet attachment");
   if([...visited].some(i=>d.nodes[i].name==="eyes"||d.nodes[i].name==="DisabledLegacyEyes"))throw Error("legacy eyes visible");
-  return {visibleNodes:visited.size,triangles,primitives,joints:d.skins.map(s=>s.joints.length),animations:d.animations.map(a=>a.name),bufferBytes:d.buffers.reduce((n,b)=>n+b.byteLength,0)};
+  return {visibleNodes:visited.size,triangles,primitives,joints:d.skins.map(s=>s.joints.length),animations:(d.animations||[]).map(a=>a.name),bufferBytes:d.buffers.reduce((n,b)=>n+b.byteLength,0)};
 }
