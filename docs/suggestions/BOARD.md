@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **3925** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3018** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 101
+- possibly already done (a later commit matches; check before taking): 28
 - next (P0) 1 · open 2770 · claimed 4 · done 204 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-08 20:03 | LEAD G-7: mentor mode (a child beside a higher-ranked adult learns x2 at a counter or in a |
 | WORLD | 2026-12-08 21:21 | WORLD W71 claim: S-c881f59 + S-b59c3af (#835) |
-| COMBAT | 2026-12-08 21:28 | COMBAT S-d002f2c + S-6b586dc: a broken sling clacks and says how to repair (#836) |
+| COMBAT | 2026-12-08 21:38 | COMBAT S-cc5e354: bigger, brighter boss stars on Low graphics (#837) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
