@@ -91,8 +91,10 @@ function drawRes(): string {
 }
 const WARM_MS = 3500;
 
+/** A measurement or capture session (?bench, M1c ?golden): main.ts restores no save and autosaves nothing. */
 export function benchRequested(): boolean {
-  return new URLSearchParams(location.search).has('bench');
+  const q = new URLSearchParams(location.search);
+  return q.has('bench') || q.has('golden');
 }
 
 /** The five bench spots — one picker for the web and the Godot bench (M1a: shared/world/bench-contract.ts). */
@@ -174,6 +176,11 @@ export class Bench {
     };
     this.cur = this.newTier(this.tiers[0]!);
     this.out = document.createElement('pre');
+    if (!q.has('bench')) {
+      // M1c ?golden without ?bench: a capture session only, no run, no overlay, the player's quality tier
+      this.active = false;
+      return;
+    }
     this.out.id = 'benchOut';
     this.out.style.cssText =
       'position:fixed;left:6px;top:6px;z-index:99999;margin:0;padding:6px 8px;max-width:92vw;max-height:60vh;overflow:auto;font:11px/1.25 monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:6px;pointer-events:none';

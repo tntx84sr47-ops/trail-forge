@@ -131,6 +131,7 @@ import { TravellerView } from './render/world2/travellers-mesh'; import { mountT
 import { PastureView } from './render/world2/pasture-mesh'; // ==== WORLD ==== W5a pasture fences
 import { WallChunks } from './physics/wall-chunks'; // ==== WORLD ==== W-C3c damaged buildings shed chunks
 import { createMapV2 } from './ui/panels/map-v2';
+import { applyGolden, goldenRequested } from './render/world2/golden-mode'; // ==== WORLD ==== M1c
 import { bootWorldV } from '@shared/migrate/world-version.ts';
 import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/idb';
 import { craftStyle, craftTool } from './actors/craft-motion'; // ==== ITEMS ==== OD-2c
@@ -186,7 +187,7 @@ let activeAppearance = startProfile ? decodeAppearance(startProfile.app) ?? unde
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
 // ==== WORLD begin ====
 const worldQ = new URLSearchParams(location.search);
-const worldV = bootWorldV({ net: netWorld, url: worldQ.get('world'), last: lastPlayedWorld(), hasV1Save: !!(await newestAutosaveCode(1).catch(() => null)), automated: navigator.webdriver || worldQ.has('bench') }); // T-36 A4: new worlds v2, family v1 saves stay v1
+const worldV = bootWorldV({ net: netWorld, url: worldQ.get('world') ?? (worldQ.has('golden') ? '2' : null), last: lastPlayedWorld(), hasV1Save: !!(await newestAutosaveCode(1).catch(() => null)), automated: navigator.webdriver || worldQ.has('bench') }); // T-36 A4: new worlds v2, family v1 saves stay v1; M1c ?golden = v2
 if (!netWorld && (worldQ.has('world') || !navigator.webdriver)) setAutosaveWorld(worldV); // own save slot per version
 // ==== WORLD end ====
 { const j = new URLSearchParams(location.search).get('jac'); setCompanionFeature(j === '1' || (j !== '0' && navigator.webdriver === true)); } // ==== LEAD ==== owner 2026-12-07: Jacqueline off for players (e2e keep her; ?jac=0 / ?jac=1)
@@ -219,6 +220,7 @@ if (!netWorld && !benchRequested()) {
 const hud = mountHud(uiRoot, game);
 // ==== WORLD begin ====
 createMapV2(uiRoot, () => game, { toddler: () => startProfile?.kind === 'toddler' || (navigator.webdriver && worldQ.get('kid') === 'toddler'), canSwitchWorld: () => !netWorld && (startProfile?.kind ?? 'adult') === 'adult' && (!navigator.webdriver || worldQ.has('world')) }); // T-36 A3/A4: world map; host switches v1/v2
+if (goldenRequested()) void applyGolden(() => game); // M1c: Golden capture mode (?golden=1&cp=&preset=)
 // ==== WORLD end ====
 const net = new TfClient({
   url: serverUrl(location, (import.meta.env.VITE_TF_SERVER as string | undefined) ?? ''),
