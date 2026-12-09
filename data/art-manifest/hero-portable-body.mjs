@@ -1,3 +1,4 @@
+import {appendHeroClips} from './hero-portable-motion.mjs';
 import {heroGltfBuilder,weldedNormals} from './hero-portable-export.mjs';
 const at=(p,i)=>p.slice(i*3,i*3+3),cl=x=>Math.max(0,Math.min(1,x)),sm=x=>{const t=cl(x);return t*t*(3-2*t);};
 const mean=a=>[0,1,2].map(j=>a.reduce((s,p)=>s+p[j],0)/a.length);
@@ -17,7 +18,7 @@ function loft(s,keys,segments,weight,color){
  for(let i=0;i<n-1;i++)for(let j=0;j<segments;j++){const a=start+i*(segments+1)+j,b=a+1,c=a+segments+1,d=c+1;if(asc)s.ix.push(a,c,b,b,c,d);else s.ix.push(a,b,c,b,d,c);}
  for(const i of [0,n-1]){const p=keys[i].slice(0,3),k=vertex(s,p,.5,.5,...weight(p),color);for(let j=0;j<segments;j++){const a=start+i*(segments+1)+j,b=a+1;if(asc===(i===0))s.ix.push(k,a,b);else s.ix.push(k,b,a);}}
 }
-export function portableCompleteBody(base,tailor,head,young){
+export function portableCompleteBody(base,tailor,head,young,withMotion=false){
  const {doc,accessor,finish}=heroGltfBuilder(),t=tailor.trim,body=surface(),n=base.positions.length/3;
  body.p=[...tailor.positions,...t.positions];body.uv=[...base.uv,...t.uv].map((v,i)=>i%2?1-v:v);body.ix=[...base.indices,...t.indices.map(i=>i+n)];body.j=[...base.skinIndices,...t.skinIndices];body.w=[...base.skinWeights,...t.skinWeights];const shade=[...tailor.shade,...t.shade];body.color=[...base.region,...t.region].flatMap((r,i)=>(r===1?[.28,.19,.105]:[.105,.14,.16]).map(x=>x*shade[i]));
  const skin=surface(),boot=surface(),sole=surface();
@@ -62,5 +63,6 @@ export function portableCompleteBody(base,tailor,head,young){
  const attachment=doc.nodes.push({name:'HeadAttachment'})-1;(doc.nodes[neckJoint+1].children??=[]).push(attachment);
  doc.skins.push({name:'Complete body pilot',skeleton:1,joints:names.map((_,i)=>i+1),inverseBindMatrices:accessor(pivots.flatMap(([x,y,z])=>[1,0,0,0,0,1,0,0,0,0,1,0,-x,-y,-z,1]),'MAT4')});
  doc.scenes[0].nodes=[0,1];doc.asset.extras={source:base.source,tailoring:tailor.source,head:head.source,headAnchor,headBoundary:top,handRoots,footRoots,digits,limitations:'Neutral adult procedural extremities; intersecting digits/palm, not a welded anatomical hand. Garment and boots overlap; pose clearance unverified. Head separate, attach to HeadAttachment. No native import/render yet.'};
+ if(withMotion)appendHeroClips(doc,accessor,names,pivots);
  return finish();
 }
