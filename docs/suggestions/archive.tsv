@@ -4076,3 +4076,23 @@ S-062fd66	S-062fd66	2026-12-09	LEAD	coord/HANDOFF.md:2834	a "?bench=1" run in th
 S-31883e4	S-31883e4	2026-12-09	WORLD	coord/HANDOFF.md:2838	web ?golden=1 mode that loads the export for matched captures
 S-5619940	S-5619940	2026-12-09	WORLD	coord/HANDOFF.md:2838	WD bench spots = the 3 Golden checkpoints
 S-ddc91bb	S-ddc91bb	2026-12-09	WORLD	coord/HANDOFF.md:2838	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md) so WD-4 can unlock assembly
+S-0d32928	S-0d32928	2026-12-09	LEAD	coord/HANDOFF.md:2839	client may use the false reply to skip optimistic UI
+S-2b7f3bb	S-2b7f3bb	2026-12-09	LEAD	coord/HANDOFF.md:2839	same real-result audit for other legacy core cases
+S-44cfa3b	S-44cfa3b	2026-12-08	CHATGPT	coord/HANDOFF.md:2844	P0 actual eyelid/jaw corrective shape and native mesh collision/occlusion, not cap as full expression
+S-58f0cc9	S-58f0cc9	2026-12-08	CHATGPT	coord/HANDOFF.md:2844	independent feminine/elder source and silhouettes
+S-c03dca0	S-c03dca0	2026-12-08	CHATGPT	coord/HANDOFF.md:2844	shared eye/hair fit, brows/lashes/gray grooms
+S-17c35f5	S-17c35f5	2026-12-08	CHATGPT	coord/HANDOFF.md:2844	PBR skin/normal maps and facial LOD
+S-4219e69	S-4219e69	2026-12-08	CHATGPT	coord/HANDOFF.md:2844	native Golden Scene/device budget evidence before promotion
+S-db60aa7	S-db60aa7	2026-12-08	LEAD	coord/HANDOFF.md:2849	same fold on the craft recipe detail (recipe-card variant)
+S-9aa9bff	S-9aa9bff	2026-12-08	LEAD	coord/HANDOFF.md:2849	tap a row to open that item's chain
+S-e52d8fb	S-e52d8fb	2026-12-08	LEAD	coord/HANDOFF.md:2849	mark rows the village currently wishes for (G-4 board)
+S-19f71a7	S-19f71a7	2026-12-08	LEAD	coord/HANDOFF.md:2849	one-tap «make the whole chain» button inside the fold, reusing craftChain
+S-7e14959	S-7e14959	2026-12-08	LEAD	coord/HANDOFF.md:2850	recipe-card variant of the fold
+S-9aa9bff	S-9aa9bff	2026-12-08	LEAD	coord/HANDOFF.md:2850	tap a row to open that item's chain
+S-9aa9bff	S-9aa9bff	2026-12-08	LEAD	coord/HANDOFF.md:2851	tap a row to open that item's chain
+S-26dfcce	S-26dfcce	2026-12-08	LEAD	coord/HANDOFF.md:2851	show the village wish badge on rows
+S-a9a2ffc	S-a9a2ffc	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	P0 native eyelid/eye/lip/mouth collision and actual expression playback
+S-b07dd9a	S-b07dd9a	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	authored facial corrective shapes and jaw/teeth/tongue
+S-d7460c3	S-d7460c3	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	individual brows/lashes/grooms/beards with attachment
+S-884f117	S-884f117	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	skin PBR/LOD and compact shipping buffers
+S-d6ab15f	S-d6ab15f	2026-12-09	CHATGPT	coord/HANDOFF.md:2853	Golden Scene and physical Apple memory/frame-time validation before promotion

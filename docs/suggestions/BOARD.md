@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4077** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3153** distinct after merging repeats (`map.tsv`)
+- **4097** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3171** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2894 · claimed 4 · done 215 · rejected 13 · dup 2
+- next (P0) 1 · open 2912 · claimed 4 · done 215 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,8 +16,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 23:50 | LEAD: conformance pack of recorded economy sessions + disk replay test (#871) |
-| WORLD | 2026-12-08 23:41 | WORLD M1a: one WD bench contract (web + Godot), Apple export presets, WD-2/3 checklist (#8 |
+| LEAD | 2026-12-09 00:11 | LEAD: containerPut/Take answer with the real result (#885) |
+| WORLD | 2026-12-09 00:07 | WORLD M1b: Golden Scene contract (500 m window of the real v2 world, 3 checkpoints, preset |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | 2026-12-08 23:52 | ITEMS I-D9: last 5 coin gifts in the family sheet (S-124bfe4) (#872) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -44,7 +44,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (39)
+### LEAD (38)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4ea0a71 | P1 | 14 | LEAD | open | 1 | 2026-12-08 | starting capital for everyone: every family member (not only the player) and every village treasury starts with a reasonable sum (done: shared/start-capital.ts) |
@@ -85,7 +85,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 | S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
-| S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -94,7 +93,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (13)
+### ITEMS (14)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-3d2022c | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | hide the coins/score row in Family child mode unless the child opens the bag (saves 27 px on the left) |
@@ -105,6 +104,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
 | S-751d910 | P1 | 8 | ITEMS | open | 2 | 2026-12-08 | S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
+| S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-43c97d3 | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid mode: hide the coins line, show only the chain hint |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
@@ -172,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 152 | 1202 |
-| WORLD | 0 | 17 | 308 |
+| LEAD | 38 | 154 | 1214 |
+| WORLD | 0 | 17 | 310 |
 | COMBAT | 3 | 11 | 227 |
-| ITEMS | 13 | 28 | 313 |
-| ART | 3 | 22 | 205 |
+| ITEMS | 14 | 28 | 315 |
+| ART | 3 | 20 | 207 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 6 | 154 |
