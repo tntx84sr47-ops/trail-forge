@@ -3,6 +3,8 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {buildEquipment} from './m36-portable-equipment.mjs';
 import {auditPoses} from './m36-portable-pose-audit.mjs';
+import {buildLimbEquipment} from './m36-portable-limbs.mjs';
+import {auditLimbPoses} from './m36-portable-limb-pose.mjs';
 export function verifyEquipment(base,result){
  const {doc:d,audit}=result,fail=m=>{throw Error(m)},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
  function decode(uri){const s=uri.split(",")[1],a=[];for(let i=0;i<s.length;i+=4){const [x,y,z,w]=s.slice(i,i+4).split("").map(c=>abc.indexOf(c)),v=(x<<18)|(y<<12)|(Math.max(z,0)<<6)|Math.max(w,0);a.push(v>>16&255);if(z>=0)a.push(v>>8&255);if(w>=0)a.push(v&255);}return Uint8Array.from(a);}
@@ -18,6 +20,13 @@ export function verifyEquipment(base,result){
  if(vertices!==audit.vertices||triangles!==audit.triangles||weightError>1e-6||normalError>1e-6)fail("float32 audit");
  return {vertices,triangles,float32WeightError:weightError,float32NormalError:normalError,originalBytesUnchanged:true,originalRigAndClipsUnchanged:true};
 }
-const args=process.argv.slice(2),poses=args.includes('--poses'),[input,out]=args.filter(x=>x!=='--poses');if(!input)throw Error('pass the M3 portable complete body glTF path');
+const args=process.argv.slice(2),poses=args.includes('--poses'),limbs=args.includes('--limbs'),kit=args.includes('--kit'),[input,out]=args.filter(x=>!x.startsWith('--'));
+if(!input)throw Error('pass the M3 portable complete body glTF path');
+if(limbs&&kit)throw Error('choose --limbs or --kit');
 const base=JSON.parse(readFileSync(input,'utf8'));if(out)mkdirSync(out,{recursive:true});
-for(const family of ['quilt','lamellar','composite'])for(const lod of ['near','mid']){const result=buildEquipment(base,family,lod);console.log(JSON.stringify({family,lod,...verifyEquipment(base,result)}));if(poses){const report=auditPoses(base,result);console.log(JSON.stringify(report));if(report.reports.some(r=>r.negativeProjectedGapCount>0))throw Error('negative projected gap');}if(out)writeFileSync(join(out,'m36-'+family+'-'+lod+'.gltf'),JSON.stringify(result.doc),{flag:'wx'});}
+const slots=['gloves','bracers','greaves','boots'];
+function save(name,doc){if(out)writeFileSync(join(out,name+'.gltf'),JSON.stringify(doc),{flag:'wx'});}
+function limbCheck(body,slot){const r=buildLimbEquipment(body,slot);console.log(JSON.stringify({slot,...verifyEquipment(body,r)}));if(poses){const report=auditLimbPoses(body,r);console.log(JSON.stringify(report));if(report.reports.some(v=>v.negativeProjectedGapCount||v.reversedFaceCount||v.degenerateFaces))throw Error('limb pose regression');}return r;}
+if(limbs){for(const slot of slots)save('m36-'+slot,limbCheck(base,slot).doc);}
+else if(kit){for(const lod of ['near','mid']){const r=buildEquipment(base,'lamellar',lod);verifyEquipment(base,r);if(poses){const report=auditPoses(base,r);console.log(JSON.stringify(report));if(report.reports.some(v=>v.negativeProjectedGapCount))throw Error('torso pose regression');}let body=r.doc;for(const slot of slots)body=limbCheck(body,slot).doc;const extra=body.scenes[body.scene||0].nodes.length-base.scenes[base.scene||0].nodes.length;if(extra!==5||body.skins.length!==1)throw Error('kit assembly');save('m36-kit-'+lod,body);}}
+else for(const family of ['quilt','lamellar','composite'])for(const lod of ['near','mid']){const result=buildEquipment(base,family,lod);console.log(JSON.stringify({family,lod,...verifyEquipment(base,result)}));if(poses){const report=auditPoses(base,result);console.log(JSON.stringify(report));if(report.reports.some(r=>r.negativeProjectedGapCount>0))throw Error('negative projected gap');}save('m36-'+family+'-'+lod,result.doc);}
