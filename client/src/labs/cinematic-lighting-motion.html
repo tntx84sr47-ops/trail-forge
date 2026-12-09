@@ -8,7 +8,9 @@
 import * as THREE from 'three';
 import spec from '../../../data/art/cinematic-lighting-v1.json';
 import {sampleLighting,selectFixtures} from '../render/gfx/cinematic-lighting.mjs';
-import {TemporalFixturePool,snapDirectionalAnchor} from '../render/gfx/cinematic-lighting-temporal.mjs';
+import frontier from '../../../data/art/frontier-x-v1.json';
+import {LightingFrameCoordinator} from '../render/gfx/lighting-frame-coordinator.mjs';
+import {snapDirectionalAnchor} from '../render/gfx/cinematic-lighting-temporal.mjs';
 try{
  const $=id=>document.getElementById(id),canvas=$('view');
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
@@ -35,10 +37,13 @@ try{
   }
  }
  const lights=Array.from({length:5},()=>{const p=new THREE.PointLight('#ffd4a0',0,6,2);scene.add(p);return p;});
- const pool=new TemporalFixturePool();let elapsed=0,last=0,playing=true,raf=0,rawSwaps=0,stableSwaps=0,previousRaw=[],previousStable=[],rawShadowMoves=0,snapShadowMoves=0,previousRawAnchor=null,previousSnapAnchor=null;
+ // Lab-only mock admission for the limited paths implemented in this WebGL page.
+ const coordinator=new LightingFrameCoordinator();
+ const labPaths={lighting:true,shadow:true,fixtures:true,fog:true,shadow1024:true,shadow2048:true,localLights:true,localShadow1:true};
+ const labContext={gates:{wd4:true,m38:true,adapter:true,rollback:true},ownership:{lighting:'m37',shadow:'m37',fixtures:'m37',fog:'m37'},capabilities:{...labPaths,paths:labPaths}};let elapsed=0,last=0,playing=true,raf=0,rawSwaps=0,stableSwaps=0,previousRaw=[],previousStable=[],rawShadowMoves=0,snapShadowMoves=0,previousRawAnchor=null,previousSnapAnchor=null;
  const changed=(a,b)=>a.filter(id=>id&&!b.includes(id)).length;
- function reset(){pool.reset();elapsed=0;last=0;rawSwaps=stableSwaps=rawShadowMoves=snapShadowMoves=0;previousRaw=[];previousStable=[];previousRawAnchor=previousSnapAnchor=null;}
- function configureShadow(s,anchor,stable){
+ function reset(){coordinator.reset();elapsed=0;last=0;rawSwaps=stableSwaps=rawShadowMoves=snapShadowMoves=0;previousRaw=[];previousStable=[];previousRawAnchor=previousSnapAnchor=null;}
+ function configureShadow(s,anchor,stableAnchor){
   const n=s.moonDirection;key.castShadow=!!s.quality.shadowMap;
   let p=anchor;
   if(key.castShadow){
@@ -46,7 +51,7 @@ try{
    if(sh.mapSize.x!==s.quality.shadowMap){sh.map?.dispose();sh.map=null;sh.mapSize.set(s.quality.shadowMap,s.quality.shadowMap);}
    sh.camera.left=-span;sh.camera.right=span;sh.camera.top=span;sh.camera.bottom=-span;
    sh.camera.near=.5;sh.camera.far=120;sh.camera.updateProjectionMatrix();sh.normalBias=.025;sh.bias=-.0002;
-   if(stable)p=snapDirectionalAnchor(anchor,n,s.quality.shadowSpanM,s.quality.shadowMap).anchor;
+   if(stableAnchor)p=stableAnchor;
   }
   key.target.position.fromArray(p);key.position.fromArray(p).addScaledVector(new THREE.Vector3(...n),45);
  }
@@ -63,10 +68,13 @@ try{
   hemi.color.setRGB(...s.skyColor);hemi.groundColor.setRGB(...s.groundColor);hemi.intensity=s.sky;
   key.color.setRGB(...s.moonColor);key.intensity=s.moon;renderer.toneMappingExposure=s.exposureGain;
   const raw=selectFixtures(spec,s,fixtures,viewer).map(f=>({...f,intensity:f.gain}));
-  const stable=pool.step(spec,s,fixtures,viewer,playing?dt:0);
+  const anchor=[x,0,z];
+  const framePlan=coordinator.step(spec,frontier,{...labContext,tier},{hour:20,viewer,anchor,fixtures,dt:playing?dt:0,distance:0});
+  const stable=framePlan.commands.fixtures;
+  const fogState=framePlan.commands.fog;
+  scene.fog.density=Math.sqrt(fogState.extinction/spec.referenceDistanceM);
   const rIds=raw.map(f=>f.id),sIds=stable.map(f=>f.id).filter(Boolean);
   rawSwaps+=changed(previousRaw,rIds);stableSwaps+=changed(previousStable,sIds);previousRaw=rIds;previousStable=sIds;
-  const anchor=[x,0,z];
   if(s.quality.shadowMap){
    const p=snapDirectionalAnchor(anchor,s.moonDirection,s.quality.shadowSpanM,s.quality.shadowMap);
    const dot=(v,w)=>v.reduce((a,b,i)=>a+b*w[i],0);
@@ -79,10 +87,10 @@ try{
   if(half>0&&h>0){
    const size=renderer.getSize(new THREE.Vector2());if(size.x!==w||size.y!==h)renderer.setSize(w,h,false);
    camera.aspect=half/h;camera.updateProjectionMatrix();renderer.setScissorTest(true);
-   for(let i=0;i<2;i++){configureShadow(s,anchor,i===1);applyLights(i===0?raw:stable);renderer.setViewport(i*half,0,half,h);renderer.setScissor(i*half,0,half,h);renderer.render(scene,camera);}
+   for(let i=0;i<2;i++){configureShadow(s,anchor,i===1?framePlan.commands.shadow?.anchor?.anchor:null);applyLights(i===0?raw:stable);renderer.setViewport(i*half,0,half,h);renderer.setScissor(i*half,0,half,h);renderer.render(scene,camera);}
    renderer.setScissorTest(false);
   }
-  $('stats').textContent='Time '+elapsed.toFixed(1)+'s · fixture departures raw/stable '+rawSwaps+'/'+stableSwaps+' · shadow-plane changes '+rawShadowMoves+'/'+snapShadowMoves+' · candidate slots '+stable.filter(s=>s.id).length+'/'+s.quality.localLights+' · synthetic scene, not FPS benchmark';
+  $('stats').textContent='Time '+elapsed.toFixed(1)+'s · fixture departures raw/stable '+rawSwaps+'/'+stableSwaps+' · shadow-plane changes '+rawShadowMoves+'/'+snapShadowMoves+' · candidate slots '+stable.filter(s=>s.id).length+'/'+s.quality.localLights+' · coordinator shadow/fog/fixtures · simulated admission, not device acceptance or FPS benchmark';
   raf=requestAnimationFrame(frame);
  }
  $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';};
