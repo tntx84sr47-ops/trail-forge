@@ -57,6 +57,7 @@ import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
 import { mountKeysPanel } from '../input/keys-panel.ts'; // ==== LEAD ====
 import { dollExtrasHtml, dollToolbarHtml, compareHtml, betterIdx, onlyBetter, cellBadge, wearBadge, wearUpClass, bindLoadout, bagTab, bagTabsHtml } from './loadout-ui.ts'; // ==== LEAD ==== loadout / GEAR-UX-1
 import { currentStoryMode, setStoryMode } from './story-skip.ts'; // ==== LEAD ==== QUEST-UX-1
+import { chainCardHtml, ensureChainCss } from './item-chain-card.ts'; // ==== LEAD ==== G-2 chain viewer
 import { installKeyBadges, onInputModeChange, pcTutorialProgress, pcTutorialReset, pcTutorialText } from '../input/key-badges.ts'; // ==== LEAD ====
 import { villageWagesHtml } from './panels/village-wages.ts'; // ==== GROK:vWages ====
 import { calmEffectsOn, setCalmEffects } from './panels/calm-toggle.ts'; // ==== GROK:calmFx ====
@@ -2635,7 +2636,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
             ${def.gear ? `<button type="button" class="ok" data-wear="1">${t('inv.equip')}</button>` : ''}
             ${def.tool ? `<button type="button" class="ok" data-hand="1">${t('inv.in_hand')}</button>` : ''} <!-- ==== LEAD ==== one tap: tool/weapon to a hotbar slot and in hand -->
             <button type="button" data-open-craft="1">${t('inv.craft_open')}</button>
-          </div>${hot}</div>`;
+          </div>${hot}${(ensureChainCss(), chainCardHtml(st, sel.id)) /* ==== LEAD ==== G-2 chain viewer fold */}</div>`;
       }
       card += itemsCard(sel, st); // ==== ITEMS ==== B4 grade frame + label, durability, repair / compare / odds
       panelEl.innerHTML = `<h3>${t('panel.inventory')}</h3>
