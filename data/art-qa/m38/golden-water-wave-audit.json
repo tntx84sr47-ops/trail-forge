@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "parent": "8e464b16ed3eb9f0fed6438ca90bc056f1681c65",
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "uniquePositions": 11182,
+  "canonicalChecks": 358816,
+  "synthetic": {
+    "checks": 4719,
+    "maxDerivativeError": 8.371134646578682e-9,
+    "maxNormalError": 2.220446049250313e-16
+  },
+  "stats": {
+    "mobile": {
+      "samples": 44728,
+      "maxHeightM": 0.023839724372267678,
+      "rmsHeightM": 0.009911886367343753,
+      "maxMicroNormalTiltDeg": 6.256673828581251,
+      "maxNormalError": 2.220446049250313e-16,
+      "maxActive": 2
+    },
+    "balanced": {
+      "samples": 44728,
+      "maxHeightM": 0.028157957022620805,
+      "rmsHeightM": 0.010095545800274469,
+      "maxMicroNormalTiltDeg": 8.69060480338582,
+      "maxNormalError": 2.220446049250313e-16,
+      "maxActive": 4
+    },
+    "high": {
+      "samples": 44728,
+      "maxHeightM": 0.02858788920970739,
+      "rmsHeightM": 0.01010178439254551,
+      "maxMicroNormalTiltDeg": 10.215620514961737,
+      "maxNormalError": 2.220446049250313e-16,
+      "maxActive": 6
+    }
+  },
+  "parameters": {
+    "wind": 0.85,
+    "heading": 0.7,
+    "footprintM": 0.015,
+    "times": [
+      0,
+      1.25,
+      5,
+      19.75
+    ]
+  },
+  "scope": "CPU wave height/gradient reference only; height not applied to geometry; generated GLSL not compiled, no GPU/device performance."
+}
