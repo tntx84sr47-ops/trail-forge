@@ -7,6 +7,7 @@ import {foliageDetail} from './forest-lighting-optics.mjs';
 import {volumeProfiles} from './volume-lighting-reference.mjs';
 import {validateLightingBudget,effectiveLightingLevel,constrainLightingPlan} from './lighting-load-budget.mjs';
 import {LightingQualityContinuity} from './lighting-quality-continuity.mjs';
+import {resourceAdmission} from './lighting-resource-preparation.mjs';
 const tiers=['low','medium','high','ultra'];
 const valid3=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
 const yes=(o,k)=>o?.[k]===true;
@@ -64,6 +65,12 @@ export class LightingFrameCoordinator{
  step(spec,frontier,context,input){
   const plan=resolveLightingPlan(spec,frontier,context);
   if(!plan.active||!input||!valid3(input.viewer)||!valid3(input.anchor)){this.reset();return {plan:plan.active?{...plan,active:false,reason:'invalid-frame-input'}:plan,commands:null};}
+  // Host preflights a proposed plan before committing it; never compile here.
+  // On an unprepared committed plan, request independently validated safe baseline.
+  if(context.requirePreparedResources===true||context.resourceScope!=null){
+   const readiness=resourceAdmission(plan,context.resourceScope,context.resourceReceipts);
+   if(!readiness.ready){this.reset();return {plan:{...plan,active:false,reason:readiness.reason,restoreValidatedBaseline:true},commands:null,resourceReadiness:readiness};}
+  }
   // Preserve retained logical slots across tier/profile changes. Hard caps still apply in pool.step.
   if(!this.wasActive||input.reset===true)this.reset();
   this.wasActive=true;this.lastProfile=plan.profile;
