@@ -9,6 +9,8 @@ import {createHeroLashes,updateHeroLashes} from './hero-lash-groom.ts';
 import {buildHeroHairGroom} from './hero-hair-groom.ts';
 import {clipHairCap,hairLODCount} from './hero-hairline.mjs';
 import {compactEye,binocularAngles} from './hero-eye-optics.mjs';
+import {neckBoundary} from './hero-neck-bridge.mjs';
+const openingIndices:number[]|null=neckBoundary(asset.head.positions,asset.head.indices,asset.head.sourceMap);
 import {installAuthoredFaceTargets,applyFaceSample,weldFaceNormals,HeroFaceClock,type HeroFaceMode} from './hero-facial-performance.ts';
 type MeshData={positions:number[];uv:number[];indices:number[];sourceMap:number[]};
 /** CC0 authored MakeHuman topology. Male pilot with interpolated source age shapes;
@@ -84,6 +86,16 @@ export function setHeroHairLOD(root:THREE.Group,lod:HeroHairLOD){
 export function setHeroAuthoredSkin(root:THREE.Group,on:boolean){performances.get(root)?.atlas.setEnabled(on);}
 export function heroAuthoredSkinStatus(root:THREE.Group):HeroAtlasStatus{return performances.get(root)?.atlas.status??'off';}
 export function heroAuthoredNeckReference(root:THREE.Group){return performances.get(root)?.atlas.neckReference??null;}
+/** Actual morph-aware edge points in torso-local space. */
+export function heroAuthoredNeckOpening(root:THREE.Group,torso:THREE.Object3D){
+ const p=performances.get(root);if(!p||!openingIndices)return null;
+ torso.updateWorldMatrix(true,false);p.head.updateWorldMatrix(true,false);
+ const m=new THREE.Matrix4().copy(torso.matrixWorld).invert().multiply(p.head.matrixWorld);
+ const v=new THREE.Vector3(),position=p.head.geometry.getAttribute('position');
+ const reference=openingIndices.map(i=>[position.getX(i),position.getY(i),position.getZ(i)]);
+ const top=openingIndices.map(i=>p.head.getVertexPosition(i,v).applyMatrix4(m).toArray());
+ return {reference,top};
+}
 export function createAuthoredHeroHead(skin:string,hair:string,age=25):THREE.Group{
  const shape=heroAgeDeltas(age),offset=eyeOffset(shape.eyes);
  const root=new THREE.Group();root.name='art-authored-hero-head';
