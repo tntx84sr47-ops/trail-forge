@@ -39,7 +39,7 @@ export function connectedHand(side=1,detail='near'){
  }
  for(let i=0;i<cols;i++)quad(get(front,0,i),get(front,0,i+1),get(back,0,i+1),get(back,0,i));
  const point=id=>positions.slice(id*3,id*3+3);
- const blendDigit=(k,t)=>{const base=1+3*k;if(t<.2)return [[0,1-smooth((t+.28)/.48)],[base,smooth((t+.28)/.48)]];
+ const blendDigit=(k,t)=>{const base=1+3*k;if(t<.55)return [[0,1-smooth(t/.55)],[base,smooth(t/.55)]];
  if(t<1.25){const w=smooth((t-.75)/.5);return [[base,1-w],[base+1,w]];}
  const w=smooth((t-1.75)/.5);return [[base+1,1-w],[base+2,w]];};
  for(let k=0;k<5;k++){
@@ -57,7 +57,7 @@ export function connectedHand(side=1,detail='near'){
     const q=[cx+r*Math.cos(a),y,cz+r*.85*Math.sin(a)];
     const p2=p.map((v,h)=>v*(1-f)+q[h]*f);
     // Make transition progress longitudinally even at low t.
-    p2[1]=p[1]*(1-t)+y*t;
+    const u=Math.min(1,t*2.2);p2[1]=p[1]*(1-u)+y*u;
     ring.push(add(p2,k,blendDigit(k,t*3)));
    }
    for(let i=0;i<n;i++){const h=(i+1)%n;quad(prev[i],prev[h],ring[h],ring[i]);}
