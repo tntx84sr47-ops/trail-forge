@@ -4,7 +4,7 @@ export function faunaEyeState(kind,time,{seed=1,alarm=0,lookX=0,front=0}={}){
  if(!p||!Number.isFinite(time)||time<0||!Number.isSafeInteger(seed)||![alarm,lookX,front].every(Number.isFinite)||alarm<0||alarm>1||Math.abs(lookX)>1||Math.abs(front)>1)throw Error("eye state");
  const h=i=>{let n=Math.imul((i|0)^(seed|0),0x45d9f3b)>>>0;n=Math.imul(n^(n>>>16),0x45d9f3b)>>>0;return ((n^(n>>>16))>>>0)/4294967295;},sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
  // Bounded jitter per fixed interval; event windows cannot overlap.
- const cell=Math.floor(time/p.interval),offset=.4+h(cell)*(p.interval-.8),t=time-cell*p.interval-offset;
+ const cell=Math.floor(time/p.interval+1e-12),offset=.4+h(cell)*(p.interval-.8),t=time-cell*p.interval-offset;
  let blink=t<0?0:t<p.close?sm(t/p.close):t<p.close+p.hold?1:t<p.close+p.hold+p.open?1-sm((t-p.close-p.hold)/p.open):0;
  const micro=Math.sin(time*2.1+h(991)*6.283)*.008*(1-alarm),yaw=p.yaw*lookX+micro,pitch=p.pitch*front*(.4+.6*alarm);
  return {blink,yaw,pitch,eventStart:cell*p.interval+offset,interval:p.interval,close:p.close,hold:p.hold,open:p.open};
