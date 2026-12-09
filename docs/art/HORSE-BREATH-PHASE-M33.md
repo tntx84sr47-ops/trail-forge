@@ -1,0 +1,13 @@
+# M3.3 — continuous breathing through attention and temperament changes
+
+Independent offline art reference, pinned to #826 head 4c33e5ad1299b0a0431eb48f2fc0fedc9a24531e. No edits to shared branch, existing GLTF, solver, Godot or gameplay. Do not merge into main independently of LEAD review. The current horse-idle-bake.mjs emits zero weights for AttendLeft/Right; direct switching can reset breath and flex. Existing docs already require blending; this reference quantifies a phase-preserving alternative.
+
+## Reference and evidence
+`node data/art-manifest/horse-breath-phase-proof.mjs` (CLI not run here). Exact function and audit bodies executed twice in a JS isolate. Preserve phase in cycles across a quintic frequency transition, integrate frequency analytically, and replace only the breathing weight; pass four flex weights through unchanged. For an attention event continue the previous temperament frequency. This is a reference for WORLD, not a replacement animation runtime.
+
+- 3 source x 3 target frequencies (3, 4, 5 cycles per 12 s), 24 starting phases, 3 durations (0.35, 0.6, 1.2 s), 3 sample rates (30/60/120 Hz): 1,944 scenarios and 233,712 sampled intervals; assertions passed, 4 invalid-input examples rejected.
+- Max boundary weight residual 8.882e-16; max finite-difference frequency residual 2.570e-10 Hz; flex weight pass-through error 0.
+- Using the previously documented 15.878 mm maximum bind-pose breathing morph delta as a scalar proxy, naive hard-cut reset can be 15.878 mm. Continuous reference max sampled incremental displacement: 0.692563 mm at 30 Hz, 0.346374 mm at 60 Hz, 0.173199 mm at 120 Hz. These are analytical proxy bounds/observations for a single morph channel, not measurements of actual skinned vertices, native blending or render performance. Hard-cut and natural incremental motion are different metrics; no actual original runtime comparison is claimed.
+
+## Suggestions / handoff
+P0 WORLD/LEAD: evaluate isolated reference when implementing native morph playback; one owner per channel, retain global breath phase and do not let attention clips overwrite active flex. Test actual imported clips and mount attachments, variable dt, interrupted/repeated transitions, crossfades and phase persistence. P0 ART: keep unresolved gallop root peak continuity separate; no promotion based on this result. P1 ART: author breathing shapes and inspect actual surface motion at Golden Scene closeups. P1 WORLD: benchmark iPhone and MacBook M2 8 GB, including 1/4/12 horses and frame time/memory; record matched captures. No Node CLI, Godot/Metal, real hardware, mesh collision, veterinary validation, or native before/after shots completed in this block.
