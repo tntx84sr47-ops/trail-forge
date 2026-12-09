@@ -15,7 +15,7 @@ for (const [name, q] of [['on', '?world=2'], ['off', '?world=2&landmarks=0']] as
     console.log(name, JSON.stringify(info));
     if (name === 'off') { expect(info.lm.total).toBe(0); await browser.close(); return; }
     expect(info.worldV).toBe(2);
-    expect(info.lm.total).toBeGreaterThan(0);
+    expect(info.lm.total).toBe(36 + 8); // beside the 36 finds + a stone arch at each of the 8 dungeon entrances
     const spot = await page.evaluate(() => (window as any).__tfFinds.spots[0]);
     for (let k = 0; k < 4; k++) {
       await page.evaluate(({ s, k }) => {
