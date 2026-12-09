@@ -18,5 +18,5 @@ export function makeHeroLightRig(){
  }
  function centerGround(x:number,z:number){ground.position.x=x;ground.position.z=z;sun.target.position.set(x,0,z);sun.position.copy(sun.target.position).add(direction);}
  setPreset('studio');
- return {scene,setPreset,centerGround,setGroundVisible(on:boolean){ground.visible=on&&active!=='studio';},dispose(){sun.shadow.dispose();ground.geometry.dispose();ground.material.dispose();ground.removeFromParent();}};
+ return {scene,setPreset,centerGround,setShadowSize(size:number){if(sun.shadow.mapSize.x===size)return;sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size);sun.shadow.needsUpdate=true;},setGroundVisible(on:boolean){ground.visible=on&&active!=='studio';},dispose(){sun.shadow.dispose();ground.geometry.dispose();ground.material.dispose();ground.removeFromParent();}};
 }
