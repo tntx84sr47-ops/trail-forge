@@ -51,6 +51,7 @@ import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp } from './panel
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
 import { itemTip } from '@shared/item-tip.ts'; // ==== ITEMS ==== I-C5
 import { recipeShown } from '@shared/craft.ts'; // ==== ITEMS ==== RANGED-1 Hardcore-only recipes
+import { benchMentored } from '@shared/bench-mentor.ts'; // ==== LEAD ==== CRAFT-2 mentor chip
 import { mountPanelI18n } from './panels/panel-i18n.ts'; // ==== WORLD ==== L-i18n
 import { markGatherRing } from './gather-ring-broken.ts'; // ==== WORLD ==== S-8d5ca8e
 import { applyUiScale, loadUiScale } from '../input/ui-scale.ts';
@@ -2432,6 +2433,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       <div class="cs-head">
         <h3>${t('craft.title')}</h3>
         <span class="cs-near">${nearHtml}</span>
+        ${benchMentored(game.state, game.state.activeId, craftSel!) ? `<span class="cs-mentor" title="${t('craft.mentor.tip')}">${t('craft.mentor')}</span>` : ''}<!-- ==== LEAD ==== CRAFT-2 mentor chip -->
         <button type="button" class="cs-map" data-cmap="1">${gi('map')}</button>
         <button type="button" class="pn-x" data-x="1" aria-label="${t('ui.close')}">✕</button>
       </div>

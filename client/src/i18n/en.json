@@ -792,6 +792,8 @@
   "toast.spawn_bag.kid": "You wake up here now",
   "toast.spawn_bag": "Respawn set — wake here after a knock-out",
   "craft.title": "🔨 Crafting",
+  "craft.mentor": "👨‍🏫 Mentor ×1.15",
+  "craft.mentor.tip": "A skilled adult beside you: faster crafting, double XP",
   "craft.tab.all": "All",
   "craft.tab.can": "Can make",
   "craft.chain.from_bag": "Can be made from what you carry:",
