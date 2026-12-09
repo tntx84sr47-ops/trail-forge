@@ -8,7 +8,7 @@ import {createHoofContactReference} from './horse-stance-contact.mjs';
 import {createHorseTrunkSolver} from './horse-trunk-contact.mjs';
 import {createSwingRecovery} from './horse-swing-recovery.mjs';
 import {planRootSequence} from './horse-root-sequence.mjs';
-function sequenceAudit(make,makeContact,makeTrunk,docs,plan){
+function sequenceAudit(make,makeContact,makeTrunk,docs,plan,factorFixture=1.1,slopeFixture=.12){
  const ids=['FL','FR','HL','HR'],dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i])),assert=(c,m)=>{if(!c)throw Error(m);},add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=v=>mul(v,1/Math.hypot(...v)),wrap=t=>((t%1)+1)%1,cl=t=>Math.max(0,Math.min(1,t)),mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
  const qm=(a,b)=>[...add(add(mul(a.slice(0,3),b[3]),mul(b.slice(0,3),a[3])),cross(a.slice(0,3),b.slice(0,3))),a[3]*b[3]-dot(a.slice(0,3),b.slice(0,3))],rot=(q,v)=>{const u=q.slice(0,3),t=mul(cross(u,v),2);return add(v,add(mul(t,q[3]),cross(u,t)));};
  function slerp(a,b,t){let d=dot(a,b);if(d<0){b=mul(b,-1);d=-d;}if(d>.9995)return unit(mix(a,b,t));const th=Math.acos(Math.max(-1,Math.min(1,d)));return unit(add(mul(a,Math.sin((1-t)*th)/Math.sin(th)),mul(b,Math.sin(t*th)/Math.sin(th))));}
@@ -27,7 +27,7 @@ function sequenceAudit(make,makeContact,makeTrunk,docs,plan){
  }
 
  const G={Walk:{offset:[.25,.75,0,.5],duty:.65},Trot:{offset:[0,.5,.5,0],duty:.48},Canter:{offset:[.52,.72,.15,0],duty:.43},Gallop:{offset:[.64,.83,.16,0],duty:.34}},R=docs.map(reader),stats={sequences:0,frames:0,accepted:0,rejected:0,changed:0,maxTargetErrorM:0,maxLockedChangeM:0,maxLODDeltaM:0,before:{},after:{},worstRootSpeedBefore:0,worstRootSpeedAfter:0,sumSquaredStepBefore:0,sumSquaredStepAfter:0,invalidRejected:0,scenarioBottlenecks:[],maxRootAccelMps2:0,maxPivotStepM:0,scenariosAbove3Mps:0,byGait:{},finiteGraphMinimumMaxMps:0};
- for(const [name,g] of Object.entries(G).filter(([n])=>n==='Gallop'))for(const factor of [1.1])for(const slope of [.12]){
+ for(const [name,g] of Object.entries(G).filter(([n])=>n==='Gallop'))for(const factor of [factorFixture])for(const slope of [slopeFixture]){
   const seqs=R.map(reader=>{
    const clip=reader.clips[name],duration=clip.duration,speed=clip.speed*factor,normal=unit([-slope,1,0]),epoch=7,solver=makeTrunk(reader.legs),S=make(makeContact(),solver,reader.legs),frames=[];
    for(let i=0;i<=120;i++){const t=i/120,sample=reader.sample(name,t),root=[speed*t,slope*speed*t,0],feet={};
@@ -111,9 +111,16 @@ function planExperimental(frames,solver,report,contact){
 }
 const docs=['near','mid'].map(s=>JSON.parse(readFileSync(new URL('./horse-portable-'+s+'.gltf',import.meta.url),'utf8')));
 const make=(c,t,l)=>createSwingRecovery(createIntegrated,c,t,l);
-const baseline=sequenceAudit(make,createHoofContactReference,createHorseTrunkSolver,docs,(f,t,report)=>planRootSequence(f,t,{report,peakFirst:true}));
-const diag=[];
-const candidate=sequenceAudit(make,createHoofContactReference,createHorseTrunkSolver,docs,(f,t,report)=>planExperimental(f,t,d=>{diag.push(d);report(d);},createHoofContactReference()));
-const outcome={baseline:baseline.after,candidate:candidate.after,sumSquaredBefore:baseline.sumSquaredStepAfter,sumSquaredAfter:candidate.sumSquaredStepAfter,accepted:candidate.accepted,maxLockedChangeM:candidate.maxLockedChangeM,maxLODDeltaM:candidate.maxLODDeltaM,diagnostics:diag,singleFixtureGate:candidate.after[120]<baseline.after[120]-1e-6&&[30,60,120].every(hz=>candidate.after[hz]<=baseline.after[hz]+1e-8)};
-
-console.log(JSON.stringify({...outcome,worst:candidate.scenarioBottlenecks[0].worst,peakAccel:candidate.maxRootAccelMps2,baselineAccel:baseline.maxRootAccelMps2},null,2));
+function runMatrix(docs){
+ const results=[];
+ for(const factor of [.9,1,1.1])for(const slope of [-.12,0,.12]){
+  const baseline=sequenceAudit(make,createHoofContactReference,createHorseTrunkSolver,docs,(f,t,report)=>planRootSequence(f,t,{report,peakFirst:true}),factor,slope);
+  const diag=[];
+  const candidate=sequenceAudit(make,createHoofContactReference,createHorseTrunkSolver,docs,(f,t,report)=>planExperimental(f,t,d=>{diag.push(d);report(d);},createHoofContactReference()),factor,slope);
+  const gate=candidate.after[120]<baseline.after[120]-1e-6&&[30,60,120].every(hz=>candidate.after[hz]<=baseline.after[hz]+1e-8)&&candidate.maxRootAccelMps2<=baseline.maxRootAccelMps2+1e-7&&candidate.sumSquaredStepAfter<baseline.sumSquaredStepAfter;
+  if(!gate)throw Error('fixture regression '+factor+' '+slope);
+  results.push({factor,slope,baseline:baseline.after,candidate:candidate.after,accepted:candidate.accepted,maxLockedChangeM:candidate.maxLockedChangeM,maxLODDeltaM:candidate.maxLODDeltaM,energyBefore:baseline.sumSquaredStepAfter,energyAfter:candidate.sumSquaredStepAfter,peakAccel:candidate.maxRootAccelMps2,baselineAccel:baseline.maxRootAccelMps2,above3Mps:candidate.worstRootSpeedAfter>3,gate,diagnostics:diag});
+ }
+ return results;
+}
+console.log(JSON.stringify(runMatrix(docs),null,2));
