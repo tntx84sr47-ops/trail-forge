@@ -713,3 +713,9 @@ One-time and idempotent, a top-up that never takes anything: new worlds at creat
 - One post at a time (a counter shift and a crew shift end each other). A shift ends by itself when he goes offline or walks away, so an offline character never earns (no AFK farming).
 - Shifts teach the basics only: XP stops at rank 3; mastery still comes from making the goods. Skills are stored per character (hero / Jacqueline), as before.
 - Village (NPC) keepers and crews have no ranks in this game, so they earn nothing from it. Nothing is minted: only XP and work speed; the I2 ledger test stays exact.
+
+## Mentor mode (G-7)
+- A child (profile child) beside an adult who ranks higher in that trade learns MENTOR_MUL = 2 times as fast. The child still does the work for real: his XP only comes from units sold / finished; the adult's own XP is unchanged, and nothing is minted.
+- Counter: one adult stands, one child may join him as the apprentice (button "Stand beside - learn", chip 🎓). The apprentice earns only while an adult is standing; when the adult leaves, the apprentice is released.
+- Workshop crew: adult and child both join the crew (one helper per job, so two jobs for two helpers); the crew card shows "mentor beside you: XP x2".
+- The bonus stops by itself when the child reaches the adult's rank; the shift cap (rank 3) still applies, so mastery is made by crafting.

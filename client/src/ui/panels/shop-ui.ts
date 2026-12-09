@@ -140,7 +140,7 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
     if (v.mine && view === 'brand') return renderBrand(g, tierChip);
     sheet.innerHTML = `
       <div class="w1-head">
-        <h3>${TIER_ICON[v.tier] ?? '🏪'} ${esc(v.name || tierName(v.tierKey))}</h3>${v.name ? tierChip : `<span hidden data-sh-tier="${v.tierKey}"></span>`}${brandChip(g)}${v.stand ? `<span class="sh-brand" data-sh-stander style="border-color:#8fe08a">🧑‍🍳 ${esc(memberName(g.state, v.stand))}</span>` : ''}
+        <h3>${TIER_ICON[v.tier] ?? '🏪'} ${esc(v.name || tierName(v.tierKey))}</h3>${v.name ? tierChip : `<span hidden data-sh-tier="${v.tierKey}"></span>`}${brandChip(g)}${v.stand ? `<span class="sh-brand" data-sh-stander style="border-color:#8fe08a">🧑‍🍳 ${esc(memberName(g.state, v.stand))}</span>` : ''}${v.app ? `<span class="sh-brand" data-sh-app style="border-color:#8fe08a">🎓 ${esc(memberName(g.state, v.app))}</span>` : ''}
         <span class="w1-owner">${L('Хозяин', 'Owner')}: ${esc(memberName(g.state, v.owner))}</span>
         <button type="button" class="w1-x" data-sh-close aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
@@ -205,9 +205,13 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
 
   /** G-5c: stand at the counter (learn the trade of what sells, call villagers in) / leave it. */
   function standBtn(g: Game, v: View): string {
-    const me = v.stand === g.state.activeId;
+    const pl = g.state.players?.[g.state.activeId];
+    const me = v.stand === g.state.activeId || v.app === g.state.activeId;
     const other = !!v.stand && !me;
-    return `<button type="button" class="sh-b${me ? '' : ' main'}" data-sh-stand ${other ? 'disabled' : ''}>🧑‍🍳 ${me ? L('Уйти с прилавка', 'Leave the counter') : L('Встать за прилавок', 'Stand at the counter')}</button>`;
+    // G-7: a child may stand beside an adult as the apprentice (learns twice as fast while the adult knows the trade better)
+    const asApp = other && pl?.profile === 'child' && g.state.players?.[v.stand!]?.profile !== 'child' && !v.app;
+    const label = me ? L('Уйти с прилавка', 'Leave the counter') : asApp ? L('Встать рядом — учиться', 'Stand beside — learn') : L('Встать за прилавок', 'Stand at the counter');
+    return `<button type="button" class="sh-b${me ? '' : ' main'}" data-sh-stand ${other && !asApp ? 'disabled' : ''}>🧑‍🍳 ${label}</button>`;
   }
   /** G-9b: the family's trade name and colour next to the shop's own name. */
   function brandChip(g: Game): string {
@@ -323,8 +327,8 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       return;
     }
     if (el.closest('[data-sh-stand]')) {
-      const cur = shopView(g.state, g.state.activeId, b.uid)?.stand;
-      g.command({ type: 'shopStand', uid: b.uid, on: cur !== g.state.activeId } as never);
+      const sv = shopView(g.state, g.state.activeId, b.uid);
+      g.command({ type: 'shopStand', uid: b.uid, on: sv?.stand !== g.state.activeId && sv?.app !== g.state.activeId } as never);
       sig = '';
       return;
     }
