@@ -23,13 +23,13 @@ for(let i=0;i<=336;i++){
 mount.join=poseError(MA.sample('mount',1).heroPose,MA.stationary.heroPose);
 assert.ok(Math.max(mount.foot,mount.hand,mount.reversal,mount.lod,mount.join,mount.groundDrift,mount.stirrupDrift)<eps);
 assert.throws(()=>MA.sample('mount',-1));assert.throws(()=>MA.sample('bad',0));
-const transition={cases:0,improved:0,scoreBefore:0,scoreAfter:0,slipBefore:0,slipAfter:0,maxPenetration:0,minimumCoverageRatio:1};
+const transition={cases:0,improved:0,scoreBefore:0,scoreAfter:0,slipBefore:0,slipAfter:0,maxPenetrationBefore:0,maxPenetration:0,minimumCoverageRatio:1};
 const names=['Walk','Trot','Canter','Gallop'],P=createTransitionPlanner(A,near);
 for(let j=0;j<3;j++)for(const [a,b] of [[names[j],names[j+1]],[names[j+1],names[j]]])for(let k=0;k<4;k++){
  const {baseline:x,best:y}=P.choose(a,b,k/4);transition.cases++;
  transition.improved+=y.score<x.score-1e-9?1:0;transition.scoreBefore+=x.score;transition.scoreAfter+=y.score;transition.slipBefore+=x.slip;transition.slipAfter+=y.slip;
- transition.maxPenetration=Math.max(transition.maxPenetration,y.penetration);transition.minimumCoverageRatio=Math.min(transition.minimumCoverageRatio,y.contactSamples/Math.max(1,x.contactSamples));
- assert.ok(y.score<=x.score+eps&&y.slip<=x.slip+eps&&y.contactSamples>=Math.ceil(x.contactSamples*.85));
+ transition.maxPenetrationBefore=Math.max(transition.maxPenetrationBefore,x.penetration);transition.maxPenetration=Math.max(transition.maxPenetration,y.penetration);transition.minimumCoverageRatio=Math.min(transition.minimumCoverageRatio,y.contactSamples/Math.max(1,x.contactSamples));
+ assert.ok(y.score<=x.score+eps&&y.slip<=x.slip+eps&&y.penetration<=x.penetration+eps&&y.contactSamples>=Math.ceil(x.contactSamples*.85));
 }
 assert.ok(transition.slipAfter<transition.slipBefore);
 console.log(JSON.stringify({mount,transition},null,2));
