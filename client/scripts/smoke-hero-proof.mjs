@@ -47,6 +47,10 @@ try{
  await page.screenshot({path:out+'/portrait.png'});
  await click('A/B: on');
  await page.waitForFunction(()=>document.querySelector('#hero-proof-lab')?.dataset.proofReady==='false',{timeout:10000});
+ await page.setViewport({width:844,height:390,deviceScaleFactor:3});
+ await select('waist','Proof: waist');await click('A/B: off');
+ const waist=await stable();assert.equal(waist.kind,'waist');assert.equal(waist.ready,'true');
+ await page.screenshot({path:out+'/waist-comparison.png'});
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,errors},null,2));
 }finally{await browser.close();}
