@@ -1,0 +1,30 @@
+{
+  "checks": 406739,
+  "nodes": 215,
+  "meshes": 46,
+  "triangles": 9596,
+  "uniqueCorners": 11811,
+  "projectedVerticesBefore": 1943,
+  "projectedVerticesAfter": 1943,
+  "geometryBefore": 274812,
+  "geometryAfter": 221580,
+  "accessorsBefore": 457,
+  "accessorsAfter": 391,
+  "bufferSizes": [
+    119916,
+    101664
+  ],
+  "sourceGeometryBytes": 231900,
+  "stoneChecks": 13092,
+  "stoneMeshes": 11,
+  "stoneInstances": 43,
+  "stones": 21,
+  "beforeVertices": 826,
+  "afterVertices": 654,
+  "oldDiscontinuous": 306,
+  "newDiscontinuous": 42,
+  "nonPoleOld": 306,
+  "nonPoleNew": 0,
+  "polePositions": 42,
+  "wrapSeams": 42
+}
