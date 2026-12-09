@@ -742,3 +742,24 @@ node --input-type=module -e 'import {understoryBoardSvg} from "./data/art-manife
 - P0 LEAD: intake proposals into shared HANDOFF, coordinate Apple device captures; no merge or deployment.
 
 Commits: e1c0567c, fe2afa04, c97922ed, fbc0e490, ae2f1f1c, d36f6bd4, cfa9cd37, c7ac2a9a.
+
+## Revision 11b — source-width water and footprint diagnostic
+
+Continues V11a without modifying the native project or WORLD. Replaces the assumed 12m river half-corridor with authored widths (ridge_run and quiet 5m, lake_outflow 8m) from data/world-map.json, plus .5m diagnostic bank margin. Conservatively marks entire 2m bilinear grid cells near exported river segments (source riverReach = width/2+13m) if any corner is at or below the greater endpoint surface + .02m. This may overexclude cells and is not an exact gameplay water mask. Keeps the lake disk and exported solid-building radii; uses rotated stable rectangle and 4.2m field visual footprint with .5m margins instead of circular stable bound/omitted fields. Clearance capped at 2m. Missing true road/trail, bridge and dynamic building masks remain integration blockers; never infer curved roads from straight design edges. Zero waterDepth is intentional because exclusion is encoded by blocked. Source map blob 566090decf33fca3904b9d5405588c851125fda9, Golden meta/height blobs as V11a.
+
+Use actual web golden-mode.ts stand-back convention x=cp.x-sin(heading)*back, z=cp.z-cos(heading)*back; compare back=0 and default 6m. Full all-checkpoint trial exceeded tool execution limit; completed matched river and market batches at density .2 (not the previous V11a .35). Same candidates within each old/new pair, same seed42, 36m square, target LOD budgets. 2,781 potentially wet cells in exported grid. 
+| View | Old selected near/mid/far | New selected near/mid/far | Old/new total |
+|---|---:|---:|---:|
+| River center | 0/0/85 | 0/70/91 | 85/161 |
+| River back6 | 0/20/82 | 11/71/89 | 102/171 |
+| Market center | 0/97/129 | 0/97/129 | 226/226 |
+| Market back6 | 1/93/132 | 1/92/131 | 226/224 |
+
+River back6 no longer blocked; center remains blocked. Market both positions remain blocked by diagnostic masks; no intentional removal of solid building boundaries to inflate count. 17,651 reconstructed selected vertices across four refined views, zero sampled violations of these diagnostic masks. 3/3 exact regression bodies, 15 assertions using V8 adapter (source width, conservative wet cells, rotated rectangles). Node runner/CI not executed. This is not proof of continuous geometry exclusion, road safety, real gameplay water clearance, or native render quality.
+
+Evidence: [river](../shots/m35-v11b-river-masks.json), [market](../shots/m35-v11b-market-masks.json). No new native screenshots, no device timings. WD-4 held. 
+
+### V11b suggestions intake
+- P0 WORLD: expose actual seed-specific road/bridge centerline geometry and widths, canonical riverAt depth and precise building/field masks in versioned export; coordinate before native integration. 
+- P0 M3.8: audit camera placement outside solid footprints, including market alternative stand-back/turn angles, without moving authored gameplay anchors. 
+- P0 LEAD: preserve WD-4 gate and route recommendations into HANDOFF; native import and real Apple acceptance pending. No merge/deploy.
