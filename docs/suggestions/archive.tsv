@@ -3957,3 +3957,8 @@ S-b56176b	S-b56176b	2026-12-08	CHATGPT	coord/HANDOFF.md:2793	inspect pelvis drop
 S-9d3b2c7	S-9d3b2c7	2026-12-08	CHATGPT	coord/HANDOFF.md:2793	test interpolated contact and transitions at 30/60/120Hz and authoritative movement speed
 S-7b28f95	S-7b28f95	2026-12-08	CHATGPT	coord/HANDOFF.md:2793	use licensed authored or motion-capture animations for quality target rather than treating procedural loops as final
 S-6e451fd	S-6e451fd	2026-12-08	CHATGPT	coord/HANDOFF.md:2793	verify real Godot import and matched screenshots before adding further unreviewed clips
+S-f4c8069	S-f4c8069	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	use licensed authored continuous equine geometry and professional gait references before visual acceptance
+S-dd9c8c3	S-dd9c8c3	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	add hoof roll, suspension, lead changes, transitions and uneven terrain contact
+S-a786f34	S-a786f34	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	port canonical tack and verify rider/reins/stirrup sync against actual gameplay state
+S-28e944a	S-28e944a	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	validate real native import and same-camera visual/device evidence before expanding breed variants
+S-dfb98d7	S-dfb98d7	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	reduce distant animation tracks only after measuring performance
