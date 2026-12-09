@@ -7335,5 +7335,20 @@
         "limits": "same-node surface contacts, shared rest-position vertices excluded; includes intentional plate/layer overlap; no penetration depth or continuous time"
       }
     }
-  ]
+  ],
+  "controls": {
+    "positive": {
+      "frames": 12,
+      "planned": 2304,
+      "unexpected": 0,
+      "minSeated": 12
+    },
+    "negative": {
+      "frames": 12,
+      "planned": 2112,
+      "unexpected": 192,
+      "minSeated": 11
+    },
+    "mutation": "only anchor 0 host triangle metadata changed +1; geometry unchanged; verifies exact classification detects wrong attachment"
+  }
 }
