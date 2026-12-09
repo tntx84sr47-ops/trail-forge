@@ -116,11 +116,27 @@ export function mountHeroVerticalLab():()=>void{
   if(proofOn){previousMode=mode.selectedIndex;previousStopped=stopped;previousAtlas=atlasOn;mode.selectedIndex=1;stopped=true;atlasOn=true;}
   else{mode.selectedIndex=previousMode;stopped=previousStopped;atlasOn=previousAtlas;}
   setHeroAuthoredSkin(authored,atlasOn);atlasButton.textContent='Skin atlas: '+(atlasOn?'on':'off');
-  pause.textContent=stopped?'Play':'Pause';
+  pause.textContent=stopped?'Play':'Pause';save.disabled=true;
   for(const c of [mode,pause,atlasButton,ageSelect,blink,facial,gripButton,emotion,outfitButton,deformButton,tailorButton,course,motionButton])c.disabled=proofOn;
  };
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
- turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download=proofOn?'hero-skin-matched-before-after.png':'hero-vertical-before-after.png';x.click();};
+ turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};
+ save.onclick=()=>{
+  if(proofOn&&(save.disabled||heroAuthoredSkinStatus(authored)!=='ready'))return;
+  const x=document.createElement('a');
+  if(proofOn){
+   // Keep labels and camera metadata inside the actual exported PNG.
+   const out=document.createElement('canvas'),header=72;out.width=canvas.width;out.height=canvas.height+header;
+   const ctx=out.getContext('2d');if(!ctx)return;
+   ctx.fillStyle='#252e2c';ctx.fillRect(0,0,out.width,header);
+   ctx.fillStyle='#fff';ctx.font='bold 20px system-ui';ctx.textAlign='center';
+   ctx.fillText('ATLAS OFF',out.width*.25,27);ctx.fillText('ATLAS ON',out.width*.75,27);
+   ctx.font='14px system-ui';ctx.fillText('Same hero · frozen pose · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · surface '+(newFinish?'new':'old'),out.width/2,54);
+   ctx.drawImage(canvas,0,header);
+   x.href=out.toDataURL('image/png');x.download='hero-skin-matched-before-after.png';
+  }else{x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';}
+  x.click();
+ };
  function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
 }
