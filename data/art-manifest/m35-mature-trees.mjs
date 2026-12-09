@@ -6,8 +6,8 @@ const tau=2*Math.PI,clamp=x=>Math.max(0,Math.min(1,x)),sub=(a,b)=>a.map((x,i)=>x
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 const recipe={oak:{h:13,r:.57,n:10,crown:4.4,wood:[.20,.125,.065]},birch:{h:16,r:.28,n:11,crown:2.6,wood:[.59,.55,.46]},spruce:{h:19,r:.36,n:13,crown:3.7,wood:[.19,.115,.06]},acacia:{h:10,r:.40,n:8,crown:5.1,wood:[.25,.15,.075]}};
-export function matureTree(kind,seed=42,lod=0,season="summer"){
- if(!TREE_FORMS.includes(kind)||!TREE_SEASONS.includes(season)||!Number.isSafeInteger(seed)||![0,1].includes(lod))throw Error("invalid tree");
+export function matureTree(kind,seed=42,lod=0,season="summer",crownMode="standard"){
+ if(!TREE_FORMS.includes(kind)||!TREE_SEASONS.includes(season)||!["standard","full"].includes(crownMode)||!Number.isSafeInteger(seed)||![0,1].includes(lod))throw Error("invalid tree");
  const p=recipe[kind],r=rng(seed),positions=[],colors=[],uv=[],indices=[],woodIndices=[],leafIndices=[],seams=[],branches=[],clusters=[];
  const h=p.h*(.9+.2*r()),rad=p.r*(.9+.2*r()),lean=[(r()-.5)*1.1,0,(r()-.5)*1.1];
  const add=(q,c,u,v)=>{positions.push(...q);colors.push(...c.map(clamp));uv.push(u,v);return positions.length/3-1;};
@@ -51,15 +51,17 @@ export function matureTree(kind,seed=42,lod=0,season="summer"){
    const a=f()*tau,b=f()*tau,spread=cl.size*(.20+.65*f()),width=cl.size*(.22+.20*f()),length=width*(1.3+.6*f()),keep=f(),tone=f(),q=plus(cl.center,[Math.cos(a)*spread,Math.sin(b)*spread*.55,Math.sin(a)*spread]);
    if(keep>=retention)continue;
    const d=unit([Math.cos(b),.15+.7*Math.sin(a),Math.sin(b)]),side=unit(cross(d,[0,1,0])),up=unit(cross(side,d));
+   // Fuller spray proxies spread the same triangle budget over more projected area.
+   const fullness=crownMode==="full"?(kind==="spruce"?2.7:kind==="birch"?1.75:kind==="acacia"?1.55:1.85):1;
    let c=evergreen?[.055,.16,.085]:kind==="acacia"?[.135,.24,.065]:season==="autumn"?mix([.36,.105,.025],[.57,.36,.065],tone):season==="spring"?[.14,.33,.065]:[.075,.235,.042];
    c=c.map(v=>v*(.76+.42*tone));
    // Crossed pointed leaf sprays, explicit geometry; no alpha cards or canopy blobs.
-   const b0=plus(q,d.map(v=>-v*length*.54)),b1=plus(q,d.map(v=>v*length*.54)),left=plus(q,side.map(v=>v*width)),right=plus(q,side.map(v=>-v*width)),ridge=plus(q,up.map(v=>v*width*.22));
+   const b0=plus(q,d.map(v=>-v*length*.54*fullness)),b1=plus(q,d.map(v=>v*length*.54*fullness)),left=plus(q,side.map(v=>v*width*fullness)),right=plus(q,side.map(v=>-v*width)),ridge=plus(q,up.map(v=>v*width*.22*fullness));
    const A=add(b0,c,.5,0),B=add(left,c,0,.5),C=add(ridge,c.map(v=>v*1.08),.5,.5),D=add(right,c,1,.5),E=add(b1,c,.5,1);
    leafIndices.push(A,B,C,A,C,D,B,E,C,C,E,D);
   }
  }
  indices.push(...woodIndices,...leafIndices);
  let radius=0,height=0;for(let i=0;i<positions.length;i+=3){radius=Math.max(radius,Math.hypot(positions[i],positions[i+2]));height=Math.max(height,positions[i+1]);}
- return {kind,seed,lod,season,positions,colors,uv,indices,woodIndices,leafIndices,woodVertexCount,seams,branches,clusters,radius,height,doubleSided:true};
+ return {kind,seed,lod,season,crownMode,positions,colors,uv,indices,woodIndices,leafIndices,woodVertexCount,seams,branches,clusters,radius,height,doubleSided:true};
 }
