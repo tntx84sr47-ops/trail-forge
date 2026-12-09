@@ -20,24 +20,24 @@ export function lodTransitionFrame(target,previous=null,options={}){
  const ids=[...new Set([...desired.keys(),...old.keys()])].sort(cmp);
  for(const id of ids){
   const to=desired.get(id)??null,prior=old.get(id);
-  let from=null,progress=1;
+  let from=null,progress=1,invert=false;
   if(!prior){if(to&&previous){progress=0;stats.started++;}}
-  else if(same(prior.to,to)){from=prior.from;progress=prior.progress;}
-  else if(prior.progress<1&&same(prior.from,to)){from=prior.to;progress=1-prior.progress;stats.reversed++;}
+  else if(same(prior.to,to)){from=prior.from;progress=prior.progress;invert=prior.invert??false;}
+  else if(prior.progress<1&&same(prior.from,to)){from=prior.to;progress=1-prior.progress;invert=!(prior.invert??false);stats.reversed++;}
   else{from=prior.progress<.5?prior.from:prior.to;progress=0;stats.started++;if(prior.progress<1)stats.retargeted++;}
   if(same(from,to))progress=1;
   progress=Math.min(1,progress+dt/duration);
   if(progress<1&&from){cost(from);if(!fits(from)){progress=1;stats.hardCuts++;}else reserve(from);}
   if(progress===1)from=null;
-  if(progress<1){stats.active++;if(from)draws.push({id,variant:from,role:"outgoing",coverage:1-progress,threshold:progress});if(to)draws.push({id,variant:to,role:"incoming",coverage:progress,threshold:progress});}
-  else if(to)draws.push({id,variant:to,role:"solid",coverage:1,threshold:1});
-  if(to||progress<1&&from)entries.push({id,from,to,progress});
+  if(progress<1){stats.active++;if(from)draws.push({id,variant:from,role:"outgoing",coverage:1-progress,threshold:progress,invert});if(to)draws.push({id,variant:to,role:"incoming",coverage:progress,threshold:progress,invert});}
+  else if(to)draws.push({id,variant:to,role:"solid",coverage:1,threshold:1,invert:false});
+  if(to||progress<1&&from)entries.push({id,from,to,progress,invert});
  }
  return {entries,draws,triangles,counts,stats};
 }
 // Same pixel threshold for both draws, independent of frame. Outgoing keeps the
 // complement of incoming; on different silhouettes this is NOT a coverage proof.
-export function keepDetailPixel(role,threshold,x,y,seed=0){
- if(!["solid","incoming","outgoing"].includes(role)||!Number.isFinite(threshold)||threshold<0||threshold>1)throw Error("invalid dither threshold");
- const v=detailDither(x,y,seed);return role==="solid"|| (role==="incoming"?v<threshold:v>=threshold);
+export function keepDetailPixel(role,threshold,x,y,seed=0,invert=false){
+ if(!["solid","incoming","outgoing"].includes(role)||!Number.isFinite(threshold)||threshold<0||threshold>1||typeof invert!=="boolean")throw Error("invalid dither threshold");
+ const v=detailDither(x,y,seed);const incoming=invert?v>=1-threshold:v<threshold;return role==="solid"||(role==="incoming"?incoming:!incoming);
 }
