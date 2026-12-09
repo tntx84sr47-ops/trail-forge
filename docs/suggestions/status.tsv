@@ -414,3 +414,6 @@ date	id	status	by	target	note
 2026-12-09	S-8aabb38	done	claude3	WORLD	W70 claude3 elegant-bell: kid map — a dungeon name that covers a label or runs off the map edge shows its last word
 2026-12-09	S-c881f59	claimed	claude3	WORLD	W71 claude3 elegant-bell: toddler map shows 🎁 n / N instead of the word «Finds»
 2026-12-09	S-b59c3af	claimed	claude3	WORLD	W71 claude3 elegant-bell: a wake ring round a wading kid's legs, trailing downstream
+2026-12-09	S-6b586dc	done	COMBAT		the broken-sling line says to tap it again on the hotbar to repair (with S-d002f2c)
+2026-12-09	S-d002f2c	done	COMBAT		a broken sling/lasso shot: soft dull clack (existing hit-wood, quiet, pitched down) + a repair line every 15 s at most
+2026-12-09	S-cc5e354	done	COMBAT		boss (and small-creature) dizzy + hit stars 1.45x bigger, saturated, not tone-mapped on Low graphics
