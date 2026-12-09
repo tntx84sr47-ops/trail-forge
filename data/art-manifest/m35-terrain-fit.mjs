@@ -14,8 +14,8 @@ function sampleAt(sample,x,z){
 }
 function priority(id){let h=2166136261;for(const c of id)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
 export function terrainFitDetails(candidates,sample,options={}){
- const {camera=[0,0],maxTriangles=12000,maxInstances=500,near=3,mid=9,far=16,maxSlope=32,maxGap=.055,burial=.006,refined=true}=options;
- if(!Array.isArray(candidates)||candidates.length>30000||typeof sample!=="function"||!Array.isArray(camera)||camera.length!==2||!camera.every(Number.isFinite)||!Number.isSafeInteger(maxTriangles)||maxTriangles<0||!Number.isSafeInteger(maxInstances)||maxInstances<0||![near,mid,far,maxSlope,maxGap,burial].every(Number.isFinite)||near<0||mid<=near||far<=mid||maxSlope<0||maxSlope>=85||maxGap<0||burial<0||typeof refined!=="boolean")throw Error("invalid terrain fit options");
+ const {camera=[0,0],maxTriangles=12000,maxInstances=500,near=3,mid=9,far=16,maxSlope=32,maxGap=.055,burial=.006,refined=true,tierShares=[.45,.35,.20]}=options;
+ if(!Array.isArray(candidates)||candidates.length>30000||typeof sample!=="function"||!Array.isArray(camera)||camera.length!==2||!camera.every(Number.isFinite)||!Number.isSafeInteger(maxTriangles)||maxTriangles<0||!Number.isSafeInteger(maxInstances)||maxInstances<0||![near,mid,far,maxSlope,maxGap,burial].every(Number.isFinite)||near<0||mid<=near||far<=mid||maxSlope<0||maxSlope>=85||maxGap<0||burial<0||typeof refined!=="boolean"||!Array.isArray(tierShares)||tierShares.length!==3||!tierShares.every(v=>Number.isFinite(v)&&v>=0)||Math.abs(tierShares.reduce((a,b)=>a+b,0)-1)>1e-9)throw Error("invalid terrain fit options");
  const seen=new Set(),eligible=[],rejected={range:0,mask:0,slope:0,relief:0,budget:0};
  for(const p of candidates){
   if(!p||typeof p.id!=="string"||seen.has(p.id)||!Object.hasOwn(clusters,p.kind)||![p.x,p.z,p.scale,p.yaw].every(Number.isFinite)||p.scale<=0||p.scale>4||!Number.isSafeInteger(p.meshSeed))throw Error("invalid detail candidate");
@@ -24,12 +24,15 @@ export function terrainFitDetails(candidates,sample,options={}){
   eligible.push({...p,d,rank:priority(p.id)});
  }
  eligible.sort((a,b)=>a.d-b.d||a.rank-b.rank||(a.id<b.id?-1:a.id>b.id?1:0));
- const out=[];let triangles=0;
+ const out=[],tierTriangles=[0,0,0],tierCaps=tierShares.map(v=>Math.floor(v*maxTriangles));let triangles=0;
  for(const p of eligible){
   if(out.length>=maxInstances){rejected.budget++;continue;}
-  const tier=p.d<=near?0:p.d<=mid?1:2,meshLod=tier?1:0,kind=tier===2?p.kind:clusters[p.kind];
-  const mesh=tier===2?groundDetailMesh(kind,p.meshSeed,1):refined&&tier===0&&["root_fan","leaf_litter"].includes(kind)?refinedGroundMesh(kind,p.meshSeed,0):groundCluster(kind,p.meshSeed,meshLod);
-  const tris=mesh.indices.length/3;if(triangles+tris>maxTriangles){rejected.budget++;continue;}
+  const tier=p.d<=near?0:p.d<=mid?1:2;
+  const variants=tier===0?[{kind:clusters[p.kind],meshLod:0,refined:refined&&["root_fan","leaf_litter"].includes(clusters[p.kind])},{kind:clusters[p.kind],meshLod:1,refined:false},{kind:p.kind,meshLod:1,refined:false}]:tier===1?[{kind:clusters[p.kind],meshLod:1,refined:false},{kind:p.kind,meshLod:1,refined:false}]:[{kind:p.kind,meshLod:1,refined:false}];
+  let selected;
+  for(const v of variants){const mesh=Object.hasOwn(clusters,v.kind)?groundDetailMesh(v.kind,p.meshSeed,v.meshLod):v.refined?refinedGroundMesh(v.kind,p.meshSeed,v.meshLod):groundCluster(v.kind,p.meshSeed,v.meshLod);const tris=mesh.indices.length/3;if(triangles+tris<=maxTriangles&&tierTriangles[tier]+tris<=tierCaps[tier]){selected={...v,mesh,tris};break;}}
+  if(!selected){rejected.budget++;continue;}
+  const {kind,meshLod,mesh,tris}=selected;
   const c=sampleAt(sample,p.x,p.z),e=.06;
   if(c.blocked||c.waterDepth>0||c.clearance<0){rejected.mask++;continue;}
   const dx=(sampleAt(sample,p.x+e,p.z).height-sampleAt(sample,p.x-e,p.z).height)/(2*e),dz=(sampleAt(sample,p.x,p.z+e).height-sampleAt(sample,p.x,p.z-e).height)/(2*e);
@@ -53,8 +56,8 @@ export function terrainFitDetails(candidates,sample,options={}){
   // Check terrain departure from tangent plane separately from intended model height.
   if(err>maxGap){rejected.relief++;continue;}
   const y=c.height+lift-burial;
-  out.push({id:p.id,kind,tier,meshLod,refined:refined&&tier===0&&["root_fan","leaf_litter"].includes(kind),meshSeed:p.meshSeed,position:[p.x,y,p.z],basis:[right,up,forward],scale:p.scale,triangles:tris,radius,slope,terrainError:err,minVertexClearance:-burial});
-  triangles+=tris;
+  out.push({id:p.id,kind,tier,meshLod,refined:selected.refined,meshSeed:p.meshSeed,position:[p.x,y,p.z],basis:[right,up,forward],scale:p.scale,triangles:tris,radius,slope,terrainError:err,minVertexClearance:-burial});
+  triangles+=tris;tierTriangles[tier]+=tris;
  }
- return {instances:out,triangles,rejected};
+ return {instances:out,triangles,rejected,tierTriangles,tierCaps};
 }
