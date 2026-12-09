@@ -1,0 +1,111 @@
+{
+  "results": [
+    {
+      "lod": 0,
+      "triangles": 2856,
+      "vertices": 2406,
+      "meshBytes": 123000,
+      "boundsMeters": [
+        [
+          -1.3899999856948853,
+          0,
+          -0.7724999785423279
+        ],
+        [
+          1.3899999856948853,
+          2.6514999866485596,
+          0.7724999785423279
+        ]
+      ],
+      "minArea": 0.000014384308116408686,
+      "minUVArea": 0.0008547728605297067,
+      "atlas": [
+        {
+          "name": "baseColor",
+          "pixels": 8192,
+          "min": 201,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "normal",
+          "pixels": 8192,
+          "min": 98,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "orm",
+          "pixels": 8192,
+          "min": 0,
+          "max": 255,
+          "pngBytes": 24708
+        }
+      ],
+      "materialPrimitives": 1,
+      "tableHeight": 0.9,
+      "braces": 8,
+      "lashingTurns": 8,
+      "hemStrips": 4
+    },
+    {
+      "lod": 1,
+      "triangles": 992,
+      "vertices": 1258,
+      "meshBytes": 61304,
+      "boundsMeters": [
+        [
+          -1.3899999856948853,
+          0,
+          -0.7724999785423279
+        ],
+        [
+          1.3899999856948853,
+          2.6514999866485596,
+          0.7724999785423279
+        ]
+      ],
+      "minArea": 0.000015124826806898635,
+      "minUVArea": 0.0034618377685546875,
+      "atlas": [
+        {
+          "name": "baseColor",
+          "pixels": 8192,
+          "min": 201,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "normal",
+          "pixels": 8192,
+          "min": 98,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "orm",
+          "pixels": 8192,
+          "min": 0,
+          "max": 255,
+          "pngBytes": 24708
+        }
+      ],
+      "materialPrimitives": 1,
+      "tableHeight": 0.9,
+      "braces": 8,
+      "lashingTurns": 4,
+      "hemStrips": 4
+    }
+  ],
+  "checks": [
+    "deterministic builds",
+    "Float32 positions and normals",
+    "positive face and UV areas",
+    "triangle budgets"
+  ],
+  "limitations": [
+    "visual helical lashings, not physically tied knots",
+    "brace and rope contact not exhaustive",
+    "no native rendering or device measurements"
+  ]
+}
