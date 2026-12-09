@@ -1,0 +1,70 @@
+{
+  "results": [
+    {
+      "lod": 0,
+      "triangles": 6392,
+      "vertices": 3506,
+      "rawBytes": 164568,
+      "materialPrimitives": 1,
+      "boundsMeters": [
+        [
+          -0.2569126784801483,
+          0,
+          -0.210999995470047
+        ],
+        [
+          0.25677692890167236,
+          0.30206218361854553,
+          0.210999995470047
+        ]
+      ],
+      "minTriangleArea": 0.000010119957215338706,
+      "stakes": 20,
+      "rows": 12,
+      "nominalWeaveCrossings": 240
+    },
+    {
+      "lod": 1,
+      "triangles": 1072,
+      "vertices": 702,
+      "rawBytes": 31704,
+      "materialPrimitives": 1,
+      "boundsMeters": [
+        [
+          -0.2573639750480652,
+          0,
+          -0.20924264192581177
+        ],
+        [
+          0.2573639750480652,
+          0.30094975233078003,
+          0.20924264192581177
+        ]
+      ],
+      "minTriangleArea": 0.000021000003640175396,
+      "stakes": 0,
+      "rows": 6,
+      "nominalWeaveCrossings": 0
+    }
+  ],
+  "lodBoundsMaxDifferenceM": 0.0017573535442352295,
+  "checked": [
+    "determinism",
+    "finite Float32 positions",
+    "unit normals",
+    "valid indices",
+    "positive outward triangle area",
+    "bounds and budget",
+    "240 nominal over/under phases and radial crossing clearance",
+    "LOD bounds drift under 1 cm"
+  ],
+  "notChecked": [
+    "full tube intersection",
+    "Khronos validator",
+    "Godot import",
+    "device performance",
+    "Node CLI",
+    "actual game render"
+  ],
+  "note": "Nominal phase/clearance is analytic, not full geometric collision. One material primitive is not a measured draw call."
+}

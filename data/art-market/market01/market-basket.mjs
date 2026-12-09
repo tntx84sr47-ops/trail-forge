@@ -34,7 +34,7 @@ function buildBasket(lod=0){
     const stakes=20,rows=12;
     for(let i=0;i<stakes;i++){let a=tau*i/stakes,path=Array.from({length:7},(_,j)=>center(.014+.237*j/6,a,0));tube(path,.0046,.0044,4,false,(j,k)=>shade(.91+.10*Math.sin(i*2.2+j*.3+k*.6)),()=>[0,0,0].map((_,k)=>k===0?Math.cos(a):k===2?Math.sin(a):0))}
     for(let j=0;j<rows;j++){let y=.022+j*.0195,path=Array.from({length:steps},(_,i)=>{let a=tau*i/steps,offset=.0095*Math.cos(a*stakes/2+Math.PI*j);return center(y+.0008*Math.sin(3*a+j),a,offset)});
-      tube(path,.0084,.0042,4,true,(i,k)=>shade(.98+.12*Math.sin(j*2.41)+.085*Math.cos(i*1.7+j+k*.7)),()=>[0,1,0]);
+      tube(path,.0042,.0084,4,true,(i,k)=>shade(.98+.12*Math.sin(j*2.41)+.085*Math.cos(i*1.7+j+k*.7)),()=>[0,1,0]);
     }
     // Alternation audit: at each stake, adjacent rows switch radial side.
     let clearance=Infinity;
