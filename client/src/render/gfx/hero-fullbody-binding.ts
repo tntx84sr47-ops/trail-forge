@@ -13,6 +13,7 @@ import {foldWeights,jointFold} from './hero-joint-folds.mjs';
 import {ageBodyWeights,ageBodyWarp} from './hero-age-body.mjs';
 import {shoulderWeights,shoulderAnchorQuaternion} from './hero-shoulder-anchor.mjs';
 import {makeHeroShirtPattern} from './hero-shirt-pattern-binding.ts';
+import {makeHeroBootFinish} from './hero-boot-finish.ts';
 /** Existing animation pivots are authoritative. Internal bones copy the
  * actual child-joint quaternion, preserving IK and tools/gear transforms. */
 export class HeroWeightedLimb {
@@ -114,11 +115,12 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
      if(kind==='arm'){baseArms.push(m);const alt=new HeroWeightedLimb(kind,o,l.lower,detail,l.upper.position.x<0?-1:1);l.upper.add(alt.mesh);roundedArms.push(alt);limbs.push(alt);const hand=new HeroArticulatedHand(o.skin,l.upper.position.x<0?-1:1,detail);l.lower.add(hand.mesh);hands.push(hand);}
    }
  }
- const oldBoots:THREE.Object3D[]=[],leatherBoots:THREE.Object3D[]=[];
- for(const f of a.feet??[]){hide(f.pivot,f.old);oldBoots.push(add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76)),add(f.pivot,anatomicalMesh(heroBootSole(detail),.9)));leatherBoots.push(add(f.pivot,anatomicalMesh(heroLeatherBoot(a.shoeColor??'#4a3020',detail),.79)),add(f.pivot,anatomicalMesh(heroLeatherSole(detail),.92)));}
+ const oldBoots:THREE.Object3D[]=[],leatherBoots:THREE.Object3D[]=[],bootUppers:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[];
+ for(const f of a.feet??[]){hide(f.pivot,f.old);oldBoots.push(add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76)),add(f.pivot,anatomicalMesh(heroBootSole(detail),.9)));const upper=add(f.pivot,anatomicalMesh(heroLeatherBoot(a.shoeColor??'#4a3020',detail),.79));bootUppers.push(upper);leatherBoots.push(upper,add(f.pivot,anatomicalMesh(heroLeatherSole(detail),.92)));}
+ const bootFinish=makeHeroBootFinish(bootUppers);
  function setBoots(on:boolean){for(const m of oldBoots)m.visible=!on;for(const m of leatherBoots)m.visible=on;}setBoots(false);
  const ageRows=[...([tunic,fittedTunic,roundedTunic] as const).map(mesh=>({mesh,part:'torso'})),...limbs.map(l=>({mesh:l.mesh,part:l.mesh.name.endsWith('arm')?'arm':'leg'}))].map(({mesh,part})=>({mesh,indices:['child','mature'].map(stage=>morph(mesh,'artAgeBody'+stage,(x,y,z)=>ageBodyWarp(part,stage,x,y,z),true))}));
- function setAgeBody(age:number,on:boolean){const weights=on?ageBodyWeights(age):[0,0];for(const {mesh,indices} of ageRows){const w=mesh.morphTargetInfluences;if(w)for(let i=0;i<2;i++)w[indices[i]!]=weights[i]!;}shirtPattern.sync();}
+ function setAgeBody(age:number,on:boolean){for(const h of hands)h.setAge(on?age:25);bootFinish.setAge(on?age:25);const weights=on?ageBodyWeights(age):[0,0];for(const {mesh,indices} of ageRows){const w=mesh.morphTargetInfluences;if(w)for(let i=0;i<2;i++)w[indices[i]!]=weights[i]!;}shirtPattern.sync();}
  const shirtPattern=makeHeroShirtPattern(roundedTunic,o.top);let constructionOn=false,patternOn=true;
  const syncPattern=()=>shirtPattern.setVisible(outfitVisible&&fitted&&rounded&&constructionOn&&patternOn);
  const textiles=makeHeroTextiles();
@@ -148,7 +150,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  };
  function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=belt.visible=outfitVisible&&!fitted;pelvis.visible=outfitVisible&&!fitted&&!trouserOverlay;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedBelt.visible=outfitVisible&&fitted;fittedPelvis.visible=outfitVisible&&fitted&&!trouserOverlay;for(const l of limbs)l.mesh.visible=outfitVisible&&(!trouserOverlay||!l.mesh.name.endsWith('leg'));for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;syncPattern();}
  syncOutfit();
- return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setBoots,setAgeBody,setShirtPattern(on:boolean){patternOn=on;syncPattern();},shirtPatternMetrics(){return shirtPattern.metrics();},setShoulderAnchor(on:boolean){for(const l of roundedArms)l.setAnchor(on);},setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},setTrouserOverlay(on:boolean){trouserOverlay=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,setTextiles,setConstruction,setBoots,setAgeBody,setHandDetail(on:boolean){for(const h of hands)h.setDetail(on);},setBootDetail(on:boolean){bootFinish.setDetail(on);},setShirtPattern(on:boolean){patternOn=on;syncPattern();},shirtPatternMetrics(){return shirtPattern.metrics();},setShoulderAnchor(on:boolean){for(const l of roundedArms)l.setAnchor(on);},setFolds(on:boolean){for(const l of limbs)l.setFolds(on);},foldAmount(){return Math.max(0,...limbs.map(l=>l.foldAmount()));},setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},setTrouserOverlay(on:boolean){trouserOverlay=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
- dispose(){shirtPattern.dispose();textiles.dispose();bridge.geometry.dispose();bridge.material.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
+ dispose(){bootFinish.dispose();shirtPattern.dispose();textiles.dispose();bridge.geometry.dispose();bridge.material.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
