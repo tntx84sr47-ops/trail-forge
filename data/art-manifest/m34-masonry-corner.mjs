@@ -1,0 +1,58 @@
+/** Isolated near-LOD limestone corner study, metres. Not structural or collision geometry.
+ * Alternating through-corner stones, recessed mortar core, metric side UV.
+ */
+import {SURFACES} from './m34-portable-pbr.mjs';
+export const CORNER=Object.freeze({length:1.2,thickness:.2,course:.2,courses:6,joint:.012,recess:.008,chamfer:.003});
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>a.map(v=>v/Math.hypot(...a));
+export function cornerBlocks(){
+ const d=CORNER,blocks=[];
+ for(let row=0;row<d.courses;row++){
+  const primary=row%2===0?'x':'z',add=(axis,a,b)=>{
+   const nominal=axis==='x'?[a,b,0,d.thickness]:[0,d.thickness,a,b];
+   const [x0,x1,z0,z1]=nominal;
+   // At the external corner both faces belong to one stone; do not inset the outer edge.
+   const g=d.joint/2;
+   const bounds=[x0+(x0>0?g:0),x1-(axis==='x'&&x1<d.length?g:0),z0+(z0>0?g:0),z1-(axis==='z'&&z1<d.length?g:0),row*d.course+g,(row+1)*d.course-g];
+   blocks.push({id:row+'-'+axis+'-'+a.toFixed(2),row,axis,nominal,bounds,corner:a===0});
+  };
+  for(const [a,b] of [[0,.4],[.4,.8],[.8,1.2]])add(primary,a,b);
+  for(const [a,b] of [[.2,.6],[.6,1],[1,1.2]])add(primary==='x'?'z':'x',a,b);
+ }
+ return blocks;
+}
+export function buildMasonryCorner({detail='near'}={}){
+ if(!['near','mid'].includes(detail))throw Error('invalid detail');
+ const d=CORNER,m=SURFACES.limestone.meters,groups=new Map(),faces=[];
+ function face(material,id,ps,N,uv){
+  if(!groups.has(material))groups.set(material,{material,position:[],normal:[],uv:[]});
+  const g=groups.get(material),start=g.position.length/3;
+  for(let i=1;i<ps.length-1;i++){
+   let ix=[0,i,i+1];if(dot(cross(sub(ps[i],ps[0]),sub(ps[i+1],ps[0])),N)<0)ix=[0,i+1,i];
+   for(const j of ix){g.position.push(...ps[j]);g.normal.push(...N);g.uv.push(...uv[j]);}
+  }
+  faces.push({material,id,points:ps,normal:N,uv,start,count:(ps.length-2)*3});
+ }
+ function prism(id,bounds,c,material){
+  const [x0,x1,z0,z1,y0,y1]=bounds;
+  // Start on interior side; unwrap perimeter continuously through external corner.
+  const p=c?[[x1,z1-c],[x1-c,z1],[x0+c,z1],[x0,z1-c],[x0,z0+c],[x0+c,z0],[x1-c,z0],[x1,z0+c]]:[[x1,z1],[x0,z1],[x0,z0],[x1,z0]];
+  let distance=0;
+  for(let i=0;i<p.length;i++){
+   const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),N=unit([dz,0,-dx]);
+   face(material,id,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],N,[[distance/m,y0/m],[(distance+l)/m,y0/m],[(distance+l)/m,y1/m],[distance/m,y1/m]]);
+   distance+=l;
+  }
+  for(const [y,sign] of [[y0,-1],[y1,1]])face(material,id,p.map(v=>[v[0],y,v[1]]),[0,sign,0],p.map(v=>[v[0]/m,v[1]/m]));
+ }
+ const blocks=cornerBlocks();
+ // Core is a single L extrusion: no coincident faces at the return.
+ const t=d.thickness-d.recess,l=d.length,p=[[d.recess,d.recess],[l,d.recess],[l,t],[t,t],[t,l],[d.recess,l]],h=d.courses*d.course;
+ let along=0;
+ for(let i=0;i<p.length;i++){
+  const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+  face('mortar','core',[[a[0],0,a[1]],[b[0],0,b[1]],[b[0],h,b[1]],[a[0],h,a[1]]],unit([dz,0,-dx]),[[along/m,0],[(along+len)/m,0],[(along+len)/m,h/m],[along/m,h/m]]);along+=len;
+ }
+ for(const [y,s] of [[0,-1],[h,1]])for(const q of [[[d.recess,d.recess],[l,d.recess],[l,t],[d.recess,t]],[[d.recess,t],[t,t],[t,l],[d.recess,l]]])face('mortar','core',q.map(v=>[v[0],y,v[1]]),[0,s,0],q.map(v=>[v[0]/m,v[1]/m]));
+ for(const b of blocks)prism(b.id,b.bounds,detail==='near'?d.chamfer:0,'limestone');
+ return {detail,blocks,groups:[...groups.values()],faces,triangles:faces.reduce((s,f)=>s+f.count/3,0),notes:'Opaque visual review; mortar intentionally overlaps buried stone volume. Stone geometry is not collision geometry.'};
+}
