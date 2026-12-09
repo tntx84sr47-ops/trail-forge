@@ -24,8 +24,8 @@ export function mountHeroTrousers(body:THREE.Object3D,a:HeroBodyAnchors,color:st
  body.add(mesh);mesh.visible=false;const inv=new THREE.Matrix4();let maps=false,visible=false,correction=false,rigid=true,age=25,shapeRevision=0,cpuMs=0,lastKey='',updates=0;
  const restP=g.getAttribute('position'),restN=g.getAttribute('normal'),original=Float32Array.from(restP.array),originalN=Float32Array.from(restN.array);
  let corrected:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>|null=null;
- const packed=new Float64Array(40),blend=new Float64Array(8),scratch=new Float64Array(3),matrix=new THREE.Matrix4(),recomposed=new THREE.Matrix4(),q=new THREE.Quaternion(),translation=new THREE.Vector3(),scale=new THREE.Vector3();
- function ensureCorrected(){if(!corrected){corrected=new THREE.Mesh(g.clone(),mat);corrected.name='art-hero-trousers-dqs';corrected.castShadow=true;corrected.receiveShadow=true;corrected.frustumCulled=false;corrected.geometry.getAttribute('position').setUsage(THREE.DynamicDrawUsage);corrected.geometry.getAttribute('normal').setUsage(THREE.DynamicDrawUsage);body.add(corrected);}return corrected;}
+ const packed=new Float64Array(40),blend=new Float64Array(8),scratch=new Float64Array(3),matrix=new THREE.Matrix4(),recomposed=new THREE.Matrix4(),q=new THREE.Quaternion(),translation=new THREE.Vector3(),scale=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
+ function ensureCorrected(){if(!corrected){corrected=new THREE.Mesh(g.clone(),mat);corrected.name='art-hero-trousers-dqs';corrected.castShadow=true;corrected.receiveShadow=true;corrected.frustumCulled=false;(corrected.geometry.getAttribute('position') as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);(corrected.geometry.getAttribute('normal') as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);body.add(corrected);}return corrected;}
  function visibility(){mesh.visible=visible&&(!correction||!rigid);if(corrected)corrected.visible=visible&&correction&&rigid;}
  function sync(){
   if(!visible)return;
@@ -33,7 +33,7 @@ export function mountHeroTrousers(body:THREE.Object3D,a:HeroBodyAnchors,color:st
   for(let i=0;i<bones.length;i++){sources[i]!.updateWorldMatrix(true,false);bones[i]!.matrix.multiplyMatrices(inv,sources[i]!.matrixWorld);bones[i]!.matrixWorldNeedsUpdate=true;}
   if(!correction){cpuMs=0;visibility();return;}
   const key=shapeRevision+':'+bones.map(b=>b.matrix.elements.map(v=>v.toFixed(7)).join(',')).join(';');if(key===lastKey){visibility();return;}lastKey=key;const start=performance.now();rigid=true;
-  for(let i=0;i<bones.length;i++){matrix.multiplyMatrices(bones[i]!.matrix,mesh.skeleton.boneInverses[i]!);matrix.decompose(translation,q,scale);recomposed.compose(translation,q,new THREE.Vector3(1,1,1));if(matrix.elements.some((v,k)=>Math.abs(v-recomposed.elements[k]!)>1e-3)){rigid=false;break;}packRigidDualQuat(packed,i*8,q.x,q.y,q.z,q.w,translation.x,translation.y,translation.z);}
+  for(let i=0;i<bones.length;i++){matrix.multiplyMatrices(bones[i]!.matrix,mesh.skeleton.boneInverses[i]!);matrix.decompose(translation,q,scale);recomposed.compose(translation,q,one);if(matrix.elements.some((v,k)=>Math.abs(v-recomposed.elements[k]!)>1e-3)){rigid=false;break;}packRigidDualQuat(packed,i*8,q.x,q.y,q.z,q.w,translation.x,translation.y,translation.z);}
   if(rigid){const dst=ensureCorrected().geometry,p=dst.getAttribute('position'),n=dst.getAttribute('normal');
    for(let i=0;i<restP.count;i++){blendDualQuat(blend,packed,cut.skinIndices,cut.skinWeights,i*4);dualQuatPoint(scratch,blend,restP.getX(i),restP.getY(i),restP.getZ(i));p.setXYZ(i,scratch[0]!,scratch[1]!,scratch[2]!);rotateQuat(scratch,blend,restN.getX(i),restN.getY(i),restN.getZ(i));n.setXYZ(i,scratch[0]!,scratch[1]!,scratch[2]!);}p.needsUpdate=n.needsUpdate=true;updates++;
   }
