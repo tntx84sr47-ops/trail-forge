@@ -2,6 +2,7 @@
 export function buildLimbEquipment(base,slot,profile='original'){
  if(!['original','short-cuff','seam-fit'].includes(profile))throw Error('unknown limb profile');
  const specs={
+ shoulderStraps:{source:0,offset:.012,metal:false,select:p=>Math.abs(p[0])>.28&&p[1]>1.24&&p[1]<1.31,color:[.12,.064,.028]},
  shoulderLames:{source:0,offset:.022,metal:true,select:p=>Math.abs(p[0])>.28&&p[1]>1.31&&p[1]<1.43,color:[.34,.36,.37]},
  shoulderTrim:{source:0,offset:.029,metal:true,select:p=>Math.abs(p[0])>.28&&p[1]>1.31&&p[1]<1.375,color:[.31,.27,.18]},
  shoulders:{source:0,offset:.015,metal:true,select:p=>Math.abs(p[0])>.28&&p[1]>1.31&&p[1]<1.54,color:[.30,.32,.33]},
@@ -20,7 +21,7 @@ export function buildLimbEquipment(base,slot,profile='original'){
  function read(id){const a=d.accessors[id],v=d.bufferViews[a.bufferView],n=dims[a.type],s=a.componentType===5126?4:2,o=(v.byteOffset||0)+(a.byteOffset||0);if(v.byteStride||![5123,5126].includes(a.componentType))throw Error("format");return Array.from({length:a.count*n},(_,i)=>s===4?dv.getFloat32(o+i*s,true):dv.getUint16(o+i*s,true));}
  const p=read(p0.attributes.POSITION),n=read(p0.attributes.NORMAL),uv=read(p0.attributes.TEXCOORD_0),j=read(p0.attributes.JOINTS_0),w=read(p0.attributes.WEIGHTS_0),ix=read(p0.indices),at=(a,i,s=3)=>a.slice(i*s,i*s+s);
  const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a);
- const surfaces=[],sourceMap=[],sideCounts={L:0,R:0};let minGap=Infinity,maxGap=0,minFaceCos=1,skipped=0,solidEdges=0,wornVertices=0;
+ const surfaces=[],sourceMap=[],sideCounts={L:0,R:0};let minGap=Infinity,maxGap=0,minFaceCos=1,skipped=0,solidEdges=0,wornVertices=0,wallFaces=0,degenerateUVFaces=0;
  // The source carries UV seams and disconnected hand digits. Keep exact per-vertex weights;
  // no welding across anatomical components and no assumption that the source is a manifold.
  for(const sign of [1,-1]){
@@ -41,18 +42,23 @@ export function buildLimbEquipment(base,slot,profile='original'){
   const good=[];for(let k=0;k<index.length;k+=3){const [a,b,c]=index.slice(k,k+3),P=[a,b,c].map(i=>at(p,ids[i])),Q=[a,b,c].map(i=>at(s.p,i)),u=cross(sub(P[1],P[0]),sub(P[2],P[0])),v=cross(sub(Q[1],Q[0]),sub(Q[2],Q[0]));if(len(u)<1e-10||len(v)<1e-10){skipped++;continue;}const cos=dot(u,v)/(len(u)*len(v));if(cos<=0){skipped++;continue;}minFaceCos=Math.min(minFaceCos,cos);good.push(a,b,c);}
   if(skipped)throw Error("invalid offset faces "+skipped);
   s.ix=good;
-  if(["shoulders","shoulderLames","shoulderTrim"].includes(slot)){
-   const count=s.p.length/3,thickness=.003,edges=new Map(),key=i=>at(s.p,i).map(x=>Math.round(x*1e6)).join(",");
+  if(["shoulders","shoulderLames","shoulderTrim","shoulderStraps"].includes(slot)){
+   const count=s.p.length/3,thickness=slot==='shoulderStraps'?.002:.003,edges=new Map(),key=i=>at(s.p,i).map(x=>Math.round(x*1e6)).join(",");
    for(let k=0;k<good.length;k+=3)for(let j=0;j<3;j++){const a=good[k+j],b=good[k+(j+1)%3],ka=key(a),kb=key(b),k2=ka<kb?ka+"|"+kb:kb+"|"+ka,entry=edges.get(k2)||[];entry.push({a,b,ka,kb});edges.set(k2,entry);}
    for(const group of edges.values())if(group.length>2||group.length===2&&group[0].ka===group[1].ka)throw Error("shoulder source topology");
    // Modest edge polish on exterior vertices and darker recesses. No geometry displacement.
    const border=new Set();for(const group of edges.values())if(group.length===1){border.add(group[0].ka);border.add(group[0].kb);}
-   for(let i=0;i<count;i++){const q=at(s.p,i),rim=border.has(key(i)),grain=.97+.06*(.5+.5*Math.sin(q[0]*417+q[1]*269+q[2]*631)),polish=rim?1.13:1;for(let j=0;j<3;j++)s.c[i*3+j]=Math.min(1,s.c[i*3+j]*grain*polish);if(rim)wornVertices++;}
+   for(let i=0;i<count;i++){const q=at(s.p,i),rim=border.has(key(i)),grain=.97+.06*(.5+.5*Math.sin(q[0]*417+q[1]*269+q[2]*631)),polish=rim?(slot==='shoulderStraps'?1.06:1.13):1;for(let j=0;j<3;j++)s.c[i*3+j]=Math.min(1,s.c[i*3+j]*grain*polish);if(rim)wornVertices++;}
 
    for(let i=0;i<count;i++){const q=at(s.p,i),n=at(s.n,i);s.p.push(...q.map((x,j)=>x-n[j]*thickness));s.n.push(...n.map(x=>-x));s.uv.push(...at(s.uv,i,2));s.j.push(...at(s.j,i,4));s.w.push(...at(s.w,i,4));s.c.push(...at(s.c,i).map(x=>x*.7));}
    const ix=[...good];for(let k=0;k<good.length;k+=3)ix.push(good[k]+count,good[k+2]+count,good[k+1]+count);
-   for(const group of edges.values())if(group.length===1){const {a,b}=group[0];ix.push(b,a,a+count,b,a+count,b+count);}
+   // Independent wall vertices provide non-degenerate physical-scale UVs and crisp edges.
+   for(const group of edges.values())if(group.length===1){const {a,b}=group[0],start=s.p.length/3,width=len(sub(at(s.p,a),at(s.p,b)))/.05,height=thickness/.05;
+    for(const [i,u,v] of [[b,width,0],[a,0,0],[a+count,0,height],[b+count,width,height]]){s.p.push(...at(s.p,i));s.n.push(...at(s.n,i));s.uv.push(u,v);s.j.push(...at(s.j,i,4));s.w.push(...at(s.w,i,4));s.c.push(...at(s.c,i).map(x=>x*(slot==='shoulderStraps'?.8:.92)));}
+    ix.push(start,start+1,start+2,start,start+2,start+3);wallFaces+=2;
+   }
    s.ix=ix;
+   for(let k=0;k<ix.length;k+=3){const [a,b,c]=ix.slice(k,k+3).map(i=>at(s.uv,i,2));if(Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))<1e-10)degenerateUVFaces++;}
    const check=new Map();for(let k=0;k<ix.length;k+=3)for(let j=0;j<3;j++){const a=key(ix[k+j]),b=key(ix[k+(j+1)%3]),id=a<b?a+"|"+b:b+"|"+a,entry=check.get(id)||[0,0];entry[0]++;entry[1]+=a<b?1:-1;check.set(id,entry);}
    for(const [n,orientation] of check.values())if(n!==2||orientation!==0)throw Error("shoulder solid topology");
    solidEdges+=check.size;
@@ -61,7 +67,7 @@ export function buildLimbEquipment(base,slot,profile='original'){
    for(let i=0;i<s.p.length/3;i++){const q=at(nn,i),n=len(q);if(n<1e-10)throw Error("shoulder normal");for(let j=0;j<3;j++)s.n[i*3+j]=q[j]/n;}
   }
   sideCounts[side]=s.ix.length/3;
-  if(!["shoulders","shoulderLames","shoulderTrim"].includes(slot))sourceMap.push({side,sourcePrimitive:spec.source,vertexIds:ids,faceIds});
+  if(!["shoulders","shoulderLames","shoulderTrim","shoulderStraps"].includes(slot))sourceMap.push({side,sourcePrimitive:spec.source,vertexIds:ids,faceIds});
   surfaces.push(s);
  }
  if(sideCounts.L!==sideCounts.R)throw Error("asymmetric source count");
@@ -74,6 +80,6 @@ export function buildLimbEquipment(base,slot,profile='original'){
  const mesh=d.meshes.push({name:"M36 "+slot,primitives})-1,node=d.nodes.push({name:"M36_Limb_"+slot,mesh,skin:0})-1;
  d.scenes[d.scene||0].nodes.push(node);while(bytes.length%4)bytes.push(0);let enc="";for(let i=0;i<bytes.length;i+=3){const a=bytes[i],b=bytes[i+1]||0,c=bytes[i+2]||0,v=(a<<16)|(b<<8)|c;enc+=abc[v>>18&63]+abc[v>>12&63]+(i+1<bytes.length?abc[v>>6&63]:"=")+(i+2<bytes.length?abc[v&63]:"=");}d.buffers[0]={byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+enc};
  const vertices=surfaces.reduce((a,s)=>a+s.p.length/3,0),triangles=sideCounts.L+sideCounts.R;if(triangles>2200||vertices>1400)throw Error("limb budget");
- const audit={slot,profile,wornVertices,solidEdges,thicknessM:['shoulders','shoulderLames','shoulderTrim'].includes(slot)?.003:0,vertices,triangles,primitives:2,sideCounts,minNormalOffsetM:minGap,maxNormalOffsetM:maxGap,minFaceOrientationCos:minFaceCos,skipped,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};
+ const audit={slot,profile,wallFaces,degenerateUVFaces,wornVertices,solidEdges,thicknessM:['shoulders','shoulderLames','shoulderTrim','shoulderStraps'].includes(slot)?(slot==='shoulderStraps'?.002:.003):0,vertices,triangles,primitives:2,sideCounts,minNormalOffsetM:minGap,maxNormalOffsetM:maxGap,minFaceOrientationCos:minFaceCos,skipped,skinJoints:44,addedBytes:bytes.length-base.buffers[0].byteLength};
  d.asset.extras={...d.asset.extras,m36Limb:audit};return {doc:d,audit,sourceMap};
 }
