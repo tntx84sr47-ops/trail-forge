@@ -13,7 +13,7 @@ export function plannedFixtureCap(budget,now,currentCap){
 }
 export class LightingQualityContinuity{
  constructor(){this.reset();}
- reset(){this.scales=[];this.signature=null;}
+ reset(){this.scales=[];this.signature=null;this.source=null;}
  step(plan,commands,{budget=null,now=null,dt=0}={}){
   if(!plan.active||!commands){this.reset();return {fixtures:null,shadowHistoryReset:true,shadowResourceChanged:false,preparing:false};}
   const cap=plan.effects.fixtures==='m37'?plan.quality.localLights:0;
@@ -28,10 +28,11 @@ export class LightingQualityContinuity{
    return {...f,intensity:f.intensity*scale,shadow:f.shadow&&scale>0,qualityScale:scale};
   })??null;
   // Shadow lattice changes invalidate history; do not blend stale shadow maps.
-  const signature=JSON.stringify([plan.effects.shadow,plan.quality.shadowMap,plan.quality.shadowSpanM,commands.shadow?.source??'none']);
+  const signature=JSON.stringify([plan.effects.shadow,plan.quality.shadowMap,plan.quality.shadowSpanM,]);
   const resourceChanged=this.signature!==null&&this.signature!==signature;
-  const shadowHistoryReset=this.signature===null||resourceChanged;
-  this.signature=signature;
+  const source=commands.shadow?.source??'none';
+  const shadowHistoryReset=this.signature===null||resourceChanged||this.source!==source;
+  this.signature=signature;this.source=source;
   return {fixtures,shadowHistoryReset,shadowResourceChanged:resourceChanged,preparing:requested<cap,plannedFixtureCap:requested,hardFixtureCap:cap};
  }
 }
