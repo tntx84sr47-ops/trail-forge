@@ -19,7 +19,7 @@ check(same.warnings.some(x=>x.includes('byte-identical'))&&!same.visualAccepted,
 const restored=inspectEvidence({...report,hashes:{...report.hashes,restored:other}},{...images,restored:images.after});
 check(restored.warnings.some(x=>x.includes('restore PNG differs'))&&!restored.visualAccepted,'restore diff flagged');
 // Fixed valid 1x1 PNG produced by a standard encoder. CRC corruption and truncation must fail.
-const hex='89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63606060f80f0001040100b51c0c020000000049454e44ae426082';
+const hex='89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63606060f80f00010401005fe5c34b0000000049454e44ae426082';
 const png=Uint8Array.from(hex.match(/../g).map(x=>parseInt(x,16)));
 check(inspectPng(png).valid,'valid PNG');
 for(const i of [0,16,32,48,png.length-1]){const copy=png.slice();copy[i]^=1;check(!inspectPng(copy).valid,'corruption '+i);}
