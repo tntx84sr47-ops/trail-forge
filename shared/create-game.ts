@@ -6,6 +6,7 @@ import { riddenHorse as riddenHorseL } from './horse-aa.ts'; // ==== LEAD ====
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
 import { armorHit, craftOutput, itemsCommand, itemsTick, sliceWorn, toolCycle, weaponHit } from './repair.ts'; // ==== ITEMS ====
+import { rollCraftBonus } from './craft-bonus.ts'; // ==== LEAD ==== CRAFT-2 stage 4
 import { reattachNativeStores } from './npc-storage.ts'; // ==== ITEMS ==== I-C2
 import { economyHooks } from './economy-hooks.ts'; // ==== ITEMS ==== I-C8
 import { pickupDrops } from './drop-pickup.ts'; // ==== ITEMS ==== room pickup for every online member
@@ -835,6 +836,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       { type: 'toast', key: toastKey, args: { item: outId, qty: r.qty > 0 ? r.qty * qty : 1 } },
     );
     preferItemsToast(pending, 0); // ==== ITEMS ==== I-B2e grade toast instead of a duplicate "Made: X" (HUD shows 2 toasts)
+    // ==== LEAD ==== CRAFT-2 stage 4: by-products and rare procs (shared/craft-bonus.ts; own hash, world RNG untouched)
+    for (const b of rollCraftBonus(r.id, qty, state.vitals.level, seed, state.simTime)) {
+      addItem(state.inventory, b.item as ItemId, b.qty);
+      pending.push({ type: 'toast', key: b.kind === 'proc' ? 'toast.craft_proc' : 'toast.craft_byproduct', args: { item: b.item, qty: b.qty } });
+    }
+    // ==== LEAD ==== end
     if (r.output === 'trade_pack' && r.qty > 0) {
       state.tradePack = { packed: true, value: 40 + (r.meta?.labor ?? 0) };
       pending.push({ type: 'toast', key: 'toast.pack_ready' });
