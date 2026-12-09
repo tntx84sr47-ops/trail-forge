@@ -72,3 +72,27 @@ export function auditRecipeMesh(m){
  for(let i=0;i<m.indices.length;i+=3){const [a,b,c]=m.indices.slice(i,i+3).map(j=>m.p.slice(j*3,j*3+3)),u=b.map((x,k)=>x-a[k]),v=c.map((x,k)=>x-a[k]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);if(l<1e-10)throw Error("degenerate recipe");const dot=n.reduce((s,x,k)=>s+x*m.norm[m.indices[i]*3+k],0)/l;if(dot<.9)throw Error("wrong winding");minDot=Math.min(minDot,dot);}
  return {vertices:m.p.length/3,triangles:m.triangles,minNormalDot:minDot};
 }
+
+export function appendVillageRecipes(doc,recipes,encode){
+ const d=JSON.parse(JSON.stringify(doc));
+ for(const k of ["nodes","meshes","materials","accessors","bufferViews","buffers"])d[k]??=[];
+ const add=(name,parts,emissive=false)=>{
+  const m=recipeMesh(parts),audit=auditRecipeMesh(m),n=m.p.length/3;
+  const put=(arr,type,count,index=false,bounds=false)=>{
+   const a=new Uint8Array(arr.length*(index?2:4)),dv=new DataView(a.buffer);
+   for(let i=0;i<arr.length;i++){if(!Number.isFinite(arr[i]))throw Error("nonfinite vertex");if(index)dv.setUint16(i*2,arr[i],true);else dv.setFloat32(i*4,arr[i],true);}
+   const b=d.buffers.push({byteLength:a.length,uri:"data:application/octet-stream;base64,"+encode(a)})-1,v=d.bufferViews.push({buffer:b,byteLength:a.length,target:index?34963:34962})-1;
+   const acc={bufferView:v,componentType:index?5123:5126,count,type};
+   if(bounds){const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let j=0;j<arr.length;j++){min[j%3]=Math.min(min[j%3],Math.fround(arr[j]));max[j%3]=Math.max(max[j%3],Math.fround(arr[j]));}acc.min=min;acc.max=max;}
+   return d.accessors.push(acc)-1;
+  };
+  if(n>65535)throw Error("index overflow");
+  const material=d.materials.push(emissive?{name:"hearth_fire_review",pbrMetallicRoughness:{baseColorFactor:[1,.352,0.014,1],metallicFactor:0,roughnessFactor:1},emissiveFactor:[1,.352,.014]}:{name:name+"_vertex_color",pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.9}})-1;
+  const position=put(m.p,"VEC3",n,false,true),normal=put(m.norm,"VEC3",n),color=put(m.col,"VEC3",n),indices=put(m.indices,"SCALAR",m.indices.length,true);
+  const mesh=d.meshes.push({primitives:[{attributes:{POSITION:position,NORMAL:normal,...(emissive?{}:{COLOR_0:color})},indices,material}]})-1;
+  d.scenes[d.scene].nodes.push(d.nodes.push({name,mesh})-1);return audit;
+ };
+ const stats={stable:add("stable",recipes.stable),hearth:add("hearth",recipes.hearth.filter(p=>!p.emissive)),fire:add("hearth_fire",recipes.hearth.filter(p=>p.emissive),true),field:add("field",recipes.field)};
+ d.extras={...d.extras,proceduralVillageReview:true,recipeStats:stats,notLiveMaterialParity:true};
+ return d;
+}
