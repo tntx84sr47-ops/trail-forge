@@ -115,11 +115,20 @@ try{
  await click('A/B: on');await select('handFinish','Proof: handFinish');await click('A/B: off');
  const handOpen=await stable();assert.equal(handOpen.ready,'true');
  await page.screenshot({path:out+'/hand-open-comparison.png'});
+ await click('A/B: on');await select('handTopology','Proof: handTopology');await click('A/B: off');
+ const connectedOpen=await stable();assert.equal(connectedOpen.ready,'true');assert.equal(connectedOpen.kind,'handTopology');
+ const handMetrics=()=>page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.hands));
+ const connectedMetrics=await handMetrics();assert.equal(connectedMetrics.length,2);
+ for(const h of connectedMetrics)assert.deepEqual(h,{connected:true,allocated:true,vertices:786,triangles:1568,bones:16});
+ await page.screenshot({path:out+'/connected-hand-open.png'});
  await click('A/B: on');await click('Grip: open');
  await new Promise(r=>setTimeout(r,900));
  await select('handFinish','Proof: handFinish');await click('A/B: off');
  const handClosed=await stable();assert.equal(handClosed.ready,'true');
  await page.screenshot({path:out+'/hand-grip-comparison.png'});
+ await click('A/B: on');await select('handTopology','Proof: handTopology');await click('A/B: off');
+ const connectedGrip=await stable();assert.equal(connectedGrip.ready,'true');
+ await page.screenshot({path:out+'/connected-hand-grip.png'});
  await click('A/B: on');
  await click('Grip: closed');
  const limbMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.limbSync));assert.equal(limbMetrics.visible,4);assert.equal(limbMetrics.total,6);
@@ -187,5 +196,5 @@ try{
  }
  await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,limbMetrics,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,errors},null,2));
 }finally{await browser.close();}
