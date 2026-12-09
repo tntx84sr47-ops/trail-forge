@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {neckBoundary,neckBridge} from '../src/render/gfx/hero-neck-bridge.mjs';
+import {neckBoundary,neckBridge,matchNeckNormals} from '../src/render/gfx/hero-neck-bridge.mjs';
 const load=n=>JSON.parse(readFileSync(new URL('../../data/art-manifest/'+n+'.json',import.meta.url),'utf8'));
 const a=load('hero-authored-head'),y=load('hero-authored-morphs'),t=load('hero-authored-age-targets');
 const ids=neckBoundary(a.head.positions,a.head.indices,a.head.sourceMap);
@@ -22,3 +22,14 @@ for(const [age,c,m] of [[14,.28,0],[25,0,0],[42,0,.30]]){
 }
 assert.equal(states,59616);assert.equal(maxError,0);assert.ok(minArea>1e-6);
 console.log({states,minArea,maxError});
+
+let normalStates=0,maxSeamError=0;
+for(let pose=-30;pose<=30;pose++){
+ const n=46,steps=8,base=[],edge=[];
+ for(let j=0;j<n;j++){const a=j/n*2*Math.PI,b=pose*Math.PI/180;edge.push([Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)]);}
+ for(let i=0;i<=steps;i++)for(let j=0;j<=n;j++){const a=(j%n)/n*2*Math.PI;base.push(Math.cos(a),0,Math.sin(a));}
+ const out=matchNeckNormals(base,edge,n,steps);assert.ok(out);
+ for(let i=0;i<=steps;i++)for(let j=0;j<=n;j++){const k=(i*(n+1)+j)*3,v=out.slice(k,k+3);assert.ok(Math.abs(Math.hypot(...v)-1)<1e-12);if(i<=steps-3)assert.ok(v.every((x,c)=>Math.abs(x-base[k+c])<1e-12));if(i===steps)maxSeamError=Math.max(maxSeamError,Math.hypot(...v.map((x,c)=>x-edge[j%n][c])));normalStates++;}
+ for(let i=0;i<=steps;i++)assert.deepEqual(out.slice(i*(n+1)*3,i*(n+1)*3+3),out.slice((i*(n+1)+n)*3,(i*(n+1)+n)*3+3));
+}
+assert.equal(normalStates,25803);assert.ok(maxSeamError<1e-12);assert.equal(matchNeckNormals([],[],46,8),null);console.log({normalStates,maxSeamError});
