@@ -1,6 +1,7 @@
 ## WORLD W-B1: Godot pilot entry. Loads the world exported from shared/, places the hero at the game's spawn, wires
 ## input, shows a small RU/EN HUD. Command-line (after `--`):
 ##   --world=res://data/world-v1-s42   which export to load
+##   --golden                          M1d: load the Golden Scene window (data/golden-v2-s42); with --bench its 3 checkpoints
 ##   --at=x,z  --yaw=rad  --pitch=rad  start somewhere else
 ##   --walk=sec                        hold "forward" for sec seconds (screenshots, tests)
 ##   --shot=path.png  --frames=n       save a screenshot after n frames, then quit
@@ -56,7 +57,7 @@ func _ready() -> void:
 		if args.has("world"):
 			_build(str(args.world))
 	else:
-		_build(str(args.get("world", "res://data/world-v1-s42")))
+		_build(str(args.get("world", "res://data/golden-v2-s42" if args.has("golden") else "res://data/world-v1-s42")))
 
 
 func _on_room(room: Dictionary) -> void:

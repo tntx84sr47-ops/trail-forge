@@ -3,6 +3,7 @@ import type * as THREE from 'three';
 import type { Q } from './quality';
 import type { GpuMem } from './gpu-mem';
 import { benchCamera, benchSpots, frameStats, matchedRow, MATCHED_HEADER, type BenchSpot } from '@shared/world/bench-contract.ts';
+import { goldenSpots } from './world2/golden-mode'; // M1d
 
 /**
  * G1 `?bench=1`: fixed 5-point flight (camp, forest, lake shore, village, viewpoint hill), 3 s per point,
@@ -127,6 +128,8 @@ export function placeOnSpot(game: Game, s: Spot, cam: THREE.PerspectiveCamera, p
 
 export class Bench {
   active = true;
+  /** M1d: ?bench=1&golden=1 times the three Golden checkpoints (render/world2/golden-mode.ts) instead of the v1 spots. */
+  private golden = new URLSearchParams(location.search).has('golden');
   readonly report: BenchReport;
   private readonly game: Game;
   private readonly setTier: (q: Q) => void;
@@ -200,8 +203,9 @@ export class Bench {
     st.timeOfDay = 0.38;
     st.weather = 'clear';
     if (this.phase === 'warm') {
-      // P1 measure-load: hold the flight until every texture is in (window.__tfBenchHold set by the script)
-      if ((window as unknown as { __tfBenchHold?: boolean }).__tfBenchHold) {
+      // P1 measure-load: hold the flight until every texture is in (window.__tfBenchHold set by the script);
+      // M1d ?golden: also until the Golden export is loaded
+      if ((window as unknown as { __tfBenchHold?: boolean }).__tfBenchHold || (this.golden && !goldenSpots())) {
         this.phaseAt = now;
         return;
       }
@@ -329,7 +333,7 @@ export class Bench {
     if (this.phase === 'record') this.finishPoint();
     this.spotIx++;
     if (!this.spots.length) {
-      this.spots = pickSpots(this.game);
+      this.spots = (this.golden && goldenSpots()) || pickSpots(this.game);
       if (this.only) this.spots = this.spots.filter((x) => this.only!.includes(x.name));
     }
     if (this.spotIx >= this.spots.length) {
