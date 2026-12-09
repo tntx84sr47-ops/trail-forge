@@ -1,0 +1,909 @@
+[
+  {
+    "seed": 42,
+    "camera": [
+      -1.22,
+      -0.52
+    ],
+    "extraCap": 0,
+    "windStrength": 0.7,
+    "upgrades": [
+      {
+        "id": 257,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.3746751907576244,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1681847480549081
+      },
+      {
+        "id": 282,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.4785719054579184,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1555208901885554
+      },
+      {
+        "id": 305,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.5148672949751195,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.16379796078438003
+      },
+      {
+        "id": 233,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.5255516045812064,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1881284587539997
+      },
+      {
+        "id": 208,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.575730067646425,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.2080824812471473
+      },
+      {
+        "id": 307,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.6385140359759499,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19046137485454795
+      },
+      {
+        "id": 131,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7095876361716885,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13947025579305197
+      },
+      {
+        "id": 308,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7351168796796111,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15393898639649942
+      },
+      {
+        "id": 184,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7467592738644206,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.12953434240219308
+      },
+      {
+        "id": 159,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.8553736611114668,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.18361878717927893
+      },
+      {
+        "id": 309,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.888658197459163,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15824094634195068
+      },
+      {
+        "id": 358,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.9854670058737324,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.18087205342580867
+      },
+      {
+        "id": 134,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.9924102484242827,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19691559388864677
+      },
+      {
+        "id": 335,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.0715827146676271,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.17754863499862014
+      },
+      {
+        "id": 108,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.0872588809373473,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1745015359619614
+      },
+      {
+        "id": 359,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.1379701070771846,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13564658118054604
+      },
+      {
+        "id": 383,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.1792560682322255,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.21313304689844653
+      },
+      {
+        "id": 54,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.2744190710639898,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15908664858386323
+      },
+      {
+        "id": 385,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.3420124832656675,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13512329290024727
+      },
+      {
+        "id": 58,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.3945433016680153,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13071225241060372
+      },
+      {
+        "id": 59,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.480355611586827,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19127729779689484
+      }
+    ],
+    "extra": 0,
+    "baseTriangles": 8314,
+    "totalTriangles": 8314,
+    "objects": 221,
+    "counts": {
+      "grass1": 21
+    }
+  },
+  {
+    "seed": 42,
+    "camera": [
+      -1.22,
+      -0.52
+    ],
+    "extraCap": 600,
+    "windStrength": 0.7,
+    "upgrades": [
+      {
+        "id": 255,
+        "kind": "fern",
+        "lod": 1,
+        "distance": 0.2001906375642034,
+        "triangles": 168,
+        "delta": 126,
+        "radius": 0.363811299822615
+      },
+      {
+        "id": 204,
+        "kind": "fern",
+        "lod": 1,
+        "distance": 0.2731983361502911,
+        "triangles": 168,
+        "delta": 126,
+        "radius": 0.33342960330556515
+      },
+      {
+        "id": 257,
+        "kind": "grass",
+        "lod": 0,
+        "distance": 0.3746751907576244,
+        "triangles": 144,
+        "delta": 120,
+        "radius": 0.19551822245915618
+      },
+      {
+        "id": 181,
+        "kind": "fern",
+        "lod": 1,
+        "distance": 0.39754295968444825,
+        "triangles": 168,
+        "delta": 126,
+        "radius": 0.32855334272741826
+      },
+      {
+        "id": 282,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.4785719054579184,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1555208901885554
+      },
+      {
+        "id": 305,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.5148672949751195,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.16379796078438003
+      },
+      {
+        "id": 233,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.5255516045812064,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1881284587539997
+      },
+      {
+        "id": 208,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.575730067646425,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.2080824812471473
+      },
+      {
+        "id": 307,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.6385140359759499,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19046137485454795
+      },
+      {
+        "id": 131,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7095876361716885,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13947025579305197
+      },
+      {
+        "id": 308,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7351168796796111,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15393898639649942
+      },
+      {
+        "id": 184,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7467592738644206,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.12953434240219308
+      },
+      {
+        "id": 159,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.8553736611114668,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.18361878717927893
+      },
+      {
+        "id": 309,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.888658197459163,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15824094634195068
+      },
+      {
+        "id": 358,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.9854670058737324,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.18087205342580867
+      },
+      {
+        "id": 134,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.9924102484242827,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19691559388864677
+      },
+      {
+        "id": 335,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.0715827146676271,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.17754863499862014
+      },
+      {
+        "id": 108,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.0872588809373473,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1745015359619614
+      },
+      {
+        "id": 359,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.1379701070771846,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13564658118054604
+      },
+      {
+        "id": 383,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.1792560682322255,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.21313304689844653
+      },
+      {
+        "id": 54,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.2744190710639898,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15908664858386323
+      },
+      {
+        "id": 385,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.3420124832656675,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13512329290024727
+      },
+      {
+        "id": 58,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.3945433016680153,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13071225241060372
+      },
+      {
+        "id": 59,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.480355611586827,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19127729779689484
+      }
+    ],
+    "extra": 498,
+    "baseTriangles": 8314,
+    "totalTriangles": 8812,
+    "objects": 221,
+    "counts": {
+      "fern1": 3,
+      "grass0": 1,
+      "grass1": 20
+    }
+  },
+  {
+    "seed": 42,
+    "camera": [
+      -1.22,
+      -0.52
+    ],
+    "extraCap": 1200,
+    "windStrength": 0.7,
+    "upgrades": [
+      {
+        "id": 255,
+        "kind": "fern",
+        "lod": 0,
+        "distance": 0.2001906375642034,
+        "triangles": 1000,
+        "delta": 958,
+        "radius": 0.3814290926411694
+      },
+      {
+        "id": 204,
+        "kind": "fern",
+        "lod": 1,
+        "distance": 0.2731983361502911,
+        "triangles": 168,
+        "delta": 126,
+        "radius": 0.33342960330556515
+      },
+      {
+        "id": 257,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.3746751907576244,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1681847480549081
+      },
+      {
+        "id": 282,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.4785719054579184,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1555208901885554
+      },
+      {
+        "id": 305,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.5148672949751195,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.16379796078438003
+      },
+      {
+        "id": 233,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.5255516045812064,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1881284587539997
+      },
+      {
+        "id": 208,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.575730067646425,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.2080824812471473
+      },
+      {
+        "id": 307,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.6385140359759499,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19046137485454795
+      },
+      {
+        "id": 131,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7095876361716885,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13947025579305197
+      },
+      {
+        "id": 308,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7351168796796111,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15393898639649942
+      },
+      {
+        "id": 184,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7467592738644206,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.12953434240219308
+      },
+      {
+        "id": 159,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.8553736611114668,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.18361878717927893
+      },
+      {
+        "id": 309,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.888658197459163,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15824094634195068
+      },
+      {
+        "id": 358,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.9854670058737324,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.18087205342580867
+      },
+      {
+        "id": 134,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.9924102484242827,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19691559388864677
+      },
+      {
+        "id": 335,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.0715827146676271,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.17754863499862014
+      },
+      {
+        "id": 108,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.0872588809373473,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1745015359619614
+      },
+      {
+        "id": 359,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.1379701070771846,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13564658118054604
+      },
+      {
+        "id": 383,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.1792560682322255,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.21313304689844653
+      },
+      {
+        "id": 54,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.2744190710639898,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15908664858386323
+      },
+      {
+        "id": 385,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.3420124832656675,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13512329290024727
+      },
+      {
+        "id": 58,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.3945433016680153,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13071225241060372
+      },
+      {
+        "id": 59,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.480355611586827,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19127729779689484
+      }
+    ],
+    "extra": 1084,
+    "baseTriangles": 8314,
+    "totalTriangles": 9398,
+    "objects": 221,
+    "counts": {
+      "fern0": 1,
+      "fern1": 1,
+      "grass1": 21
+    }
+  },
+  {
+    "seed": 42,
+    "camera": [
+      -1.22,
+      -0.52
+    ],
+    "extraCap": 2400,
+    "windStrength": 0.7,
+    "upgrades": [
+      {
+        "id": 255,
+        "kind": "fern",
+        "lod": 0,
+        "distance": 0.2001906375642034,
+        "triangles": 1000,
+        "delta": 958,
+        "radius": 0.3814290926411694
+      },
+      {
+        "id": 204,
+        "kind": "fern",
+        "lod": 0,
+        "distance": 0.2731983361502911,
+        "triangles": 1000,
+        "delta": 958,
+        "radius": 0.33342960330556515
+      },
+      {
+        "id": 257,
+        "kind": "grass",
+        "lod": 0,
+        "distance": 0.3746751907576244,
+        "triangles": 144,
+        "delta": 120,
+        "radius": 0.19551822245915618
+      },
+      {
+        "id": 181,
+        "kind": "fern",
+        "lod": 1,
+        "distance": 0.39754295968444825,
+        "triangles": 168,
+        "delta": 126,
+        "radius": 0.32855334272741826
+      },
+      {
+        "id": 282,
+        "kind": "grass",
+        "lod": 0,
+        "distance": 0.4785719054579184,
+        "triangles": 144,
+        "delta": 120,
+        "radius": 0.15677678311847212
+      },
+      {
+        "id": 305,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.5148672949751195,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.16379796078438003
+      },
+      {
+        "id": 233,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.5255516045812064,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1881284587539997
+      },
+      {
+        "id": 208,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.575730067646425,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.2080824812471473
+      },
+      {
+        "id": 307,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.6385140359759499,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19046137485454795
+      },
+      {
+        "id": 131,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7095876361716885,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13947025579305197
+      },
+      {
+        "id": 308,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7351168796796111,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15393898639649942
+      },
+      {
+        "id": 184,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.7467592738644206,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.12953434240219308
+      },
+      {
+        "id": 159,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.8553736611114668,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.18361878717927893
+      },
+      {
+        "id": 309,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.888658197459163,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15824094634195068
+      },
+      {
+        "id": 358,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.9854670058737324,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.18087205342580867
+      },
+      {
+        "id": 134,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 0.9924102484242827,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19691559388864677
+      },
+      {
+        "id": 335,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.0715827146676271,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.17754863499862014
+      },
+      {
+        "id": 108,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.0872588809373473,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.1745015359619614
+      },
+      {
+        "id": 359,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.1379701070771846,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13564658118054604
+      },
+      {
+        "id": 383,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.1792560682322255,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.21313304689844653
+      },
+      {
+        "id": 54,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.2744190710639898,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.15908664858386323
+      },
+      {
+        "id": 385,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.3420124832656675,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13512329290024727
+      },
+      {
+        "id": 58,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.3945433016680153,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.13071225241060372
+      },
+      {
+        "id": 59,
+        "kind": "grass",
+        "lod": 1,
+        "distance": 1.480355611586827,
+        "triangles": 24,
+        "delta": 0,
+        "radius": 0.19127729779689484
+      }
+    ],
+    "extra": 2282,
+    "baseTriangles": 8314,
+    "totalTriangles": 10596,
+    "objects": 221,
+    "counts": {
+      "fern0": 2,
+      "grass0": 2,
+      "fern1": 1,
+      "grass1": 19
+    }
+  }
+]
