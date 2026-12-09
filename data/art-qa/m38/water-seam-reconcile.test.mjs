@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {waterSeamAudit} from './water-seam-audit.mjs';
+import {reconcileWaterSeams} from './reconcile-water-seams.mjs';
+import {junctionAudit} from './golden-water-junction.mjs';
+const mesh=(tris,y=0,flow=[0,0])=>{const m={p:[],norm:[],uv:[],col:[],indices:[],depth:[],flow:[],triangles:tris.length};for(const t of tris)for(const [x,z] of t){m.indices.push(m.p.length/3);m.p.push(x,y,z);m.norm.push(0,1,0);m.uv.push(x,z);m.col.push(.1,.2,.3);m.depth.push(.5);m.flow.push(...flow);}return m;};
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,`${a} != ${b}`);
+const left=[[0,0],[0,2],[2,0]],right=[[0,2],[2,2],[2,0]];
+let r={lake:mesh([left],1),rivers:mesh([right],.9,[1,0])};
+let a=waterSeamAudit(r);assert.equal(a.stats.sharedIntervals,1);assert.equal(a.stats.heightMismatchIntervals,1);close(a.stats.maxHeightGapM,.1);close(a.stats.maxFlowDelta,1);
+let b=reconcileWaterSeams(r,a),after=waterSeamAudit(b);assert.equal(after.stats.heightMismatchIntervals,0);assert.equal(after.stats.flowMismatchIntervals,0);close(b.stats.maxRaiseM,.1);assert.equal(junctionAudit(b).lakeRiver.overlapPairs,0);close(r.rivers.p[1],.9);
+r={lake:mesh([left],1),rivers:mesh([[[0,2],[1,2],[1,1]]],.95,[1,0])};a=waterSeamAudit(r);assert.equal(a.stats.partialIntervals,1);b=reconcileWaterSeams(r,a);after=waterSeamAudit(b);assert.equal(after.stats.partialIntervals,0);assert.equal(after.stats.heightMismatchIntervals,0);assert.equal(after.stats.flowMismatchIntervals,0);
+r={lake:mesh([left]),rivers:mesh([[[3,0],[3,2],[5,0]]])};a=waterSeamAudit(r);assert.equal(a.stats.sharedIntervals,0);b=reconcileWaterSeams(r,a);assert.deepEqual(b.lake.p,r.lake.p);assert.deepEqual(b.rivers.p,r.rivers.p);
+assert.throws(()=>waterSeamAudit(r,{cell:0}));assert.throws(()=>reconcileWaterSeams(r,a,{radius:0}));
+console.log('Seam fixtures passed');

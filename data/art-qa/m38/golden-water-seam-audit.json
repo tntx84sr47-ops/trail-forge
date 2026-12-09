@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "sourceHead": "a42f430bb3c79a9727077946c62ada85369088e8",
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "radiusM": 1.5,
+  "before": {
+    "edges": 56088,
+    "candidatePairs": 3291135,
+    "sharedIntervals": 26305,
+    "sharedLengthM": 46158.82741114786,
+    "partialIntervals": 65,
+    "heightMismatchIntervals": 45,
+    "heightMismatchLengthM": 17.12421404932988,
+    "maxHeightGapM": 0.10805008739363808,
+    "flowMismatchIntervals": 56,
+    "maxFlowDelta": 1
+  },
+  "after": {
+    "edges": 56406,
+    "candidatePairs": 3332992,
+    "sharedIntervals": 26443,
+    "sharedLengthM": 46233.18212815314,
+    "partialIntervals": 0,
+    "heightMismatchIntervals": 0,
+    "heightMismatchLengthM": 0,
+    "maxHeightGapM": 2.708944180085382e-14,
+    "flowMismatchIntervals": 0,
+    "maxFlowDelta": 1.0529603569748797e-13
+  },
+  "blend": {
+    "splitTriangles": 32,
+    "newTriangles": 106,
+    "maxRaiseM": 0.10805008739363808,
+    "changedVertices": 402,
+    "maxFlowChange": 0.5
+  },
+  "mesh": {
+    "lake": {
+      "vertices": 28515,
+      "triangles": 9505,
+      "minDepthM": 0.04999999999999982,
+      "maxDepthM": 4.759805467807322,
+      "areaM2": 17832.376461193755
+    },
+    "rivers": {
+      "vertices": 27891,
+      "triangles": 9297,
+      "minDepthM": 0.04999999999999716,
+      "maxDepthM": 0.9494960539127897,
+      "areaM2": 4348.2627889980995
+    }
+  },
+  "fit": {
+    "lake": {
+      "samples": 5037,
+      "maxDepthChangeM": 0.05998325010212646,
+      "minDepthM": 0.04999999999998739,
+      "hiddenVertices": 0,
+      "belowOriginalWetThreshold": 0
+    },
+    "rivers": {
+      "samples": 6170,
+      "maxDepthChangeM": 1.9095836023552692e-14,
+      "minDepthM": 0.0499999999999825,
+      "hiddenVertices": 0,
+      "belowOriginalWetThreshold": 0
+    }
+  },
+  "portable": {
+    "lake": {
+      "vertices": 5037,
+      "triangles": 9505,
+      "originalVertices": 28515
+    },
+    "rivers": {
+      "vertices": 6205,
+      "triangles": 9297,
+      "originalVertices": 27891
+    },
+    "rawBytes": 742364
+  },
+  "float32": {
+    "badTriangles": 0,
+    "minCross": 1.0477378964424133e-8,
+    "residualPairwiseAreaM2": 0,
+    "junction": {
+      "cellM": 2,
+      "nearCoplanarM": 0.02,
+      "areaEpsilonM2": 1e-9,
+      "triangles": 18802,
+      "lakeRiver": {
+        "candidatePairs": 1219,
+        "overlapPairs": 0,
+        "pairwiseAreaM2": 0,
+        "nearCoplanarPairwiseAreaM2": 0,
+        "maxAbsHeightGapM": 0,
+        "bounds": null
+      },
+      "riverRiver": {
+        "candidatePairs": 117339,
+        "overlapPairs": 0,
+        "pairwiseAreaM2": 0,
+        "nearCoplanarPairwiseAreaM2": 0,
+        "maxAbsHeightGapM": 0,
+        "bounds": null
+      },
+      "lakeLake": {
+        "candidatePairs": 79259,
+        "overlapPairs": 0,
+        "pairwiseAreaM2": 0,
+        "nearCoplanarPairwiseAreaM2": 0,
+        "maxAbsHeightGapM": 0,
+        "bounds": null
+      }
+    }
+  },
+  "checks": 36,
+  "syntheticChecks": 18,
+  "limits": "Offline raised visual envelope, not source physics or approved hydrology; normals/color remain diagnostic; no native renderer or Node CLI."
+}
