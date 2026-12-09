@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "claim": 941,
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "pins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "d28b8cad21229e87efb2e105cddf26d620e64cb3"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "cases": [
+    {
+      "span": 100,
+      "blocks": 17,
+      "sharedPositions": 291,
+      "frames": 18,
+      "sameKind": {
+        "pairs": 276,
+        "sourceDifferent": 0,
+        "samples": 4968,
+        "maxNormalDelta": 0,
+        "maxFoamDelta": 0,
+        "maxDepthDeltaM": 0,
+        "maxColorDelta": 0,
+        "maxFlowDelta": 0,
+        "maxMaskDelta": 0,
+        "example": null
+      },
+      "crossKind": {
+        "pairs": 25,
+        "sourceDifferent": 0,
+        "samples": 450,
+        "maxNormalDelta": 0,
+        "maxFoamDelta": 0,
+        "maxDepthDeltaM": 0,
+        "maxColorDelta": 0,
+        "maxFlowDelta": 0,
+        "maxMaskDelta": 0,
+        "example": null
+      },
+      "scope": "Equal-input CPU diagnostic at exact shared XYZ only; excludes nonmatching seam vertices, derivatives, GPU precision and native renderer."
+    },
+    {
+      "span": 60,
+      "blocks": 33,
+      "sharedPositions": 475,
+      "frames": 18,
+      "sameKind": {
+        "pairs": 490,
+        "sourceDifferent": 0,
+        "samples": 8820,
+        "maxNormalDelta": 0,
+        "maxFoamDelta": 0,
+        "maxDepthDeltaM": 0,
+        "maxColorDelta": 0,
+        "maxFlowDelta": 0,
+        "maxMaskDelta": 0,
+        "example": null
+      },
+      "crossKind": {
+        "pairs": 25,
+        "sourceDifferent": 0,
+        "samples": 450,
+        "maxNormalDelta": 0,
+        "maxFoamDelta": 0,
+        "maxDepthDeltaM": 0,
+        "maxColorDelta": 0,
+        "maxFlowDelta": 0,
+        "maxMaskDelta": 0,
+        "example": null
+      },
+      "scope": "Equal-input CPU diagnostic at exact shared XYZ only; excludes nonmatching seam vertices, derivatives, GPU precision and native renderer."
+    }
+  ],
+  "scope": "Actual canonical partition vertex channels decoded in V8, 18 equal-input CPU frames per matching-position pair. No Godot or GPU execution."
+}
