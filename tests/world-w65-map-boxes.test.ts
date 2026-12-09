@@ -6,8 +6,25 @@ describe('W65 placeLabelAt', () => {
   it('keeps the spot when free, else uses placeLabel tries', () => {
     expect(placeLabelAt(100, 100, 40, 12, [])).toEqual({ x: 100, y: 100 });
     const box = { x0: 80, y0: 94, x1: 120, y1: 106 };
-    expect(placeLabelAt(100, 100, 40, 12, [box], 16)).toEqual(placeLabel(100, 100, 40, 12, [box], 16));
+    expect(placeLabelAt(100, 100, 40, 12, [box], 16)).toEqual(placeLabel(100, 100, 40, 12, [box], 16)); // first free try is the same
     const at = placeLabelAt(100, 100, 40, 12, [box], 16);
     expect(at.y - 6 >= box.y1 || at.y + 6 <= box.y0 || at.x - 20 >= box.x1 || at.x + 20 <= box.x0).toBe(true);
+  });
+
+  it('W68: a crowded corner — diagonals, then the least-covered spot (never a blind fallback)', () => {
+    // a wall of boxes around (100,100) except the upper-left diagonal
+    const wall = [
+      { x0: 60, y0: 40, x1: 140, y1: 70 },
+      { x0: 60, y0: 70, x1: 140, y1: 140 },
+      { x0: 140, y0: 40, x1: 200, y1: 160 },
+      { x0: 0, y0: 100, x1: 60, y1: 160 },
+      { x0: 60, y0: 140, x1: 140, y1: 170 },
+    ];
+    const at = placeLabelAt(100, 100, 40, 12, wall, 16);
+    expect(at).toEqual({ x: 100 - 36, y: 84 });
+    // nothing free at all: the least overlap wins (a small box beats a big one)
+    const full = [{ x0: 0, y0: 0, x1: 300, y1: 300 }];
+    const p = placeLabelAt(100, 100, 40, 12, full, 16);
+    expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
   });
 });

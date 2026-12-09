@@ -3903,3 +3903,6 @@ S-dede105	S-dede105	2026-12-09	WORLD	coord/HANDOFF.md:2769	a smaller ring each f
 S-c05744c	S-c05744c	2026-12-09	WORLD	coord/HANDOFF.md:2771	the quest «Goal» label and the WQ4 pin into the same boxes
 S-0dd4701	S-0dd4701	2026-12-09	WORLD	coord/HANDOFF.md:2771	the v1 child map gets the same counter placement if it ever shows finds
 S-c881f59	S-c881f59	2026-12-09	WORLD	coord/HANDOFF.md:2771	a tiny 🎁 instead of the word on the toddler map
+S-8aabb38	S-8aabb38	2026-12-09	WORLD	coord/HANDOFF.md:2773	shorten «Flooded Shrine» on the kid map (an icon + first word) where Lakeside is crowded
+S-8660d32	S-8660d32	2026-12-09	WORLD	coord/HANDOFF.md:2773	a small leader line from a moved label to its mark
+S-930f1a0	S-930f1a0	2026-12-09	WORLD	coord/HANDOFF.md:2773	zoom-in (W39) re-places labels at the new scale

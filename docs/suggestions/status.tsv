@@ -400,3 +400,4 @@ date	id	status	by	target	note
 2026-12-09	S-ed7de5e	done	claude3	WORLD	W67 claude3 elegant-bell: «Finds n / N» counters join the v2 map label boxes
 2026-12-09	S-fecb9e8	done	claude3	WORLD	W67 claude3 elegant-bell: done with S-ed7de5e
 2026-12-09	S-c05744c	claimed	claude3	WORLD	W68 claude3 elegant-bell: the quest «Goal» label and the map pin label join the v2 map label boxes
+2026-12-09	S-c05744c	done	claude3	WORLD	W68 claude3 elegant-bell: quest «Goal» and map-pin labels join the label boxes (v2 and the v1 child map)
