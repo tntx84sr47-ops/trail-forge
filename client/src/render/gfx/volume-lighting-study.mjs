@@ -54,9 +54,14 @@ export function renderForgeVolume(width,height,enhanced){
   const d=unit(forward.map((a,i)=>a+right[i]*u+up[i]*v)),hit=opaqueRay(d);
   let color=hit?.surface??[.1,.13,.14];
   if(enhanced&&hit){
-   const vol=integrateVolume({origin:eye,direction:d,depth:hit.depth,tier:'ultra',cosTheta:dot(d,sun),g:.45,
-    sample:p=>({extinction:mediumDensity(p[1],{baseDensity:.076,heightFalloff:.12}),albedo:.74,visibility:lightAt(p),light:sunColor.map(a=>a*2.4)})});
-   color=compositeVolume(color,vol);
+   // Four stratified passes for offline reference only; not a real-time tier budget.
+   const volume={transmission:0,radiance:[0,0,0]};
+   for(const sampleOffset of [.125,.375,.625,.875]){
+    const vol=integrateVolume({origin:eye,direction:d,depth:hit.depth,tier:'ultra',cosTheta:dot(d,sun),g:.45,sampleOffset,
+     sample:p=>({extinction:mediumDensity(p[1],{baseDensity:.076,heightFalloff:.12}),albedo:.74,visibility:lightAt(p),light:sunColor.map(a=>a*2.4)})});
+    volume.transmission+=vol.transmission*.25;for(let k=0;k<3;k++)volume.radiance[k]+=vol.radiance[k]*.25;
+   }
+   color=compositeVolume(color,volume);
   }
   pixels.set([...displayRGB(color),255],(y*width+x)*4);
  }
