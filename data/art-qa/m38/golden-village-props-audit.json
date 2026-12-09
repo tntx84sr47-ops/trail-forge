@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "category": "village",
+  "source": {
+    "metadata": "0659471ca212b8e6591256c16b3b90a55fca01d4",
+    "height": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+  },
+  "pins": {
+    "village/house_a": {
+      "path": "client/public/assets/village/house_a.glb",
+      "sha": "24fb6dafd7e807c61b947201a46e131255ab4b66",
+      "bytes": 205268
+    },
+    "village/house_b": {
+      "path": "client/public/assets/village/house_b.glb",
+      "sha": "33b14d1eb090724e5fc0d99dcab58d5f14f4e1c8",
+      "bytes": 258824
+    },
+    "village/barn": {
+      "path": "client/public/assets/village/barn.glb",
+      "sha": "09c169b51ab9997de0e18c43d3d65bd121494301",
+      "bytes": 179332
+    },
+    "village/house_c": {
+      "path": "client/public/assets/village/house_c.glb",
+      "sha": "f3327ac5ca84c28aaf95a13687493e6021cf45d1",
+      "bytes": 206520
+    },
+    "village/hall": {
+      "path": "client/public/assets/village/hall.glb",
+      "sha": "62bc4879b97a62985b95d08328292ad9b877b767",
+      "bytes": 300324
+    },
+    "village/workshop": {
+      "path": "client/public/assets/village/workshop.glb",
+      "sha": "05fd760b73405aff5ae554fa77462f9490c26cbb",
+      "bytes": 217808
+    }
+  },
+  "instances": 12,
+  "propTriangles": 23588,
+  "propPrimitives": 36,
+  "rawBufferBytes": 1353456,
+  "byTemplate": {
+    "village/house_a": {
+      "instances": 2,
+      "triangles": 1878,
+      "primitives": 3
+    },
+    "village/house_b": {
+      "instances": 2,
+      "triangles": 2374,
+      "primitives": 3
+    },
+    "village/barn": {
+      "instances": 4,
+      "triangles": 1638,
+      "primitives": 3
+    },
+    "village/house_c": {
+      "instances": 2,
+      "triangles": 1890,
+      "primitives": 3
+    },
+    "village/hall": {
+      "instances": 1,
+      "triangles": 2758,
+      "primitives": 3
+    },
+    "village/workshop": {
+      "instances": 1,
+      "triangles": 1994,
+      "primitives": 3
+    }
+  },
+  "omitted": [
+    {
+      "id": "hearth_0",
+      "reason": "procedural source, no approved static GLB"
+    },
+    {
+      "id": "field_4",
+      "reason": "procedural source, no approved static GLB"
+    },
+    {
+      "id": "stable",
+      "reason": "existing ground-conforming StableView, not static GLB"
+    }
+  ]
+}
