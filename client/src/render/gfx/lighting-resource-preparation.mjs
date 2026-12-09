@@ -53,6 +53,7 @@ export function nextWarmup(queue,window){
  // Host must supply actual snapshot + conservative upper bound before requesting native preparation.
  // Optional only for existing offline labs. This function never releases or allocates.
  if(window.requireResidency===true||window.residency!=null){
+  if(!finite(window.residency?.capturedAt)||window.residency.capturedAt>window.now||window.now-window.residency.capturedAt>1)return null;
   if(window.residency?.epoch!==window.scope.epoch||window.memory!==window.residency.pressure||window.deviceLost!==window.residency.deviceLost||window.request?.key!==job.key)return null;
   const d=planResidency(window.residency,window.request);
   if(d.action!=='prepare')return null;
