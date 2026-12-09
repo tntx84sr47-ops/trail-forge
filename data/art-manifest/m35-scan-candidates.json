@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "license": "CC0-1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "status": "candidates_not_imported",
+  "entries": [
+    {
+      "id": "forest_loam",
+      "asset": "forest_floor",
+      "url": "https://polyhaven.com/a/forest_floor",
+      "author": "eye-candy.xyz",
+      "meters": 2.1,
+      "notes": "leaf litter; source width verified"
+    },
+    {
+      "id": "trail_clay",
+      "asset": "forest_ground_04",
+      "url": "https://polyhaven.com/a/forest_ground_04",
+      "notes": "dry forest ground, candidate for compacted trail, verify width and visual fit"
+    },
+    {
+      "id": "river_gravel",
+      "asset": "gravel_ground_01",
+      "url": "https://polyhaven.com/a/gravel_ground_01",
+      "notes": "compact gravel candidate, not necessarily rounded river stones"
+    },
+    {
+      "id": "coastal_sand",
+      "asset": "coast_sand_01",
+      "url": "https://polyhaven.com/a/coast_sand_01",
+      "notes": "aerial/damp; not approved for close-up or dry state"
+    },
+    {
+      "id": "limestone_outcrop",
+      "asset": "rock_01",
+      "url": "https://polyhaven.com/a/rock_01",
+      "author": "Rob Tuytel",
+      "meters": 1.5,
+      "notes": "generic gray rock, mineral identity not established"
+    },
+    {
+      "id": "mossy_stone",
+      "asset": "mossy_rock",
+      "url": "https://polyhaven.com/a/mossy_rock",
+      "notes": "moss/lichen, width to verify"
+    }
+  ],
+  "existingRepository": {
+    "credits": "client/public/assets/CREDITS.md",
+    "files": "client/public/assets/ground/",
+    "notes": "existing 1k diffuse/normal textures credited to Poly Haven; exact per-file asset, scale, normal convention and hashes not established by aggregate credits. Do not assume full PBR or reimport automatically."
+  }
+}
