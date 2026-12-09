@@ -68,3 +68,6 @@
 .st-wrow .nm { font: 700 18px Outfit, system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-wrow .kd { font-size: 13px; color: var(--muted); }
 .st-wrow .st-btn { min-height: 44px; flex: 0 0 auto; }
+
+/* LEAD ORPHAN-1: a calm mark on a world that looks unused (little played, one person) */
+.st-winfo .kd.unused { color: #e6c27a; }

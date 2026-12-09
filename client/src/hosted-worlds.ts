@@ -13,7 +13,14 @@ interface HostedWire {
   map: 'moontrail' | 'florida';
   worldV: 1 | 2;
   seed: number;
+  /** ==== LEAD ==== ORPHAN-1 */
+  played?: number;
+  members?: number;
 }
+
+/** ==== LEAD ==== ORPHAN-1: what the server last said about each hosted world (this page only; the lists show it). */
+const usage = new Map<string, { played?: number; members: number }>();
+export const usageOf = (code: string): { played?: number; members: number } | undefined => usage.get(code);
 
 /** Only well-formed entries from the wire (never trust its shape). */
 export function parseHosted(raw: unknown): HostedWire[] {
@@ -22,7 +29,7 @@ export function parseHosted(raw: unknown): HostedWire[] {
   for (const h of raw.slice(0, 20)) {
     const x = h as Partial<HostedWire> | null;
     if (!x || typeof x.code !== 'string' || !CODE_RE.test(x.code) || !Number.isFinite(x.seed)) continue;
-    out.push({ code: x.code, name: String(x.name ?? '').slice(0, 24), map: x.map === 'florida' ? 'florida' : 'moontrail', worldV: x.worldV === 2 ? 2 : 1, seed: Number(x.seed) });
+    out.push({ code: x.code, name: String(x.name ?? '').slice(0, 24), map: x.map === 'florida' ? 'florida' : 'moontrail', worldV: x.worldV === 2 ? 2 : 1, seed: Number(x.seed), ...(Number.isFinite(x.played) ? { played: Math.max(0, Math.floor(Number(x.played))) } : {}), members: Number.isFinite(x.members) ? Math.max(1, Math.floor(Number(x.members))) : 1 });
   }
   return out;
 }
@@ -43,6 +50,7 @@ export function mergeHosted(list: KnownWorld[], hosted: HostedWire[]): { list: K
 export function applyHosted(store: StorageLike, raw: unknown): number {
   try {
     const hosted = parseHosted(raw);
+    for (const h of hosted) usage.set(h.code, { ...(h.played !== undefined ? { played: h.played } : {}), members: h.members ?? 1 }); // ==== LEAD ==== ORPHAN-1
     if (!hosted.length) return 0;
     const before = loadWorlds(store);
     const { list, added } = mergeHosted(before, hosted);
