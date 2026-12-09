@@ -37,7 +37,8 @@
   "prepare:hurricane": "storm preparations done",
   "horse:chase_done": "mounted chase finished",
   "draw:adam_scribble": "Little Explorer scribble saved",
-  "choice:<id>": "a story choice taken"
+  "choice:<id>": "a story choice taken",
+  "mentor:learn": "G-7b: a child earned real XP beside a higher-ranked adult (counter sale or finished unit); mentor:rank3: that lesson took the child to the shift cap (rank 3)"
  },
  "quests": [
   {
@@ -159,6 +160,37 @@
     },
     "flags": [
      "cosmetic:signature_cast"
+    ]
+   }
+  },
+  {
+   "id": "mentor_apprentice",
+   "chapter": 0,
+   "side": true,
+   "when": "family",
+   "requires": [
+    "prologue"
+   ],
+   "steps": [
+    {
+     "id": "lessons",
+     "goal": {
+      "signal": "mentor:learn",
+      "n": 3
+     }
+    },
+    {
+     "id": "rank3",
+     "goal": {
+      "signal": "mentor:rank3",
+      "n": 1
+     }
+    }
+   ],
+   "reward": {
+    "coins": 60,
+    "flags": [
+     "title:mentor"
     ]
    }
   },

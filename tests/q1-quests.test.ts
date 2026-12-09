@@ -16,10 +16,10 @@ const env = () => ({ events: [] as GameEvent[] });
 const scenes = [act1, act1b, act2, act3, act4].flatMap((a) => a.scenes);
 
 describe('Q1 data', () => {
-  it('19 quests, chapters chain through requires, ids unique', () => {
-    expect(QUESTS).toHaveLength(19);
+  it('20 quests, chapters chain through requires, ids unique', () => {
+    expect(QUESTS).toHaveLength(20);
     const ids = new Set(QUESTS.map((q) => q.id));
-    expect(ids.size).toBe(19);
+    expect(ids.size).toBe(20);
     for (const q of QUESTS) for (const r of q.requires) expect(ids.has(r)).toBe(true);
     for (const q of QUESTS) {
       const sids = q.steps.map((s) => s.id);

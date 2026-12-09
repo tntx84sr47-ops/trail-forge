@@ -83,6 +83,7 @@ export function skipAction(sceneId: string, lineCount: number, idx: number): { k
 export const CHAPTER_TITLES: Record<string, Pair> = {
   prologue: { ru: 'Пролог: огонь на перекрёстке', en: 'Prologue: the crossroads lantern' },
   cast_signatures: { ru: 'Подписи на гипсе', en: 'Signatures on the cast' },
+  mentor_apprentice: { ru: 'Научи ученика', en: 'Teach an apprentice' },
   ch1_bridge: { ru: 'Через ручей', en: 'Across the stream' },
   ch2_net: { ru: 'Сеть и озеро', en: 'The net and the lake' },
   ch3_shrine: { ru: 'Лунный грот', en: 'The Moon Grotto' },
@@ -198,6 +199,8 @@ export function goalText(g: QuestGoal, c: ObjectiveCtx): string {
       return ru ? 'Подготовиться к урагану' : 'Prepare for the hurricane';
     case 'choice':
       return ru ? 'Решить судьбу Сажи' : "Decide Soot's fate";
+    case 'mentor':
+      return arg === 'rank3' ? (ru ? 'Ученик дорос до 3-го ранга' : 'Your apprentice reaches rank 3') : (ru ? 'Поучить ребёнка у прилавка или верстака' : 'Teach a child at a counter or bench') + n;
     case 'draw':
       return ru ? 'Дать Адаму нарисовать' : 'Let Adam draw';
     default:
@@ -331,7 +334,7 @@ export interface ChapterRow {
   step?: QuestStep;
 }
 
-/** The 19 quests in chapter order with done / active / locked. */
+/** The quests in chapter order with done / active / locked. */
 export function chapterRows(state: GameState): ChapterRow[] {
   const q = ensureQuests(state);
   return QUESTS.map((d) => {

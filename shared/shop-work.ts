@@ -21,6 +21,7 @@ import { CONTAINER_REACH, isContainer } from './container.ts';
 import { MARKET_PAD, villageMarket } from './market.ts';
 import { PROF_RANK_XP, craftProf, rankFromXp, type Profession } from './professions.ts';
 import { siteInfo, ensureProd, type Prod } from './production.ts';
+import { emitSignal } from './quests.ts';
 import type { Shop } from './shops.ts';
 
 export const SHIFT_REACH = CONTAINER_REACH + 1.5;
@@ -92,6 +93,19 @@ export function mentored(state: GameState, pid: string, p: Profession | undefine
   const mine = shiftRank(state, pid, p);
   return peers.some((q) => q !== pid && !isChild(state, q) && shiftRank(state, q, p) > mine);
 }
+/**
+ * G-7b: XP for a child who may be mentored (x MENTOR_MUL beside a higher-ranked adult). Each mentored lesson is the quest signal
+ * `mentor:learn` and the lesson that takes the child to rank SHIFT_RANK_CAP is `mentor:rank3` (quest «Teach an apprentice»).
+ * Signals go out only when XP really landed, so a capped child or an adult teaches nothing.
+ */
+function learnXp(state: GameState, env: Env, pid: string, p: Profession | undefined, n: number, peers: readonly string[]): void {
+  const m = mentored(state, pid, p, peers);
+  const xp0 = p ? xpOf(state, pid, p) : 0;
+  shiftXp(state, env, pid, p, n * (m ? MENTOR_MUL : 1));
+  if (!m || !p || xpOf(state, pid, p) <= xp0) return;
+  emitSignal(state, 'mentor:learn', env);
+  if (rankFromXp(xp0) < SHIFT_RANK_CAP && rankFromXp(xpOf(state, pid, p)) >= SHIFT_RANK_CAP) emitSignal(state, 'mentor:rank3', env);
+}
 /** XP of one sale at a counter: the member standing there (unless he is the buyer) and the apprentice (x MENTOR_MUL when mentored). */
 export function counterXp(state: GameState, env: Env, b: PlacedBuild, item: string, n: number, buyer?: string): void {
   const st = standerOf(state, b);
@@ -99,7 +113,7 @@ export function counterXp(state: GameState, env: Env, b: PlacedBuild, item: stri
   const p = itemProf(item);
   if (st !== buyer) shiftXp(state, env, st, p, n);
   const app = apprenticeOf(state, b);
-  if (app && app !== buyer) shiftXp(state, env, app, p, n * (mentored(state, app, p, [st]) ? MENTOR_MUL : 1));
+  if (app && app !== buyer) learnXp(state, env, app, p, n, [st]);
 }
 
 const clearShifts = (state: GameState, pid: string): void => {
@@ -191,7 +205,7 @@ export const helpAdd = (state: GameState, pid: string, recipeId: string): number
 export function helperXp(state: GameState, env: Env, pid: string, recipeId: string, units: number, peers: readonly string[] = []): void {
   const r = RECIPES.find((x) => x.id === recipeId);
   const p = r ? craftProf(r) : undefined;
-  shiftXp(state, env, pid, p, units * (mentored(state, pid, p, peers) ? MENTOR_MUL : 1)); // G-7
+  learnXp(state, env, pid, p, units, peers); // G-7 / G-7b
 }
 
 /** UI read model of a workshop post: is the member standing in the crew, which trade it teaches, his rank and whether the basics are done. */
