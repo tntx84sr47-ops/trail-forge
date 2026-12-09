@@ -25,9 +25,9 @@ export function buildFaunaEye(anchor,{blink=0,yaw=0,pitch=0,segments=16}={}){
  const back=v(mul(view,-1),sclera);for(let k=0;k<segments;k++)tri(rings.at(-1)[k],back,rings.at(-1)[(k+1)%segments]);parts.push({name:"globe",start:0,count:indices.length/3,roughness:.16,metallic:0});
  // Lid shells are fixed to the head axis rather than the rotating globe. Upper/lower
  // edges approach the same spherical latitude at blink=1. Not welded to surrounding fur.
- const aperture=.97,upper=.59*(1-blink)-.035*blink,lower=-.48*(1-blink)-.035*blink;
- for(const side of [1,-1]){const start=indices.length/3,edge=side>0?upper:lower,ring=[],rows=segments>=24?3:segments===16?2:1,N=segments;
- const sample=(x,y)=>{const z=Math.sqrt(Math.max(0,1-x*x-y*y)),d=add(add(mul(anchor.right,x),mul(anchor.up,y)),mul(anchor.axis,z));return v(unit(d),mix([.035,.025,.02],[.105,.075,.055],Math.min(1,Math.abs(y-edge)*3)),R*1.032);};
+ const aperture=.995,upper=.59*(1-blink)-.035*blink,lower=-.48*(1-blink)-.035*blink;
+ for(const side of [1,-1]){const start=indices.length/3,edge=side>0?upper:lower,ring=[],rows=segments>=24?3:segments===16?3:2,N=segments;
+ const sample=(x,y)=>{const z=Math.sqrt(Math.max(0,1-x*x-y*y)),d=add(add(mul(anchor.right,x),mul(anchor.up,y)),mul(anchor.axis,z));return v(unit(d),mix([.035,.025,.02],[.105,.075,.055],Math.min(1,Math.abs(y-edge)*3)),R*1.075);};
  const left=sample(-aperture,0),last=sample(aperture,0);
  for(let j=1;j<N;j++){const x=-aperture*Math.cos(Math.PI*j/N),h=Math.sqrt(Math.max(0,1-(x/aperture)**2)),a=edge*h,b=side*aperture*h;ring.push(Array.from({length:rows+1},(_,i)=>sample(x,a+(b-a)*i/rows)));}
  for(let k=0;k<rows;k++)tri(left,ring[0][k],ring[0][k+1]);for(let j=0;j<ring.length-1;j++)for(let k=0;k<rows;k++)quad(ring[j][k],ring[j+1][k],ring[j+1][k+1],ring[j][k+1]);for(let k=0;k<rows;k++)tri(ring.at(-1)[k],last,ring.at(-1)[k+1]);
@@ -35,5 +35,5 @@ export function buildFaunaEye(anchor,{blink=0,yaw=0,pitch=0,segments=16}={}){
  }
  // Orient each face using the outward radial field; lid boundaries are intentionally open.
  for(let i=0;i<indices.length;i+=3){const [a,b,c]=indices.slice(i,i+3),p=positions.slice(a*3,a*3+3),q=positions.slice(b*3,b*3+3),s=positions.slice(c*3,c*3+3),sub=(a,b)=>a.map((x,k)=>x-b[k]),n=cross(sub(q,p),sub(s,p));if(dot(n,normals.slice(a*3,a*3+3))<0)[indices[i+1],indices[i+2]]=[indices[i+2],indices[i+1]];}
- return {positions,normals,colors,indices,parts,anchor,blink,yaw,pitch,space:"head-local metres",aperture:{upper,lower,width:aperture},globeRadius:R,lidRadius:R*1.032};
+ return {positions,normals,colors,indices,parts,anchor,blink,yaw,pitch,space:"head-local metres",aperture:{upper,lower,width:aperture},globeRadius:R,lidRadius:R*1.075};
 }
