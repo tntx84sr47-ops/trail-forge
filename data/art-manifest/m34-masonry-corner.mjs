@@ -36,17 +36,21 @@ export function buildMasonryCorner({detail='near'}={}){
   const [x0,x1,z0,z1,y0,y1]=bounds;
   // Start on interior side; unwrap perimeter continuously through external corner.
   const p=c?[[x1,z1-c],[x1-c,z1],[x0+c,z1],[x0,z1-c],[x0,z0+c],[x0+c,z0],[x1-c,z0],[x1,z0+c]]:[[x1,z1],[x0,z1],[x0,z0],[x1,z0]];
-  let distance=0;
+  // Parameterize bevels by the original sharp perimeter (two short edges).
+  // Shared flat faces retain exactly the same UV between near and mid.
+  const phase=Array.from(id).reduce((h,k)=>Math.imul(h^k.charCodeAt(0),16777619),2166136261)>>>0;
+  const uPhase=phase/4294967296,vPhase=((phase>>>16)&65535)/65536;
+  let distance=c?-c:0;
   for(let i=0;i<p.length;i++){
-   const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),N=unit([dz,0,-dx]);
-   face(material,id,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],N,[[distance/m,y0/m],[(distance+l)/m,y0/m],[(distance+l)/m,y1/m],[distance/m,y1/m]]);
+   const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.abs(dx)+Math.abs(dz),N=unit([dz,0,-dx]);
+   face(material,id,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],N,[[uPhase+distance/m,vPhase+y0/m],[uPhase+(distance+l)/m,vPhase+y0/m],[uPhase+(distance+l)/m,vPhase+y1/m],[uPhase+distance/m,vPhase+y1/m]]);
    distance+=l;
   }
-  for(const [y,sign] of [[y0,-1],[y1,1]])face(material,id,p.map(v=>[v[0],y,v[1]]),[0,sign,0],p.map(v=>[v[0]/m,v[1]/m]));
+  for(const [y,sign] of [[y0,-1],[y1,1]])face(material,id,p.map(v=>[v[0],y,v[1]]),[0,sign,0],p.map(v=>[uPhase+v[0]/m,vPhase+v[1]/m]));
  }
  const blocks=cornerBlocks();
  // Core is a single L extrusion: no coincident faces at the return.
- const t=d.thickness-d.recess,l=d.length,p=[[d.recess,d.recess],[l,d.recess],[l,t],[t,t],[t,l],[d.recess,l]],h=d.courses*d.course;
+ const t=d.thickness-d.recess,l=d.length,p=[[d.recess,d.recess],[l,d.recess],[l,t],[t,t],[t,l],[d.recess,l]],h=d.courses*d.course-d.joint/2-d.recess;
  let along=0;
  for(let i=0;i<p.length;i++){
   const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
