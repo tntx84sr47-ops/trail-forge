@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **3873** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2973** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 45
+- possibly already done (a later commit matches; check before taking): 29
 - next (P0) 1 · open 2743 · claimed 2 · done 188 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-08 18:50 | ChatGPT horse tack art on the live horse (?gfx=1) (#803) |
+| ChatGPT/art | 2026-12-08 19:33 | Integrate ChatGPT #805 hero vertical slice (#814) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
