@@ -11,7 +11,7 @@ export function bootProfile(){
 export function soleProfile(){
  return [[-.009,.066,.055,.123],[-.002,.066,.060,.130],[.013,.067,.064,.139],[.024,.067,.061,.139]];
 }
-const gauss=(x,c,w)=>Math.exp(-((x-c)/w)**2);
+const gauss=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export function leatherDetails(x,y,z,a){
  const instep=gauss(y,.082,.035),crease=Math.sin((y+.011*Math.cos(a*2))*160)*instep;
