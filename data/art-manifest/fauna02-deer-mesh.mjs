@@ -1,7 +1,7 @@
 // FAUNA-02 original connected deer study. Metres; +Y up, +Z forward. Bind pose.
 export function buildDeer(tier="near"){
  if(!["near","mid"].includes(tier))throw Error("tier");
- const near=tier==="near",S=near?16:12,P=[],C=[],J=[],W=[],I=[],rings=[],bones=[];
+ const near=tier==="near",S=16,P=[],C=[],J=[],W=[],I=[],rings=[],bones=[];
  const bone=(name,parent,pos)=>{bones.push({name,parent,pos});return bones.length-1};
  const root=bone("root",-1,[0,0,0]),spine=bone("spine",root,[0,.89,0]),pelvis=bone("pelvis",spine,[0,.9,-.36]),chest=bone("chest",spine,[0,.94,.32]),neck=bone("neck",chest,[0,1.03,.42]),head=bone("head",neck,[0,1.42,.66]),tail=bone("tail",pelvis,[0,.99,-.51]);
  const legs=[];for(const type of ["hind","front"])for(const sign of [-1,1]){const x=sign*(type==="hind"?.145:.133),z=type==="hind"?-.37:.32;
@@ -27,7 +27,7 @@ export function buildDeer(tier="near"){
  for(let i=0;i<sections.length;i++){const [z,y,rx,ry,b]=sections[i],prev=sections[Math.max(i-1,0)],next=sections[Math.min(i+1,sections.length-1)];let dy=next[1]-prev[1],dz=next[0]-prev[0],len=Math.hypot(dy,dz);
  // Limit section tilt at the neck to maintain horizontal facial cross section and avoid folds.
  const tilt=Math.max(-.55,Math.min(.55,dy/len)),up=Math.sqrt(1-tilt*tilt),ring=[];
- for(let k=0;k<S;k++){const a=k*2*Math.PI/S,x=Math.sin(a),v=Math.cos(a),p=[rx*x,y+ry*v*up,z-ry*v*tilt];let col=mix(brown,light,cl((-v-.10)*.88));if(i<=1)col=mix(brown,light,.7);if(i===sections.length-1)col=dark;
+ for(let k=0;k<S;k++){const a=k*2*Math.PI/S,x=Math.sin(a),v=Math.cos(a),p=[rx*x,y+ry*v*up,z-ry*v*tilt];let col=mix(brown,light,cl((-v-.10)*.88));if(i<=1)col=mix(brown,light,.7);if(i===14&&Math.abs(x)>.90&&v>0&&v<.6)col=dark;if(i===16&&v<-.35)col=mix(light,brown,.25);if(i===sections.length-1)col=dark;
  const w=[[b,.8]];const prevB=prev[4],nextB=next[4];w.push([prevB,.10],[nextB,.10]);const merged=new Map();for(const [j,v] of w)merged.set(j,(merged.get(j)??0)+v);ring.push(vertex(p,col,[...merged]));}rings.push(ring);}
  const patches=[];
  // 2 axial × 2 circumferential cells, exactly eight boundary vertices.
@@ -41,11 +41,11 @@ export function buildDeer(tier="near"){
  function boundary(h){const out=[];for(let k=h.k;k<h.l;k++)out.push(rings[h.a][k]);for(let a=h.a;a<h.b;a++)out.push(rings[a][h.l]);for(let k=h.l;k>h.k;k--)out.push(rings[h.b][k]);for(let a=h.b;a>h.a;a--)out.push(rings[a][h.k]);return out;}
  function connect(a,b){for(let k=0;k<a.length;k++){const j=(k+1)%a.length;quad(a[k],a[j],b[j],b[k]);}}
  function centerOf(ids){return [0,1,2].map(q=>ids.reduce((s,i)=>s+P[3*i+q],0)/ids.length);}
- for(const h of patches){let prev=boundary(h),mid=centerOf(prev);if(h.leg){const l=h.leg,{hip,knee,ankle,upper,lower,hoof}=l;const N=prev.length;
+ for(const h of patches){let prev=boundary(h),mid=centerOf(prev);if(h.leg){const l=h.leg,{hip,knee,ankle,upper,lower,hoof}=l;const N=prev.length;for(const id of prev){const old=J[id*4];J.splice(id*4,4,old,upper,0,0);W.splice(id*4,4,.7,.3,0,0);}
  let area=0;for(let j=0;j<N;j++){const a=pos(prev[j]),b=pos(prev[(j+1)%N]);area+=(a[0]-mid[0])*(b[2]-mid[2])-(a[2]-mid[2])*(b[0]-mid[0]);}
  const a0=Math.atan2(P[prev[0]*3+2]-mid[2],P[prev[0]*3]-mid[0]),dir=area>=0?1:-1;
  const spec=[
- [mix(hip,knee,.72),.050,.056,[[upper,.8],[bones[upper].parent,.2]],brown],
+ [mix(hip,knee,.72),.050,.056,[[upper,.55],[bones[upper].parent,.45]],brown],
  [mix(hip,knee,.83),.039,.051,[[upper,.84],[lower,.16]],brown],
  [knee,.039,.043,[[upper,.5],[lower,.5]],brown],
  [mix(knee,ankle,.20),.032,.038,[[upper,.12],[lower,.88]],brown],
