@@ -3897,3 +3897,6 @@ S-d3c22ea	S-d3c22ea	2026-12-08	LEAD	coord/HANDOFF.md:2768	mentor also gets a sma
 S-7922e10	S-7922e10	2026-12-08	LEAD	coord/HANDOFF.md:2768	apprentice pose at the counter (render lane)
 S-a4a8d73	S-a4a8d73	2026-12-08	LEAD	coord/HANDOFF.md:2768	mentor bonus for real crafting at a shared bench (needs ITEMS craft hook)
 S-c05ebb5	S-c05ebb5	2026-12-08	LEAD	coord/HANDOFF.md:2768	a «taught by» line in the ledger
+S-c049797	S-c049797	2026-12-09	WORLD	coord/HANDOFF.md:2769	Grok/audio: the existing water splash sound on __tfCrocRipples swim / log events (S-c88090b)
+S-4245123	S-4245123	2026-12-09	WORLD	coord/HANDOFF.md:2769	rings for other players entering the water too (room players)
+S-dede105	S-dede105	2026-12-09	WORLD	coord/HANDOFF.md:2769	a smaller ring each few seconds while swimming (calm wake)

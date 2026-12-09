@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3898** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2995** distinct after merging repeats (`map.tsv`)
+- **3901** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2998** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2760 · claimed 3 · done 192 · rejected 13 · dup 2
+- next (P0) 1 · open 2763 · claimed 1 · done 194 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -38,8 +38,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-e40530f | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | a splash ring when a kid jumps off the stone |
-| S-1c18232 | P0 | 4 | WORLD | claimed (claude3) | 1 | 2026-12-08 | a soft splash when a log enters the water |
 
 ## P1 by lane
 
@@ -176,10 +174,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 37 | 149 | 1135 |
-| WORLD | 2 | 16 | 288 |
-| COMBAT | 2 | 14 | 220 |
+| WORLD | 2 | 16 | 289 |
+| COMBAT | 2 | 14 | 221 |
 | ITEMS | 15 | 28 | 305 |
 | ART | 2 | 21 | 182 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
-| Grok | 2 | 8 | 150 |
+| Grok | 2 | 8 | 151 |
