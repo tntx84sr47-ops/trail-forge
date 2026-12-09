@@ -705,3 +705,11 @@ One-time and idempotent, a top-up that never takes anything: new worlds at creat
 - Any member who owns at least one shop may set it (a child too); an empty name clears it; the change log records who.
 - Cosmetic and bookkeeping only: it moves no coin and changes no price or walk-in (the I2 ledger test proves it). `familyLedger` adds up every member's shops (income, upgrades, tills, best sellers) with one line per member.
 - In the game: 📒 Ledger → 🏷 Family brand. The name and colour show on the shelf window, the Ledger head and the Stall chip of every family shop.
+
+## Work shifts (G-5c)
+- Owner request: working in a shop or a workshop teaches the trade, and a member can stand there himself instead of farming.
+- **Counter** (`shopStand`): a family member (owner, or anyone for a family-shared shop) stands at the counter. While he is online and within 6 m he calls villagers in like a keeper (x1.5 walk-ins, no wage; no stacking with a hired keeper) and every unit sold (villagers and family buyers) is 1 XP in the trade of the goods: a recipe's own trade, else the resource's gatherer (wood: woodcutter, stone / scrap: miner, fibre / meat: forager, hide: tailor). One person per counter.
+- **Workshop crew** (`jobShift`): a member in the village joins a workshop crew and works one job alongside it: +0.5 work speed (+0.1 per rank in that trade), 1 XP per finished unit in the recipe's trade. He earns no wage (the village still gets the escrowed wage as before).
+- One post at a time (a counter shift and a crew shift end each other). A shift ends by itself when he goes offline or walks away, so an offline character never earns (no AFK farming).
+- Shifts teach the basics only: XP stops at rank 3; mastery still comes from making the goods. Skills are stored per character (hero / Jacqueline), as before.
+- Village (NPC) keepers and crews have no ranks in this game, so they earn nothing from it. Nothing is minted: only XP and work speed; the I2 ledger test stays exact.

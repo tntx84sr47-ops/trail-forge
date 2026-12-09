@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3857** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **2960** distinct after merging repeats (`map.tsv`)
+- **3862** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **2965** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 29
-- next (P0) 1 · open 2731 · claimed 4 · done 185 · rejected 13 · dup 2
+- next (P0) 1 · open 2736 · claimed 4 · done 185 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,7 +16,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 18:14 | LEAD G-9b: family brand (one name + colour for every family shop, family section in the Le |
+| LEAD | 2026-12-08 19:06 | LEAD G-5c: work shifts (stand at the counter / join a workshop crew: trade XP, keeper-like |
 | WORLD | 2026-12-08 19:05 | WORLD W62: log race wooden medal + toddler line (S-cd95697, S-f57b40b) (#808) |
 | COMBAT | 2026-12-08 18:59 | COMBAT S-c6c3fc7: the first-fight legend once more after a hit (#807) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 147 | 1120 |
+| LEAD | 38 | 148 | 1123 |
 | WORLD | 1 | 16 | 285 |
 | COMBAT | 2 | 14 | 219 |
-| ITEMS | 15 | 29 | 301 |
-| ART | 2 | 22 | 176 |
+| ITEMS | 15 | 28 | 302 |
+| ART | 2 | 22 | 177 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 8 | 150 |

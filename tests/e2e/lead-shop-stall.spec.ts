@@ -30,7 +30,7 @@ test('a customer buys from a stranger\'s stall with real taps', async () => {
     t.state.builds.push({ uid: 'e2e_stall', id: 'crate', mat: 'wood', x: p.x + 1.5, y: p.y, z: p.z, rot: 0, owner: 'stranger', access: 'family', store: { slots: [{ id: 'wood', qty: 30 }, { id: 'axe', qty: 1, uid: 'e2e-axe', g: 3, dur: 40, by: 'stranger' }, { id: 'vegetables', qty: 5, g: 2 }] },
       shop: { name: 'Лавка Ани', prices: {}, till: 0, sold: 0, acc: {}, t: t.state.simTime } });
   });
-  await tapSel(page, cdp, '#tf-shop-chip');
+  await tapSel(page, cdp, '#tf-stall-chip');
   await page.waitForSelector('#tf-shop:not([hidden]) [data-sh-buy="wood"]', { timeout: 20_000 });
   const price = await page.evaluate(() => Number((document.querySelector('[data-sh-buy="wood"]') as HTMLElement).dataset.shPrice));
   expect(price).toBeGreaterThan(0);

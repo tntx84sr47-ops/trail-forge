@@ -68,7 +68,7 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
   ensureItemsCss('lead-shop-css', CSS);
   const chip = document.createElement('button');
   chip.type = 'button';
-  chip.id = 'tf-shop-chip';
+  chip.id = 'tf-stall-chip';
   chip.className = 'w1-crate-chip';
   chip.hidden = true;
   const sheet = document.createElement('div');
@@ -128,17 +128,19 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       ? `<span>${L('Касса', 'Till')}: <b data-sh-till>${v.till} 🪙</b> · ${L('продано', 'sold')} ${v.sold}</span>
          <button type="button" class="sh-b main" data-sh-take ${v.till > 0 ? '' : 'disabled'}>${L('Забрать монеты', 'Take coins')}</button>
          <button type="button" class="sh-b" data-sh-stock>${L('Выложить товар', 'Restock')}</button>
+         ${standBtn(g, v)}
          <button type="button" class="sh-b" data-sh-book>📒 ${L('Книга', 'Ledger')}</button>
          <button type="button" class="sh-b" data-sh-upview>⚙ ${L('Управление', 'Manage')}${v.upgrade?.ok ? ' ⬆' : ''}</button>`
       : `<span>${L('У вас', 'You have')} <b>${g.state.coins} 🪙</b></span>
-         <span>${L('За раз', 'Per tap')}:</span>${([1, 10] as const).map((m) => `<button type="button" class="w1-q${qty === m ? ' on' : ''}" data-sh-qty="${m}">${m}</button>`).join('')}`;
+         <span>${L('За раз', 'Per tap')}:</span>${([1, 10] as const).map((m) => `<button type="button" class="w1-q${qty === m ? ' on' : ''}" data-sh-qty="${m}">${m}</button>`).join('')}
+         ${standBtn(g, v)}`;
     const tierChip = `<span class="sh-tier" data-sh-tier="${v.tierKey}">${TIER_ICON[v.tier] ?? '🏪'} ${esc(tierName(v.tierKey))}</span>`;
     if (v.mine && view === 'up') return renderUp(v, tierChip);
     if (v.mine && view === 'book') return renderBook(g, tierChip);
     if (v.mine && view === 'brand') return renderBrand(g, tierChip);
     sheet.innerHTML = `
       <div class="w1-head">
-        <h3>${TIER_ICON[v.tier] ?? '🏪'} ${esc(v.name || tierName(v.tierKey))}</h3>${v.name ? tierChip : `<span hidden data-sh-tier="${v.tierKey}"></span>`}${brandChip(g)}
+        <h3>${TIER_ICON[v.tier] ?? '🏪'} ${esc(v.name || tierName(v.tierKey))}</h3>${v.name ? tierChip : `<span hidden data-sh-tier="${v.tierKey}"></span>`}${brandChip(g)}${v.stand ? `<span class="sh-brand" data-sh-stander style="border-color:#8fe08a">🧑‍🍳 ${esc(memberName(g.state, v.stand))}</span>` : ''}
         <span class="w1-owner">${L('Хозяин', 'Owner')}: ${esc(memberName(g.state, v.owner))}</span>
         <button type="button" class="w1-x" data-sh-close aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
@@ -201,6 +203,12 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       </div>`;
   }
 
+  /** G-5c: stand at the counter (learn the trade of what sells, call villagers in) / leave it. */
+  function standBtn(g: Game, v: View): string {
+    const me = v.stand === g.state.activeId;
+    const other = !!v.stand && !me;
+    return `<button type="button" class="sh-b${me ? '' : ' main'}" data-sh-stand ${other ? 'disabled' : ''}>🧑‍🍳 ${me ? L('Уйти с прилавка', 'Leave the counter') : L('Встать за прилавок', 'Stand at the counter')}</button>`;
+  }
   /** G-9b: the family's trade name and colour next to the shop's own name. */
   function brandChip(g: Game): string {
     const br = brandOf(g.state);
@@ -311,6 +319,12 @@ export function mountShopUi(root: HTMLElement, getGame: () => Game): ShopUi {
       g.command({ type: 'shopBrand', name, color: pend?.color ?? 1 } as never);
       view = 'book';
       pend = null;
+      sig = '';
+      return;
+    }
+    if (el.closest('[data-sh-stand]')) {
+      const cur = shopView(g.state, g.state.activeId, b.uid)?.stand;
+      g.command({ type: 'shopStand', uid: b.uid, on: cur !== g.state.activeId } as never);
       sig = '';
       return;
     }

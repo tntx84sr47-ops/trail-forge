@@ -404,6 +404,7 @@ S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-l
 S-f023f1f	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a tiny reload pie on the Fire button		player x3 recent		coord/HANDOFF.md:2657 coord/HANDOFF.md:2666 coord/HANDOFF.md:2667
 S-f0f9bea	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	LEAD	OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which become in-world actions, cutscenes, subtitles		player owner recent		coord/HANDOFF.md:2619
 S-f57b40b	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	toddler profile: keep only «Ура!» (no number) — S-32697db		player family recent	W62 claude3 elegant-bell: toddler log-race win chip says only «Ура!» (no numbers)	coord/HANDOFF.md:2751
+S-f6b3f09	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a child's «apprentice» at the parent's counter gets double XP		player family recent		coord/HANDOFF.md:2755
 S-f72b4e2	-	6	work	COMBAT	done	COMBAT	3	2026-12-08	2026-12-08	COMBAT	the same for the blowpipe reload ready		player x3 recent	aim arc bright while the blowpipe / net is reloaded; dashed while aimed during the reload	coord/HANDOFF.md:2598 coord/HANDOFF.md:2599 coord/HANDOFF.md:2599
 S-f7cdc21	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales		player family recent		coord/HANDOFF.md:2441
 S-f7f82dc	-	6	work	WORLD	done		3	2026-12-08	2026-12-08	WORLD	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label		player x3 recent	W34: placeLabel in shared/world/map-walk.ts, v1 map You keeps off Camp / village names	coord/HANDOFF.md:2531 coord/HANDOFF.md:2533 coord/HANDOFF.md:2534
@@ -500,7 +501,7 @@ S-c3f68a6	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	worn-out shoes show
 S-c765836	-	6	owner-ask	WORLD	done		1	2026-12-07	2026-12-07	LEAD	WORLD: the g-graphics 150-call budget needs a real owner	59291cbd WORLD W23 (S-c765836): WORLD owns the 150-call frame budget (#586)	player owner recent	W23 claude3: DRAW-BUDGET.md + census + gate e2e; WORLD cuts 26 -> 22; overs sent to owners	coord/HANDOFF.md:2338
 S-c98f009	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	tap the ⭐ row to open the full odds bars		player phone recent		coord/HANDOFF.md:2335
 S-d43074b	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	warn when a child's coins sit in escrow > 1 day		player family recent		coord/HANDOFF.md:2307
-S-d80cc8d	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Backpack paper-doll slots: bigger tap targets on 844x390		player phone recent		coord/HANDOFF.md:2400
+S-d80cc8d	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Backpack paper-doll slots: bigger tap targets on 844x390		player phone recent		coord/HANDOFF.md:2400
 S-d916282	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a bench as a safe night spot in Family (sleep there)		player family recent		coord/HANDOFF.md:2270
 S-da0b940	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	use a touchscreen tap at its centre as world2-w3-map does		player phone recent		coord/HANDOFF.md:2308
 S-dc94c5e	P3	6	work	Grok	open		1	2026-12-07	2026-12-07	LEAD	GROK: show the chip's draw-call cost with ?fps=1 (none expected)		player phone recent		coord/HANDOFF.md:2273
@@ -950,6 +951,7 @@ S-35608e6	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	WORLD	ITEMS: decide cara
 S-358b7b3	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the log could auto-scroll to the newest line on open		player recent		coord/HANDOFF.md:2618
 S-358f100	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	mark trails (signposts) on the v1 map		player recent		coord/HANDOFF.md:2491
 S-35bb2f7	P3	4	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a hit-check helper in tap() that fails loudly when the tap lands on another element		process phone x3 recent		coord/HANDOFF.md:2504 coord/HANDOFF.md:2505 coord/HANDOFF.md:2506
+S-36bfb7e	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a «helped by» line in the ledger		player recent		coord/HANDOFF.md:2755
 S-3976a45	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	one shared rows component for the Pause > Together world list		player recent		coord/HANDOFF.md:2433
 S-39babbd	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ART	refine horse body/mane silhouette with WORLD consent before replacing base rig		player recent		coord/HANDOFF.md:2734
 S-39bb303	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	show the standing next to the village name on the map and the board chip		player recent		coord/HANDOFF.md:2685
@@ -1083,6 +1085,7 @@ S-b11d74e	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	validate both sides o
 S-b28249e	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART move hide-pants overlays to the existing hip and knee pivots for articulated fit		player recent		coord/HANDOFF.md:2709
 S-b5245c6	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	inspect full set front/back in one Golden Scene		player recent		coord/HANDOFF.md:2715
 S-b5fdfd5	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	verify pack/back prop collision and crouch/sprint transitions		player recent		coord/HANDOFF.md:2723
+S-b6465cd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	shift XP cap raised by the village's guild hall		player recent		coord/HANDOFF.md:2755
 S-ba32a77	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	ART	accept landmark against actual game capture, not amount of added detail		player recent		coord/HANDOFF.md:2739
 S-ba614a2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	far hills on v1 Low still show the 20 m facets — fine at distance		player recent		coord/HANDOFF.md:2455
 S-ba6d53c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the wear bar and the maker's name on the shelf row (the chip shows the grade only)		player recent		coord/HANDOFF.md:2499
@@ -1117,6 +1120,7 @@ S-d156857	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	K12+K17 could run 
 S-d21ca2e	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART vary roof construction and foundation shape by region instead of relying on colour alone		player recent		coord/HANDOFF.md:2691
 S-d3e89f0	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	adults: «To my horse» could set a map pin (W-pin) instead of a walk		player recent		coord/HANDOFF.md:2657
 S-d40052a	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	compare legacy worn pack/blanket + newer slot snapshot, removal, coat repaint and GLB transitions		player recent		coord/HANDOFF.md:2735
+S-d53ff79	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a visible avatar pose at the counter / bench (WORLD/render lane)		player recent		coord/HANDOFF.md:2755
 S-d64ed63	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	move the world plates (Hearth, Lakeside) to the top of the screen on landscape phones so the left rail stays clean		player recent		coord/HANDOFF.md:2502
 S-d6e9b97	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ART	require paired screenshots from actual engine per art PR		player recent		coord/HANDOFF.md:2733
 S-d992676	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	villages earn steadily from their own trade so treasuries refill		player recent		coord/HANDOFF.md:2619
@@ -2668,6 +2672,7 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-167f4fa	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	region names as soft boxes		player terse recent		coord/HANDOFF.md:2683
+S-3c8a503	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	NPC keeper ranks (needs NPC skills)		player terse recent		coord/HANDOFF.md:2755
 S-5a9dd2c	P3	-4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	/health physSlowSteps from RoomPhysStats.stepUs		player terse recent		coord/HANDOFF.md:2485
 S-6b203ec	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	rename a world from My worlds		player terse recent		coord/HANDOFF.md:2433
 S-ad581ae	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a tiny pier at the pool		player terse recent		coord/HANDOFF.md:2680

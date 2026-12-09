@@ -15,6 +15,7 @@ import { addItem, plainTotal, takePlain } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
 import { itemPrice } from './economy.ts'; // I-E10 smith fee (value of the repair materials)
 import { isKeeper } from './shop-keeper.ts'; // ==== LEAD ==== G-5b
+import { helpAdd, helperXp, helpersBySite } from './shop-work.ts'; // ==== LEAD ==== G-5c
 import productionJson from '../data/production.json';
 import { crewFed, fedMul, siteCond, siteRepairCost, siteSpeedMul, smithRepairCoins, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7 / I-E8 / I-E10
 
@@ -80,6 +81,8 @@ export interface Prod {
   earn?: Record<string, number>;
   /** I-E7: tool condition per site (absent = 100), shared/site-upkeep.ts. */
   wear?: WearStore['wear'];
+  /** G-5c: members standing in a workshop crew: member id → site. */
+  shift?: Record<string, string>;
 }
 
 export type JobCommand =
@@ -106,6 +109,7 @@ export function ensureProd(state: GameState): Prod {
     jobs: Array.isArray(p?.jobs) ? p!.jobs : [],
     box: p?.box && typeof p.box === 'object' ? p.box : {},
     ...(p?.wear && typeof p.wear === 'object' ? { wear: p.wear } : {}),
+    ...(p?.shift && typeof p.shift === 'object' ? { shift: p.shift } : {}), // G-5c
   };
   return mk.prod;
 }
@@ -318,6 +322,7 @@ export function tickJobs(state: GameState, env: Env): void {
   for (const j of p.jobs) bySite.set(j.site, [...(bySite.get(j.site) ?? []), j]);
   const finished: Job[] = [];
   const crewOf = crews(state, bySite.keys());
+  const helpers = helpersBySite(state); // ==== LEAD ==== G-5c
   for (const [site, jobs] of bySite) {
     const si = siteInfo(state, site);
     if (!si) continue;
@@ -329,7 +334,8 @@ export function tickJobs(state: GameState, env: Env): void {
         j.state = 'queued';
         continue;
       }
-      const w = crew[i];
+      const hp = helpers.get(site)?.[i]; // G-5c: a member standing at this job
+      const w = crew[i] ?? (hp ? { id: '', profession: '', speed: 0 } : undefined);
       if (!w) {
         j.state = 'idle'; // a slot but nobody to work it (everyone busy, hired, resting): the job just waits
         continue;
@@ -339,7 +345,7 @@ export function tickJobs(state: GameState, env: Env): void {
       const T = unitTime(j.recipe);
       const left = j.units - j.done;
       const room = Math.floor((si.spec.outCap - siteStored(p, site)) / rec.qty);
-      const work = dt * w.speed * toolMul;
+      const work = dt * (w.speed + (hp ? helpAdd(state, hp, j.recipe) : 0)) * toolMul;
       let k = Math.min(left, Math.floor((j.prog + work) / T));
       const blocked = k > room;
       k = Math.max(0, Math.min(k, room));
@@ -350,7 +356,8 @@ export function tickJobs(state: GameState, env: Env): void {
         const pay = wageDue(si.spec, j.units, j.done + k) - wageDue(si.spec, j.units, j.done);
         j.esc -= pay;
         vil.stock.coins += pay;
-        if (pay > 0) (p.earn ??= {})[w.id] = (p.earn[w.id] ?? 0) + pay;
+        if (hp) helperXp(state, env, hp, j.recipe, k); // G-5c
+        if (pay > 0 && w.id) (p.earn ??= {})[w.id] = (p.earn[w.id] ?? 0) + pay;
         j.done += k;
         wearSite(p, site, k * T); // I-E7
       }
