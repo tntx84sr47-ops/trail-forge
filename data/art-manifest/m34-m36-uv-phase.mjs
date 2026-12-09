@@ -77,3 +77,38 @@ export function diversifyM36Iron(input,seed=42,mode='island-phase'){
  const audit={seed,mode,primitives:report.length,islandCount:report.reduce((a,b)=>a+b.islands.length,0),additionalBufferBytes:data.length-old.length,report};
  d.asset.extras={...d.asset.extras,m34Phase:audit};return {doc:d,audit};
 }
+
+/** Subtle broad cloth variation in rest space, independent of mesh tessellation.
+ * Keep source palette and baked shading; no fabric detail or seam geometry is invented.
+ */
+export function clothTone(x,y,z,condition=1,seed=42){
+ if(![x,y,z,condition].every(Number.isFinite)||condition<0||condition>1||!Number.isSafeInteger(seed))throw Error('invalid cloth tone');
+ const phase=(seed>>>0)*.000137;
+ const a=Math.sin(11*x+7*z+3*y+phase),b=Math.cos(17*y-5*x+phase*.7),c=Math.sin(6*x-13*z+9*y+phase*1.3);
+ return 1+(1-condition)*(.016*a+.012*b+.008*c);
+}
+export function varyM36Cloth(input,condition=input?.asset?.extras?.m34Bridge?.condition,seed=42){
+ if(!input?.asset?.extras?.m34Bridge||input.asset.extras.m34Cloth||input.buffers?.length!==1||!Number.isFinite(condition)||condition<0||condition>1||!Number.isSafeInteger(seed))throw Error('invalid cloth review copy');
+ const d=JSON.parse(JSON.stringify(input)),old=decode(d.buffers[0].uri),dv=new DataView(old.buffer);
+ if(old.length!==d.buffers[0].byteLength)throw Error('buffer length');
+ const pieces=[],report=[];let offset=old.length;
+ function read(id){const a=d.accessors[id],b=d.bufferViews[a?.bufferView],o=(b?.byteOffset??0)+(a?.byteOffset??0);
+  if(!a||!b||b.buffer!==0||b.byteStride||a.sparse||a.normalized||a.type!=='VEC3'||a.componentType!==5126||!Number.isInteger(a.count)||a.count<1||o%4||o+a.count*12>old.length||o+a.count*12>(b.byteOffset??0)+b.byteLength)throw Error('unsupported vertex accessor');
+  return Float32Array.from({length:a.count*3},(_,i)=>dv.getFloat32(o+i*4,true));}
+ const meshes=new Set((d.nodes??[]).filter(n=>/^M36_Equipment_/.test(n.name??'')).map(n=>n.mesh));
+ for(const n of d.nodes??[])if(meshes.has(n.mesh)&&!/^M36_Equipment_/.test(n.name??''))throw Error('shared mesh outside scope');
+ for(const mi of meshes)for(const p of d.meshes[mi].primitives){
+  if(d.materials[p.material]?.name!=='M36 padding')continue;
+  const source=p.attributes.COLOR_0,pos=read(p.attributes.POSITION),color=read(source);
+  if(pos.length!==color.length||color.some(x=>!Number.isFinite(x)||x<0||x>1))throw Error('invalid cloth vertex data');
+  const data=new Uint8Array(color.length*4),view=new DataView(data.buffer);let min=1,max=1;
+  for(let i=0;i<pos.length;i+=3){const gain=clothTone(pos[i],pos[i+1],pos[i+2],condition,seed);min=Math.min(min,gain);max=Math.max(max,gain);for(let k=0;k<3;k++)view.setFloat32((i+k)*4,Math.min(1,color[i+k]*gain),true);}
+  if(condition!==1){const pad=(4-offset%4)%4;if(pad){pieces.push(new Uint8Array(pad));offset+=pad;}
+   const bv=d.bufferViews.push({buffer:0,byteOffset:offset,byteLength:data.length,target:34962})-1,aid=d.accessors.push({bufferView:bv,componentType:5126,count:color.length/3,type:'VEC3'})-1;
+   p.attributes.COLOR_0=aid;pieces.push(data);offset+=data.length;}
+  report.push({mesh:mi,sourceColor:source,outputColor:p.attributes.COLOR_0,vertices:color.length/3,minGain:min,maxGain:max});
+ }
+ if(!report.length)throw Error('no supported M36 padding');
+ if(offset!==old.length){const data=new Uint8Array(offset);data.set(old);let at=old.length;for(const p of pieces){data.set(p,at);at+=p.length;}d.buffers[0]={...d.buffers[0],byteLength:data.length,uri:encode(data)};}
+ const audit={condition,seed,additionalBufferBytes:offset-old.length,report};d.asset.extras={...d.asset.extras,m34Cloth:audit};return {doc:d,audit};
+}
