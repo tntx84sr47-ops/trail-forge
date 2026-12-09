@@ -10,13 +10,13 @@ export const PEG=Object.freeze({radius:.009,boreRadius:.010,length:.224,chamfer:
 export function buildPegJoinery({exploded=false}={}){
  const original=buildJoinery(),d=JOINERY,p=PEG,px=d.postWidth/2,py=d.postHeight/2,pz=d.postDepth/2,hy=d.tenonHeight/2+d.clearance,hz=d.tenonDepth/2+d.clearance,ty=d.tenonHeight/2,tz=d.tenonDepth/2,end=-px-d.shoulderGap,tip=px+d.projection;
  const groups=new Map(),parts={post:0,beam:0,peg:0};const shift=exploded?-.32:0,pegShift=exploded?.30:0;
- function group(material){if(!groups.has(material))groups.set(material,{material,position:[],normal:[],uv:[]});return groups.get(material);}
+ function group(material){if(!groups.has(material))groups.set(material,{material,position:[],normal:[],uv:[],triangleParts:[]});return groups.get(material);}
  const source=Object.fromEntries(original.groups.map(g=>[g.material,g])),removed=[];
  function tri(part,points,N,material,uv){
   const g=group(material);
   if(dot(cross(sub(points[1],points[0]),sub(points[2],points[0])),N)<0){points=[points[0],points[2],points[1]];uv=[uv[0],uv[2],uv[1]];}
   for(let j=0;j<3;j++){g.position.push(...points[j].map((v,k)=>v+(k===0?(part==='beam'?shift:part==='peg'?pegShift:0):0)));g.normal.push(...N);g.uv.push(...uv[j]);}
-  parts[part]++;
+  g.triangleParts.push(part);parts[part]++;
  }
  for(const f of original.faces){const g=source[f.material],z=g.position[f.start*3+2];
   if(f.axis===2&&(f.part==='post'||Math.abs(Math.abs(z)-tz)<1e-8)){removed.push({part:f.part,z});continue;}
@@ -40,7 +40,7 @@ export function buildPegJoinery({exploded=false}={}){
  function tube(part,r0,z0,r1,z1,inward=false){
   for(let i=0;i<n;i++){
    const a=ring(r0,z0,i),b=ring(r0,z0,i+1),c=ring(r1,z1,i+1),d=ring(r1,z1,i),N=norm(cross(sub(b,a),sub(d,a))).map(v=>v*(inward?-1:1));
-   const m=SURFACES.oak_longgrain.meters,u0=A[i]*p.radius/m,u1=(i+1===n?tau:A[i+1])*p.radius/m;
+   const m=SURFACES.oak_longgrain.meters,r=(r0+r1)*.5,u0=A[i]*r/m,u1=(i+1===n?tau:A[i+1])*r/m;
    tri(part,[a,b,c],N,'oak_longgrain',[[u0,z0/m],[u1,z0/m],[u1,z1/m]]);
    tri(part,[a,c,d],N,'oak_longgrain',[[u0,z0/m],[u1,z1/m],[u0,z1/m]]);
   }
