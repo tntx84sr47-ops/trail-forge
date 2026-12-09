@@ -95,3 +95,14 @@ export function courierInfo(state: GameState, pid: string = state.activeId) {
   const next = rank < PROF_MAX_RANK ? PROF_RANK_XP[rank + 1]! : null;
   return { rank, title: courierTitle(rank), xp, from: PROF_RANK_XP[rank]!, next, deliveries: r?.n ?? 0, metres: r?.m ?? 0, ease: courierEase(rank) };
 }
+
+/** Plain walking speed with a load, m/s (the game's walk is 3.8; a loaded cart slows it by caravanInfo's mul). */
+export const COURIER_WALK = 3.8;
+/** Seconds to cover `metres` on foot with the load / weather factor `mul` (1 = unloaded, clear). */
+export const routeEta = (metres: number, mul = 1): number => (metres > 0 ? Math.ceil(metres / (COURIER_WALK * Math.max(0.3, mul))) : 0);
+
+/** One row of the Routes board: what a trade pack route costs in time, and what it teaches. `mul` = the hauler's current cart factor (1 without a cart). */
+export function routeRow(state: GameState, from: string, to: string, units: number, mul = 1, cart = false) {
+  const metres = routeMetres(state, from, to);
+  return { metres, etaSec: routeEta(metres, mul), xp: deliveryXp(metres, units, cart) };
+}

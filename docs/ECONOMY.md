@@ -733,3 +733,12 @@ weather multiplies (clear 1, fog 0.95, rain 0.88, storm 0.75) and in rain or sto
 An empty cart, an unhitched cart, a cart left more than `CART_REACH` behind and a walker without a cart are never slowed. Read-only: `caravanInfo` is the read model (cart panel line
 "Hauling: speed 55 % (storm)"), nothing is saved or minted. One hook in `create-game.ts` (LEAD block next to the horse speed). Far villages already pay more for the same goods
 (`market.ts routeFactor` on trade packs; freight quotes use road metres); this is the cost side of that trade. Not here: road-quality data (WORLD) and Hardcore road bandits (COMBAT).
+
+## Courier calling (G-8b)
+`shared/courier.ts` (LEAD). A ladder of its own, not an entry of PROFESSIONS (gathering and the Skills window are untouched). XP only from REAL deliveries: a trade pack delivered
+(`packDeliver`) or a freight job delivered (`frDeliver`). One delivery pays `road metres / 80` XP (1..25), up to +50 % for a big load (40 units), x1.25 when the cart really carried it;
+the same route (either direction) again within 15 min of play pays a quarter, so two family members cannot ping-pong goods for XP. Road metres = the trail graph in world v2
+(`routeLength`), straight x1.25 in v1. Ranks 0..5 on the profession curve (10 / 35 / 90 / 180 / 300 XP), titles Runner, Messenger, Courier, Pathfinder, Trailmaster, Road legend (RU/EN).
+Perk: the cart slowdown of G-8a shrinks by 8 % per rank (rank 5 = 40 % less). Every mode, children included (they walk the route); nothing is minted; stored in `market.courier[pid]`
+(kept by `ensureMarket`). UI: a Courier card and, under every route of the pack sheet (`pack-ui.ts`, and the market list in `e1-ui.ts`), "286 m · ~76 s · +4 courier XP" (time uses the
+current load and weather). Hook lines: market.ts (packDeliver + ensureMarket), freight.ts (frDeliver), pack-ui.ts, e1-ui.ts; UI in `client/src/ui/courier-ui.ts`.
