@@ -4,6 +4,7 @@
  * Pure HTML from shared/item-chain.ts; nothing is sent, saved or spent. RU + EN texts live here.
  */
 import { itemChain, chainRows, type ItemChain } from '../../../shared/item-chain.ts';
+import { planChain } from '../../../shared/craft-chain.ts';
 import type { GameState } from '../../../shared/types.ts';
 import { ITEMS } from '../../../shared/data.ts';
 import { L, esc, nameOf } from './panels/text.ts';
@@ -44,8 +45,14 @@ export function chainCardHtml(state: GameState, id: string): string {
     ? `<div class="ch-sec"><b>${L('Для чего нужно', 'Used for')}</b> ${c.usedIn.map((u) => `${esc(ico(u.output))} ${esc(nameOf(u.output))}`).join(' · ')}</div>`
     : '';
   const eat = c.eat ? `<div class="ch-sec"><small>${L('Можно съесть или выпить', 'Can be eaten or drunk')}</small></div>` : '';
+  // one tap: queue the whole chain from what the bag holds (the same craftChain command as the craft sheet)
+  let btn = '';
+  if (c.makes?.recipeId && rows.length) {
+    const plan = planChain(state, c.makes.recipeId, 1);
+    btn = `<div class="ch-sec"><button type="button" class="ok" data-chain-make="${esc(c.makes.recipeId)}" ${plan.ok && !plan.farStations.length ? '' : 'disabled'}>⛓ ${L('Сделать всю цепочку', 'Make the whole chain')}</button>${plan.ok ? (plan.farStations.length ? ` <small>${L('нужна станция рядом: ', 'station needed nearby: ')}${esc(pick(STATION, plan.farStations[0]!))}</small>` : '') : ` <small>${L('не хватает материалов', 'missing materials')}</small>`}</div>`;
+  }
   const price = `<div class="ch-sec"><small>${L('Обычная цена', 'Usually')} ≈ ${Math.round(c.price * 10) / 10} ${L('монет', 'coins')}</small></div>`;
-  return `<details class="ch-card" data-chain="${esc(id)}"><summary>⛓ ${L('Цепочка', 'Chain')}</summary>${make}${shops}${used}${eat}${price}</details>`;
+  return `<details class="ch-card" data-chain-card="${esc(id)}"><summary>⛓ ${L('Цепочка', 'Chain')}</summary>${make}${shops}${used}${eat}${btn}${price}</details>`;
 }
 
 let cssDone = false;

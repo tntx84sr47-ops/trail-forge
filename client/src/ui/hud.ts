@@ -2684,6 +2684,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         invPick = null;
         renderPanel();
       });
+      panelEl.querySelector('[data-chain-make]')?.addEventListener('click', (e) => { game.command({ type: 'craftChain', recipeId: (e.currentTarget as HTMLElement).dataset.chainMake, qty: 1 } as never); }); // ==== LEAD ==== G-2 one-tap chain
       panelEl.querySelector('[data-open-craft]')?.addEventListener('click', () => {
         invPick = null;
         game.command({ type: 'openPanel', panel: 'craft' });

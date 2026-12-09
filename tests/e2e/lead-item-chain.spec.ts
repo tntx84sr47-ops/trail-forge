@@ -23,6 +23,7 @@ for (const lang of ['en', 'ru'] as const) {
     await fold.locator('summary').click();
     await expect(fold).toContainText('1/1');
     await expect(fold).toContainText(lang === 'ru' ? 'лесопилка' : 'Sawmill');
+    await expect(page.locator('[data-chain-make]')).toBeEnabled(); // plank ← wood, no far station
     const box = await fold.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(956);
     await page.screenshot({ path: `docs/shots/lead-item-chain-${lang}-956x440.png` });
