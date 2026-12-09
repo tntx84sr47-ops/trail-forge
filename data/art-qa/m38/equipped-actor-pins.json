@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "sourceCommit": "66db9d09d37939462f1d4648f3678bc76cff8404",
+  "actorPinsSha": "2e716246c52feb5c7895b870c91652622d0c46f6",
+  "equipment": {
+    "buildEquipment": {
+      "path": "data/art-manifest/m36-portable-equipment.mjs",
+      "sha": "b5711cee8b010c7fffb465920dc4cb9421eabab4"
+    },
+    "buildLimbEquipment": {
+      "path": "data/art-manifest/m36-portable-limbs.mjs",
+      "sha": "4bf7785a867e364c412a7c73311305e94271c67e"
+    },
+    "maskCoveredBody": {
+      "path": "data/art-manifest/m36-preview-body-mask.mjs",
+      "sha": "0ca8d3d59c698e1919072838aac9c2a70d96d82e"
+    },
+    "helmet": {
+      "path": "data/art-manifest/m36-headgear-iron-mid.gltf",
+      "sha": "4d1faaabbcf7631b60124db691f746c36396ff82"
+    }
+  },
+  "profile": "lamellar-mid-short-cuff-mask-iron-mid",
+  "observed": {
+    "visibleNodes": 85,
+    "triangles": 24258,
+    "primitives": 27,
+    "joints": [
+      44,
+      19
+    ],
+    "animations": [
+      "body_Idle",
+      "body_Walk",
+      "body_Run",
+      "body_Grip",
+      "horse_Walk",
+      "horse_Trot",
+      "horse_Canter",
+      "horse_Gallop"
+    ],
+    "bufferBytes": 1390568
+  },
+  "mask": [
+    {
+      "primitive": 1,
+      "originalIndexAccessor": 13,
+      "maskedIndexAccessor": 286,
+      "removed": 1736,
+      "remaining": 420
+    },
+    {
+      "primitive": 2,
+      "originalIndexAccessor": 20,
+      "maskedIndexAccessor": 287,
+      "removed": 256,
+      "remaining": 640
+    }
+  ],
+  "sourceContactAudit": {
+    "remainingContacts": 4798,
+    "source": "data/art-manifest/m36-kit-contact-refined.json",
+    "notRerun": true
+  }
+}
