@@ -1,0 +1,1423 @@
+{
+  "fixturePins": {
+    "density": "17734963b072b00ac3dcb63c7ff86a46b144f639",
+    "leaf": "71d0d1a1d059ef7764fdd523e731b35ddbe95f90",
+    "stone": "294fe378a9bf90c9e421bd4391596124d5125fc4",
+    "twig": "ea6129f0bd19058f25ce205ef9a510fa9a204832",
+    "needle": "48011c69bd1963d87ea64dad8c6dfa665f2275df"
+  },
+  "anchors": 160,
+  "baseline": 4514,
+  "coarse": 1692,
+  "allNear": 17800,
+  "frames": 241,
+  "checks": 306554,
+  "summary": [
+    {
+      "cap": 3000,
+      "hysteresis": 0,
+      "min": 2982,
+      "peak": 3000,
+      "mean": 2993.7427385892115,
+      "changes": 287,
+      "jitterChanges": 181,
+      "unboundedRequestOverCapFrames": 241,
+      "meanDeferred": 86.97925311203319,
+      "meanNear": 0
+    },
+    {
+      "cap": 3000,
+      "hysteresis": 0.15,
+      "min": 2986,
+      "peak": 3000,
+      "mean": 2993.850622406639,
+      "changes": 38,
+      "jitterChanges": 0,
+      "unboundedRequestOverCapFrames": 241,
+      "meanDeferred": 71.57261410788382,
+      "meanNear": 0
+    },
+    {
+      "cap": 4514,
+      "hysteresis": 0,
+      "min": 4378,
+      "peak": 4508,
+      "mean": 4492.622406639004,
+      "changes": 176,
+      "jitterChanges": 70,
+      "unboundedRequestOverCapFrames": 240,
+      "meanDeferred": 55.726141078838175,
+      "meanNear": 0.029045643153526972
+    },
+    {
+      "cap": 4514,
+      "hysteresis": 0.15,
+      "min": 4072,
+      "peak": 4514,
+      "mean": 4484.0248962655605,
+      "changes": 71,
+      "jitterChanges": 0,
+      "unboundedRequestOverCapFrames": 219,
+      "meanDeferred": 38.82572614107884,
+      "meanNear": 0.04149377593360996
+    },
+    {
+      "cap": 6000,
+      "hysteresis": 0,
+      "min": 4508,
+      "peak": 5999,
+      "mean": 5866.01244813278,
+      "changes": 408,
+      "jitterChanges": 141,
+      "unboundedRequestOverCapFrames": 210,
+      "meanDeferred": 20.730290456431536,
+      "meanNear": 4.609958506224066
+    },
+    {
+      "cap": 6000,
+      "hysteresis": 0.15,
+      "min": 4072,
+      "peak": 5998,
+      "mean": 5754.49377593361,
+      "changes": 180,
+      "jitterChanges": 0,
+      "unboundedRequestOverCapFrames": 185,
+      "meanDeferred": 12.734439834024895,
+      "meanNear": 4.20746887966805
+    }
+  ],
+  "trace": [
+    {
+      "frame": 0,
+      "triangles": 4072,
+      "requested": 4072,
+      "counts": [
+        0,
+        48,
+        112
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            0,
+            34,
+            2
+          ],
+          "triangles": 1856
+        },
+        "stone": {
+          "counts": [
+            0,
+            4,
+            1
+          ],
+          "triangles": 504
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            7,
+            61
+          ],
+          "triangles": 480
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 10,
+      "triangles": 4582,
+      "requested": 4582,
+      "counts": [
+        2,
+        54,
+        104
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            2,
+            33,
+            1
+          ],
+          "triangles": 2226
+        },
+        "stone": {
+          "counts": [
+            0,
+            4,
+            1
+          ],
+          "triangles": 504
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            14,
+            54
+          ],
+          "triangles": 620
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 20,
+      "triangles": 5510,
+      "requested": 5510,
+      "counts": [
+        6,
+        60,
+        94
+      ],
+      "changes": 3,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            6,
+            29,
+            1
+          ],
+          "triangles": 2878
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            23,
+            45
+          ],
+          "triangles": 800
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 30,
+      "triangles": 5994,
+      "requested": 5994,
+      "counts": [
+        7,
+        64,
+        89
+      ],
+      "changes": 1,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            6,
+            30,
+            0
+          ],
+          "triangles": 2922
+        },
+        "stone": {
+          "counts": [
+            1,
+            4,
+            0
+          ],
+          "triangles": 960
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            27,
+            41
+          ],
+          "triangles": 880
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 40,
+      "triangles": 5898,
+      "requested": 6706,
+      "counts": [
+        7,
+        68,
+        85
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            7,
+            29,
+            0
+          ],
+          "triangles": 3106
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            31,
+            37
+          ],
+          "triangles": 960
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 50,
+      "triangles": 5978,
+      "requested": 7754,
+      "counts": [
+        7,
+        72,
+        81
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            7,
+            29,
+            0
+          ],
+          "triangles": 3106
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            35,
+            33
+          ],
+          "triangles": 1040
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 60,
+      "triangles": 5894,
+      "requested": 8572,
+      "counts": [
+        6,
+        78,
+        76
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            6,
+            30,
+            0
+          ],
+          "triangles": 2922
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            40,
+            28
+          ],
+          "triangles": 1140
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 70,
+      "triangles": 5870,
+      "requested": 10300,
+      "counts": [
+        4,
+        93,
+        63
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            4,
+            32,
+            0
+          ],
+          "triangles": 2638
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            53,
+            15
+          ],
+          "triangles": 1400
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 80,
+      "triangles": 5988,
+      "requested": 11012,
+      "counts": [
+        4,
+        101,
+        55
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            4,
+            32,
+            0
+          ],
+          "triangles": 2596
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            61,
+            7
+          ],
+          "triangles": 1560
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 90,
+      "triangles": 5906,
+      "requested": 11540,
+      "counts": [
+        3,
+        105,
+        52
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            64,
+            4
+          ],
+          "triangles": 1620
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 100,
+      "triangles": 5926,
+      "requested": 11552,
+      "counts": [
+        3,
+        106,
+        51
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            65,
+            3
+          ],
+          "triangles": 1640
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 110,
+      "triangles": 5906,
+      "requested": 9398,
+      "counts": [
+        3,
+        105,
+        52
+      ],
+      "changes": 2,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            64,
+            4
+          ],
+          "triangles": 1620
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 120,
+      "triangles": 5886,
+      "requested": 9010,
+      "counts": [
+        3,
+        104,
+        53
+      ],
+      "changes": 1,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            63,
+            5
+          ],
+          "triangles": 1600
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 130,
+      "triangles": 5928,
+      "requested": 7994,
+      "counts": [
+        4,
+        98,
+        58
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            4,
+            32,
+            0
+          ],
+          "triangles": 2596
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            58,
+            10
+          ],
+          "triangles": 1500
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 140,
+      "triangles": 5890,
+      "requested": 7304,
+      "counts": [
+        5,
+        88,
+        67
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            5,
+            31,
+            0
+          ],
+          "triangles": 2738
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            49,
+            19
+          ],
+          "triangles": 1320
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 150,
+      "triangles": 5974,
+      "requested": 6334,
+      "counts": [
+        6,
+        82,
+        72
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            6,
+            30,
+            0
+          ],
+          "triangles": 2922
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            44,
+            24
+          ],
+          "triangles": 1220
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 160,
+      "triangles": 5774,
+      "requested": 5774,
+      "counts": [
+        6,
+        72,
+        82
+      ],
+      "changes": 1,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            6,
+            30,
+            0
+          ],
+          "triangles": 2922
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            34,
+            34
+          ],
+          "triangles": 1020
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 170,
+      "triangles": 5594,
+      "requested": 5594,
+      "counts": [
+        6,
+        63,
+        91
+      ],
+      "changes": 1,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            6,
+            30,
+            0
+          ],
+          "triangles": 2922
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            25,
+            43
+          ],
+          "triangles": 840
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 180,
+      "triangles": 5046,
+      "requested": 5046,
+      "counts": [
+        3,
+        62,
+        95
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            21,
+            47
+          ],
+          "triangles": 760
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 190,
+      "triangles": 5886,
+      "requested": 11194,
+      "counts": [
+        3,
+        104,
+        53
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            63,
+            5
+          ],
+          "triangles": 1600
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 200,
+      "triangles": 5886,
+      "requested": 11194,
+      "counts": [
+        3,
+        104,
+        53
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            63,
+            5
+          ],
+          "triangles": 1600
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 210,
+      "triangles": 5886,
+      "requested": 11520,
+      "counts": [
+        3,
+        104,
+        53
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            63,
+            5
+          ],
+          "triangles": 1600
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 220,
+      "triangles": 5886,
+      "requested": 11194,
+      "counts": [
+        3,
+        104,
+        53
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            63,
+            5
+          ],
+          "triangles": 1600
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 230,
+      "triangles": 5886,
+      "requested": 11194,
+      "counts": [
+        3,
+        104,
+        53
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            63,
+            5
+          ],
+          "triangles": 1600
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    },
+    {
+      "frame": 240,
+      "triangles": 5886,
+      "requested": 11194,
+      "counts": [
+        3,
+        104,
+        53
+      ],
+      "changes": 0,
+      "byKind": {
+        "leaf": {
+          "counts": [
+            3,
+            33,
+            0
+          ],
+          "triangles": 2454
+        },
+        "stone": {
+          "counts": [
+            0,
+            5,
+            0
+          ],
+          "triangles": 600
+        },
+        "twig": {
+          "counts": [
+            0,
+            3,
+            0
+          ],
+          "triangles": 528
+        },
+        "needle": {
+          "counts": [
+            0,
+            63,
+            5
+          ],
+          "triangles": 1600
+        },
+        "fragment": {
+          "counts": [
+            0,
+            0,
+            48
+          ],
+          "triangles": 576
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "source triangle accounting only; no GPU timing",
+    "camera positions synthetic patch-local, no field of view or occlusion",
+    "fragment mesh stays fixed",
+    "hysteresis is target/priority bias, not guaranteed pop-free transitions",
+    "no actual geometry rebake or native render"
+  ]
+}
