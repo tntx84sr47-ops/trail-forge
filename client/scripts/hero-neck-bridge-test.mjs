@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {neckBoundary,neckBridge} from '../src/render/gfx/hero-neck-bridge.mjs';
+const load=n=>JSON.parse(readFileSync(new URL('../../data/art-manifest/'+n+'.json',import.meta.url),'utf8'));
+const a=load('hero-authored-head'),y=load('hero-authored-morphs'),t=load('hero-authored-age-targets');
+const ids=neckBoundary(a.head.positions,a.head.indices,a.head.sourceMap);
+assert.equal(ids.length,46);assert.equal(new Set(ids).size,46);
+let states=0,minArea=Infinity,maxError=0;
+for(const [age,c,m] of [[14,.28,0],[25,0,0],[42,0,.30]]){
+ const morph=k=>a[k].positions.map((x,i)=>x+y[k][i]*(1-c-m)+(t.child[k][i]??y[k][i])*c+(t.old[k][i]??y[k][i])*m);
+ const ep=morph('eyes'),mid=k=>{const v=ep.filter((_,i)=>i%3===k);return(Math.min(...v)+Math.max(...v))/2;},off=[mid(0),mid(1)-.03,mid(2)-.14],p=morph('head').map((v,i)=>v-off[i%3]);
+ const ref=ids.map(i=>p.slice(3*i,3*i+3));
+ const center=[0,2].map(k=>ref.reduce((s,v)=>s+v[k],0)/ref.length),angles=ref.map(v=>Math.atan2(v[2]-center[1],v[0]-center[0]));
+ for(let i=0;i<angles.length;i++){const d=(angles[(i+1)%angles.length]-angles[i]+2*Math.PI)%(2*Math.PI);assert.ok(d>0&&d<Math.PI);}
+ for(const pitch of [-.17,0,.17])for(const yaw of [-.17,0,.17])for(const roll of [-.17,0,.17]){
+  const top=ref.map(([x,y,z])=>{const p=[x,y*Math.cos(pitch)-z*Math.sin(pitch),y*Math.sin(pitch)+z*Math.cos(pitch)];const q=[p[0]*Math.cos(yaw)+p[2]*Math.sin(yaw),p[1],-p[0]*Math.sin(yaw)+p[2]*Math.cos(yaw)];return [q[0]*Math.cos(roll)-q[1]*Math.sin(roll),.84+q[0]*Math.sin(roll)+q[1]*Math.cos(roll),q[2]];});
+  const b=neckBridge(ref,top);assert.ok(b);assert.equal(b.positions.length/3,423);assert.equal(b.indices.length/3,736);
+  for(let i=0;i<top.length;i++)maxError=Math.max(maxError,Math.hypot(...b.positions.slice((b.steps*(b.count+1)+i)*3,(b.steps*(b.count+1)+i)*3+3).map((v,k)=>v-top[i][k])));
+  for(let i=0;i<b.indices.length;i+=3){const [u,v,w]=b.indices.slice(i,i+3).map(j=>b.positions.slice(j*3,j*3+3)),x=v.map((a,k)=>a-u[k]),z=w.map((a,k)=>a-u[k]);minArea=Math.min(minArea,.5*Math.hypot(x[1]*z[2]-x[2]*z[1],x[2]*z[0]-x[0]*z[2],x[0]*z[1]-x[1]*z[0]));states++;}
+ }
+ assert.equal(neckBridge(ref,ref),null);console.log('age',age,'boundary',ids.length);
+}
+assert.equal(states,59616);assert.equal(maxError,0);assert.ok(minArea>1e-6);
+console.log({states,minArea,maxError});
