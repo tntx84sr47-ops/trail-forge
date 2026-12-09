@@ -36,11 +36,11 @@ func _start() -> void:
 		_abort("Missing lighting spec.")
 		return
 	_spec = raw
-	var script: Script = load("res://scripts/world.gd")
-	if script == null:
+	var world_script = load("res://scripts/world.gd")
+	if world_script == null:
 		_abort("Missing WORLD script.")
 		return
-	_world = script.new()
+	_world = world_script.new()
 	root.add_child(_world)
 	if not _world.call("load_world", "res://data/golden-v2-s42"):
 		_abort("Golden Scene load failed.")
@@ -81,6 +81,7 @@ func _start() -> void:
 	if not _ready:
 		return
 	_refresh()
+	auto_accept_quit = false
 	root.close_requested.connect(_exit_preview)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
