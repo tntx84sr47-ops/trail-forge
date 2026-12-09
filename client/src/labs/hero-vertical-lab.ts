@@ -98,6 +98,7 @@ export function mountHeroVerticalLab():()=>void{
   disposeAuthoredHeroHead(authored);authored=createAuthoredHeroHead(SKIN_TONES[look.skin]!,look.hairColor,visualAge);
   ageBody.scale.set(baseScale.x*p.width,baseScale.y*p.height,baseScale.z*p.depth);body.setAgeBody(visualAge,proportionsOn);host.dataset.visualAge=visualAge.toFixed(1);
   authored.scale.set(p.headScale/p.width,p.headScale/p.height,p.headScale/p.depth);head.add(authored);
+  authored.traverse(m=>{if(m instanceof THREE.Mesh){m.castShadow=true;m.receiveShadow=true;}});
   setHeroSurfaceFinish(authored,newFinish);setHeroRegionalHair(authored,regionalHair);setHeroHairLOD(authored,hairLOD.value as HeroHairLOD);setHeroEyeOptics(authored,opticsOn);setHeroBrowMotion(authored,browsOn);setHeroLowerFace(authored,lowerOn);setHeroAuthoredSkin(authored,atlasOn);ageNote.textContent='Age '+visualAge.toFixed(1)+(level>42?' (*demo cap 200)':'');
  }
  ageSelect.onchange=()=>setAge(Number(ageSelect.value));ageSelect.value='-1';setAge(-1);
