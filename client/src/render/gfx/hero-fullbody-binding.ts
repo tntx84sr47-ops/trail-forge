@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import {anatomicalMesh} from './anatomy-mesh.ts';
 import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroNeck,heroBoot,heroBootSole,type HeroLimb} from './hero-fullbody-model.ts';
 import type {HumanSculpt} from './human-anatomy-model.ts';
-import {GarmentMorphArt} from './actor-morph-art.ts';
+import {GarmentMorphArt,morph} from './actor-morph-art.ts';
+import {neckWarp,breathingWarp} from './hero-body-life.mjs';
 import {skinToneRatios} from './hero-neck-calibration.mjs';
 import {HeroArticulatedHand} from './hero-articulated-hand.ts';
 /** Existing animation pivots are authoritative. Internal bones copy the
@@ -38,7 +39,24 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  const tunic=add(a.torso,anatomicalMesh(heroTunic(o,detail),.85,'linen',detail));
  const pelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail),.85,'linen',detail));
  const neck=add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
- const hem=new GarmentMorphArt(tunic);
+ const hem=new GarmentMorphArt(tunic),breathIndex=morph(tunic,'artBreath',breathingWarp);
+ const np=neck.geometry.getAttribute('position') as THREE.BufferAttribute,nn=neck.geometry.getAttribute('normal') as THREE.BufferAttribute;
+ const restP=Array.from(np.array),restN=Array.from(nn.array);
+ np.setUsage(THREE.DynamicDrawUsage);nn.setUsage(THREE.DynamicDrawUsage);
+ neck.frustumCulled=false; // lab-only, conservative while dynamic bounds remain unmeasured
+ const q=new THREE.Quaternion(),identity=new THREE.Quaternion(),lastQ=new THREE.Quaternion(),lastPivot=new THREE.Vector3();
+ const rotation=new THREE.Matrix3(),rotation4=new THREE.Matrix4();let neckApplied=false;
+ function setLife(head:THREE.Object3D,weight:number,on:boolean){
+  if(tunic.morphTargetInfluences)tunic.morphTargetInfluences[breathIndex]=on?Math.max(0,Math.min(1,weight)):0;
+  if(!on||head.parent!==a.torso){if(neckApplied){np.array.set(restP);nn.array.set(restN);np.needsUpdate=nn.needsUpdate=true;neckApplied=false;}return;}
+  q.copy(head.quaternion).normalize();const angle=identity.angleTo(q);if(angle>.30)q.copy(identity).slerp(head.quaternion,.30/angle).normalize();
+  if(neckApplied&&lastQ.angleTo(q)<1e-7&&lastPivot.distanceToSquared(head.position)<1e-12)return;
+  lastQ.copy(q);lastPivot.copy(head.position);rotation.setFromMatrix4(rotation4.makeRotationFromQuaternion(q));
+  const pivot=head.position.toArray(),r=rotation.elements;
+  for(let i=0;i<np.count;i++){const k=i*3,v=neckWarp(restP.slice(k,k+3),restN.slice(k,k+3),pivot,r);
+   np.setXYZ(i,v.p[0],v.p[1],v.p[2]);nn.setXYZ(i,v.n[0],v.n[1],v.n[2]);}
+  np.needsUpdate=nn.needsUpdate=true;neckApplied=true;
+ }
  // Retain a simple belt with its own material; no claim that it is equipped gear.
  const belt=new THREE.Mesh(new THREE.TorusGeometry(.16,.012,8,36),new THREE.MeshStandardMaterial({color:'#473023',roughness:.86}));
  belt.rotation.x=Math.PI/2;belt.position.y=.07;belt.scale.set(.88+o.build*.3,.74,1);add(a.torso,belt);
@@ -66,7 +84,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
   }
   return matched;
  };
- return {setSkinReference,setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
+ return {setSkinReference,setLife,setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
