@@ -5,7 +5,7 @@ let checks=0;const check=(x,m)=>{checks++;assert.ok(x,m);};
 const MiB=1048576;
 const allocation=(id,n,state='resident')=>({id,bytes:n*MiB,state});
 const variant=(key,allocations,lastUse,pinned=false,inUse=false)=>({key,allocations,lastUse,pinned,inUse});
-const base={epoch:'e1',limitBytes:160*MiB,reserveBytes:16*MiB,maxVariants:4,pressure:'normal',deviceLost:false,
+const base={epoch:'e1',capturedAt:1,limitBytes:160*MiB,reserveBytes:16*MiB,maxVariants:4,pressure:'normal',deviceLost:false,
  allocations:[allocation('shared',20),allocation('safe',8),allocation('active',24),allocation('old-a',24),allocation('old-b',16),allocation('pending',12,'retiring')],
  variants:[variant('safe',['shared','safe'],0,true),variant('active',['shared','active'],9,false,true),variant('old-a',['shared','old-a'],1),variant('old-b',['shared','old-b'],2)]};
 const req=(key,n,epoch='e1')=>({key,additionalBytes:n*MiB,epoch});
@@ -36,6 +36,8 @@ check(nextWarmup([job],{...window,residency:reclaimed})===job,'prepare after con
 check(nextWarmup([job],{...window,residency:null})===null,'missing required accounting');
 check(nextWarmup([job],{...window,residency:reclaimed,request:req('different',48)})===null,'request must match job');
 check(nextWarmup([job],{...window,residency:{...reclaimed,epoch:'other'}})===null,'snapshot scope');
+check(nextWarmup([job],{...window,now:3,residency:reclaimed})===null,'stale snapshot');
+check(nextWarmup([job],{...window,residency:{...reclaimed,capturedAt:2}})===null,'future snapshot');
 // Simulate repeated travel: independent synthetic host acknowledges actual reclamation before allocation.
 // Not engine allocation, actual GPU memory, time or thermal measurement.
 let s={...base,allocations:[allocation('shared',20),allocation('safe',8)],variants:[variant('safe',['shared','safe'],0,true)]};
