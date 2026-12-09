@@ -48,6 +48,17 @@ describe('C2-4 bench grows', () => {
     expect(r.bonus).toBeCloseTo(0.11, 5);
     expect(r.bonus).toBeLessThanOrEqual(GROWS_CAP);
   });
+  it('an attachment only helps the recipe categories it fits', () => {
+    const g = createGame({ seed: 1 });
+    g.state.builds.length = 0;
+    put(g, 'workbench', 2);
+    put(g, 'grindstone', 2);
+    put(g, 'tanning_rack', 3);
+    expect(benchGrows(g.state, g.state.activeId, 'weapons').attach).toEqual(['grindstone']);
+    expect(benchGrows(g.state, g.state.activeId, 'clothes').attach).toEqual(['tanning_rack']);
+    expect(benchGrows(g.state, g.state.activeId, 'food').bonus).toBe(0);
+    expect(benchGrowsMul(g.state, g.state.activeId, 'tools')).toBeCloseTo(1.05, 5);
+  });
   it('the craft queue advances faster with attachments (same recipe, same ticks)', () => {
     const run = (withAttach: boolean): number => {
       const g = createGame({ seed: 1 });
@@ -58,10 +69,10 @@ describe('C2-4 bench grows', () => {
         put(g, 'grindstone', 2, 1);
         put(g, 'tanning_rack', 3);
       }
-      g.state.craftQueue.push({ recipeId: 'plank', qty: 1, progress: 0, duration: 100 } as never);
+      g.state.craftQueue.push({ recipeId: 'craft_plank', qty: 1, progress: 0, duration: 100 } as never);
       for (let i = 0; i < 400; i++) g.tick(0.05);
       return g.state.craftQueue[0]?.progress ?? 100;
     };
-    expect(run(true)).toBeGreaterThan(run(false) * 1.1);
+    expect(run(true)).toBeGreaterThan(run(false) * 1.04);
   });
 });
