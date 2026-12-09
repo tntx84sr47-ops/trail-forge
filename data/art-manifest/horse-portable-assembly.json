@@ -38,88 +38,88 @@
     "near": {
       "totalFrames": 315,
       "degenerate": 0,
-      "maxQuaternionError": 3.5262996744833686e-8,
-      "restMinY": -0.016723066568374634,
+      "maxQuaternionError": 3.9125285455909875e-8,
+      "restMinY": 0,
       "metrics": [
         {
           "name": "Walk",
           "frames": 109,
-          "maxAnkleErrorM": 0.004548506616808246,
-          "maxStanceStepDriftM": 0.004510265898708177,
-          "minSoleYM": -0.016803785616532535,
-          "stanceMinYM": -0.016803785616532535,
-          "stanceMaxYM": -0.016134430537761812
+          "maxAnkleErrorM": 0.0004975008869377192,
+          "maxStanceStepDriftM": 0.0000014696185292040198,
+          "minSoleYM": -0.00002107262486958361,
+          "stanceMinYM": -0.00002107262486958361,
+          "stanceMaxYM": 1.6413921749558469e-9
         },
         {
           "name": "Trot",
           "frames": 76,
-          "maxAnkleErrorM": 0.010099561276852222,
-          "maxStanceStepDriftM": 0.009456475172397005,
-          "minSoleYM": -0.017372269926496653,
-          "stanceMinYM": -0.017372269926496653,
-          "stanceMaxYM": -0.01613741773900146
+          "maxAnkleErrorM": 0.0007223930486221804,
+          "maxStanceStepDriftM": 0.00002985977288050279,
+          "minSoleYM": -0.00016699568412389953,
+          "stanceMinYM": -0.00016699568412389953,
+          "stanceMaxYM": 5.664072447175705e-9
         },
         {
           "name": "Canter",
           "frames": 70,
-          "maxAnkleErrorM": 0.01977768201366363,
-          "maxStanceStepDriftM": 0.019726320691730526,
-          "minSoleYM": -0.020331067102632105,
-          "stanceMinYM": -0.020331067102632105,
-          "stanceMaxYM": -0.01529849550560955
+          "maxAnkleErrorM": 0.0022671193510517096,
+          "maxStanceStepDriftM": 0.00037579631224954335,
+          "minSoleYM": -0.0015745604828444337,
+          "stanceMinYM": -0.0015745604828444337,
+          "stanceMaxYM": 1.6318647752533444e-8
         },
         {
           "name": "Gallop",
           "frames": 60,
-          "maxAnkleErrorM": 0.03579859594996283,
-          "maxStanceStepDriftM": 0.0311215680230692,
-          "minSoleYM": -0.02893416922938019,
-          "stanceMinYM": -0.02893416922938019,
-          "stanceMaxYM": -0.015318466588667534
+          "maxAnkleErrorM": 0.005320842655364949,
+          "maxStanceStepDriftM": 0.0006851722604900301,
+          "minSoleYM": -0.003940027357333953,
+          "stanceMinYM": -0.003940027357333953,
+          "stanceMaxYM": 6.4873871968851304e-9
         }
       ]
     },
     "mid": {
       "totalFrames": 315,
       "degenerate": 0,
-      "maxQuaternionError": 3.5262996744833686e-8,
-      "restMinY": -0.016723066568374634,
+      "maxQuaternionError": 3.9125285455909875e-8,
+      "restMinY": 0,
       "metrics": [
         {
           "name": "Walk",
           "frames": 109,
-          "maxAnkleErrorM": 0.004548506616808246,
-          "maxStanceStepDriftM": 0.004510265898708177,
-          "minSoleYM": -0.016803785616532535,
-          "stanceMinYM": -0.016803785616532535,
-          "stanceMaxYM": -0.016134430537761812
+          "maxAnkleErrorM": 0.0004975008869377192,
+          "maxStanceStepDriftM": 0.0000014696185292040198,
+          "minSoleYM": -0.00002107262486958361,
+          "stanceMinYM": -0.00002107262486958361,
+          "stanceMaxYM": 1.6413921749558469e-9
         },
         {
           "name": "Trot",
           "frames": 76,
-          "maxAnkleErrorM": 0.010099561276852222,
-          "maxStanceStepDriftM": 0.009456475172397005,
-          "minSoleYM": -0.017372269926496653,
-          "stanceMinYM": -0.017372269926496653,
-          "stanceMaxYM": -0.01613741773900146
+          "maxAnkleErrorM": 0.0007223930486221804,
+          "maxStanceStepDriftM": 0.00002985977288050279,
+          "minSoleYM": -0.00016699568412389953,
+          "stanceMinYM": -0.00016699568412389953,
+          "stanceMaxYM": 5.664072447175705e-9
         },
         {
           "name": "Canter",
           "frames": 70,
-          "maxAnkleErrorM": 0.01977768201366363,
-          "maxStanceStepDriftM": 0.019726320691730526,
-          "minSoleYM": -0.020331067102632105,
-          "stanceMinYM": -0.020331067102632105,
-          "stanceMaxYM": -0.01529849550560955
+          "maxAnkleErrorM": 0.0022671193510517096,
+          "maxStanceStepDriftM": 0.00037579631224954335,
+          "minSoleYM": -0.0015745604828444337,
+          "stanceMinYM": -0.0015745604828444337,
+          "stanceMaxYM": 1.6318647752533444e-8
         },
         {
           "name": "Gallop",
           "frames": 60,
-          "maxAnkleErrorM": 0.03579859594996283,
-          "maxStanceStepDriftM": 0.0311215680230692,
-          "minSoleYM": -0.02893416922938019,
-          "stanceMinYM": -0.02893416922938019,
-          "stanceMaxYM": -0.015318466588667534
+          "maxAnkleErrorM": 0.005320842655364949,
+          "maxStanceStepDriftM": 0.0006851722604900301,
+          "minSoleYM": -0.003940027357333953,
+          "stanceMinYM": -0.003940027357333953,
+          "stanceMaxYM": 6.4873871968851304e-9
         }
       ]
     }
@@ -130,5 +130,10 @@
     "No tack mesh or rider clip",
     "Sampled analytic and interpolated flat-ground hoof checks; no slope physics or authoritative events",
     "Reference speeds are not game speed; no gameplay rules changed"
-  ]
+  ],
+  "baselineAudit": {
+    "restMinY": -0.016723066568374634,
+    "gallopMaxAnkleErrorM": 0.03579859594996283,
+    "gallopMinSoleYM": -0.02893416922938019
+  }
 }
