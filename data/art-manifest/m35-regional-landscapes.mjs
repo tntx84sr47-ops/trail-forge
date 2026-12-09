@@ -34,8 +34,8 @@ export function regionFloor(id,x,z){
 export function regionMesh(o){
  return o.family==="tree"?layeredTree(o.kind,o.meshSeed,o.lod,o.season):o.family==="deadwood"?deadwoodMesh(o.kind,o.meshSeed,o.lod):o.family==="rock"?groundCluster("stone_group",o.meshSeed,o.lod):globalPlant(o.kind,o.meshSeed,o.lod);
 }
-export function buildRegion(id,seed=42,cap=43000){
- const p=style(id);if(!Number.isSafeInteger(seed)||!Number.isSafeInteger(cap)||cap<0)throw Error("invalid region budget");
+export function buildRegion(id,seed=42,cap=43000,layout="standard"){
+ const p=style(id);if(!Number.isSafeInteger(seed)||!Number.isSafeInteger(cap)||cap<0||!["standard","foreground"].includes(layout))throw Error("invalid region budget");
  const r=rng(seed),objects=[],counts={tree:0,understory:0,rock:0,deadwood:0};let triangles=0,serial=0;
  function add(family,kind,x,z,scale,lod){
   const meshSeed=seed+100+serial++*31,yaw=r()*Math.PI*2,o={family,kind,x,z,scale,lod,meshSeed,yaw,season:p.season},m=regionMesh(o);
@@ -59,8 +59,8 @@ export function buildRegion(id,seed=42,cap=43000){
   const z=2.5+r()*35,x=regionTrail(id,z)+(i%2?1:-1)*(1.6+r()*6);add("rock","stone_group",x,z,(id==="boreal"?3:1.3)+r()*(id==="boreal"?6:3),z<9?0:1);
  }
  for(let i=0;i<p.plantCount*3&&counts.understory<p.plantCount;i++){
-  const z=2.3+r()*(id==="savanna"?43:29),x=regionTrail(id,z)+(i%2?1:-1)*(1.2+r()*(id==="savanna"?12:5)),kind=p.plants[i%p.plants.length],scale=id==="tropical"?(kind==="fan_palm"?2.0:1.65)+r()*1.5:id==="savanna"?1+r()*.95:.8+r()*.9;
-  add("understory",kind,x,z,scale,z<6?0:1);
+  const near=layout==="foreground"&&i<Math.ceil(p.plantCount*.65),z=near?2.05+r()*8:2.3+r()*(id==="savanna"?43:29),x=regionTrail(id,z)+(i%2?1:-1)*(1.2+r()*(near?2.7:id==="savanna"?12:5)),kind=p.plants[i%p.plants.length],scale=id==="tropical"?(kind==="fan_palm"?2.0:1.65)+r()*1.5:id==="savanna"?1+r()*.95:.8+r()*.9;
+  add("understory",kind,x,z,scale,near?1:z<6?0:1);
  }
- return {id,seed,cap,objects,counts,triangles};
+ return {id,seed,cap,layout,objects,counts,triangles};
 }
