@@ -4,6 +4,7 @@
  */
 import { craftQueueCap } from '@shared/craft-queue.ts';
 import { benchGrows } from '@shared/bench-grows.ts';
+import { RECIPES } from '@shared/data.ts';
 import { L } from './text.ts';
 import type { GameState } from '@shared/types.ts';
 import { t } from '../../i18n';
@@ -55,13 +56,16 @@ const GROW_NAME: Record<string, [string, string]> = {
   family: ['семья рядом', 'family near'],
 };
 
+/** Category of the job being worked on (the first in the queue). */
+const jobCat = (st: GameState): string | undefined => RECIPES.find((r) => r.id === st.craftQueue[0]?.recipeId)?.meta?.cat;
+
 /** C2-4: «⚙ +11 %» after the queue label when attachments / comfort speed the craft up; empty otherwise. Sig part for the dirty check. */
 export function growsSig(st: GameState): string {
-  const g = benchGrows(st);
+  const g = benchGrows(st, st.activeId, jobCat(st));
   return `${g.attach.length}${g.comfort.length}${Math.round(g.bonus * 100)}`;
 }
 export function growsHtml(st: GameState): string {
-  const g = benchGrows(st);
+  const g = benchGrows(st, st.activeId, jobCat(st));
   if (g.bonus <= 0) return '';
   ensureCss();
   const why = [...g.attach, ...g.comfort].map((k) => L(GROW_NAME[k]![0], GROW_NAME[k]![1])).join(', ');

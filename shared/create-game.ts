@@ -1777,7 +1777,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // standing still you see the hero work and sparks fly at each stroke.
       if (state.craftQueue.length) {
         const job = state.craftQueue[0]!;
-        job.progress += dt * benchGrowsMul(state); // ==== ITEMS ==== C2-4
+        job.progress += dt * benchGrowsMul(state, state.activeId, RECIPES.find((x) => x.id === job.recipeId)?.meta?.cat); // ==== ITEMS ==== C2-4
         craftStrokeTs[state.activeId] = (craftStrokeTs[state.activeId] ?? 0) + dt;
         if (craftStrokeTs[state.activeId]! >= CRAFT_STROKE_SEC) {
           craftStrokeTs[state.activeId] = 0;
