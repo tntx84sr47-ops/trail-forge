@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "sourceHead": "069ce4812440047c5a5f495d784f8444fe5734b0",
+  "pins": {
+    "metadata": {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    "height": {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    "map": {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  },
+  "report": {
+    "cellM": 2,
+    "nearCoplanarM": 0.02,
+    "areaEpsilonM2": 1e-9,
+    "triangles": 18711,
+    "lakeRiver": {
+      "candidatePairs": 634,
+      "overlapPairs": 56,
+      "pairwiseAreaM2": 4.863264187400866,
+      "nearCoplanarPairwiseAreaM2": 4.741060220141475,
+      "maxAbsHeightGapM": 0.030363466879646417,
+      "bounds": [
+        114.84367478848321,
+        -186.62601107304562,
+        245.14648324419554,
+        -51.99604854197864
+      ]
+    },
+    "riverRiver": {
+      "candidatePairs": 113134,
+      "overlapPairs": 146,
+      "pairwiseAreaM2": 26.434658710155567,
+      "nearCoplanarPairwiseAreaM2": 3.4978242031588276,
+      "maxAbsHeightGapM": 0.10805008739363808,
+      "bounds": [
+        308.7138447055347,
+        124.55891768050488,
+        315.99913440811525,
+        132.2916654281374
+      ]
+    },
+    "lakeLake": {
+      "candidatePairs": 78919,
+      "overlapPairs": 0,
+      "pairwiseAreaM2": 0,
+      "nearCoplanarPairwiseAreaM2": 0,
+      "maxAbsHeightGapM": 0,
+      "bounds": null
+    }
+  },
+  "alternateCellM": 4,
+  "scope": "Pairwise projected intersections, not union area. Near-coplanar means surface gap <= 0.02 m. No geometry changes or native rendering."
+}
