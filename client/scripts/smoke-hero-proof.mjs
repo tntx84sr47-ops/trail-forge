@@ -96,7 +96,7 @@ try{
  await click('A/B: on');await select('trouserDQS','Proof: trouserDQS');await click('A/B: off');
  const trouserDQS=await stable();assert.equal(trouserDQS.ready,'true');assert.equal(trouserDQS.kind,'trouserDQS');
  const deformation=()=>page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.trouserDeformation));
- const dqsMetrics=await deformation();assert.ok(dqsMetrics.correction&&dqsMetrics.rigid&&dqsMetrics.allocated&&dqsMetrics.updates>0);
+ const dqsMetrics=await deformation();assert.ok(dqsMetrics.correction&&dqsMetrics.rigid&&dqsMetrics.allocated&&dqsMetrics.updates>0&&dqsMetrics.ankleFit&&dqsMetrics.bones===7);
  await page.screenshot({path:out+'/trouser-dqs-comparison.png'});
  await stable();assert.equal((await deformation()).updates,dqsMetrics.updates);
  await click('A/B: on');await select('idle','Idle / posture review');
@@ -109,6 +109,9 @@ try{
  await click('A/B: on');await select('bootFinish','Proof: bootFinish');await click('A/B: off');
  const leather=await stable();assert.equal(leather.ready,'true');assert.equal(leather.kind,'bootFinish');
  await page.screenshot({path:out+'/boot-leather-comparison.png'});
+ await click('A/B: on');await select('cuffFit','Proof: cuffFit');await click('A/B: off');
+ const cuffFit=await stable();assert.equal(cuffFit.ready,'true');assert.equal(cuffFit.kind,'cuffFit');
+ await page.screenshot({path:out+'/cuff-ankle-comparison.png'});
  await click('A/B: on');await select('handFinish','Proof: handFinish');await click('A/B: off');
  const handOpen=await stable();assert.equal(handOpen.ready,'true');
  await page.screenshot({path:out+'/hand-open-comparison.png'});
@@ -184,5 +187,5 @@ try{
  }
  await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,handOpen,handClosed,limbMetrics,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,shirtPattern,patternMetrics,shoulderAnchor,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,limbMetrics,errors},null,2));
 }finally{await browser.close();}
