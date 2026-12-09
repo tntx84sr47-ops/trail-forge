@@ -36,6 +36,9 @@ try{
  await select('combined','Proof: combined');
  await click('A/B: off');
  const a=await stable();
+ const budget=()=>page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.budget));
+ assert.equal(await page.evaluate(()=>document.querySelector('#hero-proof-lab').dataset.clearingAllocated),'false');
+ const plainBudget=await budget();assert.equal(plainBudget.shadowSize,1024);
  assert.equal(a.kind,'combined');assert.ok(a.cssHeight>150&&a.width<=2*a.cssWidth+1);
  await page.waitForFunction(n=>Number(document.querySelector('#hero-proof-lab')?.dataset.skipped)>n+10,{timeout:10000},a.skipped);
  const b=await read();assert.equal(a.rendered,b.rendered);assert.equal(b.ready,'true');
@@ -102,8 +105,14 @@ try{
   assert.equal(await page.evaluate(()=>document.querySelector('#hero-proof-lab').dataset.environment),'clearing');
   await page.screenshot({path:out+'/clearing-'+key+'.png'});contexts.push({key,...c});previous=c;
  }
+ assert.equal(await page.evaluate(()=>document.querySelector('#hero-proof-lab').dataset.clearingAllocated),'true');
+ await select('noon','Light: noon');previous=await stable(previous.rendered);
+ const profiles=[];for(const p of ['balanced','economy','native','balanced']){
+  await select(p,'Pixels: '+p);previous=await stable(previous.rendered);const b=await budget();assert.equal(b.shadowSize,p==='economy'?512:1024);assert.equal(b.pixels,previous.width*previous.height);assert.ok(b.calls>0&&b.triangles>0&&b.textures>0&&b.geometries>0);profiles.push({profile:p,...b});
+ }
+ assert.ok(profiles[1].pixels<profiles[0].pixels&&profiles[2].pixels>profiles[0].pixels);
  await select('plain','Scene: plain');previous=await stable(previous.rendered);
  await select('studio','Light: studio');await stable(previous.rendered);await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,errors},null,2));
 }finally{await browser.close();}
