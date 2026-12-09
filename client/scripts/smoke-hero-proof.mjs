@@ -95,7 +95,15 @@ try{
   assert.equal(await page.evaluate(()=>document.querySelector('#hero-proof-lab').dataset.lighting),key);
   await page.screenshot({path:out+'/light-'+key+'.png'});lights.push({key,...l});previous=l;
  }
+ const contexts=[];
+ await select('clearing','Scene: clearing');previous=await stable(previous.rendered);
+ for(const key of ['morning','noon','sunset','overcast']){
+  await select(key,'Light: '+key);const c=await stable(previous.rendered);
+  assert.equal(await page.evaluate(()=>document.querySelector('#hero-proof-lab').dataset.environment),'clearing');
+  await page.screenshot({path:out+'/clearing-'+key+'.png'});contexts.push({key,...c});previous=c;
+ }
+ await select('plain','Scene: plain');previous=await stable(previous.rendered);
  await select('studio','Light: studio');await stable(previous.rendered);await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,errors},null,2));
 }finally{await browser.close();}
