@@ -14,7 +14,7 @@ function transitionModule(){
  }
  return {from,to,phase:wrap(phase),destinationPhase:wrap(dst),duration,slip,peak,penetration,contactSamples,disagreements,score:slip+penetration*2+disagreements*.002+Math.max(0,n-contactSamples)*.005};
  }
- function choose(from,to,phase,duration=.45){const baseline=evaluate(from,to,phase,phase,duration,60);let best=baseline;for(let j=0;j<24;j++){const v=evaluate(from,to,phase,phase+j/24,duration,60);if(v.score<best.score)best=v;}return {baseline,best};}
+ function choose(from,to,phase,duration=.45){const baseline=evaluate(from,to,phase,phase,duration,60);let best=baseline;for(let j=0;j<24;j++){const v=evaluate(from,to,phase,phase+j/24,duration,60);if(v.score<best.score&&v.slip<=baseline.slip+1e-9&&v.contactSamples>=Math.ceil(baseline.contactSamples*.85))best=v;}return {baseline,best};}
  return {evaluate,choose};
  }
  return {create};
