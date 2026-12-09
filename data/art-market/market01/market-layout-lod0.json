@@ -1,0 +1,587 @@
+[
+  {
+    "id": "morning",
+    "lod": 0,
+    "name": "Morning produce",
+    "placed": [
+      {
+        "id": "prop0",
+        "asset": "market-stall-lod0.gltf",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.3899999856948853,
+            0,
+            -0.7714999914169312
+          ],
+          "max": [
+            1.3899999856948853,
+            2.6624999046325684,
+            0.7714999914169312
+          ]
+        },
+        "triangles": 1296,
+        "primitives": 1
+      },
+      {
+        "id": "prop1",
+        "asset": "apple-crate-lod0.gltf",
+        "position": [
+          -0.76,
+          0.9,
+          0.28
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.0799999928474426,
+            0.9,
+            0.02500000476837161
+          ],
+          "max": [
+            -0.4400000071525574,
+            1.257612133026123,
+            0.5349999952316284
+          ]
+        },
+        "triangles": 4932,
+        "primitives": 3
+      },
+      {
+        "id": "prop2",
+        "asset": "pear-crate-lod0.gltf",
+        "position": [
+          0,
+          0.9,
+          0.28
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -0.3199999928474426,
+            0.9,
+            0.02500000476837161
+          ],
+          "max": [
+            0.3199999928474426,
+            1.295761489868164,
+            0.5349999952316284
+          ]
+        },
+        "triangles": 4932,
+        "primitives": 3
+      },
+      {
+        "id": "prop3",
+        "asset": "cabbage-crate-lod0.gltf",
+        "position": [
+          0.76,
+          0.9,
+          0.28
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            0.4400000071525574,
+            0.9,
+            0.02500000476837161
+          ],
+          "max": [
+            1.0799999928474426,
+            1.2899999856948852,
+            0.5349999952316284
+          ]
+        },
+        "triangles": 4788,
+        "primitives": 3
+      },
+      {
+        "id": "prop4",
+        "asset": "carrot-crate-lod0.gltf",
+        "position": [
+          -0.76,
+          0.9,
+          -0.28
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.0799999928474426,
+            0.9,
+            -0.5349999952316284
+          ],
+          "max": [
+            -0.4400000071525574,
+            1.257499986886978,
+            -0.02500000476837161
+          ]
+        },
+        "triangles": 3780,
+        "primitives": 3
+      },
+      {
+        "id": "prop5",
+        "asset": "onion-crate-lod0.gltf",
+        "position": [
+          0,
+          0.9,
+          -0.28
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -0.3199999928474426,
+            0.9,
+            -0.5349999952316284
+          ],
+          "max": [
+            0.3199999928474426,
+            1.2810000121593474,
+            -0.02500000476837161
+          ]
+        },
+        "triangles": 4932,
+        "primitives": 3
+      },
+      {
+        "id": "prop6",
+        "asset": "potato-crate-lod0.gltf",
+        "position": [
+          0.76,
+          0.9,
+          -0.28
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            0.4400000071525574,
+            0.9,
+            -0.5349999952316284
+          ],
+          "max": [
+            1.0799999928474426,
+            1.3490000009536742,
+            -0.02500000476837161
+          ]
+        },
+        "triangles": 3928,
+        "primitives": 3
+      },
+      {
+        "id": "prop7",
+        "asset": "grain-sack-full-lod0.gltf",
+        "position": [
+          -0.56,
+          0,
+          0.13
+        ],
+        "yawRadians": 0.12,
+        "bounds": {
+          "min": [
+            -0.8223351380346479,
+            0,
+            -0.07215919668796143
+          ],
+          "max": [
+            -0.3025379643734474,
+            0.6299999952316284,
+            0.34456827219492636
+          ]
+        },
+        "triangles": 2530,
+        "primitives": 2
+      },
+      {
+        "id": "prop8",
+        "asset": "grain-sack-full-lod0.gltf",
+        "position": [
+          0.05,
+          0,
+          0.13
+        ],
+        "yawRadians": -0.15,
+        "bounds": {
+          "min": [
+            -0.2183115013782212,
+            0,
+            -0.07943648104483625
+          ],
+          "max": [
+            0.3103050565643357,
+            0.6299999952316284,
+            0.3500961772628129
+          ]
+        },
+        "triangles": 2530,
+        "primitives": 2
+      },
+      {
+        "id": "prop9",
+        "asset": "grain-sack-half-lod0.gltf",
+        "position": [
+          0.65,
+          0,
+          0.13
+        ],
+        "yawRadians": 0.1,
+        "bounds": {
+          "min": [
+            0.37362089227368966,
+            0,
+            -0.10180645741601692
+          ],
+          "max": [
+            0.9287358560169414,
+            0.4300000071525574,
+            0.35484444654696845
+          ]
+        },
+        "triangles": 2530,
+        "primitives": 2
+      }
+    ],
+    "triangles": 36178,
+    "primitives": 25,
+    "pairChecks": 18,
+    "minProjectedGapMeters": 0.05000000953674322
+  },
+  {
+    "id": "mixed",
+    "lod": 0,
+    "name": "Mixed trade",
+    "placed": [
+      {
+        "id": "prop0",
+        "asset": "market-stall-lod0.gltf",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.3899999856948853,
+            0,
+            -0.7714999914169312
+          ],
+          "max": [
+            1.3899999856948853,
+            2.6624999046325684,
+            0.7714999914169312
+          ]
+        },
+        "triangles": 1296,
+        "primitives": 1
+      },
+      {
+        "id": "prop1",
+        "asset": "apple-crate-lod0.gltf",
+        "position": [
+          -0.76,
+          0.9,
+          0.25
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.0799999928474426,
+            0.9,
+            -0.004999995231628418
+          ],
+          "max": [
+            -0.4400000071525574,
+            1.257612133026123,
+            0.5049999952316284
+          ]
+        },
+        "triangles": 4932,
+        "primitives": 3
+      },
+      {
+        "id": "prop2",
+        "asset": "onion-crate-lod0.gltf",
+        "position": [
+          0,
+          0.9,
+          0.25
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -0.3199999928474426,
+            0.9,
+            -0.004999995231628418
+          ],
+          "max": [
+            0.3199999928474426,
+            1.2810000121593474,
+            0.5049999952316284
+          ]
+        },
+        "triangles": 4932,
+        "primitives": 3
+      },
+      {
+        "id": "prop3",
+        "asset": "wicker-basket-lod0.gltf",
+        "position": [
+          0.76,
+          0.9,
+          0.22
+        ],
+        "yawRadians": 0.12,
+        "bounds": {
+          "min": [
+            0.4796755989488896,
+            0.9,
+            -0.020221950607478417
+          ],
+          "max": [
+            1.040189627697286,
+            1.2020621836185454,
+            0.46023820148915634
+          ]
+        },
+        "triangles": 6392,
+        "primitives": 1
+      },
+      {
+        "id": "prop4",
+        "asset": "potato-crate-lod0.gltf",
+        "position": [
+          -0.76,
+          0.9,
+          -0.29
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.0799999928474426,
+            0.9,
+            -0.5449999952316285
+          ],
+          "max": [
+            -0.4400000071525574,
+            1.3490000009536742,
+            -0.03500000476837156
+          ]
+        },
+        "triangles": 3928,
+        "primitives": 3
+      },
+      {
+        "id": "prop5",
+        "asset": "grain-sack-half-lod0.gltf",
+        "position": [
+          0.76,
+          0.9,
+          -0.29
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            0.5029902851581574,
+            0.9,
+            -0.4968783342838287
+          ],
+          "max": [
+            1.020049730539322,
+            1.3300000071525573,
+            -0.0898136132955551
+          ]
+        },
+        "triangles": 2530,
+        "primitives": 2
+      },
+      {
+        "id": "prop6",
+        "asset": "grain-sack-full-lod0.gltf",
+        "position": [
+          -0.55,
+          0,
+          0.13
+        ],
+        "yawRadians": -0.1,
+        "bounds": {
+          "min": [
+            -0.810560436896185,
+            0,
+            -0.06846753632030783
+          ],
+          "max": [
+            -0.296903239184869,
+            0.6299999952316284,
+            0.33951406615435276
+          ]
+        },
+        "triangles": 2530,
+        "primitives": 2
+      },
+      {
+        "id": "prop7",
+        "asset": "grain-sack-half-lod0.gltf",
+        "position": [
+          0.14,
+          0,
+          0.13
+        ],
+        "yawRadians": 0.08,
+        "bounds": {
+          "min": [
+            -0.13272034106384278,
+            0,
+            -0.09699847124397992
+          ],
+          "max": [
+            0.4152158489554127,
+            0.4300000071525574,
+            0.35008498455423687
+          ]
+        },
+        "triangles": 2530,
+        "primitives": 2
+      }
+    ],
+    "triangles": 29070,
+    "primitives": 17,
+    "pairChecks": 11,
+    "minProjectedGapMeters": 0.030000009536743144
+  },
+  {
+    "id": "closing",
+    "lod": 0,
+    "name": "Closing time",
+    "placed": [
+      {
+        "id": "prop0",
+        "asset": "market-stall-lod0.gltf",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.3899999856948853,
+            0,
+            -0.7714999914169312
+          ],
+          "max": [
+            1.3899999856948853,
+            2.6624999046325684,
+            0.7714999914169312
+          ]
+        },
+        "triangles": 1296,
+        "primitives": 1
+      },
+      {
+        "id": "prop1",
+        "asset": "pear-crate-lod0.gltf",
+        "position": [
+          -0.72,
+          0.9,
+          0.24
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.0399999928474426,
+            0.9,
+            -0.014999995231628427
+          ],
+          "max": [
+            -0.40000000715255735,
+            1.295761489868164,
+            0.4949999952316284
+          ]
+        },
+        "triangles": 4932,
+        "primitives": 3
+      },
+      {
+        "id": "prop2",
+        "asset": "wicker-basket-lod0.gltf",
+        "position": [
+          0.02,
+          0.9,
+          0.23
+        ],
+        "yawRadians": -0.11,
+        "bounds": {
+          "min": [
+            -0.258523144397085,
+            0.9,
+            -0.007928169473366692
+          ],
+          "max": [
+            0.2983882152757638,
+            1.2020621836185454,
+            0.4679132671153023
+          ]
+        },
+        "triangles": 6392,
+        "primitives": 1
+      },
+      {
+        "id": "prop3",
+        "asset": "grain-sack-half-lod0.gltf",
+        "position": [
+          0.72,
+          0.9,
+          -0.23
+        ],
+        "yawRadians": 0.12,
+        "bounds": {
+          "min": [
+            0.4400726735693069,
+            0.9,
+            -0.46652172409579906
+          ],
+          "max": [
+            1.0021443724524919,
+            1.3300000071525573,
+            -0.00048602624103280534
+          ]
+        },
+        "triangles": 2530,
+        "primitives": 2
+      },
+      {
+        "id": "prop4",
+        "asset": "grain-sack-full-lod0.gltf",
+        "position": [
+          0.4,
+          0,
+          0.12
+        ],
+        "yawRadians": -0.12,
+        "bounds": {
+          "min": [
+            0.13625986353746786,
+            0,
+            -0.08291620592570959
+          ],
+          "max": [
+            0.6560570371986684,
+            0.6299999952316284,
+            0.3338112629571782
+          ]
+        },
+        "triangles": 2530,
+        "primitives": 2
+      }
+    ],
+    "triangles": 17680,
+    "primitives": 9,
+    "pairChecks": 3,
+    "minProjectedGapMeters": 0.14147686275547233
+  }
+]
