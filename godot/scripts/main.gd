@@ -4,7 +4,12 @@
 ##   --at=x,z  --yaw=rad  --pitch=rad  start somewhere else
 ##   --walk=sec                        hold "forward" for sec seconds (screenshots, tests)
 ##   --shot=path.png  --frames=n       save a screenshot after n frames, then quit
-##   --bench=sec                       print mean / 1% low FPS over sec seconds (real time) as JSON, then quit
+##   --bench=sec                       M1a WD bench (scripts/bench.gd): the contract's scenes, sec each (1 = the contract's
+##                                     120 s), matched rows + TF_BENCH json, then quit (exit 3 on a renderer FALLBACK)
+##   --spots=camp,village,forest       bench scenes (default: the contract's)
+##   --stress=min                      keep looping the scenes until min minutes have passed (30, then 60 if stable)
+##   --expect=mobile[/metal]           the renderer (and driver) this run must get; else FALLBACK (also: tf_mobile,
+##                                     tf_compat, tf_forward, tf_metal export feature tags; tf_bench = bench on launch)
 ##   --nolod                           terrain at full detail everywhere (to measure the LOD gain)
 ##   --server=ws://host:3861/tf-ws     W-B2: play in a live room (docs/WIRE.md); with --join=CODE or --create
 ##   --name=Godot                      the player name shown to the others
@@ -19,9 +24,7 @@ var args := {}
 var frames := 0
 var walk_left := 0.0
 var walk_end_ms := 0
-var bench_t := 0.0
-var bench_dts := PackedFloat32Array()
-var bench_last_us := 0
+var bench: TfBench
 var net: TfNet
 var avatars := {}
 var status := ""
@@ -90,6 +93,34 @@ func _build(base: String) -> void:
 	hero.pitch = float(args.get("pitch", -0.25))
 	walk_left = float(args.get("walk", 0))
 	input.hero = hero
+	if args.has("bench") or OS.has_feature("tf_bench"):
+		_start_bench()
+
+
+## M1a: the WD bench — CLI (--bench) quits when done; an export with the tf_bench tag stays on the results screen.
+func _start_bench() -> void:
+	bench = TfBench.new()
+	bench.secs = float(args.bench) if args.has("bench") and str(args.bench) != "1" else 0.0
+	if args.has("spots"):
+		bench.scenes = str(args.spots).split(",", false)
+	bench.stress_min = float(args.get("stress", 0))
+	bench.quit_when_done = args.has("bench")
+	bench.quality = str(args.get("quality", "default"))
+	var ex: PackedStringArray = str(args.get("expect", "")).split("/", false)
+	for tag in [["tf_mobile", "mobile"], ["tf_compat", "gl_compatibility"], ["tf_forward", "forward_plus"]]:
+		if OS.has_feature(tag[0]):
+			bench.expect_method = tag[1]
+	if OS.has_feature("tf_metal"):
+		bench.expect_driver = "metal"
+	if ex.size() > 0:
+		bench.expect_method = {"compat": "gl_compatibility", "forward": "forward_plus"}.get(ex[0], ex[0])
+	if ex.size() > 1:
+		bench.expect_driver = ex[1]
+	add_child(bench)
+	bench.finished.connect(func(r: Dictionary) -> void:
+		if bench.quit_when_done:
+			get_tree().quit(3 if str(r.get("fallback", "")) != "" else (0 if not r.is_empty() else 2)))
+	bench.setup(world, hero)
 
 
 func _ru() -> bool:
@@ -118,16 +149,6 @@ func _process(dt: float) -> void:
 	hud.text = "%s\n%s\n%d FPS · x %.0f z %.0f" % [title, keys, Engine.get_frames_per_second(), p.x, p.z]
 	if net != null:
 		hud.text += "\n%s · %d players · %d frames" % [status, 1 + avatars.size(), net.frames]
-	if args.has("bench"):
-		# real time per frame: Godot clamps the process delta to 8 physics steps (0.133 s) on slow frames
-		var now_us := Time.get_ticks_usec()
-		if frames > 30 and bench_last_us > 0:
-			var real := (now_us - bench_last_us) / 1000000.0
-			bench_t += real
-			bench_dts.append(real)
-		bench_last_us = now_us
-		if bench_t >= float(args.bench):
-			_bench_report()
 	if args.has("shot") and frames >= int(args.get("frames", 90)):
 		set_process(false)
 		await RenderingServer.frame_post_draw
@@ -142,18 +163,6 @@ func _process(dt: float) -> void:
 			info["net"] = {"room": net.room.get("code"), "me": net.player_id, "frames": net.frames, "acks": net.acks, "others": others}
 		print(JSON.stringify(info))
 		get_tree().quit()
-
-
-func _bench_report() -> void:
-	var s := bench_dts.duplicate()
-	s.sort()
-	var mean := 0.0
-	for d in s:
-		mean += d
-	mean /= maxf(1.0, s.size())
-	var low := s[int(s.size() * 0.99)] if s.size() > 0 else 0.0
-	print(JSON.stringify({"bench_s": bench_t, "frames": s.size(), "fps_mean": 1.0 / mean, "fps_1pct_low": 1.0 / maxf(low, 1e-6), "renderer": RenderingServer.get_video_adapter_name()}))
-	get_tree().quit()
 
 
 ## W-B2: my hero follows the server's pose for me; the others get avatars; input goes out as room commands.

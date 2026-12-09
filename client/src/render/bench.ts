@@ -2,6 +2,7 @@ import type { Game } from '@shared/index.ts';
 import type * as THREE from 'three';
 import type { Q } from './quality';
 import type { GpuMem } from './gpu-mem';
+import { benchCamera, benchSpots, frameStats, matchedRow, MATCHED_HEADER, type BenchSpot } from '@shared/world/bench-contract.ts';
 
 /**
  * G1 `?bench=1`: fixed 5-point flight (camp, forest, lake shore, village, viewpoint hill), 3 s per point,
@@ -55,6 +56,8 @@ export interface BenchReport {
   setup?: { secs: number; orbit: boolean; ua: string; screen: string; cores: number; deviceMemoryGB: number | null; startedAt: string };
   /** WD-1: one Markdown row per point, ready for docs/perf/DEVICE-2026-12.md. */
   rows?: string[];
+  /** M1a: the same point as a matched row (shared/world/bench-contract.ts: the same columns as the Godot bench). */
+  matched?: string[];
 }
 
 export interface Spot {
@@ -66,74 +69,57 @@ export interface Spot {
 
 const SETTLE_MS = 700;
 const POINT_MS = 3000;
-const fpsOf = (ms: number[]): number => (ms.length ? Math.round(1000 / (ms.reduce((a, b) => a + b, 0) / ms.length)) : 0);
+/** The 3D view's canvas: the biggest one (the map and minimap are smaller). */
+function mainCanvas(): HTMLCanvasElement | null {
+  let best: HTMLCanvasElement | null = null;
+  for (const c of Array.from(document.querySelectorAll('canvas'))) if (!best || c.width * c.height > best.width * best.height) best = c;
+  return best;
+}
+
+/** M1a: the GPU that really renders (WEBGL_debug_renderer_info on the game's own WebGL2 context; Safari: «Apple GPU»). */
+function unmaskedRenderer(fallback: string): string {
+  const gl = mainCanvas()?.getContext('webgl2'); // the existing context of that canvas (no new one is made)
+  const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+  const name = gl && ext ? (gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) as string | null) : null;
+  return name || fallback;
+}
+
+/** The internal render resolution: the 3D canvas's drawing buffer. */
+function drawRes(): string {
+  const best = mainCanvas();
+  return best ? `${best.width}x${best.height}` : '';
+}
 const WARM_MS = 3500;
 
 export function benchRequested(): boolean {
   return new URLSearchParams(location.search).has('bench');
 }
 
+/** The five bench spots — one picker for the web and the Godot bench (M1a: shared/world/bench-contract.ts). */
 export function pickSpots(game: Game): Spot[] {
   const st = game.state;
-  const camp = st.camp;
-  const lake = st.lake;
-  const toward = (ax: number, az: number, bx: number, bz: number) => Math.atan2(bx - ax, bz - az);
-
-  // Forest: the 30 m cell around camp with the most trees, seen from its camp side
-  const cell = new Map<string, { n: number; x: number; z: number }>();
-  for (const r of st.resources) {
-    if (r.kind !== 'tree' || r.hp <= 0) continue;
-    if (Math.hypot(r.x - camp.x, r.z - camp.z) > 160 || Math.hypot(r.x - camp.x, r.z - camp.z) < 25) continue;
-    const key = `${Math.floor(r.x / 30)},${Math.floor(r.z / 30)}`;
-    const c = cell.get(key) ?? { n: 0, x: 0, z: 0 };
-    c.n++;
-    c.x += r.x;
-    c.z += r.z;
-    cell.set(key, c);
-  }
-  let best = { n: 0, x: camp.x + 40, z: camp.z + 40 };
-  for (const c of cell.values()) if (c.n > best.n) best = { n: c.n, x: c.x / c.n, z: c.z / c.n };
-  const fHead = toward(camp.x, camp.z, best.x, best.z);
-
-  const lHead = toward(camp.x, camp.z, lake.x, lake.z);
-  const shore = { x: lake.x - Math.sin(lHead) * 86, z: lake.z - Math.cos(lHead) * 86 };
-
-  const v = st.villages?.[0]?.center ?? { x: camp.x + 70, z: camp.z - 70 };
-
-  let hill = { x: camp.x, z: camp.z, y: -1e9 };
-  for (let dx = -260; dx <= 260; dx += 10) {
-    for (let dz = -260; dz <= 260; dz += 10) {
-      const x = camp.x + dx;
-      const z = camp.z + dz;
-      if (Math.hypot(x - lake.x, z - lake.z) < 100) continue;
-      const y = game.heightAt(x, z);
-      if (y > hill.y) hill = { x, z, y };
-    }
-  }
-
-  return [
-    { name: 'camp', px: camp.x + 3.4, pz: camp.z + 3.2, heading: toward(camp.x + 3.4, camp.z + 3.2, camp.x, camp.z) },
-    { name: 'forest', px: best.x - Math.sin(fHead) * 12, pz: best.z - Math.cos(fHead) * 12, heading: fHead },
-    { name: 'lake', px: shore.x, pz: shore.z, heading: lHead },
-    { name: 'village', px: v.x - 14, pz: v.z - 14, heading: toward(v.x - 14, v.z - 14, v.x, v.z) },
-    { name: 'hill', px: hill.x, pz: hill.z, heading: toward(hill.x, hill.z, camp.x, camp.z) },
-  ];
+  return benchSpots(
+    {
+      camp: st.camp,
+      lake: st.lake,
+      trees: st.resources.filter((r) => r.kind === 'tree' && r.hp > 0).map((r) => [r.x, r.z] as const),
+      villages: (st.villages ?? []).map((v) => v.center),
+    },
+    (x, z) => game.heightAt(x, z),
+  );
 }
 
 /** Hero on the spot, camera 6.5 m behind and 3.6 m above looking down the heading (also used for the G1 screenshots). */
-export function placeOnSpot(game: Game, s: Spot, cam: THREE.PerspectiveCamera): void {
+export function placeOnSpot(game: Game, s: Spot, cam: THREE.PerspectiveCamera, phase = 0): void {
+  const c = benchCamera(s as BenchSpot, phase, (x, z) => game.heightAt(x, z));
   const p = game.state.player;
   p.position.x = s.px;
   p.position.z = s.pz;
   p.position.y = game.heightAt(s.px, s.pz) + 1;
-  p.yaw = s.heading;
+  p.yaw = c.heading;
   p.pitch = -0.1;
-  const dx = Math.sin(s.heading);
-  const dz = Math.cos(s.heading);
-  const gy = game.heightAt(s.px, s.pz);
-  cam.position.set(s.px - dx * 6.5, gy + 3.6, s.pz - dz * 6.5);
-  const ly = game.heightAt(s.px + dx * 18, s.pz + dz * 18);
-  cam.lookAt(s.px + dx * 18, Math.max(gy + 1.2, ly + 1.2), s.pz + dz * 18);
+  cam.position.set(c.eye[0], c.eye[1], c.eye[2]);
+  cam.lookAt(c.at[0], c.at[1], c.at[2]);
   cam.updateMatrixWorld();
 }
 
@@ -184,6 +170,7 @@ export class Bench {
       tiers: [],
       setup: { secs: this.pointMs / 1000, orbit: this.orbit, ua: navigator.userAgent, screen: `${screen.width}x${screen.height}`, cores: navigator.hardwareConcurrency || 0, deviceMemoryGB: (navigator as { deviceMemory?: number }).deviceMemory ?? null, startedAt: new Date().toISOString() },
       rows: [],
+      matched: [],
     };
     this.cur = this.newTier(this.tiers[0]!);
     this.out = document.createElement('pre');
@@ -226,9 +213,8 @@ export class Bench {
     }
     const s0 = this.spots[Math.max(0, this.spotIx)];
     if (!s0 || this.phase === 'done') return;
-    // WD-1: a slow full turn while recording, so the view (and the streaming) changes like in play
-    const s = this.orbit && this.phase === 'record' ? { ...s0, heading: s0.heading + ((now - this.rec0) / this.pointMs) * Math.PI * 2 } : s0;
-    placeOnSpot(this.game, s, cam);
+    // WD-1: a slow full turn while recording, so the view (and the streaming) changes like in play (WD_CONTRACT.orbitTurns)
+    placeOnSpot(this.game, s0, cam, this.orbit && this.phase === 'record' ? Math.min(1, (now - this.rec0) / this.pointMs) : 0);
   }
 
   /** After render: collect this frame. */
@@ -252,32 +238,28 @@ export class Bench {
   }
 
   private finishPoint(): void {
-    const sorted = [...this.ms].sort((a, b) => a - b);
-    const mean = sorted.length ? sorted.reduce((a, b) => a + b, 0) / sorted.length : 0;
-    const p95 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))]! : 0;
+    const fs = frameStats(this.ms); // M1a: the contract's numbers (the Godot bench computes the same)
     const live = this.live;
-    const p99 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))]! : 0;
-    const third = Math.floor(this.ms.length / 3);
     const cs = [...this.cpu].sort((a, b) => a - b);
     const cpuMean = cs.length ? cs.reduce((a, b) => a + b, 0) / cs.length : 0;
-    const share = mean > 0 ? cpuMean / mean : 0;
+    const share = fs.meanMs > 0 ? cpuMean / fs.meanMs : 0;
     const heap = (performance as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize;
     const point = {
       name: this.spots[this.spotIx]!.name,
-      frames: sorted.length,
+      frames: fs.frames,
       calls: this.calls,
       triangles: live.triangles,
       geometries: live.geometries,
       textures: live.textures,
       programs: live.programs,
-      meanMs: Math.round(mean * 10) / 10,
-      p95Ms: Math.round(p95 * 10) / 10,
-      p99Ms: Math.round(p99 * 10) / 10,
-      low1Fps: p99 > 0 ? Math.round(1000 / p99) : 0,
-      worstMs: Math.round((sorted[sorted.length - 1] ?? 0) * 10) / 10,
-      slow33: sorted.filter((x) => x > 33.4).length,
-      fpsFirst: fpsOf(this.ms.slice(0, third)),
-      fpsLast: fpsOf(this.ms.slice(this.ms.length - third)),
+      meanMs: fs.meanMs,
+      p95Ms: fs.p95Ms,
+      p99Ms: fs.p99Ms,
+      low1Fps: fs.low1Fps,
+      worstMs: fs.worstMs,
+      slow33: fs.slow33,
+      fpsFirst: fs.fpsFirst,
+      fpsLast: fs.fpsLast,
       cpuMs: Math.round(cpuMean * 10) / 10,
       cpuP95Ms: Math.round((cs[Math.min(cs.length - 1, Math.floor(cs.length * 0.95))] ?? 0) * 10) / 10,
       pixelRatio: Math.round(this.pr * 100) / 100,
@@ -289,7 +271,28 @@ export class Bench {
     const r = this.report;
     const pr = point.mem;
     // | device | build | tier | scene | secs | mean FPS | 1% low | worst ms | >33 ms | first -> last third | draws | tris | GPU tex MB | note |
-    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fpsOf(sorted)} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
+    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
+    const ua = navigator.userAgent;
+    const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'browser';
+    r.matched!.push(
+      matchedRow({
+        device: `${r.setup?.screen ?? ''} @${r.dpr}x`,
+        runtime: `web ${browser}`,
+        backend: `WebGL2 · ${unmaskedRenderer(r.renderer)}`,
+        build: r.build,
+        quality: this.cur.tier,
+        scene: point.name,
+        secs: r.setup?.secs ?? 0,
+        res: drawRes(),
+        stats: fs,
+        draws: point.calls,
+        tris: point.triangles,
+        texMB: pr ? Math.round((pr.glTexMB + pr.sceneTexMB) * 10) / 10 : '',
+        memMB: point.jsHeapMB ?? '',
+        thermal: 'n/a (web)',
+        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}`,
+      }),
+    );
   }
 
   private memPoint(): BenchPointResult['mem'] {
@@ -354,7 +357,7 @@ export class Bench {
       lines.push(`${t.tier}: mean ${t.meanMs} ms · p95 ${t.p95Ms} ms · calls ≤${t.maxCalls} · tris ≤${t.maxTriangles}`);
     }
     if (r.done) {
-      lines.push('', ...(r.rows ?? []));
+      lines.push('', ...(r.rows ?? []), '', MATCHED_HEADER, ...(r.matched ?? []));
     }
     this.out.textContent = lines.join('\n');
     if (r.done && !document.getElementById('benchCopy')) this.addButtons();
@@ -362,7 +365,7 @@ export class Bench {
 
   /** WD-1: after the run: one tap copies the whole report (JSON + table rows) or shares it (the iPhone share sheet). */
   private addButtons(): void {
-    const text = () => `${(this.report.rows ?? []).join('\n')}\n\n${JSON.stringify(this.report)}`;
+    const text = () => `${(this.report.rows ?? []).join('\n')}\n\n${MATCHED_HEADER}\n${(this.report.matched ?? []).join('\n')}\n\n${JSON.stringify(this.report)}`;
     const mk = (id: string, label: string, fn: () => void) => {
       const b = document.createElement('button');
       b.id = id;
