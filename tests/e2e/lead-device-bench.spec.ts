@@ -30,6 +30,8 @@ test('bench run: custom seconds, one tier, chosen scenes, table rows and buttons
   expect(r.rows[0]).toMatch(/^\| 956x440 @/);
   await expect(page.locator('#benchCopy')).toBeVisible();
   await expect(page.locator('#benchShare')).toBeVisible();
+  await expect(page.locator('#benchWake')).toBeVisible(); // the keep-awake banner is on screen
+  expect(['on', 'tap', 'unsupported']).toContain(r.wakeLock);
   await page.screenshot({ path: 'docs/shots/lead-device-bench-956x440.png' });
   await browser.close();
 });

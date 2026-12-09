@@ -4124,3 +4124,6 @@ S-74a8d9e	S-74a8d9e	2026-12-09	LEAD	coord/HANDOFF.md:2859	a bot that rebases ope
 S-ecbe598	S-ecbe598	2026-12-09	WORLD	coord/HANDOFF.md:2860	Viktor runs WD-2/3 main + golden runs
 S-9d09e4e	S-9d09e4e	2026-12-09	WORLD	coord/HANDOFF.md:2860	WD-4 decision from matched rows
 S-f08955e	S-f08955e	2026-12-09	WORLD	coord/HANDOFF.md:2860	then ART drop-ins replace the boxes at the same positions
+S-f58b480	S-f58b480	2026-12-09	LEAD	coord/HANDOFF.md:2861	if the banner stays orange on the iPhone after one tap, report it (Safari wake lock fails in low-power mode: turn Low Power Mode off)
+S-ca8de1d	S-ca8de1d	2026-12-09	LEAD	coord/HANDOFF.md:2861	after a run, show an on-screen warning if the page was hidden during it (visibilitychange) and mark the report invalid
+S-9c298a7	S-9c298a7	2026-12-09	LEAD	coord/HANDOFF.md:2861	the same keep-awake for the Godot bench later
