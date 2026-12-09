@@ -1,0 +1,237 @@
+{
+  "checks": 413358,
+  "profiles": [
+    {
+      "name": "phone reduced",
+      "width": 1266,
+      "height": 585,
+      "fovY": 55
+    },
+    {
+      "name": "phone full",
+      "width": 2532,
+      "height": 1170,
+      "fovY": 55
+    },
+    {
+      "name": "mac study",
+      "width": 1440,
+      "height": 900,
+      "fovY": 60
+    }
+  ],
+  "frames": 181,
+  "results": [
+    {
+      "profile": "phone reduced",
+      "cap": 4514,
+      "mode": "distance",
+      "peak": 4514,
+      "mean": 3546.342541436464,
+      "changes": 161,
+      "jitter": 0,
+      "meanProxy": 1177562.6441324558,
+      "phaseProxy": [
+        46980.781573917106,
+        898656.5904296141,
+        2605893.5914364774
+      ],
+      "meanNeedleNear": 0,
+      "offscreenFine": 1162
+    },
+    {
+      "profile": "phone reduced",
+      "cap": 4514,
+      "mode": "screen",
+      "peak": 4514,
+      "mean": 4500.265193370165,
+      "changes": 310,
+      "jitter": 146,
+      "meanProxy": 751679.3201448126,
+      "phaseProxy": [
+        24300.594234516924,
+        586141.350890553,
+        1656718.9940745397
+      ],
+      "meanNeedleNear": 28.066298342541437,
+      "offscreenFine": 0
+    },
+    {
+      "profile": "phone reduced",
+      "cap": 6000,
+      "mode": "distance",
+      "peak": 6000,
+      "mean": 4397.480662983426,
+      "changes": 182,
+      "jitter": 0,
+      "meanProxy": 1079044.5696617423,
+      "phaseProxy": [
+        46980.781573917106,
+        811135.5285888535,
+        2396218.461957253
+      ],
+      "meanNeedleNear": 0,
+      "offscreenFine": 1162
+    },
+    {
+      "profile": "phone reduced",
+      "cap": 6000,
+      "mode": "screen",
+      "peak": 5999,
+      "mean": 5988.690607734807,
+      "changes": 407,
+      "jitter": 233,
+      "meanProxy": 508818.1723736327,
+      "phaseProxy": [
+        16679.185356391416,
+        399870.1682740283,
+        1118107.479940766
+      ],
+      "meanNeedleNear": 43.3646408839779,
+      "offscreenFine": 0
+    },
+    {
+      "profile": "phone full",
+      "cap": 4514,
+      "mode": "distance",
+      "peak": 4514,
+      "mean": 3546.342541436464,
+      "changes": 161,
+      "jitter": 0,
+      "meanProxy": 4710250.576529823,
+      "phaseProxy": [
+        187923.12629566842,
+        3594626.3617184563,
+        10423574.36574591
+      ],
+      "meanNeedleNear": 0,
+      "offscreenFine": 1162
+    },
+    {
+      "profile": "phone full",
+      "cap": 4514,
+      "mode": "screen",
+      "peak": 4514,
+      "mean": 4500.265193370165,
+      "changes": 310,
+      "jitter": 146,
+      "meanProxy": 3006717.2805792503,
+      "phaseProxy": [
+        97202.3769380677,
+        2344565.403562212,
+        6626875.976298159
+      ],
+      "meanNeedleNear": 28.066298342541437,
+      "offscreenFine": 0
+    },
+    {
+      "profile": "phone full",
+      "cap": 6000,
+      "mode": "distance",
+      "peak": 6000,
+      "mean": 4397.480662983426,
+      "changes": 182,
+      "jitter": 0,
+      "meanProxy": 4316178.278646969,
+      "phaseProxy": [
+        187923.12629566842,
+        3244542.114355414,
+        9584873.847829012
+      ],
+      "meanNeedleNear": 0,
+      "offscreenFine": 1162
+    },
+    {
+      "profile": "phone full",
+      "cap": 6000,
+      "mode": "screen",
+      "peak": 5999,
+      "mean": 5988.690607734807,
+      "changes": 407,
+      "jitter": 233,
+      "meanProxy": 2035272.689494531,
+      "phaseProxy": [
+        66716.74142556566,
+        1599480.6730961131,
+        4472429.919763064
+      ],
+      "meanNeedleNear": 43.3646408839779,
+      "offscreenFine": 0
+    },
+    {
+      "profile": "mac study",
+      "cap": 4514,
+      "mode": "distance",
+      "peak": 4514,
+      "mean": 3546.342541436464,
+      "changes": 161,
+      "jitter": 0,
+      "meanProxy": 2329666.833573577,
+      "phaseProxy": [
+        90399.93757152052,
+        1757010.3309726128,
+        5178911.347109965
+      ],
+      "meanNeedleNear": 0,
+      "offscreenFine": 776
+    },
+    {
+      "profile": "mac study",
+      "cap": 4514,
+      "mode": "screen",
+      "peak": 4513,
+      "mean": 4500.823204419889,
+      "changes": 261,
+      "jitter": 108,
+      "meanProxy": 1536535.5841951424,
+      "phaseProxy": [
+        46758.953941515305,
+        1141459.5469260593,
+        3446217.8622220787
+      ],
+      "meanNeedleNear": 28.027624309392266,
+      "offscreenFine": 0
+    },
+    {
+      "profile": "mac study",
+      "cap": 6000,
+      "mode": "distance",
+      "peak": 6000,
+      "mean": 4397.480662983426,
+      "changes": 182,
+      "jitter": 0,
+      "meanProxy": 2130358.4941111626,
+      "phaseProxy": [
+        90399.93757152052,
+        1587835.261105586,
+        4746839.592932041
+      ],
+      "meanNeedleNear": 0,
+      "offscreenFine": 776
+    },
+    {
+      "profile": "mac study",
+      "cap": 6000,
+      "mode": "screen",
+      "peak": 6000,
+      "mean": 5990.259668508287,
+      "changes": 273,
+      "jitter": 118,
+      "meanProxy": 1060646.6444530664,
+      "phaseProxy": [
+        32093.91722420185,
+        780088.1453811971,
+        2386900.416207617
+      ],
+      "meanNeedleNear": 43.9060773480663,
+      "offscreenFine": 0
+    }
+  ],
+  "limitations": [
+    "diagnostic projection sphere, no actual per-pixel perspective visibility or occlusion",
+    "mask error from three 64px orthographic views, needle aliasing severe",
+    "camera and display profiles hypothetical, not actual device timings",
+    "ground-fit offset approximation and no native rendering",
+    "hard transitions, hysteresis only"
+  ]
+}
