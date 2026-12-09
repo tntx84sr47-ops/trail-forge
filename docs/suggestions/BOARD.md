@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **3982** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3072** distinct after merging repeats (`map.tsv`)
+- **3999** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3088** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 44
-- next (P0) 1 · open 2816 · claimed 4 · done 212 · rejected 13 · dup 2
+- next (P0) 1 · open 2832 · claimed 4 · done 212 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,8 +16,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-08 20:03 | LEAD G-7: mentor mode (a child beside a higher-ranked adult learns x2 at a counter or in a |
-| WORLD | 2026-12-08 22:49 | WORLD W73: shallows splash + tap a short door name (#846) |
+| LEAD | 2026-12-08 22:50 | LEAD: economy parity fixtures (replay, reconnect, failed/duplicate commands) (#848) |
+| WORLD | 2026-12-08 22:50 | WORLD M1a claim: Godot bench parity + Apple export presets + checklist (#850) |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -172,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 153 | 1159 |
-| WORLD | 0 | 16 | 299 |
+| LEAD | 37 | 153 | 1168 |
+| WORLD | 0 | 16 | 301 |
 | COMBAT | 3 | 11 | 225 |
-| ITEMS | 15 | 28 | 308 |
-| ART | 3 | 21 | 189 |
+| ITEMS | 15 | 28 | 309 |
+| ART | 3 | 21 | 193 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 7 | 153 |

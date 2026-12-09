@@ -658,6 +658,7 @@ S-109d9c3	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	finger-walk could
 S-10d3fc3	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	give items.json a 'harm' flag so a found Hardcore weapon without a recipe also joins the set		player x2 recent		coord/HANDOFF.md:2545 coord/HANDOFF.md:2546
 S-134ea13	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	LEAD	switching profile mid-game (the ▾ on the title) should re-run applyStartProfile		player x2 recent		coord/HANDOFF.md:2601 coord/HANDOFF.md:2606
 S-1583c43	P3	5	work	WORLD	open		2	2026-12-08	2026-12-08	LEAD	WORLD: village lamp posts are only drawn for the 6 nearest native buildings — with lights they could be a little denser on the main street		player x2 recent		coord/HANDOFF.md:2596 coord/HANDOFF.md:2598
+S-1a48c20	P3	5	work	ITEMS	open		2	2026-12-08	2026-12-08	LEAD	mentor bonus for real crafting at a shared bench (needs ITEMS hook)		player x2 recent		coord/HANDOFF.md:2768 coord/HANDOFF.md:2802
 S-1c8c657	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the dot could sit on the predicted stone landing spot for the sling, like the blowpipe ring		player x2 recent	amber ground ring at the end of the aim arc for the sling / bow	coord/HANDOFF.md:2553 coord/HANDOFF.md:2554
 S-1e31130	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	WORLD,COMBAT	COMBAT: Hardcore raid damage could use spillToGround too		player x2 recent		coord/HANDOFF.md:2467 coord/HANDOFF.md:2466
 S-1e7e367	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	WORLD	a gentle splash particle where the log passes the flag		player x2 recent		coord/HANDOFF.md:2580 coord/HANDOFF.md:2581
@@ -977,6 +978,7 @@ S-14555cb	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	Grok/Cursor	"missing ite
 S-14624e1	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART distinguish lake and saline coast plant palettes in the final Florida vegetation art bible		player recent		coord/HANDOFF.md:2696
 S-15e1cc8	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	show the bond level next to the horse name on the mount bar		player recent		coord/HANDOFF.md:2473
 S-15f7bb1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show last-played date and a mini preview on each world row		player recent		coord/HANDOFF.md:2431
+S-1690b4b	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	make containerPut/Take return the real result (small ITEMS follow-up)		player recent		coord/HANDOFF.md:2802
 S-16c19c1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ChatGPT	LEAD review non-canonical scene studies against existing story and Jacqueline feature gate before adapting them		player recent		coord/HANDOFF.md:2703
 S-1783b51	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ART	develop textured UV/material master and high/low LOD before multiplying model to other lanterns		player recent		coord/HANDOFF.md:2739
 S-17e33ff	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	the same toast for the 2nd player in co-op when the pile lands near them		player recent		coord/HANDOFF.md:2637
@@ -987,6 +989,7 @@ S-1a99369	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ChatGPT	WORLD pick autho
 S-1b6a5d3	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ChatGPT	WORLD preserve existing tree collider and regional placement while swapping visual templates		player recent		coord/HANDOFF.md:2706
 S-1b846b3	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART compare the same material samples in direct and grazing light before approving the palette		player recent		coord/HANDOFF.md:2695
 S-1c18232	-	4	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	a soft splash when a log enters the water		player recent	W66 claude3 elegant-bell: a ripple ring where a log starts to float	coord/HANDOFF.md:2601
+S-1c3c18c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	ship the recorded logs as a cross-client conformance pack for the native client		player recent		coord/HANDOFF.md:2802
 S-1c4a3c0	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LIVEOPS	WORLD godot client: send hello client:'godot' so /health counts it		player recent		coord/HANDOFF.md:2485
 S-1cd743a	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	LIVEOPS	the same mark on the horse tack slots (S-5488549, HORSE-2's file)		player recent		coord/HANDOFF.md:2589
 S-1ec81ee	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a 3D stall sign (name + a goods icon) so players see which crate is a stall from far (ART/WORLD)		player recent		coord/HANDOFF.md:2450
@@ -998,6 +1001,7 @@ S-245b661	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	a shop sign in the 3D
 S-25e0e29	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	send the first WORSE line of a family room to the QA inbox as an automatic report (owner consent: server-side, no player data beyond ids)		process family owner recent		coord/HANDOFF.md:2456
 S-26537b2	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	ITEMS: drop the grayscale filter in items-art.ts itself when the lane is back (then the LIVEOPS override can go)		player recent		coord/HANDOFF.md:2668
 S-2685891	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	the village needs board could show 'a Shop near us would sell X' to tempt upgrades		player recent		coord/HANDOFF.md:2674
+S-2720d0e	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P0 ART continuous stance anchors and filtered orientation, no popping at feasibility boundaries		player recent		coord/HANDOFF.md:2804
 S-28a0696	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	feed the badges into placeLabel (W34) so names never cross «You» / «Camp»		player recent		coord/HANDOFF.md:2614
 S-28e944a	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	validate real native import and same-camera visual/device evidence before expanding breed variants		player recent		coord/HANDOFF.md:2795
 S-28ff97c	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	ART	capture actual original atlas and upgraded room side by side, no fake game screen		player recent		coord/HANDOFF.md:2738
@@ -1024,8 +1028,10 @@ S-35608e6	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	WORLD	ITEMS: decide cara
 S-358b7b3	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the log could auto-scroll to the newest line on open		player recent		coord/HANDOFF.md:2618
 S-358f100	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	mark trails (signposts) on the v1 map		player recent		coord/HANDOFF.md:2491
 S-35bb2f7	P3	4	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a hit-check helper in tap() that fails loudly when the tap lands on another element		process phone x3 recent		coord/HANDOFF.md:2504 coord/HANDOFF.md:2505 coord/HANDOFF.md:2506
+S-35f1995	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P0 ART phase-aware swing clearance, rate-limited trunk orientation and anatomical joint constraints, quantify root jitter and rider attachment displacement		player recent		coord/HANDOFF.md:2806
 S-36bfb7e	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a «helped by» line in the ledger		player recent		coord/HANDOFF.md:2755
 S-378550e	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	CHATGPT	make contact and grip animation clips consume the COMBAT event contract without modifying authority		player recent		coord/HANDOFF.md:2792
+S-3833bff	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P1 ART validated joint swing/twist envelopes and continuous authored anatomy		player recent		coord/HANDOFF.md:2804
 S-385e3ab	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	authored pelvis/spine posting/two-point and body-size IK		player recent		coord/HANDOFF.md:2797
 S-3976a45	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	one shared rows component for the Pause > Together world list		player recent		coord/HANDOFF.md:2433
 S-39babbd	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ART	refine horse body/mane silhouette with WORLD consent before replacing base rig		player recent		coord/HANDOFF.md:2734
@@ -1056,6 +1062,7 @@ S-4e7e840	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	ITEMS: an 'orpha
 S-4e8a304	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART weather bridge timber with end-grain and waterline moss from a shared atlas		player recent		coord/HANDOFF.md:2690
 S-4f01261	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	Murk Guardian (boss) footfalls deeper: pitch 0.8		player recent		coord/HANDOFF.md:2593
 S-4f2903c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	verify the imported 44-joint Skeleton3D and neutral/bent neck seam in Godot before runtime promotion		player recent		coord/HANDOFF.md:2792
+S-4f42231	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	quest "Teach an apprentice" (mentor title at rank 3)		player recent		coord/HANDOFF.md:2802
 S-5001f72	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	WORLD	in Family the Weapons tab shows only bow, blunt arrows, sling, lasso (docs/shots/items-ri1-bow-family-956x440.png, items-ie5-crossbow-ru-956x440.png)		process family phone recent		coord/HANDOFF.md:2603
 S-533839b	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add a room-level prop budget that includes the existing character and furniture draw calls		player recent		coord/HANDOFF.md:2700
 S-540c604	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: rear / skid-stop / piaffe animation clips for the horse rig so the 4 'soon' skills can ship		player recent		coord/HANDOFF.md:2473
@@ -1072,6 +1079,7 @@ S-60052d0	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	persist station/maker
 S-6076617	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the room chat (S1 chat) could reuse the same phrase row		player recent		coord/HANDOFF.md:2618
 S-6110a83	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show hero look + play time on each row		player recent		coord/HANDOFF.md:2433
 S-61415cd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the hotbar «Сломано» tag could say «нажми ещё раз — починить» the first time		player recent		coord/HANDOFF.md:2633
+S-6235723	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	comparable-interval drift and offline phase LUT not runtime brute-force		player recent		coord/HANDOFF.md:2805
 S-63b6b53	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	mark fresh washed-up piles on the minimap for a minute		player recent		coord/HANDOFF.md:2590
 S-63ff1e3	-	4	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3b graded and unique goods on the shelf (a smith sells tools; each piece keeps its grade, buyer sees it before paying)		player recent	G-3b graded and unique goods on the shelf	coord/HANDOFF.md:2450
 S-645103c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	hero lines as a bubble over the hero, not a window		player recent		coord/HANDOFF.md:2639
@@ -1151,10 +1159,10 @@ S-9c0db21	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	same 'where to g
 S-9c99847	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	ART	keep separate dedicated profession buildings as proposal for ITEMS/WORLD, not as current features		player recent		coord/HANDOFF.md:2726
 S-9d6697b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the QA list view could flag reports with 'denied' storage		player recent		coord/HANDOFF.md:2492
 S-9fe73fe	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P0 ART bounded root pitch/roll, joint limits, phase-aware contact and hoof roll before production		player recent		coord/HANDOFF.md:2799
+S-a061825	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P0 WORLD/ART native replay of root/attachment transforms and rider/tack alignment		player recent		coord/HANDOFF.md:2804
 S-a0df0b1	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a gentle pulse on the badge the first time it appears		player recent		coord/HANDOFF.md:2665
 S-a0f94ec	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	show real installed module and condition in inspection panel		player recent		coord/HANDOFF.md:2730
 S-a26d338	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	ART	capture paired T1–T3 and five trade scenes in same camera/lighting; user requests real screenshots, no concept presented as result		player recent		coord/HANDOFF.md:2729
-S-a4a8d73	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	mentor bonus for real crafting at a shared bench (needs ITEMS craft hook)		player recent		coord/HANDOFF.md:2768
 S-a4ca803	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART fit the procedural horse saddle to a continuous withers contour for each adult breed		player recent		coord/HANDOFF.md:2687
 S-a4f6673	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a v1 graded mesh like v2 would remove the coarse grid altogether (big, only if v1 stays long)		player recent		coord/HANDOFF.md:2455
 S-a5bcb98	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add a separate shallow-water plant density pass with real shoreline cross-section before live rollout		player recent		coord/HANDOFF.md:2698
@@ -1173,10 +1181,12 @@ S-b5fdfd5	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	verify pack/back prop
 S-b609339	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	replace intersecting procedural hand parts with suitable licensed continuous authored topology		player recent		coord/HANDOFF.md:2792
 S-b6465cd	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	shift XP cap raised by the village's guild hall		player recent		coord/HANDOFF.md:2755
 S-b8b3816	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	CHATGPT	capture actual glove, boot, and held-tool clearance at matching poses		player recent		coord/HANDOFF.md:2792
+S-b963f58	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	actual stance-foot lock and slope IK, provisional <5mm flat-ground sole target		player recent		coord/HANDOFF.md:2805
 S-ba32a77	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	ART	accept landmark against actual game capture, not amount of added detail		player recent		coord/HANDOFF.md:2739
 S-ba614a2	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	far hills on v1 Low still show the 20 m facets — fine at distance		player recent		coord/HANDOFF.md:2455
 S-ba6d53c	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	show the wear bar and the maker's name on the shelf row (the chip shows the grade only)		player recent		coord/HANDOFF.md:2499
 S-bc0675a	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	show «Party of 2» on the boss bar		player recent		coord/HANDOFF.md:2445
+S-bc6eaa4	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	CHATGPT	P0 WORLD/ART feed exact contact events and terrain hits through existing trunk IK in native replay, report all rejected frames and actual slip/penetration including blends		player recent		coord/HANDOFF.md:2806
 S-bcda29e	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	move T4/T5 shin/knee pieces to individual leg joints for correct gait rather than hip-only attachment		player recent		coord/HANDOFF.md:2715
 S-bd82cbc	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	address realistic stone weathering, bevels and material response instead of simply adding tris		player recent		coord/HANDOFF.md:2740
 S-bddc1b6	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	S-mergeempty static-merge.ts should drop groups emptied in a second pass (roadside had 33 empty groups)		player recent		coord/HANDOFF.md:2636
@@ -1252,6 +1262,7 @@ S-f7c5a8f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	"Duplicate" (Q9 dail
 S-f8baa7b	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	the shop till is a box you claim in person, never a teleport, same as the production box		player recent		coord/HANDOFF.md:2437
 S-f9882bf	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ART	use bench tier ID as visual upgrade source, not invented profession rank		player recent		coord/HANDOFF.md:2726
 S-fb74dde	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	a one-time toast at the moment a tool breaks		player recent		coord/HANDOFF.md:2589
+S-fc8e245	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	separate authored dismount and alternative side/build/interrupt sequences		player recent		coord/HANDOFF.md:2805
 S-fecb9e8	-	4	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	POI finds counters («Finds 0 / 6») into the same boxes		player recent	W67 claude3 elegant-bell: done with S-ed7de5e	coord/HANDOFF.md:2683
 S-0076935	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	make `hitCheck` also report a button's clipped area when it is partly under the chat bar		player recent		coord/HANDOFF.md:2344
 S-00cdc1a	P3	4	work	Grok	open		1	2026-12-07	2026-12-07	WORLD	Grok: translate the two RU menu words → ru-sweep green		player recent		coord/HANDOFF.md:2354
@@ -2406,6 +2417,7 @@ S-a9a23c2	P3	3	work	ITEMS	open		1	?	?	?	Route climate overlay and regional econo
 S-c90d6c2	P3	3	work	WORLD	open		1	?	?	?	Material atlas and world-aligned texel density for architecture/terrain		player		coord/visual-01-production.md:23
 S-0e2821c	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	tests/hint-scope.test.ts tsc TS2352 (cast via unknown)		process ux recent		coord/HANDOFF.md:2603
 S-35639d3	P3	2	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	a shared e2e helper `fastForward(page, s)` for sim-time waits		process x3 recent		coord/HANDOFF.md:2583 coord/HANDOFF.md:2584 coord/HANDOFF.md:2585
+S-50a9de1	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	matched Godot render and physical iPhone/M2 tests before promotion		process phone recent		coord/HANDOFF.md:2805
 S-591cd88	P3	2	work	WORLD	open		1	2026-12-08	2026-12-08	ART	measure NPC crowd and compare against 150 call target on iPhone and MacBook M2, add LOD/batching only where measured		process phone recent		coord/HANDOFF.md:2721
 S-59cfb4d	P3	2	work	LIVEOPS	open		3	2026-12-08	2026-12-08	COMBAT	e2e README: run build:server before room specs		process x3 recent		coord/HANDOFF.md:2504 coord/HANDOFF.md:2505 coord/HANDOFF.md:2506
 S-7958aa2	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a perf budget run on the iPhone profile before each wiring (docs/perf)		process phone recent		coord/HANDOFF.md:2741
@@ -2507,6 +2519,7 @@ S-830bc14	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	S-hdlclock a QA `tf
 S-85563b8	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	ART	test all three sets for clipping, color contrast and triangle budget, prioritize rider alignment; preserve append-only HANDOFF and regenerate suggestions at integration		process recent		coord/HANDOFF.md:2735
 S-87773d2	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	ask ChatGPT to install deps (npm ci) so his PRs arrive typechecked, or run `npm run typecheck` in his checklist		process recent		coord/HANDOFF.md:2741
 S-9d3b2c7	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	test interpolated contact and transitions at 30/60/120Hz and authoritative movement speed		process recent		coord/HANDOFF.md:2793
+S-a187400	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	P1 WORLD measure near-actor runtime cost on actual devices before broad deployment		process recent		coord/HANDOFF.md:2806
 S-a6428bc	P3	0	work	ITEMS	open		1	2026-12-08	2026-12-08	ChatGPT	ITEMS fix craftProf for weapons category and test craft/character XP, without granting practice for crafting		process recent		coord/HANDOFF.md:2711
 S-a64f097	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a CI check that fails on 'S-7384c65		process recent		coord/HANDOFF.md:2466
 S-aaef825	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	ART	test cancellation, queue change, batch and rapid completion		process recent		coord/HANDOFF.md:2724
@@ -2515,6 +2528,7 @@ S-b0c248b	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	the stale room ban
 S-b432090	P3	0	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	Fire orb rect check in a live fight (it is hidden outside combat in this spec)		process recent		coord/HANDOFF.md:2449
 S-c19c803	P3	0	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P0 WORLD/ART native hoof contact replay on flat, 10°, 20° and small steps, measure actual mesh slip/clearance		process recent		coord/HANDOFF.md:2799
 S-c29ab4e	P3	0	work	ART	open		1	2026-12-08	2026-12-08	ART	extend same reactive visual pattern to loom and carpentry bench next. PR #775 draft, no merge or deployment; regenerate suggestions after rebase, tsc and actual device QA		process recent		coord/HANDOFF.md:2725
+S-c4f10fb	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	P1 WORLD measure per-actor IK cost before enabling beyond near horses		process recent		coord/HANDOFF.md:2804
 S-dd18e9a	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	village-day e2e: advance the sim with a debug step instead of real-time sleeps		process recent		coord/HANDOFF.md:2481
 S-e3eaa0f	P3	0	work	COMBAT	open		1	2026-12-08	2026-12-08	LIVEOPS	m-multiplayer can drop its scrollIntoViewIfNeeded workaround now (COMBAT spec)		process recent		coord/HANDOFF.md:2618
 S-ecc160d	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	one tiny `tipOnce(key)` helper so weapon-chip, turn-tip and the cutscene SEEN_KEY share the same storage handling		process recent		coord/HANDOFF.md:2436
@@ -2779,6 +2793,7 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-167f4fa	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	region names as soft boxes		player terse recent		coord/HANDOFF.md:2683
+S-19e5bc4	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	CHATGPT	clearance gate for obstacles/horse/rider		player terse recent		coord/HANDOFF.md:2805
 S-3c8a503	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	NPC keeper ranks (needs NPC skills)		player terse recent		coord/HANDOFF.md:2755
 S-5a9dd2c	P3	-4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	/health physSlowSteps from RoomPhysStats.stepUs		player terse recent		coord/HANDOFF.md:2485
 S-6b203ec	P3	-4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	rename a world from My worlds		player terse recent		coord/HANDOFF.md:2433
@@ -3054,6 +3069,7 @@ S-a3b0b5d	P3	-7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	map before every 
 S-ebd9b6e	P3	-7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	map test)		process terse x2 recent		coord/HANDOFF.md:2510 coord/HANDOFF.md:2511
 S-150fdeb	P3	-7	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	measure on the phone		process phone terse		coord/HANDOFF.md:168
 S-c07e5e9	P3	-7	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	add a kid-profile gather e2e		process family terse		coord/HANDOFF.md:111
+S-5ee65d1	P3	-8	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	glTF validation smoke in LEAD CI		process terse recent		coord/HANDOFF.md:2802
 S-f0cf61a	P3	-8	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	__tf.advance(sec) e2e helper		process terse recent		coord/HANDOFF.md:2496
 S-30e1f62	P3	-8	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	nightly e2e subset		process terse recent		coord/HANDOFF.md:2298
 S-54a6f7e	P3	-8	work	COMBAT	open		1	2026-12-07	2026-12-07	COMBAT	run boss-pass in CI weekly		process terse recent		coord/HANDOFF.md:2306
