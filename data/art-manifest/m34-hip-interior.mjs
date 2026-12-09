@@ -66,6 +66,9 @@ export function buildHipInterior({detail='near',joinery=false}={}){
    }
   }
  }
+ // Build the adjacency of the three rays meeting at each ridge endpoint.
+ const rays=new Map();
+ for(const [id,e] of edges)if(e.length===2){const {a,b}=e[0];for(const [p,q] of [[a,b],[b,a]]){const k=key(p),v=unit([q[0]-p[0],0,q[2]-p[2]]),list=rays.get(k)??[];list.push({id,v});rays.set(k,list);}}
  for(const [id,e] of edges){
   const {a,b}=e[0];
   if(e.length===1){
@@ -74,7 +77,20 @@ export function buildHipInterior({detail='near',joinery=false}={}){
   }
   if(e.length!==2)throw Error('nonmanifold fixture');
   const part=Math.abs(a[1]-b[1])<1e-9?'ridge':'hip',v=sub(b,a),L=Math.hypot(...v),G=unit(v),H=unit([v[2],0,-v[0]]),start=a.map((x,k)=>x+G[k]*d.hipInset),end=b.map((x,k)=>x-G[k]*d.hipInset);
-  const p=[start.map((x,k)=>x-H[k]*d.hipWidth/2),end.map((x,k)=>x-H[k]*d.hipWidth/2),end.map((x,k)=>x+H[k]*d.hipWidth/2),start.map((x,k)=>x+H[k]*d.hipWidth/2)].map(p=>vertical(p,d.hipTop));
+  let p=[start.map((x,k)=>x-H[k]*d.hipWidth/2),end.map((x,k)=>x-H[k]*d.hipWidth/2),end.map((x,k)=>x+H[k]*d.hipWidth/2),start.map((x,k)=>x+H[k]*d.hipWidth/2)].map(p=>vertical(p,d.hipTop));
+  if(joinery){
+   const X=unit([v[0],0,v[2]]),length=Math.hypot(v[0],v[2]),half=d.hipWidth/2,atA=rays.get(key(a)),atB=rays.get(key(b));
+   // Use the equal-width angle bisectors to partition the joint footprint.
+   // Leave the original eave-end setback; only the ridge endpoints are mitered.
+   const lo=atA.length>1?-d.hipWidth:d.hipInset*length/L,hi=atB.length>1?length+d.hipWidth:length-d.hipInset*length/L;
+   let q=[[lo,-half],[hi,-half],[hi,half],[lo,half]];
+   for(const [endpoint,neighbors,own] of [[0,atA,X],[length,atB,X.map(x=>-x)]])for(const other of neighbors)if(other.id!==id){
+    const n=own.map((x,k)=>x-other.v[k]),A=dot(n,X),B=dot(n,H),O=[endpoint,0];
+    q=clipHalf(q,[O[0]-B,O[1]+A],[O[0]+B,O[1]-A]);
+   }
+   if(!q.length)throw Error('empty mitered beam');
+   p=q.map(([s,t])=>[a[0]+X[0]*s+H[0]*t,a[1]+v[1]*s/length-d.hipTop,a[2]+X[2]*s+H[2]*t]);
+  }
   if(cross(sub(p[1],p[0]),sub(p[2],p[0]))[1]<0)p.reverse();
   timber(part,part+':'+id,p,G,d.hipDepth);members.push({id:part+':'+id,part,edge:e.map(v=>v.index),top:p});
  }
