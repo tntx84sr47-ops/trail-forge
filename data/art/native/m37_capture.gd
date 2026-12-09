@@ -25,7 +25,7 @@ func _run() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	var method: String = RenderingServer.get_current_rendering_method()
 	var driver: String = RenderingServer.get_current_rendering_driver_name()
-	if str(args.get("expect_method", method)) != method or str(args.get("expect_driver", driver)) != driver:
+	if str(args.get("expect_method", "mobile")) != method or str(args.get("expect_driver", "metal")) != driver:
 		print("M37_CAPTURE: renderer fallback ", method, "/", driver)
 		quit(3)
 		return
@@ -33,9 +33,18 @@ func _run() -> void:
 	if not spec_raw is Dictionary:
 		quit(2)
 		return
+	var world_path: String = str(args.get("world", "res://data/golden-v2-s42"))
 	var world = load("res://scripts/world.gd").new()
 	root.add_child(world)
-	if not world.load_world(str(args.get("world", "res://data/world-v1-s42"))):
+	if not world.load_world(world_path):
+		quit(2)
+		return
+	# Record the real exported metadata and height grid, not just the scene nickname.
+	var height_path: String = world_path.get_base_dir() + "/" + str(world.meta.heightFile) if world.meta.has("heightFile") else world_path.replace("/world-", "/height-")
+	var world_hash: String = FileAccess.get_sha256(world_path + ".json")
+	var height_hash: String = FileAccess.get_sha256(height_path + ".bin")
+	if world_hash.length() != 64 or height_hash.length() != 64:
+		print("M37_CAPTURE: missing world provenance")
 		quit(2)
 		return
 	world.build()
@@ -53,7 +62,7 @@ func _run() -> void:
 	var bench: Dictionary = world.meta.get("bench", {})
 	var spot: Dictionary = {}
 	for p in bench.get("spots", []):
-		if str(p.name) == str(args.get("spot", "camp")):
+		if str(p.name) == str(args.get("spot", "golden-camp")):
 			spot = p
 	if spot.is_empty():
 		print("M37_CAPTURE: missing WD spot")
@@ -71,6 +80,10 @@ func _run() -> void:
 	var dx: float = sin(heading)
 	var dz: float = cos(heading)
 	var gy: float = world.height_at(px, pz)
+	if spot.has("gy") and absf(gy - float(spot.gy)) > 0.01:
+		print("M37_CAPTURE: exported camera ground mismatch")
+		quit(2)
+		return
 	var ahead: float = float(c.get("look", 18))
 	var ly: float = world.height_at(px + dx * ahead, pz + dz * ahead)
 	var up: float = float(c.get("lookUp", 1.2))
@@ -113,7 +126,7 @@ func _run() -> void:
 	var after_ok: bool = await _shot(after, settle_frames)
 	adapter.restore()
 	var restored_ok: bool = await _shot(restored, settle_frames)
-	var report: Dictionary = {"schema": 2, "settle_frames": settle_frames, "static_sky_requested": static_sky, "engine": Engine.get_version_info().string, "device": OS.get_model_name(), "build": FileAccess.get_file_as_string("res://data/build.txt").strip_edges() if FileAccess.file_exists("res://data/build.txt") else "dev", "spec_sha256": FileAccess.get_sha256("res://data/cinematic-lighting-v1.json"), "scope": "isolated visual capture, not a benchmark", "spot": spot.name, "world": str(args.get("world", "res://data/world-v1-s42")), "hour": hour, "weather": weather, "zone": zone, "tier": tier, "method": method, "driver": driver, "adapter": RenderingServer.get_video_adapter_name(), "camera_position": str(cam.position), "camera_basis": str(cam.global_transform.basis), "viewport": str(root.size), "effective": effective, "before": before, "after": after, "restored": restored, "saved": after_ok and restored_ok}
+	var report: Dictionary = {"schema": 2, "settle_frames": settle_frames, "static_sky_requested": static_sky, "engine": Engine.get_version_info().string, "device": OS.get_model_name(), "build": FileAccess.get_file_as_string("res://data/build.txt").strip_edges() if FileAccess.file_exists("res://data/build.txt") else "dev", "spec_sha256": FileAccess.get_sha256("res://data/cinematic-lighting-v1.json"), "scope": "isolated visual capture, not a benchmark", "spot": spot.name, "world": world_path, "world_sha256": world_hash, "height_sha256": height_hash, "height_path": height_path + ".bin", "spot_ground_y": gy, "camera_contract": c, "source_commit": str(args.get("source_commit", "")), "world_commit": str(args.get("world_commit", "")), "hour": hour, "weather": weather, "zone": zone, "tier": tier, "method": method, "driver": driver, "adapter": RenderingServer.get_video_adapter_name(), "camera_position": str(cam.position), "camera_basis": str(cam.global_transform.basis), "viewport": str(root.size), "effective": effective, "before": before, "after": after, "restored": restored, "saved": after_ok and restored_ok}
 	if after_ok and restored_ok:
 		report["hashes"] = {"before": FileAccess.get_sha256(before), "after": FileAccess.get_sha256(after), "restored": FileAccess.get_sha256(restored)}
 		report["restore_effective"] = adapter.effective()
