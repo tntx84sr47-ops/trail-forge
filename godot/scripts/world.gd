@@ -14,6 +14,9 @@ var cell := 2.0
 var half := 800.0
 var heights := PackedFloat32Array()
 var water_level := 0.0
+## M1d: centre of the exported area (0, 0 for a whole world; the Golden Scene window is off-centre: meta.origin)
+var ox := 0.0
+var oz := 0.0
 ## W-B3: distance LOD for terrain chunks (main.gd --nolod turns it off for measurements)
 var lod := true
 
@@ -28,7 +31,11 @@ func load_world(base: String) -> bool:
 	cell = float(meta.cell)
 	half = float(meta.half)
 	water_level = float(meta.waterLevel)
-	var hb := FileAccess.get_file_as_bytes(base.replace("/world-", "/height-") + ".bin")
+	if meta.has("origin"):
+		ox = float(meta.origin[0])
+		oz = float(meta.origin[1])
+	var hfile := base.get_base_dir() + "/" + str(meta.heightFile) if meta.has("heightFile") else base.replace("/world-", "/height-")
+	var hb := FileAccess.get_file_as_bytes(hfile + ".bin")
 	if hb.size() != n * n * 2:
 		push_error("world: height file has %d bytes, want %d" % [hb.size(), n * n * 2])
 		return false
@@ -42,8 +49,8 @@ func load_world(base: String) -> bool:
 
 ## Bilinear ground height, the same samples the game exported (≤ quantisation step off the game's heightAt).
 func height_at(x: float, z: float) -> float:
-	var fx := clampf((x + half) / cell, 0.0, n - 1.001)
-	var fz := clampf((z + half) / cell, 0.0, n - 1.001)
+	var fx := clampf((x - ox + half) / cell, 0.0, n - 1.001)
+	var fz := clampf((z - oz + half) / cell, 0.0, n - 1.001)
 	var ix := int(fx)
 	var iz := int(fz)
 	var tx := fx - ix
@@ -136,6 +143,7 @@ func _build_terrain() -> void:
 	cs.shape = hs
 	body.add_child(cs)
 	body.scale = Vector3(cell, 1.0, cell)
+	body.position = Vector3(ox, 0.0, oz)
 	add_child(body)
 
 
@@ -156,7 +164,7 @@ func _chunk_mesh(x0: int, z0: int, w: int, d: int, step := 1) -> ArrayMesh:
 			var hd := heights[maxi(iz - 1, 0) * n + ix]
 			var hu := heights[mini(iz + 1, n - 1) * n + ix]
 			var nrm := Vector3(hl - hr, 2.0 * cell, hd - hu).normalized() # (normals from the full-resolution neighbours)
-			verts.append(Vector3(-half + ix * cell, h, -half + iz * cell))
+			verts.append(Vector3(ox - half + ix * cell, h, oz - half + iz * cell))
 			norms.append(nrm)
 			cols.append(_ground_color(h, 1.0 - nrm.y).srgb_to_linear()) # vertex colours are linear in the compatibility renderer
 	for j in dn:
@@ -178,6 +186,7 @@ func _chunk_mesh(x0: int, z0: int, w: int, d: int, step := 1) -> ArrayMesh:
 
 
 func _build_water() -> void:
+	_build_rivers()
 	var lake: Dictionary = meta.lake
 	var wm := CylinderMesh.new()
 	wm.top_radius = float(meta.lakeRadius) + 6.0
@@ -194,6 +203,43 @@ func _build_water() -> void:
 	mi.material_override = mat
 	mi.position = Vector3(float(lake.x), water_level, float(lake.z))
 	add_child(mi)
+
+
+## M1d: river water as flat strips along the exported centre lines (meta.rivers: [x, z, surface] points, width m).
+## Drawing only: the river bed is already carved into the exported heights.
+func _build_rivers() -> void:
+	if not meta.has("rivers"):
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.1, 0.28, 0.36, 0.82)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.1
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for r in meta.rivers:
+		var pts: Array = r.pts
+		var hw := float(r.get("width", 6.0)) * 0.5 + 0.6
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in pts.size() - 1:
+			var a := Vector3(float(pts[i][0]), float(pts[i][2]), float(pts[i][1]))
+			var b := Vector3(float(pts[i + 1][0]), float(pts[i + 1][2]), float(pts[i + 1][1]))
+			var d := (b - a)
+			d.y = 0.0
+			if d.length() < 0.01:
+				continue
+			var side := Vector3(-d.z, 0.0, d.x).normalized() * hw
+			var a0 := a - side
+			var a1 := a + side
+			var b0 := b - side
+			var b1 := b + side
+			st.set_normal(Vector3.UP)
+			for v in [a0, b0, a1, a1, b0, b1]:
+				st.add_vertex(v)
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 
 
 func _mm(mesh: Mesh, color: Color, xforms: Array) -> void:

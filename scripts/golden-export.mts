@@ -9,7 +9,9 @@ import { writeFileSync } from 'node:fs';
 import { createGame } from '../shared/create-game.ts';
 import { createHeightContext } from '../shared/terrain.ts';
 import { SOLID_R } from '../shared/world/village-solids.ts';
-import { buildGoldenScene, GOLDEN, type GoldenGame, type GoldenRiver } from '../shared/world/golden-scene.ts';
+import { buildGoldenScene, GOLDEN, GOLDEN_SCENES, goldenBenchSpots, type GoldenGame, type GoldenRiver } from '../shared/world/golden-scene.ts';
+import { WD_CONTRACT } from '../shared/world/bench-contract.ts';
+import { STABLE } from '../shared/world/stables.ts';
 
 export function exportGolden(cell = 2) {
   const ctx = createHeightContext(GOLDEN.seed, GOLDEN.mapId, GOLDEN.worldV);
@@ -32,6 +34,19 @@ export function exportGolden(cell = 2) {
   const q = new Uint16Array(n * n);
   for (let i = 0; i < hs.length; i++) q[i] = Math.round((hs[i]! - min) / step);
   const r2 = (v: number) => Math.round(v * 100) / 100;
+  /** Bilinear height from the quantised grid (the same lookup as godot/scripts/world.gd height_at). */
+  const gridAt = (x: number, z: number) => {
+    const fx = Math.min(Math.max((x - w.minX) / cell, 0), n - 1.001);
+    const fz = Math.min(Math.max((z - w.minZ) / cell, 0), n - 1.001);
+    const ix = Math.floor(fx);
+    const iz = Math.floor(fz);
+    const tx = fx - ix;
+    const tz = fz - iz;
+    const at = (i: number, j: number) => min + q[j * n + i]! * step;
+    const a = at(ix, iz) + (at(ix + 1, iz) - at(ix, iz)) * tx;
+    const b = at(ix, iz + 1) + (at(ix + 1, iz + 1) - at(ix, iz + 1)) * tx;
+    return a + (b - a) * tz;
+  };
   const inWin = (x: number, z: number, m = 0) => x >= w.minX - m && x <= w.maxX + m && z >= w.minZ - m && z <= w.maxZ + m;
   const meta = {
     format: 'trail-frontier-golden-scene/1',
@@ -45,8 +60,23 @@ export function exportGolden(cell = 2) {
     lake: { x: r2(ctx.lake.x), z: r2(ctx.lake.z), r: ctx.lakeRadius },
     /** river centre lines inside the window (+ one step outside), [x, z, surface] */
     rivers: rivers
-      .map((r) => ({ id: r.id, pts: r.pts.filter((p) => inWin(p.x, p.z, 8)).map((p) => [r2(p.x), r2(p.z), r2(p.surface)]) }))
+      .map((r) => ({ id: r.id, width: r.width, pts: r.pts.filter((p) => inWin(p.x, p.z, 8)).map((p) => [r2(p.x), r2(p.z), r2(p.surface)]) }))
       .filter((r) => r.pts.length > 1),
+    // M1d: the fields godot/scripts/world.gd reads, so the Godot client (and its WD bench) can load the window as a world
+    half: w.half,
+    origin: [w.cx, w.cz],
+    heightFile: `golden-height-v${GOLDEN.worldV}-s${GOLDEN.seed}`,
+    lakeRadius: ctx.lakeRadius,
+    deco: [] as number[][],
+    buildings: [
+      ...scene.village.buildings.map((b) => ({ type: b.type, x: b.x, z: b.z, rot: b.rot, r: SOLID_R[b.type as keyof typeof SOLID_R] ?? 0, village: scene.village.id })),
+      // the stable as one box the size of its paddock (r ≈ half the paddock diagonal / 1.5, see world.gd side = r·1.5)
+      { type: 'stable', x: scene.stable.x, z: scene.stable.z, rot: scene.stable.yaw, r: r2(Math.max(STABLE.w, STABLE.d) / 1.5), village: scene.village.id },
+    ],
+    spawn: { x: goldenBenchSpots(scene.checkpoints)[0]!.px, z: goldenBenchSpots(scene.checkpoints)[0]!.pz, yaw: goldenBenchSpots(scene.checkpoints)[0]!.heading },
+    // spots + the exported grid's ground there (gy, bilinear like world.gd height_at: the Godot test checks its
+    // origin-offset lookup against it; tests/world-m1d-golden-bench.test.ts checks the grid against the game's heightAt)
+    bench: { contract: { ...WD_CONTRACT, scenes: GOLDEN_SCENES }, spots: goldenBenchSpots(scene.checkpoints).map((p) => ({ ...p, gy: r2(gridAt(p.px, p.pz)) })) },
   };
   return { meta, bin: Buffer.from(q.buffer) };
 }

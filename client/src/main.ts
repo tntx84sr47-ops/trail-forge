@@ -1189,17 +1189,23 @@ if ('getBattery' in navigator) {
 let bootDismissed = false;
 let shotSpot: Spot | null = null;
 const benchDyn = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dyn') === '1'; // ==== LEAD ==== WD-1: measure WITH dynamic resolution (what play does)
-// ==== LEAD begin ==== WD-1 A/B: ?bench=1&off=shadow,grass,undergrowth,trees,reeds,water,chars hides one cost at a time so the phone shows which one the frame pays for
-const benchOff = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('off') ?? '').split(',').filter(Boolean) : [];
+// ==== LEAD begin ==== WD-1 A/B: ?bench=1&off=shadow,grass,undergrowth,trees,reeds,water,chars hides one cost at a time so the phone shows which one the frame pays for; ?bench=1&ab=1 runs the whole comparison by itself (bench.ts)
+let benchOff = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('off') ?? '').split(',').filter(Boolean) : [];
+const shadowLights = new Set<THREE.Light>();
+let benchKey = '\u0000';
 function applyBenchOff(): void {
+  const names = ['grass', 'undergrowth', 'trees', 'reeds', 'lake'];
+  for (const n of names) { const o = scene.getObjectByName(n); if (o) o.visible = true; }
+  scene.children.forEach((o) => { if (o.name.startsWith('char-') || o.name === 'fauna') o.visible = true; });
+  const key = benchOff.join(',');
+  if (key !== benchKey) { // lights only when the variant changes (a whole-scene traverse every frame would itself cost CPU)
+    benchKey = key;
+    scene.traverse((o) => { const l = o as THREE.Light; if (l.isLight && (l.castShadow || shadowLights.has(l))) { shadowLights.add(l); l.castShadow = !benchOff.includes('shadow'); } });
+  }
   const hide = (n: string) => { const o = scene.getObjectByName(n); if (o) o.visible = false; };
   for (const k of benchOff) {
-    if (k === 'shadow') scene.traverse((o) => { const l = o as THREE.Light; if (l.isLight && l.castShadow) l.castShadow = false; });
-    else if (k === 'grass') hide('grass');
-    else if (k === 'undergrowth') hide('undergrowth');
-    else if (k === 'trees') hide('trees');
-    else if (k === 'reeds') hide('reeds');
-    else if (k === 'water') { hide('lake'); }
+    if (k === 'grass' || k === 'undergrowth' || k === 'trees' || k === 'reeds') hide(k);
+    else if (k === 'water') hide('lake');
     else if (k === 'chars') scene.children.forEach((o) => { if (o.name.startsWith('char-') || o.name === 'fauna') o.visible = false; });
   }
 }
@@ -1215,6 +1221,7 @@ const bench = benchRequested()
         build: typeof __TF_BUILD_SHA__ === 'string' ? __TF_BUILD_SHA__ : 'dev',
         renderer: String(gl.getParameter(gl.RENDERER) || ''),
         mem: () => gpuMemory(scene, renderer),
+        setOff: (o) => { benchOff = o; }, // ==== LEAD ==== WD-1b auto A/B
       },
     )
   : null;
@@ -1632,7 +1639,7 @@ function frame(now: number) {
   wire.update(dt);
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
   bench?.update(now, camRig.camera);
-  if (bench && benchOff.length) applyBenchOff(); // ==== LEAD ==== WD-1 A/B switches
+  if (bench) applyBenchOff(); // ==== LEAD ==== WD-1 A/B switches
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
   ambience.updateFrame(game, character.poser, dt);
   sfx.master = game.state.audio.master;

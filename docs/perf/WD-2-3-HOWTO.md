@@ -46,6 +46,18 @@
 
 **Память и нагрев на iPhone:** во время прогона в Xcode → Debug navigator (⌘7) → **Memory** (записать пик) и **Energy Impact**; ощущение нагрева записать словами. В Godot нет API температуры, поэтому в колонке Thermal стоит «n/a» — заполняем вручную.
 
+## C. Необязательно: Golden Scene (M1d)
+Основной замер — пункты A и B (сцены camp / village / forest мира v1, они зафиксированы). Если останется время, тот же замер на будущей «золотой» сцене (окно 500 × 500 м мира v2: лагерь, брод, Лейксайд с рынком и конюшней):
+- Mac, Godot: к любой команде из пункта A добавить `--golden` после `--`, например:
+
+```bash
+/Applications/Godot.app/Contents/MacOS/Godot --path godot --rendering-method mobile --rendering-driver metal -- --golden --bench=1 --expect=mobile/metal
+```
+
+- Веб (iPhone Safari, Mac Safari/Chrome): та же ссылка, что в WD-1, плюс `&golden=1`, например `…/game/?bench=1&golden=1&secs=120&tier=high`.
+
+Сцены в отчёте называются `golden-camp`, `golden-river`, `golden-market`. Ваше семейное сохранение такой запуск не трогает.
+
 ## Если красная надпись FALLBACK
 Значит запросили один рендерер, а запустился другой (например, Metal недоступен и Godot ушёл в OpenGL). **Это тоже результат**: так и пишем в таблицу. В командной строке Mac такой прогон заканчивается кодом 3.
 

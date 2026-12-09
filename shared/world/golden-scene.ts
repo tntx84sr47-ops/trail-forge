@@ -37,6 +37,13 @@ export const GOLDEN = {
   need: ['market', 'workshop', 'hall'] as const,
   /** Margin kept between every checkpoint and the window edge, metres. */
   margin: 40,
+  /** M1d bench views: where the hero stands for each checkpoint (metres behind it, negative = in front) and whether it
+   *  faces back the other way. The same views as the M1b/M1c shots; the market view stands beyond the stable. */
+  benchViews: {
+    camp: { back: -10, turn: false },
+    river: { back: 6, turn: false },
+    market: { back: -26, turn: true },
+  },
   presets: {
     day: { timeOfDay: 0.45, weather: 'clear' },
     night: { timeOfDay: 0.95, weather: 'clear' },
@@ -88,6 +95,7 @@ export interface GoldenGame {
 
 export interface GoldenRiver {
   id: string;
+  width?: number;
   pts: { x: number; z: number; s: number; surface: number }[];
 }
 
@@ -153,4 +161,21 @@ export function buildGoldenScene(g: GoldenGame, rivers: readonly GoldenRiver[], 
     trees: st.resources.filter((r) => r.kind === 'tree' && inWin(r.x, r.z)).map((r) => [r2(r.x), r2(r.z)]),
     rocks: st.resources.filter((r) => r.kind === 'stone' && inWin(r.x, r.z)).map((r) => [r2(r.x), r2(r.z)]),
   };
+}
+
+/** M1d: the Golden bench spots (web ?bench=1&golden=1 and Godot --golden), named golden-<checkpoint>. */
+export const GOLDEN_SCENES = ['golden-camp', 'golden-river', 'golden-market'] as const;
+export type GoldenSceneName = (typeof GOLDEN_SCENES)[number];
+
+export function goldenBenchSpots(checkpoints: readonly Pick<GoldenCheckpoint, 'id' | 'x' | 'z' | 'heading'>[]): { name: GoldenSceneName; px: number; pz: number; heading: number }[] {
+  return checkpoints.map((c) => {
+    const v = GOLDEN.benchViews[c.id];
+    const heading = c.heading + (v.turn ? Math.PI : 0);
+    return {
+      name: `golden-${c.id}` as GoldenSceneName,
+      px: Math.round((c.x - Math.sin(c.heading) * v.back) * 1e4) / 1e4,
+      pz: Math.round((c.z - Math.cos(c.heading) * v.back) * 1e4) / 1e4,
+      heading: Math.round(Math.atan2(Math.sin(heading), Math.cos(heading)) * 1e6) / 1e6,
+    };
+  });
 }

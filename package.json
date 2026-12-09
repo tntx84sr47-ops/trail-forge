@@ -12,6 +12,7 @@
     "enhance": "python3 scripts/enhance-wild-trail.py",
     "test": "vitest run && node scripts/check-no-photos.mjs",
     "check:photos": "node scripts/check-no-photos.mjs",
+    "check:fast": "node scripts/check-fast.mjs",
     "test:legacy": "node scripts/test-moontrail.mjs && node scripts/test-homestead.mjs && node scripts/test-science.mjs && node scripts/test-living.mjs && node scripts/test-gear.mjs && node scripts/test-horses.mjs && node scripts/test-frontier.mjs",
     "test:vitest": "vitest run",
     "test:science": "node scripts/test-science.mjs",

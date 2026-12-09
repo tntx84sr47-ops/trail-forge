@@ -1,0 +1,5 @@
+# LEAD: append-only coordination files take both sides on a rebase (every lane appends a line at the END, which always conflicted).
+# Local rebase/merge only; GitHub's own merge ignores this, so rebase onto origin/main right before merging.
+coord/HANDOFF.md merge=union
+coord/inbox-*.md merge=union
+docs/oss/REGISTRY.md merge=union
