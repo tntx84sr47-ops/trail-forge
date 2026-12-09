@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 22:50 | LEAD: economy parity fixtures (replay, reconnect, failed/duplicate commands) (#848) |
-| WORLD | 2026-12-08 22:50 | WORLD M1a claim: Godot bench parity + Apple export presets + checklist (#850) |
+| WORLD | 2026-12-08 23:41 | WORLD M1a: one WD bench contract (web + Godot), Apple export presets, WD-2/3 checklist (#8 |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | 2026-12-08 23:28 | ITEMS I-D8b: find result row opens the member list; close S-ec87e0a (#864) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
