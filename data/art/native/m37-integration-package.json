@@ -33,7 +33,8 @@
     "data/art/native/m37-stage-plan-check.mjs",
     "data/art/native/m37-stage-native-check.mjs",
     "data/art/native/m37-golden-ground-audit-check.mjs",
-    "data/art/native/m37-review-sequence-check.mjs"
+    "data/art/native/m37-review-sequence-check.mjs",
+    "data/art/native/m37-preflight-receipt-check.mjs"
   ],
   "nativeFiles": [
     {
