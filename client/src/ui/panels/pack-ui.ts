@@ -4,6 +4,9 @@
  * While hauling: bottom pin + gold ring on the best funded destination (projector), no hot-file hooks.
  * Prices and funding come only from shared/market — no client quote authority.
  */
+import { courierInfo } from '@shared/courier.ts'; // ==== LEAD ==== G-8b
+import { caravanInfo } from '@shared/caravan.ts'; // ==== LEAD ==== G-8b
+import { courierCardHtml, routeSubHtml } from '../courier-ui.ts'; // ==== LEAD ==== G-8b
 import type { Game } from '@shared/types.ts';
 import {
   PACK_MIN_DIST,
@@ -232,6 +235,7 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
       labor: s.labor?.points,
       // G232: redraw when haul phase hits ready for Deliver pulse
       haulPhase,
+      cr: [courierInfo(s).xp, Math.round(caravanInfo(s).mul * 100)], // ==== LEAD ==== G-8b redraw when the courier xp or the cart factor changes
     });
     if (next === sig) return;
     sig = next;
@@ -291,6 +295,7 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
                 → ${esc(vName(g, r.to))} · ${r.dist} ${L('м', 'm')}
                 <small>${L('цена', 'cost')} ${r.cost} → ${L('выплата', 'payout')} ${r.payout} (${r.profit >= 0 ? '+' : ''}${r.profit})
                 ${r.funded ? '' : ` · ${L('нет монет у цели — не бери', 'dest unfunded — do not take')}`}</small>
+                ${routeSubHtml(g, near.id, r.to)}
               </div>
               <button type="button" data-pk="buy" data-key="${r.key}" data-to="${esc(r.to)}" ${can ? '' : 'disabled'}>${r.funded ? `${L('Взять', 'Buy')} ${PACK_UNITS}` : L('Нет монет', 'No coins')}</button>
             </li>`;
@@ -308,7 +313,7 @@ export function mountPackUi(root: HTMLElement, getGame: () => Game, getProjector
         <span>${esc(here)} · ${L('монет', 'coins')} ${s.coins}</span>
         <button type="button" class="tf-pack-x" data-pk="x" aria-label="close">✕</button>
       </div>
-      <div class="tf-pack-scroll">${body}</div>
+      <div class="tf-pack-scroll">${courierCardHtml(g)}${body}</div>
       <div class="tf-pack-foot">
         <p class="tf-pack-muted">${L('10 ед. товара · пешком медленнее, верхом/телега быстрее', '10 units · foot is slow; mount/cart is faster')}</p>
       </div>`;

@@ -4,6 +4,7 @@
  * fixed header + scrolling middle + pinned footer. Every tap sends a command with a fresh `txId`.
  */
 import { t } from '../i18n';
+import { courierCardHtml, routeSubHtml } from './courier-ui.ts'; // ==== LEAD ==== G-8b
 import { ITEMS } from '../data/items';
 import { gi, esc } from './gicon';
 import { itemIcon as artIcon, gradeChip, rowMax } from './panels/items-art.ts';
@@ -273,6 +274,7 @@ function packsHtml(game: GameApi, here: string | undefined): string {
     );
   } else if (here) {
     const routes = packRoutes(s, here, 4);
+    parts.push(courierCardHtml(game)); // ==== LEAD ==== G-8b courier card above the routes
     if (!routes.length) parts.push(`<p class="mk-note">${esc(t('market.pack_none_here'))}</p>`);
     for (const r of routes) {
       // G141: same rule as pack-ui — no Buy when the destination village cannot pay
@@ -280,7 +282,7 @@ function packsHtml(game: GameApi, here: string | undefined): string {
       parts.push(
         `<div class="mk-row${r.funded ? '' : ' unfunded'}"><span class="mk-ic">${itemIcon(STOCK_ITEM[r.key])}</span><span class="mk-nm"><b>${esc(
           routeLine(game, r),
-        )}</b>${r.funded ? '' : `<small>${esc(t('market.route_unfunded'))}</small>`}</span><button type="button" class="mk-b buy" data-pb="${r.key}" data-to="${r.to}"${can ? '' : ' disabled'}>${esc(
+        )}</b>${routeSubHtml(game, r.from, r.to)}${r.funded ? '' : `<small>${esc(t('market.route_unfunded'))}</small>`}</span><button type="button" class="mk-b buy" data-pb="${r.key}" data-to="${r.to}"${can ? '' : ' disabled'}>${esc(
           r.funded ? fill(t('market.pack_buy'), { n: PACK_UNITS }) : t('market.no_coins_short'),
         )}</button></div>`,
       );

@@ -20,6 +20,7 @@ import { priceFor } from './villages/catalog.ts';
 import { can } from './rights.ts';
 import type { StockKey, VillageStock } from './villages/types.ts';
 import { regionalMul, CARAVAN_BONUS, CART_REACH } from './trade-route.ts';
+import { courierDelivered } from './courier.ts'; // ==== LEAD ==== G-8b
 import { sellableAmount, traderPay } from './economy.ts';
 import { skillEffects } from './skills.ts';
 import { applySeasonalQuote, seasonalQuoteMulAt } from './liveops/seasonal-market.ts';
@@ -175,6 +176,7 @@ export function ensureMarket(state: GameState): MarketState {
     ...((m as { needs?: unknown }).needs ? { needs: (m as { needs?: unknown }).needs } : {}), // ==== LEAD ==== G-4 village wish progress
     ...((m as { capital?: unknown }).capital ? { capital: (m as { capital?: unknown }).capital } : {}), // ==== LEAD ==== starting capital granted once
     ...((m as { goal?: unknown }).goal ? { goal: (m as { goal?: unknown }).goal } : {}), // ==== LEAD ==== S-7480564 family goal survives a rebuild
+    ...((m as { courier?: unknown }).courier ? { courier: (m as { courier?: unknown }).courier } : {}), // ==== LEAD ==== G-8b courier ladder survives a rebuild
     ...((m as { grads?: unknown }).grads ? { grads: (m as { grads?: unknown }).grads } : {}), // ==== LEAD ==== G-7b mentor graduates survive a rebuild
     ...((m as { brand?: unknown }).brand ? { brand: (m as { brand?: unknown }).brand } : {}), // ==== LEAD ==== G-9b family brand survives a rebuild
   };
@@ -626,6 +628,7 @@ export function packDeliver(state: GameState, env: MarketEnv, cmd: { txId?: stri
   to.stock.coins -= pay;
   state.coins += pay;
   bumpRelation(state, to.id, 3);
+  courierDelivered(state, env, pid, pack.from, to.id, pack.qty, hasCartNear(state, pid)); // ==== LEAD ==== G-8b
   toast(env, 'toast.pack_delivered', { coins: pay, profit: pay - pack.paid }, pid);
   return 'ok';
 }

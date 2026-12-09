@@ -24,6 +24,7 @@ import { itemPrice } from './economy.ts';
 import { unitWeight } from './weight.ts';
 import { routeLength } from './world/route-length.ts';
 import { CART_CAPACITY, CART_REACH, cargoCount } from './trade-route.ts';
+import { courierDelivered } from './courier.ts'; // ==== LEAD ==== G-8b
 
 export const FR_MAX_OPEN = 5; // open offers + carries posted by one member
 export const FR_MAX_QTY = 999;
@@ -226,6 +227,7 @@ export function frDeliver(state: GameState, env: Env, cmd: Extract<FrCommand, { 
   }
   claimTx(state, cmd.txId);
   woBoxPut(state, j.by, j.dest, j.item, j.qty);
+  courierDelivered(state, env, pid, j.from, j.dest, j.qty, !!cart && j.qty > fromBag); // ==== LEAD ==== G-8b (cart bonus only when the cart really carried part of it)
   state.coins += j.esc;
   toast(env, 'toast.fr_paid', { coins: j.pay }, pid);
   toast(env, 'toast.fr_done', { n: j.qty, item: j.item }, j.by);
