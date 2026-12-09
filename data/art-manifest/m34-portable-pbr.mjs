@@ -215,11 +215,33 @@ export function bakeMaterial(id,size=256,grade=2,seed=42,condition=1){
    const grain=.5+(noise(u,v,32,5,9)-.5)*f32,fibre=.5+(noise(u,v,64,8,17)-.5)*f64,contrast=.35+.65*flow;
    h=.51+.10*rings*contrast-.21*pore+.16*grain+.08*(fibre-.5);variation=.13*rings*contrast+.25*(grain-.5)+.12*(flow-.5)+.11*(fibre-.5);stain=(visibleWear*.7+craft*.3)*clamp((n-.35)*1.5)*.6;r=clamp(s.rough+.13*visibleWear+.12*craft+.12*pore);ao=1-.22*pore;
   }else if(s.family==="leather"){
-   const grain=.5+(noise(u,v,48,48,7)-.5)*f48,crease=Math.pow(Math.max(0,Math.sin(tau*(u*5+v*3+.5*n))),12)*(.25+.75*visibleWear);
-   h=.52+.24*grain-.13*crease;variation=.16*(grain-.5)+.14*(m-.5);stain=(visibleWear*.8+craft*.2)*clamp((n-.38)*1.7)*.6;r=clamp(s.rough+.17*visibleWear+.10*craft+.12*crease);ao=1-.18*crease;
+   const waxed=id==='waxed_leather',grain=.5+(noise(u,v,48,48,7)-.5)*f48,crease=Math.pow(Math.max(0,Math.sin(tau*(u*5+v*3+.5*n))),12)*(.25+.75*visibleWear);
+   // Periodic cellular leather grain: rounded islands, narrow channels, sparse pores.
+   // Pore relief is an intrinsic manufacturing feature, not additional wear.
+   const cells=32,px=u*cells+.35*(noise(u,v,7,9,18)-.5),py=v*cells+.35*(noise(u,v,9,7,19)-.5);
+   const ix=Math.floor(px),iy=Math.floor(py);let d1=1e9,d2=1e9;
+   for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++){
+    const i=ix+xx,j=iy+yy,dx=px-i-.18-.64*hash(wrap(i,cells),wrap(j,cells),21),dy=py-j-.18-.64*hash(wrap(i,cells),wrap(j,cells),22),d=dx*dx+dy*dy;
+    if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;
+   }
+   const channel=(1-smooth(clamp((Math.sqrt(d2)-Math.sqrt(d1))/.15)))*f32;
+   const pore=(1-smooth(clamp(Math.sqrt(d1)/.16)))*f32;
+   const ridge=(.5-channel)*f32,pebble=(waxed?.65:1)*(.12*ridge-.075*pore);
+   h=.52+.24*grain-.13*crease+pebble;
+   variation=.16*(grain-.5)+.14*(m-.5)+(waxed?.024:.045)*ridge-.018*pore;
+   stain=(visibleWear*.8+craft*.2)*clamp((n-.38)*1.7)*.6;r=clamp(s.rough+.17*visibleWear+.10*craft+.12*crease);ao=1-.18*crease;
   }else if(s.family==="textile"){
-   const k=id==="linen"?24:16,a=Math.cos(tau*k*u),b=Math.cos(tau*k*v),phase=Math.cos(tau*k*u/2)*Math.cos(tau*k*v/2),thread=mix(Math.abs(a),Math.abs(b),.5+.5*phase),weave=(thread-.5)*band(k);
-   h=.52+.30*weave+.08*f;variation=.18*weave+(.06+.08*craft)*(n-.5);stain=(visibleWear*.75+craft*.25)*clamp((m-.42)*2)*.5;r=clamp(s.rough+.04*visibleWear+.035*craft+.03*(1-weave));ao=1-.16*Math.max(0,-weave);
+   const linen=id==="linen",k=linen?24:16,a=Math.cos(tau*k*u),b=Math.cos(tau*k*v),phase=Math.cos(tau*k*u/2)*Math.cos(tau*k*v/2),thread=mix(Math.abs(a),Math.abs(b),.5+.5*phase),weave=(thread-.5)*band(k);
+   // Preserve the original weave and wear response; add yarn twist and slubs.
+   // Frequencies are integer-periodic and filtered against the target texel size.
+   const alongU=noise(u,v,4,k,24)-.5,alongV=noise(u,v,k,4,25)-.5;
+   const warpWeight=.5+.5*phase,slub=mix(alongU,alongV,warpWeight)*band(k);
+   const twistU=Math.sin(tau*(u*k*3+v*k)),twistV=Math.sin(tau*(v*k*3-u*k));
+   const twist=mix(twistU,twistV,warpWeight)*band(k*3);
+   const fuzz=(noise(u,v,64,64,26)-.5)*f64;
+   h=.52+.30*weave+.08*f+(linen?.10:.16)*slub+.035*twist+(linen?.018:.055)*fuzz;
+   variation=.18*weave+(.06+.08*craft)*(n-.5)+.075*slub+.020*twist+(linen?.018:.045)*fuzz;
+   stain=(visibleWear*.75+craft*.25)*clamp((m-.42)*2)*.5;r=clamp(s.rough+.04*visibleWear+.035*craft+.03*(1-weave));ao=1-.16*Math.max(0,-weave);
   }else {
    const layered=id==='slate',veins=Math.pow(Math.max(0,Math.cos(tau*(v*5+.35*noise(u,v,5,6,7)))),12),pores=smooth(clamp((noise(u,v,28,28,13)-.62)/.23))*band(28);
    h=.28+.38*m+.19*f-(layered?.24*veins:.18*pores);variation=.24*(m-.5)+.14*(f-.5)-(layered?.11*veins:.12*pores);stain=(visibleWear*.7+craft*.3)*clamp((n-.38)*1.5)*.7;r=clamp(s.rough+.09*visibleWear+.08*craft+.08*veins);ao=1-(layered?.18*veins:.18*pores);
