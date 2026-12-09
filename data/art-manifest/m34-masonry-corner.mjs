@@ -4,23 +4,27 @@
 import {SURFACES} from './m34-portable-pbr.mjs';
 export const CORNER=Object.freeze({length:1.2,thickness:.2,course:.2,courses:6,joint:.012,recess:.008,chamfer:.003});
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>a.map(v=>v/Math.hypot(...a));
-export function cornerBlocks(){
- const d=CORNER,blocks=[];
+const random=(row,axis,k,seed)=>{let h=Math.imul(row+19,374761393)^Math.imul(axis==='x'?31:73,668265263)^Math.imul(k+7,1274126177)^Math.imul(seed,1597334677);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;};
+export function cornerBlocks({irregular=false,seed=42}={}){
+ if(typeof irregular!=='boolean'||!Number.isSafeInteger(seed))throw Error('invalid stone layout');
+ const d=CORNER,blocks=[],level=i=>i*d.course+(irregular&&i>0&&i<d.courses?(random(i,'x',92,seed)-.5)*.024:0);
  for(let row=0;row<d.courses;row++){
-  const primary=row%2===0?'x':'z',add=(axis,a,b)=>{
+  const primary=row%2===0?'x':'z',add=(axis,nomA,nomB)=>{
+   const shift=v=>irregular&&v>.201&&v<d.length-.001?v+(random(row,axis,Math.round(v*100),seed)-.5)*.064:v;
+   const a=shift(nomA),b=shift(nomB);
    const nominal=axis==='x'?[a,b,0,d.thickness]:[0,d.thickness,a,b];
    const [x0,x1,z0,z1]=nominal;
    // At the external corner both faces belong to one stone; do not inset the outer edge.
-   const g=d.joint/2;
-   const bounds=[x0+(x0>0?g:0),x1-(axis==='x'&&x1<d.length?g:0),z0+(z0>0?g:0),z1-(axis==='z'&&z1<d.length?g:0),row*d.course+g,(row+1)*d.course-g];
-   blocks.push({id:row+'-'+axis+'-'+a.toFixed(2),row,axis,nominal,bounds,corner:a===0});
+   const g=d.joint/2,edge=irregular?(random(row,axis,Math.round(nomA*100)+200,seed)-.5)*.003:0;
+   const bounds=[x0+(x0>0?g:0),x1-(axis==='x'&&x1<d.length?g:0),z0+(z0>0?g:0),z1-(axis==='z'&&z1<d.length?g:0),level(row)+g+edge,level(row+1)-g+edge];
+   blocks.push({id:row+'-'+axis+'-'+nomA.toFixed(2),row,axis,nominal,bounds,corner:a===0});
   };
   for(const [a,b] of [[0,.4],[.4,.8],[.8,1.2]])add(primary,a,b);
   for(const [a,b] of [[.2,.6],[.6,1],[1,1.2]])add(primary==='x'?'z':'x',a,b);
  }
  return blocks;
 }
-export function buildMasonryCorner({detail='near'}={}){
+export function buildMasonryCorner({detail='near',irregular=false,seed=42}={}){
  if(!['near','mid'].includes(detail))throw Error('invalid detail');
  const d=CORNER,m=SURFACES.limestone.meters,groups=new Map(),faces=[];
  function face(material,id,ps,N,uv){
@@ -48,15 +52,15 @@ export function buildMasonryCorner({detail='near'}={}){
   }
   for(const [y,sign] of [[y0,-1],[y1,1]])face(material,id,p.map(v=>[v[0],y,v[1]]),[0,sign,0],p.map(v=>[uPhase+v[0]/m,vPhase+v[1]/m]));
  }
- const blocks=cornerBlocks();
+ const blocks=cornerBlocks({irregular,seed});
  // Core is a single L extrusion: no coincident faces at the return.
- const t=d.thickness-d.recess,l=d.length,p=[[d.recess,d.recess],[l,d.recess],[l,t],[t,t],[t,l],[d.recess,l]],h=d.courses*d.course-d.joint/2-d.recess;
+ const t=d.thickness-d.recess,l=d.length-(irregular?d.recess:0),p=[[d.recess,d.recess],[l,d.recess],[l,t],[t,t],[t,l],[d.recess,l]],h=d.courses*d.course-d.joint/2-d.recess;
  let along=0;
  for(let i=0;i<p.length;i++){
   const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
   face('mortar','core',[[a[0],0,a[1]],[b[0],0,b[1]],[b[0],h,b[1]],[a[0],h,a[1]]],unit([dz,0,-dx]),[[along/m,0],[(along+len)/m,0],[(along+len)/m,h/m],[along/m,h/m]]);along+=len;
  }
  for(const [y,s] of [[0,-1],[h,1]])for(const q of [[[d.recess,d.recess],[l,d.recess],[l,t],[d.recess,t]],[[d.recess,t],[t,t],[t,l],[d.recess,l]]])face('mortar','core',q.map(v=>[v[0],y,v[1]]),[0,s,0],q.map(v=>[v[0]/m,v[1]/m]));
- for(const b of blocks)prism(b.id,b.bounds,detail==='near'?d.chamfer:0,'limestone');
- return {detail,blocks,groups:[...groups.values()],faces,triangles:faces.reduce((s,f)=>s+f.count/3,0),notes:'Opaque visual review; mortar intentionally overlaps buried stone volume. Stone geometry is not collision geometry.'};
+ for(const b of blocks)prism(b.id,b.bounds,detail==='near'?d.chamfer*(irregular?.55+1.5*random(b.row,b.axis,Math.round(b.nominal[b.axis==='x'?0:2]*100)+400,seed):1):0,'limestone');
+ return {detail,irregular,seed,blocks,groups:[...groups.values()],faces,triangles:faces.reduce((s,f)=>s+f.count/3,0),notes:'Opaque visual review; mortar intentionally overlaps buried stone volume. Stone geometry is not collision geometry.'};
 }
