@@ -9,6 +9,7 @@
 import type { GameState, HorseState } from './types.ts';
 import type { ItemId } from './data.ts';
 import { HORSE_CALL_MAX } from './travel.ts';
+import { bondCallMax } from './horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { packSpeedMul } from './market.ts';
 import { itemQty, takeItem, addItem } from './inventory.ts';
 import { canPutInSaddlebag } from './horse-pack-split.ts';
@@ -245,7 +246,7 @@ export function tickHorseAa(
     const dz = p.z - h.z;
     const d = Math.hypot(dx, dz);
     if (d < AA_HORSE.followStop) continue;
-    if (d > AA_HORSE.callMax) continue; // too far — wait for whistle
+    if (d > bondCallMax(h)) continue; // too far — wait for whistle (4c: bond lengthens it)
     if (d < AA_HORSE.followStart && d < AA_HORSE.followStop + 0.4) continue;
     const step = Math.min(AA_HORSE.followSpeed * dt, d - AA_HORSE.followStop);
     if (step <= 0) continue;
@@ -264,7 +265,7 @@ export function summonHorseNear(
   if (!h) return null;
   ensureHorseAa(h);
   const p = state.player.position;
-  if (Math.hypot(h.x - p.x, h.z - p.z) > AA_HORSE.callMax && h.summoned) {
+  if (Math.hypot(h.x - p.x, h.z - p.z) > bondCallMax(h) && h.summoned) { // ==== LEAD ==== 4c bond whistle
     // already summoned but too far — still refuse like whistle range
     return null;
   }

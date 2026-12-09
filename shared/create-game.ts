@@ -5,6 +5,7 @@ import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ===
 import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
 import { gearOn, gearOff, gearTick, gearSpeedMul } from './horse-gear-play.ts'; // ==== LEAD ====
 import { startMove } from './horse-skills.ts'; // ==== LEAD ==== HORSE-2 4b
+import { bondCallMax } from './horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { riddenHorse as riddenHorseL } from './horse-aa.ts'; // ==== LEAD ====
 import { bagCarryKg, carryCapacity, inventoryWeight, loadSpeedMul } from './weight.ts';
 import { statMult } from './quality.ts';
@@ -59,7 +60,7 @@ import {
   type ResourceKind,
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
-import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS, HORSE_CALL_MAX } from './travel.ts';
+import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS } from './travel.ts';
 import { aaRideMul, ensureHorseAa, feedHorse, horseBagPut, horseBagTake, horseTakeDamage, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
@@ -3070,7 +3071,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (!h) break;
           ensureHorseAa(h);
           const p = state.player.position;
-          const far = Math.hypot(h.x - p.x, h.z - p.z) > HORSE_CALL_MAX && h.summoned;
+          const far = Math.hypot(h.x - p.x, h.z - p.z) > bondCallMax(h) && h.summoned; // ==== LEAD ==== HORSE-2 4c
           if (far) {
             pending.push({ type: 'toast', key: 'toast.horse_far' });
             break;

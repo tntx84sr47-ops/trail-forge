@@ -10,6 +10,7 @@
 import { BOND_LEVELS, bondLevel, bondSkills } from './horse-gear.ts';
 import { MOVE_SKILL } from './horse-skills.ts'; // ==== LEAD ==== HORSE-2 4b
 import type { GameEvent, GameState, HorseState } from './types.ts';
+import { HORSE_CALL_MAX } from './travel.ts'; // ==== LEAD ==== HORSE-2 4c whistle range
 
 export const BOND_M_PER_XP = 20;
 type BondHorse = HorseState & { bondXp?: number };
@@ -61,3 +62,10 @@ export function bondTick(h: HorseState | undefined, events: GameEvent[]): void {
   if (lv) events.push({ type: 'toast', key: 'toast.horse_bond_up', args: { n: lv } } as GameEvent);
 }
 export type { GameState };
+
+/** HORSE-2 stage 4c: the whistle carries further as the bond grows — x1 / 1.25 / 1.5 / 2 at bond 1..4 (160 m base). */
+export const BOND_CALL_MUL = [1, 1, 1.25, 1.5, 2] as const;
+export function bondCallMax(h: HorseState | undefined): number {
+  const lv = Math.max(1, Math.min(4, bondInfo(h).level));
+  return Math.round(HORSE_CALL_MAX * BOND_CALL_MUL[lv]!);
+}
