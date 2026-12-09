@@ -1,11 +1,11 @@
 // Deer-specific in-place locomotion; visual only. Root movement is external to these clips.
 export function deerPose(mesh,clip,phase){
- const cfg={walk:{period:1.12,stride:.56,duty:.68,lift:.13,bob:.014,offset:[.5,0,.25,.75]},trot:{period:.70,stride:.83,duty:.52,lift:.20,bob:.022,offset:[.5,0,0,.5]},idle:{period:3.2,stride:0,duty:1,lift:0,bob:.008,offset:[0,0,0,0]},alert:{period:2.8,stride:0,duty:1,lift:0,bob:.006,offset:[0,0,0,0]},graze:{period:4,stride:0,duty:1,lift:0,bob:.006,offset:[0,0,0,0]}}[clip];if(!cfg||!Number.isFinite(phase))throw Error("clip/phase");const tau=2*Math.PI,p=((phase%1)+1)%1,move=cfg.stride>0,rootY=move?cfg.bob*Math.cos(2*tau*p):cfg.bob*Math.sin(tau*p);
+ const cfg={walk:{period:1.12,stride:.56,duty:.68,lift:.13,bob:.014,offset:[.5,0,.25,.75]},trot:{period:.70,stride:.83,duty:.52,lift:.20,bob:.022,offset:[.5,0,0,.5]},idle:{period:3.2,stride:0,duty:1,lift:0,bob:.008,offset:[0,0,0,0]},alert:{period:2.8,stride:0,duty:1,lift:0,bob:.006,offset:[0,0,0,0]},graze:{period:4,stride:0,duty:1,lift:0,bob:.006,offset:[0,0,0,0]}}[clip];if(!cfg||!Number.isFinite(phase))throw Error("clip/phase");const tau=2*Math.PI,p=((phase%1)+1)%1,move=cfg.stride>0,rootY=move?cfg.bob*Math.cos(2*tau*p)-(clip==="trot"?.064:.031):cfg.bob*Math.sin(tau*p);
  const angles=mesh.bones.map(()=>0),targets=[],smooth=x=>x*x*(3-2*x),dist=(a,b)=>Math.hypot(a[1]-b[1],a[2]-b[2]),angle=(dy,dz)=>Math.atan2(-dz,-dy);
  for(let i=0;i<mesh.legs.length;i++){
  const l=mesh.legs[i],q=(p+cfg.offset[i])%1,stance=q<cfg.duty,ss=stance?q/cfg.duty:(q-cfg.duty)/(1-cfg.duty),travel=cfg.stride*cfg.duty;
  // Stance travels backwards at constant speed relative to a moving body. Swing is smooth and elevated.
- const z=l.ankle[2]+travel*(stance?.5-ss:-.5+smooth(ss)),lift=stance?0:cfg.lift*Math.pow(Math.sin(Math.PI*ss),2),y=l.ankle[1]+lift;
+ const z=l.ankle[2]+travel*(stance?.5-ss:-.5+smooth(ss)-((1-cfg.duty)/cfg.duty)*(ss*(1-ss)*(1-2*ss))),lift=stance?0:cfg.lift*Math.pow(Math.sin(Math.PI*ss),2),y=l.ankle[1]+lift;
  const A=l.hip,B=l.knee,C=l.ankle,L1=dist(A,B),L2=dist(B,C),dy=y-(A[1]+rootY),dz=z-A[2],d=Math.hypot(dy,dz),cl=Math.max(Math.abs(L1-L2)+1e-6,Math.min(L1+L2-1e-6,d)),uy=dy/d,uz=dz/d;
  const along=(L1*L1-L2*L2+cl*cl)/(2*cl),off=Math.sqrt(Math.max(0,L1*L1-along*along)),bend=l.type==="front"?1:-1;
  const ky=uy*along+uz*off*bend,kz=uz*along-uy*off*bend,ey=uy*cl,ez=uz*cl;
