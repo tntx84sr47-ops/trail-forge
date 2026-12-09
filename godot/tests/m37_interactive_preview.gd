@@ -7,7 +7,9 @@ const Sampler = preload("res://scripts/m37-light-sampler.gd")
 const Adapter = preload("res://scripts/m37-light-adapter.gd")
 const WEATHER = ["clear", "rain", "storm", "fog"]
 const TIERS = ["low", "medium", "high", "ultra"]
-const HOURS = [5.5, 7.0, 13.0, 17.0, 19.0, 0.0]
+const HOURS = [0.0, 5.5, 7.0, 13.0, 17.0, 19.0]
+const DAY_SECONDS: float = 120.0
+const WEATHER_SECONDS: float = 4.0
 var _world: Node3D
 var _environment: WorldEnvironment
 var _key: DirectionalLight3D
@@ -17,8 +19,16 @@ var _spec: Dictionary = {}
 var _spots: Array = []
 var _camera_contract: Dictionary = {}
 var _spot_index: int = 0
-var _hour_index: int = 3
+var _hour: float = 17.0
 var _weather_index: int = 0
+var _weather_from: int = 0
+var _weather_mix: float = 1.0
+var _continuous: bool = false
+var _running: bool = false
+var _last_tick_us: int = 0
+var _status_elapsed: float = 0.0
+var _weather_button: Button
+var _play_button: Button
 var _tier_index: int = 1
 var _candidate: bool = false
 var _status: Label
@@ -80,7 +90,11 @@ func _start() -> void:
 	_move_camera()
 	if not _ready:
 		return
-	_refresh()
+	_restart_session()
+	if not _ready:
+		return
+	_last_tick_us = Time.get_ticks_usec()
+	process_frame.connect(_tick)
 	auto_accept_quit = false
 	root.close_requested.connect(_exit_preview)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -100,15 +114,20 @@ func _create_controls() -> void:
 	_button(row, "A/B", _toggle_candidate)
 	_button(row, "Location", _next_location)
 	_button(row, "Time", _next_hour)
-	_button(row, "Weather", _next_weather)
+	_weather_button = _button(row, "Weather", _next_weather)
 	_button(row, "Quality", _next_tier)
-	_button(row, "Exit", _exit_preview)
+	var motion := HBoxContainer.new()
+	column.add_child(motion)
+	_button(motion, "Static / Motion", _toggle_continuous)
+	_play_button = _button(motion, "Play clock", _toggle_clock)
+	_button(motion, "Exit", _exit_preview)
 
-func _button(parent: Control, label: String, callback: Callable) -> void:
+func _button(parent: Control, label: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = label
 	parent.add_child(b)
 	b.pressed.connect(callback)
+	return b
 
 func _move_camera() -> void:
 	var p: Dictionary = _spots[_spot_index]
@@ -128,53 +147,130 @@ func _move_camera() -> void:
 	_camera.position = Vector3(x - dx * back, gy + float(_camera_contract.up), z - dz * back)
 	_camera.look_at(Vector3(x + dx * ahead, maxf(gy + up, ly + up), z + dz * ahead), Vector3.UP)
 
-func _refresh() -> void:
+func _sample() -> Dictionary:
+	var zone: String = ["camp", "river", "market"][_spot_index]
+	var weather: String = WEATHER[_weather_from]
+	var target: String = WEATHER[_weather_index]
+	return Sampler.sample(_spec, _hour, weather, target, _weather_mix, zone)
+
+func _apply(dt: float) -> bool:
+	if not _adapter.apply_frame(_sample(), TIERS[_tier_index], dt):
+		_abort("Preview application failed: " + str(_adapter.reason))
+		return false
+	return true
+
+func _restart_session() -> void:
 	if not _ready:
 		return
-	# Static palette only on deliberate controls. Always restore before another sample.
+	# A static sky is never updated in the continuous path. Restore between modes.
 	_adapter.restore()
+	_running = false
+	_weather_from = _weather_index
+	_weather_mix = 1.0
+	_last_tick_us = Time.get_ticks_usec()
 	if _candidate:
-		var zone: String = ["camp", "river", "market"][_spot_index]
-		var weather: String = WEATHER[_weather_index]
-		var sample: Dictionary = Sampler.sample(_spec, HOURS[_hour_index], weather, weather, 0.0, zone)
-		if not _adapter.begin(_environment, _key, {"isolated_preview": true, "exclusive_owner": true, "static_sky_preview": true}):
+		if not _adapter.begin(_environment, _key, {"isolated_preview": true, "exclusive_owner": true, "static_sky_preview": not _continuous}):
 			_abort("Preview admission failed: " + str(_adapter.reason))
 			return
-		if not _adapter.apply_frame(sample, TIERS[_tier_index]):
-			_abort("Preview application failed: " + str(_adapter.reason))
+		if not _apply(0.0 if _continuous else -1.0):
 			return
+	_update_status()
+
+func _update_status() -> void:
 	var backend: String = RenderingServer.get_current_rendering_method() + "/" + RenderingServer.get_current_rendering_driver_name()
 	var mode: String = "B: candidate" if _candidate else "A: original WORLD (fixed baseline)"
-	_status.text = mode + " | " + str(_spots[_spot_index].name) + "\nCandidate settings: %.1f h / %s / %s | %s\nIsolated preview — not device acceptance" % [HOURS[_hour_index], WEATHER[_weather_index], TIERS[_tier_index], backend]
+	var motion: String = "Motion / fixed sky background" if _continuous else "Static / sampled sky"
+	var weather: String = str(WEATHER[_weather_index])
+	if _weather_mix < 1.0:
+		weather = "%s > %s (%d%%)" % [WEATHER[_weather_from], WEATHER[_weather_index], roundi(_weather_mix * 100.0)]
+	var diagnostics: String = "Adapter off"
+	if _candidate:
+		var effective: Dictionary = _adapter.effective()
+		diagnostics = "Key: %s | EV: %+.3f | gain: %.3f" % [effective.source, effective.environment_ev, effective.key_gain]
+	var hour_minutes: int = floori(_hour * 60.0) % 1440
+	_status.text = mode + " | " + str(_spots[_spot_index].name) + "\n" + motion + " | %02d:%02d | %s | %s\n" % [floori(float(hour_minutes) / 60.0), hour_minutes % 60, weather, TIERS[_tier_index]] + diagnostics + "\n" + backend + " | isolated preview"
+	_play_button.disabled = not (_candidate and _continuous)
+	_play_button.text = "Pause clock" if _running else "Play clock"
+	_weather_button.disabled = _candidate and _continuous and _weather_mix < 1.0
+
+func _tick() -> void:
+	var now: int = Time.get_ticks_usec()
+	var dt: float = clampf(float(now - _last_tick_us) / 1000000.0, 0.0, 0.1)
+	_last_tick_us = now
+	if not _ready or not _candidate or not _continuous:
+		return
+	# Do not catch up after suspension; the same clamped elapsed time feeds both controls and adapter.
+	if _running:
+		_hour = fposmod(_hour + dt * 24.0 / DAY_SECONDS, 24.0)
+	if _weather_mix < 1.0:
+		_weather_mix = minf(1.0, _weather_mix + dt / WEATHER_SECONDS)
+		if _weather_mix >= 1.0 - 0.000000001:
+			_weather_from = _weather_index
+			_weather_mix = 1.0
+	if not _apply(dt):
+		return
+	_status_elapsed += dt
+	if _status_elapsed >= 0.25:
+		_status_elapsed = 0.0
+		_update_status()
+
+func _settings_changed() -> void:
+	if not _ready:
+		return
+	if _candidate and _continuous:
+		# Keep the existing adaptation session; the next tick approaches the new target.
+		_update_status()
+	else:
+		_restart_session()
 
 func _toggle_candidate() -> void:
 	_candidate = not _candidate
-	_refresh()
+	_restart_session()
+
+func _toggle_continuous() -> void:
+	_continuous = not _continuous
+	_restart_session()
+
+func _toggle_clock() -> void:
+	if _ready and _candidate and _continuous:
+		_running = not _running
+		_update_status()
 
 func _next_location() -> void:
 	_spot_index = (_spot_index + 1) % _spots.size()
 	_move_camera()
-	_refresh()
+	_settings_changed()
 
 func _next_hour() -> void:
-	_hour_index = (_hour_index + 1) % HOURS.size()
-	_refresh()
+	var next: float = 0.0
+	for h in HOURS:
+		if float(h) > _hour + 0.000001:
+			next = float(h)
+			break
+	_hour = next
+	_settings_changed()
 
 func _next_weather() -> void:
+	if _candidate and _continuous and _weather_mix < 1.0:
+		return
+	_weather_from = _weather_index
 	_weather_index = (_weather_index + 1) % WEATHER.size()
-	_refresh()
+	_weather_mix = 0.0 if _candidate and _continuous else 1.0
+	_settings_changed()
 
 func _next_tier() -> void:
 	_tier_index = (_tier_index + 1) % TIERS.size()
-	_refresh()
+	_settings_changed()
 
 func _exit_preview() -> void:
 	_ready = false
+	_running = false
 	_adapter.restore()
 	quit(0)
 
 func _abort(message: String) -> void:
 	_ready = false
+	_running = false
 	_adapter.restore()
 	push_error("M37 interactive preview: " + message)
 	quit(2)
