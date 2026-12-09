@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { benchGrowsMul } from './bench-grows.ts'; // ==== ITEMS ==== C2-4
 import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
 import { startChain, chainTick } from './craft-chain.ts'; // ==== LEAD ====
 import { gearOn, gearOff, gearTick, gearSpeedMul } from './horse-gear-play.ts'; // ==== LEAD ====
@@ -1776,7 +1777,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // standing still you see the hero work and sparks fly at each stroke.
       if (state.craftQueue.length) {
         const job = state.craftQueue[0]!;
-        job.progress += dt;
+        job.progress += dt * benchGrowsMul(state); // ==== ITEMS ==== C2-4
         craftStrokeTs[state.activeId] = (craftStrokeTs[state.activeId] ?? 0) + dt;
         if (craftStrokeTs[state.activeId]! >= CRAFT_STROKE_SEC) {
           craftStrokeTs[state.activeId] = 0;

@@ -67,7 +67,10 @@ export type BuildId =
   | 'tent'
   | 'cabin'
   | 'cart'
-  | 'ward_cabinet';
+  | 'ward_cabinet'
+  | 'vice' // ==== ITEMS ==== C2-4 bench attachments
+  | 'grindstone'
+  | 'tanning_rack';
 
 export type BuildMat = 'wood' | 'stone' | 'metal';
 
