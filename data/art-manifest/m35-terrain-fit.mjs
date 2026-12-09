@@ -42,17 +42,15 @@ export function terrainFitDetails(candidates,sample,options={}){
    radius=Math.max(radius,Math.hypot(v[0],v[2]));local.push(v);
   }
   if(c.clearance<radius){rejected.mask++;continue;}
-  let lift=-Infinity,low=Infinity,blocked=false;
+  let lift=-Infinity,err=0,blocked=false;
   // Compare vertices to terrain; contact is a vertex-support approximation only.
   for(const v of local){
    const t=sampleAt(sample,p.x+v[0],p.z+v[2]);
    if(t.blocked||t.waterDepth>0||t.clearance<0){blocked=true;break;}
-   const gap=t.height-c.height-v[1];lift=Math.max(lift,gap);low=Math.min(low,gap);
+   const gap=t.height-c.height-v[1];lift=Math.max(lift,gap);err=Math.max(err,Math.abs(t.height-c.height-dx*v[0]-dz*v[2]));
   }
   if(blocked){rejected.mask++;continue;}
   // Check terrain departure from tangent plane separately from intended model height.
-  let err=0;
-  for(const v of local){const h=sampleAt(sample,p.x+v[0],p.z+v[2]).height;err=Math.max(err,Math.abs(h-c.height-dx*v[0]-dz*v[2]));}
   if(err>maxGap){rejected.relief++;continue;}
   const y=c.height+lift-burial;
   out.push({id:p.id,kind,tier,meshLod,refined:refined&&tier===0&&["root_fan","leaf_litter"].includes(kind),meshSeed:p.meshSeed,position:[p.x,y,p.z],basis:[right,up,forward],scale:p.scale,triangles:tris,radius,slope,terrainError:err,minVertexClearance:-burial});
