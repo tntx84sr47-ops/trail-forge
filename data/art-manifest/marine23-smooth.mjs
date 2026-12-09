@@ -11,8 +11,18 @@ export function marine23Smooth(mesh){
   }
  }
  for(let i=0;i<h*3;i++){const n=unit(rows.get(keys[i]));for(let k=0;k<3;k++)N[i*3+k]=n[k];}
- // UV remains face-projected in MARINE-19; project tangent per vertex after smoothing.
- return {...mesh,normals:N,marine23Smooth:true};
+ // Hull chart: transverse section angle, longitudinal metres. Separate inner/outer charts.
+ const U=[],T=[],ferry=mesh.kind==='ferry',L=mesh.L,W=mesh.W,depth=ferry?.78:.69,top=ferry?.35:.30,profile=ferry?[[0,.72],[.10,.90],[.22,1],[.78,1],[.90,.90],[1,.72]]:[[0,.76],[.16,.98],[.39,1],[.63,.91],[.82,.67],[.94,.31],[1,.075]];
+ function width(t){for(let i=1;i<profile.length;i++){const [a,x]=profile[i-1],[b,y]=profile[i];if(t<=b)return W/2*(x+(y-x)*(t-a)/(b-a));}return W/2*profile.at(-1)[1];}
+ for(let i=0;i<h*3;i++){
+  const inner=!ferry&&Math.floor(i/3)%4>=2,[x,y,z]=P.slice(i*3,i*3+3),n=N.slice(i*3,i*3+3);let t=z/L+.5;
+  if(inner&&Math.abs(z+L/2-.025)<1e-8)t=0;if(inner&&Math.abs(z-L/2+.025)<1e-8)t=1;
+  const half=width(t),lift=ferry?.025*Math.abs(2*t-1)**5:.11*Math.max(0,2*t-1)**3+.035*Math.max(0,1-2*t)**3;
+  const r=half-(inner?Math.min(.038,half*.36):0),theta=Math.atan2(x/r,(top+lift-y)/(depth*(inner?.9:1))),u=theta*(W/2+depth)*.5/.6,v=z/.6;
+  U.push(u,v);
+  const long=unit([0,0,1].map((a,k)=>a-n[2]*n[k])),tangent=unit(cross(long,n)).map(x=>x*(inner?-1:1));T.push(...tangent,inner?-1:1);
+ }
+ return {...mesh,normals:N,marine23Smooth:true,marine23HullUV:U,marine23HullTangents:T};
 }
 export function marine23Tangent(n,u){
  const d=n.reduce((s,x,i)=>s+x*u[i],0),v=u.map((x,i)=>x-d*n[i]),l=Math.hypot(...v);if(l<1e-8)throw Error('collapsed projected tangent');return v.map(x=>x/l);
