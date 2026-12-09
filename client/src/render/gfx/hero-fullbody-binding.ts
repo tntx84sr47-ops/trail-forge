@@ -7,6 +7,7 @@ import {neckWarp,breathingWarp} from './hero-body-life.mjs';
 import {neckBridge} from './hero-neck-bridge.mjs';
 import {skinToneRatios} from './hero-neck-calibration.mjs';
 import {HeroArticulatedHand} from './hero-articulated-hand.ts';
+import {makeHeroTextiles} from './hero-textiles.ts';
 /** Existing animation pivots are authoritative. Internal bones copy the
  * actual child-joint quaternion, preserving IK and tools/gear transforms. */
 export class HeroWeightedLimb {
@@ -95,6 +96,11 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
    }
  }
  for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
+ const textiles=makeHeroTextiles();
+ const textileRows=[...([tunic,fittedTunic,roundedTunic] as const).map(m=>({m:m.material,part:'torso' as const,kind:'linen' as const})),...([pelvis,fittedPelvis] as const).map(m=>({m:m.material,part:'pelvis' as const,kind:'twill' as const})),...limbs.map(l=>({m:l.mesh.material,part:l.mesh.name.endsWith('arm')?'arm' as const:'leg' as const,kind:l.mesh.name.endsWith('arm')?'linen' as const:'twill' as const}))];
+ const textileDefaults=textileRows.map(({m})=>({map:m.map,normalMap:m.normalMap,roughnessMap:m.roughnessMap,normalScale:m.normalScale.clone(),roughness:m.roughness}));
+ let textileOn=false;
+ function setTextiles(on:boolean){if(textileOn===on)return;textileOn=on;for(let i=0;i<textileRows.length;i++){const {m,part,kind}=textileRows[i]!,d=textileDefaults[i]!;const maps=on?textiles.get(kind,part):d;m.map=maps.map;m.normalMap=maps.normalMap;m.roughnessMap=maps.roughnessMap;m.normalScale.copy(d.normalScale);if(on)m.normalScale.set(.40,.40);m.roughness=on?1:d.roughness;m.needsUpdate=true;}}
  const base=new THREE.Color(o.skin),materials=[neck.material,...hands.map(h=>h.mesh.material)];
  const defaults=materials.map(m=>({color:m.color.clone(),map:m.map,roughness:m.roughness,normalScale:m.normalScale.clone()}));
  let lastReference:readonly number[]|null|undefined;
@@ -114,7 +120,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  };
  function syncOutfit(){const useRounded=fitted&&rounded;tunic.visible=pelvis.visible=belt.visible=outfitVisible&&!fitted;fittedTunic.visible=outfitVisible&&fitted&&!useRounded;roundedTunic.visible=outfitVisible&&useRounded;fittedPelvis.visible=fittedBelt.visible=outfitVisible&&fitted;for(const l of limbs)l.mesh.visible=outfitVisible;for(const l of baseArms)l.mesh.visible=outfitVisible&&!useRounded;for(const l of roundedArms)l.mesh.visible=outfitVisible&&useRounded;}
  syncOutfit();
- return {setSkinReference,setLife,setNeckBridge,setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
+ return {setSkinReference,setLife,setNeckBridge,setTextiles,setShoulderFit(on:boolean){rounded=on;syncOutfit();},setWaistFit(on:boolean){fitted=on;syncOutfit();},setOutfitVisible(on:boolean){outfitVisible=on;syncOutfit();},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
- dispose(){bridge.geometry.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
+ dispose(){textiles.dispose();bridge.geometry.dispose();bridge.removeFromParent();for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
