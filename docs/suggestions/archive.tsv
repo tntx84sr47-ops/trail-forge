@@ -3962,3 +3962,6 @@ S-dd9c8c3	S-dd9c8c3	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	add hoof roll, susp
 S-a786f34	S-a786f34	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	port canonical tack and verify rider/reins/stirrup sync against actual gameplay state
 S-28e944a	S-28e944a	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	validate real native import and same-camera visual/device evidence before expanding breed variants
 S-dfb98d7	S-dfb98d7	2026-12-08	CHATGPT	coord/HANDOFF.md:2795	reduce distant animation tracks only after measuring performance
+S-8214b43	S-8214b43	2026-12-09	WORLD	coord/HANDOFF.md:2796	bigger drops for the horse in the shallows
+S-3a6800c	S-3a6800c	2026-12-09	WORLD	coord/HANDOFF.md:2796	wet footprints on the bank for a few seconds after wading
+S-abd6077	S-abd6077	2026-12-09	WORLD	coord/HANDOFF.md:2796	a tap on a short village name could show it in full too
