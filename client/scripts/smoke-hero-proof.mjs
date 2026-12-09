@@ -57,6 +57,9 @@ try{
  await click('A/B: on');await select('neck','Proof: neck');await click('A/B: off');
  const neck=await stable();assert.equal(neck.kind,'neck');assert.equal(neck.ready,'true');
  await page.screenshot({path:out+'/neck-comparison.png'});
+ await click('A/B: on');await select('neckNormals','Proof: neckNormals');await click('A/B: off');
+ const neckNormals=await stable();assert.equal(neckNormals.kind,'neckNormals');assert.equal(neckNormals.ready,'true');
+ await page.screenshot({path:out+'/neck-normal-comparison.png'});
  await click('A/B: on');await select('shoulders','Proof: shoulders');await click('A/B: off');
  const shoulders=await stable();assert.equal(shoulders.kind,'shoulders');assert.equal(shoulders.ready,'true');
  await page.screenshot({path:out+'/shoulder-comparison.png'});
@@ -143,5 +146,5 @@ try{
  }
  await click('A/B: on');
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,errors},null,2));
 }finally{await browser.close();}
