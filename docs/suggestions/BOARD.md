@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **3910** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3007** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2765 · claimed 3 · done 199 · rejected 13 · dup 2
+- possibly already done (a later commit matches; check before taking): 101
+- next (P0) 1 · open 2761 · claimed 7 · done 199 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -39,7 +39,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-2e0e132 | P0 | 7 | WORLD | claimed (claude3) | 2 | 2026-12-08 | a 🏊 hint on the map pin «warm» |
+| S-d002f2c | P0 | 7 | COMBAT | claimed (claude5) | 1 | 2026-12-08 | COMBAT: firing a broken sling could give a soft 'twang' + no shot instead of silence |
 | S-8aabb38 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | shorten «Flooded Shrine» on the kid map (an icon + first word) where Lakeside is crowded |
+| S-6b586dc | P0 | 6 | COMBAT | claimed (claude5) | 1 | 2026-12-08 | a tap on a marked Aim/Fire could say «праща сломана — нажми её ещё раз внизу, чтобы починить» once (S-d911d1c) |
+| S-cc5e354 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | brighter / bigger boss stars on Low graphics |
+| S-d47587d | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a short dust puff at the boss feet when it shakes |
 
 ## P1 by lane
 
@@ -171,11 +175,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 147 | 1136 |
+| LEAD | 39 | 148 | 1135 |
 | WORLD | 0 | 17 | 291 |
-| COMBAT | 2 | 14 | 221 |
+| COMBAT | 2 | 12 | 219 |
 | ITEMS | 15 | 28 | 305 |
-| ART | 2 | 22 | 181 |
+| ART | 2 | 23 | 180 |
 | AUDIO | 0 | 3 | 37 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 8 | 151 |

@@ -406,3 +406,7 @@ date	id	status	by	target	note
 2026-12-09	S-2e0e132	claimed	claude3	WORLD	W70 claude3 elegant-bell: the map pool mark says «warm» in gentle worlds
 2026-12-09	S-8aabb38	claimed	claude3	WORLD	W70 claude3 elegant-bell: kid map — a crowded dungeon name falls back to its short form
 2026-12-09	S-bf57530	done	claude3	WORLD	duplicate of S-7ee2a24 (W64 kid map «Go swimming», merged)
+2026-12-09	S-d002f2c	claimed	claude5	COMBAT	batch 12: a broken sling/lasso shot gives a soft dull clack (existing sound) + no shot
+2026-12-09	S-6b586dc	claimed	claude5	COMBAT	batch 12: the broken-sling line says to tap it again on the hotbar to repair
+2026-12-09	S-cc5e354	claimed	claude5	COMBAT	batch 12: bigger/brighter boss dizzy stars on Low graphics
+2026-12-09	S-d47587d	claimed	claude5	COMBAT	batch 12: a short dust puff at the boss feet when it shakes
