@@ -28,7 +28,7 @@ export function stableDetailFrame(items,camera,previous=null,options={}){
  if(!Array.isArray(items)||!Array.isArray(camera)||camera.length!==2||!camera.every(Number.isFinite)||![triangleCaps,instanceCaps].every(a=>Array.isArray(a)&&a.length===3&&a.every(v=>Number.isSafeInteger(v)&&v>=0))||!Number.isFinite(retainMeters)||retainMeters<0)throw Error("invalid frame");
  const states=Object.create(null),selected=[],triangles=[0,0,0],counts=[0,0,0],bins=[[],[],[]];
  const prior=previous?.states??Object.create(null),oldSelected=new Map((previous?.selected??[]).map(p=>[p.id,p]));
- for(const item of items){
+ for(const item of items.slice().sort((a,b)=>order(a.id,b.id))){
   if(typeof item.id!=="string"||Object.hasOwn(states,item.id)||![item.x,item.z].every(Number.isFinite)||!Array.isArray(item.variants)||item.variants.length!==3)throw Error("invalid prepared item");
   const d=Math.hypot(item.x-camera[0],item.z-camera[1]),t=stableTier(d,Object.hasOwn(prior,item.id)?prior[item.id]:-1,thresholds,hysteresis);
   states[item.id]=t;if(t===3)continue;
