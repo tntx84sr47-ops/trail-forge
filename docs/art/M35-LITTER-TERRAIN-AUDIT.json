@@ -1,0 +1,79 @@
+{
+  "checks": 3848,
+  "rows": [
+    {
+      "spot": "golden-camp",
+      "accepted": 160,
+      "minGap": 0,
+      "samples": 398402,
+      "belowTolerance": 0,
+      "maxGap": 0.002000000000000668
+    },
+    {
+      "spot": "golden-river",
+      "accepted": 160,
+      "minGap": 0,
+      "samples": 398402,
+      "belowTolerance": 0,
+      "maxGap": 0.0019999999999997797
+    },
+    {
+      "spot": "golden-market",
+      "accepted": 160,
+      "minGap": 0,
+      "samples": 398402,
+      "belowTolerance": 0,
+      "maxGap": 0.0019999999999997797
+    }
+  ],
+  "stress": [
+    {
+      "name": "flat",
+      "expected": "accept",
+      "actual": "accept"
+    },
+    {
+      "name": "slope 25deg",
+      "expected": "accept",
+      "actual": "accept"
+    },
+    {
+      "name": "slope 40deg",
+      "expected": "slope",
+      "actual": "slope"
+    },
+    {
+      "name": "mask",
+      "expected": "mask",
+      "actual": "mask"
+    },
+    {
+      "name": "water",
+      "expected": "mask",
+      "actual": "mask"
+    },
+    {
+      "name": "edge clearance",
+      "expected": "footprint",
+      "actual": "footprint"
+    },
+    {
+      "name": "sharp hump",
+      "expected": "relief",
+      "actual": "relief"
+    },
+    {
+      "name": "incompatible LOD datum",
+      "expected": "lod-contact",
+      "actual": "lod-contact"
+    }
+  ],
+  "tolerance": 0.0001,
+  "fitStep": 0.012,
+  "auditStep": 0.004,
+  "limitations": [
+    "denser sampled audit, not continuous proof",
+    "same pinned exported terrain, no native triangulation",
+    "center patches only, no true roads or inter-object collision"
+  ]
+}
