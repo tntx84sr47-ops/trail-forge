@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "worldRevision": "b249ea89834a10ea691bfc93f87b1e54d8f0651b",
+  "worldPins": [
+    {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "path": "data/world-map.json",
+      "sha": "566090decf33fca3904b9d5405588c851125fda9"
+    }
+  ],
+  "lightingPins": {
+    "revision": "7cf898a6962352c88db09878f7c04183884f1650",
+    "files": [
+      {
+        "path": "client/src/render/gfx/cinematic-lighting.mjs",
+        "sha": "45ee8539a9ed360093486a7bbbb08aacc30afbb4"
+      },
+      {
+        "path": "data/art/cinematic-lighting-v1.json",
+        "sha": "314b732674771c0a4dc99b59ae1e63727aff778a"
+      }
+    ],
+    "presets": [
+      {
+        "id": "day",
+        "hour": 13,
+        "weather": "clear"
+      },
+      {
+        "id": "sunset",
+        "hour": 17,
+        "weather": "clear"
+      },
+      {
+        "id": "rain",
+        "hour": 13,
+        "weather": "rain"
+      },
+      {
+        "id": "storm",
+        "hour": 13,
+        "weather": "storm"
+      },
+      {
+        "id": "night",
+        "hour": 0,
+        "weather": "clear"
+      }
+    ]
+  },
+  "checks": 111823,
+  "summary": {
+    "day": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.18527150840958637,
+      "min": 0.09872584159068835,
+      "max": 0.3077647718133732,
+      "bottom": [
+        0.18444573054945593,
+        0.24609776998795743,
+        0.11426913649004804
+      ],
+      "sky": [
+        0.462190659355905,
+        0.5889594584310025,
+        0.7339850297495941
+      ]
+    },
+    "sunset": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.08104652072601505,
+      "min": 0.06598930948485952,
+      "max": 0.38503750217498367,
+      "bottom": [
+        0.0720657427980865,
+        0.08847482997037813,
+        0.0381493094054022
+      ],
+      "sky": [
+        0.2772249560006544,
+        0.38747762242899825,
+        0.5249470536166669
+      ]
+    },
+    "rain": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.07665686775198743,
+      "min": 0.07128230078290816,
+      "max": 0.09818668714673236,
+      "bottom": [
+        0.05247999204870673,
+        0.08036925770307556,
+        0.04253442729019574
+      ],
+      "sky": [
+        0.31324012146872643,
+        0.4014455107826851,
+        0.48293898780413286
+      ]
+    },
+    "storm": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.04023091126483245,
+      "min": 0.031673650919897926,
+      "max": 0.057586723128691134,
+      "bottom": [
+        0.018537898318097764,
+        0.030184806396832263,
+        0.01719883419896632
+      ],
+      "sky": [
+        0.17049792120288695,
+        0.22033832299672493,
+        0.2699951746513775
+      ]
+    },
+    "night": {
+      "samples": 22364,
+      "meanLinearLuminance": 0.014888762986152628,
+      "min": 0.011363071951406498,
+      "max": 0.028898389708879105,
+      "bottom": [
+        0.005582766020257243,
+        0.011914173427091633,
+        0.009968503706720897
+      ],
+      "sky": [
+        0.015919256208597472,
+        0.03337646119755426,
+        0.06798568523349616
+      ]
+    }
+  },
+  "scope": "horizontal diffuse bottom proxy under M3.7 lighting, no scene shadow or caustic lookup, no post exposure"
+}
