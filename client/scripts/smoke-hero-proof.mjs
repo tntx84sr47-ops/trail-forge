@@ -68,6 +68,13 @@ try{
  await select('folds','Proof: folds');await click('A/B: off');
  const folds=await stable();assert.equal(folds.kind,'folds');assert.equal(folds.ready,'true');
  await page.screenshot({path:out+'/joint-fold-comparison.png'});
+ await click('A/B: on');await select('idle','Idle / posture review');
+ await page.waitForFunction(()=>Number(document.querySelector('#hero-proof-lab')?.dataset.idleGate)>.9,{timeout:30000});
+ await select('boots','Proof: boots');await click('A/B: off');
+ const boots=await stable();assert.equal(boots.kind,'boots');assert.equal(boots.ready,'true');
+ await page.screenshot({path:out+'/boot-comparison.png'});
+ await click('Turn');const bootsSide=await stable(boots.rendered);
+ await page.screenshot({path:out+'/boot-side-comparison.png'});
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,errors},null,2));
 }finally{await browser.close();}
