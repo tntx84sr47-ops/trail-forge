@@ -13,6 +13,7 @@ import type { GameEvent, GameState } from './types.ts';
 import { villageMarket } from './market.ts';
 import { PROF_MAX_RANK, PROF_RANK_XP, rankFromXp } from './professions.ts';
 import { routeLength } from './world/route-length.ts';
+import { emitSignal } from './quests.ts';
 
 export const COURIER_M_PER_XP = 80;
 export const COURIER_XP_MAX = 25;
@@ -23,6 +24,8 @@ export const COURIER_REPEAT_SEC = 900;
 export const COURIER_REPEAT_MUL = 0.25;
 /** Straight distance x this when there is no trail graph (world v1), same as freight quotes. */
 export const COURIER_ROAD = 1.25;
+/** G-8c: a delivery over this many road metres (v1 villages are 117-286 m apart) counts as a far one for the courier quest. */
+export const COURIER_FAR_M = 200;
 /** Share of the cart slowdown a courier takes off, per rank (rank 5 = 40 %). */
 export const COURIER_EASE = 0.08;
 export const COURIER_TITLES = ['runner', 'messenger', 'courier', 'pathfinder', 'trailmaster', 'legend'] as const;
@@ -84,6 +87,10 @@ export function courierDelivered(state: GameState, env: Env, pid: string, from: 
   if (keys.length > 24) for (const k of keys.sort((x, y) => r.last[x]! - r.last[y]!).slice(0, keys.length - 24)) delete r.last[k];
   const after = rankFromXp(r.xp);
   if (after > before) env.events.push({ type: 'toast', key: `toast.courier_up_${courierTitle(after)}`, args: { rank: after }, pid });
+  // G-8c: the courier quest (data/quests.json courier_road) reads these three signals; a quest that is not active ignores them
+  emitSignal(state, 'courier:trip', env, 1);
+  if (m >= COURIER_FAR_M) emitSignal(state, 'courier:far', env, 1);
+  if (after >= 2) emitSignal(state, 'courier:rank2', env, 1);
   return xp;
 }
 
