@@ -325,5 +325,35 @@
     "negativeProjectedGapCount": 0,
     "reversedFaceCount": 0,
     "degenerateFaces": 0
-  }
+  },
+  "kits": [
+    {
+      "lod": "near",
+      "addedTriangles": 9272,
+      "addedPrimitives": 11,
+      "skinCount": 1,
+      "accessoryNodes": [
+        "M36_Equipment_lamellar",
+        "M36_Limb_gloves",
+        "M36_Limb_bracers",
+        "M36_Limb_greaves",
+        "M36_Limb_boots"
+      ],
+      "bodyAnimationsPreserved": true
+    },
+    {
+      "lod": "mid",
+      "addedTriangles": 4664,
+      "addedPrimitives": 11,
+      "skinCount": 1,
+      "accessoryNodes": [
+        "M36_Equipment_lamellar",
+        "M36_Limb_gloves",
+        "M36_Limb_bracers",
+        "M36_Limb_greaves",
+        "M36_Limb_boots"
+      ],
+      "bodyAnimationsPreserved": true
+    }
+  ]
 }
