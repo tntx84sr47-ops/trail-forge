@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4042** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3121** distinct after merging repeats (`map.tsv`)
+- **4054** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3130** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 28
-- next (P0) 1 · open 2863 · claimed 4 · done 214 · rejected 13 · dup 2
+- next (P0) 1 · open 2872 · claimed 4 · done 214 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -148,13 +148,13 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-f7c2d26 | ASK | 8 | COMBAT | open | 1 | 2026-12-05 | Viktor: COMBAT queue K1–K10 + audits done — next priorities? (Note: Grok G13 already added the Team Guard button for the K9 order; main-red after G47 was fixed in cb18bc3 |
 | S-2383702 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | equipment/equipQ are world-shared, not in SLICE_KEYS (pre-existing MP bug, hot-file owner should move them per player) |
 | S-5bca1b1 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | Viktor: on old rooms the shared worn set goes to whoever was on top at save — OK, or should it go to the host? (decision needed, nothing is lost either way) |
+| S-ee9e839 | ASK | 7 | LEAD | open | 2 | 2026-12-09 | Viktor: run WD-2-3-HOWTO A (Mac, 30 min) first — it needs no signing |
 | S-11b121a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | owner: is 300 xp for rank 5 the right pace for the family (≈ 300 logs or 300 crafted tools) |
 | S-1d7053f | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: anything in RU that reads odd to the 9-year-old — tell us the screen |
 | S-31d144a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: if 1.1 feels too small for the toddler, the other fix is moving orb positions 8 px apart in style.css (Grok note) |
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
-| S-ee9e839 | ASK | 6 | LEAD | open | 1 | 2026-12-09 | Viktor: run WD-2-3-HOWTO A (Mac, 30 min) first — it needs no signing |
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
 | S-36759df | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner P1 staged crafting of ten items with existing mastery XP and maker mark |
@@ -172,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 39 | 153 | 1182 |
+| LEAD | 39 | 153 | 1189 |
 | WORLD | 0 | 16 | 304 |
 | COMBAT | 3 | 11 | 226 |
 | ITEMS | 13 | 29 | 311 |
-| ART | 3 | 21 | 202 |
+| ART | 3 | 21 | 204 |
 | AUDIO | 0 | 3 | 38 |
 | LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 6 | 154 |
