@@ -43,6 +43,7 @@ export function mountHeroVerticalLab():()=>void{
  const finishButton=button('Surface: new');let newFinish=true;finishButton.onclick=()=>{newFinish=!newFinish;setHeroSurfaceFinish(authored,newFinish);finishButton.textContent='Surface: '+(newFinish?'new':'old');};
  const atlasButton=button('Skin atlas: on');let atlasOn=true;
  atlasButton.onclick=()=>{atlasOn=!atlasOn;setHeroAuthoredSkin(authored,atlasOn);atlasButton.textContent='Skin atlas: '+(atlasOn?'on':'off');};
+ const proofButton=button('Skin A/B: off');let proofOn=false;
  const ageSelect=document.createElement('select');
  for(const [value,label] of [[-1,'Matched adult A/B · age 25'],[1,'Start L1 · age 14'],[12,'Level 12'],[25,'Level 25'],[42,'Peak L42.0'],[150,'Reverse midpoint*'],[200,'Reverse end*']] as const){
   const opt=document.createElement('option');opt.value=String(value);opt.textContent=label;ageSelect.append(opt);}
@@ -64,7 +65,7 @@ export function mountHeroVerticalLab():()=>void{
  const course=document.createElement('select');for(const [value,label] of [['locomotion','Start / walk / run / stop'],['turn','Turning course'],['work','Tool / craft poses']]){const opt=document.createElement('option');opt.value=value!;opt.textContent=label!;course.append(opt);}
  const motionButton=button('Motion: baseline');let motionOn=false;
  motionButton.onclick=()=>{motionOn=!motionOn;if(!motionOn)cinematic.restore();motionButton.textContent='Motion: '+(motionOn?'cinematic':'baseline');};
- bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,atlasButton,ageSelect,ageNote,outfitButton,deformButton,tailorButton,course,motionButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';labels.append('Original hero','Authored head + weighted outfit');
+ bar.append(mode,turn,pause,gripButton,emotion,blink,facial,finishButton,atlasButton,proofButton,ageSelect,ageNote,outfitButton,deformButton,tailorButton,course,motionButton,save,close);const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';const labelA=document.createElement('span'),labelB=document.createElement('span');labels.append(labelA,labelB);labelA.textContent='Original hero';labelB.textContent='Authored head + weighted outfit';
  const canvas=document.createElement('canvas');canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.style.cssText='padding:5px';host.append(bar,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
  const scene=()=>{const s=new THREE.Scene();s.background=new THREE.Color('#404947');s.add(new THREE.HemisphereLight('#e7e7db','#776755',2));const light=new THREE.DirectionalLight('#ffe7c4',2.3);light.position.set(4,6,5);s.add(light);return s;};
@@ -77,7 +78,7 @@ export function mountHeroVerticalLab():()=>void{
  let currentAnim='idle',lastTool:string|null=null,heading=0,accel=0,yawRate=0;
  course.onchange=()=>{cinematic.reset();time=0;speed0=0;phase=0;};
  function draw(now:number){if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
- if(!stopped){
+ if(!proofOn&&!stopped){
   cinematic.restore();time+=dt;const sample=heroMotionCourse(time,course.value as HeroMotionCourse);
   const speed=sample.speed;heading=sample.heading;currentAnim=sample.anim;
   const tool=currentAnim==='swing_axe'?'axe':currentAnim==='craft'?'hammer':null;
@@ -87,23 +88,39 @@ export function mountHeroVerticalLab():()=>void{
   accel=signals.acceleration;yawRate=signals.turn;
   footDifference=0;for(let i=0;i<2;i++){leftFeet[i]!.getWorldPosition(footA);rightFeet[i]!.getWorldPosition(footB);footDifference=Math.max(footDifference,Math.abs(footA.y-footB.y));}
   body.update(dt,speed,accel,yawRate,phase,tool?sample.grip:grip);speed0=speed;
- }else body.update(dt,0,0,0,phase,grip);
- if(connectedOn)connected.sync();
- if(faceOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
+ }else if(!proofOn)body.update(dt,0,0,0,phase,grip);
+ if(connectedOn&&!proofOn)connected.sync();
+ if(faceOn&&!proofOn)updateAuthoredHeroFace(authored,dt,emotion.value as HeroFaceMode,stopped?0:speed0);
  const w=Math.max(2,canvas.clientWidth),h=Math.max(2,canvas.clientHeight),half=Math.floor(w/2);renderer.setSize(w,h,false);camera.aspect=half/h;
  const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3;
  target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}else if(portrait){baselineHead.getWorldPosition(target);}
  const d=hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
  camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+.03,target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
- renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);renderer.render(left,camera);const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
- renderer.setViewport(half,0,w-half,h);renderer.setScissor(half,0,w-half,h);
- // Both renders deliberately use the same camera; age previews may differ in height.
+ const proofReady=proofOn&&heroAuthoredSkinStatus(authored)==='ready';
+ labelA.textContent=proofOn?(proofReady?'Same hero · atlas OFF':'Skin A/B pending · not a proof'):'Original hero';
+ labelB.textContent=proofOn?(proofReady?'Same hero · atlas ON':'Atlas '+heroAuthoredSkinStatus(authored)):'Authored head + weighted outfit';
+ save.disabled=proofOn&&!proofReady;
+ renderer.info.reset();renderer.setScissorTest(true);renderer.setViewport(0,0,half,h);renderer.setScissor(0,0,half,h);
+ if(proofReady){setHeroAuthoredSkin(authored,false);try{renderer.render(right,camera);}finally{setHeroAuthoredSkin(authored,true);}}
+ else renderer.render(left,camera);
+ const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
+ // Equal widths prevent a one-pixel projection discrepancy on odd canvas sizes.
+ renderer.setViewport(half,0,half,h);renderer.setScissor(half,0,w-half,h);
  renderer.render(right,camera);renderer.setScissorTest(false);
  const m=connected.metrics();
- info.textContent='Atlas '+heroAuthoredSkinStatus(authored)+' | Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
+ info.textContent='Atlas '+heroAuthoredSkinStatus(authored)+(proofReady?' | Frozen matched pose | Atlas OFF ':' | Original ')+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
+ let previousMode=0,previousStopped=false,previousAtlas=true;
+ proofButton.onclick=()=>{
+  proofOn=!proofOn;proofButton.textContent='Skin A/B: '+(proofOn?'on':'off');
+  if(proofOn){previousMode=mode.selectedIndex;previousStopped=stopped;previousAtlas=atlasOn;mode.selectedIndex=1;stopped=true;atlasOn=true;}
+  else{mode.selectedIndex=previousMode;stopped=previousStopped;atlasOn=previousAtlas;}
+  setHeroAuthoredSkin(authored,atlasOn);atlasButton.textContent='Skin atlas: '+(atlasOn?'on':'off');
+  pause.textContent=stopped?'Play':'Pause';
+  for(const c of [mode,pause,atlasButton,ageSelect,blink,facial,gripButton,emotion,outfitButton,deformButton,tailorButton,course,motionButton])c.disabled=proofOn;
+ };
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
- turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
+ turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download=proofOn?'hero-skin-matched-before-after.png':'hero-vertical-before-after.png';x.click();};
  function finish(){if(closed)return;closed=true;cancelAnimationFrame(frame);cinematic.restore();connected.dispose();body.dispose();disposeAuthoredHeroHead(authored);disposeRig(a);disposeRig(b);setAnimationGround(undefined);releaseActorSurfaceMaps();renderer.dispose();renderer.forceContextLoss();host.remove();}
  close.onclick=finish;frame=requestAnimationFrame(draw);return finish;
 }
