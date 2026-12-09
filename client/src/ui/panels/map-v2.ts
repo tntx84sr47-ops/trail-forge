@@ -21,7 +21,7 @@ import {
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { getLocale } from '../../i18n';
-import { mapTapToWorld, mapWalkAllowed, placeLabel, placeLabelAt, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
+import { labelHits, mapTapToWorld, mapWalkAllowed, placeLabel, placeLabelAt, shortName, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
@@ -445,7 +445,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText('🏊', x, z + 1);
       ctx.font = `600 ${Math.round(side / 48)}px system-ui`;
       ctx.fillStyle = '#1f5a86';
-      const nm = L('Омут для купания', 'Swimming hole');
+      // W70 (S-2e0e132): gentle worlds (Family / Classic) keep the pool warm (W60) — the map says so
+      const warm = !(g.state.parental?.hardcoreUnlocked && !g.state.familyMode);
+      const nm = warm ? L('Тёплый омут', 'Warm swimming hole') : L('Омут для купания', 'Swimming hole');
+      canvas.dataset.poolWarm = warm ? '1' : '';
       ctx.fillText(nm, x, z + r + 9);
       const nb = textBox(ctx, nm, x, z + r + 9);
       boxes.push({ x0: x - r, y0: z - r, x1: x + r, y1: z + r }, nb);
@@ -517,7 +520,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}`; // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}`; // W70: the warm-pool name follows the mode // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
@@ -669,6 +672,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.font = `600 ${Math.round(side / 52)}px system-ui`;
     const doorBoxes: MapBox[] = []; // W52
     const doorLabels: string[] = []; // W58
+    const shortDoors: string[] = []; // W70
     for (const d of doors) {
       const x = X(d.x);
       const z = Z(d.z);
@@ -685,14 +689,30 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const nm = DUNGEON_NAME[d.id];
       ctx.fillStyle = '#3d2860';
       // W58 (S-ebd4170): the name keeps off the village / camp / pool names and the doors already named (W34 placeLabel)
-      const label = nm ? L(nm[0], nm[1]) : d.id;
-      const lb = textBox(ctx, label, 0, 0);
-      const at = placeLabel(x, z, lb.x1 - lb.x0, lb.y1 - lb.y0, [...frameAvoid, ...doorBoxes], 14); // W65 + W68: ferry, goal and pin labels too
+      let label = nm ? L(nm[0], nm[1]) : d.id;
+      const avoid = [...frameAvoid, ...doorBoxes]; // W65 + W68: ferry, goal and pin labels too
+      let lb = textBox(ctx, label, 0, 0);
+      let at = placeLabel(x, z, lb.x1 - lb.x0, lb.y1 - lb.y0, avoid, 14);
+      // W70 (S-8aabb38): on the kid map a name that still covers another label (crowded Lakeside) or runs off the map's
+      // edge (Sunken Galleon at the east coast) shows its short form
+      const offEdge = (px: number, wd: number) => px - wd / 2 < 1 || px + wd / 2 > side - 1;
+      if (st.childMode && (labelHits(at.x, at.y, lb.x1 - lb.x0, lb.y1 - lb.y0, avoid) || offEdge(at.x, lb.x1 - lb.x0))) {
+        const short = shortName(label);
+        const sb = textBox(ctx, short, 0, 0);
+        const sat = placeLabelAt(x, z + 14, sb.x1 - sb.x0, sb.y1 - sb.y0, avoid, 14);
+        if (short !== label && !labelHits(sat.x, sat.y, sb.x1 - sb.x0, sb.y1 - sb.y0, avoid) && !offEdge(sat.x, sb.x1 - sb.x0)) {
+          label = short;
+          lb = sb;
+          at = sat;
+          shortDoors.push(d.id);
+        }
+      }
       ctx.fillText(label, at.x, at.y);
       doorBoxes.push({ x0: x - 6, y0: z - 6, x1: x + 6, y1: z + 6 }, textBox(ctx, label, at.x, at.y)); // W52 + W58: the arch too
       doorLabels.push(`${d.id}:${Math.round(at.x - x)},${Math.round(at.y - z)}`);
     }
     canvas.dataset.doorLabels = doorLabels.join(';'); // W58 QA
+    canvas.dataset.doorShort = shortDoors.join(','); // W70 QA
     canvas.dataset.doors = String(doors.length);
     canvas.dataset.doorIds = doors.map((d) => d.id).join(',');
 
