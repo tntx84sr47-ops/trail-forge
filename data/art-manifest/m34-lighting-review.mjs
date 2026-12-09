@@ -19,11 +19,12 @@ export function shadeMaterial({base,normal,view=[0,0,1],roughness,metallic,ao=1}
  const alpha=Math.max(.045,roughness)**2,a2=alpha*alpha,den=nh*nh*(a2-1)+1,D=a2/(Math.PI*den*den);
  const G1=x=>2*x/(x+Math.sqrt(a2+(1-a2)*x*x)),G=G1(nv)*G1(nl);
  const skyFacing=.45+.55*clamp(N[1]*.5+.5),fresnel=(1-vh)**5;
+ const reflected=N.map((n,i)=>2*nv*n-V[i]),skyReflection=.5+.5*clamp(reflected[1]*.5+.5),envFacing=skyReflection*(1-roughness*.6)+.75*roughness*.6;
  return base.map((c,i)=>{
   const f0=.04*(1-metallic)+c*metallic,F=f0+(1-f0)*fresnel;
   const diffuse=(1-F)*(1-metallic)*c/Math.PI,spec=D*G*F/(4*Math.max(nv*nl,1e-6));
   // Ambient is a simple environment proxy, not prefiltered IBL. AO affects ambient only.
-  const ambient=light.sky[i]*light.ambient*ao*skyFacing*((1-metallic)*c+f0*(.30+.50*(1-roughness)));
+  const ambient=light.sky[i]*light.ambient*ao*(skyFacing*(1-metallic)*c+envFacing*f0*(.60+.40*(1-roughness)));
   return (diffuse+spec)*nl*light.rgb[i]*light.power+ambient;
  });
 }
