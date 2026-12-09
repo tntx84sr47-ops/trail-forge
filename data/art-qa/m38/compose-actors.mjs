@@ -1,7 +1,7 @@
 // M3.8 isolated glTF actor study; no gameplay authority or engine runtime.
 export function composeActors(sources,lod="mid"){
   if(!["near","mid"].includes(lod))throw Error("invalid LOD");
-  const keys=["body","head","eyes","hair","horse"];
+  const keys=["body","head","eyes","hair","horse",...(sources.helmet?["helmet"]:[])];
   const arrays=["nodes","meshes","materials","skins","buffers","bufferViews","accessors","animations","images","samplers","textures"];
   const out={asset:{version:"2.0",generator:"Trail Frontier M3.8 portable actor assembly"},scene:0,scenes:[{name:"M38 actor import study",nodes:[]}],extras:{study:true,lod,units:"metres",notGoldenScene:true}};
   arrays.forEach(k=>out[k]=[]);
@@ -35,6 +35,7 @@ export function composeActors(sources,lod="mid"){
   if(!parts.head.roots.includes(head)||!parts.head.roots.includes(placeholder))throw Error("unexpected head hierarchy");
   delete out.nodes[placeholder].mesh;out.nodes[placeholder].name="DisabledLegacyEyes";
   const headGroup=group("HeroHeadKit",[head,...parts.eyes.roots,...parts.hair.roots]);
+  if(parts.helmet){if(sources.helmet.skins?.length||sources.helmet.animations?.length)throw Error("helmet must be rigid");out.nodes[socket].children=[...(out.nodes[socket].children||[]),group("HeroHelmet",parts.helmet.roots)];}
   out.nodes[socket].children=[...(out.nodes[socket].children||[]),headGroup];
   const hero=group("HeroActor",parts.body.roots,[-1.5,0,0]);
   const horse=group("HorseActor",parts.horse.roots,[1.5,0,0],[0,-Math.SQRT1_2,0,Math.SQRT1_2]);
@@ -63,6 +64,7 @@ export function inspectAssembly(d){
   const named=name=>{const x=[...visited].filter(i=>d.nodes[i].name===name);if(x.length!==1)throw Error("expected "+name);return x[0]};
   const head=named("HeroHeadKit");if(parents.get(head)!==named("HeadAttachment"))throw Error("head not on neck socket");
   for(const name of ["head","EyeNegativeX","EyePositiveX","Scalp","HairRibbons"]){const matches=(d.nodes[head].children||[]).filter(i=>d.nodes[i].name===name);if(matches.length!==1||parents.get(matches[0])!==head)throw Error(name+" attachment");}
+  const helmet=[...visited].filter(i=>d.nodes[i].name==="HeroHelmet");if(helmet.length>1||helmet.length&&parents.get(helmet[0])!==named("HeadAttachment"))throw Error("helmet attachment");
   if([...visited].some(i=>d.nodes[i].name==="eyes"||d.nodes[i].name==="DisabledLegacyEyes"))throw Error("legacy eyes visible");
   return {visibleNodes:visited.size,triangles,primitives,joints:d.skins.map(s=>s.joints.length),animations:d.animations.map(a=>a.name),bufferBytes:d.buffers.reduce((n,b)=>n+b.byteLength,0)};
 }
