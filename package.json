@@ -32,6 +32,7 @@
     "build:server": "esbuild server/world/node-server.ts --bundle --platform=node --format=esm --packages=external --outfile=server/dist/tf2.mjs",
     "server:tf2": "npm run build:server && node server/dist/tf2.mjs",
     "qa:pull": "node scripts/qa-pull.mts",
+    "bench:mac": "node scripts/bench-mac.mjs",
     "qa:smoke": "node scripts/qa-inbox-smoke.mjs"
   },
   "devDependencies": {

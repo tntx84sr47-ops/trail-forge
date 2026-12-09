@@ -3,6 +3,9 @@ import type * as THREE from 'three';
 import type { Q } from './quality';
 import type { GpuMem } from './gpu-mem';
 import { benchCamera, benchSpots, frameStats, matchedRow, MATCHED_HEADER, type BenchSpot } from '@shared/world/bench-contract.ts';
+import { benchQaPayload } from '@shared/bench-submit.ts'; // ==== LEAD ==== PERF-AUTO one-tap send
+import { qaDeviceKey, sendQaReport } from '../ui/qa-send';
+import { getLocale } from '../i18n';
 
 /**
  * G1 `?bench=1`: fixed 5-point flight (camp, forest, lake shore, village, viewpoint hill), 3 s per point,
@@ -392,5 +395,22 @@ export class Bench {
       else share.textContent = 'Share not supported';
     });
     share.style.left = '168px';
+    // ==== LEAD begin ==== PERF-AUTO: one tap sends the report to the studio inbox (QA-XXXX-XXXX code to say or paste); no copy / paste
+    const send = mk('benchSend', 'Send to studio', () => {
+      send.textContent = 'Sending…';
+      void sendQaReport(benchQaPayload(this.report, { device: qaDeviceKey(), lang: getLocale() === 'ru' ? 'ru' : 'en', sha: this.report.build })).then(
+        (r) => {
+          if (r.ok) send.textContent = `Sent ✓ ${r.code}`;
+          else {
+            const f = r as { queued: boolean; err: string };
+            send.textContent = f.queued ? 'Offline: will send later' : `Not sent (${f.err})`;
+          }
+        },
+        () => (send.textContent = 'Not sent'),
+      );
+    });
+    send.style.left = '324px';
+    send.style.minWidth = '200px';
+    // ==== LEAD end ====
   }
 }
