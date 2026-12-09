@@ -4,6 +4,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { jobQuote, jobView, sitesOf } from '@shared/production.ts';
+import { plainTotal } from '@shared/inventory.ts'; // I-E7
 import { gi } from '../gicon';
 import { L, esc, localToast, nameOf, txId } from './text.ts';
 import { shiftHtml, shiftSig } from './shift-ui.ts'; // ==== LEAD ==== G-5c
@@ -39,8 +40,18 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
   let openSite: string | null = null;
   let units = 3;
   let sig = '';
+  let repairing = false;
+  let repairCond = -1;
+  let repairTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function clearRepairing(): void {
+    repairing = false;
+    if (repairTimer !== undefined) clearTimeout(repairTimer);
+    repairTimer = undefined;
+  }
 
   function close(): void {
+    clearRepairing();
     openSite = null;
     sheet.hidden = true;
     sig = '';
@@ -92,6 +103,18 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
     }
     if (act === 'shift') {
       g.command({ type: 'jobShift', site: openSite, on: !shiftSig(g, openSite).startsWith('true') } as never); // ==== LEAD ==== G-5c
+    if (act === 'fix') {
+      // I-E7: repair the sawmill's tools with own wood + scrap
+      if (repairing) return; // double-tap guard
+      repairing = true;
+      repairCond = jobView(g.state, g.state.activeId, openSite).tools.cond;
+      repairTimer = setTimeout(() => {
+        repairTimer = undefined;
+        repairing = false;
+        sig = '';
+        if (openSite) render(getGame());
+      }, 1500);
+      g.command({ type: 'siteRepair', site: openSite, txId: txId(g.state.activeId) } as never);
       sig = '';
       return render(g);
     }
@@ -115,6 +138,13 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
     if (!site || !site.near) return close();
     const wood = g.state.inventory.filter((r) => r.id === 'wood' && r.uid === undefined && r.g === undefined && r.dur === undefined).reduce((a, r) => a + r.qty, 0);
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
+    const tl = view.tools;
+    const fixCost = Object.entries(tl.repair);
+    if (repairing && tl.cond !== repairCond) clearRepairing();
+    const haveAll = fixCost.every(([k, n]) => plainTotal(g.state.inventory, k as never) >= n);
+    const missing = fixCost
+      .map(([k, n]) => [k, n - plainTotal(g.state.inventory, k as never)] as const)
+      .filter(([, m]) => m > 0);
     const q = jobQuote(g.state, openSite, units);
     const next = [
       openSite,
@@ -131,6 +161,11 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
       view.jobs.map((j) => `${j.id}:${j.state}:${j.done}/${j.units}:${j.eta}`).join(','),
       view.crew.map((c) => c.id + c.profession).join(','),
       shiftSig(g, openSite),
+      tl.cond,
+      tl.mul,
+      haveAll,
+      repairing,
+      missing.map(([k, m]) => k + m).join(','),
       L('x', 'x'),
     ].join('|');
     if (next === sig) return;
@@ -154,6 +189,21 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
         : `<ul class="tf-site-crew">${view.crew
             .map((c) => `<li>${esc(c.profession)} <small>×${c.speed}</small></li>`)
             .join('')}</ul>`;
+    const toolsLine = `<p class="tf-site-tools${tl.cond < 60 ? ' worn' : ''}" data-sm-tools="${tl.cond}">🛠 ${L('Инструмент', 'Tools')} ${tl.cond}%${
+      tl.mul <= 0
+        ? ` · ${L('остановлено', 'stopped')}`
+        : tl.mul < 1
+          ? ` · ${L('скорость', 'speed')} ×${tl.mul.toFixed(2).replace(/0$/, '')}`
+          : ` · ${L('полная скорость', 'full speed')}`
+    }${
+      fixCost.length
+        ? ` <button type="button" data-sm="fix" ${haveAll && !repairing ? '' : 'disabled'}>🔧 ${
+            haveAll
+              ? `${L('Починить', 'Repair')}: ${fixCost.map(([k, n]) => `${gi(k)} ${n}`).join(' ')}`
+              : `${L('нужно', 'need')}: ${missing.map(([k, m]) => `${gi(k)} ${m}`).join(' ')}`
+          }</button>`
+        : ''
+    }</p>`;
     const jobs =
       view.jobs.length === 0
         ? `<p class="tf-site-muted">${L('Очереди нет', 'No jobs in queue')}</p>`
@@ -191,6 +241,7 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
         <h4>${L('Бригада', 'Crew')}</h4>
         ${crew}
         ${shiftHtml(g, openSite, 'data-sm')}
+        ${toolsLine}
         <h4>${L('Очередь', 'Queue')}</h4>
         ${jobs}
         <h4>${L('Ваш ящик', 'Your box')}</h4>

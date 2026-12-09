@@ -200,8 +200,15 @@ function applyStartProfile() {
   if (identityOf(startProfile).profile === 'child') game.command({ type: 'setProfile', profile: 'child' }); else game.state.parental.profile = 'adult'; // ==== LEAD ==== S-235ca06 the age asked at registration decides every child rule (a solo world started as 'child' even for Dad)
 }
 let bodyScale = startProfile ? BODY_SCALE[bodyKind(decodeAppearance(startProfile.app) ?? { body: 0 } as never)] : 1;
+// ==== GROK begin ====
+let restored: Promise<unknown> = Promise.resolve(); // online resume waits for the save restore (parental.profile)
+const resumeOnline = () => { // online never hangs: wait for the restore, max 4 s
+  if (netWorld) { net.resume(); return; }
+  void Promise.race([restored.catch(() => {}), new Promise((r) => setTimeout(r, 4000))]).then(() => net.resume());
+};
+// ==== GROK end ====
 if (!netWorld && !benchRequested()) {
-  void restoreAutosave({ command: (c) => game.command(c) })
+  restored = restoreAutosave({ command: (c) => game.command(c) }) // ==== GROK ====
     .catch(() => false)
     .then((loaded) => { if (!loaded && start.companion === false) game.command({ type: 'setCompanion', present: false }); }) // ==== LEAD ==== J1: a new solo world starts without her
     .finally(() => {
@@ -970,7 +977,7 @@ if (new URLSearchParams(location.search).has('room')) {
 if (inviteCode && !(netWorld && start.store.getItem('tf_room') === inviteCode)) {
   net.joinRoom(inviteCode);
   game.command({ type: 'openPanel', panel: 'together' });
-} else if (start.online) net.resume();
+} else if (start.online) resumeOnline(); // ==== GROK ====
 setInterval(() => net.heartbeat(), 10_000);
 setInterval(() => {
   if (!net.room) return;
