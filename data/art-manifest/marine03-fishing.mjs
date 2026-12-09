@@ -47,11 +47,11 @@ export function buildFishingArt(kind,lod){
  tag="slats";for(const s of [-1,1])for(let i=0;i<3;i++){box(s*.20,.091+i*.075,0,.035,.062,.62,rgb(0x947043));box(0,.091+i*.075,s*.293,.38,.062,.034,rgb(0x9e794b));}
  tag="corners";for(const x of [-.177,.177])for(const z of [-.268,.268])box(x,.137,z,.048,.224,.048,rgb(0x765232));sockets={carry:[0,.24,0],contents:[0,.05,0]};
  }else if(kind==="creel"){
- L=.42;W=.34;const K=near?16:8;tag="basket";revolve([[.015,.12,.16],[.08,.17,.21],[.26,.155,.195],[.31,.12,.15]],K,rgb(0xb6965e));
+ L=.42;W=.34;const K=near?16:8;tag="basket";revolve([[.015,.12,.16],[.08,.17,.21],[.26,.155,.195],[.31,.12,.15]],K,rgb(0xb6965e));tag="basket-bottom";box(0,.018,0,.24,.032,.32,rgb(0x987649));
  tag="weave";for(let i=0;i<(near?7:3);i++){const y=.06+i*(.21/(near?6:2)),f=1-Math.abs(y-.15)*.8;loop(y,.17*f,.21*f,.008,0x8c7044);}
  tag="lid";box(0,.315,0,.245,.04,.31,rgb(0xa38150));tag="handle";tube([[-.11,.33,0],[-.08,.43,0],[0,.46,0],[.08,.43,0],[.11,.33,0]],.014,near?6:4,rgb(0x87633b));sockets={carry:[0,.46,0]};
  }else if(kind==="net-bundle"){
- L=.62;W=.46;tag="folded-net";const K=near?12:8;revolve([[.01,.15,.23],[.055,.23,.31],[.15,.18,.25],[.21,.10,.14]],K,rgb(0x8b8062));
+ L=.62;W=.46;tag="folded-net";const K=near?12:8;revolve([[.01,.15,.23],[.055,.23,.31],[.15,.18,.25],[.21,.10,.14]],K,rgb(0x8b8062));tag="net-core";box(0,.106,0,.20,.208,.28,rgb(0x8b8062));
  tag="mesh-strands";for(let i=0;i<(near?7:3);i++){const p=[];for(let j=0;j<(near?12:8);j++){let t=j/((near?12:8)-1),x=(i/(near?6:2)-.5)*.31+.025*Math.sin(t*12+i),z=(t-.5)*.49,y=.19-.35*x*x-.7*z*z;p.push([x,y,z]);}tube(p,.006,4,rgb(0xb4a47c));}
  tag="float";for(let i=0;i<3;i++)box((i-1)*.13,.19,-.17,.07,.045,.05,rgb(0xb47d48));sockets={carry:[0,.21,0]};
  }else if(kind==="rope-coil"){
@@ -63,4 +63,11 @@ export function buildFishingArt(kind,lod){
  L=.82;W=.13;tag="line";tube([[0,.018,-.41],[.015,.022,-.2],[0,.025,0],[-.015,.022,.2],[0,.018,.41]],.007,near?6:4,rgb(0xb09a6e));tag="floats";for(let i=0;i<5;i++)box(0,.04,(i-2)*.16,.11,.07,.08,rgb(i%2?0x9a4936:0xc5a06a));sockets={endA:[0,.018,-.41],endB:[0,.018,.41]};
  }
  return {kind,lod,L,W,waterline:0,positions,normals,colors,uv,tags,sockets};
+}
+
+// Authoring-only loadout positions. No inventory/physics coupling.
+export function fishingLoadout(kind,mode='net'){
+ if(!['lake-skiff','coastal-skiff'].includes(kind)||!['net','line','empty'].includes(mode))throw Error('loadout');
+ const m=buildFishingArt(kind,'near');if(mode==='empty')return [];
+ return [['fish-crate','crate'],['creel','creel'],['lantern','lantern'],[mode==='net'?'net-bundle':'float-line','net']].map(([asset,socket])=>({asset,socket,translation:m.sockets[socket],yaw:asset==='float-line'?Math.PI/2:0}));
 }
