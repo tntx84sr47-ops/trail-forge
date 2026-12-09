@@ -156,3 +156,30 @@ Suggestions:
 1. P0 ART/WORLD: verify exact per-file scale and normal convention against source and current terrain renderer; compare same-meter crops under Golden Scene light.
 2. P1 ART: reuse existing dirt/rock/sand as separate candidates, select regional palette by art direction rather than assuming rock is limestone; procure verified ORM when available.
 3. P0 LEAD: review connector-acquired preview and integration contract; do not wait on external CDN for independent shader or terrain tasks. Record accepted suggestions in HANDOFF; no automatic integration claimed.
+
+## Revision 7 — independent specular filtering pilot
+V6 source texture reuse stays unchanged. New opt-in CPU sampling modes `repeat-aa` and `multiscale-aa` preserve the existing default modes and base color/AO/normal outputs. They estimate unresolved normal variation from the pre-normalization mean length, ignore .008 length deficit for RGB8 quantization, and add bounded variance to GGX alpha squared (perceptual roughness^4), at strength .5. No extra map reads or resident textures in the reference implementation. This is a heuristic, not a physical derivation or a measured GPU performance improvement; legacy mip data and multi-material blend endpoints need separate review. Test candidate only, not enabled in runtime.
+
+Executed source with V8 assertion adapter: new suite 7/7 cases, 76,706 assertions including 7,200 dry/wet procedural samples across six materials, two sampling modes and three distances (64px source, seed 42). Separate old-vs-new check: 2,000 synthetic samples, 8,000 assertions; original modes JSON-identical, candidate color/AO unchanged, unit normals, roughness never decreased. Node runner and Godot/Metal not run. Synthetic alternating normals at roughness .25 show a mean increase of ~.309 for broad footprints, intentionally an extreme stress case. Real procedural change is much smaller:
+
+| Surface | Mean dry delta at 15m | Mean wet delta at 15m | Max wet delta |
+|---|---:|---:|---:|
+| forest loam | 0 | 0 | 0 |
+| trail clay | 0 | 0 | 0 |
+| river gravel | .0023 | .0070 | .0122 |
+| coastal sand | 0 | 0 | 0 |
+| limestone | 0 (rounded) | 0 (rounded) | .0014 |
+| moss | 0 (rounded) | 0 (rounded) | .0013 |
+
+These are roughness deltas, not temporal shimmer or visual quality metrics. No V7 visual capture; prior V6 PNG remains valid evidence of reused-source detail only. V7 must not be called an artistic leap; it is a technical candidate for later temporal A/B. No fresh CC0 assets imported, exact existing map scale/convention unresolved.
+
+```sh
+node --test data/art-manifest/m35-normal-filter.test.mjs
+node --test data/art-manifest/m35-world-sampling.test.mjs
+```
+
+### V7 suggestions intake (LEAD / WORLD / ART)
+- P0 ART: measure real source normal variance and compare same-meter crops once source physical width/convention is verified; use original V6 JPEG pairs while external acquisition is unavailable.
+- P1 WORLD/ART: compare off / strength .25 / .5 with fixed exposure and moving camera (wet gravel, grazing light); record temporal highlight variance, frame time, memory, and near detail retention on Apple devices. Do not enable on the strength of synthetic tests.
+- P1 WORLD: benchmark one/two/four tap sampling separately from normal variance; preserve approved art and don't duplicate M3.7 lighting changes.
+- P0 LEAD: keep V7 experimental, append these proposals to central HANDOFF and regenerate board only through coordinated ownership. Continue independent material work; do not wait on external CDN. No merge or deployment requested.
