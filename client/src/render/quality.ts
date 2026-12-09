@@ -35,6 +35,12 @@ export interface Profile {
   contactShadow: boolean;
 }
 
+/** LEAD (WD-1 device runs): `?pr=1.5` forces the render pixel ratio (0.75..3) so one link A/B-tests resolution on the phone. */
+export function prOverride(search: string): number | null {
+  const v = Number(new URLSearchParams(search).get('pr'));
+  return Number.isFinite(v) && v >= 0.75 && v <= 3 ? v : null;
+}
+
 export function profileFor(q: Q, ctx: { software: boolean; saver: boolean; dpr?: number }): Profile {
   const soft = ctx.software || q === 'low' || ctx.saver;
   const dpr = ctx.dpr ?? 2;
@@ -45,6 +51,8 @@ export function profileFor(q: Q, ctx: { software: boolean; saver: boolean; dpr?:
     if (ultra) pr = Math.min(dpr, 2);
     else if (q === 'high') pr = Math.min(dpr, 2); // LEAD perf 2026-12-07: was 2.5 (denser than Ultra) — 56 % more pixels than 2× on an iPhone
     else if (q === 'medium') pr = Math.min(dpr, 1.5); // LEAD perf: was 1.75
+    const forced = typeof location !== 'undefined' ? prOverride(location.search) : null;
+    if (forced !== null) pr = Math.min(forced, dpr);
   }
   return {
     q,
