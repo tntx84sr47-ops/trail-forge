@@ -32,13 +32,15 @@ export function architectureSample(id,u,v,size=256,seed=42){
 }
 export function bakeArchitectureTile(id,size=256,grade=4,seed=42,condition=1){
  const p=spec(id);if(![64,128,256,512].includes(size)||![0,1,2,3,4].includes(grade)||!Number.isSafeInteger(seed)||!Number.isFinite(condition)||condition<0||condition>1)throw Error('invalid architecture tile');
- const base=bakeMaterial(p.material,size,grade,seed,condition),albedo=new Uint8Array(size*size*4),normal=new Uint8Array(albedo.length),orm=new Uint8Array(albedo.length),plain={size,albedo:new Uint8Array(albedo.length),normal:new Uint8Array(albedo.length),orm:new Uint8Array(albedo.length)},heights=new Float32Array(size*size);
+ const repeats=Math.max(1,Math.round(p.meters/SURFACES[p.material].meters)),sourceSize=size/repeats;
+ if(!Number.isInteger(sourceSize)||sourceSize<32||(sourceSize&(sourceSize-1)))throw Error('unsupported source repeat');
+ const base=bakeMaterial(p.material,sourceSize,grade,seed,condition),albedo=new Uint8Array(size*size*4),normal=new Uint8Array(albedo.length),orm=new Uint8Array(albedo.length),plain={size,albedo:new Uint8Array(albedo.length),normal:new Uint8Array(albedo.length),orm:new Uint8Array(albedo.length)},heights=new Float32Array(size*size);
  // Integer repeats keep the architectural tile periodic. Report actual metric scale.
- const repeats=Math.max(1,Math.round(p.meters/SURFACES[p.material].meters));
+ const slopeScale=SURFACES[p.material].meters/(p.meters/repeats);
  const grout=p.kind==='masonry'?[112,106,92]:p.kind==='roof'?[47,54,58]:[58,42,29];
  const at=(x,y)=>heights[wrap(y,size)*size+wrap(x,size)];
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-  const i=(y*size+x)*4,k=(wrap(y*repeats,size)*size+wrap(x*repeats,size))*4,q=architectureSample(id,(x+.5)/size,(y+.5)/size,size,seed);
+  const i=(y*size+x)*4,k=(wrap(y,sourceSize)*sourceSize+wrap(x,sourceSize))*4,q=architectureSample(id,(x+.5)/size,(y+.5)/size,size,seed);
   heights[i/4]=q.height;
   for(const key of ['albedo','normal','orm'])plain[key].set(base[key].subarray(k,k+4),i);
   for(let c=0;c<3;c++)albedo[i+c]=srgb(lin(grout[c])*(1-q.face)+lin(base.albedo[k+c])*q.tone*q.face);
@@ -47,7 +49,7 @@ export function bakeArchitectureTile(id,size=256,grade=4,seed=42,condition=1){
  }
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const i=(y*size+x)*4,q=architectureSample(id,(x+.5)/size,(y+.5)/size,size,seed),dx=(at(x+1,y)-at(x-1,y))*size/(2*p.meters),dy=(at(x,y+1)-at(x,y-1))*size/(2*p.meters);
-  const nz=Math.max(.1,plain.normal[i+2]/127.5-1),a=(plain.normal[i]/127.5-1)/nz*q.face-dx,b=(plain.normal[i+1]/127.5-1)/nz*q.face-dy,l=Math.hypot(a,b,1);
+  const nz=Math.max(.1,plain.normal[i+2]/127.5-1),a=(plain.normal[i]/127.5-1)/nz*q.face*slopeScale-dx,b=(plain.normal[i+1]/127.5-1)/nz*q.face*slopeScale-dy,l=Math.hypot(a,b,1);
   normal.set([byte(.5+.5*a/l),byte(.5+.5*b/l),byte(.5+.5/l),255],i);
  }
  return {size,albedo,normal,orm,plain,meters:p.meters,sourceRepeatMeters:p.meters/repeats};
