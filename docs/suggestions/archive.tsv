@@ -4187,3 +4187,5 @@ S-bf85cc6	S-bf85cc6	2026-12-09	LEAD	coord/HANDOFF.md:2883	show a small saver ico
 S-8060ee1	S-8060ee1	2026-12-09	LEAD	coord/HANDOFF.md:2883	bench auto-restarts a run invalidated by hiding
 S-02942ce	S-02942ce	2026-12-09	ITEMS	coord/HANDOFF.md:2884	none yet
 S-cb6a38b	S-cb6a38b	2026-12-09	LEAD	coord/HANDOFF.md:2885	WORLD/ChatGPT: a 'rear' pose clip on the horse rig would replace my procedural pitch
+S-ef9b274	S-ef9b274	2026-12-09	ITEMS	coord/HANDOFF.md:2886	LEAD: g25-live-hud left-hand: #stickZone (x0..382, y56..440) covers the minimap centre in left-hand layout
+S-70be4e5	S-70be4e5	2026-12-09	ITEMS	coord/HANDOFF.md:2886	a pointer-events pass-through around the minimap would fix it
