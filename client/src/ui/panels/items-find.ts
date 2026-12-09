@@ -34,7 +34,7 @@ function hitHtml(g: Game, h: FindHit): string {
     : h.where === 'saddlebag' ? `🐴 ${L('в сумке лошади', 'in the saddlebag')}`
     : h.where === 'box' ? `📦 ${esc(vName(g, h.village ?? ''))}${dist}`
     : `🏷 ${L('на продаже', 'on sale')}: ${esc(vName(g, h.village ?? ''))}${dist}`;
-  return `<p class="st-l" data-find-hit="${h.where}">${who} · ${where} · ×${h.qty}${grade}</p>`;
+  return `<p class="st-l" data-find-hit="${h.where}" data-st="who" data-pid="${esc(h.pid)}">${who} · ${where} · ×${h.qty}${grade}</p>`;
 }
 
 /** The result list for `q` ('' = a hint). */
@@ -58,4 +58,4 @@ export const ITEMS_FIND_CSS = `
 #tf-storage .st-find{margin:0 0 8px}
 #tf-storage .st-find input{width:min(360px,70%);min-height:40px;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;font:600 14px/1.2 system-ui,sans-serif}
 #tf-storage .st-find-g{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)}
-#tf-storage .st-find-g .st-l{margin:2px 0 2px 8px}`;
+#tf-storage .st-find-g .st-l{margin:2px 0 2px 8px;cursor:pointer;min-height:32px;display:flex;align-items:center}`;
