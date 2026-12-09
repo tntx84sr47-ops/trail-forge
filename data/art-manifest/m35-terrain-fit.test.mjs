@@ -8,7 +8,7 @@ import {refinedGroundMesh} from "./m35-refined-ground.mjs";
 const flat=(x,z)=>({height:.18*x-.11*z,blocked:false,waterDepth:0,clearance:100});
 const candidate=(kind="root",x=0,z=0,id="a")=>({id,kind,x,z,scale:1,yaw:.4,meshSeed:42});
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-const meshFor=p=>p.tier===2?groundDetailMesh(p.kind,p.meshSeed,p.meshLod):p.refined?refinedGroundMesh(p.kind,p.meshSeed,p.meshLod):groundCluster(p.kind,p.meshSeed,p.meshLod);
+const meshFor=p=>["stone","root","twig","leaf","needle"].includes(p.kind)?groundDetailMesh(p.kind,p.meshSeed,p.meshLod):p.refined?refinedGroundMesh(p.kind,p.meshSeed,p.meshLod):groundCluster(p.kind,p.meshSeed,p.meshLod);
 test("planar slope: orthonormal right-handed basis and vertex contact",()=>{
  for(const kind of ["stone","root","twig","leaf","needle"])for(const distance of [0,5,12]){
   const result=terrainFitDetails([candidate(kind,distance,0)],flat),p=result.instances[0];assert.ok(p);
@@ -43,4 +43,14 @@ test("invalid and duplicate inputs fail closed",()=>{
  assert.throws(()=>terrainFitDetails([candidate(),candidate()],flat));
  assert.throws(()=>terrainFitDetails([candidate()],()=>null));
  assert.throws(()=>terrainFitDetails([candidate()],flat,{near:10,mid:9}));
+});
+
+test("distance tiers reserve budget and downgrade expensive detail",()=>{
+ const candidates=scatterGroundDetails({profile:"wetland_margin",minX:-10,minZ:-10,maxX:10,maxZ:10});
+ const a=terrainFitDetails(candidates,flat,{maxTriangles:12000});
+ assert.ok(a.tierTriangles.every((v,i)=>v>0&&v<=a.tierCaps[i]));
+ assert.ok(a.instances.some(p=>p.tier===0&&p.meshLod===1));
+ assert.ok(a.instances.some(p=>p.tier===2));
+ assert.equal(a.triangles,a.tierTriangles.reduce((s,v)=>s+v,0));
+ assert.throws(()=>terrainFitDetails(candidates,flat,{tierShares:[1,1,1]}));
 });
