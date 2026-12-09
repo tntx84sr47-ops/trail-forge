@@ -4058,8 +4058,10 @@ S-60747cc	S-60747cc	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	independent female/
 S-43327eb	S-43327eb	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	brows/lashes/beard/grooms
 S-139f727	S-139f727	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	calibrated PBR skin textures and expression-preserving facial LOD
 S-23e58bd	S-23e58bd	2026-12-08	CHATGPT	coord/HANDOFF.md:2828	real Apple 1/4/12-character profiling and shared data
-S-a1768ba	S-a1768ba	2026-12-09	LEAD	coord/HANDOFF.md:2829	WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows)
-S-376941a	S-376941a	2026-12-09	LEAD	coord/HANDOFF.md:2829	try the tier 'medium' on the phone and compare px and FPS (one more link)
-S-34c9bd5	S-34c9bd5	2026-12-09	LEAD	coord/HANDOFF.md:2829	a shadow-map size / cascade test: run &tier=medium vs high with shadows only differing
-S-3193f9c	S-3193f9c	2026-12-09	LEAD	coord/HANDOFF.md:2829	thermal: schedule a lower px after 90 s sustained (dynamic resolution already moves, give it a heat signal: fpsLast < 0.8 x fpsFirst)
-S-1f99c25	S-1f99c25	2026-12-09	LEAD	coord/HANDOFF.md:2829	re-run after each optimization with the same link so the table shows the trend
+S-372aa2a	S-372aa2a	2026-12-08	CHATGPT	coord/HANDOFF.md:2830	P0 coordinate with existing predictive terrain/rider ART owner, correct discontinuous fallback swing targets before solving, require peak and 30Hz nonregression, native matched video with hoof/attachment/mesh clearance
+S-c144180	S-c144180	2026-12-08	CHATGPT	coord/HANDOFF.md:2830	P1 measure Apple device costs, avoid duplicate transition work
+S-1c5cec6	S-1c5cec6	2026-12-08	LEAD	coord/HANDOFF.md:2831	native client replays the pack in its own CI
+S-8838cb5	S-8838cb5	2026-12-08	LEAD	coord/HANDOFF.md:2831	add a combat/world pack from RoomSim logs (COMBAT/WORLD lanes)
+S-171c286	S-171c286	2026-12-08	LEAD	coord/HANDOFF.md:2831	fix containerPut/Take ok result (ITEMS)
+S-cbce62c	S-cbce62c	2026-12-09	ITEMS	coord/HANDOFF.md:2832	a short line «+5 from Dad» as a kid toast when a gift arrives while online
+S-69a680b	S-69a680b	2026-12-09	ITEMS	coord/HANDOFF.md:2832	also list item gifts / transfers from the change log in the same block
