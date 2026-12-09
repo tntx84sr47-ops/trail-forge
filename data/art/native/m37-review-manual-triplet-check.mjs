@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync,mkdirSync,symlinkSync,realpathSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {deflateSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {reviewManualTriplet} from './m37-review-manual-triplet.mjs';
+const root=realpathSync(mkdtempSync(join(tmpdir(),'m37-manual-'))),path=join(root,'manual-review.json');
+const hash=b=>createHash('sha256').update(b).digest('hex');
+function chunk(type,bytes){const data=Buffer.concat([Buffer.from(type),bytes]),head=Buffer.alloc(4),tail=Buffer.alloc(4);head.writeUInt32BE(bytes.length);let c=0xffffffff;for(const x of data){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}tail.writeUInt32BE((c^0xffffffff)>>>0);return Buffer.concat([head,data,tail]);}
+function png(value,w=16,h=16){const head=Buffer.alloc(13),raw=Buffer.alloc(h*(1+w*3));head.writeUInt32BE(w);head.writeUInt32BE(h,4);head[8]=8;head[9]=2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*(1+w*3)+1+x*3;raw.fill(x<8&&y<8?value:40,i,i+3);}return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',head),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);}
+const roles=['before','after','restored'],blobs=[png(40),png(100),png(40)];
+const camera={position:[1,2,3],basis:[1,0,0,0,1,0,0,0,1],fov:60,near:.08,far:1600,window:[16,16],current:true};
+const base={schema:1,kind:'m37-interactive-static-triplet',status:'CAPTURED',scope:'manual visual review only; not automated native gate',spot:'golden-camp',zone:'camp',hour:17,weather:'clear',tier:'medium',settle_frames:120,camera,method:'mobile',driver:'metal',engine:'synthetic',device:'synthetic',adapter:'synthetic',spec_sha256:'a'.repeat(64),world_sha256:'b'.repeat(64),height_sha256:'c'.repeat(64),preview_sha256:'d'.repeat(64),baseline_restored:true,visualAccepted:false,deviceAccepted:false,hashes:Object.fromEntries(roles.map((r,i)=>[r,hash(blobs[i])])),frames:roles.map((role,i)=>({role,sha256:hash(blobs[i]),width:16,height:16,camera:structuredClone(camera),effective:{active:i===1,static_sky_preview:i===1,method:'mobile',driver:'metal',volume:false,frontier_x:false,local_lights:0}}))};
+const reset=()=>{for(let i=0;i<roles.length;i++){const p=join(root,roles[i]+'.png');rmSync(p,{recursive:true,force:true});writeFileSync(p,blobs[i]);}return structuredClone(base);};
+const save=m=>writeFileSync(path,JSON.stringify(m));
+const run=m=>{save(m);return reviewManualTriplet(root);};
+const reject=(m,label)=>{const r=run(m);assert.equal(r.status,'REJECTED');assert.ok(r.issues.some(x=>x.includes(label)),r.issues.join(','));assert.equal(r.nativeGateAccepted,false);};
+const cli=()=>spawnSync(process.execPath,[fileURLToPath(new URL('./m37-review-manual-triplet.mjs',import.meta.url)),root],{encoding:'utf8',timeout:10000});
+let scenarios=0;const scenario=(name,fn)=>{fn(reset());scenarios++;console.log(name+': PASS');};
+try{
+ scenario('actual PNG triplet and metrics',m=>{const r=run(m);assert.equal(r.status,'MANUAL_REVIEWABLE');assert.equal(r.effect.changedPixels,64);assert.equal(r.effect.mae,15);assert.equal(r.effect.maxChannelDelta,60);assert.equal(r.restore.mae,0);assert.deepEqual(r.flags,{effectPixelIdentical:false,restorePixelIdentical:true});assert.equal(r.visualAccepted,false);assert.equal(r.deviceAccepted,false);assert.equal(r.nativeGateAccepted,false);});
+ scenario('CLI matches API',m=>{const expected=run(m),r=cli();assert.ifError(r.error);assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),expected);});
+ scenario('capture incomplete',m=>{m.status='INCOMPLETE';reject(m,'incomplete');});
+ scenario('restore failure',m=>{m.baseline_restored=false;reject(m,'restore');});
+ scenario('camera shifted',m=>{m.frames[1].camera.position[0]+=.01;reject(m,'after camera');});
+ scenario('window resized',m=>{m.frames[2].camera.window[0]+=1;reject(m,'restored camera');});
+ scenario('wrong projection',m=>{m.frames[1].camera.fov=61;reject(m,'after camera');});
+ scenario('frame order',m=>{m.frames.reverse();reject(m,'order');});
+ scenario('missing receipt frame',m=>{m.frames.pop();reject(m,'frame count');});
+ scenario('PNG hash mismatch',m=>{writeFileSync(join(root,'after.png'),png(90));reject(m,'after hash');});
+ scenario('actual PNG size mismatch',m=>{const b=png(100,32);writeFileSync(join(root,'after.png'),b);m.hashes.after=m.frames[1].sha256=hash(b);m.frames[1].width=32;reject(m,'resolution mismatch');});
+ scenario('candidate inactive',m=>{m.frames[1].effective.active=false;reject(m,'after state');});
+ scenario('restored still active',m=>{m.frames[2].effective.active=true;reject(m,'restored state');});
+ scenario('unexpected heavy effect',m=>{m.frames[1].effective.volume=true;reject(m,'renderer/effects');});
+ scenario('non-Metal manual review',m=>{m.driver='vulkan';for(const f of m.frames)f.effective.driver='vulkan';const r=run(m);assert.equal(r.status,'MANUAL_REVIEWABLE');assert.ok(r.warnings.some(x=>x.includes('not mobile/Metal')));assert.equal(r.nativeGateAccepted,false);});
+ scenario('false acceptance claim',m=>{m.visualAccepted=true;reject(m,'acceptance');});
+ scenario('invalid provenance',m=>{m.preview_sha256='bad';reject(m,'preview_sha256');});
+ scenario('wrong location zone',m=>{m.zone='market';reject(m,'spot/zone');});
+ scenario('identical effect warning',m=>{writeFileSync(join(root,'after.png'),blobs[0]);m.hashes.after=m.frames[1].sha256=hash(blobs[0]);const r=run(m);assert.equal(r.flags.effectPixelIdentical,true);assert.ok(r.warnings.some(x=>x.includes('byte-identical')));});
+ scenario('restored residual warning',m=>{const b=png(41);writeFileSync(join(root,'restored.png'),b);m.hashes.restored=m.frames[2].sha256=hash(b);const r=run(m);assert.equal(r.flags.restorePixelIdentical,false);assert.equal(r.restore.mae,.25);assert.ok(r.warnings.some(x=>x.includes('Restored PNG differs')));});
+ scenario('truncated PNG',m=>{save(m);writeFileSync(join(root,'after.png'),blobs[1].subarray(0,-1));assert.throws(()=>reviewManualTriplet(root));});
+ scenario('symlink PNG',m=>{save(m);const p=join(root,'after.png');rmSync(p);symlinkSync(join(root,'before.png'),p);assert.throws(()=>reviewManualTriplet(root),/Invalid capture file/);});
+ scenario('directory PNG',m=>{save(m);const p=join(root,'after.png');rmSync(p);mkdirSync(p);assert.throws(()=>reviewManualTriplet(root),/Invalid capture file/);});
+ scenario('CLI rejects bad receipt',m=>{m.baseline_restored=false;save(m);const r=cli();assert.ifError(r.error);assert.equal(r.status,1);assert.equal(JSON.parse(r.stdout).status,'REJECTED');});
+ scenario('CLI rejects missing PNG',m=>{save(m);rmSync(join(root,'after.png'));const r=cli();assert.ifError(r.error);assert.equal(r.status,2);});
+ console.log(JSON.stringify({suite:'M37 manual triplet CLI',scenarios,syntheticPNG:true,nativeExecuted:false,visualAccepted:false,deviceAccepted:false}));
+}finally{rmSync(root,{recursive:true,force:true});}
