@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4119** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3189** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 46
-- next (P0) 1 · open 2930 · claimed 4 · done 215 · rejected 13 · dup 2
+- **4122** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3192** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 31
+- next (P0) 1 · open 2933 · claimed 4 · done 215 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,7 +16,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-09 00:41 | LEAD G-7b: mentor graduation (toasts, family-book record, 🎓 row) (#891) |
+| LEAD | 2026-12-09 01:04 | LEAD: merge friction — union merge for append-only coord files, npm run check:fast (#905) |
 | WORLD | 2026-12-09 00:29 | WORLD M1c: web Golden capture mode (?golden=1) — export-loaded Lakeside, pinned presets, n |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
 | ITEMS | 2026-12-08 23:52 | ITEMS I-D9: last 5 coin gifts in the family sheet (S-124bfe4) (#872) |
@@ -172,7 +172,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 154 | 1224 |
+| LEAD | 38 | 154 | 1227 |
 | WORLD | 0 | 17 | 313 |
 | COMBAT | 3 | 11 | 227 |
 | ITEMS | 14 | 28 | 317 |
