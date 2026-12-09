@@ -39,7 +39,7 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
  const tunic=add(a.torso,anatomicalMesh(heroTunic(o,detail),.85,'linen',detail));
  const pelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail),.85,'linen',detail));
  const neck=add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
- const hem=new GarmentMorphArt(tunic),breathIndex=morph(tunic,'artBreath',breathingWarp);
+ const hem=new GarmentMorphArt(tunic),breathIndex=morph(tunic,'artBreath',breathingWarp,true);
  const np=neck.geometry.getAttribute('position') as THREE.BufferAttribute,nn=neck.geometry.getAttribute('normal') as THREE.BufferAttribute;
  const restP=Array.from(np.array),restN=Array.from(nn.array);
  np.setUsage(THREE.DynamicDrawUsage);nn.setUsage(THREE.DynamicDrawUsage);
