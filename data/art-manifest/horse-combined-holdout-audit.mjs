@@ -1,4 +1,4 @@
-// Run: node data/art-manifest/horse-budget-memo-holdout-audit.mjs [slope]
+// Run: node data/art-manifest/horse-combined-holdout-audit.mjs [slope] [maxCalls] [maxLegAttempts]
 // Optional slope argument: -.18, -.06, .06, .18; split large audits.
 import {readFileSync} from 'node:fs';
 import {createCausalPoseExpanded,reSolveRender} from './horse-causal-pose-expanded.mjs';
@@ -68,4 +68,7 @@ const docs=['near','mid'].map(s=>JSON.parse(readFileSync(new URL('./horse-portab
 const make=(c,t,l)=>createSwingRecovery(createIntegrated,c,t,l);
 const slopes=process.argv[2]===undefined?[.15]:[Number(process.argv[2])];
 if(slopes.some(s=>![-.12,-.03,.09,.15].includes(s)))throw Error('unsupported slope fixture');
-console.log(JSON.stringify(auditFixed(docs,makeReader,make,createHoofContactReference,createHorseTrunkSolver,createCausalCadence,createCausalPoseExpanded,createBufferedPoseDriver,slopes,{maxCalls:Number(process.argv[3]??256),maxLegAttempts:Number(process.argv[4]??1536)}),null,2));
+const rows=auditFixed(docs,makeReader,make,createHoofContactReference,createHorseTrunkSolver,createCausalCadence,createCausalPoseExpanded,createBufferedPoseDriver,slopes,{maxCalls:Number(process.argv[3]??256),maxLegAttempts:Number(process.argv[4]??1536)});
+const gate=evaluateMotionBudget(rows,{slopes,rates:[120,'jitter'],maxCalls:Number(process.argv[3]??256),maxLegAttempts:Number(process.argv[4]??1536)});
+console.log(JSON.stringify({gate,rows},null,2));
+if(!gate.pass)process.exitCode=1;
