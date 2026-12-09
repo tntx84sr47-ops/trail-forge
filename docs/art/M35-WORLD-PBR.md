@@ -763,3 +763,40 @@ Evidence: [river](../shots/m35-v11b-river-masks.json), [market](../shots/m35-v11
 - P0 WORLD: expose actual seed-specific road/bridge centerline geometry and widths, canonical riverAt depth and precise building/field masks in versioned export; coordinate before native integration. 
 - P0 M3.8: audit camera placement outside solid footprints, including market alternative stand-back/turn angles, without moving authored gameplay anchors. 
 - P0 LEAD: preserve WD-4 gate and route recommendations into HANDOFF; native import and real Apple acceptance pending. No merge/deploy.
+
+## Revision 10.12-ART — folded botanical meshes, wind and close-camera upgrade study
+
+Independent offline art tranche. New grass folded ribbon blades and fern rachis ribbons with compound pinnae and terminal leaflet. Stylized original geometry, not scanned anatomy. Rachis is continuous per frond, pinnae start at analytic centerline but are separate overlapping ribbon meshes; no fused topology or proof of attachment through all deformation. Two LODs; near/high is substantially more expensive and not suitable everywhere. V10.11 moss and base understory remain unchanged.
+
+| Mesh | V10.11 near tris | V10.12 low tris | V10.12 near tris |
+|---|---:|---:|---:|
+| Grass | 24 | 24 | 144 |
+| Fern | 130 | 168 | 1000 |
+
+V10.12 low grass has four folded blades versus eight simpler old near blades; lower count can reduce silhouette coverage. Fern low compared to old *low* 42 tris is 4x, near 1000 vs old near 130 is 7.69x. Wind reference uses normalized per-vertex flex, world position/seed phase and three sinusoidal gust components, horizontal displacement cap 45mm grass/28mm fern at unit strength and flex. Roots/flex=0 fixed; Y unchanged. This is a CPU deformation study, not a physical simulation or runtime shader; independent pinna/rachis tessellation may separate visually. Shading approximation combines front diffuse, back transmission, wetness, procedural vein/rib color modulation and roughness-dependent specular. Not calibrated SSS, no actual texture normal maps, no wind LOD continuity or actual Metal tests.
+
+Executed exact V8 regression bodies: botanical mesh/wind 1 case 500,512 assertions (128 mesh variants, 3 sampled times, bounds, fixed root vertices, valid UV/index preservation and nondegenerate triangles); lighting 1 case 1,201 assertions (two-sided orientation and bounds, backlight control); budget 1 case 5,888 assertions (16 seeds × 4 caps, deterministic output, conservative wind-expanded mask/stone proximity). Total 507,601 checks across three cases; Node CI not run. Wind tests do not establish no triangle inversion or physical attachment, only sampled nondegeneracy and bounds.
+
+Actual [perspective CPU comparison board](../shots/m35-v1012-art-botanical.svg): six 192px panels, seed42, same camera/light per family, projected planar hard shadows and perspective-correct attribute interpolation. Old near / new low / new near at sampled wind pose use both different topology and shading; not an isolated geometry-only comparison. Grass visible pixels 1336/725/1157; fern 1215/905/2213. Detailed fern is fuller; grass coverage does not improve, and close-up still looks stylized. Ground texture aliasing and hard shadows visible in CPU reference; no quality acceptance. No native screenshot or FPS claims.
+
+Static upgrade proposal preserves 221 base placements (8314 base triangles, excludes terrain geometry), ranks grass/fern within 1.5m of fixed camera, allows near geometry within .85m subject to extra triangle cap and conservative wind-expanded disk/stone exclusion. No dynamic LOD selection, batching, same-family separation recheck, actual rendering of full upgraded scene, memory/CPU/GPU timing or scheduler edits. Seed42 camera [-1.22,-.52], strength .7:
+| Extra cap | Actual added tris | Total tris | Upgraded plants |
+|---:|---:|---:|---:|
+| 0 | 0 | 8314 | 21 |
+| 600 | 498 | 8812 | 24 |
+| 1200 | 1084 | 9398 | 23 |
+| 2400 | 2282 | 10596 | 24 |
+
+Zero extra cap swaps 21 grass meshes to same triangle-count low folded variants, not a proven visual improvement (fewer blades). Higher cap can change priority choices; no monotonic count guarantee. See [budget trace](../shots/m35-v1012-art-botanical-budget.json). No production setting chosen.
+
+```sh
+node --test data/art-manifest/m35-botanical.test.mjs data/art-manifest/m35-botanical-light.test.mjs data/art-manifest/m35-botanical-budget.test.mjs
+node --input-type=module -e 'import {botanicalBoard} from "./data/art-manifest/m35-botanical-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-botanical.svg",botanicalBoard(192,42).svg)'
+```
+
+### V10.12-ART suggestions intake
+- P0 ART: improve fern pinna attachment across wind and LOD, grass blade count/silhouette per triangle, true UV textures and micro normal detail; native two-sided shading and backlighting comparison. Keep V10.11 fallback.
+- P0 ART/WORLD: compare static budgets against matched full-scene native capture, batch compatible materials, audit wind-expanded bounds and inter-plant overlap. Coordinate with existing LOD/streaming owner, avoid duplicate implementation.
+- P0 M3.8/LEAD: WD-4 physical Apple device acceptance, full Node CI, runtime integration only after authorization and verified perf; intake proposals into shared HANDOFF. No merge/deployment.
+
+Commits: 3d83a947, ae595cdd, 387549de, d9ddc11c, 482153be, 673c7c85, 34d54144, f8510fda, e7880817.
