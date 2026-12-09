@@ -856,3 +856,35 @@ V11c.2 has 219 candidate primitive submissions (not measured draw calls), 5,655 
 - P0 ART: reduce projected vertex duplication/unused buffers with indexed UV charts, continuous grain orientation on root/twig and needle silhouettes; compare native close-ups, not just texture swatches.
 - P0 QA/M3.8: import control and PBR separately at identical worldOrigin/camera/lighting; confirm every external texture and split geometry buffer loads, inspect normal orientation and projection seams. Measure actual submissions, RAM, GPU frame times and thermal behavior. 
 - P0 WORLD/LEAD: authoritative road masks, benchmark version and WD-4 device acceptance still gated. No runtime changes, merge or deployment.
+
+## Revision 10.14-ART — worldwide natural-region direction and portable flora kit
+
+User direction explicitly expands visual inspiration beyond Florida to worldwide nature. Retain Florida as one regional reference, not a limit on the game world. These six artist-authored study profiles are NOT authoritative biome IDs, actual geographic ranges, ecological inventories, or an approved world map. New original low/near mesh families: fan palm, broadleaf plant, heather-like shrub, conifer sapling, agave-like rosette, tussock. Meter-scale color/UV/flex geometry. Stems are uncapped open tubes and leaf intersections are separate geometry; no scanned material, species-level botanical accuracy, mature canopy, weather animation or collision contract.
+
+| Family | Near triangles | Low triangles |
+|---|---:|---:|
+| Fan palm | 696 | 162 |
+| Broadleaf | 244 | 80 |
+| Heather | 396 | 70 |
+| Conifer sapling | 1692 | 200 |
+| Agave | 264 | 70 |
+| Tussock | 224 | 54 |
+
+Six distinct regional recipes use deterministic separated grid slots and explicit triangle caps; default 12 objects per study. Tropical forest 1262 tris, temperate woodland 1108, boreal forest 1718, arid scrub 760, alpine meadow 728, coastal subtropical 1056 (seed42). Low geometry only in patches, synthetic flat ground; no trail/water/exclusion integration. Species palettes are artist choices, not assertions about real co-occurrence or climate. No complete regional ecosystem or production biome implemented.
+
+Actual CPU evidence: [six family close-ups](../shots/m35-v1014-art-families.svg) and [six region plots](../shots/m35-v1014-art-regions.svg), seed42, 176px panels, fixed orthographic lighting, planar shadows, vertex colors. Region plots deliberately sparse, clipped plot edges in some views; not an artistic quality pass. Close-ups reveal visibly low-poly leaves and simplified young conifers. No native screenshots. Portable [12-mesh glTF kit](../../data/art-manifest/m35-global-flora.gltf) contains 4710 vertices, 4152 triangles and 250992 geometry bytes, POSITION/NORMAL/TEXCOORD_0/COLOR_0 and custom _FLEX metadata, one double-sided nonmetallic material; no runtime wind, texture binding, tangent data or independent glTF validator run.
+
+Exact final source V8 regression bodies executed: geometry/recipes 2 cases, 148432 assertions (384 mesh variants, 288 profile/seed/cap combinations); export 1 case, 59678 assertions (binary source attribute/index round trips and unit normals). Total 208110 assertions across 3 cases, not Node CI. First attempted write conflicted with concurrent branch update (409); refreshed paths, rebuilt/retested final source and saved without force overwrite.
+
+```sh
+node --test data/art-manifest/m35-global-flora.test.mjs data/art-manifest/m35-global-flora-gltf.test.mjs
+node --input-type=module -e 'import {floraBoard} from "./data/art-manifest/m35-global-flora-preview.mjs"; import {writeFileSync} from "node:fs"; writeFileSync("/tmp/m35-flora.svg",floraBoard(176,42,"families").svg)'
+```
+
+### V10.14-ART suggestions intake
+- P0 ART: establish global visual library, regional ecology and scale references before multiplying assets. Expand toward temperate autumn and winter, mature conifer/deciduous forests, rainforest layers, savanna, steppe, rocky desert, tundra and alpine snow, mangroves and coast; consider region-specific soils, water, light and weather, not palette swaps. These are proposed directions, not implemented zones.
+- P0 ART: next close-up improvement needs mature foliage structure, leaf clustering, proper trunk/branch geometry, material/detail textures, moss, flowers, seasonal states and richer regional compositions. Avoid equating mesh count with quality.
+- P0 WORLD/LEAD: coordinate actual biome geography, climate and seasonal systems, canonical placement masks and regional transitions with owners. Do not replace Florida Golden Scene or alter runtime without authorization.
+- P0 ART/M3.8: native material and culling checks, physically measured Apple targets, complete Node CI and WD-4 acceptance still outstanding. Preserve existing fallbacks; intake recommendations into HANDOFF. No merge/deploy.
+
+Commits: a0cadc93, 332a4433, b6cf15bd, 8750bf5e, 2c9d83d5, b88b96b2, ba773d13, 0a3539c1.
