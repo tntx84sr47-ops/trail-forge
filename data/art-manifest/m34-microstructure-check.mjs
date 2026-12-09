@@ -11,8 +11,8 @@ let checks=0;const ck=(v,m)=>{assert.ok(v,m);checks++};
 for(const {id,grade,condition,channels} of fixture){
  const a=bakeMaterial(id,128,grade,42,condition);
  for(const [k,h] of Object.entries(channels)){
-  // v16 deliberately revises leather/textile color and normals; their original ORM stays pinned.
-  if(['vegetable_leather','waxed_leather','linen','wool'].includes(id)&&k!=='orm')continue;
+  // v16/v17 deliberately revise leather/textile/stone color and normals; their original ORM stays pinned.
+  if(['vegetable_leather','waxed_leather','linen','wool','limestone','slate'].includes(id)&&k!=='orm')continue;
   ck((k==='metal'?fnv(a.orm,2):fnv(a[k]))===h,id+' baseline');
  }
 }
