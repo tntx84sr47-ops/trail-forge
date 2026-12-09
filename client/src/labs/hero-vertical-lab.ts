@@ -69,6 +69,9 @@ export function mountHeroVerticalLab():()=>void{
  const left=scene(),right=scene();left.add(a.root);right.add(b.root);
  const camera=new THREE.PerspectiveCamera(35,1,.01,80);let frame=0,time=0,last=0,angle=.18,speed0=0,phase=0,stopped=false,closed=false,grip=0;
  const wrist=b.root.getObjectByName('gear-glove-r')!,target=new THREE.Vector3();
+ const leftFeet=['gear-boot-l','gear-boot-r'].map(n=>a.root.getObjectByName(n)!);
+ const rightFeet=['gear-boot-l','gear-boot-r'].map(n=>b.root.getObjectByName(n)!);
+ const footA=new THREE.Vector3(),footB=new THREE.Vector3();let footDifference=0;
  let currentAnim='idle',lastTool:string|null=null,heading=0,accel=0,yawRate=0;
  course.onchange=()=>{cinematic.reset();time=0;speed0=0;phase=0;};
  function draw(now:number){if(closed)return;const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
@@ -77,9 +80,10 @@ export function mountHeroVerticalLab():()=>void{
   const speed=sample.speed;heading=sample.heading;currentAnim=sample.anim;
   const tool=currentAnim==='swing_axe'?'axe':currentAnim==='craft'?'hammer':null;
   for(const rig of [a,b]){rig.setAnim(currentAnim);rig.root.rotation.y=heading;rig.root.position.x+=Math.sin(heading)*speed*dt;rig.root.position.z+=Math.cos(heading)*speed*dt;if(tool!==lastTool)rig.holdTool?.(tool);rig.update(dt);}
-  lastTool=tool;phase=b.poser.phase;
+  lastTool=tool;phase=b.poser?.phase??phase+speed*dt*5;
   const signals=cinematic.update(dt,speed,heading,phase,currentAnim,motionOn);
   accel=signals.acceleration;yawRate=signals.turn;
+  footDifference=0;for(let i=0;i<2;i++){leftFeet[i]!.getWorldPosition(footA);rightFeet[i]!.getWorldPosition(footB);footDifference=Math.max(footDifference,Math.abs(footA.y-footB.y));}
   body.update(dt,speed,accel,yawRate,phase,tool?sample.grip:grip);speed0=speed;
  }else body.update(dt,0,0,0,phase,grip);
  if(connectedOn)connected.sync();
@@ -94,7 +98,7 @@ export function mountHeroVerticalLab():()=>void{
  if(portrait){head.getWorldPosition(target);camera.position.set(target.x+Math.sin(angle)*d,target.y+.03,target.z+Math.cos(angle)*d);camera.lookAt(target);}
  renderer.render(right,camera);renderer.setScissorTest(false);
  const m=connected.metrics();
- info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
+ info.textContent='Original '+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (includes age/rig) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
  gripButton.onclick=()=>{grip=1-grip;gripButton.textContent=grip?'Grip: closed':'Grip: open';};
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
  turn.onclick=()=>{angle+=Math.PI/6;};pause.onclick=()=>{stopped=!stopped;pause.textContent=stopped?'Play':'Pause';};save.onclick=()=>{const x=document.createElement('a');x.href=canvas.toDataURL('image/png');x.download='hero-vertical-before-after.png';x.click();};
