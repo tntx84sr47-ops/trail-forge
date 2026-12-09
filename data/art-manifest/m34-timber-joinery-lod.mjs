@@ -18,10 +18,11 @@ export function buildJoineryLOD({detail='near'}={}){
   const A=[0,1,2].filter(k=>k!==axis);
   const poly=c>0?[[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]]:[[-a,-b],[a,-b],[a,b],[-a,b]];
   const pt=(z,q)=>{const v=[0,0,0];v[axis]=z;v[A[0]]=q[0];v[A[1]]=q[1];return v;};
+  let along=0;
   for(let i=0;i<poly.length;i++){
    const q=poly[i],w=poly[(i+1)%poly.length],a0=pt(lo,q),b0=pt(lo,w),a1=pt(hi,q),b1=pt(hi,w);
    const N=[0,0,0];N[A[0]]=w[1]-q[1];N[A[1]]=q[0]-w[0];const n=unit(N),L=Math.hypot(w[0]-q[0],w[1]-q[1]);
-   const t0=[0,lo/long],t1=[L/long,lo/long],t2=[L/long,hi/long],t3=[0,hi/long];
+   const t0=[along/long,lo/long],t1=[(along+L)/long,lo/long],t2=[(along+L)/long,hi/long],t3=[along/long,hi/long];along+=L;
    triangle(part,[a0,b0,b1],n,'oak_longgrain',[t0,t1,t2]);triangle(part,[a0,b1,a1],n,'oak_longgrain',[t0,t2,t3]);
   }
   for(const [z,sign,on] of [[lo,-1,capLow],[hi,1,capHigh]])if(on){
