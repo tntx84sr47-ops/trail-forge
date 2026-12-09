@@ -1004,7 +1004,7 @@ S-60bb978	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	once the biggest cos
 S-65e5be6	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD prepares a Godot iOS checklist with the exact Xcode clicks for a non-developer		player recent		coord/HANDOFF.md:2764
 S-679d901	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	wet darker stone where the swimmer climbs out		player recent		coord/HANDOFF.md:2758
 S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal mesh on the flag pole on medal wins		player recent		coord/HANDOFF.md:2754
-S-6d9bc1e	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	stage-2 governor at the px floor (lite shadows, cheaper ground/water)		player recent		coord/HANDOFF.md:2890
+S-6d9bc1e	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	stage-2 governor at the px floor (lite shadows, cheaper ground/water)	c19b565 WD-1b stage 2 governor (lite shadows/ground/water at the density floor) + window	player recent		coord/HANDOFF.md:2890
 S-70be4e5	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	ITEMS	a pointer-events pass-through around the minimap would fix it		player recent		coord/HANDOFF.md:2886
 S-74a8d9e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a bot that rebases open green PRs so lanes stop racing		player recent		coord/HANDOFF.md:2859
 S-78ce55d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the following horse waits a few metres back at the swimming hole (not between camera and stone)		player recent		coord/HANDOFF.md:2775
@@ -2889,6 +2889,7 @@ S-bd8c6ff	P3	-1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	accessible star/
 S-c4e41cc	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT sends the dramaturgy as a diff to docs/story/ and RU/EN text fixes as a patch to data/story/*.json		process		coord/HANDOFF.md:19
 S-d15eb95	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	run both tsc/Vitest and labs, leave opt-in until QA		process		coord/HANDOFF.md:67
 S-d1a0820	P3	-1	work	ITEMS	open		1	?	?	?	Shader compile smoke test across quality tiers		process		coord/visual-01-production.md:23
+S-88a3510	P3	-2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	hint line under every window title		player ux terse recent		coord/HANDOFF.md:2891
 S-17ca968	P3	-2	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Hardcore wording «уйди с линии удара»		player terse x3 recent		coord/HANDOFF.md:2671 coord/HANDOFF.md:2672 coord/HANDOFF.md:2673
 S-1a3c39a	P3	-2	work	LEAD	open		1	2026-12-08	2026-12-08	Grok/Cursor	"Go to Dad" one-tap follow		player phone terse recent		coord/HANDOFF.md:2790
 S-ecceb06	P3	-2	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	Adam waves when the child arrives		player family terse recent		coord/HANDOFF.md:2644
@@ -2958,8 +2959,10 @@ S-1a3be0d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show last-played 
 S-335d212	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	colour per speaker		player terse recent		coord/HANDOFF.md:2879
 S-409fb81	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	courier quest 'first far delivery'		player terse recent		coord/HANDOFF.md:2880
 S-9d09e4e	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	WD-4 decision from matched rows		player terse recent		coord/HANDOFF.md:2860
+S-aa255e1	P3	-4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	Craft search by ingredient		player terse recent		coord/HANDOFF.md:2891
 S-d4a9de7	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	forest tri budget (753k)		player terse recent		coord/HANDOFF.md:2890
 S-d7b6cb0	P3	-4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD road quality factor		player terse recent		coord/HANDOFF.md:2880
+S-f7ef61d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	Controls: a Reset per fold		player terse recent		coord/HANDOFF.md:2891
 S-167f4fa	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	region names as soft boxes		player terse recent		coord/HANDOFF.md:2683
 S-171c286	P3	-4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	fix containerPut/Take ok result (ITEMS)		player terse recent		coord/HANDOFF.md:2831
 S-19e5bc4	P3	-4	work	WORLD	open		1	2026-12-08	2026-12-08	CHATGPT	clearance gate for obstacles/horse/rider		player terse recent		coord/HANDOFF.md:2805
