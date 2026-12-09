@@ -9,6 +9,7 @@
 import type { GameState } from './types.ts';
 import { hasCartNear } from './market.ts';
 import { CART_CAPACITY, cargoCount } from './trade-route.ts';
+import { courierEase, courierRank } from './courier.ts';
 
 /** Speed factor by weather while hauling. */
 export const CARAVAN_WEATHER: Readonly<Record<GameState['weather'], number>> = { clear: 1, fog: 0.95, rain: 0.88, storm: 0.75 };
@@ -45,7 +46,9 @@ export function caravanInfo(state: GameState, pid: string = state.activeId, onRo
   const mud = wet && onRoad === false;
   const loadMul = 1 - CARAVAN_BULK * Math.min(1, load / CART_CAPACITY);
   const roadMul = (CARAVAN_WEATHER[weather] ?? 1) * (mud ? CARAVAN_MUD : 1);
-  const mul = hauling ? Math.max(CARAVAN_FLOOR, loadMul * roadMul) : 1;
+  // G-8b: a seasoned courier takes a share of the slowdown off (rank 5 = 40 %)
+  const raw = Math.max(CARAVAN_FLOOR, loadMul * roadMul);
+  const mul = hauling ? 1 - (1 - raw) * (1 - courierEase(courierRank(state, pid))) : 1;
   return { hauling, load, cap: CART_CAPACITY, weather, loadMul, roadMul, mul, mud };
 }
 
