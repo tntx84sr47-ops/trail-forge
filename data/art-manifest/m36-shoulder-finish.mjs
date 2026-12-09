@@ -43,3 +43,18 @@ export function auditFinishPNG(uri,size=128){
  let a=1,b=0;for(const v of rows){a=(a+v)%65521;b=(b+a)%65521;}if(((b<<16)|a)>>>0!==u32(z,p)||p+4!==z.length||rows.length!==size*(size*3+1))throw Error("adler/length");
  for(let y=0;y<size;y++)if(rows[y*(size*3+1)]!==0)throw Error("filter");return {bytes:bytes.length,pixels:size*size,crcAndAdler:true};
 }
+
+export function applyShoulderFinish(base){
+ const d=JSON.parse(JSON.stringify(base)),rules={"M36 shoulders":"steel","M36 shoulderLames":"steel","M36 shoulderTrim":"bronze","M36 shoulderStraps":"leather"},kinds=new Map(),applied=[];
+ d.images??=[];d.textures??=[];d.samplers??=[];
+ if(d.asset.extras?.m36ShoulderFinish)throw Error("finish already applied");
+ const sampler=d.samplers.push({magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497})-1;
+ for(const m of d.materials){const kind=rules[m.name];if(!kind)continue;
+  if(!kinds.has(kind)){const maps=shoulderFinish(kind),indices={},checks=[];for(const k of ["base","orm","normal"]){checks.push({map:k,...auditFinishPNG(maps[k].uri)});const source=d.images.push({name:"M36 shoulder "+kind+" "+k,uri:maps[k].uri})-1;indices[k]=d.textures.push({source,sampler})-1;}kinds.set(kind,{...indices,audit:maps.audit,checks});}
+  const t=kinds.get(kind);m.pbrMetallicRoughness={...m.pbrMetallicRoughness,baseColorTexture:{index:t.base},metallicRoughnessTexture:{index:t.orm},roughnessFactor:1};m.normalTexture={index:t.normal,scale:kind==="leather"?.52:.38};
+  applied.push({name:m.name,kind,textures:[t.base,t.orm,t.normal]});
+ }
+ if(!applied.length)throw Error("no shoulder material");
+ const audit={applied,kinds:[...kinds.values()],textureCount:kinds.size*3,pngBytes:[...kinds.values()].flatMap(k=>k.checks).reduce((a,x)=>a+x.bytes,0),estimatedRGBA8BaseBytes:kinds.size*3*128*128*4};
+ d.asset.extras={...d.asset.extras,m36ShoulderFinish:audit};return {doc:d,audit};
+}
