@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **3886** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **2983** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 44
+- possibly already done (a later commit matches; check before taking): 28
 - next (P0) 1 · open 2750 · claimed 4 · done 189 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-08 19:06 | LEAD G-5c: work shifts (stand at the counter / join a workshop crew: trade XP, keeper-like |
-| WORLD | 2026-12-08 19:39 | WORLD W64: kid map «Go swimming» (S-7ee2a24) (#815) |
+| WORLD | 2026-12-08 19:53 | WORLD queue: real-device measurement and the Godot decision (WD-1..WD-5) (#819) |
 | COMBAT | 2026-12-08 19:15 | COMBAT S-90dc1cf: an idle kept aim is let go after 20 s (#811) |
 | ITEMS | 2026-12-07 10:49 | ITEMS I-F1+F2: production board (every workshop, blockers with fixes, honest profit) (#498 |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -38,7 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-af6846e | P0 | 7 | ART | next | 1 | 2026-12-07 | the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only |
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-895ddee | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | the kid ferry pill (W48) into the same boxes _(maybe done: 990ad35)_ |
+| S-895ddee | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-08 | the kid ferry pill (W48) into the same boxes _(maybe done: 990ad354)_ |
 | S-4121246 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-09 | put the 🏊 mark label clear of the bottom-right buttons (placeLabel boxes for the buttons) |
 | S-e5410d5 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-09 | a «🏊» chip on the HUD when standing on the stone: «Прыгай! / Jump!» |
 
