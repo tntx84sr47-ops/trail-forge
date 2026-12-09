@@ -2,6 +2,7 @@ import type { Game } from '@shared/index.ts';
 import type * as THREE from 'three';
 import type { Q } from './quality';
 import type { GpuMem } from './gpu-mem';
+import { benchAutoSend, sendBench } from './bench-send.ts'; // ==== PERF-AUTO-1 ====
 import { benchCamera, benchSpots, frameStats, matchedRow, MATCHED_HEADER, type BenchSpot } from '@shared/world/bench-contract.ts';
 
 /**
@@ -392,5 +393,10 @@ export class Bench {
       else share.textContent = 'Share not supported';
     });
     share.style.left = '168px';
+    // ==== PERF-AUTO-1 ==== one tap (or `&send=1`: no tap) sends the report to the QA inbox and shows its code
+    const send = mk('benchSend', 'Send', () => void doSend());
+    send.style.left = '324px';
+    const doSend = async () => { send.textContent = 'Sending…'; send.textContent = await sendBench(this.report, MATCHED_HEADER, JSON.stringify(this.report)); };
+    if (benchAutoSend()) void doSend();
   }
 }

@@ -4106,3 +4106,11 @@ S-55b75e3	S-55b75e3	2026-12-09	LEAD	coord/HANDOFF.md:2856	likely first fixes (to
 S-3346a3d	S-3346a3d	2026-12-09	LEAD	coord/HANDOFF.md:2856	the village row is slow for another reason (189k triangles): look at reeds 56k and the transparent layers (water, reeds) = fill rate
 S-38fbac6	S-38fbac6	2026-12-09	LEAD	coord/HANDOFF.md:2856	keep the A/B switches: they work on every future build
 S-c2b7194	S-c2b7194	2026-12-09	LEAD	coord/HANDOFF.md:2856	WORLD owns render/terrain.ts: LEAD will send the exact edits to WORLD or make them LEAD-marked and tiny
+S-1d8ff62	S-1d8ff62	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2856	LIVEOPS: a CI job that runs qa:pull for new `WD BENCH` reports and appends the rows to docs/perf/DEVICE-2026-12.md
+S-65656ac	S-65656ac	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2856	after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS
+S-de98aba	S-de98aba	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2856	the census harness (docs/qa/perf-offenders.cjs) forces every group visible, so it counts Jacqueline's 85k tris although she is hidden in the live client: say so in its header or skip hidden groups
+S-74f0378	S-74f0378	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2856	trees 125–146k, grass 108–132k, undergrowth 73–100k and terrain 75k tris (shadow pass included) are the biggest GPU lines at camp / hill: WORLD to decide which to thin first, measured by the same bench pair
+S-1d8ff62	S-1d8ff62	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2857	LIVEOPS: a CI job that runs qa:pull for new `WD BENCH` reports and appends the rows to docs/perf/DEVICE-2026-12.md
+S-65656ac	S-65656ac	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2857	after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS
+S-de98aba	S-de98aba	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2857	the census harness (docs/qa/perf-offenders.cjs) forces every group visible, so it counts Jacqueline's 85k tris although she is hidden in the live client: say so in its header or skip hidden groups
+S-74f0378	S-74f0378	2026-12-09	PERF-AUTO	coord/HANDOFF.md:2857	trees 125–146k, grass 108–132k, undergrowth 73–100k and terrain 75k tris (shadow pass included) are the biggest GPU lines at camp / hill: WORLD to decide which to thin first, measured by the same bench pair
