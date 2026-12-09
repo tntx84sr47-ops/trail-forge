@@ -4,14 +4,13 @@
  * remount after Dismount (pointerdown + click both fired and immediately mounted again).
  */
 import type { Game } from '@shared/types.ts';
-import { HORSE_CALL_MAX } from '@shared/travel.ts';
+import { mountMode } from '@shared/mount-mode.ts'; // ==== LEAD ==== one rule, see shared/mount-mode.ts
 import { getLocale, t } from '../../i18n';
 import { esc } from './text.ts';
 
 /** How close you must be to Ride. Dismount always shows while mounted. */
-const SHOW_R = 6;
 
-type Mode = 'hide' | 'ride' | 'call' | 'dismount';
+type Mode = 'hide' | 'ride' | 'call';
 
 export interface MountPromptUi {
   update(game: Game): void;
@@ -38,15 +37,8 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game): MountP
       g.command({ type: 'dismount' });
       return;
     }
-    // Prefer Call when the nearest tamed horse is beyond Ride range
-    const p = g.state.player.position;
-    let best: { d: number; call: boolean } | null = null;
-    for (const h of g.state.horses) {
-      if (!h.tamed || h.mounted) continue;
-      const d = Math.hypot(h.x - p.x, h.z - p.z);
-      if (!best || d < best.d) best = { d, call: d > SHOW_R && d <= HORSE_CALL_MAX };
-    }
-    if (best?.call) g.command({ type: 'callHorse' });
+    // ==== LEAD ==== the same rule that decides what the button shows decides what a tap does
+    if (mountMode(g.state) === 'call') g.command({ type: 'callHorse' });
     else g.command({ type: 'mount' });
   };
 
@@ -90,47 +82,27 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game): MountP
 
   return {
     update(g) {
-      // G150: ArcheAge bar owns tamed-horse controls
-      if (g.state.horses.some((h) => h.tamed)) {
-        if (!el.hidden) el.hidden = true;
-        sig = '';
-        return;
-      }
       if (g.state.panel || g.state.dialog) {
         if (!el.hidden) el.hidden = true;
         sig = '';
         return;
       }
-      const st = g.state;
-      const p = st.player.position;
-      let next: Mode = 'hide';
-      if (st.player.mounted) next = 'dismount';
-      else {
-        let nearest = Infinity;
-        for (const h of st.horses) {
-          if (!h.tamed || h.mounted) continue;
-          const d = Math.hypot(h.x - p.x, h.z - p.z);
-          if (d < nearest) nearest = d;
-        }
-        if (nearest <= SHOW_R) next = 'ride';
-        else if (nearest <= HORSE_CALL_MAX) next = 'call';
-      }
+      const next: Mode = mountMode(g.state); // ==== LEAD ==== was: hidden whenever a tamed horse existed, so no way to call it
       if (next === 'hide') {
         if (!el.hidden) el.hidden = true;
         sig = '';
         return;
       }
-      const label =
-        next === 'dismount' ? t('btn.dismount') : next === 'call' ? t('btn.call_horse') : t('btn.mount');
+      const label = next === 'call' ? t('btn.call_horse') : t('btn.mount');
       const cache = `${getLocale()}:${next}`;
       if (cache === sig && !el.hidden) return;
       sig = cache;
       el.hidden = false;
       el.setAttribute('aria-label', label);
-      el.classList.toggle('mounted', next === 'dismount');
-      el.classList.toggle('pulse', next === 'ride' || next === 'call');
+      el.classList.remove('mounted');
+      el.classList.add('pulse');
       el.classList.toggle('call', next === 'call');
-      const ico = next === 'dismount' ? '↓' : next === 'call' ? '📣' : '🐴';
+      const ico = next === 'call' ? '📣' : '🐴';
       el.innerHTML = `<span class="tf-mount-ico" aria-hidden="true">${ico}</span><b>${esc(label)}</b>`;
     },
   };

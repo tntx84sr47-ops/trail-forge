@@ -147,6 +147,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
       { // ==== LEAD ==== fold on foot; label the "send home" button (the old ✕ read as "close the bar" and sent the horse away)
         const folded = !mounted && !expanded;
         bar.classList.toggle('folded', folded);
+        bar.classList.toggle('riding', mounted); // ==== LEAD ==== riding: fewer buttons, the bar was 170 px tall at 956x440
         bToggle.textContent = folded ? L('🐴 Конь', '🐴 Horse') : '▾';
         bToggle.setAttribute('aria-label', folded ? L('Показать управление конём', 'Show horse controls') : L('Свернуть', 'Fold'));
         bHome.title = L('Отправить коня домой', 'Send the horse home');

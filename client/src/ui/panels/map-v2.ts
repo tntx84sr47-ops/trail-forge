@@ -26,7 +26,7 @@ import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
 import { walkRoute } from '@shared/world/walk-v2.ts';
-import { HORSE_CALL_MAX } from '@shared/travel.ts'; // S-f1ed640
+import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 
@@ -1128,7 +1128,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.textAlign = 'center';
       ctx.fillText('🐴', X(h.x), Z(h.z) + 7);
       if (d > 12) {
-        if (d <= HORSE_CALL_MAX) horseAct = { call: true };
+        if (d <= bondCallMax(h) || !h.summoned) horseAct = { call: true }; // ==== LEAD ==== HORSE-2 4c: the whistle grows with the bond; a horse at home is always callable
         else if (mapWalkAllowed(st, p, h)) horseAct = { x: h.x, z: h.z };
       }
     }
