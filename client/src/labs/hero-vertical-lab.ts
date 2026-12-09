@@ -40,7 +40,7 @@ export function mountHeroVerticalLab():()=>void{
  setAnimationGround({heightAt:()=>0});
  const host=document.createElement('section');host.id='hero-proof-lab';host.style.cssText='position:fixed;inset:0;z-index:1000;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#252e2c;color:white;font:13px system-ui;display:flex;flex-direction:column;overflow:hidden';
  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;padding:6px;align-items:center;overflow-x:auto;flex:0 0 auto;white-space:nowrap;touch-action:pan-x';
- const mode=document.createElement('select');for(const s of ['Full body','Face','Right hand','Clothing detail']){const x=document.createElement('option');x.textContent=s;mode.append(x);}
+ const mode=document.createElement('select');for(const s of ['Full body','Face','Right hand','Clothing detail','Footwear detail']){const x=document.createElement('option');x.textContent=s;mode.append(x);}
  const button=(s:string)=>{const x=document.createElement('button');x.textContent=s;return x;};const turn=button('Turn'),pause=button('Pause'),save=button('PNG'),close=button('Close'),gripButton=button('Grip: open');
  const emotion=document.createElement('select');for(const value of ['quiet','focused','effort']){const opt=document.createElement('option');opt.value=value;opt.textContent='Face: '+value;emotion.append(opt);}
  const blink=button('Blink');blink.onclick=()=>blinkAuthoredHero(authored);
@@ -63,6 +63,8 @@ export function mountHeroVerticalLab():()=>void{
  const breathState={phase:0,load:0,gate:1};let breath=breathStep(breathState,0,0,'idle');
  const idleButton=button('Idle life: off');let idleOn=false;
  idleButton.onclick=()=>{idleOn=!idleOn;idleOverlay.setVisible(idleOn);idleButton.textContent='Idle life: '+(idleOn?'on':'off');};
+ const bootsButton=button('Boots: leather');let bootsOn=true;body.setBoots(true);
+ bootsButton.onclick=()=>{bootsOn=!bootsOn;body.setBoots(bootsOn);bootsButton.textContent='Boots: '+(bootsOn?'leather':'original');};
  const foldsButton=button('Joint folds: on');let foldsOn=true;body.setFolds(true);
  foldsButton.onclick=()=>{foldsOn=!foldsOn;body.setFolds(foldsOn);foldsButton.textContent='Joint folds: '+(foldsOn?'on':'off');};
  const constructionButton=button('Construction: detailed');let constructionOn=true;body.setConstruction(true);
@@ -107,7 +109,7 @@ export function mountHeroVerticalLab():()=>void{
  const detailPanel=document.createElement('div');detailPanel.style.cssText='display:none;flex:0 0 auto;max-height:26vh;overflow:auto;padding:6px;gap:6px;flex-wrap:wrap;align-items:center;touch-action:pan-y';
  const detailButton=button('Details');detailButton.setAttribute('aria-expanded','false');detailButton.onclick=()=>{const open=detailPanel.style.display==='none';detailPanel.style.display=open?'flex':'none';detailButton.setAttribute('aria-expanded',String(open));};
  bar.append(close,mode,ageSelect,turn,pause,allButton,proofType,proofButton,save,detailButton);
- detailPanel.append(course,profile,waistButton,neckButton,shoulderButton,textileButton,constructionButton,foldsButton,gripButton,emotion,blink,facial,finishButton,hairButton,hairLOD,opticsButton,browButton,lowerButton,lifeButton,idleButton,atlasButton,matchButton,ageNote,outfitButton,deformButton,tailorButton,motionButton);
+ detailPanel.append(course,profile,waistButton,neckButton,shoulderButton,textileButton,constructionButton,foldsButton,bootsButton,gripButton,emotion,blink,facial,finishButton,hairButton,hairLOD,opticsButton,browButton,lowerButton,lifeButton,idleButton,atlasButton,matchButton,ageNote,outfitButton,deformButton,tailorButton,motionButton);
  for(const c of [...Array.from(bar.children),...Array.from(detailPanel.children)])if(c instanceof HTMLElement)c.style.cssText='flex:0 0 auto;min-height:36px;max-width:100%;font:inherit;';const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-around;padding:4px';const labelA=document.createElement('span'),labelB=document.createElement('span');labels.append(labelA,labelB);labelA.textContent='Original hero';labelB.textContent='Authored head + weighted outfit';
  const canvas=document.createElement('canvas');canvas.id='hero-proof-canvas';canvas.style.cssText='width:100%;flex:1;min-height:0;display:block';const info=document.createElement('div');info.id='hero-proof-status';info.style.cssText='padding:4px;flex:0 0 auto;overflow-x:auto;white-space:nowrap;max-height:32px';host.append(bar,detailPanel,labels,canvas,info);document.body.append(host);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(labPixelRatio(devicePixelRatio,profile.value));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.info.autoReset=false;
@@ -150,11 +152,11 @@ export function mountHeroVerticalLab():()=>void{
  const key=frozenFrameKey({width:w,height:h,ratio,angle,kind:proofType.value,atlas:heroAuthoredSkinStatus(authored),view:mode.selectedIndex,lighting:'studio'});
  if(!shouldRender(proofOn,key,lastProofKey)){skipped++;host.dataset.skipped=String(skipped);frame=requestAnimationFrame(draw);return;}
  lastProofKey=proofOn?key:null;rendered++;host.dataset.rendered=String(rendered);camera.aspect=aspect;
- const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3;
- target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(hand){wrist.getWorldPosition(target);target.y-=.04;}else if(portrait){(proofOn?head:baselineHead).getWorldPosition(target);}else if(proofOn){head.getWorldPosition(target);target.y*=clothing?.72:.59;}
+ const portrait=mode.selectedIndex===1,hand=mode.selectedIndex===2,clothing=mode.selectedIndex===3,footwear=mode.selectedIndex===4;
+ target.set(a.root.position.x,portrait?1.76:clothing?1.23:1.02,a.root.position.z);if(footwear){const feet=proofOn?rightFeet:leftFeet;feet[0]!.getWorldPosition(footA);feet[1]!.getWorldPosition(footB);target.copy(footA).add(footB).multiplyScalar(.5);target.y+=.12;}else if(hand){wrist.getWorldPosition(target);target.y-=.04;}else if(portrait){(proofOn?head:baselineHead).getWorldPosition(target);}else if(proofOn){head.getWorldPosition(target);target.y*=clothing?.72:.59;}
  if(proofOn){if(!proofTargetReady){proofTarget.copy(target);proofTargetReady=true;}target.copy(proofTarget);}
- const d=hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
- camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+.03,target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
+ const d=footwear?Math.max(.95,.78/Math.max(.35,camera.aspect)):hand?.62:portrait?1.15:clothing?1.8:Math.max(3.8,3.3/Math.max(.6,camera.aspect));
+ camera.position.set(target.x+Math.sin(angle+heading)*d,target.y+(footwear?.19:.03),target.z+Math.cos(angle+heading)*d);camera.lookAt(target);camera.updateProjectionMatrix();
  const ref=heroAuthoredNeckReference(authored),kind=proofType.value;
  const combined=proofOn&&kind==='combined',idleMetrics=idleOverlay.metrics();host.dataset.idleGate=String(idleMetrics.gate);
  const foldAmount=body.foldAmount();host.dataset.foldAmount=String(foldAmount);
@@ -169,6 +171,7 @@ export function mountHeroVerticalLab():()=>void{
    case 'eyes':setHeroEyeOptics(authored,on);break;
    case 'brows':setHeroBrowMotion(authored,on);break;
    case 'lower':setHeroLowerFace(authored,on);break;
+   case 'boots':body.setBoots(on);break;
    case 'folds':body.setFolds(on);break;
    case 'construction':body.setConstruction(on);break;
    case 'textiles':body.setTextiles(on);break;
@@ -198,7 +201,7 @@ export function mountHeroVerticalLab():()=>void{
  const calls=renderer.info.render.calls,tris=renderer.info.render.triangles;
  renderer.setViewport(rightX,0,half,h);renderer.setScissor(rightX,0,half,h);
  renderer.render(right,camera);renderer.setScissorTest(false);
- if(proofReady)proofCaption='Same authored hero · frozen sample · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · '+(combined?'hair '+hairLOD.value+' · '+(connectedOn?'connected / neck only':'segmented / breath')+' · '+matchStatus+' · idle '+(idleMetrics.eligible?'eligible':'excluded'):kind==='hair'?'hair LOD '+hairLOD.value:kind==='folds'?'joint fold weight '+foldAmount.toFixed(2):kind==='construction'?'collar / placket / cuffs · same topology':kind==='textiles'?'linen / twill · same geometry':kind==='shoulders'?'rounded sleeve / clavicle profile · fitted outfit':kind==='neck'?'actual head boundary / neck bridge':kind==='waist'?'tucked shirt / belt · segmented outfit':kind==='body'?'breath '+breath.weight.toFixed(2)+(connectedOn?' · neck only':''):kind==='idle'?'idle gate '+idleMetrics.gate.toFixed(2)+' · sway '+idleMetrics.shift.toFixed(2):'expression '+emotion.value);
+ if(proofReady)proofCaption='Same authored hero · frozen sample · age '+visualAge.toFixed(1)+' · yaw '+((angle+heading)*180/Math.PI).toFixed(1)+'° · '+(combined?'hair '+hairLOD.value+' · '+(connectedOn?'connected / neck only':'segmented / breath')+' · '+matchStatus+' · idle '+(idleMetrics.eligible?'eligible':'excluded'):kind==='hair'?'hair LOD '+hairLOD.value:kind==='boots'?'leather silhouette / tread / original foot anchors':kind==='folds'?'joint fold weight '+foldAmount.toFixed(2):kind==='construction'?'collar / placket / cuffs · same topology':kind==='textiles'?'linen / twill · same geometry':kind==='shoulders'?'rounded sleeve / clavicle profile · fitted outfit':kind==='neck'?'actual head boundary / neck bridge':kind==='waist'?'tucked shirt / belt · segmented outfit':kind==='body'?'breath '+breath.weight.toFixed(2)+(connectedOn?' · neck only':''):kind==='idle'?'idle gate '+idleMetrics.gate.toFixed(2)+' · sway '+idleMetrics.shift.toFixed(2):'expression '+emotion.value);
  save.disabled=proofOn&&!proofCaption;host.dataset.proofReady=String(proofReady);host.dataset.proofKind=kind;
  const m=connected.metrics();
  info.textContent=(proofOn?'Frozen review':'Live review · '+frameStats)+' | DPR '+ratio.toFixed(2)+' | '+canvas.width+'×'+canvas.height+' px | Skin match '+matchStatus+' | Atlas '+heroAuthoredSkinStatus(authored)+(proofReady?' | Frozen matched pose | '+labels[0]+' ':' | Original ')+calls+' draws / '+tris+' tris | Candidate '+(renderer.info.render.calls-calls)+' draws / '+(renderer.info.render.triangles-tris)+' tris | '+currentAnim+' '+speed0.toFixed(2)+' m/s | foot Y Δ '+(footDifference*100).toFixed(1)+' cm (socket height, not slip) | '+(motionOn?'Motion on':'Motion off')+(connectedOn?' | '+(m.tailored?'Tailored | ':'Proxy | ')+(m.correction?(m.rigid?'DQS CPU '+m.cpuMs.toFixed(2)+' ms':'LBS fallback: nonrigid transform'):'LBS'):'');frame=requestAnimationFrame(draw);}
@@ -207,10 +210,10 @@ export function mountHeroVerticalLab():()=>void{
  proofButton.onclick=()=>{
   proofOn=!proofOn;proofTargetReady=false;lastProofKey=null;host.dataset.proofReady='false';frameTimes=[];frameStats='warming up';proofButton.textContent='A/B: '+(proofOn?'on':'off');
   if(proofOn){previousMode=mode.selectedIndex;previousStopped=stopped;previousAtlas=atlasOn;mode.selectedIndex=proofView(proofType.value,previousMode);stopped=true;if(proofType.value==='skin'||proofType.value==='combined')atlasOn=true;}
-  else{mode.selectedIndex=previousMode;stopped=previousStopped;atlasOn=previousAtlas;body.setWaistFit(waistOn);body.setShoulderFit(shouldersOn);body.setTextiles(textileOn);body.setConstruction(constructionOn);body.setFolds(foldsOn);body.setNeckBridge(neckOn?heroAuthoredNeckOpening(authored,torso):null,neckOn);setHeroSurfaceFinish(authored,newFinish);setHeroRegionalHair(authored,regionalHair);setHeroEyeOptics(authored,opticsOn);setHeroBrowMotion(authored,browsOn);setHeroLowerFace(authored,lowerOn);idleOverlay.setVisible(idleOn);body.setLife(head,connectedOn?0:breath.weight,lifeOn);if(connectedOn)connected.sync();}
+  else{mode.selectedIndex=previousMode;stopped=previousStopped;atlasOn=previousAtlas;body.setWaistFit(waistOn);body.setShoulderFit(shouldersOn);body.setTextiles(textileOn);body.setConstruction(constructionOn);body.setFolds(foldsOn);body.setBoots(bootsOn);body.setNeckBridge(neckOn?heroAuthoredNeckOpening(authored,torso):null,neckOn);setHeroSurfaceFinish(authored,newFinish);setHeroRegionalHair(authored,regionalHair);setHeroEyeOptics(authored,opticsOn);setHeroBrowMotion(authored,browsOn);setHeroLowerFace(authored,lowerOn);idleOverlay.setVisible(idleOn);body.setLife(head,connectedOn?0:breath.weight,lifeOn);if(connectedOn)connected.sync();}
   setHeroAuthoredSkin(authored,atlasOn);atlasButton.textContent='Skin atlas: '+(atlasOn?'on':'off');
   pause.textContent=stopped?'Play':'Pause';save.disabled=true;
-  for(const c of [mode,pause,allButton,waistButton,neckButton,shoulderButton,textileButton,constructionButton,foldsButton,atlasButton,matchButton,hairButton,hairLOD,opticsButton,browButton,lowerButton,lifeButton,idleButton,proofType,finishButton,ageSelect,blink,facial,gripButton,emotion,outfitButton,deformButton,tailorButton,course,motionButton])c.disabled=proofOn;
+  for(const c of [mode,pause,allButton,waistButton,neckButton,shoulderButton,textileButton,constructionButton,foldsButton,bootsButton,atlasButton,matchButton,hairButton,hairLOD,opticsButton,browButton,lowerButton,lifeButton,idleButton,proofType,finishButton,ageSelect,blink,facial,gripButton,emotion,outfitButton,deformButton,tailorButton,course,motionButton])c.disabled=proofOn;
  };
  mode.onchange=()=>{if(mode.selectedIndex!==0){stopped=true;pause.textContent='Play';}};
  const invalidateCapture=()=>{if(proofOn){save.disabled=true;host.dataset.proofReady='false';lastProofKey=null;}};
