@@ -53,5 +53,5 @@ function integratedAudit(make,makeContact,makeTrunk,docs){
 
 const docs=['near','mid'].map(s=>JSON.parse(readFileSync(new URL('./horse-portable-'+s+'.gltf',import.meta.url),'utf8')));
 const before=integratedAudit(createIntegrated,createHoofContactReference,createHorseTrunkSolver,docs),after=integratedAudit((c,t,l)=>createSwingRecovery(createIntegrated,c,t,l),createHoofContactReference,createHorseTrunkSolver,docs);
-if(after.rejected>=before.rejected||after.outputSlipM>=before.outputSlipM||after.maxLockedTargetChangeM>1e-8||after.maxSwingShiftM>.200000001)throw Error('recovery regression');
+if(after.rejected!==0||after.lockedIntervalsWithFallback!==0||after.outputSlipM>1e-8||after.outputSlipM>=before.outputSlipM||after.maxLockedTargetChangeM>1e-8||after.maxSwingShiftM>.200000001)throw Error('recovery regression');
 console.log(JSON.stringify({before,after},null,2));
