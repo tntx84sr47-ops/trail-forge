@@ -9,6 +9,7 @@ const EnvironmentAdaptation = preload("res://scripts/m37-environment-adaptation.
 var _adaptation = EnvironmentAdaptation.new()
 var _environment_state: Dictionary = {}
 var _key_gain: float = 0.0
+var _frame_mode: String = ""
 
 var _world_env: WorldEnvironment
 var _key: DirectionalLight3D
@@ -25,22 +26,16 @@ var reason: String = "off"
 func begin(world_env: WorldEnvironment, key: DirectionalLight3D, admission: Dictionary) -> bool:
 	if _active:
 		return false
-	if not is_instance_valid(world_env) or not is_instance_valid(key) or world_env.environment == null:
+	if not is_instance_valid(world_env) or not is_instance_valid(key) or not world_env.is_inside_tree() or not key.is_inside_tree() or world_env.environment == null:
 		reason = "missing-existing-nodes"
 		return false
 	# Isolated preview is explicitly restricted to an owner-controlled QA scene.
 	# Production uses actual WD-4/M3.8 gates, backend and independently verified path.
 	var preview: bool = admission.get("isolated_preview", false) == true
-	var method: String = RenderingServer.get_current_rendering_method()
-	var driver: String = RenderingServer.get_current_rendering_driver_name()
 	if not preview:
-		for gate in ["wd4", "m38", "adapter_verified", "rollback_verified", "exclusive_owner"]:
-			if admission.get(gate, false) != true:
-				reason = "missing-gate:" + gate
-				return false
-		if driver != "metal" or method not in ["mobile", "forward_plus"]:
-			reason = "backend-unverified"
-			return false
+		# No native per-frame budget/readiness/ownership lease yet. Do not activate live.
+		reason = "production-host-integration-required"
+		return false
 	if admission.get("exclusive_owner", false) != true:
 		reason = "not-owner"
 		return false
@@ -117,6 +112,12 @@ func apply_frame(s: Dictionary, tier: String = "medium", dt: float = -1.0) -> bo
 		restore()
 		reason = "invalid-transition-mode"
 		return false
+	var mode: String = "static" if dt == -1.0 else "continuous"
+	if not _frame_mode.is_empty() and _frame_mode != mode:
+		restore()
+		reason = "transition-mode-changed"
+		return false
+	_frame_mode = mode
 	if dt == -1.0:
 		_transition.reset()
 		_adaptation.reset()
@@ -192,6 +193,9 @@ func restore() -> void:
 	_adaptation.reset()
 	_environment_state.clear()
 	_key_gain = 0.0
+	_frame_mode = ""
+	_world_env = null
+	_key = null
 	reason = "off"
 
 func effective() -> Dictionary:
