@@ -1,0 +1,3 @@
+# V11d.5 collared twig candidate
+
+Local collar deformation on existing overlapping branch tubes, narrower buried base and localized swelling, not a fused mesh. Max vertex displacement 1.325 mm over 192 variants; same topology and UV, 624/176/32 triangles, 36,408 bytes including legacy reference mesh. New 128px periodic bark PBR, fissures and exposed sapwood patches (texture only, no peeled geometry). Replaces existing bark maps in this separate kit, not global materials; three additional maps if both kits loaded. 253,312 geometry and 51,840 material numerical checks in JS adapter. No native import, runtime placement, collision or device timing. Next: matched inspection, leaf litter, shared budget. Keep previous kit fallback.
