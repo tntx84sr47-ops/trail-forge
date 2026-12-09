@@ -12,6 +12,8 @@ const DAY_SECONDS: float = 120.0
 const WEATHER_SECONDS: float = 4.0
 const SKY_INTERVAL: float = 1.0
 const SKY_MIN_DELTA: float = 0.025
+const CAPTURE_SETTLE_FRAMES: int = 120
+const CAPTURE_ROOT: String = "user://m37-interactive-captures"
 var _world: Node3D
 var _environment: WorldEnvironment
 var _key: DirectionalLight3D
@@ -42,6 +44,10 @@ var _sky_note: String = ""
 var _baseline_snapshot: Dictionary = {}
 var _restore_checks: int = 0
 var _restore_note: String = "Restore: not checked"
+var _capture_busy: bool = false
+var _capture_note: String = ""
+var _capture_button: Button
+var _controls_layer: CanvasLayer
 var _tier_index: int = 1
 var _candidate: bool = false
 var _status: Label
@@ -117,10 +123,10 @@ func _start() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _create_controls() -> void:
-	var layer := CanvasLayer.new()
-	root.add_child(layer)
+	_controls_layer = CanvasLayer.new()
+	root.add_child(_controls_layer)
 	var panel := PanelContainer.new()
-	layer.add_child(panel)
+	_controls_layer.add_child(panel)
 	panel.position = Vector2(12, 12)
 	var column := VBoxContainer.new()
 	panel.add_child(column)
@@ -139,6 +145,7 @@ func _create_controls() -> void:
 	_play_button = _button(motion, "Play clock", _toggle_clock)
 	_sky_button = _button(motion, "Sky trial", _toggle_sky)
 	_button(motion, "Exit", _exit_preview)
+	_capture_button = _button(column, "Capture A / B / restored (static)", _capture_triplet)
 
 func _button(parent: Control, label: String, callback: Callable) -> Button:
 	var b := Button.new()
@@ -324,6 +331,9 @@ func _update_status() -> void:
 		diagnostics = "Key: %s | EV: %+.3f | gain: %.3f" % [effective.source, effective.environment_ev, effective.key_gain]
 	var hour_minutes: int = floori(_hour * 60.0) % 1440
 	_status.text = mode + " | " + str(_spots[_spot_index].name) + "\n" + motion + " | %02d:%02d | %s | %s\n" % [floori(float(hour_minutes) / 60.0), hour_minutes % 60, weather, TIERS[_tier_index]] + diagnostics + " | " + _restore_note + "\n" + backend + " | isolated preview"
+	if not _capture_note.is_empty():
+		_status.text += "\n" + _capture_note
+	_capture_button.disabled = _continuous or _capture_busy or not _ready
 	_sky_button.disabled = not (_candidate and _continuous)
 	_sky_button.text = "Sky trial on" if _motion_sky != null else "Sky trial off"
 	_play_button.disabled = not (_candidate and _continuous)
@@ -334,7 +344,7 @@ func _tick() -> void:
 	var now: int = Time.get_ticks_usec()
 	var dt: float = clampf(float(now - _last_tick_us) / 1000000.0, 0.0, 0.1)
 	_last_tick_us = now
-	if not _ready or not _candidate or not _continuous:
+	if not _ready or _capture_busy or not _candidate or not _continuous:
 		return
 	# Do not catch up after suspension; the same clamped elapsed time feeds both controls and adapter.
 	if _running:
@@ -361,29 +371,41 @@ func _settings_changed() -> void:
 		_restart_session()
 
 func _toggle_candidate() -> void:
+	if not _ready or _capture_busy:
+		return
 	_candidate = not _candidate
 	_restart_session()
 
 func _toggle_continuous() -> void:
+	if not _ready or _capture_busy:
+		return
 	_continuous = not _continuous
 	_restart_session()
 
 func _toggle_sky() -> void:
+	if not _ready or _capture_busy:
+		return
 	if _ready and _candidate and _continuous:
 		_sky_trial = not _sky_trial
 		_restart_session()
 
 func _toggle_clock() -> void:
+	if not _ready or _capture_busy:
+		return
 	if _ready and _candidate and _continuous:
 		_running = not _running
 		_update_status()
 
 func _next_location() -> void:
+	if not _ready or _capture_busy:
+		return
 	_spot_index = (_spot_index + 1) % _spots.size()
 	_move_camera()
 	_settings_changed()
 
 func _next_hour() -> void:
+	if not _ready or _capture_busy:
+		return
 	var next: float = 0.0
 	for h in HOURS:
 		if float(h) > _hour + 0.000001:
@@ -393,6 +415,8 @@ func _next_hour() -> void:
 	_settings_changed()
 
 func _next_weather() -> void:
+	if not _ready or _capture_busy:
+		return
 	if _candidate and _continuous and _weather_mix < 1.0:
 		return
 	_weather_from = _weather_index
@@ -401,8 +425,133 @@ func _next_weather() -> void:
 	_settings_changed()
 
 func _next_tier() -> void:
+	if not _ready or _capture_busy:
+		return
 	_tier_index = (_tier_index + 1) % TIERS.size()
 	_settings_changed()
+
+# Manual static triplet only. Different evidence scope from automated M37_CAPTURE.
+# Uses a new user:// folder; no export into the repository or save data.
+func _camera_receipt() -> Dictionary:
+	var t: Transform3D = _camera.global_transform
+	return {"position": [t.origin.x, t.origin.y, t.origin.z],
+		"basis": [t.basis.x.x, t.basis.x.y, t.basis.x.z, t.basis.y.x, t.basis.y.y, t.basis.y.z, t.basis.z.x, t.basis.z.y, t.basis.z.z],
+		"fov": _camera.fov, "near": _camera.near, "far": _camera.far,
+		"window": [root.size.x, root.size.y],
+		"current": root.get_camera_3d() == _camera}
+
+func _capture_one(folder: String, role: String, camera_state: Dictionary) -> Dictionary:
+	for i in CAPTURE_SETTLE_FRAMES:
+		await process_frame
+		await RenderingServer.frame_post_draw
+		if not _ready or _camera_receipt() != camera_state:
+			return {"error": "camera/window changed while settling " + role}
+	var img: Image = root.get_texture().get_image()
+	if img == null or img.is_empty():
+		return {"error": "empty viewport " + role}
+	# Save the displayed RGB image; the existing offline decoder supports RGB8.
+	img.convert(Image.FORMAT_RGB8)
+	var path: String = folder.path_join(role + ".png")
+	if FileAccess.file_exists(path) or img.save_png(path) != OK:
+		return {"error": "PNG write failed " + role}
+	var sha: String = FileAccess.get_sha256(path)
+	if sha.length() != 64:
+		return {"error": "PNG hash failed " + role}
+	return {"role": role, "sha256": sha, "width": img.get_width(), "height": img.get_height(),
+		"camera": _camera_receipt(), "effective": _adapter.effective()}
+
+func _capture_triplet() -> void:
+	if not _ready or _capture_busy or _continuous:
+		return
+	var base: String = ProjectSettings.globalize_path(CAPTURE_ROOT)
+	if DirAccess.make_dir_recursive_absolute(base) != OK:
+		_capture_note = "Cannot create capture root"
+		_update_status()
+		return
+	var folder: String = base.path_join("review-%d-%d" % [OS.get_process_id(), Time.get_ticks_usec()])
+	if DirAccess.dir_exists_absolute(folder) or DirAccess.make_dir_absolute(folder) != OK:
+		_capture_note = "Cannot create new capture folder"
+		_update_status()
+		return
+	_capture_busy = true
+	_running = false
+	_candidate = false
+	_adapter.restore()
+	_clear_sky_trial()
+	_controls_layer.visible = false
+	var camera_state: Dictionary = _camera_receipt()
+	var report: Dictionary = {"schema": 1, "kind": "m37-interactive-static-triplet",
+		"status": "INCOMPLETE", "scope": "manual visual review only; not automated native gate",
+		"spot": str(_spots[_spot_index].name), "zone": ["camp", "river", "market"][_spot_index],
+		"hour": _hour, "weather": WEATHER[_weather_index], "tier": TIERS[_tier_index],
+		"settle_frames": CAPTURE_SETTLE_FRAMES, "camera": camera_state,
+		"method": RenderingServer.get_current_rendering_method(), "driver": RenderingServer.get_current_rendering_driver_name(),
+		"engine": str(Engine.get_version_info().string), "device": OS.get_model_name(),
+		"adapter": RenderingServer.get_video_adapter_name(),
+		"spec_sha256": FileAccess.get_sha256("res://data/cinematic-lighting-v1.json"),
+		"world_sha256": FileAccess.get_sha256("res://data/golden-v2-s42.json"),
+		"height_sha256": FileAccess.get_sha256("res://data/golden-height-v2-s42.bin"),
+		"preview_sha256": FileAccess.get_sha256("res://tests/m37_interactive_preview.gd"),
+		"frames": [], "hashes": {}, "visualAccepted": false, "deviceAccepted": false}
+	var error: String = ""
+	var baseline_ok: bool = _check_restore("capture-before")
+	if not baseline_ok or not bool(camera_state.current):
+		error = "Baseline or camera invalid"
+	for role in ["before", "after", "restored"]:
+		if not error.is_empty():
+			break
+		if role == "after":
+			if not _adapter.begin(_environment, _key, {"isolated_preview": true, "exclusive_owner": true, "static_sky_preview": true}):
+				error = "Candidate admission: " + str(_adapter.reason)
+				break
+			if not _adapter.apply_frame(_sample(), TIERS[_tier_index], -1.0):
+				error = "Candidate application: " + str(_adapter.reason)
+				break
+		elif role == "restored":
+			_adapter.restore()
+			baseline_ok = _check_restore("capture-restored")
+			if not baseline_ok:
+				error = "Restoration before final image failed"
+				break
+		var frame: Dictionary = await _capture_one(folder, role, camera_state)
+		if frame.has("error"):
+			error = str(frame.error)
+			break
+		if frame.camera != camera_state:
+			error = "Camera changed during readback"
+			break
+		if not report.frames.is_empty():
+			var first: Dictionary = report.frames[0]
+			if frame.width != first.width or frame.height != first.height:
+				error = "Image dimensions changed"
+				break
+		report.frames.append(frame)
+		report.hashes[role] = frame.sha256
+	_adapter.restore()
+	var final_ok: bool = _check_restore("capture-finish")
+	report["baseline_restored"] = baseline_ok and final_ok
+	if not final_ok and error.is_empty():
+		error = "Final restoration failed"
+	if error.is_empty() and report.frames.size() == 3 and bool(report.baseline_restored):
+		report.status = "CAPTURED"
+	else:
+		report.status = "REJECTED"
+		report["error"] = error
+	# The report is written last; an interrupted capture is deliberately incomplete.
+	var receipt_path: String = folder.path_join("manual-review.json")
+	var file := FileAccess.open(receipt_path, FileAccess.WRITE) if not FileAccess.file_exists(receipt_path) else null
+	if file != null:
+		file.store_string(JSON.stringify(report, "\t"))
+		file.close()
+	_capture_busy = false
+	_controls_layer.visible = true
+	_last_tick_us = Time.get_ticks_usec()
+	_capture_note = "Capture " + str(report.status) + ": " + folder if file != null else "Capture receipt write failed"
+	print("M37_MANUAL_CAPTURE ", JSON.stringify({"status": report.status if file != null else "RECEIPT_WRITE_FAILED", "folder": folder}))
+	if not final_ok:
+		_abort("Manual capture restoration failed.")
+		return
+	_update_status()
 
 func _exit_preview() -> void:
 	_ready = false
