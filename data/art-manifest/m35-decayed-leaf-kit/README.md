@@ -1,0 +1,3 @@
+# V11d.6 dry litter leaf candidates
+
+Three styles, curled/torn/decayed, three LODs each. True holes in near/mid decayed mesh, far intentionally simplified without holes. 576 variants and 264384 numerical topology checks in JS adapter. Nine new meshes + legacy; 32220 bytes; existing dry_leaf PBR maps reused. 240/56/12 triangles for curled/torn and 192/50/12 for decayed. Matched CPU images use same camera and material. Near decay holes are too regular and squared in the preview; improve boundary shape, local decay material and LOD continuity before acceptance. No runtime placement, native render, device performance, or Node CI execution. Regression test added, all-seed tangent audit not yet executed. No merge or deployment.
