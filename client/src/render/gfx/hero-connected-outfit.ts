@@ -37,13 +37,14 @@ export function mountConnectedOutfit(body:THREE.Object3D,a:HeroBodyAnchors,top:s
  corrected.name='hero-connected-outfit-dqs';corrected.castShadow=true;corrected.receiveShadow=true;
  correctedGeometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.9,0),1.6);
  const restP=g.getAttribute('position'),restN=g.getAttribute('normal');
- const dstP=correctedGeometry.getAttribute('position'),dstN=correctedGeometry.getAttribute('normal');
+ const dstP=correctedGeometry.getAttribute('position') as THREE.BufferAttribute,dstN=correctedGeometry.getAttribute('normal') as THREE.BufferAttribute;
  dstP.setUsage(THREE.DynamicDrawUsage);dstN.setUsage(THREE.DynamicDrawUsage);
  const ids=g.getAttribute('skinIndex').array,weights=g.getAttribute('skinWeight').array;
  const packed=new Float64Array(bones.length*8),blend=new Float64Array(8),scratch=new Float64Array(3);
  const skinMatrix=new THREE.Matrix4(),rotation=new THREE.Quaternion(),translation=new THREE.Vector3(),scale=new THREE.Vector3();
  let visible=true,correction=false,rigid=true,cpuMs=0;
  body.add(corrected);corrected.visible=false;
+ corrected.frustumCulled=false; // experimental motion bounds are not measured yet
  function visibility(){mesh.visible=visible&&(!correction||!rigid);corrected.visible=visible&&correction&&rigid;}
  function updateCorrection(){
   const start=performance.now();rigid=true;
