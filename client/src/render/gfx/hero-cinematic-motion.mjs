@@ -2,6 +2,7 @@
 export function heroMotionCourse(t,kind="locomotion"){
  t=Math.max(0,Number.isFinite(t)?t:0);
  const s=x=>{let u=Math.max(0,Math.min(1,x));return u*u*(3-2*u);};
+ if(kind==="idle")return {speed:0,heading:0,anim:"idle",grip:0};
  if(kind==="work"){let k=t%12;return {speed:0,heading:0,anim:k<2?"idle":k<6?"swing_axe":k<10?"craft":"idle",grip:k>=2&&k<10?1:0};}
  if(kind==="turn"){let k=t%16;return {speed:1.6*s(k/.85)*(1-s((k-13)/1.2)),heading:Math.PI*.65*s((k-3)/2)-Math.PI*1.3*s((k-8)/2.5)+Math.PI*.65*s((k-13)/2),anim:k<.08||k>=14.2?"idle":"walk",grip:0};}
  let k=t%16;let speed=1.6*s((k-2)/1.1)+1.8*s((k-6)/1.25)-3.4*s((k-10)/1.4);
