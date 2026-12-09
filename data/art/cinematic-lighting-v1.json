@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "status": "calibration-candidate",
+  "units": {
+    "time": "local world hour [0,24)",
+    "direction": "Y-up, +X east, +Z south; direction toward source",
+    "color": "sRGB hex (decode before interpolation)",
+    "strength": "relative linear artist gain, not lux",
+    "fogExtinction": "m^-1",
+    "exposure": "EV offset, gain=2^EV"
+  },
+  "referenceDistanceM": 80,
+  "keys": [
+    {
+      "hour": 0,
+      "sun": 0,
+      "moon": 0.24,
+      "sky": 0.25,
+      "exposureEV": 0.45,
+      "fogExtinction": 0.0014,
+      "sunColor": "#ffe0b3",
+      "moonColor": "#a6c4ef",
+      "skyColor": "#45638a",
+      "groundColor": "#515b60",
+      "horizonColor": "#293b55"
+    },
+    {
+      "hour": 5,
+      "sun": 0,
+      "moon": 0.13,
+      "sky": 0.32,
+      "exposureEV": 0.35,
+      "fogExtinction": 0.0021,
+      "sunColor": "#ffca91",
+      "moonColor": "#aac4e8",
+      "skyColor": "#637c9e",
+      "groundColor": "#77736c",
+      "horizonColor": "#9b8190"
+    },
+    {
+      "hour": 6.5,
+      "sun": 1.35,
+      "moon": 0,
+      "sky": 0.58,
+      "exposureEV": 0.05,
+      "fogExtinction": 0.0023,
+      "sunColor": "#ffd0a0",
+      "moonColor": "#aac4e8",
+      "skyColor": "#b1cde8",
+      "groundColor": "#8b816d",
+      "horizonColor": "#d2a78c"
+    },
+    {
+      "hour": 9,
+      "sun": 2.6,
+      "moon": 0,
+      "sky": 0.75,
+      "exposureEV": -0.15,
+      "fogExtinction": 0.0012,
+      "sunColor": "#fff0d4",
+      "moonColor": "#aac4e8",
+      "skyColor": "#b8d3ed",
+      "groundColor": "#8d8a73",
+      "horizonColor": "#bacbd0"
+    },
+    {
+      "hour": 13,
+      "sun": 3.1,
+      "moon": 0,
+      "sky": 0.81,
+      "exposureEV": -0.3,
+      "fogExtinction": 0.0009,
+      "sunColor": "#fff6e5",
+      "moonColor": "#aac4e8",
+      "skyColor": "#c1d7ed",
+      "groundColor": "#93907c",
+      "horizonColor": "#c5d6db"
+    },
+    {
+      "hour": 17,
+      "sun": 2.05,
+      "moon": 0,
+      "sky": 0.62,
+      "exposureEV": -0.05,
+      "fogExtinction": 0.0015,
+      "sunColor": "#ffe0b0",
+      "moonColor": "#aac4e8",
+      "skyColor": "#adc9e6",
+      "groundColor": "#95836d",
+      "horizonColor": "#dfbc9c"
+    },
+    {
+      "hour": 18.5,
+      "sun": 0.32,
+      "moon": 0.035,
+      "sky": 0.42,
+      "exposureEV": 0.2,
+      "fogExtinction": 0.002,
+      "sunColor": "#ffc18e",
+      "moonColor": "#a6c4ef",
+      "skyColor": "#829abd",
+      "groundColor": "#796e66",
+      "horizonColor": "#b58988"
+    },
+    {
+      "hour": 20,
+      "sun": 0,
+      "moon": 0.18,
+      "sky": 0.28,
+      "exposureEV": 0.4,
+      "fogExtinction": 0.0016,
+      "sunColor": "#ffe0b3",
+      "moonColor": "#a6c4ef",
+      "skyColor": "#506b91",
+      "groundColor": "#59626b",
+      "horizonColor": "#435675"
+    }
+  ],
+  "weather": {
+    "clear": {
+      "sun": 1,
+      "moon": 1,
+      "sky": 1,
+      "ev": 0,
+      "extinctionAdd": 0,
+      "tintMix": 0,
+      "tint": "#b7c4cc"
+    },
+    "rain": {
+      "sun": 0.34,
+      "moon": 0.42,
+      "sky": 0.86,
+      "ev": 0.18,
+      "extinctionAdd": 0.004,
+      "tintMix": 0.55,
+      "tint": "#9baeb9"
+    },
+    "storm": {
+      "sun": 0.12,
+      "moon": 0.18,
+      "sky": 0.64,
+      "ev": 0.26,
+      "extinctionAdd": 0.008,
+      "tintMix": 0.72,
+      "tint": "#81929f"
+    },
+    "fog": {
+      "sun": 0.56,
+      "moon": 0.6,
+      "sky": 0.92,
+      "ev": 0.1,
+      "extinctionAdd": 0.012,
+      "tintMix": 0.58,
+      "tint": "#bcc8ca"
+    }
+  },
+  "zones": {
+    "camp": {
+      "ambient": 1,
+      "ev": 0,
+      "fog": 1,
+      "fixtureGain": 1
+    },
+    "forest": {
+      "ambient": 0.77,
+      "ev": 0.1,
+      "fog": 1.24,
+      "fixtureGain": 1
+    },
+    "river": {
+      "ambient": 1.07,
+      "ev": -0.05,
+      "fog": 1.1,
+      "fixtureGain": 1
+    },
+    "market": {
+      "ambient": 1.03,
+      "ev": 0,
+      "fog": 0.78,
+      "fixtureGain": 1
+    },
+    "workshop": {
+      "ambient": 0.73,
+      "ev": 0.2,
+      "fog": 0.35,
+      "fixtureGain": 1.2
+    },
+    "stable": {
+      "ambient": 0.86,
+      "ev": 0.12,
+      "fog": 0.65,
+      "fixtureGain": 1.1
+    }
+  },
+  "tiers": {
+    "low": {
+      "shadowMap": 0,
+      "shadowSpanM": 0,
+      "localLights": 0,
+      "localShadowLights": 0,
+      "volumetric": false,
+      "bloom": false
+    },
+    "medium": {
+      "shadowMap": 1024,
+      "shadowSpanM": 48,
+      "localLights": 0,
+      "localShadowLights": 0,
+      "volumetric": false,
+      "bloom": false
+    },
+    "high": {
+      "shadowMap": 2048,
+      "shadowSpanM": 72,
+      "localLights": 3,
+      "localShadowLights": 0,
+      "volumetric": false,
+      "bloom": true
+    },
+    "ultra": {
+      "shadowMap": 2048,
+      "shadowSpanM": 96,
+      "localLights": 5,
+      "localShadowLights": 1,
+      "volumetric": true,
+      "bloom": true
+    }
+  },
+  "fixtures": {
+    "lantern": {
+      "color": "#ffd4a0",
+      "gain": 1.2,
+      "rangeM": 6
+    },
+    "hearth": {
+      "color": "#ffc18a",
+      "gain": 2.4,
+      "rangeM": 9
+    },
+    "forge": {
+      "color": "#ffb075",
+      "gain": 2.8,
+      "rangeM": 8
+    }
+  },
+  "limits": {
+    "minSky": 0.18,
+    "maxExposureEV": 0.65,
+    "maxFogExtinction": 0.02,
+    "nightPathContrastMin": 3,
+    "brightPatchMaxFraction": 0.02,
+    "frameBudgetP95Ms": 20,
+    "shadowSwitchHysteresis": 0.12
+  }
+}
