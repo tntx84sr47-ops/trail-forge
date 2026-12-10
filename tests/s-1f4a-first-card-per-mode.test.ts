@@ -32,6 +32,14 @@ describe('S-1f4a94a first-fight card per rule set', () => {
     expect(new FirstHintGate(s).seen(st('hardcore'))).toBe(true); // next launch
   });
 
+  it('a profile swap that puts the key back is respected without a reload', () => {
+    const s = mem();
+    const g = new FirstHintGate(s);
+    expect(g.seen(st('family'))).toBe(false);
+    s.m.set(FIRST_HINT_KEY, '1'); // hint-scope restored this person's hints
+    expect(g.seen(st('family'))).toBe(true);
+  });
+
   it('a Hardcore-first player still gets the calm card in Family', () => {
     const s = mem();
     const g = new FirstHintGate(s);

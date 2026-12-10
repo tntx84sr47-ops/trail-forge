@@ -27,7 +27,7 @@ const read = (store: Store | null, k: string): boolean => {
 /** Has the card of either rule set been shown on this device? (the bolder-zones tip waits for one of them) */
 export const anyFirstHint = (store: Store | null): boolean => read(store, FIRST_HINT_KEY) || read(store, FIRST_HINT_KEY_HC);
 
-/** Remembers per rule set; `seen` re-reads the device key when the world's rule set changes. */
+/** Remembers per rule set; `seen` re-reads the device key when the rule set changes, and while unseen (profile swaps). */
 export class FirstHintGate {
   private key = '';
   private shown = false;
@@ -42,6 +42,7 @@ export class FirstHintGate {
   seen(state: RulesIn): boolean {
     const k = hintKeyFor(state);
     if (k !== this.key) { this.key = k; this.shown = read(this.store, k); }
+    else if (!this.shown && read(this.store, k)) this.shown = true; // a profile swap (hint-scope) put the key back: this person saw it
     return this.shown;
   }
 
