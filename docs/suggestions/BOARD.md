@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4564** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3534** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 40
-- next (P0) 0 · open 3215 · claimed 3 · done 270 · rejected 20 · dup 2
+- **4568** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3538** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 43
+- next (P0) 0 · open 3219 · claimed 3 · done 270 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -19,7 +19,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 10:02 | WORLD claim W78 (stable 🐴 on the reader map, free stalls, toddler pulse) (#1157) |
 | COMBAT | 2026-12-10 10:11 | COMBAT S-0c499a1: angry villagers calm down when you walk away (Family/Classic) (#1158) |
-| ITEMS | 2026-12-10 08:18 | ITEMS I-G7: keep the village fed from a food order (#1146) |
+| ITEMS | 2026-12-10 10:21 | ITEMS I-G8: food-chain polish (food days on the chain card, run keeps the village fed, kid |
 | LIVEOPS | 2026-12-10 10:16 | LIVEOPS S-2e1101b: /health counts busy minutes of the last 24 h (#1160) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
@@ -178,8 +178,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 162 | 1399 |
-| WORLD | 2 | 15 | 347 |
+| LEAD | 34 | 162 | 1402 |
+| WORLD | 2 | 15 | 348 |
 | COMBAT | 4 | 9 | 238 |
 | ITEMS | 14 | 25 | 358 |
 | ART | 3 | 22 | 225 |

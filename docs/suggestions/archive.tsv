@@ -4563,3 +4563,7 @@ S-74384f6	S-74384f6	2026-12-10	LIVEOPS	coord/HANDOFF.md:3033	the owner's health 
 S-aafccb0	S-aafccb0	2026-12-10	WORLD	coord/HANDOFF.md:3034	the stable card could say whose horses stand there (names)
 S-d6861ec	S-d6861ec	2026-12-10	WORLD	coord/HANDOFF.md:3034	a 🔒 on the pill when the stable fee is due
 S-c7f91c9	S-c7f91c9	2026-12-10	WORLD	coord/HANDOFF.md:3034	the grown-up map 🐴 only at stables that hold the family horse
+S-0116a5b	S-0116a5b	2026-12-10	ITEMS	coord/HANDOFF.md:3035	village food days on the map pin of each village
+S-870d267	S-870d267	2026-12-10	ITEMS	coord/HANDOFF.md:3035	a «hungry village» line in the away card when a village I feed drops under 3 days
+S-a7c2db2	S-a7c2db2	2026-12-10	ITEMS	coord/HANDOFF.md:3035	fish smokehouse → village food as a second food chain
+S-bb2781b	S-bb2781b	2026-12-10	ITEMS	coord/HANDOFF.md:3035	kid quest «feed Lakeside 3 times» with a small reward
