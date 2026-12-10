@@ -8,7 +8,16 @@ export const SPAN_COLOR = '#9fc6e0';
 export const SPAN_READY = '#fff8ec'; // = fire-ring SPIN_PERFECT
 export const FLASH_S = 0.45;
 
-export const spanStats = { f: -1, flashes: 0, readies: 0 };
+/**
+ * S-29dc472 — when the string catches, a quiet latch click from the existing sound bank (no new sound): the short metal
+ * hit, quiet and a little higher, like the nut snapping shut. Only the shooter hears it (it is their own crossbow).
+ */
+export const LATCH_SOUND = 'hit-metal';
+export const LATCH_GAIN = 0.22;
+export const LATCH_PITCH = 1.35;
+
+/** `clicks`: latch clicks asked for; `heard`: the audio engine played them (false while sound is off / locked). */
+export const spanStats = { f: -1, flashes: 0, readies: 0, clicks: 0, heard: 0 };
 
 export interface SpanArc { f: number; color: string }
 

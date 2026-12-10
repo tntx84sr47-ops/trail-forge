@@ -61,6 +61,7 @@ import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
 import { heavySteps, heavyStepStats, HEAVY_GAIN } from './heavy-steps'; // S-5260b51
 import { markFullDraw } from './aim-full'; // S-37225f5
 import { slingStats } from './sling-charge'; // S-37225f5
+import { LATCH_SOUND, LATCH_GAIN, LATCH_PITCH, spanStats } from './crossbow-span'; // S-29dc472
 import { t as i18nT } from '../i18n'; // S-be00b74
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
@@ -393,6 +394,7 @@ export class BossRender {
     if (this.introQ && !this.banner.blocks(1)) { this.banner.say(this.introQ, 6, 1); encounterStats.intros++; encounterStats.lastIntro = this.introQ; this.introQ = null; } // S-317cbf1
     this.strike.update(state, dt);
     this.fireRing.update(state, slingStats); // S-a6f7513 the sling spin power on the Fire orb
+    if (this.fireRing.span.takeReady()) { spanStats.clicks++; spanStats.heard += audioEngine.play(LATCH_SOUND, state.player.position, LATCH_GAIN, 'effects', LATCH_PITCH) ? 1 : 0; } // S-29dc472 the crossbow latch click
     this.sling.update(state, cam, dt);
     this.landMarker?.update(state, dt); // S-1c8c657 where the sling stone / arrow lands
     markFullDraw(slingStats, state); // S-37225f5 / S-f72b4e2 (blowpipe / net reloaded): the aim arc brightens when the throw is ready
