@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Authorized disposable checkout only. Never pushes, commits or deploys.
+set -u
+set -o pipefail
+fail() { printf '%s\n' "$*" >&2; exit 2; }
+[[ ${TF_AGENT02_OWNER_APPROVED:-} == 1 ]] || fail 'LEAD approval required.'
+[[ $# == 2 ]] || fail 'Usage: agent02-apply-review.sh PATCH_DIR diagnostics|simulation'
+patch_dir=$(cd "$1" && pwd -P) || fail 'Patch directory missing.'
+mode=$2
+[[ $mode == diagnostics || $mode == simulation ]] || fail 'Unknown mode.'
+pin=b903efc6881042032a19db774103d8d63c796348
+root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Not a git checkout.'
+cd "$root" || fail 'Cannot enter checkout.'
+[[ $(git rev-parse HEAD) == "$pin" ]] || fail 'Wrong checkout SHA; review manifest against new pin first.'
+[[ -z $(git status --porcelain --untracked-files=normal) ]] || fail 'Checkout must be clean.'
+[[ -x node_modules/.bin/vitest && -x node_modules/.bin/tsc && -d client/node_modules ]] || fail 'Locked dependencies required.'
+unset UPDATE_CONFORMANCE TF_M5_ISOLATE_FIXTURE
+patches=(agent02-conformance-guard.patch agent02-m5-diagnostics.patch)
+hashes=(bb39d27c838fc2a851e816924d3a9a7e22ba844e e9f93b6fe5ab65da45c15686a583bf7f199bb295)
+if [[ $mode == simulation ]]; then
+  patches+=(agent02-recorded-clock-policy.patch agent02-v1-tree-rescue.patch agent02-adam-speed-bounds.patch agent02-world-clock-regression.patch)
+  hashes+=(3a86cd2170de3bc064dbc0d4132712af2598ded3 20451676f2414d3292f8ded4e9e3933db515e898 c362039df8a362df5d50bce4c7efd8386135d8df 3dfa57f82295bdcc566e2db6405c1ce480208975)
+fi
+for i in "${!patches[@]}"; do
+  file="$patch_dir/${patches[i]}"
+  [[ -f $file && $(git hash-object -- "$file") == "${hashes[i]}" ]] || fail "Missing or changed patch: $file"
+done
+receipt=$(mktemp -d "${TMPDIR:-/tmp}/tf-agent02-bundle.XXXXXXXX") || fail 'Cannot create receipt.'
+status=0
+applied=()
+cleanup() {
+  local code=$? i file
+  trap - EXIT INT TERM
+  for ((i=${#applied[@]}-1; i>=0; i--)); do
+    file=${applied[i]}
+    if ! git apply --check --reverse --unidiff-zero "$file" >> "$receipt/rollback.log" 2>&1 ||
+       ! git apply --reverse --unidiff-zero "$file" >> "$receipt/rollback.log" 2>&1; then
+      printf 'Rollback failed: %s; inspect disposable checkout.\n' "$file" >&2
+      code=1
+      break
+    fi
+  done
+  if [[ $(git rev-parse HEAD) != "$pin" || -n $(git status --porcelain --untracked-files=normal) ]]; then
+    printf 'Checkout differs from baseline. Inspect; no destructive reset attempted.\n' >&2
+    code=1
+  fi
+  printf 'result=%s\nreceipt=%s\n' "$code" "$receipt" | tee -a "$receipt/summary.txt"
+  exit "$code"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+printf 'SHA=%s\nmode=%s\n' "$pin" "$mode" > "$receipt/summary.txt"
+for file in "${patches[@]}"; do
+  path="$patch_dir/$file"
+  git apply --check --unidiff-zero "$path" >> "$receipt/apply.log" 2>&1 || fail "Patch check failed: $file"
+  git apply --unidiff-zero "$path" >> "$receipt/apply.log" 2>&1 || fail "Patch apply failed: $file"
+  applied+=("$path")
+done
+git diff --stat > "$receipt/diff-stat.txt"
+run() {
+  local name=$1 rc
+  shift
+  "$@" > "$receipt/$name.log" 2>&1
+  rc=$?
+  printf '%s exit=%s\n' "$name" "$rc" | tee -a "$receipt/summary.txt"
+  if ((rc != 0)); then status=1; tail -n 20 "$receipt/$name.log"; fi
+}
+run m5-original env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed=1922119967
+run m5-isolated env TZ=UTC TF_M5_ISOLATE_FIXTURE=1 node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed=1922119967
+for zone in UTC America/New_York America/Los_Angeles; do
+  run "replay-${zone##*/}" env TZ="$zone" node_modules/.bin/vitest run tests/lead-conformance-pack.test.ts
+done
+if [[ $mode == simulation ]]; then
+  run regressions env TZ=UTC node_modules/.bin/vitest run tests/agent02-ci-regressions.test.ts tests/lead-adam-follow.test.ts
+fi
+run tsc-root node_modules/.bin/tsc --noEmit -p .
+run tsc-client node_modules/.bin/tsc --noEmit -p client
+exit "$status"
