@@ -1,0 +1,224 @@
+{
+  "baseFixture": "bbec44f8697d119b48fc591bd2977a82b4d65a5b",
+  "fixtureBlob": "643884a5b3a00a10544060c5f589e1801363e5de",
+  "resolution": [
+    480,
+    270
+  ],
+  "verticalFov": 65,
+  "triangles": 2074,
+  "eyeHeight": 1.65,
+  "method": "Perspective projection, near-plane clipping, per-pixel reciprocal-depth rasterization of exact glTF float32 triangles, basic directional shading. Double-sided. Terrain only sampled from existing blockout mesh; no collision or gameplay. Sky plain backdrop.",
+  "depthErrors": 0,
+  "pixels": 518400,
+  "cameras": [
+    {
+      "id": "A",
+      "label": "Forest approach",
+      "eye": [
+        -35.66,
+        -2.5720768547058097,
+        0.88
+      ],
+      "target": [
+        -8,
+        2,
+        5
+      ],
+      "fov": 65,
+      "buildingPixels": 6302,
+      "buildingPct": 4.86,
+      "roadPixels": 25268,
+      "skyPct": 48.03,
+      "groundPixels": 35784,
+      "visibleBuildings": [
+        {
+          "name": "slot_5_warehouse",
+          "pixels": 2263
+        },
+        {
+          "name": "slot_1_house",
+          "pixels": 2112
+        },
+        {
+          "name": "slot_10_tower",
+          "pixels": 1098
+        },
+        {
+          "name": "slot_2_market",
+          "pixels": 357
+        },
+        {
+          "name": "slot_6_hearth",
+          "pixels": 242
+        },
+        {
+          "name": "slot_7_hall",
+          "pixels": 230
+        }
+      ],
+      "depthWrites": 96643,
+      "trianglesTouchingFramebuffer": 297
+    },
+    {
+      "id": "B",
+      "label": "Arrival bend",
+      "eye": [
+        -17.2,
+        1.3046686261892317,
+        13.95
+      ],
+      "target": [
+        -2,
+        1.9,
+        0
+      ],
+      "fov": 65,
+      "buildingPixels": 46749,
+      "buildingPct": 36.07,
+      "roadPixels": 23114,
+      "skyPct": 28.45,
+      "groundPixels": 22865,
+      "visibleBuildings": [
+        {
+          "name": "slot_5_warehouse",
+          "pixels": 27599
+        },
+        {
+          "name": "slot_10_tower",
+          "pixels": 14650
+        },
+        {
+          "name": "slot_8_house",
+          "pixels": 1579
+        },
+        {
+          "name": "slot_7_hall",
+          "pixels": 1293
+        },
+        {
+          "name": "slot_6_hearth",
+          "pixels": 915
+        },
+        {
+          "name": "slot_4_house",
+          "pixels": 361
+        },
+        {
+          "name": "slot_11_palisade",
+          "pixels": 352
+        }
+      ],
+      "depthWrites": 184759,
+      "trianglesTouchingFramebuffer": 1139
+    },
+    {
+      "id": "C",
+      "label": "Central crossroads",
+      "eye": [
+        -2.72,
+        1.65348154053092,
+        3.36
+      ],
+      "target": [
+        7,
+        2.1,
+        -5
+      ],
+      "fov": 65,
+      "buildingPixels": 20582,
+      "buildingPct": 15.88,
+      "roadPixels": 33195,
+      "skyPct": 42.91,
+      "groundPixels": 20207,
+      "visibleBuildings": [
+        {
+          "name": "slot_3_forge",
+          "pixels": 5984
+        },
+        {
+          "name": "slot_11_palisade",
+          "pixels": 5800
+        },
+        {
+          "name": "slot_2_market",
+          "pixels": 4360
+        },
+        {
+          "name": "slot_4_house",
+          "pixels": 2769
+        },
+        {
+          "name": "slot_8_house",
+          "pixels": 1669
+        }
+      ],
+      "depthWrites": 143730,
+      "trianglesTouchingFramebuffer": 723
+    },
+    {
+      "id": "D",
+      "label": "Upper road, looking back",
+      "eye": [
+        24.45,
+        4.591691529750824,
+        18.3
+      ],
+      "target": [
+        -5,
+        1.8,
+        0
+      ],
+      "fov": 65,
+      "buildingPixels": 13904,
+      "buildingPct": 10.73,
+      "roadPixels": 15311,
+      "skyPct": 47.65,
+      "groundPixels": 38630,
+      "visibleBuildings": [
+        {
+          "name": "slot_7_hall",
+          "pixels": 4461
+        },
+        {
+          "name": "slot_4_house",
+          "pixels": 3950
+        },
+        {
+          "name": "slot_8_house",
+          "pixels": 3223
+        },
+        {
+          "name": "slot_5_warehouse",
+          "pixels": 745
+        },
+        {
+          "name": "slot_3_forge",
+          "pixels": 734
+        },
+        {
+          "name": "slot_1_house",
+          "pixels": 334
+        },
+        {
+          "name": "slot_6_hearth",
+          "pixels": 288
+        },
+        {
+          "name": "slot_10_tower",
+          "pixels": 101
+        },
+        {
+          "name": "slot_2_market",
+          "pixels": 50
+        },
+        {
+          "name": "slot_9_field",
+          "pixels": 18
+        }
+      ],
+      "depthWrites": 107153,
+      "trianglesTouchingFramebuffer": 1327
+    }
+  ]
+}
