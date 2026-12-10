@@ -1,12 +1,96 @@
-// M3.8 existing static GLB asset study; no source geometry duplication or gameplay changes.
+// M3.8 static review admission, deliberately not a general Khronos validator.
+const need=(v,m)=>{if(!v)throw Error(m);};
+const integer=(v,lo,hi)=>Number.isSafeInteger(v)&&v>=lo&&v<=hi;
+const list=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
+const unit=v=>Number.isFinite(v)&&v>=0&&v<=1;
+function utf8(bytes){
+ // Strict UTF-8; no replacement characters or byte-wise Latin-1 decoding.
+ const parts=[];for(const b of bytes)parts.push('%'+b.toString(16).padStart(2,'0'));
+ try{return decodeURIComponent(parts.join(''));}catch{throw Error('invalid UTF-8 JSON');}
+}
 export function parseStaticGlb(bytes,encode){
+ need(bytes instanceof Uint8Array&&bytes.length>=20&&bytes.length<=16000000,'invalid GLB');
  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
- if(bytes.length<20||dv.getUint32(0,true)!==0x46546c67||dv.getUint32(4,true)!==2||dv.getUint32(8,true)!==bytes.length)throw Error("invalid GLB");
+ need(dv.getUint32(0,true)===0x46546c67&&dv.getUint32(4,true)===2&&dv.getUint32(8,true)===bytes.length,'invalid GLB');
  let json,bin;
- for(let i=12;i<bytes.length;){if(i+8>bytes.length)throw Error("chunk header");const len=dv.getUint32(i,true),kind=dv.getUint32(i+4,true);i+=8;if(len%4||i+len>bytes.length)throw Error("chunk range");const v=bytes.subarray(i,i+len);i+=len;if(kind===0x4e4f534a){if(json)throw Error("duplicate JSON");json=JSON.parse(Array.from(v,b=>String.fromCharCode(b)).join(""));}else if(kind===0x004e4942){if(bin)throw Error("duplicate BIN");bin=v;}else throw Error("unknown chunk");}
- if(!json||!bin||json.asset.version!=="2.0"||json.buffers?.length!==1||json.buffers[0].uri||json.buffers[0].byteLength>bin.length||json.buffers[0].byteLength<bin.length-3||json.extensionsUsed?.length||json.skins?.length||json.animations?.length||json.images?.length||json.textures?.length)throw Error("unsupported static template");
- json.buffers[0].uri="data:application/octet-stream;base64,"+encode(bin.subarray(0,json.buffers[0].byteLength));
- for(const a of json.accessors)if(a.sparse||!Number.isInteger(a.bufferView))throw Error("unsupported accessor");
+ for(let i=12;i<bytes.length;){
+  need(i+8<=bytes.length,'chunk header');const len=dv.getUint32(i,true),kind=dv.getUint32(i+4,true);i+=8;
+  need(len>0&&len%4===0&&i+len<=bytes.length,'chunk range');const v=bytes.subarray(i,i+len);i+=len;
+  if(kind===0x4e4f534a){need(!json&&!bin&&len<=2000000,'JSON chunk must be first');json=JSON.parse(utf8(v));}
+  else if(kind===0x004e4942){need(json&&!bin,'BIN chunk must follow JSON');bin=v;}
+  else throw Error('unknown chunk');
+ }
+ need(json&&bin&&json.asset?.version==='2.0'&&Array.isArray(json.buffers)&&json.buffers.length===1,'unsupported static template');
+ const buffer=json.buffers[0],size=buffer?.byteLength;
+ need(buffer&&!Object.hasOwn(buffer,'uri')&&integer(size,1,bin.length)&&size>=bin.length-3,'embedded buffer length');
+ for(let i=size;i<bin.length;i++)need(bin[i]===0,'nonzero BIN padding');
+ for(const k of ['extensionsUsed','extensionsRequired','skins','animations','images','textures','cameras'])need(json[k]===undefined||(Array.isArray(json[k])&&json[k].length===0),'unsupported static '+k);
+ need(!json.extensions,'unsupported root extensions');
+ for(const k of ['accessors','bufferViews','meshes','nodes','scenes'])need(Array.isArray(json[k])&&integer(json[k].length,1,2000),'inventory '+k);
+ const mats=json.materials??[];need(Array.isArray(mats)&&mats.length<=2000,'materials');
+ for(const m of mats){
+  need(m&&typeof m==='object'&&!m.extensions&&!m.normalTexture&&!m.occlusionTexture&&!m.emissiveTexture,'unsupported material');
+  need(m.alphaMode===undefined||['OPAQUE','MASK','BLEND'].includes(m.alphaMode),'alpha mode');
+  need(m.alphaCutoff===undefined||unit(m.alphaCutoff),'alpha cutoff');
+  need(m.doubleSided===undefined||typeof m.doubleSided==='boolean','double sided');
+  need(m.emissiveFactor===undefined||(list(m.emissiveFactor,3)&&m.emissiveFactor.every(unit)),'emissive factor');
+  const p=m.pbrMetallicRoughness??{};
+  need(p&&typeof p==='object'&&!p.baseColorTexture&&!p.metallicRoughnessTexture&&!p.extensions,'unsupported PBR');
+  need(p.baseColorFactor===undefined||(list(p.baseColorFactor,4)&&p.baseColorFactor.every(unit)),'base color');
+  for(const k of ['metallicFactor','roughnessFactor'])need(p[k]===undefined||unit(p[k]),k);
+ }
+ const data=new DataView(bin.buffer,bin.byteOffset,size),types={SCALAR:1,VEC2:2,VEC3:3,VEC4:4},components={5121:1,5123:2,5125:4,5126:4};
+ for(const v of json.bufferViews){
+  need(v&&v.buffer===0&&integer(v.byteOffset??0,0,size-1)&&integer(v.byteLength,1,size)&&(v.byteOffset??0)+v.byteLength<=size&&!v.extensions,'bufferView range');
+  need(v.target===undefined||[34962,34963].includes(v.target),'bufferView target');
+  need(v.byteStride===undefined||integer(v.byteStride,4,252)&&v.byteStride%4===0,'bufferView stride');
+ }
+ const rows=[];let total=0;
+ for(const a of json.accessors){
+  need(a&&!a.sparse&&!a.extensions&&integer(a.bufferView,0,json.bufferViews.length-1)&&Object.hasOwn(types,a.type)&&Object.hasOwn(components,a.componentType)&&integer(a.count,1,1000000),'accessor layout');
+  const v=json.bufferViews[a.bufferView],width=types[a.type],component=components[a.componentType],step=v.byteStride??width*component,off=a.byteOffset??0,base=(v.byteOffset??0)+off;
+  need(integer(off,0,v.byteLength-1)&&off%component===0&&base%component===0&&step>=width*component&&step%component===0&&off+(a.count-1)*step+width*component<=v.byteLength,'accessor extent/alignment');
+  need(a.normalized===undefined||typeof a.normalized==='boolean'&&(!a.normalized||a.componentType!==5126&&a.componentType!==5125),'accessor normalization');
+  total+=a.count*width;need(total<=5000000,'accessor component budget');
+  const min=Array(width).fill(Infinity),max=Array(width).fill(-Infinity),values=a.type==='SCALAR'?[]:null;
+  for(let i=0;i<a.count;i++)for(let k=0;k<width;k++){
+   const o=base+i*step+k*component,x=a.componentType===5126?data.getFloat32(o,true):a.componentType===5125?data.getUint32(o,true):a.componentType===5123?data.getUint16(o,true):data.getUint8(o);
+   need(Number.isFinite(x),'nonfinite accessor');min[k]=Math.min(min[k],x);max[k]=Math.max(max[k],x);if(values)values.push(x);
+  }
+  for(const [key,bound] of [['min',min],['max',max]])if(a[key]!==undefined)need(list(a[key],width)&&a[key].every((x,k)=>(a.componentType===5126?Math.fround(x):x)===bound[k]),'accessor '+key);
+  rows.push({a,v,values});
+ }
+ const attr=(id)=>{need(integer(id,0,rows.length-1),'accessor reference');return rows[id];};
+ for(const m of json.meshes){
+  need(m&&Array.isArray(m.primitives)&&integer(m.primitives.length,1,2000)&&!m.weights&&!m.extensions,'mesh layout');
+  for(const p of m.primitives){
+   need(p&&(p.mode??4)===4&&p.attributes&&!p.targets&&!p.extensions,'static triangles');
+   need(p.material===undefined||integer(p.material,0,mats.length-1),'material reference');
+   const {a:pos}=attr(p.attributes.POSITION);
+   need(pos.type==='VEC3'&&pos.componentType===5126&&!pos.normalized&&list(pos.min,3)&&list(pos.max,3),'POSITION layout');
+   for(const [key,id] of Object.entries(p.attributes)){
+    const {a,v}=attr(id);
+    need(a.count===pos.count&&(v.target===undefined||v.target===34962),'vertex attribute count/target');
+    need(((v.byteOffset??0)+(a.byteOffset??0))%4===0&&(v.byteStride??types[a.type]*components[a.componentType])%4===0,'vertex alignment');
+    need(a.componentType===5126&&!a.normalized&&((['POSITION','NORMAL'].includes(key)&&a.type==='VEC3')||(key==='COLOR_0'&&['VEC3','VEC4'].includes(a.type))||(key==='TEXCOORD_0'&&a.type==='VEC2')||(key==='TANGENT'&&a.type==='VEC4')),'unsupported vertex attribute');
+   }
+   if(p.indices!==undefined){const {a,v,values}=attr(p.indices);need(a.type==='SCALAR'&&[5121,5123,5125].includes(a.componentType)&&!a.normalized&&a.count%3===0&&v.byteStride===undefined&&(v.target===undefined||v.target===34963)&&values.every(x=>x<pos.count),'triangle indices');}
+   else need(pos.count%3===0,'triangle count');
+  }
+ }
+ const parents=new Map(),seen=new Set(),visiting=new Set(),nodeId=i=>integer(i,0,json.nodes.length-1);
+ for(const [i,n] of json.nodes.entries()){
+  need(n&&typeof n==='object'&&!n.extensions&&n.skin===undefined&&n.camera===undefined&&n.weights===undefined,'unsupported node');
+  need(n.mesh===undefined||integer(n.mesh,0,json.meshes.length-1),'mesh reference');
+  need(n.matrix===undefined||list(n.matrix,16)&&n.translation===undefined&&n.rotation===undefined&&n.scale===undefined,'node matrix');
+  for(const [k,w] of [['translation',3],['rotation',4],['scale',3]])need(n[k]===undefined||list(n[k],w)&&n[k].every(x=>Number.isFinite(Math.fround(x))),'node transform');
+  if(n.children!==undefined){need(Array.isArray(n.children),'children');for(const child of n.children){need(nodeId(child)&&child!==i&&!parents.has(child),'node hierarchy');parents.set(child,i);}}
+ }
+ function visit(i){need(!visiting.has(i),'node cycle');if(seen.has(i))return;visiting.add(i);for(const c of json.nodes[i].children??[])visit(c);visiting.delete(i);seen.add(i);}
+ for(let i=0;i<json.nodes.length;i++)visit(i);
+ need(integer(json.scene??0,0,json.scenes.length-1),'scene reference');
+ for(const s of json.scenes){need(s&&Array.isArray(s.nodes)&&new Set(s.nodes).size===s.nodes.length&&s.nodes.every(i=>nodeId(i)&&!parents.has(i)),'scene roots');}
+ buffer.uri='data:application/octet-stream;base64,'+encode(bin.subarray(0,size));
  return json;
 }
 export function buildPropRoster(stage){
