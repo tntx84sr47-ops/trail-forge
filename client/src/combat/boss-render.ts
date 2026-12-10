@@ -3,6 +3,7 @@
  * the A3 boss voices. View only: every rule lives in shared/combat/bosses.ts.
  */
 import { AmberHint } from './aim-calm';
+import { StrawTargets } from './straw-target-render'; // S-fbd6b06
 import { SquireRing } from './squire-ring';
 import { SquireChip } from './squire-chip';
 import { helpLine } from './squire-need';
@@ -142,6 +143,7 @@ export class BossRender {
   private readonly weaponChip = new WeaponChip();
   private readonly amberHint = new AmberHint(); // S-3eb4dd5
   private readonly squire: SquireRing; // SQ1 the child's squire spot
+  private readonly straw: StrawTargets; // S-fbd6b06 village straw targets
   readonly squireChip = new SquireChip(); // SQ3 Hand over (main.ts binds the command)
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
@@ -152,6 +154,7 @@ export class BossRender {
     this.tele = new Telegraphs(scene);
     this.aid = new TeleAid(scene);
     this.squire = new SquireRing(scene); // SQ1
+    this.straw = new StrawTargets(scene, heightAt); // S-fbd6b06
     registerCombatLayer(this.squire.mesh);
     registerCombatLayer(this.aid.mesh);
     registerCombatLayer(this.tele.mesh);
@@ -202,6 +205,7 @@ export class BossRender {
     this.brokenThrow.handle(ev, getLocale() === 'ru', performance.now() / 1000, () => { audioEngine.play('hit-wood', state.player.position, CLACK_GAIN, 'effects', CLACK_PITCH); }, (text, sec) => this.banner.say(text, sec, 1)); // S-d002f2c + S-6b586dc
     if (((ev.type === 'mob' || ev.type === 'boss') && ev.name === 'tire') || (ev.type === 'fx' && ev.name === 'hurt')) { if ((ev as { pid?: string }).pid === state.activeId) this.legend.hit(); } // S-c6c3fc7
     if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, gentle(state)); // B1 K4
+    if (ev.type === 'fx' && ev.name === 'straw:hit') this.straw.hit(ev.x, ev.z); // S-fbd6b06 the target rocks
     if (ev.type === 'fx' && ev.name.startsWith('capture:')) showCaptureHint(ev.name, ev.x, ev.y, ev.z, this.banner); // B1 K6
     if (ev.type === 'fx' && ev.name.startsWith('jac:')) showJacHint(ev.name, this.banner); // B1 K9
     if (ev.type === 'mob' && ev.name === 'dodged') this.dodge.onDodge(ev.how, state.activeId, gentle(state), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // C-B1j
@@ -400,6 +404,7 @@ export class BossRender {
     markFullDraw(slingStats, state); // S-37225f5 / S-f72b4e2 (blowpipe / net reloaded): the aim arc brightens when the throw is ready
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(0)); // S-3eb4dd5; S-1f4a94a waits for the controls card too
+    this.straw.update(state, dt); // S-fbd6b06
     this.squire.update(state, dt, this.heightAt, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // SQ1
     this.squireChip.update(state); // SQ3
     this.poise.update(state, getLocale() === 'ru');
