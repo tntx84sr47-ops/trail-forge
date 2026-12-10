@@ -1,0 +1,92 @@
+{
+  "base": "41e1e1343fada5d53727a0745d285476bffb340e",
+  "marketSource": "f098ed4d4a9fcbb8b3b79074d7349187b6ff0b0d",
+  "baseBlob": "643884a5b3a00a10544060c5f589e1801363e5de",
+  "assets": [
+    {
+      "path": "data/art-market/market01/market-stall-lean-lod1.gltf",
+      "blob": "fc0f1b3d55b13358a085db0d76ab08ebc670f0c1"
+    },
+    {
+      "path": "data/art-market/market01/market-stall-open-lod1.gltf",
+      "blob": "4631ffeac0556834a062effc55ca7ba6a1b68136"
+    },
+    {
+      "path": "data/art-market/market01/pear-crate-lod1.gltf",
+      "blob": "d6ea782fe2690e448f1c742f009c7adcc838a27a"
+    }
+  ],
+  "marketSlot": "existing central market slot; completed-state preview only",
+  "floor": 0.013359775766730309,
+  "localBasis": {
+    "ux": 0.6849287237439837,
+    "uz": -0.7286100728171213,
+    "vx": 0.7286100728171213,
+    "vz": 0.6849287237439837
+  },
+  "placements": [
+    {
+      "name": "market_lean",
+      "translation": [
+        -6.908277375357493,
+        0.013359775766730309,
+        -6.441030178751265
+      ],
+      "rotation": 0.816290454976361
+    },
+    {
+      "name": "market_lean_pear_crate",
+      "translation": [
+        -7.226559638977052,
+        0.9133597757667303,
+        -5.752048032624382
+      ],
+      "rotation": 0.816290454976361
+    },
+    {
+      "name": "market_open",
+      "translation": [
+        -4.921984076499939,
+        0.013359775766730309,
+        -8.553999389920916
+      ],
+      "rotation": 0.816290454976361
+    },
+    {
+      "name": "market_open_pear_crate",
+      "translation": [
+        -5.240266340119498,
+        0.9133597757667303,
+        -7.865017243794032
+      ],
+      "rotation": 0.816290454976361
+    }
+  ],
+  "envelope": [
+    {
+      "name": "lean",
+      "minX": -2.74,
+      "maxX": 0.039999999999999813,
+      "minZ": -2.1225,
+      "maxZ": -0.5775000000000001
+    },
+    {
+      "name": "open",
+      "minX": 0.3700000000000001,
+      "maxX": 2.73,
+      "minZ": -1.9090000000000003,
+      "maxZ": -0.791
+    }
+  ],
+  "checks": {
+    "bounds": true,
+    "betweenStalls": 0.3300000000000003,
+    "frontClear": 3.0275000000000003,
+    "unchangedFoundation": true,
+    "assetBuffersPreserved": true,
+    "sourceTextureImagesPreserved": true
+  },
+  "sceneTriangles": 5526,
+  "visibleNodes": 20,
+  "limitations": "Exact original indexed mesh and embedded PBR images retained, no texture rendering or official validator. Foundation and all other slots unchanged. Two stall + two pear crate static visual proxies; no new economy or interactions. Front clearance only inside market rectangle; not actual walkability, accessible route, door/cart turning, merchant stock or final terrain. Current main not altered."
+}
