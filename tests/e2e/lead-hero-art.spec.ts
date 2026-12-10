@@ -28,7 +28,7 @@ for (const [name, q] of [['art', '?jac=0'], ['legacy', '?jac=0&heroart=0']] as c
     }
     const st = await page.evaluate(() => (window as any).__tfHeroArt);
     console.log(name, JSON.stringify(st));
-    if (name === 'art') expect(st.mounted).toBeGreaterThan(0); else expect(st.mounted).toBe(0);
+    if (name === 'art') { expect(st.mounted).toBeGreaterThan(0); expect(st.bagSwing).toBeGreaterThan(0); /* the bag socket moved while the hero walked */ } else expect(st.mounted).toBe(0);
     expect(errs).toEqual([]);
     await browser.close();
   });

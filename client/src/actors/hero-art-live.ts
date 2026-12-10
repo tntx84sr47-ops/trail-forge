@@ -12,13 +12,14 @@ import type { CharacterRig } from './character.ts';
 import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
 import { mountHeroFullBody, type HeroBodyAnchors } from '../render/gfx/hero-fullbody-binding.ts';
 import type { HumanSculpt } from '../render/gfx/human-anatomy-model.ts';
+import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
 import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
-type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; px: number; pz: number };
+type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; px: number; pz: number; speed: number; yaw: number };
 
 /** Supported look of the pilot. */
 export function heroArtSupports(_look: HeroLook): boolean {
@@ -46,7 +47,9 @@ function mountHead(root: THREE.Object3D, look: HeroLook): () => void {
 /** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
 export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
   if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
-  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z };
+  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y };
+  const bag = rig.root.getObjectByName('gear-bag'); // the worn backpack lags behind on starts, stops and turns (secondary-motion)
+  if (bag) art.sec = new SecondaryArtMotion({ bag });
   try { art.head = mountHead(rig.root, look); heroArtStats.heads++; } catch (e) { heroArtStats.skipped = 'head ' + (e as Error).message; }
   if (heroArtSupports(look)) {
     try {
@@ -80,18 +83,27 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
       heroArtStats.skipped = 'body ' + (e as Error).message;
     }
   } else heroArtStats.skipped = heroArtStats.skipped || 'look';
-  if (art.head || art.body) (rig.root.userData as { heroArt?: Art }).heroArt = art;
+  if (art.head || art.body || art.sec) (rig.root.userData as { heroArt?: Art }).heroArt = art;
   return rig;
 }
 
-/** Once per frame after rig.update: copies the joint rotations to the weighted limbs, moves hands and cloth. */
+/** Once per frame after rig.update: copies the joint rotations to the weighted limbs, moves hands and cloth, swings the bag. */
 export function syncHeroArt(rig: CharacterRig, dt: number): void {
   const a = (rig.root.userData as { heroArt?: Art }).heroArt;
-  if (!a?.body || !(dt > 0)) return;
+  if (!a || !(dt > 0)) return;
   const p = rig.root.position;
   const speed = Math.min(9, Math.hypot(p.x - a.px, p.z - a.pz) / dt);
-  a.px = p.x; a.pz = p.z;
-  a.body?.update(Math.min(0.1, dt), speed, 0, 0, rig.poser?.phase ?? 0, 0);
+  const accel = (speed - a.speed) / dt;
+  let dyaw = rig.root.rotation.y - a.yaw;
+  dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+  a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
+  const d = Math.min(0.1, dt);
+  a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, 0);
+  if (a.sec) {
+    a.sec.update(speed, Math.max(-8, Math.min(8, accel)), Math.max(-4, Math.min(4, dyaw / d)), 0, d);
+    const bag = rig.root.getObjectByName('gear-bag');
+    if (bag) heroArtStats.bagSwing = Math.max(heroArtStats.bagSwing, Math.abs(bag.rotation.x), Math.abs(bag.rotation.z));
+  }
 }
 
 /** Before the rig is disposed (the mount's cleanup has to run first). */
