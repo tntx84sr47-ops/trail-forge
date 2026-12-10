@@ -58,7 +58,7 @@ for (const lang of ['en', 'ru'] as const) {
     await page.waitForSelector('#tf-pack-chip', { state: 'visible', timeout: 30_000 });
     await tap(cdp, await centerOf(page, '#tf-pack-chip'), 80);
     await page.waitForSelector('#tf-pack [data-courier]', { timeout: 15_000 });
-    expect(await page.locator('#tf-pack [data-courier]').first().getAttribute('data-courier')).toBe('0');
+    expect(await page.locator('#tf-pack [data-courier]').first().getAttribute('data-courier')).toBe('1'); // G-8c: the e2e teleports to an undiscovered far village = the first find = rank 1
     const routeLine = page.locator('#tf-pack [data-courier-route]').first();
     await expect(routeLine).toHaveCount(1);
     const txt = (await routeLine.textContent()) ?? '';
