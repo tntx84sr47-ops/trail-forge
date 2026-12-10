@@ -62,6 +62,7 @@ import {
   type ResourceKind,
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
+import { courierExplored } from './courier.ts'; // ==== LEAD ==== G-8c
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS } from './travel.ts';
 import { aaRideMul, ensureHorseAa, feedHorse, horseBagPut, horseBagTake, horseTakeDamage, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
@@ -1745,7 +1746,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       discTimer += dt;
       if (discTimer > 0.5) {
         discTimer = 0;
+        const discN = (state.discovered ??= ['camp']).length; // ==== LEAD ==== G-8c Explorer
         const found = updateDiscovery(state);
+        if (state.discovered.length > discN) courierExplored(state, { events: pending }, state.activeId, state.discovered.slice(discN)); // ==== LEAD ====
         if (found) pending.push({ type: 'toast', key: 'toast.travel_open' });
         if (state.simTime >= HORSE_BY_SECONDS && !state.horses.some((x) => x.tamed)) {
           const nearest = [...state.horses].sort(
