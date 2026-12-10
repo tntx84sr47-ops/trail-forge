@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "observedMain": "c1fbc5683e9c73f052c95942e7bec143e261e57d",
+  "sourceFormat": {
+    "path": "data/story/act1-dialog.json",
+    "blob": "26ef5e6fc81b64f78e322d4b8116ddef7168048e",
+    "note": "core fields modeled on existing format; review metadata/guards are proposals, not recognized runtime schema"
+  },
+  "speakerIds": [
+    "hero",
+    "BAEL-N002"
+  ],
+  "speakerPolicy": "Resolve via existing name preference; no hardcoded alias in dialogue text. Player name unchanged.",
+  "entry": "hb_market_meet",
+  "externalTransitions": [
+    {
+      "target": "hb_market_paid",
+      "guard": "trusted-personal-first-earned-coin-milestone",
+      "note": "Authoritative receipt and personal journal storage required; never scene acknowledgement, choice, toast, client boolean, or synthetic checker alone."
+    },
+    {
+      "target": "hb_market_unavailable",
+      "guard": "existing-market-no-eligible-offers",
+      "note": "No fabricated offer/stock."
+    }
+  ],
+  "personalJournal": {
+    "id": "hb_first_earned_coin",
+    "status": "proposal-not-persisted",
+    "ru": "Первый заработок",
+    "en": "First earnings",
+    "fields": [
+      "actorId",
+      "transactionId",
+      "simDate",
+      "sourceKind",
+      "earnedAmount"
+    ],
+    "policy": "Existing personal journal owner must confirm storage and deduplication. No coin/item/XP grant. Exclude gifts, starting capital, refunds and generic world rewards. Historical calendar and currency naming pending; no invented date or amount."
+  },
+  "scenes": [
+    {
+      "id": "hb_market_meet",
+      "quest": "BAEL-QD19",
+      "step": "meet",
+      "lines": [
+        {
+          "who": "BAEL-N002",
+          "ru": "Ты, кажется, не здешний. Ищешь кого-нибудь?",
+          "en": "You don't seem to be from here. Looking for someone?"
+        },
+        {
+          "who": "hero",
+          "ru": "Нет. Мне нужна работа.",
+          "en": "No. I'm looking for work."
+        },
+        {
+          "who": "BAEL-N002",
+          "ru": "Тогда сначала посмотри, что здесь делают люди. Рыба сама в корзины не прыгает, а корзины сами на рынок не приходят.",
+          "en": "Then look at what people do here. Fish don't jump into baskets, and baskets don't walk to market."
+        }
+      ],
+      "choices": [
+        {
+          "id": "work",
+          "ru": "Есть работа, за которую мне заплатят?",
+          "en": "Is there any paid work?",
+          "next": "hb_market_work"
+        },
+        {
+          "id": "water",
+          "ru": "Где можно набрать воды?",
+          "en": "Where can I find water?",
+          "next": "hb_market_water"
+        },
+        {
+          "id": "town",
+          "ru": "Расскажите о городе.",
+          "en": "Tell me about the town.",
+          "next": "hb_market_town"
+        },
+        {
+          "id": "leave",
+          "ru": "Спасибо, я ещё вернусь.",
+          "en": "Thank you. I'll come back.",
+          "next": "hb_market_leave"
+        }
+      ]
+    },
+    {
+      "id": "hb_market_work",
+      "quest": "BAEL-QD19",
+      "step": "ask_work",
+      "lines": [
+        {
+          "who": "BAEL-N002",
+          "ru": "За товар платят, если он нужен покупателю. А о работе договариваются заранее. Посмотри, какие заказы есть сегодня.",
+          "en": "Goods are worth what a buyer needs them for. Work is agreed in advance. See what orders are available today."
+        },
+        {
+          "who": "BAEL-N002",
+          "ru": "Не берись за то, чего пока не умеешь. Начать можно с малого.",
+          "en": "Don't promise work you cannot yet do. Start small."
+        }
+      ],
+      "choices": [
+        {
+          "id": "offers",
+          "ru": "Посмотреть доступные предложения.",
+          "en": "See available offers.",
+          "next": "hb_market_offers"
+        },
+        {
+          "id": "learn",
+          "ru": "Кто может меня научить?",
+          "en": "Who could teach me?",
+          "next": "hb_market_town"
+        },
+        {
+          "id": "later",
+          "ru": "Вернусь позже.",
+          "en": "I'll come back later.",
+          "next": "hb_market_leave"
+        }
+      ]
+    },
+    {
+      "id": "hb_market_water",
+      "quest": "BAEL-QD13",
+      "step": "ask_water",
+      "lines": [
+        {
+          "who": "BAEL-N002",
+          "ru": "Спроси, где сегодня можно безопасно набрать питьевой воды. Не всякая вода у дороги годится для питья.",
+          "en": "Ask where you can safely draw drinking water today. Not every pool beside the road is fit to drink."
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "ru": "Вернуться к разговору.",
+          "en": "Back to our conversation.",
+          "next": "hb_market_meet"
+        },
+        {
+          "id": "go",
+          "ru": "Пойду узнаю.",
+          "en": "I'll go and find out.",
+          "next": "hb_market_leave"
+        }
+      ],
+      "note": "No water source marker until WORLD confirms actual accessible safe site; no item grant."
+    },
+    {
+      "id": "hb_market_town",
+      "quest": "BAEL-QD19",
+      "step": "ask_town",
+      "lines": [
+        {
+          "who": "BAEL-N002",
+          "ru": "На берегу работают рыбаки. У мастеров свои дворы. Если нужен совет, спроси тех, кто занимается этим ремеслом.",
+          "en": "The fishers work down by the shore. Craftspeople have their own yards. If you need advice, ask someone who does the work."
+        }
+      ],
+      "choices": [
+        {
+          "id": "fisher",
+          "ru": "Поговорю с рыбаком.",
+          "en": "I'll speak to the fisher.",
+          "next": "hb_market_leave"
+        },
+        {
+          "id": "return",
+          "ru": "Вернуться к разговору.",
+          "en": "Back to our conversation.",
+          "next": "hb_market_meet"
+        }
+      ],
+      "note": "No remote dialogue, location unlock or route marker until NPC/site availability checked."
+    },
+    {
+      "id": "hb_market_offers",
+      "quest": "BAEL-QD19",
+      "step": "inspect_offers",
+      "lines": [
+        {
+          "who": "BAEL-N002",
+          "ru": "Сначала проверь, кто покупает, сколько ему нужно и чем он заплатит. Потом решай.",
+          "en": "First check who's buying, how much they need, and what they'll pay. Then decide."
+        }
+      ],
+      "choices": [
+        {
+          "id": "inspect",
+          "ru": "Посмотреть рынок и заказы.",
+          "en": "Inspect the market and orders.",
+          "next": "hb_market_wait"
+        },
+        {
+          "id": "decline",
+          "ru": "Пока ничего не буду брать.",
+          "en": "I won't take anything yet.",
+          "next": "hb_market_leave"
+        }
+      ],
+      "externalAction": "request-existing-market-ui-if-available",
+      "note": "UI owner approval needed; no NPC-funded order creation, no auto acceptance."
+    },
+    {
+      "id": "hb_market_wait",
+      "quest": "BAEL-QD19",
+      "step": "await_receipt",
+      "lines": [],
+      "choices": [],
+      "terminal": "await-authoritative-result",
+      "note": "Dialogue exit, no polling loop or payment from choice; existing economy may produce valid receipt. If unavailable, return to normal play."
+    },
+    {
+      "id": "hb_market_paid",
+      "quest": "BAEL-QD19",
+      "step": "paid",
+      "lines": [
+        {
+          "who": "BAEL-N002",
+          "ru": "Вот теперь у тебя есть собственный заработок. Только не путай все деньги, что получил, с прибылью. Тебе ещё надо жить и работать завтра.",
+          "en": "Now you've earned money of your own. Just don't confuse everything you received with profit. You still have to live and work tomorrow."
+        },
+        {
+          "who": "hero",
+          "ru": "Первый заработок. Запомню этот день.",
+          "en": "My first earnings. I'll remember this day."
+        }
+      ],
+      "choices": [],
+      "terminal": "journal-only",
+      "requires": "trusted-personal-first-earned-coin-milestone",
+      "note": "May be revisited only if NPC available. Journal fact derives from existing committed payment and not this dialogue; no money/items/XP awarded here."
+    },
+    {
+      "id": "hb_market_unavailable",
+      "quest": "BAEL-QD19",
+      "step": "unavailable",
+      "lines": [
+        {
+          "who": "BAEL-N002",
+          "ru": "Сегодня ничего подходящего нет. Не обещай того, что не сможешь выполнить. Загляни позже.",
+          "en": "There's nothing suitable today. Don't promise something you can't deliver. Come back later."
+        }
+      ],
+      "choices": [],
+      "terminal": "return-to-world"
+    },
+    {
+      "id": "hb_market_leave",
+      "quest": "BAEL-QD19",
+      "step": "leave",
+      "lines": [
+        {
+          "who": "BAEL-N002",
+          "ru": "Дорогу запоминай. Если понадобится совет, спроси.",
+          "en": "Remember your way around. If you need advice, ask."
+        }
+      ],
+      "choices": [],
+      "terminal": "return-to-world"
+    }
+  ],
+  "checks": {
+    "scope": "actual JS structural data checks; no engine or authored dialogue playthrough",
+    "uniqueScenes": true,
+    "validNPCs": true,
+    "validQuest": true,
+    "localized": true,
+    "validTargets": true,
+    "uniqueChoices": true,
+    "noDirectPaidChoice": true,
+    "paidExternal": true,
+    "noReward": true,
+    "optionalExit": true,
+    "noDeadEnd": true,
+    "reachableOrdinary": true,
+    "twoExternalOnly": true,
+    "noIdentityAliasInLines": true,
+    "stableDefault": true
+  }
+}
