@@ -1,0 +1,189 @@
+{
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "observedMain": "a8f2ac67575bf7f2151e33ee50f7d40cadf1f0b6",
+  "latestMainAtWrite": "f5028c077c9d99de9ef01f8556f2df52a9f0c2a8",
+  "sourcePins": {
+    "shared/professions.ts": "db459fbfcd58f713f818472cab9eea578aa01fb4",
+    "shared/skills.ts": "7a082d4ee045ef13267f9c95b49f4640e125e402",
+    "shared/progression.ts": "39132e92db6f9de249246996b215ede365261842",
+    "shared/balance.ts": "90d30b8724253faf0e3eaf1b9b5d951f599e62cd",
+    "shared/shop-work.ts": "3825be3b6415ef2854d2b6f9dfcce6f2b05bffdb",
+    "client/src/actors/hero-art-live.ts": "f0e637506ed400d62dd84c05f100ca01537346af",
+    "client/src/main.ts": "6910cfc70a705d600db988ed568d42bd96f70f00"
+  },
+  "tiers": [
+    {
+      "rank": 0,
+      "ru": "Новичок",
+      "en": "Novice",
+      "blend": 0,
+      "existingXpThreshold": 0
+    },
+    {
+      "rank": 1,
+      "ru": "Ученик",
+      "en": "Apprentice",
+      "blend": 0.2,
+      "existingXpThreshold": 10
+    },
+    {
+      "rank": 2,
+      "ru": "Подмастерье",
+      "en": "Journeyman",
+      "blend": 0.4,
+      "existingXpThreshold": 35
+    },
+    {
+      "rank": 3,
+      "ru": "Специалист",
+      "en": "Skilled",
+      "blend": 0.6,
+      "existingXpThreshold": 90
+    },
+    {
+      "rank": 4,
+      "ru": "Опытный мастер",
+      "en": "Expert",
+      "blend": 0.8,
+      "existingXpThreshold": 180
+    },
+    {
+      "rank": 5,
+      "ru": "Мастер высокого класса",
+      "en": "Master",
+      "blend": 1,
+      "existingXpThreshold": 300
+    }
+  ],
+  "profiles": [
+    {
+      "occupation": "smith",
+      "authority": "smith",
+      "action": "craft-tool",
+      "focus": [
+        "toolGrip",
+        "stance",
+        "workpieceContact",
+        "recoveryPose"
+      ]
+    },
+    {
+      "occupation": "tailor",
+      "authority": "tailor",
+      "action": "craft-clothes",
+      "focus": [
+        "handPlacement",
+        "clothContact",
+        "posture"
+      ]
+    },
+    {
+      "occupation": "woodcutter",
+      "authority": "woodcutter",
+      "action": "gather-tree",
+      "focus": [
+        "toolGrip",
+        "footPlant",
+        "recoveryPose"
+      ]
+    },
+    {
+      "occupation": "miner",
+      "authority": "miner",
+      "action": "gather-stone",
+      "focus": [
+        "toolGrip",
+        "footPlant",
+        "workpieceContact"
+      ]
+    },
+    {
+      "occupation": "forager",
+      "authority": "forager",
+      "action": "gather-fiber",
+      "focus": [
+        "handPlacement",
+        "reach",
+        "posture"
+      ]
+    },
+    {
+      "occupation": "fisher",
+      "authority": null,
+      "action": null,
+      "focus": [],
+      "note": "No direct existing profession rank confirmed. Separate current skill/action authority may exist; do not infer a proxy or mint XP."
+    },
+    {
+      "occupation": "rider",
+      "authority": null,
+      "action": null,
+      "focus": [],
+      "note": "No direct existing profession rank confirmed. Separate current skill/action authority may exist; do not infer a proxy or mint XP."
+    },
+    {
+      "occupation": "warrior",
+      "authority": null,
+      "action": null,
+      "focus": [],
+      "note": "No direct existing profession rank confirmed. Separate current skill/action authority may exist; do not infer a proxy or mint XP."
+    },
+    {
+      "occupation": "mason",
+      "authority": null,
+      "action": null,
+      "focus": [],
+      "note": "No direct existing profession rank confirmed. Separate current skill/action authority may exist; do not infer a proxy or mint XP."
+    },
+    {
+      "occupation": "sailor",
+      "authority": null,
+      "action": null,
+      "focus": [],
+      "note": "No direct existing profession rank confirmed. Separate current skill/action authority may exist; do not infer a proxy or mint XP."
+    },
+    {
+      "occupation": "potter",
+      "authority": null,
+      "action": null,
+      "focus": [],
+      "note": "No direct existing profession rank confirmed. Separate current skill/action authority may exist; do not infer a proxy or mint XP."
+    },
+    {
+      "occupation": "merchant",
+      "authority": null,
+      "action": null,
+      "focus": [],
+      "note": "No direct existing profession rank confirmed. Separate current skill/action authority may exist; do not infer a proxy or mint XP."
+    }
+  ],
+  "policy": [
+    "Use existing authoritative profRank, not reimplement XP/skills; rank label suggestions only, do not change established title localization. Existing five professions rank0..5; rank5 XP capped300; general level uncapped in design, numeric safety guard exists.",
+    "Existing shop shifts train up to rank3; child mentor mode is governed by current account/profile rules; no forced work. Existing respec preserves profession XP. No new bonuses, stat effects, XP grants, save fields or rank decay.",
+    "Visual blend is illustrative interpolation parameter only, not animation speed, measured quality or hit window. Do not change root motion, tool timing, hand/foot contact, authoritative collision, stamina, cooldown, damage, craft time or yield. Baseline fallback if unknown role/action/rank, unsupported rig, missing approved clips or contact evidence.",
+    "New hero pilot currently supports long+jeans/cargo+boots; not historical clothing; sync passes zero acceleration/turn/grip inputs and uses pose phase. ART #935 and existing hero attachment work own changes. Do not use the pilot to claim profession-specific animation or overwrite appearance. First actual proof smith craft-tool in existing private scene, one matched rank0/rank5 shot with equal equipment/age/body/pose and actual contact; age/maturation and level42.0 unresolved mapping untouched.",
+    "Rider/fisher/warrior/mason/sailor/potter/merchant historical roles not existing profession IDs in audited module. No proxy ranks (e.g. smith != potter). Existing skill, mount, trade and COMBAT authority may support separately; inspect before proposing new ranks. No new melee mastery inferred from character level."
+  ],
+  "proposedAcceptance": [
+    "identical authoritative gameplay at rank visual toggle on/off with same state",
+    "proper grip and foot contact at same action frame",
+    "no clipping or speed change",
+    "safe fallback on unsupported outfit",
+    "different profession does not affect this action",
+    "save/rejoin and locale keep existing XP and identities",
+    "normal touch and actual matched device capture via existing #877/#881"
+  ],
+  "reviewChecks": {
+    "scope": "82 synthetic mapping fixtures, not existing animation/game execution; six structural checks",
+    "fixtureCount": 82,
+    "passed": 82,
+    "checks": {
+      "thresholdsMatch": true,
+      "existingProfessionsMatch": true,
+      "uniqueOccupation": true,
+      "allTiers": true,
+      "monotone": true,
+      "fixtureCases": true
+    }
+  }
+}
