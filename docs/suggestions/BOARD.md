@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4526** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3508** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3207 · claimed 1 · done 257 · rejected 17 · dup 2
+- next (P0) 0 · open 3204 · claimed 2 · done 257 · rejected 19 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 07:15 | WORLD claim W77 (S-95cff9a springs on the map) + triage (#1135) |
+| WORLD | 2026-12-10 07:30 | WORLD W77: roadside springs as 💧 on the v2 world map (#1137) |
 | COMBAT | 2026-12-10 06:46 | COMBAT S-29dc472: a quiet latch click when the crossbow is spanned (#1128) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
 | LIVEOPS | 2026-12-10 07:25 | LIVEOPS S-13e2433: profile switch says what it did to QA reports (#1136) |
@@ -37,14 +37,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-45da20b | P0 | 4 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | in-game: the version chip shows 'update waiting' when /health commit ≠ the page's build commit for > 30 min |
 
 ## P1 by lane
 
-### LEAD (31)
+### LEAD (32)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -65,7 +66,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -74,6 +75,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 | S-427ae86 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring could pulse once when it closes |
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
+| S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 
 ### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -93,13 +95,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (14)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
-| S-0474df2 | P1 | 8 | ITEMS | open | 2 | 2026-12-10 | the same flash on the bag icon when a broken tool is not on the hotbar |
 | S-d5c927f | P1 | 8 | ITEMS | open | 1 | 2026-12-10 | a kid tap on the tag could open Repair straight away |
 | S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
@@ -172,11 +173,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 161 | 1391 |
+| LEAD | 32 | 161 | 1390 |
 | WORLD | 4 | 15 | 348 |
 | COMBAT | 6 | 9 | 238 |
-| ITEMS | 14 | 26 | 354 |
+| ITEMS | 13 | 26 | 354 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
-| LIVEOPS | 0 | 1 | 49 |
+| LIVEOPS | 0 | 1 | 47 |
 | Grok | 2 | 3 | 157 |
