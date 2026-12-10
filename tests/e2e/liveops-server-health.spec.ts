@@ -1,0 +1,89 @@
+/* ==== LIVEOPS ==== S-74384f6 + S-740b41b at 956x440 touch: …/game/?health shows the owner's server card.
+   1) against a REAL room server (needs `npm run build:server`): its real /health numbers, green;
+   2) with /health answering a bad day (stubbed): busy minutes amber, world refusals and the step gap red, side by side,
+      RU + EN; ✕ closes it. Without ?health there is no card.
+   Shots: docs/shots/liveops-server-health-{ru,en}-956x440.png. */
+import { test, expect, type Page } from '@playwright/test';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { launch, tapExactly } from './helpers/touch';
+
+const PORT = 3897;
+const BASE = `http://127.0.0.1:${PORT}`;
+let srv: ChildProcess | null = null;
+
+test.beforeAll(async () => {
+  srv = spawn('node', ['server/dist/tf2.mjs'], { env: { ...process.env, PORT: String(PORT), TF_DATA: mkdtempSync(join(tmpdir(), 'tf2-health-')) }, stdio: 'ignore' });
+  for (let i = 0; i < 60; i++) {
+    try {
+      if ((await fetch(`${BASE}/health`)).ok) return;
+    } catch {
+      /* not up yet */
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error('server did not start');
+});
+test.afterAll(() => srv?.kill());
+
+const level = (page: Page, key: string) => page.getAttribute(`#tfServerHealth [data-row="${key}"]`, 'data-level');
+const BAD_DAY = { busyMin24h: 3, worldCapRefusals24h: 14, pumpGapMs: 120.4, physSlowSteps: 0, physErrorRooms: 0, players: 4, rooms: 2, conns: 5, commit: 'abc1234' };
+
+test('?health: the real server card, then a bad day coloured, RU + EN, ✕ closes @956x440', async () => {
+  test.setTimeout(300_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, `?server=ws://127.0.0.1:${PORT}/tf-ws&health`);
+  try {
+    await page.evaluate(() => document.getElementById('tutSkip')?.click());
+    // 1) the real server: every row is there, nothing red on a quiet server
+    await page.waitForSelector('#tfServerHealth [data-row="busyMin24h"]', { timeout: 30_000 });
+    expect(await page.textContent('#tfServerHealth [data-row="busyMin24h"] b')).toBe('0');
+    expect(await level(page, 'busyMin24h')).toBe('ok');
+    expect(await level(page, 'worldCapRefusals24h')).toBe('ok');
+    expect(await page.getAttribute('#tfServerHealth', 'data-level')).not.toBe('bad');
+
+    // 2) a bad day, both languages
+    await page.route(`${BASE}/health`, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(BAD_DAY) }));
+    for (const lang of ['ru', 'en'] as const) {
+      await page.evaluate((l) => localStorage.setItem('tf.locale', l), lang);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!(window as unknown as { __tf?: unknown }).__tf, null, { timeout: 90_000 });
+      await page.evaluate(() => {
+        document.getElementById('tutSkip')?.click();
+        const gate = document.getElementById('rotateGate');
+        if (gate) gate.hidden = true;
+        document.getElementById('hud')?.classList.remove('portrait-blocked');
+      });
+      await expect.poll(() => level(page, 'worldCapRefusals24h'), { timeout: 30_000 }).toBe('bad');
+      expect(await level(page, 'busyMin24h')).toBe('warn');
+      expect(await level(page, 'pumpGapMs')).toBe('bad');
+      expect(await page.getAttribute('#tfServerHealth', 'data-level')).toBe('bad');
+      // side by side: the two 24-hour counts are the first two rows
+      const keys = await page.$$eval('#tfServerHealth [data-row]', (els) => els.map((e) => e.getAttribute('data-row')));
+      expect(keys.slice(0, 2)).toEqual(['busyMin24h', 'worldCapRefusals24h']);
+      const txt = (await page.textContent('#tfServerHealth')) ?? '';
+      expect(txt).toContain(lang === 'ru' ? 'Отказов «уже 5 миров» за сутки' : '“Already 5 worlds” refusals, 24 h');
+      // the whole card is on screen at 956x440
+      const box = await page.locator('#tfServerHealth').boundingBox();
+      expect(box && box.y + box.height <= 440 && box.x + box.width <= 956 && box.x >= 0).toBe(true);
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `docs/shots/liveops-server-health-${lang}-956x440.png` });
+    }
+    await tapExactly(page, cdp, '#tfServerHealth [data-sh="close"]');
+    expect(await page.$('#tfServerHealth')).toBeNull();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('no ?health, no card @956x440', async () => {
+  test.setTimeout(120_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, `?server=ws://127.0.0.1:${PORT}/tf-ws`);
+  try {
+    await page.waitForTimeout(1500);
+    expect(await page.$('#tfServerHealth')).toBeNull();
+  } finally {
+    await browser.close();
+  }
+});

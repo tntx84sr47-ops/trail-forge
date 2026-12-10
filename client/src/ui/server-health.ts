@@ -1,0 +1,71 @@
+/* ==== LIVEOPS ==== S-74384f6 + S-740b41b: the owner's server health card.
+   Open the game with ?health (…/game/?health): a small card over the game reads the room server's /health every 10 s
+   and shows the numbers that matter to a family, coloured — green fine, amber worth a look, red trouble.
+   busyMin24h and worldCapRefusals24h sit side by side (how often it was slow / how often a world was refused).
+   Numbers only, like /health itself: no room codes, no players. RU / EN. */
+import { getLocale } from '../i18n';
+import { healthRows, worst, LEVEL_COLOR } from './server-health-rows';
+export { countLevel, gapLevel, healthRows, worst, LEVEL_COLOR } from './server-health-rows';
+
+export const REFRESH_MS = 10_000;
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const T = {
+  title: { ru: 'Сервер', en: 'Server' },
+  loading: { ru: 'Читаю /health…', en: 'Reading /health…' },
+  down: { ru: 'Сервер не отвечает', en: 'The server does not answer' },
+  none: { ru: 'Адрес сервера не задан в этой сборке', en: 'This build has no server address' },
+  at: { ru: 'обновлено', en: 'updated' },
+};
+
+/** ?health → the card. `base` is the server's http(s) address (qaHttpBase). Returns a remover. */
+export function installServerHealth(base: string, search = location.search, fetchFn: typeof fetch = (...a) => fetch(...a)): () => void {
+  if (!new URLSearchParams(search).has('health')) return () => {};
+  const L = getLocale() === 'ru' ? 'ru' : 'en';
+  const card = document.createElement('div');
+  card.id = 'tfServerHealth';
+  card.setAttribute('role', 'status');
+  card.style.cssText =
+    'position:fixed;right:max(10px,env(safe-area-inset-right));top:max(44px,env(safe-area-inset-top));z-index:69;width:min(360px,92vw);max-height:80vh;overflow:auto;padding:8px 10px;border-radius:12px;background:rgba(16,22,26,.94);border:2px solid #567;color:#e8f0e0;font:13px system-ui;pointer-events:auto';
+  document.body.append(card);
+  let timer = 0;
+  const head = (extra: string) =>
+    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:15px">🩺 ${T.title[L]}</b><span style="flex:1;opacity:.7;font-size:11px">${extra}</span><button type="button" data-sh="close" aria-label="✕" style="min-width:36px;min-height:36px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;font:600 14px system-ui">✕</button></div>`;
+  const read = async () => {
+    if (!base) {
+      card.innerHTML = head('') + `<div>${T.none[L]}</div>`;
+      return;
+    }
+    try {
+      const r = await fetchFn(`${base}/health`, { cache: 'no-store' });
+      const rows = healthRows((await r.json()) as Record<string, unknown>);
+      const now = new Date();
+      card.style.borderColor = LEVEL_COLOR[worst(rows)];
+      card.dataset.level = worst(rows);
+      card.innerHTML =
+        head(`${T.at[L]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`) +
+        rows
+          .map(
+            (row) =>
+              `<div data-row="${row.key}" data-level="${row.level}" style="display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="flex:1">${esc(row[L])}</span><b style="font:800 15px ui-monospace,monospace;color:${LEVEL_COLOR[row.level]}">${esc(row.value)}</b></div>`,
+          )
+          .join('');
+    } catch {
+      card.style.borderColor = LEVEL_COLOR.bad;
+      card.dataset.level = 'bad';
+      card.innerHTML = head('') + `<div style="color:${LEVEL_COLOR.bad}">${T.down[L]}</div>`;
+    }
+  };
+  card.innerHTML = head('') + `<div>${T.loading[L]}</div>`;
+  void read();
+  timer = window.setInterval(() => void read(), REFRESH_MS);
+  const off = () => {
+    window.clearInterval(timer);
+    card.remove();
+  };
+  card.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-sh="close"]')) off();
+  });
+  for (const ev of ['touchstart', 'pointerdown'] as const) card.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+  return off;
+}
