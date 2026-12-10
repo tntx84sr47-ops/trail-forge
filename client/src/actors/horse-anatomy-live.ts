@@ -22,7 +22,7 @@ const COAT: Record<string, [number, number, number]> = {
   roan: [0x8f7a72, 0x76625b, 0x2a1e18], piebald: [0xefeae0, 0x6a3e24, 0x1a120c],
 };
 const on = () => typeof location === 'undefined' || !/[?&]horseart=0/.test(location.search);
-export const horseAnatomyStats = { mounted: 0, rebuilt: 0 };
+export const horseAnatomyStats = { mounted: 0, rebuilt: 0, maxFlex: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHorseAnatomy?: unknown }).__tfHorseAnatomy = horseAnatomyStats;
 
 function palette(coat: string): HorseAnatomyPalette {
@@ -37,6 +37,7 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   if (!a) return;
   const key = socks ? 'off' : coat ?? 'bay';
   if (m.userData.anatomyKey === key) return;
+  removeKnees(m);
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();
   m.userData.anatomyCleanup = undefined;
   m.userData.anatomyKey = key;
@@ -56,9 +57,81 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
       delete me.userData.noRigBatch;
     }
   }
+  articulateLegs(m, a);
   batchRig(m);
   horseAnatomyStats.mounted++;
   if (m.userData.rigBatch) horseAnatomyStats.rebuilt++;
+}
+
+const KNEE_Y = -0.55; // knee / hock height on the sculpt leg (pivot space)
+/** Splits each sculpted leg at the knee into an upper and a lower part (the triangles that straddle the cut go to both,
+ *  so a bent knee shows no crack); the lower part hangs from a knee group that syncHorseAnatomy folds backwards while
+ *  the leg swings forward. Not skinning: two rigid parts, enough for a visible bend at walk, trot and gallop. */
+function articulateLegs(m: THREE.Group, a: HorseAnatomyAnchors): void {
+  const out: { pivot: THREE.Object3D; knee: THREE.Group; prev: number; flex: number }[] = [];
+  for (const l of a.legs) {
+    const whole = l.pivot.children.find((o) => (o as THREE.Mesh).isMesh && o.name === 'anatomy-art' && !o.userData.kneeSplit) as THREE.Mesh | undefined;
+    const g = whole?.geometry;
+    if (!whole || !g?.index) continue;
+    const pos = g.attributes.position!, idx = g.index.array;
+    const up: number[] = [], lo: number[] = [];
+    for (let t = 0; t < idx.length; t += 3) {
+      const y0 = pos.getY(idx[t]!), y1 = pos.getY(idx[t + 1]!), y2 = pos.getY(idx[t + 2]!);
+      if (Math.max(y0, y1, y2) >= KNEE_Y) up.push(idx[t]!, idx[t + 1]!, idx[t + 2]!);
+      if (Math.min(y0, y1, y2) <= KNEE_Y) lo.push(idx[t]!, idx[t + 1]!, idx[t + 2]!);
+    }
+    const mk = (indices: number[], dy: number) => {
+      const ge = g.clone();
+      ge.setIndex(indices);
+      if (dy) ge.translate(0, dy, 0);
+      ge.computeBoundingSphere();
+      const me = new THREE_.Mesh(ge, new THREE_.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 }));
+      me.name = 'anatomy-art';
+      me.userData.kneeSplit = true;
+      me.castShadow = me.receiveShadow = true;
+      return me;
+    };
+    const knee = new THREE_.Group();
+    knee.position.y = KNEE_Y;
+    knee.name = 'anatomy-knee';
+    knee.add(mk(lo, -KNEE_Y));
+    l.pivot.add(mk(up, 0), knee);
+    whole.visible = false;
+    out.push({ pivot: l.pivot, knee, prev: l.pivot.rotation.z, flex: 0 });
+  }
+  m.userData.kneeLegs = out;
+}
+
+/** Remove the split leg parts (they are not part of what mountHorseAnatomy's cleanup disposes). */
+function removeKnees(m: THREE.Group): void {
+  const legs = m.userData.kneeLegs as { pivot: THREE.Object3D }[] | undefined;
+  if (!legs) return;
+  for (const k of legs) {
+    for (const c of k.pivot.children.slice()) {
+      if (c.name !== 'anatomy-knee' && !c.userData.kneeSplit) continue;
+      c.removeFromParent();
+      c.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { me.geometry.dispose(); (me.material as THREE.Material).dispose(); } });
+    }
+  }
+  m.userData.kneeLegs = undefined;
+}
+
+/** Fold the knees: a leg that swings forward lifts its lower part backwards (call once per horse per frame). */
+function flexKnees(m: THREE.Group): void {
+  const legs = m.userData.kneeLegs as { pivot: THREE.Object3D; knee: THREE.Group; prev: number; flex: number }[] | undefined;
+  if (!legs) return;
+  const now = performance.now();
+  const dt = Math.min(0.1, Math.max(0.001, (now - ((m.userData.kneeAt as number | undefined) ?? now - 16)) / 1000));
+  m.userData.kneeAt = now;
+  for (const k of legs) {
+    const ang = k.pivot.rotation.z;
+    const vel = (ang - k.prev) / dt;
+    k.prev = ang;
+    const target = Math.max(0, Math.min(0.85, vel * 0.16));
+    k.flex += (target - k.flex) * Math.min(1, dt * 14);
+    k.knee.rotation.z = -k.flex;
+    if (k.flex > horseAnatomyStats.maxFlex) horseAnatomyStats.maxFlex = k.flex;
+  }
 }
 
 /** After paintHorse, once per horse per frame (cheap: a key compare). */
@@ -66,9 +139,11 @@ export function syncHorseAnatomy(m: THREE.Group, h: HorseState): void {
   if (!on()) return;
   const id = horseIdentityFor(h);
   mountOn(m, id?.coat ?? null, id?.marking === 'socks');
+  flexKnees(m);
 }
 
 export function disposeHorseAnatomy(m: THREE.Group): void {
+  removeKnees(m);
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();
   m.userData.anatomyCleanup = undefined;
 }
