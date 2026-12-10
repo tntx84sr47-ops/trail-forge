@@ -17,7 +17,7 @@ diff --git a/client/src/input/dispatch.ts b/client/src/input/dispatch.ts
 diff --git a/client/src/input/controls.ts b/client/src/input/controls.ts
 --- a/client/src/input/controls.ts
 +++ b/client/src/input/controls.ts
-@@ -104,7 +104,12 @@
+@@ -104,7 +104,15 @@
        true,
      );
      window.addEventListener('pointerup', (e) => this.onPointerUp(e));
@@ -25,8 +25,11 @@ diff --git a/client/src/input/controls.ts b/client/src/input/controls.ts
 +    window.addEventListener('pointercancel', (e) => {
 +      if (e.pointerType !== 'mouse') return;
 +      // A cancelled fallback drag must not become a click on pointerup.
-+      this.dragging = false;
-+      for (const a of this.mouseActions(e.button)) this.router.release(a);
++      if (this.dragging) {
++        this.dragging = false;
++        return; // fallback drag never pressed a router action
++      }
++      this.onPointerUp(e); // existing non-fallback behavior; ownership review still required
 +    });
      window.addEventListener('pointermove', (e) => this.onPointerMove(e));
      canvas.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
