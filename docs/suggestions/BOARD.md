@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4648** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3590** distinct after merging repeats (`map.tsv`)
+- **4651** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3593** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 43
-- next (P0) 0 · open 3260 · claimed 4 · done 280 · rejected 20 · dup 2
+- next (P0) 0 · open 3263 · claimed 2 · done 282 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,8 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-738752d | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the child map «💧 Drink» button walks to the nearest spring when thirst is low |
-| S-c7f91c9 | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the grown-up map 🐴 only at stables that hold the family horse _(maybe done: 4a3609ae)_ |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 
 ## P1 by lane
@@ -179,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 165 | 1428 |
-| WORLD | 3 | 13 | 351 |
+| LEAD | 32 | 166 | 1429 |
+| WORLD | 3 | 13 | 352 |
 | COMBAT | 5 | 9 | 240 |
 | ITEMS | 14 | 26 | 362 |
 | ART | 3 | 20 | 230 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 2 | 43 |
-| Grok | 2 | 3 | 157 |
+| Grok | 2 | 2 | 158 |
