@@ -3,9 +3,9 @@ import {smallPose04} from "./fauna04b3-motion.mjs";
 import {motionMath,prepareMotionRig} from "./fauna03-motion-ik.mjs";
 import {skinFaunaReaction} from "./fauna02-reaction-pose.mjs";
 import {deerCrossings} from "./fauna02-deer-crossings.mjs";
-export function auditSmallMotion04(d){
+export function auditSmallMotion04(d,kinds=["armadillo","opossum","iguana","anolis_green","anolis_brown","gecko","skink","gopher_tortoise"]){
  const M=d.motionMath(),rows=[];let checks=0,poses=0,frames=0;const ok=(v,m)=>{checks++;if(!v)throw Error(m);};
- for(const kind of ["armadillo","opossum","iguana","anolis_green","anolis_brown"])for(const tier of ["near","mid"]){
+ for(const kind of kinds)for(const tier of ["near","mid"]){
  const m=d.buildSmall04(kind,tier,{normalized:true}),scaled=d.buildSmall04(kind,tier),rig=d.prepareMotionRig(m),edges=new Map(),V=m.positions.length/3,T=m.indices.length/3;let pen=0,fk=0,drift=0;
  ok(T<=1500&&V-2===T/2,"budget Euler");ok(m.indices.every((v,i)=>v===scaled.indices[i]),"scale topology");ok(m.positions.every((v,i)=>v*scaled.scale===scaled.positions[i]),"scale positions");ok(d.deerCrossings(m,m.positions).length===0,"bind crossing");
  for(let i=0;i<V;i++){ok(Math.abs(M.len(m.normals.slice(i*3,i*3+3))-1)<1e-8,"normal");ok(Math.abs(m.weights.slice(i*4,i*4+4).reduce((s,v)=>s+v,0)-1)<1e-8,"weights");ok(m.joints.slice(i*4,i*4+4).every(j=>Number.isInteger(j)&&j>=0&&j<m.bones.length),"joint");}
