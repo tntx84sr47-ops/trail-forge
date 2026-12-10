@@ -48,9 +48,10 @@ try {
     run([...args, '--check', '-'], patch);
     run([...args, '-'], patch);
   }
-  function indexEntry(path) {
+  function indexEntry(path, allowAbsent = false) {
     need(safePath(path), 'Invalid index path');
     const row = run(['ls-files', '--stage', '--', path]).trim();
+    if (allowAbsent && !row) return null;
     const match = /^(100644|100755) ([a-f0-9]{40}) 0\t([^\r\n]+)$/.exec(row);
     need(match && match[3] === path, 'Expected one regular index entry: ' + path);
     return { mode: match[1], blob: match[2] };
@@ -74,24 +75,27 @@ try {
         apply(patch);
         undo.push(() => apply(patch, true));
       } else if (step.kind === 'blob') {
-        need(hex(step.old) && hex(step.blob) && safePath(step.path), 'Invalid blob step');
+        need((step.old === null || hex(step.old)) && hex(step.blob) && safePath(step.path), 'Invalid blob step');
         need(object(step.head, step.from) === step.blob, 'Candidate blob pin drift');
-        const old = indexEntry(step.path);
-        need(old.blob === step.old, 'Current index blob differs: ' + step.path);
+        const old = indexEntry(step.path, step.old === null);
+        need((old?.blob ?? null) === step.old, 'Current index blob differs: ' + step.path);
+        const mode = old?.mode ?? '100644';
         need(run(['cat-file', '-t', step.blob]).trim() === 'blob', 'Candidate is not a blob');
-        run(['update-index', '--cacheinfo', old.mode + ',' + step.blob + ',' + step.path]);
+        run(['update-index', '--add', '--cacheinfo', mode + ',' + step.blob + ',' + step.path]);
         need(indexEntry(step.path).blob === step.blob, 'Blob update mismatch');
-        undo.push(() => run(['update-index', '--cacheinfo', old.mode + ',' + old.blob + ',' + step.path]));
+        undo.push(() => old ? run(['update-index', '--cacheinfo', old.mode + ',' + old.blob + ',' + step.path]) : run(['update-index', '--force-remove', '--', step.path]));
       } else throw Error('Unknown step kind: ' + step.kind);
       receipts.push({ group: id, pr: step.pr, kind: step.kind, tree: run(['write-tree']).trim() });
     }
   }
   const candidate = run(['write-tree']).trim();
+  const expected = manifest.expectedTrees?.[ids.slice().sort().join(',')];
+  if (expected) need(candidate === expected, 'Staged tree does not match pinned receipt: ' + candidate + ' expected ' + expected);
   const changed = run(['diff', '--cached', '--name-status', manifest.base]).trim();
   for (const reverse of undo.reverse()) reverse();
   need(run(['write-tree']).trim() === original, 'Reverse tree differs from exact base');
   console.log(JSON.stringify({ result: 'PASS_GIT_PREFLIGHT_ONLY', base: manifest.base, groups: ids,
-    original, candidate, reverseExact: true, changed, receipts,
+    original, candidate, expectedTree: expected ?? null, reverseExact: true, changed, receipts,
     fullGameExecuted: false, ownerApproved: false, deployment: false }, null, 2));
 } catch (e) {
   console.error('BLOCKED: ' + e.message + '\nNo automatic fetch or fallback; verify local objects and current pins with LEAD.');
