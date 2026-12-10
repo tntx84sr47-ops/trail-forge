@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {checkGoldenReceipt,parityContract,checkNativeReceipt} from './m37-preflight-receipt.mjs';
+import {checkGoldenReceipt,parityContract,checkNativeReceipt,checkGodotVersion,checkGodotLog} from './m37-preflight-receipt.mjs';
 const meta={n:251,origin:[168,-52],bench:{spots:['golden-camp','golden-river','golden-market'].map(name=>({name}))}};
 const g={golden_load:true,mismatches:0,stable:true,n:251,origin:[168,-52],spots:meta.bench.spots.map(x=>x.name)};
 const expected=Object.fromEntries(Array.from({length:28},(_,i)=>['v'+i,i]));
@@ -18,4 +18,11 @@ for(const bad of [{...n,checks:5040},{...n,checks:5040.5},{...n,max_error:-1},{.
 for(const bad of ['', 'null\n[]\n{}',log(g)+log(g),log(g)+log({...g,golden_load:false})])reject(()=>checkGoldenReceipt(bad,meta));
 for(const bad of ['',log(n)+log(n),log(n)+log({...n,failures:1})])reject(()=>checkNativeReceipt(bad,contract));
 for(const bad of [{...fixture,schema:2},{...fixture,tolerance:.1},{...fixture,cases:fixture.cases.slice(1)},{...fixture,cases:fixture.cases.map(()=>({expected:{}}))},{...fixture,cases:fixture.cases.map(()=>({expected:{v:[1,2]}}))}])reject(()=>parityContract(bad));
+// P0: exact version and fatal resource errors must not bypass the existing receipt gate.
+for(const v of ['4.5.stable.official.876b29033','4.5.1.stable.official.f62fdbde1','4.6.stable.custom_build','4.5.0.stable','4.10.stable.official'])ok(checkGodotVersion(v+'\n').minor>=5,'supported stable version');
+ok(checkGodotVersion('notice\r\n4.5.1.stable.official.f62fdbde1\r\n').patch===1,'CRLF version output');
+for(const bad of ['','Godot Engine','4.4.1.stable.official','3.6.stable.official','5.0.stable','4.5.rc1.official','4.6.dev1.official','4.5.1.beta1','4.5.stable\n4.6.stable','4.5.stable\n4.5.stable','4.5.stable trailing junk'])reject(()=>checkGodotVersion(bad));
+for(const line of ['SCRIPT ERROR: Invalid call','Parse Error: bad syntax','Failed to load script','ERROR: Failed loading resource: res://world.tscn','ERROR: Failed to load resource','ERROR: Error loading resource','ERROR: Failed to import asset'])reject(()=>checkGodotLog(log(g)+line));
+ok(checkGodotLog('WARNING: optional renderer feature disabled\n'+log(g)),'benign warning and valid marker');
+ok(checkGodotLog(log(n)),'native receipt without fatal error');
 console.log(JSON.stringify({suite:'M37 strict preflight receipt',checks,status:'PASS',synthetic:true,visualAccepted:false,deviceAccepted:false}));
