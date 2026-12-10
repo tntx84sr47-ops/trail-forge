@@ -24,6 +24,7 @@ async function base(page: Page) {
     st.pet.task = 'idle';
     st.inventory = st.inventory.filter((r: any) => r.id !== 'crossbow');
     st.inventory.push({ id: 'crossbow', qty: 1, uid: 'u_k15', g: 1, dur: 120, eq: 1 });
+    st.inventory.push({ id: 'crossbow_bolt', qty: 10 }); // bolts once ITEMS ships crossbow_bolt (I-E9)
   });
 }
 const hotbarHasCrossbow = (page: Page) => page.evaluate(() => { const st = (window as any).__tf.state; return { inState: st.hotbar.includes('crossbow'), cell3: document.querySelector('#hotbar [data-h="3"]')?.innerHTML ?? '' }; });

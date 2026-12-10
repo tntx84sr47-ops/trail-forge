@@ -15,6 +15,7 @@ async function setup(page: Page, hardcore: boolean) {
     st.familyMode = !hc;
     st.parental.hardcoreUnlocked = hc;
     st.hotbar[0] = 'crossbow';
+    st.inventory.push({ id: 'crossbow_bolt', qty: 10 }); // bolts once ITEMS ships crossbow_bolt (I-E9)
     st.hotbarIndex = 0;
     st.activeSlot = 0;
   }, hardcore);
