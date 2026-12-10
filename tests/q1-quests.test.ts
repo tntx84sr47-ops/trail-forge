@@ -19,7 +19,7 @@ describe('Q1 data', () => {
   it('21 quests, chapters chain through requires, ids unique', () => {
     expect(QUESTS).toHaveLength(21);
     const ids = new Set(QUESTS.map((q) => q.id));
-    expect(ids.size).toBe(20);
+    expect(ids.size).toBe(21);
     for (const q of QUESTS) for (const r of q.requires) expect(ids.has(r)).toBe(true);
     for (const q of QUESTS) {
       const sids = q.steps.map((s) => s.id);
