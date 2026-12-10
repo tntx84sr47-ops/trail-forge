@@ -935,3 +935,5 @@ Stage 1 (new files): client/src/ui/story-subs.ts (bottom subtitle bar for cards 
 ## CLAIM | LEAD-3 | 2026-12-09 | ORPHAN-1: show which hosted worlds look unused (board S-0519d4d; orphan worlds from the old start bug still eat the 5 slots)
 Server: Room.played (game minutes, filled at autosave + once at init from the snapshot), hostedList carries played + members (server/world/world-usage.ts new; 3 hook lines in hub.ts, 1 in world-cap.ts). Client: «Мои миры» and «Нужно место» rows show 'played N min · M people' and a calm 'looks unused' mark; NEVER deletes anything by itself (owner confirms + PIN as today). Taken by Claude (LEAD-3).
 
+
+## CLAIM | LEAD-3 (session 01AHmGPXZ) | 2026-12-09 | ART-INT-4 villages/bridges/fences + ART-INT-5 habitat plants/trees (owner: «I do not see most of what ChatGPT made»). ART-INT-1..3 stay with session 01AHmGPV.
