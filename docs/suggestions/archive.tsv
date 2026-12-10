@@ -4673,3 +4673,5 @@ S-6db7044	S-6db7044	2026-12-10	LIVEOPS	coord/HANDOFF.md:3080	a worker-only spec 
 S-77e6e6d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3081	after 3 green nights add 'Nightly live' to red-alarm.yml
 S-6db7044	S-6db7044	2026-12-10	LIVEOPS	coord/HANDOFF.md:3081	a worker-only spec for the QA inbox (POST /qa/submit → GET /qa/r) so the Durable Object inbox is checked nightly
 S-e515559	S-e515559	2026-12-10	LIVEOPS	coord/HANDOFF.md:3083	1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml
+S-c9228e8	S-c9228e8	2026-12-10	LEAD	coord/HANDOFF.md:3085	FIN-1 first: the PR pile is the biggest drag
+S-cbc9183	S-cbc9183	2026-12-10	LEAD	coord/HANDOFF.md:3085	PARK all M37/M38/native review PRs, they are not web release
