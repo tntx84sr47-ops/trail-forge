@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **4506** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3493** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3202 · claimed 5 · done 247 · rejected 13 · dup 2
+- possibly already done (a later commit matches; check before taking): 39
+- next (P0) 0 · open 3195 · claimed 7 · done 249 · rejected 16 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 06:34 | WORLD claim: W75 toddler 🐴 tap-to-walk + v1 child map 🐴 (#1126) |
-| COMBAT | 2026-12-10 06:35 | COMBAT S-8925503: the crossbow spanning reload on the Fire ring (#1127) |
+| COMBAT | 2026-12-10 06:46 | COMBAT S-29dc472: a quiet latch click when the crossbow is spanned (#1128) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
 | LIVEOPS | 2026-12-10 06:23 | LIVEOPS: claim S-278aeb0 (red flash on the broken hotbar slot with the line) (#1120) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -41,6 +41,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a98a8a2 | P0 | 8 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | tap the toddler 🐴 to walk to the stable (the kid map already walks on tap) _(maybe done: 72ee068f)_ |
 | S-184f542 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-10 | the mount-bar alert's screen-reader word in Family too _(maybe done: 35358d1f)_ |
 | S-6afaf84 | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the same 🐴 on the v1 child map if it gets stables |
+| S-9d9f295 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-09 | 🎉 could pop (scale 1→1.3→1) the first time the map opens after a region completes |
+| S-401bcbb | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-08 | show the horse's name on the map under 🐴 |
 
 ## P1 by lane
 
@@ -172,8 +174,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 159 | 1385 |
-| WORLD | 0 | 17 | 350 |
+| LEAD | 35 | 162 | 1382 |
+| WORLD | 0 | 14 | 346 |
 | COMBAT | 6 | 10 | 237 |
 | ITEMS | 14 | 25 | 354 |
 | ART | 3 | 22 | 224 |
