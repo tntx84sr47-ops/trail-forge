@@ -1,0 +1,35 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -29,1 +29,1 @@
+-import { arriveRadius, SOLID_LOOK_M, villageSolids } from '../world/village-solids.ts';
++import { arriveRadius, SOLID_LOOK_M, SOLID_R, villageSolids } from '../world/village-solids.ts';
+@@ -656,3 +656,25 @@
+-      n.tx = spot.x + Math.cos(a) * rr;
+-      n.tz = spot.z + Math.sin(a) * rr;
+-      return true;
++      // Keep the same two RNG draws; try deterministic alternate standing angles.
++      const clear = (x: number, z: number, margin: number) =>
++        !ctx.wet?.(x, z) && v.buildings.every((b) => {
++          const r = SOLID_R[b.type] ?? 0;
++          return r <= 0 || Math.hypot(x - b.x, z - b.z) >= r + margin;
++        });
++      if (clear(spot.x, spot.z, 0)) {
++        for (let k = 0; k < 16; k++) {
++          const theta = a + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 8;
++          const x = spot.x + Math.cos(theta) * rr;
++          const z = spot.z + Math.sin(theta) * rr;
++          if (!clear(x, z, 0.35)) continue;
++          n.tx = x;
++          n.tz = z;
++          return true;
++        }
++      }
++      // No valid standing spot: do not start work inside a wall or water.
++      n.taskKind = 'idle';
++      n.taskTargetId = null;
++      n.tx = n.x;
++      n.tz = n.z;
++      n.workT = 0;
++      n.anim = 'idle';
++      return true;
