@@ -19,6 +19,7 @@ import { crews, jobView, siteInfo, siteRecipes, sitesOf, siteStored, type Prod }
 import { SHARP } from './site-upkeep.ts';
 import { hubFor } from './workshop-worth.ts';
 import { frQuote } from './freight.ts'; // I-F3 what a courier charges to carry the output to where it sells
+import { villageFood } from './village-feed.ts'; // I-G9 food watch
 
 export type Blocker = 'tools' | 'hungry' | 'full' | 'nocrew' | 'queue' | 'inputs' | 'stocked' | 'feeding'; // I-F5 inputs: a repeat waits for goods in my boxes; I-G5 feeding: a chain order whose feeder of mine is at work
 export interface BoardFix {
@@ -119,6 +120,17 @@ export interface ProductionBoard {
   chains: VillageChain[];
   best: BoardBest | null;
   bestHere: BoardBest | null;
+  /** I-G9: villages where I have a job or a box whose food store is empty or lasts under FOOD_LOW_DAYS (near first). */
+  hungry: HungryVillage[];
+}
+export interface HungryVillage {
+  v: string;
+  food: number;
+  days: number;
+  near: boolean;
+  dist: number | null;
+  /** One of my workshops there (for the route). */
+  site: string;
 }
 
 const recipeOf = (id: string) => RECIPES.find((r) => r.id === id);
@@ -297,5 +309,19 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard 
         }
       }
   }
-  return { sites, claims, totals, best, bestHere, chains: villageChains(p, pid, sites) }; // I-G4
+  return { sites, claims, totals, best, bestHere, chains: villageChains(p, pid, sites), hungry: hungryVillages(state, sites) }; // I-G4, I-G9
+}
+
+/** I-G9: the villages I work in that run out of food (their crews slow down, I-E8), the one I stand in first. */
+function hungryVillages(state: GameState, sites: BoardSite[]): HungryVillage[] {
+  const out = new Map<string, HungryVillage>();
+  for (const s of sites) {
+    if (!s.mine.length && !Object.keys(s.box).length) continue;
+    const vf = villageFood(state, s.v);
+    if (!vf?.low) continue;
+    const o = out.get(s.v);
+    if (!o) out.set(s.v, { v: s.v, food: vf.food, days: vf.days, near: s.near, dist: s.dist, site: s.site });
+    else if (s.near) o.near = true;
+  }
+  return [...out.values()].sort((a, b) => Number(b.near) - Number(a.near) || (a.dist ?? 1e9) - (b.dist ?? 1e9) || (a.v < b.v ? -1 : 1));
 }
