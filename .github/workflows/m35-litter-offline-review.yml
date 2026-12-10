@@ -37,7 +37,8 @@ jobs:
             data/art-manifest/m35-litter-batch-slots.test.mjs \
             data/art-manifest/m35-litter-incremental-admission.test.mjs \
             data/art-manifest/m35-litter-resident-compose.test.mjs \
-            data/art-manifest/m35-litter-admission-priority.test.mjs
+            data/art-manifest/m35-litter-admission-priority.test.mjs \
+            data/art-manifest/m35-litter-appearance.test.mjs
       - name: Export regional texture references
         run: node data/art-manifest/m35-litter-regional-export.mjs "$RUNNER_TEMP/m35-regional" 128 42 dense
       - name: Decode and verify every generated PNG mip
