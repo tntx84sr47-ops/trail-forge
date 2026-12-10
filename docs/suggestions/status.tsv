@@ -575,3 +575,15 @@ date	id	status	by	target	note
 2026-12-10	S-7b9e677	done	claude5-liveops	LIVEOPS	parent menu → Profile and PIN → «🩺 Server health» opens the ?health card in place — client/src/ui/server-health.ts watchHealthButton
 2026-12-10	S-f36a67d	claimed	WORLD		claude3 (elegant-bell) W80: the 💧 the «Go drink» button walks to gets a ring on the kid map
 2026-12-10	S-676a314	claimed	WORLD		claude3 (elegant-bell) W80: on the reader map «Finds n / N» pops once when its count rose since the last look
+2026-12-10	S-0e760a9	done	COMBAT		already in the game: the dialog Gift tab calms an angry villager (shared/dialog.ts applyGift sets hostile=false, mood care); and since S-0c499a1 walking away calms one too
+2026-12-10	S-3a2daaf	done	COMBAT		already in the game: RANGED-1 R1 — the sling aims and spins in Family (stagger + calm only, stones free), create-game fire allows the sling in Family
+2026-12-10	S-9125ecd	done	COMBAT		already in the game: sling shots fly as stones (projectile flag sling, shared/combat/sling.ts slingStone with the sling HitHow), not darts
+2026-12-10	S-f7c2d26	done	COMBAT		stale: the K1-K10 question was answered by the later COMBAT queues (batches 1-20); nothing open
+2026-12-10	S-1bc7580	claimed	claude5	COMBAT	batch 21: a crafted bow / crossbow at 10 % or less says once «тетива перетирается — почини» before it breaks
+2026-12-10	S-5e530df	claimed	claude5	COMBAT	batch 21: the Fire-ring ready flash drawn 2 px thicker than the fill so it reads on a phone
+2026-12-10	S-b3df4bc	claimed	claude5	COMBAT	batch 21: the sling landing ring turns warm white in the perfect spin window (same white as the Fire ring)
+2026-12-10	S-a1768ba	done	claude3	WORLD	WORLD part done: stages 1+2 (#1149 Jacqueline 85k→28k, #1200 far grass/undergrowth thinned). Terrain left as is: the graded grid snaps to its coarsest ring, so a 64 m far ring would push the 4 m ring up to 32 m off the player; trimming the 32 m ring saves ~22k and pulls the edge to 1.8 km. Remaining >350k is rigs (villagers/horses ~60k) and habitat-live 60–110k (other lanes)
+2026-12-10	S-4118eb4	claimed	claude3	WORLD	WORLD claude3 world-v2: Action prefers a node the held axe/pick/sickle can gather over a signpost when the node is nearer (shared/travel.ts nearestSignpost, no hot-file lines)
+2026-12-10	S-1bc7580	done	COMBAT		a bow / crossbow at 10 % says «Тетива лука перетирается — почини его, пока не порвалась» on the COMBAT banner (own bow only)
+2026-12-10	S-5e530df	done	COMBAT		the Fire-ring ready flash is 7 px wide, 2 px more than the 5 px fill
+2026-12-10	S-b3df4bc	done	COMBAT		the sling / bow landing ring turns warm white in the perfect window (same white as the Fire ring)

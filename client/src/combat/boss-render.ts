@@ -50,7 +50,7 @@ import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-fini
 import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
-import { BrokenThrowCue, CLACK_GAIN, CLACK_PITCH } from './broken-throw.ts'; // S-d002f2c + S-6b586dc
+import { BrokenThrowCue, brokenThrowStats, CLACK_GAIN, CLACK_PITCH, frayLine } from './broken-throw.ts'; // S-d002f2c + S-6b586dc; S-1bc7580
 import { ShakeDust, dustRing, shakeDustStats } from './shake-dust'; // S-d47587d
 import { findMeter, meterScale, meterBoostStats } from './meter-boost'; // S-05f4d6a
 import { gfx } from '../render/quality'; // S-05f4d6a
@@ -203,6 +203,7 @@ export class BossRender {
   handle(ev: GameEvent, state: GameState): void {
     if (ev.type === 'boss') feelEvent(ev, state); // B1 C4: hit reaction + light shake
     this.brokenThrow.handle(ev, getLocale() === 'ru', performance.now() / 1000, () => { audioEngine.play('hit-wood', state.player.position, CLACK_GAIN, 'effects', CLACK_PITCH); }, (text, sec) => this.banner.say(text, sec, 1)); // S-d002f2c + S-6b586dc
+    { const fray = frayLine(ev, getLocale() === 'ru'); if (fray && ((ev as { pid?: string }).pid ?? state.activeId) === state.activeId) { brokenThrowStats.frays++; this.banner.say(fray, 4, 1); } } // S-1bc7580 the string is fraying (my own bow only)
     if (((ev.type === 'mob' || ev.type === 'boss') && ev.name === 'tire') || (ev.type === 'fx' && ev.name === 'hurt')) { if ((ev as { pid?: string }).pid === state.activeId) this.legend.hit(); } // S-c6c3fc7
     if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, gentle(state)); // B1 K4
     if (ev.type === 'fx' && ev.name.startsWith('straw:hit')) this.straw.hit(ev.x, ev.y, ev.z, ev.name.slice(10)); // S-fbd6b06 the target rocks; S-391449a what hit it stays stuck
@@ -401,7 +402,7 @@ export class BossRender {
     this.fireRing.update(state, slingStats); // S-a6f7513 the sling spin power on the Fire orb
     if (this.fireRing.span.takeReady()) { spanStats.clicks++; spanStats.heard += audioEngine.play(LATCH_SOUND, state.player.position, LATCH_GAIN, 'effects', LATCH_PITCH) ? 1 : 0; } // S-29dc472 the crossbow latch click
     this.sling.update(state, cam, dt);
-    this.landMarker?.update(state, dt); // S-1c8c657 where the sling stone / arrow lands
+    this.landMarker?.update(state, dt, slingStats); // S-1c8c657 where the sling stone / arrow lands; S-b3df4bc white in the perfect window
     markFullDraw(slingStats, state); // S-37225f5 / S-f72b4e2 (blowpipe / net reloaded): the aim arc brightens when the throw is ready
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(0)); // S-3eb4dd5; S-1f4a94a waits for the controls card too

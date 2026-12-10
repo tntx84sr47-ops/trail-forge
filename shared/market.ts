@@ -368,7 +368,7 @@ export type TradeResult = 'ok' | 'far' | 'dup' | 'bad' | 'need' | 'stock' | 'ful
 export function villageTrade(
   state: GameState,
   env: MarketEnv,
-  cmd: { villageId: string; side: 'buy' | 'sell'; key: string; amount: number; txId?: string },
+  cmd: { villageId: string; side: 'buy' | 'sell'; key: string; amount: number; txId?: string; upTo?: unknown },
   io: TradeIo,
   caravan = 0,
 ): TradeResult {
@@ -412,12 +412,14 @@ export function villageTrade(
     return 'full';
   }
   n = Math.min(n, room);
+  const asked = n;
+  const bonus = marketBonus(state, caravan);
+  const mul = seasonalQuoteMulAt(nowMs, mapId, key, 'sell');
+  // W2-07: «up to» — the market window asks for as many of the batch as the treasury can pay (never more coins, never a debt)
+  if (cmd.upTo === true) n = Math.max(1, sellFit(m, key, n, bonus, mul));
   // ITEMS E0/I2: the village pays from its own treasury. Quote and check BEFORE taking goods or claiming the tx: a village that
   // cannot pay changes nothing (no goods, coins, relations or tx), and the same txId can be retried after it earns money.
-  const gain = applySeasonalQuote(
-    sellQuote(m, key, n, marketBonus(state, caravan)),
-    seasonalQuoteMulAt(nowMs, mapId, key, 'sell'),
-  );
+  const gain = applySeasonalQuote(sellQuote(m, key, n, bonus), mul);
   if (!villageCanPay(m, gain)) {
     toast(env, 'toast.market_no_coins', { coins: Math.floor(m.stock.coins) }, state.activeId);
     return 'need';
@@ -431,8 +433,18 @@ export function villageTrade(
   m.stock.coins -= gain;
   state.coins += gain;
   bumpRelation(state, m.id, 2);
-  toast(env, 'toast.market_sold', { n, coins: gain, item: STOCK_ITEM[key] }, state.activeId);
+  if (n < asked) toast(env, 'toast.market_sold_part', { n, of: asked, coins: gain, item: STOCK_ITEM[key] }, state.activeId);
+  else toast(env, 'toast.market_sold', { n, coins: gain, item: STOCK_ITEM[key] }, state.activeId);
   return 'ok';
+}
+
+/**
+ * W2-07: how many of `n` units this village can pay for now (0 = not even one). The quote grows with every unit, so the
+ * largest k whose price fits the treasury; the seasonal multiplier as the sale applies it.
+ */
+export function sellFit(m: VillageMarket, key: TradeKey, n: number, bonus = 0, mul = 1): number {
+  for (let k = Math.min(n, Math.floor(m.cap - m.stock[key])); k >= 1; k--) if (villageCanPay(m, applySeasonalQuote(sellQuote(m, key, k, bonus), mul))) return k;
+  return 0;
 }
 
 function bumpRelation(state: GameState, villageId: string, n: number): void {

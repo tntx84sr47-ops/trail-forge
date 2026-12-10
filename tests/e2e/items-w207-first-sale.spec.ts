@@ -3,8 +3,8 @@ import { centerOf, launch, tap } from './helpers/touch';
 
 /**
  * ITEMS W2-07 stage 1 at 956x440 touch: the first sale at the nearest village market with the starting bag. Real taps:
- * amount ×10 → the wood row's Sell says the village has no coins for that (its treasury is smaller than the price) and is
- * off; ×5 → Sell is on, a tap pays from the treasury (purse up = treasury down, wood −5); Buy ×1 food spends coins.
+ * amount ×10 → the treasury (80) cannot pay for 10 wood, so the wood row offers «Sell ×k» for the part it can pay (W2-07
+ * stage 2); a tap sells k, paid from the treasury coin for coin (purse up = treasury down); Buy ×1 food spends coins.
  * Shots: docs/shots/items-w207-sale-{en,ru}-956x440.png.
  */
 const VP = { width: 956, height: 440 };
@@ -23,7 +23,7 @@ const read = (page: Page) =>
     return { coins: s.coins, treasury: Math.floor(v.stock.coins), wood: s.inventory.filter((r: { id: string }) => r.id === 'wood').reduce((a: number, r: { qty: number }) => a + r.qty, 0) };
   });
 
-test('W2-07: the first sale at the village market (treasury-bound, real taps)', async () => {
+test('W2-07: the first sale at the village market (up to the treasury, real taps)', async () => {
   test.setTimeout(180_000);
   const { browser, page, cdp } = await launch(VP);
   const errs: string[] = [];
@@ -50,16 +50,20 @@ test('W2-07: the first sale at the village market (treasury-bound, real taps)', 
   const row = page.locator('[data-k="wood"]').first();
   await expect(row).toBeVisible({ timeout: 15_000 });
   await tapSel(page, cdp, '[data-mq="10"]');
-  await expect(row.locator('[data-ms="wood"]')).toBeDisabled();
-  await expect(row.locator('[data-ms="wood"]')).toContainText(/no coins|нет монет/i);
-  await tapSel(page, cdp, '[data-mq="5"]');
-  await expect(row.locator('[data-ms="wood"]')).toBeEnabled();
+  // stage 2: the treasury (80) cannot pay for 10 wood — the button offers the part it can pay for
+  const sell = row.locator('[data-ms="wood"]');
+  await expect(sell).toBeEnabled();
+  await expect(sell).toHaveAttribute('data-part', '1');
+  const k = Number(await sell.getAttribute('data-n'));
+  expect(k).toBeGreaterThan(0);
+  expect(k).toBeLessThan(10);
+  await expect(sell).toContainText(`×${k}`);
   await page.evaluate(() => document.querySelectorAll('#panel *').forEach((e) => ((e as HTMLElement).scrollTop = 0)));
   await page.waitForTimeout(200);
   await page.screenshot({ path: 'docs/shots/items-w207-sale-en-956x440.png' });
   const a = await read(page);
   await tapSel(page, cdp, '[data-k="wood"] [data-ms="wood"]');
-  await expect.poll(async () => (await read(page)).wood).toBe(a.wood - 5);
+  await expect.poll(async () => (await read(page)).wood).toBe(a.wood - k);
   const b = await read(page);
   expect(b.coins - a.coins).toBeGreaterThan(0);
   expect(b.coins - a.coins).toBe(a.treasury - b.treasury); // the village paid it, coin for coin

@@ -40,6 +40,9 @@ test('S-1c8c657: a ring where the sling stone lands', async () => {
   expect(r.toEnd).toBeLessThan(0.5); // on the end of the arc
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'docs/shots/land-marker-956x440.png' });
+  // S-b3df4bc: while the sling keeps spinning, the perfect window comes round and the ring turns warm white then
+  await expect.poll(() => page.evaluate(() => (window as any).__tfB1.landMarker.perfectFrames as number), { timeout: 15_000, intervals: [30] }).toBeGreaterThan(0);
+  console.log('perfect frames', await page.evaluate(() => (window as any).__tfB1.landMarker.perfectFrames));
   await page.evaluate(() => (window as any).__tf.command({ type: 'aim', on: false }));
   await expect.poll(async () => (await look()).on, { timeout: 10_000 }).toBe(false);
   await browser.close();

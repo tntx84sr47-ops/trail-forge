@@ -14,7 +14,20 @@ import type { GameEvent } from '../../../shared/types.ts';
 export const LINE_GAP_S = 15;
 export const CLACK_GAIN = 0.32;
 export const CLACK_PITCH = 0.72;
-export const brokenThrowStats = { clacks: 0, lines: 0, last: '' };
+export const brokenThrowStats = { clacks: 0, lines: 0, last: '', frays: 0 };
+
+/**
+ * S-1bc7580 — before a bow / crossbow breaks: ITEMS' wear says «10 %» once (toast.wear10); COMBAT adds what it means
+ * for a string and what to do, on the top banner: RU «Тетива лука перетирается — почини его, пока не порвалась» /
+ * EN "The bow string is fraying — repair it before it snaps" (crossbow wording too).
+ */
+export function frayLine(ev: GameEvent, ru: boolean): string | null {
+  if (ev.type !== 'toast' || ev.key !== 'toast.wear10') return null;
+  const item = (ev as { args?: { item?: unknown } }).args?.item;
+  if (item === 'bow') return ru ? 'Тетива лука перетирается — почини его, пока не порвалась' : 'The bow string is fraying — repair it before it snaps';
+  if (item === 'crossbow') return ru ? 'Тетива арбалета перетирается — почини его, пока не порвалась' : 'The crossbow string is fraying — repair it before it snaps';
+  return null;
+}
 
 const THROWN = new Set(['sling', 'lasso', 'bow', 'crossbow']); // S-a3f9d80: bows and crossbows wear per shot too
 
