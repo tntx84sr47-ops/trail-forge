@@ -205,7 +205,7 @@ export class BossRender {
     this.brokenThrow.handle(ev, getLocale() === 'ru', performance.now() / 1000, () => { audioEngine.play('hit-wood', state.player.position, CLACK_GAIN, 'effects', CLACK_PITCH); }, (text, sec) => this.banner.say(text, sec, 1)); // S-d002f2c + S-6b586dc
     if (((ev.type === 'mob' || ev.type === 'boss') && ev.name === 'tire') || (ev.type === 'fx' && ev.name === 'hurt')) { if ((ev as { pid?: string }).pid === state.activeId) this.legend.hit(); } // S-c6c3fc7
     if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, gentle(state)); // B1 K4
-    if (ev.type === 'fx' && ev.name === 'straw:hit') this.straw.hit(ev.x, ev.z); // S-fbd6b06 the target rocks
+    if (ev.type === 'fx' && ev.name.startsWith('straw:hit')) this.straw.hit(ev.x, ev.y, ev.z, ev.name.slice(10)); // S-fbd6b06 the target rocks; S-391449a what hit it stays stuck
     if (ev.type === 'fx' && ev.name.startsWith('capture:')) showCaptureHint(ev.name, ev.x, ev.y, ev.z, this.banner); // B1 K6
     if (ev.type === 'fx' && ev.name.startsWith('jac:')) showJacHint(ev.name, this.banner); // B1 K9
     if (ev.type === 'mob' && ev.name === 'dodged') this.dodge.onDodge(ev.how, state.activeId, gentle(state), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // C-B1j

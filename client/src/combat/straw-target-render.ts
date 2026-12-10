@@ -1,6 +1,8 @@
 /**
  * S-fbd6b06 — the village straw targets (shared/combat/straw-target.ts) in the world: a round straw bale on two legs with
  * painted rings (white / red / gold bull) facing the village centre. A hit (fx `straw:hit`) makes it rock for a moment.
+ * S-391449a: what hit it stays stuck where it landed for STUCK_S (an arrow sticks out of the face, a stone sits in the
+ * straw), at most STUCK_MAX at once (pooled meshes).
  * Built once per target, hidden beyond DRAW_M. Three.js only here; the shared module decides where and what counts.
  */
 import * as THREE from 'three';
@@ -8,7 +10,9 @@ import type { GameState } from '../../../shared/types.ts';
 import { STRAW, strawSpots, type StrawTarget } from '../../../shared/combat/straw-target.ts';
 
 export const DRAW_M = 90;
-export const strawRenderStats = { targets: 0, visible: 0, rocks: 0, list: [] as Array<{ x: number; y: number; z: number; yaw: number }> };
+export const STUCK_S = 6;
+export const STUCK_MAX = 8;
+export const strawRenderStats = { targets: 0, visible: 0, rocks: 0, stuck: 0, list: [] as Array<{ x: number; y: number; z: number; yaw: number }> };
 
 function faceTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
@@ -68,15 +72,53 @@ export class StrawTargets {
     return g;
   }
 
-  /** A hit near (x, z): the nearest target rocks. */
-  hit(x: number, z: number): void {
-    let best: { rock: number } | null = null;
+  private readonly stuck: Array<{ o: THREE.Object3D; left: number }> = [];
+  private readonly shaftGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.55, 5);
+  private readonly fletchGeo = new THREE.BoxGeometry(0.06, 0.004, 0.1);
+  private readonly stoneGeo = new THREE.SphereGeometry(0.045, 6, 5);
+  private readonly fletchMat = new THREE.MeshLambertMaterial({ color: 0xe8e2d0 });
+  private readonly stoneMat = new THREE.MeshLambertMaterial({ color: 0x8a8580 });
+
+  private makeStuck(kind: string): THREE.Object3D {
+    if (kind === 'stone') return new THREE.Mesh(this.stoneGeo, this.stoneMat);
+    const a = new THREE.Group();
+    const shaft = new THREE.Mesh(this.shaftGeo, this.woodMat);
+    shaft.rotation.x = Math.PI / 2; // along +z
+    shaft.position.z = 0.2;
+    a.add(shaft);
+    for (const r of [0, Math.PI / 2]) {
+      const f = new THREE.Mesh(this.fletchGeo, this.fletchMat);
+      f.position.z = 0.42;
+      f.rotation.z = r;
+      a.add(f);
+    }
+    return a;
+  }
+
+  /** A hit at (x, y, z): the nearest target rocks; an arrow / stone (`kind`) stays stuck there for STUCK_S. */
+  hit(x: number, y: number, z: number, kind = ''): void {
+    let best: { g: THREE.Group; t: StrawTarget; rock: number } | null = null;
     let bd = 2;
     for (const m of this.made.values()) {
       const d = Math.hypot(m.t.x - x, m.t.z - z);
       if (d < bd) { bd = d; best = m; }
     }
-    if (best) { best.rock = 0.5; strawRenderStats.rocks++; }
+    if (!best) return;
+    best.rock = 0.5;
+    strawRenderStats.rocks++;
+    if (kind !== 'arrow' && kind !== 'stone') return;
+    if (this.stuck.length >= STUCK_MAX) { const old = this.stuck.shift()!; old.o.parent?.remove(old.o); }
+    const o = this.makeStuck(kind);
+    // in the target's own frame (it rocks with it): on the face the shot came from, at the point it landed
+    const nx = Math.sin(best.t.yaw);
+    const nz = Math.cos(best.t.yaw);
+    const side = (x - best.t.x) * nx + (z - best.t.z) * nz >= 0 ? 1 : -1;
+    const lx = (x - best.t.x) * nz - (z - best.t.z) * nx; // across the face
+    o.position.set(lx, y - best.g.position.y, side * (kind === 'stone' ? 0.15 : 0.12));
+    if (side < 0) o.rotation.y = Math.PI;
+    best.g.add(o);
+    this.stuck.push({ o, left: STUCK_S });
+    strawRenderStats.stuck = this.stuck.length;
   }
 
   update(state: GameState, dt: number): void {
@@ -100,5 +142,11 @@ export class StrawTargets {
       } else m.g.rotation.x = 0;
     }
     strawRenderStats.visible = vis;
+    for (let i = this.stuck.length - 1; i >= 0; i--) {
+      const st = this.stuck[i]!;
+      st.left -= dt;
+      if (st.left <= 0) { st.o.parent?.remove(st.o); this.stuck.splice(i, 1); }
+    }
+    strawRenderStats.stuck = this.stuck.length;
   }
 }

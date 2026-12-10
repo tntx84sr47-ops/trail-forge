@@ -1,5 +1,6 @@
 /* S-fbd6b06 — real client 956x440, Family: a straw target stands by the village; an arrow that reaches the bull scores
-   +3 (toast), counts as bow practice, and the target rocks. Shot: docs/shots/straw-target-956x440.png */
+   +3 (toast), counts as bow practice, and the target rocks; S-391449a the arrows stay stuck; S-d15d60b five hits make a
+   round («Round: N of 15»). Shots: docs/shots/straw-target-956x440.png, straw-target-arrows-956x440.png */
 import { test, expect } from '@playwright/test';
 import { launch } from './helpers/touch';
 
@@ -47,5 +48,25 @@ test('S-fbd6b06: a village straw target takes an arrow and scores', async () => 
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.toast-item')].map((e) => e.textContent ?? '').join(' | ')), { timeout: 5_000 }).toMatch(/🎯.*\+3/);
   const txt = await page.evaluate(() => [...document.querySelectorAll('.toast-item')].map((e) => e.textContent ?? '').join(' | '));
   console.log('toast', txt);
+  // S-391449a: the arrow stays stuck in the straw
+  expect(await page.evaluate(() => (window as any).__tfB1.straw.stuck as number)).toBe(1);
+  // S-d15d60b: four more hits make a round of 5 → the round score
+  for (let k = 0; k < 4; k++) {
+    await page.evaluate(([t, k]) => {
+      const st = (window as any).__tf.state;
+      const vx = -Math.sin(t.yaw) * 30;
+      const vz = -Math.cos(t.yaw) * 30;
+      const off = (k - 1.5) * 0.12;
+      st.projectiles.push({ id: 'qa-arrow' + k, kind: 'dart', tool: 'bow', owner: st.activeId, x: t.x - vx / 10 + Math.cos(t.yaw) * off, y: t.y + 1.25 + 0.03 + off, z: t.z - vz / 10 - Math.sin(t.yaw) * off, vx, vy: 0.3, vz, life: 2, pw: 1 });
+    }, [t, k] as const);
+    await page.waitForTimeout(250);
+  }
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.toast-item')].map((e) => e.textContent ?? '').join(' | ')), { timeout: 5_000 }).toMatch(/Round: \d+ of 15/);
+  const stuck = await page.evaluate(() => (window as any).__tfB1.straw.stuck as number);
+  console.log('stuck', stuck, await page.evaluate(() => [...document.querySelectorAll('.toast-item')].map((e) => e.textContent ?? '').join(' | ')));
+  expect(stuck).toBe(5);
+  await page.evaluate((t) => { (window as any).__tf.command({ type: 'look', yaw: t.yaw + Math.PI, pitch: 0.12 }); }, t);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'docs/shots/straw-target-arrows-956x440.png' });
   await browser.close();
 });
