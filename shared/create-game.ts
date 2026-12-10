@@ -44,6 +44,7 @@ import { crossbowBolt, crossbowLive, crossbowLoose, isCrossbow, offeredHere } fr
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 import { applyLead } from './combat/aim-lead.ts'; // ==== COMBAT ==== K2 touch lead on a moving target
 import { squireGive } from './combat/squire.ts'; // ==== COMBAT ==== SQ2 hand over
+import { breakRaidedCrate, raidAllowed, RAID_REFUSED_KEY } from './combat/native-raid.ts'; // ==== COMBAT ==== S-1e31130
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -3997,6 +3998,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           }
           if (cmd.act === 'raid') {
             // Smash-and-grab: steal goods, enrage the village
+            if (!raidAllowed(state)) { pending.push({ type: 'toast', key: RAID_REFUSED_KEY }); break; } // ==== COMBAT ==== S-1e31130 Hardcore only
             n.hostile = true;
             n.mood = 'raid';
             angerVillage(n.villageId);
@@ -4017,6 +4019,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             if (crate) {
               addItem(state.inventory, 'scrap', 1);
               addItem(state.inventory, 'wood', 2);
+              breakRaidedCrate(state, crate, heightAt); // ==== COMBAT ==== S-1e31130 its contents spill, never vanish
               const bi = state.builds.indexOf(crate);
               if (bi >= 0) state.builds.splice(bi, 1);
             }
