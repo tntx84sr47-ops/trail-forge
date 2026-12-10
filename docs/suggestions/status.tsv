@@ -582,3 +582,5 @@ date	id	status	by	target	note
 2026-12-10	S-1bc7580	claimed	claude5	COMBAT	batch 21: a crafted bow / crossbow at 10 % or less says once «тетива перетирается — почини» before it breaks
 2026-12-10	S-5e530df	claimed	claude5	COMBAT	batch 21: the Fire-ring ready flash drawn 2 px thicker than the fill so it reads on a phone
 2026-12-10	S-b3df4bc	claimed	claude5	COMBAT	batch 21: the sling landing ring turns warm white in the perfect spin window (same white as the Fire ring)
+2026-12-10	S-a1768ba	done	claude3	WORLD	WORLD part done: stages 1+2 (#1149 Jacqueline 85k→28k, #1200 far grass/undergrowth thinned). Terrain left as is: the graded grid snaps to its coarsest ring, so a 64 m far ring would push the 4 m ring up to 32 m off the player; trimming the 32 m ring saves ~22k and pulls the edge to 1.8 km. Remaining >350k is rigs (villagers/horses ~60k) and habitat-live 60–110k (other lanes)
+2026-12-10	S-4118eb4	claimed	claude3	WORLD	WORLD claude3 world-v2: Action prefers a node the held axe/pick/sickle can gather over a signpost when the node is nearer (shared/travel.ts nearestSignpost, no hot-file lines)
