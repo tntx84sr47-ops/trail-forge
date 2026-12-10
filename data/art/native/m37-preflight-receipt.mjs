@@ -34,3 +34,22 @@ export function checkNativeReceipt(log,contract){
  if(contract?.components!==5040||contract.tolerance!==2e-5||n.suite!=='M37 native parity and restore'||n.failures!==0||!Number.isInteger(n.checks)||n.checks<=contract.components||!Number.isFinite(n.max_error)||n.max_error<0||n.max_error>contract.tolerance||n.scope!=='headless state only, no visual or Metal proof')throw Error('M37 native parity/restore receipt mismatch');
  return n;
 }
+
+/** Require an unambiguous stable Godot 4.5+ version before launching the pilot.
+ * This is executable self-report, not binary authentication. Future major versions
+ * and prereleases need a separately reviewed compatibility decision. */
+export function checkGodotVersion(log){
+ if(typeof log!=='string')throw Error('Missing Godot version output');
+ const lines=log.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const versions=lines.filter(x=>/^\d+\.\d+(?:\.\d+)?\.[A-Za-z]/.test(x));
+ if(versions.length!==1)throw Error('Expected exactly one Godot version line');
+ const m=/^4\.(\d+)(?:\.(\d+))?\.stable(?:\.[A-Za-z0-9_-]+)*$/.exec(versions[0]);
+ if(!m||!Number.isSafeInteger(Number(m[1]))||Number(m[1])<5||!Number.isSafeInteger(Number(m[2]??0)))throw Error('Godot 4.5+ stable (4.x) required');
+ return {version:versions[0],major:4,minor:Number(m[1]),patch:Number(m[2]??0)};
+}
+/** Fatal script/resource/import errors can appear even with process exit 0. */
+export function checkGodotLog(log){
+ if(typeof log!=='string')throw Error('Missing Godot process log');
+ if(/SCRIPT ERROR|Parse Error|Failed to load script|Failed (?:to load|loading) resource|Error loading resource|Failed to import/i.test(log))throw Error('Godot script/resource/import error; inspect raw log');
+ return true;
+}
