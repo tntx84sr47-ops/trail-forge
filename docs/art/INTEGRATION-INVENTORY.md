@@ -1,0 +1,41 @@
+# ChatGPT art modules: what is in the live game (LEAD, 2026-12-10)
+
+Owner decision 2026-12-10: "integrate everything ChatGPT already made". Rule used: every module gets a thin adapter at an
+existing seat, a `?flag=0` off switch, an e2e/shot, and a HANDOFF line. Modules that only support another module are
+listed under their parent. Source of truth for what is wired: `grep` of imports outside `client/src/labs`.
+
+## WIRED (live in the game)
+| Module | Seat | Off switch |
+|---|---|---|
+| npc-face-art / villager faces | actors/npc-face-live.ts, npc-look.ts | ?npcfaces=0 |
+| workshop-art-layer (+ spec/activity/decor) | world/workshop-art-live.ts, builds.ts | ?workshopart=0 |
+| craft-workpiece-visual | same (piece on the nearest workbench) | ?workshopart=0 |
+| landmark-art, stone arch | render/world2/landmarks-live.ts | ?landmarks=0 |
+| grass-blade / grass-shape | render/gfx-live.ts (applyGrassArt) | ?grassart=0 |
+| forest-air (pollen, fireflies) | gfx-live.ts ForestAirLive | ?air=0 |
+| habitat-plant-art (+view) | gfx-live.ts HabitatLive | ?habitat=0 |
+| tree-art (pine, birch, oak, palm) | gfx-trees-live.ts, glb-forest.ts | ?trees=glb |
+| horse-tack-art (+binding) | actors/horse-tack-live.ts (was ?gfx=1 only, default ON since 2026-12-10) | ?tack=0 |
+| regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
+| regional-crossings: pastureArt, hitchingRailArt | world2/pasture-mesh.ts, stables-mesh.ts, crossings-live.ts | ?crossart=0 |
+
+## NEEDS A SEAT (code exists, no live place to attach it yet)
+| Module | Why |
+|---|---|
+| regional-crossings: ferryBellArt | no ferry landing building in the v2 world model |
+| forge-station-art | needs bellows/coals sockets on the furnace mesh (workshop layer draws its own furnace) |
+| craft-progression-art | needs a craft-result UI hook (craftReceipt toast) in hud.ts |
+| npc-performance-visual | acts on the Poser PoseVec; villagers are animated by npc-life groups, not Poser (companions only) |
+| ui-art-icons | quest/trade icon set; the HUD uses its own gicon atlas (G169): swap needs a UI pass |
+| interior-art-view / interior-prop-art | no interior scenes in the live game yet |
+| dungeon-relief / dungeon-finish / ridge-shrine | no live dungeon/shrine seat (WORLD lane) |
+| horse-finish, horse-motion, horse-skinned-leg, equine-gait-blend | next: horse body mesh (procedural horse in fauna.ts has its own coat painter) |
+| `?gfx=1` plants/reeds in render/terrain.ts | WORLD lane file: ask WORLD to default them on |
+
+## SKIPPED (reason)
+| Module | Reason |
+|---|---|
+| regional-village-buildings, regional-architecture-art | NPC villages must follow the same building rules and materials as players (CLAUDE.md) |
+| hero-* (anatomy, outfit, hair, head, hand, secondary-motion, slope-gait, held-prop binding) | ART-11A–H are claimed by ChatGPT's own branch (#935/#890) |
+| workshop-installed-equipment | game already has vice/grindstone/tanning_rack as separate buildables |
+| surface-moisture | game already has render/wetness-model.ts |
