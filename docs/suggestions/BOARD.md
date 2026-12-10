@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4427** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3438** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 111
-- next (P0) 0 · open 3164 · claimed 1 · done 234 · rejected 13 · dup 2
+- next (P0) 0 · open 3163 · claimed 2 · done 234 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 01:58 | WORLD claim: S-751d910 repair chip on the Stable's broken slot (#1083) |
+| WORLD | 2026-12-10 02:49 | WORLD S-751d910: Repair chip on the Stable's broken slot (#1087) |
 | COMBAT | 2026-12-10 02:38 | COMBAT S-f4b6f34: the first fight is counted per rule set (Hardcore bold again) (#1090) |
 | ITEMS | 2026-12-10 02:29 | ITEMS I-F5: village chains + standing orders (#1088) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -37,6 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-3bed061 | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece |
 
 ## P1 by lane
 
@@ -50,7 +51,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-2832a01 | P1 | 8 | LEAD | open | 1 | 2026-12-10 | Family mode: a gentle hint arrow on the chip the first time |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
 | S-13e2433 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | 1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible |
-| S-3bed061 | P1 | 8 | LEAD | open | 2 | 2026-12-08 | S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece |
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-6cc958a | P1 | 8 | LEAD | open | 3 | 2026-12-08 | Family: Adam hands the kit if one is in the family store |
@@ -80,6 +80,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
+| S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 
 ### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -168,7 +169,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 157 | 1359 |
+| LEAD | 37 | 157 | 1358 |
 | WORLD | 0 | 17 | 347 |
 | COMBAT | 5 | 10 | 237 |
 | ITEMS | 13 | 25 | 351 |
