@@ -4708,3 +4708,9 @@ S-429e661	S-429e661	2026-12-10	L1	coord/HANDOFF.md:3104	add Family-mode-only scr
 S-b0e99b6	S-b0e99b6	2026-12-10	L1	coord/HANDOFF.md:3104	RU-vs-EN length guard for new keys (12 candidates: audit lists them)
 S-b50f28f	S-b50f28f	2026-12-10	L1	coord/HANDOFF.md:3104	add a `?lang=ru` sweep for the 3 Settings sub-pages after scrolling
 S-8b940fe	S-8b940fe	2026-12-10	L1	coord/HANDOFF.md:3104	hide the QA chip when a header sits under it
+S-d326bce	S-d326bce	2026-12-10	LEAD	coord/HANDOFF.md:3105	after #337 every owner phone test needs a manual 'Run workflow' (or LEAD asks 'выкати для теста')
+S-a80bacd	S-a80bacd	2026-12-10	LEAD	coord/HANDOFF.md:3105	FIN-1 starts with PR-TRIAGE section 2
+S-ecf1ff5	S-ecf1ff5	2026-12-10	LEAD	coord/HANDOFF.md:3107	on a phone the line can end before a far speaker arrives: only speakers within 12 m should walk, farther ones just speak
+S-40cc15f	S-40cc15f	2026-12-10	LEAD	coord/HANDOFF.md:3107	the speaker could wave at the hero when released
+S-332daf0	S-332daf0	2026-12-10	LEAD	coord/HANDOFF.md:3107	lock the hero's auto-walk off while a held speaker is within 3 m
+S-3ed6abf	S-3ed6abf	2026-12-10	LEAD	coord/HANDOFF.md:3107	add `holdUntil` to the hash only when a pack is regenerated on purpose
