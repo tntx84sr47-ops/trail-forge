@@ -2398,6 +2398,7 @@ input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, te
 body:has(#storyCard:not([hidden])) #gatherBar { display: none; }
 body:has(#storyCard:not([hidden])) .toast-stack, body:has(#q1-scene:not([hidden])) .toast-stack { top: calc(56px + env(safe-area-inset-top)); bottom: auto; }
 /* LEAD G5: the small green shield on a child's / toddler's name plate in a Family world */
+.cplate .cp-safe.big { width: 20px; height: 24px; margin-left: 6px; vertical-align: -5px; }
 .cplate .cp-safe { width: 10px; height: 12px; margin-left: 4px; vertical-align: -1px; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
 
 /* ==== WORLD begin ==== S-fef2336: empty Market / Exchange — a short card with an icon, one line and one action */

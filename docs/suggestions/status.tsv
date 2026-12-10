@@ -444,3 +444,10 @@ date	id	status	by	target	note
 2026-12-09	S-0519d4d	done	lead-3	LEAD	Orphan worlds: host-confirmed cleanup of empty never-played worlds (hub orphanScan/orphanClean + replace-screen button)
 2026-12-09	S-af6846e	done	lead-3	LEAD	adults-only plate: toddler profile gets icon-only shield (render/gfx/adults-only-art.ts, wired in net/adults-only-plate.ts)
 2026-12-09	S-7c11316	done	lead-3	LEAD	Adam follows the hero real speed with catch-up, smooth accel, cap 10 m/s, rejoin when >48 m (shared/companion-follow.ts)
+2026-12-09	S-4ea0a71	done	lead-3	LEAD	shared/start-capital.ts (member 150, village max(60, 10/resident)) wired in save.ts and create-game.ts
+2026-12-09	S-32e541c	done	lead-3	LEAD	client/src/combat/turn-tip.ts wolves-take-turns banner exists
+2026-12-09	S-dc15864	done	lead-3	LEAD	reading speed setting (#cRead, tf-read-speed) from STORY-SUBS
+2026-12-09	S-5743186	done	lead-3	LEAD	PARENTAL window folds (HANDOFF S-79d10da stage 3)
+2026-12-09	S-b41235e	done	lead-3	LEAD	noted in HANDOFF ART-INT outcome
+2026-12-09	S-5dda9be	done	lead-3	LEAD	toast.wear25 / toast.wear10 in shared/repair.ts wear()
+2026-12-09	S-d1fa582	done	lead-3	LEAD	hub refuses non-adults at create/join/enter of Hardcore (hub.ts 344, 422) and the phone shows the adults-only plate + leaves (net/adults-only-plate.ts)
