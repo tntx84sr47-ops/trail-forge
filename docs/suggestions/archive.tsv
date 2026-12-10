@@ -4329,3 +4329,13 @@ S-c93352f	S-c93352f	2026-12-10	LEAD	coord/HANDOFF.md:2929	phone A/B for village:
 S-df8efc1	S-df8efc1	2026-12-10	LEAD	coord/HANDOFF.md:2929	renderer.compileAsync warm-up at game start only if hitches show at ~0 s
 S-38d59a8	S-38d59a8	2026-12-09	LEAD	coord/HANDOFF.md:2930	pass the real draw-call count into showDungeonRelief instead of 0
 S-cd596f7	S-cd596f7	2026-12-09	LEAD	coord/HANDOFF.md:2930	verify the lake lantern on screen (built, not yet seen)
+S-72ad25e	S-409fb81	2026-12-09	LEAD	coord/HANDOFF.md:2931	a first-far-delivery quest for the Courier
+S-8da4a7e	S-8da4a7e	2026-12-09	LEAD	coord/HANDOFF.md:2931	region arrival (`region:` keys) could pay a little once WORLD wants it
+S-80d9837	S-80d9837	2026-12-09	LEAD	coord/HANDOFF.md:2931	a toast with the XP on first find
+S-72ad25e	S-409fb81	2026-12-09	LEAD	coord/HANDOFF.md:2932	a first-far-delivery quest for the Courier
+S-8da4a7e	S-8da4a7e	2026-12-09	LEAD	coord/HANDOFF.md:2932	region arrival (`region:` keys) could pay a little once WORLD wants it
+S-80d9837	S-80d9837	2026-12-09	LEAD	coord/HANDOFF.md:2932	a toast with the XP on first find
+S-82a44d9	S-82a44d9	2026-12-10	LEAD	coord/HANDOFF.md:2933	phone bench again (same link): expect draws about 130-140
+S-6b71568	S-6b71568	2026-12-10	LEAD	coord/HANDOFF.md:2933	if village still drops, A/B &habitat=0 then &landmarks=0 there
+S-3f70096	S-3f70096	2026-12-10	LEAD	coord/HANDOFF.md:2933	batch the 7 remaining non-batchable anatomy parts only if camp horse still shows +5
+S-dcd0fda	S-dcd0fda	2026-12-09	LEAD-3	coord/HANDOFF.md:2934	1) never keep sim state in module-level tables (add to the lane rules)
