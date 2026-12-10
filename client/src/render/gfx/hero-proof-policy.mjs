@@ -1,10 +1,10 @@
 /** One definition of labels and eligibility for the matched hero lab.
  * Combined compares the same authored geometry, not the legacy hero. */
-export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck','shoulders','textiles','construction','folds','boots','proportions','neckNormals','neckColor','shoulderAnchor','shirtPattern','trouserFit','handFinish','bootFinish','trouserDQS','cuffFit','handTopology','neckShape','clavicle','posture','fullCandidate'];
+export const proofKinds=['skin','hair','eyes','brows','lower','body','idle','combined','waist','neck','shoulders','textiles','construction','folds','boots','proportions','neckNormals','neckColor','shoulderAnchor','shirtPattern','trouserFit','handFinish','bootFinish','trouserDQS','cuffFit','handTopology','neckShape','clavicle','posture','fullCandidate','upperGarment'];
 export const proofLabels={
  skin:['ATLAS OFF','ATLAS ON'],hair:['ORIGINAL HAIR','REGIONAL HAIR'],eyes:['ORIGINAL EYES','OPTICAL EYES'],
  brows:['BROWS OFF','BROWS ON'],lower:['LOWER FACE OFF','LOWER FACE ON'],body:['BODY LIFE OFF','BODY LIFE ON'],
- idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','SEGMENTED ART LAYERS'],fullCandidate:['AUTHORED BASELINE','EXPERIMENTAL FULL CANDIDATE'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK'],shoulders:['ORIGINAL SHOULDERS','ROUNDED SHOULDERS'],textiles:['ORIGINAL FABRIC','WOVEN FABRIC'],construction:['PLAIN GARMENT','CONSTRUCTION DETAILS'],folds:['STATIC FOLDS','JOINT-DRIVEN FOLDS'],boots:['ORIGINAL BOOTS','LEATHER BOOTS'],proportions:['SCALED ADULT BODY','AGE-SHAPED BODY'],neckNormals:['BRIDGE NORMALS','MATCHED EDGE NORMALS'],neckColor:['AVERAGE SKIN TONE','BOUNDARY ALBEDO'],shoulderAnchor:['ROTATING SLEEVE CAP','ANCHORED SLEEVE CAP'],shirtPattern:['RELIEF ONLY','CONSTRUCTED PLACKET'],trouserFit:['SEPARATE PELVIS / LEGS','CONTINUOUS TROUSERS'],handFinish:['ORIGINAL HAND','ARTICULATED FINISH'],bootFinish:['FLAT LEATHER','LEATHER GRAIN'],trouserDQS:['LINEAR SKINNING','DUAL QUATERNION'],cuffFit:['UNTUCKED LEG','ANKLE FIT'],handTopology:['SEPARATE DIGIT SHELLS','CONNECTED HAND'],neckShape:['ORIGINAL BRIDGE','ANATOMICAL TAPER'],clavicle:['STATIC UPPER SHIRT','POSE-DRIVEN CLAVICLE'],posture:['STATIC TORSO CONTOUR','EFFORT-DRIVEN CONTOUR']
+ idle:['IDLE OFF','IDLE ON'],combined:['AUTHORED BASELINE','SEGMENTED ART LAYERS'],fullCandidate:['AUTHORED BASELINE','EXPERIMENTAL FULL CANDIDATE'],waist:['ORIGINAL WAIST','FITTED WAIST'],neck:['ORIGINAL NECK','MATCHED NECK'],shoulders:['ORIGINAL SHOULDERS','ROUNDED SHOULDERS'],textiles:['ORIGINAL FABRIC','WOVEN FABRIC'],construction:['PLAIN GARMENT','CONSTRUCTION DETAILS'],folds:['STATIC FOLDS','JOINT-DRIVEN FOLDS'],boots:['ORIGINAL BOOTS','LEATHER BOOTS'],proportions:['SCALED ADULT BODY','AGE-SHAPED BODY'],neckNormals:['BRIDGE NORMALS','MATCHED EDGE NORMALS'],neckColor:['AVERAGE SKIN TONE','BOUNDARY ALBEDO'],shoulderAnchor:['ROTATING SLEEVE CAP','ANCHORED SLEEVE CAP'],shirtPattern:['RELIEF ONLY','CONSTRUCTED PLACKET'],trouserFit:['SEPARATE PELVIS / LEGS','CONTINUOUS TROUSERS'],handFinish:['ORIGINAL HAND','ARTICULATED FINISH'],bootFinish:['FLAT LEATHER','LEATHER GRAIN'],trouserDQS:['LINEAR SKINNING','DUAL QUATERNION'],cuffFit:['UNTUCKED LEG','ANKLE FIT'],handTopology:['SEPARATE DIGIT SHELLS','CONNECTED HAND'],neckShape:['ORIGINAL BRIDGE','ANATOMICAL TAPER'],clavicle:['STATIC UPPER SHIRT','POSE-DRIVEN CLAVICLE'],posture:['STATIC TORSO CONTOUR','EFFORT-DRIVEN CONTOUR'],upperGarment:['SEGMENTED SHIRT AND SLEEVES','CONNECTED TAILORED SHIRT']
 };
 export function proofBlocker(kind,s){
  if(!proofKinds.includes(kind))return 'Unknown proof';
@@ -26,13 +26,14 @@ export function proofBlocker(kind,s){
  if(kind==='textiles'&&s.connected)return 'Choose segmented outfit';
  if(kind==='shoulders'&&(s.connected||s.fitted===false))return 'Choose fitted segmented outfit';
  if((kind==='neck'||kind==='neckNormals'||kind==='neckColor'||kind==='neckShape')&&s.neckReady===false)return 'Neck opening outside bridge bounds';
+ if(kind==='upperGarment'&&(s.connected||s.fitted===false||s.rounded===false))return 'Choose rounded fitted outfit';
  if(kind==='waist'&&s.connected)return 'Choose segmented outfit';
  if(kind==='hair'&&!s.surface)return 'Enable Surface: new';
  if(kind==='idle'&&(!s.idleEligible||s.idleGate<=.1||s.grip!==0))return 'Play Idle course with open grip for at least 2s';
  return null;
 }
 export function proofView(kind,previous){
- return kind==='trouserFit'||kind==='trouserDQS'?5:kind==='handFinish'||kind==='handTopology'?2:kind==='bootFinish'||kind==='cuffFit'?4:(kind==='neckNormals'||kind==='neckColor')?1:kind==='proportions'?0:kind==='boots'?4:kind==='idle'?0:(kind==='body'||kind==='waist'||kind==='neck'||kind==='shoulders'||kind==='textiles'||kind==='construction'||kind==='folds'||kind==='shoulderAnchor'||kind==='shirtPattern'||kind==='clavicle'||kind==='posture')?3:(kind==='combined'||kind==='fullCandidate')?(previous===1?1:0):1;
+ return kind==='trouserFit'||kind==='trouserDQS'?5:kind==='handFinish'||kind==='handTopology'?2:kind==='bootFinish'||kind==='cuffFit'?4:(kind==='neckNormals'||kind==='neckColor')?1:kind==='proportions'?0:kind==='boots'?4:kind==='idle'?0:(kind==='body'||kind==='waist'||kind==='neck'||kind==='shoulders'||kind==='textiles'||kind==='construction'||kind==='folds'||kind==='shoulderAnchor'||kind==='shirtPattern'||kind==='clavicle'||kind==='posture'||kind==='upperGarment')?3:(kind==='combined'||kind==='fullCandidate')?(previous===1?1:0):1;
 }
 export function splitViewport(width,height){
  const w=Math.max(2,Math.floor(width)),h=Math.max(1,Math.floor(height)),half=Math.floor(w/2);
