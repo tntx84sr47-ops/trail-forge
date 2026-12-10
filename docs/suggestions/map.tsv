@@ -1018,6 +1018,7 @@ S-47491ba	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	tree age variety (s
 S-509fcb1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	instanced anatomy horse parts to cut ~7 draws per horse		player recent		coord/HANDOFF.md:2927
 S-531db06	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pastureArt/hitchingRail/ferryBell at stables and ferries		player recent		coord/HANDOFF.md:2917
 S-5715edd	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	walkers on art-bridge rails collision check		player recent		coord/HANDOFF.md:2917
+S-6105157	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	mud on the legs by walking in mud paths		player recent		coord/HANDOFF.md:2944
 S-61b927a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	ferryBellArt needs a ferry landing seat (no ferry building in v2 yet)		player recent		coord/HANDOFF.md:2918
 S-6b71568	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if village still drops, A/B &habitat=0 then &landmarks=0 there		player recent		coord/HANDOFF.md:2933
 S-82ce984	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	star/blaze markings painted on the sculpt head instead of the legacy blaze mesh		player recent		coord/HANDOFF.md:2941
@@ -1030,6 +1031,7 @@ S-df8efc1	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	renderer.compileAsyn
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
 S-f7aa9d8	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader		player recent		coord/HANDOFF.md:2916
 S-f7d5cc2	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	craftReceipt toast with item grade after craft end		player recent		coord/HANDOFF.md:2923
+S-fb5591a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	shake-off animation when the rain stops		player recent		coord/HANDOFF.md:2944
 S-037b7fe	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	show the empties also in «My worlds» outside the replace screen		player recent		coord/HANDOFF.md:2887
 S-0595b2e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	stage 2 scene director: camera framing + NPC walks to / faces the hero per card		player recent		coord/HANDOFF.md:2879
 S-05f4d6a	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	the boss meter ring thicker on Low		player recent		coord/HANDOFF.md:2781
