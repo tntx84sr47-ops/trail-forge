@@ -25,7 +25,7 @@ import { labelHits, mapTapToWorld, shortVillage, mapWalkAllowed, placeLabel, pla
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
-import { stables } from '@shared/world/stables.ts'; // W74
+import { stableGate, stables } from '@shared/world/stables.ts'; // W74 + W75
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
@@ -835,31 +835,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.restore();
     }
     canvas.dataset.tapUnderlines = String(under.length); // W74 QA
-    // W74 (S-278c062): the toddler map shows a 🐴 at each village stable (no word to read), on a clear spot beside it
-    const horses74: string[] = [];
-    if (opts.toddler?.()) {
-      ctx.save();
-      ctx.font = `${Math.round(side / 30)}px system-ui`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const avoid = [...frameAvoid, ...v2RegionBoxes, ...doorBoxes];
-      for (const s of stables(st)) {
-        const sx = X(s.x);
-        const sz = Z(s.z);
-        const hb = textBox(ctx, '🐴', 0, 0);
-        const at = clearSpot(sx, sz, (hb.x1 - hb.x0) * 1.25, (hb.y1 - hb.y0) * 1.25, avoid, side);
-        ctx.fillStyle = 'rgba(246,236,210,.9)';
-        ctx.beginPath();
-        ctx.arc(at.x, at.y, Math.max(hb.x1 - hb.x0, hb.y1 - hb.y0) * 0.62, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#3d2a14';
-        ctx.fillText('🐴', at.x, at.y);
-        avoid.push(textBox(ctx, '🐴', at.x, at.y));
-        horses74.push(`${s.villageId}:${Math.round(at.x)},${Math.round(at.y)}:${Math.round(at.c ?? 0)}`); // QA: px² it still covers
-      }
-      ctx.restore();
-    }
-    canvas.dataset.stableHorses = horses74.join(';'); // W74 QA
+    drawStableHorses(ctx, st, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...doorBoxes]); // W74 (S-278c062)
     // S-abd6077: a tapped short village name shows in full for 2 s, on a soft card over the cached base
     const fullVillages: string[] = [];
     for (const h of shortVillageHits) {
@@ -977,10 +953,44 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     syncGoBtn(st, goal);
     syncHorse(ctx, st, X, Z); // S-f1ed640
     drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
+    drawStableHorses(ctx, st, X, Z, side, frameAvoid); // W75 (S-6afaf84): the toddler 🐴 on the v1 child map too
     drawWalk(ctx, st, X, Z);
     drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
     drawMe(ctx, st, X, Z, side, frameAvoid); // W68: + goal, ferry and pin labels
+  }
+  /** W74 (S-278c062): the toddler map shows a 🐴 at each village stable (no word to read), on a clear spot beside it.
+   *  W75 (S-a98a8a2): each 🐴 is a finger-sized tap target that walks to that stable's gate; S-6afaf84: v1 maps too. */
+  let stableHits: { id: string; px: number; py: number; r: number; gate: { x: number; z: number } }[] = [];
+  function drawStableHorses(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number, avoidIn: MapBox[]): void {
+    const horses: string[] = [];
+    stableHits = [];
+    if (opts.toddler?.()) {
+      ctx.save();
+      ctx.font = `${Math.round(side / 30)}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const avoid = [...avoidIn];
+      for (const s of stables(st)) {
+        const sx = X(s.x);
+        const sz = Z(s.z);
+        if (sx < 0 || sz < 0 || sx > side || sz > side) continue; // outside this map's view
+        const hb = textBox(ctx, '🐴', 0, 0);
+        const at = clearSpot(sx, sz, (hb.x1 - hb.x0) * 1.25, (hb.y1 - hb.y0) * 1.25, avoid, side);
+        const rad = Math.max(hb.x1 - hb.x0, hb.y1 - hb.y0) * 0.62;
+        ctx.fillStyle = 'rgba(246,236,210,.9)';
+        ctx.beginPath();
+        ctx.arc(at.x, at.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3d2a14';
+        ctx.fillText('🐴', at.x, at.y);
+        avoid.push(textBox(ctx, '🐴', at.x, at.y));
+        horses.push(`${s.villageId}:${Math.round(at.x)},${Math.round(at.y)}:${Math.round(at.c ?? 0)}`); // QA: px² it still covers
+        stableHits.push({ id: s.villageId, px: at.x, py: at.y, r: Math.max(rad * 1.4, 18), gate: stableGate(s) });
+      }
+      ctx.restore();
+    }
+    canvas.dataset.stableHorses = horses.join(';'); // W74 QA
   }
   /** W47 (S-3c89c35): Adam and (AI-led) Jacqueline with their names, so a child can find them on the map. */
   let companionHits: CompanionHit[] = [];
@@ -1433,7 +1443,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const me = g.state.player.position;
     const pal = companionAtTap(companionHits, px, py); // W50: a companion's badge → walk to stand beside them
     if (pal) canvas.dataset.companionTap = pal.id;
-    const to = pal ? besideCompanion(pal, me.x, me.z) : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
+    // W75 (S-a98a8a2): a tap on a toddler 🐴 walks to that stable's gate (the badge sits beside the stable, not on it)
+    const sh = pal ? null : stableHits.find((h) => Math.hypot(px - h.px, py - h.py) <= h.r);
+    if (sh) canvas.dataset.stableTap = sh.id;
+    const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
     e.stopPropagation();

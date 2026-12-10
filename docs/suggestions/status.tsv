@@ -494,6 +494,10 @@ date	id	status	by	target	note
 2026-12-10	S-6afaf84	claimed	WORLD		claude3 (elegant-bell) W75: the same toddler 🐴 on the v1 child map (v1 has Meadow + Ridge stables)
 2026-12-10	S-8925503	done	COMBAT		the crossbow spanning reload on the Fire ring: steel fill, warm white flash when the string catches
 2026-12-10	S-29dc472	done	COMBAT		a quiet existing latch click (hit-metal, gain 0.22, pitch 1.35) when the crossbow string catches
+2026-12-10	S-a98a8a2	done	WORLD		claude3 W75: tap the toddler 🐴 → walk to that stable gate (map-v2.ts), PR follows the claim #1126
+2026-12-10	S-6afaf84	done	WORLD		claude3 W75: the toddler 🐴 on the v1 child map too (Meadow, Ridge), PR follows the claim #1126
+2026-12-10	S-278aeb0	done	claude5-liveops	LIVEOPS	Classic/Hardcore: Fire with a broken crafted sling/lasso (the refused throw, COMBAT's «нажми на неё внизу ещё раз» line) flashes that hotbar slot red 3× (~1.1 s); Family has no flash (the throw goes) — client/src/ui/hotbar-broken.ts fireRefusedSlot + broken-worn.ts
+2026-12-10	S-13e2433	claimed	claude5-liveops	LIVEOPS	switching the phone profile child→adult in Parental shows «отчёты в студию теперь без PIN» (and adult→child: «отчёт снова через взрослого»), a toast from a new LIVEOPS module + 1 main.ts LIVEOPS line
 2026-12-10	S-401bcbb	claimed	WORLD		claude3 (elegant-bell) W76: the horse's name under the map 🐴 (readers and grown-ups)
 2026-12-10	S-9d9f295	claimed	WORLD		claude3 (elegant-bell) W76: the toddler 🎉 pops once the first time the map opens after a region completes
 2026-12-10	S-460d4d6	done	WORLD		already in: map-v2.ts syncHorse uses bondCallMax(h) (LEAD HORSE-2 4c)
