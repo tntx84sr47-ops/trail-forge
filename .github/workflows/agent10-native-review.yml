@@ -146,12 +146,13 @@ jobs:
       - name: Checkout exact Agent10 native fixture
         uses: actions/checkout@v4
         with:
-          ref: 9d47d726c4216e13fac6d52b7b7276780b5f1e5a
+          ref: 7451c93c96e38c0c7091c6faa651d185881e5c7d
           path: agent10-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-channels.gd
             coord/replies/chatgpt/AGENT10-m38-reader-candidate.gd.txt
             coord/replies/chatgpt/AGENT10-m38-static-lifecycle.gd
+            coord/replies/chatgpt/AGENT10-m38-world-host.gd
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Exercise actual M38 compact reader and ArrayMesh channels
@@ -184,6 +185,42 @@ jobs:
           "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_static_lifecycle.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/static-lifecycle.log"
           grep '^M38_STATIC_LIFECYCLE_RESULT ' "$NEW/static-lifecycle.log"
           if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/static-lifecycle.log"; then exit 1; fi
+      - name: Exercise actual WORLD build and collision preservation
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEW="$RUNNER_TEMP/m38-evidence"
+          PROJECT="$RUNNER_TEMP/m38-project"
+          GODOT="$RUNNER_TEMP/m38-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          test "$(git hash-object "$PROJECT/scripts/world.gd")" = 944aa8190461e4a8ff09756ba145f922684d343e
+          cp "$GITHUB_WORKSPACE/agent10-fixture/coord/replies/chatgpt/AGENT10-m38-world-host.gd" "$PROJECT/m38-review/test_agent10_world_host.gd"
+          # In the disposable project only, collect explicit refs exactly at the creation sites.
+          python3 - "$PROJECT/scripts/world.gd" <<'PY'
+          import sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          s = p.read_text()
+          def once(old, new):
+              global s
+              assert s.count(old) == 1, old
+              s = s.replace(old, new, 1)
+          once("var lod := true\n", "var lod := true\nvar agent10_terrain_refs: Array[MeshInstance3D] = []\nvar agent10_water_refs: Array[MeshInstance3D] = []\n")
+          for func, next_func, indent, refs in [
+              ("_build_terrain", "_chunk_mesh", "\t\t\t\t", "agent10_terrain_refs"),
+              ("_build_water", "_build_rivers", "\t", "agent10_water_refs"),
+              ("_build_rivers", "_mm", "\t\t", "agent10_water_refs"),
+          ]:
+              a, b = s.index("func "+func+"("), s.index("func "+next_func+"(")
+              part = s[a:b]
+              old = indent + "add_child(mi)\n"
+              assert part.count(old) == 1, func
+              s = s[:a] + part.replace(old, old + indent + refs + ".append(mi)\n") + s[b:]
+          p.write_text(s)
+          PY
+          git hash-object "$PROJECT/scripts/world.gd" | tee "$NEW/world-host-instrumented-blob.log"
+          "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_world_host.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/world-host.log"
+          grep '^M38_WORLD_HOST_RESULT ' "$NEW/world-host.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/world-host.log"; then exit 1; fi
       - name: Retain M38 logs and package manifests
         if: always()
         uses: actions/upload-artifact@v4
@@ -194,5 +231,82 @@ jobs:
             ${{ runner.temp }}/m38-evidence/scene/manifest.json
             ${{ runner.temp }}/m38-evidence/compact/manifest.json
             ${{ runner.temp }}/m38-evidence/compact/combined-native.json
+            ${{ runner.temp }}/m38-evidence/compact/combined-native.bin
+            ${{ runner.temp }}/m38-evidence/expanded.json
+            ${{ runner.temp }}/m38-evidence/scene/golden-spatial-scene.gltf
+          if-no-files-found: warn
+          retention-days: 14
+
+  wd-bench-receipt-regression:
+    if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact WORLD base for WD receipt review
+        uses: actions/checkout@v4
+        with:
+          ref: 1e449e8cfa3331e3c3b6a49879b027c9d19e00d8
+          path: wd-world
+          persist-credentials: false
+      - name: Checkout existing Agent10 bench patch and fixture
+        uses: actions/checkout@v4
+        with:
+          ref: 7451c93c96e38c0c7091c6faa651d185881e5c7d
+          path: wd-fixture
+          sparse-checkout: |
+            coord/replies/chatgpt/AGENT10-wd-bench-receipt-review.patch
+            coord/replies/chatgpt/AGENT10-test-bench-receipt.gd
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Fetch verified Godot and retain host receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wd-evidence"
+          curl --fail --location --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/wd-godot.zip"
+          echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  $RUNNER_TEMP/wd-godot.zip" | sha256sum -c - | tee "$RUNNER_TEMP/wd-evidence/archive-digest.log"
+          unzip -q "$RUNNER_TEMP/wd-godot.zip" -d "$RUNNER_TEMP/wd-godot-bin"
+          "$RUNNER_TEMP/wd-godot-bin/Godot_v4.5.1-stable_linux.x86_64" --version | tee "$RUNNER_TEMP/wd-evidence/engine-version.log"
+      - name: Run existing benchmark statistics test before patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/wd-world"
+          NEW="$RUNNER_TEMP/wd-evidence"
+          GODOT="$RUNNER_TEMP/wd-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          test "$(git hash-object godot/scripts/bench.gd)" = 867f4607bff9d4efadff8abe813384dc5a6b4f7c
+          test "$(git hash-object godot/scripts/main.gd)" = d860dd71a1771ee9657c3da256c0b4fbc4f91bc9
+          "$GODOT" --headless --path godot --import 2>&1 | tee "$NEW/baseline-import.log"
+          "$GODOT" --headless --path godot --script res://tests/test_bench_stats.gd 2>&1 | tee "$NEW/baseline-stats.log"
+      - name: Apply existing receipt patch in disposable checkout and run regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/wd-world"
+          NEW="$RUNNER_TEMP/wd-evidence"
+          GODOT="$RUNNER_TEMP/wd-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          FIX="$GITHUB_WORKSPACE/wd-fixture/coord/replies/chatgpt"
+          git apply --check "$FIX/AGENT10-wd-bench-receipt-review.patch"
+          git apply "$FIX/AGENT10-wd-bench-receipt-review.patch"
+          git diff --stat | tee "$NEW/patch-stat.log"
+          git hash-object godot/scripts/bench.gd godot/scripts/main.gd | tee "$NEW/candidate-blobs.log"
+          cp "$FIX/AGENT10-test-bench-receipt.gd" godot/tests/test_agent10_bench_receipt.gd
+          "$GODOT" --headless --path godot --import 2>&1 | tee "$NEW/candidate-import.log"
+          "$GODOT" --headless --path godot --script res://tests/test_bench_stats.gd 2>&1 | tee "$NEW/candidate-stats.log"
+          "$GODOT" --headless --path godot --script res://tests/test_agent10_bench_receipt.gd 2>&1 | tee "$NEW/receipt-regression.log"
+          grep '"agent10_native_receipt_cases"' "$NEW/receipt-regression.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/"*.log; then exit 1; fi
+          git apply -R --check "$FIX/AGENT10-wd-bench-receipt-review.patch"
+          git apply -R "$FIX/AGENT10-wd-bench-receipt-review.patch"
+          test "$(git hash-object godot/scripts/bench.gd)" = 867f4607bff9d4efadff8abe813384dc5a6b4f7c
+          test "$(git hash-object godot/scripts/main.gd)" = d860dd71a1771ee9657c3da256c0b4fbc4f91bc9
+      - name: Retain WD regression evidence (not performance)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wd-bench-receipt-regression-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/wd-evidence/
           if-no-files-found: warn
           retention-days: 14
