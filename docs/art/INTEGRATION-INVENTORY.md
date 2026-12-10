@@ -16,6 +16,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | habitat-plant-art (+view) | gfx-live.ts HabitatLive | ?habitat=0 |
 | tree-art (pine, birch, oak, palm) | gfx-trees-live.ts, glb-forest.ts | ?trees=glb |
 | horse-tack-art (+binding) | actors/horse-tack-live.ts (was ?gfx=1 only, default ON since 2026-12-10) | ?tack=0 |
+| craft-progression-art (craftProgressView) | ui/hud.ts craft sheet: profession rank strip of the selected recipe (craftReceipt toast still unused) | none (read-only) |
 | regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
 | regional-crossings: pastureArt, hitchingRailArt | world2/pasture-mesh.ts, stables-mesh.ts, crossings-live.ts | ?crossart=0 |
 
@@ -24,7 +25,6 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 |---|---|
 | regional-crossings: ferryBellArt | no ferry landing building in the v2 world model |
 | forge-station-art | needs bellows/coals sockets on the furnace mesh (workshop layer draws its own furnace) |
-| craft-progression-art | needs a craft-result UI hook (craftReceipt toast) in hud.ts |
 | npc-performance-visual | acts on the Poser PoseVec; villagers are animated by npc-life groups, not Poser (companions only) |
 | ui-art-icons | quest/trade icon set; the HUD uses its own gicon atlas (G169): swap needs a UI pass |
 | interior-art-view / interior-prop-art | no interior scenes in the live game yet |
@@ -39,3 +39,6 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | hero-* (anatomy, outfit, hair, head, hand, secondary-motion, slope-gait, held-prop binding) | ART-11A–H are claimed by ChatGPT's own branch (#935/#890) |
 | workshop-installed-equipment | game already has vice/grindstone/tanning_rack as separate buildables |
 | surface-moisture | game already has render/wetness-model.ts |
+
+## Unmerged ChatGPT branches (checked 2026-12-10)
+Newest `origin/art/*` and `origin/review/*` branches carry the hero lane (ART-11, ChatGPT's own) and native/Godot/lighting studies (m33–m38): no live seat in the web client, nothing integrable by LEAD without the owner of those lanes.
