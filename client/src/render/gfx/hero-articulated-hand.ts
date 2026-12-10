@@ -94,7 +94,7 @@ export class HeroArticulatedHand{
  setDetail(on:boolean){this.detailed=on;this.applyShape();this.applyPose();}
  setAge(age:number){this.age=age;this.applyShape();}
  private applyShape(){const key=Number(this.detailed)+':'+this.age;if(key===this.lastShape)return;this.lastShape=key;
-  const g=this.mesh.geometry,p=g.getAttribute('position'),c=g.getAttribute('color'),b=this.connected?this.ensureConnected():this,src=this.detailed?b.detailP:b.baseP;
+  const g=this.mesh.geometry,p=g.getAttribute('position'),c=g.getAttribute('color'),b=this.connected?this.ensureConnected():{baseP:this.baseP,detailP:this.detailP,baseC:this.baseC,detailC:this.detailC,centers:this.centers},src=this.detailed?b.detailP:b.baseP;
   for(let i=0;i<p.count;i++){const k=i*3,cx=b.centers[i*2]!,cz=b.centers[i*2+1]!,y=src[k+1]!,w=handAgeWidth(this.age,y);p.setXYZ(i,cx+(src[k]!-cx)*w,y,cz+(src[k+2]!-cz)*w);}
   (c.array as Float32Array).set(this.detailed?b.detailC:b.baseC);p.needsUpdate=c.needsUpdate=true;g.computeVertexNormals();
  }
