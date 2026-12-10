@@ -1,0 +1,72 @@
+diff --git a/tests/items-i10.test.ts b/tests/items-i10.test.ts
+--- a/tests/items-i10.test.ts
++++ b/tests/items-i10.test.ts
+@@ -107,33 +107,41 @@
+ 
+ describe('I10 corrupted input', () => {
+   const good = serializeState(richGame(4).state);
+-  it('wrong types at every level never throw and the game keeps running', () => {
+-    const blob = blobOf(good);
+-    const BAD = ['x', -5, null, true, [], {}, [1, 'a', null]];
+-    const paths: (string | number)[][] = [];
+-    for (const k of ['v', 'seed', 'mapId', 'score']) paths.push([k]);
+-    for (const [k, v] of Object.entries(blob.state)) {
+-      paths.push(['state', k]);
+-      if (Array.isArray(v) && v[0] && typeof v[0] === 'object') for (const f of Object.keys(v[0])) paths.push(['state', k, 0, f]);
+-      else if (v && typeof v === 'object') for (const f of Object.keys(v)) paths.push(['state', k, f]);
+-    }
+-    let n = 0;
+-    for (const p of paths)
+-      for (const b of BAD) {
+-        const c = JSON.parse(JSON.stringify(blob));
+-        let o = c;
+-        for (const k of p.slice(0, -1)) o = o[k];
+-        o[p.at(-1)!] = b;
+-        const g = createGame({ seed: 3 });
+-        expect(() => {
+-          g.command({ type: 'importSave', code: encodeSaveCode(JSON.stringify(c)), silent: true } as never);
+-          for (let i = 0; i < 20; i++) g.step();
+-          serializeState(g.state);
+-        }, `${p.join('.')}=${JSON.stringify(b)}`).not.toThrow();
+-        n++;
+-      }
+-    expect(n).toBeGreaterThan(500);
+-  });
++  const blob = blobOf(good);
++  const BAD = ['x', -5, null, true, [], {}, [1, 'a', null]];
++  const paths: (string | number)[][] = [];
++  for (const k of ['v', 'seed', 'mapId', 'score']) paths.push([k]);
++  for (const [k, v] of Object.entries(blob.state)) {
++    paths.push(['state', k]);
++    if (Array.isArray(v) && v[0] && typeof v[0] === 'object') for (const f of Object.keys(v[0])) paths.push(['state', k, 0, f]);
++    else if (v && typeof v === 'object') for (const f of Object.keys(v)) paths.push(['state', k, f]);
++  }
++  const PATHS_PER_TEST = 16;
++  it('corruption matrix still covers more than 500 distinct input mutations', () => {
++    expect(paths.length * BAD.length).toBeGreaterThan(500);
++    expect(new Set(paths.map((p) => JSON.stringify(p))).size).toBe(paths.length);
++  });
++  for (let offset = 0; offset < paths.length; offset += PATHS_PER_TEST) {
++    const group = paths.slice(offset, offset + PATHS_PER_TEST);
++    it(`wrong types at every level never throw and the game keeps running [paths ${offset + 1}-${offset + group.length}]`, () => {
++      let n = 0;
++      for (const p of group)
++        for (const b of BAD) {
++          const c = JSON.parse(JSON.stringify(blob));
++          let o = c;
++          for (const k of p.slice(0, -1)) o = o[k];
++          o[p.at(-1)!] = b;
++          const g = createGame({ seed: 3 });
++          expect(() => {
++            g.command({ type: 'importSave', code: encodeSaveCode(JSON.stringify(c)), silent: true } as never);
++            for (let i = 0; i < 20; i++) g.step();
++            serializeState(g.state);
++          }, `${p.join('.')}=${JSON.stringify(b)}`).not.toThrow();
++          n++;
++        }
++      expect(n).toBe(group.length * BAD.length);
++    });
++  }
+ 
+   it('a cut or garbled code is refused with a reason and the running game is untouched', () => {
+     const g = createGame({ seed: 6 });
