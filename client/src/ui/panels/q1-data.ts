@@ -83,6 +83,7 @@ export function skipAction(sceneId: string, lineCount: number, idx: number): { k
 export const CHAPTER_TITLES: Record<string, Pair> = {
   prologue: { ru: 'Пролог: огонь на перекрёстке', en: 'Prologue: the crossroads lantern' },
   cast_signatures: { ru: 'Подписи на гипсе', en: 'Signatures on the cast' },
+  courier_road: { ru: 'Путь курьера', en: 'The courier road' },
   ch1_bridge: { ru: 'Через ручей', en: 'Across the stream' },
   ch2_net: { ru: 'Сеть и озеро', en: 'The net and the lake' },
   ch3_shrine: { ru: 'Лунный грот', en: 'The Moon Grotto' },
@@ -192,6 +193,8 @@ export function goalText(g: QuestGoal, c: ObjectiveCtx): string {
       return (ru ? 'Сжечь гнёзда' : 'Burn the nests') + n;
     case 'trade':
       return arg === 'delivery' ? (ru ? 'Довезти торговый пак' : 'Deliver a trade pack') : ru ? 'Купить торговый пак' : 'Buy a trade pack';
+    case 'courier':
+      return arg === 'far' ? (ru ? 'Довезти груз далеко (200+ м)' : 'Deliver far (200+ m)') : arg === 'rank2' ? (ru ? 'Стать Курьером' : 'Become a Courier') : (ru ? 'Доставки' : 'Deliveries') + n;
     case 'horse':
       return ru ? 'Догнать телегу верхом' : 'Chase the cart on horseback';
     case 'prepare':

@@ -37,7 +37,10 @@
   "prepare:hurricane": "storm preparations done",
   "horse:chase_done": "mounted chase finished",
   "draw:adam_scribble": "Little Explorer scribble saved",
-  "choice:<id>": "a story choice taken"
+  "choice:<id>": "a story choice taken",
+  "courier:far": "G-8c: a real pack/freight delivery over 200 road metres (courierDelivered)",
+  "courier:trip": "G-8c: any real pack/freight delivery that paid courier XP",
+  "courier:rank2": "G-8c: a delivery by a courier of rank 2 or more (sent on every delivery, so crossing early never loses the step)"
  },
  "quests": [
   {
@@ -1176,6 +1179,44 @@
      "unlock:epilogue"
     ]
    }
+  },
+ {
+  "id": "courier_road",
+  "chapter": 0,
+  "when": "family",
+  "requires": [
+   "prologue"
+  ],
+  "steps": [
+   {
+    "id": "far",
+    "goal": {
+     "signal": "courier:far",
+     "n": 1
+    }
+   },
+   {
+    "id": "trips",
+    "goal": {
+     "signal": "courier:trip",
+     "n": 5
+    }
+   },
+   {
+    "id": "rank2",
+    "goal": {
+     "signal": "courier:rank2",
+     "n": 1
+    }
+   }
+  ],
+  "side": true,
+  "reward": {
+   "coins": 80,
+   "flags": [
+    "title:courier"
+   ]
   }
+ }
  ]
 }
