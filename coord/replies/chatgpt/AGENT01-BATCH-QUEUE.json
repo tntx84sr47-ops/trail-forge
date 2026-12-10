@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "base": "b903efc6881042032a19db774103d8d63c796348",
+  "base": "40b4340e5b93f55f07dd5156bcdccdb8644405f2",
   "mode": "NO_AUTO_INTEGRATION",
   "refs": {
     "1016": "a216f3f925cec2362188eeacca1b68f3f354ab27",
@@ -356,6 +356,10 @@
     {
       "pr": 1039,
       "reason": "Dungeon/lantern lifecycle/gate and inventory review notes require owner selection; not automatically included"
+    },
+    {
+      "pr": 1035,
+      "reason": "Base I10 timeout on b903efc; LEAD/ITEMS/CI isolate same test on current base and candidate, do not suppress or increase global timeout blindly"
     }
   ],
   "observations": {
@@ -369,8 +373,8 @@
     "inputCombinedHunks": 37,
     "inputCombinedEquivalent": true,
     "visualCandidate": {
-      "baseTree": "5c15da4d03283b369a7b4333866e852c6b97e169",
-      "tree": "b76c1f9437cc339cb4166d4bdba414f231ad9082",
+      "baseTree": "8874592619893c6eee33b2420b98523c30ee689d",
+      "tree": "56bc60a2f5c3c854749621db2bda23ba8b4d2b34",
       "changedPaths": 10,
       "modified": 7,
       "added": 3,
@@ -378,8 +382,8 @@
       "referenceCreated": false
     },
     "interactionCandidate": {
-      "baseTree": "5c15da4d03283b369a7b4333866e852c6b97e169",
-      "tree": "5956264510f7b000fcaad2c7e838cff614d9bac0",
+      "baseTree": "8874592619893c6eee33b2420b98523c30ee689d",
+      "tree": "9ab941e7e3047c11f244007409bb16e7cd61f67e",
       "changedPaths": 21,
       "modified": 13,
       "added": 8,
@@ -388,6 +392,34 @@
       "exactReverseTrees": 5,
       "referenceCreated": false,
       "sourceContextHunks": 50
+    },
+    "combinedCandidate": {
+      "baseTree": "8874592619893c6eee33b2420b98523c30ee689d",
+      "tree": "6c27ecae1260ada541e25df46808b28dd1f6d917",
+      "changedPaths": 31,
+      "modified": 20,
+      "added": 11,
+      "exactReverseTree": true,
+      "referenceCreated": false,
+      "semanticAcceptance": false
+    },
+    "baseCI": {
+      "base": "b903efc6881042032a19db774103d8d63c796348",
+      "run": 48466961414,
+      "job": 148882131853,
+      "passed": 4257,
+      "skipped": 14,
+      "failed": 1,
+      "failure": "tests/items-i10.test.ts wrong types at every level never throw and the game keeps running timed out in 60000ms",
+      "newerRun": 48467703386,
+      "newerStatus": "in_progress at inspection",
+      "previousGreen": {
+        "run": 48465167857,
+        "job": 148876934740,
+        "passed": 4258,
+        "skipped": 14,
+        "itemsI10SuiteDurationMs": 60140
+      }
     }
   },
   "limitations": [
@@ -396,13 +428,14 @@
     "No runtime, main, merge, deployment or workflow edits",
     "Hardware only after owner-approved substantial batch/release per #1046"
   ],
-  "previousBase": "9927a1da7c0746f5c1b320eca370e803ac4c2222",
+  "previousBase": "b903efc6881042032a19db774103d8d63c796348",
   "expectedTrees": {
-    "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "b76c1f9437cc339cb4166d4bdba414f231ad9082",
-    "I1-input": "f5e3f70a777807bc16304651c7ee1613ccf45d79",
-    "I2-pickup": "28315db067e9f34dc85ea1a341934328b988c75c",
-    "I3-save": "14b1c2951ee44138f0def41709a517e4c6a22d72",
-    "I4-bench": "6911cc883e1cd78f83135ef95216e510f869d4ca",
-    "I1-input,I2-pickup,I3-save,I4-bench": "5956264510f7b000fcaad2c7e838cff614d9bac0"
+    "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "56bc60a2f5c3c854749621db2bda23ba8b4d2b34",
+    "I1-input": "8ed830034683b739e24529b3240c65c250593e96",
+    "I2-pickup": "464d1e5d3bbfac3e178da7ce21568c29dafb3a5e",
+    "I3-save": "9b8ec1aa393dee576d942ea74564e068e64d94bd",
+    "I4-bench": "db2e568d0176854287060d06d953dabc9c5aa74f",
+    "I1-input,I2-pickup,I3-save,I4-bench": "9ab941e7e3047c11f244007409bb16e7cd61f67e",
+    "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "6c27ecae1260ada541e25df46808b28dd1f6d917"
   }
 }
