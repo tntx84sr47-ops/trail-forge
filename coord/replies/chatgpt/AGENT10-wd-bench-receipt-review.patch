@@ -45,9 +45,10 @@ diff --git a/godot/scripts/bench.gd b/godot/scripts/bench.gd
 @@ -62,7 +75,8 @@
  	_cam.far = float(c.get("far", 1600))
  	add_child(_cam)
- 	_cam.make_current()
+-	_cam.make_current()
 -	hero.process_mode = Node.PROCESS_MODE_DISABLED # the hero stands on the spot, like the web bench (no physics walk-off)
 +	if _invalid_reasons.is_empty():
++		_cam.make_current()
 +		hero.process_mode = Node.PROCESS_MODE_DISABLED # the hero stands on the spot, like the web bench (no physics walk-off)
  	var ui := CanvasLayer.new()
  	ui.layer = 10
