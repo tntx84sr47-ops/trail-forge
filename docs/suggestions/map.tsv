@@ -318,8 +318,10 @@ S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soo
 S-1686f26	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone check: skinned hero parts are not rig-batched		player phone recent		coord/HANDOFF.md:2947
 S-19f36c5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone measurement now: 12 integrations landed since 8acb421		player phone recent		coord/HANDOFF.md:2922
 S-276b12f	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	if the owner wants forest above 40, a per-tier shadow-caster cull for small foliage is the one untested lever		player owner recent		coord/HANDOFF.md:2935
+S-3f4a0db	P2	6	work	AUDIO	open		1	2026-12-10	2026-12-10	LEAD	bellows sound (realistic, new sound needs owner ok)		player owner recent		coord/HANDOFF.md:2948
 S-6bde4bd	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	phone check: ~+7 draws per near horse (anatomy meshes are not rig-batched)		player phone recent		coord/HANDOFF.md:2924
 S-6be1ed2	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	village drop: check landmarks/habitat count in village with ?habitat=0 A/B on phone		player phone recent		coord/HANDOFF.md:2927
+S-7db3437	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fine-tune socket offsets once ChatGPT gives the furnace mesh frame		player phone recent		coord/HANDOFF.md:2948
 S-82a44d9	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone bench again (same link): expect draws about 130-140		player phone recent		coord/HANDOFF.md:2933
 S-9d595da	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench: warm the phone first or randomise spot order to separate heat from scene cost		player phone recent		coord/HANDOFF.md:2935
 S-b5f94a1	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: check the subtitle bar vs quest pin overlap at 956x440		player phone recent		coord/HANDOFF.md:2943
@@ -523,8 +525,8 @@ S-1ab3ef7	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	open/close the gate
 S-1c2eef2	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	family-only offers by default (to = a family member)		player family recent		coord/HANDOFF.md:2297
 S-1c94955	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a quieter style for hints vs. real events (hint = small, event = big)		player ux recent		coord/HANDOFF.md:2266
 S-1e9c696	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	W13 next (map frame cap, decor height after earthworks)	121c5530 WORLD W13: map frame cap = median of 30 frames < 3 ms; v2 decor stands on the li	player phone recent		coord/HANDOFF.md:2410
-S-22e4c93	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Family: show only «new best!», never the slower time		player family recent		coord/HANDOFF.md:2402
-S-27c7399	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	the same button on the craft ⭐ row in kid mode (🛠❗ → repair)		player family recent		coord/HANDOFF.md:2359
+S-22e4c93	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Family: show only «new best!», never the slower time		player family recent		coord/HANDOFF.md:2402
+S-27c7399	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	the same button on the craft ⭐ row in kid mode (🛠❗ → repair)		player family recent		coord/HANDOFF.md:2359
 S-2a0eeba	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a small 'safe' badge on the child's name plate in Family/Classic	23e40fd2 G5: device kind in the hub hello; safe shield on child / toddler name plates in	player family recent		coord/HANDOFF.md:2221
 S-2a2a21b	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	same audit at 844x390 for smaller phones		player phone recent		coord/HANDOFF.md:2310
 S-2b38925	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Market/Exchange empty state: one picture + one line instead of a 400 px black panel		player ux recent		coord/HANDOFF.md:2400
@@ -1025,7 +1027,7 @@ S-6105157	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	mud on the legs by w
 S-61b927a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	ferryBellArt needs a ferry landing seat (no ferry building in v2 yet)		player recent		coord/HANDOFF.md:2918
 S-6b71568	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if village still drops, A/B &habitat=0 then &landmarks=0 there		player recent		coord/HANDOFF.md:2933
 S-82ce984	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	star/blaze markings painted on the sculpt head instead of the legacy blaze mesh		player recent		coord/HANDOFF.md:2941
-S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)		player recent		coord/HANDOFF.md:2919
+S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)	a1bc6c80 ChatGPT forge station art: bellows and coals on the furnace	player recent		coord/HANDOFF.md:2919
 S-9a304b1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish grooming/wet hair after rain		player recent		coord/HANDOFF.md:2924
 S-b4f5e88	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench warm-up: skip first 3 s and call renderer.compile before the clock		player recent		coord/HANDOFF.md:2927
 S-b6f3a81	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)		player recent		coord/HANDOFF.md:2946
@@ -1485,7 +1487,7 @@ S-e8f0320	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART reserve distin
 S-ea34a5f	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	log of the last 10 lines in the pause menu (Recap already stores them)		player recent		coord/HANDOFF.md:2671
 S-ea78df2	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	COMBAT	the same grace for dungeon boss rooms (they use spawnBoss too — already covered when the arena tick runs; check the dungeon path in K19)		player recent		coord/HANDOFF.md:2445
 S-ebc7f14	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	a world-economy health line in the QA panel (treasuries, CPI, coins per player) so balance is visible on a live server		player recent		coord/HANDOFF.md:2619
-S-ece69cf	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: bellows + glowing coals model on the furnace that reads the same beat (CRAFT-2 6.1.1 art)		player recent		coord/HANDOFF.md:2464
+S-ece69cf	P3	4	work	ART	open		1	2026-12-08	2026-12-08	LEAD	ChatGPT: bellows + glowing coals model on the furnace that reads the same beat (CRAFT-2 6.1.1 art)	a1bc6c80 ChatGPT forge station art: bellows and coals on the furnace	player recent		coord/HANDOFF.md:2464
 S-ed969ca	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ART	export matched images using actual in-game texture after integration		player recent		coord/HANDOFF.md:2732
 S-ef41264	P3	4	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LEAD	cloud/backup export per slot (the Q9 daily copy idea for solo worlds)		player recent		coord/HANDOFF.md:2433
 S-ef4bc68	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ChatGPT	WORLD preserve entrances and actual collision clearances when mounting decorative interior kits		player recent		coord/HANDOFF.md:2699

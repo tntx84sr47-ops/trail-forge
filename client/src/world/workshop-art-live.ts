@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GameState, PlacedBuild } from '@shared/index.ts';
 import { WorkshopArtLayer, type WorkshopViewSnapshot } from '../render/gfx/workshop-art-layer.ts';
+import { ForgeStationArt } from '../render/gfx/forge-station-art.ts';
 import { CraftWorkpieceVisual } from '../render/gfx/craft-workpiece-visual.ts';
 import { craftStyle } from '../actors/craft-motion.ts';
 
@@ -19,6 +20,9 @@ export class WorkshopArtLive {
   private socket = new THREE.Group();
   private piece = new CraftWorkpieceVisual(this.socket);
   private pieceHost = '';
+  /** Bellows beside every near furnace and a coal bed in its mouth (forge-station-art), by building uid. */
+  private forges = new Map<string, { art: ForgeStationArt; socks: THREE.Object3D[] }>();
+  private forgeT = 0;
 
   /** Call once per BuildView.sync with the buildings in the draw set (near ones carry their level-0 mesh). */
   sync(near: ReadonlyArray<{ b: PlacedBuild; d: number }>, meshes: Map<string, THREE.Object3D>, state: GameState | undefined, previousCalls: number): void {
@@ -46,9 +50,23 @@ export class WorkshopArtLive {
     if (host && job && (this.piece.sync({ key: `${job.recipeId}|${job.qty}`, recipeId: job.recipeId, progress: job.progress, duration: job.duration, completed: false }), true)) {
       if (this.pieceHost !== host.uid) { this.socket.removeFromParent(); this.socket.position.set(0, 0.95, 0); host.parent.add(this.socket); this.pieceHost = host.uid; }
     } else if (this.pieceHost) { this.piece.clear(); this.socket.removeFromParent(); this.pieceHost = ''; }
+    this.forgeT = (this.forgeT + dt) % 0.9;
+    for (const q of snaps) {
+      if (q.id !== 'furnace') continue;
+      let f = this.forges.get(q.uid);
+      if (!f) {
+        const bellows = new THREE.Group(), coals = new THREE.Group();
+        bellows.position.set(0.82, -0.6, 0.12); // beside the furnace, on the ground (furnace is 1 x 1.2 x 1, origin at its centre)
+        coals.position.set(0, -0.255, 0.43); // the coal bed in front of the mouth recess
+        q.parent.add(bellows, coals);
+        f = { art: new ForgeStationArt({ bellows, coals }), socks: [bellows, coals] };
+        this.forges.set(q.uid, f);
+      }
+      f.art.update({ working: q.working, beat: this.forgeT / 0.9, visible: q.distance < 14, dt, hot: q.hot });
+    }
     this.layer.sync(snaps, previousCalls, dt, state?.batterySaver ?? false);
     if (typeof window !== 'undefined') (window as unknown as { __tfWorkshopArt?: unknown }).__tfWorkshopArt = { piece: this.socket.children.length, candidates: snaps.length, active: this.layer.count() }; // test/QA read-out
   }
   /** Before a building's meshes are disposed or replaced. */
-  release(uid: string): void { if (uid === this.pieceHost) { this.piece.clear(); this.socket.removeFromParent(); this.pieceHost = ''; } this.layer.release(uid); }
+  release(uid: string): void { const f = this.forges.get(uid); if (f) { f.art.dispose(); for (const o of f.socks) o.removeFromParent(); this.forges.delete(uid); } if (uid === this.pieceHost) { this.piece.clear(); this.socket.removeFromParent(); this.pieceHost = ''; } this.layer.release(uid); }
 }
