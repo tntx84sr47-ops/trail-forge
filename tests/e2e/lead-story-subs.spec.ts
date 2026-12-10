@@ -7,7 +7,8 @@ import { launch } from './helpers/touch';
 test('Iva card as subtitles: no window, auto-advance, tap advances', async () => {
   test.setTimeout(200_000);
   const { browser, page } = await launch({ width: 956, height: 440 });
-  await page.evaluate(() => { localStorage.setItem('tf-story-mode', 'subs'); localStorage.setItem('tf-read-speed', 'fast'); localStorage.removeItem('tf-story-recap'); });
+  // slow reader first: a software-GPU run is too slow to tap a fast subtitle in time
+  await page.evaluate(() => { localStorage.setItem('tf-story-mode', 'subs'); localStorage.setItem('tf-read-speed', 'slow'); localStorage.removeItem('tf-story-recap'); });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
   await page.evaluate(() => { document.getElementById('rotateGate') && ((document.getElementById('rotateGate') as any).hidden = true); (window as any).__tf.goCamp(); document.getElementById('tutSkip')?.click(); });
@@ -22,13 +23,14 @@ test('Iva card as subtitles: no window, auto-advance, tap advances', async () =>
   expect(await page.locator('#storyCard').isHidden()).toBe(true);
   const box = await page.locator('#storySubs').boundingBox();
   expect(box!.y + box!.height).toBeLessThanOrEqual(440);
-  await page.screenshot({ path: 'docs/shots/lead-story-subs-956x440.png' });
   const idx0 = await page.evaluate(() => (window as any).__tf.state.story.card?.idx);
-  await page.click('#storySubs');
+  // software GPU: a screenshot takes seconds and the fast reader would have moved on, so tap first and photograph after
+  await page.click('#storySubs', { timeout: 15_000 });
+  await page.screenshot({ path: 'docs/shots/lead-story-subs-956x440.png' });
   await page.waitForTimeout(500);
   const idx1 = await page.evaluate(() => (window as any).__tf.state.story.card?.idx ?? 99);
   expect(idx1).toBeGreaterThan(idx0);
-  await page.waitForTimeout(6000); // fast reader: the rest leaves by itself
-  expect(await page.evaluate(() => (window as any).__tf.state.story.card)).toBeNull();
+  await page.evaluate(() => localStorage.setItem('tf-read-speed', 'fast')); // the reader speed is read every tick: now the rest leaves by itself
+  await page.waitForFunction(() => !(window as any).__tf.state.story.card, null, { timeout: 40_000 });
   await browser.close();
 });
