@@ -4545,3 +4545,7 @@ S-9b5f434	S-9b5f434	2026-12-10	WORLD	coord/HANDOFF.md:3021	stage 2: grass + unde
 S-11f8687	S-11f8687	2026-12-10	WORLD	coord/HANDOFF.md:3022	the player hero createHeroAdult is 47k — same pass (LEAD actors)
 S-76dd290	S-76dd290	2026-12-10	WORLD	coord/HANDOFF.md:3022	a per-character triangle limit in CI for every rig
 S-9b5f434	S-9b5f434	2026-12-10	WORLD	coord/HANDOFF.md:3022	stage 2: grass + undergrowth density per tier on v2 High
+S-efd818c	S-efd818c	2026-12-10	COMBAT	coord/HANDOFF.md:3022	COMBAT: angry villagers hitting the player in Classic — check they tire instead of taking hp
+S-adc8e99	S-adc8e99	2026-12-10	COMBAT	coord/HANDOFF.md:3022	LEAD: one 'harm allowed' helper used by every damage path, with a test that greps for raw hp subtraction outside it
+S-efd818c	S-efd818c	2026-12-10	COMBAT	coord/HANDOFF.md:3023	COMBAT: angry villagers hitting the player in Classic — check they tire instead of taking hp
+S-adc8e99	S-adc8e99	2026-12-10	COMBAT	coord/HANDOFF.md:3023	LEAD: one 'harm allowed' helper used by every damage path, with a test that greps for raw hp subtraction outside it
