@@ -58,3 +58,17 @@ jobs:
           set -o pipefail
           "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://verify.gd 2>&1 | tee "$RUNNER_TEMP/m35-godot-import.log"
           grep 'M35_G2_RESULT' "$RUNNER_TEMP/m35-godot-import.log"
+      - name: Capture diagnostic Godot software OpenGL frames
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-godot-capture.gd "$RUNNER_TEMP/m35-godot/capture.gd"
+          if ! command -v xvfb-run >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y xvfb xauth; fi
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 1200x720 --script res://capture.gd -- "$RUNNER_TEMP/m35-captures"
+      - name: Publish diagnostic frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: m35-godot-diagnostic-frames
+          path: ${{ runner.temp }}/m35-captures/*.png
+          if-no-files-found: error
+          retention-days: 14
