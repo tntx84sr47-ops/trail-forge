@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4493** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3484** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3195 · claimed 7 · done 243 · rejected 13 · dup 2
+- **4497** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3487** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 39
+- next (P0) 0 · open 3198 · claimed 5 · done 245 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 06:13 | WORLD claim: W74 toddler stable 🐴 + dotted underline on tappable short names (#1117) |
+| WORLD | 2026-12-10 06:29 | WORLD claim: S-184f542 Family word for the mount-bar horse alert (#1125) |
 | COMBAT | 2026-12-10 06:23 | COMBAT S-1f4a94a: the first-fight controls card per rule set (#1121) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
 | LIVEOPS | 2026-12-10 06:23 | LIVEOPS: claim S-278aeb0 (red flash on the broken hotbar slot with the line) (#1120) |
@@ -39,14 +39,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-278aeb0 | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap _(maybe done: 600c4588)_ |
 | S-184f542 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-10 | the mount-bar alert's screen-reader word in Family too |
-| S-32ae847 | P0 | 6 | LEAD | claimed (WORLD) | 1 | 2026-12-10 | a soft 'tap me' dotted underline on short names for readers _(maybe done: cb22592c)_ |
-| S-278c062 | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-09 | the toddler map: a 🐴 at the stable instead of its name |
 | S-8925503 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the crossbow spanning reload in the same ring style |
 | S-29dc472 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a crossbow spanning sound cue when ready (reuse an existing click, quiet) |
 
 ## P1 by lane
 
-### LEAD (35)
+### LEAD (34)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
@@ -83,7 +81,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
-| S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
+
+### WORLD (1)
+| id | prio | score | to | status | ×said | last | suggestion |
+|---|---|---|---|---|---|---|---|
+| S-a98a8a2 | P1 | 8 | WORLD | open | 1 | 2026-12-10 | tap the toddler 🐴 to walk to the stable (the kid map already walks on tap) |
 
 ### COMBAT (6)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -174,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 159 | 1382 |
-| WORLD | 0 | 17 | 350 |
-| COMBAT | 6 | 10 | 235 |
+| LEAD | 34 | 159 | 1384 |
+| WORLD | 1 | 18 | 350 |
+| COMBAT | 6 | 9 | 236 |
 | ITEMS | 14 | 25 | 353 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |

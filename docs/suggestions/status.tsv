@@ -487,3 +487,6 @@ date	id	status	by	target	note
 2026-12-10	S-278aeb0	claimed	claude5-liveops	LIVEOPS	Classic/Hardcore: tapping Fire with a broken tool in hand flashes that hotbar slot red (~1 s), together with COMBAT's «tap it again on the bar below» line (LIVEOPS client/src/ui/hotbar-broken.ts + broken-worn.ts only)
 2026-12-10	S-1f4a94a	done	COMBAT		the first-fight controls card counted per rule set (Hardcore card once per person); the amber line no longer cuts it short
 2026-12-10	S-184f542	claimed	claude3	WORLD	WORLD claude3 world-v2: mount-bar horse alert says «Нужен ремонт» / "Needs repair" to screen readers in Family mode (own file horse-broken.ts)
+2026-12-10	S-278c062	done	WORLD		claude3 W74: toddler map 🐴 at each village stable (map-v2.ts), PR follows the claim #1117
+2026-12-10	S-32ae847	done	WORLD		claude3 W74: dotted underline under tappable short names on the kid map (map-v2.ts)
+2026-12-10	S-abd6077	done	WORLD		merged #1116

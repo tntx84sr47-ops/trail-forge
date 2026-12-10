@@ -25,6 +25,7 @@ import { labelHits, mapTapToWorld, shortVillage, mapWalkAllowed, placeLabel, pla
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
+import { stables } from '@shared/world/stables.ts'; // W74
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
@@ -71,6 +72,26 @@ const ROAD_COLOR: Record<string, string> = {
 };
 /** W73: how long a tapped short door name shows in full (ms). */
 const FULL_NAME_MS = 2000;
+
+/** W74: the nearest spot to (px, py) where a w×h badge covers no box and stays on the map: rings of 12 angles
+ *  outward; if every spot is taken, the one that covers the least. */
+function clearSpot(px: number, py: number, w: number, h: number, boxes: readonly MapBox[], side: number): { x: number; y: number; c?: number } {
+  const cover = (x: number, y: number) =>
+    boxes.reduce((a, b) => a + Math.max(0, Math.min(x + w / 2, b.x1) - Math.max(x - w / 2, b.x0)) * Math.max(0, Math.min(y + h / 2, b.y1) - Math.max(y - h / 2, b.y0)), 0);
+  let best = { x: px, y: py, c: Infinity };
+  for (let r = 0; r <= 48; r += 6) {
+    for (let k = 0; k < (r ? 12 : 1); k++) {
+      const a = (k / 12) * Math.PI * 2 + Math.PI / 2;
+      const x = px + Math.cos(a) * r;
+      const y = py + Math.sin(a) * r;
+      if (x - w / 2 < 1 || x + w / 2 > side - 1 || y - h / 2 < 1 || y + h / 2 > side - 1) continue;
+      const c = cover(x, y);
+      if (c === 0) return { x, y, c: 0 };
+      if (c < best.c) best = { x, y, c };
+    }
+  }
+  return { x: best.x, y: best.y, c: best.c };
+}
 
 const VILLAGE_NAME: Record<string, [string, string]> = {
   lakeside: ['Приозёрная', 'Lakeside'],
@@ -323,6 +344,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** W65 (S-4121246): the 🏊 mark + its name on the map canvas (side px), or null. */
   let poolBox: MapBox | null = null;
   /** S-abd6077: the kid map's shortened village names (drawn on the cached base), so a tap can show the full one. */
+  /** W74: region-name boxes of the cached base (the toddler 🐴 keeps off them). */
+  let v2RegionBoxes: MapBox[] = [];
   let shortVillageHits: { id: string; full: string; x: number; y: number; font: string; align: CanvasTextAlign; box: MapBox }[] = [];
   function drawStatic(g: Game, w: World2Model, geo: ReturnType<typeof geometry>, found: Set<string>): void {
     const { dpr, side, k, X, Z } = geo;
@@ -372,6 +395,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.font = `italic 600 ${Math.round(side / 36)}px Georgia, serif`;
     ctx.fillStyle = 'rgba(70,50,25,.55)';
     const regionBoxes: MapBox[] = []; // W67: the counters do not move onto a region name either
+    v2RegionBoxes = regionBoxes; // W74
     for (const r of regionList()) {
       const n = r.name ?? { ru: REGION_NAME[r.id]?.[0] ?? r.id, en: REGION_NAME[r.id]?.[1] ?? r.id };
       ctx.fillText(L(n.ru, n.en), X(r.centre[0]), Z(r.centre[1]) - side / 40);
@@ -791,6 +815,51 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.doorLabels = doorLabels.join(';'); // W58 QA
     canvas.dataset.doorShort = shortDoors.join(','); // W70 QA
     canvas.dataset.doorOffEdge = String(doorsOffEdge); // W72 QA
+    // W74 (S-32ae847): a soft dotted underline under every short name a kid can tap for the full one (doors, villages)
+    const now74 = performance.now();
+    const under = [
+      ...shortDoorHits.filter((h) => (fullUntil.get(h.id) ?? 0) <= now74).map((h) => h.box),
+      ...shortVillageHits.filter((h) => (fullUntil.get(`village:${h.id}`) ?? 0) <= now74).map((h) => h.box),
+    ];
+    if (under.length) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(61,42,20,.55)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([1.5, 2]);
+      for (const b of under) {
+        ctx.beginPath();
+        ctx.moveTo(b.x0 + 1, b.y1 + 1);
+        ctx.lineTo(b.x1 - 1, b.y1 + 1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    canvas.dataset.tapUnderlines = String(under.length); // W74 QA
+    // W74 (S-278c062): the toddler map shows a 🐴 at each village stable (no word to read), on a clear spot beside it
+    const horses74: string[] = [];
+    if (opts.toddler?.()) {
+      ctx.save();
+      ctx.font = `${Math.round(side / 30)}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const avoid = [...frameAvoid, ...v2RegionBoxes, ...doorBoxes];
+      for (const s of stables(st)) {
+        const sx = X(s.x);
+        const sz = Z(s.z);
+        const hb = textBox(ctx, '🐴', 0, 0);
+        const at = clearSpot(sx, sz, (hb.x1 - hb.x0) * 1.25, (hb.y1 - hb.y0) * 1.25, avoid, side);
+        ctx.fillStyle = 'rgba(246,236,210,.9)';
+        ctx.beginPath();
+        ctx.arc(at.x, at.y, Math.max(hb.x1 - hb.x0, hb.y1 - hb.y0) * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3d2a14';
+        ctx.fillText('🐴', at.x, at.y);
+        avoid.push(textBox(ctx, '🐴', at.x, at.y));
+        horses74.push(`${s.villageId}:${Math.round(at.x)},${Math.round(at.y)}:${Math.round(at.c ?? 0)}`); // QA: px² it still covers
+      }
+      ctx.restore();
+    }
+    canvas.dataset.stableHorses = horses74.join(';'); // W74 QA
     // S-abd6077: a tapped short village name shows in full for 2 s, on a soft card over the cached base
     const fullVillages: string[] = [];
     for (const h of shortVillageHits) {
