@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4396** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3415** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 54
-- next (P0) 0 · open 3142 · claimed 4 · done 230 · rejected 13 · dup 2
+- **4407** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3422** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 111
+- next (P0) 0 · open 3148 · claimed 4 · done 231 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,9 +17,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-09 01:09 | WORLD M1d: optional Golden bench (web ?bench=1&golden=1, Godot --golden) on the same expor |
+| WORLD | 2026-12-10 01:58 | WORLD claim: S-751d910 repair chip on the Stable's broken slot (#1083) |
 | COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
-| ITEMS | 2026-12-09 08:48 | ITEMS C2-8: maker's mark with name, title and craft on the item card (#979) |
+| ITEMS | 2026-12-10 02:10 | ITEMS I-F3+F4: production board — profit after the courier, alert chip (#1084) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
@@ -37,13 +37,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-751d910 | P0 | 8 | ITEMS | claimed (claude3) | 2 | 2026-12-08 | S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair |
 | S-a6f7513 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | the HUD could show the draw ring on the Fire button for the sling too |
-| S-d037c76 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | intro lines for the Mirror Keeper and the Turtle (puzzle bosses) |
 | S-f4b6f34 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | count first fights per mode (Hardcore first fight bold again) |
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (38)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
@@ -60,6 +60,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
 | S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
@@ -93,7 +94,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (13)
+### ITEMS (12)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
@@ -101,7 +102,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
 | S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
-| S-751d910 | P1 | 8 | ITEMS | open | 2 | 2026-12-08 | S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
 | S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
@@ -171,10 +171,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 155 | 1346 |
-| WORLD | 0 | 17 | 345 |
+| LEAD | 38 | 155 | 1350 |
+| WORLD | 0 | 17 | 347 |
 | COMBAT | 5 | 11 | 233 |
-| ITEMS | 13 | 26 | 348 |
+| ITEMS | 12 | 26 | 348 |
 | ART | 3 | 23 | 222 |
 | AUDIO | 0 | 3 | 39 |
 | LIVEOPS | 0 | 1 | 48 |

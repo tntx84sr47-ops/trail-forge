@@ -185,6 +185,15 @@ export const INTRO_HINTS: Readonly<Record<string, readonly [string, string]>> = 
     'Страж боится света: нужно два огня — твой фонарь рядом и зажжённая жаровня (постой у неё 2 с) или фонарь друга',
     "It fears light: two lights are needed — your lantern close by plus a lit brazier (stand by it 2 s) or a friend's lantern",
   ],
+  // S-d037c76: the two puzzle bosses (no attacks; tools do nothing) — boss-mirror-keeper.ts / boss-lost-lights-turtle.ts
+  boss_mirror_keeper: [
+    'Оружие не нужно: постой у каждого из трёх зеркал 2 с — свет успокоит Хранителя, все три сразу вдвое быстрее',
+    'No weapons needed: stand 2 s at each of the three mirrors — all three lit calm the Keeper twice as fast',
+  ],
+  boss_lost_lights_turtle: [
+    'Оружие не нужно: найди пять потерянных огоньков (постой на огоньке 1 с) и принеси каждый поближе к Черепахе',
+    'No weapons needed: find the five lost lights (stand on one for 1 s) and bring each close to the Turtle',
+  ],
 };
 
 export function introHint(id: string, ru: boolean): string | null {

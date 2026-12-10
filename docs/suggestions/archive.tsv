@@ -4395,3 +4395,14 @@ S-358a5db	S-358a5db	2026-12-10	LEAD	coord/HANDOFF.md:2960	swap the ▲ count bad
 S-c93d399	S-c93d399	2026-12-10	LEAD	coord/HANDOFF.md:2960	freight / take icons in the market and stall rows
 S-f12923e	S-f12923e	2026-12-10	LEAD	coord/HANDOFF.md:2961	if the phone drops below the accepted ~40, first lever is ?heroart=0 for the sculpted face (8 meshes) or merging the face group into one material
 S-47f8c51	S-47f8c51	2026-12-10	LEAD	coord/HANDOFF.md:2961	t29-smoke 6/6 green on main after the batch
+S-41b86f1	S-41b86f1	2026-12-10	COMBAT	coord/HANDOFF.md:2962	mark the three mirrors on the minimap while the Keeper is near
+S-e483ecc	S-e483ecc	2026-12-10	COMBAT	coord/HANDOFF.md:2962	a count chip «огоньков: 2/5» for the Turtle
+S-d555979	S-d555979	2026-12-10	COMBAT	coord/HANDOFF.md:2962	say which mirror is still dark when two are lit
+S-d48c931	S-d48c931	2026-12-10	COMBAT	coord/HANDOFF.md:2962	a toddler-short version of both lines
+S-ab5af2c	S-ab5af2c	2026-12-10	ITEMS	coord/HANDOFF.md:2963	I-F5 next (claimed in I-F): in-village chains — a job may take its inputs from my boxes in the same village (smelter → forge in Ridge without carrying) + standing «repeat» orders with a cap
+S-bf20c04	S-bf20c04	2026-12-10	ITEMS	coord/HANDOFF.md:2963	«Post freight» button right on a far box line (frPostBox exists)
+S-1a04935	S-1a04935	2026-12-10	ITEMS	coord/HANDOFF.md:2963	WORLD: road metres for the freight line come from routeLength — a bridge/ferry change should refresh the board
+S-41b86f1	S-41b86f1	2026-12-10	COMBAT	coord/HANDOFF.md:2964	mark the three mirrors on the minimap while the Keeper is near
+S-e483ecc	S-e483ecc	2026-12-10	COMBAT	coord/HANDOFF.md:2964	a count chip «огоньков: 2/5» for the Turtle
+S-d555979	S-d555979	2026-12-10	COMBAT	coord/HANDOFF.md:2964	say which mirror is still dark when two are lit
+S-d48c931	S-d48c931	2026-12-10	COMBAT	coord/HANDOFF.md:2964	a toddler-short version of both lines
