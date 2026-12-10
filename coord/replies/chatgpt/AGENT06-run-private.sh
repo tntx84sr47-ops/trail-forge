@@ -21,9 +21,13 @@ worktree="$(git status --porcelain --untracked-files=normal)" || die "cannot ins
 git apply --reverse --check "$patch" || die "combined patch is not present or context differs"
 [[ "$(git hash-object "$rescue_patch")" == "6b5d3515fc5fa7dfb257d41d2a581e1d79266864" ]] || die "touch-rescue patch hash mismatch"
 git apply --reverse --check "$rescue_patch" || die "touch-rescue supplement is not present or context differs"
-[[ "$(git hash-object "$hold_test_patch")" == "66a4cd934de4a4a9f8b840256e0012c8b96e0582" ]] || die "hold-Make test patch hash mismatch"
+[[ "$(git hash-object "$hold_test_patch")" == "fe6c48477a87fad722ccf92c9acaf046bccd30e7" ]] || die "hold-Make test patch hash mismatch"
 git apply --reverse --check "$hold_test_patch" || die "hold-Make acceptance tests are not present or context differs"
-# This is a test inclusion guard, not approval or proof of Agent01 production ownership fix.
+# Pin the newest reviewed Agent01 primary-pointer candidate; a different reviewed
+# implementation needs a new gate revision, not an unchecked substitute.
+[[ -f client/src/ui/hold-make.ts ]] || die "hold-Make implementation missing"
+[[ "$(git hash-object client/src/ui/hold-make.ts)" == "3f4d579509513032f41bfb43fb8d12b2d9f6bf20" ]] || die "Agent01 pointer candidate missing or differs; review before running"
+# Exact inclusion is not approval or proof of runtime correctness.
 for f in node_modules/.bin/vitest node_modules/.bin/tsc node_modules/.bin/playwright client/node_modules/.bin/tsc client/node_modules/.bin/vite; do
   [[ -x "$f" ]] || die "missing dependency $f (install in approved private checkout first)"
 done
@@ -45,7 +49,7 @@ cleanup() { if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-printf 'sha=%s\npatch=%s\nrescue_patch=%s\nhold_test_patch=%s\nnode=%s\n' "$expected" "$(git hash-object "$patch")" "$(git hash-object "$rescue_patch")" "$(git hash-object "$hold_test_patch")" "$(node -v)" > "$logs/identity.txt"
+printf 'sha=%s\npatch=%s\nrescue_patch=%s\nhold_test_patch=%s\nhold_make_source=%s\nnode=%s\n' "$expected" "$(git hash-object "$patch")" "$(git hash-object "$rescue_patch")" "$(git hash-object "$hold_test_patch")" "$(git hash-object client/src/ui/hold-make.ts)" "$(node -v)" > "$logs/identity.txt"
 run() { local name="$1"; shift; printf 'RUN %s\n' "$name"; if "$@" > "$logs/$name.log" 2>&1; then printf 'PASS %s\n' "$name" | tee -a "$logs/status.txt"; else local rc=$?; printf 'FAIL %s exit=%s\n' "$name" "$rc" | tee -a "$logs/status.txt"; tail -n 60 "$logs/$name.log" >&2; return "$rc"; fi; }
 run root-tsc node_modules/.bin/tsc --noEmit
 run client-tsc bash -c 'cd client && node_modules/.bin/tsc --noEmit'
