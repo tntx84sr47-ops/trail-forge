@@ -46,7 +46,7 @@ func invariant(w: TfWorld, rows: Array[Dictionary], t: bool, wet: bool, label: S
 		check(node.get_parent() == w and node.get_instance_id() == row.id, label + " baseline identity")
 		if node is Node3D:
 			check(node.transform == row.transform, label + " baseline transform")
-			var replaced: bool = (t and w.agent10_terrain_refs.has(node)) or (wet and w.agent10_water_refs.has(node))
+			var replaced: bool = node is MeshInstance3D and ((t and w.agent10_terrain_refs.has(node)) or (wet and w.agent10_water_refs.has(node)))
 			check(node.visible == (false if replaced else row.visible), label + " baseline visibility")
 		if node is StaticBody3D:
 			check(node.collision_layer == row.layer and node.collision_mask == row.mask, label + " collision masks")
