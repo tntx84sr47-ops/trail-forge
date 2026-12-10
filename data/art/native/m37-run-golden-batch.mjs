@@ -12,7 +12,7 @@ import {buildGoldenBatch,checkGoldenBatch} from './m37-golden-batch-plan.mjs';
 import {runCaptureEvidence,inspectPng} from './m37-capture-evidence.mjs';
 import {reviewCapturePixels} from './m37-pixel-review.mjs';
 import {auditGoldenGround} from './m37-golden-ground-audit.mjs';
-import {checkGoldenReceipt,parityContract,checkNativeReceipt} from './m37-preflight-receipt.mjs';
+import {checkGoldenReceipt,parityContract,checkNativeReceipt,checkGodotVersion,checkGodotLog} from './m37-preflight-receipt.mjs';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const cli=process.argv.slice(2);
@@ -60,13 +60,15 @@ function run(label,args,timeout=180000){
  const r=spawnSync(godot,['--path',project,...args],{encoding:'utf8',timeout,killSignal:'SIGKILL',maxBuffer:16*1024*1024});
  const log=(r.stdout||'')+'\n'+(r.stderr||'');
  writeFileSync(join(out,label+'.log'),log);
- if(r.error||r.status!==0||/SCRIPT ERROR|Parse Error|Failed to load script/i.test(log))throw Error(label+' failed; inspect log');
+ if(r.error||r.status!==0)throw Error(label+' failed; inspect log');
+ try{checkGodotLog(log);}catch(e){throw Error(label+' failed; inspect log: '+String(e));}
  return log;
 }
 save();
 try{
  state.groundAudit=groundAudit;save();
  if(groundAudit.status!=='GROUND_DATA_PASS')throw Error('Offline WORLD ground audit rejected');
+ state.engineVersion=checkGodotVersion(run('engine-version',['--version'],15000));save();
  run('import',['--headless','--import'],300000);
  const golden=checkGoldenReceipt(run('golden-load',['--headless','--script','res://tests/test_golden_load.gd']),metadata);
  state.preflight={golden,contract};save();
