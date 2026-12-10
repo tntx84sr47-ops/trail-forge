@@ -102,3 +102,27 @@ Owner continued after proposal for a separate non-production test branch. Reposi
 - Actual local git 2.47.3: git ls-remote to GitHub exit 128, could not resolve host; /mnt/data has no checkout. Connector has no workflow dispatch tool; do not rerun unrelated baseline jobs as candidate tests. No owner execution flag set, no build, tsc, Playwright, actual game, physical device, main change, or publication performed.
 
 For LEAD/Agent01: review the fixed candidate SHA and use a dependency-ready private host. If fetching the object is not available, reconstruct tree from this receipt in private checkout, verify tree hash, then run the existing four-argument gate (stage 24). Do not keep rebasing against moving main while trying to obtain an actual test receipt; first test this fixed parent/candidate pair, then rebase only at approved integration. Suggestions #363: a pinned runnable commit identity is necessary but not sufficient; actual game result remains the next milestone.
+
+
+## Stage 28 — actual combined-browser defect and corrected fixed candidate
+
+**Do not use stage 27 candidate 395e8e0 or its old rescue patch.** Local Git access still fails DNS (actual exit 128); no full checkout. However, the exact two helper sources were reconstructed locally and verified by git hash-object: hold-make.ts 3f4d579509513032f41bfb43fb8d12b2d9f6bf20, touch-rescue.ts 5eb8fb2c3223b5d741e4cae96c762bdb60a20647. TypeScript 5.8.3 strict ES2022 CommonJS compilation passed. Actual Python Playwright with Chromium 144.0.7559.96, minimal HTML, both helpers installed concurrently, trusted CDP touch input. No game renderer or save fixture. Two actual cross-target partial release traces also confirmed nonempty CDP touchEnd identifies the released contact. 
+
+| Scenario | Old combined helper (tap, hold, other) | Corrected helper | Expected |
+|---|---|---|---|
+| Second Make finger released first | 1,1,0 | 0,1,0 | 0,1,0 |
+| Primary Make finger released early | 1,0,0 | 0,0,0 | 0,0,0 |
+| Single tap | 1,0,0 | 1,0,0 | 1,0,0 |
+| Single long hold | 0,1,0 | 0,1,0 | 0,1,0 |
+| Ordinary secondary button tap | 0,0,1 | 0,0,1 | 0,0,1 |
+| touchCancel | 0,0,0 | 0,0,0 | 0,0,0 |
+| QA rapid open-close | 0,0,0 | 0,0,0 | 0,0,0 |
+
+Actual observed outcomes: 5/7 old vs 7/7 corrected. The erroneous click was untrusted detail=0 from generic touch-rescue, bypassing hold-Make ownership. Narrow exclusion `if (d.el.matches('[data-make]')) return;` prevents generic delayed synthetic click on the dedicated press/release control, leaves other buttons and epoch handling unchanged. Policy to review: Make cannot use generic multi-touch rescue even if second finger elsewhere; single native tap and hold proven only in Chromium, not Safari/physical touch. Real game resource/queue and iOS behavior remain required, not claimed.
+
+- Exact corrected touch-rescue source blob `dd464de6ed1f39f43f7b22ef1321a59408e1e001` matches local Git hash and remote created blob.
+- Existing rescue patch replaced (same filename), blob `1877a1bb7363cb0a2fc9a7df531ef195a01c72f2` at a69baa9f53bc4347dcb4d1510f0171ca8d9c8a74. Full 44→62 line exact pre/postimage, includes prior epoch fix; use instead of old rescue patch, not in addition.
+- Existing runner updated to require new patch hash: `92ebdfa031329ff7cb233e37ee37fc0e867c4cc4` at 908328b3d7711e240feb54a9019bd6f6f5827ba5; four-argument invocation unchanged.
+- Corrected fixed commit `cd9448cab1ce726c8f8a9d1ab94419b7ed242ce6`, tree `6f33d695515138eb9417c51db3142ef963e66c5d`, same parent `60996ba8dde7e38a43aded51b7fb6a4cc8ae1749`. Complete recursive tree comparison: exactly one path changed from stage 27, still 34 candidate paths vs base. Commit parent/tree verified. No new ref or public deployment. Object is not guaranteed private/durable.
+
+Next: LEAD/CRAFT/Agent01 review the narrow ownership policy, use existing game acceptance with updated pins; no extra test suite necessary because existing primary/secondary release game tests target this defect. No actual project tsc, full Playwright/game, CI, iOS, main/merge/dispatch/deploy. Suggestions #363: test interacting subsystems rather than isolated helpers alone; preserve generic button recovery without bypassing dedicated hold ownership.
