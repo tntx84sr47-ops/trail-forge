@@ -19,7 +19,7 @@ worktree="$(git status --porcelain --untracked-files=normal)" || die "cannot ins
 [[ -z "$worktree" ]] || die "checkout not clean"
 [[ "$(git hash-object "$patch")" == "c2d628119fcf586775f9c962b34f8aedbdeb3030" ]] || die "review patch hash mismatch"
 git apply --reverse --check "$patch" || die "combined patch is not present or context differs"
-[[ "$(git hash-object "$rescue_patch")" == "6b5d3515fc5fa7dfb257d41d2a581e1d79266864" ]] || die "touch-rescue patch hash mismatch"
+[[ "$(git hash-object "$rescue_patch")" == "1877a1bb7363cb0a2fc9a7df531ef195a01c72f2" ]] || die "touch-rescue patch hash mismatch"
 git apply --reverse --check "$rescue_patch" || die "touch-rescue supplement is not present or context differs"
 [[ "$(git hash-object "$hold_test_patch")" == "a4f088fd24699ca311b268b7e91c0eaaff356918" ]] || die "hold-Make test patch hash mismatch"
 git apply --reverse --check "$hold_test_patch" || die "hold-Make acceptance tests are not present or context differs"
