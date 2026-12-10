@@ -162,6 +162,46 @@ jobs:
           # It is a diagnostic reproducibility pin, not WORLD/QA production approval.
           node "$GITHUB_WORKSPACE/m38-art/data/art-qa/m38/verify-compact-native-receipt.mjs" "$NEW/compact" "$NEW/expanded.json" 4fde63d81db03e7395bedd43745dbc94b27596c4a34faa84c0dc386c90a6afa5 2>&1 | tee "$NEW/reproducible-receipt.log"
           cp "$GITHUB_WORKSPACE/agent10-fixture/coord/replies/chatgpt/AGENT10-m38-native-channels.gd" "$PROJECT/m38-review/test_agent10_channels.gd"
+          # Instrument only the disposable copy of the existing reader; preserve every gate.
+          test "$(git hash-object "$PROJECT/m38-review/combined_compact_reader.gd")" = 121fba33dae32e147fe9222b7b08b319ba89b802
+          python3 - "$PROJECT/m38-review/combined_compact_reader.gd" <<'PY'
+          import sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          original = p.read_text()
+          start = original.index("func open_package(")
+          end = original.index("\nfunc _read_stream", start)
+          body = original[start:end]
+          names = ["arguments", "manifest_digest", "manifest_fields", "outputs_shape", "output_entry", "output_bytes_digest", "descriptor_fields", "binary_size", "descriptor_shape", "stats"]
+          details = {
+              "manifest_digest": 'print("M38_READER_DETAIL manifest bytes=", manifest_bytes.size(), " actual=", _sha256(manifest_bytes), " expected=", manifest_sha256)',
+              "manifest_fields": 'print("M38_READER_DETAIL manifest schema=", m.get("schema"), " format=", m.get("format"), " review=", m.get("reviewOnly"), " native=", m.get("nativeAcceptance"), " source_equal=", m.get("source") == expected_source, " source_json_equal=", JSON.stringify(m.get("source")) == JSON.stringify(expected_source))',
+              "output_entry": 'print("M38_READER_DETAIL output entry=", row, " expected_name=", filename)',
+              "output_bytes_digest": 'print("M38_READER_DETAIL file=", filename, " actual_bytes=", b.size(), " expected_bytes=", row.get("bytes"), " actual_sha=", _sha256(b), " expected_sha=", row.get("sha256"))',
+              "descriptor_fields": 'print("M38_READER_DETAIL descriptor schema=", d.get("schema"), " format=", d.get("format"), " space=", d.get("coordinateSpace"), " winding=", d.get("winding"), " source_equal=", d.get("source") == expected_source, " source_json_equal=", JSON.stringify(d.get("source")) == JSON.stringify(expected_source))',
+              "binary_size": 'print("M38_READER_DETAIL bytes=", d.get("bytes"), " actual=", binary.size(), " expected=", expected_bytes)',
+              "stats": 'print("M38_READER_DETAIL stats_equal=", stats == m.get("stats"), " nodes_equal=", stats.get("nodes") == expected_nodes, " triangles_equal=", stats.get("triangles") == 82594, " by_kind_equal=", stats.get("byKind") == {"terrain": 63792, "lake": 9505, "rivers": 9297}, " actual=", stats.get("byKind"), " actual_json=", JSON.stringify(stats.get("byKind")))',
+          }
+          out = []
+          count = 0
+          for line in body.splitlines(keepends=True):
+              if line.strip() == "return false":
+                  name = names[count]
+                  indent = line[:len(line) - len(line.lstrip())]
+                  out.append(indent + 'print("M38_READER_REJECT ' + name + '")\n')
+                  if name in details:
+                      out.append(indent + details[name] + "\n")
+                  if name == "stats":
+                      out.append(indent + 'if stats.get("byKind") is Dictionary:\n')
+                      out.append(indent + '\tprint("M38_READER_DETAIL terrain_type=", typeof(stats["byKind"].get("terrain")), " expected_type=", TYPE_INT, " scalar_equal=", stats["byKind"].get("terrain") == 63792 and stats["byKind"].get("lake") == 9505 and stats["byKind"].get("rivers") == 9297, " key_count=", stats["byKind"].size())\n')
+                  count += 1
+              out.append(line)
+          assert count == len(names), count
+          changed = original[:start] + "".join(out) + original[end:]
+          p.write_text(changed)
+          print("M38_READER_DIAGNOSTIC instrumented gates:", count)
+          PY
+          git hash-object "$PROJECT/m38-review/combined_compact_reader.gd" | tee "$NEW/instrumented-reader-blob.log"
           "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_channels.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/native-channels.log"
           grep '^M38_NATIVE_CHANNEL_RESULT ' "$NEW/native-channels.log"
           if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/native-channels.log"; then exit 1; fi
