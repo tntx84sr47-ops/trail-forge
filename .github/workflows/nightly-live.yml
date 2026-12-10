@@ -5,6 +5,9 @@ name: Nightly live
 # Specs that need a server start their own on their own port; d1-live uses the one started here on :8791.
 # On failure the Playwright results (screens, traces) are kept for 7 days as an artifact.
 # Not in red-alarm.yml yet: it joins once it has run green a few nights.
+# Two-phone tests are skipped here (--grep-invert): on this runner a SECOND software-GPU Chromium never gets its online
+# world (the room server log stays clean; every one-phone test passes) — they run locally, see HANDOFF 2026-12-10.
+# They come back with a bigger runner (owner decision).
 on:
   schedule:
     - cron: '41 2 * * *'
@@ -41,6 +44,7 @@ jobs:
       - name: multiplayer e2e
         run: >
           npx playwright test --workers=1 --trace retain-on-failure --reporter=line
+          --grep-invert "join by link|taps a thing in"
           tests/e2e/d1-live.spec.ts
           tests/e2e/liveops-ask-bring.spec.ts
           tests/e2e/liveops-adults-only.spec.ts
