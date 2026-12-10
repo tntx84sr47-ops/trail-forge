@@ -1,0 +1,29 @@
+diff --git a/tests/m5-online-client.test.ts b/tests/m5-online-client.test.ts
+--- a/tests/m5-online-client.test.ts
++++ b/tests/m5-online-client.test.ts
+@@ -2,1 +2,1 @@
+-import { Hub, type Store } from '../server/world/hub.ts';
++import { Hub, roomSeed, type Store } from '../server/world/hub.ts';
+@@ -13,4 +13,4 @@
+-const rnd = (() => {
+-  let s = 777;
+-  return (n: number) => Uint8Array.from({ length: n }, () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) >> 16) & 255);
+-})();
++function makeRnd() {
++  let s = 777;
++  return (n: number) => Uint8Array.from({ length: n }, () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) >> 16) & 255);
++}
+@@ -80,2 +80,3 @@
+-async function setup() {
+-  const hub = new Hub(memStore(), { now: () => clock, random: rnd });
++async function setup() {
++  clock = 5_000_000;
++  const hub = new Hub(memStore(), { now: () => clock, random: makeRnd() });
+@@ -186,1 +187,6 @@
+-    const tree = server.state.resources.find((x) => x.kind === 'tree' && x.hp > 0)!;
++    const tree = server.state.resources.find((x) => x.kind === 'tree' && x.hp > 0);
++    if (!tree) {
++      const code = a.net.room!.code;
++      const trees = server.state.resources.filter((x) => x.kind === 'tree');
++      throw new Error(`M5 fixture lacks live tree: room=${code} seed=${roomSeed(code)} trees=${trees.length} resources=${server.state.resources.length}`);
++    }
