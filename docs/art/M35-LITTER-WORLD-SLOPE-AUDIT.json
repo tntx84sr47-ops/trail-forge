@@ -1,0 +1,7 @@
+{
+  "checks": 546,
+  "maxRelativeAreaDelta": 6.285719452047221e-13,
+  "frames": 181,
+  "slope": 12.604382648379179,
+  "method": "direct execution of synthetic slope test body in V8; sample triangle, measured leaf calibration, not actual mesh or Godot"
+}
