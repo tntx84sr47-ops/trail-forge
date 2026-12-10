@@ -22,6 +22,17 @@ describe('S-2ba4ab4: deploy health soak', () => {
     expect(wsUrl('http://127.0.0.1:8791/health?x=1')).toBe('ws://127.0.0.1:8791/tf-ws');
   });
 
+  it('S-cf268a5: Nightly live also runs on the real worker code (wrangler dev, local) with d1-live and the soak', () => {
+    const y = readFileSync('.github/workflows/nightly-live.yml', 'utf8');
+    expect(y).toContain('npx wrangler dev --config server/cf/wrangler.toml --port 8792');
+    expect(y).toContain('TF_SERVER: ws://127.0.0.1:8792/tf-ws');
+    expect(y).toContain('scripts/health-soak.mjs http://127.0.0.1:8792');
+    expect(y).not.toMatch(/wrangler (deploy|publish)/); // never ships anything from the nightly job
+    expect(y).toMatch(/node-version: 22\b/); // wrangler needs Node >= 22.12 (the first run on 20 could not start it)
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { devDependencies?: Record<string, string> };
+    expect(pkg.devDependencies?.wrangler).toBeTruthy(); // installed by npm ci, no global install
+  });
+
   it('runs in the server deploy after the commit check and in the nightly live job', () => {
     const deploy = readFileSync('.github/workflows/deploy-server.yml', 'utf8');
     expect(deploy.indexOf('scripts/health-soak.mjs')).toBeGreaterThan(deploy.indexOf('did not report commit'));

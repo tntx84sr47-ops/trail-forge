@@ -4658,3 +4658,15 @@ S-f19fb3a	S-f19fb3a	2026-12-10	WORLD	coord/HANDOFF.md:3076	habitat-live 60–110
 S-c932f05	S-c932f05	2026-12-10	WORLD	coord/HANDOFF.md:3076	the owner re-runs ?fps=1 on the iPhone after these
 S-1461601	S-1461601	2026-12-10	COMBAT	coord/HANDOFF.md:3074	1) ART/AUDIO: if a real straw-impact CC0 recording is wanted, Freesound has 'arrow hit hay' takes (check licence) — current one is the wood sample pitched down
 S-1461601	S-1461601	2026-12-10	COMBAT	coord/HANDOFF.md:3077	1) ART/AUDIO: if a real straw-impact CC0 recording is wanted, Freesound has 'arrow hit hay' takes (check licence) — current one is the wood sample pitched down
+S-19de709	S-19de709	2026-12-10	ITEMS	coord/HANDOFF.md:3078	stage 2: partial fill to the treasury with a «village paid for N of M» toast
+S-aaa8d83	S-aaa8d83	2026-12-10	ITEMS	coord/HANDOFF.md:3078	a «💰 treasury low» mark on the market row before the player walks there (board / map)
+S-f843b5b	S-f843b5b	2026-12-10	ITEMS	coord/HANDOFF.md:3078	owner brief on village income (a)/(b)
+S-4118eb4	S-4118eb4	2026-12-10	ITEMS	coord/HANDOFF.md:3078	WORLD: action prefers a gatherable node in reach over the signpost when an axe/pick/sickle is held
+S-0fd8292	S-0fd8292	2026-12-10	ITEMS	coord/HANDOFF.md:3078	next: New Life origin receipt (0 coins, potatoes) as a gated contract
+S-19de709	S-19de709	2026-12-10	ITEMS	coord/HANDOFF.md:3079	stage 2: partial fill to the treasury with a «village paid for N of M» toast
+S-aaa8d83	S-aaa8d83	2026-12-10	ITEMS	coord/HANDOFF.md:3079	a «💰 treasury low» mark on the market row before the player walks there (board / map)
+S-f843b5b	S-f843b5b	2026-12-10	ITEMS	coord/HANDOFF.md:3079	owner brief on village income (a)/(b)
+S-4118eb4	S-4118eb4	2026-12-10	ITEMS	coord/HANDOFF.md:3079	WORLD: action prefers a gatherable node in reach over the signpost when an axe/pick/sickle is held
+S-0fd8292	S-0fd8292	2026-12-10	ITEMS	coord/HANDOFF.md:3079	next: New Life origin receipt (0 coins, potatoes) as a gated contract
+S-77e6e6d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3080	after 3 green nights add 'Nightly live' to red-alarm.yml
+S-6db7044	S-6db7044	2026-12-10	LIVEOPS	coord/HANDOFF.md:3080	a worker-only spec for the QA inbox (POST /qa/submit → GET /qa/r) so the Durable Object inbox is checked nightly
