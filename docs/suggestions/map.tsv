@@ -1012,6 +1012,7 @@ S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor paste
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
 S-0b72a41	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	lantern posts on lake bridges at night		player recent		coord/HANDOFF.md:2917
+S-10fbfa6	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	if a shard is much slower than the others, rebalance with --shard 6		player recent		coord/HANDOFF.md:2950
 S-1c1d8b0	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tee/vest and shorts variants of the pilot so the default look gets the body too		player recent		coord/HANDOFF.md:2947
 S-1c2704e	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse tie-up interaction at the hitching rail		player recent		coord/HANDOFF.md:2918
 S-1df013a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	show finished grade piece on the bench for 3 s		player recent		coord/HANDOFF.md:2919
@@ -2757,6 +2758,8 @@ S-67e0809	P3	1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	keep comedy in sa
 S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner should copy docs/workflows/pages.yml to .github/workflows		process owner		coord/HANDOFF.md:41
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
+S-2368328	P3	0	work	LIVEOPS	open		1	2026-12-10	2026-12-10	LEAD-3	Pages deploy could also skip doc-only commits (PR #898 idea, now the workflow files can be pushed by this session)		process recent		coord/HANDOFF.md:2950
+S-28c3252	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	1) watch that the next doc-only push shows no Tests/Pages run		process recent		coord/HANDOFF.md:2951
 S-37f3bba	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) run the whole e2e list once a day in CI nightly and post the reds to HANDOFF		process recent		coord/HANDOFF.md:2942
 S-ac9f543	P3	0	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	make the craft 'cs-goal clipped' test wait for the sheet to settle		process recent		coord/HANDOFF.md:2946
 S-062fd66	P3	0	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a "?bench=1" run in the CI nightly on a production build with SwiftShader only for draw calls and triangles (device independent)		process recent		coord/HANDOFF.md:2834
