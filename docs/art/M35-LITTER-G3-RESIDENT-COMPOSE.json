@@ -1,0 +1,67 @@
+{
+  "source": "b1213290ae4ec56843c430247039f95641bd7db9",
+  "checks": 137997,
+  "rows": [
+    {
+      "hz": 30,
+      "frames": 241,
+      "peakVisible": 5622,
+      "peakShadow": 900,
+      "peakPending": 176,
+      "peakAdd": 16,
+      "peakGhosts": 8,
+      "added": 640,
+      "removed": 480,
+      "started": 147,
+      "hard": 8,
+      "expired": 105,
+      "cancelled": 36,
+      "maxWait": 366.66666666666697,
+      "remaining": 160,
+      "pendingEnd": 0
+    },
+    {
+      "hz": 60,
+      "frames": 481,
+      "peakVisible": 5602,
+      "peakShadow": 898,
+      "peakPending": 184,
+      "peakAdd": 16,
+      "peakGhosts": 8,
+      "added": 640,
+      "removed": 480,
+      "started": 118,
+      "hard": 8,
+      "expired": 81,
+      "cancelled": 31,
+      "maxWait": 383.33333333333394,
+      "remaining": 160,
+      "pendingEnd": 0
+    },
+    {
+      "hz": 120,
+      "frames": 961,
+      "peakVisible": 5619,
+      "peakShadow": 898,
+      "peakPending": 184,
+      "peakAdd": 16,
+      "peakGhosts": 8,
+      "added": 640,
+      "removed": 480,
+      "started": 121,
+      "hard": 8,
+      "expired": 85,
+      "cancelled": 31,
+      "maxWait": 383.33333333333394,
+      "remaining": 160,
+      "pendingEnd": 0
+    }
+  ],
+  "method": "same existing desired streaming trace, bounded resident admission, recompute fade and shadow only from residents, separate exact source geometry budgets",
+  "limitations": [
+    "offline composition; no native replay of resident trace yet",
+    "removal immediate; appearance of new residents not faded",
+    "desired planner retains unrealized pending object decisions",
+    "synthetic priority and transforms, no authoritative WORLD masks"
+  ]
+}
