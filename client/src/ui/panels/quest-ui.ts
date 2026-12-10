@@ -71,6 +71,9 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
   const talk = layer.querySelector('#q1-talk') as HTMLElement; // ==== LEAD ==== D-2 speech marker over the speaker in the world
 
   let cur: { id: string; idx: number; virtual: boolean } | null = null;
+  let holdNpc = '';
+  let holdLine = '';
+  let holdKey = ''; // ==== STORY-SUBS L2 ==== the line that already asked its speaker to stand still
   const seenVirtual = new Set<string>();
   const sent = new Map<string, number>();
   const hold = holdGate(); // LEAD (G1)
@@ -236,9 +239,29 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
     const sc = cur ? sceneById(cur.id) : undefined;
     const pr = getProjector();
     const line = sc?.lines[Math.min(cur?.idx ?? 0, (sc?.lines.length ?? 1) - 1)];
-    const spot = line && pr ? speakerSpot(game.state, line.who) : null;
+    const spot = line && pr ? speakerSpot(game.state, line.who, cur && holdLine === `${cur.id}|${cur.idx}` ? holdNpc : undefined) : null; // ==== STORY-SUBS L2 ==== sticky speaker
     setQuestSpeaker(spot?.kind === 'villager' && cur && sc && !sc.choices?.length ? spot.npcId : null); // ==== LEAD ==== D-2b
     setQuestWho(line && cur && sc && !sc.choices?.length ? (spot?.kind === 'villager' ? spot.npcId : line.who) : null); // ==== LEAD ==== the speaker nods (Poser persona layer)
+    // ==== STORY-SUBS L2 begin ==== D-2: the speaker walks up (~3 m) and stands still for the line, one npcHold per line
+    if (spot?.kind === 'villager' && spot.npcId && cur && sc && !sc.choices?.length && line) {
+      const k = `${cur.id}|${cur.idx}|${spot.npcId}`;
+      if (k !== holdKey) {
+        if (holdNpc && holdNpc !== spot.npcId) game.command({ type: 'npcHold', id: holdNpc, seconds: 0 });
+        holdKey = k;
+        holdNpc = spot.npcId;
+        holdLine = `${cur.id}|${cur.idx}`;
+        const p = game.state.player.position;
+        const walkS = Math.max(0, Math.hypot(spot.x - p.x, spot.z - p.z) - 3) / 1.2;
+        const readS = (readMs(line[loc()].length) * SPEED_FACTOR[readSpeed()]) / 1000;
+        game.command({ type: 'npcHold', id: spot.npcId, seconds: walkS + readS + 1.5 });
+      }
+    } else {
+      if (holdNpc) game.command({ type: 'npcHold', id: holdNpc, seconds: 0 }); // the line is over: back to work
+      holdKey = '';
+      holdNpc = '';
+      holdLine = '';
+    }
+    // ==== STORY-SUBS L2 end ====
     if (!spot || !pr || !cur || !(sc && !sc.choices?.length)) {
       talk.hidden = true;
       return;
@@ -256,6 +279,13 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
     talk.style.left = `${pt.sx}px`;
     talk.style.top = `${pt.sy}px`;
   }
+
+  // ==== STORY-SUBS L2 begin ==== the tracker rides above the subtitle bar (they overlapped at 956x440 and the pin was untappable)
+  function liftPin(): void {
+    if (!card.hidden && card.classList.contains('q1-sub')) pin.style.bottom = `${Math.max(0, Math.round(window.innerHeight - card.getBoundingClientRect().top + 6))}px`;
+    else if (pin.style.bottom) pin.style.bottom = '';
+  }
+  // ==== STORY-SUBS L2 end ====
 
   function renderPin(game: Game): void {
     const st = game.state;
@@ -277,6 +307,7 @@ export function mountQuestUi({ root, getGame, getProjector }: QuestUiDeps): Ques
       pinText.textContent = text;
     }
     pin.hidden = false;
+    liftPin(); // ==== STORY-SUBS L2 ====
     const pr = getProjector();
     const tg = mt.target;
     if (!tg) {

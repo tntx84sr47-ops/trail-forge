@@ -30,6 +30,7 @@ import { arriveRadius, SOLID_LOOK_M, villageSolids } from '../world/village-soli
 import { applyDayErrand, dayErrand, tickDayErrand, type Weather } from '../world/village-day.ts'; // T-36 WQ2 the villagers' day, weather
 import { jobBrain } from './brain.ts'; // W-C2b villagers' job decisions on a behaviour tree
 import { isKeeper } from '../shop-keeper.ts'; // ==== LEAD ==== G-5b
+import { npcHoldStep } from '../npc-hold.ts'; // ==== STORY-SUBS L2 ====
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -726,6 +727,9 @@ function tickNpcNear(
     return;
   }
   if (n.hiredT > 0 || isKeeper(n)) return; // handled by host game for player helpers (==== LEAD ==== G-5b: and shopkeepers)
+  // ==== STORY-SUBS L2 begin ==== D-2: a villager who speaks a quest line walks up and stands still while it plays, then is free again
+  if (n.hold !== undefined && npcHoldStep(n, state, dt) === 'stand') return;
+  // ==== STORY-SUBS L2 end ====
 
   // T-36: someone standing in the water with nowhere to go (spawned there in old v1 worlds) walks out toward the
   // centre — only when the centre is dry (some v1 seeds put a whole village in the lake: left as it is)
