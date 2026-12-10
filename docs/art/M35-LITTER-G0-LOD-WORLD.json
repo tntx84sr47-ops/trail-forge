@@ -1,0 +1,32 @@
+{
+  "source": "68138112c3cb6d393f4f190927bb78ef2b760c71",
+  "results": [
+    {
+      "name": "source costs reproduce density baseline and mandatory minimum",
+      "passed": true,
+      "assertions": 6
+    },
+    {
+      "name": "three policies preserve all anchors, budget, exact accounting and deterministic output",
+      "passed": true,
+      "assertions": 459834
+    },
+    {
+      "name": "offscreen, render scale, exact coarse floor",
+      "passed": true,
+      "assertions": 163
+    },
+    {
+      "name": "stable policy preserves accounting and caps voluntary changes",
+      "passed": true,
+      "assertions": 179312
+    },
+    {
+      "name": "fitted slope transform is translation invariant",
+      "passed": true,
+      "assertions": 546
+    }
+  ],
+  "assertions": 639861,
+  "execution": "V8 original test bodies with minimal Node API adapters, not Node CI"
+}
