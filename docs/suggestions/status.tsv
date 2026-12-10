@@ -539,3 +539,5 @@ date	id	status	by	target	note
 2026-12-10	S-0c499a1	done	COMBAT		Family/Classic: an angry villager calms down and walks home when the player keeps 16 m away for 4 s; the first time one reaches the player a one-time line says «walk away and it calms down»
 2026-12-10	S-a3f9d80	claimed	claude5	COMBAT	batch 17: a crafted bow / crossbow wears 1 per loosed shot (like the sling); broken = no shot in Classic/Hardcore (Family still shoots), with the clack and «tap it again on the bar below to repair» line
 2026-12-10	S-2e1101b	done	claude5-liveops	LIVEOPS	/health busyMin24h: minutes of the last 24 h in which a live room ran with a hub step gap > 150 ms (the phones' «Сервер перегружен» threshold), numbers only — server/world/hub-vitals.ts
+2026-12-10	S-f0fdc3f	claimed	claude5-liveops	LIVEOPS	new .github/workflows/nightly-live.yml: every night (and on demand) the real Node room server + Vite + Chromium run d1-live and the LIVEOPS room specs; shots/traces kept as an artifact on failure
+2026-12-10	S-39eed57	claimed	claude5-liveops	LIVEOPS	same as S-f0fdc3f (one stage)
