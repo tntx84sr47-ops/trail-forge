@@ -1,7 +1,7 @@
 diff --git a/tests/e2e/lead-hold-make.spec.ts b/tests/e2e/lead-hold-make.spec.ts
 --- a/tests/e2e/lead-hold-make.spec.ts
 +++ b/tests/e2e/lead-hold-make.spec.ts
-@@ -1,65 +1,180 @@
+@@ -1,65 +1,211 @@
 -import { test, expect, chromium } from '@playwright/test';
 -import { APP, SWIFT } from './helpers/touch';
 -
@@ -127,7 +127,7 @@ diff --git a/tests/e2e/lead-hold-make.spec.ts b/tests/e2e/lead-hold-make.spec.ts
 +// INPUT-06 / Agent01: real game acceptance for ownership across a wired rerender.
 +// Mouse events are real browser input; QA and recipe reselection use actual DOM
 +// handlers via synthetic clicks while the pointer remains held. Not iOS hardware.
-+for (const interruptedBy of ['recipe-rerender', 'qa-open-close', 'normal-hold', 'right-mouse', 'middle-mouse', 'touch-hold', 'touch-cancel'] as const) {
++for (const interruptedBy of ['recipe-rerender', 'qa-open-close', 'normal-hold', 'right-mouse', 'middle-mouse', 'touch-hold', 'touch-cancel', 'secondary-release', 'primary-release'] as const) {
 +  test(`hold-Make ownership: ${interruptedBy}, no duplicate resource consumption`, async () => {
 +    test.setTimeout(240_000);
 +    const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -174,13 +174,22 @@ diff --git a/tests/e2e/lead-hold-make.spec.ts b/tests/e2e/lead-hold-make.spec.ts
 +      expect(hit.ok, hit.hit).toBe(true);
 +      const at = hit.pt;
 +      const cdp = await context.newCDPSession(page);
-+      const isTouch = interruptedBy === 'touch-hold' || interruptedBy === 'touch-cancel';
-+      const expectHold = interruptedBy === 'normal-hold' || interruptedBy === 'touch-hold';
++      const multi = interruptedBy === 'secondary-release' || interruptedBy === 'primary-release';
++      const isTouch = multi || interruptedBy === 'touch-hold' || interruptedBy === 'touch-cancel';
++      const expectHold = interruptedBy === 'normal-hold' || interruptedBy === 'touch-hold' || interruptedBy === 'secondary-release';
++      const second = { x: at.x + 3, y: at.y, id: 2 };
++      if (multi) expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-make]'), second), 'second finger hits Make').toBe(true);
 +      const button = interruptedBy === 'right-mouse' ? 'right' : interruptedBy === 'middle-mouse' ? 'middle' : 'left';
 +      // Record actual target and deadline, not merely that a selector exists.
 +      await page.evaluate(() => {
 +        const w = window as any;
 +        w.__input06Hold = { node: null, time: 0, trusted: false, primary: false, button: -1, type: '' };
++        w.__input06PointerTrace = [];
++        for (const type of ['pointerdown', 'pointerup', 'pointercancel'] as const) {
++          document.addEventListener(type, e => {
++            if (e.pointerType === 'touch') w.__input06PointerTrace.push({ type, id: e.pointerId, primary: e.isPrimary, trusted: e.isTrusted, time: performance.now(), make: !!(e.target as HTMLElement | null)?.closest('[data-make]') });
++          }, true);
++        }
 +        document.addEventListener('pointerdown', e => {
 +          const target = (e.target as HTMLElement | null)?.closest('[data-make]');
 +          if (target) w.__input06Hold = { node: target, time: performance.now(), trusted: e.isTrusted, primary: e.isPrimary, button: e.button, type: e.pointerType };
@@ -195,7 +204,23 @@ diff --git a/tests/e2e/lead-hold-make.spec.ts b/tests/e2e/lead-hold-make.spec.ts
 +          return { trusted: h.trusted, hit: !!h.node, primary: h.primary, button: h.button, type: h.type };
 +        });
 +        expect(start).toEqual({ trusted: true, hit: true, primary: true, button: button === 'right' ? 2 : button === 'middle' ? 1 : 0, type: isTouch ? 'touch' : 'mouse' });
-+        if (interruptedBy === 'touch-cancel') {
++        if (multi) {
++          const first = { ...at, id: 1 };
++          await touch(cdp, 'touchStart', [first, second]);
++          // Chromium 144: nonempty touchEnd identifies the finger to RELEASE,
++          // not the finger to keep. Assert actual DOM sequence, fail on drift.
++          await touch(cdp, 'touchEnd', [interruptedBy === 'secondary-release' ? second : first]);
++          const trace = await page.evaluate(() => (window as any).__input06PointerTrace as Array<{ type: string; id: number; primary: boolean; trusted: boolean; time: number; make: boolean }>);
++          expect(trace.map(e => e.type)).toEqual(['pointerdown', 'pointerdown', 'pointerup']);
++          expect(trace.every(e => e.trusted && e.make)).toBe(true);
++          expect(trace[0].primary).toBe(true);
++          expect(trace[1].primary).toBe(false);
++          expect(trace[0].id).not.toBe(trace[1].id);
++          expect(trace[2].id).toBe(trace[interruptedBy === 'secondary-release' ? 1 : 0].id);
++          expect(trace[2].time - trace[0].time, 'partial release before hold deadline').toBeLessThan(700);
++          if (expectHold) await expect.poll(async () => (await snapshot()).wood, { timeout: 8_000 }).toBe(before.wood - max);
++          else await page.waitForTimeout(850);
++        } else if (interruptedBy === 'touch-cancel') {
 +          await touch(cdp, 'touchCancel', []);
 +          touchCancelled = true;
 +          await page.waitForTimeout(850);
@@ -226,6 +251,12 @@ diff --git a/tests/e2e/lead-hold-make.spec.ts b/tests/e2e/lead-hold-make.spec.ts
 +      } finally {
 +        if (isTouch) { if (!touchCancelled) await touch(cdp, 'touchEnd', []); }
 +        else await page.mouse.up({ button });
++      }
++      if (multi) {
++        const trace = await page.evaluate(() => (window as any).__input06PointerTrace as Array<{ type: string; id: number; trusted: boolean }>);
++        expect(trace.map(e => e.type)).toEqual(['pointerdown', 'pointerdown', 'pointerup', 'pointerup']);
++        expect(trace[3].trusted).toBe(true);
++        expect(trace[3].id).toBe(trace[interruptedBy === 'secondary-release' ? 0 : 1].id);
 +      }
 +      // Allow the 140ms touch-rescue delay and ordinary click/queue processing.
 +      await page.waitForTimeout(350);
