@@ -126,3 +126,40 @@ Actual observed outcomes: 5/7 old vs 7/7 corrected. The erroneous click was untr
 - Corrected fixed commit `cd9448cab1ce726c8f8a9d1ab94419b7ed242ce6`, tree `6f33d695515138eb9417c51db3142ef963e66c5d`, same parent `60996ba8dde7e38a43aded51b7fb6a4cc8ae1749`. Complete recursive tree comparison: exactly one path changed from stage 27, still 34 candidate paths vs base. Commit parent/tree verified. No new ref or public deployment. Object is not guaranteed private/durable.
 
 Next: LEAD/CRAFT/Agent01 review the narrow ownership policy, use existing game acceptance with updated pins; no extra test suite necessary because existing primary/secondary release game tests target this defect. No actual project tsc, full Playwright/game, CI, iOS, main/merge/dispatch/deploy. Suggestions #363: test interacting subsystems rather than isolated helpers alone; preserve generic button recovery without bypassing dedicated hold ownership.
+
+
+## Stage 30 — cross-target touch rescue suppression (new observed defect)
+
+Fixed stage28 reference remains `cd9448cab1ce726c8f8a9d1ab94419b7ed242ce6`. Local git ls-remote still fails DNS; no checkout. System Chromium 144.0.7559.96 launched through Python Playwright using /usr/bin/chromium. Exact local candidate source touch-rescue.ts verified via git hash-object `dd464de6ed1f39f43f7b22ef1321a59408e1e001`; strict ES2022 CommonJS tsc compilation of that source and proposed variant both passed. Minimal HTML, no renderer, actual CDP touch sequences; event trace recorded target, pointerId, isPrimary, and clicks' isTrusted/detail.
+
+| Scenario (click counts A,B,Make) | Stage28 | Proposed stage30 |
+|---|---|---|
+| Stick held, two rapid different secondary buttons | 1,0,0 FAIL | 1,1,0 PASS |
+| Single native tap A | 1,0,0 PASS | 1,0,0 PASS |
+| Stick held, secondary tap B | 0,1,0 PASS | 0,1,0 PASS |
+| QA open event cancels pending B | 0,0,0 PASS | 0,0,0 PASS |
+| Make excluded from generic rescue | 0,0,0 PASS | 0,0,0 PASS |
+| Pending B, trusted mouse click A | 1,0,0 FAIL | 1,1,0 PASS |
+| Secondary movement >14px | 0,0,0 PASS | 0,0,0 PASS |
+| Pending A, trusted mouse click A | 1,0,0 PASS | 1,0,0 PASS |
+
+16 actual isolated browser scenarios, 6/8 vs 8/8. First failure trace: stick primary pointer 2; A pointer 3 down/up; B pointer 4 down/up; only A synthetic click (isTrusted=false, detail=0). Second failure: B pointer 3 down/up, trusted mouse A click; B recovery suppressed. Corrected both. No physical iPhone, Safari, actual game input/HUD or full project tsc claim.
+
+**Proposed optional delta, not a new runtime branch or replacement for stage28 pins.** Exact corrected Git blob `e65ae633e43bb3f54662b76063e30f2f40ffdd72` created via connector and matched local hash. Starting from exact stage28 touch-rescue source:
+```diff
+-  let clickSeenAt = -1e9;
++  const clickSeenAt = new WeakMap<HTMLElement, number>();
+...
+-      if (clickSeenAt >= t0 - 5 || !el.isConnected || (el as HTMLButtonElement).disabled) return;
++      if ((clickSeenAt.get(el) ?? -1e9) >= t0 - 5 || !el.isConnected || (el as HTMLButtonElement).disabled) return;
+...
+-  const onClick = () => {
+-    clickSeenAt = performance.now();
++  const onClick = (e: MouseEvent) => {
++    const el = (e.target as HTMLElement | null)?.closest?.(BUTTONY) as HTMLElement | null;
++    if (el) clickSeenAt.set(el, performance.now());
+   };
+```
+Reproduction: HTML with separate 100x100 stick at (0,0) and 80x60 buttons A/B/Make at left 120/240/360, top20; touch-action:none. CDP touchStart stick (40,40,id1); touchStart stick+A(150,45,id2), touchEnd [A]; touchStart stick+B(270,45,id3), touchEnd [B]; wait220ms, touchEnd []; wait220ms. Nonempty CDP touchEnd releases named contact on tested Chromium. For mixed input, secondary B then mouse click A before 140ms. Synthetic QA open event and separate single/moved/Make/same-target controls as in table. No change to timeouts, movement or epoch. Same-target fast distinct clicks still use time-window deduplication, not solved; native delayed-click and keyboard/assistive technology behavior require real Safari/game tests. WeakMap does not retain removed buttons.
+
+LEAD/GROK/Agent01: accept or reject this small delta in existing shared candidate after reviewing ownership. Do not silently swap stage28 runner pins; if accepted, update rescue patch + runner pins and exact candidate SHA together. Existing stage28 four-argument gate still valid for its own candidate. Suggestions #363: prefer per-target acknowledgment to global suppression, validate independent button actions under held stick and real iOS; do not start another input implementation. No runtime/main/workflow edits, new candidate commit, merge, dispatch or deploy. Actual game execution remains blocked.
