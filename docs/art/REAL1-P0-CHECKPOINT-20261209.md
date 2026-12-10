@@ -1,0 +1,13 @@
+# REAL-1 original ChatGPT lane — P0 checkpoint (2026-12-09 ET)
+Owner: #181 comment 7571014567. Prior branch `chatgpt/real1-new-life` exact head `2312d76d06c9764accfeb581ae63c4f3ed3be3cc`; comparison main `c45d9d9b6b4b32408d2f43b293d89bcdea6e216c`: 17 ahead / 900 behind; merge base `2f2c8e9547b7715c536977d6bb0e79fef5322b70`. This is the original general REAL-1 lane; no assertion of ownership of more recent specialized ART or QA branches.
+
+## Preserved work
+- Maturation `client/src/render/gfx/maturation.ts`, repeatable contract `client/src/labs/maturation-contract.mjs`: prior exact-blob strict tsc and 30,874 isolated assertions documented in owner canon; no live rig integration. P1 PARKED: resume at `7c13479` / `724b952`, re-evaluate current main before adapter; GROK/LEAD own protocol/display and hero ART-11 fit.
+- REAL-A `surface-pattern.ts`, `materials.ts`, `tests/real-a-surface-pattern.test.ts`: deterministic five material patterns, shared roughness-map candidate; test authored, full run and visual effect not verified. P1 PARKED: resume `2312d76`; WORLD/LEAD review current material system before any port. Do not overwrite new materials.
+- Story canon `docs/art/OWNER-CANON-REAL1.md`, `docs/story/REAL-1-NEW-LIFE.md`: preserved proposals; gameplay/origin not implemented here. P1 PARKED pending LEAD/WORLD/ITEMS/GROK.
+- P0 story NPC sole registration and cull candidate `78501fb` / `c163875`, `client/src/mobs/npc-view.ts`, `tests/story-npc-grounding.test.ts`: prior tests authored not full-run; current main still lacks local registration and uses a single 80m visibility threshold (blob `1486ce4cfb8c8ed4faa26d7c96121eb45988202c`). Old helper assumes world origin and is not safe to blindly promote. Keep prior code; next step audit current rig and exact NPC placement, produce only bounded correction if supported, ask WORLD/LEAD for review and actual Lakeside replay.
+
+## Boundaries / blockers
+No specialized ART #935/#937/#940, QA A–F, native import, WORLD placement, shared hot files, TASKS/status.tsv, main, or deploy changes. No full CI, actual native/device or render acceptance in this pass. Prior branch 900 behind; no blind merge. Exact reproduction seed/ID and hardware capture pending WORLD/LEAD. 
+
+Better: distinguish model-local sole offset from terrain height and verify in the actual first-hour route. Simpler: use existing rig and independent test rather than another NPC system. Faster: one matched Lakeside replay with actual NPC ID and build SHA. Peer question: WORLD/LEAD, confirm N4 story NPC local registration ownership and supply exact reproduction/capture; response pending. Next: source audit of current rig, then isolated proposed correction only; no change to WORLD terrain authority.
