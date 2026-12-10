@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MARINE-06 · Water interaction</title>
+<style>body{margin:0;background:#162e34;color:#e8e6d9;font:14px system-ui}header,footer{padding:10px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}canvas{display:block;width:100%;height:clamp(240px,63vh,650px)}select,input{font:inherit}button{padding:5px}</style>
+<header><strong>TRAIL FRONTIER · MARINE-06</strong><label>Vessel <select id="kind"><option>rowboat</option><option>ferry</option><option>canoe</option><option>raft</option><option>skiff</option><option>sloop</option><option>schooner</option><option>brig</option></select></label><label>Speed <input id="speed" type="range" min="0" max="1" step=".05" value=".8"></label><label>LOD <select id="quality"><option>near</option><option>mid</option></select></label><label><input id="bank" type="checkbox"> Narrow channel</label><label><input id="dock" type="checkbox"> Docked</label><button id="jump">Teleport test</button><button id="reset">Reset</button></header>
+<canvas id="view"></canvas><footer id="status">Actual reference-kernel output; schematic vessel; no game render.</footer>
+<script type="module">
+import {MarineFxPool,marineFxProfile,marineOarPose} from '../../../data/art-manifest/marine06-waterfx.mjs';
+const $=id=>document.getElementById(id),c=$('view'),g=c.getContext('2d'),pool=new MarineFxPool();
+let t=0,x=0,z=0,last=null;
+function reset(){pool.reset();t=x=z=0;last=null;}$('reset').onclick=reset;$('kind').onchange=reset;$('bank').onchange=reset;$('jump').onclick=()=>{z+=40;};
+function frame(ms){let dt=last===null?0:Math.min(.05,(ms-last)/1000);last=ms;t+=dt;const kind=$('kind').value,p=marineFxProfile(kind),speed=Number($('speed').value)*p.nominal,dock=$('dock').checked;if(!dock)z+=speed*dt;
+const channel=$('bank').checked,half=Math.max(1.2,p.beam*.7),water=(x,z)=>Math.abs(x)<(channel?half:1000)?{depth:3,surface:0}:{depth:0,surface:NaN};
+const b={id:'lab',kind,x,z,yaw:0,phase:t/1.4,propelling:!dock&&speed>.12,docked:dock},f=pool.update(t,[b],water,{x,z},$('quality').value);
+const dpr=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}g.setTransform(dpr,0,0,dpr,0,0);
+const scale=Math.min(w/(p.beam*8),h/(p.length+p.nominal*p.life+3)),cx=w/2,cy=h*.23,project=(wx,wz)=>[cx+(wx-x)*scale,cy-(wz-z)*scale];
+g.fillStyle='#28636b';g.fillRect(0,0,w,h);
+if(channel){g.fillStyle='#8f8b61';const a=cx-half*scale,b=cx+half*scale;g.fillRect(0,0,a,h);g.fillRect(b,0,w-b,h);}
+for(const [part,col] of [[f.wake,'222,244,234'],[f.splash,'242,255,251']])for(let i=0;i<part.positions.length;i+=9){g.fillStyle='rgba('+col+','+part.alpha[i/3]+')';g.beginPath();for(let j=0;j<3;j++){const q=project(part.positions[i+j*3],part.positions[i+j*3+2]);j?g.lineTo(...q):g.moveTo(...q);}g.closePath();g.fill();}
+g.save();g.translate(cx,cy);g.scale(scale,scale);g.fillStyle='#8b6842';g.strokeStyle='#d8b37c';g.lineWidth=1.5/scale;g.beginPath();g.moveTo(0,-p.length*.5);g.quadraticCurveTo(p.beam*.5,-p.length*.15,p.beam*.45,p.length*.45);g.lineTo(-p.beam*.45,p.length*.45);g.quadraticCurveTo(-p.beam*.5,-p.length*.15,0,-p.length*.5);g.fill();g.stroke();
+if(['rowboat','ferry','skiff'].includes(kind)){for(const side of [-1,1]){const o=marineOarPose({side,kind,phase:b.phase,effort:dock?0:Math.min(1,speed/p.nominal)});g.strokeStyle='#e2c89b';g.lineWidth=.045;g.beginPath();g.moveTo(o.grip[0],-o.grip[2]);g.lineTo(o.blade[0],-o.blade[2]);g.stroke();g.fillStyle=o.blade[1]<0?'#accfca':'#c6a574';g.beginPath();g.arc(o.blade[0],-o.blade[2],.09,0,Math.PI*2);g.fill();}}
+g.restore();$('status').textContent=kind+' · '+speed.toFixed(2)+' m/s requested · '+f.stats.wakeTriangles+' wake triangles · '+f.stats.splashTriangles+' splash triangles · '+f.stats.samples+' history samples · actual kernel geometry, schematic hull';requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></html>

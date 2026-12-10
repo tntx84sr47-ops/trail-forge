@@ -1,0 +1,20 @@
+# MARINE-14 — rope tension and net-line contact pilot
+Continues draft #858 from 1298cab. Main observed 630f60cca (WORLD M1c Golden capture). Actual pinned 46-node hero rig from #826, commit 6772882dc57c00687331dc74a3af7aa04ada911d, blob c343cb865887a248614cc2e1e235a1938fbd779b. No game commands, fishing yield, tether physics, inventory, runtime or deployment changes.
+
+## Model
+Stationary pre-grasped two-handed tensioning: fixed .35m straight span between palms plus sampled parabolic sag between right palm and fixed endpoint. Bisection preserves prescribed polyline arc length; rejects overextended spans and ambiguous vertical sag plane. Straightness is chord/arc ratio, NOT force or physical tension. Reference ground Y=0, line centreline rejected below .015m. Moor endpoint Y=.55 matches proposed post tie height, but horizontal endpoint is illustrative, not actual post wrap or attached boat. Net endpoint Y=.22 is illustrative, no net mesh, water simulation, capture or hauling. Both hands remain on the same rope segment; no regrasp, knots, tying/untying, hauling a net, rope payout, hand skin/grasp, load reaction, collision against actual props or true anatomy. Foot and palm reference contacts only; finger curls cosmetic. Fixed root per scenario and no non-core translations changed.
+
+Continuous uncapped tube shares ring coordinates and transported frames; 13 segments x 6 sides = 156 triangles near, 7 x 4 = 56 mid (64.1% reduction). Metric UV along sampled arc, radius .014m. Reject inverted face winding against average smooth normal; no guarantee of full self-intersection freedom at arbitrary bends. Near/mid individually preserve sampled arc length, not exact same sag or continuous physical curve. Temporary arrays allocated; no runtime performance claims. No PBR rope material added; coordinate M3.4.
+
+## Evidence
+96 cases = two modes x four spans (.55/.85/1.10/1.40) x four slack values (.08/.18/.28/.40) x three visual efforts (0/.5/1), 61 phases per case.
+| Mode | Complete cases | Accepted phases |
+|---|---:|---:|
+| Moor | 24/48 | 2543/2928 |
+| Net line | 13/48 | 1081/2928 |
+37/96 complete; 2232/5856 phases rejected, retained as blocked. 873554 numerical assertions passed on accepted phases and nominal tube audit; max reference palm/sole residual 6.238e-16m; max discrete length residual 3.997e-15m. 964 tube mesh states checked, positive face orientation against mean vertex normals, nondegenerate triangles, finite attributes and unit normals. Earlier first-vertex normal criterion failed at sharp turns; retained proper average-normal criterion plus explicit reject of inverted faces; not a proof of visual quality. Nominal moor slack .18 and net .40, span .85, effort .5, both LODs pass 241-sample offline review, including tube surface above plane (moor min .4447m, net min .2060m). These are numerical checks, not native rendering tests.
+
+Run node data/art-manifest/marine14-check.mjs /tmp/pinned-hero.gltf (CLI verifies blob, not executed here). Exact fetched source and audit executed in V8 with Node import/assert adapters. Review helper marine14-review.mjs fail-closed offline only. Actual joint and rope centreline projection docs/art/marine14-rope-preview.svg generated from solved arrays, not skinned game render. No glTF clips, live browser/Godot/Metal, real device performance, actual net deformation or physical verification.
+
+## Registry intake
+2026-12-09 | ART ChatGPT | MARINE-14 continued #858: two stationary rope contact studies, preserved discrete length and shared continuous tube, 37/96 full cases, 873554 numeric checks, 964 tube states, dual LOD nominal review, actual joint/line preview. HOOKS none. P0 ART actual hand grip/wrist twist, rope collision against post/boat, continuity under interpolation and regrasp; P0 WORLD/ITEMS verify actual tether and fishing authority before design of knot or fishing interaction; P1 replace illustrative endpoint with reviewed post-side anchor and net rim, authored rope material, pooled renderer and real device review. LEAD append once, split/rebase with owners; no runtime or deployment.

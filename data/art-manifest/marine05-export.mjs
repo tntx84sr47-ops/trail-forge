@@ -1,0 +1,10 @@
+import {buildWreck} from './marine05-wreck.mjs';
+import {marineGltf} from './marine01-export.mjs';
+export const wreckKinds=['galleon-bow','galleon-stern','hull_rib','mast_fragment','rope_net','cargo_barrel','broken-planks'];
+// Conceptual marker-local arrangement only. WORLD must establish real reef approach orientation,
+// depth and terrain before placement. The reserved route is not a statement about current navigation.
+export function wreckLayout(){return {artOnly:true,anchor:{id:'galleon',mapId:'florida',x:735,z:470},keepout:{minX:-2.5,maxX:2.5,minZ:-16,maxZ:16},radius:16,parts:[{asset:'galleon-bow',translation:[6.45,0,5.2]},{asset:'galleon-stern',translation:[6.45,0,-4.3]}]};}
+export function wreckAssets(){return wreckKinds.flatMap(kind=>['near','mid'].map(lod=>[kind+'-'+lod,buildWreck(kind,lod)]));}
+export function wreckGltf(name,m){const g=marineGltf(m,name);g.asset.generator='Trail Frontier MARINE-05 original wreck art';g.nodes[0].extras={...g.nodes[0].extras,artOnly:true,kind:m.kind,origin:m.kind.startsWith('galleon-')?'seabed':'floor'};delete g.nodes[0].extras.waterline;return g;}
+export async function writeWreck(directory){const {mkdir,writeFile}=await import('node:fs/promises');const {join}=await import('node:path');await mkdir(directory,{recursive:true});const assets=[];for(const [name,m] of wreckAssets()){const g=wreckGltf(name,m),file=name+'.gltf';await writeFile(join(directory,file),JSON.stringify(g));assets.push({file,kind:m.kind,lod:m.lod,triangles:m.positions.length/9,byteLength:g.buffers[0].byteLength,sockets:m.sockets});}await writeFile(join(directory,'manifest.json'),JSON.stringify({schema:1,artOnly:true,units:'m',up:'+Y',forward:'+Z',layout:wreckLayout(),assets},null,2)+'\n');return assets;}
+if(typeof process!=='undefined'&&process.argv[1]){const {pathToFileURL}=await import('node:url');if(import.meta.url===pathToFileURL(process.argv[1]).href){if(!process.argv[2])throw Error('usage: node marine05-export.mjs <output-dir>');console.log(await writeWreck(process.argv[2]));}}

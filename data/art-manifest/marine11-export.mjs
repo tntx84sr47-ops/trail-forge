@@ -1,0 +1,19 @@
+import {createMarineContactPilot} from './marine11-contact.mjs';
+export const marineHeroPin={commit:'6772882dc57c00687331dc74a3af7aa04ada911d',blob:'c343cb865887a248614cc2e1e235a1938fbd779b',path:'data/art-manifest/hero-portable-complete-body.gltf'};
+function base64(bytes){const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';let s='';for(let i=0;i<bytes.length;i+=3){const v=bytes[i]<<16|(bytes[i+1]||0)<<8|(bytes[i+2]||0);s+=a[v>>18]+a[v>>12&63]+(i+1<bytes.length?a[v>>6&63]:'=')+(i+2<bytes.length?a[v&63]:'=');}return s;}
+export function appendMarineClips(input,{samples=120,duration=1.4}={}){
+ if(!Number.isInteger(samples)||samples<30||samples>240||!Number.isFinite(duration)||duration<=0)throw Error('invalid export options');
+ const doc=JSON.parse(JSON.stringify(input)),pilot=createMarineContactPilot(doc),root=doc.nodes.findIndex(n=>n.name==='core'),offset=[-.18,.16],chunks=[],views=[],reports=[],bi=doc.buffers.length;let byteLength=0;
+ doc.animations??=[];if(doc.animations.some(a=>a.name.startsWith('MarineCompact')))throw Error('already appended');
+ function accessor(values,type){const a=Float32Array.from(values),bytes=new Uint8Array(a.length*4),dv=new DataView(bytes.buffer);for(let i=0;i<a.length;i++)dv.setFloat32(i*4,a[i],true);const vi=doc.bufferViews.push({buffer:bi,byteOffset:byteLength,byteLength:bytes.length})-1;chunks.push(bytes);byteLength+=bytes.length;const n={SCALAR:1,VEC3:3,VEC4:4}[type],acc={bufferView:vi,componentType:5126,count:a.length/n,type};if(type==='SCALAR'){acc.min=[a[0]];acc.max=[a.at(-1)];}return doc.accessors.push(acc)-1;}
+ for(const kind of ['rowboat','ferry'])for(const effort of [.5,1]){
+  const name='MarineCompact-'+kind+'-'+effort,frames=Array.from({length:samples+1},(_,i)=>pilot.sample(kind,i/samples,effort,offset,'compact'));if(frames.some(f=>!f.ok))throw Error('rejected clip '+name);
+  const input=accessor(frames.map((_,i)=>duration*i/samples),'SCALAR'),animation={name,samplers:[],channels:[],extras:{artOnly:true,loop:true,rootMotion:false,offset,kind,effort,stroke:'compact',oarSyncRequired:true,seatFitUnverified:true}};
+  function track(node,path,values,type){const output=accessor(values,type),sampler=animation.samplers.push({input,output,interpolation:'LINEAR'})-1;animation.channels.push({sampler,target:{node,path}});}
+  track(root,'translation',frames.flatMap(f=>f.pose[root].t),'VEC3');
+  for(const [j,node] of doc.nodes.entries()){const original=node.rotation||[0,0,0,1];if(!frames.some(f=>f.pose[j].q.some((x,k)=>Math.abs(x-original[k])>1e-10)))continue;let last=original,values=[];for(const f of frames){let q=f.pose[j].q;if(q.reduce((s,x,k)=>s+x*last[k],0)<0)q=q.map(x=>-x);values.push(...q);last=q;}track(j,'rotation',values,'VEC4');}
+  doc.animations.push(animation);reports.push({name,channels:animation.channels.length,frames:frames.length});
+ }
+ const bytes=new Uint8Array(byteLength);let o=0;for(const c of chunks){bytes.set(c,o);o+=c.length;}doc.buffers.push({byteLength,uri:'data:application/octet-stream;base64,'+base64(bytes)});doc.asset.extras={...doc.asset.extras,marine11:{sourcePin:marineHeroPin,reports,addedBytes:byteLength}};return {doc,reports,addedBytes:byteLength};
+}
+if(typeof process!=='undefined'&&process.argv[1]){const {pathToFileURL}=await import('node:url');if(import.meta.url===pathToFileURL(process.argv[1]).href){const {readFile,writeFile}=await import('node:fs/promises'),{createHash}=await import('node:crypto');const [source,target]=process.argv.slice(2);if(!source||!target||source===target)throw Error('usage: node marine11-export.mjs <pinned-hero.gltf> <new-file.gltf>');const b=await readFile(source),sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');if(sha!==marineHeroPin.blob)throw Error('hero blob mismatch');const r=appendMarineClips(JSON.parse(b));await writeFile(target,JSON.stringify(r.doc),{flag:'wx'});console.log(r.reports,r.addedBytes);}}
