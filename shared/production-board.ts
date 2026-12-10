@@ -10,6 +10,7 @@
  *    player's own: the board says where to sell, the freight / saddlebag / cart carry it.
  * Claims are the existing per-site `jobClaim` commands (server checks the distance); the board only lists them.
  */
+import { villageChains, type VillageChain } from './production-chains.ts'; // I-G4 chain view
 import type { GameState } from './types.ts';
 import { RECIPES } from './data.ts';
 import { MARKET_PAD, villageMarket } from './market.ts';
@@ -110,6 +111,8 @@ export interface ProductionBoard {
   /** Per village: the claim commands that empty my boxes there (one per workshop with something waiting). */
   claims: Record<string, Array<{ type: 'jobClaim'; site: string }>>;
   totals: { jobs: number; blocked: number; waiting: number; sites: number };
+  /** I-G4: my chains per village (kiln → smelter → forge …), shared/production-chains.ts. */
+  chains: VillageChain[];
   best: BoardBest | null;
   bestHere: BoardBest | null;
 }
@@ -274,5 +277,5 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard 
   // mine first (jobs or a box), then the workshops I stand at, then by distance
   const rank = (s: BoardSite) => (s.mine.length || Object.keys(s.box).length ? 0 : 2) + (s.near ? 0 : 1);
   sites.sort((a, b) => rank(a) - rank(b) || (a.dist ?? 1e9) - (b.dist ?? 1e9) || (a.site < b.site ? -1 : a.site > b.site ? 1 : 0));
-  return { sites, claims, totals, best, bestHere };
+  return { sites, claims, totals, best, bestHere, chains: villageChains(p, pid, sites) }; // I-G4
 }

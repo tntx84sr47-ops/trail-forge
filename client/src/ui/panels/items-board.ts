@@ -7,11 +7,14 @@
  * compass guide. Kid mode: my jobs and boxes as big tiles, no prices. Rendering only: the server decides.
  * I-G2: on top, «while you were away» from the production journal (shared/production-log.ts): batches made, wages, the
  * waits that are still true with their way there; «✓ Got it» marks it read. The dock chip adds «✅ N» new batches.
+ * I-G4: «🔗 Chain» cards (kiln → smelter → forge …): my job at each step, what my boxes there hold vs what the next batch
+ * eats, and the workshop to start when a standing order waits for input.
  */
 import type { Game } from '@shared/types.ts';
 import { productionBoard, type BoardSite, type ProductionBoard, type BoardRecipe, type BoardJob } from '@shared/production-board.ts';
 import { villageMarket } from '@shared/market.ts';
 import { awayReport, type AwayReport } from '@shared/production-log.ts';
+import type { VillageChain } from '@shared/production-chains.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { gi } from '../gicon';
 import { ensureItemsCss } from './items-art.ts';
@@ -68,6 +71,14 @@ const CSS = `
 #tf-prod .bd-away .bd-row { margin: 2px 0; }
 #tf-prod .bd-away .bd-made { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 #tf-prod .bd-away .bd-seen { margin-left: auto; }
+#tf-prod .tf-site-head h3, #tf-prod [data-bd-totals], #tf-prod .tf-site-head .bd-tab { white-space: nowrap; }
+#tf-prod .tf-site-head .bd-tab { padding: 2px 9px; }
+#tf-prod .bd-chain { padding: 6px 10px; margin-bottom: 6px; border-radius: 10px; background: rgba(143,181,217,.12); border: 1px solid rgba(143,181,217,.5); font-size: 14px; }
+#tf-prod .bd-chain .bd-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; }
+#tf-prod .bd-step { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.08); }
+#tf-prod .bd-step.fix { background: rgba(255,120,100,.18); color: #ffb0a2; }
+#tf-prod .bd-link { font-size: 13px; opacity: .9; }
+#tf-prod .bd-link.short { color: #ffb0a2; opacity: 1; }
 `;
 
 export type BoardTab = 'mine' | 'here' | 'all';
@@ -218,6 +229,39 @@ function awayHtml(g: Game, b: ProductionBoard, r: AwayReport, kid: boolean): str
   return `<div class="bd-away" data-bd-away="${r.batches}"><div class="bd-h">${head}${seen}</div>${madeRow}${waits}</div>`;
 }
 
+/** I-G4: one village's chain as a flow of steps (my job's state at each) joined by what I have vs what the next batch eats. */
+function stepState(st: VillageChain['steps'][number]): string {
+  const j = st.job;
+  if (!j) return '—';
+  if (j.why === 'inputs') return `⚠ ${L('ждёт сырья', 'needs input')}`;
+  if (j.why === 'stocked') return `🎯 ${j.until}`;
+  if (j.why === 'full') return `📦 ${L('полон', 'full')}`;
+  return `⏳ ${j.done}/${j.units}${j.rep ? ` 🔁${j.rep}` : ''}`;
+}
+function chainHtml(g: Game, c: VillageChain): string {
+  const flow = c.steps
+    .map((st, i) => {
+      const step = `<span class="bd-step${c.fix === i ? ' fix' : ''}" data-bd-step="${esc(st.kind)}">${KINDS[st.kind]?.[0] ?? '🏭'} ${esc(kindName(st.kind))} <small>${stepState(st)}</small></span>`;
+      const l = c.links[i];
+      const link = l ? ` <span class="bd-link${l.short ? ' short' : ''}" data-bd-link="${esc(l.item)}" data-have="${l.have}">→ ${gi(l.item)} 📦 ${l.have}/${l.need} →</span> ` : '';
+      return step + link;
+    })
+    .join('');
+  let fix = '';
+  if (c.fix !== null) {
+    const feed = c.steps[c.fix]!;
+    const eat = c.steps[c.fix + 1]!;
+    const item = c.links[c.fix]!.item;
+    const btn = feed.near
+      ? feed.kind === 'sawmill'
+        ? ''
+        : ` <button type="button" class="bd-b go" data-bd="open" data-site="${esc(feed.site)}">${L('Открыть', 'Open')}</button>`
+      : ` <button type="button" class="bd-b go" data-bd="guide" data-site="${esc(feed.site)}">➜ ${L('Путь', 'Route')}</button>`;
+    fix = `<div class="bd-row bad" data-bd-chain-fix="${esc(feed.site)}">⚠ ${esc(kindName(eat.kind))} ${L('ждёт', 'waits for')} ${gi(item)} ${esc(nameOf(item))} — ${L('запусти', 'start the')} ${esc(kindName(feed.kind))}${btn}</div>`;
+  }
+  return `<div class="bd-chain" data-bd-chain="${esc(c.v)}"><b>🔗 ${L('Цепочка', 'Chain')} · ${esc(vName(g, c.v))}</b><div class="bd-flow">${flow}</div>${fix}</div>`;
+}
+
 function kidHtml(g: Game, b: ProductionBoard): string {
   const mine = sitesFor(b, 'mine');
   if (!mine.length) return `<p class="tf-site-muted">${L('Мастерские пока ничего для тебя не делают.', 'No workshop is making anything for you yet.')}</p>`;
@@ -347,6 +391,8 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
           }</div>`
         : '';
     const list = sitesFor(b, t);
+    // I-G4: my chains — every one on «Mine», the ones of this village on «Here»
+    const chains = kid || t === 'all' ? '' : b.chains.filter((c) => t === 'mine' || c.steps.some((x) => x.near)).map((c) => chainHtml(g, c)).join('');
     const body = (kid
       ? kidHtml(g, b)
       : list.length
@@ -360,7 +406,7 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
         <span data-bd-totals="1">⚙️ ${b.totals.jobs}${b.totals.blocked ? ` · ⚠ ${b.totals.blocked}` : ''} · 📦 ${b.totals.waiting}</span>
         <button type="button" class="tf-site-x" data-bd="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
-      <div class="tf-site-scroll">${awayHtml(g, b, away, kid)}${bestCard}${body}</div>
+      <div class="tf-site-scroll">${awayHtml(g, b, away, kid)}${bestCard}${chains}${body}</div>
       ${claimHere.length ? `<div class="tf-site-foot"><button type="button" class="tf-site-go claim" data-bd="claimAll" data-v="${esc(here!)}">${L('Забрать всё здесь', 'Claim all here')} (${claimHere.length})</button></div>` : ''}`;
     const sc = sheet.querySelector('.tf-site-scroll') as HTMLElement | null;
     if (sc && keep && t === shownTab) sc.scrollTop = keep;
