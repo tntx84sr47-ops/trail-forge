@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "observedMain": "a8f2ac67575bf7f2151e33ee50f7d40cadf1f0b6",
+  "latestMainAtWrite": "a8f2ac67575bf7f2151e33ee50f7d40cadf1f0b6",
+  "sourcePins": [
+    [
+      "shared/combat/strike.ts",
+      "a36e2b6b5af34926ba5c4348b57c7e3a94b6fd9a",
+      "gentle early return; mob/boss arc, reach and cooldown, not human spar"
+    ],
+    [
+      "shared/combat/mobs.ts",
+      "0fac5db05d7f5d93a864f9048aa96d26f8058db4",
+      "mob state/contacts; not NPC training"
+    ],
+    [
+      "shared/combat/hardcore.ts",
+      "b458e3e012304e75f424c28daebfcef60dc2e1e4",
+      "existing profile, KO and shield rules"
+    ],
+    [
+      "shared/combat/arenas.ts",
+      "cc95fdbc7f736da1adcace9be92a8b35ee542cb4",
+      "existing boss arena not proposed human practice"
+    ],
+    [
+      "shared/create-game.ts",
+      "cb6322515b3e1e87460d89fe5955268b3de8d762",
+      "normal controls and dispatch; attack Jacqueline is not training API"
+    ],
+    [
+      "shared/quests.ts",
+      "66406076bcaf5b90536d1c69c625ad17d8a02baf",
+      "quest signals; choices not authority"
+    ]
+  ],
+  "entry": "hb_mentor_meet",
+  "quest": "BAEL-QD03",
+  "relatedQuest": "BAEL-QD09",
+  "notes": [
+    "All dialogue fictional H4, not historical instruction manual. See #1056 checkpoint08 for dated evidence. Max and Alex fictional, stable IDs and name preferences.",
+    "Human nonlethal spar, defense/contact authority and training target support not established. Do not spawn human as mob, use attack Jacqueline, bypass gentle/Family/child or actual permissions, or add second combat resolver.",
+    "Choice can request lesson, never validate hit, award completion, change HP, start spar without both consent or grant inventory. Stop/leave/focus loss cancels pending action via existing authorized rules, no damage or reward on stale action. No mandatory spar, XP or military service.",
+    "Journal only after verified existing authoritative training outcome; normal progress and optional return, no artificial score. No runtime schema or hooks proposed as implemented."
+  ],
+  "lessons": [
+    {
+      "id": "movement",
+      "authority": "existing normal controls and movement",
+      "status": "not-implemented-or-not-verified"
+    },
+    {
+      "id": "readiness",
+      "authority": "COMBAT validated equipment/area/profile",
+      "status": "not-implemented-or-not-verified"
+    },
+    {
+      "id": "target",
+      "authority": "existing contact authority, training-only target required",
+      "status": "not-implemented-or-not-verified"
+    },
+    {
+      "id": "defense",
+      "authority": "existing or approved block/dodge authority, support not established",
+      "status": "not-implemented-or-not-verified"
+    },
+    {
+      "id": "endurance",
+      "authority": "existing stamina/recovery authority",
+      "status": "not-implemented-or-not-verified"
+    },
+    {
+      "id": "spar",
+      "authority": "voluntary nonlethal human training extension requires approval",
+      "status": "not-implemented-or-not-verified"
+    },
+    {
+      "id": "stop",
+      "authority": "authoritative stop/cancel, clear pending action and rejoin",
+      "status": "not-implemented-or-not-verified"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hb_mentor_meet",
+      "quest": "BAEL-QD03",
+      "step": "meet",
+      "lines": [
+        {
+          "who": "BAEL-N005",
+          "ru": "Хочешь научиться? Тогда начнём не с победы, а с того, как уверенно стоять на ногах.",
+          "en": "Want to learn? Then we'll begin not with winning, but with staying steady on your feet."
+        },
+        {
+          "who": "hero",
+          "ru": "А если я не готов?",
+          "en": "What if I'm not ready?"
+        },
+        {
+          "who": "BAEL-N005",
+          "ru": "Приходи в другой день. Здесь никто не обязан сражаться.",
+          "en": "Come another day. No one has to fight here."
+        }
+      ],
+      "choices": [
+        {
+          "id": "practice",
+          "ru": "Попробовать упражнения.",
+          "en": "Try the exercises.",
+          "next": "hb_mentor_prepare"
+        },
+        {
+          "id": "watch",
+          "ru": "Сначала посмотреть.",
+          "en": "Watch first.",
+          "next": "hb_mentor_watch"
+        },
+        {
+          "id": "leave",
+          "ru": "Вернуться позже.",
+          "en": "Come back later.",
+          "next": "hb_mentor_leave"
+        }
+      ]
+    },
+    {
+      "id": "hb_mentor_watch",
+      "quest": "BAEL-QD03",
+      "step": "watch",
+      "lines": [
+        {
+          "who": "BAEL-N005",
+          "ru": "Смотри, как меняется стойка при движении. Не спеши повторять, пока не будешь готов.",
+          "en": "Watch how the stance changes during movement. Don't rush to copy it before you're ready."
+        }
+      ],
+      "choices": [
+        {
+          "id": "try",
+          "ru": "Готов попробовать.",
+          "en": "I'm ready to try.",
+          "next": "hb_mentor_prepare"
+        },
+        {
+          "id": "later",
+          "ru": "На сегодня достаточно.",
+          "en": "That's enough for today.",
+          "next": "hb_mentor_leave"
+        }
+      ]
+    },
+    {
+      "id": "hb_mentor_prepare",
+      "quest": "BAEL-QD03",
+      "step": "prepare",
+      "lines": [
+        {
+          "who": "BAEL-N005",
+          "ru": "Проверим площадку и учебное снаряжение. Если что-то не в порядке, занятие отложим.",
+          "en": "We'll check the yard and training equipment. If something isn't right, we'll postpone."
+        }
+      ],
+      "choices": [
+        {
+          "id": "check",
+          "ru": "Начать проверку готовности.",
+          "en": "Check readiness.",
+          "next": "hb_mentor_wait"
+        },
+        {
+          "id": "later",
+          "ru": "Не сегодня.",
+          "en": "Not today.",
+          "next": "hb_mentor_leave"
+        }
+      ]
+    },
+    {
+      "id": "hb_mentor_wait",
+      "quest": "BAEL-QD03",
+      "step": "await_authority",
+      "lines": [],
+      "choices": [],
+      "terminal": "return-to-existing-controls",
+      "note": "No lesson start or gear grant from scene choice; COMBAT checks actual readiness and policy."
+    },
+    {
+      "id": "hb_mentor_unavailable",
+      "quest": "BAEL-QD03",
+      "step": "unavailable",
+      "lines": [
+        {
+          "who": "BAEL-N005",
+          "ru": "Сегодня площадка не готова. Не стоит рисковать ради одного урока.",
+          "en": "The yard isn't ready today. One lesson isn't worth the risk."
+        }
+      ],
+      "choices": [],
+      "terminal": "return-to-world",
+      "requires": "authoritative-training-unavailable"
+    },
+    {
+      "id": "hb_mentor_exercises",
+      "quest": "BAEL-QD03",
+      "step": "practice",
+      "lines": [
+        {
+          "who": "BAEL-N005",
+          "ru": "Не торопись. Следи за движением, отдыхай, если устал. В любой момент можешь остановиться.",
+          "en": "Take your time. Watch your movement, rest if you're tired. You can stop whenever you like."
+        }
+      ],
+      "choices": [],
+      "terminal": "return-to-existing-controls",
+      "requires": "authoritative-training-exercise-ready"
+    },
+    {
+      "id": "hb_mentor_spar_offer",
+      "quest": "BAEL-QD03",
+      "step": "offer_spar",
+      "lines": [
+        {
+          "who": "BAEL-N020",
+          "ru": "Попробуем вместе? Только учебный бой. Если кто-то попросит остановиться, сразу заканчиваем.",
+          "en": "Shall we practice together? Training only. If either of us asks to stop, we stop at once."
+        },
+        {
+          "who": "BAEL-N005",
+          "ru": "Сначала убедимся, что оба готовы.",
+          "en": "First we'll make sure you're both ready."
+        }
+      ],
+      "choices": [
+        {
+          "id": "ready",
+          "ru": "Я согласен на тренировку.",
+          "en": "I agree to practice.",
+          "next": "hb_mentor_wait"
+        },
+        {
+          "id": "decline",
+          "ru": "Ограничусь упражнениями.",
+          "en": "I'll stick to exercises.",
+          "next": "hb_mentor_leave"
+        }
+      ],
+      "requires": "authoritative-exercises-complete-and-spar-offer-available"
+    },
+    {
+      "id": "hb_mentor_stopped",
+      "quest": "BAEL-QD03",
+      "step": "stopped",
+      "lines": [
+        {
+          "who": "BAEL-N005",
+          "ru": "На сегодня хватит. Отдохни. Прервать занятие — нормальное решение.",
+          "en": "That's enough for today. Rest. Stopping a lesson is a perfectly good choice."
+        }
+      ],
+      "choices": [],
+      "terminal": "return-to-world",
+      "requires": "authoritative-training-stopped"
+    },
+    {
+      "id": "hb_mentor_complete",
+      "quest": "BAEL-QD03",
+      "step": "complete",
+      "lines": [
+        {
+          "who": "BAEL-N005",
+          "ru": "Хорошо. В следующий раз посмотрим, что у тебя получается увереннее.",
+          "en": "Good. Next time we'll see what you're more confident doing."
+        },
+        {
+          "who": "hero",
+          "ru": "Есть чему учиться.",
+          "en": "There's more to learn."
+        }
+      ],
+      "choices": [],
+      "terminal": "journal-only",
+      "requires": "authoritative-training-complete",
+      "note": "No reward, skill, XP or combat score authored in dialogue."
+    },
+    {
+      "id": "hb_mentor_leave",
+      "quest": "BAEL-QD03",
+      "step": "leave",
+      "lines": [
+        {
+          "who": "BAEL-N005",
+          "ru": "Площадка никуда не денется. Увидимся.",
+          "en": "The yard will still be here. See you."
+        }
+      ],
+      "choices": [],
+      "terminal": "return-to-world"
+    }
+  ],
+  "checks": {
+    "scope": "isolated JS structural checks, not game/AI/animation/physical tests",
+    "uniqueScenes": true,
+    "allActors": true,
+    "questStable": true,
+    "bilingual": true,
+    "validTargets": true,
+    "uniqueChoices": true,
+    "noExternalFromChoice": true,
+    "normalReachable": true,
+    "externalUnreachable": true,
+    "noDirectCombatActions": true,
+    "noRewards": true,
+    "allExitOrChoice": true,
+    "optionalDecline": true,
+    "lessonCount": true,
+    "defaultNames": true
+  }
+}
