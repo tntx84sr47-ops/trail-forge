@@ -1,0 +1,49 @@
+{
+  "pin": "a773510c4594c3556870925d923db23bde76118d",
+  "sourceBlobs": [
+    {
+      "path": "build/three.core.js",
+      "sha": "0ee9b6d588348c3177b91d6093cfe8b167778db8"
+    },
+    {
+      "path": "examples/jsm/utils/BufferGeometryUtils.js",
+      "sha": "cc9b14d3f2b1619ef617810a3d36e4e43b69211f"
+    },
+    {
+      "path": "client/src/render/gfx/hero-baked-surface.ts",
+      "sha": "60afbd27173c75050c3580d850a7442eece03a4e"
+    },
+    {
+      "path": "docs/art/HERO-LIVE-SURFACE-THREE-CPU-RESULTS.json",
+      "sha": "645bd2c0662c7618b91d5b917919c754935743c5"
+    },
+    {
+      "path": "src/renderers/shaders/ShaderLib/meshphysical.glsl.js",
+      "sha": "470043afc3ceaf7bbbab994807f6b19e5428e869"
+    }
+  ],
+  "actualThree": {
+    "revision": "187",
+    "mergedGeometries": 10,
+    "vertices": 21600,
+    "scalarChecks": 43200,
+    "bytes": 86400,
+    "oldBytes": 172800,
+    "maxError": 0.0000076175900194375146,
+    "normalized": true,
+    "constructor": "Uint16Array",
+    "shaderInjection": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "estimatedExistingHero": {
+    "minBytes": 120000,
+    "maxBytes": 152496,
+    "reduction": 0.5
+  },
+  "limits": "Real Three normalized BufferAttribute and actual mergeGeometries on sphere fixtures matching seven material pairs from actual hero, plus three edge cases. Existing hero counts extrapolated from prior exact CPU geometry receipt, not full rig rerun. Actual shader source hook checked; no GPU compile or rendering."
+}
