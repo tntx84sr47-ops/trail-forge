@@ -442,3 +442,5 @@ date	id	status	by	target	note
 2026-12-09	S-3d2022c	done	claude-items	ITEMS	LR-1: child mode hides the coins/score row; coins show in the bag title chip
 2026-12-09	S-43c97d3	done	claude-items	ITEMS	LR-1: child mode no longer shows the coins line in the HUD column
 2026-12-09	S-0519d4d	done	lead-3	LEAD	Orphan worlds: host-confirmed cleanup of empty never-played worlds (hub orphanScan/orphanClean + replace-screen button)
+2026-12-09	S-af6846e	done	lead-3	LEAD	adults-only plate: toddler profile gets icon-only shield (render/gfx/adults-only-art.ts, wired in net/adults-only-plate.ts)
+2026-12-09	S-7c11316	done	lead-3	LEAD	Adam follows the hero real speed with catch-up, smooth accel, cap 10 m/s, rejoin when >48 m (shared/companion-follow.ts)
