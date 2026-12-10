@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4697** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3629** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 116
-- next (P0) 0 · open 3279 · claimed 1 · done 301 · rejected 22 · dup 2
+- next (P0) 0 · open 3278 · claimed 2 · done 301 · rejected 22 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 16:19 | WORLD W80: reader map finds pop when the count rises; ring on the «Go drink» spring (#1219 |
+| WORLD | 2026-12-10 16:36 | WORLD S-4118eb4: Action gathers with the held tool before a signpost (#1220) |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:14 | ITEMS W2-07 stage 2: sell up to the village treasury (#1218) |
 | LIVEOPS | 2026-12-10 16:24 | LIVEOPS S-d5c927f: in Family a tap on a broken worn slot opens Repair on it (#1221) |
@@ -37,10 +37,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-fbcf548 | P0 | 8 | WORLD | claimed (claude3) | 3 | 2026-12-10 | WORLD/LEAD: a 🎯 mark on the minimap / kid map so children find it |
 
 ## P1 by lane
 
-### LEAD (33)
+### LEAD (34)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -76,12 +77,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
 | S-32697db | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: hide the number, keep "again!" |
+| S-337d093 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | rematch reward hint in the card ("+1 trophy") |
 
-### WORLD (3)
+### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
-| S-fbcf548 | P1 | 8 | WORLD | open | 3 | 2026-12-10 | WORLD/LEAD: a 🎯 mark on the minimap / kid map so children find it |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
 ### COMBAT (4)
@@ -176,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 33 | 167 | 1443 |
-| WORLD | 3 | 13 | 354 |
+| LEAD | 34 | 166 | 1443 |
+| WORLD | 2 | 13 | 354 |
 | COMBAT | 4 | 8 | 238 |
 | ITEMS | 14 | 26 | 364 |
 | ART | 3 | 21 | 232 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 40 |
-| Grok | 2 | 2 | 158 |
+| Grok | 2 | 3 | 157 |
