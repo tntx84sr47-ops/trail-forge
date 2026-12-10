@@ -43,26 +43,28 @@ const clipped = () => {
   return [...new Set(out)];
 };
 
-test('L1 RU sweep: screenshots + no clipped RU strings on the main screens', async () => {
+for (const vp of [{ width: 956, height: 440 }, { width: 844, height: 390 }]) test(`L1 RU sweep: screenshots + no clipped RU strings on the main screens @${vp.width}x${vp.height}`, async () => {
   test.setTimeout(300_000);
+  const tag = `${vp.width}x${vp.height}`;
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ headless: true, args: [...SWIFT, ...(process.env.TF_NO_SANDBOX ? ['--no-sandbox'] : [])], executablePath: process.env.PW_EXE || undefined });
-  const context = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+  const context = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: true });
   await context.addInitScript(() => localStorage.setItem('tf.locale', 'ru'));
   const page = await context.newPage();
 
   // start screen first (before the game is entered)
-  await page.goto(APP + '?gpu=1', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2500);
-  const startShown = await page.evaluate(() => !!document.querySelector('.st-root'));
+  await page.goto(APP + '?title=1&gpu=1&server=ws://127.0.0.1:1/tf-ws', { waitUntil: 'domcontentloaded' });
+  const startShown = await page.waitForSelector('#st-new', { state: 'visible', timeout: 90_000 }).then(() => true, () => false);
+  await page.waitForTimeout(700);
   const report: string[] = [];
   const bad: Record<string, string[]> = {};
   if (startShown) {
-    await page.screenshot({ path: `${OUT}/start-956x440.png` });
+    await page.screenshot({ path: `${OUT}/start-${tag}.png` });
     const c = await page.evaluate(clipped);
     report.push(`| start | ${c.length} |`);
+    await page.goto(APP + '?gpu=1', { waitUntil: 'domcontentloaded' });
     if (c.length) bad.start = c;
-  } else report.push('| start | not shown (BLOCKED: game entered directly) |');
+  } else report.push('| start | BLOCKED: title screen did not appear |');
 
   await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
   await page.waitForTimeout(1500);
@@ -99,7 +101,7 @@ test('L1 RU sweep: screenshots + no clipped RU strings on the main screens', asy
         await page.waitForTimeout(500);
       }
     }
-    await page.screenshot({ path: `${OUT}/${s.id}-956x440.png` });
+    await page.screenshot({ path: `${OUT}/${s.id}-${tag}.png` });
     const c = await page.evaluate(clipped);
     report.push(`| ${s.id} | ${c.length} |`);
     if (c.length) bad[s.id] = c;
@@ -108,13 +110,13 @@ test('L1 RU sweep: screenshots + no clipped RU strings on the main screens', asy
   await browser.close();
 
   const lines = [
-    '# RU sweep (L1) — 956x440, locale ru',
+    `# RU sweep (L1) — ${tag}, locale ru`,
     '',
     'Emulation (Chromium + SwiftShader), not an iPhone. Clipped = box hides overflow and the text does not fit.',
     '',
     '| screen | clipped elements |', '|---|---|', ...report, '',
     ...Object.entries(bad).flatMap(([k, v]) => [`## ${k}`, ...v.map((x) => `- ${x}`), '']),
   ];
-  writeFileSync(`${OUT}/REPORT.md`, lines.join('\n'));
-  expect(bad, 'RU strings clipped in their boxes (see docs/shots/ru-sweep/REPORT.md)').toEqual({});
+  writeFileSync(`${OUT}/REPORT-${tag}.md`, lines.join('\n'));
+  expect(bad, 'RU strings clipped in their boxes (see docs/shots/ru-sweep/REPORT-*.md)').toEqual({});
 });

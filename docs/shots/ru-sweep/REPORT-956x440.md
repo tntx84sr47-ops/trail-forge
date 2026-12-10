@@ -4,7 +4,7 @@ Emulation (Chromium + SwiftShader), not an iPhone. Clipped = box hides overflow 
 
 | screen | clipped elements |
 |---|---|
-| start | not shown (BLOCKED: game entered directly) |
+| start | 0 |
 | menu | 0 |
 | craft | 0 |
 | bag | 0 |

@@ -1924,7 +1924,10 @@ html, body { height: 100%; position: fixed; inset: 0; }
 .minimap-wrap canvas { box-shadow: none; }
 .minimap-tag { bottom: -17px; }
 /* ==== L1 begin ==== RU "Сделать ×1" is ~25 % longer than EN and spilled out of the 61 px button: keep a floor width */
-.craft-sheet .cs-make { flex: 1 0 96px; }
+.craft-sheet .cs-make:not(:disabled) { flex: 1 0 84px; padding: 0 8px; font-size: 14px; }
+.craft-sheet .cs-goal { flex: 0 0 auto; } /* the pin button stays whole; the hold-hint text is what shrinks */
+.craft-sheet .cs-actions { flex-wrap: wrap; }
+.craft-sheet .cs-actions .cs-holdhint { flex: 1 0 100%; order: 3; min-width: 0; margin: 0 !important; font-size: 10px !important; line-height: 1.15; }
 /* ==== L1 end ====*/
 .craft-sheet .cs-make:not(:disabled) {
   background: var(--ui-button-green, url('/assets/ui/button_green.png')) center / 100% 100% no-repeat;
