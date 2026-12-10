@@ -319,6 +319,7 @@ S-1686f26	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone check: skinned
 S-19f36c5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone measurement now: 12 integrations landed since 8acb421		player phone recent		coord/HANDOFF.md:2922
 S-276b12f	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	if the owner wants forest above 40, a per-tier shadow-caster cull for small foliage is the one untested lever		player owner recent		coord/HANDOFF.md:2935
 S-3f4a0db	P2	6	work	AUDIO	open		1	2026-12-10	2026-12-10	LEAD	bellows sound (realistic, new sound needs owner ok)		player owner recent		coord/HANDOFF.md:2948
+S-4c0c75f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	compare a walking GIF with ?perf=0 on a phone		player phone recent		coord/HANDOFF.md:2952
 S-6bde4bd	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	phone check: ~+7 draws per near horse (anatomy meshes are not rig-batched)		player phone recent		coord/HANDOFF.md:2924
 S-6be1ed2	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	village drop: check landmarks/habitat count in village with ?habitat=0 A/B on phone		player phone recent		coord/HANDOFF.md:2927
 S-7db3437	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fine-tune socket offsets once ChatGPT gives the furnace mesh frame		player phone recent		coord/HANDOFF.md:2948
@@ -524,7 +525,7 @@ S-1828f52	P2	6	work	COMBAT	open		1	2026-12-07	2026-12-07	?	preserve owner-approv
 S-1ab3ef7	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	open/close the gate with a tap		player phone recent		coord/HANDOFF.md:2333
 S-1c2eef2	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	family-only offers by default (to = a family member)		player family recent		coord/HANDOFF.md:2297
 S-1c94955	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a quieter style for hints vs. real events (hint = small, event = big)		player ux recent		coord/HANDOFF.md:2266
-S-1e9c696	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	W13 next (map frame cap, decor height after earthworks)	121c5530 WORLD W13: map frame cap = median of 30 frames < 3 ms; v2 decor stands on the li	player phone recent		coord/HANDOFF.md:2410
+S-1e9c696	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	W13 next (map frame cap, decor height after earthworks)	121c5530 WORLD W13: map frame cap = median of 30 frames < 3 ms; v2 decor stands on the li	player phone recent		coord/HANDOFF.md:2410
 S-22e4c93	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Family: show only «new best!», never the slower time		player family recent		coord/HANDOFF.md:2402
 S-27c7399	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	the same button on the craft ⭐ row in kid mode (🛠❗ → repair)		player family recent		coord/HANDOFF.md:2359
 S-2a0eeba	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a small 'safe' badge on the child's name plate in Family/Classic	23e40fd2 G5: device kind in the hub hello; safe shield on child / toddler name plates in	player family recent		coord/HANDOFF.md:2221
@@ -1034,6 +1035,7 @@ S-9a304b1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish groomi
 S-ac54942	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	feed isSpeaking from the subtitle speaker (adam/jacqueline) so the nod plays on their lines		player recent		coord/HANDOFF.md:2949
 S-b4f5e88	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench warm-up: skip first 3 s and call renderer.compile before the clock		player recent		coord/HANDOFF.md:2927
 S-b6f3a81	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)		player recent		coord/HANDOFF.md:2946
+S-bcb4471	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	same hook for villagers once npc-life is on Poser		player recent		coord/HANDOFF.md:2952
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
 S-d15a87a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	use the recap icon on the Story-so-far fold		player recent		coord/HANDOFF.md:2943
 S-df8efc1	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	renderer.compileAsync warm-up at game start only if hitches show at ~0 s		player recent		coord/HANDOFF.md:2929
