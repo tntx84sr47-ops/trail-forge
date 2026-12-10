@@ -8,7 +8,7 @@ fail() { printf '%s\n' "$*" >&2; exit 2; }
 patch_dir=$(cd "$1" && pwd -P) || fail 'Patch directory missing.'
 mode=$2
 [[ $mode == diagnostics || $mode == simulation ]] || fail 'Unknown mode.'
-pin=b903efc6881042032a19db774103d8d63c796348
+pin=40b4340e5b93f55f07dd5156bcdccdb8644405f2
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Not a git checkout.'
 cd "$root" || fail 'Cannot enter checkout.'
 [[ $(git rev-parse HEAD) == "$pin" ]] || fail 'Wrong checkout SHA; review manifest against new pin first.'
@@ -19,7 +19,7 @@ patches=(agent02-conformance-guard.patch agent02-m5-diagnostics.patch)
 hashes=(bb39d27c838fc2a851e816924d3a9a7e22ba844e e9f93b6fe5ab65da45c15686a583bf7f199bb295)
 if [[ $mode == simulation ]]; then
   patches+=(agent02-recorded-clock-policy.patch agent02-v1-tree-rescue.patch agent02-adam-speed-bounds.patch agent02-world-clock-regression.patch)
-  hashes+=(3a86cd2170de3bc064dbc0d4132712af2598ded3 20451676f2414d3292f8ded4e9e3933db515e898 c362039df8a362df5d50bce4c7efd8386135d8df 3dfa57f82295bdcc566e2db6405c1ce480208975)
+  hashes+=(3a86cd2170de3bc064dbc0d4132712af2598ded3 20451676f2414d3292f8ded4e9e3933db515e898 c362039df8a362df5d50bce4c7efd8386135d8df 2ce81a2e524b1359fed24ae5f443f2c5584a3b15)
 fi
 for i in "${!patches[@]}"; do
   file="$patch_dir/${patches[i]}"
