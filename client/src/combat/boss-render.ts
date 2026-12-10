@@ -51,6 +51,8 @@ import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
 import { BrokenThrowCue, CLACK_GAIN, CLACK_PITCH } from './broken-throw.ts'; // S-d002f2c + S-6b586dc
 import { ShakeDust, dustRing, shakeDustStats } from './shake-dust'; // S-d47587d
+import { findMeter, meterScale, meterBoostStats } from './meter-boost'; // S-05f4d6a
+import { gfx } from '../render/quality'; // S-05f4d6a
 import { TierPips } from './tier-pips'; // S-79ec6c1
 import { LandMarker } from './land-marker'; // S-1c8c657
 import { firstFightAid, FirstFightLegend, HardcoreFirstCard, firstAidStats } from './first-fight-aid'; // S-a9f217c; S-ed05fea; S-d7450bf
@@ -354,6 +356,7 @@ export class BossRender {
       v.update(combatFeel.frozen(b.uid) ? 0 : dt, cam); // B1 K3 / K5: hit-stop (40–90 ms by weapon) on the struck creature
       (this.dizzyStars ??= new DizzyStars(this.root)).update(b.uid, v.group, dz, Math.max(1, size * 1.6), bdef?.height ?? 3, this.dizzyHits.spell(b.uid)); // S-581f045; S-a94c516 a small star per dizzy hit
       this.tierPips.update(b.uid, b.id, v.group, b.tier, cam); // S-79ec6c1 rematch tier pips in the meter ring
+      { const mk = meterScale(gfx.p); const meter = findMeter(v.group.children); if (meter) { meter.scale.setScalar(mk); meterBoostStats.found++; } meterBoostStats.low = mk > 1; meterBoostStats.scale = mk; } // S-05f4d6a thicker meter ring on Low
     }
     this.dizzyStars?.keep(alive);
     this.dizzy.sweep(alive);

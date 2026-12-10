@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4471** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3465** distinct after merging repeats (`map.tsv`)
+- **4475** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3469** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3185 · claimed 3 · done 238 · rejected 13 · dup 2
+- next (P0) 0 · open 3189 · claimed 2 · done 239 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 04:19 | WORLD claim: S-8e8a72d softer Family word on the Stable broken tag (#1102) |
-| COMBAT | 2026-12-10 04:12 | COMBAT S-eda009a: the bow draw on the Fire ring (#1103) |
+| COMBAT | 2026-12-10 04:24 | COMBAT S-d7450bf: a «hits hurt for real» line at the first Hardcore fight (#1104) |
 | ITEMS | 2026-12-10 04:03 | ITEMS I-G5: ▶ run the whole chain (matched chain orders) (#1099) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -38,7 +38,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-8e8a72d | P0 | 10 | LEAD | claimed (claude3) | 2 | 2026-12-10 | Family mode: a softer word than «Broken» on the slot tag («Нужен ремонт») _(maybe done: 05abaffc)_ |
-| S-05f4d6a | P0 | 4 | COMBAT | claimed (claude5) | 1 | 2026-12-09 | the boss meter ring thicker on Low |
 
 ## P1 by lane
 
@@ -170,11 +169,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 158 | 1374 |
-| WORLD | 0 | 17 | 348 |
-| COMBAT | 5 | 10 | 237 |
+| LEAD | 37 | 158 | 1375 |
+| WORLD | 0 | 17 | 349 |
+| COMBAT | 5 | 10 | 238 |
 | ITEMS | 13 | 25 | 353 |
-| ART | 3 | 23 | 222 |
+| ART | 3 | 23 | 223 |
 | AUDIO | 0 | 3 | 40 |
 | LIVEOPS | 0 | 1 | 49 |
 | Grok | 2 | 3 | 157 |

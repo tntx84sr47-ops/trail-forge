@@ -472,3 +472,4 @@ date	id	status	by	target	note
 2026-12-10	S-eda009a	done	COMBAT		the Fire ring shows the bow full-draw fraction, then the bowstring colour at full draw
 2026-12-10	S-8e8a72d	claimed	claude3	LEAD	WORLD claude3 world-v2: Family mode — the Stable broken-slot tag says «Нужен ремонт» / "Needs repair" instead of «Сломано» (own file horse-broken.ts)
 2026-12-10	S-d7450bf	done	COMBAT		one «Hardcore: hits hurt for real» line at the first Hardcore fight
+2026-12-10	S-05f4d6a	done	COMBAT		boss meter ring drawn x1.3 on Low graphics (thicker band, still clear of the head)
