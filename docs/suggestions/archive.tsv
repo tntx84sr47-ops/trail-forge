@@ -4443,3 +4443,10 @@ S-37d6b9e	S-37d6b9e	2026-12-10	WORLD	coord/HANDOFF.md:2973	a «seen» tick on th
 S-1339e2a	S-1339e2a	2026-12-10	WORLD	coord/HANDOFF.md:2975	a shared one-time-hint helper (hint-scope registerHint) so lanes stop writing their own flags (LEAD)
 S-8e8a72d	S-8e8a72d	2026-12-10	WORLD	coord/HANDOFF.md:2975	Family mode: a softer word than «Broken» on the slot tag («Нужен ремонт»)
 S-6e1bee6	S-6e1bee6	2026-12-10	WORLD	coord/HANDOFF.md:2975	reset all one-time hints from the parent menu
+S-dd12647	S-dd12647	2026-12-10	ITEMS	coord/HANDOFF.md:2975	a «▶ Run the whole chain» button: start kiln + smelter + forge standing orders in one tap with matched batch sizes
+S-26250cf	S-26250cf	2026-12-10	ITEMS	coord/HANDOFF.md:2975	the chain could show the per-hour bottleneck (slowest step) from crew speed
+S-a82210c	S-a82210c	2026-12-10	ITEMS	coord/HANDOFF.md:2975	LEAD/WORLD: the village carts suggested earlier would let a chain span two villages
+S-9b8962f	S-9b8962f	2026-12-10	ITEMS	coord/HANDOFF.md:2975	I-G done → next ITEMS candidate: I-E9 crossbow_bolt the moment COMBAT adds the k8c seed line
+S-1339e2a	S-1339e2a	2026-12-10	WORLD	coord/HANDOFF.md:2977	a shared one-time-hint helper (hint-scope registerHint) so lanes stop writing their own flags (LEAD)
+S-8e8a72d	S-8e8a72d	2026-12-10	WORLD	coord/HANDOFF.md:2977	Family mode: a softer word than «Broken» on the slot tag («Нужен ремонт»)
+S-6e1bee6	S-6e1bee6	2026-12-10	WORLD	coord/HANDOFF.md:2977	reset all one-time hints from the parent menu

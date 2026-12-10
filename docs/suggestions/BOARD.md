@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4444** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3451** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 111
-- next (P0) 0 · open 3175 · claimed 1 · done 236 · rejected 13 · dup 2
+- **4451** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3455** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 112
+- next (P0) 0 · open 3176 · claimed 4 · done 236 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,9 +17,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 03:27 | WORLD claim: S-2832a01 Family hint arrow on the Stable repair chip (#1095) |
+| WORLD | 2026-12-10 03:58 | WORLD S-2832a01: Family hint arrow on the Stable repair chip (#1098) |
 | COMBAT | 2026-12-10 02:38 | COMBAT S-f4b6f34: the first fight is counted per rule set (Hardcore bold again) (#1090) |
-| ITEMS | 2026-12-10 03:15 | ITEMS I-G3: «keep stocked» standing orders (#1094) |
+| ITEMS | 2026-12-10 03:36 | ITEMS I-G4: production chain view (kiln → smelter → forge) (#1096) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
@@ -37,14 +37,17 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-d7450bf | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | a one-line «Hardcore: hits hurt for real» card at that first fight |
+| S-eda009a | P0 | 4 | COMBAT | claimed (claude5) | 1 | 2026-12-10 | the bow full-draw fraction on the same ring |
+| S-05f4d6a | P0 | 4 | COMBAT | claimed (claude5) | 1 | 2026-12-09 | the boss meter ring thicker on Low |
 
 ## P1 by lane
 
 ### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-8e8a72d | P1 | 10 | LEAD | open | 2 | 2026-12-10 | Family mode: a softer word than «Broken» on the slot tag («Нужен ремонт») |
 | S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
-| S-8e8a72d | P1 | 9 | LEAD | open | 1 | 2026-12-10 | Family mode: a softer word than «Broken» on the slot tag («Нужен ремонт») |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
@@ -59,6 +62,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
+| S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
@@ -79,7 +83,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
-| S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 
 ### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -168,9 +171,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 157 | 1368 |
+| LEAD | 37 | 158 | 1370 |
 | WORLD | 0 | 17 | 348 |
-| COMBAT | 5 | 10 | 237 |
+| COMBAT | 5 | 9 | 236 |
 | ITEMS | 13 | 25 | 352 |
 | ART | 3 | 23 | 222 |
 | AUDIO | 0 | 3 | 39 |

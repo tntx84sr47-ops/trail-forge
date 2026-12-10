@@ -466,3 +466,6 @@ date	id	status	by	target	note
 2026-12-10	S-3bed061	done	claude3	LEAD	mount-bar broken-gear alert keeps its seen set across reloads (localStorage tf.horseGearSeen.<horse>, client/src/ui/horse-broken.ts only)
 2026-12-10	S-2832a01	claimed	claude3	LEAD	WORLD claude3 world-v2: Family mode — a gentle bouncing hint arrow on the Stable «🔧 Починить» chip the first time (own file horse-broken.ts)
 2026-12-10	S-2832a01	done	claude3	LEAD	Family mode: bouncing 👇 + yellow ring on the Stable «🔧 Починить» chip until the first tap (device-local flag tf.horseFixHintDone; client/src/ui/horse-broken.ts only)
+2026-12-10	S-eda009a	claimed	claude5	COMBAT	batch 14: the bow full-draw fraction on the Fire ring
+2026-12-10	S-d7450bf	claimed	claude5	COMBAT	batch 14: a one-line «Hardcore: hits hurt for real» card at the first Hardcore fight
+2026-12-10	S-05f4d6a	claimed	claude5	COMBAT	batch 14: the boss meter ring thicker on Low graphics
