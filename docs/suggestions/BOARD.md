@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4561** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3531** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3212 · claimed 6 · done 267 · rejected 20 · dup 2
+- **4565** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3535** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 42
+- next (P0) 0 · open 3214 · claimed 8 · done 267 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -19,8 +19,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 10:02 | WORLD claim W78 (stable 🐴 on the reader map, free stalls, toddler pulse) (#1157) |
 | COMBAT | 2026-12-10 10:11 | COMBAT S-0c499a1: angry villagers calm down when you walk away (Family/Classic) (#1158) |
-| ITEMS | 2026-12-10 08:18 | ITEMS I-G7: keep the village fed from a food order (#1146) |
-| LIVEOPS | 2026-12-10 10:00 | LIVEOPS: claim S-2e1101b (/health busy minutes) (#1154) |
+| ITEMS | 2026-12-10 10:21 | ITEMS I-G8: food-chain polish (food days on the chain card, run keeps the village fed, kid |
+| LIVEOPS | 2026-12-10 10:16 | LIVEOPS S-2e1101b: /health counts busy minutes of the last 24 h (#1160) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -42,6 +42,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-20d2757 | P0 | 7 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | a soft pulse on the 🐴 of the stable where the toddler own horse stands |
 | S-497d288 | P0 | 7 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
+| S-39eed57 | P0 | 1 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | run d1-live in CI against the node server (it needs no wrangler) |
+| S-f0fdc3f | P0 | 1 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | d1-live against the Node server in CI so the multiplayer flow is checked on every push |
 
 ## P1 by lane
 
@@ -181,11 +183,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 163 | 1396 |
-| WORLD | 2 | 14 | 347 |
+| LEAD | 34 | 163 | 1399 |
+| WORLD | 2 | 14 | 348 |
 | COMBAT | 4 | 9 | 238 |
 | ITEMS | 14 | 25 | 358 |
 | ART | 3 | 22 | 225 |
 | AUDIO | 0 | 3 | 40 |
-| LIVEOPS | 1 | 1 | 45 |
+| LIVEOPS | 1 | 1 | 43 |
 | Grok | 2 | 3 | 157 |
