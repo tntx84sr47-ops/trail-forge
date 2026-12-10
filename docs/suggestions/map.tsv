@@ -702,6 +702,7 @@ S-ab94690	-	6	owner-ask	LEAD	decided	Viktor	2	2026-12-04	2026-12-04	WORLD	DECISI
 S-b38aec2	-	6	work	COMBAT	done	COMBAT	1	2026-12-04	2026-12-04	WORLD	COMBAT: apply ITEMS' exact b1-dungeons fix (await setTimeout every ~40 steps) — main stays red until then		player bug/save	already fixed in K7 #63 (clearDungeonAsync yields); b1-dungeons 19/19 in 15 s	coord/HANDOFF.md:192
 S-fba0f03	P3	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	G02 compare with existing 12-call rig and current A2 world, then return G04 per dependencies		player x4		coord/inbox-grok.md:91 coord/inbox-grok.md:97 coord/inbox-grok.md:96 coord/inbox-grok.md:98
 S-fa63de1	P3	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0) for save compat		player bug/save		coord/HANDOFF.md:24
+S-fa4cadc	P3	5	work	LEAD	open		2	2026-12-09	2026-12-10	LEAD	a progress ring on the button while holding		player x2 recent		coord/HANDOFF.md:2945 coord/HANDOFF.md:2956
 S-0fc3905	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	ITEMS	show a «bring it here by freight» button on a far box hit		player x2 recent		coord/HANDOFF.md:2813 coord/HANDOFF.md:2815
 S-175b295	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	a bolt counter next to the arc		player x2 recent		coord/HANDOFF.md:2749 coord/HANDOFF.md:2750
 S-17a5d94	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	spanning shown as a pie on the Fire button		player x2 recent		coord/HANDOFF.md:2749 coord/HANDOFF.md:2750
@@ -1168,7 +1169,6 @@ S-ef9b274	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	LEAD: g25-live-hud 
 S-f08955e	P3	4	work	ART	open		1	2026-12-09	2026-12-09	WORLD	then ART drop-ins replace the boxes at the same positions		player recent		coord/HANDOFF.md:2860
 S-f30da89	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	a faint wake behind the ridden horse in fords too		player recent		coord/HANDOFF.md:2782
 S-f4c4195	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD-3	show what differs (items / buildings count) on the copy row		player recent		coord/HANDOFF.md:2875
-S-fa4cadc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a progress ring on the button while holding		player recent		coord/HANDOFF.md:2945
 S-fc43936	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	QUEST-UX: do not hide HUD controls for a queued scene that is not on screen yet		player recent		coord/HANDOFF.md:2909
 S-fcba6d6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	hit row on a far box: a «bring here by freight» chip		player recent		coord/HANDOFF.md:2820
 S-fe99c41	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the same face-the-thing turn for «To my horse» and companions		player recent		coord/HANDOFF.md:2775
@@ -3091,6 +3091,7 @@ S-5bd6d89	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	rank-up flash on th
 S-60c197b	P3	-4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	drinking animation at the trough		player terse recent		coord/HANDOFF.md:2918
 S-88ed53c	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	hoof lift on the swing		player terse recent		coord/HANDOFF.md:2940
 S-a918b94	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	autumn leaf colours		player terse recent		coord/HANDOFF.md:2915
+S-b056b15	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	same hold on pack Deliver		player terse recent		coord/HANDOFF.md:2956
 S-df7307e	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fireflies only in forest regions		player terse recent		coord/HANDOFF.md:2913
 S-edc17ac	P3	-4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	craftReceipt toast after craft end		player terse recent		coord/HANDOFF.md:2919
 S-1a3be0d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show last-played date		player terse recent		coord/HANDOFF.md:2888
