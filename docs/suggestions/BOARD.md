@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4673** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3606** distinct after merging repeats (`map.tsv`)
+- **4674** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3607** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 43
-- next (P0) 0 · open 3270 · claimed 2 · done 287 · rejected 21 · dup 2
+- next (P0) 0 · open 3270 · claimed 2 · done 288 · rejected 21 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -65,6 +65,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-c00b235 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | the Nightly live red is the likeliest release blocker |
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
+| S-e515559 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | 1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
 | S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
@@ -75,7 +76,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
-| S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 166 | 1432 |
+| LEAD | 32 | 167 | 1431 |
 | WORLD | 3 | 13 | 355 |
 | COMBAT | 5 | 9 | 239 |
 | ITEMS | 14 | 26 | 364 |
 | ART | 3 | 20 | 232 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 40 |
-| Grok | 2 | 3 | 157 |
+| Grok | 2 | 2 | 158 |

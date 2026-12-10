@@ -28,6 +28,8 @@ describe('S-2ba4ab4: deploy health soak', () => {
     expect(y).toContain('TF_SERVER: ws://127.0.0.1:8792/tf-ws');
     expect(y).toContain('scripts/health-soak.mjs http://127.0.0.1:8792');
     expect(y).not.toMatch(/wrangler (deploy|publish)/); // never ships anything from the nightly job
+    expect(y).toContain('npm run -s qa:smoke -- http://127.0.0.1:8791'); // S-6db7044: the Node inbox
+    expect(y).toContain('npm run -s qa:smoke -- http://127.0.0.1:8792'); // and the Durable Object inbox
     expect(y).toMatch(/node-version: 22\b/); // wrangler needs Node >= 22.12 (the first run on 20 could not start it)
     const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { devDependencies?: Record<string, string> };
     expect(pkg.devDependencies?.wrangler).toBeTruthy(); // installed by npm ci, no global install
