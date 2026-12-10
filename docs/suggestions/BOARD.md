@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4739** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3665** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 44
-- next (P0) 0 · open 3311 · claimed 1 · done 305 · rejected 22 · dup 2
+- next (P0) 0 · open 3310 · claimed 1 · done 305 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
-| LIVEOPS | 2026-12-10 17:20 | LIVEOPS S-6526541: chat phrase and emoji rows fade on the right while they scroll on (#123 |
+| LIVEOPS | 2026-12-10 18:04 | LIVEOPS S-920c501: «🧭 Где это?» on a child's ask-to-bring toast walks to the crate (#1243 |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 12:22 | Villagers carry ChatGPT idle/gait layers; rider on small and tall horses (#1176) |
 
@@ -176,7 +176,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 166 | 1465 |
+| LEAD | 32 | 166 | 1464 |
 | WORLD | 3 | 13 | 357 |
 | COMBAT | 3 | 9 | 241 |
 | ITEMS | 15 | 26 | 367 |
