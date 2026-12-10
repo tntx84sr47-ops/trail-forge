@@ -21,6 +21,7 @@ describe('G-8c explorer', () => {
     expect(i.found).toBe(2);
     expect(i.xp).toBe(EXPLORE_XP_VILLAGE + EXPLORE_XP_PLACE);
     expect(i.deliveries).toBe(0);
+    expect(courierExplored(s, env(), 'dad', [5, null, {}] as unknown as string[])).toBe(0); // junk from a damaged save is ignored
   });
   it('walking up to a village in the real game pays its finder once; walking away and back pays nothing more', () => {
     const { r, s } = room();

@@ -97,7 +97,7 @@ export function courierExplored(state: GameState, env: Env, pid: string, keys: r
   let xp = 0;
   let n = 0;
   for (const k of keys) {
-    if (k === 'camp' || k.startsWith('region:')) continue;
+    if (typeof k !== 'string' || k === 'camp' || k.startsWith('region:')) continue; // a damaged save may hold anything in `discovered`
     xp += k.startsWith('poi:') ? EXPLORE_XP_PLACE : EXPLORE_XP_VILLAGE;
     n++;
   }
