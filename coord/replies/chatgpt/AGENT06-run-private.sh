@@ -11,7 +11,8 @@ patch="$2"
 root="$(git rev-parse --show-toplevel)" || die "checkout required"
 cd "$root"
 [[ "$(git rev-parse HEAD)" == "$expected" ]] || die "HEAD mismatch"
-[[ -z "$(git status --porcelain --untracked-files=normal)" ]] || die "checkout not clean"
+worktree="$(git status --porcelain --untracked-files=normal)" || die "cannot inspect worktree"
+[[ -z "$worktree" ]] || die "checkout not clean"
 [[ "$(git hash-object "$patch")" == "c2d628119fcf586775f9c962b34f8aedbdeb3030" ]] || die "review patch hash mismatch"
 git apply --reverse --check "$patch" || die "combined patch is not present or context differs"
 for f in node_modules/.bin/vitest node_modules/.bin/tsc node_modules/.bin/playwright client/node_modules/.bin/tsc client/node_modules/.bin/vite; do
@@ -36,7 +37,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 printf 'sha=%s\npatch=%s\nnode=%s\n' "$expected" "$(git hash-object "$patch")" "$(node -v)" > "$logs/identity.txt"
-run() { local name="$1"; shift; printf 'RUN %s\n' "$name"; if "$@" > "$logs/$name.log" 2>&1; then printf 'PASS %s\n' "$name" | tee -a "$logs/status.txt"; else local rc=$?; printf 'FAIL %s exit=%s\n' "$name" "$rc" | tee -a "$logs/status.txt"; tail -n 60 "$logs/$name.log" >&2; exit "$rc"; fi; }
+run() { local name="$1"; shift; printf 'RUN %s\n' "$name"; if "$@" > "$logs/$name.log" 2>&1; then printf 'PASS %s\n' "$name" | tee -a "$logs/status.txt"; else local rc=$?; printf 'FAIL %s exit=%s\n' "$name" "$rc" | tee -a "$logs/status.txt"; tail -n 60 "$logs/$name.log" >&2; return "$rc"; fi; }
 run root-tsc node_modules/.bin/tsc --noEmit
 run client-tsc bash -c 'cd client && node_modules/.bin/tsc --noEmit'
 run unit node_modules/.bin/vitest run tests/input06-aim-cancellation.test.ts tests/input06-device-ownership.test.ts tests/lead-pc-dispatch.test.ts tests/lead-pc-gamepad.test.ts tests/lead-pc-bindings.test.ts tests/r1-sling-spin.test.ts tests/r2-bow.test.ts
@@ -56,9 +57,17 @@ for ((i=0; i<60; i++)); do
   sleep 1
 done
 [[ "$ready" == 1 ]] || die "private server not ready"
-run input06-e2e node_modules/.bin/playwright test tests/e2e/input06-qa-geometry.spec.ts tests/e2e/input06-qa-modal-keyboard.spec.ts tests/e2e/input06-qa-report-contract.spec.ts tests/e2e/input06-stick-interruption.spec.ts tests/e2e/input06-touch-cancel.spec.ts --workers=1 --retries=0 --output "$logs/input06"
-run input-existing node_modules/.bin/playwright test tests/e2e/lead-pc-input.spec.ts tests/e2e/h1-real-touch-look.spec.ts tests/e2e/g124-panel-open-no-steer.spec.ts tests/e2e/l11-action-hold-signpost.spec.ts tests/e2e/l11-qa-button.spec.ts tests/e2e/r1-sling-spin.spec.ts tests/e2e/r2-bow.spec.ts --workers=1 --retries=0 --output "$logs/existing"
-run hud npm run test:e2e:hud -- --workers=1 --retries=0 --output "$logs/hud"
+browser_failed=0
+# Collect all browser suites even when one is red. A proposed 44px target must
+# not prevent the independent input/combat smoke suites from producing evidence.
+run input06-e2e node_modules/.bin/playwright test tests/e2e/input06-qa-modal-keyboard.spec.ts tests/e2e/input06-qa-report-contract.spec.ts tests/e2e/input06-stick-interruption.spec.ts tests/e2e/input06-touch-cancel.spec.ts --workers=1 --retries=0 --output "$logs/input06" || browser_failed=1
+run input-existing node_modules/.bin/playwright test tests/e2e/lead-pc-input.spec.ts tests/e2e/h1-real-touch-look.spec.ts tests/e2e/g124-panel-open-no-steer.spec.ts tests/e2e/l11-action-hold-signpost.spec.ts tests/e2e/l11-qa-button.spec.ts tests/e2e/r1-sling-spin.spec.ts tests/e2e/r2-bow.spec.ts --workers=1 --retries=0 --output "$logs/existing" || browser_failed=1
+run hud npm run test:e2e:hud -- --workers=1 --retries=0 --output "$logs/hud" || browser_failed=1
+run input06-geometry node_modules/.bin/playwright test tests/e2e/input06-qa-geometry.spec.ts --workers=1 --retries=0 --output "$logs/geometry" || browser_failed=1
 [[ "$(git rev-parse HEAD)" == "$expected" ]] || die "HEAD changed during test"
 git status --porcelain > "$logs/worktree-after.txt"
+if [[ "$browser_failed" != 0 ]]; then
+  printf 'LOCAL AUTOMATED SUITES FAIL — inspect all recorded suite results\n' | tee -a "$logs/status.txt"
+  exit 1
+fi
 printf 'LOCAL AUTOMATED SUITES PASS — not hardware/network/full acceptance\n' | tee -a "$logs/status.txt"
