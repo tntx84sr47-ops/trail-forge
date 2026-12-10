@@ -36,3 +36,6 @@ Start 1,2,3,5,6,7,8,9,10 concurrently on separate ownership boundaries; 4 may bu
 5. Final gate: exact private build SHA and actual served pin, full CI green, first playable loop, valid matched browser/device evidence, no unresolved crash/import/input/save blockers. Native M37/M38 separate from web. Public deployment only after explicit owner approval.
 
 Planning estimate per package 5–8h of work, not a promise of background execution. Reprioritize against newest REAL-1, not this static snapshot.
+
+## Latest priority clarification (read before number assignment)
+Mandatory companion: [GOLDEN-SCENE.md](GOLDEN-SCENE.md), based on #181 comment 7572560351 and existing #375/#367. Agent 09 prepares the approved-world layout/asset inventory; 01/02/03/04/09 have updated instructions, all ten use the common gates. Existing primitive village is a regression control, not final visual quality. No unapproved geography or duplicate model/engine production. Read canonical `coord/TASKS.md`, `coord/OWNERSHIP.md`, `coord/HANDOFF.md`, `coord/QA.md`, and `CLAUDE.md`; `coord/status.tsv` was not found at inspected main, use the actual registry path supplied by LEAD rather than creating one. Latest REAL-1 supersedes outdated direct merge/Pages deployment guidance. No public release.
