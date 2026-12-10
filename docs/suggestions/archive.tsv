@@ -4589,3 +4589,5 @@ S-8f84540	S-8f84540	2026-12-10	COMBAT	coord/HANDOFF.md:3042	me: ship.sh should s
 S-5031e4d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3043	add «Nightly live» to red-alarm.yml after 3 green nights
 S-0c3b095	S-0c3b095	2026-12-10	LIVEOPS	coord/HANDOFF.md:3043	add the WORLD/COMBAT room specs (g46 real-hub, room-sim e2e) to the same job
 S-cf268a5	S-cf268a5	2026-12-10	LIVEOPS	coord/HANDOFF.md:3043	a Cloudflare (wrangler dev) variant once wrangler is in devDependencies
+S-4e1dd50	S-4e1dd50	2026-12-10	LEAD	coord/HANDOFF.md:3045	next phone bench only after the next big batch or at release
+S-eb116a7	S-eb116a7	2026-12-10	LEAD	coord/HANDOFF.md:3045	texture memory is creeping (78 -> 90 MB): watch it if surface-art materials are ever integrated
