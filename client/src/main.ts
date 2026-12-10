@@ -46,6 +46,7 @@ import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
 import { applyGrassArt, ForestAirLive } from './render/gfx-live'; // ==== LEAD ====
+import { HabitatLive } from './render/habitat-live'; // ==== LEAD ==== ART-INT-5
 import { wireWorld } from './wire';
 import {
   createHeroStylized,
@@ -490,6 +491,7 @@ let undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.qualit
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
 const forestAir = new ForestAirLive(scene); // ==== LEAD ==== ChatGPT forest air
+const habitatLive = new HabitatLive(scene); // ==== LEAD ==== ART-INT-5 living biome plants
 const artGfx = new GraphicsArt({ scene, sky, renderer, game, software: isSoftware, enabled: graphicsRequested(location.search) });
 const heroBlob = createBlobShadow();
 const adamBlob = createBlobShadow();
@@ -1633,6 +1635,7 @@ function frame(now: number) {
   }
   resources.sync(game.state.resources, dt, p.position, game.state.nearResourceId);
   forestAir.update(game, performance.now() / 1000, renderer.getPixelRatio(), game.heightAt); // ==== LEAD ====
+  habitatLive.update(game); // ==== LEAD ==== ART-INT-5
   builds.setGhost(
     game.state.build.selected,
     game.state.build.ghostX,
