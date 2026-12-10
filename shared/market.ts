@@ -178,6 +178,7 @@ export function ensureMarket(state: GameState): MarketState {
     ...((m as { goal?: unknown }).goal ? { goal: (m as { goal?: unknown }).goal } : {}), // ==== LEAD ==== S-7480564 family goal survives a rebuild
     ...((m as { courier?: unknown }).courier ? { courier: (m as { courier?: unknown }).courier } : {}), // ==== LEAD ==== G-8b courier ladder survives a rebuild
     ...((m as { grads?: unknown }).grads ? { grads: (m as { grads?: unknown }).grads } : {}), // ==== LEAD ==== G-7b mentor graduates survive a rebuild
+    ...((m as { cj?: unknown }).cj ? { cj: (m as { cj?: unknown }).cj } : {}), // ==== LEAD ==== CRAFT-2 §6.2 crafting journal survives a rebuild
     ...((m as { brand?: unknown }).brand ? { brand: (m as { brand?: unknown }).brand } : {}), // ==== LEAD ==== G-9b family brand survives a rebuild
   };
   (state as { market: MarketState }).market = out;
