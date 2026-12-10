@@ -1,0 +1,64 @@
+name: Agent10 native M37 headless review
+on:
+  push:
+    branches: [review/agent10-native-host-intake-20261209]
+    paths: ['.github/workflows/agent10-native-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agent10-native-review
+  cancel-in-progress: false
+jobs:
+  m37-headless-preflight:
+    if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact ART runner
+        uses: actions/checkout@v4
+        with:
+          ref: 17d8477fd86116f8893cb24236464ac346365624
+          path: m37-art
+          persist-credentials: false
+      - name: Checkout exact WORLD pilot
+        uses: actions/checkout@v4
+        with:
+          ref: c58a69474fd064d1fb5027bc399e5552cd23c738
+          path: m37-world
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch and verify official Godot 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/m37-evidence"
+          {
+            uname -a
+            node --version
+            git --version
+            git -C "$GITHUB_WORKSPACE/m37-art" rev-parse HEAD
+            git -C "$GITHUB_WORKSPACE/m37-world" rev-parse HEAD
+          } | tee "$RUNNER_TEMP/m37-evidence/host.log"
+          curl --fail --location --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/m37-godot.zip"
+          echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  $RUNNER_TEMP/m37-godot.zip" | sha256sum -c - | tee "$RUNNER_TEMP/m37-evidence/archive-digest.log"
+          unzip -q "$RUNNER_TEMP/m37-godot.zip" -d "$RUNNER_TEMP/m37-godot-bin"
+          "$RUNNER_TEMP/m37-godot-bin/Godot_v4.5.1-stable_linux.x86_64" --version | tee "$RUNNER_TEMP/m37-evidence/engine-version.log"
+      - name: Run existing M37 headless preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/m37-art"
+          node data/art/native/m37-run-golden-batch.mjs --mode=preflight --godot="$RUNNER_TEMP/m37-godot-bin/Godot_v4.5.1-stable_linux.x86_64" --world-root="$GITHUB_WORKSPACE/m37-world" --source-commit=17d8477fd86116f8893cb24236464ac346365624 --world-commit=c58a69474fd064d1fb5027bc399e5552cd23c738 --out="$RUNNER_TEMP/m37-evidence/preflight" 2>&1 | tee "$RUNNER_TEMP/m37-evidence/preflight-console.log"
+      - name: Retain raw evidence even after failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m37-headless-preflight-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/m37-evidence/
+          if-no-files-found: warn
+          retention-days: 14
