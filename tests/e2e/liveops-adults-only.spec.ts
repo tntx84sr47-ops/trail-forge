@@ -28,8 +28,9 @@ for (const lang of ['ru', 'en'] as const) {
     const page = A.page;
     await page.evaluate((l) => { localStorage.setItem('tf.locale', l); (window as any).__tf.state.parental.profile = 'adult'; }, lang);
     await page.waitForTimeout(1600);
+    await page.evaluate(() => { (window as any).__preRoom = 1; }); // the page reloads into the online world: wait for the new one
     await ev(page, `tf.net.createRoom('hardcore', { pin: '2468' })`).catch(() => undefined);
-    await page.waitForFunction(() => !!(window as any).__tf?.net?.room?.code && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 });
+    await page.waitForFunction(() => !(window as any).__preRoom && !!(window as any).__tf?.net?.room?.code && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 });
     const code = (await ev(page, 'tf.net.room.code')) as string;
     expect(await page.evaluate(() => localStorage.getItem('tf_room'))).toBe(code);
 
