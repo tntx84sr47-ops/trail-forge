@@ -590,3 +590,4 @@ date	id	status	by	target	note
 2026-12-10	S-f36a67d	done	WORLD		claude3 W80: a breathing blue ring on the 💧 the «Go drink» button walks to (map-v2.ts), PR follows the claim #1213
 2026-12-10	S-676a314	done	WORLD		claude3 W80: reader map «Finds n / N» pops once when n rose since the last look (per device, keyed by seed + region + count) (map-v2.ts)
 2026-12-10	S-d5c927f	done	claude5-liveops	LIVEOPS	Family: a tap on a broken worn slot (doll / gear strip) opens Repair on it instead of unequipping — client/src/ui/broken-worn.ts watchWornRepairTap
+2026-12-10	S-3afa36b	rejected	claude5-liveops	LIVEOPS	already there: shared/repair.ts wear() emits toast.item_broke («{item} сломан — он сохранён, почините», kid variant) when worn armour (armorHit) or a tool reaches 0
