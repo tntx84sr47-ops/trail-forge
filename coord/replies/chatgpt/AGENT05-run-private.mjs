@@ -29,6 +29,26 @@ const baseline=[
  'tests/lead-economy-parity.test.ts','tests/items-e02.test.ts'
 ];
 if(!baseline.every(p=>fs.existsSync(path.join(root,p))))fail('Expected baseline suites missing');
+// Preserve the repo's configured reporters (including its RPC guard).
+// Fail closed if the default reporter changes shape; never accept exit 0 alone.
+const expectedMinimum=[5,2,4,4,7,13,4,9,4];
+function baselineEvidence(stdout,stderr){
+ const lines=(stdout+'\n'+stderr).replace(/\x1b\[[0-9;]*m/g,'').split(/\r?\n/).map(x=>x.trim());
+ const suites=baseline.map((file,i)=>{
+   const prefix='✓ '+file+' (';
+   const found=lines.filter(x=>x.startsWith(prefix));
+   const match=found.length===1?found[0].slice(prefix.length).match(/^(\d+) tests?\)/):null;
+   const passed=match?Number(match[1]):null;
+   return {file,minimum:expectedMinimum[i],passed,complete:passed!==null&&passed>=expectedMinimum[i]};
+ });
+ const fileTotals=lines.map(x=>x.match(/^Test Files\s+(\d+) passed\s+\((\d+)\)$/)).filter(Boolean);
+ const testTotals=lines.map(x=>x.match(/^Tests\s+(\d+) passed\s+\((\d+)\)$/)).filter(Boolean);
+ const sum=suites.reduce((n,x)=>n+(x.passed??0),0);
+ const complete=suites.every(x=>x.complete)&&fileTotals.length===1&&testTotals.length===1&&
+   Number(fileTotals[0][1])===baseline.length&&Number(fileTotals[0][2])===baseline.length&&
+   Number(testTotals[0][1])===sum&&Number(testTotals[0][2])===sum;
+ return {complete,suites,sum};
+}
 const receiptDir=fs.mkdtempSync(path.join(os.tmpdir(),'qa05-private-receipt-'));
 const tmp=fs.mkdtempSync(path.join(root,'.qa05-private-'));
 const env={...process.env,CI:'1'};
@@ -44,7 +64,8 @@ function run(name,cmd,args,timeout){
 }
 try{
  // Real existing tests, not merely a scan of their names.
- run('baseline-vitest',process.execPath,[vitest,'run',...baseline],300000);
+ const baseRun=run('baseline-vitest',process.execPath,[vitest,'run',...baseline],300000);
+ receipt.baseline=baselineEvidence(baseRun.stdout??'',baseRun.stderr??'');
  const entry=path.join(tmp,'entry.mjs');
  const code=[
  "import {PreMigrate,preKey} from '../server/world/room-premigrate.ts';",
@@ -90,4 +111,4 @@ try{
  fs.writeFileSync(path.join(receiptDir,'summary.json'),JSON.stringify(receipt,null,2)+'\n');
 }
 const complete=Array.isArray(receipt.groups)&&receipt.groups.length===8&&receipt.groups.every(x=>x.complete&&x.pass);
-if(!complete||receipt.steps.length!==3||receipt.steps.some(x=>x.status!==0))process.exitCode=1;
+if(!receipt.baseline?.complete||!complete||receipt.steps.length!==3||receipt.steps.some(x=>x.status!==0))process.exitCode=1;
