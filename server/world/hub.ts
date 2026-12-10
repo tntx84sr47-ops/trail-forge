@@ -629,7 +629,7 @@ export class Hub {
         return this.send(c, r.reply);
       } // ==== LIVEOPS end ====
       case 'ping':
-        return this.send(c, { t: 'pong', at: this.now() });
+        return this.send(c, { t: 'pong', at: this.now(), gap: this.vitals.gapMs() }); // ==== LIVEOPS ==== S-c9aa539 hub step gap for the busy line
     }
   }
 

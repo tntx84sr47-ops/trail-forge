@@ -91,6 +91,7 @@ import { watchAdultsOnly } from './net/adults-only-plate'; // ==== LIVEOPS ==== 
 import { mountAskBring } from './net/ask-bring'; // ==== LIVEOPS ==== S-679472b
 import { watchProfileReportNote } from './ui/profile-report-note'; // ==== LIVEOPS ==== S-13e2433
 import { headOfPage, watchUpdateReady } from './net/update-ready'; // ==== LIVEOPS ==== S-45da20b
+import { watchServerBusy } from './net/server-busy'; // ==== LIVEOPS ==== S-c9aa539
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
@@ -314,6 +315,7 @@ watchAdultsOnly(net, { inNetWorld: () => !!netWorld, panel: () => game.state.pan
 mountAskBring(net, () => game); // S-679472b: tap a thing in a family member's list → «Папа просит: Топор» on their phone
 watchProfileReportNote(() => game.state.parental, (k) => hud.toast(k)); // S-13e2433: profile switch says what it did to QA reports
 if (import.meta.env.PROD || (navigator.webdriver && localStorage.getItem('tf_e2e_update_check') === '1')) (window as unknown as { __tfUpdate?: unknown }).__tfUpdate = watchUpdateReady({ fetchHead: headOfPage(), toast: (k) => hud.toast(k) }); // S-45da20b
+watchServerBusy(net, (k) => hud.toast(k)); // S-c9aa539: the room server is behind → «Сервер перегружен»
 // ==== LIVEOPS end ====
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),

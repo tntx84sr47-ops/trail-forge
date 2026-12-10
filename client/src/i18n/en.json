@@ -1575,6 +1575,7 @@
   "liveops.reports_no_pin": "Adult profile: reports to the studio now send without the PIN",
   "liveops.reports_grownup": "Child profile: a grown-up sends reports to the studio again (PIN or hold)",
   "liveops.update_ready": "A game update is ready — it starts when you close and reopen the game",
+  "liveops.server_busy": "The server is busy — moves may stutter, it is not your phone",
   "liveops.notice_ask_bring": "{name} asks: {item}",
   "liveops.notice_ask_sent": "Asked {name}: {item}",
   "liveops.notice_ask_offline": "{name} is not playing right now — ask when they are back",

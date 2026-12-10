@@ -154,6 +154,11 @@ export class HubVitals {
     this.steps.delete(code);
   }
 
+  /** S-c9aa539: the real time between pumps right now (ms, 0.1 ms steps); the phone hears it in every pong. */
+  gapMs(): number {
+    return r1(this.gap);
+  }
+
   stats(): VitalsStats {
     const clock = this.livePumps === 0 ? 'idle' : this.livePumps >= FROZEN_AFTER && this.zeroLivePumps === this.livePumps ? 'frozen' : 'ok';
     return {
