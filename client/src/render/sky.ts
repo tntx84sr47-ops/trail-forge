@@ -265,7 +265,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const sx = Math.cos(angle) * sunDist;
       const sy = Math.sin(angle) * sunDist;
       const sz = Math.sin(angle * 0.35) * 40;
-      sun.position.set(cameraPos.x + sx, Math.max(8, sy), cameraPos.z + sz);
+      sun.position.set(cameraPos.x + sx, cameraPos.y + Math.max(8, sy), cameraPos.z + sz);
       sunTarget.position.copy(cameraPos);
 
       const day = Math.max(0, Math.sin(angle));
@@ -274,7 +274,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const moonY = Math.max(40, -sy * 0.9 + 30);
       sun.position.x += (cameraPos.x - sx - sun.position.x) * nightK;
       sun.position.z += (cameraPos.z - sz - sun.position.z) * nightK;
-      sun.position.y += (moonY - sun.position.y) * nightK;
+      sun.position.y += (cameraPos.y + moonY - sun.position.y) * nightK;
       celestial.copy(sun.position);
       sunMesh.position.copy(sun.position).sub(cameraPos).setLength(180).add(cameraPos);
       sunMesh.scale.setScalar(1 - 0.35 * nightK);
