@@ -678,6 +678,8 @@
   "cart.wx_fog": "туман",
   "cart.wx_rain": "дождь",
   "cart.wx_storm": "буря",
+  "toast.journal_legend": "Первая легенда: {item}!",
+  "toast.journal_legend.kid": "Легенда!",
   "toast.courier_up_runner": "Ранг курьера {rank}: Посыльный",
   "toast.courier_up_runner.kid": "Посыльный!",
   "courier.title.runner": "Посыльный",

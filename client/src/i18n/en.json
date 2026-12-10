@@ -678,6 +678,8 @@
   "cart.wx_fog": "fog",
   "cart.wx_rain": "rain",
   "cart.wx_storm": "storm",
+  "toast.journal_legend": "First Legendary: {item}!",
+  "toast.journal_legend.kid": "Legendary!",
   "toast.courier_up_runner": "Courier rank {rank}: Runner",
   "toast.courier_up_runner.kid": "Runner!",
   "courier.title.runner": "Runner",

@@ -101,7 +101,7 @@ To add, in this order:
   in the window as "your tools: +4 %").
 - **Recipe book with stories**: each recipe card has one line of lore and who taught it ("Iva showed you how to twist
   rope"), so recipes become memories.
-- **Crafting journal**: first-time crafts are recorded with date and maker (the child's first sling, first Legendary).
+- **Crafting journal** — **DONE (LEAD)** `shared/craft-journal.ts`: first craft of each thing per member (world time) + first Legendary (one toast), stored in `market.cj` (no save schema change); a closed «Crafting journal» fold in the Skills window (`client/src/ui/craft-journal-ui.ts`). First-time crafts are recorded with time and maker (the child's first sling, first Legendary).
 - **Seasonal / festival recipes**: limited parade gear for the horse (HORSE-2) and decorations at village festivals.
 
 ### 6.3 Ranks (stage 2) — shape proposed to ITEMS

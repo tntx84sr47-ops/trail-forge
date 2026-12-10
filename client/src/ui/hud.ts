@@ -51,6 +51,7 @@ import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items
 import { craftQualityRow } from './panels/items-ui.ts'; // ==== ITEMS ==== I-E3
 import { craftProgressView } from '../render/gfx/craft-progression-art.ts'; // ==== LEAD ==== ChatGPT craft progression view
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
+import { craftJournalHtml } from './craft-journal-ui.ts'; // ==== LEAD ==== CRAFT-2 §6.2
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp, growsHtml, growsSig } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
 import { itemTip } from '@shared/item-tip.ts'; // ==== ITEMS ==== I-C5
@@ -3479,6 +3480,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" class="skill-reset" data-reset="1">${t('skills.reset')}</button>
         <button type="button" data-x="1">✕</button>`;
       panelEl.querySelector('.skill-list')?.insertAdjacentHTML('afterend', professionsHtml(game.state)); // ==== ITEMS ==== I8 professions
+      panelEl.querySelector('.skill-list')?.insertAdjacentHTML('afterend', craftJournalHtml(game.state)); // ==== LEAD ==== CRAFT-2 §6.2 journal
       panelEl.querySelectorAll<HTMLElement>('[data-skill]').forEach((b) =>
         b.addEventListener('click', () => {
           game.command({ type: 'spendSkill', branch: b.dataset.skill as 'builder' });

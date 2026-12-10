@@ -63,6 +63,7 @@ import {
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
 import { courierExplored } from './courier.ts'; // ==== LEAD ==== G-8c
+import { journalCrafted } from './craft-journal.ts'; // ==== LEAD ==== CRAFT-2 §6.2
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS } from './travel.ts';
 import { aaRideMul, ensureHorseAa, feedHorse, horseBagPut, horseBagTake, horseTakeDamage, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
@@ -843,6 +844,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       { type: 'craft', item: outId, icon, qty: r.qty > 0 ? r.qty * qty : 1, x: pp.x, y: pp.y + 0.6, z: pp.z },
       { type: 'toast', key: toastKey, args: { item: outId, qty: r.qty > 0 ? r.qty * qty : 1 } },
     );
+    journalCrafted(state, pending, state.activeId, outId); // ==== LEAD ==== CRAFT-2 §6.2 journal
     { const bp = grantByproduct(state, seed, r.id, qty); if (bp) pending.push({ type: 'toast', key: 'toast.byproduct', args: { item: bp.item, qty: bp.qty } }); } // ==== ITEMS ==== C2-5 by-product
     preferItemsToast(pending, 0); // ==== ITEMS ==== I-B2e grade toast instead of a duplicate "Made: X" (HUD shows 2 toasts)
     if (r.output === 'trade_pack' && r.qty > 0) {
