@@ -3,7 +3,7 @@ import {join} from "node:path";
 import {deflateSync} from "node:zlib";
 import {exportSmall04,smallKinds04} from "./fauna04b3-gltf.mjs";
 const [dir,selection="all"]=process.argv.slice(2);
-if(!dir||!(selection==="all"||smallKinds04.includes(selection)))throw Error("usage: node data/art-manifest/fauna04b3-cli.mjs OUTPUT_DIR [all|armadillo|opossum|iguana|anolis_green|anolis_brown]");
+if(!dir||!(selection==="all"||smallKinds04.includes(selection)))throw Error("usage: node data/art-manifest/fauna04b3-cli.mjs OUTPUT_DIR [all|armadillo|opossum|iguana|anolis_green|anolis_brown|gecko|skink|gopher_tortoise]");
 mkdirSync(dir,{recursive:true});const assets=[];
 for(const kind of smallKinds04.filter(k=>selection==="all"||selection===k))for(const tier of ["near","mid"]){
  const g=exportSmall04(kind,tier,{deflate:raw=>deflateSync(raw,{level:6})}),file=kind+"-"+tier+".gltf";writeFileSync(join(dir,file),JSON.stringify(g));
