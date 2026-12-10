@@ -10,7 +10,7 @@ const play = (sec: number): string => {
 
 /** A closed 44 px fold (empty string when nothing is written yet, so a new player sees no empty box). */
 export function craftJournalHtml(st: GameState): string {
-  const j = craftJournal(st, st.player.id);
+  const j = craftJournal(st, st.activeId);
   if (!j.rows.length && !j.legendary) return '';
   const rows = j.rows
     .slice(0, 40)
