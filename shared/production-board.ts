@@ -73,6 +73,8 @@ export interface BoardJob {
   until: number;
   /** I-G5: a chain order (side inputs held, chain inputs from my boxes). */
   chain: boolean;
+  /** I-G7: keeps the village food store at this (0 = off). */
+  feed: number;
 }
 export interface BoardSite {
   site: string;
@@ -246,7 +248,7 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard 
     }
     const mine: BoardJob[] = view.jobs
       .filter((r) => r.mine)
-      .map((r) => ({ id: r.id, recipe: r.recipe, output: recipeOf(r.recipe)?.output ?? '', done: r.done, units: r.units, state: r.state, eta: r.eta, why: whyOf(r.state, speed, view.tools.cond), rep: r.rep, src: r.src, until: r.until, chain: r.chain }));
+      .map((r) => ({ id: r.id, recipe: r.recipe, output: recipeOf(r.recipe)?.output ?? '', done: r.done, units: r.units, state: r.state, eta: r.eta, why: whyOf(r.state, speed, view.tools.cond), rep: r.rep, src: r.src, until: r.until, chain: r.chain, feed: r.feed }));
     const box = view.box;
     const waiting = Object.values(box).reduce((a, n) => a + n, 0);
     if (waiting > 0) (claims[si.v] ??= []).push({ type: 'jobClaim', site });

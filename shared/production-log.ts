@@ -6,7 +6,7 @@
 import type { GameState } from './types.ts';
 import { SHARP, siteCond, type WearStore } from './site-upkeep.ts';
 
-export type LogKind = 'done' | 'starved' | 'full' | 'worn';
+export type LogKind = 'done' | 'starved' | 'full' | 'worn' | 'fed'; // I-G7 fed: my food went into the village store
 export interface LogEntry {
   /** Sim time of the event. */
   t: number;
@@ -40,9 +40,9 @@ export function logProd(p: LogStore, pid: string, e: LogEntry): void {
   const L = ((p.log ??= {})[pid] ??= []);
   const last = L[L.length - 1];
   if (
-    e.k === 'done' &&
+    (e.k === 'done' || e.k === 'fed') &&
     last &&
-    last.k === 'done' &&
+    last.k === e.k &&
     last.site === e.site &&
     last.item === e.item &&
     last.t > seen && // never merge into a line the member has already read
@@ -55,8 +55,8 @@ export function logProd(p: LogStore, pid: string, e: LogEntry): void {
     return;
   }
   // a waiting state is news once: repeating it while nothing was read adds no line
-  if (e.k !== 'done' && L.some((x) => x.k === e.k && x.site === e.site && x.item === e.item && x.t > seen)) return;
-  L.push({ ...e, ...(e.k === 'done' ? { b: e.b ?? 1 } : {}) });
+  if (e.k !== 'done' && e.k !== 'fed' && L.some((x) => x.k === e.k && x.site === e.site && x.item === e.item && x.t > seen)) return;
+  L.push({ ...e, ...(e.k === 'done' || e.k === 'fed' ? { b: e.b ?? 1 } : {}) });
   if (L.length > LOG_MAX) L.splice(0, L.length - LOG_MAX);
 }
 
@@ -79,7 +79,10 @@ export interface AwayReport {
   /** Coins paid in wages since then. */
   wages: number;
   /** Unread waiting events that are still true now, newest first, one per site + kind. */
-  waits: Array<{ site: string; k: Exclude<LogKind, 'done'>; item?: string; t: number }>;
+  waits: Array<{ site: string; k: Exclude<LogKind, 'done' | 'fed'>; item?: string; t: number }>;
+  /** I-G7: item → qty my orders gave the village food store, and the coins it paid me. */
+  fed: Record<string, number>;
+  fedPay: number;
   /** Unread entries in all. */
   unread: number;
   /** I-G5: my keep-stocked orders paused right now (stock reached) — not news by itself, shown with the card. */
@@ -98,7 +101,7 @@ function stillTrue(p: (LogStore & WearStore & { jobs?: JobLite[] }) | undefined,
 export function awayReport(state: GameState, pid: string): AwayReport {
   const p = (state.market as { prod?: LogStore & WearStore & { jobs?: JobLite[] } } | undefined)?.prod;
   const since = p?.seen?.[pid] ?? 0;
-  const out: AwayReport = { since, secs: Math.max(0, state.simTime - since), batches: 0, made: {}, wages: 0, waits: [], unread: 0, stocked: (p?.jobs ?? []).filter((j) => j.pid === pid && j.state === 'stocked').length };
+  const out: AwayReport = { since, secs: Math.max(0, state.simTime - since), batches: 0, made: {}, wages: 0, waits: [], fed: {}, fedPay: 0, unread: 0, stocked: (p?.jobs ?? []).filter((j) => j.pid === pid && j.state === 'stocked').length };
   const L = p?.log?.[pid] ?? [];
   const keys = new Set<string>();
   for (let i = L.length - 1; i >= 0; i--) {
@@ -109,6 +112,9 @@ export function awayReport(state: GameState, pid: string): AwayReport {
       out.batches += e.b ?? 1;
       if (e.item) out.made[e.item] = (out.made[e.item] ?? 0) + (e.n ?? 0);
       out.wages += e.w ?? 0;
+    } else if (e.k === 'fed') {
+      if (e.item) out.fed[e.item] = (out.fed[e.item] ?? 0) + (e.n ?? 0);
+      out.fedPay += e.w ?? 0;
     } else if (!keys.has(e.site + '|' + e.k) && stillTrue(p, pid, e)) {
       keys.add(e.site + '|' + e.k);
       out.waits.push({ site: e.site, k: e.k, ...(e.item ? { item: e.item } : {}), t: e.t });

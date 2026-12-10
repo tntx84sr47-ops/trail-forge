@@ -124,7 +124,7 @@ function jobHtml(j: BoardJob, near: boolean): string {
   const pct = j.units ? Math.round((100 * j.done) / j.units) : 0;
   const why = j.why ? ` · <i>${L(WHY[j.why]![0], WHY[j.why]![1])}</i>` : ` · ${L('в работе', 'working')}`;
   const cancel = near ? ` <button type="button" class="bd-b" data-bd="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : '';
-  const order = `${j.src === 'box' ? ' 📦' : ''}${j.rep ? ` <span data-bd-rep="${j.rep}">🔁 ${j.rep}</span>` : ''}${j.until ? ` <span data-bd-until="${j.until}">🎯 ${j.until}</span>` : ''}`; // I-F5, I-G3
+  const order = `${j.src === 'box' ? ' 📦' : ''}${j.rep ? ` <span data-bd-rep="${j.rep}">🔁 ${j.rep}</span>` : ''}${j.until ? ` <span data-bd-until="${j.until}">🎯 ${j.until}</span>` : ''}${j.feed ? ` <span data-bd-feed="${j.feed}">🏘 ${j.feed}</span>` : ''}`; // I-F5, I-G3, I-G7
   const eta = j.why === 'inputs' || j.why === 'stocked' || j.why === 'feeding' ? '' : ` · ~${dur(j.eta)}`;
   return `<div class="bd-row${j.why === 'full' || j.why === 'nocrew' || j.why === 'inputs' ? ' bad' : ''}" data-bd-job="${esc(j.id)}" data-why="${j.why ?? ''}">${gi(j.output)} <span class="bd-bar"><span style="width:${pct}%"></span></span> <b>${j.done}/${j.units}</b> ${esc(nameOf(j.output))}${order}${eta}${why}${cancel}</div>`;
 }
@@ -224,7 +224,7 @@ const AWAY_WAIT: Record<string, [string, string, string]> = {
 
 /** I-G2: «while you were away» — what the workshops did for me since my last «Got it», and what still waits. */
 function awayHtml(g: Game, b: ProductionBoard, r: AwayReport, kid: boolean): string {
-  if (!r.unread || (!r.batches && !r.waits.length)) return '';
+  if (!r.unread || (!r.batches && !r.waits.length && !Object.keys(r.fed).length)) return '';
   const made = Object.entries(r.made).filter(([, n]) => n > 0);
   const seen = `<button type="button" class="bd-b bd-seen" data-bd="seen">${kid ? '👍 ' + L('Понятно', 'OK') : '✓ ' + L('Понятно', 'Got it')}</button>`;
   if (kid) {
@@ -249,8 +249,12 @@ function awayHtml(g: Game, b: ProductionBoard, r: AwayReport, kid: boolean): str
       return `<div class="bd-row bad" data-bd-wait="${w.k}" data-site="${esc(w.site)}">${ic} ${KINDS[k]?.[0] ?? '🏭'} ${esc(kindName(k))} (${esc(vName(g, v))}): ${L(ru, en)}${what}${btn}</div>`;
     })
     .join('');
+  const fedItems = Object.entries(r.fed).filter(([, n]) => n > 0);
+  const fedRow = fedItems.length
+    ? `<div class="bd-row" data-bd-fed="${fedItems.reduce((a, [, n]) => a + n, 0)}">🏘 ${L('Накормлено в деревне', 'Fed to the village')}: ${fedItems.map(([k, n]) => `${gi(k)} ${esc(nameOf(k))} ×${n}`).join(' · ')} · 🪙 +${r.fedPay}</div>`
+    : ''; // I-G7
   const paused = r.stocked ? `<div class="bd-row" data-bd-stocked="${r.stocked}">🎯 ${L(`Заказов на паузе (запас набран): ${r.stocked}`, `${r.stocked} ${r.stocked === 1 ? 'order' : 'orders'} paused: stock reached`)}</div>` : ''; // I-G5
-  return `<div class="bd-away" data-bd-away="${r.batches}"><div class="bd-h">${head}${seen}</div>${madeRow}${waits}${paused}</div>`;
+  return `<div class="bd-away" data-bd-away="${r.batches}"><div class="bd-h">${head}${seen}</div>${madeRow}${fedRow}${waits}${paused}</div>`;
 }
 
 /** I-G4: one village's chain as a flow of steps (my job's state at each) joined by what I have vs what the next batch eats. */

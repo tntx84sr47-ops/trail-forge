@@ -276,11 +276,12 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
     case 52: // I-F5 / I-G3: a standing order (repeat 0..6, 6 = invalid) from the bag or from my boxes in this village (all-or-nothing)
       return any({
         type: 'jobStart',
-        site: `${['sawmill', 'forge', 'smelter'][Math.floor(R() * 3)]}:${v.id}`,
+        site: `${['sawmill', 'forge', 'smelter', 'bakery'][Math.floor(R() * 4)]}:${v.id}`,
         units: 1 + Math.floor(R() * 4),
         ...(R() < 0.4 ? { src: 'box' } : R() < 0.5 ? { chain: true } : {}), // I-G5 chain order (side inputs held)
         repeat: Math.floor(R() * 7),
         ...(R() < 0.4 ? { until: Math.floor(R() * 30) } : {}), // I-G3 keep stocked (0 = invalid)
+        ...(R() < 0.3 ? { feed: Math.floor(R() * 60) } : {}), // I-G7 keep the village fed (bakery ok, others refused)
         txId: tx(),
       });
     case 51: // LEAD G-5: upgrade the stall (a sink: materials used up, coins to the village treasury); refused without rank / goods

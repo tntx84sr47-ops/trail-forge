@@ -20,6 +20,7 @@ import { helpAdd, helperXp, helpersBySite } from './shop-work.ts'; // ==== LEAD 
 import productionJson from '../data/production.json';
 import { crewFed, fedMul, SHARP, siteCond, siteRepairCost, siteSpeedMul, smithRepairCoins, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7 / I-E8 / I-E10
 import { logProd, prodSeen, type LogStore } from './production-log.ts'; // I-G1 production journal
+import { autoFeed, feedTargetOf, feedUnits } from './village-feed.ts'; // I-G6 / I-G7
 
 export interface SiteKind {
   /** Default recipe (and the only one unless `recipes` lists more). */
@@ -81,6 +82,8 @@ export interface Job {
   chain?: true;
   /** … and the other («side») inputs of every batch not started yet were taken from the bag at start and wait here. */
   side?: Record<string, number>;
+  /** I-G7 keep the village fed: while the village food store is below this, finished food goes there from my box (paid). */
+  feed?: number;
 }
 export interface Prod {
   seq: number;
@@ -101,7 +104,7 @@ export interface Prod {
 }
 
 export type JobCommand =
-  | { type: 'jobStart'; site: string; units: number; recipe?: string; txId?: string; quote?: { wage: number; n: number; item?: string }; src?: 'box'; repeat?: number; until?: number; chain?: true }
+  | { type: 'jobStart'; site: string; units: number; recipe?: string; txId?: string; quote?: { wage: number; n: number; item?: string }; src?: 'box'; repeat?: number; until?: number; chain?: true; feed?: number }
   | { type: 'jobCancel'; id: string; txId?: string }
   | { type: 'jobClaim'; site: string; txId?: string }
   | { type: 'siteRepair'; site: string; by?: 'smith'; txId?: string }
@@ -257,6 +260,8 @@ export function jobStart(state: GameState, env: Env, cmd: Extract<JobCommand, { 
   if (cmd.chain !== undefined && (cmd.chain !== true || cmd.src !== undefined)) return 'bad'; // I-G5: a chain order picks its own sources
   const until = untilOf(cmd.until); // I-G3: only a standing order can keep a stock
   if (until === null || (until && !reps)) return 'bad';
+  const feed = feedTargetOf(cmd.feed); // I-G7: only food can feed the village
+  if (feed === null || (feed && !(feedUnits(rec.output) > 0))) return 'bad';
   if (txSeen(state, cmd.txId)) return 'dup';
   const q = jobQuote(state, cmd.site, units, rec.id, { src: cmd.src, repeat: reps, chain: cmd.chain });
   // a client that showed a quote sends it back: if the price or the output changed meanwhile, nothing moves
@@ -307,6 +312,7 @@ export function jobStart(state: GameState, env: Env, cmd: Extract<JobCommand, { 
     ...(cmd.chain ? { chain: true as const, side: side! } : {}),
     ...(cmd.src === 'box' ? { src: 'box' as const } : {}),
     ...(until ? { until } : {}),
+    ...(feed ? { feed } : {}),
   });
   toast(env, 'toast.job_started', { n: q.out.n, item: rec.output }, pid);
   return 'ok';
@@ -443,6 +449,10 @@ export function tickJobs(state: GameState, env: Env): void {
         for (const [item, n] of Object.entries(rec.cost)) j.res[item] = Math.max(0, (j.res[item] ?? 0) - (n ?? 0) * k);
         const box = ((p.box[j.pid] ??= {})[site] ??= {});
         box[rec.output] = (box[rec.output] ?? 0) + rec.qty * k;
+        if (j.feed) {
+          const fed = autoFeed(state, p, j.pid, site, si.v, rec.output, j.feed, env); // I-G7
+          if (fed) logProd(p, j.pid, { t: state.simTime, k: 'fed', site, item: rec.output, n: fed.n, w: fed.pay });
+        }
         const pay = wageDue(si.spec, j.units, j.done + k) - wageDue(si.spec, j.units, j.done);
         j.esc -= pay;
         vil.stock.coins += pay;
@@ -536,7 +546,7 @@ export function jobView(state: GameState, pid: string, site: string) {
     const rest = j.state === 'starved' || j.state === 'stocked' ? 0 : ((j.units - j.done) * T - (j.state === 'running' ? j.prog : 0)) / (siteSpeedMul(siteCond(p, site)) * fedMul(vil)); // I-E7 / I-E8; I-F5 a starved repeat waits for goods, not time
     const eta = si && i >= si.spec.slots ? ahead / si.spec.slots + rest : rest;
     ahead += rest;
-    return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)), recipe: j.recipe, rep: j.rep ?? 0, src: j.src ?? null, until: j.until ?? 0, chain: !!j.chain }; // I-F5 rep / src, I-G3 until, I-G5 chain
+    return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)), recipe: j.recipe, rep: j.rep ?? 0, src: j.src ?? null, until: j.until ?? 0, chain: !!j.chain, feed: j.feed ?? 0 }; // I-F5 rep / src, I-G3 until, I-G5 chain
   });
   const crew = si ? (crews(state, [site]).get(site) ?? []) : [];
   return {
