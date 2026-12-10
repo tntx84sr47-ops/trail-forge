@@ -69,3 +69,39 @@ export function installServerHealth(base: string, search = location.search, fetc
   for (const ev of ['touchstart', 'pointerdown'] as const) card.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
   return off;
 }
+
+/* ==== LIVEOPS ==== S-7b9e677: a «🩺 Server» button in the parent menu (LEAD's Parental panel, next to the profile and
+   PIN) opens the same card in place, no reload. Added from here when the panel renders its profile select; the panel's
+   own code is not touched. */
+export const HEALTH_BTN_ID = 'tfHealthBtn';
+const BTN_LABEL = { ru: '🩺 Сервер: состояние', en: '🩺 Server health' };
+
+export function watchHealthButton(base: () => string, panel: HTMLElement | null = document.getElementById('panel')): () => void {
+  if (!panel) return () => {};
+  let off: (() => void) | null = null;
+  const add = () => {
+    const prof = panel.querySelector('#prof');
+    if (!prof || panel.querySelector(`#${HEALTH_BTN_ID}`)) return;
+    const host = prof.closest('details') ?? prof.parentElement;
+    if (!host) return;
+    const row = document.createElement('div');
+    row.className = 'row';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = HEALTH_BTN_ID;
+    b.textContent = BTN_LABEL[getLocale() === 'ru' ? 'ru' : 'en'];
+    b.addEventListener('click', () => {
+      if (document.getElementById('tfServerHealth')) return;
+      off = installServerHealth(base(), '?health');
+    });
+    row.append(b);
+    host.append(row);
+  };
+  const mo = new MutationObserver(add);
+  mo.observe(panel, { childList: true, subtree: true });
+  add();
+  return () => {
+    mo.disconnect();
+    off?.();
+  };
+}

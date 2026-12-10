@@ -87,3 +87,42 @@ test('no ?health, no card @956x440', async () => {
     await browser.close();
   }
 });
+
+// S-7b9e677: the parent menu has a «🩺 Server health» button that opens the same card in place (no reload).
+for (const lang of ['ru', 'en'] as const) {
+  test(`S-7b9e677: parent menu → 🩺 opens the server card (${lang}) @956x440`, async () => {
+    test.setTimeout(240_000);
+    const { browser, page, cdp } = await launch({ width: 956, height: 440 }, `?server=ws://127.0.0.1:${PORT}/tf-ws`);
+    try {
+      await page.evaluate((l) => localStorage.setItem('tf.locale', l), lang);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!(window as unknown as { __tf?: unknown }).__tf, null, { timeout: 90_000 });
+      const url0 = page.url();
+      await page.evaluate(() => {
+        document.getElementById('tutSkip')?.click();
+        const gate = document.getElementById('rotateGate');
+        if (gate) gate.hidden = true;
+        document.getElementById('hud')?.classList.remove('portrait-blocked');
+        setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150);
+        const tf = (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf;
+        tf.command({ type: 'openPanel', panel: 'parental' });
+      });
+      const btn = page.locator('#panel #tfHealthBtn');
+      await expect(btn).toBeVisible({ timeout: 10_000 });
+      expect(await btn.textContent()).toBe(lang === 'ru' ? '🩺 Сервер: состояние' : '🩺 Server health');
+      await btn.scrollIntoViewIfNeeded();
+      expect(await page.$('#tfServerHealth')).toBeNull();
+      await tapExactly(page, cdp, '#panel #tfHealthBtn');
+      await page.waitForSelector('#tfServerHealth [data-row="busyMin24h"]', { timeout: 20_000 });
+      expect(await page.textContent('#tfServerHealth [data-row="busyMin24h"] b')).toBe('0'); // the real server's number
+      expect(page.url()).toBe(url0); // in place, no reload
+      // a second tap does not stack a second card
+      await tapExactly(page, cdp, '#panel #tfHealthBtn').catch(() => {});
+      expect(await page.locator('#tfServerHealth').count()).toBe(1);
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `docs/shots/liveops-health-parent-${lang}-956x440.png` });
+    } finally {
+      await browser.close();
+    }
+  });
+}
