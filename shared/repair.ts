@@ -17,6 +17,7 @@ import { spendMarksman } from './skills.ts';
 import { orderCancel, orderClaim, orderPlace } from './orderbook.ts';
 import { lotBuy, lotCancel, lotClaim, lotList, lotReq, lotReqCancel, lotWatch } from './orderbook-lots.ts';
 import { jobCancel, jobClaim, jobStart, siteRepair, jobSeen } from './production.ts';
+import { feedVillage } from './village-feed.ts'; // I-G6
 import { woCancel, woClaim, woDeliver, woPost } from './contracts.ts';
 import { jobShift, shopStand } from './shop-work.ts'; // ==== LEAD ==== G-5c
 import { shopBrand } from './shop-brand.ts'; // ==== LEAD ==== G-9b
@@ -583,6 +584,8 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
       return siteRepair(state, env, cmd as never) === 'ok';
     case 'prodSeen': // I-G1 production journal read
       return jobSeen(state) === 'ok';
+    case 'feedVillage': // I-G6 food from the bag / my boxes into the village store
+      return feedVillage(state, env, cmd as never) === 'ok';
     // ==== LEAD begin ==== G-3 player stalls
     case 'shopOpen':
       return shopOpen(state, env, cmd as never) === 'ok';
