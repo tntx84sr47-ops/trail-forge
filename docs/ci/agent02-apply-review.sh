@@ -4,9 +4,11 @@ set -u
 set -o pipefail
 fail() { printf '%s\n' "$*" >&2; exit 2; }
 [[ ${TF_AGENT02_OWNER_APPROVED:-} == 1 ]] || fail 'LEAD approval required.'
-[[ $# == 2 ]] || fail 'Usage: agent02-apply-review.sh PATCH_DIR diagnostics|simulation|i10'
+[[ $# -ge 2 && $# -le 3 ]] || fail 'Usage: agent02-apply-review.sh PATCH_DIR diagnostics|simulation|i10 [--full]'
 patch_dir=$(cd "$1" && pwd -P) || fail 'Patch directory missing.'
 mode=$2
+scope=${3:-}
+[[ -z $scope || ( $mode == diagnostics && $scope == --full ) ]] || fail '--full is supported only in diagnostics mode.'
 [[ $mode == diagnostics || $mode == simulation || $mode == i10 ]] || fail 'Unknown mode.'
 pin=40b4340e5b93f55f07dd5156bcdccdb8644405f2
 if [[ $mode == diagnostics ]]; then pin=6937ba9e853044da770150515bbf985536e2e8ef; fi
@@ -25,7 +27,7 @@ if [[ $mode == i10 ]]; then
   hashes=(d186bdd7ec68cf57057dffc080afe165f8ab2bc4)
 elif [[ $mode == simulation ]]; then
   patches+=(agent02-recorded-clock-policy.patch agent02-v1-tree-rescue.patch agent02-adam-speed-bounds.patch agent02-world-clock-regression.patch)
-  hashes+=(3a86cd2170de3bc064dbc0d4132712af2598ded3 20451676f2414d3292f8ded4e9e3933db515e898 c362039df8a362df5d50bce4c7efd8386135d8df 2ce81a2e524b1359fed24ae5f443f2c5584a3b15)
+  hashes+=(3a86cd2170de3bc064dbc0d4132712af2598ded3 20451676f2414d3292f8ded4e9e3933db515e898 c362039df8a362df5d50bce4c7efd8386135d8df d37bf4323d95050ad7202b376695d8b567b97d78)
 fi
 for i in "${!patches[@]}"; do
   file="$patch_dir/${patches[i]}"
@@ -57,7 +59,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-printf 'SHA=%s\nmode=%s\n' "$pin" "$mode" > "$receipt/summary.txt"
+printf 'SHA=%s\nmode=%s\nscope=%s\n' "$pin" "$mode" "${scope:-targeted}" > "$receipt/summary.txt"
 run() {
   local name=$1 rc start=$SECONDS
   shift
@@ -77,6 +79,11 @@ if [[ $mode == diagnostics ]]; then
   for seed in 1922119967 224326133; do
     run "m5-baseline-$seed" env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed="$seed"
   done
+  if [[ $scope == --full ]]; then
+    for seed in 1922119967 224326133; do
+      run "nightly-baseline-$seed" env TZ=UTC node_modules/.bin/vitest run --sequence.shuffle --sequence.seed="$seed"
+    done
+  fi
   printf 'baseline_failed=%s\n' "$status" | tee -a "$receipt/summary.txt"
   status=0 # preserve baseline failures; candidate result is independent
   dirty=$(git status --porcelain --untracked-files=normal) || fail 'Cannot read baseline status.'
@@ -98,6 +105,11 @@ for seed in 1922119967 224326133; do
   run "m5-diagnostic-shared-$seed" env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed="$seed"
   run "m5-diagnostic-isolated-$seed" env TZ=UTC TF_M5_ISOLATE_FIXTURE=1 node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed="$seed"
 done
+if [[ $mode == diagnostics && $scope == --full ]]; then
+  for seed in 1922119967 224326133; do
+    run "nightly-diagnostic-shared-$seed" env TZ=UTC node_modules/.bin/vitest run --sequence.shuffle --sequence.seed="$seed"
+  done
+fi
 for zone in UTC America/New_York America/Los_Angeles; do
   run "replay-${zone##*/}" env TZ="$zone" node_modules/.bin/vitest run tests/lead-conformance-pack.test.ts
 done
@@ -106,4 +118,5 @@ if [[ $mode == simulation ]]; then
 fi
 run tsc-root node_modules/.bin/tsc --noEmit -p .
 run tsc-client node_modules/.bin/tsc --noEmit -p client
+printf 'candidate_failed=%s\n' "$status" | tee -a "$receipt/summary.txt"
 exit "$status"
