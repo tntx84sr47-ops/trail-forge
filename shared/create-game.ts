@@ -1,4 +1,5 @@
 /** Shared game core — no DOM. */
+import { followStep } from './companion-follow.ts'; // ==== LEAD ==== S-7c11316
 import { grantByproduct } from './byproduct.ts'; // ==== ITEMS ==== C2-5
 import { benchGrowsMul } from './bench-grows.ts'; // ==== ITEMS ==== C2-4
 import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
@@ -2174,18 +2175,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         c.anim = 'idle';
         c.helping = false;
       } else {
-        const dx = p.position.x - c.x;
-        const dz = p.position.z - c.z;
-        const dist = Math.hypot(dx, dz);
-        c.yaw = Math.atan2(dx, dz);
-        if (dist > 1.4) {
-          const spd = p.sprinting ? 5.8 : 3.6;
-          c.x += (dx / dist) * spd * dt;
-          c.z += (dz / dist) * spd * dt;
-          c.anim = p.sprinting ? 'sprint' : dist > 3 ? 'run' : 'walk';
-        } else if (!c.helping) {
-          c.anim = 'idle';
-        }
+        // ==== LEAD begin ==== S-7c11316 Adam keeps up with the hero's real speed (shared/companion-follow.ts)
+        followStep(c, p.position.x, p.position.z, Math.hypot(p.velocity.x, p.velocity.z), dt);
+        // ==== LEAD end ====
         c.y = heightAt(c.x, c.z);
         // stay helping briefly while player works
         if (c.helping) {
