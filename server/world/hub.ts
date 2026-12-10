@@ -424,7 +424,7 @@ export class Hub {
         if (pin && !PIN_RE.test(pin)) return this.send(c, { t: 'error', k: 'pin_format' });
         if (mode === 'hardcore' && !pin) return this.send(c, { t: 'error', k: 'pin_needed' });
         const capErr = worldCapError(this.rooms, p.id, m.temp === true); // ==== LIVEOPS ==== S-225f37e: a 6th hosted world is refused, nothing is deleted
-        if (capErr) return this.send(c, { t: 'error', k: capErr }); // ==== LIVEOPS ====
+        if (capErr) return this.vitals.capRefused(), this.send(c, { t: 'error', k: capErr }); // ==== LIVEOPS ==== S-1271376 counted for /health
         const code = this.newCode();
         const salt = this.hex(8);
         this.rooms[code] = {
