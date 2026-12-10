@@ -4408,7 +4408,7 @@ S-d555979	S-d555979	2026-12-10	COMBAT	coord/HANDOFF.md:2964	say which mirror is 
 S-d48c931	S-d48c931	2026-12-10	COMBAT	coord/HANDOFF.md:2964	a toddler-short version of both lines
 S-eda009a	S-eda009a	2026-12-10	COMBAT	coord/HANDOFF.md:2965	the bow full-draw fraction on the same ring
 S-0417acc	S-0417acc	2026-12-10	COMBAT	coord/HANDOFF.md:2965	a short haptic tick when the ring turns white
-S-934f261	S-934f261	2026-12-10	COMBAT	coord/HANDOFF.md:2965	a thicker ring for the kid profile
+S-934f261	S-1326a8a	2026-12-10	COMBAT	coord/HANDOFF.md:2965	a thicker ring for the kid profile
 S-2b0200c	S-2b0200c	2026-12-10	COMBAT	coord/HANDOFF.md:2965	the same arc on the left-thumb Fire (fire2)
 S-03a2186	S-03a2186	2026-12-10	COMBAT	coord/HANDOFF.md:2966	the white-line legend once per rule set too
 S-d7450bf	S-d7450bf	2026-12-10	COMBAT	coord/HANDOFF.md:2966	a one-line «Hardcore: hits hurt for real» card at that first fight
@@ -4450,3 +4450,15 @@ S-9b8962f	S-9b8962f	2026-12-10	ITEMS	coord/HANDOFF.md:2975	I-G done → next ITE
 S-1339e2a	S-1339e2a	2026-12-10	WORLD	coord/HANDOFF.md:2977	a shared one-time-hint helper (hint-scope registerHint) so lanes stop writing their own flags (LEAD)
 S-8e8a72d	S-8e8a72d	2026-12-10	WORLD	coord/HANDOFF.md:2977	Family mode: a softer word than «Broken» on the slot tag («Нужен ремонт»)
 S-6e1bee6	S-6e1bee6	2026-12-10	WORLD	coord/HANDOFF.md:2977	reset all one-time hints from the parent menu
+S-2b0200c	S-2b0200c	2026-12-10	COMBAT	coord/HANDOFF.md:2979	the same arc on the left-thumb Fire (fire2)
+S-2b4ca0e	S-2b4ca0e	2026-12-10	COMBAT	coord/HANDOFF.md:2979	a soft haptic tick at full draw
+S-8925503	S-8925503	2026-12-10	COMBAT	coord/HANDOFF.md:2979	the crossbow spanning reload in the same ring style
+S-1326a8a	S-1326a8a	2026-12-10	COMBAT	coord/HANDOFF.md:2979	a kid-profile thicker ring
+S-0b59c95	S-0b59c95	2026-12-10	ITEMS	coord/HANDOFF.md:2979	a size picker on the run button (×2 / ×4 / ×6 rounds, end batch 2 / 5)
+S-d6c6872	S-d6c6872	2026-12-10	ITEMS	coord/HANDOFF.md:2979	«run chain» for mill → bakery could feed the village food stock (I-E8 hungry crews) — a family «bread chain»
+S-f8fa214	S-f8fa214	2026-12-10	ITEMS	coord/HANDOFF.md:2979	the workshop window could label a chain order «🔗 chain» like 🔁 / 📦
+S-9f63165	S-9f63165	2026-12-10	ITEMS	coord/HANDOFF.md:2979	I-G is complete — ITEMS next: I-E9 bolts once COMBAT adds the k8c seed line, else a phone pass over the 📋 board with real play
+S-2b0200c	S-2b0200c	2026-12-10	COMBAT	coord/HANDOFF.md:2980	the same arc on the left-thumb Fire (fire2)
+S-2b4ca0e	S-2b4ca0e	2026-12-10	COMBAT	coord/HANDOFF.md:2980	a soft haptic tick at full draw
+S-8925503	S-8925503	2026-12-10	COMBAT	coord/HANDOFF.md:2980	the crossbow spanning reload in the same ring style
+S-1326a8a	S-1326a8a	2026-12-10	COMBAT	coord/HANDOFF.md:2980	a kid-profile thicker ring

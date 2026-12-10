@@ -4,6 +4,8 @@
  * ready: no ring. Lives inside the HUD's `[data-btn="fire"]` button (re-attached if the HUD rewrites the button text).
  * S-a6f7513: while the sling spins (Fire held), the ring keeps going after the short draw and shows the spin power
  * (`slingStats.p`, 0..1) in pale gold, turning warm white inside the perfect window — the same cue as the cord.
+ * S-eda009a: the bow too — while it is drawn the ring fills with the full-draw fraction (`slingStats.d`), and at full
+ * draw it takes the bowstring's colour: warm white while steady (best moment), red once the arm starts to shake.
  */
 import type { GameState } from '../../../shared/types.ts';
 import { rangedGate } from '../../../shared/combat/ranged.ts';
@@ -13,9 +15,18 @@ export const fireRingStats = { reload: 1, draw: 1, frames: 0, spin: -1, spinFram
 
 export const SPIN_COLOR = '#ffd98a';
 export const SPIN_PERFECT = '#fff8ec';
+export const BOW_DRAW = '#bfe6ff';
+export const BOW_SHAKE = '#ff6a50';
 
-/** S-a6f7513: the spin arc, or null when the sling is not spinning. Pure. */
-export function spinArc(spin: { spinning: boolean; p: number; perfect: boolean } | null | undefined): { f: number; color: string } | null {
+export interface SpinIn { spinning: boolean; p: number; perfect: boolean; drawing?: boolean; d?: number; steady?: number }
+
+/** S-a6f7513: the sling spin arc; S-eda009a: the bow draw arc. Null when neither is held. Pure. */
+export function spinArc(spin: SpinIn | null | undefined): { f: number; color: string } | null {
+  if (spin?.drawing && typeof spin.d === 'number') {
+    const st = spin.steady ?? 1;
+    const color = spin.d < 1 ? BOW_DRAW : st > 1.02 ? BOW_SHAKE : st < 0.56 ? SPIN_PERFECT : SPIN_COLOR; // as the bowstring (sling-charge.ts)
+    return { f: Math.max(0.02, Math.min(1, spin.d)), color };
+  }
   if (!spin?.spinning) return null;
   return { f: Math.max(0.02, Math.min(1, spin.p)), color: spin.perfect ? SPIN_PERFECT : SPIN_COLOR };
 }
@@ -24,7 +35,7 @@ export class FireRing {
   private el: HTMLSpanElement | null = null;
   private last = '';
 
-  update(state: GameState, spin?: { spinning: boolean; p: number; perfect: boolean }): void {
+  update(state: GameState, spin?: SpinIn): void {
     if (typeof document === 'undefined') return;
     const btn = document.querySelector('[data-btn="fire"]') as HTMLElement | null;
     if (!btn) return;
