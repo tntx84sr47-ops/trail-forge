@@ -718,6 +718,46 @@
     {
       "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
       "to": "docs/art/M35-LITTER-SCREEN-CALIBRATION.json"
+    },
+    {
+      "from": "data/art-manifest/m35-golden-refined-masks.mjs",
+      "to": "data/art-manifest/m35-golden-detail-provider.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-export.mjs",
+      "to": "data/art-manifest/m35-litter-regional-material.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-export.mjs",
+      "to": "data/art-manifest/m35-litter-regional-dense.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-export.mjs",
+      "to": "data/art-manifest/m35-world-export.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-material.test.mjs",
+      "to": "data/art-manifest/m35-litter-regional-material.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-material.test.mjs",
+      "to": "data/art-manifest/m35-litter-regional-dense.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+      "to": "data/art-manifest/m35-litter-terrain-fit.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+      "to": "data/art-manifest/m35-litter-terrain-audit.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-world-export.mjs",
+      "to": "data/art-manifest/m35-world-pbr.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-world-export.mjs",
+      "to": "data/art-manifest/m35-world-details.mjs"
     }
   ],
   "missing": [],
@@ -727,7 +767,7 @@
     "worldMap": "566090decf33fca3904b9d5405588c851125fda9"
   },
   "moduleDependencyAudit": {
-    "checked": 12,
+    "checked": 24,
     "paths": [
       "data/art-manifest/m35-litter-budget-balanced.mjs",
       "data/art-manifest/m35-litter-budget-policy.mjs",
@@ -740,7 +780,19 @@
       "data/art-manifest/m35-litter-contact-field.test.mjs",
       "data/art-manifest/m35-litter-package-verify.mjs",
       "data/art-manifest/m35-litter-world-adapter.mjs",
-      "data/art-manifest/m35-litter-world-adapter.test.mjs"
+      "data/art-manifest/m35-litter-world-adapter.test.mjs",
+      "data/art-manifest/m35-golden-detail-provider.mjs",
+      "data/art-manifest/m35-golden-refined-masks.mjs",
+      "data/art-manifest/m35-litter-regional-dense.mjs",
+      "data/art-manifest/m35-litter-regional-export.mjs",
+      "data/art-manifest/m35-litter-regional-material.mjs",
+      "data/art-manifest/m35-litter-regional-material.test.mjs",
+      "data/art-manifest/m35-litter-terrain-audit.mjs",
+      "data/art-manifest/m35-litter-terrain-fit.mjs",
+      "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+      "data/art-manifest/m35-world-details.mjs",
+      "data/art-manifest/m35-world-export.mjs",
+      "data/art-manifest/m35-world-pbr.mjs"
     ],
     "edges": [
       {
@@ -794,6 +846,46 @@
       {
         "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
         "to": "docs/art/M35-LITTER-SCREEN-CALIBRATION.json"
+      },
+      {
+        "from": "data/art-manifest/m35-golden-refined-masks.mjs",
+        "to": "data/art-manifest/m35-golden-detail-provider.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-export.mjs",
+        "to": "data/art-manifest/m35-litter-regional-material.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-export.mjs",
+        "to": "data/art-manifest/m35-litter-regional-dense.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-export.mjs",
+        "to": "data/art-manifest/m35-world-export.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-material.test.mjs",
+        "to": "data/art-manifest/m35-litter-regional-material.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-material.test.mjs",
+        "to": "data/art-manifest/m35-litter-regional-dense.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+        "to": "data/art-manifest/m35-litter-terrain-fit.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+        "to": "data/art-manifest/m35-litter-terrain-audit.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-world-export.mjs",
+        "to": "data/art-manifest/m35-world-pbr.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-world-export.mjs",
+        "to": "data/art-manifest/m35-world-details.mjs"
       }
     ],
     "dirs": [
@@ -803,6 +895,6 @@
       }
     ],
     "missing": [],
-    "scope": "static relative imports and literal URL fixtures in selected module group; not full runtime import graph"
+    "scope": "static relative imports and literal URL fixtures of all indexed MJS modules; dynamic paths not exhaustively inferred; no runtime import execution"
   }
 }
