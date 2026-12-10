@@ -726,7 +726,7 @@ S-767782b	P3	5	work	LIVEOPS	open		2	2026-12-10	2026-12-10	COMBAT	point at the he
 S-8925503	P3	5	work	COMBAT	open		2	2026-12-10	2026-12-10	COMBAT	the crossbow spanning reload in the same ring style		player x2 recent		coord/HANDOFF.md:2979 coord/HANDOFF.md:2980
 S-93ef7fe	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	WORLD	clear tf.horseGearSeen.* when a world is deleted		player x2 recent		coord/HANDOFF.md:2971 coord/HANDOFF.md:2973
 S-d555979	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	say which mirror is still dark when two are lit		player x2 recent		coord/HANDOFF.md:2962 coord/HANDOFF.md:2964
-S-d7450bf	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	a one-line «Hardcore: hits hurt for real» card at that first fight	c723cad8 COMBAT S-d7450bf: a «hits hurt for real» line at the first Hardcore fight	player x2 recent	one «Hardcore: hits hurt for real» line at the first Hardcore fight	coord/HANDOFF.md:2966 coord/HANDOFF.md:2968
+S-d7450bf	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	a one-line «Hardcore: hits hurt for real» card at that first fight	79f4fb00 COMBAT S-d7450bf: a «hits hurt for real» line at the first Hardcore fight (#1104	player x2 recent	one «Hardcore: hits hurt for real» line at the first Hardcore fight	coord/HANDOFF.md:2966 coord/HANDOFF.md:2968
 S-e483ecc	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	a count chip «огоньков: 2/5» for the Turtle		player x2 recent		coord/HANDOFF.md:2962 coord/HANDOFF.md:2964
 S-fa4cadc	P3	5	work	LEAD	open		2	2026-12-09	2026-12-10	LEAD	a progress ring on the button while holding		player x2 recent		coord/HANDOFF.md:2945 coord/HANDOFF.md:2956
 S-0fc3905	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	ITEMS	show a «bring it here by freight» button on a far box hit		player x2 recent		coord/HANDOFF.md:2813 coord/HANDOFF.md:2815
@@ -1078,6 +1078,8 @@ S-83c9b27	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	I-F6: the smelter c
 S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)		player recent		coord/HANDOFF.md:2919
 S-88176a9	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	the away card could say «2 orders paused: stock reached»		player recent		coord/HANDOFF.md:2972
 S-925bfae	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	villagers need the same layer in npc-life		player recent		coord/HANDOFF.md:2949
+S-99004a9	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	COMBAT	a darker outline on the ring for bright sky		player recent		coord/HANDOFF.md:2983
+S-99915a4	P3	4	work	COMBAT	open		1	2026-12-10	2026-12-10	COMBAT	the same boost for the mob calm bars		player recent		coord/HANDOFF.md:2983
 S-9a304b1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish grooming/wet hair after rain		player recent		coord/HANDOFF.md:2924
 S-9b8962f	P3	4	work	COMBAT	open		1	2026-12-10	2026-12-10	ITEMS	I-G done → next ITEMS candidate: I-E9 crossbow_bolt the moment COMBAT adds the k8c seed line		player recent		coord/HANDOFF.md:2975
 S-9f776b6	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a standing order could target «until my box holds N» instead of a count		player recent		coord/HANDOFF.md:2966
@@ -1088,6 +1090,7 @@ S-aba45c3	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	ART-11: beard in the 
 S-ac54942	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	feed isSpeaking from the subtitle speaker (adam/jacqueline) so the nod plays on their lines		player recent		coord/HANDOFF.md:2949
 S-b4f5e88	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench warm-up: skip first 3 s and call renderer.compile before the clock		player recent		coord/HANDOFF.md:2927
 S-b6f3a81	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)		player recent		coord/HANDOFF.md:2946
+S-b9e2590	P3	4	work	ART	open		1	2026-12-10	2026-12-10	COMBAT	art lane: a band-width uniform in the meter shader would let Low thicken only the band without growing the ring		player recent		coord/HANDOFF.md:2983
 S-bcb4471	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	same hook for villagers once npc-life is on Poser		player recent		coord/HANDOFF.md:2952
 S-bf20c04	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	«Post freight» button right on a far box line (frPostBox exists)		player recent		coord/HANDOFF.md:2963
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
@@ -1096,6 +1099,7 @@ S-d15a87a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	use the recap icon on
 S-d3c04d4	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	a horse-gear repair kit in the Stable when a workbench is near		player recent		coord/HANDOFF.md:2969
 S-da5f562	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	after repair offer «put it back on the horse»		player recent		coord/HANDOFF.md:2969
 S-df8efc1	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	renderer.compileAsync warm-up at game start only if hitches show at ~0 s		player recent		coord/HANDOFF.md:2929
+S-e647316	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	the ring nudged up when the player name plate overlaps it		player recent		coord/HANDOFF.md:2983
 S-eda009a	-	4	work	COMBAT	done	COMBAT	1	2026-12-10	2026-12-10	COMBAT	the bow full-draw fraction on the same ring		player recent	the Fire ring shows the bow full-draw fraction, then the bowstring colour at full draw	coord/HANDOFF.md:2965
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
 S-f7aa9d8	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader		player recent		coord/HANDOFF.md:2916
@@ -1104,7 +1108,7 @@ S-f8fa214	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	ITEMS	the workshop windo
 S-fb5591a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	shake-off animation when the rain stops		player recent		coord/HANDOFF.md:2944
 S-037b7fe	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	show the empties also in «My worlds» outside the replace screen		player recent		coord/HANDOFF.md:2887
 S-0595b2e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	stage 2 scene director: camera framing + NPC walks to / faces the hero per card		player recent		coord/HANDOFF.md:2879
-S-05f4d6a	P0	4	work	COMBAT	claimed	claude5	1	2026-12-09	2026-12-09	COMBAT	the boss meter ring thicker on Low		player recent	batch 14: the boss meter ring thicker on Low graphics	coord/HANDOFF.md:2781
+S-05f4d6a	-	4	work	COMBAT	done	COMBAT	1	2026-12-09	2026-12-09	COMBAT	the boss meter ring thicker on Low	631f57fd COMBAT S-05f4d6a: a thicker boss meter ring on Low graphics	player recent	boss meter ring drawn x1.3 on Low graphics (thicker band, still clear of the head)	coord/HANDOFF.md:2781
 S-0647c57	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	same copy for `meta` before a build change		player recent		coord/HANDOFF.md:2874
 S-0804de9	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	next seat: NPC faces / regional village buildings (755/756) at the villager builder in actors/npc-look.ts and village-solids		player recent		coord/HANDOFF.md:2747
 S-087ada6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	record the same run in Chrome on the Mac to separate Safari from the hardware		player recent		coord/HANDOFF.md:2767
