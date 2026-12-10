@@ -8,6 +8,13 @@ export function combinedNativePayload(doc,decode,expected){
  need(expected&&int(expected.nodes,3,200)&&int(expected.triangles,1,1000000)&&int(expected.rawBytes,1,16000000)&&int(expected.materials,1,8),'expected receipt');
  for(const k of ['nodes','meshes','accessors','bufferViews','buffers','materials','scenes'])need(Array.isArray(doc[k])&&doc[k].length<=2000,'inventory '+k);
  need(doc.scene===0&&doc.scenes.length===1&&doc.buffers.length===1&&doc.nodes.length===expected.nodes&&doc.meshes.length===expected.nodes&&doc.materials.length===expected.materials,'scene inventory');
+ const materialNames=['relief','lake_static_water_review','rivers_static_water_review'];
+ need(doc.materials.length===3,'native material inventory');
+ for(const [i,m] of doc.materials.entries()){
+  const p=m?.pbrMetallicRoughness,rough=i===0?.95:.22;
+  need(m?.name===materialNames[i]&&p&&Array.isArray(p.baseColorFactor)&&p.baseColorFactor.length===4&&p.baseColorFactor.every(v=>v===1)&&p.metallicFactor===0&&Number.isFinite(p.roughnessFactor)&&Math.abs(p.roughnessFactor-rough)<=1e-6,'native material definition');
+  need((m.doubleSided??false)===false&&(m.alphaMode??'OPAQUE')==='OPAQUE'&&!['extensions','normalTexture','occlusionTexture','emissiveTexture'].some(k=>Object.hasOwn(m,k))&&!['baseColorTexture','metallicRoughnessTexture'].some(k=>Object.hasOwn(p,k)),'native material features');
+ }
  const b=doc.buffers[0],prefix='data:application/octet-stream;base64,';
  need(b.byteLength===expected.rawBytes&&typeof b.uri==='string'&&b.uri.startsWith(prefix),'combined buffer');
  const encoded=b.uri.slice(prefix.length);need(encoded.length===4*Math.ceil(b.byteLength/3)&&/^[A-Za-z0-9+/]+={0,2}$/.test(encoded),'base64');
@@ -34,6 +41,7 @@ export function combinedNativePayload(doc,decode,expected){
   const m=doc.meshes[n.mesh];need(m.primitives.length===1,'primitive count');const p=m.primitives[0],at=p.attributes;
   need((p.mode===undefined||p.mode===4)&&!p.targets&&!p.extensions&&int(p.material,0,doc.materials.length-1),'primitive layout');
   const surface=kind==='terrain'?'terrain':n.extras.kind;need(surface==='terrain'||surface==='lake'||surface==='rivers','surface kind');
+  need(p.material===['terrain','lake','rivers'].indexOf(surface),'native material assignment');
   need(kind==='terrain'?/^Corridor_\d+_\d+$/.test(n.name):new RegExp('^'+surface+'_\\d+_\\d+$').test(n.name),'node name');
   const keys=kind==='terrain'?['POSITION','NORMAL','COLOR_0','TEXCOORD_0']:Object.keys(layouts);
   need(Object.keys(at).sort().join(',')===[...keys].sort().join(','),'attribute set');
@@ -45,7 +53,7 @@ export function combinedNativePayload(doc,decode,expected){
    const pos=a.POSITION.slice(j*3,j*3+3),normal=a.NORMAL.slice(j*3,j*3+3),color=a.COLOR_0.slice(j*3,j*3+3);
    need(Math.abs(Math.hypot(...normal)-1)<1e-5&&normal[1]>0&&color.every(v=>v>=0&&v<=1),'vertex attributes');
    for(let k=0;k<3;k++){min[k]=Math.min(min[k],pos[k]);max[k]=Math.max(max[k],pos[k]);}
-   if(kind==='water'){const depth=a._DEPTH[j],flow=a._FLOW.slice(j*2,j*2+2),mask=a._WATER_MASK.slice(j*4,j*4+4);need(depth>=0&&mask[2]===0&&mask[3]===0,'water channels');uv2.push(depth,Math.hypot(...flow));}
+   if(kind==='water'){const depth=a._DEPTH[j],flow=a._FLOW.slice(j*2,j*2+2),mask=a._WATER_MASK.slice(j*4,j*4+4);need(depth>=0&&mask[2]===0&&mask[3]===0,'water channels');const speed=Math.hypot(...flow);need(Number.isFinite(Math.fround(speed)),'UV2 Float32 overflow');uv2.push(depth,speed);}
   }
   need(JSON.stringify(min)===JSON.stringify(n.extras.min)&&JSON.stringify(max)===JSON.stringify(n.extras.max)&&JSON.stringify(min)===JSON.stringify(doc.accessors[at.POSITION].min)&&JSON.stringify(max)===JSON.stringify(doc.accessors[at.POSITION].max),'bounds');
   for(let j=0;j<indices.length;j+=3){const [ia,ib,ic]=indices.slice(j,j+3);need([ia,ib,ic].every(v=>int(v,0,count-1)),'index range');const x=a.POSITION.slice(ia*3,ia*3+3),y=a.POSITION.slice(ib*3,ib*3+3),z=a.POSITION.slice(ic*3,ic*3+3);need((y[2]-x[2])*(z[0]-x[0])-(y[0]-x[0])*(z[2]-x[2])>0,'winding');indices[j+1]=ic;indices[j+2]=ib;}
