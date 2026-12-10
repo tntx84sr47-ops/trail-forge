@@ -1,0 +1,93 @@
+{
+  "base": "f0f8747f5db5e031d4cf63a6b3873efca1b7cebc",
+  "pin": "485a12050b3cd0182da3c95f2e17d2f5f0efdaa5",
+  "three": "187",
+  "rows": [
+    {
+      "gender": "male",
+      "i": 0,
+      "meshes": 13,
+      "defaultExtraAttributes": 0,
+      "explicitFalseExtraAttributes": 0,
+      "enabledMeshes": 13,
+      "extraBytes": 279072
+    },
+    {
+      "gender": "male",
+      "i": 1,
+      "meshes": 14,
+      "defaultExtraAttributes": 0,
+      "explicitFalseExtraAttributes": 0,
+      "enabledMeshes": 13,
+      "extraBytes": 278784
+    },
+    {
+      "gender": "male",
+      "i": 2,
+      "meshes": 13,
+      "defaultExtraAttributes": 0,
+      "explicitFalseExtraAttributes": 0,
+      "enabledMeshes": 12,
+      "extraBytes": 263136
+    },
+    {
+      "gender": "female",
+      "i": 0,
+      "meshes": 13,
+      "defaultExtraAttributes": 0,
+      "explicitFalseExtraAttributes": 0,
+      "enabledMeshes": 13,
+      "extraBytes": 279072
+    },
+    {
+      "gender": "female",
+      "i": 1,
+      "meshes": 13,
+      "defaultExtraAttributes": 0,
+      "explicitFalseExtraAttributes": 0,
+      "enabledMeshes": 13,
+      "extraBytes": 278784
+    },
+    {
+      "gender": "female",
+      "i": 2,
+      "meshes": 12,
+      "defaultExtraAttributes": 0,
+      "explicitFalseExtraAttributes": 0,
+      "enabledMeshes": 12,
+      "extraBytes": 257088
+    }
+  ],
+  "compared": 5534964,
+  "sourceBlobs": [
+    {
+      "path": "build/three.core.js",
+      "sha": "0ee9b6d588348c3177b91d6093cfe8b167778db8"
+    },
+    {
+      "path": "examples/jsm/utils/BufferGeometryUtils.js",
+      "sha": "cc9b14d3f2b1619ef617810a3d36e4e43b69211f"
+    },
+    {
+      "path": "client/src/actors/hero-adult.ts",
+      "sha": "cc58f0d16b9bdbb1ece772a7109977d8b12b09e8"
+    },
+    {
+      "path": "client/src/main.ts",
+      "sha": "61e2a8f2164f7a7ed5f7211e44b23b53b6c21004"
+    },
+    {
+      "path": "client/src/render/gfx/hero-baked-surface.ts",
+      "sha": "8633bdd03aad2baad3ff43acd1f855ba549a6195"
+    },
+    {
+      "path": "docs/art/HERO-LIVE-SURFACE-LOCAL-ONLY.patch",
+      "sha": "dcbcfe36dc1cc250970d17bd333996c6fc61953f"
+    },
+    {
+      "path": "shared/hero-look.ts",
+      "sha": "6f065470ad754e3739c59a82d4d92d476cd483d0"
+    }
+  ],
+  "limits": "Real Three r187 construction and merge prefix only, six fixture looks without appearance extension, exact patch reconstructed. No full game/pose/gear, semantic typecheck, actual GLSL compile, device or visual acceptance. NPC/remote caller scope source verified; not actual NPC scene."
+}
