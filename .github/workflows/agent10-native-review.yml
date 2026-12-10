@@ -408,6 +408,59 @@ jobs:
           done
           cat "$OUT/"*/reference.log | tee "$OUT/all-reference.log"
           test "$(grep -c '^M38_VARIANT_REFERENCE ' "$OUT/all-reference.log")" = 4
+      - name: Checkout exact existing generalized channel fixture
+        uses: actions/checkout@v4
+        with:
+          ref: 7d8e57086c86a3c434978e9e575f1b73c9cbf743
+          path: variant-fixture
+          sparse-checkout: |
+            coord/replies/chatgpt/AGENT10-m38-native-channels.gd
+            coord/replies/chatgpt/AGENT10-m38-reader-candidate.gd.txt
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Fetch verified Godot for variant readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/m38-variants"
+          curl --fail --location --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/variants-godot.zip"
+          echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  $RUNNER_TEMP/variants-godot.zip" | sha256sum -c - | tee "$OUT/archive-digest.log"
+          unzip -q "$RUNNER_TEMP/variants-godot.zip" -d "$RUNNER_TEMP/variants-godot-bin"
+          "$RUNNER_TEMP/variants-godot-bin/Godot_v4.5.1-stable_linux.x86_64" --version | tee "$OUT/engine-version.log"
+      - name: Execute native channel parity for all four independently pinned variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/m38-variants"
+          SRC="$GITHUB_WORKSPACE/variant-art"
+          FIX="$GITHUB_WORKSPACE/variant-fixture/coord/replies/chatgpt"
+          PROJECT="$RUNNER_TEMP/variants-project"
+          GODOT="$RUNNER_TEMP/variants-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          cp -a "$SRC/godot" "$PROJECT"
+          mkdir "$PROJECT/m38-review"
+          cp "$SRC"/data/art-qa/m38/native/*.gd "$SRC"/data/art-qa/m38/native/*.gdshader "$PROJECT/m38-review/"
+          test "$(git hash-object "$PROJECT/m38-review/combined_compact_reader.gd")" = 121fba33dae32e147fe9222b7b08b319ba89b802
+          test "$(git hash-object "$FIX/AGENT10-m38-reader-candidate.gd.txt")" = 4e9dc1f74dc6e68787bdeb90936147e7da5721bf
+          cp "$FIX/AGENT10-m38-reader-candidate.gd.txt" "$PROJECT/m38-review/combined_compact_reader.gd"
+          cp "$FIX/AGENT10-m38-native-channels.gd" "$PROJECT/m38-review/test_agent10_channels.gd"
+          "$GODOT" --headless --path "$PROJECT" --import 2>&1 | tee "$OUT/native-import.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/native-import.log"; then exit 1; fi
+          failure=0
+          # Fixed hashes from previous independent run 48486056284/job 148945094225.
+          # This is reproducibility evidence only; QA-E retains provenance approval.
+          for row in "500-500 3 2595556 024dce7b111716c77329c46b4438eefa2fa605b1013b14e536b5d376f641558b" "60-60 114 2803056 b60a7922d319227214293f41fcd66008108bc0a5dd36cbdc5c2f4d2ae5d46d7e" "60-100 98 2791284 88f557c098da2829abeffc572a2dd203c2c816a605bdf380b49f47bdc73821de" "100-60 58 2712592 1a17e6b7ea51fa00a0d121829ab0df31e56e803b000b6d8bb5e4c707695c78e2"; do
+            read -r label n bytes digest <<< "$row"
+            NEW="$OUT/$label"
+            if ! node "$SRC/data/art-qa/m38/verify-compact-native-receipt.mjs" "$NEW/compact" "$NEW/expanded.json" "$digest" 2>&1 | tee "$NEW/reproducible-receipt.log"; then
+              failure=1
+              continue
+            fi
+            if ! timeout 120 "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_channels.gd -- "$NEW/compact" "$NEW/expanded.json" "$n" "$bytes" "$digest" 2>&1 | tee "$NEW/native-channels.log"; then failure=1; fi
+            if ! grep '^M38_NATIVE_CHANNEL_RESULT ' "$NEW/native-channels.log"; then failure=1; fi
+            if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|Parse Error|Compile Error|Failed to load script)' "$NEW/native-channels.log"; then failure=1; fi
+          done
+          test "$failure" = 0
+          echo 'M38_ALL_VARIANTS_NATIVE_PASS (four extra variants; headless CPU readback only)'
       - name: Retain full independent variant export receipts
         if: always()
         uses: actions/upload-artifact@v4
