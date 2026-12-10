@@ -36,7 +36,8 @@ jobs:
             data/art-manifest/m35-litter-shadow-budget.test.mjs \
             data/art-manifest/m35-litter-batch-slots.test.mjs \
             data/art-manifest/m35-litter-incremental-admission.test.mjs \
-            data/art-manifest/m35-litter-resident-compose.test.mjs
+            data/art-manifest/m35-litter-resident-compose.test.mjs \
+            data/art-manifest/m35-litter-admission-priority.test.mjs
       - name: Export regional texture references
         run: node data/art-manifest/m35-litter-regional-export.mjs "$RUNNER_TEMP/m35-regional" 128 42 dense
       - name: Decode and verify every generated PNG mip
@@ -162,6 +163,16 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://direct-batch.gd -- "$RUNNER_TEMP/m35-captures/resident" 2>&1 | tee "$RUNNER_TEMP/m35-resident-batch.log"
           grep 'M35_DIRECT_BATCH_RESULT' "$RUNNER_TEMP/m35-resident-batch.log"
           if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-resident-batch.log"; then exit 1; fi
+      - name: Replay view-prioritized resident admission
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          node data/art-manifest/m35-litter-world-trace-export.mjs "$RUNNER_TEMP/m35-godot/trace.json" resident-priority
+          mkdir -p "$RUNNER_TEMP/m35-captures/priority"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://direct-batch.gd -- "$RUNNER_TEMP/m35-captures/priority" 2>&1 | tee "$RUNNER_TEMP/m35-priority-batch.log"
+          grep 'M35_DIRECT_BATCH_RESULT' "$RUNNER_TEMP/m35-priority-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-priority-batch.log"; then exit 1; fi
       - name: Publish diagnostic frames
         uses: actions/upload-artifact@v4
         with:
@@ -178,5 +189,7 @@ jobs:
             ${{ runner.temp }}/m35-captures/lod-direct-batching-metrics.json
             ${{ runner.temp }}/m35-captures/resident/*.png
             ${{ runner.temp }}/m35-captures/resident/*.json
+            ${{ runner.temp }}/m35-captures/priority/*.png
+            ${{ runner.temp }}/m35-captures/priority/*.json
           if-no-files-found: error
           retention-days: 14
