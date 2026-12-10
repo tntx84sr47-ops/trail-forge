@@ -1,0 +1,114 @@
+{
+  "sourceReceipt": "8c2b7f81e65db8c7a353887d3d9dfb2d712e22eb",
+  "shaderBlobs": {
+    "physical": "e76edadcad4ea132f7efb4b598e67a312784ac1e",
+    "material": "bae17e55e80273c4abc1b9495f56d58c8f4ce7b1",
+    "fresnel": "5343ed459b61510fca8175849fd9bedd3cc98091"
+  },
+  "pairs": [
+    [
+      0.8500000238418579,
+      0.019999999552965164
+    ],
+    [
+      0.699999988079071,
+      0.019999999552965164
+    ],
+    [
+      0.550000011920929,
+      0.019999999552965164
+    ],
+    [
+      0.30000001192092896,
+      0.019999999552965164
+    ],
+    [
+      0.8999999761581421,
+      0.019999999552965164
+    ],
+    [
+      0.800000011920929,
+      0.019999999552965164
+    ],
+    [
+      0.800000011920929,
+      0
+    ]
+  ],
+  "result": {
+    "unorm8": {
+      "n": 20580,
+      "maxSpecRelative": 0.03245838163539543,
+      "maxTotalRelative": 0.03244197550963844,
+      "maxAbsolute": 1.6782063178525277,
+      "maxFactor": 0.0019607723927965726
+    },
+    "unorm16": {
+      "n": 20580,
+      "maxSpecRelative": 0.00017120340126909768,
+      "maxTotalRelative": 0.00012769267089057754,
+      "maxAbsolute": 0.006535253943013686,
+      "maxFactor": 0.0000076175900194375146
+    },
+    "percent8": {
+      "n": 20580,
+      "maxSpecRelative": 2.0003086759585805e-7,
+      "maxTotalRelative": 1.9993076532097883e-7,
+      "maxAbsolute": 0.000010342313260025549,
+      "maxFactor": 2.384185793236071e-8
+    }
+  },
+  "peaks": [
+    {
+      "name": "skin",
+      "roughness": 0.55,
+      "baseline": 0.01080485825647191,
+      "candidate": 0.037360559335693634
+    },
+    {
+      "name": "hair",
+      "roughness": 0.9,
+      "baseline": 0.01080485825647191,
+      "candidate": 0.005210676242511531
+    },
+    {
+      "name": "cloth",
+      "roughness": 0.85,
+      "baseline": 0.01080485825647191,
+      "candidate": 0.006549202586581706
+    },
+    {
+      "name": "eye",
+      "roughness": 0.3,
+      "baseline": 0.01080485825647191,
+      "candidate": 0.4220647756434344
+    },
+    {
+      "name": "boots",
+      "roughness": 0.8,
+      "baseline": 0.01080485825647191,
+      "candidate": 0.00834649580740189
+    }
+  ],
+  "arbitrary": [
+    {
+      "name": "unorm8",
+      "n": 10001,
+      "max": 0.0019607843137254832,
+      "maxSpec": 0.17399105940083398
+    },
+    {
+      "name": "unorm16",
+      "n": 10001,
+      "max": 0.000007629510948348184,
+      "maxSpec": 0.0006484084266181638
+    },
+    {
+      "name": "percent8",
+      "n": 10001,
+      "max": 0.0050000000000000044,
+      "maxSpec": 0.4534810048230282
+    }
+  ],
+  "limits": "CPU numeric translation of isotropic direct BRDF with synthetic angles, albedos, geometry roughness. Not measured pixel, tone mapping, indirect lighting, shadow, GPU or full shader. Percent8 matches existing decimal source factors but coarser generic inputs. Prefer normalized Uint16."
+}
