@@ -762,7 +762,9 @@ S-0e760a9	P3	5	work	COMBAT	open		2	2026-12-10	2026-12-10	COMBAT	COMBAT: the dial
 S-11f8687	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	WORLD	the player hero createHeroAdult is 47k — same pass (LEAD actors)		player x2 recent		coord/HANDOFF.md:3021 coord/HANDOFF.md:3022
 S-1bf426b	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	the same flash for the blowpipe / net reload end	1cbd053b COMBAT S-1bf426b: the blowpipe / net reload ends with a ready flash (#1170)	player x2 recent	the blowpipe / net reload keeps the amber fill and ends with the crossbow's warm-white ready flash on the Fire ring	coord/HANDOFF.md:2995 coord/HANDOFF.md:3000
 S-1f4a94a	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	the same per-mode count for the first boss card		player x2 recent	the first-fight controls card counted per rule set (Hardcore card once per person); the amber line no longer cuts it short	coord/HANDOFF.md:2966 coord/HANDOFF.md:2968
+S-2923c5b	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	ITEMS	bolts on the exchange as goods once Hardcore worlds trade		player x2 recent		coord/HANDOFF.md:3053 coord/HANDOFF.md:3054
 S-2b4ca0e	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	a soft haptic tick at full draw		player x2 recent		coord/HANDOFF.md:2979 coord/HANDOFF.md:2980
+S-2ea8414	P3	5	work	COMBAT	open		2	2026-12-10	2026-12-10	ITEMS	a «quiver» counter next to the crossbow in the hotbar (COMBAT HUD)		player x2 recent		coord/HANDOFF.md:3053 coord/HANDOFF.md:3054
 S-37d6b9e	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	WORLD	a «seen» tick on the Stable slot after the first look		player x2 recent		coord/HANDOFF.md:2971 coord/HANDOFF.md:2973
 S-3b85003	P3	5	work	AUDIO	open		2	2026-12-10	2026-12-10	COMBAT	a RU/EN voice line later from the audio lane		player x2 recent		coord/HANDOFF.md:2981 coord/HANDOFF.md:2982
 S-41b86f1	P3	5	work	WORLD	open		2	2026-12-10	2026-12-10	COMBAT	mark the three mirrors on the minimap while the Keeper is near		player x2 recent		coord/HANDOFF.md:2962 coord/HANDOFF.md:2964
@@ -786,6 +788,7 @@ S-d7450bf	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	a one-line 
 S-d7ccfc4	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	LIVEOPS	a soft vibration (navigator.vibrate 30 ms) with the flash on phones that allow it		player x2 recent		coord/HANDOFF.md:3003 coord/HANDOFF.md:3004
 S-e483ecc	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	a count chip «огоньков: 2/5» for the Turtle		player x2 recent		coord/HANDOFF.md:2962 coord/HANDOFF.md:2964
 S-efd818c	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	COMBAT: angry villagers hitting the player in Classic — check they tire instead of taking hp		player x2 recent	an angry villager at arm's length takes hp only in Hardcore; Classic tires like Family (rest at camp at 100 % fatigue)	coord/HANDOFF.md:3022 coord/HANDOFF.md:3023
+S-f619480	P3	5	work	ITEMS	open		2	2026-12-10	2026-12-10	ITEMS	the forge's rivet recipe as the bolt chain's step on the production board (rivets → bolts at a workbench is player craft, not a workshop)		player x2 recent		coord/HANDOFF.md:3053 coord/HANDOFF.md:3054
 S-fa4cadc	P3	5	work	LEAD	open		2	2026-12-09	2026-12-10	LEAD	a progress ring on the button while holding		player x2 recent		coord/HANDOFF.md:2945 coord/HANDOFF.md:2956
 S-0fc3905	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	ITEMS	show a «bring it here by freight» button on a far box hit		player x2 recent		coord/HANDOFF.md:2813 coord/HANDOFF.md:2815
 S-175b295	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	a bolt counter next to the arc		player x2 recent		coord/HANDOFF.md:2749 coord/HANDOFF.md:2750
@@ -2918,6 +2921,7 @@ S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner s
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
 S-0c3b095	P3	0	work	COMBAT	open		1	2026-12-10	2026-12-10	LIVEOPS	add the WORLD/COMBAT room specs (g46 real-hub, room-sim e2e) to the same job		process recent		coord/HANDOFF.md:3043
+S-0e9717f	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) release gate (W2-01/02): the remaining reds are browser e2e only (see the 14 listed in my sweep line) and Nightly live		process recent		coord/HANDOFF.md:3052
 S-1326a8a	P3	0	work	LEAD	open		3	2026-12-10	2026-12-10	COMBAT	a kid-profile thicker ring		player family terse x3 recent		coord/HANDOFF.md:2965 coord/HANDOFF.md:2979 coord/HANDOFF.md:2980
 S-2368328	P3	0	work	LIVEOPS	open		1	2026-12-10	2026-12-10	LEAD-3	Pages deploy could also skip doc-only commits (PR #898 idea, now the workflow files can be pushed by this session)		process recent		coord/HANDOFF.md:2950
 S-28c3252	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	1) watch that the next doc-only push shows no Tests/Pages run		process recent		coord/HANDOFF.md:2951
@@ -3249,6 +3253,7 @@ S-4c95f0b	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	sneaker/sandal scul
 S-5bd6d89	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	rank-up flash on the strip		player terse recent		coord/HANDOFF.md:2923
 S-60c197b	P3	-4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	drinking animation at the trough		player terse recent		coord/HANDOFF.md:2918
 S-88ed53c	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	hoof lift on the swing		player terse recent		coord/HANDOFF.md:2940
+S-a73ae15	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	unit/logic level is clean		player terse recent		coord/HANDOFF.md:3052
 S-a918b94	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	autumn leaf colours		player terse recent		coord/HANDOFF.md:2915
 S-b056b15	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	same hold on pack Deliver		player terse recent		coord/HANDOFF.md:2956
 S-bb0e139	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	— keep feedQuote's spread cap		player terse recent		coord/HANDOFF.md:3041
