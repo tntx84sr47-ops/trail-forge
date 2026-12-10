@@ -1025,6 +1025,7 @@ S-1e9fadf	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	hair channel once th
 S-2ae7c5d	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	wet coat in rain (needs weather in syncHorseAnatomy)		player recent		coord/HANDOFF.md:2941
 S-32cdcba	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	ART-11: make the authored head follow HeroLook (hair style, beard) so the head can go in		player recent		coord/HANDOFF.md:2947
 S-34b9e26	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish coat painter on the procedural horse		player recent		coord/HANDOFF.md:2922
+S-358a5db	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	swap the ▲ count badge on cells for the better icon with a number		player recent		coord/HANDOFF.md:2960
 S-3f70096	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	batch the 7 remaining non-batchable anatomy parts only if camp horse still shows +5		player recent		coord/HANDOFF.md:2933
 S-4286b23	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tee/vest/shorts variants of the body pilot		player recent		coord/HANDOFF.md:2955
 S-47491ba	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	tree age variety (sapling/mature/old) by region		player recent		coord/HANDOFF.md:2915
@@ -1045,6 +1046,7 @@ S-b4f5e88	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench warm-up: skip 
 S-b6f3a81	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)		player recent		coord/HANDOFF.md:2946
 S-bcb4471	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	same hook for villagers once npc-life is on Poser		player recent		coord/HANDOFF.md:2952
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
+S-c93d399	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	freight / take icons in the market and stall rows		player recent		coord/HANDOFF.md:2960
 S-d15a87a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	use the recap icon on the Story-so-far fold		player recent		coord/HANDOFF.md:2943
 S-df8efc1	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	renderer.compileAsync warm-up at game start only if hitches show at ~0 s		player recent		coord/HANDOFF.md:2929
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
