@@ -70,3 +70,15 @@ TF_AGENT06_OWNER_APPROVED=1 bash /absolute/path/AGENT06-run-private.sh <40-char-
 ```
 
 Use combined patch c2d628119fcf586775f9c962b34f8aedbdeb3030, rescue patch 6b5d3515fc5fa7dfb257d41d2a581e1d79266864, latest hold-Make acceptance patch a4f088fd24699ca311b268b7e91c0eaaff356918. Do not set owner approval without authorization. No actual shell, build, Playwright, tsc, game, network or device run at stage 24. Tree objects exist at inspection but are unreferenced and may be garbage-collected. No production commit/ref, main push, merge, workflow dispatch, or deploy. Next: LEAD/Agent01 select approved shared candidate, run actual private acceptance; fix real failures instead of expanding proxy counts. Suggestions #363: preserve reversible tree identities and use one shared candidate for meaningful testing.
+
+
+## Stage 25 — rebase proposed shared candidate to current main
+
+- Main at inspection: `3b567db8d43c1075e8ee67fa16443b9759368fbe`, tree `eaf8e773436d3c0ec0461a8153214e95fa3484f7`.
+- Prior shared 34-path tree: `3a72b1e190bdac5dcde92190f5ff0ea41376ee2a`.
+- New proposed shared 34-path tree: `b3adcc137017a496141fc156d62525054cb80b69`.
+- Main delta since 645b1fc: 6 files, sole overlap with candidate is HUD. Existing combined patch exact blob c2d628119fcf586775f9c962b34f8aedbdeb3030: all 11 HUD hunks replayed with unique context and line count validation. Old HUD preimage replay independently reproduced previous candidate blob 9c82ee4ab8b96d5b95cf6e7c450ac4a1f0a227e0. New base HUD a76eb9796637de6d68949b3cda609ae450ceb517 → rebased 91472483903e4354a2347d700d4868b0f84bf568; reverse matched full new base bytes. Preserve new craft profession row.
+- Actual complete recursive tree comparison: 6685 base / 6696 candidate leaves; exactly 34 changed paths. Relative to prior shared tree, only HUD and five current coordination/registry files differ; all 33 other candidate paths unchanged. Reversing all 34 paths returned exact new main tree eaf8e773436d3c0ec0461a8153214e95fa3484f7.
+- Existing four-argument private runner and patch/test pins from stage 24 unchanged. No candidate commit/ref; objects may be garbage-collected. Agent01 must reconcile into the existing manifest, not merge this receipt branch.
+- Actual current main Tests run [48475138754](https://github.com/tntx84sr47-ops/trail-forge/actions/runs/48475138754) in progress; Pages run [48475138862](https://github.com/tntx84sr47-ops/trail-forge/actions/runs/48475138862) success. Neither tests the candidate. Pages workflow exact blob b66bfeb477feaa246fca8488c67831ba311abd06 still triggers main pushes and unconditional deploy job; do not push main or dispatch release. Existing #337 remains LEAD/LIVEOPS gate.
+- No actual shell, build, E2E, device run, production edit, main push, workflow dispatch or deployment performed in stage 25. Next: select approved private candidate and execute actual suite on authorized host. Suggestions #363: preserve updated craft UI during input integration and keep one shared candidate, separate baseline CI from candidate acceptance; don't keep expanding proxy tests.
