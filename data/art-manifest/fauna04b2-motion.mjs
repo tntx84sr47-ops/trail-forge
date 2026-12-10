@@ -7,7 +7,7 @@ export function birdPoseB2(mesh,clip,phase){
  if(clip==="display"&&mesh.kind!=="peacock")throw Error("display species");
  const display=clip==="display",p=birdPose04(mesh,display?"idle":clip,phase,d),q=p.rotations,id=n=>mesh.bones.findIndex(b=>b.name===n);
  if(mesh.kind==="crane"||mesh.kind==="flamingo"){q[id("neck")]=axis(-.37*p.flight+.018*Math.sin(tau*t),0);q[id("head")]=axis(.23*p.flight+.025*Math.sin(tau*t),0);}
- if(mesh.kind==="bird"){const f=p.unfold;for(const w of mesh.wings){const a=.18*Math.sin(tau*t)*f;q[w.tip]=qm(q[w.tip],axis(w.sign*a,2));}}
+ if(mesh.kind==="bird"){const f=p.unfold;for(const w of mesh.wings){const a=.18*Math.sin(tau*t)*f;q[w.tip]=qm(q[w.tip],axis(w.sign*a,2));q[w.upper]=qm(axis(-w.sign*0.1*(1-f),1),q[w.upper]);}}
  const spread=display?sm(t/.24)*(1-sm((t-.76)/.24)):0;
  if(mesh.kind==="peacock"){for(const f of mesh.fan){const lift=.10+1.31*spread,angle=-f.u*(.055+1.08*spread),tremor=.018*spread*Math.sin(tau*t*5+f.u*2);q[f.joint]=qm(axis(angle+tremor,2),qm(axis(lift,0),axis(-f.u*.04*(1-spread),1)));}q[mesh.crestJoint]=axis(.075*Math.sin(tau*t)*spread,0);}
  const s=skinFaunaReaction(mesh,{rootY:0,rotations:q}),min=Math.min(...s.positions.filter((_,i)=>i%3===1));
