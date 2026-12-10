@@ -32,7 +32,7 @@ export function horseBrokenCss(): string {
   return `
 ${on} { border-color: #e0453a !important; box-shadow: 0 0 0 1px #e0453a, 0 0 8px rgba(224,69,58,.45); }
 ${on} .st-ico { filter: grayscale(.6); opacity: .8; }
-${on}::after { content: var(${BROKEN_VAR}, "!"); position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none;
+${on}::after { content: var(${FAMILY_WORD_VAR}, var(${BROKEN_VAR}, "!")); position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none;
   padding: 1px 5px; border-radius: 6px; background: #e0453a; color: #fff; font: 700 9px/1.25 Outfit, sans-serif;
   letter-spacing: .2px; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tf-horse-stable .st-slot .st-fix { margin-left: auto; flex: none; padding: 5px 8px; min-height: 28px; display: inline-flex; align-items: center;
@@ -48,14 +48,34 @@ ${on}::after { content: var(${BROKEN_VAR}, "!"); position: absolute; top: -7px; 
 /** Marks the rendered slots (`.st-slot[data-slot]`) under `root`: `data-broken` on, plus the word for screen readers. */
 export function markBrokenHorseSlots(root: ParentNode, worn: Partial<Record<string, WornGear | null | undefined>>, word: string): void {
   const bad = new Set(brokenHorseSlots(worn));
+  const chipWord = word;
+  // S-8e8a72d: Family mode says «Нужен ремонт» / "Needs repair" on the tag (and to screen readers) instead of «Сломано»
+  const doc = (root as Node).ownerDocument ?? (root as Document);
+  const soft = slotTagWord(!!doc?.querySelector?.('#hud.family'), localeOfWord(word));
+  const host = root as HTMLElement;
+  if (host.style) {
+    if (soft) host.style.setProperty(FAMILY_WORD_VAR, JSON.stringify(soft));
+    else host.style.removeProperty(FAMILY_WORD_VAR);
+  }
+  if (soft) word = soft;
   root.querySelectorAll<HTMLElement>('.st-slot[data-slot]').forEach((b) => {
     const on = bad.has(b.dataset.slot ?? '');
     b.toggleAttribute('data-broken', on);
     if (on) b.setAttribute('aria-description', word);
     else b.removeAttribute('aria-description');
-    markFixChip(b, on ? worn[b.dataset.slot ?? '']?.uid : undefined, word);
+    markFixChip(b, on ? worn[b.dataset.slot ?? '']?.uid : undefined, chipWord);
   });
   installFixClick(root);
+}
+
+/* ---- S-8e8a72d: the softer Family word on the Stable's slot tag ---- */
+
+export const FAMILY_WORD_VAR = '--tf-horse-broken-family';
+
+/** Pure: Family → «Нужен ремонт» / "Needs repair"; any other mode → null (the shared «Сломано» / "Broken" stays). */
+export function slotTagWord(family: boolean, locale: 'ru' | 'en'): string | null {
+  if (!family) return null;
+  return locale === 'en' ? 'Needs repair' : 'Нужен ремонт';
 }
 
 /* ---- S-751d910: a «🔧 Починить» chip on the broken slot — off the horse (same uid, into the bag) and straight into repair ---- */

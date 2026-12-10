@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIX_HINT_KEY, fixChipText, fixRepairKey, horseBrokenCss, localeOfWord, showFixHint } from '../client/src/ui/horse-broken';
+import { FAMILY_WORD_VAR, FIX_HINT_KEY, fixChipText, fixRepairKey, horseBrokenCss, localeOfWord, showFixHint, slotTagWord } from '../client/src/ui/horse-broken';
 
 /** WORLD S-751d910: the Stable's broken slot gets a «🔧 Починить» chip that takes the piece off and opens repair on its uid. */
 describe('WORLD S-751d910 repair chip on the broken horse slot', () => {
@@ -33,5 +33,18 @@ describe('WORLD S-2832a01 Family hint on the repair chip', () => {
     const css = horseBrokenCss();
     expect(css).toContain('.st-fix-hint::before');
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^}]*st-fix-hint::before \{ animation: none/);
+  });
+});
+
+/** WORLD S-8e8a72d: Family mode says «Нужен ремонт» / "Needs repair" on the Stable's slot tag instead of «Сломано». */
+describe('WORLD S-8e8a72d softer Family word on the slot tag', () => {
+  it('Family gets the soft word in RU and EN; other modes keep the shared word', () => {
+    expect(slotTagWord(true, 'ru')).toBe('Нужен ремонт');
+    expect(slotTagWord(true, 'en')).toBe('Needs repair');
+    expect(slotTagWord(false, 'ru')).toBeNull();
+    expect(slotTagWord(false, 'en')).toBeNull();
+  });
+  it('the tag reads the Family variable first, then the shared broken word', () => {
+    expect(horseBrokenCss()).toContain(`content: var(${FAMILY_WORD_VAR}, var(`);
   });
 });
