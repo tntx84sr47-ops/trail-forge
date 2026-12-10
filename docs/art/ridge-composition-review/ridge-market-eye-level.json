@@ -1,0 +1,84 @@
+{
+  "fixture": "ef494d2be46781e290585f20667bd95aae78e8d5",
+  "blob": "3e2df984c9336e78404fd095309c7a53ce92bafc",
+  "triangles": 5526,
+  "structuralScalarAndIndexChecks": 92185,
+  "errors": 0,
+  "pixels": 518400,
+  "cameras": [
+    {
+      "id": "A",
+      "label": "Forest approach",
+      "eye": [
+        -35.66,
+        -2.5720768547058097,
+        0.88
+      ],
+      "target": [
+        -8,
+        2,
+        5
+      ],
+      "marketPixels": 13,
+      "foundationPixels": 0,
+      "marketNodes": [
+        {
+          "name": "market_lean",
+          "pixels": 13
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "label": "Arrival bend",
+      "eye": [
+        -17.2,
+        1.3046686261892317,
+        13.95
+      ],
+      "target": [
+        -2,
+        1.9,
+        0
+      ],
+      "marketPixels": 0,
+      "foundationPixels": 0,
+      "marketNodes": []
+    },
+    {
+      "id": "C",
+      "label": "Central crossroads",
+      "eye": [
+        -2.72,
+        1.65348154053092,
+        3.36
+      ],
+      "target": [
+        7,
+        2.1,
+        -5
+      ],
+      "marketPixels": 0,
+      "foundationPixels": 559,
+      "marketNodes": []
+    },
+    {
+      "id": "D",
+      "label": "Upper road, looking back",
+      "eye": [
+        24.45,
+        4.591691529750824,
+        18.3
+      ],
+      "target": [
+        -5,
+        1.8,
+        0
+      ],
+      "marketPixels": 0,
+      "foundationPixels": 0,
+      "marketNodes": []
+    }
+  ],
+  "method": "CPU depth raster, original indexed positions and vertex colors, node yaw+translation, no texture sampling; source buffers decoded and index bounds checked. Not official validator or game."
+}
