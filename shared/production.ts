@@ -18,7 +18,8 @@ import { itemPrice } from './economy.ts'; // I-E10 smith fee (value of the repai
 import { isKeeper } from './shop-keeper.ts'; // ==== LEAD ==== G-5b
 import { helpAdd, helperXp, helpersBySite } from './shop-work.ts'; // ==== LEAD ==== G-5c
 import productionJson from '../data/production.json';
-import { crewFed, fedMul, siteCond, siteRepairCost, siteSpeedMul, smithRepairCoins, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7 / I-E8 / I-E10
+import { crewFed, fedMul, SHARP, siteCond, siteRepairCost, siteSpeedMul, smithRepairCoins, wearSite, type WearStore } from './site-upkeep.ts'; // I-E7 / I-E8 / I-E10
+import { logProd, prodSeen, type LogStore } from './production-log.ts'; // I-G1 production journal
 
 export interface SiteKind {
   /** Default recipe (and the only one unless `recipes` lists more). */
@@ -88,13 +89,17 @@ export interface Prod {
   wear?: WearStore['wear'];
   /** G-5c: members standing in a workshop crew: member id → site. */
   shift?: Record<string, string>;
+  /** I-G1: per-member journal of workshop events + «last looked» mark (shared/production-log.ts). */
+  log?: LogStore['log'];
+  seen?: LogStore['seen'];
 }
 
 export type JobCommand =
   | { type: 'jobStart'; site: string; units: number; recipe?: string; txId?: string; quote?: { wage: number; n: number; item?: string }; src?: 'box'; repeat?: number }
   | { type: 'jobCancel'; id: string; txId?: string }
   | { type: 'jobClaim'; site: string; txId?: string }
-  | { type: 'siteRepair'; site: string; by?: 'smith'; txId?: string };
+  | { type: 'siteRepair'; site: string; by?: 'smith'; txId?: string }
+  | { type: 'prodSeen' };
 export type JobResult = 'ok' | 'dup' | 'bad' | 'far' | 'need' | 'limit' | 'full' | 'stale';
 
 interface Env {
@@ -115,6 +120,8 @@ export function ensureProd(state: GameState): Prod {
     box: p?.box && typeof p.box === 'object' ? p.box : {},
     ...(p?.wear && typeof p.wear === 'object' ? { wear: p.wear } : {}),
     ...(p?.shift && typeof p.shift === 'object' ? { shift: p.shift } : {}), // G-5c
+    ...(p?.log && typeof p.log === 'object' ? { log: p.log } : {}), // I-G1
+    ...(p?.seen && typeof p.seen === 'object' ? { seen: p.seen } : {}),
   };
   return mk.prod;
 }
@@ -353,7 +360,7 @@ export function tickJobs(state: GameState, env: Env): void {
     const vil = state.villages.find((x) => x.id === si.v)!;
     const crew = crewOf.get(site) ?? [];
     const toolMul = siteSpeedMul(siteCond(p, site)) * fedMul(vil); // I-E7 worn tools, I-E8 a village out of food: slower, never stopped
-    for (const j of jobs) if (j.state === 'starved') restartJob(p, j, si.v, env); // I-F5: goods arrived in my boxes?
+    for (const j of jobs) if (j.state === 'starved') restartJob(p, j, si.v, env, state.simTime); // I-F5: goods arrived in my boxes?
     const live = jobs.filter((j) => j.state !== 'starved'); // a starved repeat holds no worker slot
     for (const [i, j] of live.entries()) {
       if (i >= si.spec.slots) {
@@ -385,20 +392,25 @@ export function tickJobs(state: GameState, env: Env): void {
         if (hp) helperXp(state, env, hp, j.recipe, k, helpers.get(site) ?? []); // G-5c / G-7
         if (pay > 0 && w.id) (p.earn ??= {})[w.id] = (p.earn[w.id] ?? 0) + pay;
         j.done += k;
+        const c0 = siteCond(p, site);
         wearSite(p, site, k * T); // I-E7
+        if (c0 >= SHARP && siteCond(p, site) < SHARP) logProd(p, j.pid, { t: state.simTime, k: 'worn', site }); // I-G1 tools just went dull
       }
       if (j.done >= j.units) {
         if ((j.rep ?? 0) > 0) {
           // I-F5 standing order: this batch is done, the next one starts from my boxes here (or waits for them)
           toast(env, 'toast.job_done', { n: j.units * rec.qty, item: rec.output }, j.pid);
-          restartJob(p, j, si.v, env);
+          logProd(p, j.pid, { t: state.simTime, k: 'done', site, item: rec.output, n: j.units * rec.qty, w: wageFor(si.spec, j.units) }); // I-G1
+          restartJob(p, j, si.v, env, state.simTime);
           continue;
         }
         finished.push(j);
+        logProd(p, j.pid, { t: state.simTime, k: 'done', site, item: rec.output, n: j.units * rec.qty, w: wageFor(si.spec, j.units) }); // I-G1
         continue;
       }
       if (blocked) {
         if (j.state !== 'blocked') toast(env, 'toast.job_blocked', undefined, j.pid);
+        if (j.state !== 'blocked') logProd(p, j.pid, { t: state.simTime, k: 'full', site, item: rec.output }); // I-G1
         j.state = 'blocked';
         j.prog = T; // the unit is ready, waiting for room
       } else {
@@ -418,13 +430,14 @@ export function tickJobs(state: GameState, env: Env): void {
  * I-F5: start the next batch of a standing order from the owner's boxes in the village (all inputs or nothing); otherwise
  * the job waits as 'starved' (toast once). Its next wage is already in `esc`.
  */
-function restartJob(p: Prod, j: Job, v: string, env: Env): boolean {
+function restartJob(p: Prod, j: Job, v: string, env: Env, now: number): boolean {
   const rec = recipeOf(j.recipe);
   if (!rec || !((j.rep ?? 0) > 0)) return false;
   const need: Record<string, number> = {};
   for (const [k, n] of Object.entries(rec.cost)) need[k] = (n ?? 0) * j.units;
   if (!takeVillageBoxes(p, j.pid, v, need)) {
     if (j.state !== 'starved') toast(env, 'toast.job_starved', { item: rec.output }, j.pid);
+    if (j.state !== 'starved') logProd(p, j.pid, { t: now, k: 'starved', site: j.site, item: rec.output }); // I-G1
     j.state = 'starved';
     j.done = j.units;
     j.prog = 0;
@@ -503,4 +516,9 @@ export function siteRepair(state: GameState, env: Env, cmd: Extract<JobCommand, 
   (p.wear ??= {})[cmd.site] = 100;
   toast(env, 'toast.site_repaired', undefined, pid);
   return 'ok';
+}
+
+/** I-G1: the member marks their production journal read (the board's «✓ Got it»). */
+export function jobSeen(state: GameState): JobResult {
+  return prodSeen(ensureProd(state), state.activeId, state.simTime) === 'ok' ? 'ok' : 'bad';
 }
