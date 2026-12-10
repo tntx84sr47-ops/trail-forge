@@ -33,7 +33,7 @@ import { tickDungeons } from './combat/dungeons.ts';
 import { captureHit, tickCapture } from './combat/capture.ts';
 import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
 import { pinChangeGate, profileGate } from './combat/hardcore.ts'; // ==== COMBAT ==== L15
-import { throwUse } from './combat/use-wear.ts'; // ==== COMBAT ==== use-wear (sling/lasso)
+import { shotReady, shotWear, throwUse } from './combat/use-wear.ts'; // ==== COMBAT ==== use-wear (sling/lasso; S-a3f9d80 bow/crossbow)
 import { rangedAim, rangedCanFire, rangedShot, rangedSpeed } from './combat/ranged.ts'; // ==== COMBAT ==== P0-4 ranged use time
 import { aimVelocity, ballisticOf, stepFlight, trunkHit } from './combat/ballistics.ts'; // ==== COMBAT ==== C-B3, C-B2a
 import { aimFoeAt } from './combat/aim-target.ts'; // ==== COMBAT ==== P0-5 reticle on every foe
@@ -2628,9 +2628,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           if (tool === 'sling' && !slingHasStone(state, pending)) { state.player.aiming = false; break; } // ==== COMBAT ==== RANGED-1 stones (Family: free)
           if (!throwUse(state, tool, pending)) { state.player.aiming = false; break; } // ==== COMBAT ==== a throw wears a crafted sling/lasso; broken = no throw (Family: still works)
           const sling1 = tool === 'sling' ? slingThrow(state, pending) : null; // ==== COMBAT ==== RANGED-1 spin -> speed, cone, power
+          if (!shotReady(state, tool, pending)) { state.player.aiming = false; break; } // ==== COMBAT ==== S-a3f9d80 a broken bow / crossbow does not shoot (Family: still does)
           const bow1 = isBow(tool) ? bowLoose(state, pending) : null; if (isBow(tool) && !bow1) break; // ==== COMBAT ==== RANGED-1 R2 draw -> loose (under 0.3 / no arrows: nothing spent)
           const xb1 = isCrossbow(tool) ? crossbowLoose(state, pending) : null; if (isCrossbow(tool) && !xb1) break; // ==== COMBAT ==== K8c gentle world / no bolts: nothing spent
           rangedShot(state, tool); // ==== COMBAT ==== P0-4 the reload starts
+          shotWear(state, tool, pending); // ==== COMBAT ==== S-a3f9d80 a loosed arrow / bolt wears the bow / crossbow by 1
           const p = state.player;
           if (tool === 'lasso') {
             const ahead = forwardOf(p.yaw);

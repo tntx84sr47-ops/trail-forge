@@ -23,3 +23,28 @@ export function throwUse(state: GameState, tool: string | null | undefined, even
   weaponHit(state, tool, events);
   return true;
 }
+
+/**
+ * S-a3f9d80 — a crafted bow / crossbow wears too, by 1 per arrow / bolt that really leaves (a draw under 0.3, no arrows or
+ * a gentle-world crossbow spend nothing, so the wear is applied after the loose: `shotWear`). Broken: `shotReady` refuses
+ * the shot in Classic / Hardcore with the same «tool broken» toast as the sling (the COMBAT line explains the repair tap);
+ * Family still shoots and stops wearing. Starting / plain bows carry no instance and never wear.
+ */
+export const SHOT_WEAR_TOOLS: ReadonlySet<string> = new Set(['bow', 'crossbow']);
+
+/** Before the loose: false when a broken bow / crossbow must not shoot (not Family). Nothing is spent. */
+export function shotReady(state: GameState, tool: string | null | undefined, events: GameEvent[]): boolean {
+  if (!tool || !SHOT_WEAR_TOOLS.has(tool)) return true;
+  const inst = toolInstance(state, tool);
+  if (!inst || typeof inst.dur !== 'number' || inst.dur > 0 || state.familyMode) return true;
+  events.push({ type: 'toast', key: 'toast.tool_broken', args: { item: tool } });
+  return false;
+}
+
+/** After the loose: the shot wears the bow / crossbow by 1 (ITEMS weaponHit: 25 % / 10 % / broke toasts). */
+export function shotWear(state: GameState, tool: string | null | undefined, events: GameEvent[]): void {
+  if (!tool || !SHOT_WEAR_TOOLS.has(tool)) return;
+  const inst = toolInstance(state, tool);
+  if (!inst || typeof inst.dur !== 'number' || inst.dur <= 0) return;
+  weaponHit(state, tool, events);
+}

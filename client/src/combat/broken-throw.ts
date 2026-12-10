@@ -16,7 +16,7 @@ export const CLACK_GAIN = 0.32;
 export const CLACK_PITCH = 0.72;
 export const brokenThrowStats = { clacks: 0, lines: 0, last: '' };
 
-const THROWN = new Set(['sling', 'lasso']);
+const THROWN = new Set(['sling', 'lasso', 'bow', 'crossbow']); // S-a3f9d80: bows and crossbows wear per shot too
 
 /** The thrown tool a «tool broken» toast is about, or null. */
 export function brokenThrowTool(ev: GameEvent): string | null {
@@ -26,6 +26,8 @@ export function brokenThrowTool(ev: GameEvent): string | null {
 }
 
 export function brokenThrowLine(tool: string, ru: boolean): string {
+  if (tool === 'bow') return ru ? 'Лук сломан — нажми на него внизу ещё раз, чтобы починить' : 'The bow is broken — tap it again on the bar below to repair';
+  if (tool === 'crossbow') return ru ? 'Арбалет сломан — нажми на него внизу ещё раз, чтобы починить' : 'The crossbow is broken — tap it again on the bar below to repair';
   if (tool === 'lasso') return ru ? 'Лассо сломано — нажми на него внизу ещё раз, чтобы починить' : 'The lasso is broken — tap it again on the bar below to repair';
   return ru ? 'Праща сломана — нажми на неё внизу ещё раз, чтобы починить' : 'The sling is broken — tap it again on the bar below to repair';
 }
