@@ -1,0 +1,12 @@
+# M35 G3C3 — integrated visual trace replay
+
+Review-only draft PR #956. No actual gameplay or WORLD code changes. Actual run [48450285860](https://github.com/tntx84sr47-ops/trail-forge/actions/runs/48450285860), source f9f03054bd20ff9cac09e1e9ba30fc0999655b55, job 148824558034, SUCCESS. Godot 4.5.1 Compatibility Mesa llvmpipe. 241 trace steps, 314374 checks, zero failures; 768 observations of active transitions and 87 original-material restorations, max combined visible source triangles 5622, max separate shadow source triangles 900, max 32 shadow owners. Six actual captured scene frames, board 1920x720, [artifact 16354959183](https://github.com/tntx84sr47-ops/trail-forge/actions/runs/48450285860/artifacts/16354959183). Not independently visually inspected. Rendering samples six frames, not every step; not measured frame pacing. Source geometry and live/ghost nodes real; positions, ground plane and decisions are synthetic trace, not runtime planner or authoritative terrain. Shadow budget counts source triangles, not cascades/GPU cost.
+
+## Material compatibility
+Separate original StandardMaterial3D versus fully revealed shader endpoint comparison added in m35-litter-pbr-endpoint-capture.gd. [Run 48450354254](https://github.com/tntx84sr47-ops/trail-forge/actions/runs/48450354254) in progress when record written; no endpoint equivalence claim. Original materials restored after completed/cancelled fades; that verifies resource state, not visual equality. Single shadow owner stable during overlap when budget allows; final owner replacement may visibly jump.
+
+## Reproduction and pins
+Previous shadow Node CI [48449994201](https://github.com/tntx84sr47-ops/trail-forge/actions/runs/48449994201) confirms 20/20 tests. Original 93 file manifest unchanged, local verifier passed. Supplement M35-LITTER-G3-SNAPSHOT-MANIFEST.json pins 45 later files at 76d43ea4f2158eea70dd00b0e1bc93e260eddbfe; use that snapshot for local byte verification, newer evidence deliberately not included. Git tree identities checked, supplement not run through local verifier. Reproduce using branch-only workflow; no main merge.
+
+## Next
+P1 resolve any endpoint material differences; compare shadow owner handoff during moving phase. P1 incremental per-instance streaming queue and batching with MultiMesh, evaluate memory and draw submissions (not FPS estimates). P0 WORLD authoritative masks/collision and physical Apple QA still required. No release, WD-4, Metal or production acceptance. LEAD reconcile central task registry; independent QA #874 remains independent.
