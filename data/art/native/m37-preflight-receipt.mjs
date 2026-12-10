@@ -53,3 +53,11 @@ export function checkGodotLog(log){
  if(/SCRIPT ERROR|Parse Error|Failed to load script|Failed (?:to load|loading) resource|Error loading resource|Failed to import/i.test(log))throw Error('Godot script/resource/import error; inspect raw log');
  return true;
 }
+
+/** Preserve actual subprocess termination details even when no engine log exists. */
+export function godotProcessReceipt(result){
+ const error=result.error?{code:String(result.error.code??'UNKNOWN'),message:String(result.error.message??result.error)}:null;
+ const exitCode=result.status??null,signal=result.signal??null;
+ const status=error&&['ENOENT','EACCES','ENOTDIR','ENOEXEC'].includes(error.code)?'BLOCKED':error||exitCode!==0||signal!==null?'REJECTED':'EXIT_OK';
+ return {status,exitCode,signal,error};
+}
