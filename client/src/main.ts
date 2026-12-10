@@ -613,6 +613,9 @@ function refreshTfApi() {
     shotSpot(name: string | null) {
       shotSpot = name ? (pickSpots(game).find((s) => s.name === name) ?? null) : null;
     },
+    // ==== LEAD begin ==== e2e free camera: camAt([ex,ey,ez],[tx,ty,tz]) pins the render camera, camAt(null) releases it
+    camAt(eye: number[] | null, at?: number[]) { freeCam = eye && at ? { eye, at } : null; },
+    // ==== LEAD end ====
     audio() {
       return { ...ambience.probe(), log: ambience.log.slice() };
     },
@@ -1214,6 +1217,7 @@ if ('getBattery' in navigator) {
 
 let bootDismissed = false;
 let shotSpot: Spot | null = null;
+let freeCam: { eye: number[]; at: number[] } | null = null; // ==== LEAD ==== e2e free camera (__tf.camAt)
 const benchDyn = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dyn') === '1'; // ==== LEAD ==== WD-1: measure WITH dynamic resolution (what play does)
 // ==== LEAD begin ==== WD-1 A/B: ?bench=1&off=shadow,grass,undergrowth,trees,reeds,water,chars hides one cost at a time so the phone shows which one the frame pays for; ?bench=1&ab=1 runs the whole comparison by itself (bench.ts)
 let benchOff = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('off') ?? '').split(',').filter(Boolean) : [];
@@ -1693,6 +1697,7 @@ function frame(now: number) {
   bench?.update(now, camRig.camera);
   if (bench) applyBenchOff(); // ==== LEAD ==== WD-1 A/B switches
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
+  if (freeCam) { camRig.camera.position.set(freeCam.eye[0]!, freeCam.eye[1]!, freeCam.eye[2]!); camRig.camera.lookAt(freeCam.at[0]!, freeCam.at[1]!, freeCam.at[2]!); camRig.camera.updateMatrixWorld(); } // ==== LEAD ====
   ambience.updateFrame(game, character.poser, dt);
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
