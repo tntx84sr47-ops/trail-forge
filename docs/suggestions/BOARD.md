@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4528** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3510** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3206 · claimed 1 · done 258 · rejected 19 · dup 2
+- next (P0) 0 · open 3205 · claimed 1 · done 258 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 07:30 | WORLD W77: roadside springs as 💧 on the v2 world map (#1137) |
 | COMBAT | 2026-12-10 06:46 | COMBAT S-29dc472: a quiet latch click when the crossbow is spanned (#1128) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
-| LIVEOPS | 2026-12-10 07:35 | LIVEOPS: claim S-45da20b (update-ready line); reject S-8aceefa, S-0474df2 (#1138) |
+| LIVEOPS | 2026-12-10 07:48 | LIVEOPS S-45da20b: tell a long-open game that an update is ready (#1139) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -178,5 +178,5 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | ITEMS | 13 | 26 | 354 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
-| LIVEOPS | 0 | 1 | 47 |
+| LIVEOPS | 0 | 1 | 46 |
 | Grok | 2 | 3 | 157 |
