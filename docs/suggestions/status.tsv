@@ -461,3 +461,4 @@ date	id	status	by	target	note
 2026-12-10	S-d037c76	done	COMBAT		intro rule lines for the Mirror Keeper and the Lost Lights Turtle
 2026-12-10	S-a6f7513	done	COMBAT		the Fire orb ring shows the sling spin power after the draw (pale gold, warm white in the perfect window)
 2026-12-10	S-f4b6f34	done	COMBAT		first-fight bold zones counted per rule set: gentle (Family/Classic) and Hardcore apart
+2026-12-10	S-751d910	done	claude3	ITEMS	Stable broken slot: a «🔧 Починить / Repair» chip takes the piece off (same uid, into the bag) and opens repair on it (client/src/ui/horse-broken.ts only, existing stable-ui hook)
