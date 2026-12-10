@@ -111,6 +111,11 @@ try{
  await click('A/B: on');await select('upperFinish','Proof: upperFinish');await click('A/B: off');
  const finishMotion=await stable();assert.equal(finishMotion.ready,'true');
  await page.screenshot({path:out+'/upper-finish-motion.png'});
+ await click('A/B: on');await select('upperCuffs','Proof: upperCuffs');await click('A/B: off');
+ const upperCuffs=await stable();assert.equal(upperCuffs.ready,'true');assert.equal(upperCuffs.kind,'upperCuffs');
+ const cuffMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.upperGarment));
+ assert.ok(cuffMetrics.visible&&cuffMetrics.finished&&cuffMetrics.cuffs&&cuffMetrics.cuffTriangles===672&&cuffMetrics.vertices===2412&&cuffMetrics.triangles===3688);
+ await page.screenshot({path:out+'/upper-cuffs-motion.png'});
  await click('A/B: on');
  await select('clavicle','Proof: clavicle');
  await page.waitForFunction(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.clavicle).potential>.015,{timeout:60000});
@@ -245,5 +250,5 @@ try{
   await page.waitForFunction(()=>{const d=document.querySelector('#hero-proof-lab').dataset;return JSON.parse(d.hands).every(h=>!h.connected)&&!JSON.parse(d.trousers).visible&&!JSON.parse(d.trouserDeformation).correction;},{timeout:15000});
  }
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,upperShirt,upperMetrics,upperMotion,upperFinish,finishMetrics,finishMotion,shoulderAnchor,clavicle,clavicleMetrics,posture,postureMetrics,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,fullCandidates,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,upperShirt,upperMetrics,upperMotion,upperFinish,finishMetrics,finishMotion,upperCuffs,cuffMetrics,shoulderAnchor,clavicle,clavicleMetrics,posture,postureMetrics,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,fullCandidates,errors},null,2));
 }finally{await browser.close();}
