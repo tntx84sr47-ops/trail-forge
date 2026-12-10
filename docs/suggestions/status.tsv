@@ -527,3 +527,4 @@ date	id	status	by	target	note
 2026-12-10	S-1e31130	done	COMBAT		a native-village raid is Hardcore only (gentle worlds: «Raiding a village is for Hardcore only»); the crate it breaks spills its contents as never-expiring piles
 2026-12-10	S-99d50b1	claimed	claude5	COMBAT	batch 16: hitting a native (melee on a hostile one, nativeAct fight) harms only in Hardcore; Classic now tires like Family instead of defeating villagers
 2026-12-10	S-a1768ba	claimed	claude3	WORLD	stage 1 done (Jacqueline 85k→28k, road 573k→437k renderer tris); stage 2 next: terrain / grass / undergrowth / trees / habitat on v2 High camp + evening
+2026-12-10	S-99d50b1	done	COMBAT		hitting a villager (swing at a hostile one, nativeAct fight) harms only in Hardcore; Classic tires like Family

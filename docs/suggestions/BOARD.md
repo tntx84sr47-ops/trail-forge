@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4546** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3521** distinct after merging repeats (`map.tsv`)
+- **4550** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3523** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3209 · claimed 4 · done 262 · rejected 20 · dup 2
+- next (P0) 0 · open 3211 · claimed 3 · done 263 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 08:04 | WORLD claim: S-a1768ba stage 1 Jacqueline companion triangles (#1144) |
+| WORLD | 2026-12-10 08:35 | WORLD S-a1768ba stage 1: Jacqueline companion 85k -> 28k triangles, same look (#1149) |
 | COMBAT | 2026-12-10 08:24 | COMBAT S-1e31130: native raids are Hardcore only; a raided crate spills its goods (#1147) |
 | ITEMS | 2026-12-10 08:18 | ITEMS I-G7: keep the village fed from a food order (#1146) |
 | LIVEOPS | 2026-12-10 08:02 | LIVEOPS: claim S-c9aa539 (server busy line) (#1143) |
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-99d50b1 | P0 | 7 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | COMBAT/LEAD: nativeAct 'fight' has the same gap (hitNative in Family) — check it calms instead of harming |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 | S-c9aa539 | P0 | 4 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome) |
 
@@ -175,9 +174,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 162 | 1396 |
+| LEAD | 32 | 162 | 1397 |
 | WORLD | 5 | 14 | 347 |
-| COMBAT | 5 | 9 | 237 |
+| COMBAT | 5 | 9 | 238 |
 | ITEMS | 13 | 26 | 357 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
