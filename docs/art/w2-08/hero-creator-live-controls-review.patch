@@ -1,0 +1,160 @@
+diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
+--- a/tests/e2e/lead-hero-head.spec.ts
++++ b/tests/e2e/lead-hero-head.spec.ts
+@@ -1,38 +1,118 @@
+-import { test, expect } from '@playwright/test';
+-import { launch } from './helpers/touch';
+-
+-/* eslint-disable @typescript-eslint/no-explicit-any */
+-/** The sculpted face + hair follow the creator's look (hair style, colour, skin, gender); beard stays legacy; ?heroart=0 keeps the old head. */
+-const LOOKS: [string, any][] = [
+-  ['default', {}],
+-  ['long-outfit', { top: 'long', bottom: 'jeans', shoes: 'boots', topColor: '#c4553a' }],
+-  ['woman-long-hair', { gender: 'female', hairStyle: 'long', hairColor: '#a8742f', skin: 2 }],
+-  ['beard-bun', { hairStyle: 'bun', beard: 'full', skin: 3 }],
+-  ['vest-shorts-sneakers', { top: 'vest', bottom: 'shorts', shoes: 'sneakers', topColor: '#5a8a4a', hairStyle: 'short', beard: 'none', gender: 'male' }],
+-  ['tee-jeans-boots', { top: 'tee', bottom: 'jeans', shoes: 'boots', topColor: '#9eb6d4', bottomColor: '#2c3340', hairStyle: 'short', beard: 'none', gender: 'male', skin: 1 }],
+-];
+-test('hero head follows the look', async () => {
+-  test.setTimeout(300_000);
+-  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
+-  const errs: string[] = [];
+-  page.on('pageerror', (e) => errs.push(e.message));
+-  await page.evaluate(() => {
+-    const tf = (window as any).__tf; document.getElementById('tutSkip')?.click();
+-    setInterval(() => { tf.state.quests.scenes.length = 0; }, 100);
+-    const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
+-    for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
+-    tf.command({ type: 'openPanel', panel: 'hero' }); // the editor boom: the hero close, left third
+-  });
+-  for (const [name, look] of LOOKS) {
+-    await page.evaluate((look) => { const tf = (window as any).__tf; tf.state.heroLook = { ...(window as any).__baseLook ?? (((window as any).__baseLook = { ...tf.state.heroLook })), ...look }; }, look);
+-    await page.waitForTimeout(2600);
+-    await page.evaluate(() => { (window as any).__tf.state.panel = 'hero'; });
+-    await page.screenshot({ path: ['default', 'woman-long-hair', 'vest-shorts-sneakers', 'tee-jeans-boots'].includes(name) ? `docs/shots/lead-hero-head-${name}-956x440.png` : `test-results/lead-hero-head-${name}.png` });
+-  }
+-  const st = await page.evaluate(() => (window as any).__tfHeroArt);
+-  console.log('heads', JSON.stringify(st));
+-  expect(st.heads).toBeGreaterThanOrEqual(6);
+-  expect(st.mounted).toBeGreaterThanOrEqual(6); // the body pilot now covers every look
+-  expect(errs).toEqual([]);
+-  await browser.close();
+-});
++import { test, expect, type Page, type CDPSession } from '@playwright/test';
++import { launch, settled, tapExactly } from './helpers/touch';
++import { defaultHeroLook, type HeroLook } from '../../shared/hero-look';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++/** Real creator controls, current live rig, and explicit rollback. A screenshot is evidence
++ * for human review, never an automatic anatomy or physical-device PASS. */
++const LOOKS: [string, Partial<HeroLook>][] = [
++  ['default', {}],
++  ['long-outfit', { top: 'long', bottom: 'jeans', shoes: 'boots', topColor: '#c4553a' }],
++  ['beard-bun', { hairStyle: 'bun', beard: 'full', skin: 3 }],
++  ['woman-long-hair', { gender: 'female', hairStyle: 'long', hairColor: '#a8742f', skin: 2 }],
++  ['vest-shorts-sneakers', { top: 'vest', bottom: 'shorts', shoes: 'sneakers', topColor: '#5a8a4a' }],
++  ['tee-jeans-boots', {}],
++  ['bald-cargo-sandals', { hairStyle: 'bald', bottom: 'cargo', shoes: 'sandals', skin: 7 }],
++];
++
++async function readLook(page: Page): Promise<HeroLook> {
++  return page.evaluate(() => ({ ...(window as any).__tf.state.heroLook }));
++}
++async function tapControl(page: Page, cdp: CDPSession, selector: string) {
++  const control = page.locator(selector);
++  await expect(control).toBeVisible();
++  await control.scrollIntoViewIfNeeded();
++  await settled(page, selector);
++  await tapExactly(page, cdp, selector);
++}
++async function tab(page: Page, cdp: CDPSession, name: string) {
++  const selector = '[data-htab="' + name + '"]';
++  await tapControl(page, cdp, selector);
++  await expect(page.locator(selector)).toHaveAttribute('aria-selected', 'true');
++}
++async function selectLook(page: Page, cdp: CDPSession, key: keyof HeroLook, value: string | number) {
++  const selector = '[data-hk="' + key + '"][data-hv="' + value + '"]';
++  if ((await readLook(page))[key] !== value) await tapControl(page, cdp, selector);
++  await expect(page.locator(selector)).toHaveClass(/\bon\b/);
++  await expect.poll(async () => (await readLook(page))[key]).toBe(value);
++}
++async function setLook(page: Page, cdp: CDPSession, look: HeroLook) {
++  await tab(page, cdp, 'body');
++  await selectLook(page, cdp, 'gender', look.gender);
++  await selectLook(page, cdp, 'skin', look.skin);
++  await tab(page, cdp, 'hair');
++  await selectLook(page, cdp, 'hairStyle', look.hairStyle);
++  await selectLook(page, cdp, 'hairColor', look.hairColor);
++  if (look.gender === 'female') {
++    await expect(page.locator('[data-hk="beard"]')).toHaveCount(0);
++    await expect.poll(async () => (await readLook(page)).beard).toBe('none');
++  } else await selectLook(page, cdp, 'beard', look.beard);
++  await tab(page, cdp, 'clothes');
++  for (const k of ['top', 'topColor', 'bottom', 'bottomColor', 'shoes', 'shoeColor'] as const)
++    await selectLook(page, cdp, k, look[k]);
++  await tab(page, cdp, 'body');
++  await expect(page.locator('[data-hk="gender"][data-hv="' + look.gender + '"]')).toHaveClass(/\bon\b/);
++  await expect.poll(() => readLook(page)).toEqual(look);
++}
++async function expectRig(page: Page, art: boolean) {
++  await expect.poll(async () => page.evaluate(() => {
++    const info = (window as any).__tf.rigInfo();
++    const names: string[] = info.hero.names;
++    return {
++      id: info.heroId,
++      head: names.filter(n => n === 'sculpted-face').length,
++      face: names.filter(n => n === 'art-face-skin').length,
++      arms: names.filter(n => n === 'art-hero-weighted-arm').length,
++      legs: names.filter(n => n === 'art-hero-weighted-leg').length,
++    };
++  })).toEqual({ id: 'hero', head: art ? 1 : 0, face: art ? 1 : 0, arms: art ? 2 : 0, legs: art ? 2 : 0 });
++}
++
++for (const [mode, q] of [['art', '?jac=0'], ['legacy', '?jac=0&heroart=0']] as const) {
++  test('hero head follows actual creator controls ' + mode, async () => {
++    test.setTimeout(600_000);
++    const { browser, page, cdp } = await launch({ width: 956, height: 440 }, q);
++    const errs: string[] = [];
++    page.on('pageerror', e => errs.push(e.message));
++    try {
++      await page.evaluate(() => {
++        const tf = (window as any).__tf;
++        document.getElementById('tutSkip')?.click();
++        setInterval(() => { tf.state.quests.scenes.length = 0; }, 100);
++        const p = tf.state.player.position;
++        p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
++        for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
++        tf.command({ type: 'openPanel', panel: 'hero' });
++      });
++      await expect(page.locator('.hero-sheet')).toBeVisible();
++      for (const [name, delta] of LOOKS) {
++        const look = { ...defaultHeroLook(), ...delta };
++        await setLook(page, cdp, look);
++        // Wait for the live rebuild and its persistence rather than a fixed sleep.
++        await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tf.heroLook.v1') ?? 'null'))).toEqual(look);
++        await expectRig(page, mode === 'art');
++        await page.screenshot({ path: 'test-results/lead-hero-head-' + mode + '-' + name + '.png' });
++      }
++      const finalLook = { ...defaultHeroLook(), gender: 'female' as const, hairStyle: 'long' as const, hairColor: '#a8742f', skin: 2, top: 'vest' as const, topColor: '#5a8a4a' };
++      await setLook(page, cdp, finalLook);
++      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tf.heroLook.v1') ?? 'null'))).toEqual(finalLook);
++      const counters = await page.evaluate(() => (window as any).__tfHeroArt);
++      if (mode === 'art') {
++        expect(counters.heads).toBeGreaterThanOrEqual(6);
++        expect(counters.mounted).toBeGreaterThanOrEqual(6);
++      } else {
++        expect(counters.heads).toBe(0);
++        expect(counters.mounted).toBe(0);
++      }
++      await tapControl(page, cdp, '[data-hdone]');
++      await expect.poll(() => page.evaluate(() => (window as any).__tf.state.panel)).toBeNull();
++      await page.reload({ waitUntil: 'domcontentloaded' });
++      await page.waitForFunction(() => !!(window as any).__tf?.rigInfo, null, { timeout: 90_000 });
++      await expect.poll(() => readLook(page)).toEqual(finalLook);
++      await expectRig(page, mode === 'art');
++      expect(errs).toEqual([]);
++    } finally {
++      await browser.close();
++    }
++  });
++}
