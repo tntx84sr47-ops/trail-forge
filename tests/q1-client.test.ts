@@ -72,11 +72,11 @@ describe('T-22 Q1 client data', () => {
     }
   });
 
-  it('chapter list: 20 rows in order with done / active / locked and step counters', () => {
+  it('chapter list: 21 rows in order with done / active / locked and step counters', () => {
     const st = fresh();
     activate(st, env());
     let rows = chapterRows(st);
-    expect(rows).toHaveLength(20);
+    expect(rows).toHaveLength(21);
     expect(rows[0]).toMatchObject({ id: 'prologue', state: 'active', stepNo: 1 });
     expect(rows.filter((r) => r.state === 'locked').length).toBe(19);
     upTo(st, 'prologue', 'ch1_bridge', 'ch2_net');
