@@ -1,5 +1,5 @@
 import {stableLitterId,planWorldLitter} from './m35-litter-world-scheduler.mjs';
-export function scenario(anchors,cal,hz,assert){
+export function scenario(anchors,cal,hz,assert,onFrame=null){
  const chunks=[-1,0,1].map(cx=>({id:"study:"+cx+":0",cx,anchors:anchors.map(a=>({...a,id:stableLitterId("study",cx,0,a.id),x:a.x+cx*.65,worldTransform:{position:[a.x+cx*.65,.018*a.x+.012*a.z+(a.layer??0),a.z],basis:[[Math.cos(a.yaw),0,Math.sin(a.yaw)],[0,1,0],[-Math.sin(a.yaw),0,Math.cos(a.yaw)]]}}))}));
  const lookup=new Map(chunks.flatMap(c=>c.anchors.map(a=>[a.id,a])));let prev=null,voluntary=0,forced=0,spawned=0,removed=0,peak=0,maxWindow=0,retained=0,mean=0,omissions=0;const snapshots=[];
  for(let i=0;i<=hz*6;i++){
@@ -15,7 +15,7 @@ export function scenario(anchors,cal,hz,assert){
   const reordered=planWorldLitter([...active].reverse().map(c=>({...c,anchors:[...c.anchors].reverse()})),cal,camera,options);assert(JSON.stringify(p)===JSON.stringify(reordered),"reordering");
   for(const [id,v] of Object.entries(p.items)){assert(lookup.has(id)&&[0,1,2].includes(v.lod),"identity");if(lookup.get(id).fixed)assert(v.lod===2,"fragment");if(prev?.items[id]){retained++;if(prev.items[id].lod===v.lod)assert(prev.items[id].lastMs===v.lastMs,"stable timestamp");else assert(v.lastMs===t*1000,"changed timestamp")}}
   voluntary+=p.voluntary;forced+=p.forced;spawned+=p.spawned;removed+=p.removed.length;omissions+=p.omitted.length;peak=Math.max(peak,p.triangles);mean+=p.triangles;
-  assert(voluntary<=4+20*t+1e-7,"elapsed token bound");if(i%hz===0)snapshots.push({t,triangles:p.triangles,admitted:p.admitted.length,active:Object.keys(p.items).length,voluntary,forced});prev=p;
+  assert(voluntary<=4+20*t+1e-7,"elapsed token bound");if(i%hz===0)snapshots.push({t,triangles:p.triangles,admitted:p.admitted.length,active:Object.keys(p.items).length,voluntary,forced});if(onFrame)onFrame(p,active,cap);prev=p;
  }
  return {hz,frames:hz*6+1,voluntary,forced,spawned,removed,peak,meanTriangles:mean/(hz*6+1),retained,omissions,snapshots};
 }
