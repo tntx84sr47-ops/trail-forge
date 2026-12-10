@@ -10,8 +10,8 @@ import type { GameEvent, GameState } from './types.ts';
 import { ITEMS, type ItemId } from './data.ts';
 import { plainTotal, takePlain } from './inventory.ts';
 import { itemPrice } from './economy.ts';
-import { MARKET_PAD, claimTx, marketBonus, sellQuote, txSeen, villageCanPay, villageMarket, STOCK_ITEM } from './market.ts';
-import { ensureProd } from './production.ts';
+import { MARKET_PAD, acct, claimTx, marketBonus, sellQuote, txSeen, villageCanPay, villageMarket, STOCK_ITEM } from './market.ts';
+import type { Prod } from './production.ts';
 import { takeVillageBoxes, villageBoxTotal } from './production-chain.ts';
 
 /** Hunger of one stock «food» (= one meat). */
@@ -81,7 +81,8 @@ export function feedVillage(state: GameState, env: Env, cmd: FeedCommand): FeedR
     else if (q.reason === 'need') toast(env, 'toast.need', undefined, pid);
     return q.reason ?? 'bad';
   }
-  const ok = cmd.src === 'box' ? takeVillageBoxes(ensureProd(state), pid, cmd.villageId, { [cmd.item]: q.qty }) : takePlain(state.inventory, cmd.item as ItemId, q.qty);
+  const prod = (state.market as { prod?: Prod } | undefined)?.prod;
+  const ok = cmd.src === 'box' ? !!prod && takeVillageBoxes(prod, pid, cmd.villageId, { [cmd.item]: q.qty }) : takePlain(state.inventory, cmd.item as ItemId, q.qty);
   if (!ok) return 'need';
   claimTx(state, cmd.txId);
   const m = villageMarket(state, cmd.villageId)!;
@@ -92,4 +93,38 @@ export function feedVillage(state: GameState, env: Env, cmd: FeedCommand): FeedR
   if (v) v.relations.player = Math.min(100, (v.relations.player ?? 0) + 2);
   toast(env, 'toast.village_fed', { n: q.qty, item: cmd.item, coins: q.pay }, pid);
   return 'ok';
+}
+
+/** I-G7: the highest «keep the village food ≥ N» an order may ask. */
+export const FEED_TARGET_MAX = 500;
+export function feedTargetOf(x: unknown): number | null {
+  if (x === undefined) return 0;
+  return typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= FEED_TARGET_MAX ? x : null;
+}
+
+/**
+ * I-G7 keep the village fed: from the owner's box at `site`, move `item` into the village food store while it holds less than
+ * `target`; the owner is paid like I-G6 (no skill bonus: nobody stands at the counter), even offline (acct). Nothing moves
+ * if the village cannot pay or the store is full. Returns what was delivered.
+ */
+export function autoFeed(state: GameState, p: Prod, pid: string, site: string, v: string, item: string, target: number, env: Env): { n: number; pay: number } | null {
+  const m = villageMarket(state, v);
+  const per = feedUnits(item);
+  const a = acct(state, pid);
+  if (!m || !a || per <= 0 || m.stock.food >= target) return null;
+  const box = p.box[pid]?.[site];
+  const have = box?.[item] ?? 0;
+  const n = Math.min(Math.ceil((target - m.stock.food) / per), Math.floor((m.cap - m.stock.food) / per), have, FEED_MAX);
+  if (!box || n < 1) return null;
+  const pay = Math.min(sellQuote(m, 'food', n * per, 0), Math.floor(itemPrice(item) * n * SPREAD_CAP));
+  if (!villageCanPay(m, pay)) return null;
+  box[item] = have - n;
+  if (!box[item]) delete box[item];
+  if (!Object.keys(box).length) delete p.box[pid]![site];
+  if (!Object.keys(p.box[pid]!).length) delete p.box[pid];
+  m.stock.food += n * per;
+  m.stock.coins -= pay;
+  a.coins += pay;
+  toast(env, 'toast.village_fed', { n, item, coins: pay }, pid);
+  return { n, pay };
 }
