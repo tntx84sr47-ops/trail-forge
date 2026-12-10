@@ -10,8 +10,7 @@ mode=$2
 scope=${3:-}
 [[ -z $scope || ( $mode == diagnostics && $scope == --full ) ]] || fail '--full is supported only in diagnostics mode.'
 [[ $mode == diagnostics || $mode == simulation || $mode == i10 ]] || fail 'Unknown mode.'
-pin=40b4340e5b93f55f07dd5156bcdccdb8644405f2
-if [[ $mode == diagnostics ]]; then pin=6937ba9e853044da770150515bbf985536e2e8ef; fi
+pin=6937ba9e853044da770150515bbf985536e2e8ef # diagnostics/simulation: all seven existing target blobs verified identical to prior pin
 if [[ $mode == i10 ]]; then pin=f18092646a494bc22bd25f2d892aa371f173e051; fi
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Not a git checkout.'
 cd "$root" || fail 'Cannot enter checkout.'
@@ -19,6 +18,7 @@ cd "$root" || fail 'Cannot enter checkout.'
 dirty=$(git status --porcelain --untracked-files=normal) || fail 'Cannot read checkout status.'
 [[ -z $dirty ]] || fail 'Checkout must be clean.'
 [[ -x node_modules/.bin/vitest && -x node_modules/.bin/tsc && -d client/node_modules ]] || fail 'Locked dependencies required.'
+command -v node >/dev/null || fail 'Node required.'
 unset UPDATE_CONFORMANCE TF_M5_ISOLATE_FIXTURE
 patches=(agent02-conformance-guard.patch agent02-m5-diagnostics.patch)
 hashes=(bb39d27c838fc2a851e816924d3a9a7e22ba844e e9f93b6fe5ab65da45c15686a583bf7f199bb295)
@@ -59,7 +59,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-printf 'SHA=%s\nmode=%s\nscope=%s\n' "$pin" "$mode" "${scope:-targeted}" > "$receipt/summary.txt"
+printf 'SHA=%s\nmode=%s\nscope=%s\nnode=%s\n' "$pin" "$mode" "${scope:-targeted}" "$(node --version)" > "$receipt/summary.txt"
 run() {
   local name=$1 rc start=$SECONDS
   shift
@@ -75,11 +75,20 @@ if [[ $mode == i10 ]]; then
   dirty=$(git status --porcelain --untracked-files=normal) || fail 'Cannot read baseline status.'
   [[ -z $dirty && $(git rev-parse HEAD) == "$pin" ]] || fail 'Baseline changed checkout; do not apply patch.'
 fi
-if [[ $mode == diagnostics ]]; then
+if [[ $mode == diagnostics || $mode == simulation ]]; then
   for seed in 1922119967 224326133; do
     run "m5-baseline-$seed" env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed="$seed"
   done
+  if [[ $mode == simulation ]]; then
+    run baseline-adam env TZ=UTC node_modules/.bin/vitest run tests/lead-adam-follow.test.ts
+    for zone in UTC America/New_York America/Los_Angeles; do
+      run "baseline-replay-${zone##*/}" env TZ="$zone" node_modules/.bin/vitest run tests/lead-conformance-pack.test.ts
+    done
+  fi
   if [[ $scope == --full ]]; then
+    run baseline-tsc-root node_modules/.bin/tsc --noEmit -p .
+    run baseline-tsc-client node_modules/.bin/tsc --noEmit -p client
+    run baseline-photo-guard node scripts/check-no-photos.mjs
     for seed in 1922119967 224326133; do
       run "nightly-baseline-$seed" env TZ=UTC node_modules/.bin/vitest run --sequence.shuffle --sequence.seed="$seed"
     done
@@ -106,6 +115,7 @@ for seed in 1922119967 224326133; do
   run "m5-diagnostic-isolated-$seed" env TZ=UTC TF_M5_ISOLATE_FIXTURE=1 node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed="$seed"
 done
 if [[ $mode == diagnostics && $scope == --full ]]; then
+  run candidate-photo-guard node scripts/check-no-photos.mjs
   for seed in 1922119967 224326133; do
     run "nightly-diagnostic-shared-$seed" env TZ=UTC node_modules/.bin/vitest run --sequence.shuffle --sequence.seed="$seed"
   done
