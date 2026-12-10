@@ -1,0 +1,101 @@
+diff --git a/server/world/room-premigrate.ts b/server/world/room-premigrate.ts
+--- a/server/world/room-premigrate.ts
++++ b/server/world/room-premigrate.ts
+@@ -40,26 +40,46 @@
+     private readonly build: string = serverBuildId(),
+   ) {}
+ 
+-  /** Call before a room is built from `saved`. Copies it when this build is not the one that last opened the room. True when it did. */
+-  async beforeOpen(code: string, saved: string | undefined): Promise<boolean> {
+-    const last = await this.store.get(verKey(code));
+-    if (last === this.build) return false;
+-    let copied = false;
+-    if (saved !== undefined) {
+-      for (let i = PRE_SLOTS - 1; i > 0; i--) {
+-        const older = await this.store.get(preKey(code, i - 1));
+-        if (older !== undefined) await this.store.put(preKey(code, i), older);
+-      }
+-      await this.store.put(preKey(code, 0), saved);
+-      const infos = (await this.info(code)).filter((x) => x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 }));
+-      infos.unshift({ slot: 0, from: last ?? 'unknown', to: this.build, at: this.now() });
+-      await this.store.put(preInfoKey(code), JSON.stringify(infos));
+-      copied = true;
+-    }
+-    await this.store.put(verKey(code), this.build);
+-    return copied;
+-  }
+-
++  /** Complete an interrupted rotation before opening any new version. Sequential caller required. */
++  async beforeOpen(code: string, saved: string | undefined): Promise<boolean> {
++    const key = preInfoKey(code) + ':pending';
++    const finish = async (p: { saved: string; infos: PreInfo[]; build: string }) => {
++      await this.store.put(preKey(code, 0), p.saved);
++      await this.store.put(preInfoKey(code), JSON.stringify(p.infos));
++      await this.store.put(verKey(code), p.build);
++      if (this.store.del) await this.store.del(key);
++      else await this.store.put(key, '');
++    };
++    const raw = await this.store.get(key);
++    if (raw) {
++      const p = JSON.parse(raw) as { saved: string; infos: PreInfo[]; build: string };
++      if (!p || typeof p.saved !== 'string' || typeof p.build !== 'string' || !Array.isArray(p.infos)) {
++        throw new Error('Invalid pre-migration pending record');
++      }
++      await finish(p);
++    }
++    const last = await this.store.get(verKey(code));
++    if (last === this.build) return !!raw;
++    if (saved === undefined) {
++      await this.store.put(verKey(code), this.build);
++      return !!raw;
++    }
++    const infos = (await this.info(code)).filter((x) => x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 }));
++    infos.unshift({ slot: 0, from: last ?? 'unknown', to: this.build, at: this.now() });
++    // Slot 1 is written before the pending record. If that write fails, slot 0 remains
++    // untouched, so repeating the rotation before staging is harmless.
++    for (let i = PRE_SLOTS - 1; i > 0; i--) {
++      const older = await this.store.get(preKey(code, i - 1));
++      if (older !== undefined) await this.store.put(preKey(code, i), older);
++    }
++    // The pending record pins the exact input bytes and metadata. Replaying finish()
++    // never rotates the ring again, even after a crash following the version stamp.
++    const pending = { saved, infos, build: this.build };
++    await this.store.put(key, JSON.stringify(pending));
++    await finish(pending);
++    return true;
++  }
++
+   /** The kept copies, newest first. */
+   async info(code: string): Promise<PreInfo[]> {
+     try {
+@@ -77,7 +97,19 @@
+     const copy = await this.store.get(preKey(code, slot));
+     if (copy === undefined) return false;
+     const current = await this.store.get('sim:' + code);
+-    if (current !== undefined) await this.store.put(`simbad:${code}:${this.now()}`, current);
++    if (current === copy) return true; // repeated restore is a no-op
++    if (current !== undefined) {
++      let at = this.now();
++      let key = `simbad:${code}:${at}`;
++      // Sequential restore: never overwrite a distinct earlier undo at the same clock tick.
++      // Concurrent callers still require the Hub's per-room serialization.
++      let previous = await this.store.get(key);
++      while (previous !== undefined && previous !== current) {
++        key = `simbad:${code}:${++at}`;
++        previous = await this.store.get(key);
++      }
++      if (previous === undefined) await this.store.put(key, current);
++    }
+     await this.store.put('sim:' + code, copy);
+     return true;
+   }
+@@ -84,7 +116,8 @@
+ 
+   async drop(code: string): Promise<void> {
+     for (let i = 0; i < PRE_SLOTS; i++) await this.store.del?.(preKey(code, i));
+-    await this.store.del?.(preInfoKey(code));
++    await this.store.del?.(preInfoKey(code));
++    await this.store.del?.(preInfoKey(code) + ':pending');
+     await this.store.del?.(verKey(code));
+   }
+ }
