@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
+import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
 import { fidgetAt, greetStep, takeGreetStarted, villagerWork, type Fidget, type GreetState } from './npc-style';
 
 /**
@@ -235,6 +236,10 @@ export function npcLife(
     }
   }
 
+  // ==== LEAD begin ==== ART-INT-7 idle breath/sway + slope lean (render only)
+  const vis = npcVisualDelta(m as never, look, anim, dt, !!work);
+  torsoX += vis.torsoX; torsoZ += vis.torsoZ; headX += vis.headX;
+  // ==== LEAD end ====
   const seat = m.userData.seat as THREE.Object3D | undefined;
   if (seat) seat.visible = anim === 'sit' || anim === 'sleep';
   j.head.rotation.set(headX, headY, 0);
