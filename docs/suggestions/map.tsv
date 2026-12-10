@@ -1169,7 +1169,7 @@ S-5e78859	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	ART-11: short-sleeve 
 S-5e98856	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	show the village food days on the chain card of mill → bakery	b7c2be44 ITEMS I-G8: food-chain polish (food days on the chain card, run keeps the villag	player recent		coord/HANDOFF.md:2995
 S-6105157	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	mud on the legs by walking in mud paths		player recent		coord/HANDOFF.md:2944
 S-61b927a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	ferryBellArt needs a ferry landing seat (no ferry building in v2 yet)		player recent		coord/HANDOFF.md:2918
-S-676a314	P0	4	work	WORLD	claimed	WORLD	1	2026-12-10	2026-12-10	WORLD	the same pop when a found-count rises on the reader map (Finds 3 → 4)	3ffba61b WORLD W80: reader map finds pop when the count rises; ring on the spring «Go dri	player recent	claude3 (elegant-bell) W80: on the reader map «Finds n / N» pops once when its count rose since the last look	coord/HANDOFF.md:3007
+S-676a314	-	4	work	WORLD	done	WORLD	1	2026-12-10	2026-12-10	WORLD	the same pop when a found-count rises on the reader map (Finds 3 → 4)	3ffba61b WORLD W80: reader map finds pop when the count rises; ring on the spring «Go dri	player recent	claude3 W80: reader map «Finds n / N» pops once when n rose since the last look (per device, keyed by seed + region + count) (map-v2.ts)	coord/HANDOFF.md:3007
 S-6918d3d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	the same click for the net reload end		player recent		coord/HANDOFF.md:3001
 S-6b71568	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if village still drops, A/B &habitat=0 then &landmarks=0 there		player recent		coord/HANDOFF.md:2933
 S-6d97ba9	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	ITEMS	a «stocked» order could show on the map as a ✅ pin in that village		player recent		coord/HANDOFF.md:2972
@@ -1206,6 +1206,7 @@ S-b9e2590	P3	4	work	ART	open		1	2026-12-10	2026-12-10	COMBAT	art lane: a band-wi
 S-bcb4471	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	same hook for villagers once npc-life is on Poser		player recent		coord/HANDOFF.md:2952
 S-bf20c04	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	«Post freight» button right on a far box line (frPostBox exists)		player recent		coord/HANDOFF.md:2963
 S-c28d94f	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the same toast when the device profile changes at the profile picker		player recent		coord/HANDOFF.md:3009
+S-c332805	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	grown-ups could get the same counter pop (quieter, no scale, a colour flash)		player recent		coord/HANDOFF.md:3095
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
 S-c50b1e5	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the horse name on the 🗺️ button badge (W55)		player recent		coord/HANDOFF.md:3007
 S-c9228e8	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	FIN-1 first: the PR pile is the biggest drag		player recent		coord/HANDOFF.md:3085
@@ -1227,9 +1228,11 @@ S-e647316	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	the ring nudged up
 S-e69a859	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	Pause menu could show «обновить сейчас» next to the build sha while an update waits (LEAD hud)		player recent		coord/HANDOFF.md:3012
 S-e974f0b	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	a `busyMax24h` (longest run of busy minutes) would tell one long stall from many short ones		player recent		coord/HANDOFF.md:3033
 S-ea4567a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	L1	a RU-long EN-length ratio guard for new keys (RU > 1.6x EN and > 18 chars = 12 keys today, listed by the audit)		player recent		coord/HANDOFF.md:3056
+S-eb651e5	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	the finds pop could pulse the newly found ◆ too		player recent		coord/HANDOFF.md:3095
 S-ec682eb	-	4	work	LIVEOPS	done	claude5-liveops	1	2026-12-10	2026-12-10	LIVEOPS	the first real Cloudflare gap shows on the next server deploy — LIVEOPS watches it; if CF timers run slower than 100 ms the line moves, not the check		player recent	watched: the first real Cloudflare deploy soak (run 48625635680) read pumpGapMs 50 / 50 with a socket open; the 100 ms line stays	coord/HANDOFF.md:3070
 S-eda009a	-	4	work	COMBAT	done	COMBAT	1	2026-12-10	2026-12-10	COMBAT	the bow full-draw fraction on the same ring		player recent	the Fire ring shows the bow full-draw fraction, then the bowstring colour at full draw	coord/HANDOFF.md:2965
-S-f36a67d	P0	4	work	WORLD	claimed	WORLD	1	2026-12-10	2026-12-10	WORLD	highlight the chosen 💧 on the map while the drink button shows		player recent	claude3 (elegant-bell) W80: the 💧 the «Go drink» button walks to gets a ring on the kid map	coord/HANDOFF.md:3072
+S-f12a007	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the drink ring could also show on the minimap edge when the spring is off-screen		player recent		coord/HANDOFF.md:3095
+S-f36a67d	-	4	work	WORLD	done	WORLD	1	2026-12-10	2026-12-10	WORLD	highlight the chosen 💧 on the map while the drink button shows		player recent	claude3 W80: a breathing blue ring on the 💧 the «Go drink» button walks to (map-v2.ts), PR follows the claim #1213	coord/HANDOFF.md:3072
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
 S-f7aa9d8	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader		player recent		coord/HANDOFF.md:2916
 S-f7d5cc2	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	craftReceipt toast with item grade after craft end		player recent		coord/HANDOFF.md:2923
