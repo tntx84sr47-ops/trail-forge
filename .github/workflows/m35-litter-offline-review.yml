@@ -33,3 +33,26 @@ jobs:
             data/art-manifest/m35-litter-terrain-native-sampler.test.mjs
       - name: Export regional texture references
         run: node data/art-manifest/m35-litter-regional-export.mjs "$RUNNER_TEMP/m35-regional" 128 42 dense
+  godot-import:
+    if: github.ref == 'refs/heads/review/m35-lit10-contact-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Stage standalone project
+        run: node data/art-manifest/m35-litter-godot-stage.mjs "$RUNNER_TEMP/m35-godot"
+      - name: Fetch pinned Godot 4.5.1
+        run: |
+          curl --fail --location --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot-bin"
+          "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --version
+      - name: Import glTF through actual Godot engine
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://verify.gd 2>&1 | tee "$RUNNER_TEMP/m35-godot-import.log"
+          grep 'M35_G2_RESULT' "$RUNNER_TEMP/m35-godot-import.log"
