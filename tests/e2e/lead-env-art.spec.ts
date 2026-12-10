@@ -19,3 +19,18 @@ test('env art on: forest air drifts on High; off switches work', async () => {
     await browser.close();
   }
 });
+
+/** Tree art replaces the Quaternius tree templates (?trees=glb keeps them): a shot each, no page errors. */
+test('tree art on vs ?trees=glb', async () => {
+  test.setTimeout(240_000);
+  for (const [name, q] of [['art', ''], ['glb', '?trees=glb']] as const) {
+    const { browser, page } = await launch({ width: 956, height: 440 }, q);
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.evaluate(() => { document.getElementById('tutSkip')?.click(); const tf = (window as any).__tf; tf.command({ type: 'setQuality', q: 'high' }); });
+    await page.waitForTimeout(7000);
+    await page.screenshot({ path: `test-results/lead-trees-${name}.png` });
+    expect(errs).toEqual([]);
+    await browser.close();
+  }
+});

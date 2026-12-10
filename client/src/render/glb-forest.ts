@@ -5,6 +5,7 @@ import type { Game } from '@shared/index.ts';
 import { mapSeed, seededRng } from './rocks.ts';
 import { applyWind } from './wind.ts';
 import { ForestLOD, type Species } from './impostors.ts';
+import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree art
 import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
 
 const loader = new GLTFLoader();
@@ -122,7 +123,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     specs.map(async (s) => {
       if (templates.has(s.url)) return;
       try {
-        templates.set(s.url, await loadParts(s.url));
+        templates.set(s.url, artTreeParts(s.url, await loadParts(s.url))); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
       } catch (e) {
         console.warn('glb forest skip', s.url, e);
       }
