@@ -1,0 +1,29 @@
+diff --git a/client/src/world/workshop-art-live.ts b/client/src/world/workshop-art-live.ts
+--- a/client/src/world/workshop-art-live.ts
++++ b/client/src/world/workshop-art-live.ts
+@@ -6,1 +6,3 @@
+-import { craftStyle } from '../actors/craft-motion.ts';
++import { craftStyle } from '../actors/craft-motion.ts';
++import { STATION_BUILDS } from '@shared/hints.ts';
++import { RECIPES } from '@shared/data.ts';
+@@ -35,3 +37,11 @@
+-    let nearest = Infinity;
+-    for (const { b, d } of near) if ((b.stage ?? 'done') === 'done' && d < nearest && /^(workbench|workbench_2|workbench_3|furnace|campfire)$/.test(b.id)) nearest = d;
+-    for (const { b, d } of near) {
++    const station = RECIPES.find((r) => r.id === job?.recipeId)?.meta?.station ?? 'none';
++    const eligible = STATION_BUILDS[station] ?? [];
++    const p = state?.player.position;
++    const active = p && job ? near
++      .filter(({ b }) => eligible.includes(b.id) && (b.stage ?? 'done') === 'done' &&
++        meshes.get(b.uid)?.userData.lod === 0 &&
++        !!(meshes.get(b.uid)?.userData.levels as (THREE.Object3D | undefined)[] | undefined)?.[0])
++      .map(({ b }) => ({ uid: b.uid, d: Math.hypot(b.x - p.x, b.z - p.z) }))
++      .filter(({ d }) => d < 7)
++      .sort((a, b) => a.d - b.d || a.uid.localeCompare(b.uid))[0] : undefined;
++    for (const { b, d } of near) {
+@@ -42,1 +52,1 @@
+-      const mine = !!job && d === nearest && d < 7; // the player works at the nearest station
++      const mine = !!job && active?.uid === b.uid; // only one recipe-compatible station
+@@ -49,1 +59,1 @@
+-    const host = job && !snaps.some((q) => q.working && /^workbench/.test(q.id)) && /^craft_(bow|sling|axe|hide_vest|trail_boots|leather_gloves|ranger_bag|field_hat|plank|canvas_|waxed_|work_)/.test(job.recipeId) ? snaps.filter((q) => /^workbench/.test(q.id) && q.distance < 7).sort((a, b) => a.distance - b.distance)[0] : snaps.find((q) => q.working && /^workbench/.test(q.id));
++    const host = snaps.find((q) => q.working && /^workbench/.test(q.id));
