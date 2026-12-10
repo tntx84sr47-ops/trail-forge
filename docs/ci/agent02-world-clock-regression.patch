@@ -2,7 +2,7 @@ diff --git a/tests/agent02-ci-regressions.test.ts b/tests/agent02-ci-regressions
 new file mode 100644
 --- /dev/null
 +++ b/tests/agent02-ci-regressions.test.ts
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,100 @@
 +import { describe, expect, it, vi } from 'vitest';
 +import { createGame } from '../shared/index.ts';
 +import { RoomSim } from '../server/world/room-sim.ts';
@@ -18,6 +18,32 @@ new file mode 100644
 +    for (const tree of trees) {
 +      expect(tree.y).toBeCloseTo(g.heightAt(tree.x, tree.z), 8);
 +      expect(tree.y).toBeGreaterThan(g.waterLevel + 0.5);
++    }
++  });
++
++  it('fresh generation is deterministic, including RNG state and resource IDs', () => {
++    for (const seed of [56584, 7, 42]) {
++      const a = createGame({ seed, mapId: 'moontrail', worldV: 1 });
++      const b = createGame({ seed, mapId: 'moontrail', worldV: 1 });
++      expect(b.state.resources).toEqual(a.state.resources);
++      expect(JSON.parse(b.serialize()).rng).toBe(JSON.parse(a.serialize()).rng);
++    }
++  });
++
++  it('room restore preserves old resource lists, including missing and depleted trees', () => {
++    for (const mode of ['missing', 'depleted'] as const) {
++      const opts = { seed: 56584, mapId: 'moontrail' as const, worldV: 1 as const };
++      const old = createGame(opts);
++      // Model legacy snapshots: no live trees. Do not silently regenerate on load.
++      if (mode === 'missing') old.state.resources = old.state.resources.filter((r) => r.kind !== 'tree');
++      else for (const r of old.state.resources) if (r.kind === 'tree') { r.hp = 0; r.respawn = 123; }
++      const snapshot = old.serialize();
++      const saved = JSON.parse(snapshot);
++      const restored = createGame(opts);
++      expect(restored.deserialize(snapshot)).toBe(true);
++      expect(restored.state.resources).toEqual(saved.state.resources);
++      expect(JSON.parse(restored.serialize()).rng).toBe(saved.rng);
++      expect(restored.state.resources.some((r) => r.kind === 'tree' && r.hp > 0)).toBe(false);
 +    }
 +  });
 +
