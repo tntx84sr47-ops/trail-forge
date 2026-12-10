@@ -497,3 +497,12 @@ date	id	status	by	target	note
 2026-12-10	S-a98a8a2	done	WORLD		claude3 W75: tap the toddler 🐴 → walk to that stable gate (map-v2.ts), PR follows the claim #1126
 2026-12-10	S-6afaf84	done	WORLD		claude3 W75: the toddler 🐴 on the v1 child map too (Meadow, Ridge), PR follows the claim #1126
 2026-12-10	S-278aeb0	done	claude5-liveops	LIVEOPS	Classic/Hardcore: Fire with a broken crafted sling/lasso (the refused throw, COMBAT's «нажми на неё внизу ещё раз» line) flashes that hotbar slot red 3× (~1.1 s); Family has no flash (the throw goes) — client/src/ui/hotbar-broken.ts fireRefusedSlot + broken-worn.ts
+2026-12-10	S-13e2433	claimed	claude5-liveops	LIVEOPS	switching the phone profile child→adult in Parental shows «отчёты в студию теперь без PIN» (and adult→child: «отчёт снова через взрослого»), a toast from a new LIVEOPS module + 1 main.ts LIVEOPS line
+2026-12-10	S-401bcbb	claimed	WORLD		claude3 (elegant-bell) W76: the horse's name under the map 🐴 (readers and grown-ups)
+2026-12-10	S-9d9f295	claimed	WORLD		claude3 (elegant-bell) W76: the toddler 🎉 pops once the first time the map opens after a region completes
+2026-12-10	S-460d4d6	done	WORLD		already in: map-v2.ts syncHorse uses bondCallMax(h) (LEAD HORSE-2 4c)
+2026-12-10	S-b777a9d	done	WORLD		covered: map-v2 shows the G206 seasonal liveops chip (harvest/storm); wet/dry seasons exist only in Florida (shared/seasons.ts)
+2026-12-10	S-5a8b561	rejected	WORLD		v1 worlds have no finds (region-packs.ts findsActive: v2 Moontrail only) — nothing to count on the v1 child map
+2026-12-10	S-0dd4701	rejected	WORLD		v1 worlds have no finds (region-packs.ts) — revive if v1 ever gets finds
+2026-12-10	S-7fae96a	rejected	WORLD		there is no kid day summary in the game to count river wood in (revive with whoever adds one)
+2026-12-10	S-184f542	done	claude3	WORLD	mount-bar horse alert: screen readers hear «Нужен ремонт» / "Needs repair" in Family mode, and the word follows a mode/language change (client/src/ui/horse-broken.ts only)

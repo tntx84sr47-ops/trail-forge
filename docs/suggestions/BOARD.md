@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4511** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3498** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3207 · claimed 2 · done 250 · rejected 13 · dup 2
+- **4518** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3500** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 112
+- next (P0) 0 · open 3201 · claimed 4 · done 253 · rejected 16 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 06:50 | WORLD W75: tap the toddler 🐴 → walk to the stable gate; 🐴 on the v1 child map (#1130) |
+| WORLD | 2026-12-10 06:59 | WORLD claim W76 (S-401bcbb + S-9d9f295) + triage (#1132) |
 | COMBAT | 2026-12-10 06:46 | COMBAT S-29dc472: a quiet latch click when the crossbow is spanned (#1128) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
-| LIVEOPS | 2026-12-10 06:23 | LIVEOPS: claim S-278aeb0 (red flash on the broken hotbar slot with the line) (#1120) |
+| LIVEOPS | 2026-12-10 06:58 | LIVEOPS: claim S-13e2433 (profile switch shows the report PIN side effect) (#1133) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -37,19 +37,20 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-184f542 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-10 | the mount-bar alert's screen-reader word in Family too _(maybe done: 35358d1)_ |
+| S-13e2433 | P0 | 8 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | 1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible |
+| S-9d9f295 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-09 | 🎉 could pop (scale 1→1.3→1) the first time the map opens after a region completes |
+| S-401bcbb | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-08 | show the horse's name on the map under 🐴 |
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (31)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
-| S-13e2433 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | 1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible |
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-6cc958a | P1 | 8 | LEAD | open | 3 | 2026-12-08 | Family: Adam hands the kit if one is in the family store |
@@ -67,7 +68,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -76,13 +77,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 | S-427ae86 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring could pulse once when it closes |
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
-| S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
-| S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
 
-### WORLD (1)
+### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-d6cf770 | P1 | 8 | WORLD | open | 1 | 2026-12-10 | tap a 🐴 on the kid (reader) map shows the stable name card like villages |
+| S-d6cf770 | P1 | 9 | WORLD | open | 2 | 2026-12-10 | tap a 🐴 on the kid (reader) map shows the stable name card like villages |
+| S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
+| S-20d2757 | P1 | 7 | WORLD | open | 2 | 2026-12-10 | a soft pulse on the 🐴 of the stable where the toddler own horse stands |
+| S-497d288 | P1 | 7 | WORLD | open | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
 
 ### COMBAT (6)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -100,6 +102,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
+| S-0474df2 | P1 | 8 | ITEMS | open | 2 | 2026-12-10 | the same flash on the bag icon when a broken tool is not on the hotbar |
 | S-d5c927f | P1 | 8 | ITEMS | open | 1 | 2026-12-10 | a kid tap on the tag could open Repair straight away |
 | S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
@@ -107,7 +110,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
-| S-0474df2 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | the same flash on the bag icon when a broken tool is not on the hotbar |
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-d8bafaf | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | same chip on a broken Worn-tab row (ITEMS) |
 | S-558d8eb | P1 | 7 | ITEMS | open | 2 | 2026-12-09 | the child's first-craft list as a printable family-book page |
@@ -173,11 +175,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 158 | 1388 |
-| WORLD | 1 | 19 | 350 |
+| LEAD | 31 | 162 | 1387 |
+| WORLD | 4 | 14 | 346 |
 | COMBAT | 6 | 9 | 238 |
 | ITEMS | 14 | 26 | 354 |
-| ART | 3 | 21 | 225 |
+| ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
 | LIVEOPS | 0 | 1 | 49 |
 | Grok | 2 | 3 | 157 |
