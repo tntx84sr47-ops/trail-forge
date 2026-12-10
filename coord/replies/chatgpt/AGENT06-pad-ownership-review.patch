@@ -1,0 +1,320 @@
+diff --git a/client/src/input/dispatch.ts b/client/src/input/dispatch.ts
+--- a/client/src/input/dispatch.ts
++++ b/client/src/input/dispatch.ts
+@@ -34,106 +34,130 @@
+ 
+ export class ActionRouter {
+   readonly held = new Set<ActionId>();
+-  private analogX = 0;
+-  private analogZ = 0;
+-  private fireOnAimRelease = false;
+-  private firedThisAim = false;
+-
+-  private readonly state: ControlState;
+-  private readonly deps: RouterDeps;
+-
+-  constructor(state: ControlState, deps: RouterDeps) {
+-    this.state = state;
+-    this.deps = deps;
+-  }
+-
+-  /** Analog move from a gamepad stick (already deadzoned). Keys win when any is held. */
+-  setAnalogMove(x: number, z: number): void {
+-    this.analogX = x;
+-    this.analogZ = z;
+-  }
+-
+-  press(a: ActionId, opts: { fireOnRelease?: boolean } = {}): void {
+-    const panel = this.deps.panel();
+-    const toggle = PANEL_TOGGLE[a];
+-    if (toggle) {
+-      if (panel && MODAL.has(panel)) return;
+-      if (panel === toggle) this.deps.command({ type: 'openPanel', panel: null });
+-      else {
+-        this.deps.command({ type: 'openPanel', panel: toggle });
+-        if (a === 'build') this.deps.command({ type: 'buildSelect', id: 'foundation' } as GameCommand);
+-      }
+-      return;
+-    }
+-    if (panel) return;
+-
+-    const slot = HOTBAR[a];
+-    if (slot !== undefined) {
+-      this.deps.command({ type: 'hotbar', slot });
+-      return;
+-    }
+-    switch (a) {
+-      case 'hotbarPrev':
+-      case 'hotbarNext': {
+-        const n = Math.max(1, this.deps.hotbarCount());
+-        const step = a === 'hotbarNext' ? 1 : -1;
+-        this.deps.command({ type: 'hotbar', slot: (this.deps.hotbarIndex() + step + n) % n });
+-        return;
+-      }
+-      case 'jump':
+-        this.state.jump = true;
+-        return;
+-      case 'interact':
+-        this.state.action = true;
+-        return;
+-      case 'view':
+-        this.state.toggleView = true;
+-        return;
+-      case 'carry':
+-        this.state.swapChar = true;
+-        return;
+-      case 'mount':
+-        this.deps.command({ type: this.deps.mounted() ? 'dismount' : 'mount' });
+-        return;
+-      case 'aim':
+-        if (this.held.has('aim')) return; // key repeat
+-        this.held.add('aim');
+-        this.fireOnAimRelease = !!opts.fireOnRelease;
+-        this.firedThisAim = false;
+-        this.deps.command({ type: 'aim', on: true });
+-        return;
+-      case 'primary':
+-        if (this.deps.aiming()) {
+-          this.firedThisAim = true;
+-          this.deps.command({ type: 'fire' });
+-        } else this.held.add('primary');
+-        return;
+-      default:
+-        this.held.add(a); // movement, sprint, crouch
+-    }
+-  }
+-
+-  release(a: ActionId): void {
+-    const was = this.held.delete(a);
+-    if (a === 'aim' && was) {
+-      this.deps.command({ type: 'aim', on: false });
+-      if (this.fireOnAimRelease && !this.firedThisAim) this.deps.command({ type: 'fire' });
+-      this.fireOnAimRelease = false;
+-    }
+-  }
+-
+-  releaseAll(): void {
+-    // Cancellation (blur, lock loss, rebinding) is not an intentional KeyF release.
+-    this.fireOnAimRelease = false;
+-    for (const a of [...this.held]) this.release(a);
+-    this.analogX = this.analogZ = 0;
+-  }
+-
+-  /** Once per frame, before main.ts reads ControlState. */
+-  update(): void {
+-    if (this.deps.panel()) {
+-      // a window opened: let go of everything that moves or acts
+-      for (const a of [...this.held]) if (a !== 'aim') this.held.delete(a);
++  private readonly padHeld = new Set<ActionId>();
++  private readonly otherHeld = new Set<ActionId>();
++  private analogX = 0;
++  private analogZ = 0;
++  private fireOnAimRelease = false;
++  private firedThisAim = false;
++
++  private readonly state: ControlState;
++  private readonly deps: RouterDeps;
++
++  constructor(state: ControlState, deps: RouterDeps) {
++    this.state = state;
++    this.deps = deps;
++  }
++
++  /** Analog move from a gamepad stick (already deadzoned). Keys win when any is held. */
++  setAnalogMove(x: number, z: number): void {
++    this.analogX = x;
++    this.analogZ = z;
++  }
++
++  press(a: ActionId, opts: { fireOnRelease?: boolean; source?: 'pad' } = {}): void {
++    const panel = this.deps.panel();
++    const toggle = PANEL_TOGGLE[a];
++    if (toggle) {
++      if (panel && MODAL.has(panel)) return;
++      if (panel === toggle) this.deps.command({ type: 'openPanel', panel: null });
++      else {
++        this.deps.command({ type: 'openPanel', panel: toggle });
++        if (a === 'build') this.deps.command({ type: 'buildSelect', id: 'foundation' } as GameCommand);
++      }
++      return;
++    }
++    if (panel) return;
++
++    const slot = HOTBAR[a];
++    if (slot !== undefined) {
++      this.deps.command({ type: 'hotbar', slot });
++      return;
++    }
++    switch (a) {
++      case 'hotbarPrev':
++      case 'hotbarNext': {
++        const n = Math.max(1, this.deps.hotbarCount());
++        const step = a === 'hotbarNext' ? 1 : -1;
++        this.deps.command({ type: 'hotbar', slot: (this.deps.hotbarIndex() + step + n) % n });
++        return;
++      }
++      case 'jump':
++        this.state.jump = true;
++        return;
++      case 'interact':
++        this.state.action = true;
++        return;
++      case 'view':
++        this.state.toggleView = true;
++        return;
++      case 'carry':
++        this.state.swapChar = true;
++        return;
++      case 'mount':
++        this.deps.command({ type: this.deps.mounted() ? 'dismount' : 'mount' });
++        return;
++      case 'aim':
++        const owner = opts.source === 'pad' ? this.padHeld : this.otherHeld;
++        if (owner.has('aim')) return; // repeat from the same device class
++        owner.add('aim');
++        if (this.held.has('aim')) {
++          // Mixed-device aim must never implicitly fire on release; explicit primary still works.
++          this.fireOnAimRelease = false;
++          return;
++        }
++        this.held.add('aim');
++        this.fireOnAimRelease = !!opts.fireOnRelease;
++        this.firedThisAim = false;
++        this.deps.command({ type: 'aim', on: true });
++        return;
++      case 'primary':
++        if (this.deps.aiming()) {
++          this.firedThisAim = true;
++          this.deps.command({ type: 'fire' });
++        } else {
++          (opts.source === 'pad' ? this.padHeld : this.otherHeld).add('primary');
++          this.held.add('primary');
++        }
++        return;
++      default:
++        (opts.source === 'pad' ? this.padHeld : this.otherHeld).add(a);
++        this.held.add(a); // movement, sprint, crouch
++    }
++  }
++
++  release(a: ActionId, source?: 'pad'): void {
++    const owner = source === 'pad' ? this.padHeld : this.otherHeld;
++    if (!owner.delete(a)) return;
++    if (this.padHeld.has(a) || this.otherHeld.has(a)) return;
++    const was = this.held.delete(a);
++    if (a === 'aim' && was) {
++      this.deps.command({ type: 'aim', on: false });
++      if (this.fireOnAimRelease && !this.firedThisAim) this.deps.command({ type: 'fire' });
++      this.fireOnAimRelease = false;
++    }
++  }
++
++  releaseAll(): void {
++    // Cancellation (blur, lock loss, rebinding) is not an intentional KeyF release.
++    this.fireOnAimRelease = false;
++    for (const a of [...this.otherHeld]) this.release(a);
++    for (const a of [...this.padHeld]) this.release(a, 'pad');
++    this.analogX = this.analogZ = 0;
++  }
++
++  /** Cancel pad-owned holds without cancelling a keyboard/mouse-owned action. */
++  cancelPad(): void {
++    if (this.padHeld.has('aim')) this.fireOnAimRelease = false;
++    for (const a of [...this.padHeld]) this.release(a, 'pad');
++    this.analogX = this.analogZ = 0;
++  }
++
++  /** Once per frame, before main.ts reads ControlState. */
++  update(): void {
++    if (this.deps.panel()) {
++      // a window opened: let go of everything that moves or acts
++      this.releaseAll();
+       this.state.moveX = this.state.moveZ = 0;
+       return;
+     }
+diff --git a/client/src/input/controls.ts b/client/src/input/controls.ts
+--- a/client/src/input/controls.ts
++++ b/client/src/input/controls.ts
+@@ -271,41 +271,47 @@
+     this.lastPoll = now;
+     const pad = typeof navigator !== 'undefined' && navigator.getGamepads ? pickPad(navigator.getGamepads()) : null;
+     if (!pad) {
+-      this.router.setAnalogMove(0, 0);
+-      return;
+-    }
+-    if (padCapture.on) {
+-      this.router.setAnalogMove(0, 0);
+-      return;
+-    }
+-    const f = readPad(pad, this.padPrev, dt, this.padStick, this.padTable);
+-    if (f.active && this.mode !== 'pad') this.setMode('pad');
+-    if (this.mode !== 'pad') return;
+-    if (f.pausePressed) this.deps.command({ type: 'openPanel', panel: this.deps.panel() ? null : 'pause' });
+-    const panel = this.deps.panel();
+-    if (panel) {
+-      // a window is open: the pad drives its buttons instead of the hero
+-      if (panel !== this.navPanel) {
+-        this.navPanel = panel;
+-        this.nav.reset();
+-      }
+-      const dirs: Record<number, Dir> = { 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+-      for (const e of f.edges) {
+-        if (dirs[e]) this.nav.move(dirs[e]!);
+-        else if (e === 0) this.nav.activate();
+-        else if (e === 1 && !this.nav.close()) this.deps.command({ type: 'openPanel', panel: null });
+-        else if (e === 8) {
+-          // Back / Share toggles the bag: close whatever is open
+-          this.deps.command({ type: 'openPanel', panel: null });
+-        }
+-      }
+-      if (f.stickDir) this.nav.move(f.stickDir);
+-      this.router.setAnalogMove(0, 0);
+-      return;
+-    }
+-    this.navPanel = null;
+-    for (const a of f.pressed) this.router.press(a);
+-    for (const a of f.released) this.router.release(a);
++      this.router.cancelPad();
++      this.padPrev = [];
++      this.padStick.dir = null;
++      return;
++    }
++    const f = readPad(pad, this.padPrev, dt, this.padStick, this.padTable);
++    if (padCapture.on) {
++      this.router.cancelPad();
++      return;
++    }
++    if (f.active && this.mode !== 'pad') this.setMode('pad');
++    if (this.mode !== 'pad') {
++      this.router.cancelPad();
++      return;
++    }
++    if (f.pausePressed) this.deps.command({ type: 'openPanel', panel: this.deps.panel() ? null : 'pause' });
++    const panel = this.deps.panel();
++    if (panel) {
++      this.router.cancelPad();
++      // a window is open: the pad drives its buttons instead of the hero
++      if (panel !== this.navPanel) {
++        this.navPanel = panel;
++        this.nav.reset();
++      }
++      const dirs: Record<number, Dir> = { 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
++      for (const e of f.edges) {
++        if (dirs[e]) this.nav.move(dirs[e]!);
++        else if (e === 0) this.nav.activate();
++        else if (e === 1 && !this.nav.close()) this.deps.command({ type: 'openPanel', panel: null });
++        else if (e === 8) {
++          // Back / Share toggles the bag: close whatever is open
++          this.deps.command({ type: 'openPanel', panel: null });
++        }
++      }
++      if (f.stickDir) this.nav.move(f.stickDir);
++      this.router.setAnalogMove(0, 0);
++      return;
++    }
++    this.navPanel = null;
++    for (const a of f.pressed) this.router.press(a, { source: 'pad' });
++    for (const a of f.released) this.router.release(a, 'pad');
+     this.router.setAnalogMove(f.moveX, f.moveZ);
+     this.state.lookDx += f.lookDx;
+     this.state.lookDy += f.lookDy;
