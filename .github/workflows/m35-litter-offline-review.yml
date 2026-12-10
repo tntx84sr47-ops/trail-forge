@@ -80,10 +80,22 @@ jobs:
           cp data/art-manifest/m35-litter-godot-capture.gd "$RUNNER_TEMP/m35-godot/capture.gd"
           if ! command -v xvfb-run >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y xvfb xauth; fi
           xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 1200x720 --script res://capture.gd -- "$RUNNER_TEMP/m35-captures"
+      - name: Render matched LOD dither comparison
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-lod-dither.gdshader "$RUNNER_TEMP/m35-godot/lod-dither.gdshader"
+          cp data/art-manifest/m35-litter-dither-capture.gd "$RUNNER_TEMP/m35-godot/dither.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x480 --script res://dither.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-dither.log"
+          grep 'M35_DITHER_RESULT' "$RUNNER_TEMP/m35-dither.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-dither.log"; then exit 1; fi
       - name: Publish diagnostic frames
         uses: actions/upload-artifact@v4
         with:
           name: m35-godot-diagnostic-frames
-          path: ${{ runner.temp }}/m35-captures/*.png
+          path: |
+            ${{ runner.temp }}/m35-captures/*.png
+            ${{ runner.temp }}/m35-captures/lod-transition-metrics.json
           if-no-files-found: error
           retention-days: 14
