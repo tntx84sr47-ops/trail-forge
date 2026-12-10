@@ -343,6 +343,7 @@ S-4c0c75f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	compare a walking GI
 S-6afaf84	-	6	work	WORLD	done	WORLD	1	2026-12-10	2026-12-10	WORLD	the same 🐴 on the v1 child map if it gets stables		player family recent	claude3 W75: the toddler 🐴 on the v1 child map too (Meadow, Ridge), PR follows the claim #1126	coord/HANDOFF.md:2996
 S-6bde4bd	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	phone check: ~+7 draws per near horse (anatomy meshes are not rig-batched)		player phone recent		coord/HANDOFF.md:2924
 S-6be1ed2	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	village drop: check landmarks/habitat count in village with ?habitat=0 A/B on phone		player phone recent		coord/HANDOFF.md:2927
+S-738752d	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the child map «💧 Drink» button walks to the nearest spring when thirst is low		player family recent		coord/HANDOFF.md:3010
 S-7aa73f6	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	toddler: read the full name aloud via the existing narrator voice if one exists		player family recent		coord/HANDOFF.md:2990
 S-7bd4e38	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a kid-mode «🍞 Give bread» big tile		player family recent		coord/HANDOFF.md:2995
 S-7db3437	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fine-tune socket offsets once ChatGPT gives the furnace mesh frame		player phone recent		coord/HANDOFF.md:2948
@@ -538,7 +539,7 @@ S-f858bab	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a family board listi
 S-f993966	P2	6	work	AUDIO	open		1	2026-12-08	2026-12-08	LEAD	audio lane: a soft bellows / pot-simmer loop at the station (real recordings only, owner rule)		player owner recent		coord/HANDOFF.md:2464
 S-faf11be	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	LEAD: show «🪵 3» in the kid profile from the same key		player family recent		coord/HANDOFF.md:2751
 S-fc8df1c	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART capture identical golden-scene camera angles at 1440x900 MacBook and 844x390 iPhone for consistent quality review		player phone recent		coord/HANDOFF.md:2701
-S-fcb4a60	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "duplicate world" button as a safe alternative to Delete when the 6th asks		player family recent		coord/HANDOFF.md:2433
+S-fcb4a60	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "duplicate world" button as a safe alternative to Delete when the 6th asks		player family recent		coord/HANDOFF.md:2433
 S-fd8f8a5	P3	6	work	COMBAT	open		1	2026-12-08	2026-12-08	ART	make the next gate actual Vite WebGL capture on iPhone and Mac before repeating across six remaining lanterns		player phone recent		coord/HANDOFF.md:2740
 S-ff5109b	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the parent's notice (S-279a028) could offer "open a Family world for her"		player family recent		coord/HANDOFF.md:2611
 S-03cb5b1	-	6	work	COMBAT	done	COMBAT	1	2026-12-07	2026-12-07	COMBAT	client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours)		player owner recent	another member's boss pile drawn dimmer with an owner tag (client/src/combat/pile-owner.ts)	coord/HANDOFF.md:2236
@@ -1122,6 +1123,7 @@ S-a82210c	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	LEAD/WORLD: the vil
 S-ab5af2c	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	I-F5 next (claimed in I-F): in-village chains — a job may take its inputs from my boxes in the same village (smelter → forge in Ridge without carrying) + standing «repeat» orders with a cap		player recent		coord/HANDOFF.md:2963
 S-aba45c3	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	ART-11: beard in the sculpt (today legacy beard sits on the new face, check full beard close-up)		player recent		coord/HANDOFF.md:2955
 S-ac54942	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	feed isSpeaking from the subtitle speaker (adam/jacqueline) so the nod plays on their lines		player recent		coord/HANDOFF.md:2949
+S-afa70ec	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	benches 🪑 the same way on the zoomed map only		player recent		coord/HANDOFF.md:3010
 S-b4f5e88	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench warm-up: skip first 3 s and call renderer.compile before the clock		player recent		coord/HANDOFF.md:2927
 S-b6f3a81	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)		player recent		coord/HANDOFF.md:2946
 S-b9e2590	P3	4	work	ART	open		1	2026-12-10	2026-12-10	COMBAT	art lane: a band-width uniform in the meter shader would let Low thicken only the band without growing the ring		player recent		coord/HANDOFF.md:2983
@@ -1135,6 +1137,7 @@ S-d15a87a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	use the recap icon on
 S-d3c04d4	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	a horse-gear repair kit in the Stable when a workbench is near		player recent		coord/HANDOFF.md:2969
 S-da5f562	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	after repair offer «put it back on the horse»		player recent		coord/HANDOFF.md:2969
 S-df8efc1	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	renderer.compileAsync warm-up at game start only if hitches show at ~0 s		player recent		coord/HANDOFF.md:2929
+S-e0a3544	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	the zoomed (🔍+) view shows the springs left out		player recent		coord/HANDOFF.md:3010
 S-e647316	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	the ring nudged up when the player name plate overlaps it		player recent		coord/HANDOFF.md:2983
 S-eda009a	-	4	work	COMBAT	done	COMBAT	1	2026-12-10	2026-12-10	COMBAT	the bow full-draw fraction on the same ring		player recent	the Fire ring shows the bow full-draw fraction, then the bowstring colour at full draw	coord/HANDOFF.md:2965
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
@@ -1808,7 +1811,7 @@ S-9360528	P3	4	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK: in the left-
 S-941f41e	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	the remaining peak is terrain 30k + rigs ~40k + the camp ring		player recent		coord/HANDOFF.md:2410
 S-94442a0	P3	4	work	ART	open		1	2026-12-07	2026-12-07	LEAD	ChatGPT lane: a real silhouette SVG + slot icons instead of the placeholder figure		player recent		coord/HANDOFF.md:2288
 S-94d9181	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	a 📋 entry in the pause menu so the board opens away from villages		player recent		coord/HANDOFF.md:2393
-S-95cff9a	P0	4	work	WORLD	claimed	WORLD	1	2026-12-07	2026-12-07	WORLD	map-v2 shows springs as small icons		player recent	claude3 (elegant-bell) W77: the v2 world map shows the roadside springs (WQ4 A2) as small 💧 icons	coord/HANDOFF.md:2270
+S-95cff9a	-	4	work	WORLD	done	WORLD	1	2026-12-07	2026-12-07	WORLD	map-v2 shows springs as small icons		player recent	claude3 W77: the v2 world map shows the roadside springs as small 💧 discs (10 of 17 on seed 42; one under a name is left out) (map-v2.ts), PR follows the claim #1135	coord/HANDOFF.md:2270
 S-9609c09	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a 'longest walk without a sight' line in the dev QA overlay		player recent		coord/HANDOFF.md:2231
 S-97e0e36	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	add the scan to t29-smoke's setup so one run covers it		player recent		coord/HANDOFF.md:2346
 S-97ea84c	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a «missed while away» list in the journal		player recent		coord/HANDOFF.md:2395
