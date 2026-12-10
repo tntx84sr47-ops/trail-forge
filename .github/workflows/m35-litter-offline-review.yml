@@ -1,0 +1,34 @@
+name: M35 litter offline review
+on:
+  push:
+    branches: [review/m35-lit10-contact-20261209]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m35-litter-offline-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  offline:
+    if: github.ref == 'refs/heads/review/m35-lit10-contact-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify pinned package
+        run: node data/art-manifest/m35-litter-package-verify.mjs .
+      - name: Run offline regression fixtures
+        run: |
+          node --test data/art-manifest/m35-litter-contact-field.test.mjs \
+            data/art-manifest/m35-litter-budget-policy.test.mjs \
+            data/art-manifest/m35-litter-budget-screen.test.mjs \
+            data/art-manifest/m35-litter-terrain-fit.test.mjs \
+            data/art-manifest/m35-litter-regional-material.test.mjs \
+            data/art-manifest/m35-litter-world-adapter.test.mjs
+      - name: Export regional texture references
+        run: node data/art-manifest/m35-litter-regional-export.mjs "$RUNNER_TEMP/m35-regional" 128 42 dense
