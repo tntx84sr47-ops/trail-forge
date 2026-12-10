@@ -4339,3 +4339,5 @@ S-82a44d9	S-82a44d9	2026-12-10	LEAD	coord/HANDOFF.md:2933	phone bench again (sam
 S-6b71568	S-6b71568	2026-12-10	LEAD	coord/HANDOFF.md:2933	if village still drops, A/B &habitat=0 then &landmarks=0 there
 S-3f70096	S-3f70096	2026-12-10	LEAD	coord/HANDOFF.md:2933	batch the 7 remaining non-batchable anatomy parts only if camp horse still shows +5
 S-dcd0fda	S-dcd0fda	2026-12-09	LEAD-3	coord/HANDOFF.md:2934	1) never keep sim state in module-level tables (add to the lane rules)
+S-276b12f	S-276b12f	2026-12-10	LEAD	coord/HANDOFF.md:2935	if the owner wants forest above 40, a per-tier shadow-caster cull for small foliage is the one untested lever
+S-9d595da	S-9d595da	2026-12-10	LEAD	coord/HANDOFF.md:2935	bench: warm the phone first or randomise spot order to separate heat from scene cost
