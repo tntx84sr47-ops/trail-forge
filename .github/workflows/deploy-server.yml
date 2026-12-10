@@ -71,6 +71,7 @@ jobs:
             sleep 5
           done
           [ "$ok" = 1 ] || { echo "::error::/health did not report commit ${GITHUB_SHA::7}"; exit 1; }
+          node scripts/health-soak.mjs "$url" 20 100 # LIVEOPS S-2ba4ab4: one socket open 20 s, red when pumpGapMs > 100 on both reads
           {
             echo "### Server deployed"
             echo ""

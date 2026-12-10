@@ -1203,6 +1203,7 @@ S-e647316	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	the ring nudged up
 S-e69a859	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	Pause menu could show «обновить сейчас» next to the build sha while an update waits (LEAD hud)		player recent		coord/HANDOFF.md:3012
 S-e974f0b	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	a `busyMax24h` (longest run of busy minutes) would tell one long stall from many short ones		player recent		coord/HANDOFF.md:3033
 S-ea4567a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	L1	a RU-long EN-length ratio guard for new keys (RU > 1.6x EN and > 18 chars = 12 keys today, listed by the audit)		player recent		coord/HANDOFF.md:3056
+S-ec682eb	P3	4	work	LIVEOPS	open		1	2026-12-10	2026-12-10	LIVEOPS	the first real Cloudflare gap shows on the next server deploy — LIVEOPS watches it; if CF timers run slower than 100 ms the line moves, not the check		player recent		coord/HANDOFF.md:3066
 S-eda009a	-	4	work	COMBAT	done	COMBAT	1	2026-12-10	2026-12-10	COMBAT	the bow full-draw fraction on the same ring		player recent	the Fire ring shows the bow full-draw fraction, then the bowstring colour at full draw	coord/HANDOFF.md:2965
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
 S-f7aa9d8	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader		player recent		coord/HANDOFF.md:2916
@@ -2941,6 +2942,7 @@ S-1326a8a	P3	0	work	LEAD	open		3	2026-12-10	2026-12-10	COMBAT	a kid-profile thic
 S-2368328	P3	0	work	LIVEOPS	open		1	2026-12-10	2026-12-10	LEAD-3	Pages deploy could also skip doc-only commits (PR #898 idea, now the workflow files can be pushed by this session)		process recent		coord/HANDOFF.md:2950
 S-28c3252	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	1) watch that the next doc-only push shows no Tests/Pages run		process recent		coord/HANDOFF.md:2951
 S-37f3bba	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) run the whole e2e list once a day in CI nightly and post the reds to HANDOFF		process recent		coord/HANDOFF.md:2942
+S-5524ce8	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the soak could also join a test room to measure a working room step		process recent		coord/HANDOFF.md:3066
 S-ac9f543	P3	0	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	make the craft 'cs-goal clipped' test wait for the sheet to settle		process recent		coord/HANDOFF.md:2946
 S-062fd66	P3	0	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a "?bench=1" run in the CI nightly on a production build with SwiftShader only for draw calls and triangles (device independent)		process recent		coord/HANDOFF.md:2834
 S-1878064	P3	0	work	ART	open		1	2026-12-09	2026-12-09	LEAD	a daily LEAD pass over open art/* PRs (scripted: merge, tsc, lab smoke) so nothing waits more than a day		process recent		coord/HANDOFF.md:2760
@@ -2959,7 +2961,7 @@ S-1c37002	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	a CI check that fa
 S-1c5cec6	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	native client replays the pack in its own CI		process recent		coord/HANDOFF.md:2831
 S-2152022	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	OWNER	record actual renderer, internal resolution, scene seed and thermal trend alongside each device benchmark		process recent		coord/HANDOFF.md:2789
 S-22e97b1	P3	0	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P1 ART/WORLD bake stable motion and measure bounded runtime search cost before mobile promotion		process recent		coord/HANDOFF.md:2814
-S-2ba4ab4	P3	0	work	LIVEOPS	open		1	2026-12-08	2026-12-08	LIVEOPS	CI health check: fail when pumpGapMs > 100 after the deploy soak		process recent		coord/HANDOFF.md:2474
+S-2ba4ab4	-	0	work	LIVEOPS	done	claude5-liveops	1	2026-12-08	2026-12-08	LIVEOPS	CI health check: fail when pumpGapMs > 100 after the deploy soak		process recent	scripts/health-soak.mjs: one socket 20 s, red when pumpGapMs > 100 on both reads — deploy-server.yml Health check + nightly-live.yml	coord/HANDOFF.md:2474
 S-40663b9	P3	0	work	ART	open		1	2026-12-08	2026-12-08	ART	test same scene in Low/High and shader compile diagnostics		process recent		coord/HANDOFF.md:2736
 S-4839415	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a 'all villages develop in 20 days' vitest guard over seeds		process recent		coord/HANDOFF.md:2496
 S-5e646b9	P3	0	work	LEAD	open		1	2026-12-08	2026-12-08	OWNER	add glTF validation and import smoke in LEAD CI before native asset promotion	800d4d51 coord: claim T-41 GLTF-CI (glTF validation + import smoke in CI), LEAD (#921)	process recent		coord/HANDOFF.md:2789
