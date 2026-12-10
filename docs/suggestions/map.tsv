@@ -1237,6 +1237,7 @@ S-eda009a	-	4	work	COMBAT	done	COMBAT	1	2026-12-10	2026-12-10	COMBAT	the bow ful
 S-f12a007	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the drink ring could also show on the minimap edge when the spring is off-screen		player recent		coord/HANDOFF.md:3095
 S-f36a67d	-	4	work	WORLD	done	WORLD	1	2026-12-10	2026-12-10	WORLD	highlight the chosen 💧 on the map while the drink button shows		player recent	claude3 W80: a breathing blue ring on the 💧 the «Go drink» button walks to (map-v2.ts), PR follows the claim #1213	coord/HANDOFF.md:3072
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
+S-f48b0a4	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) FIN-3: same rule for the acceptance sheet (do not name files *face*)		player recent		coord/HANDOFF.md:3099
 S-f7aa9d8	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader		player recent		coord/HANDOFF.md:2916
 S-f7d5cc2	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	craftReceipt toast with item grade after craft end		player recent		coord/HANDOFF.md:2923
 S-f7dbb1f	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	L1	RU-vs-EN length guard for new keys (12 candidates today)		player recent		coord/HANDOFF.md:3057
