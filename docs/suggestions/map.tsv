@@ -399,6 +399,7 @@ S-d6c6872	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	«run chain» for m
 S-d81ae8b	P2	6	work	ITEMS	open		3	2026-12-10	2026-12-10	COMBAT	ITEMS: check 100 shots per bow feels right next to arrow cost (a bow could last longer than a sling)		player x3 recent		coord/HANDOFF.md:3033 coord/HANDOFF.md:3036 coord/HANDOFF.md:3038
 S-dd12647	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a «▶ Run the whole chain» button: start kiln + smelter + forge standing orders in one tap with matched batch sizes		player phone recent		coord/HANDOFF.md:2975
 S-eb116a7	P2	6	work	ART	open		1	2026-12-10	2026-12-10	LEAD	texture memory is creeping (78 -> 90 MB): watch it if surface-art materials are ever integrated		player phone recent		coord/HANDOFF.md:3045
+S-ecf1ff5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	on a phone the line can end before a far speaker arrives: only speakers within 12 m should walk, farther ones just speak		player phone recent		coord/HANDOFF.md:3107
 S-eed0b85	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tap the strip to open the skills panel		player phone recent		coord/HANDOFF.md:2923
 S-f12923e	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if the phone drops below the accepted ~40, first lever is ?heroart=0 for the sculpted face (8 meshes) or merging the face group into one material		player phone recent		coord/HANDOFF.md:2961
 S-08a987a	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if heat is the story: a thermal governor - after 60-90 s of falling FPS lower the ratio one step before the OS throttles harder		player phone recent		coord/HANDOFF.md:2862
@@ -560,7 +561,7 @@ S-df6cf0e	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a soft existing ti
 S-e37d1ba	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	Family dusk line: "time to head back to camp"		player family recent		coord/HANDOFF.md:2497
 S-e3d17a8	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a short sparkle over the new pile so the child sees where		player family recent		coord/HANDOFF.md:2637
 S-e3e8917	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	WORLD: a small apron / counter prop on the keeper so kids recognise him		player family recent		coord/HANDOFF.md:2675
-S-e530c3b	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	list the hints the reset will bring back in the confirm dialog		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
+S-e530c3b	P3	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	list the hints the reset will bring back in the confirm dialog		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
 S-e5464e6	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	adult v1 map from the kid base	284432fb WORLD W31 (S-e5464e6): the adult host's v1 map from the kid base (#626)	player family recent	W31: the adult host v1 map (kid base) + big world v2 button	coord/HANDOFF.md:2496
 S-e6036f6	P3	6	work	Grok	open		3	2026-12-08	2026-12-08	LEAD	Grok: an unread dot on the chat button while the peek waits		player x3 recent		coord/HANDOFF.md:2621 coord/HANDOFF.md:2622 coord/HANDOFF.md:2623
 S-e6ee08f	P3	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin		player x3 recent		coord/HANDOFF.md:2624 coord/HANDOFF.md:2629 coord/HANDOFF.md:2630
@@ -1151,12 +1152,15 @@ S-20a7271	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	blink/gaze remain op
 S-26250cf	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	the chain could show the per-hour bottleneck (slowest step) from crew speed		player recent		coord/HANDOFF.md:2975
 S-2ae7c5d	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	wet coat in rain (needs weather in syncHorseAnatomy)		player recent		coord/HANDOFF.md:2941
 S-32cdcba	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	ART-11: make the authored head follow HeroLook (hair style, beard) so the head can go in		player recent		coord/HANDOFF.md:2947
+S-332daf0	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	lock the hero's auto-walk off while a held speaker is within 3 m		player recent		coord/HANDOFF.md:3107
 S-345980f	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	a 🐴 count badge of own stabled horses		player recent		coord/HANDOFF.md:2996
 S-34b9e26	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish coat painter on the procedural horse		player recent		coord/HANDOFF.md:2922
 S-358a5db	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	swap the ▲ count badge on cells for the better icon with a number		player recent		coord/HANDOFF.md:2960
 S-3607e66	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	I-G3 next: a standing order «until my box holds N»		player recent		coord/HANDOFF.md:2971
 S-3d11266	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	L1	add chat, album and village panels to the sweep		player recent		coord/HANDOFF.md:3057
+S-3ed6abf	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	add `holdUntil` to the hash only when a pack is regenerated on purpose		player recent		coord/HANDOFF.md:3107
 S-3f70096	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	batch the 7 remaining non-batchable anatomy parts only if camp horse still shows +5		player recent		coord/HANDOFF.md:2933
+S-40cc15f	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	the speaker could wave at the hero when released		player recent		coord/HANDOFF.md:3107
 S-4282796	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	set anim 'talk' for companions when they are the speaker so their nod plays too		player recent		coord/HANDOFF.md:3051
 S-4286b23	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tee/vest/shorts variants of the body pilot		player recent		coord/HANDOFF.md:2955
 S-45b0bb6	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the nightly live job could fail when physSlowSteps > 0 after its run with TF_PHYS=1		player recent		coord/HANDOFF.md:3064
@@ -1200,6 +1204,7 @@ S-9b8962f	P3	4	work	COMBAT	open		1	2026-12-10	2026-12-10	ITEMS	I-G done → next
 S-9f776b6	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a standing order could target «until my box holds N» instead of a count		player recent		coord/HANDOFF.md:2966
 S-a6d8333	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	offline-world report: «while you were away: 3 batches made, 1 waits for ingots»		player recent		coord/HANDOFF.md:2966
 S-a76fcfa	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	«▶ Run the whole chain» for mill → bakery could default to «keep the village fed»		player recent		coord/HANDOFF.md:3019
+S-a80bacd	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	FIN-1 starts with PR-TRIAGE section 2		player recent		coord/HANDOFF.md:3105
 S-a82210c	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	LEAD/WORLD: the village carts suggested earlier would let a chain span two villages		player recent		coord/HANDOFF.md:2975
 S-a89eaf0	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	the jerky check: buying meat to smoke and feed is not a coin loop (10 meat cost 162, 10 jerky are paid		player recent		coord/HANDOFF.md:3041
 S-a8ef21e	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	terrain density away from the camera (stage		player recent		coord/HANDOFF.md:3076
@@ -1230,6 +1235,7 @@ S-cbc9183	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	PARK all M37/M38/nat
 S-cf268a5	-	4	work	LIVEOPS	done	claude5-liveops	1	2026-12-10	2026-12-10	LIVEOPS	a Cloudflare (wrangler dev) variant once wrangler is in devDependencies		player recent	nightly-live.yml: wrangler dev on :8792 (real worker code, local workerd) — d1-live with TF_SERVER + health soak	coord/HANDOFF.md:3043
 S-d15a87a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	use the recap icon on the Story-so-far fold		player recent		coord/HANDOFF.md:2943
 S-d1fa5ce	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	the same button offers a bench 🪑 when stamina is low		player recent		coord/HANDOFF.md:3072
+S-d326bce	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	after #337 every owner phone test needs a manual 'Run workflow' (or LEAD asks 'выкати для теста')		process phone owner recent		coord/HANDOFF.md:3105
 S-d3c04d4	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	a horse-gear repair kit in the Stable when a workbench is near		player recent		coord/HANDOFF.md:2969
 S-d6861ec	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	a 🔒 on the pill when the stable fee is due		player recent		coord/HANDOFF.md:3034
 S-da5f562	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	after repair offer «put it back on the horse»		player recent		coord/HANDOFF.md:2969
