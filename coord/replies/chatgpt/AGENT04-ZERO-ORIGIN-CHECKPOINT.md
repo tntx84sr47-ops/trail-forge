@@ -75,3 +75,26 @@ From data/recipes.json acdc324eb89f1946ae919267e92c7b363640f05b: 1 wood -> 2 pla
 
 ### Acceptance sequence for the already approved route
 WORLD/09 mark an actually reachable spring/rest point along continuous camp/ruins -> gorge/bridge -> market/stable; preserve existing geography and prompts. ITEMS/07 choose an available funded first-task or legitimate ground-good path and verify no starting purchase/fee. LEAD/STORY decide whether old material gates are optional legacy path or adapted for the new origin. Agent04 checks real continuous arrival and first earned coin, without setting position/inventory/vitals; attach before/after at water/rest, contract/market, save/rejoin; a failed gate is a finding rather than reason to inject goods. Existing opt-in #1034 remains legacy control. No competing production change. No actual browser/build/tsc/device run this pass; local checkout was unavailable in preceding attempts. Suggestions #363: reuse springs, travel clues, escrow, food and optional routes; never assume availability from a synthetic fixture.
+
+## Follow-up: first tool purchase and ownership (main b917448e)
+The current family loadout is intentionally based on always-owned starting tools. It is not sufficient to clear inventory, hotbar and toolDurability when introducing a distinct zero-origin hero.
+
+Actual loadout.ts 473093bafc4308758c27f3e9c6cbc265b2f7d910 slotOf/candOf/candidates, class constants and actual data/items.json 49b2f0449a0b4c87f5bf8db8597683343905cbf3 replayed in isolated V8 after TS erasure. Mock isDurable/itemMax/sgSpec/GRADE_EFFECT/offeredHere (neutral effect and full condition; empty bag means bag offer path not invoked). Synthetic state has empty inventory, six null hotbar cells, empty durability map. Results against future strict-origin expectation:
+
+| Slot | Offered starter IDs | Desired zero-origin |
+|---|---|---|
+| main | none | match |
+| ranged | dart_rifle | gap |
+| tool1 | axe, pick, sickle | gap |
+| tool2 | lasso, net_gun | gap |
+| off | none | match |
+| ammo | none | match |
+
+Six free starter candidates across three slots; 3/6 slot checks match future empty ownership. This is an intended legacy contract (module header explicitly says always owned), NOT six existing bugs. create-game.ts a03d5d8a2cecab63ef4214ce0051a9a5c82acab3 setHotbarItem L2595–2604 and prior toolHolder fallback are separate entry points: future origin ownership must be checked consistently for manual selection, loadout preset/best/autoJob and actual gather/use, not only display. Preserve legitimate bought plain tools: loadout candidates currently skips plain bag rows of HOTBAR_TOOLS because starter already listed. Once starter privileges are disabled, that assumption must be revisited with owner. Existing unique tool equipTool in repair.ts 87e42258737e791c2d770619a2161341897e0706 requires UID row.
+
+### Existing acquisition
+- Village counter's tools key maps ONLY to hammer (market.ts 8e384d1ed94a9a5fe479d343eaeb486f314b60df STOCK_ITEM); not a general axe/pick/sickle store.
+- Recipes acdc324eb89f1946ae919267e92c7b363640f05b: hammer 2 planks + 2 stone, no station; axe 3 wood + 4 scrap at workbench; pick 3 wood + 5 scrap at workbench. No sickle output recipe. Own initial workbench recipe costs 4 planks + 2 scrap and no station, but actual placement requirements remain unverified. Plank recipe 1 wood -> 2 planks. Theoretical own-workbench material totals for axe: 5 wood + 6 scrap; pick: 5 wood + 7 scrap (excluding other placement costs, hammer, labor and any pre-existing station). Not confirmed prices or available goods.
+- Player stall purchase can sell exact item/UID if another owner stocked it (shops.ts 88c347b5b9cb719b8ee3b4ef451ebacd14d19a62). That alone does not guarantee a solo hero can purchase an axe. No exact live price claim; counter quotes depend on stock, reserves, treasury, time and bonuses, and no axe counter key exists.
+- LEAD/ITEMS/07/COMBAT: agree an actual funded, reachable initial tool acquisition through existing system, explicit ownership for new origin, preserve legacy free starters. Do not introduce a second hotbar or give test-only items. Agent04 acceptance: actual wage/sale -> quote -> purchase or legitimate recipe -> bag/UID ownership -> equip -> one real harvest -> save/reload -> ownership and durability retained; also empty bag direct selector/preset/autoJob must not grant tools, while legacy path still works. This is planned acceptance, NOT run.
+No full game/checkout/browser/tsc/device run this pass. No runtime code change. Suggestions #363: reuse existing market/recipes/ownership adapters, don't confuse hammer with axe access; test actual first tool before declaring first-hour complete.
