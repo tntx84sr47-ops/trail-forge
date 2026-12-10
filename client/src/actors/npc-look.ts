@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { NpcState } from '@shared/index.ts';
 import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolNow, villagerYardProp, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
+import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
 import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
 
 /**
@@ -171,6 +172,10 @@ export function createVillager(n: NpcState): THREE.Group {
   hem.rotation.x = Math.PI / 2;
   hem.scale.set(1, 0.74, 1);
   into(torsoP, tunic, belt, buckle, pouch, collar, hem);
+  // ==== LEAD begin ==== profession costume (one vertex-coloured mesh, hip-local frame), ART-INT-1
+  const costume = villagerCostume(n, key, { female });
+  if (costume) torsoP.add(costume);
+  // ==== LEAD end ====
 
   // ---- head: neck, egg-shaped head, face, ears, hair
   const headParts: THREE.Object3D[] = [];
