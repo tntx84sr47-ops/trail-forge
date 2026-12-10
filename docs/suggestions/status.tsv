@@ -545,3 +545,4 @@ date	id	status	by	target	note
 2026-12-10	S-497d288	done	WORLD		claude3 W78: free stalls in a green pill on the reader map 🐴 (grey 0 = full) (map-v2.ts)
 2026-12-10	S-20d2757	done	WORLD		claude3 W78: toddler map — a soft gold ring breathes round the 🐴 of the stable where the family horse stands (map-v2.ts)
 2026-12-10	S-a3f9d80	done	COMBAT		a crafted bow / crossbow wears 1 per loosed shot; broken = no shot in Classic/Hardcore with the clack and «Лук сломан — нажми на него внизу ещё раз, чтобы починить»; Family still shoots
+2026-12-10	S-1bf426b	claimed	claude5	COMBAT	batch 17: the blowpipe / net reload ends with the crossbow ready flash on the Fire ring
