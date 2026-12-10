@@ -9,12 +9,15 @@ import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { stables } from '@shared/world/stables.ts';
 import { PASTURE, pastureFence } from '@shared/world/pasture.ts';
 
+import { pastureArtGeometry, artRegion } from './crossings-live'; // ==== LEAD ====
+
 const DRAW_M = 220;
 
 export class PastureView {
   readonly group = new THREE.Group();
   readonly stats = { paddocks: 0, posts: 0, rails: 0, shown: 0 };
   private wood = new THREE.MeshStandardMaterial({ color: 0x7a5a36, roughness: 0.95 });
+  private artMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.87, metalness: 0.02 });
   private built = new Map<string, THREE.Mesh>();
   private ctx: HeightContext | null = null;
   private key = '';
@@ -44,7 +47,7 @@ export class PastureView {
     for (const s of stables(st)) {
       let m = this.built.get(s.id);
       if (!m) {
-        m = this.build(pastureFence(s, c));
+        m = this.build(pastureFence(s, c), c);
         m.name = `pasture:${s.id}`;
         this.built.set(s.id, m);
         this.group.add(m);
@@ -57,7 +60,20 @@ export class PastureView {
     this.stats.shown = shown;
   }
 
-  private build(f: ReturnType<typeof pastureFence>): THREE.Mesh {
+  private build(f: ReturnType<typeof pastureFence>, c: HeightContext): THREE.Mesh {
+    // ==== LEAD begin: ChatGPT paddock art (?crossart=0 off) ====
+    const art = pastureArtGeometry(f.posts, artRegion(c.world2?.regionAt(f.cx, f.cz).id));
+    if (art) {
+      this.stats.posts += f.posts.length;
+      this.stats.rails += f.posts.filter((q) => q.rail).length;
+      const am = new THREE.Mesh(art, this.artMat);
+      am.castShadow = true;
+      am.receiveShadow = true;
+      am.userData.cx = f.cx;
+      am.userData.cz = f.cz;
+      return am;
+    }
+    // ==== LEAD end ====
     const parts: THREE.BufferGeometry[] = [];
     const n = f.posts.length;
     for (let i = 0; i < n; i++) {

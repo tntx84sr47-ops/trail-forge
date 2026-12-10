@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GameState, PlacedBuild } from '@shared/index.ts';
 import { WorkshopArtLayer, type WorkshopViewSnapshot } from '../render/gfx/workshop-art-layer.ts';
+import { CraftWorkpieceVisual } from '../render/gfx/craft-workpiece-visual.ts';
 import { craftStyle } from '../actors/craft-motion.ts';
 
 /** LEAD (owner 2026-12-09: ChatGPT's art must be in the game, not only in labs): the workshop art layer (workshop-art-layer.ts: tabletop tools, forge facing, vice,
@@ -14,6 +15,10 @@ export class WorkshopArtLive {
   private layer = new WorkshopArtLayer();
   private last = typeof performance !== 'undefined' ? performance.now() : 0;
   private on = workshopArtOn();
+  /** The piece being made lies on the bench the player works at (craft-workpiece-visual: blank, shaped, finishing). */
+  private socket = new THREE.Group();
+  private piece = new CraftWorkpieceVisual(this.socket);
+  private pieceHost = '';
 
   /** Call once per BuildView.sync with the buildings in the draw set (near ones carry their level-0 mesh). */
   sync(near: ReadonlyArray<{ b: PlacedBuild; d: number }>, meshes: Map<string, THREE.Object3D>, state: GameState | undefined, previousCalls: number): void {
@@ -37,9 +42,13 @@ export class WorkshopArtLive {
         progress: mine ? job!.progress : 0, duration: mine ? job!.duration : 1, hot: mine && (b.id === 'furnace' || b.id === 'campfire'),
       });
     }
+    const host = job && !snaps.some((q) => q.working && /^workbench/.test(q.id)) && /^craft_(bow|sling|axe|hide_vest|trail_boots|leather_gloves|ranger_bag|field_hat|plank|canvas_|waxed_|work_)/.test(job.recipeId) ? snaps.filter((q) => /^workbench/.test(q.id) && q.distance < 7).sort((a, b) => a.distance - b.distance)[0] : snaps.find((q) => q.working && /^workbench/.test(q.id));
+    if (host && job && (this.piece.sync({ key: `${job.recipeId}|${job.qty}`, recipeId: job.recipeId, progress: job.progress, duration: job.duration, completed: false }), true)) {
+      if (this.pieceHost !== host.uid) { this.socket.removeFromParent(); this.socket.position.set(0, 0.95, 0); host.parent.add(this.socket); this.pieceHost = host.uid; }
+    } else if (this.pieceHost) { this.piece.clear(); this.socket.removeFromParent(); this.pieceHost = ''; }
     this.layer.sync(snaps, previousCalls, dt, state?.batterySaver ?? false);
-    if (typeof window !== 'undefined') (window as unknown as { __tfWorkshopArt?: unknown }).__tfWorkshopArt = { candidates: snaps.length, active: this.layer.count() }; // test/QA read-out
+    if (typeof window !== 'undefined') (window as unknown as { __tfWorkshopArt?: unknown }).__tfWorkshopArt = { piece: this.socket.children.length, candidates: snaps.length, active: this.layer.count() }; // test/QA read-out
   }
   /** Before a building's meshes are disposed or replaced. */
-  release(uid: string): void { this.layer.release(uid); }
+  release(uid: string): void { if (uid === this.pieceHost) { this.piece.clear(); this.socket.removeFromParent(); this.pieceHost = ''; } this.layer.release(uid); }
 }
