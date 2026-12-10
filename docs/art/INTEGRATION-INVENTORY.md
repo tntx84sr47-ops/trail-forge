@@ -18,6 +18,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | horse-tack-art (+binding) | actors/horse-tack-live.ts (was ?gfx=1 only, default ON since 2026-12-10) | ?tack=0 |
 | craft-progression-art (craftProgressView) | ui/hud.ts craft sheet: profession rank strip of the selected recipe (craftReceipt toast still unused) | none (read-only) |
 | horse-anatomy-model + anatomy-binding (mountHorseAnatomy) | actors/horse-anatomy-live.ts; fauna.ts hooks; pack horses in travellers-mesh | ?horseart=0 |
+| hero-fullbody-binding / -model / human-anatomy (mountHeroFullBody pilot) | actors/hero-art-live.ts + 3 hook lines in main.ts; ONLY for top=long, bottom=jeans/cargo, shoes=boots (the pilot's outfit); head, hair, beard stay from the creator | ?heroart=0 |
 | regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
 | regional-crossings: pastureArt, hitchingRailArt | world2/pasture-mesh.ts, stables-mesh.ts, crossings-live.ts | ?crossart=0 |
 
@@ -37,7 +38,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | Module | Reason |
 |---|---|
 | regional-village-buildings, regional-architecture-art | NPC villages must follow the same building rules and materials as players (CLAUDE.md) |
-| hero-* (anatomy, outfit, hair, head, hand, secondary-motion, slope-gait, held-prop binding) | ART-11A–H are claimed by ChatGPT's own branch (#935/#890) |
+| hero-authored-head, hero-hair-groom, hero-connected-outfit, hero-cinematic-*, hero-age-art, secondary-motion, slope-gait, held-prop binding | the pilot's authored head has one fixed hair style and no beard, so it would override the creator's choices (daughter's looks); needs ART-11 to make it follow HeroLook first |
 | workshop-installed-equipment | game already has vice/grindstone/tanning_rack as separate buildables |
 | surface-moisture | game already has render/wetness-model.ts |
 

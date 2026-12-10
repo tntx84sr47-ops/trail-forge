@@ -58,6 +58,7 @@ import {
   type AdamTextures,
 } from './actors/character';
 import { createHeroAdult, disposeRig } from './actors/hero-adult';
+import { attachHeroArt, syncHeroArt, releaseHeroArt } from './actors/hero-art-live.ts'; // ==== LEAD ==== ChatGPT hero body pilot
 import { OFFHAND_LANTERN, shouldHoldOffhandLantern } from './actors/offhand-lantern';
 import { FaunaView, npcClip } from './actors/fauna';
 import { BuildView } from './world/builds';
@@ -905,7 +906,7 @@ applyQuality();
 
 let heroTextures: HeroTextures | undefined;
 let adamTextures: AdamTextures | undefined;
-const makeHero = () => createHeroAdult(game.state.heroLook, activeAppearance);
+const makeHero = () => attachHeroArt(createHeroAdult(game.state.heroLook, activeAppearance), game.state.heroLook); // ==== LEAD ==== ChatGPT hero full-body pilot (?heroart=0 off)
 const appearanceKey = () => activeAppearance ? encodeAppearance(activeAppearance) : '';
 let flipHero = false;
 let showcaseShot = false;
@@ -1057,6 +1058,7 @@ function rebuildWorld() {
 function rebuildHero() {
   heroEpoch++;
   scene.remove(character.root);
+  releaseHeroArt(character); // ==== LEAD ====
   disposeRig(character);
   if (game.state.player.id === 'hero') {
     character = makeHero();
@@ -1510,6 +1512,7 @@ function frame(now: number) {
     }
   }
   character.update(dt, camRig.camera);
+  syncHeroArt(character, dt); // ==== LEAD ====
   character.setVisibleBody(game.state.cameraMode !== 'first');
   character.root.updateMatrixWorld(true);
 
