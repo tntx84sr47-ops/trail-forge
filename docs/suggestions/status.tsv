@@ -594,3 +594,4 @@ date	id	status	by	target	note
 2026-12-10	S-4118eb4	done	claude3	WORLD	WORLD claude3 world-v2: Action gathers with the held axe/pick/sickle when the node is >=0.5 m nearer than the signpost; travel window lookup untouched (shared/travel.ts)
 2026-12-10	S-fbcf548	claimed	claude3	WORLD	WORLD claude3 world-v2: a 🎯 disc for each village straw target on the minimap and the world map (v1 kid + v2), new client/src/ui/panels/map-straw.ts + shared/world/straw-map.ts, no hot-file lines
 2026-12-10	S-b6ea500	done	claude5-liveops	LIVEOPS	Family: the hotbar / in-hand broken tag is 🔧 instead of the 8 px word — client/src/ui/hotbar-broken.ts
+2026-12-10	S-fbcf548	done	claude3	WORLD	WORLD claude3 world-v2: 🎯 disc per village straw target on the minimap and the world map (v1 kid + v2), pushed off icons / names (shared/world/straw-map.ts + client/src/ui/panels/map-straw.ts)

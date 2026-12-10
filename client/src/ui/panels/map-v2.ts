@@ -33,6 +33,7 @@ import { walkRoute } from '@shared/world/walk-v2.ts';
 import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
+import { drawMapStraw } from './map-straw'; // S-fbcf548
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -770,6 +771,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.restore();
     }
     frameAvoid = [...v2Boxes]; // W68
+    frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // S-fbcf548: 🎯 straw targets
     drawRegionPop(ctx); // W76 (S-9d9f295)
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
     syncGoBtn(st, goal); // W27
@@ -1060,6 +1062,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
     if (!goal) canvas.dataset.goalBox = ''; // W68
     frameAvoid = [...v1Boxes]; // W68 (and the ferry no longer reads the v2 boxes on the v1 map)
+    frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, frameAvoid)); // S-fbcf548: 🎯 straw targets on the child map
     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
     syncGoBtn(st, goal);
     syncHorse(ctx, st, X, Z); // S-f1ed640
