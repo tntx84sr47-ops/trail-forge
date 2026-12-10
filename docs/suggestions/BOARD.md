@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4697** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3629** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 116
-- next (P0) 0 · open 3278 · claimed 2 · done 301 · rejected 22 · dup 2
+- **4709** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3635** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 59
+- next (P0) 0 · open 3284 · claimed 2 · done 301 · rejected 22 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 16:36 | WORLD S-4118eb4: Action gathers with the held tool before a signpost (#1220) |
+| WORLD | 2026-12-10 16:37 | WORLD claim: S-fbcf548 straw targets on the maps (#1225) |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:14 | ITEMS W2-07 stage 2: sell up to the village treasury (#1218) |
 | LIVEOPS | 2026-12-10 16:24 | LIVEOPS S-d5c927f: in Family a tap on a broken worn slot opens Repair on it (#1221) |
@@ -41,7 +41,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (33)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -63,6 +63,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
 | S-c00b235 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | the Nightly live red is the likeliest release blocker |
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
+| S-d1014a0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a small "⇄ Signpost" chip on Action when both a node and a post are in reach, so the child can pick |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 | S-e515559 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | 1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
@@ -76,8 +77,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
-| S-32697db | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: hide the number, keep "again!" |
-| S-337d093 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | rematch reward hint in the card ("+1 trophy") |
 
 ### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -111,12 +110,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-d8bafaf | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | same chip on a broken Worn-tab row (ITEMS) |
 | S-558d8eb | P1 | 7 | ITEMS | open | 2 | 2026-12-09 | the child's first-craft list as a printable family-book page |
 
-### ART (3)
+### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-54a036b | P1 | 9 | ART | open | 1 | 2026-12-08 | freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison |
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
+| S-85bb0f8 | P1 | 7 | ART | open | 2 | 2026-12-10 | then L4 follow-up packets: ?regionart=1 preview reading b.mat, near-house surface-art pilot with a phone memory check |
 
 ### LIVEOPS (1)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 166 | 1443 |
+| LEAD | 33 | 167 | 1447 |
 | WORLD | 2 | 13 | 354 |
-| COMBAT | 4 | 8 | 238 |
-| ITEMS | 14 | 26 | 364 |
-| ART | 3 | 21 | 232 |
+| COMBAT | 4 | 9 | 238 |
+| ITEMS | 14 | 26 | 365 |
+| ART | 4 | 20 | 232 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 40 |
-| Grok | 2 | 3 | 157 |
+| Grok | 2 | 2 | 158 |
