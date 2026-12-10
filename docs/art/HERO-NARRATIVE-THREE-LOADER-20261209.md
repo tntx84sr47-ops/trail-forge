@@ -1,0 +1,20 @@
+# HERO-PERF-13 — actual GLTFLoader consumer and joint identity
+Previous bde214830ab02a690a1a2405563c7340199db153. #1009 / draft #1010. No new clips, asset changes, runtime adapter, current web model, or other owner branch changes. #935 and proposed agent08 retain actual web integration; #880/agent10 native. 
+
+## Actual importer execution and provenance
+Upstream Three r187: build/three.core.js 0ee9b6d588348c3177b91d6093cfe8b167778db8; examples/jsm/loaders/GLTFLoader.js 09228b946ffab3753b734cc8855531951c534f7e; BufferGeometryUtils.js cc9b14d3f2b1619ef617810a3d36e4e43b69211f; SkeletonUtils.js 836c2e2bf2be3c5c5fd6b65ed260f84b3d589258. Fetched exact source, evaluated genuine parser and library classes in V8 after mechanical import/export binding conversion. Environment lacked TextDecoder/AbortController, initial two attempts failed; supplied minimal ASCII-only decoder and abort shim. FileLoader.load adapted solely to decode embedded base64 binary into exact ArrayBuffers, two transfers for appended asset, one for original. No browser network/fetch transport exercised; no images/textures/external URLs in frozen input. Actual GLTFLoader.parseAsync, parser node dependencies, scene hierarchy, skin and animation creation used. Not a manual rig reconstruction this pass.
+
+Pinned #874 input commit aaa9db6e7baa6ff7ace96b17a123c8bea9778794, hero blob c343cb865887a248614cc2e1e235a1938fbd779b. Reconstructed 11-clip extension using existing append and exact motion functions, not generated CLI file or wrapper extras. Original parsed with 4 clips. Extended parsed with 15 clips (4 embedded, 9 original authored, 2 reduced review comparisons). Four SkinnedMeshes, 4678 vertices, 44 skin joints. 
+## Actual imported playback
+All 11 added tracks sets played via genuine AnimationMixer. 1331 sampled states, 58564 joint quaternion comparisons; 257290 vertex parity comparisons at 55 poses using actual imported meshes and CPU applyBoneTransform vs previous independent LBS at identical pose; 484 stop/reset checks. Total 316338 comparisons. Max authoring curve error .014174007deg (greeting), max vertex parity discrepancy 4.996e-16m, all reset checks pass. No claim absolute accuracy or device/GPU performance; earlier cloth defects remain.
+## Integration issue: imported joint identity
+42 of 44 source names change in GLTFLoader's imported scene. e.g. shoulder.L→shoulderL, elbow.R→elbowR, hip.L→hipL, knee.L→kneeL. This is normal name sanitization; imported clip tracks bind correctly (measured above). External code using source-name exact search on loaded object may fail. Do not simply strip punctuation in general; sanitized name collisions may occur for other assets. For the exact parser instance use source glTF node index and parser.getDependency('node', index), retain original identity mapping; verify skin membership and uniqueness before applying any external overlay. No modifications to existing #935 live rig map or actual native bone-name rules. Do not mutate imported bone names after clip tracks are bound. 
+## Reproduction
+```
+node data/art-manifest/hero-narrative-three-loader.test.mjs /tmp/hero-perf-input.gltf
+```
+Test body executed and committed 0dc8ff04c7b417ea27af201a278b03a628e9be1b. Header-only follow-up 69700fb01c9140a7690f7a6561c1d8a2de098505 resolves existing client's Three ESM module and embedded-only transport wrapper; Node CLI itself not run. Node uses its own TextDecoder/AbortController; no isolate shims committed. No live browser, GPU, native Godot, physical Apple tests or actual integrated hero render. No merge/deploy. 
+## Suggestions #363 per commit
+- 0dc8ff04: verify source index→imported bone identity, avoid name-string assumptions; prefer actual loader over manual reconstruction.
+- 69700fb0: share same ESM client Three instance, preserve embedded-only diagnostic scope; separately test real browser transport.
+- This report: LEAD/#935/08 use exact catalog and source-index mapping only for imported asset, keep existing web hierarchy mapping separate; native #880/10 independently verify imported name semantics. Park further speculative authoring pending actual integrated playback.
