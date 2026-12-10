@@ -1,8 +1,8 @@
 import {birdProfile} from "./fauna04b-mesh.mjs";
 import {motionMath} from "./fauna03-motion-ik.mjs";
 import {skinFaunaReaction} from "./fauna02-reaction-pose.mjs";
-export function birdPose04(mesh,clip,phase){
- const d=birdProfile(mesh.kind),M=motionMath(),{axis,qm,add,sub,mul,rot,qi,unit,len,dot,align,cl}=M;
+export function birdPose04(mesh,clip,phase,profile=null){
+ const d=profile??birdProfile(mesh.kind),M=motionMath(),{axis,qm,add,sub,mul,rot,qi,unit,len,dot,align,cl}=M;
  if(!["idle","walk","perch","takeoff","flap","glide","land"].includes(clip)||!Number.isFinite(phase)||phase<0||phase>1)throw Error("bird clip");
  const t=phase,tau=2*Math.PI,sm=x=>{x=cl(x,0,1);return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t,period={idle:3.1,walk:1.12,perch:2.8,takeoff:2.0,flap:d.period,glide:2.4,land:2.3}[clip];
  const unfold=clip==="takeoff"?sm(t/.32):clip==="land"?1-sm((t-.58)/.42):["flap","glide"].includes(clip)?1:0,flight=clip==="takeoff"?sm((t-.22)/.78):clip==="land"?1-sm(t/.77):["flap","glide"].includes(clip)?1:0;
