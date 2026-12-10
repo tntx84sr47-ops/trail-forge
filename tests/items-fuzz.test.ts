@@ -102,7 +102,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
   const other = me === 'dad' ? 'kid' : 'dad';
   const v = s.villages[0]!;
   const n = 1 + Math.floor(R() * 4);
-  const k = Math.floor(R() * 52); // 44..49: G-3 stalls, 50: G-4 village needs, 51: G-5 shop upgrade
+  const k = Math.floor(R() * 53); // 44..49: G-3 stalls, 50: G-4 village needs, 51: G-5 shop upgrade, 52: I-F5 chains / standing orders
   const any = (c: unknown) => c as GameCommand;
   switch (k) {
     case 0: {
@@ -273,6 +273,15 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
       const w = villageNeeds(s, v.id)[Math.floor(R() * 3)];
       return w ? any({ type: 'needDeliver', villageId: v.id, item: R() < 0.1 ? 'axe' : w.item, qty: n, txId: tx() }) : null;
     }
+    case 52: // I-F5: a standing order (repeat 0..6, 6 = invalid) from the bag or from my boxes in this village (all-or-nothing)
+      return any({
+        type: 'jobStart',
+        site: `${['sawmill', 'forge', 'smelter'][Math.floor(R() * 3)]}:${v.id}`,
+        units: 1 + Math.floor(R() * 4),
+        ...(R() < 0.5 ? { src: 'box' } : {}),
+        repeat: Math.floor(R() * 7),
+        txId: tx(),
+      });
     case 51: // LEAD G-5: upgrade the stall (a sink: materials used up, coins to the village treasury); refused without rank / goods
       return R() < 0.3 ? any({ type: 'shopUpgrade', uid: 'fz_crate', txId: tx() }) : null;
     case 38: // I9: eat a graded vegetable (or the lowest grade)
