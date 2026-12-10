@@ -146,13 +146,14 @@ jobs:
       - name: Checkout exact Agent10 native fixture
         uses: actions/checkout@v4
         with:
-          ref: 5340a96616000ac9c1f1446ec32b103ab83fbd07
+          ref: 9ab84d30665c8a4e4d3038f1e977611a4267a8b0
           path: agent10-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-channels.gd
             coord/replies/chatgpt/AGENT10-m38-reader-candidate.gd.txt
             coord/replies/chatgpt/AGENT10-m38-static-lifecycle.gd
             coord/replies/chatgpt/AGENT10-m38-world-host.gd
+            coord/replies/chatgpt/AGENT10-m38-software-render.gd
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Exercise actual M38 compact reader and ArrayMesh channels
@@ -221,6 +222,24 @@ jobs:
           "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_world_host.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/world-host.log"
           grep '^M38_WORLD_HOST_RESULT ' "$NEW/world-host.log"
           if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|Parse Error|Compile Error|Failed to load script)' "$NEW/world-host.log"; then exit 1; fi
+      - name: Exercise actual M38 water shaders in software OpenGL (not GPU)
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEW="$RUNNER_TEMP/m38-evidence"
+          PROJECT="$RUNNER_TEMP/m38-project"
+          GODOT="$RUNNER_TEMP/m38-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          command -v xvfb-run
+          command -v Xvfb
+          test "$(git hash-object "$PROJECT/m38-review/water_mobile.gdshader")" = 7631690f3275a403aeb3182eb1537c19e185bea5
+          test "$(git hash-object "$PROJECT/m38-review/water_balanced.gdshader")" = 516c84b5437bc21e5b6388ac22879967cad2fe4c
+          test "$(git hash-object "$PROJECT/m38-review/water_high.gdshader")" = fc7db25fdcf8a0a4272676d64ecfa64a4b205ffd
+          cp "$GITHUB_WORKSPACE/agent10-fixture/coord/replies/chatgpt/AGENT10-m38-software-render.gd" "$PROJECT/m38-review/test_agent10_software_render.gd"
+          mkdir "$NEW/software-frames"
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$PROJECT" --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 640x360 --script res://m38-review/test_agent10_software_render.gd -- "$NEW/compact" "$NEW/expanded.json" "$NEW/software-frames" 2>&1 | tee "$NEW/software-render.log"
+          grep '^M38_SOFTWARE_RENDER_RESULT ' "$NEW/software-render.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$NEW/software-render.log"; then exit 1; fi
+          test "$(find "$NEW/software-frames" -name '*.png' | wc -l)" = 16
       - name: Retain M38 logs and package manifests
         if: always()
         uses: actions/upload-artifact@v4
@@ -234,6 +253,7 @@ jobs:
             ${{ runner.temp }}/m38-evidence/compact/combined-native.bin
             ${{ runner.temp }}/m38-evidence/expanded.json
             ${{ runner.temp }}/m38-evidence/scene/golden-spatial-scene.gltf
+            ${{ runner.temp }}/m38-evidence/software-frames/*.png
           if-no-files-found: warn
           retention-days: 14
 
