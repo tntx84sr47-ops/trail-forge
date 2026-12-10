@@ -4724,3 +4724,12 @@ S-88da906	S-88da906	2026-12-10	WORLD	coord/HANDOFF.md:3112	tap the 🎯 on the k
 S-50c5b8b	S-50c5b8b	2026-12-10	WORLD	coord/HANDOFF.md:3112	show the best score per village beside its 🎯 once a child has shot there
 S-1af9ef4	S-1af9ef4	2026-12-10	WORLD	coord/HANDOFF.md:3112	COMBAT: a quest-free «Practice» goal chip that points to the nearest 🎯
 S-680aece	S-680aece	2026-12-10	WORLD	coord/HANDOFF.md:3112	the toddler map could keep only the 🎯 and 🐴 icons (no words)
+S-0b5ddc2	S-0b5ddc2	2026-12-10	LEAD	coord/HANDOFF.md:3114	pro_arrive / pro_mist (4 lines each) are good prologue cutscene candidates: ask ChatGPT for camera keys
+S-b7a1ee9	S-b7a1ee9	2026-12-10	LEAD	coord/HANDOFF.md:3114	show a thin progress bar under Skip
+S-4a2359a	S-4a2359a	2026-12-10	LEAD	coord/HANDOFF.md:3114	a tap anywhere should not skip (only the button) so kids do not lose the scene by accident
+S-8dfee56	S-8dfee56	2026-12-10	LEAD	coord/HANDOFF.md:3114	the camera for lake_lantern should look at the lantern site, not the camp fence (keys are relative to the hero)
+S-ec1edc9	S-ec1edc9	2026-12-10	LEAD	coord/HANDOFF.md:3116	whoever changes shared/ market or economy logic: run UPDATE_CONFORMANCE=1 npx vitest run tests/lead-conformance-pack.test.ts in the same PR
+S-cf6f77f	S-cf6f77f	2026-12-10	LEAD	coord/HANDOFF.md:3117	give the legacy ?horseart=0 horse a tail too (same one-line attach)
+S-337ef1b	S-337ef1b	2026-12-10	LEAD	coord/HANDOFF.md:3117	a real rear/close-up gallery shot of the horse from ChatGPT's lane to judge the tail length and colour
+S-a4e5b26	S-a4e5b26	2026-12-10	LEAD	coord/HANDOFF.md:3119	red-main alarm should name the first bad commit (I bisected 58 commits in 6 min with a 10-line script)
+S-be04c2e	S-be04c2e	2026-12-10	LEAD	coord/HANDOFF.md:3119	lead-courier e2e expectation changed in #1236 ('rank 1') is untouched, FIN-2 should check it
