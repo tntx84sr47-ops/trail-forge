@@ -96,13 +96,16 @@ const WHY: Record<string, [string, string]> = {
   full: ['склад полон', 'storage full'],
   tools: ['медленно: инструмент изношен', 'slow: tools worn'],
   hungry: ['медленно: деревня голодает', 'slow: the village is hungry'],
+  inputs: ['ждёт сырья в твоих ящиках здесь', 'waiting for goods in your boxes here'],
 };
 
 function jobHtml(j: BoardJob, near: boolean): string {
   const pct = j.units ? Math.round((100 * j.done) / j.units) : 0;
   const why = j.why ? ` · <i>${L(WHY[j.why]![0], WHY[j.why]![1])}</i>` : ` · ${L('в работе', 'working')}`;
   const cancel = near ? ` <button type="button" class="bd-b" data-bd="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : '';
-  return `<div class="bd-row${j.why === 'full' || j.why === 'nocrew' ? ' bad' : ''}" data-bd-job="${esc(j.id)}" data-why="${j.why ?? ''}">${gi(j.output)} <span class="bd-bar"><span style="width:${pct}%"></span></span> <b>${j.done}/${j.units}</b> ${esc(nameOf(j.output))} · ~${dur(j.eta)}${why}${cancel}</div>`;
+  const order = `${j.src === 'box' ? ' 📦' : ''}${j.rep ? ` <span data-bd-rep="${j.rep}">🔁 ${j.rep}</span>` : ''}`; // I-F5
+  const eta = j.why === 'inputs' ? '' : ` · ~${dur(j.eta)}`;
+  return `<div class="bd-row${j.why === 'full' || j.why === 'nocrew' || j.why === 'inputs' ? ' bad' : ''}" data-bd-job="${esc(j.id)}" data-why="${j.why ?? ''}">${gi(j.output)} <span class="bd-bar"><span style="width:${pct}%"></span></span> <b>${j.done}/${j.units}</b> ${esc(nameOf(j.output))}${order}${eta}${why}${cancel}</div>`;
 }
 
 function recHtml(g: Game, r: BoardRecipe): string {
@@ -187,13 +190,14 @@ function kidHtml(g: Game, b: ProductionBoard): string {
 }
 
 /**
- * I-F4: how many things on the board want you somewhere else: my jobs that stopped (storage full / no free worker) plus
+ * I-F4: how many things on the board want you somewhere else: my jobs that stopped (storage full / no free worker /
+ * I-F5 a repeat with no inputs in my boxes) plus
  * workshops in OTHER villages where my finished goods wait. 0 = no chip.
  */
 export function boardAlert(b: ProductionBoard): number {
   let n = 0;
   for (const s of b.sites) {
-    n += s.mine.filter((j) => j.why === 'full' || j.why === 'nocrew').length;
+    n += s.mine.filter((j) => j.why === 'full' || j.why === 'nocrew' || j.why === 'inputs').length;
     if (!s.near && Object.keys(s.box).length) n += 1;
   }
   return n;

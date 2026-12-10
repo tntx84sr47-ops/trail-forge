@@ -19,7 +19,7 @@ import { SHARP } from './site-upkeep.ts';
 import { hubFor } from './workshop-worth.ts';
 import { frQuote } from './freight.ts'; // I-F3 what a courier charges to carry the output to where it sells
 
-export type Blocker = 'tools' | 'hungry' | 'full' | 'nocrew' | 'queue';
+export type Blocker = 'tools' | 'hungry' | 'full' | 'nocrew' | 'queue' | 'inputs'; // I-F5 inputs: a repeat waits for goods in my boxes
 export interface BoardFix {
   blocker: Blocker;
   /** What fixes it: repair (materials or smith coins), sell food to the village, claim boxes here, or just wait. */
@@ -65,6 +65,9 @@ export interface BoardJob {
   eta: number;
   /** Why it is not producing at full speed (none = running at full speed). */
   why: Blocker | null;
+  /** I-F5: batches still to repeat; `src` 'box' = this order takes its inputs from my boxes in the village. */
+  rep: number;
+  src: 'box' | null;
 }
 export interface BoardSite {
   site: string;
@@ -159,6 +162,7 @@ function freightPerUnit(state: GameState, from: string, dest: string, item: stri
 
 /** Why one of my jobs is not producing at full speed (jobView row state + the site's slow-downs). */
 function whyOf(state: string, speed: number, tools: number): Blocker | null {
+  if (state === 'starved') return 'inputs';
   if (state === 'blocked') return 'full';
   if (state === 'idle') return 'nocrew';
   if (state === 'queued') return 'queue';
@@ -234,12 +238,12 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard 
     }
     const mine: BoardJob[] = view.jobs
       .filter((r) => r.mine)
-      .map((r) => ({ id: r.id, recipe: r.recipe, output: recipeOf(r.recipe)?.output ?? '', done: r.done, units: r.units, state: r.state, eta: r.eta, why: whyOf(r.state, speed, view.tools.cond) }));
+      .map((r) => ({ id: r.id, recipe: r.recipe, output: recipeOf(r.recipe)?.output ?? '', done: r.done, units: r.units, state: r.state, eta: r.eta, why: whyOf(r.state, speed, view.tools.cond), rep: r.rep, src: r.src }));
     const box = view.box;
     const waiting = Object.values(box).reduce((a, n) => a + n, 0);
     if (waiting > 0) (claims[si.v] ??= []).push({ type: 'jobClaim', site });
     totals.jobs += mine.length;
-    totals.blocked += mine.filter((j) => j.why === 'full' || j.why === 'nocrew').length;
+    totals.blocked += mine.filter((j) => j.why === 'full' || j.why === 'nocrew' || j.why === 'inputs').length;
     totals.waiting += waiting;
     totals.sites += 1;
     sites.push({

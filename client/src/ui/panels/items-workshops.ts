@@ -6,6 +6,7 @@
  */
 import type { Game } from '@shared/types.ts';
 import { jobQuote, jobView, sitesOf } from '@shared/production.ts';
+import { REPEAT_MAX } from '@shared/production-chain.ts'; // I-F5
 import { RECIPES } from '@shared/data.ts';
 import { plainTotal } from '@shared/inventory.ts'; // I-E7
 import { villageMarket } from '@shared/market.ts';
@@ -79,6 +80,8 @@ export function mountWorkshops(
   let units = 5;
   let hubSel: string | undefined; // I-D1: worth line at another hub
   const recSel: Record<string, string> = {}; // I-D3a: chosen recipe per workshop
+  const srcSel: Record<string, 'box' | undefined> = {}; // I-F5: inputs from my boxes in this village (per workshop)
+  let repSel = 0; // I-F5: standing order — batches to repeat after the first
   const guide = mountGuide(root);
   let sig = '';
   const close = () => {
@@ -116,10 +119,22 @@ export function mountWorkshops(
       });
       return close();
     } else if (act === 'u') units = Math.max(1, Math.min(50, Number(el.dataset.n) || units));
+    else if (act === 'src') srcSel[open] = el.dataset.id === 'box' ? 'box' : undefined; // I-F5
+    else if (act === 'rep') repSel = Math.max(0, Math.min(REPEAT_MAX, Number(el.dataset.n) || 0)); // I-F5
     else if (act === 'start') {
       const rid = recSel[open] || undefined;
-      const q = jobQuote(g.state, open, units, rid);
-      const ok = g.command({ type: 'jobStart', site: open, units, ...(rid ? { recipe: rid } : {}), quote: { wage: q.wage, n: q.out.n, item: q.out.item }, txId: tx } as never);
+      const src = srcSel[open];
+      const q = jobQuote(g.state, open, units, rid, { src, repeat: repSel });
+      const ok = g.command({
+        type: 'jobStart',
+        site: open,
+        units,
+        ...(rid ? { recipe: rid } : {}),
+        ...(src ? { src } : {}),
+        ...(repSel ? { repeat: repSel } : {}), // I-F5
+        quote: { wage: q.wage, n: q.out.n, item: q.out.item },
+        txId: tx,
+      } as never);
       if (!ok)
         localToast(
           q.reason === 'far'
@@ -148,14 +163,25 @@ export function mountWorkshops(
     const recs = site.recipes ?? [site.recipe];
     const rid = recSel[open] && recs.includes(recSel[open]!) ? recSel[open]! : site.recipe;
     const rec = RECIPES.find((r) => r.id === rid);
-    const q = jobQuote(g.state, open, units, rid);
+    const src = srcSel[open];
+    const q = jobQuote(g.state, open, units, rid, { src, repeat: repSel }); // I-F5
+    const qBox = jobQuote(g.state, open, units, rid, { src: 'box' });
+    const boxHas = Object.keys(qBox.inputs).some((k) => (qBox.have[k] ?? 0) > 0); // anything of mine waiting here that this recipe eats
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
-    const worth = workshopWorth(g.state, open, units, q.wage, hubSel, rid);
+    const worth = workshopWorth(g.state, open, units, Math.round(q.wage / (1 + repSel)), hubSel, rid); // one batch
     const hints = q.reason === 'need' ? chainHints(g.state, q.inputs, q.have) : [];
-    const next = JSON.stringify([open, rid, near, units, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, view.fed, shiftSig(g, open), L('ru', 'en')]);
+    const next = JSON.stringify([open, rid, near, units, src, repSel, boxHas, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, view.fed, shiftSig(g, open), L('ru', 'en')]);
     if (next === sig) return;
     sig = next;
     const kind = site.kind;
+    // I-F5: where the inputs come from (the bag, or my finished goods in this village's workshops) and a standing order
+    const orderLine = `<div class="tf-site-units" data-ws-order="1">${
+      boxHas || src === 'box'
+        ? `<button type="button" class="${src ? '' : 'on'}" data-ws="src" data-id="bag">🎒 ${L('Из сумки', 'From the bag')}</button><button type="button" class="${src === 'box' ? 'on' : ''}" data-ws="src" data-id="box">📦 ${L('Из моих ящиков здесь', 'From my boxes here')}</button>`
+        : ''
+    }${[0, 1, 3, REPEAT_MAX].map((n) => `<button type="button" class="${repSel === n ? 'on' : ''}" data-ws="rep" data-n="${n}">${n ? `🔁 ${n}` : L('Один раз', 'Once')}</button>`).join('')}</div>${
+      repSel ? `<p class="tf-site-muted" data-ws-rep-note="1">🔁 ${L('Повторит ещё', 'Repeats')} ${repSel} ${L('раз(а): сырьё берёт из твоих ящиков в этой деревне, плата бригаде за все партии — сразу (вернётся при отмене)', 'more times: inputs from your boxes in this village, the crew wage for every batch is held now (refunded on cancel)')}</p>` : ''
+    }`;
     const recipe = rec
       ? `${Object.entries(rec.cost)
           .map(([k, n]) => `${gi(k)} ${n} ${esc(nameOf(k))}`)
@@ -190,14 +216,16 @@ export function mountWorkshops(
       ? view.jobs
           .map((j) => {
             const st =
-              j.state === 'idle'
+              j.state === 'starved'
+                ? L('ждёт сырья в твоих ящиках', 'waiting for goods in your boxes') // I-F5
+                : j.state === 'idle'
                 ? L('ждёт людей', 'waiting for crew')
                 : j.state === 'blocked'
                   ? L('склад полон', 'storage full')
                   : j.state === 'queued'
                     ? L('в очереди', 'queued')
                     : L('в работе', 'working');
-            return `<div class="tf-site-job" data-job="${esc(j.id)}"><b>${j.done}/${j.units}</b> <span>${st}${j.mine ? '' : ` · ${L('чужой', 'other')}`}</span>
+            return `<div class="tf-site-job" data-job="${esc(j.id)}"><b>${j.done}/${j.units}</b> <span>${st}${j.rep ? ` · 🔁 ${j.rep}` : ''}${j.src === 'box' ? ' · 📦' : ''}${j.mine ? '' : ` · ${L('чужой', 'other')}`}</span>
               <em>~${j.eta} ${L('с', 's')}</em>${j.mine ? `<button type="button" data-ws="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : ''}</div>`;
           })
           .join('')
@@ -259,6 +287,7 @@ export function mountWorkshops(
         ${fedLine}
         <h4>${L('Очередь', 'Queue')}</h4>
         ${jobs}
+        ${orderLine}
         <h4>${L('Ваш ящик', 'Your box')}</h4>
         <p data-ws-box="1">${box || L('пусто', 'empty')}</p>
       </div>
