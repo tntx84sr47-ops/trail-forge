@@ -1,0 +1,714 @@
+{
+  "schema": "hist-life-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceAudit": {
+    "main": "25b63a6d2c930e38db95bedbca73800766b67c19",
+    "branchParent": "7a10742be8f744bdc6226e7d1fb33ea7197a4631",
+    "pins": {
+      "catalog": "b009238106d41311cb18f0a9be844c4105f5eab6",
+      "sim": "488b3b7e8d9fc344cded965a2daabe12a2d3de6a",
+      "shared/types.ts": "64a29293c7ff7aebdd427381bc69c55c15ac7aa1",
+      "shared/villages/types.ts": "b4359e46b676fdfe39799e14e670d7bbb730ce21",
+      "shared/create-game.ts": "cb6322515b3e1e87460d89fe5955268b3de8d762",
+      "shared/world/travellers.ts": "c230aee71ac55fa0463cb6bb4446f23d3290a167"
+    }
+  },
+  "actualFindings": [
+    "NpcState contains id, age, home, villageId, role/profession, tasks/cargo, HP and hired timer; not a full genealogy or historical biography.",
+    "VillageState holds population IDs, housingCap, morale, foodDays, buildings, projects, stocks and relations.",
+    "growthTick creates newborn or adult migrant in same birth branch, ages near residents using dt seconds and changes child profession after age>90; not a historical calendar. Famine emigration removes NPC from npcs and population. Do not interpret disappearance as death.",
+    "Village simulation passive production, near visible NPC cap and far aggregate updates exist. Inspected growthTick invocation is in near branch; far aggregate behavior needs separate parity review before a historical calendar. Offline catchup caps at three 120-second sim days; do not silently extend offline years."
+  ],
+  "years": [
+    117,
+    122,
+    128,
+    138,
+    145
+  ],
+  "cast": [
+    {
+      "id": "BAEL-N001",
+      "age117": 47,
+      "householdId": "BAEL-H01",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 47
+        },
+        {
+          "year": 122,
+          "age": 52
+        },
+        {
+          "year": 128,
+          "age": 58
+        },
+        {
+          "year": 138,
+          "age": 68
+        },
+        {
+          "year": 145,
+          "age": 75
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N002",
+      "age117": 39,
+      "householdId": "BAEL-H01",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 39
+        },
+        {
+          "year": 122,
+          "age": 44
+        },
+        {
+          "year": 128,
+          "age": 50
+        },
+        {
+          "year": 138,
+          "age": 60
+        },
+        {
+          "year": 145,
+          "age": 67
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N003",
+      "age117": 17,
+      "householdId": "BAEL-H01",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 17
+        },
+        {
+          "year": 122,
+          "age": 22
+        },
+        {
+          "year": 128,
+          "age": 28
+        },
+        {
+          "year": 138,
+          "age": 38
+        },
+        {
+          "year": 145,
+          "age": 45
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N004",
+      "age117": 12,
+      "householdId": "BAEL-H01",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 12
+        },
+        {
+          "year": 122,
+          "age": 17
+        },
+        {
+          "year": 128,
+          "age": 23
+        },
+        {
+          "year": 138,
+          "age": 33
+        },
+        {
+          "year": 145,
+          "age": 40
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N005",
+      "age117": 38,
+      "householdId": "BAEL-H02",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 38
+        },
+        {
+          "year": 122,
+          "age": 43
+        },
+        {
+          "year": 128,
+          "age": 49
+        },
+        {
+          "year": 138,
+          "age": 59
+        },
+        {
+          "year": 145,
+          "age": 66
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N006",
+      "age117": 34,
+      "householdId": "BAEL-H02",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 34
+        },
+        {
+          "year": 122,
+          "age": 39
+        },
+        {
+          "year": 128,
+          "age": 45
+        },
+        {
+          "year": 138,
+          "age": 55
+        },
+        {
+          "year": 145,
+          "age": 62
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N007",
+      "age117": 9,
+      "householdId": "BAEL-H02",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 9
+        },
+        {
+          "year": 122,
+          "age": 14
+        },
+        {
+          "year": 128,
+          "age": 20
+        },
+        {
+          "year": 138,
+          "age": 30
+        },
+        {
+          "year": 145,
+          "age": 37
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N008",
+      "age117": 52,
+      "householdId": "BAEL-H03",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 52
+        },
+        {
+          "year": 122,
+          "age": 57
+        },
+        {
+          "year": 128,
+          "age": 63
+        },
+        {
+          "year": 138,
+          "age": 73
+        },
+        {
+          "year": 145,
+          "age": 80
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N009",
+      "age117": 45,
+      "householdId": "BAEL-H03",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 45
+        },
+        {
+          "year": 122,
+          "age": 50
+        },
+        {
+          "year": 128,
+          "age": 56
+        },
+        {
+          "year": 138,
+          "age": 66
+        },
+        {
+          "year": 145,
+          "age": 73
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N010",
+      "age117": 21,
+      "householdId": "BAEL-H03",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 21
+        },
+        {
+          "year": 122,
+          "age": 26
+        },
+        {
+          "year": 128,
+          "age": 32
+        },
+        {
+          "year": 138,
+          "age": 42
+        },
+        {
+          "year": 145,
+          "age": 49
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N011",
+      "age117": 61,
+      "householdId": "BAEL-H04",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 61
+        },
+        {
+          "year": 122,
+          "age": 66
+        },
+        {
+          "year": 128,
+          "age": 72
+        },
+        {
+          "year": 138,
+          "age": 82
+        },
+        {
+          "year": 145,
+          "age": 89
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N012",
+      "age117": 29,
+      "householdId": "BAEL-H05",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 29
+        },
+        {
+          "year": 122,
+          "age": 34
+        },
+        {
+          "year": 128,
+          "age": 40
+        },
+        {
+          "year": 138,
+          "age": 50
+        },
+        {
+          "year": 145,
+          "age": 57
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N013",
+      "age117": 26,
+      "householdId": "BAEL-H06",
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 26
+        },
+        {
+          "year": 122,
+          "age": 31
+        },
+        {
+          "year": 128,
+          "age": 37
+        },
+        {
+          "year": 138,
+          "age": 47
+        },
+        {
+          "year": 145,
+          "age": 54
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N014",
+      "age117": 35,
+      "householdId": null,
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 35
+        },
+        {
+          "year": 122,
+          "age": 40
+        },
+        {
+          "year": 128,
+          "age": 46
+        },
+        {
+          "year": 138,
+          "age": 56
+        },
+        {
+          "year": 145,
+          "age": 63
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N015",
+      "age117": 43,
+      "householdId": null,
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 43
+        },
+        {
+          "year": 122,
+          "age": 48
+        },
+        {
+          "year": 128,
+          "age": 54
+        },
+        {
+          "year": 138,
+          "age": 64
+        },
+        {
+          "year": 145,
+          "age": 71
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N016",
+      "age117": 23,
+      "householdId": null,
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 23
+        },
+        {
+          "year": 122,
+          "age": 28
+        },
+        {
+          "year": 128,
+          "age": 34
+        },
+        {
+          "year": 138,
+          "age": 44
+        },
+        {
+          "year": 145,
+          "age": 51
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N017",
+      "age117": 31,
+      "householdId": null,
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 31
+        },
+        {
+          "year": 122,
+          "age": 36
+        },
+        {
+          "year": 128,
+          "age": 42
+        },
+        {
+          "year": 138,
+          "age": 52
+        },
+        {
+          "year": 145,
+          "age": 59
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N018",
+      "age117": 28,
+      "householdId": null,
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 28
+        },
+        {
+          "year": 122,
+          "age": 33
+        },
+        {
+          "year": 128,
+          "age": 39
+        },
+        {
+          "year": 138,
+          "age": 49
+        },
+        {
+          "year": 145,
+          "age": 56
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N019",
+      "age117": 56,
+      "householdId": null,
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 56
+        },
+        {
+          "year": 122,
+          "age": 61
+        },
+        {
+          "year": 128,
+          "age": 67
+        },
+        {
+          "year": 138,
+          "age": 77
+        },
+        {
+          "year": 145,
+          "age": 84
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    },
+    {
+      "id": "BAEL-N020",
+      "age117": 16,
+      "householdId": null,
+      "conditionalAgeAtYear": [
+        {
+          "year": 117,
+          "age": 16
+        },
+        {
+          "year": 122,
+          "age": 21
+        },
+        {
+          "year": 128,
+          "age": 27
+        },
+        {
+          "year": 138,
+          "age": 37
+        },
+        {
+          "year": 145,
+          "age": 44
+        }
+      ],
+      "status": "fictional-design-no-survival-prediction"
+    }
+  ],
+  "households": [
+    {
+      "id": "BAEL-H01",
+      "members": [
+        "BAEL-N001",
+        "BAEL-N002",
+        "BAEL-N003",
+        "BAEL-N004"
+      ]
+    },
+    {
+      "id": "BAEL-H02",
+      "members": [
+        "BAEL-N005",
+        "BAEL-N006",
+        "BAEL-N007"
+      ]
+    },
+    {
+      "id": "BAEL-H03",
+      "members": [
+        "BAEL-N008",
+        "BAEL-N009",
+        "BAEL-N010"
+      ]
+    },
+    {
+      "id": "BAEL-H04",
+      "members": [
+        "BAEL-N011"
+      ]
+    },
+    {
+      "id": "BAEL-H05",
+      "members": [
+        "BAEL-N012"
+      ]
+    },
+    {
+      "id": "BAEL-H06",
+      "members": [
+        "BAEL-N013"
+      ]
+    }
+  ],
+  "proposedLifeEvents": [
+    {
+      "id": "LIFE-01",
+      "kind": "birth-or-arrival",
+      "policy": "Distinct causes, new stable ID and capacity/household checks; no generated family assumptions."
+    },
+    {
+      "id": "LIFE-02",
+      "kind": "age-milestone",
+      "policy": "Approved world calendar only, age in years distinct from legacy seconds; adult eligibility distinct from account profile."
+    },
+    {
+      "id": "LIFE-03",
+      "kind": "occupation-change",
+      "policy": "Optional resident transition through existing jobs; no automatic player XP or forced work."
+    },
+    {
+      "id": "LIFE-04",
+      "kind": "departure",
+      "policy": "One approved event; keep identity/history if entity unloaded; destination unknown until verified, settle cargo/contracts via existing authority."
+    },
+    {
+      "id": "LIFE-05",
+      "kind": "arrival-or-return",
+      "policy": "Same ID; no duplicate world entity, household, population or stock."
+    },
+    {
+      "id": "LIFE-06",
+      "kind": "death-if-approved",
+      "policy": "No scripted death date or mortality model. Distinguish confirmed death from absent/unloaded. No resurrection for quests."
+    },
+    {
+      "id": "LIFE-07",
+      "kind": "quest-succession",
+      "policy": "Only approved alternate actor or defer/close gracefully; no impersonation, reward duplication or automatic transfer of property."
+    },
+    {
+      "id": "LIFE-08",
+      "kind": "household-change",
+      "policy": "Explicit residence/relationship changes; no automatic marriage, inheritance, ownership or employment."
+    }
+  ],
+  "integrationPolicy": [
+    "All records fictional H4; conditional age projection is not a forecast of survival or reproduction. Same notional date; birthdays unspecified.",
+    "One NPC/village/calendar authority. Historical profile gated; LEAD/STORY/WORLD approval required. Existing legacy age, time scale, save, family and shop rules unchanged.",
+    "No live births, deaths or migration generated. No arbitrary birth/death rates or offline historical years. Name not identity; alias changes display only.",
+    "NPC agency; no ownership of people. Apollo's earlier coerced-work phase narrative only, must not become player labor command. Age-appropriate noncombat roles for children; existing safety protections."
+  ],
+  "acceptanceProposals": [
+    "Stable NPC ID across name toggle and offscreen unload.",
+    "One named NPC departs: identity and unresolved quest retained without duplicate entity.",
+    "Return: same ID, no duplicated goods, household membership or rewards.",
+    "Known death if approved distinct from absence; graceful quest successor, no resurrection.",
+    "Same approved sim date: same age irrespective of camera, view distance and XP.",
+    "Save/rejoin mid-migration; replay does not change funds or population twice.",
+    "Near/far consistency at matched elapsed time; no assumption current parity.",
+    "Legacy child growth, catch-up and safety unchanged.",
+    "Actual device and normal-input route through existing QA."
+  ],
+  "checks": {
+    "scope": "six exact-source substring checks and six catalog structural checks, 100 conditional age values calculated; no runtime",
+    "sourceChecks": {
+      "ageCounter": true,
+      "childThreshold": true,
+      "departureRemoves": true,
+      "dayLength": true,
+      "catchupCap": true,
+      "growthNear": true
+    },
+    "checks": {
+      "twentyStableIDs": true,
+      "agesValid": true,
+      "fiveYearSamples": true,
+      "assignedHouseholdCount": true,
+      "unassignedNotInvented": true,
+      "allQuestRefs": true
+    }
+  }
+}
