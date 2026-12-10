@@ -4,18 +4,26 @@
  * the contrast / colorblind switches as before. The first fight is over after FIGHT_GAP s with no creature fighting near
  * the player (after at least one fight). Then a per-person key (hint-scope HINT_KEYS, so Dad and the daughter each get
  * theirs; the parent hint reset brings it back) keeps it off. The «bolder danger zones» tip (S-be00b74) waits until then.
+ * S-f4b6f34: counted per rule set — the gentle worlds (Family / Classic: calm, capture) share one first fight, Hardcore
+ * (real harm, adults) has its own, so the first Hardcore fight is bold again even after many gentle ones. Separate key
+ * FIRST_AID_KEY_HC (also per person and reset by the parent hint reset).
  * Pure except localStorage: boss-render ticks it once per frame, mob-render and boss-render read `on`.
  */
 import type { GameState } from '../../../shared/types.ts';
+import { hardcoreRules } from '../../../shared/combat/rules.ts';
 import { hintEpoch } from './hint-reset';
 
 export const FIRST_AID_KEY = 'tf.b1.firstFightAid';
+export const FIRST_AID_KEY_HC = 'tf.b1.firstFightAid.hc'; // S-f4b6f34
+
+/** S-f4b6f34: the key of the rule set this world plays by. */
+export const aidKey = (state: Parameters<typeof hardcoreRules>[0]): string => (hardcoreRules(state) ? FIRST_AID_KEY_HC : FIRST_AID_KEY);
 export const FIGHT_GAP = 8;
 const MOB_R = 14;
 const BOSS_R = 30;
 const MOB_FIGHT = new Set(['notice', 'approach', 'telegraph', 'attack', 'recover']);
 const BOSS_FIGHT = new Set(['approach', 'telegraph', 'attack', 'recover', 'stagger', 'phase']);
-export const firstAidStats = { on: false, fought: false, ended: 0 };
+export const firstAidStats = { on: false, fought: false, ended: 0, key: FIRST_AID_KEY };
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 const deviceStore = (): Store | null => {
@@ -40,6 +48,7 @@ export class FirstFightAid {
   private fought = false;
   private quiet = 0;
   private epoch = hintEpoch.n;
+  private key = FIRST_AID_KEY; // S-f4b6f34: the rule set of the last tick
   private readonly store: Store | null;
 
   constructor(store: Store | null = deviceStore()) {
@@ -49,7 +58,7 @@ export class FirstFightAid {
 
   private read(): boolean {
     try {
-      return this.store?.getItem(FIRST_AID_KEY) === '1';
+      return this.store?.getItem(this.key) === '1';
     } catch {
       return false; // unreadable: on for this session's first fight
     }
@@ -61,7 +70,9 @@ export class FirstFightAid {
   }
 
   /** Once per frame. Returns `on`. */
-  tick(state: Pick<GameState, 'combat' | 'player'>, dt: number): boolean {
+  tick(state: Pick<GameState, 'combat' | 'player'> & Partial<Pick<GameState, 'familyMode' | 'parental'>>, dt: number): boolean {
+    const key = aidKey(state);
+    if (key !== this.key) { this.key = key; this.done = this.read(); this.fought = false; this.quiet = 0; } // S-f4b6f34 the other rule set
     if (this.epoch !== hintEpoch.n) { this.epoch = hintEpoch.n; this.done = false; this.fought = false; this.quiet = 0; } // S-bec0ae1 parent reset
     else if (!this.done && this.read()) this.done = true; // another profile swap (hint-scope) put the key back
     if (!this.done) {
@@ -72,7 +83,7 @@ export class FirstFightAid {
         this.done = true;
         firstAidStats.ended++;
         try {
-          this.store?.setItem(FIRST_AID_KEY, '1');
+          this.store?.setItem(this.key, '1');
         } catch {
           /* ignore */
         }
@@ -80,6 +91,7 @@ export class FirstFightAid {
     }
     firstAidStats.on = !this.done;
     firstAidStats.fought = this.fought;
+    firstAidStats.key = this.key;
     return !this.done;
   }
 }
