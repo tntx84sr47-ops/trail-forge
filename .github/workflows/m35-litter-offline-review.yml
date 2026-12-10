@@ -142,6 +142,15 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://persistent-batch.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-persistent-batch.log"
           grep 'M35_PERSISTENT_BATCH_RESULT' "$RUNNER_TEMP/m35-persistent-batch.log"
           if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-persistent-batch.log"; then exit 1; fi
+      - name: Replay direct MultiMesh consumer without duplicate nodes
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-direct-batch.gd "$RUNNER_TEMP/m35-godot/direct-batch.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://direct-batch.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-direct-batch.log"
+          grep 'M35_DIRECT_BATCH_RESULT' "$RUNNER_TEMP/m35-direct-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-direct-batch.log"; then exit 1; fi
       - name: Publish diagnostic frames
         uses: actions/upload-artifact@v4
         with:
@@ -155,5 +164,6 @@ jobs:
             ${{ runner.temp }}/m35-captures/lod-pbr-variants-metrics.json
             ${{ runner.temp }}/m35-captures/lod-batching-metrics.json
             ${{ runner.temp }}/m35-captures/lod-persistent-batching-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-direct-batching-metrics.json
           if-no-files-found: error
           retention-days: 14
