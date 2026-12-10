@@ -547,3 +547,5 @@ date	id	status	by	target	note
 2026-12-10	S-a3f9d80	done	COMBAT		a crafted bow / crossbow wears 1 per loosed shot; broken = no shot in Classic/Hardcore with the clack and «Лук сломан — нажми на него внизу ещё раз, чтобы починить»; Family still shoots
 2026-12-10	S-1bf426b	claimed	claude5	COMBAT	batch 17: the blowpipe / net reload ends with the crossbow ready flash on the Fire ring
 2026-12-10	S-1bf426b	done	COMBAT		the blowpipe / net reload keeps the amber fill and ends with the crossbow's warm-white ready flash on the Fire ring
+2026-12-10	S-f0fdc3f	done	claude5-liveops	LIVEOPS	.github/workflows/nightly-live.yml: every night 02:41 UTC (+ on demand) the real Node room server + Vite + Chromium run d1-live and the LIVEOPS room specs (9 tests, ~16 min); traces kept 7 days on failure; room specs now wait for the reloaded page
+2026-12-10	S-39eed57	done	claude5-liveops	LIVEOPS	same stage as S-f0fdc3f (.github/workflows/nightly-live.yml)

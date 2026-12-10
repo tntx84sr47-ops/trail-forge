@@ -4586,3 +4586,6 @@ S-a89eaf0	S-a89eaf0	2026-12-10	ITEMS	coord/HANDOFF.md:3041	the jerky check: buyi
 S-bb0e139	S-bb0e139	2026-12-10	ITEMS	coord/HANDOFF.md:3041	— keep feedQuote's spread cap
 S-5e530df	S-5e530df	2026-12-10	COMBAT	coord/HANDOFF.md:3042	COMBAT: make the ready flash 2 px thicker than the fill so it reads on a phone
 S-8f84540	S-8f84540	2026-12-10	COMBAT	coord/HANDOFF.md:3042	me: ship.sh should stage only listed paths, never docs/shots unless asked
+S-5031e4d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3043	add «Nightly live» to red-alarm.yml after 3 green nights
+S-0c3b095	S-0c3b095	2026-12-10	LIVEOPS	coord/HANDOFF.md:3043	add the WORLD/COMBAT room specs (g46 real-hub, room-sim e2e) to the same job
+S-cf268a5	S-cf268a5	2026-12-10	LIVEOPS	coord/HANDOFF.md:3043	a Cloudflare (wrangler dev) variant once wrangler is in devDependencies
