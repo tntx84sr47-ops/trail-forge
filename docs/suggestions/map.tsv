@@ -326,7 +326,7 @@ S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key sc
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-1686f26	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone check: skinned hero parts are not rig-batched		player phone recent		coord/HANDOFF.md:2947
-S-184f542	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the mount-bar alert's screen-reader word in Family too		player family recent		coord/HANDOFF.md:2984
+S-184f542	P0	6	work	WORLD	claimed	claude3	1	2026-12-10	2026-12-10	WORLD	the mount-bar alert's screen-reader word in Family too		player family recent	WORLD claude3 world-v2: mount-bar horse alert says «Нужен ремонт» / "Needs repair" to screen readers in Family mode (own file horse-broken.ts)	coord/HANDOFF.md:2984
 S-19f36c5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone measurement now: 12 integrations landed since 8acb421		player phone recent		coord/HANDOFF.md:2922
 S-276b12f	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	if the owner wants forest above 40, a per-tier shadow-caster cull for small foliage is the one untested lever		player owner recent		coord/HANDOFF.md:2935
 S-2b0200c	P2	6	work	LEAD	open		3	2026-12-10	2026-12-10	COMBAT	the same arc on the left-thumb Fire (fire2)		player x3 recent		coord/HANDOFF.md:2965 coord/HANDOFF.md:2979 coord/HANDOFF.md:2980
@@ -336,6 +336,7 @@ S-4c0c75f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	compare a walking GI
 S-6bde4bd	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	phone check: ~+7 draws per near horse (anatomy meshes are not rig-batched)		player phone recent		coord/HANDOFF.md:2924
 S-6be1ed2	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	village drop: check landmarks/habitat count in village with ?habitat=0 A/B on phone		player phone recent		coord/HANDOFF.md:2927
 S-7aa73f6	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	toddler: read the full name aloud via the existing narrator voice if one exists		player family recent		coord/HANDOFF.md:2990
+S-7bd4e38	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a kid-mode «🍞 Give bread» big tile		player family recent		coord/HANDOFF.md:2995
 S-7db3437	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fine-tune socket offsets once ChatGPT gives the furnace mesh frame		player phone recent		coord/HANDOFF.md:2948
 S-82a44d9	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone bench again (same link): expect draws about 130-140		player phone recent		coord/HANDOFF.md:2933
 S-9d595da	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench: warm the phone first or randomise spot order to separate heat from scene cost		player phone recent		coord/HANDOFF.md:2935
@@ -1076,13 +1077,17 @@ S-4f0cb5e	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	«keep stocked» co
 S-509fcb1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	instanced anatomy horse parts to cut ~7 draws per horse		player recent		coord/HANDOFF.md:2927
 S-531db06	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pastureArt/hitchingRail/ferryBell at stables and ferries		player recent		coord/HANDOFF.md:2917
 S-5715edd	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	walkers on art-bridge rails collision check		player recent		coord/HANDOFF.md:2917
+S-5be4c47	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a «keep the village fed» option on a bakery chain order (deliver each batch while food < N)		player recent		coord/HANDOFF.md:2995
+S-5ce48f2	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	claims made while a lane is idle should be checked against that lane's open claims right before merging		player recent		coord/HANDOFF.md:2996
 S-5cefa44	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	LEAD: the room server could push the «while you were away» card as the first thing a returning member sees (one hook on rejoin)		player recent		coord/HANDOFF.md:2971
 S-5e78859	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	ART-11: short-sleeve hem geometry (today only a colour cut)		player recent		coord/HANDOFF.md:2957
+S-5e98856	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	show the village food days on the chain card of mill → bakery		player recent		coord/HANDOFF.md:2995
 S-6105157	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	mud on the legs by walking in mud paths		player recent		coord/HANDOFF.md:2944
 S-61b927a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	ferryBellArt needs a ferry landing seat (no ferry building in v2 yet)		player recent		coord/HANDOFF.md:2918
 S-6b71568	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if village still drops, A/B &habitat=0 then &landmarks=0 there		player recent		coord/HANDOFF.md:2933
 S-6d97ba9	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	ITEMS	a «stocked» order could show on the map as a ✅ pin in that village		player recent		coord/HANDOFF.md:2972
 S-71d2f2b	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	ITEMS	the journal could also note market sales of my lots (E07 / IQ4) so one card answers «what did my world do without me»		player recent		coord/HANDOFF.md:2971
+S-81a79cd	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	ITEMS	WORLD/LEAD: the villagers' own farm output and our bread could share one «food days» meter on the map		player recent		coord/HANDOFF.md:2995
 S-82ce984	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	star/blaze markings painted on the sculpt head instead of the legacy blaze mesh		player recent		coord/HANDOFF.md:2941
 S-83c9b27	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	I-F6: the smelter can also feed itself from the kiln (charcoal) — a 3-step chain view «kiln → smelter → forge» on the board		player recent		coord/HANDOFF.md:2966
 S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)		player recent		coord/HANDOFF.md:2919
