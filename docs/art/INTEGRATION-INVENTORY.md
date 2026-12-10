@@ -23,6 +23,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | npc-performance-visual (idle breath, lean, sway; talk nod when a speaker signal exists) | actors/pose.ts Poser option `persona` (3 marked lines) + hero-adult 'steady', Adam 'child', Jacqueline 'open'; villagers (npc-life groups, not Poser) and the compact software-GL rigs do not carry it | ?perf=0 |
 | human-gait-performance (trunk counter-rotation, head stabilisation, slope/accel lean while walking/running) | same Poser hook, after Grounding.targets (grade, turn rate and acceleration measured from the rig root) | ?perf=0 |
 | secondary-motion (+data) | hero only (hero-art-live): the worn backpack socket lags behind on starts, stops and turns (spring, up to ~4 degrees); hair/cloth channels have no dedicated pivots, so not bound | ?heroart=0 |
+| ui-art-icons (shield, take, freight, better, different, locked, broken, main, side, done, recap, hero) | loadout-ui.ts: paper-doll hero silhouette, lock, better/different/broken marks on the item card; chapters.ts: main/side/done and recap; adults-only shield via adults-only-art | none |
 | regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
 | regional-crossings: pastureArt, hitchingRailArt | world2/pasture-mesh.ts, stables-mesh.ts, crossings-live.ts | ?crossart=0 |
 
@@ -31,7 +32,6 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 |---|---|
 | regional-crossings: ferryBellArt | no ferry landing building in the v2 world model |
 | slope-gait-visual | its signal is replaced by the Poser's own grade measurement in the gait hook |
-| ui-art-icons | quest/trade icon set; the HUD uses its own gicon atlas (G169): swap needs a UI pass |
 | interior-art-view / interior-prop-art | no interior scenes in the live game yet |
 | dungeon-relief / dungeon-finish / ridge-shrine | no live dungeon/shrine seat (WORLD lane) |
 | horse-finish (grooming/wet), horse-motion, horse-skinned-leg, equine-gait-blend | the live horse keeps its own motion + coat painter; socks painted and wet coat in rain by the adapter; grooming not wired |

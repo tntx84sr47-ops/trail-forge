@@ -118,7 +118,7 @@ export function mountChapters(panelEl: HTMLElement): ChaptersUi {
       list.innerHTML = `${log.active.map(card).join('') || `<p class="muted">${L('Сейчас нет открытых квестов', 'No open quests right now')}</p>`}
         ${log.ahead ? `<p class="ql-ahead">${L('Впереди ещё', 'More ahead')}: ${log.ahead}</p>` : ''}
         ${log.done.length ? `<details class="ql-done"><summary>${L('Пройдено', 'Done')} (${log.done.length})</summary>${log.done.map(doneRow).join('')}</details>` : ''}
-        ${recap.length ? `<details class="ql-recap"><summary>${L('Что было раньше', 'Story so far')} (${recap.length})</summary>${recap.slice(-30).reverse().map((r) => `<p><b>${esc(r.who)}</b> ${esc(r.text)}</p>`).join('')}</details>` : ''}`;
+        ${recap.length ? `<details class="ql-recap"><summary>${artIcon('recap', 16)} ${L('Что было раньше', 'Story so far')} (${recap.length})</summary>${recap.slice(-30).reverse().map((r) => `<p><b>${esc(r.who)}</b> ${esc(r.text)}</p>`).join('')}</details>` : ''}`;
       list.querySelectorAll('[data-ql-map]').forEach((b) => b.addEventListener('click', () => game.command({ type: 'openPanel', panel: 'craftmap' })));
     },
   };

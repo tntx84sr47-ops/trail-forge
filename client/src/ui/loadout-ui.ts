@@ -8,6 +8,7 @@
  *  3. Tap a hand slot = quick-swap menu (3 best with the delta, Best, Lock, Repair); presets row; long-press a hotbar cell = same menu.
  *  4. A "Low on stones" chip beside the hotbar. Nothing here ever swaps an item by itself.
  */
+import { artIcon } from '../render/gfx/ui-art-icons.ts'; // ==== LEAD ==== ChatGPT UI icons
 import type { Game, InvStack } from '@shared/types.ts';
 import {
   loadoutView, candidates, ammoView, current, prefsOf, slotOf, PRESETS,
@@ -54,6 +55,8 @@ body:has(.panel .inv-tabs) .tf-gear, body:has(.panel .inv-tabs) .tf-gear-sheet {
 }
 .eq-hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.14); font: 600 10px Outfit, system-ui, sans-serif; text-align: center; padding: 2px; }
 .eq-hero svg { width: 46px; height: 92px; opacity: .8; }
+.ld-vs svg, .ld-cell .ld-lock svg { vertical-align: -3px; }
+.ld-vs.better svg { color: #6fd36a; } .ld-vs.different svg { color: #e0b45a; } .ld-vs svg[viewBox] { flex: none; }
 .eq-hero button { min-height: 44px; padding: 0 8px; border-radius: 10px; font-weight: 800; background: #2e5a2a; color: #fff; border: 1px solid #6fb35a; touch-action: manipulation; }
 .eq-hero button.on { background: #3d6b4a; outline: 2px solid #9fe08a; }
 .eq-hero small { opacity: .8; }
@@ -122,7 +125,7 @@ const deltaOf = (c: Cand, now: Cand | null): { txt: string; cls: string } => {
 function cellHtml(v: SlotView, game: Game, ups: Partial<Record<string, number>>): string {
   const st = game.state;
   const open = ui.menu === v.slot ? ' open' : '';
-  const lock = v.locked ? `<span class="ld-lock" aria-hidden="true">🔒</span>` : '';
+  const lock = v.locked ? `<span class="ld-lock" aria-hidden="true">${artIcon('locked', 14)}</span>` : ''; // ==== LEAD ==== ChatGPT lock icon
   const n = ups[v.slot] ?? 0;
   const up = n > 0 ? ' up' : '';
   const badge = upBadge(n);
@@ -140,7 +143,7 @@ function cellHtml(v: SlotView, game: Game, ups: Partial<Record<string, number>>)
   return `<button type="button" class="ld-cell${c ? ' has' : ''}${hand}${open}${up} ${durCls(c)}" data-ld="${v.slot}" aria-label="${esc(slotLabel(v.slot))}: ${esc(c ? nm(c.id) : t('ld.empty'))}${n ? ', ' + esc(betterN(n)) : ''}">${lock}${badge}<span class="ld-ico">${iconOf(c, v.slot)}</span><small>${esc(c ? nm(c.id) : slotLabel(v.slot))}</small>${key}${dur}</button>`;
 }
 
-const HERO_SVG = `<svg viewBox="0 0 46 92" aria-hidden="true"><g fill="currentColor"><circle cx="23" cy="10" r="8"/><path d="M12 22h22l4 30h-6l-2 38h-8V62h-2v28h-8L18 52h-6z"/></g></svg>`;
+const HERO_SVG = artIcon('hero', 92); // ==== LEAD ==== ChatGPT ui-art-icons: the paper-doll silhouette (was a hand-drawn stick figure)
 
 /** The six hand cells + the hero column, to place INSIDE the `.eq-doll` grid after the clothing buttons. */
 export function dollExtrasHtml(game: Game): string {
@@ -216,7 +219,8 @@ const STAT_LABEL: Record<string, string> = { armor: 'ld.stat.armor', warmth: 'ld
 export function compareHtml(game: Game, sel: InvStack): string {
   const c = compareRow(game.state, sel);
   if (!c || c.verdict === 'same') return '';
-  const head = c.verdict === 'better' ? '▲ ' + t('ld.vs.better') : c.verdict === 'worse' ? '▼ ' + t('ld.vs.worse') : '◆ ' + t('ld.vs.different');
+  const headIcon = c.verdict === 'better' ? artIcon('better', 16) : c.verdict === 'worse' ? '▼' : artIcon('different', 16); // ==== LEAD ==== ChatGPT badges
+  const head = c.verdict === 'better' ? t('ld.vs.better') : c.verdict === 'worse' ? t('ld.vs.worse') : t('ld.vs.different');
   const where = c.kind === 'wear' ? t('slot.' + c.slot) : t('ld.slot.' + c.slot);
   const parts: string[] = [];
   if (c.fills) parts.push(`<span class="u">${esc(t('ld.vs.empty'))}</span>`);
@@ -229,8 +233,8 @@ export function compareHtml(game: Game, sel: InvStack): string {
     if (c.pct) parts.push(`<span class="${c.pct > 0 ? 'u' : 'd'}">${c.pct > 0 ? '+' : ''}${c.pct}%${c.pct > 0 ? ' ▲' : ' ▼'}</span>`);
     if (c.grade) parts.push(`<span class="${c.grade > 0 ? 'u' : 'd'}">${c.grade > 0 ? '+' : ''}${c.grade} ${esc(t('ld.grade'))}</span>`);
   }
-  if (c.broken) parts.push(`<span class="d">${esc(t('ld.broken'))}</span>`);
-  return `<div class="ld-vs ${c.verdict}" role="note"><b>${esc(head)}</b><span>${esc(where)}</span>${parts.join('')}</div>`;
+  if (c.broken) parts.push(`<span class="d">${artIcon('broken', 14)} ${esc(t('ld.broken'))}</span>`); // ==== LEAD ====
+  return `<div class="ld-vs ${c.verdict}" role="note"><b>${headIcon} ${esc(head)}</b><span>${esc(where)}</span>${parts.join('')}</div>`;
 }
 
 /** Number of upgrades in the bag (for the filter and the HUD dot). */
