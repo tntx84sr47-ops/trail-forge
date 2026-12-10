@@ -2,7 +2,7 @@ diff --git a/tests/agent02-ci-regressions.test.ts b/tests/agent02-ci-regressions
 new file mode 100644
 --- /dev/null
 +++ b/tests/agent02-ci-regressions.test.ts
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,74 @@
 +import { describe, expect, it, vi } from 'vitest';
 +import { createGame } from '../shared/index.ts';
 +import { RoomSim } from '../server/world/room-sim.ts';
@@ -14,7 +14,11 @@ new file mode 100644
 +    const trees = g.state.resources.filter((node) => node.kind === 'tree' && node.hp > 0);
 +    expect(trees.length).toBeGreaterThan(0);
 +    expect(new Set(g.state.resources.map((node) => node.id)).size).toBe(g.state.resources.length);
-+    for (const tree of trees) expect(tree.y).toBeCloseTo(g.heightAt(tree.x, tree.z), 8);
++    expect(trees.some((tree) => Math.hypot(tree.x - g.state.camp.x, tree.z - g.state.camp.z) <= 14)).toBe(true);
++    for (const tree of trees) {
++      expect(tree.y).toBeCloseTo(g.heightAt(tree.x, tree.z), 8);
++      expect(tree.y).toBeGreaterThan(g.waterLevel + 0.5);
++    }
 +  });
 +
 +  it('ordinary quiet hours continue using the local clock', () => {
@@ -23,26 +27,53 @@ new file mode 100644
 +    try {
 +      expect(inQuietHours(defaultParental(), stamp)).toBe(false);
 +      expect(inQuietHours(defaultParental(), stamp, true)).toBe(true);
++      local.mockReturnValue(21);
++      expect(inQuietHours(defaultParental(), stamp)).toBe(true);
++      local.mockReturnValue(7);
++      expect(inQuietHours(defaultParental(), stamp)).toBe(false);
 +    } finally { local.mockRestore(); }
 +  });
 +
 +  it('new RoomSim recordings replay across different host local hours', () => {
 +    const local = vi.spyOn(Date.prototype, 'getHours').mockReturnValue(20);
-+    const r = new RoomSim({ seed: 300, record: true, clock0: 1796866692779 });
++    let room: RoomSim | undefined;
 +    try {
-+      r.join('dad', { profile: 'adult', char: 'hero' });
++      const r = room = new RoomSim({ seed: 300, record: true, clock0: 1796866692779 });
++      expect(r.join('dad', { profile: 'adult', char: 'hero' })).toBe(true);
 +      for (let i = 0; i < 8; i++) r.advance(0.25);
 +      expect(r.log!.opts.quietHoursUtc).toBe(true);
 +      expect(r.game.state.audio.master).toBe(0.45);
 +      const log = JSON.parse(JSON.stringify(r.log!)) as NonNullable<typeof r.log>;
++      const count = Object.keys(log.hashes).length;
++      expect(count).toBeGreaterThan(0);
 +      const expected = r.stateHash();
 +      for (const hour of [1, 20]) {
 +        local.mockReturnValue(hour);
 +        const out = RoomSim.replay(log);
-+        expect(out.checked).toBeGreaterThan(0);
++        expect(out.checked).toBe(count);
 +        expect(out.ok).toBe(true);
 +        expect(out.hash).toBe(expected);
 +      }
-+    } finally { r.dispose(); local.mockRestore(); }
++    } finally {
++      try { room?.dispose(); } finally { local.mockRestore(); }
++    }
++  });
++
++  it('an explicit local policy remains local and is recorded in the log', () => {
++    const local = vi.spyOn(Date.prototype, 'getHours').mockReturnValue(20);
++    let room: RoomSim | undefined;
++    try {
++      const r = room = new RoomSim({ seed: 300, record: true, clock0: 1796866692779, quietHoursUtc: false });
++      expect(r.join('dad', { profile: 'adult', char: 'hero' })).toBe(true);
++      for (let i = 0; i < 8; i++) r.advance(0.25);
++      expect(r.log!.opts.quietHoursUtc).toBe(false);
++      expect(r.game.state.audio.master).toBe(0.7);
++      const out = RoomSim.replay(r.log!);
++      expect(out.checked).toBe(Object.keys(r.log!.hashes).length);
++      expect(out.ok).toBe(true);
++      expect(out.hash).toBe(r.stateHash());
++    } finally {
++      try { room?.dispose(); } finally { local.mockRestore(); }
++    }
 +  });
 +});
