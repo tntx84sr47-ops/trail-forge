@@ -329,6 +329,7 @@ S-b5f94a1	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: check the su
 S-c93352f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone A/B for village: same link + &habitat=0, then &landmarks=0, then &horseart=0		player phone recent		coord/HANDOFF.md:2929
 S-d239b24	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) next phone bench: after the next batch of integrations or at release candidate		player phone recent		coord/HANDOFF.md:2936
 S-eed0b85	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tap the strip to open the skills panel		player phone recent		coord/HANDOFF.md:2923
+S-f12923e	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if the phone drops below the accepted ~40, first lever is ?heroart=0 for the sculpted face (8 meshes) or merging the face group into one material		player phone recent		coord/HANDOFF.md:2961
 S-08a987a	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if heat is the story: a thermal governor - after 60-90 s of falling FPS lower the ratio one step before the OS throttles harder		player phone recent		coord/HANDOFF.md:2862
 S-0acc36e	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	Safari gives no memory number to the page: a tab-killed-on-scene-X note is the key result, the HOWTO says so		player phone recent		coord/HANDOFF.md:2767
 S-0dd4701	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the v1 child map gets the same counter placement if it ever shows finds		player family recent		coord/HANDOFF.md:2771
@@ -524,7 +525,7 @@ S-17001ba	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	guide from My stora
 S-1715cbe	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	COMBAT	ITEMS: a small extra material for a twisted rematch (left out on purpose: economy is yours + owner)		player owner recent		coord/HANDOFF.md:2402
 S-1828f52	P2	6	work	COMBAT	open		1	2026-12-07	2026-12-07	?	preserve owner-approved baseline capture, attach exact tested build SHA and device metrics when available		player owner recent		coord/visual-01-production.md:59
 S-1ab3ef7	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	open/close the gate with a tap		player phone recent		coord/HANDOFF.md:2333
-S-1c2eef2	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	family-only offers by default (to = a family member)		player family recent		coord/HANDOFF.md:2297
+S-1c2eef2	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	family-only offers by default (to = a family member)		player family recent		coord/HANDOFF.md:2297
 S-1c94955	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a quieter style for hints vs. real events (hint = small, event = big)		player ux recent		coord/HANDOFF.md:2266
 S-1e9c696	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	W13 next (map frame cap, decor height after earthworks)	121c5530 WORLD W13: map frame cap = median of 30 frames < 3 ms; v2 decor stands on the li	player phone recent		coord/HANDOFF.md:2410
 S-22e4c93	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Family: show only «new best!», never the slower time		player family recent		coord/HANDOFF.md:2402
@@ -1029,6 +1030,7 @@ S-358a5db	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	swap the ▲ count ba
 S-3f70096	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	batch the 7 remaining non-batchable anatomy parts only if camp horse still shows +5		player recent		coord/HANDOFF.md:2933
 S-4286b23	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tee/vest/shorts variants of the body pilot		player recent		coord/HANDOFF.md:2955
 S-47491ba	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	tree age variety (sapling/mature/old) by region		player recent		coord/HANDOFF.md:2915
+S-47f8c51	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	t29-smoke 6/6 green on main after the batch		player recent		coord/HANDOFF.md:2961
 S-509fcb1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	instanced anatomy horse parts to cut ~7 draws per horse		player recent		coord/HANDOFF.md:2927
 S-531db06	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pastureArt/hitchingRail/ferryBell at stables and ferries		player recent		coord/HANDOFF.md:2917
 S-5715edd	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	walkers on art-bridge rails collision check		player recent		coord/HANDOFF.md:2917
