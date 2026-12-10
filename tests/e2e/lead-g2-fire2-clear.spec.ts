@@ -14,6 +14,7 @@ const SCAN = () => {
         const over: string[] = [];
         document.querySelectorAll('#hud *').forEach((e) => {
           if (e === f || f.contains(e) || e.contains(f)) return;
+          if ((e as HTMLElement).closest('#presenceLayer')) return; // world-anchored name plates (pointer-events none) follow people across the screen: not HUD
           const h = e as HTMLElement;
           const cs = getComputedStyle(h);
           if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05 || h.hidden) return;
