@@ -57,3 +57,13 @@ Baseline: main after #1196. New world as the client creates it for a new player:
    - specialisations.
 
    These are the next stages.
+
+## Stage 2 (2026-12-10): option (c) — a sale «up to» the treasury
+- `villageTrade` takes an optional `upTo: true`.
+  - With it, the village buys the largest part of the batch whose price fits its treasury (`sellFit` in shared/market.ts).
+  - It pays coin for coin, keeps the rest in the bag, and says «The village paid for wood ×k of n: +X 🪙 — all it can pay now» (RU/EN, kid line).
+  - If it cannot pay for even one unit, nothing changes (E0 contract).
+- Without `upTo` the old all-or-nothing rule is unchanged (items-e0).
+- The Market window sends `upTo` and shows the part on the button: ×10 wood at Meadow (treasury 80) reads «Sell ×6 · 79» instead of a dead «no coins».
+- No new coins anywhere and no price change. Finding 3's options (a)/(b) still wait for the owner.
+- Tests: `tests/items-w207-partial-sale.test.ts`; e2e `items-w207-first-sale` (real taps on ×10 → sells k, coin for coin).

@@ -1635,6 +1635,8 @@
   "items.lv_next": "Следующий",
   "items.lv_gather": "Скорость добычи",
   "items.lv_yield": "Выход",
+  "toast.market_sold_part": "Деревня оплатила {item} ×{n} из {of}: +{coins} 🪙 — больше она сейчас не может",
+  "toast.market_sold_part.kid": "Деревня купила {item} ×{n}!",
   "toast.market_no_coins": "Деревне сейчас нечем заплатить (у неё {coins} 🪙). Попробуйте позже или продайте меньше",
   "toast.market_no_coins.kid": "У деревни сейчас нет монет на это",
   "toast.order_placed": "Заявка на бирже: осталось исполнить {left}",

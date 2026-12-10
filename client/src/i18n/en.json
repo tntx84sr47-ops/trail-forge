@@ -1635,6 +1635,8 @@
   "items.lv_next": "Next",
   "items.lv_gather": "Gather speed",
   "items.lv_yield": "Yield",
+  "toast.market_sold_part": "The village paid for {item} ×{n} of {of}: +{coins} 🪙 — all it can pay now",
+  "toast.market_sold_part.kid": "The village bought {n} {item}!",
   "toast.market_no_coins": "The village can't pay that now (it has {coins} 🪙). Try later or sell less",
   "toast.market_no_coins.kid": "The village has no coins for that now",
   "toast.order_placed": "Order on the board: {left} left to fill",
