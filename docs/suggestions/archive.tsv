@@ -4491,3 +4491,6 @@ S-5be4c47	S-5be4c47	2026-12-10	ITEMS	coord/HANDOFF.md:2995	a «keep the village 
 S-5e98856	S-5e98856	2026-12-10	ITEMS	coord/HANDOFF.md:2995	show the village food days on the chain card of mill → bakery
 S-81a79cd	S-81a79cd	2026-12-10	ITEMS	coord/HANDOFF.md:2995	WORLD/LEAD: the villagers' own farm output and our bread could share one «food days» meter on the map
 S-7bd4e38	S-7bd4e38	2026-12-10	ITEMS	coord/HANDOFF.md:2995	a kid-mode «🍞 Give bread» big tile
+S-a98a8a2	S-a98a8a2	2026-12-10	WORLD	coord/HANDOFF.md:2996	tap the toddler 🐴 to walk to the stable (the kid map already walks on tap)
+S-345980f	S-345980f	2026-12-10	WORLD	coord/HANDOFF.md:2996	a 🐴 count badge of own stabled horses
+S-6afaf84	S-6afaf84	2026-12-10	WORLD	coord/HANDOFF.md:2996	the same 🐴 on the v1 child map if it gets stables
