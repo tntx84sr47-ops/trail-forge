@@ -22,6 +22,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | hero-fullbody-binding / -model / human-anatomy (mountHeroFullBody pilot) | actors/hero-art-live.ts + 3 hook lines in main.ts; body for EVERY look (tee = short sleeves, vest = bare arms, shorts: the sculpted limb is skin below a cut height; boots replaced only for the boots look); sculpted face + hair for EVERY look (follow hair style/colour, skin, gender, build; bun keeps the legacy hair, beard stays legacy); also in the start-screen preview | ?heroart=0 |
 | npc-performance-visual (idle breath, lean, sway; talk nod when a speaker signal exists) | actors/pose.ts Poser option `persona` (3 marked lines) + hero-adult 'steady', Adam 'child', Jacqueline 'open'; villagers (npc-life groups, not Poser) and the compact software-GL rigs do not carry it | ?perf=0 |
 | human-gait-performance (trunk counter-rotation, head stabilisation, slope/accel lean while walking/running) | same Poser hook, after Grounding.targets (grade, turn rate and acceleration measured from the rig root) | ?perf=0 |
+| secondary-motion (+data) | hero only (hero-art-live): the worn backpack socket lags behind on starts, stops and turns (spring, up to ~4 degrees); hair/cloth channels have no dedicated pivots, so not bound | ?heroart=0 |
 | regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
 | regional-crossings: pastureArt, hitchingRailArt | world2/pasture-mesh.ts, stables-mesh.ts, crossings-live.ts | ?crossart=0 |
 
