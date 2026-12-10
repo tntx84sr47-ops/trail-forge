@@ -1,7 +1,7 @@
 diff --git a/tests/e2e/lead-horse-tack-art.spec.ts b/tests/e2e/lead-horse-tack-art.spec.ts
 --- a/tests/e2e/lead-horse-tack-art.spec.ts
 +++ b/tests/e2e/lead-horse-tack-art.spec.ts
-@@ -2,34 +2,85 @@
+@@ -2,34 +2,86 @@
  import { launch } from './helpers/touch';
  
  /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -100,6 +100,7 @@ diff --git a/tests/e2e/lead-horse-tack-art.spec.ts b/tests/e2e/lead-horse-tack-a
 +        await expect.poll(() => tackSnapshot(page, id), { timeout: 30_000 }).toMatchObject({
 +          roots: 1, headMesh: true, coat: nextCoat, legacyTotal: before.legacyTotal, legacyHidden: before.legacyTotal,
 +        });
++        await page.screenshot({ path: 'docs/shots/lead-horse-tack-gfx-956x440.png' });
 +        // Empty installed gear must actually remove the head attachment.
 +        await page.evaluate((id: string) => {
 +          const h = (window as any).__tf.state.horses.find((row: any) => row.id === id);
@@ -110,7 +111,7 @@ diff --git a/tests/e2e/lead-horse-tack-art.spec.ts b/tests/e2e/lead-horse-tack-a
 +          roots: 1, headMesh: false, legacyTotal: before.legacyTotal, legacyHidden: before.legacyTotal,
 +        });
 +      }
-+      await page.screenshot({ path: `docs/shots/lead-horse-tack-${gfx ? 'gfx' : 'legacy'}-956x440.png` });
++      if (!gfx) await page.screenshot({ path: 'docs/shots/lead-horse-tack-legacy-956x440.png' });
 +    } finally {
 +      await browser.close();
 +    }
