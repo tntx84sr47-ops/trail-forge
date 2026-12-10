@@ -315,3 +315,4 @@
 | 2026-12-10 | LIVEOPS | Hotbar slot flash on a refused throw (S-278aeb0) | (none: one CSS @keyframes + an attribute; animate.css-style libraries would add a dependency for one keyframe) | MIT (animate.css) | ~80 KB | REJECT | a 3-line keyframe does it |
 | 2026-12-10 | WORLD | Family word for the horse alert (S-184f542) | (none: aria-description text swap) | — | 0 | REJECT | — |
 | 2026-12-10 | LIVEOPS | Profile-switch side-effect note (S-13e2433) | (none: a change listener + the hud's own toast) | — | 0 | REJECT | nothing to adopt for one toast |
+| 2026-12-10 | LIVEOPS | Update-ready notice (S-45da20b) | workbox-window (its `waiting` event) | MIT | ~5 KB | REJECT | our sw.js is hand-written and activates at once (skipWaiting), so there is no waiting worker to listen to; a HEAD of the page is enough |

@@ -90,6 +90,7 @@ import { mountNoticeToasts } from './net/notice-toast'; // ==== LIVEOPS ==== S-2
 import { watchAdultsOnly } from './net/adults-only-plate'; // ==== LIVEOPS ==== S-5951608
 import { mountAskBring } from './net/ask-bring'; // ==== LIVEOPS ==== S-679472b
 import { watchProfileReportNote } from './ui/profile-report-note'; // ==== LIVEOPS ==== S-13e2433
+import { headOfPage, watchUpdateReady } from './net/update-ready'; // ==== LIVEOPS ==== S-45da20b
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
@@ -312,6 +313,7 @@ mountNoticeToasts(net); // S-279a028: the hub tells a Hardcore room's adults whe
 watchAdultsOnly(net, { inNetWorld: () => !!netWorld, panel: () => game.state.panel, store: start.store, noticeKey: NOTICE_KEY, leave: leaveOnlineWorld }); // S-5951608
 mountAskBring(net, () => game); // S-679472b: tap a thing in a family member's list → «Папа просит: Топор» on their phone
 watchProfileReportNote(() => game.state.parental, (k) => hud.toast(k)); // S-13e2433: profile switch says what it did to QA reports
+if (import.meta.env.PROD || (navigator.webdriver && localStorage.getItem('tf_e2e_update_check') === '1')) (window as unknown as { __tfUpdate?: unknown }).__tfUpdate = watchUpdateReady({ fetchHead: headOfPage(), toast: (k) => hud.toast(k) }); // S-45da20b
 // ==== LIVEOPS end ====
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),

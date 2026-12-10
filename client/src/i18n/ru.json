@@ -1572,6 +1572,7 @@
   "liveops.broken_family": "Нужен ремонт",
   "liveops.reports_no_pin": "Взрослый профиль: отчёты в студию теперь уходят без PIN",
   "liveops.reports_grownup": "Детский профиль: отчёт в студию снова отправляет взрослый (PIN или удержание)",
+  "liveops.update_ready": "Готово обновление игры — оно включится, когда закроешь и снова откроешь игру",
   "liveops.notice_ask_bring": "{name} просит: {item}",
   "liveops.notice_ask_sent": "Попросили {name}: {item}",
   "liveops.notice_ask_offline": "{name} сейчас не в игре — попросите, когда зайдёт",

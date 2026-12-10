@@ -4525,3 +4525,5 @@ S-c28d94f	S-c28d94f	2026-12-10	LIVEOPS	coord/HANDOFF.md:3009	the same toast when
 S-afa70ec	S-afa70ec	2026-12-10	WORLD	coord/HANDOFF.md:3010	benches 🪑 the same way on the zoomed map only
 S-738752d	S-738752d	2026-12-10	WORLD	coord/HANDOFF.md:3010	the child map «💧 Drink» button walks to the nearest spring when thirst is low
 S-e0a3544	S-e0a3544	2026-12-10	WORLD	coord/HANDOFF.md:3010	the zoomed (🔍+) view shows the springs left out
+S-e69a859	S-e69a859	2026-12-10	LIVEOPS	coord/HANDOFF.md:3012	Pause menu could show «обновить сейчас» next to the build sha while an update waits (LEAD hud)
+S-fe7cf8c	S-fe7cf8c	2026-12-10	LIVEOPS	coord/HANDOFF.md:3012	skip the line in the middle of a boss fight and say it after
