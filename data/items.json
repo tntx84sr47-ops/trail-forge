@@ -127,6 +127,12 @@
       "icon": "➵",
       "stack": 30
     },
+    "crossbow_bolt": {
+      "id": "crossbow_bolt",
+      "icon": "↣",
+      "stack": 30,
+      "loadout": "ammo"
+    },
     "crossbow": {
       "id": "crossbow",
       "quality": {
