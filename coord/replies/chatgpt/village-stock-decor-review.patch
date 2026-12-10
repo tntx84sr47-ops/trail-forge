@@ -1,0 +1,45 @@
+diff --git a/client/src/world/builds.ts b/client/src/world/builds.ts
+--- a/client/src/world/builds.ts
++++ b/client/src/world/builds.ts
+@@ -4,1 +4,3 @@
+-import { FARM_CFG } from '@shared/data.ts';
++import { FARM_CFG } from '@shared/data.ts';
++import { sellableAmount } from '@shared/economy.ts';
++import { SOLID_R } from '@shared/world/village-solids.ts';
+@@ -203,9 +205,27 @@
+-    const key=chosen.map(({b})=>`${b.uid}:${b.x}:${b.y}:${b.z}:${b.rot}:${meshes.get(b.uid)?.userData.g3Model}`).join('|');
+-    if(key!==this.key){this.key=key;this.chimneys.length=0;let n=0;
+-      for(const {b} of chosen){const name=meshes.get(b.uid)?.userData.g3Model as BuildingModel;const meta=VILLAGE_MODEL_META[name];const co=Math.cos(b.rot),si=Math.sin(b.rot);
+-        const place=(pool:number,lx:number,lz:number)=>{const x=b.x+co*lx+si*lz,z=b.z-si*lx+co*lz;this.dummy.position.set(x,heightAt(x,z),z);this.dummy.rotation.set(0,b.rot,0);this.dummy.scale.setScalar(1);this.dummy.updateMatrix();this.pools[pool]!.setMatrixAt(n,this.dummy.matrix);};
+-        place(0,meta.w/2+.65,-meta.d*.24);place(1,-meta.w/2-.65,-meta.d*.30);place(2,0,-meta.d/2-1.0);place(3,meta.w/2+.60,meta.d/2+.50);place(4,meta.w/2+.60,meta.d/2+.50);
+-        if(meta.chimney){const [x,y,z]=meta.chimney;this.chimneys.push({x:b.x+co*x+si*z,y:b.y+y,z:b.z-si*x+co*z,seed:n*.173});}n++;
+-      }
+-      for(const p of this.pools){p.count=n;p.instanceMatrix.needsUpdate=true;}
+-    }
++    // Existing pools only: market containers indicate sellable groups, not literal quantities.
++    const rows=chosen.map(({b})=>{
++      const v=state.villages.find(v=>v.buildings.some(q=>q.id===b.uid));
++      const market=b.villageBuildingType==='market';
++      const food=!market||!!v&&sellableAmount(v,'food')>0;
++      const goods=!market||!!v&&(['wood','stone','fiber','hide','tools','goods'] as const).some(k=>sellableAmount(v,k)>0);
++      const solids=v?.buildings.filter(q=>q.stage==='done'&&q.id!==b.uid&&!!SOLID_R[q.type])??[];
++      return {b,food,goods,solids};
++    });
++    const key=rows.map(({b,food,goods,solids})=>`${b.uid}:${b.x}:${b.y}:${b.z}:${b.rot}:${meshes.get(b.uid)?.userData.g3Model}:${food}:${goods}:${solids.map(q=>`${q.type},${q.x},${q.z}`).join(';')}`).join('|');
++    if(key!==this.key){this.key=key;this.chimneys.length=0;let n=0;
++      const counts=[0,0,0,0,0];
++      for(const {b,food,goods,solids} of rows){const name=meshes.get(b.uid)?.userData.g3Model as BuildingModel;const meta=VILLAGE_MODEL_META[name];const co=Math.cos(b.rot),si=Math.sin(b.rot);
++        const place=(pool:number,lx:number,lz:number,r:number)=>{
++          const x=b.x+co*lx+si*lz,z=b.z-si*lx+co*lz;
++          if(solids.some(q=>Math.hypot(x-q.x,z-q.z)<SOLID_R[q.type]!+r+.35))return;
++          this.dummy.position.set(x,heightAt(x,z),z);this.dummy.rotation.set(0,b.rot,0);this.dummy.scale.setScalar(1);this.dummy.updateMatrix();
++          this.pools[pool]!.setMatrixAt(counts[pool]!,this.dummy.matrix);counts[pool]!++;
++        };
++        if(food)place(0,meta.w/2+.65,-meta.d*.24,.32);
++        if(goods)place(1,-meta.w/2-.65,-meta.d*.30,Math.hypot(.3,.3));
++        place(2,0,-meta.d/2-1.0,Math.hypot(.875,.06));
++        place(3,meta.w/2+.60,meta.d/2+.50,.18);place(4,meta.w/2+.60,meta.d/2+.50,.18);
++        if(meta.chimney){const [x,y,z]=meta.chimney;this.chimneys.push({x:b.x+co*x+si*z,y:b.y+y,z:b.z-si*x+co*z,seed:n*.173});}n++;
++      }
++      for(let i=0;i<this.pools.length;i++){const p=this.pools[i]!;p.count=counts[i]!;p.instanceMatrix.needsUpdate=true;}
++    }
