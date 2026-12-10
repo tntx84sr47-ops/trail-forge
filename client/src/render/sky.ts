@@ -155,8 +155,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     vertexShader: `
       varying vec3 vWorld;
       void main() {
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vWorld = w.xyz;
+        vWorld = (modelMatrix * vec4(position, 0.0)).xyz;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
