@@ -1,0 +1,51 @@
+{
+  "status": "REVIEW_ONLY_NATIVE_BLOCKED",
+  "baseCommit": "645b1fc51886aafcce7d1d76aa44d45ae0c61a7d",
+  "baseTree": "f64e90f46357f363d1a742695a9cd335db5d8f00",
+  "patchCommit": "789c9c33cb6afd070fd5a1c9d902cee845df1058",
+  "patchBlob": "6f0d501e521406f0fcb4ac9e8fe606a8e42bc6c2",
+  "candidateTree": "a471f364290e97efae9e103043cf1da098e2d2df",
+  "testTree": "c371a2a13a20f56e38aec5410d4fa58d84b2920f",
+  "changes": [
+    {
+      "path": "godot/scripts/bench.gd",
+      "before": "867f4607bff9d4efadff8abe813384dc5a6b4f7c",
+      "after": "c3bf36a7889f72d0740cad550cc98fd6f6b9c688",
+      "hunks": 7
+    },
+    {
+      "path": "godot/scripts/main.gd",
+      "before": "d860dd71a1771ee9657c3da256c0b4fbc4f91bc9",
+      "after": "3956d5ef9c570b6e037472a29682348df0c7bf73",
+      "hunks": 2
+    }
+  ],
+  "testOnly": {
+    "path": "godot/tests/test_agent10_bench_receipt.gd",
+    "blob": "338ab1598c28f73893700b3169af0e2874aec61a",
+    "authoredCases": 10,
+    "executedCases": 0
+  },
+  "checks": {
+    "baseLeaves": 6685,
+    "candidateLeaves": 6685,
+    "testTreeLeaves": 6686,
+    "changedRuntimePaths": 2,
+    "extraTestPaths": 1,
+    "recursiveTreesTruncated": false,
+    "reverseRuntimeTree": "f64e90f46357f363d1a742695a9cd335db5d8f00",
+    "reverseTestTree": "a471f364290e97efae9e103043cf1da098e2d2df"
+  },
+  "limitations": [
+    "Exact patch replay via V8 and actual GitHub Git object creation/readback; not GDScript compilation, Git CLI or device test.",
+    "Trees are unreferenced and may be garbage-collected; reproduce from committed patch/fixture if needed.",
+    "No candidate runtime ref, main/CI changes, merge or deployment.",
+    "Current local uname Linux x86_64; command -v godot/godot4/godot-mono returned no executable; getent hosts github.com returned no result; apt-cache policy returned no candidate.",
+    "No reassignment or new runner approval found in active REAL-1/#880."
+  ],
+  "suggestions": [
+    "WORLD/LEAD confirm scope and apply exact candidate only in approved disposable checkout; prefer existing M37 preflight first.",
+    "Keep fixture in separate test checkout; do not import test into production batch.",
+    "Run existing test_bench_stats, 10-case native fixture and CLI exit/fallback checks before deciding acceptance; no per-PR owner device request."
+  ]
+}
