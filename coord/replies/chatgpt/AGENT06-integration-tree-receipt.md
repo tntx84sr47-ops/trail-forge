@@ -41,3 +41,32 @@ All entries regular files (100644). Seven original blobs independently recreated
 ## Limitations
 
 Git database object creation and complete tree diff/reversal are real, not a build. No actual candidate commit/ref, branch movement, runtime edit, workflow execution, push, merge, deploy or private game run in this stage. Initial tool batch exceeded tool call limit and was retried in smaller batches. PR review list empty at inspection. Candidate can be regenerated from this receipt; unreferenced object retention is not guaranteed.
+
+
+## Stage 24 — superseding integration receipt (review-only)
+
+The original receipt above is retained for history; **use the following current pins**, not its obsolete runner/test invocation.
+
+- Main: `645b1fc51886aafcce7d1d76aa44d45ae0c61a7d` (ref checked; tree `f64e90f46357f363d1a742695a9cd335db5d8f00`).
+- INPUT-06 review source: `b60413227f294b9f0074f0b271715d64f637983d`.
+- Agent01 review source: `818d263022fae901b3bd57ecc7a6b32d94b4c8bc`.
+- New INPUT-06 standalone tree: `3af9080cd141aa63f3576c6071e8622b2e00f24c`; 16 changed paths relative to main, 6692 leaves. Previous INPUT tree `bcd38d80f94d92a4e225de79d884e1cda664c13d` changed only three paths below (touch-rescue already present). Reverse all 16 changes reproduced the exact main tree.
+- Agent01 prior 31-path tree: `6e21ee747615584e04dadbc61b0e1524accfd07e`.
+- Proposed shared 34-path review tree: `3a72b1e190bdac5dcde92190f5ff0ea41376ee2a`; 6696 leaves. Actual complete recursive diff: 13 shared paths, 12 identical, one deliberately updated INPUT-06 regression blob. Only the four paths below differ from Agent01's previous tree. Reversing all four reproduced the exact prior Agent01 tree. No unrelated paths/modes changed.
+
+| Path | Agent01 prior blob | Shared candidate blob |
+|---|---|---|
+| client/src/ui/hold-make.ts | 9c0f2903e992305d3ca7833da07e8847434b3c55 | 3f4d579509513032f41bfb43fb8d12b2d9f6bf20 |
+| client/src/ui/touch-rescue.ts | e15a021016117094622d343f939029022becb741 | 5eb8fb2c3223b5d741e4cae96c762bdb60a20647 |
+| tests/e2e/input06-touch-cancel.spec.ts | d2b02e5e92d58e8519d6e82589ced6e0e20253de | 5b45f36f300cd83d77e99b273a44d72b3a23bff9 |
+| tests/e2e/lead-hold-make.spec.ts | 6e5be475c777701f3e8efb1ec66b8cdd836674c5 | f8b8bbc7639046ed7687eb75b92c948d79c8bd83 |
+
+The hold-Make test blob was created by exact 65-line preimage and 211-line postimage reconstruction from patch a4f088fd24699ca311b268b7e91c0eaaff356918; no fuzzy application. Existing 12 matching shared files remain untouched. This is a **proposal** for LEAD/Agent01, not a replacement for their manifest or a branch update. Review the four-file delta and policy decisions before selecting a private candidate; do not apply both combined and individual patches.
+
+Current runner blob: `fcb02a91bd30e4642cc9566400754c5337213d8c`. After authorized private checkout/commit, dependency installation, and clean worktree:
+
+```bash
+TF_AGENT06_OWNER_APPROVED=1 bash /absolute/path/AGENT06-run-private.sh <40-char-clean-candidate-SHA> /absolute/path/AGENT06-combined-review.patch /absolute/path/AGENT06-touch-rescue-epoch-review.patch /absolute/path/AGENT06-hold-make-game-acceptance-review.patch
+```
+
+Use combined patch c2d628119fcf586775f9c962b34f8aedbdeb3030, rescue patch 6b5d3515fc5fa7dfb257d41d2a581e1d79266864, latest hold-Make acceptance patch a4f088fd24699ca311b268b7e91c0eaaff356918. Do not set owner approval without authorization. No actual shell, build, Playwright, tsc, game, network or device run at stage 24. Tree objects exist at inspection but are unreferenced and may be garbage-collected. No production commit/ref, main push, merge, workflow dispatch, or deploy. Next: LEAD/Agent01 select approved shared candidate, run actual private acceptance; fix real failures instead of expanding proxy counts. Suggestions #363: preserve reversible tree identities and use one shared candidate for meaningful testing.
