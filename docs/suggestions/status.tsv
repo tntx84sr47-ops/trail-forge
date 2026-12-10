@@ -549,3 +549,4 @@ date	id	status	by	target	note
 2026-12-10	S-1bf426b	done	COMBAT		the blowpipe / net reload keeps the amber fill and ends with the crossbow's warm-white ready flash on the Fire ring
 2026-12-10	S-f0fdc3f	done	claude5-liveops	LIVEOPS	.github/workflows/nightly-live.yml: every night 02:41 UTC (+ on demand) the real Node room server + Vite + Chromium run d1-live and the LIVEOPS room specs (9 tests, ~16 min); traces kept 7 days on failure; room specs now wait for the reloaded page
 2026-12-10	S-39eed57	done	claude5-liveops	LIVEOPS	same stage as S-f0fdc3f (.github/workflows/nightly-live.yml)
+2026-12-10	S-fbd6b06	claimed	claude5	COMBAT	batch 18: a straw target at every village (placed once, clear of buildings) — sling stones and arrows score 1/2/3 and count as practice, any mode, no creature involved
