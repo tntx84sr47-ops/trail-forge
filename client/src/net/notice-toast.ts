@@ -8,6 +8,7 @@ import { getLocale, t } from '../i18n';
 import { localToast, nameOf } from '../ui/panels/text';
 import { noticeText } from './notice-text';
 import { approach, nearestBoxWith } from './ask-where';
+import { readRefusals, recordRefusal, refusalLine } from './refusal-log';
 import { CONTAINER_IDS } from '@shared/container.ts';
 
 type GameLike = {
@@ -19,11 +20,13 @@ export const ASK_WHERE_ID = 'tfAskWhere';
 export const ASK_WHERE_MS = 12_000; // a child reads the line first, then looks for the button
 
 export function mountNoticeToasts(net: { on(fn: (e: NetEvent) => void): unknown }, getGame?: () => GameLike | null | undefined): void {
+  watchRefusalList(); // S-ff90c36
   net.on((e) => {
     if (e.k !== 'notice') return;
     const txt = noticeText(e.code, e.name, t, e.item, nameOf);
     if (txt) localToast(txt, 6000);
     if (e.code === 'ask_bring' && e.item) askWhere(getGame?.(), e.item); // S-920c501
+    if (e.code === 'child_hardcore') recordRefusal(e.name); // S-ff90c36
   });
 }
 
@@ -50,4 +53,34 @@ function askWhere(game: GameLike | null | undefined, item: string): void {
     game.command({ type: 'walkTo', x: p.x, z: p.z });
   });
   document.body.appendChild(b);
+}
+
+/* ==== LIVEOPS ==== S-ff90c36: the parent panel's «Playing together» section lists those refusals (added from here when
+   the panel renders; LEAD's panel code is not touched). Nothing recorded → nothing shown. */
+export const REFUSALS_ID = 'tfRefusals';
+export function watchRefusalList(panel: HTMLElement | null = document.getElementById('panel')): void {
+  if (!panel) return;
+  const add = () => {
+    const host = panel.querySelector('details[data-sec="coop"]');
+    if (!host || host.querySelector(`#${REFUSALS_ID}`)) return;
+    const list = readRefusals();
+    if (!list.length) return;
+    const lang = getLocale() === 'ru' ? 'ru' : 'en';
+    const box = document.createElement('div');
+    box.id = REFUSALS_ID;
+    box.className = 'row';
+    box.style.cssText = 'flex-direction:column;align-items:flex-start;gap:2px;font-size:13px';
+    const title = document.createElement('b');
+    title.textContent = lang === 'ru' ? '🚫 Не пустили в Хардкор (детский профиль):' : '🚫 Kept out of Hardcore (child profile):';
+    box.append(title);
+    const now = Date.now();
+    for (const r of list) {
+      const line = document.createElement('span');
+      line.textContent = refusalLine(r, now, lang);
+      box.append(line);
+    }
+    host.append(box);
+  };
+  new MutationObserver(add).observe(panel, { childList: true, subtree: true });
+  add();
 }
