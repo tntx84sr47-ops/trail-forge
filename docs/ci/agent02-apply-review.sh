@@ -4,20 +4,25 @@ set -u
 set -o pipefail
 fail() { printf '%s\n' "$*" >&2; exit 2; }
 [[ ${TF_AGENT02_OWNER_APPROVED:-} == 1 ]] || fail 'LEAD approval required.'
-[[ $# == 2 ]] || fail 'Usage: agent02-apply-review.sh PATCH_DIR diagnostics|simulation'
+[[ $# == 2 ]] || fail 'Usage: agent02-apply-review.sh PATCH_DIR diagnostics|simulation|i10'
 patch_dir=$(cd "$1" && pwd -P) || fail 'Patch directory missing.'
 mode=$2
-[[ $mode == diagnostics || $mode == simulation ]] || fail 'Unknown mode.'
+[[ $mode == diagnostics || $mode == simulation || $mode == i10 ]] || fail 'Unknown mode.'
 pin=40b4340e5b93f55f07dd5156bcdccdb8644405f2
+if [[ $mode == i10 ]]; then pin=f18092646a494bc22bd25f2d892aa371f173e051; fi
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Not a git checkout.'
 cd "$root" || fail 'Cannot enter checkout.'
 [[ $(git rev-parse HEAD) == "$pin" ]] || fail 'Wrong checkout SHA; review manifest against new pin first.'
-[[ -z $(git status --porcelain --untracked-files=normal) ]] || fail 'Checkout must be clean.'
+dirty=$(git status --porcelain --untracked-files=normal) || fail 'Cannot read checkout status.'
+[[ -z $dirty ]] || fail 'Checkout must be clean.'
 [[ -x node_modules/.bin/vitest && -x node_modules/.bin/tsc && -d client/node_modules ]] || fail 'Locked dependencies required.'
 unset UPDATE_CONFORMANCE TF_M5_ISOLATE_FIXTURE
 patches=(agent02-conformance-guard.patch agent02-m5-diagnostics.patch)
 hashes=(bb39d27c838fc2a851e816924d3a9a7e22ba844e e9f93b6fe5ab65da45c15686a583bf7f199bb295)
-if [[ $mode == simulation ]]; then
+if [[ $mode == i10 ]]; then
+  patches=(agent02-i10-bounded-batches.patch)
+  hashes=(d186bdd7ec68cf57057dffc080afe165f8ab2bc4)
+elif [[ $mode == simulation ]]; then
   patches+=(agent02-recorded-clock-policy.patch agent02-v1-tree-rescue.patch agent02-adam-speed-bounds.patch agent02-world-clock-regression.patch)
   hashes+=(3a86cd2170de3bc064dbc0d4132712af2598ded3 20451676f2414d3292f8ded4e9e3933db515e898 c362039df8a362df5d50bce4c7efd8386135d8df 2ce81a2e524b1359fed24ae5f443f2c5584a3b15)
 fi
@@ -40,7 +45,8 @@ cleanup() {
       break
     fi
   done
-  if [[ $(git rev-parse HEAD) != "$pin" || -n $(git status --porcelain --untracked-files=normal) ]]; then
+  local current dirty
+  if ! current=$(git rev-parse HEAD) || ! dirty=$(git status --porcelain --untracked-files=normal) || [[ $current != "$pin" || -n $dirty ]]; then
     printf 'Checkout differs from baseline. Inspect; no destructive reset attempted.\n' >&2
     code=1
   fi
@@ -51,6 +57,21 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 printf 'SHA=%s\nmode=%s\n' "$pin" "$mode" > "$receipt/summary.txt"
+run() {
+  local name=$1 rc start=$SECONDS
+  shift
+  "$@" > "$receipt/$name.log" 2>&1
+  rc=$?
+  printf '%s exit=%s elapsed_s=%s\n' "$name" "$rc" "$((SECONDS-start))" | tee -a "$receipt/summary.txt"
+  if ((rc != 0)); then status=1; tail -n 20 "$receipt/$name.log"; fi
+}
+if [[ $mode == i10 ]]; then
+  run i10-baseline env TZ=UTC node_modules/.bin/vitest run tests/items-i10.test.ts
+  printf 'baseline_failed=%s\n' "$status" | tee -a "$receipt/summary.txt"
+  status=0 # candidate status is independent; baseline failure remains in the receipt
+  dirty=$(git status --porcelain --untracked-files=normal) || fail 'Cannot read baseline status.'
+  [[ -z $dirty && $(git rev-parse HEAD) == "$pin" ]] || fail 'Baseline changed checkout; do not apply patch.'
+fi
 for file in "${patches[@]}"; do
   path="$patch_dir/$file"
   git apply --check --unidiff-zero "$path" >> "$receipt/apply.log" 2>&1 || fail "Patch check failed: $file"
@@ -58,14 +79,11 @@ for file in "${patches[@]}"; do
   applied+=("$path")
 done
 git diff --stat > "$receipt/diff-stat.txt"
-run() {
-  local name=$1 rc
-  shift
-  "$@" > "$receipt/$name.log" 2>&1
-  rc=$?
-  printf '%s exit=%s\n' "$name" "$rc" | tee -a "$receipt/summary.txt"
-  if ((rc != 0)); then status=1; tail -n 20 "$receipt/$name.log"; fi
-}
+if [[ $mode == i10 ]]; then
+  run i10-candidate env TZ=UTC node_modules/.bin/vitest run tests/items-i10.test.ts
+  printf 'candidate_failed=%s\n' "$status" | tee -a "$receipt/summary.txt"
+  exit "$status"
+fi
 run m5-original env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed=1922119967
 run m5-isolated env TZ=UTC TF_M5_ISOLATE_FIXTURE=1 node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed=1922119967
 for zone in UTC America/New_York America/Los_Angeles; do
