@@ -10,7 +10,7 @@ import type * as THREE from 'three';
 import type { HorseState } from '@shared/types.ts';
 import { mountHorseAnatomy, type HorseAnatomyAnchors } from '../render/gfx/anatomy-binding.ts';
 import type { HorseAnatomyPalette } from '../render/gfx/horse-anatomy-model.ts';
-import { horseIdentityFor } from '../render/world2/horse-coat.ts';
+import { horseIdentityFor, horseWeatherNow } from '../render/world2/horse-coat.ts';
 import { batchRig } from '../render/world2/rig-batch.ts';
 import * as THREE_ from 'three';
 
@@ -22,7 +22,7 @@ const COAT: Record<string, [number, number, number]> = {
   roan: [0x8f7a72, 0x76625b, 0x2a1e18], piebald: [0xefeae0, 0x6a3e24, 0x1a120c],
 };
 const on = () => typeof location === 'undefined' || !/[?&]horseart=0/.test(location.search);
-export const horseAnatomyStats = { mounted: 0, rebuilt: 0, maxFlex: 0 };
+export const horseAnatomyStats = { mounted: 0, rebuilt: 0, maxFlex: 0, wet: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHorseAnatomy?: unknown }).__tfHorseAnatomy = horseAnatomyStats;
 
 function palette(coat: string): HorseAnatomyPalette {
@@ -42,6 +42,7 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   m.userData.anatomyCleanup = undefined;
   m.userData.anatomyKey = key;
   m.userData.anatomyCleanup = mountHorseAnatomy(a, palette(coat ?? 'bay'), 'near');
+  m.userData.coatWetQ = undefined; // fresh materials: re-apply the wet level
   // The sculpt's surface-map material cannot join the rig batch (2 draws per part with the shadow pass, ~16 per horse
   // on the phone bench): plain vertex-coloured material instead, then the horse is batched again (W10).
   const parents: THREE.Object3D[] = [a.body, a.head, ...a.legs.map((l) => l.pivot)];
@@ -135,6 +136,29 @@ function removeKnees(m: THREE.Group): void {
   m.userData.kneeLegs = undefined;
 }
 
+/** Wet coat: in rain / storm the horse darkens and shines a little, and dries again in a minute or so (steps of 0.1, so
+ *  the rig batch recolours only a few times). Presentation only. */
+function wetCoat(m: THREE.Group, a: HorseAnatomyAnchors, dt: number): void {
+  const raining = (() => { const w = horseWeatherNow(); return w === 'rain' || w === 'storm'; })();
+  let wet = (m.userData.coatWet as number | undefined) ?? 0;
+  wet = Math.max(0, Math.min(1, wet + (raining ? dt / 25 : -dt / 60)));
+  m.userData.coatWet = wet;
+  const q = Math.round(wet * 10) / 10;
+  if (m.userData.coatWetQ === q) return;
+  m.userData.coatWetQ = q;
+  horseAnatomyStats.wet = q;
+  const k = 1 - 0.22 * q;
+  for (const par of [a.body, a.head, ...a.legs.map((l) => l.pivot)]) {
+    par.traverse((o) => {
+      const me = o as THREE.Mesh;
+      if (!me.isMesh || me.name !== 'anatomy-art') return;
+      const mat = me.material as THREE.MeshStandardMaterial;
+      mat.color.setScalar(k);
+      mat.roughness = 0.8 - 0.3 * q;
+    });
+  }
+}
+
 /** Fold the knees: a leg that swings forward lifts its lower part backwards (call once per horse per frame). */
 function flexKnees(m: THREE.Group): void {
   const legs = m.userData.kneeLegs as { pivot: THREE.Object3D; knee: THREE.Group; prev: number; flex: number }[] | undefined;
@@ -158,6 +182,9 @@ export function syncHorseAnatomy(m: THREE.Group, h: HorseState): void {
   if (!on()) return;
   const id = horseIdentityFor(h);
   mountOn(m, id?.coat ?? null, id?.marking === 'socks');
+  const a = m.userData.anatomyAnchors as HorseAnatomyAnchors | undefined;
+  if (a && m.userData.anatomyKey) wetCoat(m, a, Math.min(0.1, Math.max(0.001, (performance.now() - ((m.userData.wetAt as number | undefined) ?? performance.now() - 16)) / 1000)));
+  m.userData.wetAt = performance.now();
   flexKnees(m);
 }
 

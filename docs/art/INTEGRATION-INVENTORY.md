@@ -30,7 +30,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | ui-art-icons | quest/trade icon set; the HUD uses its own gicon atlas (G169): swap needs a UI pass |
 | interior-art-view / interior-prop-art | no interior scenes in the live game yet |
 | dungeon-relief / dungeon-finish / ridge-shrine | no live dungeon/shrine seat (WORLD lane) |
-| horse-finish (grooming/wet), horse-motion, horse-skinned-leg, equine-gait-blend | the live horse keeps its own motion + coat painter; socks are painted on the sculpt legs by the adapter; wet/groomed hair not wired |
+| horse-finish (grooming/wet), horse-motion, horse-skinned-leg, equine-gait-blend | the live horse keeps its own motion + coat painter; socks painted and wet coat in rain by the adapter; grooming not wired |
 | `?gfx=1` plants/reeds in render/terrain.ts | WORLD lane file: ask WORLD to default them on |
 
 ## SKIPPED (reason)

@@ -78,6 +78,11 @@ function parts(g: THREE.Group): Parts {
   return p;
 }
 
+/** ==== LEAD ==== the weather of the shown world (horse-anatomy-live: wet coat in rain). */
+export function horseWeatherNow(): string {
+  return (source?.() as { weather?: string } | undefined)?.weather ?? 'clear';
+}
+
 export function horseIdentityFor(h: HorseState): HorseIdentity | null {
   const st = source?.();
   if (!st) return null;
