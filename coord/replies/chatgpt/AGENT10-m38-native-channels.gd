@@ -5,6 +5,9 @@ extends SceneTree
 const Reader = preload("combined_compact_reader.gd")
 const Builder = preload("combined_review_mesh.gd")
 const EXPECTED_MANIFEST = "4fde63d81db03e7395bedd43745dbc94b27596c4a34faa84c0dc386c90a6afa5"
+var expected_nodes: int = 42
+var expected_bytes: int = 2700820
+var expected_digest: String = EXPECTED_MANIFEST
 var checks: int = 0
 var failures: int = 0
 var examples: Array[String] = []
@@ -74,24 +77,36 @@ func _init() -> void:
 	call_deferred("run")
 
 func report(blocks: int, vertices: int, water_vertices: int, triangles: int) -> void:
-	print("M38_NATIVE_CHANNEL_RESULT " + JSON.stringify({"blocks": blocks, "vertices": vertices, "water_vertices": water_vertices, "triangles": triangles, "checks": checks, "failures": failures, "max_error": maxima, "stream_values": stream_values, "stream_failures": stream_failures, "examples": examples, "scope": "headless ArrayMesh CPU readback; not GPU or production admission"}))
-	quit(0 if failures == 0 and blocks == 42 and triangles == 82594 else 1)
+	print("M38_NATIVE_CHANNEL_RESULT " + JSON.stringify({"blocks": blocks, "expected_nodes": expected_nodes, "expected_bytes": expected_bytes, "manifest_sha256": expected_digest, "vertices": vertices, "water_vertices": water_vertices, "triangles": triangles, "checks": checks, "failures": failures, "max_error": maxima, "stream_values": stream_values, "stream_failures": stream_failures, "examples": examples, "scope": "headless ArrayMesh CPU readback; not GPU or production admission"}))
+	quit(0 if failures == 0 and blocks == expected_nodes and triangles == 82594 else 1)
 
 func run() -> void:
 	test_numeric_contract()
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2:
-		check(false, "expected compact dir and independently generated expanded json")
+	if args.size() != 2 and args.size() != 5:
+		check(false, "expected compact dir and expanded json, optionally exact external nodes bytes digest")
 		report(0, 0, 0, 0)
 		return
+	if args.size() == 5:
+		if not args[2].is_valid_int() or not args[3].is_valid_int():
+			check(false, "invalid independent expected counts")
+			report(0, 0, 0, 0)
+			return
+		expected_nodes = int(args[2])
+		expected_bytes = int(args[3])
+		expected_digest = args[4]
+		if expected_nodes < 3 or expected_nodes > 200 or expected_bytes <= 0 or expected_bytes > 16000000 or expected_digest.length() != 64 or not expected_digest.is_valid_hex_number(false):
+			check(false, "invalid independent package parameters")
+			report(0, 0, 0, 0)
+			return
 	var expanded: Variant = JSON.parse_string(FileAccess.get_file_as_string(args[1]))
-	if not expanded is Dictionary:
-		check(false, "expanded JSON")
+	if not expanded is Dictionary or not expanded.get("blocks") is Array or expanded["blocks"].size() != expected_nodes or not expanded.get("source") is Dictionary:
+		check(false, "expanded JSON shape or external block count")
 		report(0, 0, 0, 0)
 		return
 	var reader := Reader.new()
-	check(not reader.open_package(args[0], expanded.source, "0".repeat(64), 42, 2700820), "reject wrong manifest digest")
-	var opened: bool = reader.open_package(args[0], expanded.source, EXPECTED_MANIFEST, 42, 2700820)
+	check(not reader.open_package(args[0], expanded.source, "0".repeat(64), expected_nodes, expected_bytes), "reject wrong manifest digest")
+	var opened: bool = reader.open_package(args[0], expanded.source, expected_digest, expected_nodes, expected_bytes)
 	check(opened, "open reproducible manifest from previous independent CI run")
 	if not opened:
 		report(0, 0, 0, 0)
@@ -100,7 +115,7 @@ func run() -> void:
 	var vertices: int = 0
 	var water_vertices: int = 0
 	var triangles: int = 0
-	for i in range(42):
+	for i in range(expected_nodes):
 		var row: Dictionary = reader.next_block()
 		if row.is_empty():
 			check(false, "missing block " + str(i))
@@ -175,5 +190,5 @@ func run() -> void:
 		triangles += int(indices.size() / 3)
 	check(reader.finish(), "all compact streams consumed")
 	reader.close()
-	check(blocks == 42 and triangles == 82594 and water_vertices > 0, "complete expected geometry")
+	check(blocks == expected_nodes and triangles == 82594 and water_vertices > 0, "complete expected geometry")
 	report(blocks, vertices, water_vertices, triangles)
