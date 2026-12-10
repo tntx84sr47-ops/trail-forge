@@ -1,4 +1,7 @@
-import * as T from 'three';
+import { createRequire } from 'node:module';
+// Resolve the client-owned dependency rather than adding Three to root dependencies.
+const T=createRequire(new URL('../../client/package.json',import.meta.url))('three');
+if(T.REVISION!=='187')throw Error('expected locked client Three r187');
 import * as b from './hero-narrative-performance.mjs';
 import * as c from './hero-narrative-continuity.mjs';
 import * as s from './hero-narrative-social.mjs';
