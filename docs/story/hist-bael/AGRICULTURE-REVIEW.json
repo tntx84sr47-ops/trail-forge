@@ -1,0 +1,271 @@
+{
+  "schema": "hist-agriculture-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceMain": "6937ba9e853044da770150515bbf985536e2e8ef",
+  "ownerPriority": "large linked package; 5h planning scale, not elapsed session work or approval to merge",
+  "sourcePins": {
+    "data/plants.json": "7f6d81b3163e90be5f136b8e6fbfef16d7b9b3a3",
+    "data/recipes.json": "acdc324eb89f1946ae919267e92c7b363640f05b",
+    "data/items.json": "49b2f0449a0b4c87f5bf8db8597683343905cbf3",
+    "shared/create-game.ts": "cb6322515b3e1e87460d89fe5955268b3de8d762",
+    "shared/crops.ts": "a9332569bbbad937c9cb1764acbe4110f2bfad12",
+    "shared/world/horse-breed.ts": "496082720a28b5984437e45335a1209d866482fb",
+    "shared/world/horse-life.ts": "66d537fc299413cfad84851f75314498087331e0",
+    "shared/world/stables.ts": "0c191468b14848a4a98fb2caa31b354ef4ecaf62",
+    "shared/production.ts": "138ad8c7cf4e54d5c1f8435b58d43fbba2d7b00d",
+    "shared/container.ts": "d97b31cc5a92df936d349876ec4f98f5014ca157",
+    "shared/contracts.ts": "3bc5af3c8f63fd28b3393a0b971247d29190039e",
+    "shared/shop-work.ts": "3825be3b6415ef2854d2b6f9dfcce6f2b05bffdb"
+  },
+  "sources": [
+    "https://www.sciencedirect.com/science/article/pii/S1040618217302963",
+    "https://link.springer.com/article/10.1007/s00334-023-00971-9",
+    "https://www.sciencedirect.com/science/article/pii/S0305440314004518",
+    "https://www.cambridge.org/core/books/abs/an-environmental-history-of-ancient-greece-and-rome/animals/0BDB6E2F9B86CBA0E8F28F681295890E"
+  ],
+  "actualFindings": [
+    "Legacy FarmPlot lacks crop, owner or seed cycle fields in inspected interface. plantFarm consumes seed_fiber and 5 LP; on failed labor/overlap it refunds seed; harvest near 3.5m yields fiber4 and calls cropHarvest for graded vegetables2, then resets timer. No new vulnerability asserted without runtime tests. Historical annual/perennial behavior needs separate approved profile mapping.",
+    "Current flour recipe uses fiber, bread flour, feed fiber+vegetables. Preserve all recipes in legacy profiles. Do not pretend existing flour recipe is a historical grain mill. No wheat/barley runtime item IDs confirmed. Starter crop decision remains gated.",
+    "Existing horse breeding has care, owner, relatedness, age, stable/coins gates and 3 game-day gestation; not physical gestation time. Reuse rather than change. Other animal husbandry not verified. Stable fee/feed existing rules; no new price or feed units asserted.",
+    "Production job authority reserves input and wage, output box, cancellation refund. Storage crate base 12 slots, stack max999, reach4.5m, existing can() permissions. Work orders funded escrow; no NPC employer assumed. #367 no-rent shop policy and current P0 preserved."
+  ],
+  "crops": [
+    {
+      "id": "HA-C-wheat",
+      "name": "Wheat group",
+      "outputs": "seed/grain/flour",
+      "lifecycle": "annual",
+      "priority": "P0",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-barley",
+      "name": "Barley",
+      "outputs": "seed/grain/feed",
+      "lifecycle": "annual",
+      "priority": "P0",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-broad-bean",
+      "name": "Broad bean",
+      "outputs": "food/seed",
+      "lifecycle": "annual",
+      "priority": "P1",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-lentil",
+      "name": "Lentil",
+      "outputs": "food/seed",
+      "lifecycle": "annual",
+      "priority": "P1",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-pea",
+      "name": "Pea",
+      "outputs": "food/seed",
+      "lifecycle": "annual",
+      "priority": "P1",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-grape",
+      "name": "Grapevine",
+      "outputs": "fruit/processed goods",
+      "lifecycle": "perennial",
+      "priority": "P1",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-olive",
+      "name": "Olive",
+      "outputs": "fruit/oil",
+      "lifecycle": "perennial",
+      "priority": "P1",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-fig",
+      "name": "Fig",
+      "outputs": "fruit/dried goods",
+      "lifecycle": "perennial",
+      "priority": "P2",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-flax",
+      "name": "Flax candidate",
+      "outputs": "fibre/seed",
+      "lifecycle": "annual",
+      "priority": "P2",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    },
+    {
+      "id": "HA-C-almond",
+      "name": "Almond candidate",
+      "outputs": "nuts",
+      "lifecycle": "perennial",
+      "priority": "P2",
+      "evidence": "regional comparator, exact Baelo site/date unverified",
+      "itemMapping": null,
+      "status": "review-only"
+    }
+  ],
+  "animals": [
+    {
+      "id": "HA-A-horse",
+      "scope": "existing horse identity/care/breeding/stable/market",
+      "priority": "P0",
+      "status": "review-only",
+      "evidence": "Roman Iberian/Mediterranean comparator, local site/date pending"
+    },
+    {
+      "id": "HA-A-donkey",
+      "scope": "transport candidate; distinct rig and care; no horse ID alias",
+      "priority": "P2",
+      "status": "review-only",
+      "evidence": "Roman Iberian/Mediterranean comparator, local site/date pending"
+    },
+    {
+      "id": "HA-A-cattle",
+      "scope": "traction/manure/dairy candidate; no new breed asserted",
+      "priority": "P1",
+      "status": "review-only",
+      "evidence": "Roman Iberian/Mediterranean comparator, local site/date pending"
+    },
+    {
+      "id": "HA-A-sheep",
+      "scope": "wool/dairy candidate",
+      "priority": "P1",
+      "status": "review-only",
+      "evidence": "Roman Iberian/Mediterranean comparator, local site/date pending"
+    },
+    {
+      "id": "HA-A-goat",
+      "scope": "dairy candidate",
+      "priority": "P1",
+      "status": "review-only",
+      "evidence": "Roman Iberian/Mediterranean comparator, local site/date pending"
+    },
+    {
+      "id": "HA-A-pig",
+      "scope": "husbandry candidate; no graphic processing; profile rules",
+      "priority": "P2",
+      "status": "review-only",
+      "evidence": "Roman Iberian/Mediterranean comparator, local site/date pending"
+    },
+    {
+      "id": "HA-A-chicken",
+      "scope": "eggs candidate; site dating needed",
+      "priority": "P2",
+      "status": "review-only",
+      "evidence": "Roman Iberian/Mediterranean comparator, local site/date pending"
+    }
+  ],
+  "stages": [
+    {
+      "id": "F01",
+      "stage": "land and rights",
+      "authority": "existing rights/WORLD; not free title"
+    },
+    {
+      "id": "F02",
+      "stage": "prepare field",
+      "authority": "existing terrain/build authority; safe slope/site"
+    },
+    {
+      "id": "F03",
+      "stage": "reserve and sow seed",
+      "authority": "ITEMS; verified seed item, actual inventory and eligibility"
+    },
+    {
+      "id": "F04",
+      "stage": "tend crop",
+      "authority": "existing weather/farm/skill authority; no duplicate growth"
+    },
+    {
+      "id": "F05",
+      "stage": "harvest",
+      "authority": "ITEMS; one completed cycle, explicit output and quality"
+    },
+    {
+      "id": "F06",
+      "stage": "allocate seed and food",
+      "authority": "existing inventory/container rights; conserve goods"
+    },
+    {
+      "id": "F07",
+      "stage": "mill/bake",
+      "authority": "existing production; historical recipe ID not approved"
+    },
+    {
+      "id": "F08",
+      "stage": "store and transport",
+      "authority": "container/freight authority; capacity and distance"
+    },
+    {
+      "id": "F09",
+      "stage": "sell or contract",
+      "authority": "market/contracts; actual receipt, no second reward"
+    },
+    {
+      "id": "F10",
+      "stage": "hire and schedule",
+      "authority": "existing job shifts/production; no ownership of NPCs"
+    },
+    {
+      "id": "F11",
+      "stage": "care and breed",
+      "authority": "existing horse rules, other animals gated"
+    },
+    {
+      "id": "F12",
+      "stage": "overhead management",
+      "authority": "BIRD-EYE UI only; no remote bypass of existing commands"
+    }
+  ],
+  "firstPlayable": [
+    "First use existing generic farm harvest, inventory/container, real paid delivery in private Golden Scene; test legacy behavior.",
+    "Then LEAD/ITEMS approve one historical annual crop, lawful field, seed cycle, one mill/bread recipe and actual seed reserve; no automatic migration.",
+    "Then approved care/stable using existing horse; no new livestock authority until first crop chain passes.",
+    "Only then extend to other crops, orchards, animals, seasonal production, contracted work and BIRD-EYE view."
+  ],
+  "policy": [
+    "No crop yield, acreage, food demand, breeding rate, price or actual historical calendar inferred from evidence. All historical candidates provisional.",
+    "Annual sow/harvest/replant differs from perennial maintenance; no direct automatic regeneration of historical grain. Seed consumption and grain output need explicit recipe authority and QA.",
+    "No new economy engine, ownership model, worker AI, livestock manager, save schema or clock. No changes to existing child/family/profile rules, permissions or legacy farm and potato-origin saves.",
+    "BIRD-EYE reads actual state; any supported action uses existing authoritative command with server-side permissions/reach; blocked remote action suggests walking to location. No teleports, free production, mass harvest exploits, invented yield forecasts."
+  ],
+  "checks": {
+    "scope": "9 isolated structural/source-data checks, no runtime",
+    "farmCurrent": true,
+    "flourLegacy": true,
+    "breadLegacy": true,
+    "seedLegacy": true,
+    "uniqueCrops": true,
+    "uniqueAnimals": true,
+    "uniqueStages": true,
+    "noRuntimeMapping": true,
+    "catalogPreserved": true
+  }
+}
