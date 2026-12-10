@@ -1,0 +1,24 @@
+{
+  "source": "f9f03054bd20ff9cac09e1e9ba30fc0999655b55",
+  "run": 48450285860,
+  "job": 148824558034,
+  "artifact": 16354959183,
+  "captures": 6,
+  "checks": 314374,
+  "fade_samples": 768,
+  "failures": 0,
+  "frames": 241,
+  "peak_shadow": 900,
+  "peak_shadow_count": 32,
+  "peak_visible": 5622,
+  "renderer": "llvmpipe (LLVM 21.1.8, 256 bits)",
+  "restored": 87,
+  "limitations": [
+    "offline trace replay; no native real-time planner",
+    "synthetic positions and ground plane; not WORLD terrain",
+    "six sampled actual rendered frames; not continuous visual evaluation",
+    "shadow source triangles not GPU shadow cost",
+    "PBR endpoint equivalence separate test",
+    "Linux software OpenGL, no Apple or game deployment"
+  ]
+}
