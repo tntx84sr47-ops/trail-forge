@@ -333,3 +333,4 @@
 | 2026-12-10 | LIVEOPS | nightly on the worker code (S-cf268a5) | wrangler dev / workerd (already a devDependency) | MIT OR Apache-2.0 / Apache-2.0 | 0 new | ADOPT | the real Cloudflare runtime locally; no new dependency |
 | 2026-12-10 | LIVEOPS | nightly QA inbox check (S-6db7044) | (none: the repo's own scripts/qa-inbox-smoke.mjs) | — | 0 | REJECT | reuse, nothing new to adopt |
 | 2026-12-10 | LIVEOPS | parent-menu health button (S-7b9e677) | (none: one button + the existing card) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-10 | ITEMS | Partial sale up to treasury (W2-07 s2) | (none: a loop over our own quote function) | — | 0 | REJECT | nothing to adopt |
