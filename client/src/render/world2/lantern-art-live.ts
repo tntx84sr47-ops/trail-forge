@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { questSites, questSitesV2 } from '@shared/quest-sites.ts';
 import { createLantern, type LanternView } from '../../mobs/dungeon-view';
+import { createRidgeArtLantern } from '../gfx/ridge-shrine-view';
 import { LANTERN_MODEL, isLit } from '@shared/lantern-art.ts';
 import worldMap from '../../../../data/world-map.json';
 
@@ -55,7 +56,7 @@ export class LanternArtView {
       const has = this.items.get(l.id);
       const lit = isLit(st, l.id);
       if (!has && near <= BUILD_M) {
-        const view = createLantern(MODEL[l.id]!);
+        const view = MODEL[l.id] === 'ridge' ? createRidgeArtLantern() : createLantern(MODEL[l.id]!); // the ridge shrine has its own approved art shell
         view.group.position.set(site.x, game.heightAt(site.x, site.z), site.z);
         view.group.traverse((o) => { o.raycast = () => undefined; (o as THREE.Mesh).castShadow = false; });
         view.setState(lit ? 'lit' : 'off');

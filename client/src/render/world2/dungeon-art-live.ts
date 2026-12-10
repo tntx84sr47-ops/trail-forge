@@ -7,6 +7,7 @@ import { dungeonArtLayout, type ArtModule } from '@shared/dungeon-art-layout.ts'
 import { DungeonRoom, type PlacedModule } from '../../mobs/dungeon-view';
 import { DUNGEON_IDS, type DungeonId } from '../../mobs/dungeon-recipes';
 import { installDungeonFinish } from '../gfx/dungeon-finish';
+import { buildDungeonRelief, disposeDungeonRelief, showDungeonRelief } from '../gfx/dungeon-relief';
 
 /** LEAD ART-INT-2 (owner 2026-12-09: "I do not see most of what ChatGPT made in the game"): the dungeon kit of ChatGPT's mobs/dungeon-view.ts
  *  (DungeonRoom: floor / wall / doorway modules in the painted atlas, one instanced draw per shape) plus the dungeon finish (dungeon-finish.ts) stands
@@ -21,8 +22,10 @@ const isId = (s: string): s is DungeonId => (DUNGEON_IDS as readonly string[]).i
 
 export class DungeonArtView {
   readonly group = new THREE.Group();
-  readonly stats = { built: 0, modules: 0, released: 0 };
+  readonly stats = { built: 0, modules: 0, released: 0, reliefShown: 0 };
   private rooms = new Map<string, DungeonRoom>();
+  /** shallow wall joints (dungeon-relief.ts): drawn only close to the door, High / Ultra, never on a software renderer */
+  private relief = new Map<string, { group: THREE.Group; x: number; z: number }>();
   private on = dungeonArtOn();
   private tick = 0;
 
@@ -44,9 +47,16 @@ export class DungeonArtView {
     const def = DUNGEON_DEFS[d.id];
     if (!def || !isId(d.id)) return;
     const mods = dungeonArtLayout(d, def);
-    const room = new DungeonRoom(d.id, mods.map((m) => this.place(game, m)));
+    const placed = mods.map((m) => this.place(game, m));
+    const room = new DungeonRoom(d.id, placed);
     installDungeonFinish(room.group, d.id);
     room.group.traverse((o) => { o.raycast = () => undefined; (o as THREE.Mesh).castShadow = false; });
+    const rel = buildDungeonRelief(d.id, placed);
+    rel.visible = false;
+    rel.traverse((o) => { o.raycast = () => undefined; });
+    room.group.add(rel);
+    const door = toWorld(d, DOOR_AT);
+    this.relief.set(d.id, { group: rel, x: door.x, z: door.z });
     this.group.add(room.group);
     this.rooms.set(d.id, room);
     this.stats.built++;
@@ -57,6 +67,7 @@ export class DungeonArtView {
   update(game: Game): void {
     if (!this.on) return;
     if ((this.tick++ & 15) !== 0) return;
+    this.stats.reliefShown = 0;
     const st = game.state;
     const p = st.player.position;
     for (const d of spaceProvider().dungeons(st)) {
@@ -65,7 +76,17 @@ export class DungeonArtView {
       const near = Math.min(Math.hypot(d.x - p.x, d.z - p.z), Math.hypot(mid.x - p.x, mid.z - p.z), Math.hypot(door.x - p.x, door.z - p.z));
       const has = this.rooms.get(d.id);
       if (!has && near <= BUILD_M) this.build(game, d);
-      else if (has && near > DROP_M) { has.dispose(); this.rooms.delete(d.id); this.stats.released++; }
+      else if (has && near > DROP_M) {
+        const r = this.relief.get(d.id);
+        if (r) disposeDungeonRelief(r.group);
+        this.relief.delete(d.id);
+        has.dispose(); this.rooms.delete(d.id); this.stats.released++;
+      }
+      const r = this.relief.get(d.id);
+      if (r) {
+        r.group.visible = showDungeonRelief(Math.hypot(r.x - p.x, r.z - p.z), st.quality, 0, false);
+        if (r.group.visible) this.stats.reliefShown++;
+      }
     }
   }
 }
