@@ -2,7 +2,7 @@
 import { t } from '../i18n';
 import { BROKEN_FAMILY_VAR, BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
 import { activeToolBroken, brokenHotbarSlots, FIRE_BUTTONS, fireRefusedSlot, FLASH_MS, HOTBAR_FLASH_CSS, hotbarBrokenCss, IN_HAND_BUTTONS, repairKeyOnTap, WORN_SLOT, wornRepairKey } from './hotbar-broken';
-import { CHAT_FOLD_CSS_ID, chatFoldCss } from './chat-fold-css';
+import { CHAT_FOLD_CSS_ID, CHAT_ROWS, chatFoldCss, hasMore } from './chat-fold-css';
 
 function setWord(root: HTMLElement) {
   root.style.setProperty(BROKEN_VAR, cssWord(t('items.broken')));
@@ -127,4 +127,14 @@ export function installChatFold(doc: Document = document): void {
   st.id = CHAT_FOLD_CSS_ID;
   st.textContent = chatFoldCss();
   doc.head.appendChild(st);
+  // S-6526541: mark the rows that have more to the right (on render, on scroll, on resize).
+  const mark = () => doc.querySelectorAll<HTMLElement>(CHAT_ROWS).forEach((el) => el.toggleAttribute('data-more', hasMore(el)));
+  doc.addEventListener('scroll', (e) => { if ((e.target as Element | null)?.matches?.(CHAT_ROWS)) mark(); }, true);
+  doc.defaultView?.addEventListener('resize', mark);
+  const hook = () => {
+    const panel = doc.getElementById('panel');
+    if (!panel) return void setTimeout(hook, 500);
+    new MutationObserver(() => requestAnimationFrame(mark)).observe(panel, { childList: true, subtree: true });
+  };
+  hook();
 }

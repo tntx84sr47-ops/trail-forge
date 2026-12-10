@@ -43,3 +43,23 @@ for (const lang of ['ru', 'en'] as const) {
     await browser.close();
   });
 }
+
+// S-6526541: the phrase row fades on the right while there is more; scrolled to the end the fade is gone.
+test('S-6526541: the phrase row shows a fade while it scrolls on @956x440', async () => {
+  test.setTimeout(150_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?gpu=1');
+  await page.waitForFunction(() => !!(window as any).__tf?.state, null, { timeout: 60_000 });
+  await page.evaluate(() => { document.getElementById('tutSkip')?.click(); setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150); });
+  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'chat' }));
+  await page.waitForSelector('#panel .phrases button', { timeout: 20_000 });
+  const row = page.locator('#panel .phrases');
+  const longer = await row.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  expect(longer).toBe(true); // at 956x440 the phrases do not fit: the row scrolls
+  await expect.poll(() => row.evaluate((el) => el.hasAttribute('data-more'))).toBe(true);
+  expect(await row.evaluate((el) => getComputedStyle(el).maskImage || (getComputedStyle(el) as any).webkitMaskImage)).toContain('linear-gradient');
+  await page.screenshot({ path: 'docs/shots/liveops-chat-fold-more-956x440.png' });
+  await row.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+  await expect.poll(() => row.evaluate((el) => el.hasAttribute('data-more'))).toBe(false);
+  expect(await row.evaluate((el) => getComputedStyle(el).maskImage)).toBe('none');
+  await browser.close();
+});

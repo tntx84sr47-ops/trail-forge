@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **4725** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3651** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 116
-- next (P0) 0 · open 3299 · claimed 1 · done 303 · rejected 22 · dup 2
+- possibly already done (a later commit matches; check before taking): 43
+- next (P0) 0 · open 3298 · claimed 1 · done 304 · rejected 22 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 16:37 | WORLD claim: S-fbcf548 straw targets on the maps (#1225) |
+| WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
 | LIVEOPS | 2026-12-10 16:50 | LIVEOPS S-b6ea500: Family hotbar shows 🔧 on a broken tool (#1229) |
@@ -45,7 +45,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -72,7 +72,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 
@@ -176,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 166 | 1457 |
+| LEAD | 32 | 165 | 1457 |
 | WORLD | 3 | 13 | 355 |
-| COMBAT | 3 | 9 | 240 |
+| COMBAT | 3 | 10 | 239 |
 | ITEMS | 15 | 26 | 366 |
 | ART | 4 | 21 | 232 |
 | AUDIO | 0 | 2 | 41 |

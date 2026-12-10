@@ -16,3 +16,21 @@ describe('S-31860ac chatFoldCss', () => {
     expect(css).toMatch(/> button \{[^}]*min-height: 44px/);
   });
 });
+
+describe('S-6526541: a "more" fade on the chat rows', () => {
+  it('fades the right edge only while marked data-more, still scoped to the chat panel', async () => {
+    const { chatFoldCss: css0, MORE_FADE, CHAT_ROWS } = await import('../client/src/ui/chat-fold-css');
+    const css = css0();
+    expect(css).toContain(`> .phrases[data-more], #panel[data-shell="social"] .pn-scroll:has(> .chat-log) > .emoji[data-more] { -webkit-mask-image: ${MORE_FADE}; mask-image: ${MORE_FADE}; }`);
+    expect(MORE_FADE).toContain('transparent');
+    expect(CHAT_ROWS).toContain('> .phrases');
+    expect(CHAT_ROWS).toContain('> .emoji');
+  });
+  it('hasMore: true only while something is left to the right', async () => {
+    const { hasMore } = await import('../client/src/ui/chat-fold-css');
+    expect(hasMore({ scrollWidth: 900, clientWidth: 400, scrollLeft: 0 })).toBe(true);
+    expect(hasMore({ scrollWidth: 900, clientWidth: 400, scrollLeft: 500 })).toBe(false); // at the end
+    expect(hasMore({ scrollWidth: 900, clientWidth: 400, scrollLeft: 499.5 })).toBe(false); // sub-pixel
+    expect(hasMore({ scrollWidth: 300, clientWidth: 400, scrollLeft: 0 })).toBe(false); // fits
+  });
+});

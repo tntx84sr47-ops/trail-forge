@@ -16,5 +16,16 @@ export function chatFoldCss(): string {
     `${P} > .phrases::-webkit-scrollbar, ${P} > .emoji::-webkit-scrollbar { display: none; }`,
     `${P} > .phrases > button, ${P} > .emoji > button { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }`,
     `${P} > .chat-log { order: 3; flex: 1 1 0; min-height: 48px; max-height: none; overflow-y: auto; }`,
+    // S-6526541: while a row has more to the right, its right edge fades out (kids see it scrolls); at the end it is sharp.
+    `${P} > .phrases[data-more], ${P} > .emoji[data-more] { -webkit-mask-image: ${MORE_FADE}; mask-image: ${MORE_FADE}; }`,
   ].join('\n');
+}
+
+/** S-6526541: the fade over the last 28 px of a row that scrolls on. */
+export const MORE_FADE = 'linear-gradient(to right, #000 calc(100% - 28px), transparent)';
+/** The rows that scroll sideways in the chat panel. */
+export const CHAT_ROWS = `${P} > .phrases, ${P} > .emoji`;
+/** More to scroll to the right? (1 px slack for sub-pixel widths.) */
+export function hasMore(el: { scrollWidth: number; clientWidth: number; scrollLeft: number }): boolean {
+  return el.scrollWidth - el.clientWidth - el.scrollLeft > 1;
 }
