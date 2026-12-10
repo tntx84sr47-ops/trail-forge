@@ -1,0 +1,61 @@
+{
+  "source": "a0db122b866bfe8c1c8372b70c5b8f7f3e3584f2",
+  "checks": 417901,
+  "rows": [
+    {
+      "hz": 30,
+      "frames": 241,
+      "peakAdded": 16,
+      "baselinePeak": 160,
+      "maxWait": 366.66666666666697,
+      "peakPending": 176,
+      "meanPending": 13.278008298755188,
+      "added": 640,
+      "removed": 480,
+      "droppedPending": 0,
+      "peakTriangles": 5397,
+      "structuralBaseline": 640,
+      "remaining": 160,
+      "pendingAtEnd": 0
+    },
+    {
+      "hz": 60,
+      "frames": 481,
+      "peakAdded": 16,
+      "baselinePeak": 160,
+      "maxWait": 383.33333333333394,
+      "peakPending": 184,
+      "meanPending": 13.022869022869022,
+      "added": 640,
+      "removed": 480,
+      "droppedPending": 0,
+      "peakTriangles": 5397,
+      "structuralBaseline": 640,
+      "remaining": 160,
+      "pendingAtEnd": 0
+    },
+    {
+      "hz": 120,
+      "frames": 961,
+      "peakAdded": 16,
+      "baselinePeak": 160,
+      "maxWait": 383.33333333333394,
+      "peakPending": 184,
+      "meanPending": 12.72840790842872,
+      "added": 640,
+      "removed": 480,
+      "droppedPending": 0,
+      "peakTriangles": 5400,
+      "structuralBaseline": 640,
+      "remaining": 160,
+      "pendingAtEnd": 0
+    }
+  ],
+  "method": "same 8-second streaming reserve trace, admission token bucket 480/s burst 16, pending oldest first, removals immediate, compare baseline structural additions",
+  "limitations": [
+    "downstream visible subset only, not integrated with shadow/fade replay",
+    "no disk IO or measured frame times",
+    "delayed visibility and lexical ordering may be visually apparent",
+    "removal spikes remain"
+  ]
+}
