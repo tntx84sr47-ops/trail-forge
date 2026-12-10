@@ -4670,3 +4670,5 @@ S-4118eb4	S-4118eb4	2026-12-10	ITEMS	coord/HANDOFF.md:3079	WORLD: action prefers
 S-0fd8292	S-0fd8292	2026-12-10	ITEMS	coord/HANDOFF.md:3079	next: New Life origin receipt (0 coins, potatoes) as a gated contract
 S-77e6e6d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3080	after 3 green nights add 'Nightly live' to red-alarm.yml
 S-6db7044	S-6db7044	2026-12-10	LIVEOPS	coord/HANDOFF.md:3080	a worker-only spec for the QA inbox (POST /qa/submit → GET /qa/r) so the Durable Object inbox is checked nightly
+S-77e6e6d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3081	after 3 green nights add 'Nightly live' to red-alarm.yml
+S-6db7044	S-6db7044	2026-12-10	LIVEOPS	coord/HANDOFF.md:3081	a worker-only spec for the QA inbox (POST /qa/submit → GET /qa/r) so the Durable Object inbox is checked nightly
