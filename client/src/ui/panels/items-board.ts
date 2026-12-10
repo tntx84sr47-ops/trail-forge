@@ -15,6 +15,7 @@ import { productionBoard, type BoardSite, type ProductionBoard, type BoardRecipe
 import { villageMarket } from '@shared/market.ts';
 import { awayReport, type AwayReport } from '@shared/production-log.ts';
 import { chainRun, CHAIN_REPEAT, type VillageChain } from '@shared/production-chains.ts';
+import { feedQuote, feedUnits, FEED_MAX, type FeedQuote } from '@shared/village-feed.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { gi } from '../gicon';
 import { ensureItemsCss } from './items-art.ts';
@@ -147,6 +148,23 @@ function recsHtml(g: Game, rs: BoardRecipe[]): string {
   return priced.join('') + rest;
 }
 
+/** I-G6: the best food I can give this village now — from my workshop boxes there first (nothing carried), else the bag. */
+export function feedOffer(g: Game, v: string, site?: string): { item: string; src?: 'box'; q: FeedQuote } | null {
+  const p = (g.state.market as { prod?: { box: Record<string, Record<string, Record<string, number>>> } } | undefined)?.prod;
+  const mine = p?.box[g.state.activeId] ?? {};
+  const cands: Array<{ item: string; src?: 'box'; n: number }> = [];
+  for (const [st, items] of Object.entries(mine))
+    if (st.split(':')[1] === v && (!site || st === site)) for (const [k, n] of Object.entries(items)) if (feedUnits(k) > 0 && n > 0) cands.push({ item: k, src: 'box', n });
+  if (!site) for (const row of g.state.inventory) if (feedUnits(row.id) > 0 && !(row as { g?: unknown }).g && !(row as { uid?: unknown }).uid) cands.push({ item: row.id, n: row.qty });
+  for (const c of cands) {
+    const q = feedQuote(g.state, v, c.item, Math.min(FEED_MAX, c.src === 'box' ? c.n : plainTotal(g.state.inventory, c.item as never)), c.src);
+    if (q.ok) return { item: c.item, ...(c.src ? { src: c.src } : {}), q };
+  }
+  return null;
+}
+const feedBtn = (v: string, o: NonNullable<ReturnType<typeof feedOffer>>): string =>
+  ` <button type="button" class="bd-b" data-bd="feed" data-v="${esc(v)}" data-item="${esc(o.item)}" data-n="${o.q.qty}"${o.src ? ' data-src="box"' : ''}>🍞 ${L('Накормить деревню', 'Feed the village')}: ${gi(o.item)} ×${o.q.qty} · 🪙 +${o.q.pay}</button>`;
+
 function blockersHtml(g: Game, s: BoardSite): string {
   const out: string[] = [];
   for (const b of s.blockers) {
@@ -159,7 +177,8 @@ function blockersHtml(g: Game, s: BoardSite): string {
         : ` <i>${L('почини на месте', 'repair it there')}</i>`;
       out.push(`<div class="bd-row bad" data-bd-block="tools">🛠 ${L('Инструмент', 'Tools')} ${s.tools}% · ×${s.speed}${btns}</div>`);
     } else if (b.blocker === 'hungry') {
-      out.push(`<div class="bd-row bad" data-bd-block="hungry">🍞 ${L('В деревне нет еды — продай ей еду на рынке', 'The village is out of food — sell it food at its market')}</div>`);
+      const o = s.near ? feedOffer(g, s.v) : null; // I-G6
+      out.push(`<div class="bd-row bad" data-bd-block="hungry">🍞 ${L('В деревне нет еды — продай ей еду на рынке', 'The village is out of food — sell it food at its market')}${o ? feedBtn(s.v, o) : ''}</div>`);
     } else if (b.blocker === 'full') {
       const mine = Object.keys(s.box).length > 0;
       out.push(
@@ -185,7 +204,10 @@ function siteHtml(g: Game, s: BoardSite): string {
   const chips = `<div class="bd-chips"><span${bad('nocrew')}>👷 ${s.crew ? `${s.busy}/${s.slots}` : L('нет людей', 'no crew')}</span><span${bad('tools')}>🛠 ${s.tools}%</span><span${bad('hungry')}>🍞 ${s.fed ? L('сыты', 'fed') : L('голод', 'hungry')}</span><span${bad('full')}>📦 ${s.stored}/${s.outCap}</span>${s.jobs > s.busy ? `<span>⏳ ${s.jobs - s.busy}</span>` : ''}</div>`;
   const box = Object.entries(s.box);
   const boxRow = box.length
-    ? `<div class="bd-row" data-bd-box="${esc(s.site)}">📦 ${box.map(([k, n]) => `${gi(k)} ${esc(nameOf(k))} ×${n}`).join(' · ')}${s.near ? ` <button type="button" class="bd-b" data-bd="claim" data-site="${esc(s.site)}">${L('Забрать', 'Claim')}</button>` : ''}</div>`
+    ? `<div class="bd-row" data-bd-box="${esc(s.site)}">📦 ${box.map(([k, n]) => `${gi(k)} ${esc(nameOf(k))} ×${n}`).join(' · ')}${s.near ? ` <button type="button" class="bd-b" data-bd="claim" data-site="${esc(s.site)}">${L('Забрать', 'Claim')}</button>` : ''}${(() => {
+        const o = s.near ? feedOffer(g, s.v, s.site) : null; // I-G6: bread from the bakery box straight into the village store
+        return o ? feedBtn(s.v, o) : '';
+      })()}</div>`
     : '';
   return `<div class="bd-s${s.near ? ' near' : ''}" data-bd-site="${esc(s.site)}">
     <div class="bd-h">${KINDS[s.kind]?.[0] ?? '🏭'} <b>${esc(kindName(s.kind))}</b> <small>${esc(vName(g, s.v))} · ${where}</small>${go}</div>
@@ -359,6 +381,8 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
     if (act === 'tab') tab = (el.dataset.id as BoardTab) || 'all';
     else if (act === 'claim') g.command({ type: 'jobClaim', site, txId: tx } as never);
     else if (act === 'seen') g.command({ type: 'prodSeen' } as never); // I-G2
+    else if (act === 'feed')
+      g.command({ type: 'feedVillage', villageId: el.dataset.v, item: el.dataset.item, qty: Number(el.dataset.n) || 1, ...(el.dataset.src === 'box' ? { src: 'box' } : {}), txId: tx } as never); // I-G6
     else if (act === 'run') {
       // I-G5: one jobStart per free step, feeders first (each is checked on its own by the server)
       const c = productionBoard(g.state, g.state.activeId).chains.find((x) => x.v === el.dataset.v);
