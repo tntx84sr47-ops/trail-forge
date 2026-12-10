@@ -1,0 +1,118 @@
+diff --git a/tests/e2e/lead-horse-tack-art.spec.ts b/tests/e2e/lead-horse-tack-art.spec.ts
+--- a/tests/e2e/lead-horse-tack-art.spec.ts
++++ b/tests/e2e/lead-horse-tack-art.spec.ts
+@@ -2,34 +2,85 @@
+ import { launch } from './helpers/touch';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+-/** ChatGPT's horse tack art on the live horse: on by default (owner 2026-12-10); ?tack=0 keeps the legacy tack untouched. */
+-async function horseNearby(page: any) {
+-  await page.evaluate(() => {
+-    document.getElementById('tutSkip')?.click();
+-    const tf = (window as any).__tf;
+-    const st = tf.state;
+-    if (st.quests?.scenes) st.quests.scenes.length = 0;
+-    if (st.story) st.story.card = null;
+-    for (const [i, h] of st.horses.entries()) { h.tamed = true; const yaw = st.player.yaw ?? 0; h.x = st.player.position.x + Math.sin(yaw) * (6 + i * 3) + 2; h.z = st.player.position.z + Math.cos(yaw) * (6 + i * 3);
+-    h.gear = { saddle: { id: 'trail_saddle', g: 1, dur: 40, uid: 'e2e-sd' }, bridle: { id: 'work_bridle', g: 0, dur: 30, uid: 'e2e-br' } }; }
+-  });
+-}
+-for (const gfx of [false, true]) {
+-  test(`horse tack art ${gfx ? 'drawn by default' : 'absent with ?tack=0'}`, async () => {
+-    test.setTimeout(240_000);
+-    const { browser, page } = await launch({ width: 956, height: 440 }, gfx ? '' : '?tack=0');
+-    await horseNearby(page);
+-    await page.waitForTimeout(3500);
+-    if (gfx) {
+-      await page.waitForFunction(() => (window as any).__tfTack?.synced > 0, null, { timeout: 30_000 });
+-      const t = await page.evaluate(() => ({ ...(window as any).__tfTack }));
+-      expect(t.worn, 'the real worn gear is read').toBeGreaterThanOrEqual(1);
+-      expect(t.legacyTotal).toBeGreaterThan(0);
+-      expect(t.legacyHidden, 'legacy tack hidden while the art draws the gear').toBe(t.legacyTotal);
+-    } else {
+-      expect(await page.evaluate(() => (window as any).__tfTack)).toBeUndefined(); // no flag: the seat is inert
+-    }
+-    await page.screenshot({ path: `docs/shots/lead-horse-tack-${gfx ? 'gfx' : 'legacy'}-956x440.png` });
+-    await browser.close();
++/** Synthetic near-horse fixture: actual catalog bridle and scene attachment, not a gameplay equip test. */
++async function horseNearby(page: any): Promise<string> {
++  return page.evaluate(() => {
++    document.getElementById('tutSkip')?.click();
++    const tf = (window as any).__tf;
++    const st = tf.state;
++    if (st.quests?.scenes) st.quests.scenes.length = 0;
++    if (st.story) st.story.card = null;
++    const h = st.horses[0];
++    if (!h || st.player.mounted) throw Error('Expected a horse and an unmounted player');
++    for (const other of st.horses) other.summoned = other === h;
++    h.tamed = true; h.mounted = false; h.follow = 'stay';
++    const yaw = st.player.yaw ?? 0;
++    h.x = st.player.position.x + Math.sin(yaw) * 6 + 2;
++    h.z = st.player.position.z + Math.cos(yaw) * 6;
++    h.y = tf.game.heightAt(h.x, h.z);
++    h.tack = {};
++    h.gear = { bridle: { id: 'leather_bridle', g: 0, dur: 30, uid: 'e2e-br' } };
++    return h.id;
++  });
++}
++async function tackSnapshot(page: any, id: string) {
++  return page.evaluate((id: string) => {
++    const tf = (window as any).__tf;
++    const h = tf.state.horses.find((row: any) => row.id === id);
++    const roots: any[] = [];
++    if (h) tf.scene.traverse((o: any) => {
++      if (Array.isArray(o.userData.legacyTack) && Math.hypot(o.position.x - h.x, o.position.z - h.z) < 0.75) roots.push(o);
++    });
++    const root = roots.length === 1 ? roots[0] : undefined;
++    const head = root?.userData.motionHead;
++    const bridle = head?.children.find((o: any) => o.name === 'art-horse-tack:head' && o.isMesh);
++    const legacy = root?.userData.legacyTack ?? [];
++    return {
++      roots: roots.length,
++      headMesh: !!bridle && bridle.parent === head && bridle.visible && (bridle.geometry?.attributes?.position?.count ?? 0) > 0,
++      legacyTotal: legacy.length,
++      legacyHidden: legacy.filter((o: any) => !o.visible).length,
++      coat: String(root?.userData.coatKey ?? '').split('|')[0],
++      adapter: !!(window as any).__tfTack,
++    };
++  }, id);
++}
++for (const gfx of [false, true]) {
++  test(`horse tack art ${gfx ? 'drawn by default' : 'absent with ?tack=0'}`, async () => {
++    test.setTimeout(240_000);
++    const { browser, page } = await launch({ width: 956, height: 440 }, gfx ? '' : '?tack=0');
++    try {
++      const id = await horseNearby(page);
++      await expect.poll(() => tackSnapshot(page, id), { timeout: 30_000 }).toMatchObject({
++        roots: 1, headMesh: gfx, adapter: gfx,
++      });
++      const before = await tackSnapshot(page, id);
++      expect(before.legacyTotal).toBeGreaterThan(0);
++      if (gfx) {
++        expect(before.legacyHidden).toBe(before.legacyTotal);
++        // Force a coat repaint without changing the equipped bridle key.
++        const nextCoat = await page.evaluate((id: string) => {
++          const identity = (window as any).__tf.state.horseLife?.ids[id];
++          if (!identity) throw Error('Missing live horse identity');
++          identity.coat = identity.coat === 'bay' ? 'grey' : 'bay';
++          return identity.coat;
++        }, id);
++        await expect.poll(() => tackSnapshot(page, id), { timeout: 30_000 }).toMatchObject({
++          roots: 1, headMesh: true, coat: nextCoat, legacyTotal: before.legacyTotal, legacyHidden: before.legacyTotal,
++        });
++        // Empty installed gear must actually remove the head attachment.
++        await page.evaluate((id: string) => {
++          const h = (window as any).__tf.state.horses.find((row: any) => row.id === id);
++          if (!h) throw Error('Missing test horse');
++          h.gear = {};
++        }, id);
++        await expect.poll(() => tackSnapshot(page, id), { timeout: 30_000 }).toMatchObject({
++          roots: 1, headMesh: false, legacyTotal: before.legacyTotal, legacyHidden: before.legacyTotal,
++        });
++      }
++      await page.screenshot({ path: `docs/shots/lead-horse-tack-${gfx ? 'gfx' : 'legacy'}-956x440.png` });
++    } finally {
++      await browser.close();
++    }
+   });
+ }
