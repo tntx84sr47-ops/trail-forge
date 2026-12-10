@@ -8,6 +8,8 @@ const LOOKS: [string, any][] = [
   ['long-outfit', { top: 'long', bottom: 'jeans', shoes: 'boots', topColor: '#c4553a' }],
   ['woman-long-hair', { gender: 'female', hairStyle: 'long', hairColor: '#a8742f', skin: 2 }],
   ['beard-bun', { hairStyle: 'bun', beard: 'full', skin: 3 }],
+  ['vest-shorts-sneakers', { top: 'vest', bottom: 'shorts', shoes: 'sneakers', topColor: '#5a8a4a', hairStyle: 'short', beard: 'none', gender: 'male' }],
+  ['tee-jeans-boots', { top: 'tee', bottom: 'jeans', shoes: 'boots', topColor: '#9eb6d4', bottomColor: '#2c3340', hairStyle: 'short', beard: 'none', gender: 'male', skin: 1 }],
 ];
 test('hero head follows the look', async () => {
   test.setTimeout(300_000);
@@ -22,14 +24,15 @@ test('hero head follows the look', async () => {
     tf.command({ type: 'openPanel', panel: 'hero' }); // the editor boom: the hero close, left third
   });
   for (const [name, look] of LOOKS) {
-    await page.evaluate((look) => { const tf = (window as any).__tf; tf.state.heroLook = { ...tf.state.heroLook, ...look }; }, look);
+    await page.evaluate((look) => { const tf = (window as any).__tf; tf.state.heroLook = { ...(window as any).__baseLook ?? (((window as any).__baseLook = { ...tf.state.heroLook })), ...look }; }, look);
     await page.waitForTimeout(2600);
     await page.evaluate(() => { (window as any).__tf.state.panel = 'hero'; });
-    await page.screenshot({ path: name === 'default' || name === 'woman-long-hair' ? `docs/shots/lead-hero-head-${name}-956x440.png` : `test-results/lead-hero-head-${name}.png` });
+    await page.screenshot({ path: ['default', 'woman-long-hair', 'vest-shorts-sneakers', 'tee-jeans-boots'].includes(name) ? `docs/shots/lead-hero-head-${name}-956x440.png` : `test-results/lead-hero-head-${name}.png` });
   }
   const st = await page.evaluate(() => (window as any).__tfHeroArt);
   console.log('heads', JSON.stringify(st));
-  expect(st.heads).toBeGreaterThanOrEqual(4);
+  expect(st.heads).toBeGreaterThanOrEqual(6);
+  expect(st.mounted).toBeGreaterThanOrEqual(6); // the body pilot now covers every look
   expect(errs).toEqual([]);
   await browser.close();
 });

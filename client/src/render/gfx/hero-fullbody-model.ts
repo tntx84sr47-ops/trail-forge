@@ -22,11 +22,13 @@ export function heroClothedLimb(o:HumanSculpt,kind:HeroLimb,detail:'near'|'mid'=
  ring(0,-.16,.003,.098*w,.101*w),ring(0,-.025,0,.101*w,.098*w),ring(0,.065,0,.093*w,.092*w)
  ];
  const j=HERO_JOINT_Y[kind];
+ // LEAD: tee / vest / shorts: the sculpted limb below this height is bare skin (the shape stays the clothed one).
+ const cut=kind==='arm'?(o.sleeve==='short'?-.215:o.sleeve==='none'?-.05:-9):(o.trousers==='short'?-.285:-9),skin=hexRGB(o.skin);
  return loft(keys,detail==='near'?36:20,detail==='near'?4:2,'human',c,(p,_t,a)=>{
    const [x,y,z]=p,fold=.0055*Math.sin((y-j)*80+1.7*Math.sin(a*3))*gauss(y,j,.095)+.002*Math.sin(a*9+y*19);
    const seam=.002*gauss(Math.cos(a),1,.05);
    return [x+Math.cos(a)*(fold+seam),y,z+Math.sin(a)*(fold+seam)];
- },(p,_t,a)=>blendRGB(c,[.17,.14,.10],.045+.045*gauss(p[1],j,.06)+.025*Math.sin(a*9+p[1]*19)));
+ },(p,_t,a)=>{const cloth=blendRGB(c,[.17,.14,.10],.045+.045*gauss(p[1],j,.06)+.025*Math.sin(a*9+p[1]*19));return cut>-9?blendRGB(skin,cloth,Math.max(0,Math.min(1,(p[1]-cut)/.02+.5))):cloth;});
 }
 /** Side silhouette and normalized weights can be tested without WebGL. */
 export function skinHeroYZ(y:number,z:number,kind:HeroLimb,bend:number):[number,number]{

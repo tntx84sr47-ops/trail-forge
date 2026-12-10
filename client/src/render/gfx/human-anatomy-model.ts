@@ -1,7 +1,7 @@
 import {loft,ring,gauss,hexRGB,blendRGB,type Surface,type Vec3,type RGB} from './anatomy-surface.ts';
 /** +Z front, head origin matches hero-adult head pivot. Adult only.
  * Distinct mature NPC and youthful adult hero; no child rig scaling. */
-export interface HumanSculpt {skin:string;hair:string;top:string;bottom:string;build:number;female:boolean;age:'young'|'mature';hairStyle?:'short'|'buzz'|'long'|'bun'|'bald';beard?:'none'|'stubble'|'short'|'full';}
+export interface HumanSculpt {skin:string;hair:string;top:string;bottom:string;build:number;female:boolean;age:'young'|'mature';hairStyle?:'short'|'buzz'|'long'|'bun'|'bald';beard?:'none'|'stubble'|'short'|'full';/** LEAD: hero body pilot variants (default long): short = tee sleeves / shorts, none = sleeveless vest. */sleeve?:'long'|'short'|'none';trousers?:'long'|'short';}
 export function humanFace(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
  const skin=hexRGB(o.skin),hair=hexRGB(o.hair),old=o.age==='mature',wide=(o.female?.93:1)*(old?1.045:1);
  const key=[
