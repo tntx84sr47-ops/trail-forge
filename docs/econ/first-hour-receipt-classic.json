@@ -1,0 +1,125 @@
+{
+ "mode": "Classic",
+ "date": "2026-12-10",
+ "seed": 42,
+ "world": "v2 moontrail",
+ "start": {
+  "coins": 150,
+  "bag": {
+   "wood": 24,
+   "stone": 12,
+   "fiber": 16,
+   "hide": 2,
+   "scrap": 4,
+   "hammer": 1
+  },
+  "hotbar": [
+   "axe",
+   "pick",
+   "sickle",
+   "dart_rifle",
+   "net_gun",
+   "lasso"
+  ]
+ },
+ "gained": {
+  "wood": 18,
+  "stone": 10,
+  "fiber": 6
+ },
+ "crafted": {
+  "plank": 4,
+  "woodSpent": 2
+ },
+ "village": "meadow",
+ "dist": 316,
+ "walkSecs": 80,
+ "refused": {
+  "n": 10,
+  "quote": 132,
+  "treasury": 80,
+  "toasts": [
+   "toast.market_no_coins"
+  ]
+ },
+ "sale": {
+  "n": 5,
+  "coins": 66,
+  "fromTreasury": 66,
+  "toasts": [
+   "toast.market_sold"
+  ]
+ },
+ "replay": {
+  "coins": 0,
+  "wood": 0
+ },
+ "buy": {
+  "n": 2,
+  "coins": 15,
+  "toasts": [
+   "toast.market_bought"
+  ]
+ },
+ "diff": [],
+ "steps": [
+  {
+   "step": "start",
+   "t": 0,
+   "cmds": 0,
+   "coins": 150,
+   "note": "bag {\"wood\":24,\"stone\":12,\"fiber\":16,\"hide\":2,\"scrap\":4,\"hammer\":1}"
+  },
+  {
+   "step": "gather wood",
+   "t": 9,
+   "cmds": 86,
+   "coins": 150,
+   "note": "+18"
+  },
+  {
+   "step": "gather stone",
+   "t": 22,
+   "cmds": 246,
+   "coins": 150,
+   "note": "+10"
+  },
+  {
+   "step": "gather fiber",
+   "t": 31,
+   "cmds": 365,
+   "coins": 150,
+   "note": "+6"
+  },
+  {
+   "step": "craft plank",
+   "t": 35,
+   "cmds": 366,
+   "coins": 150,
+   "note": "+4 plank, −2 wood"
+  },
+  {
+   "step": "walk to meadow",
+   "t": 115,
+   "cmds": 1965,
+   "coins": 150,
+   "note": "316 m"
+  },
+  {
+   "step": "sell 5 wood",
+   "t": 115,
+   "cmds": 1967,
+   "coins": 216,
+   "note": "+66"
+  },
+  {
+   "step": "buy 2 food",
+   "t": 115,
+   "cmds": 1969,
+   "coins": 201,
+   "note": "−15"
+  }
+ ],
+ "t": 115,
+ "coinsTotal": 480
+}
