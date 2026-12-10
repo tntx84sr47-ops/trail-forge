@@ -29,6 +29,7 @@ console.log(`changed vs ${base.slice(0, 7)}: ${changed.length} files, ${code.len
 run('tsc root', 'npx', ['tsc', '--noEmit', '-p', '.']);
 run('tsc client', 'npx', ['tsc', '--noEmit', '-p', 'client']);
 run('photo guard', 'node', ['scripts/check-no-photos.mjs']);
+run('i18n audit (L1)', 'node', ['scripts/i18n-audit.mjs']);
 run('e2e spec list', 'npx', ['playwright', 'test', '--list']);
 // `vitest related` follows the whole import graph: a change in shared/create-game.ts or anything it imports relates to
 // nearly every test (measured: >8 min), so it is no quick loop. Direct importers only: tests that name a changed module

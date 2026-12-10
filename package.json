@@ -35,7 +35,8 @@
     "qa:pull": "node scripts/qa-pull.mts",
     "check:gltf": "node scripts/check-gltf.mjs",
     "bench:mac": "node scripts/bench-mac.mjs",
-    "qa:smoke": "node scripts/qa-inbox-smoke.mjs"
+    "qa:smoke": "node scripts/qa-inbox-smoke.mjs",
+    "check:i18n": "node scripts/i18n-audit.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

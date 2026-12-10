@@ -64,6 +64,9 @@ body:has(.panel .inv-tabs) .tf-gear, body:has(.panel .inv-tabs) .tf-gear-sheet {
 .ld-cell .ld-ico { height: 28px; display: grid; place-items: center; font-size: 22px; }
 .ld-cell .ld-ico .it-ico, .ld-cell .ld-ico img, .ld-cell .ld-ico svg { transform: scale(.85); }
 .ld-cell small { line-height: 1.05; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+/* ==== L1 begin ==== RU slot/item names ("Основная рука", "Духовая трубка") were cut to "Основная …": wrap to two lines instead of one clipped line */
+.eq-doll .ld-cell small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; hyphens: auto; font-size: 10.5px; text-align: center; }
+/* ==== L1 end ==== */
 .ld-cell.has { border-color: rgba(125,186,106,.65); }
 .ld-cell.hand { border-color: #c4a15a; background: rgba(196,161,90,.18); }
 .ld-cell.open { border-color: #e6c46e; background: rgba(230,196,110,.22); }
