@@ -7,6 +7,7 @@ import {scenario} from "./m35-litter-world-scheduler-fixture.mjs";
 import {streamingScenario} from "./m35-litter-streaming-fixture.mjs";
 import {planShadowOwners} from "./m35-litter-shadow-budget.mjs";
 import {composeResidentLitter} from "./m35-litter-resident-compose.mjs";
+import {viewAdmissionPriority} from "./m35-litter-admission-priority.mjs";
 const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),"utf8"));
 const paths={leaf:"m35-decayed-leaf-kit/leaves.gltf",stone:"m35-sculpted-stone-kit/stones.gltf",twig:"m35-collared-twig-kit/twigs.gltf",needle:"m35-litter-micro-needle-kit/needles.gltf"};
 const costs={},catalog={};
@@ -22,12 +23,14 @@ const collect=(p,active,cap,fade=null,shadowOverride=null)=>{
  frames.push({camera,shadowCap,shadow:fade?previousShadow:null,nowMs:p.nowMs,cap,triangles:p.triangles,items:Object.fromEntries(Object.entries(p.items).map(([id,v])=>[id,v.lod])),spawned:p.spawned,removed:p.removed.length,...(fade?{ghosts:fade.ghosts,totalTriangles:fade.triangles,extraTriangles:fade.extraTriangles}:{} )});
 };
 let summary;
-if(process.argv[3]==="resident"){
+if(["resident","resident-priority"].includes(process.argv[3])){
  let previous=null,spawned=0,removed=0,swaps=0,maxPending=0,maxAdded=0;
  const desired=streamingScenario(anchors,cal,30,"reserve",(v,m)=>assert.ok(v,m),(p,f,active,cap)=>{
  const t=p.nowMs/1000,x=t<3?.325+.028*Math.sin(2*Math.PI*7*t):t<5?.325-(t-3)*.43:-.535+.025*Math.sin(t*17);
  const shadowAnchors=Object.fromEntries(active.flatMap(c=>c.anchors.map(a=>[a.id,{...a,shadowPriority:1/Math.max(.05,Math.hypot(a.x-x,a.z-.24))}])));
- const q=composeResidentLitter(p,shadowAnchors,{cap,shadowCap:Math.min(1200,Math.floor(cap*.3)),nowMs:p.nowMs,previous});
+ const camera={x,y:.23,z:.24,targetX:x,targetY:0,targetZ:0,width:1266,height:585,fovY:55};
+ const priority=process.argv[3]==="resident-priority"?(_,a)=>viewAdmissionPriority(a,cal,camera):null;
+ const q=composeResidentLitter(p,shadowAnchors,{cap,shadowCap:Math.min(1200,Math.floor(cap*.3)),nowMs:p.nowMs,previous,priority});
  const a=q.admission;
  for(const [id,v] of Object.entries(a.items))if(previous?.admission.items[id]&&previous.admission.items[id].lod!==v.lod)swaps++;
  spawned+=a.added.length;removed+=a.removed.length;
@@ -35,7 +38,7 @@ if(process.argv[3]==="resident"){
  collect({...a,spawned:a.added.length},active,cap,q.fade,q.shadow);
  previous=q;
  });
- summary={mode:"resident",spawned,removed,swaps,maxPending,maxAdded,remaining:Object.keys(previous.admission.items).length,desiredFrames:desired.frames};
+ summary={mode:process.argv[3],spawned,removed,swaps,maxPending,maxAdded,remaining:Object.keys(previous.admission.items).length,desiredFrames:desired.frames};
 }else summary=process.argv[3]==="streaming"?streamingScenario(anchors,cal,30,"reserve",(v,m)=>assert.ok(v,m),(p,f,a,cap)=>collect(p,a,cap,f)):scenario(anchors,cal,30,(v,m)=>assert.ok(v,m),collect);
 if(!process.argv[2])throw Error("output trace path required");writeFileSync(resolve(process.argv[2]),JSON.stringify({catalog,anchors:all,frames,summary}));
 console.log("M35_G3_TRACE "+JSON.stringify({anchors:Object.keys(all).length,frames:frames.length,summary}));
