@@ -343,6 +343,7 @@ S-3193f9c	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	thermal: schedule a 
 S-376941a	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	try the tier 'medium' on the phone and compare px and FPS (one more link)		player phone recent		coord/HANDOFF.md:2829
 S-3f49b27	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	hide a hint after the 3rd open		player ux recent		coord/HANDOFF.md:2892
 S-49d802e	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	phone check of draw calls near a camp with 3 stations		player phone recent		coord/HANDOFF.md:2894
+S-5121ab7	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	software GL is 2.6 fps, give shots ~10 s		player phone recent		coord/HANDOFF.md:2954
 S-56477d6	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	tap a short door name to show the full name for 2 s		player phone recent	W73 claude3 elegant-bell: kid map — tap a short door name to see the full name for 2 s; door names never leave the map	coord/HANDOFF.md:2778
 S-5a8b561	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the v1 child map could get the same 🎁 counters		player family recent		coord/HANDOFF.md:2785
 S-5fbbe7b	P2	6	work	ART	open		3	2026-12-09	2026-12-09	LEAD	ChatGPT: say which of the art/* PRs are meant for the web game vs native		player x3 recent		coord/HANDOFF.md:2914 coord/HANDOFF.md:2918 coord/HANDOFF.md:2920
@@ -524,7 +525,7 @@ S-1715cbe	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	COMBAT	ITEMS: a small ex
 S-1828f52	P2	6	work	COMBAT	open		1	2026-12-07	2026-12-07	?	preserve owner-approved baseline capture, attach exact tested build SHA and device metrics when available		player owner recent		coord/visual-01-production.md:59
 S-1ab3ef7	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	open/close the gate with a tap		player phone recent		coord/HANDOFF.md:2333
 S-1c2eef2	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	family-only offers by default (to = a family member)		player family recent		coord/HANDOFF.md:2297
-S-1c94955	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a quieter style for hints vs. real events (hint = small, event = big)		player ux recent		coord/HANDOFF.md:2266
+S-1c94955	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a quieter style for hints vs. real events (hint = small, event = big)		player ux recent		coord/HANDOFF.md:2266
 S-1e9c696	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	W13 next (map frame cap, decor height after earthworks)	121c5530 WORLD W13: map frame cap = median of 30 frames < 3 ms; v2 decor stands on the li	player phone recent		coord/HANDOFF.md:2410
 S-22e4c93	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Family: show only «new best!», never the slower time		player family recent		coord/HANDOFF.md:2402
 S-27c7399	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	the same button on the craft ⭐ row in kid mode (🛠❗ → repair)		player family recent		coord/HANDOFF.md:2359
@@ -701,6 +702,7 @@ S-ab94690	-	6	owner-ask	LEAD	decided	Viktor	2	2026-12-04	2026-12-04	WORLD	DECISI
 S-b38aec2	-	6	work	COMBAT	done	COMBAT	1	2026-12-04	2026-12-04	WORLD	COMBAT: apply ITEMS' exact b1-dungeons fix (await setTimeout every ~40 steps) — main stays red until then		player bug/save	already fixed in K7 #63 (clearDungeonAsync yields); b1-dungeons 19/19 in 15 s	coord/HANDOFF.md:192
 S-fba0f03	P3	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	G02 compare with existing 12-call rig and current A2 world, then return G04 per dependencies		player x4		coord/inbox-grok.md:91 coord/inbox-grok.md:97 coord/inbox-grok.md:96 coord/inbox-grok.md:98
 S-fa63de1	P3	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0) for save compat		player bug/save		coord/HANDOFF.md:24
+S-fa4cadc	P3	5	work	LEAD	open		2	2026-12-09	2026-12-10	LEAD	a progress ring on the button while holding		player x2 recent		coord/HANDOFF.md:2945 coord/HANDOFF.md:2956
 S-0fc3905	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	ITEMS	show a «bring it here by freight» button on a far box hit		player x2 recent		coord/HANDOFF.md:2813 coord/HANDOFF.md:2815
 S-175b295	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	a bolt counter next to the arc		player x2 recent		coord/HANDOFF.md:2749 coord/HANDOFF.md:2750
 S-17a5d94	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	spanning shown as a pie on the Fire button		player x2 recent		coord/HANDOFF.md:2749 coord/HANDOFF.md:2750
@@ -1012,6 +1014,7 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-05f1cb9	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	blink/gaze: the sculpt is static, the legacy face did not blink either		player recent		coord/HANDOFF.md:2955
 S-0b72a41	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	lantern posts on lake bridges at night		player recent		coord/HANDOFF.md:2917
 S-10fbfa6	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	if a shard is much slower than the others, rebalance with --shard 6		player recent		coord/HANDOFF.md:2950
 S-1c1d8b0	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tee/vest and shorts variants of the pilot so the default look gets the body too		player recent		coord/HANDOFF.md:2947
@@ -1021,6 +1024,7 @@ S-2ae7c5d	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	wet coat in rain (n
 S-32cdcba	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	ART-11: make the authored head follow HeroLook (hair style, beard) so the head can go in		player recent		coord/HANDOFF.md:2947
 S-34b9e26	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish coat painter on the procedural horse		player recent		coord/HANDOFF.md:2922
 S-3f70096	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	batch the 7 remaining non-batchable anatomy parts only if camp horse still shows +5		player recent		coord/HANDOFF.md:2933
+S-4286b23	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tee/vest/shorts variants of the body pilot		player recent		coord/HANDOFF.md:2955
 S-47491ba	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	tree age variety (sapling/mature/old) by region		player recent		coord/HANDOFF.md:2915
 S-509fcb1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	instanced anatomy horse parts to cut ~7 draws per horse		player recent		coord/HANDOFF.md:2927
 S-531db06	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pastureArt/hitchingRail/ferryBell at stables and ferries		player recent		coord/HANDOFF.md:2917
@@ -1032,6 +1036,7 @@ S-82ce984	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	star/blaze markings 
 S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)		player recent		coord/HANDOFF.md:2919
 S-925bfae	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	villagers need the same layer in npc-life		player recent		coord/HANDOFF.md:2949
 S-9a304b1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish grooming/wet hair after rain		player recent		coord/HANDOFF.md:2924
+S-aba45c3	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	ART-11: beard in the sculpt (today legacy beard sits on the new face, check full beard close-up)		player recent		coord/HANDOFF.md:2955
 S-ac54942	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	feed isSpeaking from the subtitle speaker (adam/jacqueline) so the nod plays on their lines		player recent		coord/HANDOFF.md:2949
 S-b4f5e88	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench warm-up: skip first 3 s and call renderer.compile before the clock		player recent		coord/HANDOFF.md:2927
 S-b6f3a81	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)		player recent		coord/HANDOFF.md:2946
@@ -1085,6 +1090,7 @@ S-464ea27	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the Controls window 
 S-5058d65	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	the Hero Clothes tab still scrolls (two swatch rows per item): show 5 colours + "more"		player recent		coord/HANDOFF.md:2868
 S-5619940	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	WD bench spots = the 3 Golden checkpoints		player recent		coord/HANDOFF.md:2838
 S-5624456	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if cpu: villagers' rigs (35 skinned meshes, bake in world2/rig-batch.ts), HUD updates (renderPresence / innerText showed in the profile), UI reflows		player recent		coord/HANDOFF.md:2801
+S-56a7909	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	LEAD	first real look: lake lantern shows as a post with a box head (kit lantern), dungeon door spot is in the lake so camera sees water: aim the shot above water		player recent		coord/HANDOFF.md:2954
 S-5729191	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the walk ends ON the stone once the planner allows a short last leg off the road graph		player recent		coord/HANDOFF.md:2775
 S-59732d2	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	WD-2 needs the Godot iOS checklist for a non-developer (WORLD)		player recent		coord/HANDOFF.md:2767
 S-6048ade	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	the same Low boost for the boss tier pips and the land marker		player recent		coord/HANDOFF.md:2781
@@ -1163,7 +1169,6 @@ S-ef9b274	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	LEAD: g25-live-hud 
 S-f08955e	P3	4	work	ART	open		1	2026-12-09	2026-12-09	WORLD	then ART drop-ins replace the boxes at the same positions		player recent		coord/HANDOFF.md:2860
 S-f30da89	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	a faint wake behind the ridden horse in fords too		player recent		coord/HANDOFF.md:2782
 S-f4c4195	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD-3	show what differs (items / buildings count) on the copy row		player recent		coord/HANDOFF.md:2875
-S-fa4cadc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a progress ring on the button while holding		player recent		coord/HANDOFF.md:2945
 S-fc43936	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	QUEST-UX: do not hide HUD controls for a queued scene that is not on screen yet		player recent		coord/HANDOFF.md:2909
 S-fcba6d6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	hit row on a far box: a «bring here by freight» chip		player recent		coord/HANDOFF.md:2820
 S-fe99c41	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the same face-the-thing turn for «To my horse» and companions		player recent		coord/HANDOFF.md:2775
@@ -3086,6 +3091,7 @@ S-5bd6d89	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	rank-up flash on th
 S-60c197b	P3	-4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	drinking animation at the trough		player terse recent		coord/HANDOFF.md:2918
 S-88ed53c	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	hoof lift on the swing		player terse recent		coord/HANDOFF.md:2940
 S-a918b94	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	autumn leaf colours		player terse recent		coord/HANDOFF.md:2915
+S-b056b15	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	same hold on pack Deliver		player terse recent		coord/HANDOFF.md:2956
 S-df7307e	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fireflies only in forest regions		player terse recent		coord/HANDOFF.md:2913
 S-edc17ac	P3	-4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	craftReceipt toast after craft end		player terse recent		coord/HANDOFF.md:2919
 S-1a3be0d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show last-played date		player terse recent		coord/HANDOFF.md:2888
