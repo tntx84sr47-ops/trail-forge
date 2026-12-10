@@ -85,3 +85,95 @@ for (const viewport of [{ width: 844, height: 390 }, { width: 874, height: 402 }
     }
   });
 }
+
+
+// Partial release differs from touchCancel: one control must keep ownership.
+// Use the camera basis (not the avatar's facing) as the actual look observable.
+const controlPose = (page: Page) => page.evaluate(() => {
+  const tf = (window as any).__tf;
+  const p = tf.state.player.position;
+  const f = tf.cameraBasis().forward;
+  return { x: p.x as number, z: p.z as number, yaw: Math.atan2(f[0], f[2]) };
+});
+
+for (const viewport of [{ width: 844, height: 390 }, { width: 956, height: 440 }]) {
+  for (const released of ['stick', 'look'] as const) {
+    test(`INPUT-06: release ${released} without stopping the other control @${viewport.width}x${viewport.height}`, async () => {
+      test.setTimeout(150_000);
+      const { browser, page, cdp } = await launch(viewport);
+      try {
+        await page.evaluate(() => {
+          document.getElementById('tutSkip')?.click();
+          const tf = (window as any).__tf;
+          if (tf.state.quests?.scenes) tf.state.quests.scenes.length = 0;
+          if (tf.state.story) tf.state.story.card = null;
+          tf.command({ type: 'setControls', leftHand: false });
+          tf.command({ type: 'openPanel', panel: null });
+          const trace: Array<{ type: string; id: number; zone: string; trusted: boolean }> = [];
+          (window as any).__input06CrossTrace = trace;
+          for (const type of ['pointerdown', 'pointerup', 'pointercancel'] as const) {
+            document.addEventListener(type, e => {
+              if (e.pointerType !== 'touch') return;
+              const zone = (e.target as HTMLElement | null)?.closest('#stickZone, #lookPad')?.id ?? '';
+              trace.push({ type, id: e.pointerId, zone, trusted: e.isTrusted });
+            }, true);
+          }
+        });
+        const pts = await zones(page);
+        const before = await controlPose(page);
+        await moveAndLook(cdp, page, pts, 17);
+        await expect(page.locator('#stick')).toBeVisible();
+        await expect.poll(async () => metres(before, await controlPose(page)), { timeout: 12_000 }).toBeGreaterThan(.5);
+        await expect.poll(async () => angle(before, await controlPose(page)), { timeout: 12_000 }).toBeGreaterThan(.15);
+
+        const stick = { ...pts.stick, y: pts.stick.y - 44, id: 17 };
+        const look = { ...pts.look, x: pts.look.x + 96, id: 18 };
+        // Nonempty touchEnd specifies the released contact in the recorded Chromium
+        // sequence. Validate the real pointer IDs; do not assume the CDP IDs match.
+        await touch(cdp, 'touchEnd', [released === 'stick' ? stick : look]);
+        const trace = await page.evaluate(() => (window as any).__input06CrossTrace as Array<{ type: string; id: number; zone: string; trusted: boolean }>);
+        const downs = trace.filter(e => e.type === 'pointerdown');
+        const ups = trace.filter(e => e.type === 'pointerup');
+        expect(downs).toHaveLength(2);
+        expect(downs.every(e => e.trusted)).toBe(true);
+        expect(downs.map(e => e.zone).sort()).toEqual(['lookPad', 'stickZone']);
+        expect(downs[0].id).not.toBe(downs[1].id);
+        expect(ups).toHaveLength(1);
+        expect(ups[0].trusted).toBe(true);
+        expect(ups[0].id).toBe(downs.find(e => e.zone === (released === 'stick' ? 'stickZone' : 'lookPad'))!.id);
+        expect(trace.filter(e => e.type === 'pointercancel')).toHaveLength(0);
+
+        // Let movement and look easing settle before measuring independence.
+        await page.waitForTimeout(1000);
+        const partial = await controlPose(page);
+        if (released === 'stick') {
+          await expect(page.locator('#stick')).toBeHidden();
+          for (let i = 1; i <= 8; i++) {
+            await touch(cdp, 'touchMove', [{ ...look, x: look.x - 80 * i / 8 }]);
+            await page.waitForTimeout(50);
+          }
+          await expect.poll(async () => angle(partial, await controlPose(page)), { timeout: 12_000 }).toBeGreaterThan(.15);
+          expect(metres(partial, await controlPose(page)), 'released stick stays neutral while look moves').toBeLessThan(.3);
+        } else {
+          await expect(page.locator('#stick')).toBeVisible();
+          await expect.poll(async () => metres(partial, await controlPose(page)), { timeout: 12_000 }).toBeGreaterThan(.5);
+          expect(angle(partial, await controlPose(page)), 'released look does not keep turning').toBeLessThan(.05);
+        }
+        await touch(cdp, 'touchEnd', []);
+        await expect(page.locator('#stick')).toBeHidden();
+        await page.waitForTimeout(1000);
+        const stopped = await controlPose(page);
+        await page.waitForTimeout(800);
+        expect(metres(stopped, await controlPose(page))).toBeLessThan(.3);
+        expect(angle(stopped, await controlPose(page))).toBeLessThan(.05);
+        // Recovery: the same two controls accept fresh contacts after partial release.
+        await moveAndLook(cdp, page, await zones(page), 41);
+        await expect.poll(async () => metres(stopped, await controlPose(page)), { timeout: 12_000 }).toBeGreaterThan(.5);
+        await expect.poll(async () => angle(stopped, await controlPose(page)), { timeout: 12_000 }).toBeGreaterThan(.15);
+      } finally {
+        await touch(cdp, 'touchCancel', []).catch(() => {});
+        await browser.close();
+      }
+    });
+  }
+}
