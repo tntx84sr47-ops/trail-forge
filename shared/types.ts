@@ -105,6 +105,7 @@ export type GameCommand =
   | { type: 'invMove'; from: number; to: number }
   | { type: 'setProfile'; profile: 'child' | 'adult' }
   | { type: 'storyAdvance' }
+  | { type: 'npcHold'; id: string; seconds: number } // ==== STORY-SUBS L2 ====
   | { type: 'storySkip' }
   | { type: 'horseBagPut'; item: string; qty: number }
   | { type: 'horseBagTake'; item: string; qty: number }
@@ -404,6 +405,8 @@ export interface NpcState {
   /** Loads gathered since the last drop-off */
   loads?: number;
   knockedOutT: number;
+  /** ==== STORY-SUBS L2 ==== D-2: seconds left of «stand and speak» (npcHold); undefined = free. */
+  hold?: number;
 }
 
 export interface PlacedBuild {
