@@ -1,0 +1,30 @@
+{
+  "source": "df40c564cf3019b806de80d70bd6df7436f5fec3",
+  "run": 48448315898,
+  "job": 148817701749,
+  "offlineJob": 148817701446,
+  "nodeTests": {
+    "pass": 18,
+    "fail": 0
+  },
+  "engine": "Godot 4.5.1 headless",
+  "replay": {
+    "anchors": 480,
+    "checks": 229506,
+    "failures": 0,
+    "frames": 241,
+    "mesh_catalog": 32,
+    "peak_combined": 5622,
+    "peak_ghosts": 8,
+    "peak_triangles": 5397,
+    "remaining": 160,
+    "removed": 480,
+    "spawned": 640,
+    "swaps": 159
+  },
+  "limitations": [
+    "actual mesh nodes, replay of offline computed decisions",
+    "no alpha blending or dither shader",
+    "synthetic chunks, no Apple profiling or gameplay integration"
+  ]
+}
