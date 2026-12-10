@@ -78,7 +78,7 @@ describe('T-22 Q1 client data', () => {
     let rows = chapterRows(st);
     expect(rows).toHaveLength(21);
     expect(rows[0]).toMatchObject({ id: 'prologue', state: 'active', stepNo: 1 });
-    expect(rows.filter((r) => r.state === 'locked').length).toBe(19);
+    expect(rows.filter((r) => r.state === 'locked').length).toBe(20);
     upTo(st, 'prologue', 'ch1_bridge', 'ch2_net');
     rows = chapterRows(st);
     expect(rows.find((r) => r.id === 'ch3_shrine')).toMatchObject({ state: 'active', stepNo: 1, stepCount: 5 });
