@@ -42,7 +42,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (31)
+### LEAD (32)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
@@ -76,6 +76,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 | S-427ae86 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring could pulse once when it closes |
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
+| S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -86,12 +87,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-497d288 | P1 | 7 | WORLD | open | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (6)
+### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-a3f9d80 | P1 | 8 | COMBAT | open | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
-| S-0c499a1 | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | 1) COMBAT: a short «villagers calm down if you walk away» line for Classic, so a child knows what to do |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
@@ -176,7 +176,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 |---|---|---|---|
 | LEAD | 31 | 163 | 1397 |
 | WORLD | 5 | 14 | 347 |
-| COMBAT | 6 | 8 | 238 |
+| COMBAT | 5 | 8 | 238 |
 | ITEMS | 13 | 26 | 358 |
 | ART | 3 | 22 | 225 |
 | AUDIO | 0 | 3 | 40 |
