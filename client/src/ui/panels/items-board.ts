@@ -5,10 +5,13 @@
  * they are slow, my box, its blockers with the fix the game already has, and what each recipe earns. Actions run the
  * existing commands (claim, repair, smith, cancel) and only where you stand (the server checks); far workshops get a
  * compass guide. Kid mode: my jobs and boxes as big tiles, no prices. Rendering only: the server decides.
+ * I-G2: on top, «while you were away» from the production journal (shared/production-log.ts): batches made, wages, the
+ * waits that are still true with their way there; «✓ Got it» marks it read. The dock chip adds «✅ N» new batches.
  */
 import type { Game } from '@shared/types.ts';
 import { productionBoard, type BoardSite, type ProductionBoard, type BoardRecipe, type BoardJob } from '@shared/production-board.ts';
 import { villageMarket } from '@shared/market.ts';
+import { awayReport, type AwayReport } from '@shared/production-log.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { gi } from '../gicon';
 import { ensureItemsCss } from './items-art.ts';
@@ -61,6 +64,10 @@ const CSS = `
 #tf-prod .bd-kid > span { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 76px; min-height: 76px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.1); font-size: 15px; font-weight: 700; }
 #tf-prod .bd-kid > span .gi, #tf-prod .bd-kid > span img { width: 36px; height: 36px; font-size: 32px; }
 #tf-prod.kid button.bd-b { min-height: 64px; min-width: 140px; font-size: 20px; border-radius: 16px; }
+#tf-prod .bd-away { padding: 6px 10px; margin-bottom: 6px; border-radius: 10px; background: rgba(158,194,122,.14); border: 1px solid rgba(158,194,122,.55); font-size: 14px; }
+#tf-prod .bd-away .bd-row { margin: 2px 0; }
+#tf-prod .bd-away .bd-made { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+#tf-prod .bd-away .bd-seen { margin-left: auto; }
 `;
 
 export type BoardTab = 'mine' | 'here' | 'all';
@@ -174,6 +181,42 @@ function siteHtml(g: Game, s: BoardSite): string {
   </div>`;
 }
 
+const AWAY_WAIT: Record<string, [string, string, string]> = {
+  starved: ['🔁', 'постоянный заказ ждёт сырья в твоих ящиках', 'your standing order waits for goods in your boxes'],
+  full: ['📦', 'склад полон — забери свой ящик', 'storage full — claim your box'],
+  worn: ['🛠', 'инструмент затупился — почини', 'tools went dull — repair them'],
+};
+
+/** I-G2: «while you were away» — what the workshops did for me since my last «Got it», and what still waits. */
+function awayHtml(g: Game, b: ProductionBoard, r: AwayReport, kid: boolean): string {
+  if (!r.unread || (!r.batches && !r.waits.length)) return '';
+  const made = Object.entries(r.made).filter(([, n]) => n > 0);
+  const seen = `<button type="button" class="bd-b bd-seen" data-bd="seen">${kid ? '👍 ' + L('Понятно', 'OK') : '✓ ' + L('Понятно', 'Got it')}</button>`;
+  if (kid) {
+    const tiles = made.map(([k, n]) => `<span>${gi(k)}<b>×${n}</b><small>✅</small></span>`).join('');
+    return `<div class="bd-away" data-bd-away="${r.batches}"><div class="bd-h"><b>${L('Пока тебя не было, мастерские сделали', 'While you were away the workshops made')}</b>${seen}</div><div class="bd-kid">${tiles}</div></div>`;
+  }
+  const head = `📰 <b>${r.since ? `${L('Пока тебя не было', 'While you were away')} (~${dur(r.secs)})` : L('Новое в мастерских', 'News from the workshops')}</b>`;
+  const madeRow = r.batches
+    ? `<div class="bd-row bd-made" data-bd-made="${r.batches}">✅ ${L(`Готово партий: ${r.batches}`, `${r.batches} ${r.batches === 1 ? 'batch' : 'batches'} made`)} — ${made.map(([k, n]) => `${gi(k)} ${esc(nameOf(k))} ×${n}`).join(' · ')}${r.wages ? ` · 🪙 ${L('плата', 'wages')} ${r.wages}` : ''}</div>`
+    : '';
+  const waits = r.waits
+    .map((w) => {
+      const [k, v] = w.site.split(':') as [string, string];
+      const s = b.sites.find((x) => x.site === w.site);
+      const [ic, ru, en] = AWAY_WAIT[w.k]!;
+      const what = w.k === 'starved' && w.item ? ` (${gi(w.item)} ${esc(nameOf(w.item))})` : '';
+      const btn = s?.near
+        ? k === 'sawmill'
+          ? ''
+          : ` <button type="button" class="bd-b go" data-bd="open" data-site="${esc(w.site)}">${L('Открыть', 'Open')}</button>`
+        : ` <button type="button" class="bd-b go" data-bd="guide" data-site="${esc(w.site)}">➜ ${L('Путь', 'Route')}</button>`;
+      return `<div class="bd-row bad" data-bd-wait="${w.k}" data-site="${esc(w.site)}">${ic} ${KINDS[k]?.[0] ?? '🏭'} ${esc(kindName(k))} (${esc(vName(g, v))}): ${L(ru, en)}${what}${btn}</div>`;
+    })
+    .join('');
+  return `<div class="bd-away" data-bd-away="${r.batches}"><div class="bd-h">${head}${seen}</div>${madeRow}${waits}</div>`;
+}
+
 function kidHtml(g: Game, b: ProductionBoard): string {
   const mine = sitesFor(b, 'mine');
   if (!mine.length) return `<p class="tf-site-muted">${L('Мастерские пока ничего для тебя не делают.', 'No workshop is making anything for you yet.')}</p>`;
@@ -257,6 +300,7 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
     }
     if (act === 'tab') tab = (el.dataset.id as BoardTab) || 'all';
     else if (act === 'claim') g.command({ type: 'jobClaim', site, txId: tx } as never);
+    else if (act === 'seen') g.command({ type: 'prodSeen' } as never); // I-G2
     else if (act === 'claimAll') {
       const b = productionBoard(g.state, g.state.activeId);
       for (const c of b.claims[el.dataset.v ?? ''] ?? []) g.command({ ...c, txId: txId(g.state.activeId) } as never);
@@ -280,7 +324,8 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
     const b = productionBoard(g.state, g.state.activeId);
     const kid = !!g.state.childMode;
     const t = tab ?? defaultTab(b);
-    const next = JSON.stringify([b, t, kid, L('ru', 'en'), g.state.coins]);
+    const away = awayReport(g.state, g.state.activeId); // I-G2
+    const next = JSON.stringify([b, t, kid, L('ru', 'en'), g.state.coins, away]);
     if (next === sig) return;
     sig = next;
     sheet.classList.toggle('kid', kid);
@@ -301,11 +346,11 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
           }</div>`
         : '';
     const list = sitesFor(b, t);
-    const body = kid
+    const body = (kid
       ? kidHtml(g, b)
       : list.length
         ? list.map((s) => siteHtml(g, s)).join('')
-        : `<p class="tf-site-muted">${t === 'mine' ? L('Пока ни одна мастерская ничего для тебя не делает. Открой «Все», чтобы выбрать.', 'No workshop is working for you yet. Open «All» to pick one.') : L('Ты не в деревне с мастерскими.', 'You are not in a village with workshops.')}</p>`;
+        : `<p class="tf-site-muted">${t === 'mine' ? L('Пока ни одна мастерская ничего для тебя не делает. Открой «Все», чтобы выбрать.', 'No workshop is working for you yet. Open «All» to pick one.') : L('Ты не в деревне с мастерскими.', 'You are not in a village with workshops.')}</p>`);
     const keep = (sheet.querySelector('.tf-site-scroll') as HTMLElement | null)?.scrollTop ?? 0; // a running job re-renders every second: keep the scroll
     sheet.innerHTML = `
       <div class="tf-site-head">
@@ -314,7 +359,7 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
         <span data-bd-totals="1">⚙️ ${b.totals.jobs}${b.totals.blocked ? ` · ⚠ ${b.totals.blocked}` : ''} · 📦 ${b.totals.waiting}</span>
         <button type="button" class="tf-site-x" data-bd="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
-      <div class="tf-site-scroll">${bestCard}${body}</div>
+      <div class="tf-site-scroll">${awayHtml(g, b, away, kid)}${bestCard}${body}</div>
       ${claimHere.length ? `<div class="tf-site-foot"><button type="button" class="tf-site-go claim" data-bd="claimAll" data-v="${esc(here!)}">${L('Забрать всё здесь', 'Claim all here')} (${claimHere.length})</button></div>` : ''}`;
     const sc = sheet.querySelector('.tf-site-scroll') as HTMLElement | null;
     if (sc && keep && t === shownTab) sc.scrollTop = keep;
@@ -327,7 +372,8 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
       if (sheet.hidden) {
         if (tick++ % 30) return; // the chip: twice a second is plenty
         const n = sheet.hidden ? boardAlert(productionBoard(g.state, g.state.activeId)) : 0;
-        const txt = `📋 ${L('Производство', 'Production')} ⚠ ${n}`;
+        const fresh = n > 0 ? awayReport(g.state, g.state.activeId).batches : 0; // I-G2: batches made since my last look
+        const txt = `📋 ${L('Производство', 'Production')} ⚠ ${n}${fresh ? ` · ✅ ${fresh}` : ''}`;
         if (chip.textContent !== txt) chip.textContent = txt;
         chip.hidden = !(n > 0);
         const dock = document.getElementById('tf-near-dock');
