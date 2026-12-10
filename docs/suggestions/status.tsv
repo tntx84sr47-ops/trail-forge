@@ -508,3 +508,5 @@ date	id	status	by	target	note
 2026-12-10	S-184f542	done	claude3	WORLD	mount-bar horse alert: screen readers hear «Нужен ремонт» / "Needs repair" in Family mode, and the word follows a mode/language change (client/src/ui/horse-broken.ts only)
 2026-12-10	S-401bcbb	done	WORLD		claude3 W76: the horse name under the map 🐴 for readers and grown-ups, placed clear of the names (map-v2.ts), PR follows the claim #1132
 2026-12-10	S-9d9f295	done	WORLD		claude3 W76: the toddler 🎉 n / n pops (1 → 1.3 → 1, 0.7 s) once per device the first time the map opens after a region completes (map-v2.ts), PR follows the claim #1132
+2026-12-10	S-95cff9a	claimed	WORLD		claude3 (elegant-bell) W77: the v2 world map shows the roadside springs (WQ4 A2) as small 💧 icons
+2026-12-10	S-358f100	rejected	WORLD		v1 has no trails: its signposts (travel.ts) stand at the camp and each village, which the v1 map already names
