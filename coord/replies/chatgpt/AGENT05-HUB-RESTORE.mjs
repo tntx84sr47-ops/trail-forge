@@ -59,12 +59,18 @@ export async function runHubRestoreCases(Hub, preKey) {
     const q=await setup();
     const latest=await dirtyFixture(q);
     q.m.set(preKey(q.code,0),q.initial);
+    // Three distinct inputs: valid selected copy, newer live state, and damaged original disk bytes.
+    // Existing SAVE-SAFE-1 contract keeps damaged disk bytes even if an in-memory sim exists.
+    const disk='QA05-DAMAGED-DISK-BYTES';
+    q.m.set(q.key,disk);
     await restore(q,0);
     const undo=[...q.m].filter(([k])=>k.startsWith('simbad:'+q.code+':')||k.startsWith('simprev:'+q.code+':'));
-    row('restore preserves pending live progress in undo',{
+    const latestUndo=undo.some(([,v])=>v===latest);
+    const diskUndo=undo.some(([,v])=>v===disk);
+    row('restore preserves both disk and pending live progress in undo',{
       chosenCopy:q.m.get(q.key)===q.initial,
-      latestUndo:undo.some(([,v])=>v===latest)
-    },{undoCount:undo.length,latestUndo:undo.some(([,v])=>v===latest)});
+      latestUndo,diskUndo,success:q.host.msgs.some(x=>x.t==='worldRestored')
+    },{undoCount:undo.length,latestUndo,diskUndo});
   }
   {
     const q=await setup();
