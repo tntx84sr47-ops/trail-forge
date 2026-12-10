@@ -27,7 +27,10 @@ export function sampleMovingPose(name,seconds,weight=1){
  const clip=HERO_NARRATIVE_CLIPS[name],t=Math.max(0,Math.min(clip.duration,Number.isFinite(seconds)?seconds:0)),w=Math.max(0,Math.min(1,Number.isFinite(weight)?weight:0));
  return Object.fromEntries(Object.entries(clip.tracks).map(([bone,keys])=>[bone,eulerQuat(sampleMovingTrack(keys,t).map(v=>v*w))]));
 }
-export function interruptedPose(name,seconds,cancelAt,fadeSeconds=.5){
+// Review defaults based on sampled angular velocity, not a guarantee for arbitrary future clips.
+export const REVIEW_FADE_SECONDS=Object.freeze({dawn:.75,resolve:1,relief:.5});
+export function interruptedPose(name,seconds,cancelAt,fadeSeconds=REVIEW_FADE_SECONDS[name]){
+ if(!Object.hasOwn(HERO_NARRATIVE_CLIPS,name))throw RangeError("unknown narrative clip");
  // Time is seconds since beat began. Continue the same trajectory during fade.
  // Runtime owner must latch first cancelAt; do not retrigger/rewind.
  if(!Number.isFinite(cancelAt)||cancelAt<0||!Number.isFinite(fadeSeconds)||fadeSeconds<.25||fadeSeconds>2)throw RangeError("invalid interruption");
