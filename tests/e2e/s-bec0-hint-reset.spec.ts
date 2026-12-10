@@ -28,14 +28,11 @@ test('S-bec0ae1: parent reset brings the fight hints back', async () => {
       st.combat.mobs.push({ uid: 'qa_wolf', id: 'touched_wolf', x: p.x, y: tf.heightAt(p.x, p.z + 8), z: p.z + 8, yaw: Math.PI, mode: 'idle', t: 0, bar: 40, barMax: 40, home: { x: p.x, z: p.z + 8 } });
     });
   const hints = () => page.evaluate(() => (window as any).__tfB1.weapon.hints as number);
-  // the hint is said once this session; after that a creature near says nothing
-  await wolf();
-  await expect.poll(hints, { timeout: 15_000 }).toBeGreaterThan(0);
-  await page.evaluate(() => { (window as any).__tf.state.combat.mobs.length = 0; });
-  await page.waitForTimeout(500);
+  // the device has seen it: a creature near says nothing (S-1f4a94a: the key is read again while unseen, so this holds
+  // even though the keys were written after boot, as a profile swap does)
   const before = await hints();
   await wolf();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(2500);
   expect(await hints(), 'no repeat before the reset').toBe(before);
   await page.evaluate(() => { (window as any).__tf.state.combat.mobs.length = 0; });
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'parental' }));
