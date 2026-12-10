@@ -31,7 +31,7 @@ jobs:
       - name: Run portrait regressions
         working-directory: client
         run: |
-          for script in hero-neck-calibration hero-hair-profile hero-hairline hero-eye-optics hero-brow-motion hero-lower-face hero-body-life hero-idle-life hero-proof-policy hero-lab-runtime hero-waist-fit hero-neck-bridge hero-shoulder-fit hero-fabric-study hero-garment-construction hero-joint-folds hero-boot-study hero-age-body hero-light-study hero-clearing-study hero-review-budget hero-review-camera hero-art-11abc hero-trouser-cut hero-extremity-fit hero-trouser-deformation hero-cuff-fit hero-connected-hand hero-clavicle-study hero-posture-study hero-cumulative-plan hero-upper-garment-cut hero-upper-garment-finish; do
+          for script in hero-neck-calibration hero-hair-profile hero-hairline hero-eye-optics hero-brow-motion hero-lower-face hero-body-life hero-idle-life hero-proof-policy hero-lab-runtime hero-waist-fit hero-neck-bridge hero-shoulder-fit hero-fabric-study hero-garment-construction hero-joint-folds hero-boot-study hero-age-body hero-light-study hero-clearing-study hero-review-budget hero-review-camera hero-art-11abc hero-trouser-cut hero-extremity-fit hero-trouser-deformation hero-cuff-fit hero-connected-hand hero-clavicle-study hero-posture-study hero-cumulative-plan hero-upper-garment-cut hero-upper-garment-finish hero-upper-cuffs; do
             node "scripts/${script}-test.mjs" || exit 1
           done
       - name: Browser proof (software WebGL)
