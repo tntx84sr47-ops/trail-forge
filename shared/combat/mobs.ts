@@ -126,6 +126,8 @@ export interface CombatState {
   vcalm?: Record<string, number>;
   /** S-0c499a1: the «walk away and it calms down» line was said in this world. */
   vtold?: 1;
+  /** S-fbd6b06 (straw-target.ts): one straw practice target per village, placed once. */
+  straw?: import('./straw-target.ts').StrawTarget[];
 }
 
 export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
