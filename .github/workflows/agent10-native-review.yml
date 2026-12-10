@@ -62,3 +62,96 @@ jobs:
           path: ${{ runner.temp }}/m37-evidence/
           if-no-files-found: warn
           retention-days: 14
+
+  m38-headless-intake:
+    if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout corrected M38 trial (diagnostic, not approval)
+        uses: actions/checkout@v4
+        with:
+          ref: 1e449e8cfa3331e3c3b6a49879b027c9d19e00d8
+          path: m38-art
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify exact source and run existing admission fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/m38-evidence"
+          cd "$GITHUB_WORKSPACE/m38-art"
+          test "$(git rev-parse HEAD)" = 1e449e8cfa3331e3c3b6a49879b027c9d19e00d8
+          test -z "$(git status --porcelain)"
+          {
+            uname -a
+            node --version
+            git rev-parse HEAD
+            for entry in "d28b8cad21229e87efb2e105cddf26d620e64cb3 godot/data/golden-v2-s42.json" "3cb0be5ad53dcec208b1960348be7dab486a920e godot/data/golden-height-v2-s42.bin" "566090decf33fca3904b9d5405588c851125fda9 data/world-map.json" "944aa8190461e4a8ff09756ba145f922684d343e godot/scripts/world.gd" "867f4607bff9d4efadff8abe813384dc5a6b4f7c godot/scripts/bench.gd" "0e26c6a8cfb367844e3c111c8efe64b21f54f228 godot/project.godot"; do
+              read -r expected file <<< "$entry"
+              actual="$(git hash-object "$file")"
+              test "$actual" = "$expected"
+              printf '%s %s\n' "$actual" "$file"
+            done
+          } | tee "$RUNNER_TEMP/m38-evidence/host.log"
+          node data/art-qa/m38/native-admission-p0.test.mjs 2>&1 | tee "$RUNNER_TEMP/m38-evidence/native-admission.log"
+          node data/art-qa/m38/verify-compact-native-receipt.test.mjs 2>&1 | tee "$RUNNER_TEMP/m38-evidence/receipt-fixtures.log"
+      - name: Execute existing M38 100m filesystem export
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/m38-art"
+          NEW="$RUNNER_TEMP/m38-evidence"
+          node data/art-qa/m38/export-spatial-scene-package.mjs "$PWD" "$NEW/scene" 100 100 2>&1 | tee "$NEW/spatial-export.log"
+          node data/art-qa/m38/export-combined-native-payload.mjs "$NEW/scene" "$NEW/expanded.json" 2>&1 | tee "$NEW/expanded-export.log"
+          node data/art-qa/m38/export-compact-native-payload.mjs "$NEW/expanded.json" "$NEW/compact" 2>&1 | tee "$NEW/compact-export.log"
+          test "$(stat -c%s "$NEW/compact/combined-native.bin")" = 2700820
+          node -e 'const m=require(process.argv[1]);if(m.stats.nodes!==42||m.stats.triangles!==82594||m.nativeAcceptance!==false)process.exit(1);console.log(JSON.stringify(m,null,2))' "$NEW/compact/manifest.json" | tee "$NEW/compact-manifest-summary.log"
+          sha256sum "$NEW/compact/manifest.json" "$NEW/compact/combined-native.json" "$NEW/compact/combined-native.bin" | tee "$NEW/generated-hashes.log"
+          # These fresh export hashes are evidence, not independently approved manifest authority.
+      - name: Fetch and verify official Godot 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/m38-godot.zip"
+          echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  $RUNNER_TEMP/m38-godot.zip" | sha256sum -c - | tee "$RUNNER_TEMP/m38-evidence/archive-digest.log"
+          unzip -q "$RUNNER_TEMP/m38-godot.zip" -d "$RUNNER_TEMP/m38-godot-bin"
+          "$RUNNER_TEMP/m38-godot-bin/Godot_v4.5.1-stable_linux.x86_64" --version | tee "$RUNNER_TEMP/m38-evidence/engine-version.log"
+      - name: Import isolated Godot project and check existing adapters
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$GITHUB_WORKSPACE/m38-art"
+          NEW="$RUNNER_TEMP/m38-evidence"
+          PROJECT="$RUNNER_TEMP/m38-project"
+          GODOT="$RUNNER_TEMP/m38-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          cp -a "$SRC/godot" "$PROJECT"
+          mkdir "$PROJECT/m38-review"
+          cp "$SRC"/data/art-qa/m38/native/*.gd "$SRC"/data/art-qa/m38/native/*.gdshader "$PROJECT/m38-review/"
+          cp "$NEW/scene/golden-spatial-scene.gltf" "$PROJECT/m38-review/"
+          "$GODOT" --headless --path "$PROJECT" --import 2>&1 | tee "$NEW/import.log"
+          failure=0
+          if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script|SHADER ERROR' "$NEW/import.log"; then failure=1; fi
+          for script in combined_compact_reader combined_review_materials combined_review_mesh combined_review_swap water_review_mesh; do
+            if ! "$GODOT" --headless --path "$PROJECT" --script "res://m38-review/$script.gd" --check-only 2>&1 | tee "$NEW/check-$script.log"; then failure=1; fi
+            if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/check-$script.log"; then failure=1; fi
+          done
+          test -f "$PROJECT/m38-review/golden-spatial-scene.gltf.import"
+          test "$failure" = 0
+          echo 'M38_IMPORT_AND_SCRIPT_CHECK_PASS (headless only; no ArrayMesh channel readback, scene selection, shader GPU or device verdict)'
+      - name: Retain M38 logs and package manifests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m38-headless-intake-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/m38-evidence/*.log
+            ${{ runner.temp }}/m38-evidence/scene/manifest.json
+            ${{ runner.temp }}/m38-evidence/compact/manifest.json
+            ${{ runner.temp }}/m38-evidence/compact/combined-native.json
+          if-no-files-found: warn
+          retention-days: 14
