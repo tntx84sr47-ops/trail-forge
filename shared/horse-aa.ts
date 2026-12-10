@@ -22,8 +22,10 @@ export type HorseFollowMode = 'follow' | 'stay';
 export const AA_HORSE = {
   mountRange: 4,
   callMax: HORSE_CALL_MAX,
-  followStart: 8,
-  followStop: 2.6,
+  /** Owner 2026-12-10: the family horse trails a few metres behind, never under the player's feet. It starts to catch up
+   *  once farther than `followStart` and settles at `followStop` metres from the player. */
+  followStart: 9,
+  followStop: 7,
   followSpeed: 6.2,
   rideMul: 2.35,
   dashMul: 1.5,
@@ -245,9 +247,8 @@ export function tickHorseAa(
     const dx = p.x - h.x;
     const dz = p.z - h.z;
     const d = Math.hypot(dx, dz);
-    if (d < AA_HORSE.followStop) continue;
+    if (d <= AA_HORSE.followStart) continue; // inside the trailing band: stands or grazes where it is
     if (d > bondCallMax(h)) continue; // too far — wait for whistle (4c: bond lengthens it)
-    if (d < AA_HORSE.followStart && d < AA_HORSE.followStop + 0.4) continue;
     const step = Math.min(AA_HORSE.followSpeed * dt, d - AA_HORSE.followStop);
     if (step <= 0) continue;
     h.x += (dx / d) * step;
