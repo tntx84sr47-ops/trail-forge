@@ -208,3 +208,17 @@ In a v2 world an animal farther than 250 m from every player (`shared/world/anim
 | 3-player room, W9 wire (spread) | 10,156 B/s | **9,460 B/s** |
 
 `tests/world2-w9-interest.test.ts` compares its interest policies with the LOD off (resting animals send no deltas under either policy, which shrank the AOI baseline and with it the ratio). A new case checks that the LOD only lowers the W9 bytes, with the drawn animals exact.
+
+# S-a1768ba stage 1 — the AI companion Jacqueline (WORLD claude3, 2026-12-10)
+
+Goal (board S-a1768ba): the phone tier ≤ 350k triangles per scene, trees and vegetation first. The census (`__tfTris()`, v2 High, 956x440, SwiftShader `?gpu=1`) showed a bigger single item first: the AI companion Jacqueline (`createHeroStylized`, `client/src/actors/character.ts`) was **85k triangles for the whole figure**, more than all the trees in the camp view (66k), and most of it is drawn again in the shadow pass. Her primitives had head 55×42, torso capsule 24×48, belt torus 24×62, five fingers per hand at 10×17 — sized for a portrait, not a 150 px figure.
+
+Change: the same recipe LEAD used for Adam (c89a6ce8): segment counts sized for the screen — large spheres (r ≥ 0.15) keep 72 % of their segments, small parts 58 %, capsule cap rings 45 % / radial 65 %, cylinders 60 % radial and ≤ 2 height rings, tori half the rings, the face planes 4×4, the buckle one box; minimums keep everything round. Smooth shading hides the rest: `docs/shots/world-sa1768ba-jacq-before-after.png` (left before, right after, close-up at DPR 3) look the same.
+
+| v2 High | renderer tris before → after | census total before → after | shadow casters before → after |
+|---|---|---|---|
+| camp | 722k → 684k | 681k → 623k | 301k → 251k |
+| road | 573k → 437k | 570k → 428k | 242k → 150k |
+| evening | 886k → 788k | 841k → 726k | 381k → 303k |
+
+Jacqueline alone: 85k → 28k (regression spec `tests/e2e/world-sa1768ba-jacq-poly.spec.ts`, limit 32k; it fails on the old model with 87.8k). Next stage, still over 350k: terrain 133k, grass ~130k, undergrowth ~73k, trees ~66k, habitat ~60–110k in the camp / evening views.
