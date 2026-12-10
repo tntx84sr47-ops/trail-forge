@@ -19,7 +19,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | horse-tack-art (+binding) | actors/horse-tack-live.ts (was ?gfx=1 only, default ON since 2026-12-10) | ?tack=0 |
 | craft-progression-art (craftProgressView) | ui/hud.ts craft sheet: profession rank strip of the selected recipe (craftReceipt toast still unused) | none (read-only) |
 | horse-anatomy-model + anatomy-binding (mountHorseAnatomy) | actors/horse-anatomy-live.ts; fauna.ts hooks; pack horses in travellers-mesh | ?horseart=0 |
-| hero-fullbody-binding / -model / human-anatomy (mountHeroFullBody pilot) | actors/hero-art-live.ts + 3 hook lines in main.ts; ONLY for top=long, bottom=jeans/cargo, shoes=boots (the pilot's outfit); head, hair, beard stay from the creator | ?heroart=0 |
+| hero-fullbody-binding / -model / human-anatomy (mountHeroFullBody pilot) | actors/hero-art-live.ts + 3 hook lines in main.ts; body ONLY for top=long, bottom=jeans/cargo, shoes=boots (the pilot's outfit); sculpted face + hair for EVERY look (follow hair style/colour, skin, gender, build; bun keeps the legacy hair, beard stays legacy); also in the start-screen preview | ?heroart=0 |
 | npc-performance-visual (idle breath, lean, sway; talk nod when a speaker signal exists) | actors/pose.ts Poser option `persona` (3 marked lines) + hero-adult 'steady', Adam 'child', Jacqueline 'open'; villagers (npc-life groups, not Poser) and the compact software-GL rigs do not carry it | ?perf=0 |
 | human-gait-performance (trunk counter-rotation, head stabilisation, slope/accel lean while walking/running) | same Poser hook, after Grounding.targets (grade, turn rate and acceleration measured from the rig root) | ?perf=0 |
 | regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
@@ -40,7 +40,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | Module | Reason |
 |---|---|
 | regional-village-buildings, regional-architecture-art | NPC villages must follow the same building rules and materials as players (CLAUDE.md) |
-| hero-authored-head, hero-hair-groom, hero-connected-outfit, hero-cinematic-*, hero-age-art, secondary-motion, slope-gait, held-prop binding | the pilot's authored head has one fixed hair style and no beard, so it would override the creator's choices (daughter's looks); needs ART-11 to make it follow HeroLook first |
+| (authored head with fixed hair: replaced by the sculpted face above) hero-authored-head, hero-hair-groom, hero-connected-outfit, hero-cinematic-*, hero-age-art, secondary-motion, slope-gait, held-prop binding | the pilot's authored head has one fixed hair style and no beard, so it would override the creator's choices (daughter's looks); needs ART-11 to make it follow HeroLook first |
 | workshop-installed-equipment | game already has vice/grindstone/tanning_rack as separate buildables |
 | surface-moisture | game already has render/wetness-model.ts |
 

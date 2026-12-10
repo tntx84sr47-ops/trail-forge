@@ -1,6 +1,7 @@
 /* S1 live 3D preview for the character creator: the same hero rig the game uses, turning slowly. */
 import * as THREE from 'three';
 import { createHeroAdult, disposeRig } from '../actors/hero-adult';
+import { attachHeroArt, releaseHeroArt } from '../actors/hero-art-live.ts'; // ==== LEAD ====
 import { BODY_SCALE, PALETTES, bodyKind, toHeroLook, type Appearance } from '../../../shared/appearance.ts';
 
 export interface Preview {
@@ -58,9 +59,10 @@ export function mountPreview(canvas: HTMLCanvasElement): Preview {
     set(a) {
       if (rig) {
         scene.remove(rig.root);
+        releaseHeroArt(rig); // ==== LEAD ====
         disposeRig(rig);
       }
-      rig = createHeroAdult(toHeroLook(a), a);
+      rig = attachHeroArt(createHeroAdult(toHeroLook(a), a), toHeroLook(a)); // ==== LEAD ==== same ChatGPT head/body as in the game
       const s = BODY_SCALE[bodyKind(a)];
       rig.root.scale.setScalar(s);
       scene.add(rig.root);
@@ -71,7 +73,7 @@ export function mountPreview(canvas: HTMLCanvasElement): Preview {
     dispose() {
       dead = true;
       cancelAnimationFrame(raf);
-      if (rig) { scene.remove(rig.root); disposeRig(rig); rig = null; }
+      if (rig) { scene.remove(rig.root); releaseHeroArt(rig); disposeRig(rig); rig = null; } // ==== LEAD ====
       ring.geometry.dispose();
       (ring.material as THREE.Material).dispose();
       renderer.dispose();
