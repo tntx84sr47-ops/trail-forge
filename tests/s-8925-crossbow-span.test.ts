@@ -30,3 +30,18 @@ describe('S-8925503 crossbow span ring', () => {
     expect(SPAN_READY).toBe('#fff8ec');
   });
 });
+
+describe('S-29dc472 crossbow latch click', () => {
+  it('reuses an existing sound, quiet, and is asked for once per spanning', async () => {
+    const { LATCH_SOUND, LATCH_GAIN, LATCH_PITCH } = await import('../client/src/combat/crossbow-span.ts');
+    const bank = (await import('node:fs')).readFileSync(new URL('../client/src/audio/bank.ts', import.meta.url), 'utf8');
+    expect(bank).toContain(`'${LATCH_SOUND}':`); // already in the sound bank: no new sound
+    expect(LATCH_GAIN).toBeLessThanOrEqual(0.3);
+    expect(LATCH_PITCH).toBeGreaterThan(1);
+    const s = new CrossbowSpan();
+    s.tick(true, 0.2, 0);
+    s.tick(true, 1, 3);
+    s.tick(true, 1, 3.1);
+    expect([s.takeReady(), s.takeReady()]).toEqual([true, false]);
+  });
+});
