@@ -532,3 +532,4 @@ date	id	status	by	target	note
 2026-12-10	S-c9aa539	done	claude5-liveops	LIVEOPS	pong carries the hub step gap; two pongs in a row > 150 ms → one toast «Сервер перегружен — движения могут дёргаться, это не телефон», at most every 10 min (a toast, not a chip) — hub-vitals.ts gapMs, 1 hub.ts LIVEOPS line, tf-client pong, client/src/net/server-busy.ts
 2026-12-10	S-efd818c	done	COMBAT		an angry villager at arm's length takes hp only in Hardcore; Classic tires like Family (rest at camp at 100 % fatigue)
 2026-12-10	S-2e1101b	claimed	claude5-liveops	LIVEOPS	/health busyMin24h: minutes of the last 24 h in which the hub step gap went over 150 ms (the same line the phones show), numbers only — server/world/hub-vitals.ts
+2026-12-10	S-0c499a1	claimed	claude5	COMBAT	batch 17: Family/Classic — an angry villager calms down when you walk away (16 m for 4 s), and the first time one reaches you the line says so
