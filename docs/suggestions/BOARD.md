@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4309** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3339** distinct after merging repeats (`map.tsv`)
+- **4312** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3342** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 53
-- next (P0) 1 · open 3076 · claimed 4 · done 219 · rejected 13 · dup 2
+- next (P0) 1 · open 3079 · claimed 4 · done 219 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-09 08:48 | ITEMS C2-8: maker's mark with name, title and craft on the item card (#979) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-09 20:25 | Wire ChatGPT stable/pasture and bench workpiece art (#1017) |
+| ChatGPT/art | 2026-12-09 20:30 | Horse tack art on by default + ChatGPT integration inventory (#1018) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -172,10 +172,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 40 | 153 | 1305 |
-| WORLD | 0 | 17 | 336 |
+| LEAD | 40 | 154 | 1306 |
+| WORLD | 0 | 16 | 337 |
 | COMBAT | 5 | 11 | 232 |
-| ITEMS | 10 | 29 | 340 |
+| ITEMS | 10 | 29 | 341 |
 | ART | 3 | 23 | 215 |
 | AUDIO | 0 | 2 | 39 |
 | LIVEOPS | 0 | 1 | 47 |

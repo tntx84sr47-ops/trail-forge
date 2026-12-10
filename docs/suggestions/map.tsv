@@ -313,6 +313,7 @@ S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key sc
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-19f36c5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone measurement now: 12 integrations landed since 8acb421		player phone recent		coord/HANDOFF.md:2922
+S-eed0b85	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tap the strip to open the skills panel		player phone recent		coord/HANDOFF.md:2923
 S-08a987a	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if heat is the story: a thermal governor - after 60-90 s of falling FPS lower the ratio one step before the OS throttles harder		player phone recent		coord/HANDOFF.md:2862
 S-0acc36e	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	Safari gives no memory number to the page: a tab-killed-on-scene-X note is the key result, the HOWTO says so		player phone recent		coord/HANDOFF.md:2767
 S-0dd4701	P2	6	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the v1 child map gets the same counter placement if it ever shows finds		player family recent		coord/HANDOFF.md:2771
@@ -515,7 +516,7 @@ S-27c7399	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	the same button on
 S-2a0eeba	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a small 'safe' badge on the child's name plate in Family/Classic	23e40fd2 G5: device kind in the hub hello; safe shield on child / toddler name plates in	player family recent		coord/HANDOFF.md:2221
 S-2a2a21b	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	same audit at 844x390 for smaller phones		player phone recent		coord/HANDOFF.md:2310
 S-2b38925	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Market/Exchange empty state: one picture + one line instead of a 400 px black panel		player ux recent		coord/HANDOFF.md:2400
-S-2d940df	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	a rope ferry (a raft pulled on a cable) if the owner ever wants a wide river in v2		player owner recent		coord/HANDOFF.md:2326
+S-2d940df	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	a rope ferry (a raft pulled on a cable) if the owner ever wants a wide river in v2		player owner recent		coord/HANDOFF.md:2326
 S-2eccb89	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	delete the stray branch claude/vigilant-allen-zamtdu-vq3-ref (the proxy denies me; owner from GitHub)		player owner recent		coord/HANDOFF.md:2405
 S-381b8e5	P3	6	work	AUDIO	open		1	2026-12-07	2026-12-07	WORLD	audio owner: a short region sting / ambience bed from the pack `bed` + `music` fields when the card shows		player owner recent		coord/HANDOFF.md:2401
 S-394f3e6	P3	6	work	Grok	open		1	2026-12-07	2026-12-07	WORLD	Grok/quality owner: impostors on Low at a far radius (e.g. 220 m) would bring the far hills back cheaply		player owner recent		coord/HANDOFF.md:2404
@@ -1003,6 +1004,7 @@ S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art b
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
 S-f7aa9d8	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader		player recent		coord/HANDOFF.md:2916
+S-f7d5cc2	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	craftReceipt toast with item grade after craft end		player recent		coord/HANDOFF.md:2923
 S-037b7fe	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	show the empties also in «My worlds» outside the replace screen		player recent		coord/HANDOFF.md:2887
 S-0595b2e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	stage 2 scene director: camera framing + NPC walks to / faces the hero per card		player recent		coord/HANDOFF.md:2879
 S-05f4d6a	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	the boss meter ring thicker on Low		player recent		coord/HANDOFF.md:2781
@@ -3022,6 +3024,7 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-35f5474	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pollen colour by season		player terse recent		coord/HANDOFF.md:2913
+S-5bd6d89	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	rank-up flash on the strip		player terse recent		coord/HANDOFF.md:2923
 S-60c197b	P3	-4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	drinking animation at the trough		player terse recent		coord/HANDOFF.md:2918
 S-a918b94	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	autumn leaf colours		player terse recent		coord/HANDOFF.md:2915
 S-df7307e	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fireflies only in forest regions		player terse recent		coord/HANDOFF.md:2913
