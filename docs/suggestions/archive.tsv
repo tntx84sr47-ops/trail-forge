@@ -4520,3 +4520,5 @@ S-18c9f2e	S-18c9f2e	2026-12-10	WORLD	coord/HANDOFF.md:3006	the gather-ring 🔧 
 S-676a314	S-676a314	2026-12-10	WORLD	coord/HANDOFF.md:3007	the same pop when a found-count rises on the reader map (Finds 3 → 4)
 S-c50b1e5	S-c50b1e5	2026-12-10	WORLD	coord/HANDOFF.md:3007	the horse name on the 🗺️ button badge (W55)
 S-506fd4f	S-506fd4f	2026-12-10	WORLD	coord/HANDOFF.md:3007	a tiny 🐴 trail of the last minute when the horse wanders off
+S-0203210	S-0203210	2026-12-10	LIVEOPS	coord/HANDOFF.md:3009	the Profile fold could show a one-line «what changes» list (reports, Hardcore, chat) under the switch (LEAD panel)
+S-c28d94f	S-c28d94f	2026-12-10	LIVEOPS	coord/HANDOFF.md:3009	the same toast when the device profile changes at the profile picker

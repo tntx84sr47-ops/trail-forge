@@ -510,3 +510,4 @@ date	id	status	by	target	note
 2026-12-10	S-9d9f295	done	WORLD		claude3 W76: the toddler 🎉 n / n pops (1 → 1.3 → 1, 0.7 s) once per device the first time the map opens after a region completes (map-v2.ts), PR follows the claim #1132
 2026-12-10	S-95cff9a	claimed	WORLD		claude3 (elegant-bell) W77: the v2 world map shows the roadside springs (WQ4 A2) as small 💧 icons
 2026-12-10	S-358f100	rejected	WORLD		v1 has no trails: its signposts (travel.ts) stand at the camp and each village, which the v1 map already names
+2026-12-10	S-13e2433	done	claude5-liveops	LIVEOPS	Parental profile switch child→adult toasts «Взрослый профиль: отчёты в студию теперь уходят без PIN» (back: «…снова отправляет взрослый»); refused switch says nothing — client/src/ui/profile-report-note.ts + 2 main.ts LIVEOPS lines

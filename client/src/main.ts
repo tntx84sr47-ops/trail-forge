@@ -89,6 +89,7 @@ import { installBrokenWorn, watchHotbarBroken, installChatFold } from './ui/brok
 import { mountNoticeToasts } from './net/notice-toast'; // ==== LIVEOPS ==== S-279a028
 import { watchAdultsOnly } from './net/adults-only-plate'; // ==== LIVEOPS ==== S-5951608
 import { mountAskBring } from './net/ask-bring'; // ==== LIVEOPS ==== S-679472b
+import { watchProfileReportNote } from './ui/profile-report-note'; // ==== LIVEOPS ==== S-13e2433
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
@@ -310,6 +311,7 @@ installChatFold(); // S-31860ac: chat phrases + emoji above the log at 956x440
 mountNoticeToasts(net); // S-279a028: the hub tells a Hardcore room's adults when a child was refused
 watchAdultsOnly(net, { inNetWorld: () => !!netWorld, panel: () => game.state.panel, store: start.store, noticeKey: NOTICE_KEY, leave: leaveOnlineWorld }); // S-5951608
 mountAskBring(net, () => game); // S-679472b: tap a thing in a family member's list → «Папа просит: Топор» on their phone
+watchProfileReportNote(() => game.state.parental, (k) => hud.toast(k)); // S-13e2433: profile switch says what it did to QA reports
 // ==== LIVEOPS end ====
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),
