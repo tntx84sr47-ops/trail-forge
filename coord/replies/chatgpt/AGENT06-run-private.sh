@@ -3,11 +3,15 @@
 set -euo pipefail
 die() { printf 'BLOCKED: %s\n' "$*" >&2; exit 2; }
 [[ "${TF_AGENT06_OWNER_APPROVED:-}" == 1 ]] || die "owner approval required"
-[[ $# == 2 ]] || die "usage: runner <approved clean candidate SHA> <absolute combined patch path>"
+[[ $# == 4 ]] || die "usage: runner <approved clean candidate SHA> <absolute combined patch path> <absolute touch-rescue patch path> <absolute hold-Make acceptance patch path>"
 [[ "$1" =~ ^[0-9a-f]{40}$ ]] || die "full SHA required"
 expected="$1"
 patch="$2"
-[[ "$patch" == /* && -f "$patch" ]] || die "absolute existing patch path required"
+rescue_patch="$3"
+hold_test_patch="$4"
+for review_patch in "$patch" "$rescue_patch" "$hold_test_patch"; do
+  [[ "$review_patch" == /* && -f "$review_patch" ]] || die "absolute existing patch path required: $review_patch"
+done
 root="$(git rev-parse --show-toplevel)" || die "checkout required"
 cd "$root"
 [[ "$(git rev-parse HEAD)" == "$expected" ]] || die "HEAD mismatch"
@@ -15,6 +19,11 @@ worktree="$(git status --porcelain --untracked-files=normal)" || die "cannot ins
 [[ -z "$worktree" ]] || die "checkout not clean"
 [[ "$(git hash-object "$patch")" == "c2d628119fcf586775f9c962b34f8aedbdeb3030" ]] || die "review patch hash mismatch"
 git apply --reverse --check "$patch" || die "combined patch is not present or context differs"
+[[ "$(git hash-object "$rescue_patch")" == "6b5d3515fc5fa7dfb257d41d2a581e1d79266864" ]] || die "touch-rescue patch hash mismatch"
+git apply --reverse --check "$rescue_patch" || die "touch-rescue supplement is not present or context differs"
+[[ "$(git hash-object "$hold_test_patch")" == "66a4cd934de4a4a9f8b840256e0012c8b96e0582" ]] || die "hold-Make test patch hash mismatch"
+git apply --reverse --check "$hold_test_patch" || die "hold-Make acceptance tests are not present or context differs"
+# This is a test inclusion guard, not approval or proof of Agent01 production ownership fix.
 for f in node_modules/.bin/vitest node_modules/.bin/tsc node_modules/.bin/playwright client/node_modules/.bin/tsc client/node_modules/.bin/vite; do
   [[ -x "$f" ]] || die "missing dependency $f (install in approved private checkout first)"
 done
@@ -36,7 +45,7 @@ cleanup() { if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-printf 'sha=%s\npatch=%s\nnode=%s\n' "$expected" "$(git hash-object "$patch")" "$(node -v)" > "$logs/identity.txt"
+printf 'sha=%s\npatch=%s\nrescue_patch=%s\nhold_test_patch=%s\nnode=%s\n' "$expected" "$(git hash-object "$patch")" "$(git hash-object "$rescue_patch")" "$(git hash-object "$hold_test_patch")" "$(node -v)" > "$logs/identity.txt"
 run() { local name="$1"; shift; printf 'RUN %s\n' "$name"; if "$@" > "$logs/$name.log" 2>&1; then printf 'PASS %s\n' "$name" | tee -a "$logs/status.txt"; else local rc=$?; printf 'FAIL %s exit=%s\n' "$name" "$rc" | tee -a "$logs/status.txt"; tail -n 60 "$logs/$name.log" >&2; return "$rc"; fi; }
 run root-tsc node_modules/.bin/tsc --noEmit
 run client-tsc bash -c 'cd client && node_modules/.bin/tsc --noEmit'
@@ -62,6 +71,7 @@ browser_failed=0
 # not prevent the independent input/combat smoke suites from producing evidence.
 run input06-e2e node_modules/.bin/playwright test tests/e2e/input06-qa-modal-keyboard.spec.ts tests/e2e/input06-qa-report-contract.spec.ts tests/e2e/input06-stick-interruption.spec.ts tests/e2e/input06-touch-cancel.spec.ts --workers=1 --retries=0 --output "$logs/input06" || browser_failed=1
 run input-existing node_modules/.bin/playwright test tests/e2e/lead-pc-input.spec.ts tests/e2e/h1-real-touch-look.spec.ts tests/e2e/g124-panel-open-no-steer.spec.ts tests/e2e/l11-action-hold-signpost.spec.ts tests/e2e/l11-qa-button.spec.ts tests/e2e/r1-sling-spin.spec.ts tests/e2e/r2-bow.spec.ts --workers=1 --retries=0 --output "$logs/existing" || browser_failed=1
+run hold-make node_modules/.bin/playwright test tests/e2e/lead-hold-make.spec.ts --workers=1 --retries=0 --output "$logs/hold-make" || browser_failed=1
 run hud npm run test:e2e:hud -- --workers=1 --retries=0 --output "$logs/hud" || browser_failed=1
 run input06-geometry node_modules/.bin/playwright test tests/e2e/input06-qa-geometry.spec.ts --workers=1 --retries=0 --output "$logs/geometry" || browser_failed=1
 [[ "$(git rev-parse HEAD)" == "$expected" ]] || die "HEAD changed during test"
