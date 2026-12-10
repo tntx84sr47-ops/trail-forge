@@ -2,6 +2,12 @@ name: Tests
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'coord/**'
+      - 'docs/suggestions/**'
+      - 'docs/shots/**'
+      - 'docs/perf/**'
+      - '**/*.md'
   workflow_dispatch:
 concurrency:
   group: tests-${{ github.ref }}
@@ -9,6 +15,10 @@ concurrency:
 jobs:
   vitest:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,7 +26,10 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run check:photos
-      - run: npm run check:gltf # LEAD T-41: Khronos glTF-Validator + budgets + baseline on every .glb/.gltf
-      - run: npx playwright test --list > /dev/null # LEAD guard: one bad spec (duplicate declaration, 2026-12-07) disabled the whole e2e suite
-      - run: npx vitest run
+      - if: matrix.shard == 1
+        run: npm run check:photos
+      - if: matrix.shard == 1
+        run: npm run check:gltf # LEAD T-41: Khronos glTF-Validator + budgets + baseline on every .glb/.gltf
+      - if: matrix.shard == 1
+        run: npx playwright test --list > /dev/null # LEAD guard: one bad spec (duplicate declaration, 2026-12-07) disabled the whole e2e suite
+      - run: npx vitest run --shard=${{ matrix.shard }}/4
