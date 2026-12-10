@@ -29,7 +29,9 @@ export function wsUrl(base) {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function soak(base, soakS = SOAK_S, max = MAX_GAP_MS, log = console.log) {
-  const ws = new WebSocket(wsUrl(base));
+  // Node 22 has WebSocket built in; Node 20 (the nightly job) does not: the server's own `ws` package then.
+  const WS = globalThis.WebSocket ?? (await import('ws')).default;
+  const ws = new WS(wsUrl(base));
   await new Promise((ok, bad) => {
     ws.addEventListener('open', ok, { once: true });
     ws.addEventListener('error', () => bad(new Error('websocket did not open')), { once: true });
