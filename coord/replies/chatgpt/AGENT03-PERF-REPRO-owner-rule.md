@@ -1,0 +1,18 @@
+# Agent 03 — owner process rule / P0 handoff
+Current inspected main 9927a1da7c0746f5c1b320eca370e803ac4c2222. PR #1040 remains review-only. Existing 10-commit checkpoint 30527b67f9c6157313ffa11fb23978f12a5ecd33; all four patch preimages unchanged at this exact main SHA; actual PR review list empty; no approval or PR/push workflow runs at prior head. No new execution or production edits in this checkpoint.
+
+## Owner decision supersedes previous immediate-device plan
+Merged #1046 (actual diff, coord/HANDOFF.md): phone tests only after substantial batch of 4–5 large changes or before release, no per-PR device requests, approx 40 FPS hot accepted; further perf work only on a new hitch pattern. Local short 6-second draw/tri counts where available. Do not request an immediate phone run just for #1040. Preserve original benchmark thresholds as separate diagnostic criteria until LEAD explicitly changes policy; accepted hot floor is not a 55 FPS pass. No new governor thresholds or visual downgrade.
+
+## Latest hardware evidence (existing LEAD receipts, not agent-run)
+Source docs/perf/DEVICE-2026-12.md blob e4045f99260975f6ef6fdaf0cb3d93e8c47a1ec2; valid iPhone Safari, High px1.2, wake lock on.
+| build | camp/forest/village mean FPS | max frame ms | draws | tris |
+|---|---|---|---|---|
+| 1605e52 | 48/37/42 | 436/53/37 | 155/144/150 | 799k/720k/572k |
+| b917448 | 39/38/41 | 83/712/735 | 145/140/147 | 823k/891k/618k |
+Draw delta -10/-4/-3, not -10 for forest as ambiguous prose in receipt implies. Different builds and thermal history, no matched causal attribution to horse batching from these two runs alone. Existing local A/B is independent support. Prior ae1285e 5909ms start stall not repeated; b917448 forest 712ms and village 735ms at 0s, village 263ms at104.8s; 1605e52 camp 436ms at81s. LEAD considers boundary stalls streaming/teleport and 263ms nonreproducible. Source bench.ts sample sets lastNow on non-record frames, enters record with rec0=now; a gap can straddle settle→record and be labeled at 0s. Timestamp alone not proof of teleport cause. CPU share is a heuristic, not measured GPU timer. No new confirmed hitch pattern; preserve raw data, don't drop those hitches or invent a threshold.
+
+## Next action and state
+P0 independent benchmark-integrity preparation PASS_LIMITED; runtime integration and actual client acceptance BLOCKED pending LEAD/PERF approval/private runner. Patch and application order: AGENT03-PERF-REPRO-integration.patch/.md from 30527b6. Keep current artifact, do not merge entire QA branch as fix. Latest preimages verified: scripts/bench-eval.mjs b120d0b6913c0daccfd6cd355954c4ba3e3c577a; tests/lead-bench-eval.test.ts 81fc843ab47f6d3b7ef6784efa78e55213cb9c03; client/src/render/bench.ts 6ea30ebb5584f13fb22418b55058414f1a7719d4; scripts/bench-mac.mjs 0ca6928ed873afdb97377196a72fd21de162fc41.
+LEAD can independently select evaluator+existing test, lifecycle and CLI. Run actual private existing tests and compare emitted/sent snapshots; resource cleanup, expected plan, historic trend, max-hitch criterion and DynRes recovery are not solved by these patches. Next physical-device receipt only after approved substantial integrated batch or release candidate (coordinate #09 new Golden Scene; old village is technical control). If new hitch pattern appears, isolate it with existing timestamps and local short counts before seeking hardware evidence. Park additional proxy tests and tuning. No main/CI/merge/deploy, no new hardware data, no request for user to repeat test now.
+Suggestions #363: honor #1046, retain diagnostic distinction and immutable receipts, report distinct build/heat conditions, hand off exact ready patch.
