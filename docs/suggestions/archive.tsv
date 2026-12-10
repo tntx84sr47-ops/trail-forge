@@ -4738,3 +4738,4 @@ S-a956873	S-a956873	2026-12-10	LEAD	coord/HANDOFF.md:3120	in aim mode the hero i
 S-67c085b	S-67c085b	2026-12-10	LEAD	coord/HANDOFF.md:3121	regenerate the conformance pack only from a CI artifact or in a PR whose shard 3 is green
 S-992fbfd	S-992fbfd	2026-12-10	LEAD	coord/HANDOFF.md:3121	local regen can disagree with CI
 S-668f335	S-668f335	2026-12-10	LIVEOPS	coord/HANDOFF.md:3122	1) also look in the family storage shelves of villages (npc-storage) once kids may take from them
+S-bf177b7	S-bf177b7	2026-12-10	LIVEOPS	coord/HANDOFF.md:3124	1) a «Clear» button under the list

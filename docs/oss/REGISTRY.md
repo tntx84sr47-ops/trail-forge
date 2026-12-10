@@ -341,3 +341,4 @@
 | 2026-12-10 | WORLD | Map / minimap 🎯 straw-target marks (S-fbcf548) | (none: a box-overlap nudge over our own map label boxes) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | LIVEOPS | chat row 'more' fade (S-6526541) | (none: CSS mask-image + a scroll listener) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | LIVEOPS | ask-to-bring «where is it?» (S-920c501) | (none: the game's own walkTo + crate contents) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-10 | LIVEOPS | parent refusal history (S-ff90c36) | (none: 10 rows in localStorage) | — | 0 | REJECT | nothing to adopt |
