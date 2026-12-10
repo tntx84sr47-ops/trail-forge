@@ -1,0 +1,213 @@
+diff --git a/client/src/render/world2/sector-cull.ts b/client/src/render/world2/sector-cull.ts
+--- a/client/src/render/world2/sector-cull.ts
++++ b/client/src/render/world2/sector-cull.ts
+@@ -89,107 +89,108 @@
+ // draws only the near block (onBeforeShadow); the camera pass still draws every visible cell. Quality settings unchanged.
+ /** Cells whose nearest edge is within this many metres of the camera are drawn into the shadow map (box half-diagonal ~40 + margin). */
+ export const SHADOW_NEAR_M = 64;
+-function installShadowLimit(mesh: THREE.InstancedMesh, st: State): void {
+-  if (mesh.userData.shNear) return;
+-  mesh.userData.shNear = true;
+-  let saved = -1;
+-  mesh.onBeforeShadow = () => {
+-    if (cullStats.off || st.nearW >= mesh.count) return;
+-    saved = mesh.count;
+-    mesh.count = st.nearW;
+-  };
+-  mesh.onAfterShadow = () => {
+-    if (saved >= 0) mesh.count = saved;
+-    saved = -1;
+-  };
+-}
+-// ==== LEAD end ====
+-
+-/** W29: the per-instance attributes that must travel with an instance when the culler packs the buffer. */
+-function instanceAttrs(mesh: THREE.InstancedMesh): THREE.BufferAttribute[] {
+-  const out: THREE.BufferAttribute[] = [];
+-  if (mesh.instanceColor) out.push(mesh.instanceColor);
+-  for (const a of Object.values(mesh.geometry.attributes)) {
+-    if ((a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute && (a as THREE.BufferAttribute).array instanceof Float32Array) out.push(a as THREE.BufferAttribute);
+-  }
+-  return out;
+-}
+-
+-function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State {
+-  // grass keeps its full set in the buffer and only lowers count for density (userData.total = full size)
+-  const n = Math.min(mesh.instanceMatrix.count, (mesh.userData.total as number | undefined) ?? mesh.count);
+-  const arr = mesh.instanceMatrix.array as Float32Array;
+-  const attrs = instanceAttrs(mesh);
+-  const buckets = new Map<string, number[]>();
+-  for (let i = 0; i < n; i++) {
+-    const x = arr[i * 16 + 12]!;
+-    const z = arr[i * 16 + 14]!;
+-    const k = `${Math.floor(x / o.cell)},${Math.floor(z / o.cell)}`;
+-    let b = buckets.get(k);
+-    if (!b) buckets.set(k, (b = []));
+-    b.push(i);
+-  }
+-  const src = new Float32Array(n * 16);
+-  const extra = attrs.map((attr) => ({ attr, size: attr.itemSize, src: new Float32Array(n * attr.itemSize) }));
+-  const cells: Cell[] = [];
+-  let w = 0;
+-  for (const idx of buckets.values()) {
+-    const start = w;
+-    let minY = Infinity;
+-    let maxY = -Infinity;
+-    let cx = 0;
+-    let cz = 0;
+-    for (const i of idx) {
+-      src.set(arr.subarray(i * 16, i * 16 + 16), w * 16);
+-      for (const e of extra) e.src.set((e.attr.array as Float32Array).subarray(i * e.size, (i + 1) * e.size), w * e.size);
+-      const y = arr[i * 16 + 13]!;
+-      minY = Math.min(minY, y);
+-      maxY = Math.max(maxY, y);
+-      cx += arr[i * 16 + 12]!;
+-      cz += arr[i * 16 + 14]!;
+-      w++;
+-    }
+-    cx /= idx.length;
+-    cz /= idx.length;
+-    let r = 0;
+-    for (let j = start; j < w; j++) r = Math.max(r, Math.hypot(src[j * 16 + 12]! - cx, src[j * 16 + 14]! - cz));
+-    const sphere = new THREE.Sphere(new THREE.Vector3(cx, (minY + maxY) / 2, cz), Math.hypot(r, (maxY - minY) / 2) + o.pad);
+-    cells.push({ start, n: idx.length, sphere });
+-  }
+-  return { version: -1, colorVersion: -1, src, extra, cells, key: STALE, total: n, density, written: -1, nearW: n };
+-}
+-
+-function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): void {
+-  const density = (mesh.userData.density as number | undefined) ?? 1;
+-  let st = states.get(mesh);
+-  if (!st || st.version !== mesh.instanceMatrix.version) {
+-    // First sight, or someone (ForestLOD, a rebuild) rewrote the buffer: capture its current contents.
+-    st = capture(mesh, o, density);
+-    states.set(mesh, st);
+-    cullStats.rebuilds++;
+-  }
+-  if (st.density !== density || mesh.count !== st.written) {
+-    st.density = density;
+-    st.key = STALE;
+-  }
+-  installShadowLimit(mesh, st); // LEAD
+-  const visNear: number[] = []; // LEAD: cells inside the shadow box come first
+-  const visFar: number[] = [];
+-  for (let c = 0; c < st.cells.length; c++) {
+-    const s = st.cells[c]!.sphere;
+-    const edge = tmp.copy(s.center).sub(cam).setY(0).length() - s.radius;
+-    if (edge > o.maxDist) continue;
+-    // stored as c * 4 + stride (1 = every instance, 2 / 3 = thinned), so the key changes when a cell crosses a band
+-    // W29: `off` skips only the frustum test (the no-popping reference keeps the draw distance and thinning bands, which
+-    // are deliberate). It used to push a bare `c`: decoded as the wrong cell, it wrote past the buffer (RangeError) and
+-    // stopped the frame loop, so the "every cell" reference never drew.
+-    if (cullStats.off || frustum.intersectsSphere(s)) (edge <= SHADOW_NEAR_M ? visNear : visFar).push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
+-  }
+-  const vis = visNear.concat(visFar); // LEAD
+-  cullStats.cells += st.cells.length;
+-  cullStats.visibleCells += vis.length;
+-  cullStats.instances += st.total;
+-  const key = vis.join(',');
++function installShadowLimit(mesh: THREE.InstancedMesh): void {
++  if (mesh.userData.shNear) return;
++  mesh.userData.shNear = true;
++  let saved = -1;
++  mesh.onBeforeShadow = () => {
++    const active = states.get(mesh);
++    if (!active || cullStats.off || active.nearW >= mesh.count) return;
++    saved = mesh.count;
++    mesh.count = active.nearW;
++  };
++  mesh.onAfterShadow = () => {
++    if (saved >= 0) mesh.count = saved;
++    saved = -1;
++  };
++}
++// ==== LEAD end ====
++
++/** W29: the per-instance attributes that must travel with an instance when the culler packs the buffer. */
++function instanceAttrs(mesh: THREE.InstancedMesh): THREE.BufferAttribute[] {
++  const out: THREE.BufferAttribute[] = [];
++  if (mesh.instanceColor) out.push(mesh.instanceColor);
++  for (const a of Object.values(mesh.geometry.attributes)) {
++    if ((a as THREE.InstancedBufferAttribute).isInstancedBufferAttribute && (a as THREE.BufferAttribute).array instanceof Float32Array) out.push(a as THREE.BufferAttribute);
++  }
++  return out;
++}
++
++function capture(mesh: THREE.InstancedMesh, o: CullOpts, density: number): State {
++  // grass keeps its full set in the buffer and only lowers count for density (userData.total = full size)
++  const n = Math.min(mesh.instanceMatrix.count, (mesh.userData.total as number | undefined) ?? mesh.count);
++  const arr = mesh.instanceMatrix.array as Float32Array;
++  const attrs = instanceAttrs(mesh);
++  const buckets = new Map<string, number[]>();
++  for (let i = 0; i < n; i++) {
++    const x = arr[i * 16 + 12]!;
++    const z = arr[i * 16 + 14]!;
++    const k = `${Math.floor(x / o.cell)},${Math.floor(z / o.cell)}`;
++    let b = buckets.get(k);
++    if (!b) buckets.set(k, (b = []));
++    b.push(i);
++  }
++  const src = new Float32Array(n * 16);
++  const extra = attrs.map((attr) => ({ attr, size: attr.itemSize, src: new Float32Array(n * attr.itemSize) }));
++  const cells: Cell[] = [];
++  let w = 0;
++  for (const idx of buckets.values()) {
++    const start = w;
++    let minY = Infinity;
++    let maxY = -Infinity;
++    let cx = 0;
++    let cz = 0;
++    for (const i of idx) {
++      src.set(arr.subarray(i * 16, i * 16 + 16), w * 16);
++      for (const e of extra) e.src.set((e.attr.array as Float32Array).subarray(i * e.size, (i + 1) * e.size), w * e.size);
++      const y = arr[i * 16 + 13]!;
++      minY = Math.min(minY, y);
++      maxY = Math.max(maxY, y);
++      cx += arr[i * 16 + 12]!;
++      cz += arr[i * 16 + 14]!;
++      w++;
++    }
++    cx /= idx.length;
++    cz /= idx.length;
++    let r = 0;
++    for (let j = start; j < w; j++) r = Math.max(r, Math.hypot(src[j * 16 + 12]! - cx, src[j * 16 + 14]! - cz));
++    const sphere = new THREE.Sphere(new THREE.Vector3(cx, (minY + maxY) / 2, cz), Math.hypot(r, (maxY - minY) / 2) + o.pad);
++    cells.push({ start, n: idx.length, sphere });
++  }
++  return { version: -1, colorVersion: -1, src, extra, cells, key: STALE, total: n, density, written: -1, nearW: n };
++}
++
++function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): void {
++  const density = (mesh.userData.density as number | undefined) ?? 1;
++  let st = states.get(mesh);
++  if (!st || st.version !== mesh.instanceMatrix.version) {
++    // First sight, or someone (ForestLOD, a rebuild) rewrote the buffer: capture its current contents.
++    st = capture(mesh, o, density);
++    states.set(mesh, st);
++    cullStats.rebuilds++;
++  }
++  if (st.density !== density || mesh.count !== st.written) {
++    st.density = density;
++    st.key = STALE;
++  }
++  installShadowLimit(mesh); // LEAD
++  const visNear: number[] = []; // LEAD: cells inside the shadow box come first
++  const visFar: number[] = [];
++  for (let c = 0; c < st.cells.length; c++) {
++    const s = st.cells[c]!.sphere;
++    const edge = tmp.copy(s.center).sub(cam).setY(0).length() - s.radius;
++    if (edge > o.maxDist) continue;
++    // stored as c * 4 + stride (1 = every instance, 2 / 3 = thinned), so the key changes when a cell crosses a band
++    // W29: `off` skips only the frustum test (the no-popping reference keeps the draw distance and thinning bands, which
++    // are deliberate). It used to push a bare `c`: decoded as the wrong cell, it wrote past the buffer (RangeError) and
++    // stopped the frame loop, so the "every cell" reference never drew.
++    if (cullStats.off || frustum.intersectsSphere(s)) (edge <= SHADOW_NEAR_M ? visNear : visFar).push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
++  }
++  const vis = visNear.concat(visFar); // LEAD
++  cullStats.cells += st.cells.length;
++  cullStats.visibleCells += vis.length;
++  cullStats.instances += st.total;
++  const key = visNear.length + ':' + vis.join(',');
+   if (key !== st.key) {
+     const arr = mesh.instanceMatrix.array as Float32Array;
+     const extra = st.extra;
