@@ -2465,14 +2465,16 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         <button type="button" class="cs-map" data-cmap="1">${gi('map')}</button>
         <button type="button" class="pn-x" data-x="1" aria-label="${t('ui.close')}">✕</button>
       </div>
-      <input type="search" class="cs-search" placeholder="${getLocale() === 'ru' ? '🔎 Предмет или материал' : '🔎 Item or material'}" value="${craftQ.replace(/"/g, '&quot;')}" />
-      <div class="cs-tabs">${tabs}</div>
+      <div class="cs-row2" style="display:flex;align-items:center;gap:8px">
+      <input type="search" class="cs-search" style="flex:1 1 0;width:auto;min-width:0" placeholder="${getLocale() === 'ru' ? '🔎 Предмет или материал' : '🔎 Item or material'}" value="${craftQ.replace(/"/g, '&quot;')}" />
       ${(() => { // ==== LEAD begin: profession strip of the selected recipe (craft-progression-art, read-only) ====
         const pv = craftProgressView(game.state, craftSel ?? undefined);
-        if (!pv.professionName || !pv.profession) return '';
+        if (!pv.professionName || !pv.profession || window.innerHeight < 420) return ''; // short phones (844x390): no room, the skills panel has it
         const pr = pv.profession;
-        return `<div class="cs-prof" data-prof="${pv.professionName}" style="display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:12px;opacity:.9"><b>${t('prof.' + pv.professionName)} · ${t('prof.rank')} ${pr.rank}/5</b><span style="flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden"><i style="display:block;height:100%;width:${Math.round((pv.professionFraction ?? 0) * 100)}%;background:#e0b45a"></i></span><small>${pr.next === null ? t('skills.max') : `${pr.xp}/${pr.next}`}</small></div>`;
+        return `<div class="cs-prof" data-prof="${pv.professionName}" style="display:flex;align-items:center;gap:8px;flex:0 0 40%;min-width:0;margin:0 0 6px;font-size:11px;opacity:.9;white-space:nowrap;overflow:hidden"><b>${t('prof.' + pv.professionName)} · ${t('prof.rank')} ${pr.rank}/5</b><span style="flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden"><i style="display:block;height:100%;width:${Math.round((pv.professionFraction ?? 0) * 100)}%;background:#e0b45a"></i></span><small>${pr.next === null ? t('skills.max') : `${pr.xp}/${pr.next}`}</small></div>`;
       })() /* ==== LEAD end ==== */}
+      </div>
+      <div class="cs-tabs">${tabs}</div>
       <div class="cs-body">
         <div class="cs-list">${tiles}</div>
         <div class="cs-detail">${detail}</div>
