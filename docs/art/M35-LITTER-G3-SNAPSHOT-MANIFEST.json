@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "sourceCommit": "76d43ea4f2158eea70dd00b0e1bc93e260eddbfe",
+  "scope": "G0–G3C3 supplement at pinned snapshot; original 93-file manifest unchanged; tree identities checked, not local byte verification",
+  "files": [
+    {
+      "path": ".github/workflows/m35-litter-offline-review.yml",
+      "gitBlobSha": "63cc6ada2971a5e39a95e1e54118a42f8329c0b8",
+      "bytes": 8065
+    },
+    {
+      "path": "data/art-manifest/m35-litter-dither-capture.gd",
+      "gitBlobSha": "476440e03234ca553cbafb718cc1b6489d640aab",
+      "bytes": 8141
+    },
+    {
+      "path": "data/art-manifest/m35-litter-godot-capture.gd",
+      "gitBlobSha": "c5da3a2d33db19868d9d91ac5c624064f264c46c",
+      "bytes": 2705
+    },
+    {
+      "path": "data/art-manifest/m35-litter-godot-review.gd",
+      "gitBlobSha": "a7feb2d3626ff02d05f33475eb0bc1352a50976a",
+      "bytes": 3070
+    },
+    {
+      "path": "data/art-manifest/m35-litter-godot-stage.mjs",
+      "gitBlobSha": "0345587269d1e1fbd4dbf2712539ca1ddeae820c",
+      "bytes": 4325
+    },
+    {
+      "path": "data/art-manifest/m35-litter-integrated-replay.gd",
+      "gitBlobSha": "3fddc32446c8700e27a0bbb8428bfb53c097cd61",
+      "bytes": 13394
+    },
+    {
+      "path": "data/art-manifest/m35-litter-lod-dither.gdshader",
+      "gitBlobSha": "910bc08b873304876b05c8cd145d73ad74e31658",
+      "bytes": 1421
+    },
+    {
+      "path": "data/art-manifest/m35-litter-lod-motion.gdshader",
+      "gitBlobSha": "2ab738964943a0493e43221060671b090e69edd1",
+      "bytes": 1623
+    },
+    {
+      "path": "data/art-manifest/m35-litter-motion-capture.gd",
+      "gitBlobSha": "34cb235b81b060f4c05b2ac69c0ac9a803b21f9c",
+      "bytes": 11614
+    },
+    {
+      "path": "data/art-manifest/m35-litter-pbr-endpoint-capture.gd",
+      "gitBlobSha": "993d4887f1b0651436aec34195a6ab0843184365",
+      "bytes": 6704
+    },
+    {
+      "path": "data/art-manifest/m35-litter-regional-verify.mjs",
+      "gitBlobSha": "655f32a1543dca8a1b289e01c89cbc8687848984",
+      "bytes": 3333
+    },
+    {
+      "path": "data/art-manifest/m35-litter-shadow-budget-fixture.mjs",
+      "gitBlobSha": "802fc3e442e9173df4049665f4d6e77a10e53d23",
+      "bytes": 2094
+    },
+    {
+      "path": "data/art-manifest/m35-litter-shadow-budget.mjs",
+      "gitBlobSha": "5071cc70f951d33c182e1ed40f49b9946d3a5cd3",
+      "bytes": 1480
+    },
+    {
+      "path": "data/art-manifest/m35-litter-shadow-budget.test.mjs",
+      "gitBlobSha": "e49bde2d1b8df0f401beb9e54da811cbb8a3d65d",
+      "bytes": 1602
+    },
+    {
+      "path": "data/art-manifest/m35-litter-streaming-fixture.mjs",
+      "gitBlobSha": "2b9e6890413dbbd338678efef85d257c3c64589e",
+      "bytes": 3369
+    },
+    {
+      "path": "data/art-manifest/m35-litter-streaming.mjs",
+      "gitBlobSha": "5a25ed4914b006f37bb2b67b90f9e297d839957a",
+      "bytes": 5187
+    },
+    {
+      "path": "data/art-manifest/m35-litter-streaming.test.mjs",
+      "gitBlobSha": "9ea7af01df831647fb77e5569b73f954a22d493f",
+      "bytes": 2850
+    },
+    {
+      "path": "data/art-manifest/m35-litter-terrain-native-sampler.mjs",
+      "gitBlobSha": "3f94d6d7ad9eb9e812b09c42c0d4408b4078e888",
+      "bytes": 1044
+    },
+    {
+      "path": "data/art-manifest/m35-litter-terrain-native-sampler.test.mjs",
+      "gitBlobSha": "65c8183042dc70a4232c6cb244e416ab2c8277a7",
+      "bytes": 1139
+    },
+    {
+      "path": "data/art-manifest/m35-litter-world-replay.gd",
+      "gitBlobSha": "50a80b5adbec0a580a3e11ac8faedcbc267278a9",
+      "bytes": 6665
+    },
+    {
+      "path": "data/art-manifest/m35-litter-world-scheduler-fixture.mjs",
+      "gitBlobSha": "b839208e72cd7d3b0eef74799db42900cc84ea2b",
+      "bytes": 2491
+    },
+    {
+      "path": "data/art-manifest/m35-litter-world-scheduler.mjs",
+      "gitBlobSha": "2ae8f53149e755f43665350167ffa6b5fe6242a3",
+      "bytes": 4839
+    },
+    {
+      "path": "data/art-manifest/m35-litter-world-scheduler.test.mjs",
+      "gitBlobSha": "b29617458427e0b31c33a8c50e09b4e4024155c6",
+      "bytes": 2465
+    },
+    {
+      "path": "data/art-manifest/m35-litter-world-trace-export.mjs",
+      "gitBlobSha": "3282022d07ad44ca3332d6bc52e458db8bf22219",
+      "bytes": 2914
+    },
+    {
+      "path": "docs/art/M35-LITTER-G0-CONTACT-TERRAIN.json",
+      "gitBlobSha": "1dfac96f4c5abe3bf44d7de91097ddb885a90fcd",
+      "bytes": 739
+    },
+    {
+      "path": "docs/art/M35-LITTER-G0-G1-HANDOFF.md",
+      "gitBlobSha": "8511badffc1aa5b0e950bdd49a01eff54f476ed5",
+      "bytes": 3023
+    },
+    {
+      "path": "docs/art/M35-LITTER-G0-LOD-WORLD.json",
+      "gitBlobSha": "5900498c222aa90810cae70b6e541b7f606ceab5",
+      "bytes": 875
+    },
+    {
+      "path": "docs/art/M35-LITTER-G0-MATERIAL.json",
+      "gitBlobSha": "cc47cd300e7c485eaa6ee0665c9632e71788f69b",
+      "bytes": 399
+    },
+    {
+      "path": "docs/art/M35-LITTER-G1-TERRAIN-MESH-AUDIT.json",
+      "gitBlobSha": "f951415389964bca6faabb9d76d7ccd039f35f63",
+      "bytes": 1473
+    },
+    {
+      "path": "docs/art/M35-LITTER-G1-TERRAIN-REFIT.json",
+      "gitBlobSha": "5a52c52763316a4458c6f770d2ae082b5b274dbe",
+      "bytes": 2170
+    },
+    {
+      "path": "docs/art/M35-LITTER-G2-GODOT-IMPORT.json",
+      "gitBlobSha": "b8e535bbf648f68739cdae30ea0469e6bbdbf26f",
+      "bytes": 1401
+    },
+    {
+      "path": "docs/art/M35-LITTER-G2-HANDOFF.md",
+      "gitBlobSha": "21bea7b2d2eaf43603891b16343f0ebe2c0d588c",
+      "bytes": 2344
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-DITHER-HANDOFF.md",
+      "gitBlobSha": "2b7d44a2bd353899341d74d7e76b6d11e2b55c4a",
+      "bytes": 3237
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-DITHER-PARTITION.json",
+      "gitBlobSha": "5c57965be7b489b2a2e2cad2c923e338be052c90",
+      "bytes": 1890
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-DITHER-RENDER.json",
+      "gitBlobSha": "7c3182f6ce2a70ca8fe6f9d6f676f40042477e37",
+      "bytes": 6562
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-GODOT-REPLAY.json",
+      "gitBlobSha": "2c27c78eda65012c98c12251ba1d59f4ee43fa73",
+      "bytes": 609
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-HANDOFF.md",
+      "gitBlobSha": "176be738c3e97eac8ff5ced84528f9568e40fa33",
+      "bytes": 3337
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-INTEGRATED-RENDER.json",
+      "gitBlobSha": "e89d628e1ebcda970a10922b0aa396db2548927b",
+      "bytes": 740
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-MOTION-HANDOFF.md",
+      "gitBlobSha": "36110853c768c6fa03e3bbc3378eaf304e429bed",
+      "bytes": 3180
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-MOTION-RENDER.json",
+      "gitBlobSha": "f1c80c9bcf02042e16a7a7154b361b63077c4a72",
+      "bytes": 2791
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-SCHEDULER.json",
+      "gitBlobSha": "8df5d532526253719e5c4e2e64d5e3fd1d3905ca",
+      "bytes": 4899
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-SHADOW-BUDGET.json",
+      "gitBlobSha": "d7321af2fd25674a27a724f1fa12759dae9e2448",
+      "bytes": 1751
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-STREAMING-HANDOFF.md",
+      "gitBlobSha": "5b3477e77f67b2169326d21fa5fedd482238ec56",
+      "bytes": 3974
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-STREAMING-REPLAY.json",
+      "gitBlobSha": "62daadee38e5438a71784fdef81626903439e26d",
+      "bytes": 697
+    },
+    {
+      "path": "docs/art/M35-LITTER-G3-STREAMING.json",
+      "gitBlobSha": "c20d97f7993f786de1e4479cd572000d318106ef",
+      "bytes": 20299
+    }
+  ],
+  "dependencyEdges": [],
+  "limitations": [
+    "snapshot includes workflow and evolving evidence; use pinned commit for verification",
+    "no transitive dependency claim",
+    "does not include later evidence"
+  ]
+}
