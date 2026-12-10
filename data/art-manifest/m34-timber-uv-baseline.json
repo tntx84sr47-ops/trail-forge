@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "source": {
+    "old": "6e87d6e59b3704fae5f3bf6fe0be62a922d19696",
+    "current": "f321e7c824c897ef68e8c64ef04232083ce9628e",
+    "audit": "389f5dc6a9db7360010abccd4c0287c218db0926",
+    "full": "35dc5a9c544f3fa921aac228a0dc094e944f2897"
+  },
+  "before": [
+    {
+      "detail": "near",
+      "matched": 1361,
+      "unmatched": 25,
+      "excludedTriangles": 80,
+      "maxUVError": 1.3953798701022635,
+      "byPart": {
+        "post": {
+          "matched": 416,
+          "unmatched": 4,
+          "max": 1.3953798701022635
+        },
+        "beam": {
+          "matched": 609,
+          "unmatched": 21,
+          "max": 0.9195465367689297
+        },
+        "peg": {
+          "matched": 336,
+          "unmatched": 0,
+          "max": 0.029343592167691168
+        }
+      }
+    },
+    {
+      "detail": "mid",
+      "matched": 902,
+      "unmatched": 64,
+      "excludedTriangles": 24,
+      "maxUVError": 1.416666666666667,
+      "byPart": {
+        "post": {
+          "matched": 248,
+          "unmatched": 4,
+          "max": 1.416666666666667
+        },
+        "beam": {
+          "matched": 450,
+          "unmatched": 12,
+          "max": 0.9333333333333337
+        },
+        "peg": {
+          "matched": 204,
+          "unmatched": 48,
+          "max": 0.030937500000000173
+        }
+      }
+    }
+  ],
+  "after": [
+    {
+      "detail": "near",
+      "matched": 1361,
+      "unmatched": 25,
+      "excludedTriangles": 80,
+      "maxUVError": 2.1118939930175884e-12,
+      "byPart": {
+        "post": {
+          "matched": 416,
+          "unmatched": 4,
+          "max": 2.1118939930175884e-12
+        },
+        "beam": {
+          "matched": 609,
+          "unmatched": 21,
+          "max": 2.824407374646398e-13
+        },
+        "peg": {
+          "matched": 336,
+          "unmatched": 0,
+          "max": 1.7208456881689926e-15
+        }
+      }
+    },
+    {
+      "detail": "mid",
+      "matched": 902,
+      "unmatched": 64,
+      "excludedTriangles": 24,
+      "maxUVError": 5.2513549064769904e-14,
+      "byPart": {
+        "post": {
+          "matched": 248,
+          "unmatched": 4,
+          "max": 5.2513549064769904e-14
+        },
+        "beam": {
+          "matched": 450,
+          "unmatched": 12,
+          "max": 1.915134717478395e-15
+        },
+        "peg": {
+          "matched": 204,
+          "unmatched": 48,
+          "max": 3.219646771412954e-15
+        }
+      }
+    }
+  ],
+  "notes": "UV coordinate errors in repeats, not perceptual scores. Matched same-plane locations only; excluded bevels and cylindrical peg sides."
+}
