@@ -243,16 +243,23 @@ export const engineOf = (v: unknown): Engine => (v === undefined || v === null |
 
 interface ShapeSim {
   readonly physWorlds: number;
-  readonly phys?: { readonly stats: { readonly error: string | null } } | null;
+  readonly phys?: { readonly stats: { readonly error: string | null; readonly stepUs?: number } } | null;
 }
+/** S-5a9dd2c: a room whose Jolt character step averages above this (µs, over the last second) counts as slow. */
+export const PHYS_SLOW_STEP_US = 2000;
 export function hubShape(sims: Iterable<ShapeSim>, rooms: Record<string, { worldV?: 1 | 2 }>) {
   let physWorlds = 0;
   let physErrorRooms = 0;
+  let physSlowSteps = 0;
+  let physStepUsMax = 0;
   for (const s of sims) {
     physWorlds += s.physWorlds;
     if (s.phys?.stats.error) physErrorRooms++;
+    const us = s.phys?.stats.stepUs ?? 0;
+    if (us > PHYS_SLOW_STEP_US) physSlowSteps++;
+    if (us > physStepUsMax) physStepUsMax = us;
   }
   let roomsV2 = 0;
   for (const code in rooms) if (rooms[code]!.worldV === 2) roomsV2++;
-  return { physWorlds, physCap: MAX_PHYS_WORLDS, physErrorRooms, tiers: ['full', 'lite'], worldVs: [1, 2], worldVDefault: ROOM_WORLD_V, roomsV2 };
+  return { physWorlds, physCap: MAX_PHYS_WORLDS, physErrorRooms, physSlowSteps, physStepUsMax, tiers: ['full', 'lite'], worldVs: [1, 2], worldVDefault: ROOM_WORLD_V, roomsV2 };
 }

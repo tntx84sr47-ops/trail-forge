@@ -4639,3 +4639,5 @@ S-5031e4d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3060	add Â«Nightly liveÂ
 S-fe591a6	S-fe591a6	2026-12-10	LEAD	coord/HANDOFF.md:3061	1) after merging, stirrups are the only open L5 item
 S-740b41b	S-740b41b	2026-12-10	LIVEOPS	coord/HANDOFF.md:3062	the owner's health page could show busyMin24h and worldCapRefusals24h side by side
 S-37b3627	S-37b3627	2026-12-10	LIVEOPS	coord/HANDOFF.md:3062	if refusals are common: let a family raise the cap to 8 from the parent menu (owner decision)
+S-45b0bb6	S-45b0bb6	2026-12-10	LIVEOPS	coord/HANDOFF.md:3064	the nightly live job could fail when physSlowSteps > 0 after its run with TF_PHYS=1
+S-167da23	S-167da23	2026-12-10	LIVEOPS	coord/HANDOFF.md:3064	a 24 h count of slow-physics minutes like busyMin24h
