@@ -39,3 +39,6 @@ Planning estimate per package 5–8h of work, not a promise of background execut
 
 ## Latest priority clarification (read before number assignment)
 Mandatory companion: [GOLDEN-SCENE.md](GOLDEN-SCENE.md), based on #181 comment 7572560351 and existing #375/#367. Agent 09 prepares the approved-world layout/asset inventory; 01/02/03/04/09 have updated instructions, all ten use the common gates. Existing primitive village is a regression control, not final visual quality. No unapproved geography or duplicate model/engine production. Read canonical `coord/TASKS.md`, `coord/OWNERSHIP.md`, `coord/HANDOFF.md`, `coord/QA.md`, and `CLAUDE.md`; `coord/status.tsv` was not found at inspected main, use the actual registry path supplied by LEAD rather than creating one. Latest REAL-1 supersedes outdated direct merge/Pages deployment guidance. No public release.
+
+## Concrete first action for every number
+Read [START-HERE.md](START-HERE.md) for the ten verified entry points and first executable result. It also records actual canonical status path `docs/suggestions/status.tsv`, already merged T-41/#928 and ART-INT packages to avoid duplicates, historical live-audit scope, fresh hero catalog pin, and a potential new-origin/start-capital compatibility issue for agents 04/05/07. Recheck current HEAD before running.
