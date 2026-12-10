@@ -51,6 +51,9 @@ jobs:
           tests/e2e/liveops-server-busy.spec.ts
       - name: health soak (S-2ba4ab4)
         run: node scripts/health-soak.mjs http://127.0.0.1:8791 20 100
+      - name: QA inbox (S-6db7044)
+        if: ${{ !cancelled() }}
+        run: npm run -s qa:smoke -- http://127.0.0.1:8791
       # S-cf268a5: the same checks on the REAL Cloudflare worker code (server/cf/worker.ts + the Durable Object) run
       # locally by workerd — no Cloudflare account, nothing deployed.
       - name: Cloudflare worker on :8792 (wrangler dev)
@@ -73,6 +76,9 @@ jobs:
       - name: health soak on the worker
         if: ${{ !cancelled() }}
         run: node scripts/health-soak.mjs http://127.0.0.1:8792 20 100
+      - name: QA inbox on the worker (Durable Object, S-6db7044)
+        if: ${{ !cancelled() }}
+        run: npm run -s qa:smoke -- http://127.0.0.1:8792
       - name: server log
         if: failure()
         run: tail -n 100 "$RUNNER_TEMP/tf2.log" "$RUNNER_TEMP/wrangler.log" || true

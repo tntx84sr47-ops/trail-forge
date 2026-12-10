@@ -331,3 +331,4 @@
 | 2026-12-10 | WORLD | Far vegetation thinning (S-a1768ba stage 2) | (none: the existing W12 thinning bands in sector-cull.ts; checked three-instanced-uniforms / InstancedMesh2 (MIT) for per-instance LOD — would replace our culler for ~the same result) | MIT | 0 | READ | InstancedMesh2 has LOD + culling built in; worth a look only if the culler grows again |
 | 2026-12-10 | ITEMS | First-hour receipt (W2-07 s1) | (none: acceptance over our own commands and ledger) | — | 0 | REJECT | nothing to adopt; vitest + playwright already used |
 | 2026-12-10 | LIVEOPS | nightly on the worker code (S-cf268a5) | wrangler dev / workerd (already a devDependency) | MIT OR Apache-2.0 / Apache-2.0 | 0 new | ADOPT | the real Cloudflare runtime locally; no new dependency |
+| 2026-12-10 | LIVEOPS | nightly QA inbox check (S-6db7044) | (none: the repo's own scripts/qa-inbox-smoke.mjs) | — | 0 | REJECT | reuse, nothing new to adopt |
