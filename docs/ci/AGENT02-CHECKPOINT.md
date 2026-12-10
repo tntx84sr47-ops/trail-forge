@@ -1,0 +1,20 @@
+# Agent 02 P0 — CI recovery checkpoint
+Base 59eb985af04fd587bddc0b81c94599f779f648b7; review only, LEAD owns target test files and workflows. No product edits or new registry. Existing issues #1027 #728 #337 #181.
+
+## Observed
+- Tests f0f8747 run 48453002512/job 148836989746: 4243 pass, 3 fail, 14 skipped, exit 1. Replay ok=false for all three sessions. The generator at blob 3f1e9058 writes even when replay fails. All current fixture blobs equal those regenerated at 250d4b4; each 609 entries, 135 checkpoints, changed hashes beginning at tick 20 versus 1f235c2. Clock0 also changed, so the cause of live replay mismatch is NOT established.
+- Nightly 7dd3173 run 48420706400/job 148720878662, seed 1922119967: 4244 pass, 1 fail, exit 1. Missing live tree causes undefined.x. Existing RNG is shared among setups. Isolated JS replay of source-observed random draws (4+12+6+8+4+12 bytes per setup, not actual Hub or terrain execution) produces AV5ZVS/50267, 8HKG88/56584, 7CTMLC/55581; resetting produces AV5ZVS/50267 every time. The printed failure is the first setup in displayed order, so RNG isolation alone is not proof of repair. Current tree generation may reject all candidates by lake/height criteria; WORLD must verify actual seed.
+- Pages run 48455478037 now success; Tests 48455478018 in progress at inspection. Existing Tests trigger main push/manual only; Nightly scheduled/manual only. Do not push main or trigger deploy. #337 remains unmerged at inspection.
+
+## Candidate changes (patches, not applied)
+1. agent02-conformance-guard.patch commit 11a1da67bac87ad8274fbefea879dff42d780c1e: assert replay ok and all recorded checkpoints visited; prepare entire batch before writing any fixture; keep existing final hash assertion. Does not make writes atomic against I/O failure. No repinning.
+2. agent02-m5-diagnostics.patch commit 2a0d08020cf60763c8aef597237119effc9d20f1: local RNG per setup, reset simulated clock, actionable missing-tree diagnostic including room code, seed and resource counts. Original gather/craft/hunger/host isolation assertions retained. Not a world fix.
+
+Re-fetched both patch blobs, exact hunk/header/context reconstruction against pinned target files passed (1 and 4 hunks, +9 and +6 lines). No git apply, tsc, Vitest, device or runtime pass claimed. Local git ls-remote exited 128 DNS failure; checkout not mounted. No workflow dispatch tool available. 
+## Next, on authorized private checkout
+- Verify base SHA and ownership. `git apply --check docs/ci/agent02-conformance-guard.patch`; `git apply --check --unidiff-zero docs/ci/agent02-m5-diagnostics.patch` (exact base only). Apply if LEAD approves.
+- `npx vitest run tests/lead-conformance-pack.test.ts`; capture firstBad/checked/tick; compare against parent 1f235c2 and 250d4b4 using separate worktrees. Only in disposable worktree use UPDATE_CONFORMANCE=1; confirm bad replay produces no fixture writes, compare original vs new logs/ledger, and preserve original fixtures.
+- `npx vitest run tests/m5-online-client.test.ts` and `npx vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed=1922119967`; capture actual room seeds and resource counts. If first seed has no tree, reproduce actual createGame on that seed, separate WORLD resource availability from network fixture and keep both assertions. No arbitrary seed switching to hide failure.
+- Root/client tsc, full Vitest, actual build, e2e and manual Tests/Nightly on approved private ref through LEAD/LIVEOPS. Full green and verified public freeze before any release decision.
+- Rollback: do not apply candidate patches or reverse exact hunks in review checkout; original files unchanged on main. No release policy edits, no merge, no deploy.
+Suggestions (#363): better first divergence; simpler existing replay/fixture only; faster focused regression before full CI. Peer question to LEAD/WORLD/LIVEOPS: authorize test review, identify existing fix, supply private runner, verify no-tree seed independently. No response assumed.
