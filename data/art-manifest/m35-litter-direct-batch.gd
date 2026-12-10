@@ -279,6 +279,21 @@ var peak_capacity := 0
 var peak_groups := 0
 var peak_stable := 0
 var batch_moves := 0
+var capacity_policy := "geometric"
+var family_capacity := {}
+var capacity_step_sum := 0
+
+func build_family_capacity(anchors: Dictionary) -> void:
+	for id in anchors:
+		var a: Dictionary=anchors[id]
+		var parts: PackedStringArray=str(id).split(":")
+		var chunk: String=parts[0]+":"+parts[1]+":"+parts[2]
+		var unique := {}
+		for mesh in a.meshes:
+			var key: String=chunk+"/"+str(a.kind)+":"+str(mesh)
+			unique[key]=true
+		for key in unique:
+			family_capacity[key]=int(family_capacity.get(key,0))+1
 
 func sync_batches(frame: Dictionary,anchors: Dictionary) -> Dictionary:
 	var desired := {}
@@ -345,9 +360,14 @@ func sync_batches(frame: Dictionary,anchors: Dictionary) -> Dictionary:
 		var mm: MultiMesh = node.multimesh
 		var resized := slots.size()>capacity
 		if resized:
-			capacity=maxi(8,capacity*2)
-			while capacity<slots.size():
-				capacity*=2
+			if capacity_policy=="family":
+				capacity=int(family_capacity.get(key,0))
+				check(capacity>=slots.size(),"family capacity bound")
+				capacity=maxi(capacity,slots.size())
+			else:
+				capacity=maxi(8,capacity*2)
+				while capacity<slots.size():
+					capacity*=2
 			mm.instance_count=capacity
 			reallocations+=1
 		var bounds := AABB()
@@ -372,6 +392,7 @@ func sync_batches(frame: Dictionary,anchors: Dictionary) -> Dictionary:
 		capacity_sum+=capacity
 		full_writes+=slots.size()
 	check(seen.size()==stable_count and stable_count+frame.ghosts.size()==live.size(),"persistent coverage")
+	capacity_step_sum+=capacity_sum
 	peak_capacity=maxi(peak_capacity,capacity_sum)
 	peak_groups=maxi(peak_groups,batches.size())
 	peak_stable=maxi(peak_stable,stable_count)
@@ -418,13 +439,19 @@ func _initialize() -> void:
 
 func run_replay() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size()!=1:
+	if args.size()<1 or args.size()>2:
 		quit(1)
 		return
 	var trace: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://trace.json"))
 	if not trace is Dictionary:
 		quit(1)
 		return
+	if args.size()==2:
+		capacity_policy=args[1]
+		if capacity_policy!="family":
+			quit(1)
+			return
+	build_family_capacity(trace.anchors)
 	var source := FileAccess.get_file_as_string("res://lod-dither.gdshader")
 	var single := Shader.new()
 	single.code = source
@@ -502,7 +529,7 @@ func run_replay() -> void:
 	check(fade_samples>0 and restored>0,"transition lifecycle")
 	check(captures==6,"capture count")
 	check(board.save_png(args[0].path_join("lod-direct-batching-board.png"))==OK,"save board")
-	var report := {"frames":trace.frames.size(),"checks":checks,"failures":failures,"peak_visible":peak_combined,"peak_shadow":peak_shadow,"peak_shadow_count":peak_shadow_count,"fade_samples":fade_samples,"restored":restored,"captures":captures,"renderer":RenderingServer.get_video_adapter_name(),"batch_rows":batch_rows,"writes":writes,"full_writes":full_writes,"reallocations":reallocations,"releases":releases,"peak_capacity":peak_capacity,"peak_groups":peak_groups,"peak_stable":peak_stable,"moves":batch_moves,"peak_nodes":peak_nodes,"peak_reference_nodes":peak_reference_nodes,"node_rows":node_rows,"created_incoming":created_incoming,"freed_incoming":freed_incoming}
+	var report := {"frames":trace.frames.size(),"checks":checks,"failures":failures,"peak_visible":peak_combined,"peak_shadow":peak_shadow,"peak_shadow_count":peak_shadow_count,"fade_samples":fade_samples,"restored":restored,"captures":captures,"renderer":RenderingServer.get_video_adapter_name(),"batch_rows":batch_rows,"writes":writes,"full_writes":full_writes,"reallocations":reallocations,"releases":releases,"peak_capacity":peak_capacity,"capacity_policy":capacity_policy,"capacity_step_sum":capacity_step_sum,"peak_groups":peak_groups,"peak_stable":peak_stable,"moves":batch_moves,"peak_nodes":peak_nodes,"peak_reference_nodes":peak_reference_nodes,"node_rows":node_rows,"created_incoming":created_incoming,"freed_incoming":freed_incoming}
 	print("M35_DIRECT_BATCH_RESULT "+JSON.stringify(report))
 	var file := FileAccess.open(args[0].path_join("lod-direct-batching-metrics.json"),FileAccess.WRITE)
 	if file==null:
