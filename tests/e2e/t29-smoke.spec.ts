@@ -297,7 +297,9 @@ test('T29-creator: hero creator opens from the menu and a saved look survives a 
     await page.waitForTimeout(120);
     await tap(cdp, await centerOf(page, sel));
   };
+  await tapEl('[data-htab="hair"]'); // S-79d10da: the creator has three short tabs (body / hair / clothes)
   await tapEl('[data-hk="hairStyle"][data-hv="long"]');
+  await tapEl('[data-htab="clothes"]');
   await tapEl('[data-hk="topColor"][data-hv="#c4553a"]');
   await page.screenshot({ path: 'docs/shots/t29-creator-956x440.png' });
   await tapEl('[data-hdone]');
