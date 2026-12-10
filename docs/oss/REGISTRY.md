@@ -320,3 +320,4 @@
 | 2026-12-10 | WORLD | Companion triangles (S-a1768ba stage 1) | meshoptimizer simplify (MIT, wasm ~100 kB) / three SimplifyModifier (MIT, in three/examples) | MIT | 0 (not added) | READ | procedural primitives: fewer segments at build time is exact and free; simplifiers are for imported GLB meshes — keep for the stage-2 trees if they are GLB |
 | 2026-12-10 | LIVEOPS | Server-busy line (S-c9aa539) | (none: one number on the existing pong + a counter) | — | 0 | REJECT | nothing to adopt for a threshold on one number |
 | 2026-12-10 | LIVEOPS | /health busy minutes (S-2e1101b) | prom-client (a Prometheus histogram) | Apache-2.0 | ~100 KB | REJECT | no metrics backend here; one counter in /health is what the owner reads |
+| 2026-12-10 | ITEMS | Food-chain polish (I-G8) | (none: a bar over existing village food numbers + one default flag) | — | 0 | REJECT | nothing to adopt |
