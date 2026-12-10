@@ -579,3 +579,6 @@ date	id	status	by	target	note
 2026-12-10	S-3a2daaf	done	COMBAT		already in the game: RANGED-1 R1 — the sling aims and spins in Family (stagger + calm only, stones free), create-game fire allows the sling in Family
 2026-12-10	S-9125ecd	done	COMBAT		already in the game: sling shots fly as stones (projectile flag sling, shared/combat/sling.ts slingStone with the sling HitHow), not darts
 2026-12-10	S-f7c2d26	done	COMBAT		stale: the K1-K10 question was answered by the later COMBAT queues (batches 1-20); nothing open
+2026-12-10	S-1bc7580	claimed	claude5	COMBAT	batch 21: a crafted bow / crossbow at 10 % or less says once «тетива перетирается — почини» before it breaks
+2026-12-10	S-5e530df	claimed	claude5	COMBAT	batch 21: the Fire-ring ready flash drawn 2 px thicker than the fill so it reads on a phone
+2026-12-10	S-b3df4bc	claimed	claude5	COMBAT	batch 21: the sling landing ring turns warm white in the perfect spin window (same white as the Fire ring)
