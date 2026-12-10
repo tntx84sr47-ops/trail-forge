@@ -4641,3 +4641,9 @@ S-740b41b	S-740b41b	2026-12-10	LIVEOPS	coord/HANDOFF.md:3062	the owner's health 
 S-37b3627	S-37b3627	2026-12-10	LIVEOPS	coord/HANDOFF.md:3062	if refusals are common: let a family raise the cap to 8 from the parent menu (owner decision)
 S-45b0bb6	S-45b0bb6	2026-12-10	LIVEOPS	coord/HANDOFF.md:3064	the nightly live job could fail when physSlowSteps > 0 after its run with TF_PHYS=1
 S-167da23	S-167da23	2026-12-10	LIVEOPS	coord/HANDOFF.md:3064	a 24 h count of slow-physics minutes like busyMin24h
+S-ce732b8	S-ce732b8	2026-12-10	COMBAT	coord/HANDOFF.md:3068	COMBAT: a short wooden thunk (existing hit-wood sample, quiet) on a straw hit
+S-774b9fb	S-774b9fb	2026-12-10	COMBAT	coord/HANDOFF.md:3068	LEAD: show each family member's best round in the family sheet
+S-ce732b8	S-ce732b8	2026-12-10	COMBAT	coord/HANDOFF.md:3069	COMBAT: a short wooden thunk (existing hit-wood sample, quiet) on a straw hit
+S-774b9fb	S-774b9fb	2026-12-10	COMBAT	coord/HANDOFF.md:3069	LEAD: show each family member's best round in the family sheet
+S-ec682eb	S-ec682eb	2026-12-10	LIVEOPS	coord/HANDOFF.md:3070	the first real Cloudflare gap shows on the next server deploy — LIVEOPS watches it; if CF timers run slower than 100 ms the line moves, not the check
+S-5524ce8	S-5524ce8	2026-12-10	LIVEOPS	coord/HANDOFF.md:3070	the soak could also join a test room to measure a working room step

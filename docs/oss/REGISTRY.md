@@ -326,3 +326,4 @@
 | 2026-12-10 | ITEMS | Crossbow bolts (I-E9) | (none: one data item + recipe) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | LIVEOPS | /health world-cap refusals (S-1271376) | (none: one bounded list of timestamps) | — | 0 | REJECT | nothing to adopt for one counter |
 | 2026-12-10 | LIVEOPS | /health slow physics step (S-5a9dd2c) | (none: reads Jolt's own per-room stepUs) | — | 0 | REJECT | nothing to adopt for two numbers |
+| 2026-12-10 | LIVEOPS | deploy health soak (S-2ba4ab4) | k6 / artillery (load tools) | AGPL-3.0 / MPL-2.0 | large | REJECT | one idle socket + two /health reads need no load tool; Node 22 WebSocket + fetch built in |

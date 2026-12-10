@@ -16,6 +16,10 @@ export interface StrawTarget { v: string; x: number; z: number; yaw: number }
 /** Geometry (m): the face centre stands faceH above the ground; the bale is a disc of faceR, ±depth thick. */
 export const STRAW = { faceH: 1.25, faceR: 0.55, depth: 0.2, bull: 0.18, inner: 0.36, ring: [13, 16, 19], clear: 6, clearPiece: 2.5, lane: [2, 4, 6, 8], laneClear: 1.6, maxSlope: 0.6 } as const;
 export const STRAW_TOAST = 'toast.straw_hit';
+/** S-d15d60b: ROUND hits at one target make a round; the banner says the score and this person's best. */
+export const STRAW_ROUND = 5;
+export const STRAW_ROUND_TOAST = 'toast.straw_round';
+export const STRAW_BEST_TOAST = 'toast.straw_best';
 /** Practice tools: what a target teaches. */
 const TEACHES = new Set(['sling', 'bow']);
 
@@ -104,10 +108,32 @@ export function strawHit(state: GameState, pr: Projectile, dt: number, heightAt:
   const h = hit as { t: StrawTarget; d: number; x: number; y: number; z: number };
   const tool = pr.sling ? 'sling' : pr.tool ?? '';
   const pts = strawPoints(h.d);
-  events.push({ type: 'fx', name: 'straw:hit', x: h.x, y: h.y, z: h.z, ...(pr.owner ? { pid: pr.owner } : {}) });
+  // S-391449a: the fx name carries what stuck in the straw (the client leaves it there a few seconds)
+  events.push({ type: 'fx', name: `straw:hit:${tool === 'sling' ? 'stone' : tool === 'bow' ? 'arrow' : 'other'}`, x: h.x, y: h.y, z: h.z, ...(pr.owner ? { pid: pr.owner } : {}) });
   if (TEACHES.has(tool)) {
     if (pr.owner) addPractice(state, pr.owner, tool, MASTERY.hit);
     events.push({ type: 'toast', key: STRAW_TOAST, args: { pts }, ...(pr.owner ? { pid: pr.owner } : {}) });
+    if (pr.owner) strawRound(state, pr.owner, h.t.v, pts, events);
   }
   return true;
+}
+
+/**
+ * S-d15d60b — every ROUND hits at the same target by one person make a round (misses do not count: a child is never
+ * told off). After the last hit: «Раунд: 11 из 15 · твой лучший: 12», and a new best is cheered. Per person, per world.
+ */
+export function strawRound(state: GameState, pid: string, target: string, pts: number, events: GameEvent[]): void {
+  const c = ensureCombat(state);
+  const rounds = (c.strawRound ??= {});
+  let r = rounds[pid];
+  if (!r || r.v !== target) r = rounds[pid] = { v: target, n: 0, pts: 0 };
+  r.n++;
+  r.pts += pts;
+  if (r.n < STRAW_ROUND) return;
+  const best = (c.strawBest ??= {});
+  const was = best[pid] ?? 0;
+  const score = r.pts;
+  delete rounds[pid];
+  if (score > was) best[pid] = score;
+  events.push({ type: 'toast', key: score > was && was > 0 ? STRAW_BEST_TOAST : STRAW_ROUND_TOAST, args: { pts: score, max: STRAW_ROUND * 3, best: Math.max(was, score) }, pid });
 }

@@ -128,6 +128,9 @@ export interface CombatState {
   vtold?: 1;
   /** S-fbd6b06 (straw-target.ts): one straw practice target per village, placed once. */
   straw?: import('./straw-target.ts').StrawTarget[];
+  /** S-d15d60b: the round in progress per person (target, hits, points) and each person's best round. */
+  strawRound?: Record<string, { v: string; n: number; pts: number }>;
+  strawBest?: Record<string, number>;
 }
 
 export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
