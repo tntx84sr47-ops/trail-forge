@@ -520,3 +520,4 @@ date	id	status	by	target	note
 2026-12-10	S-1c7e8f9	claimed	claude5	COMBAT	batch 16: a squire hand-over is logged as item_gift so it shows in the family «Last gifts»
 2026-12-10	S-1e31130	claimed	claude5	COMBAT	batch 16: a native-village raid is Hardcore only and the crate it breaks spills its contents (spillToGround) instead of deleting them
 2026-12-10	S-2ab6f6f	done	COMBAT		already on main: hub.ts sends room.loadFailed and hud.ts (GROK:loadFailed) shows the room mark
+2026-12-10	S-c9aa539	claimed	claude5-liveops	LIVEOPS	pong carries the hub pumpGapMs; the phone says «сервер перегружен» when two pongs in a row are > 150 ms (a toast at most every 10 min, not a permanent chip: the left rail at 956x440 is full) — hub-vitals.ts + 1 hub.ts LIVEOPS line + tf-client pong + new client module
