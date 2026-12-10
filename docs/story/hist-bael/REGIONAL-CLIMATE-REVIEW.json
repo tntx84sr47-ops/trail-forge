@@ -1,0 +1,123 @@
+{
+  "schema": "hist-climate-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "mainSourcePin": "6937ba9e853044da770150515bbf985536e2e8ef",
+  "mainAtWrite": "6937ba9e853044da770150515bbf985536e2e8ef",
+  "sourcePins": {
+    "shared/seasons.ts": "3c5157d8dac028bd8fec91c228129fde8eb3b6e5",
+    "shared/create-game.ts": "cb6322515b3e1e87460d89fe5955268b3de8d762",
+    "shared/world/village-day.ts": "4977bb029b04d18dc140b83cd88668ce20debe56",
+    "shared/types.ts": "64a29293c7ff7aebdd427381bc69c55c15ac7aa1",
+    "shared/market.ts": "ebf96dd695c940a754b7ab4b944c65991214a39f",
+    "shared/world/boats.ts": "c3c49d8736ecac2acc3106208e5168d41284b1d9"
+  },
+  "ownerCanon": {
+    "issue": 367,
+    "visualCycleHours": 4,
+    "daylightHours": 3,
+    "nightHours": 1,
+    "weather": "normally clear, rare storms, gradual localized fronts",
+    "economyClock": "separate",
+    "note": "Existing approval is scope, not evidence of implementation. Do not supersede with historical solar-duration samples."
+  },
+  "sourceLinks": [
+    "https://www.aemet.es/en/serviciosclimaticos/datosclimatologicos/valoresclimatologicos?l=6001",
+    "https://www.metoffice.gov.uk/research/climate/maps-and-data/regional-climates",
+    "https://academic.oup.com/edited-volume/61804/chapter-abstract/546643000",
+    "https://gml.noaa.gov/grad/solcalc/",
+    "https://aa.usno.navy.mil/faq/rs_solstices"
+  ],
+  "samples": [
+    {
+      "id": "baelo",
+      "name": "Baelo Claudia",
+      "approxLatitude": 36.1,
+      "climate": "coastal Mediterranean",
+      "dayHours": {
+        "winter": 9.510788123699864,
+        "equinox": 12,
+        "summer": 14.489211876300136
+      }
+    },
+    {
+      "id": "tingis",
+      "name": "Tingis",
+      "approxLatitude": 35.8,
+      "climate": "coastal Mediterranean",
+      "dayHours": {
+        "winter": 9.5390522262522,
+        "equinox": 12,
+        "summer": 14.4609477737478
+      }
+    },
+    {
+      "id": "arelate",
+      "name": "Arelate",
+      "approxLatitude": 43.7,
+      "climate": "Mediterranean river corridor",
+      "dayHours": {
+        "winter": 8.693029515902095,
+        "equinox": 12,
+        "summer": 15.306970484097903
+      }
+    },
+    {
+      "id": "roma",
+      "name": "Roma",
+      "approxLatitude": 41.9,
+      "climate": "central Italian",
+      "dayHours": {
+        "winter": 8.907308921083398,
+        "equinox": 12,
+        "summer": 15.092691078916602
+      }
+    },
+    {
+      "id": "vindolanda",
+      "name": "Vindolanda",
+      "approxLatitude": 55,
+      "climate": "northern Britain",
+      "dayHours": {
+        "winter": 6.823633949923408,
+        "equinox": 12,
+        "summer": 17.176366050076595
+      }
+    },
+    {
+      "id": "athenae",
+      "name": "Athenae",
+      "approxLatitude": 38,
+      "climate": "eastern Mediterranean",
+      "dayHours": {
+        "winter": 9.325687817001072,
+        "equinox": 12,
+        "summer": 14.674312182998928
+      }
+    }
+  ],
+  "geometryPolicy": "Illustrative geometric flat horizon, solar centre, latitudes rounded to 0.1 degrees and declination +/-23.7 degrees as design envelope, NOT calculated ancient ephemeris, actual sunrise, local terrain, refraction or historical date. NOAA modern date assumptions not used to claim ancient precision. No direct mapping of these lengths to approved 3h/1h gameplay envelope. Use for art direction seasonal sun angle, shadow and regional differences; only WORLD/LEAD may map to existing sky authority.",
+  "actualFindings": [
+    "Current checked core uses 0.0035 dt visual cycle, weather check >45s, initial clear, scalar wind used by projectiles and other game systems, warmth and cart weather dependencies. Florida wet/dry six economic days, other maps dry. No regional historic weather authority confirmed.",
+    "Existing owner #367 references initial #365 clock/envelope; #936 claims lighting integration; #878 and #881 own acceptance. Do not make new weather/lighting engine or duplicate their work."
+  ],
+  "proposedFronts": [
+    "Authoritative WORLD weather state only; clear default, no invented frequency.",
+    "Continuous visual envelope for cloud, fog, wind, rain and audio; no local renderer weather affecting gameplay.",
+    "Existing wind consumer, roads, warmth, fishing, crop and sea eligibility use one approved local state, no new penalties or balancing until tested.",
+    "Front visible in distance only where existing terrain/LOD supports; distant visuals not proof of actual weather dynamics.",
+    "Wetness persistence/recovery follows approved existing state; no costly per-object simulation by default. Actual perf measurement before any mobile volume effects."
+  ],
+  "acceptance": [
+    "Existing clear default and legacy clock unchanged until approved integration.",
+    "Same weather state across local and nadir camera, with no duplicate timer.",
+    "No sudden light jump at region border or dawn; same authoritative time.",
+    "Rain/road/warmth and cargo effects verified by existing tests and actual play.",
+    "No global storm from purely visual cloud or change to ballistic wind outside owner hook.",
+    "Matched day/night/rain capture via #936/#878/#881; actual iPhone/M2 evidence, no guessed FPS."
+  ],
+  "checks": {
+    "scope": "isolated geometric arithmetic executed in V8; not historical or game validation",
+    "pass": 25257,
+    "total": 25257
+  }
+}
