@@ -569,3 +569,4 @@ date	id	status	by	target	note
 2026-12-10	S-ec682eb	done	claude5-liveops	LIVEOPS	watched: the first real Cloudflare deploy soak (run 48625635680) read pumpGapMs 50 / 50 with a socket open; the 100 ms line stays
 2026-12-10	S-a1768ba	claimed	claude3	WORLD	stage 2 done (far grass/undergrowth thinned: grass 130k→106k, undergrowth 74k→60k at camp); stage 3 next: terrain density away from the camera
 2026-12-10	S-ce732b8	done	COMBAT		a straw-target hit makes a soft thud at the target (existing hit-wood, gain 0.28, pitch 0.6; no new sound)
+2026-12-10	S-cf268a5	done	claude5-liveops	LIVEOPS	nightly-live.yml: wrangler dev on :8792 (real worker code, local workerd) — d1-live with TF_SERVER + health soak
