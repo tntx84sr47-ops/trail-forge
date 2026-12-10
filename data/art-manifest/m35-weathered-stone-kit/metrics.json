@@ -1,0 +1,84 @@
+{
+  "meshes": [
+    {
+      "name": "legacy",
+      "triangles": 36,
+      "vertices": 38
+    },
+    {
+      "name": "fractured-lod0",
+      "triangles": 480,
+      "vertices": 298
+    },
+    {
+      "name": "fractured-lod1",
+      "triangles": 120,
+      "vertices": 89
+    },
+    {
+      "name": "fractured-lod2",
+      "triangles": 24,
+      "vertices": 26
+    },
+    {
+      "name": "rounded-lod0",
+      "triangles": 480,
+      "vertices": 298
+    },
+    {
+      "name": "rounded-lod1",
+      "triangles": 120,
+      "vertices": 89
+    },
+    {
+      "name": "rounded-lod2",
+      "triangles": 24,
+      "vertices": 26
+    },
+    {
+      "name": "layered-lod0",
+      "triangles": 480,
+      "vertices": 298
+    },
+    {
+      "name": "layered-lod1",
+      "triangles": 120,
+      "vertices": 89
+    },
+    {
+      "name": "layered-lod2",
+      "triangles": 24,
+      "vertices": 26
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "fractured",
+      "trianglesBefore": 36,
+      "trianglesAfter": 480,
+      "coveredBefore": 7582,
+      "coveredAfter": 8236,
+      "maskDifference": 2844,
+      "meanVisibleRgbDelta": 18.790658239556034
+    },
+    {
+      "name": "rounded",
+      "trianglesBefore": 36,
+      "trianglesAfter": 480,
+      "coveredBefore": 7582,
+      "coveredAfter": 7689,
+      "maskDifference": 2789,
+      "meanVisibleRgbDelta": 19.91913689045559
+    },
+    {
+      "name": "layered",
+      "trianglesBefore": 36,
+      "trianglesAfter": 480,
+      "coveredBefore": 7582,
+      "coveredAfter": 8535,
+      "maskDifference": 2939,
+      "meanVisibleRgbDelta": 18.21884959781454
+    }
+  ],
+  "geometryBytes": 72744
+}

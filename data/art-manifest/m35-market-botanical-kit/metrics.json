@@ -1,0 +1,28 @@
+{
+  "checks": 407599,
+  "nodes": 215,
+  "meshes": 46,
+  "triangles": 9596,
+  "uniqueCorners": 11811,
+  "projectedVerticesBefore": 2115,
+  "projectedVerticesAfter": 2115,
+  "geometryBefore": 253944,
+  "geometryAfter": 231900,
+  "accessorsBefore": 493,
+  "accessorsAfter": 391,
+  "bufferSizes": [
+    119940,
+    111960
+  ],
+  "sourceGeometryBytes": 231900,
+  "botanicalChecks": 7265,
+  "botanicalMeshes": 17,
+  "botanicalInstances": 112,
+  "leaves": 16,
+  "needles": 73,
+  "beforeVertices": 347,
+  "afterVertices": 347,
+  "leafPositions": 128,
+  "oldDiscontinuous": 0,
+  "newDiscontinuous": 0
+}

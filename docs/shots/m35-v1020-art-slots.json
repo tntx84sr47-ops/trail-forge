@@ -1,0 +1,194 @@
+[
+  {
+    "seed": 42,
+    "objects": 102,
+    "oldTriangles": 33622,
+    "triangles": 35428,
+    "changed": 5,
+    "rejected": {
+      "trail": 1,
+      "spacing": 17,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 43,
+    "objects": 101,
+    "oldTriangles": 33930,
+    "triangles": 34728,
+    "changed": 4,
+    "rejected": {
+      "trail": 1,
+      "spacing": 18,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 44,
+    "objects": 104,
+    "oldTriangles": 34102,
+    "triangles": 34270,
+    "changed": 2,
+    "rejected": {
+      "trail": 3,
+      "spacing": 18,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 45,
+    "objects": 105,
+    "oldTriangles": 32698,
+    "triangles": 33328,
+    "changed": 2,
+    "rejected": {
+      "trail": 1,
+      "spacing": 20,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 46,
+    "objects": 104,
+    "oldTriangles": 34740,
+    "triangles": 35916,
+    "changed": 3,
+    "rejected": {
+      "trail": 2,
+      "spacing": 18,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 47,
+    "objects": 113,
+    "oldTriangles": 33716,
+    "triangles": 33884,
+    "changed": 2,
+    "rejected": {
+      "trail": 3,
+      "spacing": 18,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 48,
+    "objects": 100,
+    "oldTriangles": 32226,
+    "triangles": 32226,
+    "changed": 0,
+    "rejected": {
+      "trail": 1,
+      "spacing": 22,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 49,
+    "objects": 101,
+    "oldTriangles": 33788,
+    "triangles": 34124,
+    "changed": 4,
+    "rejected": {
+      "trail": 0,
+      "spacing": 19,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 50,
+    "objects": 106,
+    "oldTriangles": 33234,
+    "triangles": 34116,
+    "changed": 5,
+    "rejected": {
+      "trail": 2,
+      "spacing": 16,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 51,
+    "objects": 101,
+    "oldTriangles": 33272,
+    "triangles": 33272,
+    "changed": 0,
+    "rejected": {
+      "trail": 2,
+      "spacing": 21,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 52,
+    "objects": 101,
+    "oldTriangles": 33650,
+    "triangles": 34280,
+    "changed": 2,
+    "rejected": {
+      "trail": 4,
+      "spacing": 17,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 53,
+    "objects": 96,
+    "oldTriangles": 31330,
+    "triangles": 32590,
+    "changed": 4,
+    "rejected": {
+      "trail": 0,
+      "spacing": 19,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 54,
+    "objects": 98,
+    "oldTriangles": 33114,
+    "triangles": 34290,
+    "changed": 3,
+    "rejected": {
+      "trail": 0,
+      "spacing": 20,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 55,
+    "objects": 105,
+    "oldTriangles": 33854,
+    "triangles": 34484,
+    "changed": 2,
+    "rejected": {
+      "trail": 3,
+      "spacing": 18,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 56,
+    "objects": 99,
+    "oldTriangles": 32022,
+    "triangles": 32904,
+    "changed": 5,
+    "rejected": {
+      "trail": 1,
+      "spacing": 17,
+      "budget": 0
+    }
+  },
+  {
+    "seed": 57,
+    "objects": 96,
+    "oldTriangles": 32584,
+    "triangles": 32668,
+    "changed": 1,
+    "rejected": {
+      "trail": 4,
+      "spacing": 18,
+      "budget": 0
+    }
+  }
+]

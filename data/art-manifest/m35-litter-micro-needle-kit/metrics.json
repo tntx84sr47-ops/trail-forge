@@ -1,0 +1,97 @@
+{
+  "meshes": [
+    {
+      "name": "dry-lod0",
+      "checks": 618,
+      "triangles": 70,
+      "vertices": 65,
+      "minArea": 0.0000032344391509438105
+    },
+    {
+      "name": "dry-lod1",
+      "checks": 273,
+      "triangles": 25,
+      "vertices": 35,
+      "minArea": 0.000008932960902579016
+    },
+    {
+      "name": "dry-lod2",
+      "checks": 93,
+      "triangles": 5,
+      "vertices": 15,
+      "minArea": 0.000054429514102610164
+    },
+    {
+      "name": "curled-lod0",
+      "checks": 618,
+      "triangles": 70,
+      "vertices": 65,
+      "minArea": 0.000003234675918081741
+    },
+    {
+      "name": "curled-lod1",
+      "checks": 273,
+      "triangles": 25,
+      "vertices": 35,
+      "minArea": 0.000008938971876428795
+    },
+    {
+      "name": "curled-lod2",
+      "checks": 93,
+      "triangles": 5,
+      "vertices": 15,
+      "minArea": 0.0000498576738044304
+    },
+    {
+      "name": "broken-lod0",
+      "checks": 618,
+      "triangles": 70,
+      "vertices": 65,
+      "minArea": 0.0000021206451790464447
+    },
+    {
+      "name": "broken-lod1",
+      "checks": 273,
+      "triangles": 25,
+      "vertices": 35,
+      "minArea": 0.000005615870981100245
+    },
+    {
+      "name": "broken-lod2",
+      "checks": 93,
+      "triangles": 5,
+      "vertices": 15,
+      "minArea": 0.000032133710257373625
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "dry",
+      "trianglesBefore": 5,
+      "trianglesAfter": 70,
+      "coveredBefore": 510,
+      "coveredAfter": 623,
+      "maskDifference": 857,
+      "meanVisibleRgbDelta": 6.159420289855072
+    },
+    {
+      "name": "curled",
+      "trianglesBefore": 5,
+      "trianglesAfter": 70,
+      "coveredBefore": 500,
+      "coveredAfter": 638,
+      "maskDifference": 926,
+      "meanVisibleRgbDelta": 6.937106918238993
+    },
+    {
+      "name": "broken",
+      "trianglesBefore": 5,
+      "trianglesAfter": 70,
+      "coveredBefore": 688,
+      "coveredAfter": 882,
+      "maskDifference": 1180,
+      "meanVisibleRgbDelta": 7.772649572649573
+    }
+  ],
+  "geometryBytes": 18370
+}

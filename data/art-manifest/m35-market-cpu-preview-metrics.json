@@ -1,0 +1,51 @@
+[
+  {
+    "name": "stone",
+    "mesh": "[\"stone_group\",0,false,43]",
+    "trianglesBefore": 144,
+    "trianglesAfter": 144,
+    "coveredBefore": 3573,
+    "coveredAfter": 3573,
+    "maskDifference": 0,
+    "meanVisibleRgbDelta": 14.406101315421214
+  },
+  {
+    "name": "wood",
+    "mesh": "[\"driftwood\",0,false,42]",
+    "trianglesBefore": 288,
+    "trianglesAfter": 288,
+    "coveredBefore": 1296,
+    "coveredAfter": 1296,
+    "maskDifference": 0,
+    "meanVisibleRgbDelta": 15.169495884773662
+  },
+  {
+    "name": "leaf",
+    "mesh": "[\"leaf_litter\",1,false,43]",
+    "trianglesBefore": 24,
+    "trianglesAfter": 24,
+    "coveredBefore": 2123,
+    "coveredAfter": 2123,
+    "maskDifference": 0,
+    "meanVisibleRgbDelta": 4.299419061077092
+  },
+  {
+    "name": "pine",
+    "mesh": "[\"pine_litter\",0,false,44]",
+    "trianglesBefore": 109,
+    "trianglesAfter": 109,
+    "coveredBefore": 385,
+    "coveredAfter": 385,
+    "maskDifference": 0,
+    "meanVisibleRgbDelta": 7.193073593073593
+  },
+  {
+    "name": "dry-wet",
+    "trianglesBefore": 144,
+    "trianglesAfter": 144,
+    "coveredBefore": 3573,
+    "coveredAfter": 3573,
+    "maskDifference": 0,
+    "meanVisibleRgbDelta": 12.760238828248903
+  }
+]

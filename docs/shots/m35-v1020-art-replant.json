@@ -1,0 +1,146 @@
+[
+  {
+    "seed": 42,
+    "trees": 20,
+    "oldTrees": 23,
+    "objects": 99,
+    "triangles": 35584,
+    "failed": 3,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 43,
+    "trees": 20,
+    "oldTrees": 23,
+    "objects": 98,
+    "triangles": 36354,
+    "failed": 3,
+    "maxMove": 7.701460900374682
+  },
+  {
+    "seed": 44,
+    "trees": 19,
+    "oldTrees": 23,
+    "objects": 100,
+    "triangles": 33862,
+    "failed": 4,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 45,
+    "trees": 17,
+    "oldTrees": 23,
+    "objects": 99,
+    "triangles": 32842,
+    "failed": 6,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 46,
+    "trees": 19,
+    "oldTrees": 23,
+    "objects": 100,
+    "triangles": 36404,
+    "failed": 4,
+    "maxMove": 8.077747210701757
+  },
+  {
+    "seed": 47,
+    "trees": 20,
+    "oldTrees": 23,
+    "objects": 110,
+    "triangles": 35678,
+    "failed": 3,
+    "maxMove": 8.077747210701757
+  },
+  {
+    "seed": 48,
+    "trees": 19,
+    "oldTrees": 23,
+    "objects": 96,
+    "triangles": 33428,
+    "failed": 4,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 49,
+    "trees": 21,
+    "oldTrees": 23,
+    "objects": 99,
+    "triangles": 36972,
+    "failed": 2,
+    "maxMove": 8.077747210701757
+  },
+  {
+    "seed": 50,
+    "trees": 18,
+    "oldTrees": 23,
+    "objects": 101,
+    "triangles": 33676,
+    "failed": 5,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 51,
+    "trees": 17,
+    "oldTrees": 23,
+    "objects": 95,
+    "triangles": 33416,
+    "failed": 6,
+    "maxMove": 8.077747210701757
+  },
+  {
+    "seed": 52,
+    "trees": 20,
+    "oldTrees": 23,
+    "objects": 98,
+    "triangles": 36074,
+    "failed": 3,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 53,
+    "trees": 19,
+    "oldTrees": 23,
+    "objects": 92,
+    "triangles": 32532,
+    "failed": 4,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 54,
+    "trees": 19,
+    "oldTrees": 23,
+    "objects": 94,
+    "triangles": 34778,
+    "failed": 4,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 55,
+    "trees": 17,
+    "oldTrees": 23,
+    "objects": 99,
+    "triangles": 30190,
+    "failed": 6,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 56,
+    "trees": 18,
+    "oldTrees": 23,
+    "objects": 94,
+    "triangles": 30560,
+    "failed": 5,
+    "maxMove": 8.74642784226795
+  },
+  {
+    "seed": 57,
+    "trees": 21,
+    "oldTrees": 23,
+    "objects": 94,
+    "triangles": 35768,
+    "failed": 2,
+    "maxMove": 8.74642784226795
+  }
+]

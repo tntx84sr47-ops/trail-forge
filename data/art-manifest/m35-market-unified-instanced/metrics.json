@@ -1,0 +1,33 @@
+{
+  "checks": 972,
+  "sourceNodes": 215,
+  "sourceMeshes": 46,
+  "capInstances": 58,
+  "capGroups": 17,
+  "multiGroups": 15,
+  "capTriangles": 700,
+  "submittedBefore": 277,
+  "submittedAfter": 236,
+  "triangles": 9596,
+  "addedBytes": 2240,
+  "maxMatrixElementError": 4.316202364407218e-7,
+  "geometryBytes": 223820,
+  "textureBudget": {
+    "rgba8Base": 196608,
+    "rgba8WithMips": 262140,
+    "astcTheoretical": [
+      {
+        "block": 4,
+        "bytesPerThreeMapsWithMips": 65616
+      },
+      {
+        "block": 6,
+        "bytesPerThreeMapsWithMips": 31536
+      },
+      {
+        "block": 8,
+        "bytesPerThreeMapsWithMips": 16512
+      }
+    ]
+  }
+}

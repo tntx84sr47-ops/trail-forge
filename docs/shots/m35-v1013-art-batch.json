@@ -1,0 +1,23 @@
+{
+  "instances": 120,
+  "rows": [
+    {
+      "maxVertices": 925,
+      "batches": 48,
+      "triangles": 30080,
+      "vertices": 28940
+    },
+    {
+      "maxVertices": 2048,
+      "batches": 20,
+      "triangles": 30080,
+      "vertices": 28940
+    },
+    {
+      "maxVertices": 65535,
+      "batches": 6,
+      "triangles": 30080,
+      "vertices": 28940
+    }
+  ]
+}

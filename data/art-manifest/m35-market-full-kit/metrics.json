@@ -1,0 +1,39 @@
+{
+  "nodes": 215,
+  "uniqueMeshes": 46,
+  "triangles": 9596,
+  "texturedInstances": 215,
+  "uniqueTriangles": 3937,
+  "uniqueVertices": 2641,
+  "geometryBytes": 514200,
+  "previousGeometryBytes": 163572,
+  "projectedMeshes": 43,
+  "projectedVertices": 5655,
+  "primitiveSubmissions": 219,
+  "addedTextureBytes": 148683,
+  "checks": 36560,
+  "splitBytesVerified": 514164,
+  "buffers": [
+    {
+      "uri": "geometry-0.bin",
+      "byteLength": 149738
+    },
+    {
+      "uri": "geometry-1.bin",
+      "byteLength": 149932
+    },
+    {
+      "uri": "geometry-2.bin",
+      "byteLength": 149968
+    },
+    {
+      "uri": "geometry-3.bin",
+      "byteLength": 64560
+    }
+  ],
+  "source": {
+    "metaBlob": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+    "heightBlob": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+    "mapBlob": "566090decf33fca3904b9d5405588c851125fda9"
+  }
+}

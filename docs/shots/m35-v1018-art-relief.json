@@ -1,0 +1,24 @@
+[
+  {
+    "mode": "flat",
+    "objects": 41,
+    "triangles": 16184,
+    "treePixels": 27149,
+    "deadwoodPixels": 5210,
+    "understoryPixels": 797,
+    "rootPixels": 0,
+    "groundPixels": 32384,
+    "shadowPixels": 17465
+  },
+  {
+    "mode": "relief",
+    "objects": 163,
+    "triangles": 24776,
+    "treePixels": 26958,
+    "deadwoodPixels": 5818,
+    "understoryPixels": 1746,
+    "rootPixels": 194,
+    "groundPixels": 32638,
+    "shadowPixels": 17061
+  }
+]

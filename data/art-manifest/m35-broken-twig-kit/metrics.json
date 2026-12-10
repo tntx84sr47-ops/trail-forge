@@ -1,0 +1,45 @@
+{
+  "meshes": [
+    {
+      "name": "legacy",
+      "triangles": 84,
+      "vertices": 63
+    },
+    {
+      "name": "broken-lod0",
+      "triangles": 624,
+      "vertices": 416
+    },
+    {
+      "name": "broken-lod1",
+      "triangles": 176,
+      "vertices": 135
+    },
+    {
+      "name": "broken-lod2",
+      "triangles": 32,
+      "vertices": 30
+    }
+  ],
+  "comparisons": [
+    {
+      "angle": "oblique",
+      "trianglesBefore": 84,
+      "trianglesAfter": 624,
+      "coveredBefore": 904,
+      "coveredAfter": 1122,
+      "maskDifference": 1422,
+      "meanVisibleRgbDelta": 19.992273730684328
+    },
+    {
+      "angle": "end",
+      "trianglesBefore": 84,
+      "trianglesAfter": 624,
+      "coveredBefore": 3206,
+      "coveredAfter": 3515,
+      "maskDifference": 4921,
+      "meanVisibleRgbDelta": 23.45888888888889
+    }
+  ],
+  "geometryBytes": 36408
+}

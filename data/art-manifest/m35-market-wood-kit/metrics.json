@@ -1,0 +1,31 @@
+{
+  "checks": 407599,
+  "nodes": 215,
+  "meshes": 46,
+  "triangles": 9596,
+  "uniqueCorners": 11811,
+  "projectedVerticesBefore": 2115,
+  "projectedVerticesAfter": 2115,
+  "geometryBefore": 306192,
+  "geometryAfter": 231900,
+  "accessorsBefore": 493,
+  "accessorsAfter": 391,
+  "bufferSizes": [
+    119940,
+    111960
+  ],
+  "sourceGeometryBytes": 243240,
+  "woodChecks": 20887,
+  "woodMeshes": 17,
+  "woodInstances": 58,
+  "tubes": 27,
+  "sideSeams": 120,
+  "oldWoodVertices": 1131,
+  "newWoodVertices": 942,
+  "woodTriangles": 1072,
+  "sideVertices": 536,
+  "oldDiscontinuousSideVertices": 301,
+  "newDiscontinuousSideVertices": 0,
+  "submissionsBefore": 219,
+  "submissionsAfter": 277
+}

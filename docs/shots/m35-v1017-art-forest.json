@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "uniform",
+    "objects": 13,
+    "triangles": 12400,
+    "treePixels": 29653,
+    "deadwoodPixels": 0,
+    "understoryPixels": 0,
+    "shadowPixels": 17371
+  },
+  {
+    "mode": "mixed",
+    "objects": 41,
+    "triangles": 16184,
+    "treePixels": 27149,
+    "deadwoodPixels": 5210,
+    "understoryPixels": 797,
+    "shadowPixels": 17465
+  }
+]

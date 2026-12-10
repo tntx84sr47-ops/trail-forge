@@ -1,0 +1,84 @@
+{
+  "meshes": [
+    {
+      "name": "legacy",
+      "triangles": 20,
+      "vertices": 17
+    },
+    {
+      "name": "curled-lod0",
+      "triangles": 240,
+      "vertices": 137
+    },
+    {
+      "name": "curled-lod1",
+      "triangles": 56,
+      "vertices": 37
+    },
+    {
+      "name": "curled-lod2",
+      "triangles": 12,
+      "vertices": 11
+    },
+    {
+      "name": "torn-lod0",
+      "triangles": 240,
+      "vertices": 137
+    },
+    {
+      "name": "torn-lod1",
+      "triangles": 56,
+      "vertices": 37
+    },
+    {
+      "name": "torn-lod2",
+      "triangles": 12,
+      "vertices": 11
+    },
+    {
+      "name": "decayed-lod0",
+      "triangles": 192,
+      "vertices": 125
+    },
+    {
+      "name": "decayed-lod1",
+      "triangles": 50,
+      "vertices": 37
+    },
+    {
+      "name": "decayed-lod2",
+      "triangles": 12,
+      "vertices": 11
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "curled",
+      "trianglesBefore": 20,
+      "trianglesAfter": 240,
+      "coveredBefore": 9656,
+      "coveredAfter": 12627,
+      "maskDifference": 3263,
+      "meanVisibleRgbDelta": 13.536347704171048
+    },
+    {
+      "name": "torn",
+      "trianglesBefore": 20,
+      "trianglesAfter": 240,
+      "coveredBefore": 9656,
+      "coveredAfter": 11089,
+      "maskDifference": 1981,
+      "meanVisibleRgbDelta": 14.623712072763448
+    },
+    {
+      "name": "decayed",
+      "trianglesBefore": 20,
+      "trianglesAfter": 192,
+      "coveredBefore": 9656,
+      "coveredAfter": 9052,
+      "maskDifference": 3944,
+      "meanVisibleRgbDelta": 13.391176736205184
+    }
+  ],
+  "geometryBytes": 32220
+}

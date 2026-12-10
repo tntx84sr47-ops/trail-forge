@@ -1,0 +1,1780 @@
+{
+  "candidates": 256,
+  "rigidAccepted": 29,
+  "drapedAccepted": 151,
+  "totalAccepted": 180,
+  "remainingRejections": {
+    "correction": 21,
+    "mask": 55
+  },
+  "independentEndChecks": 5934,
+  "violations": 0,
+  "minDepth": 0.016625374509441238,
+  "maxCorrection": 0.08996526888793945,
+  "maxStretch": 1.2551071796514819,
+  "uniqueGeometryBytes": 2879592,
+  "records": [
+    {
+      "id": "study:0",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02100138536311902,
+      "correction": 0.05757536600703818,
+      "stretch": 1.1672339654133939
+    },
+    {
+      "id": "study:1",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03005883251309116,
+      "correction": 0.03776753431845354,
+      "stretch": 1.1254049898681437
+    },
+    {
+      "id": "study:2",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:3",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:4",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.030520858546374707,
+      "correction": 0.07053399705822767,
+      "stretch": 1.1755717900728464
+    },
+    {
+      "id": "study:5",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.01417483939174935
+    },
+    {
+      "id": "study:6",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02302848763924481,
+      "correction": 0.06547528643255524,
+      "stretch": 1.1705702490829641
+    },
+    {
+      "id": "study:7",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.031347302476997824,
+      "correction": 0.08533254235605679,
+      "stretch": 1.1762935809503428
+    },
+    {
+      "id": "study:8",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02777745268303361,
+      "correction": 0.06790047622929149,
+      "stretch": 1.14857549904413
+    },
+    {
+      "id": "study:9",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03638235019903188,
+      "correction": 0.04660445810580241,
+      "stretch": 1.1768281441625132
+    },
+    {
+      "id": "study:10",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.020520354313940718,
+      "correction": 0.061647546183554766,
+      "stretch": 1.2043811837587661
+    },
+    {
+      "id": "study:11",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.01507856811237725
+    },
+    {
+      "id": "study:12",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02342871639610067,
+      "correction": 0.04353914259738651,
+      "stretch": 1.1158432715685327
+    },
+    {
+      "id": "study:13",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.03207899246167839
+    },
+    {
+      "id": "study:14",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.027789034038494642,
+      "correction": 0.08331776776855877,
+      "stretch": 1.1739662204288408
+    },
+    {
+      "id": "study:15",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.023685732044582075,
+      "correction": 0.04391342878553861,
+      "stretch": 1.1118535024956202
+    },
+    {
+      "id": "study:16",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.020033098506308855,
+      "correction": 0.0673534507914186,
+      "stretch": 1.2280837714426223
+    },
+    {
+      "id": "study:17",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.029955364432043607,
+      "correction": 0.03802918559557061,
+      "stretch": 1.1289977310571906
+    },
+    {
+      "id": "study:18",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.024113374109283936,
+      "correction": 0.06195023476087799,
+      "stretch": 1.1113864945023249
+    },
+    {
+      "id": "study:19",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03435468405840558,
+      "correction": 0.0707379956878349,
+      "stretch": 1.1666800438023672
+    },
+    {
+      "id": "study:20",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.027132114302118926
+    },
+    {
+      "id": "study:21",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.024998128623582305,
+      "correction": 0.039110808484111824,
+      "stretch": 1.0966894513114929
+    },
+    {
+      "id": "study:22",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.028640471772826914,
+      "correction": 0.04881647778376517,
+      "stretch": 1.1659657284647427
+    },
+    {
+      "id": "study:23",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:24",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.0341269734571083,
+      "correction": 0.04110842771555316,
+      "stretch": 1.1243087715513147
+    },
+    {
+      "id": "study:25",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.026550325655491536,
+      "correction": 0.03667450132979239,
+      "stretch": 1.09342628528256
+    },
+    {
+      "id": "study:26",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02359992940697063,
+      "correction": 0.044433955087352206,
+      "stretch": 1.1056037802349723
+    },
+    {
+      "id": "study:27",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03340127556298982,
+      "correction": 0.041287250729082,
+      "stretch": 1.1312853131464389
+    },
+    {
+      "id": "study:28",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.028133654091166332,
+      "correction": 0.043002152093815776,
+      "stretch": 1.1407892498799925
+    },
+    {
+      "id": "study:29",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:30",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.00664024015071199
+    },
+    {
+      "id": "study:31",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.029223942120681135,
+      "correction": 0.03589378364095926,
+      "stretch": 1.1207409547765794
+    },
+    {
+      "id": "study:32",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:33",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03495622211336591,
+      "correction": 0.059906887667180914,
+      "stretch": 1.1187270357610581
+    },
+    {
+      "id": "study:34",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.029018624782387592,
+      "correction": 0.05912281867893416,
+      "stretch": 1.1254381679954624
+    },
+    {
+      "id": "study:35",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.006708272693727535
+    },
+    {
+      "id": "study:36",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.023664102822310462,
+      "correction": 0.04429751395265626,
+      "stretch": 1.1863602479082347
+    },
+    {
+      "id": "study:37",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02964037230689809,
+      "correction": 0.02835690494169104,
+      "stretch": 1.109188044219581
+    },
+    {
+      "id": "study:38",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.025041837872811834,
+      "correction": 0.04473234629405465,
+      "stretch": 1.1515719918940182
+    },
+    {
+      "id": "study:39",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03750915019826506,
+      "correction": 0.08624119604262435,
+      "stretch": 1.1677317961918061
+    },
+    {
+      "id": "study:40",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.01788844526199221,
+      "correction": 0.039485629831962785,
+      "stretch": 1.145473439589103
+    },
+    {
+      "id": "study:41",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.018841991129611678
+    },
+    {
+      "id": "study:42",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.022406119352011436,
+      "correction": 0.08834510118239383,
+      "stretch": 1.2241378969201404
+    },
+    {
+      "id": "study:43",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03558959368289363,
+      "correction": 0.07249281158001257,
+      "stretch": 1.1764640055122182
+    },
+    {
+      "id": "study:44",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.025282591542421393,
+      "correction": 0.053169378532024344,
+      "stretch": 1.1004575143429811
+    },
+    {
+      "id": "study:45",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.0073768566008520775
+    },
+    {
+      "id": "study:46",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02053103488688901,
+      "correction": 0.05928236788277487,
+      "stretch": 1.1520840625395448
+    },
+    {
+      "id": "study:47",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.027818261193579774,
+      "correction": 0.06244647587292841,
+      "stretch": 1.1402136983979148
+    },
+    {
+      "id": "study:48",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:49",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.04015489620214929,
+      "correction": 0.08692594551944989,
+      "stretch": 1.225244398424424
+    },
+    {
+      "id": "study:50",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.01650422063663015
+    },
+    {
+      "id": "study:51",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.030316211420422123,
+      "correction": 0.044046024217338456,
+      "stretch": 1.1024778954140082
+    },
+    {
+      "id": "study:52",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.026556374772414182,
+      "correction": 0.05594962861673368,
+      "stretch": 1.1676585133147883
+    },
+    {
+      "id": "study:53",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:54",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.030711659344648257,
+      "correction": 0.08847368679044662,
+      "stretch": 1.1439306649852468
+    },
+    {
+      "id": "study:55",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.027309519012376104,
+      "correction": 0.04104227003402389,
+      "stretch": 1.089440185660557
+    },
+    {
+      "id": "study:56",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02172436598250757,
+      "correction": 0.07785905580299049,
+      "stretch": 1.2454069028827979
+    },
+    {
+      "id": "study:57",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03257288495306079,
+      "correction": 0.04977776297539174,
+      "stretch": 1.1354411380985587
+    },
+    {
+      "id": "study:58",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.028148711135407716,
+      "correction": 0.04419788073794623,
+      "stretch": 1.100739626165357
+    },
+    {
+      "id": "study:59",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.036263116352774516,
+      "correction": 0.07401091146260654,
+      "stretch": 1.1512513741798374
+    },
+    {
+      "id": "study:60",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.019670709545853968,
+      "correction": 0.03565088855303718,
+      "stretch": 1.128577584769247
+    },
+    {
+      "id": "study:61",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.008599963766369872
+    },
+    {
+      "id": "study:62",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.025411451539175733,
+      "correction": 0.07014355360608561,
+      "stretch": 1.192724143567326
+    },
+    {
+      "id": "study:63",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:64",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.028054976383253605,
+      "correction": 0.06828624404504112,
+      "stretch": 1.1520457171196052
+    },
+    {
+      "id": "study:65",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02453889247878327,
+      "correction": 0.03854638694376623,
+      "stretch": 1.0996140409061883
+    },
+    {
+      "id": "study:66",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.015514988537871255
+    },
+    {
+      "id": "study:67",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.030766732015173437,
+      "correction": 0.04800133662450018,
+      "stretch": 1.1555584601290054
+    },
+    {
+      "id": "study:68",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:69",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03647918252102739,
+      "correction": 0.07442819330266953,
+      "stretch": 1.2254398422318538
+    },
+    {
+      "id": "study:70",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.01799783551766093
+    },
+    {
+      "id": "study:71",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.025854868850718166,
+      "correction": 0.045073787146325435,
+      "stretch": 1.1051565521249374
+    },
+    {
+      "id": "study:72",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02106557784441019,
+      "correction": 0.06788232712786317,
+      "stretch": 1.1284008655587892
+    },
+    {
+      "id": "study:73",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.017335631354577066
+    },
+    {
+      "id": "study:74",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02594997382471205,
+      "correction": 0.05735658550564025,
+      "stretch": 1.1328621385772197
+    },
+    {
+      "id": "study:75",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.021574163360732868,
+      "correction": 0.059508535436135455,
+      "stretch": 1.1903612419685476
+    },
+    {
+      "id": "study:76",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02538372868414629,
+      "correction": 0.06305187358136584,
+      "stretch": 1.1732532148657393
+    },
+    {
+      "id": "study:77",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.009597583378147673
+    },
+    {
+      "id": "study:78",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.028071808646574437,
+      "correction": 0.049130170690345865,
+      "stretch": 1.101776163699548
+    },
+    {
+      "id": "study:79",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03914340779536202,
+      "correction": 0.07394779495417578,
+      "stretch": 1.1306859439942927
+    },
+    {
+      "id": "study:80",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.020341029242910702,
+      "correction": 0.042716323809721464,
+      "stretch": 1.142203433730768
+    },
+    {
+      "id": "study:81",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.031610251732126726,
+      "correction": 0.05368701015030883,
+      "stretch": 1.0803170978907288
+    },
+    {
+      "id": "study:82",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.024626029801608884,
+      "correction": 0.061237821935850034,
+      "stretch": 1.181149665509217
+    },
+    {
+      "id": "study:83",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.02960764021384793
+    },
+    {
+      "id": "study:84",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.031324459815908645,
+      "correction": 0.06386811895037729,
+      "stretch": 1.1227867143982082
+    },
+    {
+      "id": "study:85",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02468997792630953,
+      "correction": 0.06698979525699349,
+      "stretch": 1.1413748910134058
+    },
+    {
+      "id": "study:86",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02157519127925725,
+      "correction": 0.04030701606292477,
+      "stretch": 1.0737799386207558
+    },
+    {
+      "id": "study:87",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.031156939878242723,
+      "correction": 0.06407850099553851,
+      "stretch": 1.1362716006357212
+    },
+    {
+      "id": "study:88",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:89",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:90",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.031424974970560085
+    },
+    {
+      "id": "study:91",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:92",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:93",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:94",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02590048829110475,
+      "correction": 0.037078751372987696,
+      "stretch": 1.160856458074143
+    },
+    {
+      "id": "study:95",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02449198033319505,
+      "correction": 0.03241748578708042,
+      "stretch": 1.1421539144996542
+    },
+    {
+      "id": "study:96",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02001689825502173,
+      "correction": 0.04928349540179827,
+      "stretch": 1.1384580273284772
+    },
+    {
+      "id": "study:97",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.028115457351069573,
+      "correction": 0.05604128865612404,
+      "stretch": 1.1043781239744876
+    },
+    {
+      "id": "study:98",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02303039074612001,
+      "correction": 0.060981371751510235,
+      "stretch": 1.15168632199374
+    },
+    {
+      "id": "study:99",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03439972746161252,
+      "correction": 0.05311280653797103,
+      "stretch": 1.103947950760996
+    },
+    {
+      "id": "study:100",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.017827996689989634,
+      "correction": 0.03273069862372279,
+      "stretch": 1.1522263707092582
+    },
+    {
+      "id": "study:101",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.024344254546797478,
+      "correction": 0.06963866581003378,
+      "stretch": 1.213314815761088
+    },
+    {
+      "id": "study:102",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02142934383568393,
+      "correction": 0.062343328431948446,
+      "stretch": 1.1384324314817837
+    },
+    {
+      "id": "study:103",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03690781045995785,
+      "correction": 0.054877861480858325,
+      "stretch": 1.1498032246061358
+    },
+    {
+      "id": "study:104",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.030692268713022743,
+      "correction": 0.041796382076252254,
+      "stretch": 1.1375553297638952
+    },
+    {
+      "id": "study:105",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.026276011682408333,
+      "correction": 0.04703507658584,
+      "stretch": 1.121333589938792
+    },
+    {
+      "id": "study:106",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:107",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:108",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:109",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:110",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.019036375306283715,
+      "correction": 0.039169254921816124,
+      "stretch": 1.1064572221200417
+    },
+    {
+      "id": "study:111",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.011988698406461051
+    },
+    {
+      "id": "study:112",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.024756216142976517,
+      "correction": 0.02993606219735436,
+      "stretch": 1.0813445111879874
+    },
+    {
+      "id": "study:113",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03262478572040117,
+      "correction": 0.07422304122403485,
+      "stretch": 1.1952739767504033
+    },
+    {
+      "id": "study:114",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:115",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02426881868564479,
+      "correction": 0.03436384242401044,
+      "stretch": 1.1039105204503572
+    },
+    {
+      "id": "study:116",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.021270836214484667,
+      "correction": 0.034060402104396134,
+      "stretch": 1.1088545880182616
+    },
+    {
+      "id": "study:117",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.030057479425016437,
+      "correction": 0.06193458988003226,
+      "stretch": 1.1572754532611533
+    },
+    {
+      "id": "study:118",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02559991622721769,
+      "correction": 0.06060362032476549,
+      "stretch": 1.1142225786234705
+    },
+    {
+      "id": "study:119",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.035939054278239194,
+      "correction": 0.0320146147901305,
+      "stretch": 1.092341093119037
+    },
+    {
+      "id": "study:120",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.013359319083282153
+    },
+    {
+      "id": "study:121",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.028358710071667563,
+      "correction": 0.08185077891848544,
+      "stretch": 1.1949429120497626
+    },
+    {
+      "id": "study:122",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:123",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:124",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:125",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:126",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.020786091620697056
+    },
+    {
+      "id": "study:127",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.027486590622394336,
+      "correction": 0.05900744796727053,
+      "stretch": 1.1583128930284599
+    },
+    {
+      "id": "study:128",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.023365624800090745,
+      "correction": 0.0513998338072178,
+      "stretch": 1.195139712781922
+    },
+    {
+      "id": "study:129",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.015334573034893495
+    },
+    {
+      "id": "study:130",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.020722701557551237,
+      "correction": 0.04884716721048399,
+      "stretch": 1.135848232177755
+    },
+    {
+      "id": "study:131",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.029317421685647937,
+      "correction": 0.057326145349440694,
+      "stretch": 1.1292209388761718
+    },
+    {
+      "id": "study:132",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02514854485672019,
+      "correction": 0.03797010084956344,
+      "stretch": 1.092791570925301
+    },
+    {
+      "id": "study:133",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03656097259936625,
+      "correction": 0.05734439986011029,
+      "stretch": 1.2043929319697675
+    },
+    {
+      "id": "study:134",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:135",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02717949974505677,
+      "correction": 0.024837912070325388,
+      "stretch": 1.1305436568402885
+    },
+    {
+      "id": "study:136",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.008828204137115783
+    },
+    {
+      "id": "study:137",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.031013962579370974,
+      "correction": 0.058294957489704737,
+      "stretch": 1.1196676387995312
+    },
+    {
+      "id": "study:138",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02731711955007146,
+      "correction": 0.0734884393894634,
+      "stretch": 1.1518069204443524
+    },
+    {
+      "id": "study:139",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:140",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:141",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02739597367201907,
+      "correction": 0.05952722136084376,
+      "stretch": 1.2063248753395475
+    },
+    {
+      "id": "study:142",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.023976634443150513,
+      "correction": 0.04857548843758977,
+      "stretch": 1.1351836844906258
+    },
+    {
+      "id": "study:143",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.03502358329735489
+    },
+    {
+      "id": "study:144",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:145",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02377388893824628,
+      "correction": 0.04411518299587482,
+      "stretch": 1.1559427292935598
+    },
+    {
+      "id": "study:146",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.019288032683737133,
+      "correction": 0.07391467366437912,
+      "stretch": 1.2296713480367907
+    },
+    {
+      "id": "study:147",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:148",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:149",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:150",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.017243187738555932,
+      "correction": 0.056963580082234885,
+      "stretch": 1.1068111754895193
+    },
+    {
+      "id": "study:151",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02516259949969061,
+      "correction": 0.04513276740488554,
+      "stretch": 1.1228879833014456
+    },
+    {
+      "id": "study:152",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:153",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:154",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:155",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.008159777851454164
+    },
+    {
+      "id": "study:156",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.018186468880205198,
+      "correction": 0.03468702978695424,
+      "stretch": 1.1137950385010753
+    },
+    {
+      "id": "study:157",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.033057789919776426,
+      "correction": 0.048442000231248034,
+      "stretch": 1.1114222828602576
+    },
+    {
+      "id": "study:158",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:159",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:160",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:161",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:162",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:163",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:164",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:165",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:166",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:167",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:168",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:169",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:170",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:171",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:172",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:173",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:174",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:175",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:176",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:177",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:178",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:179",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:180",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:181",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:182",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:183",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:184",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:185",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:186",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:187",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:188",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:189",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:190",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:191",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:192",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02585937276924727,
+      "correction": 0.08378577328760117,
+      "stretch": 1.2551071796514819
+    },
+    {
+      "id": "study:193",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:194",
+      "mode": "rejected",
+      "reason": "mask"
+    },
+    {
+      "id": "study:195",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02444114744799672,
+      "correction": 0.05011144450133536,
+      "stretch": 1.1320599597336798
+    },
+    {
+      "id": "study:196",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.020268882950839284,
+      "correction": 0.05588879959281352,
+      "stretch": 1.1706754721942931
+    },
+    {
+      "id": "study:197",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.029295115119353288,
+      "correction": 0.03231989241464589,
+      "stretch": 1.0739027920412663
+    },
+    {
+      "id": "study:198",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:199",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.036306439043083484,
+      "correction": 0.08556035910829556,
+      "stretch": 1.1709152957678293
+    },
+    {
+      "id": "study:200",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.016773879037548345,
+      "correction": 0.07759298604791218,
+      "stretch": 1.2329925160011692
+    },
+    {
+      "id": "study:201",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.015200246377071347
+    },
+    {
+      "id": "study:202",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.020525284393891174,
+      "correction": 0.08996526888793945,
+      "stretch": 1.1151312165966025
+    },
+    {
+      "id": "study:203",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03111003302104237,
+      "correction": 0.0716411763681704,
+      "stretch": 1.128576763993676
+    },
+    {
+      "id": "study:204",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.025148376022482655,
+      "correction": 0.05126436773992407,
+      "stretch": 1.1343109029206975
+    },
+    {
+      "id": "study:205",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.021486611134886258,
+      "correction": 0.035603856853471234,
+      "stretch": 1.122128682999283
+    },
+    {
+      "id": "study:206",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.018547539978062133,
+      "correction": 0.045488307839825354,
+      "stretch": 1.2039083661700332
+    },
+    {
+      "id": "study:207",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:208",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02068548813086113,
+      "correction": 0.07068379453148135,
+      "stretch": 1.1261178059266626
+    },
+    {
+      "id": "study:209",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.031120203023858428,
+      "correction": 0.08631871241388345,
+      "stretch": 1.1456779032355437
+    },
+    {
+      "id": "study:210",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.012787669901350218
+    },
+    {
+      "id": "study:211",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.030292496524448168,
+      "correction": 0.03245626669080036,
+      "stretch": 1.0929682129993306
+    },
+    {
+      "id": "study:212",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.024078999042698904,
+      "correction": 0.07428970037304605,
+      "stretch": 1.241958326633088
+    },
+    {
+      "id": "study:213",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.036452342672478065,
+      "correction": 0.04300163176386614,
+      "stretch": 1.1930786209780802
+    },
+    {
+      "id": "study:214",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.029802957422365585,
+      "correction": 0.04245092813464158,
+      "stretch": 1.107740871647074
+    },
+    {
+      "id": "study:215",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.024463322914300728,
+      "correction": 0.04412633798179423,
+      "stretch": 1.1234413485069197
+    },
+    {
+      "id": "study:216",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02140232351433169,
+      "correction": 0.07242223467295837,
+      "stretch": 1.1432690086481971
+    },
+    {
+      "id": "study:217",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03156222454921201,
+      "correction": 0.0469775699338476,
+      "stretch": 1.0765078323748904
+    },
+    {
+      "id": "study:218",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.025650932894546674,
+      "correction": 0.04251213933155761,
+      "stretch": 1.0921564293034038
+    },
+    {
+      "id": "study:219",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:220",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.019456408630229294,
+      "correction": 0.04990836341913691,
+      "stretch": 1.1964213606378884
+    },
+    {
+      "id": "study:221",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.014047531045709327
+    },
+    {
+      "id": "study:222",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.022504510296613933,
+      "correction": 0.05179147402987598,
+      "stretch": 1.146624976120394
+    },
+    {
+      "id": "study:223",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03188129389188166,
+      "correction": 0.07199093299514839,
+      "stretch": 1.166132283075026
+    },
+    {
+      "id": "study:224",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02507735357030863,
+      "correction": 0.08476447286501904,
+      "stretch": 1.1705015350749761
+    },
+    {
+      "id": "study:225",
+      "mode": "rigid",
+      "triangles": 150,
+      "minEndDepth": 0.007636203509903378
+    },
+    {
+      "id": "study:226",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:227",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.0294312811818625,
+      "correction": 0.052360753853784574,
+      "stretch": 1.1105822591949044
+    },
+    {
+      "id": "study:228",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.0227457876723985,
+      "correction": 0.0676090023961777,
+      "stretch": 1.1374632246307614
+    },
+    {
+      "id": "study:229",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03424598784842563,
+      "correction": 0.053886468770257205,
+      "stretch": 1.1071327060419434
+    },
+    {
+      "id": "study:230",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.016625374509441238,
+      "correction": 0.04133485915871703,
+      "stretch": 1.0890589028985416
+    },
+    {
+      "id": "study:231",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.024354291069408257,
+      "correction": 0.05245618709573599,
+      "stretch": 1.171872677482287
+    },
+    {
+      "id": "study:232",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02100979389021218,
+      "correction": 0.06460406130399082,
+      "stretch": 1.2373253694834816
+    },
+    {
+      "id": "study:233",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.029712819902269705,
+      "correction": 0.07959990723852534,
+      "stretch": 1.2014734637402487
+    },
+    {
+      "id": "study:234",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.023342857519727755,
+      "correction": 0.06587044044450716,
+      "stretch": 1.1514531154707983
+    },
+    {
+      "id": "study:235",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.021045550786181977,
+      "correction": 0.05181501165664784,
+      "stretch": 1.1212729914866282
+    },
+    {
+      "id": "study:236",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.017743832569390328,
+      "correction": 0.05789520842600927,
+      "stretch": 1.1403650503048937
+    },
+    {
+      "id": "study:237",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.025515355194053457,
+      "correction": 0.04090706133088728,
+      "stretch": 1.125034122152186
+    },
+    {
+      "id": "study:238",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.027044261872006703,
+      "correction": 0.06014431144058401,
+      "stretch": 1.173410022718077
+    },
+    {
+      "id": "study:239",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:240",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.01913139663731045,
+      "correction": 0.05214373036883349,
+      "stretch": 1.1486018366840027
+    },
+    {
+      "id": "study:241",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.028323826634655047,
+      "correction": 0.07210211770966367,
+      "stretch": 1.116178085745392
+    },
+    {
+      "id": "study:242",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.013652838091526343
+    },
+    {
+      "id": "study:243",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03324231141804675,
+      "correction": 0.0482061106198397,
+      "stretch": 1.1220113748277607
+    },
+    {
+      "id": "study:244",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:245",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.023789301959614054,
+      "correction": 0.06122614225091086,
+      "stretch": 1.2209579665920942
+    },
+    {
+      "id": "study:246",
+      "mode": "rigid",
+      "triangles": 800,
+      "minEndDepth": 0.02061193967957775
+    },
+    {
+      "id": "study:247",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02909690101680884,
+      "correction": 0.03737846905954708,
+      "stretch": 1.0814523343354443
+    },
+    {
+      "id": "study:248",
+      "mode": "rejected",
+      "reason": "correction"
+    },
+    {
+      "id": "study:249",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03532711387327492,
+      "correction": 0.08688098554491655,
+      "stretch": 1.134334769591873
+    },
+    {
+      "id": "study:250",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.017247318570126235,
+      "correction": 0.036278619304584,
+      "stretch": 1.1114360505357082
+    },
+    {
+      "id": "study:251",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.026773619608076837,
+      "correction": 0.05091218611234463,
+      "stretch": 1.1507412288599819
+    },
+    {
+      "id": "study:252",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.02182540248826903,
+      "correction": 0.05564285694236649,
+      "stretch": 1.210232895334583
+    },
+    {
+      "id": "study:253",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.03135717782384051,
+      "correction": 0.07621635525179243,
+      "stretch": 1.165379209337637
+    },
+    {
+      "id": "study:254",
+      "mode": "draped",
+      "triangles": 800,
+      "minEndDepth": 0.024706112606495023,
+      "correction": 0.06298370227377047,
+      "stretch": 1.1127649990290551
+    },
+    {
+      "id": "study:255",
+      "mode": "draped",
+      "triangles": 150,
+      "minEndDepth": 0.02343304499612453,
+      "correction": 0.03576826869893147,
+      "stretch": 1.148702236240303
+    }
+  ]
+}

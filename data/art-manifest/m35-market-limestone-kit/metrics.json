@@ -1,0 +1,25 @@
+{
+  "nodes": 215,
+  "uniqueMeshes": 46,
+  "stoneMeshes": 11,
+  "stoneInstances": 43,
+  "triangles": 9596,
+  "geometryBytes": 231900,
+  "primitiveSubmissions": 277,
+  "oldMapSize": 64,
+  "newMapSize": 128,
+  "dry": {
+    "meanMoss": 0.06578815589128648,
+    "meanLichen": 0.0523789597211237,
+    "meanRoughness": 0.8156675655736304,
+    "meanLinearLuminance": 0.4264136554182597
+  },
+  "wet": {
+    "meanMoss": 0.06578815589128648,
+    "meanLichen": 0.0523789597211237,
+    "meanRoughness": 0.5656244183751437,
+    "meanLinearLuminance": 0.34190640617044415
+  },
+  "textureBytesPerVariantRGBA8BaseLevel": 196608,
+  "oldTextureBytesRGBA8BaseLevel": 49152
+}

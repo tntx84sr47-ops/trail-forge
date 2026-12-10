@@ -1,0 +1,3 @@
+# V11d.1 weathered stones
+
+Three deterministic parametric styles with irregular silhouette, strata and chip perturbations; 480/120/24 triangles per near/mid/far model. Fixed nominal metric bounds 0.15 x 0.055 x 0.112 m, not an exact match to the legacy bounds. 288 variants passed 274176 logical-topology checks in JS adapter. Closed oriented manifold after logical UV weld, not a self-intersection or physics audit. Three matched 160px CPU comparisons use same material, camera and light; no scene or native render. Geometry and silhouette intentionally changed. Not yet placed in Golden market; need terrain fitting, LOD transition and budget checks before replacing assets. No runtime/main edits or deployment.

@@ -1,0 +1,5 @@
+# M3.5 V11c.6 botanical chart kit
+
+Portable asset-only continuation of V11c.4, not the experimental V11c.5 instancing kit. Leaf topology now maps base-to-tip on U and across blade on V, reusing clamped dry_leaf material; needle U follows metric length and V is a narrow strip of existing repeating fiber texture. No new texture maps. 17 unique meshes, 112 placements, 16 unique leaf blades and 73 unique needle triangles. 347 botanical vertices before/after; 231,900 geometry bytes before/after. No UV phase discontinuities were detected in the 128 distinct leaf positions in either version; benefit is orientation and material choice, not measured seam reduction. Original oriented position/color triangles preserved; 9,596 total submitted triangles. 407,599 compaction and 7,265 botanical checks in JS adapter, not Node CI. Native import and visual/Apple performance validation remain outstanding. V11c.5 is retained separately; combining these paths needs explicit validation. No runtime edit or merge.
+
+Run `node --test data/art-manifest/m35-market-botanical-kit.test.mjs`. Next: limestone material detail and actual matched native capture.

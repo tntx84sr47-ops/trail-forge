@@ -1,0 +1,62 @@
+[
+  {
+    "mode": "control",
+    "changed": 0,
+    "objects": 102,
+    "triangles": 33622,
+    "counts": {
+      "tree": 23,
+      "understory": 66,
+      "rock": 10,
+      "deadwood": 3
+    },
+    "visiblePixels": {
+      "tree": 33717,
+      "understory": 5085,
+      "rock": 38,
+      "deadwood": 331
+    },
+    "groundRays": 28043,
+    "shadowPixels": 24990
+  },
+  {
+    "mode": "matched",
+    "changed": 5,
+    "objects": 102,
+    "triangles": 35428,
+    "counts": {
+      "tree": 23,
+      "understory": 66,
+      "rock": 10,
+      "deadwood": 3
+    },
+    "visiblePixels": {
+      "tree": 36003,
+      "understory": 4837,
+      "rock": 14,
+      "deadwood": 314
+    },
+    "groundRays": 28043,
+    "shadowPixels": 24465
+  },
+  {
+    "mode": "replanted",
+    "changed": 20,
+    "objects": 99,
+    "triangles": 35584,
+    "counts": {
+      "tree": 20,
+      "understory": 66,
+      "rock": 10,
+      "deadwood": 3
+    },
+    "visiblePixels": {
+      "tree": 27132,
+      "understory": 5391,
+      "rock": 34,
+      "deadwood": 357
+    },
+    "groundRays": 28043,
+    "shadowPixels": 26051
+  }
+]

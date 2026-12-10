@@ -1,0 +1,14 @@
+{
+  "checks": 972,
+  "sourceNodes": 215,
+  "sourceMeshes": 46,
+  "capInstances": 58,
+  "capGroups": 17,
+  "multiGroups": 15,
+  "capTriangles": 700,
+  "submittedBefore": 277,
+  "submittedAfter": 236,
+  "triangles": 9596,
+  "addedBytes": 2240,
+  "maxMatrixElementError": 4.316202364407218e-7
+}

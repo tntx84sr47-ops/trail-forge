@@ -1,0 +1,28 @@
+{
+  "comparisons": [
+    {
+      "angle": "oblique",
+      "trianglesBefore": 624,
+      "trianglesAfter": 624,
+      "coveredBefore": 1954,
+      "coveredAfter": 1991,
+      "maskDifference": 37,
+      "meanVisibleRgbDelta": 13.774650290003413
+    },
+    {
+      "angle": "end",
+      "trianglesBefore": 624,
+      "trianglesAfter": 624,
+      "coveredBefore": 1894,
+      "coveredAfter": 1938,
+      "maskDifference": 46,
+      "meanVisibleRgbDelta": 12.984152139461173
+    }
+  ],
+  "geometryBytes": 36408,
+  "geometryChecks": 253312,
+  "materialChecks": 51840,
+  "maxDisplacementMeters": 0.0013249590968420289,
+  "meanExposedMask": 0.07634795492791739,
+  "meanRoughness": 0.8729108532577395
+}

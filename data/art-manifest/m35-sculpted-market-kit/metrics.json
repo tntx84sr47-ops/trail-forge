@@ -1,0 +1,28 @@
+{
+  "baseTriangles": 9596,
+  "extraCap": 2400,
+  "added": 2304,
+  "totalTriangles": 11900,
+  "candidates": 20,
+  "upgraded": 3,
+  "reject": {
+    "budget": 17,
+    "mask": 0,
+    "range": 22
+  },
+  "checks": {
+    "samples": 1736,
+    "acceptedVertices": 1736
+  },
+  "maxVerticalAdjustment": 0.0000013694831799641177,
+  "minClearance": 2,
+  "source": {
+    "metaBlob": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+    "heightBlob": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+    "mapBlob": "566090decf33fca3904b9d5405588c851125fda9"
+  },
+  "exportChecks": 42531,
+  "extraBufferBytes": 120000,
+  "retainedSourceBuffers": true,
+  "uniqueNewMeshes": 3
+}
