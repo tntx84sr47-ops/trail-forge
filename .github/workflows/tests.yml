@@ -2,6 +2,12 @@ name: Tests
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'coord/**'
+      - 'docs/suggestions/**'
+      - 'docs/shots/**'
+      - 'docs/perf/**'
+      - '**/*.md'
   workflow_dispatch:
 concurrency:
   group: tests-${{ github.ref }}
