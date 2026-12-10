@@ -11,6 +11,8 @@ import type { HorseState } from '@shared/types.ts';
 import { mountHorseAnatomy, type HorseAnatomyAnchors } from '../render/gfx/anatomy-binding.ts';
 import type { HorseAnatomyPalette } from '../render/gfx/horse-anatomy-model.ts';
 import { horseIdentityFor } from '../render/world2/horse-coat.ts';
+import { batchRig } from '../render/world2/rig-batch.ts';
+import * as THREE_ from 'three';
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 /** body, deep, mane per coat (same table as world2/horse-coat.ts COAT_RGB). */
@@ -40,6 +42,21 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   m.userData.anatomyKey = key;
   if (socks) return;
   m.userData.anatomyCleanup = mountHorseAnatomy(a, palette(key), 'near');
+  // The sculpt's surface-map material cannot join the rig batch (2 draws per part with the shadow pass, ~16 per horse
+  // on the phone bench): plain vertex-coloured material instead, then the horse is batched again (W10).
+  const parents: THREE.Object3D[] = [a.body, a.head, ...a.legs.map((l) => l.pivot)];
+  for (const par of parents) {
+    for (const o of par.children) {
+      const me = o as THREE.Mesh;
+      if (!me.isMesh || me.name !== 'anatomy-art' || me.userData.plainMat) continue;
+      const old = me.material as THREE.Material;
+      me.material = new THREE_.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 });
+      old.dispose();
+      me.userData.plainMat = true;
+      delete me.userData.noRigBatch;
+    }
+  }
+  batchRig(m);
   horseAnatomyStats.mounted++;
   if (m.userData.rigBatch) horseAnatomyStats.rebuilt++;
 }
