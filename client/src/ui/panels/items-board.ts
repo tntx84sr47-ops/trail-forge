@@ -30,7 +30,7 @@ export const KINDS: Record<string, [string, string, string]> = {
 const kindName = (k: string): string => (KINDS[k] ? L(KINDS[k]![1], KINDS[k]![2]) : k);
 
 const CSS = `
-#tf-prod[hidden] { display: none !important; }
+#tf-prod[hidden], #tf-prod-chip[hidden] { display: none !important; }
 #tf-prod { z-index: 61; }
 #tf-prod .tf-site-head .bd-tab { min-height: 40px; padding: 2px 12px; border-radius: 10px; border: 1px solid #8fb5d9; background: #2b4a66; color: #f1f6fb; font: 600 13px Outfit, system-ui, sans-serif; }
 #tf-prod .tf-site-head .bd-tab.on { background: #c4a15a; border-color: #e6c46e; color: #1b160a; }
@@ -109,7 +109,9 @@ function recHtml(g: Game, r: BoardRecipe): string {
   if (r.net === null) return '';
   const at = r.sellAt ? vName(g, r.sellAt) : '';
   const dem = r.demand && r.demand.qty > 0 ? ` · ${L('спрос', 'bids')} ${r.demand.qty}×${r.demand.best}` : '';
-  return `<span class="${r.net > 0 ? 'up' : 'down'}" data-bd-rec="${esc(r.recipe)}" data-net="${r.net}">${gi(r.output)} ${esc(nameOf(r.output))} → ${esc(at)} ${r.est ? '≈' : ''}${r.price} · <b>${signed(r.net)}</b>/${L('шт', 'unit')}${dem}</span>`;
+  const after = r.netAfter ?? r.net;
+  const fr = r.freight ? ` · 🐎 −${r.freight}` : ''; // I-F3: a courier to carry it there
+  return `<span class="${after > 0 ? 'up' : 'down'}" data-bd-rec="${esc(r.recipe)}" data-net="${after}">${gi(r.output)} ${esc(nameOf(r.output))} → ${esc(at)} ${r.est ? '≈' : ''}${r.price}${fr} · <b>${signed(after)}</b>/${L('шт', 'unit')}${dem}</span>`;
 }
 
 /** Priced recipes one by one; the unpriced ones (not exchange goods) folded into one quiet line. */
@@ -184,6 +186,19 @@ function kidHtml(g: Game, b: ProductionBoard): string {
     .join('');
 }
 
+/**
+ * I-F4: how many things on the board want you somewhere else: my jobs that stopped (storage full / no free worker) plus
+ * workshops in OTHER villages where my finished goods wait. 0 = no chip.
+ */
+export function boardAlert(b: ProductionBoard): number {
+  let n = 0;
+  for (const s of b.sites) {
+    n += s.mine.filter((j) => j.why === 'full' || j.why === 'nocrew').length;
+    if (!s.near && Object.keys(s.box).length) n += 1;
+  }
+  return n;
+}
+
 export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardHooks = {}): { update(g: Game): void; open(tab?: BoardTab): void } {
   ensureItemsCss('items-board-css', CSS);
   const sheet = document.createElement('div');
@@ -192,6 +207,15 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
   sheet.hidden = true;
   sheet.setAttribute('role', 'dialog');
   root.append(sheet);
+  // I-F4: a dock chip when production needs you somewhere else (a job of mine is stuck, or goods wait in another village);
+  // goods waiting where you stand already have IP2's «📦 Take» chip, so they do not count here.
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.id = 'tf-prod-chip';
+  chip.className = 'tf-site-chip';
+  chip.hidden = true;
+  chip.dataset.itemsBoard = 'mine';
+  root.append(chip);
   let tab: BoardTab | null = null;
   let sig = '';
   let tick = 0;
@@ -264,7 +288,7 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
     const best = b.bestHere ?? b.best;
     const bestCard =
       !kid && best
-        ? `<div class="bd-best" data-bd-best="${esc(best.site)}">💡 ${L('Выгоднее всего сейчас', 'Best job now')}: ${KINDS[best.site.split(':')[0]!]?.[0] ?? '🏭'} <b>${esc(kindName(best.site.split(':')[0]!))}</b> (${esc(vName(g, best.v))}) → ${gi(best.output)} ${esc(nameOf(best.output))} → ${L('продать', 'sell')}: ${esc(best.sellAt ? vName(g, best.sellAt) : '')} · <b>${signed(best.net)}</b> ${L('монет за шт', 'coins a unit')}${best.near ? '' : ` · ${L('везти самому или обозом', 'carry it yourself or by freight')}`} ${
+        ? `<div class="bd-best" data-bd-best="${esc(best.site)}">💡 ${L('Выгоднее всего сейчас', 'Best job now')}: ${KINDS[best.site.split(':')[0]!]?.[0] ?? '🏭'} <b>${esc(kindName(best.site.split(':')[0]!))}</b> (${esc(vName(g, best.v))}) → ${gi(best.output)} ${esc(nameOf(best.output))} → ${L('продать', 'sell')}: ${esc(best.sellAt ? vName(g, best.sellAt) : '')} · <b>${signed(best.net)}</b> ${L('монет за шт с оплатой обоза', 'coins a unit after the courier')} ${
             best.near
               ? best.site.startsWith('sawmill:')
                 ? ''
@@ -296,7 +320,20 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
   return {
     open,
     update(g: Game) {
-      if (sheet.hidden) return;
+      if (sheet.hidden) {
+        if (tick++ % 30) return; // the chip: twice a second is plenty
+        const n = sheet.hidden ? boardAlert(productionBoard(g.state, g.state.activeId)) : 0;
+        const txt = `📋 ${L('Производство', 'Production')} ⚠ ${n}`;
+        if (chip.textContent !== txt) chip.textContent = txt;
+        chip.hidden = !(n > 0);
+        const dock = document.getElementById('tf-near-dock');
+        if (dock && chip.parentElement !== dock) {
+          dock.appendChild(chip);
+          chip.classList.add('tf-near-dock-chip');
+        }
+        return;
+      }
+      chip.hidden = true;
       if (tick++ % 10) return; // a read over every workshop of the world: 6 times a second is plenty
       if (performance.now() < holdUntil) return;
       render(g);

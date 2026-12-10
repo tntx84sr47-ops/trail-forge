@@ -6,7 +6,8 @@ import { centerOf, launch, tap } from './helpers/touch';
  * worn, a box waits at the smelter: Mine tab shows both with the job's bar, the worn-tools blocker with Repair / Smith, the
  * box with Claim; the best-job card says where to make what and where to sell it. Real taps: Smith repairs, «Claim all
  * here» empties my boxes in this village, Cancel returns the job, «All» lists every workshop, a far one offers «Route».
- * Shots: docs/shots/items-if2-board-{en,ru}-956x440.png, items-if2-board-all-en-956x440.png.
+ * I-F3: far sales show the courier's pay (🐎 −N). I-F4: goods waiting in another village → «📋 Production ⚠ N» dock chip.
+ * Shots: docs/shots/items-if2-board-{en,ru}-956x440.png, items-if2-board-all-en-956x440.png, items-if4-prod-chip-en-956x440.png.
  */
 const VP = { width: 956, height: 440 };
 type TF = { state: any; game: { tick(dt: number): void; heightAt(x: number, z: number): number }; command(c: unknown): unknown }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -97,12 +98,30 @@ test('I-F2: production board — my jobs, blockers with fixes, claim all, all wo
   const n = await board.locator('[data-bd-site]').count();
   expect(n).toBeGreaterThan(10);
   await expect(board.locator('[data-bd-rec]').first()).toBeVisible();
+  // I-F3: goods sold in another village pay a courier — the line shows «🐎 −N» and the net after it
+  await expect(board.locator('[data-bd-rec]', { hasText: '🐎 −' }).first()).toBeVisible();
   await page.screenshot({ path: 'docs/shots/items-if2-board-all-en-956x440.png' });
   const far = board.locator('.bd-s:not(.near) [data-bd="guide"]').first();
   const farSite = await far.getAttribute('data-site');
   await tapSel(page, cdp, `#tf-prod [data-bd="guide"][data-site="${farSite}"]`);
   await expect(board).toBeHidden();
   await expect(page.locator('#tf-guide-chip')).toBeVisible();
+
+  // I-F4: goods of mine waiting in ANOTHER village → «📋 Production ⚠ 1» in the dock; a tap opens the board on «Mine»
+  const chip = page.locator('#tf-prod-chip');
+  await expect(chip).toBeHidden();
+  await page.evaluate((fs) => {
+    const s = (window as unknown as { __tf: TF }).__tf.state;
+    ((s.market.prod.box[s.activeId] ??= {})[fs] ??= {}).plank = 4;
+  }, farSite);
+  await expect(chip).toBeVisible({ timeout: 5000 });
+  await expect(chip).toContainText(/Production ⚠ 1/);
+  await page.screenshot({ path: 'docs/shots/items-if4-prod-chip-en-956x440.png' });
+  await tapSel(page, cdp, '#tf-prod-chip');
+  await expect(board).toBeVisible();
+  await expect(board.locator('.bd-tab.on')).toContainText('Mine');
+  await expect(board.locator(`[data-bd-site="${farSite}"] [data-bd-box]`)).toContainText(/×4/);
+  await expect(chip).toBeHidden();
   expect(errs).toEqual([]);
   await browser.close();
 });
