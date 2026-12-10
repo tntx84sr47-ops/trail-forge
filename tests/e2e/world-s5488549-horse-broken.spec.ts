@@ -22,7 +22,11 @@ test('stable: a broken horseshoe is framed red with the word Broken', async () =
   });
   await page.waitForFunction(() => { const h = (window as any).__tf.state.horses.find((x: any) => x.tamed); return !!h?.gear?.horseshoes && !!h?.gear?.stirrups; }, null, { timeout: 5000 });
   await page.waitForSelector('#tf-horse-aa [data-ha="toggle"]', { state: 'visible', timeout: 20_000 });
-  await tap(cdp, await centerOf(page, '#tf-horse-aa [data-ha="toggle"]'));
+  // the first tap can land while the bar is still settling: tap the folded chip again if it did not unfold
+  for (let i = 0; i < 3 && !(await page.locator('#tf-horse-aa [data-ha="stable"]').isVisible()); i++) {
+    await tap(cdp, await centerOf(page, '#tf-horse-aa [data-ha="toggle"]'));
+    await page.waitForSelector('#tf-horse-aa [data-ha="stable"]', { state: 'visible', timeout: 3000 }).catch(() => {});
+  }
   await page.waitForSelector('#tf-horse-aa [data-ha="stable"]', { state: 'visible', timeout: 5000 });
   await page.waitForTimeout(700);
   await tap(cdp, await centerOf(page, '#tf-horse-aa [data-ha="stable"]'));

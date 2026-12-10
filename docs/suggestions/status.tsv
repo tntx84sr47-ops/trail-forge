@@ -465,3 +465,4 @@ date	id	status	by	target	note
 2026-12-10	S-3bed061	claimed	claude3	LEAD	WORLD claude3 world-v2: the mount-bar «broken» alert remembers seen pieces across reloads (localStorage per horse, own file horse-broken.ts; no save.ts hook)
 2026-12-10	S-3bed061	done	claude3	LEAD	mount-bar broken-gear alert keeps its seen set across reloads (localStorage tf.horseGearSeen.<horse>, client/src/ui/horse-broken.ts only)
 2026-12-10	S-2832a01	claimed	claude3	LEAD	WORLD claude3 world-v2: Family mode — a gentle bouncing hint arrow on the Stable «🔧 Починить» chip the first time (own file horse-broken.ts)
+2026-12-10	S-2832a01	done	claude3	LEAD	Family mode: bouncing 👇 + yellow ring on the Stable «🔧 Починить» chip until the first tap (device-local flag tf.horseFixHintDone; client/src/ui/horse-broken.ts only)

@@ -4440,3 +4440,6 @@ S-88176a9	S-88176a9	2026-12-10	ITEMS	coord/HANDOFF.md:2972	the away card could s
 S-920fdcf	S-920fdcf	2026-12-10	WORLD	coord/HANDOFF.md:2973	same device-local seen list for the hotbar broken-tool flash (LEAD)
 S-93ef7fe	S-93ef7fe	2026-12-10	WORLD	coord/HANDOFF.md:2973	clear tf.horseGearSeen.* when a world is deleted
 S-37d6b9e	S-37d6b9e	2026-12-10	WORLD	coord/HANDOFF.md:2973	a «seen» tick on the Stable slot after the first look
+S-1339e2a	S-1339e2a	2026-12-10	WORLD	coord/HANDOFF.md:2975	a shared one-time-hint helper (hint-scope registerHint) so lanes stop writing their own flags (LEAD)
+S-8e8a72d	S-8e8a72d	2026-12-10	WORLD	coord/HANDOFF.md:2975	Family mode: a softer word than «Broken» on the slot tag («Нужен ремонт»)
+S-6e1bee6	S-6e1bee6	2026-12-10	WORLD	coord/HANDOFF.md:2975	reset all one-time hints from the parent menu
