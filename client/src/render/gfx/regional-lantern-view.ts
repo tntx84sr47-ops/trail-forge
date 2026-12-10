@@ -48,8 +48,8 @@ function makeShell(region: Region) {
     ring(.85,.126,.18,1.56,'wood','body',-.24,0,7);
     ring(.18,.19,.19,.09,'iron','metal',-.24,0);
     ring(1.39,.16,.16,.08,'iron','metal',-.24,0);
-    box(-.11,1.64,0,.71,.17,.22,'endgrain');
-    beam([-.24,1.11,0],[.16,1.57,0],.072,.055,'wood');
+    box(.005,1.354,0,.77,.10,.22,'endgrain');
+    beam([-.24,.95,0],[.21,1.30,0],.072,.055,'wood');
     beam([-.24,1.52,0],[-.24,1.81,0],.09,.055,'wood');
     for(const y of [.62,.69,.76]) ring(y,.169,.169,.032,'bronze','metal',-.24,0);
     lamp=[.28,1.70,0]; lampRadius=.195; lampHeight=.38;
@@ -67,7 +67,7 @@ function makeShell(region: Region) {
     beam([.17,.34,.08],[.42,1.06,.09],.15,.10,'root');
     beam([.42,1.06,.09],[.52,1.51,.06],.10,.05,'bark');
     beam([-.25,.94,.14],[-.53,1.29,.15],.075,.035,'root');
-    beam([.28,2.17,0],[.28,2.09,0],.025,.025,'iron','metal',5);
+    beam([.28,2.18,0],[.28,2.09,0],.025,.025,'iron','metal',5);
     lamp=[.28,1.57,0]; lampRadius=.17; lampHeight=.39;
     cage(...lamp,.23,.45,'iron');
   } else {
@@ -86,7 +86,7 @@ function makeShell(region: Region) {
     }
     lamp=[0,1.76,0]; lampRadius=.18; lampHeight=.34;
     cage(...lamp,.238,.40,'bronze');
-    ring(2.06,.027,.075,.10,'iron','metal');
+    
   }
   const shell=new THREE.Group(); shell.name='art-'+region+'-lantern-shell';
   let triangles=0;
