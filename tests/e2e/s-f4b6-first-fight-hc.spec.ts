@@ -1,6 +1,7 @@
 /* S-f4b6f34 — real client 956x440: a player whose gentle (Family / Classic) first fight is long done plays Hardcore for
    the first time: the bold danger zones come back for that first Hardcore fight, then a separate key turns them off.
-   Shot: docs/shots/first-fight-hc-956x440.png */
+   S-d7450bf: that first Hardcore fight opens with one line «Hardcore: hits hurt for real…».
+   Shots: docs/shots/first-fight-hc-956x440.png, docs/shots/hc-first-card-956x440.png */
 import { test, expect, type Page } from '@playwright/test';
 import { launch } from './helpers/touch';
 
@@ -53,6 +54,9 @@ test('S-f4b6f34: the first Hardcore fight is bold again', async () => {
   });
   await expect.poll(async () => (await stats()).tele, { timeout: 90_000, intervals: [50] }).toBeGreaterThanOrEqual(1);
   await expect.poll(() => aidShown(page), { timeout: 10_000, intervals: [30] }).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window as any).__tfB1.hcCard.shown as number), { timeout: 30_000 }).toBe(1);
+  await expect.poll(() => page.locator('#b1DungeonBanner').textContent(), { timeout: 5_000 }).toMatch(/hits hurt for real/);
+  await page.screenshot({ path: 'docs/shots/hc-first-card-956x440.png' });
   await page.screenshot({ path: 'docs/shots/first-fight-hc-956x440.png' });
   await page.evaluate(() => {
     const st = (window as any).__tf.state;
@@ -61,5 +65,6 @@ test('S-f4b6f34: the first Hardcore fight is bold again', async () => {
   await expect.poll(async () => (await stats()).on, { timeout: 60_000 }).toBe(false);
   expect((await stats()).hc).toBe('1');
   expect(await page.evaluate(() => localStorage.getItem('tf.b1.firstFightAid'))).toBe('1');
+  expect(await page.evaluate(() => (window as any).__tfB1.hcCard.shown)).toBe(1); // once
   await browser.close();
 });

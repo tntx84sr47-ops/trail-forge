@@ -144,3 +144,30 @@ export class FirstFightLegend {
     return line;
   }
 }
+
+/**
+ * S-d7450bf — at the first Hardcore fight (the bold zones are back for it, S-f4b6f34) one line says what is different
+ * there: RU «Hardcore: здесь удары ранят по-настоящему — следи за здоровьем и выходи из кругов» / EN "Hardcore: hits
+ * hurt for real here — watch your health and step out of the circles". Once, when that fight starts, before the
+ * white-line legend; never in Family / Classic (nothing hurts there).
+ */
+export const hcCardStats = { shown: 0, last: '' };
+
+export function hcCardLine(ru: boolean): string {
+  return ru ? 'Hardcore: здесь удары ранят по-настоящему — следи за здоровьем и выходи из кругов' : 'Hardcore: hits hurt for real here — watch your health and step out of the circles';
+}
+
+export class HardcoreFirstCard {
+  private told = false;
+
+  /** Every frame, after `firstFightAid.tick`. `aid`: firstAidStats. Returns the line said, if any. */
+  tick(aid: { on: boolean; fought: boolean; key: string }, ru: boolean, say: (text: string, sec: number) => void, blocked: boolean): string | null {
+    if (this.told || !aid.on || !aid.fought || aid.key !== FIRST_AID_KEY_HC || blocked) return null;
+    this.told = true;
+    const line = hcCardLine(ru);
+    say(line, 5);
+    hcCardStats.shown++;
+    hcCardStats.last = line;
+    return line;
+  }
+}
