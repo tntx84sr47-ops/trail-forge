@@ -1122,6 +1122,7 @@ S-34b9e26	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish coat p
 S-358a5db	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	swap the ▲ count badge on cells for the better icon with a number		player recent		coord/HANDOFF.md:2960
 S-3607e66	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	I-G3 next: a standing order «until my box holds N»		player recent		coord/HANDOFF.md:2971
 S-3f70096	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	batch the 7 remaining non-batchable anatomy parts only if camp horse still shows +5		player recent		coord/HANDOFF.md:2933
+S-4282796	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	set anim 'talk' for companions when they are the speaker so their nod plays too		player recent		coord/HANDOFF.md:3051
 S-4286b23	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tee/vest/shorts variants of the body pilot		player recent		coord/HANDOFF.md:2955
 S-47491ba	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	tree age variety (sapling/mature/old) by region		player recent		coord/HANDOFF.md:2915
 S-47f8c51	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	t29-smoke 6/6 green on main after the batch		player recent		coord/HANDOFF.md:2961
@@ -3240,6 +3241,7 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-0d2f02b	P3	-4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	blink for the face art		player terse recent		coord/HANDOFF.md:3049
+S-2fa459d	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	blink for villager faces		player terse recent		coord/HANDOFF.md:3051
 S-35f5474	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pollen colour by season		player terse recent		coord/HANDOFF.md:2913
 S-3d1c064	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	neck/head bob from the gait		player terse recent		coord/HANDOFF.md:2940
 S-4c6876a	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	Adam's and Jacqueline's bags		player terse recent		coord/HANDOFF.md:2959
