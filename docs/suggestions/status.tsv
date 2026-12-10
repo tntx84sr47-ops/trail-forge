@@ -597,3 +597,4 @@ date	id	status	by	target	note
 2026-12-10	S-fbcf548	done	claude3	WORLD	WORLD claude3 world-v2: 🎯 disc per village straw target on the minimap and the world map (v1 kid + v2), pushed off icons / names (shared/world/straw-map.ts + client/src/ui/panels/map-straw.ts)
 2026-12-10	S-6526541	done	claude5-liveops	LIVEOPS	chat panel: phrase and emoji rows fade on the right while there is more to scroll (data-more + mask-image) — client/src/ui/chat-fold-css.ts
 2026-12-10	L5c-mane-tail	done	LEAD	LEAD	L5c: live horse mane sway + sculpted tail (the tail capsule was never added to the rig, horses had no tail); ?manemotion=0 off; gallop hoof lift not done
+2026-12-10	S-920c501	done	claude5-liveops	LIVEOPS	child's «Папа просит: X» toast gets «🧭 Где это? · N м» when a crate within 250 m holds X; a tap walks there (walkTo, 1.5 m short) — client/src/net/ask-where.ts + notice-toast.ts

@@ -340,3 +340,4 @@
 | 2026-12-10 | LIVEOPS | Family hotbar 🔧 tag (S-b6ea500) | (none: one CSS rule, system emoji) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | WORLD | Map / minimap 🎯 straw-target marks (S-fbcf548) | (none: a box-overlap nudge over our own map label boxes) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | LIVEOPS | chat row 'more' fade (S-6526541) | (none: CSS mask-image + a scroll listener) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-10 | LIVEOPS | ask-to-bring «where is it?» (S-920c501) | (none: the game's own walkTo + crate contents) | — | 0 | REJECT | nothing to adopt |
