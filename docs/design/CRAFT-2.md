@@ -93,7 +93,7 @@ To add, in this order:
 ### 6.2 System — more ideas
 - **Goal tracker that drives chains**: pin an item (already exists) → the HUD shows the next step of its whole chain
   ("cut 2 logs → make planks → crate") and one tap starts the chain when everything is in the bag.
-- **Mass process like BDO**: hold the Make button 1 s = "process everything of this kind in the bag" (all logs → planks)
+- **Mass process like BDO** — **DONE (LEAD)** `client/src/ui/hold-make.ts`: holding Make ~0.7 s queues the most the bag allows (the «max» amount); a tap is unchanged. Original idea: hold the Make button 1 s = "process everything of this kind in the bag" (all logs → planks)
   with the queue doing it in the background.
 - **Comfort / inspiration**: crafting next to a campfire at night, under a roof, or with family nearby gives +XP — the
   camp becomes a real home base.
