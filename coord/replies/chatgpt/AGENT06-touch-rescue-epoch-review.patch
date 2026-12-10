@@ -1,0 +1,41 @@
+diff --git a/client/src/ui/touch-rescue.ts b/client/src/ui/touch-rescue.ts
+--- a/client/src/ui/touch-rescue.ts
++++ b/client/src/ui/touch-rescue.ts
+@@ -8,6 +8,15 @@
+ export function installTouchRescue(doc: Document = document): () => void {
+   const down = new Map<number, { x: number; y: number; t: number; el: HTMLElement | null; multi: boolean }>();
+   let clickSeenAt = -1e9;
++  let inputEpoch = 0;
++  // Ownership can change and return before the delayed rescue callback runs.
++  const cancelPending = () => { inputEpoch++; down.clear(); };
++  const onVisibility = () => { if (doc.hidden) cancelPending(); };
++  const view = doc.defaultView;
++  view?.addEventListener('tf-qa-input-open', cancelPending);
++  view?.addEventListener('blur', cancelPending);
++  view?.addEventListener('pagehide', cancelPending);
++  doc.addEventListener('visibilitychange', onVisibility);
+   const onDown = (e: PointerEvent) => {
+     if (e.pointerType !== 'touch') return;
+     const el = (e.target as HTMLElement | null)?.closest?.(BUTTONY) as HTMLElement | null;
+@@ -22,7 +31,9 @@
+     if (!multi || moved || e.timeStamp - d.t > 500) return;
+     const el = d.el;
+     const t0 = performance.now();
++    const epoch = inputEpoch;
+     setTimeout(() => {
++      if (epoch !== inputEpoch) return;
+       if (clickSeenAt >= t0 - 5 || !el.isConnected || (el as HTMLButtonElement).disabled) return;
+       el.click();
+     }, 140);
+@@ -36,6 +47,11 @@
+   doc.addEventListener('pointercancel', onCancel, true);
+   doc.addEventListener('click', onClick, true);
+   return () => {
++    cancelPending();
++    view?.removeEventListener('tf-qa-input-open', cancelPending);
++    view?.removeEventListener('blur', cancelPending);
++    view?.removeEventListener('pagehide', cancelPending);
++    doc.removeEventListener('visibilitychange', onVisibility);
+     doc.removeEventListener('pointerdown', onDown, true);
+     doc.removeEventListener('pointerup', onUp, true);
+     doc.removeEventListener('pointercancel', onCancel, true);
