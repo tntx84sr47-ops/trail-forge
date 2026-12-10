@@ -90,6 +90,16 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x480 --script res://dither.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-dither.log"
           grep 'M35_DITHER_RESULT' "$RUNNER_TEMP/m35-dither.log"
           if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-dither.log"; then exit 1; fi
+      - name: Render motion and shadow owner diagnostics
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-lod-motion.gdshader "$RUNNER_TEMP/m35-godot/lod-motion.gdshader"
+          cp data/art-manifest/m35-litter-motion-capture.gd "$RUNNER_TEMP/m35-godot/motion.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 480x360 --script res://motion.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-motion.log"
+          grep 'M35_MOTION_RESULT' "$RUNNER_TEMP/m35-motion.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-motion.log"; then exit 1; fi
       - name: Publish diagnostic frames
         uses: actions/upload-artifact@v4
         with:
@@ -97,5 +107,6 @@ jobs:
           path: |
             ${{ runner.temp }}/m35-captures/*.png
             ${{ runner.temp }}/m35-captures/lod-transition-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-motion-metrics.json
           if-no-files-found: error
           retention-days: 14
