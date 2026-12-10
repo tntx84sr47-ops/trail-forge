@@ -146,11 +146,12 @@ jobs:
       - name: Checkout exact Agent10 native fixture
         uses: actions/checkout@v4
         with:
-          ref: 56c06a54de30d0f1e38a6f5f382270aff197c0f6
+          ref: 9d47d726c4216e13fac6d52b7b7276780b5f1e5a
           path: agent10-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-channels.gd
             coord/replies/chatgpt/AGENT10-m38-reader-candidate.gd.txt
+            coord/replies/chatgpt/AGENT10-m38-static-lifecycle.gd
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Exercise actual M38 compact reader and ArrayMesh channels
@@ -171,6 +172,18 @@ jobs:
           "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_channels.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/native-channels.log"
           grep '^M38_NATIVE_CHANNEL_RESULT ' "$NEW/native-channels.log"
           if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/native-channels.log"; then exit 1; fi
+      - name: Exercise existing M38 static selection and rollback controller
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEW="$RUNNER_TEMP/m38-evidence"
+          PROJECT="$RUNNER_TEMP/m38-project"
+          GODOT="$RUNNER_TEMP/m38-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          test "$(git hash-object "$PROJECT/m38-review/combined_review_swap.gd")" = dfff68536506a31d8073fadfb8f21ac6cf604375
+          cp "$GITHUB_WORKSPACE/agent10-fixture/coord/replies/chatgpt/AGENT10-m38-static-lifecycle.gd" "$PROJECT/m38-review/test_agent10_static_lifecycle.gd"
+          "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_static_lifecycle.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/static-lifecycle.log"
+          grep '^M38_STATIC_LIFECYCLE_RESULT ' "$NEW/static-lifecycle.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/static-lifecycle.log"; then exit 1; fi
       - name: Retain M38 logs and package manifests
         if: always()
         uses: actions/upload-artifact@v4
