@@ -1,11 +1,12 @@
 /** LIVEOPS S-fdae4b7: installs broken-worn-css.ts and keeps the tag's word in the current language. */
 import { t } from '../i18n';
-import { BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
+import { BROKEN_FAMILY_VAR, BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
 import { activeToolBroken, brokenHotbarSlots, hotbarBrokenCss, IN_HAND_BUTTONS, repairKeyOnTap } from './hotbar-broken';
 import { CHAT_FOLD_CSS_ID, chatFoldCss } from './chat-fold-css';
 
 function setWord(root: HTMLElement) {
   root.style.setProperty(BROKEN_VAR, cssWord(t('items.broken')));
+  root.style.setProperty(BROKEN_FAMILY_VAR, cssWord(t('liveops.broken_family'))); // S-01c8feb, used under #hud.family
 }
 
 /** Installs the style once and keeps the tag's word in the current language. Safe to call twice. */
