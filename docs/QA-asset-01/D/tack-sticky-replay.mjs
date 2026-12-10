@@ -1,0 +1,27 @@
+// QA-D: pinned tack lifecycle reproduction; Node CLI, not actual Three.
+import {execFileSync} from "node:child_process";
+const pin="cf5d787df4ac4c660d45e0caf8fec358aece7eee";
+export function run(get){
+const raw=JSON.parse(get("data/horse-gear.json")),defs=Object.fromEntries(raw.gear.map(g=>[g.id,g]));
+let s=get("client/src/render/gfx/horse-tack-art-spec.ts");
+const spec=s.slice(s.indexOf("export const TACK_ART_IDS")).replaceAll("export ","").replace("worn:Partial<Record<GearSlot,WornGear>>,tamed:boolean,adult:boolean):TackArtPiece[]","worn,tamed,adult)").replace("const out:TackArtPiece[]","const out").replaceAll("row.grade!","row.grade").replaceAll("row.max!","row.max").replaceAll("row.cond!","row.cond").replace("pieces:readonly TackArtPiece[],detail:TackDetail","pieces,detail").replace("distance:number,pressure:number,batterySaver:boolean):TackDetail|undefined","distance,pressure,batterySaver)");
+const a=new Function("HORSE_GEAR","GEAR_SLOTS","gearForLegacy",spec+"\nreturn {tackArtPieces,tackArtKey,tackDetail}")(defs,raw.slots,id=>raw.gear.find(g=>g.legacy===id)?.id);
+let b=get("client/src/render/gfx/horse-tack-art-binding.ts");let js=b.slice(b.indexOf("export class")).replace("export class","class").replaceAll("private readonly ","").replaceAll("private ","").replace("meshes:TackMeshMap","meshes").replace(/body:THREE.Group;head:THREE.Object3D;hooves:readonly THREE.Object3D\[\];legacyVisible:\(on:boolean\)=>void;/,"body;head;hooves;legacyVisible;").replace("constructor(body:THREE.Group,head:THREE.Object3D,hooves:readonly THREE.Object3D[],legacyVisible:(on:boolean)=>void)","constructor(body,head,hooves,legacyVisible)").replace("sync(state:TackArtState):void","sync(state)").replaceAll("():void","()");
+let l=get("client/src/world/lod-band.ts");let bandSrc=l.slice(l.indexOf("export const LOD_BAND"),l.indexOf("/**\n * Which items")).replaceAll("export ","").replace("prev: number | undefined, d: number, edges: readonly number[], band = LOD_BAND): number","prev,d,edges,band=LOD_BAND)").replace(/(\[[^\]]+\])!/g,"$1");const band=new Function(bandSrc+"\nreturn bandLevel")();
+let builds=0,alloc=0,disposed=0,doubles=0;
+class Parent{children=[];add(m){m.parent=this;this.children.push(m)}}
+const build=(pieces,detail)=>{builds++;let m=new Map();for(const anchor of new Set(pieces.map(p=>p.slot==="bridle"?"head":"body"))){alloc++;m.set(anchor,{geometry:{dispose(){if(this.dead)doubles++;else{this.dead=true;disposed++}}},material:{dispose(){}},removeFromParent(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}})}return m};
+const release=m=>{for(const x of m.values()){x.removeFromParent();x.geometry.dispose();x.material.dispose()}m.clear()};
+const make=code=>new Function("tackDetail","tackArtPieces","tackArtKey","buildTackArt","disposeTackArt","bandLevel",code+"\nreturn HorseTackArtBinding")(a.tackDetail,a.tackArtPieces,a.tackArtKey,build,release,band);
+const C=make(js),D=make(js.replace("key='';","key='';prev=undefined;").replace("const detail=tackDetail(state.distance,state.pressure,state.batterySaver);","let detail; if(!state.proceduralVisible||!Number.isFinite(state.distance)||state.distance<0||state.pressure!==0||state.batterySaver){this.prev=undefined;} else {this.prev=bandLevel(this.prev,state.distance,[12,22]);detail=['near','mid',undefined][this.prev];}").replace("dispose(){this.clear();","dispose(){this.prev=undefined;this.clear();"));
+const worn={saddle:{id:"trail_saddle"},bridle:{id:"leather_bridle"}},base={worn,tamed:true,adult:true,pressure:0,batterySaver:false,proceduralVisible:true};
+const seq=(x,n=600)=>Array.from({length:n},(_,i)=>({...base,distance:typeof x==="function"?x(i):x}));
+const runs=[["stable",seq(11.9)],["near edge",seq(i=>i%2?12.1:11.9)],["far edge",seq(i=>i%2?22.1:21.9)],["out-in",[...seq(5,100),...seq(16,100),...seq(30,100),...seq(16,100),...seq(5,100)]],["pressure+saver",[...seq(5,60),{...base,distance:5,pressure:1},{...base,distance:5,pressure:2},{...base,distance:5,batterySaver:true},{...base,distance:5,proceduralVisible:false},{...base,distance:5},...seq(5,60)]],["gear update",[{...base,distance:5},{...base,distance:5,worn:{...worn,saddle:{id:"trail_saddle",grade:2}}},{...base,distance:5,worn:{}},{...base,distance:5,worn},{...base,distance:5,tamed:false},{...base,distance:5}]]];
+function trial(K,states){builds=alloc=disposed=doubles=0;let p=new Parent(),h=new Parent(),legacy;let x=new K(p,h,[],v=>legacy=v);let timeline=[];for(let st of states){x.sync(st);timeline.push({body:p.children.length,head:h.children.length,legacy})}const summary={calls:states.length,builds,alloc,disposed,live:alloc-disposed,last:timeline.at(-1),controls:states.length===125?timeline.slice(60,65):undefined,gear:states.length===6?timeline:undefined};x.dispose();return {...summary,afterDispose:alloc-disposed,double:doubles}}
+const rows=runs.map(([name,states])=>({name,old:trial(C,states),candidate:trial(D,states)}));
+return {rows,valid:a.tackArtPieces(worn,true,true).map(p=>p.id),invalidFixture:a.tackArtPieces({...worn,bridle:{id:"work_bridle"}},true,true).map(p=>p.id)};
+}
+const result=run(p=>execFileSync("git",["show",pin+":"+p],{encoding:"utf8"}));
+const ok=result.rows.every(r=>r.old.afterDispose===0&&r.candidate.afterDispose===0&&r.candidate.double===0)&&result.rows.map(r=>r.candidate.builds).join(",")==="1,1,1,4,2,6"&&result.valid.length===2&&result.invalidFixture.length===1;
+console.log(JSON.stringify({pin,ok,...result,scope:"pinned source and conceptual candidate, mock meshes only"},null,2));
+process.exitCode=ok?0:1;
