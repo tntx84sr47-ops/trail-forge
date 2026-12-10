@@ -25,6 +25,8 @@ export interface BenchPointResult {
   p99Ms?: number;
   low1Fps?: number;
   worstMs?: number;
+  /** Frames slower than 250 ms: seconds after the point started recording and their length (a start-up stall shows at ~0 s). */
+  hitches?: { at: number; ms: number }[];
   slow33?: number;
   fpsFirst?: number;
   fpsLast?: number;
@@ -209,6 +211,7 @@ export class Bench {
   private spots: Spot[] = [];
   private spotIx = -1;
   private phaseAt = 0;
+  private hitchList: { at: number; ms: number }[] = [];
   private phase: 'warm' | 'settle' | 'record' | 'done' = 'warm';
   private ms: number[] = [];
   private cpu: number[] = [];
@@ -328,6 +331,7 @@ export class Bench {
       this.phaseAt = now;
       this.rec0 = now;
       this.ms = [];
+      this.hitchList = [];
       this.cpu = [];
       this.calls = 0;
       this.live = { triangles: 0, geometries: 0, textures: 0, programs: 0 };
@@ -371,6 +375,7 @@ export class Bench {
     const dt = this.lastNow ? now - this.lastNow : 0;
     this.lastNow = now;
     if (this.phase !== 'record') return;
+    if (dt > 250 && this.hitchList.length < 8) this.hitchList.push({ at: Math.round((now - this.rec0) / 100) / 10, ms: Math.round(dt) });
     if (dt > 0) {
       this.ms.push(dt);
       this.cpu.push(cpuMs);
@@ -404,6 +409,7 @@ export class Bench {
       p99Ms: fs.p99Ms,
       low1Fps: fs.low1Fps,
       worstMs: fs.worstMs,
+      hitches: this.hitchList,
       slow33: fs.slow33,
       fpsFirst: fs.fpsFirst,
       fpsLast: fs.fpsLast,
