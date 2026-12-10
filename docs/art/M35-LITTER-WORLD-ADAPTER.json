@@ -1,0 +1,19 @@
+{
+  "checks": 145343,
+  "frames": 181,
+  "anchors": 160,
+  "shift": [
+    299.6594,
+    5.683311655726595,
+    -94.8337
+  ],
+  "peak": 6000,
+  "meanTriangles": 5966.259668508287,
+  "changes": 204,
+  "method": "legacy synthetic patch vs explicit same flat transform vs same transforms translated by Golden market origin; no real market terrain fit in this test",
+  "limitations": [
+    "world basis validated orthonormal; no native engine",
+    "fixed fragments still excluded from screen proxy",
+    "world placement IDs still patch-local"
+  ]
+}
