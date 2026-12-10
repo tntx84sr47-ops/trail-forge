@@ -9,6 +9,8 @@ import { findKey, findsOn, regionFinds } from '@shared/world/region-packs.ts';
 import { roadsideCtx } from './roadside-mesh';
 import { RegionPropsView } from './region-props-mesh';
 import { LandmarksView } from './landmarks-live'; // ==== LEAD ==== scenic landmark art beside the finds
+import { DungeonArtView } from './dungeon-art-live'; // ==== LEAD ==== dungeon kit in the live world (ART-INT-2)
+import { LanternArtView } from './lantern-art-live'; // ==== LEAD ==== regional lanterns in the live world (ART-INT-3)
 
 const MAX = 48;
 
@@ -31,12 +33,14 @@ export class FindsView {
   readonly props = new RegionPropsView();
   private me = new THREE.Vector3();
   private landmarks = new LandmarksView(); // ==== LEAD ====
+  private dungeonArt = new DungeonArtView(); // ==== LEAD ====
+  private lanternArt = new LanternArtView(); // ==== LEAD ====
 
   constructor() {
     this.stake.name = 'finds-stakes';
     this.ribbon.name = 'finds-ribbons';
     this.stake.count = this.ribbon.count = 0;
-    this.group.add(this.stake, this.ribbon, this.props.group, this.landmarks.group); // ==== LEAD ==== landmarks
+    this.group.add(this.stake, this.ribbon, this.props.group, this.landmarks.group, this.dungeonArt.group, this.lanternArt.group); // ==== LEAD ==== landmarks + dungeon art + lanterns
     if (typeof window !== 'undefined') (window as unknown as { __tfRegionProps?: unknown }).__tfRegionProps = this.props.stats;
   }
 
@@ -45,6 +49,8 @@ export class FindsView {
     const pp = st.player.position;
     this.props.update(game, this.me.set(pp.x, pp.y, pp.z));
     this.landmarks.update(game); // ==== LEAD ====
+    this.dungeonArt.update(game); // ==== LEAD ====
+    this.lanternArt.update(game); // ==== LEAD ====
     const c = findsOn(st) ? roadsideCtx(game) : null;
     const known = st.discovered ?? [];
     const sig = c ? `${st.seed}|${st.mapId}|${known.length}|${st.terrainDelta?.rev ?? 0}` : 'none'; // W13: re-stake after an earthwork
