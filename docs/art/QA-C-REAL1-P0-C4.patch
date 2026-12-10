@@ -1,0 +1,13 @@
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -439,7 +439,9 @@
+   const tierKey = (p.soft ? 'low' : q) as keyof typeof artDirection.tiers;
+   const artTier = artDirection.tiers[tierKey] ?? artDirection.tiers.high;
+   const pixelRatio = graphicsRequested(location.search) ? Math.min(p.pixelRatio, artTier.dpr) : p.pixelRatio;
+   dynRes.setCap(pixelRatio); // ==== LEAD ==== dynamic resolution: the tier's ratio is the ceiling
++  dynLiteSaved = null;
++  dynLiteOn = false;
+   renderer.setPixelRatio(dynRes.current);
+   if (graphicsRequested(location.search)) composer?.setPixelRatio(dynRes.current);
+   if (ssaoPass) ssaoPass.enabled = p.bloom && !!composer && !!bloomPass;
