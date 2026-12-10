@@ -101,6 +101,7 @@ export function e1Signature(game: GameApi): string {
   // Audit B: checked every frame while the market is open — an allocation-free hash (was a JSON string of all of it).
   let h = HASH0;
   h = hashInto(h, s.panel);
+  h = hashInto(h, getLocale()); // W2-07: a language switch redraws the market / exchange (it stayed in the old language)
   h = hashInto(h, ui.mTab);
   h = hashInto(h, ui.xTab);
   h = hashInto(h, ui.qty);
