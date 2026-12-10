@@ -1,0 +1,52 @@
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -1171,9 +1171,11 @@
+ let fpsWall = performance.now();
+ let lastFps = 0;
+ let last = performance.now();
+-let toolPulse = '';
+-let gearPulse = '';
+-let offhandPulse = '';
++let toolPulse = '';
++let adamToolPulse = '';
++let adamToolRig: CharacterRig | undefined;
++let gearPulse = '';
++let offhandPulse = '';
+ let lastAudioMuted = game.state.audio.muted;
+ let lastAudioMaster = game.state.audio.master;
+ let lastFrameAt = 0;
+@@ -1451,8 +1453,8 @@
+   camRig.craftLean = p.anim === 'craft' && game.state.cameraMode !== 'first' ? 1 : 0; // ==== LEAD ==== CRAFT-2 camera craft lean
+   if (p.anim === 'craft') { const sy = stationYaw(game.state, game.state.craftQueue[0]?.recipeId); if (sy !== null) { craftFace = turnToward(craftFace ?? character.root.rotation.y, sy + (character.facingOffset ?? 0), dt * 6); character.root.rotation.y = craftFace; } else craftFace = null; } else craftFace = null; // ==== LEAD ==== CRAFT-2 work AT the station
+   character.setAnim(p.anim);
+-  character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
+-  { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); character.poser?.setGather(p.work?.kind); } // ==== ITEMS ==== OD-2c
++  { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); character.poser?.setGather(p.work?.kind); } // ==== ITEMS ==== OD-2c
++  character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
+   character.setSlots?.(p.slots);
+   // crafting: the hero holds a hammer while the craft queue runs
+   const tool = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture
+@@ -1456,11 +1458,17 @@
+   character.setSlots?.(p.slots);
+   // crafting: the hero holds a hammer while the craft queue runs
+   const tool = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture
+-  if (tool !== toolPulse) {
+-    toolPulse = tool || '';
+-    character.holdTool(tool);
+-    adam.holdTool(game.state.companion.helping ? tool : null);
+-  }
++  const nextTool = tool ?? '';
++  if (nextTool !== toolPulse) {
++    toolPulse = nextTool;
++    character.holdTool(tool ?? null);
++  }
++  const nextAdamTool = game.state.companion.helping ? nextTool : '';
++  if (adamToolRig !== adam || nextAdamTool !== adamToolPulse) {
++    adamToolRig = adam;
++    adamToolPulse = nextAdamTool;
++    adam.holdTool(nextAdamTool || null);
++  }
+   // G178/G189: off-hand lantern at night (adult hero); lantern_week extends dusk
+   const liveopsBias = seasonalBias(Date.now(), game.state.mapId);
+   if (character.holdOffhand) {
