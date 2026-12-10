@@ -35,9 +35,10 @@ for (const lang of ['ru', 'en'] as const) {
       setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150);
       (window as any).__tf.command({ type: 'openPanel', panel: null });
     });
+    await page.evaluate(() => { (window as any).__preRoom = 1; });
     await page.evaluate(() => (window as any).__tf.net.createRoom('family')).catch(() => undefined);
-    await page.waitForFunction(() => !!(window as any).__tf?.net?.room?.code, null, { timeout: 60_000 });
-    await page.waitForFunction(() => (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 }); // the page reloads into the online world
+    // the page reloads into the online world: wait for the NEW page with a world (the old one can see a first snap first)
+    await page.waitForFunction(() => !(window as any).__preRoom && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 });
     await page.evaluate(() => { (window as any).__tf.command({ type: 'openPanel', panel: null }); document.getElementById('tutSkip')?.click(); setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150); });
     setTimeout(() => console.log('SEEN', JSON.stringify((globalThis as any).__seen)), 25_000);
     // every real pong of the real hub now carries its step gap → the client's serverGap event

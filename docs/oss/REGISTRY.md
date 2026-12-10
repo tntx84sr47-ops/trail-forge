@@ -322,3 +322,4 @@
 | 2026-12-10 | LIVEOPS | /health busy minutes (S-2e1101b) | prom-client (a Prometheus histogram) | Apache-2.0 | ~100 KB | REJECT | no metrics backend here; one counter in /health is what the owner reads |
 | 2026-12-10 | ITEMS | Food-chain polish (I-G8) | (none: a bar over existing village food numbers + one default flag) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | ITEMS | Village food watch (I-G9) | (none: a filter over existing village food numbers) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-10 | LIVEOPS | Nightly multiplayer e2e (S-f0fdc3f) | start-server-and-test / wait-on | MIT | small | REJECT | a 6-line curl loop in the workflow starts both servers; one less dependency |

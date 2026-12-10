@@ -1,0 +1,56 @@
+name: Nightly live
+# LIVEOPS S-f0fdc3f + S-39eed57: the multiplayer flow on a real room server, every night. The push check (Tests) runs no
+# browser at all; this job starts the Node room server (server/dist/tf2.mjs, the same Hub the Cloudflare worker wraps),
+# the Vite client and a software-GPU Chromium, then runs the two-phone live spec and the LIVEOPS room specs.
+# Specs that need a server start their own on their own port; d1-live uses the one started here on :8791.
+# On failure the Playwright results (screens, traces) are kept for 7 days as an artifact.
+# Not in red-alarm.yml yet: it joins once it has run green a few nights.
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+concurrency:
+  group: nightly-live
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:server
+      - name: room server on :8791
+        run: |
+          mkdir -p "$RUNNER_TEMP/tf2"
+          PORT=8791 TF_TEST=1 TF_DATA="$RUNNER_TEMP/tf2" nohup node server/dist/tf2.mjs > "$RUNNER_TEMP/tf2.log" 2>&1 &
+      - name: client on :4851
+        run: |
+          (cd client && nohup npx vite --port 4851 --host 127.0.0.1 > "$RUNNER_TEMP/vite.log" 2>&1 &)
+          for i in $(seq 90); do
+            if curl -sf http://127.0.0.1:4851/ > /dev/null && curl -sf http://127.0.0.1:8791/health > /dev/null; then echo ready; exit 0; fi
+            sleep 2
+          done
+          echo "::error::client or room server did not start"; tail -n 50 "$RUNNER_TEMP/vite.log" "$RUNNER_TEMP/tf2.log"; exit 1
+      - name: multiplayer e2e
+        run: >
+          npx playwright test --workers=1 --trace retain-on-failure --reporter=line
+          tests/e2e/d1-live.spec.ts
+          tests/e2e/liveops-ask-bring.spec.ts
+          tests/e2e/liveops-adults-only.spec.ts
+          tests/e2e/liveops-server-busy.spec.ts
+      - name: server log
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/tf2.log" || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: nightly-live-results
+          path: test-results/
+          retention-days: 7

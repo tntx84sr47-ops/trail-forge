@@ -52,11 +52,16 @@ for (const lang of ['ru', 'en'] as const) {
     await who(A.page, lang, dadName, 'adult');
     await who(B.page, lang, 'Аня', 'child');
     await A.page.waitForTimeout(1500);
+    // creating / joining reloads the page into the online world: mark the old page and wait for the NEW one with a world
+    // (the old page can see the room code and even a first snap before it reloads — a 13-min CI-style run hit that race)
+    const fresh = (p: Page) => p.waitForFunction(() => !(window as any).__preRoom && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 });
+    await A.page.evaluate(() => { (window as any).__preRoom = 1; });
     await ev(A.page, `tf.net.createRoom('family')`).catch(() => undefined);
-    await A.page.waitForFunction(() => !!(window as any).__tf?.net?.room?.code, null, { timeout: 60_000 });
+    await fresh(A.page);
     const code = (await ev(A.page, 'tf.net.room.code')) as string;
+    await B.page.evaluate(() => { (window as any).__preRoom = 1; });
     await ev(B.page, `tf.net.joinRoom(${JSON.stringify(code)})`).catch(() => undefined);
-    for (const p of [A.page, B.page]) await p.waitForFunction(() => (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 });
+    await fresh(B.page);
     await A.page.waitForFunction(() => (window as any).__tf.net.room?.members.length === 2, null, { timeout: 60_000 });
     for (const p of [A.page, B.page]) await unblock(p);
     const kid = (await ev(B.page, 'tf.net.playerId')) as string;
