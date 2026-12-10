@@ -1,5 +1,5 @@
 import { test, expect, type Page, type CDPSession } from '@playwright/test';
-import { launch, touch } from './helpers/touch';
+import { launch, touch, hitCheck, settled } from './helpers/touch';
 
 // H1 covers simultaneous move/look followed by touchEnd. This exercises involuntary
 // CDP touchCancel, stale capture, and a fresh gesture. Browser emulation, not iOS hardware.
@@ -176,4 +176,127 @@ for (const viewport of [{ width: 844, height: 390 }, { width: 956, height: 440 }
       }
     });
   }
+}
+
+
+// Exercise actual sling charge while walking; the R1 test covers ordinary solo Fire.
+// Disable aim assist through its existing E2E hook, so auto-release cannot mask
+// a release/cancel ownership error. Panel transitions use actual DOM click handlers
+// (synthetic clicks explicitly), while stick and Fire are trusted CDP touch input.
+const charge = (page: Page) => page.evaluate(() => {
+  const tf = (window as any).__tf;
+  const s = (window as any).__tfB1.sling;
+  return {
+    aiming: tf.state.player.aiming as boolean, spinning: s.spinning as boolean,
+    held: s.held as boolean, p: s.p as number, throws: s.throws as number,
+    auto: s.auto as number, frames: s.frames as number,
+    panel: tf.state.panel as string | null,
+    qa: document.getElementById('qaOverlay')?.hidden === false,
+  };
+});
+
+for (const interruption of ['fire-release', 'inventory', 'qa-rapid-close'] as const) {
+  test(`INPUT-06: walk + charged Fire, ${interruption} preserves input ownership`, async () => {
+    test.setTimeout(240_000);
+    const { browser, page, cdp } = await launch({ width: 956, height: 440 });
+    try {
+      await page.evaluate(() => {
+        document.getElementById('tutSkip')?.click();
+        const tf = (window as any).__tf;
+        const st = tf.state;
+        st.familyMode = true;
+        if (st.quests?.scenes) st.quests.scenes.length = 0;
+        if (st.story) st.story.card = null;
+        st.inventory = st.inventory.filter((r: any) => r.id !== 'stone');
+        if (!st.inventory.some((r: any) => r.id === 'sling')) st.inventory.push({ id: 'sling', qty: 1 });
+        tf.command({ type: 'setHotbarItem', slot: 3, itemId: 'sling' });
+        tf.command({ type: 'setControls', leftHand: false });
+        tf.command({ type: 'openPanel', panel: null });
+        tf.command({ type: 'look', yaw: 0.6, pitch: -0.1 });
+        (window as any).__tfB1.sling.assistOff = true;
+      });
+      await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
+      const pts = await zones(page);
+      const fireSelector = '[data-btn="fire"]';
+      await settled(page, fireSelector);
+      const fireHit = await hitCheck(page, fireSelector);
+      expect(fireHit.ok, fireHit.hit).toBe(true);
+      const fire = { ...fireHit.pt, id: 18 };
+      const stick = { ...pts.stick, id: 17 };
+      const movedStick = { ...stick, y: stick.y - 44 };
+      const before = await controlPose(page);
+      const base = await charge(page);
+      expect(base.aiming).toBe(false);
+      await touch(cdp, 'touchStart', [stick, fire]);
+      for (let i = 1; i <= 8; i++) {
+        await touch(cdp, 'touchMove', [{ ...stick, y: stick.y - 44 * i / 8 }, fire]);
+        await page.waitForTimeout(50);
+      }
+      await expect.poll(async () => metres(before, await controlPose(page)), { timeout: 15_000 }).toBeGreaterThan(.5);
+      await expect.poll(async () => (await charge(page)).p, { timeout: 15_000 }).toBeGreaterThan(.3);
+      const charged = await charge(page);
+      expect(charged).toMatchObject({ aiming: true, spinning: true, held: true, throws: base.throws, auto: base.auto });
+      expect(charged.frames).toBeGreaterThan(base.frames);
+      if (interruption === 'fire-release') {
+        // Release ONLY the Fire finger; stick remains physically held.
+        await touch(cdp, 'touchEnd', [fire]);
+        await expect.poll(async () => (await charge(page)).throws, { timeout: 10_000 }).toBe(base.throws + 1);
+        await expect.poll(async () => (await charge(page)).aiming).toBe(false);
+        await expect(page.locator('#stick')).toBeVisible();
+        const partial = await controlPose(page);
+        await touch(cdp, 'touchMove', [movedStick]);
+        await expect.poll(async () => metres(partial, await controlPose(page)), { timeout: 12_000 }).toBeGreaterThan(.5);
+      } else {
+        const transition = await page.evaluate(mode => {
+          const tf = (window as any).__tf;
+          if (mode === 'inventory') {
+            (document.querySelector('[data-act="bag"]') as HTMLElement).click();
+            return tf.state.panel === 'inventory';
+          }
+          document.getElementById('qaBtn')!.click();
+          const opened = document.getElementById('qaOverlay')?.hidden === false;
+          (document.querySelector('[data-qa="close"]') as HTMLElement).click();
+          return opened && document.getElementById('qaOverlay')?.hidden === true;
+        }, interruption);
+        expect(transition, 'actual panel handlers completed transition').toBe(true);
+        // Both contacts are still down. Opening and closing in one JS turn
+        // must invalidate charge, even when no render occurs between changes.
+        await expect.poll(async () => (await charge(page)).held).toBe(false);
+        await expect.poll(async () => (await charge(page)).spinning).toBe(false);
+        await expect.poll(async () => (await charge(page)).aiming).toBe(false);
+        await expect(page.locator('#stick')).toBeHidden();
+        await page.waitForTimeout(1000);
+        const stopped = await controlPose(page);
+        await touch(cdp, 'touchMove', [movedStick, fire]);
+        await page.waitForTimeout(900);
+        expect(metres(stopped, await controlPose(page)), 'stale held input does not restart movement').toBeLessThan(.3);
+        expect((await charge(page)).throws, 'interruption is not an intentional release').toBe(base.throws);
+        if (interruption === 'inventory') {
+          // Fixture closes the panel before physical release: test stale input
+          // after close, not just CSS suppression while the panel is visible.
+          await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));
+          await expect.poll(async () => (await charge(page)).panel).toBeNull();
+        }
+      }
+      await touch(cdp, 'touchEnd', []);
+      await page.waitForTimeout(1000);
+      const after = await charge(page);
+      expect(after).toMatchObject({ aiming: false, spinning: false, held: false, auto: base.auto });
+      expect(after.throws).toBe(base.throws + (interruption === 'fire-release' ? 1 : 0));
+      await expect(page.locator('#stick')).toBeHidden();
+
+      // Positive recovery: a new Fire contact charges and intentionally releases.
+      await settled(page, fireSelector);
+      const fresh = await hitCheck(page, fireSelector);
+      expect(fresh.ok, fresh.hit).toBe(true);
+      await touch(cdp, 'touchStart', [{ ...fresh.pt, id: 41 }]);
+      await expect.poll(async () => (await charge(page)).p, { timeout: 15_000 }).toBeGreaterThan(.3);
+      await touch(cdp, 'touchEnd', []);
+      await expect.poll(async () => (await charge(page)).throws, { timeout: 10_000 }).toBe(after.throws + 1);
+      await expect.poll(async () => (await charge(page)).aiming).toBe(false);
+    } finally {
+      await touch(cdp, 'touchCancel', []).catch(() => {});
+      await browser.close();
+    }
+  });
 }
