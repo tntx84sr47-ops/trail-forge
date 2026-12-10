@@ -1,0 +1,263 @@
+{
+  "schema": "hist-ecology-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceMain": "6937ba9e853044da770150515bbf985536e2e8ef",
+  "mainAtWrite": "6937ba9e853044da770150515bbf985536e2e8ef",
+  "sourcePins": {
+    "data/animals.json": "b2dc9f801ad8fa7dffbe0f88643b8a60ee6fdd2f",
+    "shared/world2-spawn.ts": "3b614de6f9e6745abbbf07abff880753cad1994b",
+    "shared/world/animal-lod.ts": "d2a7cbf0f55511762a4080176241d0541b5fe680",
+    "shared/combat/capture.ts": "8f69cb46638992327720902b92e1b91476edd16b",
+    "shared/terrain.ts": "f1c902b8c9a27ec2808a8ae16ee3f2f4c4b584a8",
+    "shared/create-game.ts": "cb6322515b3e1e87460d89fe5955268b3de8d762"
+  },
+  "sources": {
+    "fish": "https://rodin.uca.es/xmlui/handle/10498/36555",
+    "fish2": "https://www.juntadeandalucia.es/cultura/tabula/handle/20.500.11947/9415?mode=full",
+    "habitat": "https://www.juntadeandalucia.es/medioambiente/portal/areas-tematicas/programas-europeos-y-relaciones-internacionales/life-conhabit/descubre/estrecho",
+    "park": "https://www.juntadeandalucia.es/medioambiente/portal/landing-page/-/asset_publisher/4V1kD5gLiJkq/content/estrecho-1/255035",
+    "fox": "https://www.juntadeandalucia.es/boja/2007/57/47",
+    "birds": "https://www.juntadeandalucia.es/medioambiente/portal/web/ventanadelvisitante/detalle-buscador-mapa/-/asset_publisher/Jlbxh2qB3NwR/content/id/5175828/pop_up",
+    "crops": "https://www.sciencedirect.com/science/article/pii/S1040618217302963",
+    "scrub": "https://www.juntadeandalucia.es/organismos/sostenibilidadymedioambiente/servicios/actualidad/noticias/detalle/603208.html"
+  },
+  "habitats": [
+    "beach-dune",
+    "scrub-hill",
+    "inland-woodland",
+    "field-orchard",
+    "shore-lagoon",
+    "open-sea"
+  ],
+  "records": [
+    {
+      "id": "HE-BAE-tuna",
+      "taxon": "Thunnini / tunids",
+      "type": "fish",
+      "habitat": "open-sea",
+      "evidence": "site-archaeology",
+      "source": "fish",
+      "note": "research family/group; exact species and phase pending",
+      "legacyReference": "fish",
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-clupeids",
+      "taxon": "Clupeidae",
+      "type": "fish",
+      "habitat": "open-sea",
+      "evidence": "site-archaeology",
+      "source": "fish2",
+      "note": "generic group, not proven specific sardine species in 117",
+      "legacyReference": "fish",
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-anchovies",
+      "taxon": "Engraulidae",
+      "type": "fish",
+      "habitat": "open-sea",
+      "evidence": "site-archaeology",
+      "source": "fish2",
+      "note": "group remains, phase pending",
+      "legacyReference": "fish",
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-marram",
+      "taxon": "Ammophila arenaria",
+      "type": "plant",
+      "habitat": "beach-dune",
+      "evidence": "modern-analogue",
+      "source": "habitat",
+      "note": "wind adapted dune grass; no harvesting by default",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-juniper",
+      "taxon": "Juniperus spp.",
+      "type": "plant",
+      "habitat": "beach-dune",
+      "evidence": "modern-analogue",
+      "source": "habitat",
+      "note": "coastal shrub form; species verification pending",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-camarina",
+      "taxon": "Corema album",
+      "type": "plant",
+      "habitat": "beach-dune",
+      "evidence": "modern-analogue",
+      "source": "habitat",
+      "note": "localized shrub, not blanket distribution",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-wild-olive",
+      "taxon": "Olea europaea wild form",
+      "type": "plant",
+      "habitat": "scrub-hill",
+      "evidence": "modern-analogue",
+      "source": "habitat",
+      "note": "natural scrub/tree, not automatic olive orchard",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-mastic",
+      "taxon": "Pistacia lentiscus",
+      "type": "plant",
+      "habitat": "scrub-hill",
+      "evidence": "modern-analogue",
+      "source": "scrub",
+      "note": "Mediterranean shrub",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-dwarf-palm",
+      "taxon": "Chamaerops humilis",
+      "type": "plant",
+      "habitat": "scrub-hill",
+      "evidence": "modern-analogue",
+      "source": "scrub",
+      "note": "low native palm candidate, not Florida palms",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-cork-oak",
+      "taxon": "Quercus suber",
+      "type": "plant",
+      "habitat": "inland-woodland",
+      "evidence": "modern-analogue",
+      "source": "habitat",
+      "note": "higher inland woodland only",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-holm-oak",
+      "taxon": "Quercus ilex group",
+      "type": "plant",
+      "habitat": "inland-woodland",
+      "evidence": "modern-analogue",
+      "source": "park",
+      "note": "not exact Roman vegetation cover",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-cereal",
+      "taxon": "cereal crop group",
+      "type": "crop",
+      "habitat": "field-orchard",
+      "evidence": "regional-archaeology",
+      "source": "crops",
+      "note": "wheat/barley selection and starter item approval pending",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-pulses",
+      "taxon": "legume crop group",
+      "type": "crop",
+      "habitat": "field-orchard",
+      "evidence": "regional-archaeology",
+      "source": "crops",
+      "note": "crop identification and local cultivation pending",
+      "legacyReference": null,
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-fox",
+      "taxon": "fox (species verification pending)",
+      "type": "animal",
+      "habitat": "scrub-hill",
+      "evidence": "modern-analogue",
+      "source": "fox",
+      "note": "avoid assuming abundance or exact 117 presence",
+      "legacyReference": "fox",
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-gull",
+      "taxon": "gulls (group)",
+      "type": "bird",
+      "habitat": "shore-lagoon",
+      "evidence": "modern-analogue",
+      "source": "birds",
+      "note": "ambient only first slice",
+      "legacyReference": "bird",
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-sandpiper",
+      "taxon": "sandpipers (group)",
+      "type": "bird",
+      "habitat": "shore-lagoon",
+      "evidence": "modern-analogue",
+      "source": "birds",
+      "note": "ambient only; migration window pending",
+      "legacyReference": "bird",
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-turnstone",
+      "taxon": "turnstones (group)",
+      "type": "bird",
+      "habitat": "shore-lagoon",
+      "evidence": "modern-analogue",
+      "source": "birds",
+      "note": "ambient only; migration window pending",
+      "legacyReference": "bird",
+      "status": "review-only-no-spawn-or-asset"
+    },
+    {
+      "id": "HE-BAE-redshank",
+      "taxon": "redshanks (group)",
+      "type": "bird",
+      "habitat": "shore-lagoon",
+      "evidence": "modern-analogue",
+      "source": "birds",
+      "note": "ambient only; migration window pending",
+      "legacyReference": "bird",
+      "status": "review-only-no-spawn-or-asset"
+    }
+  ],
+  "findings": [
+    "Current animal catalog map-specific moontrail and Florida. world2 seeded deterministic spawn uses existing map species and ground/exclusion rules. animal-lod skips wander further than 250m from every player in v2. Existing capture has dart/net and Family protections; not historical fishing gear. Legacy references are visual/semantic review hints only, not actual asset availability or authorized replacement.",
+    "Local archaeological evidence confirms tuna and small fish groups in processing contexts; individual stratigraphy and 117 presence require review. Modern Estrecho habitat sources indicate candidate vegetation and migratory birds, not exact ancient distribution. Modern 1960s planted pine stands and eucalyptus repopulation not to be copied as 117 woodland. No present-day coverage, animal numbers, catch/harvest yield or frequency assumed."
+  ],
+  "policy": [
+    "Do not alter data/animals.json, spawn RNG, resource authority, capture, LOD, collision, item economy or current maps. Existing FAUNA #942, foliage #159, #375 and WORLD owners; no duplicate models or engine. Only review catalog.",
+    "First scene modest beach/dune grass + scrub + shore birds, inland woodland only after measured geography, fish group only after existing authorized production/fishing mapping. No automatic forest or modern plantations. Keep archaeological protected zones and paths clear.",
+    "Ambient birds no harvest/capture path by default, no extra rewards. Do not enable historic weapons or animal harm by scene choice; existing profile safety applies. No new food chain or independent population sim.",
+    "Natural regeneration, season, migratory changes and weather effects need approved WORLD authority, bounded budget and evidence. Offscreen visibility must not create a second animal or resource; distinguish sleeping LOD from actual migration.",
+    "Cereal starter crop remains proposed; legacy potato untouched. No map-wide planting before georef/licensing; no images/meshes imported."
+  ],
+  "acceptance": [
+    "Verify dated evidence and local habitat before asset approval.",
+    "One matched coastal cell and inland comparison at fixed seed/quality/time.",
+    "Correct dry ground/water habitat, no blocking routes or protected site overlap.",
+    "No out-of-region species in historical profile, no changes to legacy maps.",
+    "Seed repeat and stable IDs; camera/LOD cannot duplicate animals or goods.",
+    "One real fishing receipt and no ambient harvest; existing permissions preserved.",
+    "Actual contact/LOD/frame/memory evidence via existing ART/WORLD QA, no guessed FPS."
+  ],
+  "checks": {
+    "scope": "eight structural review checks, no game or ecological simulation",
+    "uniqueIDs": true,
+    "allHabitats": true,
+    "allSourceKeys": true,
+    "legacyRefExists": true,
+    "noUnverifiedLocalClaim": true,
+    "allReviewOnly": true,
+    "sixHabitats": true,
+    "noAutomaticSpawn": true
+  }
+}
