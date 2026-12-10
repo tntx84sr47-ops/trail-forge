@@ -4611,3 +4611,5 @@ S-fbcf548	S-fbcf548	2026-12-10	COMBAT	coord/HANDOFF.md:3050	WORLD/LEAD: a 🎯 m
 S-d15d60b	S-d15d60b	2026-12-10	COMBAT	coord/HANDOFF.md:3050	COMBAT: a 5-shot round score card («Your best: 12»)
 S-3a3f442	S-3a3f442	2026-12-10	COMBAT	coord/HANDOFF.md:3050	ITEMS: a small coin or XP reward for the first bull's-eye of the day
 S-391449a	S-391449a	2026-12-10	COMBAT	coord/HANDOFF.md:3050	COMBAT: a stuck arrow left in the straw for a few seconds
+S-4282796	S-4282796	2026-12-10	LEAD	coord/HANDOFF.md:3051	set anim 'talk' for companions when they are the speaker so their nod plays too
+S-2fa459d	S-2fa459d	2026-12-10	LEAD	coord/HANDOFF.md:3051	blink for villager faces
