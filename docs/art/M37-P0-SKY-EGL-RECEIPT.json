@@ -1,0 +1,43 @@
+{
+  "status": "PASS_LIMITED",
+  "egl": "1.5",
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "gl": "4.5 (Compatibility Profile) Mesa 25.0.7-2",
+  "glsl": "4.50",
+  "draws": 1008,
+  "max_rgb_byte_error": 1,
+  "exact_cross_center_corrected_matches": 336,
+  "rows": [
+    {
+      "center": [
+        8.3205,
+        10.74,
+        -5.547
+      ],
+      "samples": 168,
+      "old_max_deg": 1.1693828056139615,
+      "corrected_max_deg": 0.3407091381855219
+    },
+    {
+      "center": [
+        242.58,
+        5,
+        -42.0999
+      ],
+      "samples": 168,
+      "old_max_deg": 16.096354067459274,
+      "corrected_max_deg": 0.3407091381855219
+    },
+    {
+      "center": [
+        299.6594,
+        5.68,
+        -94.8337
+      ],
+      "samples": 168,
+      "old_max_deg": 20.576258730678482,
+      "corrected_max_deg": 0.3407091381855219
+    }
+  ],
+  "scope": "Isolated GLSL direction expression and RGBA8 readback, software renderer; not full sky shader, game, WebGL or device acceptance"
+}
