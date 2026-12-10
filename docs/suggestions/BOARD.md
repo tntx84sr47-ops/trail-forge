@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4597** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3557** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 58
-- next (P0) 0 · open 3234 · claimed 3 · done 274 · rejected 20 · dup 2
+- **4612** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3564** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 59
+- next (P0) 0 · open 3241 · claimed 2 · done 275 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 10:29 | WORLD W78: stable 🐴 on the kid reader map (free stalls, name card); toddler pulse at the  |
-| COMBAT | 2026-12-10 10:55 | COMBAT S-1bf426b: the blowpipe / net reload ends with a ready flash (#1170) |
+| COMBAT | 2026-12-10 12:22 | COMBAT S-fbd6b06: a straw practice target at every village (#1175) |
 | ITEMS | 2026-12-10 10:49 | ITEMS I-G9: village food watch on the production board (#1169) |
 | LIVEOPS | 2026-12-10 11:14 | LIVEOPS S-f0fdc3f: nightly multiplayer e2e on the real room server (#1171) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -75,21 +75,19 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
 | S-32697db | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: hide the number, keep "again!" |
-| S-337d093 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | rematch reward hint in the card ("+1 trophy") |
-| S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
+| S-fbcf548 | P1 | 8 | WORLD | open | 3 | 2026-12-10 | WORLD/LEAD: a 🎯 mark on the minimap / kid map so children find it |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
-| S-fbcf548 | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD/LEAD: a 🎯 mark on the minimap / kid map so children find it |
 
 ### COMBAT (7)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-391449a | P1 | 9 | COMBAT | open | 3 | 2026-12-10 | COMBAT: a stuck arrow left in the straw for a few seconds |
 | S-1bc7580 | P1 | 8 | COMBAT | open | 3 | 2026-12-10 | COMBAT: a 10 % «the string is fraying» line for bows, like the planned Family worn line |
-| S-391449a | P1 | 8 | COMBAT | open | 2 | 2026-12-10 | COMBAT: a stuck arrow left in the straw for a few seconds |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-5e530df | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | COMBAT: make the ready flash 2 px thicker than the fill so it reads on a phone |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
@@ -179,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 33 | 163 | 1412 |
-| WORLD | 2 | 15 | 350 |
-| COMBAT | 6 | 8 | 238 |
-| ITEMS | 13 | 26 | 359 |
-| ART | 3 | 22 | 227 |
+| LEAD | 31 | 164 | 1415 |
+| WORLD | 3 | 15 | 350 |
+| COMBAT | 7 | 9 | 238 |
+| ITEMS | 13 | 26 | 360 |
+| ART | 3 | 20 | 230 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 44 |
 | Grok | 2 | 3 | 157 |

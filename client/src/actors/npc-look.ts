@@ -409,7 +409,7 @@ export function createVillager(n: NpcState): THREE.Group {
   g.userData.poser = new Poser(
     { body, torso: torsoP, torsoY: 0.9, head: headP, armL, armR, legL, legR },
     g,
-    { stride: child ? 3.6 : 2.8 },
+    { stride: child ? 3.6 : 2.8, persona: child ? 'child' : elder ? 'elder' : h1 > 0.66 ? 'open' : h1 > 0.33 ? 'steady' : 'reserved' }, // ==== LEAD ==== ChatGPT idle/gait layer per temperament
   );
   batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
   return g;
