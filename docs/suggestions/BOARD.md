@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4689** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3621** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 43
-- next (P0) 0 · open 3272 · claimed 2 · done 300 · rejected 21 · dup 2
+- next (P0) 0 · open 3271 · claimed 2 · done 300 · rejected 22 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 16:19 | WORLD W80: reader map finds pop when the count rises; ring on the «Go drink» spring (#1219 |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:14 | ITEMS W2-07 stage 2: sell up to the village treasury (#1218) |
-| LIVEOPS | 2026-12-10 15:41 | LIVEOPS S-7b9e677: parent menu button opens the server health card (#1211) |
+| LIVEOPS | 2026-12-10 16:24 | LIVEOPS S-d5c927f: in Family a tap on a broken worn slot opens Repair on it (#1221) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 12:22 | Villagers carry ChatGPT idle/gait layers; rider on small and tall horses (#1176) |
 
@@ -180,7 +180,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | LEAD | 33 | 166 | 1438 |
 | WORLD | 3 | 13 | 353 |
 | COMBAT | 4 | 8 | 238 |
-| ITEMS | 14 | 27 | 364 |
+| ITEMS | 14 | 27 | 363 |
 | ART | 3 | 20 | 232 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 40 |
