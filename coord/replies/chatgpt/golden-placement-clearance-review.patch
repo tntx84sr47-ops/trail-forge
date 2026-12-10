@@ -1,0 +1,17 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -29,1 +29,1 @@
+-import { arriveRadius, SOLID_LOOK_M, villageSolids } from '../world/village-solids.ts';
++import { arriveRadius, SOLID_LOOK_M, SOLID_R, villageSolids } from '../world/village-solids.ts';
+@@ -130,1 +130,1 @@
+-  _type: VillageBuildingType,
++  type: VillageBuildingType,
+@@ -143,1 +143,6 @@
+-      if (Math.hypot(b.x - x, b.z - z) < 3.2) {
++      const incomingR = SOLID_R[type] ?? 0;
++      const existingR = SOLID_R[b.type] ?? 0;
++      // Preserve the old 3.2 m floor, including walkable building types.
++      // One metre is a proposed pedestrian clearance, not mounted-path certification.
++      const gap = incomingR > 0 && existingR > 0 ? 1.0 : 0;
++      if (Math.hypot(b.x - x, b.z - z) < Math.max(3.2, incomingR + existingR + gap)) {
