@@ -41,7 +41,7 @@ a9bb3e3440ff0269fcb6b6b4bd379500be8aa126 tests/input06-aim-cancellation.test.ts
 c31e17a70d0b676e7413c96a60d2033a1be310ed tests/e2e/input06-qa-modal-keyboard.spec.ts
 6716efbeaf2558bde305f30c444f9b55947ba051 tests/e2e/input06-qa-report-contract.spec.ts
 5ced9add5db69032fc9bad8a2f4a033cfbec81c1 tests/e2e/input06-stick-interruption.spec.ts
-d2b02e5e92d58e8519d6e82589ced6e0e20253de tests/e2e/input06-touch-cancel.spec.ts
+5b45f36f300cd83d77e99b273a44d72b3a23bff9 tests/e2e/input06-touch-cancel.spec.ts
 TESTS
 logs="$(mktemp -d "${TMPDIR:-/tmp}/tf-input06.XXXXXXXX")"
 pid=''
