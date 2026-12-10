@@ -23,6 +23,11 @@ test('mount bar: broken horseshoes → chip + Stable button red until the Stable
   await page.evaluate(() => { const h = (window as any).__tf.state.horses.find((x: any) => x.tamed); h.gear.horseshoes.dur = 0; });
   await expect(page.locator('#tf-horse-aa [data-ha="toggle"][data-gear-broken]')).toHaveCount(1, { timeout: 5000 });
   expect(await page.locator('#tf-horse-aa [data-ha="toggle"]').getAttribute('aria-description')).toBe('Broken');
+  // S-184f542: in Family mode the same alert says the soft word to screen readers; back in Classic, «Broken» again
+  await page.evaluate(() => { (window as any).__tf.state.familyMode = true; });
+  await expect(page.locator('#tf-horse-aa [data-ha="toggle"]')).toHaveAttribute('aria-description', 'Needs repair', { timeout: 5000 });
+  await page.evaluate(() => { (window as any).__tf.state.familyMode = false; });
+  await expect(page.locator('#tf-horse-aa [data-ha="toggle"]')).toHaveAttribute('aria-description', 'Broken', { timeout: 5000 });
   await page.screenshot({ path: 'docs/shots/world-s020bc54-chip-956x440.png' });
   await tap(cdp, await centerOf(page, '#tf-horse-aa [data-ha="toggle"]'));
   await page.waitForSelector('#tf-horse-aa [data-ha="stable"][data-gear-broken]', { state: 'visible', timeout: 5000 });

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4516** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3498** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3199 · claimed 5 · done 252 · rejected 16 · dup 2
+- **4518** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3500** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 112
+- next (P0) 0 · open 3201 · claimed 4 · done 253 · rejected 16 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 06:50 | WORLD W75: tap the toddler 🐴 → walk to the stable gate; 🐴 on the v1 child map (#1130) |
+| WORLD | 2026-12-10 06:59 | WORLD claim W76 (S-401bcbb + S-9d9f295) + triage (#1132) |
 | COMBAT | 2026-12-10 06:46 | COMBAT S-29dc472: a quiet latch click when the crossbow is spanned (#1128) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
 | LIVEOPS | 2026-12-10 06:58 | LIVEOPS: claim S-13e2433 (profile switch shows the report PIN side effect) (#1133) |
@@ -38,13 +38,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-13e2433 | P0 | 8 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | 1) a parent switching a child's phone to the adult profile could show «отчёты теперь без PIN» so the side effect is visible |
-| S-184f542 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-10 | the mount-bar alert's screen-reader word in Family too _(maybe done: 35358d1f)_ |
 | S-9d9f295 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-09 | 🎉 could pop (scale 1→1.3→1) the first time the map opens after a region completes |
 | S-401bcbb | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-08 | show the horse's name on the map under 🐴 |
 
 ## P1 by lane
 
-### LEAD (32)
+### LEAD (31)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
@@ -78,12 +77,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 | S-427ae86 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring could pulse once when it closes |
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
-| S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 
-### WORLD (3)
+### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-d6cf770 | P1 | 9 | WORLD | open | 2 | 2026-12-10 | tap a 🐴 on the kid (reader) map shows the stable name card like villages |
+| S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-20d2757 | P1 | 7 | WORLD | open | 2 | 2026-12-10 | a soft pulse on the 🐴 of the stable where the toddler own horse stands |
 | S-497d288 | P1 | 7 | WORLD | open | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
 
@@ -176,9 +175,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 161 | 1386 |
-| WORLD | 3 | 14 | 346 |
-| COMBAT | 6 | 10 | 237 |
+| LEAD | 31 | 162 | 1387 |
+| WORLD | 4 | 14 | 346 |
+| COMBAT | 6 | 9 | 238 |
 | ITEMS | 14 | 26 | 354 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
