@@ -11,8 +11,12 @@ import { STRAW, strawSpots, type StrawTarget } from '../../../shared/combat/stra
 
 export const DRAW_M = 90;
 export const STUCK_S = 6;
+/** S-ce732b8: a soft thud of straw — the existing wooden hit, quiet and pitched down (no new sound). */
+export const THUD_SOUND = 'hit-wood';
+export const THUD_GAIN = 0.28;
+export const THUD_PITCH = 0.6;
 export const STUCK_MAX = 8;
-export const strawRenderStats = { targets: 0, visible: 0, rocks: 0, stuck: 0, list: [] as Array<{ x: number; y: number; z: number; yaw: number }> };
+export const strawRenderStats = { targets: 0, visible: 0, rocks: 0, stuck: 0, thuds: 0, heard: 0, list: [] as Array<{ x: number; y: number; z: number; yaw: number }> };
 
 function faceTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;

@@ -2,12 +2,12 @@
    +3 (toast), counts as bow practice, and the target rocks; S-391449a the arrows stay stuck; S-d15d60b five hits make a
    round («Round: N of 15»). Shots: docs/shots/straw-target-956x440.png, straw-target-arrows-956x440.png */
 import { test, expect } from '@playwright/test';
-import { launch } from './helpers/touch';
+import { launch, tap } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 test('S-fbd6b06: a village straw target takes an arrow and scores', async () => {
   test.setTimeout(120_000);
-  const { browser, page } = await launch({ width: 956, height: 440 });
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 });
   await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.thought-layer,#thoughtLayer{display:none!important}' });
   await page.evaluate(() => {
     const tf = (window as any).__tf;
@@ -34,6 +34,7 @@ test('S-fbd6b06: a village straw target takes an arrow and scores', async () => 
     return t;
   });
   await page.waitForTimeout(1200);
+  await tap(cdp, { x: 478, y: 250 }); // a real touch unlocks the browser's audio (S-ce732b8 is heard, not only asked for)
   expect(await page.evaluate(() => (window as any).__tfB1.straw.visible as number)).toBeGreaterThan(0);
   await page.screenshot({ path: 'docs/shots/straw-target-956x440.png' });
   const before = await page.evaluate(() => ({ rocks: (window as any).__tfB1.straw.rocks as number, toasts: document.querySelectorAll('.toast-item').length }));
@@ -48,6 +49,8 @@ test('S-fbd6b06: a village straw target takes an arrow and scores', async () => 
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.toast-item')].map((e) => e.textContent ?? '').join(' | ')), { timeout: 5_000 }).toMatch(/🎯.*\+3/);
   const txt = await page.evaluate(() => [...document.querySelectorAll('.toast-item')].map((e) => e.textContent ?? '').join(' | '));
   console.log('toast', txt);
+  // S-ce732b8: a soft straw thud, played by the audio engine
+  await expect.poll(() => page.evaluate(() => (window as any).__tfB1.straw.heard as number), { timeout: 3_000 }).toBeGreaterThan(0);
   // S-391449a: the arrow stays stuck in the straw
   expect(await page.evaluate(() => (window as any).__tfB1.straw.stuck as number)).toBe(1);
   // S-d15d60b: four more hits make a round of 5 → the round score
