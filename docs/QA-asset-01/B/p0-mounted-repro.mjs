@@ -5,7 +5,8 @@ export const pins = {
   "mid": "ac4be2c4e5387960cf2ed0d82ebdecbaa14335fa",
   "hero": "c343cb865887a248614cc2e1e235a1938fbd779b",
   "tack": "2110a4e2c517d15ede4dd140671b5ef7a32803b4",
-  "catalog": "8bea65150d016a4a73fbdcefcf763777b73cec57"
+  "catalog": "8bea65150d016a4a73fbdcefcf763777b73cec57",
+  "mount": "2653ca108b302735353ddae22ff0715649515a34"
 };
 export const paths = {
   "rider": "data/art-manifest/rider-portable.mjs",
@@ -13,9 +14,10 @@ export const paths = {
   "mid": "data/art-manifest/horse-portable-mid.gltf",
   "hero": "data/art-manifest/hero-portable-complete-body.gltf",
   "tack": "data/art-manifest/rider-portable-tack.mjs",
-  "catalog": "data/horse-gear.json"
+  "catalog": "data/horse-gear.json",
+  "mount": "data/art-manifest/rider-mount-portable.mjs"
 };
-export function run(src,{scratch=false,quick=false}={}){
+export function run(src,{scratch=false,quick=false,mount=false}={}){
 const load=(s,e)=>Function(s.replace(/export const /g,"const ")+"\nreturn "+e)(),rider=load(scratch?src.rider.replace("[-sign*.8,0,1]","[-sign*1.6,0,1]").replace("sign*.39","sign*.48"):src.rider,"createMountedPilot"),tack=load(src.tack,"buildMountedTack"),catalog=JSON.parse(src.catalog);
 function b64(s){const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",a=new Uint8Array(Math.floor(s.length*3/4));let j=0,v=0,b=0;for(const ch of s){if(ch==="=")break;const x=chars.indexOf(ch);if(x<0)continue;v=(v<<6)|x;b+=6;if(b>=8){b-=8;a[j++]=(v>>b)&255;}}return a.subarray(0,j);}
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dist=(a,b)=>Math.hypot(...sub(a,b)),qm=(a,b)=>[...add(add(mul(a.slice(0,3),b[3]),mul(b.slice(0,3),a[3])),cross(a.slice(0,3),b.slice(0,3))),a[3]*b[3]-dot(a.slice(0,3),b.slice(0,3))];
@@ -31,16 +33,16 @@ function audit(tree,ts){let pairs=0,tests=0,regions={};function query(t,n){if(!o
 const A=tri([[0,0,0],[1,0,0],[0,1,0]],"A"),B=tri([[.2,.2,-1],[.2,.2,1],[.8,.2,0]],"B"),C=tri([[.2,.2,2],[.2,.3,2],[.3,.2,2]],"C"),D=tri([[.2,.2,0],[.3,.2,0],[.2,.3,0]],"D");
 const controls=[audit(bvh([A]),[B]).pairs,audit(bvh([B]),[A]).pairs,audit(bvh([A]),[C]).pairs,audit(bvh([A]),[D]).pairs];if(JSON.stringify(controls)!=="[1,1,0,0]")throw Error("intersection controls");
 const H=mesh("hero"),rows=[],totals={body:0,bodyHitPoses:0,strapHero:0,tests:0,poses:0,contactResidual:0};
-for(const lod of ["near","mid"]){const E=mesh(lod),p=rider(E.doc,E.bytes,H.doc);const cases=quick?[["Idle",0],["Gallop",.75]]:["Idle","Walk","Trot","Canter","Gallop"].flatMap(g=>(g==="Idle"?[0]:[0,.25,.5,.75]).map(f=>[g,f]));for(const [gait,phase] of cases){const z=p.pose(gait,phase),ht=bvh(E.skin(z.horsePose)),hs=H.skin(z.heroPose),rt=bvh([...hs]),a=audit(ht,hs);totals.poses++;totals.body+=a.pairs;totals.bodyHitPoses+=+(a.pairs>0);totals.tests+=a.tests;for(const c of z.contacts)totals.contactResidual=Math.max(totals.contactResidual,dist(c.foot,c.stirrup),dist(c.hand,c.grip));const row={lod,gait,phase,body:a,gear:[]};
+for(const lod of ["near","mid"]){const E=mesh(lod),p=rider(E.doc,E.bytes,H.doc);const sequence=mount?load(src.mount,"createMountSequence")(p,H.doc):null;const cases=mount?Array.from({length:33},(_,i)=>["Mount",i/32]):quick?[["Idle",0],["Gallop",.75]]:["Idle","Walk","Trot","Canter","Gallop"].flatMap(g=>(g==="Idle"?[0]:[0,.25,.5,.75]).map(f=>[g,f]));for(const [gait,phase] of cases){const sample=mount?sequence.sample("mount",phase):null,z=mount?{...sequence.stationary,heroPose:sample.heroPose,horsePose:sample.horsePose}:p.pose(gait,phase),ht=bvh(E.skin(z.horsePose)),hs=H.skin(z.heroPose),rt=bvh([...hs]),a=audit(ht,hs);totals.poses++;totals.body+=a.pairs;totals.bodyHitPoses+=+(a.pairs>0);totals.tests+=a.tests;for(const c of (mount?sample.contacts:z.contacts))totals.contactResidual=Math.max(totals.contactResidual,dist(c.foot,mount?c.footTarget:c.stirrup),dist(c.hand,mount?c.handTarget:c.grip));const row={lod,gait,phase,stage:sample?.stage??null,body:a,gear:[]};if(mount&&phase===1){row.endpoint={maxTranslation:Math.max(...z.heroPose.map((n,i)=>dist(n.t,sequence.stationary.heroPose[i].t))),maxRotationDeg:Math.max(...z.heroPose.map((n,i)=>2*Math.acos(Math.min(1,Math.abs(dot(n.q,sequence.stationary.heroPose[i].q)/(Math.hypot(...n.q)*Math.hypot(...sequence.stationary.heroPose[i].q)))))*180/Math.PI))};}
 for(const set of ["work","trail","parade"]){const worn={};for(const slot of ["saddle","stirrups","bridle"]){const def=catalog.gear.find(x=>x.slot===slot&&x.set===set);if(!def)throw Error("missing canonical gear");worn[slot]={id:def.id,cond:1,max:1};}const batches=tack(z,catalog,worn,{adult:true,tamed:true,detail:lod});if(!batches.length)throw Error("empty tack");for(const b of batches){const ts=[];if(b.indices.length%3||b.indices.some(j=>!Number.isInteger(j)||j<0||j*3+2>=b.positions.length))throw Error("bad tack indices");for(let i=0;i<b.indices.length;i+=3)ts.push(tri(b.indices.slice(i,i+3).map(j=>b.positions.slice(j*3,j*3+3)),b.slot+"/"+b.material));const h=audit(ht,ts),r=audit(rt,ts);totals.tests+=h.tests+r.tests;if(b.slot==="stirrups"&&b.material==="leather")totals.strapHero+=r.pairs;row.gear.push({set,slot:b.slot,material:b.material,triangles:ts.length,horse:h,hero:r});}}
 rows.push(row);}}
-return {controls,scratch,quick,totals,rows};}
-// CLI: node p0-mounted-repro.mjs <checkout-root> [--quick] [--scratch] [--delta]
+return {controls,scratch,quick,mount,totals,rows};}
+// CLI: node p0-mounted-repro.mjs <checkout-root> [--quick] [--scratch] [--delta] [--mount]
 // --delta explicitly permits changed inputs and records their actual Git blob IDs.
 if(typeof process!=='undefined'&&process.argv[1]&&import.meta.url===(await import('node:url')).pathToFileURL(process.argv[1]).href){
  const fs=await import('node:fs/promises'),path=await import('node:path'),crypto=await import('node:crypto');
  const root=process.argv[2];if(!root)throw Error('checkout-root required');const src={},actualPins={};
  for(const [k,p] of Object.entries(paths)){const bytes=await fs.readFile(path.join(root,p));actualPins[k]=crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0','\0')).update(bytes).digest('hex');if(!process.argv.includes('--delta')&&actualPins[k]!==pins[k])throw Error('pin mismatch '+k+' '+actualPins[k]);src[k]=bytes.toString('utf8');}
- const result=run(src,{quick:process.argv.includes('--quick'),scratch:process.argv.includes('--scratch')});console.log(JSON.stringify({actualPins,...result},null,2));
+ const result=run(src,{quick:process.argv.includes('--quick'),scratch:process.argv.includes('--scratch'),mount:process.argv.includes('--mount')});console.log(JSON.stringify({actualPins,...result},null,2));
  if(result.totals.bodyHitPoses)process.exitCode=2; // body crossings only; tack contacts require approved masks
 }
