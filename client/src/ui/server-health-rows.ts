@@ -1,0 +1,48 @@
+/* ==== LIVEOPS ==== S-74384f6 + S-740b41b: the pure part of the owner's ?health card (rows and colours), no DOM / i18n. */
+export type Level = 'ok' | 'warn' | 'bad' | 'info';
+export type HealthRow = { key: string; ru: string; en: string; value: string; level: Level };
+
+/** 0 green, 1–10 amber, more red (S-74384f6). */
+export function countLevel(n: number): Level {
+  if (!(n > 0)) return 'ok';
+  return n <= 10 ? 'warn' : 'bad';
+}
+/** Real time between pump steps: ≈ 50 healthy; up to 100 a strain; more = the server cannot keep up (the deploy soak line). */
+export function gapLevel(ms: number): Level {
+  if (!(ms > 0)) return 'info';
+  if (ms <= 60) return 'ok';
+  return ms <= 100 ? 'warn' : 'bad';
+}
+
+const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+
+export function healthRows(h: Record<string, unknown>): HealthRow[] {
+  const busy = num(h.busyMin24h);
+  const cap = num(h.worldCapRefusals24h);
+  const gap = num(h.pumpGapMs);
+  const slow = num(h.physSlowSteps);
+  const physErr = num(h.physErrorRooms);
+  return [
+    { key: 'busyMin24h', ru: 'Минут «сервер перегружен» за сутки', en: 'Busy-server minutes, 24 h', value: String(busy), level: countLevel(busy) },
+    { key: 'worldCapRefusals24h', ru: 'Отказов «уже 5 миров» за сутки', en: '“Already 5 worlds” refusals, 24 h', value: String(cap), level: countLevel(cap) },
+    {
+      key: 'pumpGapMs',
+      ru: 'Шаг сервера сейчас, мс (норма ≈ 50)',
+      en: 'Server step now, ms (healthy ≈ 50)',
+      value: gap > 0 ? String(gap) : '—', // 0 = nobody connected, the pump is resting
+      level: gapLevel(gap),
+    },
+    { key: 'physSlowSteps', ru: 'Комнат с медленной физикой', en: 'Rooms with slow physics', value: String(slow), level: slow > 0 ? 'bad' : 'ok' },
+    { key: 'physErrorRooms', ru: 'Комнат с ошибкой физики', en: 'Rooms with a physics error', value: String(physErr), level: physErr > 0 ? 'bad' : 'ok' },
+    { key: 'players', ru: 'Игроков / комнат / соединений', en: 'Players / rooms / connections', value: `${num(h.players)} / ${num(h.rooms)} / ${num(h.conns)}`, level: 'info' },
+    { key: 'commit', ru: 'Версия сервера', en: 'Server version', value: String(h.commit ?? '—').slice(0, 12), level: 'info' },
+  ];
+}
+
+/** The worst colour of the card (its border). */
+export function worst(rows: HealthRow[]): Level {
+  if (rows.some((r) => r.level === 'bad')) return 'bad';
+  return rows.some((r) => r.level === 'warn') ? 'warn' : 'ok';
+}
+
+export const LEVEL_COLOR: Record<Level, string> = { ok: '#5fd07a', warn: '#ffb35a', bad: '#ff5c5c', info: '#c8d4cc' };

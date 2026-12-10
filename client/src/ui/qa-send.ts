@@ -14,6 +14,7 @@ import { serverUrl } from '../net/tf-client';
 import { copyText } from '../bug-report';
 import { getLocale } from '../i18n';
 import { installQaRepro } from './qa-repro';
+import { installServerHealth } from './server-health'; // ==== LIVEOPS ==== S-74384f6 ?health card
 import { askGrownUp, gateFor } from './qa-grownup.ts'; // ==== LIVEOPS ==== QA-INBOX-2 child gate
 import { scrubContacts } from '@shared/report-gate.ts'; // ==== LIVEOPS ==== QA-INBOX-2
 import { readKeep } from '../keep-storage'; // ==== LIVEOPS ==== KEEP-1
@@ -242,6 +243,7 @@ export function installQaSend(btn: HTMLElement, ov: HTMLElement, ctx: QaSendCtx)
     });
   const first = window.setTimeout(flush, 4000);
   const reproOff = installQaRepro(ctx.game, ctx.info, base()); // ?qa=QA-XXXX-XXXX: the studio reproduces a report
+  installServerHealth(base()); // ==== LIVEOPS ==== S-74384f6 + S-740b41b: ?health = the owner's server card
   window.addEventListener('online', flush);
 
   const renderMine = (host: HTMLElement) => {

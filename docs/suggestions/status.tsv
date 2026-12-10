@@ -564,3 +564,5 @@ date	id	status	by	target	note
 2026-12-10	S-738752d	done	WORLD		claude3 W79: thirst < 35 → the kid map water button reads «💧 Go drink» and walks to the nearest roadside spring (shared/world/map-drink.ts + map-v2.ts), PR follows the claim #1194
 2026-12-10	S-c7f91c9	done	WORLD		claude3 W79: the grown-up map shows a 🐴 only at the stable holding the family horse (map-v2.ts)
 2026-12-10	S-ce732b8	claimed	claude5	COMBAT	batch 20: a soft straw thud on a straw-target hit (existing hit-wood sample, quiet, low; no new sound)
+2026-12-10	S-74384f6	done	claude5-liveops	LIVEOPS	?health card: /health numbers coloured 0 green / 1–10 amber / more red — client/src/ui/server-health.ts
+2026-12-10	S-740b41b	done	claude5-liveops	LIVEOPS	?health card: busyMin24h and worldCapRefusals24h are the first two rows, side by side
