@@ -4476,3 +4476,6 @@ S-99004a9	S-99004a9	2026-12-10	COMBAT	coord/HANDOFF.md:2983	a darker outline on 
 S-e647316	S-e647316	2026-12-10	COMBAT	coord/HANDOFF.md:2983	the ring nudged up when the player name plate overlaps it
 S-01c8feb	S-01c8feb	2026-12-10	WORLD	coord/HANDOFF.md:2984	same Family word on the Worn-tab tag (LIVEOPS broken-worn-css)
 S-184f542	S-184f542	2026-12-10	WORLD	coord/HANDOFF.md:2984	the mount-bar alert's screen-reader word in Family too
+S-32ae847	S-32ae847	2026-12-10	WORLD	coord/HANDOFF.md:2990	a soft 'tap me' dotted underline on short names for readers
+S-cede378	S-cede378	2026-12-10	WORLD	coord/HANDOFF.md:2990	the same tap on short region names if any get shortened
+S-7aa73f6	S-7aa73f6	2026-12-10	WORLD	coord/HANDOFF.md:2990	toddler: read the full name aloud via the existing narrator voice if one exists

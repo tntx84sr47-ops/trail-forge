@@ -165,7 +165,7 @@ S-69a680b	-	7	work	ITEMS	done	claude-items	1	2026-12-09	2026-12-09	ITEMS	also li
 S-797429b	-	7	work	WORLD	done	claude3	2	2026-12-09	2026-12-09	WORLD	turn the child to face the water on arrival		player family x2 recent	W69 claude3 elegant-bell: the Go swimming walk ends with the child facing along the stone to the water	coord/HANDOFF.md:2761 coord/HANDOFF.md:2762
 S-84907c5	P1	7	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	the squire could say it instead for kids		player family x2 recent		coord/HANDOFF.md:2750 coord/HANDOFF.md:2753
 S-99003f2	P1	7	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	1) first real run on Viktor's Mac		player owner x2 recent		coord/HANDOFF.md:2896 coord/HANDOFF.md:2897
-S-abd6077	P0	7	work	LEAD	claimed	WORLD	2	2026-12-09	2026-12-09	WORLD	a tap on a short village name could show it in full too	4864493a WORLD claim: S-abd6077 tap a short village name on the kid map (#1109)	player phone x2 recent	claude3 (elegant-bell): kid map — tap a short village name shows it in full for 2 s, like the W73 door names (map-v2.ts)	coord/HANDOFF.md:2796 coord/HANDOFF.md:2800
+S-abd6077	-	7	work	LEAD	done	WORLD	2	2026-12-09	2026-12-09	WORLD	a tap on a short village name could show it in full too	4864493a WORLD claim: S-abd6077 tap a short village name on the kid map (#1109)	player phone x2 recent	claude3 (elegant-bell): kid map tap on a short village name shows the full name for 2 s (map-v2.ts); PR to follow in HANDOFF	coord/HANDOFF.md:2796 coord/HANDOFF.md:2800
 S-b41235e	-	7	work	LEAD	done	lead-3	1	2026-12-09	2026-12-09	LEAD-3	before claiming an integration block, grep main for the module name (I skipped this and lost an hour)		player bug/save recent	noted in HANDOFF ART-INT outcome	coord/HANDOFF.md:2921
 S-ba70d74	P1	7	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	a Brake tap that also stops the follow-me string		player phone x2 recent		coord/HANDOFF.md:2901 coord/HANDOFF.md:2902
 S-d07986d	P1	7	work	LEAD	open		2	2026-12-09	2026-12-09	ITEMS	a recent-searches chip row for kids' parents		player family x2 recent		coord/HANDOFF.md:2813 coord/HANDOFF.md:2815
@@ -328,16 +328,19 @@ S-184f542	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the mount-bar aler
 S-19f36c5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone measurement now: 12 integrations landed since 8acb421		player phone recent		coord/HANDOFF.md:2922
 S-276b12f	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	if the owner wants forest above 40, a per-tier shadow-caster cull for small foliage is the one untested lever		player owner recent		coord/HANDOFF.md:2935
 S-2b0200c	P2	6	work	LEAD	open		3	2026-12-10	2026-12-10	COMBAT	the same arc on the left-thumb Fire (fire2)		player x3 recent		coord/HANDOFF.md:2965 coord/HANDOFF.md:2979 coord/HANDOFF.md:2980
+S-32ae847	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	a soft 'tap me' dotted underline on short names for readers		player phone recent		coord/HANDOFF.md:2990
 S-3f4a0db	P2	6	work	AUDIO	open		1	2026-12-10	2026-12-10	LEAD	bellows sound (realistic, new sound needs owner ok)		player owner recent		coord/HANDOFF.md:2948
 S-4c0c75f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	compare a walking GIF with ?perf=0 on a phone		player phone recent		coord/HANDOFF.md:2952
 S-6bde4bd	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	phone check: ~+7 draws per near horse (anatomy meshes are not rig-batched)		player phone recent		coord/HANDOFF.md:2924
 S-6be1ed2	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	village drop: check landmarks/habitat count in village with ?habitat=0 A/B on phone		player phone recent		coord/HANDOFF.md:2927
+S-7aa73f6	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	toddler: read the full name aloud via the existing narrator voice if one exists		player family recent		coord/HANDOFF.md:2990
 S-7db3437	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fine-tune socket offsets once ChatGPT gives the furnace mesh frame		player phone recent		coord/HANDOFF.md:2948
 S-82a44d9	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone bench again (same link): expect draws about 130-140		player phone recent		coord/HANDOFF.md:2933
 S-9d595da	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench: warm the phone first or randomise spot order to separate heat from scene cost		player phone recent		coord/HANDOFF.md:2935
 S-9f63165	P2	6	work	COMBAT	open		1	2026-12-10	2026-12-10	ITEMS	I-G is complete — ITEMS next: I-E9 bolts once COMBAT adds the k8c seed line, else a phone pass over the 📋 board with real play		player phone recent		coord/HANDOFF.md:2979
 S-b5f94a1	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: check the subtitle bar vs quest pin overlap at 956x440		player phone recent		coord/HANDOFF.md:2943
 S-c93352f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone A/B for village: same link + &habitat=0, then &landmarks=0, then &horseart=0		player phone recent		coord/HANDOFF.md:2929
+S-cede378	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the same tap on short region names if any get shortened		player phone recent		coord/HANDOFF.md:2990
 S-d239b24	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) next phone bench: after the next batch of integrations or at release candidate		player phone recent		coord/HANDOFF.md:2936
 S-d6c6872	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	«run chain» for mill → bakery could feed the village food stock (I-E8 hungry crews) — a family «bread chain»		player family recent		coord/HANDOFF.md:2979
 S-dd12647	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a «▶ Run the whole chain» button: start kiln + smelter + forge standing orders in one tap with matched batch sizes		player phone recent		coord/HANDOFF.md:2975
@@ -528,9 +531,9 @@ S-ff5109b	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the parent's noti
 S-03cb5b1	-	6	work	COMBAT	done	COMBAT	1	2026-12-07	2026-12-07	COMBAT	client: draw other members' boss piles dimmer with the owner's name (they are visible but not yours)		player owner recent	another member's boss pile drawn dimmer with an owner tag (client/src/combat/pile-owner.ts)	coord/HANDOFF.md:2236
 S-04265d0	-	6	work	LEAD	rejected	LEAD	1	2026-12-07	2026-12-07	LEAD	the QA button could fold into the Menu (one fewer floating button on a phone) — keep the one-tap report from there		player phone recent	owner uses the QA button for reports daily; keep it one tap away	coord/HANDOFF.md:2374
 S-06d3063	-	6	work	LIVEOPS	done	LIVEOPS	1	2026-12-07	2026-12-07	COMBAT	show hub pump ms + rooms in /health for the owner		player owner recent	hub vitals in /health (pump ms, gap, slowest room) — this PR	coord/HANDOFF.md:2216
-S-0c21865	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	LEAD: put section 9 (5 yes/no) to Viktor		player owner recent		coord/HANDOFF.md:2419
-S-103401e	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	I left the current behaviour, which feels natural on a phone		player phone recent		coord/HANDOFF.md:2356
-S-1147c4e	P2	6	work	ART	open		1	2026-12-07	2026-12-07	ITEMS	role icons (🪓 cleave, ⛏ pierce, 🔨 stun, 🌾 quick) for kids who do not read yet		player family recent		coord/HANDOFF.md:2324
+S-0c21865	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	LEAD: put section 9 (5 yes/no) to Viktor		player owner recent		coord/HANDOFF.md:2419
+S-103401e	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	I left the current behaviour, which feels natural on a phone		player phone recent		coord/HANDOFF.md:2356
+S-1147c4e	P3	6	work	ART	open		1	2026-12-07	2026-12-07	ITEMS	role icons (🪓 cleave, ⛏ pierce, 🔨 stun, 🌾 quick) for kids who do not read yet		player family recent		coord/HANDOFF.md:2324
 S-115c2df	P3	6	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK: move the chat dock out of the stick zone at 956x440		player phone recent		coord/HANDOFF.md:2279
 S-128fffa	P3	6	work	COMBAT	open		1	2026-12-07	2026-12-07	WORLD	the vet visit as a short calm animation for the kid		player family recent		coord/HANDOFF.md:2209
 S-1360df7	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	kid mode: the guide chip as a big arrow only		player family recent		coord/HANDOFF.md:2238
