@@ -233,6 +233,24 @@
     }
   },
   {
+    "id": "craft_crossbow_bolt",
+    "output": "crossbow_bolt",
+    "qty": 6,
+    "cost": {
+      "wood": 1,
+      "rivet": 1,
+      "fiber": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 2,
+      "tier": "mid",
+      "unlock": "furnace",
+      "cat": "weapons",
+      "mode": "hardcore"
+    }
+  },
+  {
     "id": "craft_crossbow",
     "output": "crossbow",
     "qty": 1,
