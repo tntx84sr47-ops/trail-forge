@@ -211,6 +211,23 @@ try{
   await page.screenshot({path:out+'/inspection-'+key+'.png'});views.push({key,...frameView});
  }
  await click('A/B: on');
+ const fullCandidates=[];
+ for(const [value,label,age] of [['1','Start L1 · age 14','14.0'],['-1','Matched adult A/B · age 25','25.0'],['42','Peak L42.0','42.0']]){
+  await select(value,label);
+  await page.waitForFunction(a=>document.querySelector('#hero-proof-lab')?.dataset.visualAge===a&&document.querySelector('#hero-proof-status')?.textContent?.includes('Atlas ready'),{timeout:30000},age);
+  await select('Full body','Full body');await select('quarter','Angle: quarter');await select('fullCandidate','Proof: fullCandidate');await click('A/B: off');
+  const p=await stable();assert.equal(p.kind,'fullCandidate');assert.equal(p.ready,'true');
+  const metrics=await page.evaluate(()=>{
+   const d=document.querySelector('#hero-proof-lab').dataset;
+   return {baseline:JSON.parse(d.baselineChecks),candidate:JSON.parse(d.candidateChecks),sides:JSON.parse(d.proofSides),hands:JSON.parse(d.hands),trousers:JSON.parse(d.trousers),neck:JSON.parse(d.neckShape),dqs:JSON.parse(d.trouserDeformation)};
+  });
+  assert.equal(Object.keys(metrics.baseline).length,6);assert.equal(Object.keys(metrics.candidate).length,6);assert.ok(Object.values(metrics.baseline).every(Boolean)&&Object.values(metrics.candidate).every(Boolean));
+  assert.ok(metrics.hands.every(h=>h.connected&&h.bones===16)&&metrics.trousers.visible&&metrics.dqs.rigid&&metrics.dqs.correction&&metrics.neck.strength>0);
+  assert.ok(metrics.sides.left.triangles!==metrics.sides.right.triangles);
+  await page.screenshot({path:out+'/full-candidate-age-'+age+'.png'});fullCandidates.push({age,...p,...metrics});
+  await click('A/B: on');
+  await page.waitForFunction(()=>{const d=document.querySelector('#hero-proof-lab').dataset;return JSON.parse(d.hands).every(h=>!h.connected)&&!JSON.parse(d.trousers).visible&&!JSON.parse(d.trouserDeformation).correction;},{timeout:15000});
+ }
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,shoulderAnchor,clavicle,clavicleMetrics,posture,postureMetrics,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,shoulderAnchor,clavicle,clavicleMetrics,posture,postureMetrics,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,fullCandidates,errors},null,2));
 }finally{await browser.close();}
