@@ -1,0 +1,110 @@
+{
+  "base": "63f671252eb872d6eb593ca239925396f19fad3c",
+  "sourceBlob": "32ea5b4847f07f25c1c2a1db941cf63a93ed5571",
+  "sceneTriangles": 5550,
+  "sceneNodes": 22,
+  "placement": {
+    "base": "e6cf9d78f6748347cd2f750a964254595f57255c",
+    "sourceBlob": "3e2df984c9336e78404fd095309c7a53ce92bafc",
+    "sites": [
+      {
+        "name": "lean",
+        "x": 7,
+        "z": -16,
+        "y": 0.0585481779993806,
+        "yaw": 0.8114559986603385,
+        "minY": -0.026047008416340982,
+        "w": 2.78,
+        "d": 1.545,
+        "roadGap": 2.222678408454703,
+        "buildingGap": 1.4509352432482059,
+        "sampleRange": 0.06459518641572158,
+        "padDepth": 0.16459518641572157
+      },
+      {
+        "name": "open",
+        "x": -1.5,
+        "z": 9,
+        "y": 0.18665663880290223,
+        "yaw": -2.2508948623942038,
+        "minY": 0.11660582668648162,
+        "w": 2.36,
+        "d": 1.118,
+        "roadGap": 1.1535597517012413,
+        "buildingGap": 0.7943354740796296,
+        "sampleRange": 0.05005081211642062,
+        "padDepth": 0.15005081211642063
+      }
+    ],
+    "gridSearch": {
+      "positionsTested": 10498,
+      "leanCandidates": 39,
+      "openCandidates": 75,
+      "method": "0.5m grid inside radius22m, 201 saved road ribbon segments, footprint proxy clearance, 9 terrain samples, 9 line-of-sight samples per camera, pair separation. Candidate selection capped visibility per view. Not full terrain/actual nav."
+    },
+    "unchangedFirst16Nodes": true,
+    "unchangedOriginalBufferUris": true,
+    "limitations": "Stalls are separate test frontages 26.4m apart; central foundation retained as placeholder, no economy linkage or market walkability. Road/footprint checks on cropped offline fixture, not full createHeightContext, stable/yard, all roads, collision or actual device. Added pads based on 9 pre-carving terrain samples only."
+  },
+  "indicesChecked": 16650,
+  "depthErrors": 0,
+  "pixels": 518400,
+  "cameras": [
+    {
+      "id": "A",
+      "label": "Forest approach",
+      "marketPixels": 0,
+      "marketNodes": [],
+      "before": 13
+    },
+    {
+      "id": "B",
+      "label": "Arrival bend",
+      "marketPixels": 247,
+      "marketNodes": [
+        {
+          "name": "market_open",
+          "pixels": 197
+        },
+        {
+          "name": "market_open_pear_crate",
+          "pixels": 50
+        }
+      ],
+      "before": 0
+    },
+    {
+      "id": "C",
+      "label": "Central crossroads",
+      "marketPixels": 177,
+      "marketNodes": [
+        {
+          "name": "market_lean",
+          "pixels": 150
+        },
+        {
+          "name": "market_lean_pear_crate",
+          "pixels": 27
+        }
+      ],
+      "before": 0
+    },
+    {
+      "id": "D",
+      "label": "Upper road, looking back",
+      "marketPixels": 88,
+      "marketNodes": [
+        {
+          "name": "market_open",
+          "pixels": 70
+        },
+        {
+          "name": "market_open_pear_crate",
+          "pixels": 18
+        }
+      ],
+      "before": 0
+    }
+  ],
+  "limitations": "CPU raster vertex colors; original PBR images preserved but not sampled. Not official glTF validator, visual acceptance, full terrain, live game or device."
+}
