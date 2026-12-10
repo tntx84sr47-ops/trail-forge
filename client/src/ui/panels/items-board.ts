@@ -15,7 +15,7 @@ import { productionBoard, type BoardSite, type ProductionBoard, type BoardRecipe
 import { villageMarket } from '@shared/market.ts';
 import { awayReport, type AwayReport } from '@shared/production-log.ts';
 import { chainRun, CHAIN_REPEAT, type VillageChain } from '@shared/production-chains.ts';
-import { feedQuote, feedUnits, FEED_MAX, type FeedQuote } from '@shared/village-feed.ts';
+import { feedQuote, feedUnits, villageFood, FEED_MAX, CHAIN_FEED, type FeedQuote } from '@shared/village-feed.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { gi } from '../gicon';
 import { ensureItemsCss } from './items-art.ts';
@@ -78,6 +78,9 @@ const CSS = `
 #tf-prod .bd-chain .bd-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; }
 #tf-prod .bd-step { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.08); }
 #tf-prod .bd-step.fix { background: rgba(255,120,100,.18); color: #ffb0a2; }
+#tf-prod .bd-bar { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); vertical-align: middle; overflow: hidden; }
+#tf-prod .bd-bar i { display: block; height: 100%; background: #e0b35a; }
+#tf-prod .bd-kidfeed { display: block; width: 100%; min-height: 64px; font-size: 22px; margin: 0 0 8px; }
 #tf-prod .bd-link { font-size: 13px; opacity: .9; }
 #tf-prod .bd-link.short { color: #ffb0a2; opacity: 1; }
 `;
@@ -262,7 +265,7 @@ function stepState(st: VillageChain['steps'][number]): string {
   const j = st.job;
   if (!j) return '—';
   if (j.why === 'inputs') return `⚠ ${L('ждёт сырья', 'needs input')}`;
-  if (j.why === 'feeding') return `⏳ ${L('ждёт шаг до', 'waits for feed')}`; // I-G5
+  if (j.why === 'feeding') return `⏳ ${L('ждёт прошлый шаг', 'waits for feed')}`; // I-G5
   if (j.why === 'stocked') return `🎯 ${j.until}`;
   if (j.why === 'full') return `📦 ${L('полон', 'full')}`;
   return `⏳ ${j.done}/${j.units}${j.rep ? ` 🔁${j.rep}` : ''}`;
@@ -288,6 +291,12 @@ function chainHtml(g: Game, c: VillageChain): string {
       : ` <button type="button" class="bd-b go" data-bd="guide" data-site="${esc(feed.site)}">➜ ${L('Путь', 'Route')}</button>`;
     fix = `<div class="bd-row bad" data-bd-chain-fix="${esc(feed.site)}">⚠ ${esc(kindName(eat.kind))} ${L('ждёт', 'waits for')} ${gi(item)} ${esc(nameOf(item))} — ${L('запусти', 'start the')} ${esc(kindName(feed.kind))}${btn}</div>`;
   }
+  // I-G8: a chain that ends in village food shows how long the village store lasts
+  const isFood = feedUnits(c.steps[c.steps.length - 1]!.output) > 0;
+  const vf = isFood ? villageFood(g.state, c.v) : null;
+  const bar = vf
+    ? `<div class="bd-row${vf.low ? ' bad' : ''}" data-bd-food="${vf.days}">🍞 ${L('Еды в деревне на', 'Village food for')} ${vf.days} ${L('дн.', vf.days === 1 ? 'day' : 'days')} <span class="bd-bar"><i style="width:${Math.min(100, Math.round((vf.food / Math.max(1, vf.cap)) * 100))}%"></i></span> <small>${vf.food}/${vf.cap}</small></div>`
+    : '';
   // I-G5: start matched standing orders on every free step in one tap (only where I stand: the server checks too)
   let run = '';
   if (c.steps.every((x) => x.near)) {
@@ -295,13 +304,26 @@ function chainHtml(g: Game, c: VillageChain): string {
     if (plan.cmds.length) {
       const bag = Object.entries(plan.bag).map(([k, n]) => `${gi(k)} ${n}`).join(' ');
       const why = plan.ok ? '' : ` <i>${plan.reason === 'need' ? L('не хватает сырья в сумке или монет', 'not enough in the bag or coins') : plan.reason === 'limit' ? L('лимит заказов', 'job limit') : ''}</i>`;
-      run = `<div class="bd-row" data-bd-run="${esc(c.v)}"><button type="button" class="bd-b" data-bd="run" data-v="${esc(c.v)}" ${plan.ok ? '' : 'disabled'}>▶ ${L('Запустить всю цепочку', 'Run the whole chain')} ×${1 + CHAIN_REPEAT}</button> <small>🪙 −${plan.wage} · ${bag} · ${L('плата и сырьё вернутся при отмене', 'wages and goods come back on cancel')}</small>${why}</div>`;
+      run = `<div class="bd-row" data-bd-run="${esc(c.v)}"><button type="button" class="bd-b" data-bd="run" data-v="${esc(c.v)}" ${plan.ok ? '' : 'disabled'}>▶ ${L('Запустить всю цепочку', 'Run the whole chain')} ×${1 + CHAIN_REPEAT}</button> <small>🪙 −${plan.wage} · ${bag}${plan.food ? ` · 🏘 ${L('кормить деревню до', 'keep the village fed to')} ${CHAIN_FEED}` : ''} · ${L('плата и сырьё вернутся при отмене', 'wages and goods come back on cancel')}</small>${why}</div>`;
     }
   }
-  return `<div class="bd-chain" data-bd-chain="${esc(c.v)}"><b>🔗 ${L('Цепочка', 'Chain')} · ${esc(vName(g, c.v))}</b><div class="bd-flow">${flow}</div>${fix}${run}</div>`;
+  return `<div class="bd-chain" data-bd-chain="${esc(c.v)}"><b>🔗 ${L('Цепочка', 'Chain')} · ${esc(vName(g, c.v))}</b><div class="bd-flow">${flow}</div>${bar}${fix}${run}</div>`;
+}
+
+/** I-G8: kid mode — one big «give bread to the village» tile when the village I stand in is hungry and I have food for it. */
+function kidFeedHtml(g: Game, b: ProductionBoard): string {
+  const v = b.sites.find((s) => s.near)?.v;
+  const vf = v ? villageFood(g.state, v) : null;
+  if (!v || !vf?.low) return '';
+  const o = feedOffer(g, v);
+  if (!o) return '';
+  return `<button type="button" class="bd-b bd-kidfeed" data-bd="feed" data-bd-kidfeed="${esc(v)}" data-v="${esc(v)}" data-item="${esc(o.item)}" data-n="${o.q.qty}"${o.src ? ' data-src="box"' : ''}>${gi(o.item)} 🍞 ${L('Дай хлеб деревне', 'Give bread to the village')} <b>×${o.q.qty}</b></button>`;
 }
 
 function kidHtml(g: Game, b: ProductionBoard): string {
+  return kidFeedHtml(g, b) + kidSites(g, b);
+}
+function kidSites(g: Game, b: ProductionBoard): string {
   const mine = sitesFor(b, 'mine');
   if (!mine.length) return `<p class="tf-site-muted">${L('Мастерские пока ничего для тебя не делают.', 'No workshop is making anything for you yet.')}</p>`;
   return mine
