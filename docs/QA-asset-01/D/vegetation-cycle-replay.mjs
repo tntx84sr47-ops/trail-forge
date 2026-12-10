@@ -1,0 +1,24 @@
+// QA-D D22: node docs/QA-asset-01/D/vegetation-cycle-replay.mjs
+// Read-only pinned source; mocks isolate CPU logic, not Three.js/GPU.
+import {execFileSync} from "node:child_process";
+import assert from "node:assert/strict";
+const pin="7c0788e45258ac95d94396304d77e47bf708de8c";
+const s=execFileSync("git",["show",pin+":client/src/render/world2/sector-cull.ts"],{encoding:"utf8"});
+const js=s.slice(s.indexOf("export const SHADOW_NEAR_M"),s.indexOf("/** Call once per frame")).replace("export ","").replace("mesh: THREE.InstancedMesh, st: State): void","mesh,st)").replace("mesh: THREE.InstancedMesh): THREE.BufferAttribute[]","mesh)").replace("const out: THREE.BufferAttribute[]","const out").replaceAll(" as THREE.InstancedBufferAttribute","").replaceAll(" as THREE.BufferAttribute","").replace("mesh: THREE.InstancedMesh, o: CullOpts, density: number): State","mesh,o,density)").replaceAll(" as number | undefined","").replaceAll(" as Float32Array","").replace("new Map<string, number[]>()","new Map()").replace("const cells: Cell[]","const cells").replace("mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): void","mesh,o,cam)").replaceAll(": number[]","").replace(/(\[[^\]]+\])!/g,"$1");
+const candidate=js.replace("if (cullStats.off || st.nearW >= mesh.count) return;","const active=states.get(mesh); if (!active || cullStats.off || active.nearW >= mesh.count) return;").replace("mesh.count = st.nearW;","mesh.count = active.nearW;").replace("const key = vis.join(',');","const key = visNear.length + ':' + vis.join(',');");
+class V{constructor(x=0,y=0,z=0){Object.assign(this,{x,y,z})}copy(v){Object.assign(this,v);return this}sub(v){this.x-=v.x;this.y-=v.y;this.z-=v.z;return this}setY(y){this.y=y;return this}length(){return Math.hypot(this.x,this.y,this.z)}}
+class Sphere{constructor(center,radius){Object.assign(this,{center,radius})}}
+function attr(n,k){return {count:n,itemSize:k,array:new Float32Array(n*k),version:0,clearUpdateRanges(){},addUpdateRange(){},set needsUpdate(v){if(v)this.version++}}}
+function create(points){const m={userData:{},count:points.length,instanceMatrix:attr(points.length,16),instanceColor:attr(points.length,3),geometry:{attributes:{aTile:{...attr(points.length,1),isInstancedBufferAttribute:true}}}};write(m,points);return m}
+function write(m,p){m.count=p.length;for(let i=0;i<p.length;i++){let a=m.instanceMatrix.array;a.fill(0,i*16,i*16+16);a[i*16]=a[i*16+5]=a[i*16+10]=a[i*16+15]=1;a[i*16+12]=p[i].x;a[i*16+14]=p[i].z;m.instanceColor.array.set([p[i].id,p[i].id+1,p[i].id+2],i*3);m.geometry.attributes.aTile.array[i]=p[i].id}m.instanceMatrix.needsUpdate=true}
+function oracle(p,cam,o,density){let groups=new Map();for(let q of p){let k=Math.floor(q.x/o.cell)+","+Math.floor(q.z/o.cell);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(q)}let near=[],far=[];for(let g of groups.values()){let x=g.reduce((v,q)=>v+q.x,0)/g.length,z=g.reduce((v,q)=>v+q.z,0)/g.length,r=Math.max(...g.map(q=>Math.hypot(q.x-x,q.z-z)))+o.pad;let edge=Math.hypot(x-cam.x,z-cam.z)-r;if(edge>o.maxDist)continue;let stride=edge>o.thin3Dist?3:edge>o.thinDist?2:1;let arr=edge<=64?near:far;for(let i=0;i<Math.ceil(g.length*density);i+=stride)arr.push(g[i].id)}return {ids:near.concat(far),near:near.length}}
+function run(code){
+ const api=new Function("THREE","tmp","frustum","cullStats","const states=new WeakMap(), STALE='#';\n"+code+"\nreturn {cullMesh}")({Vector3:V,Sphere},new V(),{intersectsSphere:()=>true},{off:false,rebuilds:0,cells:0,visibleCells:0,instances:0,changes:0,drawn:0});
+ const o={cell:40,maxDist:150,pad:0,thinDist:40,thin3Dist:100};let sh=0,count=0,attrs=0,restore=0,frames=0;
+ for(let k=0;k<20;k++){let p=Array.from({length:60},(_,i)=>({x:Math.floor(i/5)*40-220+i%5,z:(k%3)*10,id:i+1}));let m=create(p);for(let f=0;f<120;f++){if(f===60){p=p.map(q=>({...q,x:q.x+20}));write(m,p)}let cam=new V(-180+f*3,0,(k%3)*10);let density=[1,.6,.3][Math.floor(f/20)%3];m.userData.density=density;let expected=oracle(p,cam,o,density);api.cullMesh(m,o,cam);frames++;if(m.count!==expected.ids.length)count++;const actual=Array.from(m.geometry.attributes.aTile.array.slice(0,m.count));if(actual.join()!=expected.ids.join()||actual.some((id,i)=>m.instanceColor.array[i*3]!==id||m.instanceMatrix.array[i*16+12]!==p[id-1].x))attrs++;let old=m.count;m.onBeforeShadow();if(m.count!==expected.near)sh++;m.onAfterShadow();if(m.count!==old)restore++}}
+ return {frames,shadowErrors:sh,countErrors:count,attributeErrors:attrs,restoreErrors:restore}
+}
+const old=run(js),fixed=run(candidate);
+assert.equal(old.frames,2400);assert.equal(old.shadowErrors,1060);assert.equal(fixed.shadowErrors,0);
+for(const r of [old,fixed]){assert.equal(r.countErrors,0);assert.equal(r.attributeErrors,0);assert.equal(r.restoreErrors,0)}
+console.log(JSON.stringify({pin,old,fixed,scope:"mock cull/capture/shadow cycle, frustum always true"},null,2));
