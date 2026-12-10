@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4357** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3377** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 54
-- next (P0) 0 · open 3105 · claimed 4 · done 229 · rejected 13 · dup 2
+- next (P0) 0 · open 3104 · claimed 4 · done 230 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -46,7 +46,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### LEAD (38)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-8dbca3c | P1 | 12 | LEAD | open | 1 | 2026-12-08 | quests and dialogue: text only as subtitles at the bottom (a transcript); the story itself is told by cutscenes and, more often, by NPCs and the hero acting in the world  |
 | S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
@@ -84,6 +83,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
 | S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
+| S-7c0911d | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once |
 
 ### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -171,10 +171,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 154 | 1322 |
+| LEAD | 38 | 153 | 1322 |
 | WORLD | 0 | 18 | 344 |
 | COMBAT | 5 | 11 | 232 |
-| ITEMS | 12 | 27 | 344 |
+| ITEMS | 12 | 28 | 343 |
 | ART | 3 | 23 | 216 |
 | AUDIO | 0 | 2 | 39 |
 | LIVEOPS | 0 | 1 | 47 |
