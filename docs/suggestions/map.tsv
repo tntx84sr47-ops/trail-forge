@@ -985,6 +985,7 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-47491ba	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	tree age variety (sapling/mature/old) by region		player recent		coord/HANDOFF.md:2915
 S-037b7fe	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	show the empties also in «My worlds» outside the replace screen		player recent		coord/HANDOFF.md:2887
 S-0595b2e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	stage 2 scene director: camera framing + NPC walks to / faces the hero per card		player recent		coord/HANDOFF.md:2879
 S-05f4d6a	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	COMBAT	the boss meter ring thicker on Low		player recent		coord/HANDOFF.md:2781
@@ -3002,6 +3003,7 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-35f5474	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pollen colour by season		player terse recent		coord/HANDOFF.md:2913
+S-a918b94	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	autumn leaf colours		player terse recent		coord/HANDOFF.md:2915
 S-df7307e	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fireflies only in forest regions		player terse recent		coord/HANDOFF.md:2913
 S-1a3be0d	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	show last-played date		player terse recent		coord/HANDOFF.md:2888
 S-335d212	P3	-4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	colour per speaker		player terse recent		coord/HANDOFF.md:2879
