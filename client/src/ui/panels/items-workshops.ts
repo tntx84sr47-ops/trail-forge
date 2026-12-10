@@ -40,6 +40,8 @@ const PROF: Record<string, [string, string]> = {
   builder: ['строитель', 'builder'],
   trader: ['торговец', 'trader'],
 };
+/** I-G3: «keep in my boxes» targets, in batches' worth of output. */
+const KEEP_K = [0, 2, 5, 10];
 const kindName = (k: string): string => (KIND[k] ? L(KIND[k]![1], KIND[k]![2]) : k);
 
 /** Workshops (not the sawmill) in the village the player stands in. */
@@ -82,6 +84,7 @@ export function mountWorkshops(
   const recSel: Record<string, string> = {}; // I-D3a: chosen recipe per workshop
   const srcSel: Record<string, 'box' | undefined> = {}; // I-F5: inputs from my boxes in this village (per workshop)
   let repSel = 0; // I-F5: standing order — batches to repeat after the first
+  let keepK = 0; // I-G3 keep stocked: target = keepK batches' worth of output in my boxes here (0 = off)
   const guide = mountGuide(root);
   let sig = '';
   const close = () => {
@@ -121,6 +124,7 @@ export function mountWorkshops(
     } else if (act === 'u') units = Math.max(1, Math.min(50, Number(el.dataset.n) || units));
     else if (act === 'src') srcSel[open] = el.dataset.id === 'box' ? 'box' : undefined; // I-F5
     else if (act === 'rep') repSel = Math.max(0, Math.min(REPEAT_MAX, Number(el.dataset.n) || 0)); // I-F5
+    else if (act === 'keep') keepK = KEEP_K.includes(Number(el.dataset.n)) ? Number(el.dataset.n) : 0; // I-G3
     else if (act === 'start') {
       const rid = recSel[open] || undefined;
       const src = srcSel[open];
@@ -132,6 +136,7 @@ export function mountWorkshops(
         ...(rid ? { recipe: rid } : {}),
         ...(src ? { src } : {}),
         ...(repSel ? { repeat: repSel } : {}), // I-F5
+        ...(repSel && keepK ? { until: keepK * q.out.n } : {}), // I-G3
         quote: { wage: q.wage, n: q.out.n, item: q.out.item },
         txId: tx,
       } as never);
@@ -170,7 +175,7 @@ export function mountWorkshops(
     const boxN = Object.values(view.box).reduce((a, n) => a + n, 0);
     const worth = workshopWorth(g.state, open, units, Math.round(q.wage / (1 + repSel)), hubSel, rid); // one batch
     const hints = q.reason === 'need' ? chainHints(g.state, q.inputs, q.have) : [];
-    const next = JSON.stringify([open, rid, near, units, src, repSel, boxHas, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, view.fed, shiftSig(g, open), L('ru', 'en')]);
+    const next = JSON.stringify([open, rid, near, units, src, repSel, keepK, boxHas, q, view.jobs, view.crew, view.box, site.stored, worth, hints, view.tools, view.fed, shiftSig(g, open), L('ru', 'en')]);
     if (next === sig) return;
     sig = next;
     const kind = site.kind;
@@ -180,7 +185,11 @@ export function mountWorkshops(
         ? `<button type="button" class="${src ? '' : 'on'}" data-ws="src" data-id="bag">🎒 ${L('Из сумки', 'From the bag')}</button><button type="button" class="${src === 'box' ? 'on' : ''}" data-ws="src" data-id="box">📦 ${L('Из моих ящиков здесь', 'From my boxes here')}</button>`
         : ''
     }${[0, 1, 3, REPEAT_MAX].map((n) => `<button type="button" class="${repSel === n ? 'on' : ''}" data-ws="rep" data-n="${n}">${n ? `🔁 ${n}` : L('Один раз', 'Once')}</button>`).join('')}</div>${
-      repSel ? `<p class="tf-site-muted" data-ws-rep-note="1">🔁 ${L('Повторит ещё', 'Repeats')} ${repSel} ${L('раз(а): сырьё берёт из твоих ящиков в этой деревне, плата бригаде за все партии — сразу (вернётся при отмене)', 'more times: inputs from your boxes in this village, the crew wage for every batch is held now (refunded on cancel)')}</p>` : ''
+      repSel
+        ? `<div class="tf-site-units" data-ws-keep="1">🎯 ${L('Держать в ящиках', 'Keep in my boxes')}: ${KEEP_K.map((k) => `<button type="button" class="${keepK === k ? 'on' : ''}" data-ws="keep" data-n="${k}">${k ? `${gi(q.out.item)} ${k * q.out.n}` : L('нет', 'off')}</button>`).join('')}</div>`
+        : ''
+    }${
+      repSel ? `<p class="tf-site-muted" data-ws-rep-note="1">🔁 ${L('Повторит ещё', 'Repeats')} ${repSel} ${L('раз(а): сырьё берёт из твоих ящиков в этой деревне, плата бригаде за все партии — сразу (вернётся при отмене)', 'more times: inputs from your boxes in this village, the crew wage for every batch is held now (refunded on cancel)')}${keepK ? `. ${L(`Пауза, когда в ящиках здесь ${keepK * q.out.n}; продолжит сам, когда заберёшь.`, `Pauses when your boxes here hold ${keepK * q.out.n}; goes on by itself when you take some.`)}` : ''}</p>` : ''
     }`;
     const recipe = rec
       ? `${Object.entries(rec.cost)
@@ -216,7 +225,9 @@ export function mountWorkshops(
       ? view.jobs
           .map((j) => {
             const st =
-              j.state === 'starved'
+              j.state === 'stocked'
+                ? `🎯 ${L('запас набран', 'stock reached')} ${j.until}` // I-G3
+                : j.state === 'starved'
                 ? L('ждёт сырья в твоих ящиках', 'waiting for goods in your boxes') // I-F5
                 : j.state === 'idle'
                 ? L('ждёт людей', 'waiting for crew')

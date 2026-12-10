@@ -13,7 +13,7 @@ import type { GameEvent, GameState, NpcState } from './types.ts';
 import { RECIPES, type ItemId } from './data.ts';
 import { addItem, plainTotal, takePlain } from './inventory.ts';
 import { claimTx, ensureMarket, MARKET_PAD, txSeen, villageMarket } from './market.ts';
-import { repeatOf, takeVillageBoxes, villageBoxTotal } from './production-chain.ts'; // I-F5 village chains + standing orders
+import { repeatOf, takeVillageBoxes, untilOf, villageBoxTotal } from './production-chain.ts'; // I-F5 village chains + standing orders
 import { itemPrice } from './economy.ts'; // I-E10 smith fee (value of the repair materials)
 import { isKeeper } from './shop-keeper.ts'; // ==== LEAD ==== G-5b
 import { helpAdd, helperXp, helpersBySite } from './shop-work.ts'; // ==== LEAD ==== G-5c
@@ -54,7 +54,7 @@ export const MAX_JOBS = 3; // open jobs per member per site
 /** Longest stretch of sim time one tick catches up (a paused / restarted world never jumps further at once). */
 export const MAX_CATCHUP = 3600;
 
-export type JobState = 'queued' | 'running' | 'blocked' | 'idle' | 'starved'; // I-F5 starved: a repeat waits for inputs in my boxes
+export type JobState = 'queued' | 'running' | 'blocked' | 'idle' | 'starved' | 'stocked'; // I-F5 starved: a repeat waits for inputs in my boxes; I-G3 stocked: my boxes hold its target
 export interface Job {
   id: string;
   site: string;
@@ -75,6 +75,8 @@ export interface Job {
   rep?: number;
   /** I-F5: this job's first batch took its inputs from my boxes in the village, not the bag. */
   src?: 'box';
+  /** I-G3 keep stocked: the next batch starts only while my boxes in the village hold fewer than this many of its output. */
+  until?: number;
 }
 export interface Prod {
   seq: number;
@@ -95,7 +97,7 @@ export interface Prod {
 }
 
 export type JobCommand =
-  | { type: 'jobStart'; site: string; units: number; recipe?: string; txId?: string; quote?: { wage: number; n: number; item?: string }; src?: 'box'; repeat?: number }
+  | { type: 'jobStart'; site: string; units: number; recipe?: string; txId?: string; quote?: { wage: number; n: number; item?: string }; src?: 'box'; repeat?: number; until?: number }
   | { type: 'jobCancel'; id: string; txId?: string }
   | { type: 'jobClaim'; site: string; txId?: string }
   | { type: 'siteRepair'; site: string; by?: 'smith'; txId?: string }
@@ -218,6 +220,8 @@ export function jobStart(state: GameState, env: Env, cmd: Extract<JobCommand, { 
   if (!rec || !(rec.qty > 0)) return 'bad';
   const reps = repeatOf(cmd.repeat); // I-F5
   if (reps === null || (cmd.src !== undefined && cmd.src !== 'box')) return 'bad';
+  const until = untilOf(cmd.until); // I-G3: only a standing order can keep a stock
+  if (until === null || (until && !reps)) return 'bad';
   if (txSeen(state, cmd.txId)) return 'dup';
   const q = jobQuote(state, cmd.site, units, rec.id, { src: cmd.src, repeat: reps });
   // a client that showed a quote sends it back: if the price or the output changed meanwhile, nothing moves
@@ -251,6 +255,7 @@ export function jobStart(state: GameState, env: Env, cmd: Extract<JobCommand, { 
     t: state.simTime,
     ...(reps ? { rep: reps } : {}),
     ...(cmd.src === 'box' ? { src: 'box' as const } : {}),
+    ...(until ? { until } : {}),
   });
   toast(env, 'toast.job_started', { n: q.out.n, item: rec.output }, pid);
   return 'ok';
@@ -360,8 +365,8 @@ export function tickJobs(state: GameState, env: Env): void {
     const vil = state.villages.find((x) => x.id === si.v)!;
     const crew = crewOf.get(site) ?? [];
     const toolMul = siteSpeedMul(siteCond(p, site)) * fedMul(vil); // I-E7 worn tools, I-E8 a village out of food: slower, never stopped
-    for (const j of jobs) if (j.state === 'starved') restartJob(p, j, si.v, env, state.simTime); // I-F5: goods arrived in my boxes?
-    const live = jobs.filter((j) => j.state !== 'starved'); // a starved repeat holds no worker slot
+    for (const j of jobs) if (j.state === 'starved' || j.state === 'stocked') restartJob(p, j, si.v, env, state.simTime); // I-F5 goods arrived? I-G3 stock dropped?
+    const live = jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked'); // a waiting repeat holds no worker slot
     for (const [i, j] of live.entries()) {
       if (i >= si.spec.slots) {
         j.state = 'queued';
@@ -433,6 +438,13 @@ export function tickJobs(state: GameState, env: Env): void {
 function restartJob(p: Prod, j: Job, v: string, env: Env, now: number): boolean {
   const rec = recipeOf(j.recipe);
   if (!rec || !((j.rep ?? 0) > 0)) return false;
+  if (j.until && villageBoxTotal(p, j.pid, v, rec.output) >= j.until) {
+    // I-G3 keep stocked: my boxes here hold the target → wait (no slot, no inputs taken) until I take or sell some
+    j.state = 'stocked';
+    j.done = j.units;
+    j.prog = 0;
+    return false;
+  }
   const need: Record<string, number> = {};
   for (const [k, n] of Object.entries(rec.cost)) need[k] = (n ?? 0) * j.units;
   if (!takeVillageBoxes(p, j.pid, v, need)) {
@@ -461,10 +473,10 @@ export function jobView(state: GameState, pid: string, site: string) {
   let ahead = 0; // seconds of work before a queued job gets a slot (rough: slot-less FIFO)
   const rows = jobs.map((j, i) => {
     const T = unitTime(j.recipe); // I-D3a: each job its own recipe
-    const rest = j.state === 'starved' ? 0 : ((j.units - j.done) * T - (j.state === 'running' ? j.prog : 0)) / (siteSpeedMul(siteCond(p, site)) * fedMul(vil)); // I-E7 / I-E8; I-F5 a starved repeat waits for goods, not time
+    const rest = j.state === 'starved' || j.state === 'stocked' ? 0 : ((j.units - j.done) * T - (j.state === 'running' ? j.prog : 0)) / (siteSpeedMul(siteCond(p, site)) * fedMul(vil)); // I-E7 / I-E8; I-F5 a starved repeat waits for goods, not time
     const eta = si && i >= si.spec.slots ? ahead / si.spec.slots + rest : rest;
     ahead += rest;
-    return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)), recipe: j.recipe, rep: j.rep ?? 0, src: j.src ?? null }; // I-F5 rep / src
+    return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)), recipe: j.recipe, rep: j.rep ?? 0, src: j.src ?? null, until: j.until ?? 0 }; // I-F5 rep / src, I-G3 until
   });
   const crew = si ? (crews(state, [site]).get(site) ?? []) : [];
   return {

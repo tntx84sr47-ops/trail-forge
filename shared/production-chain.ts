@@ -54,3 +54,11 @@ export function repeatOf(x: unknown): number | null {
   if (x === undefined) return 0;
   return typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= REPEAT_MAX ? x : null;
 }
+
+/** I-G3: the most a «keep stocked» order may aim for (items of its output in my boxes in the village). */
+export const UNTIL_MAX = 5000;
+/** A valid «until my boxes here hold N» target from a command (undefined → 0 = off); null = invalid. */
+export function untilOf(x: unknown): number | null {
+  if (x === undefined) return 0;
+  return typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= UNTIL_MAX ? x : null;
+}
