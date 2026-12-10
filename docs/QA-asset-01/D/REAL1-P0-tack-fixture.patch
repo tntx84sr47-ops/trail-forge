@@ -1,0 +1,12 @@
+diff --git a/tests/e2e/lead-horse-tack-art.spec.ts b/tests/e2e/lead-horse-tack-art.spec.ts
+--- a/tests/e2e/lead-horse-tack-art.spec.ts
++++ b/tests/e2e/lead-horse-tack-art.spec.ts
+@@ -11,7 +11,7 @@
+     if (st.quests?.scenes) st.quests.scenes.length = 0;
+     if (st.story) st.story.card = null;
+     for (const [i, h] of st.horses.entries()) { h.tamed = true; const yaw = st.player.yaw ?? 0; h.x = st.player.position.x + Math.sin(yaw) * (6 + i * 3) + 2; h.z = st.player.position.z + Math.cos(yaw) * (6 + i * 3);
+-    h.gear = { saddle: { id: 'trail_saddle', g: 1, dur: 40, uid: 'e2e-sd' }, bridle: { id: 'work_bridle', g: 0, dur: 30, uid: 'e2e-br' } }; }
++    h.gear = { saddle: { id: 'trail_saddle', g: 1, dur: 40, uid: 'e2e-sd' }, bridle: { id: 'leather_bridle', g: 0, dur: 30, uid: 'e2e-br' } }; }
+   });
+ }
+ for (const gfx of [false, true]) {
