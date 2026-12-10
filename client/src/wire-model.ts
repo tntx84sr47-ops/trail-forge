@@ -52,8 +52,10 @@ export function musicFor(i: MusicInput): { theme: G6Theme; part: G6Part; intensi
 /** Quest scene id -> G6 cutscene. The prologue is NOT auto-mapped (it would start on every new game); use ?cutscene=prologue. */
 export const CUTSCENE_FOR_SCENE: Readonly<Record<string, string>> = {
   pro_lantern_lit: 'crossroads_lantern',
-  ch2_lantern_bottom: 'lake_lantern',
-  ch14_soot: 'soot_gives_cargo',
+  // L2: the scene notes in data/story name these two (`Cutscene: lake_lantern`, `Cutscene soot_gives_cargo`) and the cutscene lines are
+  // the lines of exactly these scenes; they had been tied to ch2_lantern_bottom (glimmer foreshadow) and ch14_soot (boss intro) by mistake
+  ch3_lantern_lit: 'lake_lantern',
+  epi_soot: 'soot_gives_cargo',
   ch16_healed: 'moon_deer_heal',
   epi_festival: 'lantern_festival',
 };
