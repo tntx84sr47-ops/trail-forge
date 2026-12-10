@@ -4637,3 +4637,5 @@ S-84776a9	S-84776a9	2026-12-10	LEAD	coord/HANDOFF.md:3058	1) owner: tell me WHER
 S-f4aef46	S-f4aef46	2026-12-10	LIVEOPS	coord/HANDOFF.md:3060	a 4-core runner (or the Cloudflare worker + one phone per job) to bring the two-phone tests back
 S-5031e4d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3060	add «Nightly live» to red-alarm.yml after 3 green nights
 S-fe591a6	S-fe591a6	2026-12-10	LEAD	coord/HANDOFF.md:3061	1) after merging, stirrups are the only open L5 item
+S-740b41b	S-740b41b	2026-12-10	LIVEOPS	coord/HANDOFF.md:3062	the owner's health page could show busyMin24h and worldCapRefusals24h side by side
+S-37b3627	S-37b3627	2026-12-10	LIVEOPS	coord/HANDOFF.md:3062	if refusals are common: let a family raise the cap to 8 from the parent menu (owner decision)

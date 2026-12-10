@@ -324,3 +324,4 @@
 | 2026-12-10 | ITEMS | Village food watch (I-G9) | (none: a filter over existing village food numbers) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | LIVEOPS | Nightly multiplayer e2e (S-f0fdc3f) | start-server-and-test / wait-on | MIT | small | REJECT | a 6-line curl loop in the workflow starts both servers; one less dependency |
 | 2026-12-10 | ITEMS | Crossbow bolts (I-E9) | (none: one data item + recipe) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-10 | LIVEOPS | /health world-cap refusals (S-1271376) | (none: one bounded list of timestamps) | — | 0 | REJECT | nothing to adopt for one counter |

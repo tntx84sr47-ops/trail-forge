@@ -58,6 +58,7 @@ describe('S-225f37e: server-side world cap', () => {
     for (const c of codes) expect(c).toMatch(/^[A-Z0-9]{6}$/);
     expect(await create(dad)).toBe('world_cap');
     expect(await create(dad, { mode: 'hardcore', pin: '1234' })).toBe('world_cap');
+    expect((hub.stats() as { worldCapRefusals24h: number }).worldCapRefusals24h).toBe(2); // S-1271376: /health counts them
     await hub.save();
     for (const c of codes) expect((hub as unknown as { rooms: Record<string, unknown> }).rooms[c]).toBeTruthy(); // every world is still there
     expect(await create(dad, { temp: true })).toMatch(/^[A-Z0-9]{6}$/); // guest / test rooms are not worlds of the family
@@ -70,6 +71,7 @@ describe('S-225f37e: server-side world cap', () => {
     expect(dad.take('roomDeleted')).toBeTruthy();
     expect(await create(dad)).toMatch(/^[A-Z0-9]{6}$/);
     expect(await create(dad)).toBe('world_cap');
+    expect((hub.stats() as { worldCapRefusals24h: number }).worldCapRefusals24h).toBe(3); // temp / other players were never refused
   });
 
   it('a family that already has more worlds (made before the cap) keeps all of them after a restart', async () => {
@@ -115,5 +117,20 @@ describe('S-225f37e: server-side world cap', () => {
     const c = client(hub); // the game reconnecting: lands back in its world as before
     await hello(c, 'Dad', { token: tok });
     expect((c.take('room') as { room: { code: string } }).room.code).toBe(second);
+  });
+});
+
+import { HubVitals } from '../server/world/hub-vitals.ts';
+describe('S-1271376: /health counts world-cap refusals of the last 24 h', () => {
+  it('counts each refusal; older than 24 h drop out; numbers only', () => {
+    let wall = 5_000_000;
+    const v = new HubVitals(() => 0, () => {}, () => wall);
+    expect(v.stats().worldCapRefusals24h).toBe(0);
+    v.capRefused(); wall += 1000; v.capRefused();
+    expect(v.stats().worldCapRefusals24h).toBe(2);
+    wall += 24 * 3600_000 - 500; // the first one is now older than 24 h
+    expect(v.stats().worldCapRefusals24h).toBe(1);
+    wall += 1000;
+    expect(v.stats().worldCapRefusals24h).toBe(0);
   });
 });

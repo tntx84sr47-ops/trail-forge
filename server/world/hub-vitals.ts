@@ -41,6 +41,8 @@ export interface VitalsStats {
   slowRooms: number;
   /** S-2e1101b: minutes of the last 24 h (of this hub's life) in which a live room ran with a step gap > BUSY_GAP_MS. */
   busyMin24h: number;
+  /** S-1271376: new worlds refused in the last 24 h because the player already hosts MAX_HOSTED_WORLDS (world-cap.ts). */
+  worldCapRefusals24h: number;
   rosterRestored: boolean;
   snapRooms: number;
   snapMaxBytes: number;
@@ -74,6 +76,8 @@ export class HubVitals {
   rosterRestored = false;
   /** S-2e1101b: wall-clock minute numbers that were busy, oldest first (at most BUSY_WINDOW_MIN). */
   private busyMins: number[] = [];
+  /** S-1271376: wall times of world-cap refusals, oldest first (bounded). */
+  private capRefusals: number[] = [];
 
   constructor(
     private clock: () => number = defaultClock,
@@ -171,6 +175,19 @@ export class HubVitals {
     if (this.busyMins.length > BUSY_WINDOW_MIN) this.busyMins.shift();
   }
 
+  /** S-1271376: a createRoom was refused by the world cap. */
+  capRefused(): void {
+    this.capRefusals.push(this.wall());
+    if (this.capRefusals.length > 1000) this.capRefusals.shift();
+  }
+
+  /** S-1271376: world-cap refusals within the last 24 h. */
+  capRefusals24h(): number {
+    const from = this.wall() - BUSY_WINDOW_MIN * 60_000;
+    while (this.capRefusals.length && this.capRefusals[0]! <= from) this.capRefusals.shift();
+    return this.capRefusals.length;
+  }
+
   /** S-2e1101b: busy minutes within the last 24 h. */
   busyMinutes(): number {
     const from = Math.floor(this.wall() / 60_000) - BUSY_WINDOW_MIN;
@@ -196,6 +213,7 @@ export class HubVitals {
       slowRoomMs: r1(this.slowRoomMs),
       slowRooms: this.slowLogged.size,
       busyMin24h: this.busyMinutes(),
+      worldCapRefusals24h: this.capRefusals24h(),
       rosterRestored: this.rosterRestored,
       ...this.storage(),
       clients: this.clients(),
