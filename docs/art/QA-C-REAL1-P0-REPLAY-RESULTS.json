@@ -1,0 +1,1542 @@
+{
+  "base": "cf5d787df4ac4c660d45e0caf8fec358aece7eee",
+  "sourceBlobs": {
+    "client/assets.config.mjs": "3239cddbce777fbed3678b6bc6b9875330f50b5f",
+    "client/scripts/asset-rules.mjs": "17015b14b15fa184a09298343055625bbe82c0e9",
+    "client/src/assets/loader.ts": "3dbf2b1a7437ef461d395371476b1ed02cb0c745",
+    "client/src/main.ts": "61e2a8f2164f7a7ed5f7211e44b23b53b6c21004",
+    "client/src/render/quality.ts": "85fce9b7ec430dfa06e79bc6abe8fca913ca3d7a",
+    "client/src/render/dyn-res.ts": "f0750428601f3d076e966db2251ff61413595997",
+    "client/src/render/terrain-normals.ts": "cf6f7236addbf988539dcfd7424c51816a953eef"
+  },
+  "harnessPin": "0fcf5a93e5d606bec050a840a02c5a559d7f945c",
+  "summary": [
+    {
+      "file": "docs/art/qa-c-real1-loader-regression.mjs",
+      "baseline": false,
+      "candidate": true,
+      "rows": 6,
+      "baselinePassed": 0,
+      "candidatePassed": 6
+    },
+    {
+      "file": "docs/art/qa-c-real1-readiness-regression.mjs",
+      "baseline": false,
+      "candidate": true,
+      "rows": 4,
+      "baselinePassed": 2,
+      "candidatePassed": 4
+    },
+    {
+      "file": "docs/art/qa-c-real1-profile-regression.mjs",
+      "baseline": false,
+      "candidate": true,
+      "rows": 32,
+      "baselinePassed": 10,
+      "candidatePassed": 32
+    }
+  ],
+  "results": [
+    {
+      "file": "docs/art/qa-c-real1-loader-regression.mjs",
+      "blob": "ff4fd8d7f5dff51c47d83ba477c365d82b3efa83",
+      "baseline": {
+        "C1": {
+          "pass": false,
+          "op": "exclude"
+        },
+        "C2": [
+          {
+            "mode": "original",
+            "pass": false,
+            "retry": 0,
+            "recovered": false
+          },
+          {
+            "mode": "webp",
+            "pass": false,
+            "retry": 0,
+            "recovered": false
+          },
+          {
+            "mode": "ktx",
+            "pass": false,
+            "retry": 0,
+            "recovered": false
+          },
+          {
+            "mode": "ktx-fallback",
+            "pass": false,
+            "retry": 0,
+            "recovered": false
+          }
+        ],
+        "C3model": {
+          "pass": false,
+          "pendingAfterOneErrorAndEnd": 0
+        },
+        "pass": false,
+        "limitations": "Source extraction, mock transport and manager. Not actual browser, GPU or native acceptance. C3 readiness and C4 separate acceptance."
+      },
+      "candidate": {
+        "C1": {
+          "pass": true,
+          "op": "ktx2"
+        },
+        "C2": [
+          {
+            "mode": "original",
+            "pass": true,
+            "retry": 1,
+            "recovered": true
+          },
+          {
+            "mode": "webp",
+            "pass": true,
+            "retry": 1,
+            "recovered": true
+          },
+          {
+            "mode": "ktx",
+            "pass": true,
+            "retry": 1,
+            "recovered": true
+          },
+          {
+            "mode": "ktx-fallback",
+            "pass": true,
+            "retry": 2,
+            "recovered": true
+          }
+        ],
+        "C3model": {
+          "pass": true,
+          "pendingAfterOneErrorAndEnd": 1
+        },
+        "pass": true,
+        "limitations": "Source extraction, mock transport and manager. Not actual browser, GPU or native acceptance. C3 readiness and C4 separate acceptance."
+      }
+    },
+    {
+      "file": "docs/art/qa-c-real1-readiness-regression.mjs",
+      "blob": "49dffc50c3c98e6a001d9b755b7a87ec91ec0040",
+      "baseline": {
+        "pass": false,
+        "rows": [
+          {
+            "scenario": "success",
+            "mid": {
+              "ready": true,
+              "models": 0
+            },
+            "final": {
+              "coreReady": true,
+              "coreAt": 0
+            },
+            "pass": true
+          },
+          {
+            "scenario": "core-failed",
+            "mid": {
+              "ready": true,
+              "models": 0
+            },
+            "final": {
+              "coreReady": true,
+              "coreAt": 0
+            },
+            "pass": false
+          },
+          {
+            "scenario": "two-models-one-failed",
+            "mid": {
+              "ready": true,
+              "models": 0
+            },
+            "final": {
+              "coreReady": true,
+              "coreAt": 50
+            },
+            "pass": false
+          },
+          {
+            "scenario": "both-models-success",
+            "mid": {
+              "ready": false,
+              "models": 1
+            },
+            "final": {
+              "coreReady": true,
+              "coreAt": 150
+            },
+            "pass": true
+          }
+        ],
+        "limitations": "Mock transport/manager/timers, extracted source. Requires re-review if layout/state naming changes. Existing benchmark consumer and real browser lifecycle separate."
+      },
+      "candidate": {
+        "pass": true,
+        "rows": [
+          {
+            "scenario": "success",
+            "mid": {
+              "ready": true,
+              "models": 0
+            },
+            "final": {
+              "coreReady": true,
+              "coreAt": 0,
+              "coreSettled": true,
+              "failed": []
+            },
+            "pass": true
+          },
+          {
+            "scenario": "core-failed",
+            "mid": {
+              "ready": false,
+              "models": 0
+            },
+            "final": {
+              "coreReady": false,
+              "coreAt": null,
+              "coreSettled": true,
+              "failed": [
+                "./assets/ground/grass_meadow.jpg"
+              ]
+            },
+            "pass": true
+          },
+          {
+            "scenario": "two-models-one-failed",
+            "mid": {
+              "ready": false,
+              "models": 1
+            },
+            "final": {
+              "coreReady": false,
+              "coreAt": null,
+              "coreSettled": true,
+              "failed": [
+                "a.glb"
+              ]
+            },
+            "pass": true
+          },
+          {
+            "scenario": "both-models-success",
+            "mid": {
+              "ready": false,
+              "models": 1
+            },
+            "final": {
+              "coreReady": true,
+              "coreAt": 150,
+              "coreSettled": true,
+              "failed": []
+            },
+            "pass": true
+          }
+        ],
+        "limitations": "Mock transport/manager/timers, extracted source. Requires re-review if layout/state naming changes. Existing benchmark consumer and real browser lifecycle separate."
+      }
+    },
+    {
+      "file": "docs/art/qa-c-real1-profile-regression.mjs",
+      "blob": "602a077bdc04b57c779ad015e1e2c778aad72e62",
+      "baseline": {
+        "pass": false,
+        "rows": [
+          {
+            "from": "low",
+            "to": "low",
+            "saver": false,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "low",
+            "saver": true,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "medium",
+            "saver": false,
+            "frames": 241,
+            "expected": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "medium",
+            "saver": true,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "high",
+            "saver": false,
+            "frames": 241,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "high",
+            "saver": true,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "ultra",
+            "saver": false,
+            "frames": 241,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "ultra",
+            "saver": true,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "low",
+            "saver": false,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "low",
+            "saver": true,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "medium",
+            "saver": false,
+            "frames": 481,
+            "expected": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "medium",
+            "saver": true,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "high",
+            "saver": false,
+            "frames": 481,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "high",
+            "saver": true,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "ultra",
+            "saver": false,
+            "frames": 481,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "ultra",
+            "saver": true,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "low",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": true
+          },
+          {
+            "from": "high",
+            "to": "low",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": true
+          },
+          {
+            "from": "high",
+            "to": "medium",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": true
+          },
+          {
+            "from": "high",
+            "to": "medium",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": true
+          },
+          {
+            "from": "high",
+            "to": "high",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "high",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "ultra",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "ultra",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "low",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": true
+          },
+          {
+            "from": "ultra",
+            "to": "low",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": true
+          },
+          {
+            "from": "ultra",
+            "to": "medium",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": true
+          },
+          {
+            "from": "ultra",
+            "to": "medium",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": true
+          },
+          {
+            "from": "ultra",
+            "to": "high",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "high",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "ultra",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "ultra",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": false,
+            "extraWithoutMaps": false
+          }
+        ],
+        "limitations": "Extracted source assignments and transition block, mock renderer. Not full applyQuality or actual browser/GPU. Re-review extractor if owner changes layout."
+      },
+      "candidate": {
+        "pass": true,
+        "rows": [
+          {
+            "from": "low",
+            "to": "low",
+            "saver": false,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "low",
+            "saver": true,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "medium",
+            "saver": false,
+            "frames": 241,
+            "expected": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "medium",
+            "saver": true,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "high",
+            "saver": false,
+            "frames": 241,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "high",
+            "saver": true,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "ultra",
+            "saver": false,
+            "frames": 241,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "low",
+            "to": "ultra",
+            "saver": true,
+            "frames": 241,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "low",
+            "saver": false,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "low",
+            "saver": true,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "medium",
+            "saver": false,
+            "frames": 481,
+            "expected": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "medium",
+            "saver": true,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "high",
+            "saver": false,
+            "frames": 481,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "high",
+            "saver": true,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "ultra",
+            "saver": false,
+            "frames": 481,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "medium",
+            "to": "ultra",
+            "saver": true,
+            "frames": 481,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "low",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "low",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "medium",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "medium",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "high",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "high",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "ultra",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "high",
+            "to": "ultra",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "low",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "low",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "medium",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 1,
+              "w": 1,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "medium",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "high",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "high",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "ultra",
+            "saver": false,
+            "frames": 881,
+            "expected": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "actual": {
+              "g": 2,
+              "w": 2,
+              "r": 4.5,
+              "b": 16
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          },
+          {
+            "from": "ultra",
+            "to": "ultra",
+            "saver": true,
+            "frames": 881,
+            "expected": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "actual": {
+              "g": 0,
+              "w": 0,
+              "r": 2.5,
+              "b": 8
+            },
+            "pass": true,
+            "extraWithoutMaps": false
+          }
+        ],
+        "limitations": "Extracted source assignments and transition block, mock renderer. Not full applyQuality or actual browser/GPU. Re-review extractor if owner changes layout."
+      }
+    }
+  ],
+  "limits": "Exact saved harness cores in V8 with separate conceptual source edits (not merged production, not combined full build). C3 benchmark consumer remains untested; Node CLI unexecuted; no browser or device acceptance."
+}
