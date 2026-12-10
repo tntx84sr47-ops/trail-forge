@@ -1223,6 +1223,7 @@ S-a80bacd	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	FIN-1 starts with PR
 S-a82210c	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	LEAD/WORLD: the village carts suggested earlier would let a chain span two villages		player recent		coord/HANDOFF.md:2975
 S-a89eaf0	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	the jerky check: buying meat to smoke and feed is not a coin loop (10 meat cost 162, 10 jerky are paid		player recent		coord/HANDOFF.md:3041
 S-a8ef21e	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	terrain density away from the camera (stage		player recent		coord/HANDOFF.md:3076
+S-a956873	P3	4	work	COMBAT	open		1	2026-12-10	2026-12-10	LEAD	in aim mode the hero is hidden, so held-tool shots need the isolated render in lead-tool-props		player recent		coord/HANDOFF.md:3120
 S-a98b2e3	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	ITEMS	a hungry village on the world map as a 🍞 pin (WORLD map file: ask)		player recent		coord/HANDOFF.md:3041
 S-aafccb0	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	the stable card could say whose horses stand there (names)		player recent		coord/HANDOFF.md:3034
 S-ab22ce7	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LIVEOPS	the same gap number could drive the client's pose smoothing (longer interpolation when the hub is slow)		player recent		coord/HANDOFF.md:3025
@@ -3010,6 +3011,8 @@ S-2368328	P3	0	work	LIVEOPS	open		1	2026-12-10	2026-12-10	LEAD-3	Pages deploy co
 S-28c3252	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	1) watch that the next doc-only push shows no Tests/Pages run		process recent		coord/HANDOFF.md:2951
 S-37f3bba	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) run the whole e2e list once a day in CI nightly and post the reds to HANDOFF		process recent		coord/HANDOFF.md:2942
 S-5524ce8	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the soak could also join a test room to measure a working room step		process recent		coord/HANDOFF.md:3070
+S-5bedf7b	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	FIN-2: g150 'old orb hidden' is a stale spec		process recent		coord/HANDOFF.md:3120
+S-67c085b	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	regenerate the conformance pack only from a CI artifact or in a PR whose shard 3 is green		process recent		coord/HANDOFF.md:3121
 S-ac9f543	P3	0	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	make the craft 'cs-goal clipped' test wait for the sheet to settle		process recent		coord/HANDOFF.md:2946
 S-be04c2e	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	lead-courier e2e expectation changed in #1236 ('rank 1') is untouched, FIN-2 should check it	50bc00a2 LEAD: regenerate conformance pack on latest main; lead-courier e2e expects rank	process recent		coord/HANDOFF.md:3119
 S-ec1edc9	P3	0	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	whoever changes shared/ market or economy logic: run UPDATE_CONFORMANCE=1 npx vitest run tests/lead-conformance-pack.test.ts in the same PR		process recent		coord/HANDOFF.md:3116
@@ -3640,6 +3643,7 @@ S-a3b0b5d	P3	-7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	map before every 
 S-ebd9b6e	P3	-7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	map test)		process terse x2 recent		coord/HANDOFF.md:2510 coord/HANDOFF.md:2511
 S-150fdeb	P3	-7	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	measure on the phone		process phone terse		coord/HANDOFF.md:168
 S-c07e5e9	P3	-7	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	add a kid-profile gather e2e		process family terse		coord/HANDOFF.md:111
+S-992fbfd	P3	-8	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	local regen can disagree with CI		process terse recent		coord/HANDOFF.md:3121
 S-ff86270	P3	-8	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	e2e + screenshot of the 🎓 row		process terse recent		coord/HANDOFF.md:2855
 S-5ee65d1	P3	-8	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	glTF validation smoke in LEAD CI	800d4d51 coord: claim T-41 GLTF-CI (glTF validation + import smoke in CI), LEAD (#921)	process terse recent		coord/HANDOFF.md:2802
 S-f0cf61a	P3	-8	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	__tf.advance(sec) e2e helper		process terse recent		coord/HANDOFF.md:2496

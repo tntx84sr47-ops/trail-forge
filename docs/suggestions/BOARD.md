@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4734** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3660** distinct after merging repeats (`map.tsv`)
+- **4738** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3664** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3307 · claimed 1 · done 304 · rejected 22 · dup 2
+- next (P0) 0 · open 3311 · claimed 1 · done 304 · rejected 22 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,7 +16,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-10 17:25 | LEAD L5c: live horse mane sway + sculpted tail (the horse tail was never added to the rig) |
+| LEAD | 2026-12-10 17:38 | LEAD: restore the CI-verified conformance pack (local regeneration did not replay in CI) ( |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
@@ -176,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 166 | 1462 |
+| LEAD | 32 | 166 | 1465 |
 | WORLD | 3 | 13 | 357 |
-| COMBAT | 3 | 9 | 240 |
+| COMBAT | 3 | 9 | 241 |
 | ITEMS | 15 | 26 | 367 |
 | ART | 4 | 21 | 232 |
 | AUDIO | 0 | 2 | 41 |
