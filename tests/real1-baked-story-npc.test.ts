@@ -82,3 +82,76 @@ describe('REAL-1 baked story NPC contact (requires client Three)',()=>{
     }finally{setAnimationGround(prior);}
   });
 });
+
+describe('REAL-1 static snapshot isolation and safe fallback',()=>{
+  it.skipIf(!threeOk)('does not sample an unrelated live ground/focus/interest and restores the same context',async()=>{
+    const {THREE,bakeNpc,root,v,camera}=await fixture();
+    const {animationGround,setAnimationGround}=await import('../client/src/actors/grounding.ts');
+    const previous=animationGround();
+    let samples=0, updates=0;
+    const live={heightAt(){samples++;return 90;},focus:{x:100,z:100},interest(){samples++;return {x:100,y:90,z:100};}};
+    const old=v.rig.update;
+    v.rig.update=()=>{
+      updates++;
+      const ctx=animationGround();
+      ctx?.heightAt(0,0);
+      ctx?.interest?.(0,0);
+      expect(ctx).toBeUndefined();
+      old();
+    };
+    root.position.set(20,7,-30);
+    root.rotation.y=.8;
+    setAnimationGround(live);
+    try{
+      const baked=bakeNpc(v,camera)!;
+      expect(baked).toBeTruthy();
+      try{
+        expect(samples).toBe(0);
+        expect(updates).toBe(2);
+        expect(animationGround()).toBe(live);
+        expect(baked.group.position.equals(root.position)).toBe(true);
+        expect(baked.group.quaternion.angleTo(root.quaternion)).toBeLessThan(1e-6);
+        expect(new THREE.Box3().setFromObject(baked.group).min.y).toBeCloseTo(7,5);
+      }finally{baked.dispose();}
+    }finally{setAnimationGround(previous);}
+  });
+  it.skipIf(!threeOk)('restores context and leaves the root attached when an update throws',async()=>{
+    const {THREE,bakeNpc,root,v,camera}=await fixture();
+    const {animationGround,setAnimationGround}=await import('../client/src/actors/grounding.ts');
+    const prior=animationGround();
+    const live={heightAt:()=>3};
+    const scene=new THREE.Scene();scene.add(root);
+    root.position.set(4,7,9);
+    v.rig.update=()=>{throw Error('fixture failure');};
+    setAnimationGround(live);
+    try{
+      expect(bakeNpc(v,camera)).toBeNull();
+      expect(animationGround()).toBe(live);
+      expect(root.parent).toBe(scene);
+      expect(root.position.toArray()).toEqual([4,7,9]);
+    }finally{setAnimationGround(prior);v.dispose();}
+  });
+  it.skipIf(!threeOk)('ignores hidden subtrees and does not ground from invisible props',async()=>{
+    const {THREE,bakeNpc,root,v,camera}=await fixture();
+    const hidden=new THREE.Group();hidden.visible=false;
+    const prop=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial());
+    prop.position.y=-50;hidden.add(prop);root.add(hidden);
+    const baked=bakeNpc(v,camera)!;
+    try{
+      expect(baked.group.children).toHaveLength(2);
+      expect(new THREE.Box3().setFromObject(baked.group).max.y).toBeLessThan(2);
+    }finally{baked.dispose();prop.geometry.dispose();prop.material.dispose();}
+  });
+  it.skipIf(!threeOk)('keeps unsupported multi-material rigs live',async()=>{
+    const {THREE,bakeNpc,root,v,camera}=await fixture();
+    const scene=new THREE.Scene();scene.add(root);
+    const mats=[new THREE.MeshStandardMaterial(),new THREE.MeshStandardMaterial()];
+    const prop=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),mats);root.add(prop);
+    root.position.y=9;
+    try{
+      expect(bakeNpc(v,camera)).toBeNull();
+      expect(root.parent).toBe(scene);
+      expect(root.position.y).toBe(9);
+    }finally{v.dispose();prop.geometry.dispose();mats.forEach(m=>m.dispose());}
+  });
+});

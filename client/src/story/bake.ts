@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { animationGround, setAnimationGround } from '../actors/grounding';
 
 interface RigNpc {
   rig: { setAnim(a: string): void; update(dt: number, camera: THREE.Camera): void };
@@ -27,18 +28,34 @@ export function bakeNpc(v: RigNpc, camera: THREE.Camera, grounded = v.group.name
   const output = new Set<THREE.BufferGeometry>();
   let committed = false;
   try {
-    v.rig.setAnim('idle');
-    v.rig.update(0.3, camera);
-    v.rig.update(0.3, camera);
-    v.group.position.set(0, 0, 0);
-    v.group.rotation.set(0, 0, 0);
-    v.group.updateMatrixWorld(true);
+    // The standing snapshot is local geometry, not a foot solve at the world origin.
+    // Poser reads both the global terrain and its focus/interest during update.
+    // Keep this scope synchronous; even a failing rig must restore the active game context.
+    const previousGround = animationGround();
+    setAnimationGround(undefined);
+    try {
+      v.rig.setAnim('idle');
+      v.rig.update(0.3, camera);
+      v.rig.update(0.3, camera);
+    } finally {
+      setAnimationGround(previousGround);
+    }
+    // The inverse root matrix already removes translation/rotation from the bake.
+    // Do not reset the live root (the caller may need it if merging fails).
+    v.group.updateWorldMatrix(true, true);
     const inv = new THREE.Matrix4().copy(v.group.matrixWorld).invert();
     const byMat = new Map<THREE.Material, THREE.BufferGeometry[]>();
-    v.group.traverse((o) => {
+    let unsupported = false;
+    v.group.traverseVisible((o) => {
       const m = o as THREE.Mesh;
-      if (!m.isMesh || !m.visible) return;
-      const mat = Array.isArray(m.material) ? m.material[0]! : m.material;
+      if (!m.isMesh) return;
+      // This existing rigid bake cannot represent skinning, instancing, material groups
+      // or active morphs faithfully. Retain the live rig rather than silently flattening it.
+      if ((m as THREE.SkinnedMesh).isSkinnedMesh || (m as THREE.InstancedMesh).isInstancedMesh || Array.isArray(m.material) || m.morphTargetInfluences?.some(x => x !== 0)) {
+        unsupported = true;
+        return;
+      }
+      const mat = m.material;
       const g = m.geometry.clone();
       scratch.add(g);
       g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
@@ -46,9 +63,11 @@ export function bakeNpc(v: RigNpc, camera: THREE.Camera, grounded = v.group.name
       list.push(g);
       byMat.set(mat, list);
     });
-    if (!byMat.size) return null;
+    if (unsupported || !byMat.size) return null;
     const holder = new THREE.Group();
     holder.name = v.group.name;
+    holder.position.copy(v.group.position);
+    holder.quaternion.copy(v.group.quaternion);
     holder.scale.copy(v.group.scale);
     const baseY = holder.scale.y;
     if (![holder.scale.x, baseY, holder.scale.z].every(s => Number.isFinite(s) && s > 0)) return null;
