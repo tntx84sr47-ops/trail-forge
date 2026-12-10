@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4365** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3385** distinct after merging repeats (`map.tsv`)
+- **4368** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3388** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 54
-- next (P0) 0 · open 3112 · claimed 4 · done 230 · rejected 13 · dup 2
+- next (P0) 0 · open 3115 · claimed 4 · done 230 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-09 08:48 | ITEMS C2-8: maker's mark with name, title and craft on the item card (#979) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-09 23:00 | Journal quest marks from ChatGPT ui-art-icons (#1057) |
+| ChatGPT/art | 2026-12-09 23:11 | OWNER-GUIDE: what ChatGPT art is live and where to look (#1061) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -171,10 +171,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 154 | 1326 |
+| LEAD | 37 | 154 | 1328 |
 | WORLD | 0 | 18 | 344 |
 | COMBAT | 5 | 11 | 232 |
-| ITEMS | 13 | 27 | 345 |
+| ITEMS | 13 | 27 | 346 |
 | ART | 3 | 23 | 218 |
 | AUDIO | 0 | 2 | 39 |
 | LIVEOPS | 0 | 1 | 47 |

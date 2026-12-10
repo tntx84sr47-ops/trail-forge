@@ -4364,3 +4364,6 @@ S-6105157	S-6105157	2026-12-10	LEAD	coord/HANDOFF.md:2944	mud on the legs by wal
 S-c5bca71	S-c5bca71	2026-12-09	LEAD	coord/HANDOFF.md:2945	show a small «hold = max» line under the Make button the first 3 times the craft sheet opens
 S-816bf10	S-816bf10	2026-12-09	LEAD	coord/HANDOFF.md:2945	the same hold on the pack «Deliver» row for several loads
 S-fa4cadc	S-fa4cadc	2026-12-09	LEAD	coord/HANDOFF.md:2945	a progress ring on the button while holding
+S-b6f3a81	S-b6f3a81	2026-12-10	LEAD	coord/HANDOFF.md:2946	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)
+S-ac9f543	S-ac9f543	2026-12-10	LEAD	coord/HANDOFF.md:2946	make the craft 'cs-goal clipped' test wait for the sheet to settle
+S-d39596b	S-d39596b	2026-12-10	LEAD	coord/HANDOFF.md:2946	nightly: post this red list automatically

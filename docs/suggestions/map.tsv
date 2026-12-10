@@ -1025,6 +1025,7 @@ S-82ce984	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	star/blaze markings 
 S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)		player recent		coord/HANDOFF.md:2919
 S-9a304b1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish grooming/wet hair after rain		player recent		coord/HANDOFF.md:2924
 S-b4f5e88	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench warm-up: skip first 3 s and call renderer.compile before the clock		player recent		coord/HANDOFF.md:2927
+S-b6f3a81	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)		player recent		coord/HANDOFF.md:2946
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
 S-d15a87a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	use the recap icon on the Story-so-far fold		player recent		coord/HANDOFF.md:2943
 S-df8efc1	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	renderer.compileAsync warm-up at game start only if hitches show at ~0 s		player recent		coord/HANDOFF.md:2929
@@ -2750,6 +2751,7 @@ S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner s
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
 S-37f3bba	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) run the whole e2e list once a day in CI nightly and post the reds to HANDOFF		process recent		coord/HANDOFF.md:2942
+S-ac9f543	P3	0	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	make the craft 'cs-goal clipped' test wait for the sheet to settle		process recent		coord/HANDOFF.md:2946
 S-062fd66	P3	0	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a "?bench=1" run in the CI nightly on a production build with SwiftShader only for draw calls and triangles (device independent)		process recent		coord/HANDOFF.md:2834
 S-1878064	P3	0	work	ART	open		1	2026-12-09	2026-12-09	LEAD	a daily LEAD pass over open art/* PRs (scripted: merge, tsc, lab smoke) so nothing waits more than a day		process recent		coord/HANDOFF.md:2760
 S-34c9bd5	P3	0	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a shadow-map size / cascade test: run &tier=medium vs high with shadows only differing		process recent		coord/HANDOFF.md:2829
@@ -2916,6 +2918,7 @@ S-4cb2722	-	0	work	WORLD	rejected	LEAD	3	2026-12-05	2026-12-05	Grok	cart Sell % 
 S-c23b359	P3	0	work	LEAD	open		1	2026-12-05	2026-12-05	Grok	Lead GROK:parental block		player family bug/save terse		coord/HANDOFF.md:383
 S-eb8c928	P3	0	work	COMBAT	open		2	2026-12-05	2026-12-05	WORLD	COMBAT: right-arm Poser sign note (+z = outward) is in inbox-claude from N1, now confirmed by the wave probe		process x2		coord/HANDOFF.md:620 coord/HANDOFF.md:728
 S-869f412	P3	0	work	LEAD	open		4	2026-12-03	2026-12-03	Grok	separate browser correctness from thermal FPS		player phone terse x4		coord/inbox-grok.md:55 coord/inbox-grok.md:61 coord/inbox-grok.md:60 coord/inbox-grok.md:62
+S-d39596b	P3	-1	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	nightly: post this red list automatically		player bug/save terse recent		coord/HANDOFF.md:2946
 S-02942ce	P3	-1	work	LEAD	open		4	2026-12-09	2026-12-09	ITEMS	none yet		player terse x4 recent		coord/HANDOFF.md:2866 coord/HANDOFF.md:2865 coord/HANDOFF.md:2870 coord/HANDOFF.md:2884
 S-c365033	P3	-1	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	shorter (10 s) on battery saver		player phone terse x2 recent		coord/HANDOFF.md:2754 coord/HANDOFF.md:2757
 S-7998b2d	P3	-1	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	bow in Family gets the same		player family terse x2 recent		coord/HANDOFF.md:2553 coord/HANDOFF.md:2554
