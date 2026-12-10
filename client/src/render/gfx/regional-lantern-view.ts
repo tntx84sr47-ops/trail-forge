@@ -78,7 +78,8 @@ function makeShell(region: Region) {
       box(0,y,0,.46-i*.035,.145,.39-i*.023,i%2?'capstone':'stone','body',i*.21);
     }
     ring(.815,.225,.255,.12,'capstone');
-    ring(1.245,.059,.078,.82,'iron','metal');
+    // Top ends at the underside of the cage (1.47 m), not inside its glass.
+    ring(1.1525,.059,.078,.635,'iron','metal');
     ring(.93,.106,.13,.12,'iron','metal');
     for(let i=0;i<4;i++){
       const a=i*Math.PI/2;
@@ -86,7 +87,6 @@ function makeShell(region: Region) {
     }
     lamp=[0,1.76,0]; lampRadius=.18; lampHeight=.34;
     cage(...lamp,.238,.40,'bronze');
-    
   }
   const shell=new THREE.Group(); shell.name='art-'+region+'-lantern-shell';
   let triangles=0;
@@ -146,7 +146,7 @@ function createRegionalArtLantern(region:Region,radius=6):LanternView{
   original.group.add(art.shell);
   const dispose=original.dispose.bind(original);
   let disposed=false;
-  original.dispose=()=>{if(disposed)return;disposed=true;disposeShell(art.shell);art.glass.dispose();dispose();};
+  original.dispose=()=>{if(disposed)return;disposed=true;disposeShell(art.shell);art.glass.dispose();dispose();crystal.removeFromParent();};
   return original;
 }
 export const createLakeArtLantern=(radius=6):LanternView=>createRegionalArtLantern('lake',radius);
