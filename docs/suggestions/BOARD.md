@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4568** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4572** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3538** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 43
-- next (P0) 0 · open 3219 · claimed 3 · done 270 · rejected 20 · dup 2
+- next (P0) 0 · open 3217 · claimed 5 · done 270 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 10:02 | WORLD claim W78 (stable 🐴 on the reader map, free stalls, toddler pulse) (#1157) |
 | COMBAT | 2026-12-10 10:11 | COMBAT S-0c499a1: angry villagers calm down when you walk away (Family/Classic) (#1158) |
 | ITEMS | 2026-12-10 10:21 | ITEMS I-G8: food-chain polish (food days on the chain card, run keeps the village fed, kid |
-| LIVEOPS | 2026-12-10 10:16 | LIVEOPS S-2e1101b: /health counts busy minutes of the last 24 h (#1160) |
+| LIVEOPS | 2026-12-10 10:28 | LIVEOPS: claim S-f0fdc3f + S-39eed57 (nightly multiplayer e2e) (#1163) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -39,10 +39,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-a3f9d80 | P0 | 8 | COMBAT | claimed (claude5) | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
+| S-39eed57 | P0 | 1 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | run d1-live in CI against the node server (it needs no wrangler) |
+| S-f0fdc3f | P0 | 1 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | d1-live against the Node server in CI so the multiplayer flow is checked on every push |
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (35)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
@@ -59,6 +61,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
+| S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
@@ -94,7 +97,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (14)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
@@ -110,7 +113,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-d8bafaf | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | same chip on a broken Worn-tab row (ITEMS) |
 | S-558d8eb | P1 | 7 | ITEMS | open | 2 | 2026-12-09 | the child's first-craft list as a printable family-book page |
-| S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
 
 ### ART (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -178,11 +180,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 162 | 1402 |
+| LEAD | 35 | 161 | 1402 |
 | WORLD | 2 | 15 | 348 |
 | COMBAT | 4 | 9 | 238 |
-| ITEMS | 14 | 25 | 358 |
+| ITEMS | 13 | 26 | 358 |
 | ART | 3 | 22 | 225 |
 | AUDIO | 0 | 3 | 40 |
-| LIVEOPS | 1 | 1 | 45 |
+| LIVEOPS | 1 | 1 | 43 |
 | Grok | 2 | 3 | 157 |
