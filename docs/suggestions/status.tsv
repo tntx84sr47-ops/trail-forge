@@ -570,3 +570,4 @@ date	id	status	by	target	note
 2026-12-10	S-a1768ba	claimed	claude3	WORLD	stage 2 done (far grass/undergrowth thinned: grass 130k→106k, undergrowth 74k→60k at camp); stage 3 next: terrain density away from the camera
 2026-12-10	S-ce732b8	done	COMBAT		a straw-target hit makes a soft thud at the target (existing hit-wood, gain 0.28, pitch 0.6; no new sound)
 2026-12-10	S-cf268a5	done	claude5-liveops	LIVEOPS	nightly-live.yml: wrangler dev on :8792 (real worker code, local workerd) — d1-live with TF_SERVER + health soak
+2026-12-10	S-e3e5dec	rejected	claude5-liveops	LIVEOPS	no Cloudflare export/backup tool exists in the repo to add meta:bak to (meta + meta:bak live in the hub Durable Object; daily room copies via /admin/copies); revisit when an export tool is built
