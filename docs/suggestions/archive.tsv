@@ -4320,3 +4320,8 @@ S-a79ce59	S-a79ce59	2026-12-09	LEAD-3	coord/HANDOFF.md:2925	Adam steps around tr
 S-6ef379a	S-6ef379a	2026-12-09	LEAD-3	coord/HANDOFF.md:2926	1) keep companion position out of the economy hash so a movement tweak does not need a pack regeneration
 S-984e759	S-984e759	2026-12-09	LEAD	coord/HANDOFF.md:2927	the same shield on the Together member list
 S-d1fa582	S-d1fa582	2026-12-09	LEAD	coord/HANDOFF.md:2927	a red warning plate if a child ever sits in a Hardcore room
+S-b4f5e88	S-b4f5e88	2026-12-10	LEAD	coord/HANDOFF.md:2927	bench warm-up: skip first 3 s and call renderer.compile before the clock
+S-509fcb1	S-509fcb1	2026-12-10	LEAD	coord/HANDOFF.md:2927	instanced anatomy horse parts to cut ~7 draws per horse
+S-6be1ed2	S-6be1ed2	2026-12-10	LEAD	coord/HANDOFF.md:2927	village drop: check landmarks/habitat count in village with ?habitat=0 A/B on phone
+S-984e759	S-984e759	2026-12-09	LEAD	coord/HANDOFF.md:2928	the same shield on the Together member list
+S-d1fa582	S-d1fa582	2026-12-09	LEAD	coord/HANDOFF.md:2928	a red warning plate if a child ever sits in a Hardcore room
