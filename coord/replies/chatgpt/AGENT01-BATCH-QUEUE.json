@@ -204,10 +204,73 @@
           "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
           "path": "coord/replies/chatgpt/AGENT06-combined-review.patch",
           "blob": "c2d628119fcf586775f9c962b34f8aedbdeb3030"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-qa-geometry.spec.ts",
+          "path": "tests/e2e/input06-qa-geometry.spec.ts",
+          "old": null,
+          "blob": "1ffbd678ed4eec93773b9a60d7e6ba3629f3bc65"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-qa-modal-keyboard.spec.ts",
+          "path": "tests/e2e/input06-qa-modal-keyboard.spec.ts",
+          "old": null,
+          "blob": "c31e17a70d0b676e7413c96a60d2033a1be310ed"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-qa-report-contract.spec.ts",
+          "path": "tests/e2e/input06-qa-report-contract.spec.ts",
+          "old": null,
+          "blob": "6716efbeaf2558bde305f30c444f9b55947ba051"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-stick-interruption.spec.ts",
+          "path": "tests/e2e/input06-stick-interruption.spec.ts",
+          "old": null,
+          "blob": "5ced9add5db69032fc9bad8a2f4a033cfbec81c1"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-touch-cancel.spec.ts",
+          "path": "tests/e2e/input06-touch-cancel.spec.ts",
+          "old": null,
+          "blob": "d2b02e5e92d58e8519d6e82589ced6e0e20253de"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/input06-aim-cancellation.test.ts",
+          "path": "tests/input06-aim-cancellation.test.ts",
+          "old": null,
+          "blob": "a9bb3e3440ff0269fcb6b6b4bd379500be8aa126"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/input06-device-ownership.test.ts",
+          "path": "tests/input06-device-ownership.test.ts",
+          "old": null,
+          "blob": "64d878a1094f5c685286560583512dbad763a011"
         }
       ],
       "evidence": "Combined owner patch 37/37 exact context hunks, byte-identical to old 41-hunk sequence and both exact reverse on current source; do NOT apply both",
-      "gate": "owner policy, existing unit/e2e specs and full tsc; red tests not standalone"
+      "gate": "owner policy, existing unit/e2e specs and full tsc; red tests not standalone; seven exact regression files included, no duplicate old patches"
     },
     {
       "id": "I2-pickup",
@@ -224,10 +287,19 @@
           "head": "b4c793217241a7598286a908cfd668f071e8b4fb",
           "path": "coord/replies/chatgpt/AGENT04-pickup-capacity-review.patch",
           "blob": "21e94a27f6a1f793f448a47f4e284e7389305e9a"
+        },
+        {
+          "kind": "blob",
+          "pr": 1034,
+          "head": "b4c793217241a7598286a908cfd668f071e8b4fb",
+          "from": "tests/agent04-pickup-capacity.test.ts",
+          "path": "tests/agent04-pickup-capacity.test.ts",
+          "old": null,
+          "blob": "9d97c8ac239371d211c773c19527fc133ecd842e"
         }
       ],
       "evidence": "2/2 exact hunks and reverse",
-      "gate": "existing inventory/pickup/log regression; synthetic metadata reachability not established"
+      "gate": "existing inventory/pickup/log regression; synthetic metadata reachability not established; TF_AGENT04_PICKUP=1 required for new opt-in test"
     },
     {
       "id": "I3-save",
@@ -304,6 +376,18 @@
       "added": 3,
       "exactReverseTree": true,
       "referenceCreated": false
+    },
+    "interactionCandidate": {
+      "baseTree": "5c15da4d03283b369a7b4333866e852c6b97e169",
+      "tree": "5956264510f7b000fcaad2c7e838cff614d9bac0",
+      "changedPaths": 21,
+      "modified": 13,
+      "added": 8,
+      "exactReverseTree": true,
+      "independentTrees": 4,
+      "exactReverseTrees": 5,
+      "referenceCreated": false,
+      "sourceContextHunks": 50
     }
   },
   "limitations": [
@@ -312,5 +396,13 @@
     "No runtime, main, merge, deployment or workflow edits",
     "Hardware only after owner-approved substantial batch/release per #1046"
   ],
-  "previousBase": "9927a1da7c0746f5c1b320eca370e803ac4c2222"
+  "previousBase": "9927a1da7c0746f5c1b320eca370e803ac4c2222",
+  "expectedTrees": {
+    "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "b76c1f9437cc339cb4166d4bdba414f231ad9082",
+    "I1-input": "f5e3f70a777807bc16304651c7ee1613ccf45d79",
+    "I2-pickup": "28315db067e9f34dc85ea1a341934328b988c75c",
+    "I3-save": "14b1c2951ee44138f0def41709a517e4c6a22d72",
+    "I4-bench": "6911cc883e1cd78f83135ef95216e510f869d4ca",
+    "I1-input,I2-pickup,I3-save,I4-bench": "5956264510f7b000fcaad2c7e838cff614d9bac0"
+  }
 }
