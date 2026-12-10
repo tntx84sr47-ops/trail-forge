@@ -322,7 +322,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
         sun.color.lerp(OVERCAST_MID, k * 0.6);
       }
       (skyMat.uniforms.glow as { value: number }).value = fancy ? Math.min(1, dusk * (1 - noonK) * 1.3 + noonK * 0.25) : 0;
-      (skyMat.uniforms.sunDir.value as THREE.Vector3).set(sx, Math.max(8, sy), sz).normalize();
+      (skyMat.uniforms.sunDir.value as THREE.Vector3).copy(celestial).sub(cameraPos).normalize();
       if (day <= 0.15 && !fancy) sun.intensity = 0.18;
       else if (day <= 0.03) sun.intensity = 0.18;
       else if (fancy && day < 0.2) sun.intensity = Math.max(0.18, sun.intensity * smooth(0.03, 0.2, day));
