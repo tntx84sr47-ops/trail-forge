@@ -155,3 +155,73 @@ describe('REAL-1 static snapshot isolation and safe fallback',()=>{
     }finally{v.dispose();prop.geometry.dispose();mats.forEach(m=>m.dispose());}
   });
 });
+
+/** Real Three geometry acceptance for the existing bake path, not a renderer or physical device test. */
+function runReal1BakeMatrix(THREE: typeof import('three'), bakeNpc: typeof import('../client/src/story/bake.ts').bakeNpc, verify: boolean){
+  const cam = new THREE.PerspectiveCamera();
+  let checks=0, fixtures=0, breathingSteps=0, maxGap=0, maxScaleError=0, maxHeightError=0, scaleFailures=0, contactFailures=0;
+  const check=(pass: boolean, message: string)=>{checks++; if(verify&&!pass)throw new Error(message);};
+  const bounds=(o: import('three').Object3D)=>{o.updateWorldMatrix(true,true);return new THREE.Box3().setFromObject(o,true);};
+  for(const scale of [.66,.94,1,1.07])for(const floor of [-6,0,18])for(const yaw of [0,.8,-2.2]){
+    const root=new THREE.Group();
+    root.name='resident_fisher';root.scale.setScalar(scale);
+    const m1=new THREE.MeshStandardMaterial(),m2=new THREE.MeshStandardMaterial();
+    const boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.3),m1);boot.position.y=.3;
+    const body=new THREE.Mesh(new THREE.BoxGeometry(.4,1,.4),m2);body.position.y=1;
+    const raw=new THREE.BoxGeometry(.12,.15,.17);
+    const other=new THREE.Mesh(raw.toNonIndexed(),m2);raw.dispose();
+    other.position.set(.15,1.25,.1);other.rotation.z=.4;
+    root.add(boot,body,other);
+    const source=bounds(root);
+    const sourceHeight=source.max.y-source.min.y;
+    const originals=[boot.geometry,body.geometry,other.geometry];
+    let sourceDisposes=0;
+    for(const g of originals)g.addEventListener('dispose',()=>sourceDisposes++);
+    const baked=bakeNpc({group:root,rig:{setAnim(){},update(){}},dispose(){for(const g of originals)g.dispose();m1.dispose();m2.dispose();}},cam);
+    if(!baked)throw new Error('fixture did not bake');
+    try{
+      // Same placement order as story-world: build detached, then assign ground position and yaw.
+      baked.group.position.set(11,floor,-7);baked.group.rotation.y=yaw;
+      const b=bounds(baked.group);
+      const scaleError=Math.abs(baked.group.scale.x-scale);
+      const gap=Math.abs(b.min.y-floor);
+      const heightError=Math.abs((b.max.y-b.min.y)-sourceHeight);
+      maxScaleError=Math.max(maxScaleError,scaleError);
+      maxHeightError=Math.max(maxHeightError,heightError);
+      if(scaleError>1e-5)scaleFailures++;
+      if(gap>1e-5)contactFailures++;
+      check(scaleError<1e-5,'authored scale');
+      check(heightError<1e-5,'relative geometry height');
+      check(baked.group.children.length===2,'two material buckets');
+      for(let i=0;i<60;i++){
+        baked.update(1/60,cam);
+        const e=Math.abs(bounds(baked.group).min.y-floor);
+        maxGap=Math.max(maxGap,e);
+        breathingSteps++;
+        check(e<1e-5,'breathing keeps contact plane');
+      }
+      fixtures++;
+      let resultDisposes=0;
+      for(const o of baked.group.children)(o as import('three').Mesh).geometry.addEventListener('dispose',()=>resultDisposes++);
+      baked.dispose();
+      check(resultDisposes===2&&sourceDisposes===3,'owned disposal');
+    }catch(e){throw e;}
+  }
+  return {checks,fixtures,breathingSteps,maxGap,maxScaleError,maxHeightError,scaleFailures,contactFailures};
+}
+
+describe('REAL-1 Three r187 baked NPC placement matrix',()=>{
+  it.skipIf(!threeOk)('preserves scale and contact through 36 story-world placements and 2160 breathing frames',async()=>{
+    const THREE=await import('three');
+    const {bakeNpc}=await import('../client/src/story/bake.ts');
+    const {animationGround,setAnimationGround}=await import('../client/src/actors/grounding.ts');
+    const previous=animationGround();
+    try{
+      setAnimationGround(undefined);
+      const result=runReal1BakeMatrix(THREE,bakeNpc,true);
+      expect(result.fixtures).toBe(36);
+      expect(result.breathingSteps).toBe(2160);
+      expect(result.maxGap).toBeLessThan(1e-5);
+    }finally{setAnimationGround(previous);}
+  });
+});
