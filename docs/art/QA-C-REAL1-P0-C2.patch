@@ -1,0 +1,12 @@
+diff --git a/client/src/assets/loader.ts b/client/src/assets/loader.ts
+--- a/client/src/assets/loader.ts
++++ b/client/src/assets/loader.ts
+@@ -223,7 +223,8 @@
+       loaderStats.activeKeys.delete(key);
+     }
+   });
+   inflight.set(key, p);
++  void p.catch(() => { if (inflight.get(key) === p) inflight.delete(key); });
+   return p;
+ }
+ 
