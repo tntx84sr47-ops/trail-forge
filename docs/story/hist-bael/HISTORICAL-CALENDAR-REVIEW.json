@@ -1,0 +1,204 @@
+{
+  "schema": "hist-calendar-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "main": "6937ba9e853044da770150515bbf985536e2e8ef",
+  "originalBranchBase": "645b1fc51886aafcce7d1d76aa44d45ae0c61a7d",
+  "sourcePins": {
+    "shared/create-game.ts": "cb6322515b3e1e87460d89fe5955268b3de8d762",
+    "shared/seasons.ts": "3c5157d8dac028bd8fec91c228129fde8eb3b6e5",
+    "shared/villages/sim.ts": "488b3b7e8d9fc344cded965a2daabe12a2d3de6a",
+    "shared/world/village-day.ts": "4977bb029b04d18dc140b83cd88668ce20debe56",
+    "shared/away.ts": "544e09e96c73308b6204a1624c00cbb12c642ee4",
+    "shared/market.ts": "ebf96dd695c940a754b7ab4b944c65991214a39f"
+  },
+  "findings": [
+    "Visual day ~285.714 seconds, village day 120s, weather check >45s, Florida season six economic days (other map dry), farm growT seconds, offline cap 360s. Seasonal market uses wall-clock Date.now. Not one unified clock; do not equate these domains.",
+    "Julian civil-calendar arithmetic candidate for 117–145 CE only, 4-year leap rule. Modern normalized month/day presentation, not exact Roman bissextile notation or attested opening date. Jan 1 117 is test epoch, not confirmed narrative start. No real-time date dependency."
+  ],
+  "sources": [
+    {
+      "url": "https://academic.oup.com/edited-volume/43505/chapter/364127569",
+      "scope": "Julian reform and Augustan correction; historical calendar background"
+    },
+    {
+      "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Columella/de_Re_Rustica/2%2A.html",
+      "scope": "Columella on grain sowing and soil/climate variation; no precise Baelo yield or harvest date"
+    },
+    {
+      "url": "https://penelope.uchicago.edu/encyclopaedia_romana/calendar/saturnalia.html",
+      "scope": "Saturnalia December 17 starting date and variable duration; no proof of local Baelo program"
+    },
+    {
+      "url": "https://www.persee.fr/doc/dha_0755-7256_1994_num_20_1_2146?pageId=T1_88",
+      "scope": "Baetica wheat/vine/olive production and export context"
+    }
+  ],
+  "candidateSeasonWindows": [
+    {
+      "months": [
+        12,
+        1,
+        2
+      ],
+      "activities": "soil/weather-dependent sowing, olive processing and maintenance"
+    },
+    {
+      "months": [
+        3,
+        4,
+        5
+      ],
+      "activities": "crop care, pruning and seasonal preparation"
+    },
+    {
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "activities": "grain harvest candidate, drying and storage"
+    },
+    {
+      "months": [
+        9,
+        10,
+        11
+      ],
+      "activities": "grape harvest candidate, field preparation and sowing"
+    }
+  ],
+  "seasonCaution": "Illustrative broad Mediterranean workload, not exact local dates. Regional crop/soil/weather evidence required; no forced yields or calendar-based instant goods.",
+  "festivalCandidates": [
+    {
+      "id": "HIST-F01",
+      "name": "Saturnalia",
+      "month": 12,
+      "day": 17,
+      "status": "historical general reference; local participation, duration and content pending"
+    }
+  ],
+  "eventWindows": [
+    {
+      "id": "HIST-E01",
+      "startYear": 117,
+      "endYear": 117,
+      "label": "Hadrian accession",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E02",
+      "startYear": 121,
+      "endYear": 122,
+      "label": "Western tour",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E03",
+      "startYear": 122,
+      "endYear": 122,
+      "label": "Hadrian Wall construction",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E04",
+      "startYear": 122,
+      "endYear": 123,
+      "label": "Tarraco winter",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E05",
+      "startYear": 120,
+      "endYear": 129,
+      "label": "London fire uncertain date; broader scholarly range 125–135",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E06",
+      "startYear": 128,
+      "endYear": 129,
+      "label": "Africa/Greece journeys",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E07",
+      "startYear": 131,
+      "endYear": 132,
+      "label": "Olympieion completion/dedication",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E08",
+      "startYear": 132,
+      "endYear": 135,
+      "label": "Bar Kokhba revolt conventional range",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E09",
+      "startYear": 138,
+      "endYear": 138,
+      "label": "Antoninus Pius accession",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E10",
+      "startYear": 142,
+      "endYear": 145,
+      "label": "Antonine frontier building, start c.142, campaign window only",
+      "status": "research-window"
+    }
+  ],
+  "clockPolicy": [
+    "One authoritative simulation clock; historical date conversion only after owner/LEAD chooses epoch, compression and pause/offline policy. Never change current 120s day, 0.0035 visual phase, market season, stamina, farming or contractual timers silently.",
+    "Historical date may use chapter transitions only after explicit approved time advance with atomic handling of contracts, NPCs, crops and quests. No accelerated offline aging, no automatic lost property, no XP from calendar.",
+    "Day longer than night is owner direction; latitude/season and actual lighting design still pending. Good weather default; existing weather authority, no second weather engine.",
+    "Historical event windows are not guaranteed precise dates: preserve uncertainty and independent chronology. News travel lag separate from event occurrence; no global omniscience.",
+    "Preserve current saves, age42.0 display/stature, late-life and crop decisions pending. Never infer hero birth date from test epoch."
+  ],
+  "durationComparison": {
+    "sameDateYears": 28,
+    "julianDays": 10227,
+    "assumesContinuousActivePlay": true,
+    "illustrative": [
+      {
+        "secondsPerDay": 120,
+        "activeHours": 340.9
+      },
+      {
+        "secondsPerDay": 285.7142857142857,
+        "activeHours": 811.6666666666666
+      },
+      {
+        "secondsPerDay": 60,
+        "activeHours": 170.45
+      }
+    ],
+    "policy": "Not approved pacing, excludes pauses, chapters and offline; 60s/day also not recommended or implemented."
+  },
+  "acceptance": [
+    "date roundtrip and leap rollover",
+    "no date mutation on camera/name change",
+    "day/night/weather and economy clocks explicit",
+    "rejoin preserves approved date and event IDs",
+    "no duplicated historical event/receipt",
+    "regional season and crop state correct under existing authority",
+    "offline catchup unchanged in legacy",
+    "real private game and device evidence"
+  ],
+  "checks": {
+    "scope": "isolated V8 arithmetic, not existing engine or historical validation",
+    "validDates": 10592,
+    "roundtrip": 10592,
+    "monotone": 10592,
+    "edgePass": 12,
+    "sourceChecks": {
+      "visual": true,
+      "weather": true,
+      "sim": true,
+      "farm": true,
+      "season": true,
+      "legacy": true
+    }
+  }
+}
