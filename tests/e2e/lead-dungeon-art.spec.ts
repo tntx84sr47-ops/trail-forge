@@ -18,8 +18,9 @@ for (const [name, q] of [['on', ''], ['off', '?dungeonart=0']] as const) {
         const bx = s.x + (s.x / l) * s.back, bz = s.z + (s.z / l) * s.back; // away from the camp = outside the dungeon side? either side is fine for a shot
         st.player.position.x = bx; st.player.position.z = bz; st.player.position.y = tf.game.heightAt(bx, bz);
         st.player.yaw = Math.atan2(s.x - bx, s.z - bz);
+        const gy = tf.game.heightAt(s.x, s.z); tf.camAt([bx, tf.game.heightAt(bx, bz) + 3, bz], [s.x, gy + 1.5, s.z]); // real shot: __tf.camAt pins the render camera
       }, { s });
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(9000);
       const built = await page.evaluate(() => (window as any).__tfDungeonArt?.built ?? 0);
       if (name === 'on') expect(built).toBeGreaterThan(0); else expect(built).toBe(0);
       await page.screenshot({ path: `test-results/lead-dungeon-art-${name}-${i}.png` });

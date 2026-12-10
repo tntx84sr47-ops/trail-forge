@@ -16,9 +16,10 @@ for (const [name, q] of [['on', ''], ['off', '?lanterns=0']] as const) {
         const bx = site.x + 7, bz = site.z + 7;
         st.player.position.x = bx; st.player.position.z = bz; st.player.position.y = tf.game.heightAt(bx, bz);
         st.player.yaw = Math.atan2(site.x - bx, site.z - bz);
+        const gy = tf.game.heightAt(site.x, site.z); tf.camAt([site.x + 3, gy + 2.2, site.z + 4], [site.x, gy + 1.2, site.z]); // real shot: __tf.camAt pins the render camera
         if (st.quests) { st.quests.flags = st.quests.flags ?? {}; if (flag) st.quests.flags['unlock:lake_lantern'] = true; else delete st.quests.flags['unlock:lake_lantern']; }
       }, flag);
-      await page.waitForTimeout(3500);
+      await page.waitForTimeout(9000);
     };
     await at(false);
     const cold = await page.evaluate(() => (window as any).__tfLanternArt ?? null);
