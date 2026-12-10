@@ -67,3 +67,28 @@ Baseline: main after #1196. New world as the client creates it for a new player:
 - The Market window sends `upTo` and shows the part on the button: ×10 wood at Meadow (treasury 80) reads «Sell ×6 · 79» instead of a dead «no coins».
 - No new coins anywhere and no price change. Finding 3's options (a)/(b) still wait for the owner.
 - Tests: `tests/items-w207-partial-sale.test.ts`; e2e `items-w207-first-sale` (real taps on ×10 → sells k, coin for coin).
+
+## Stage 3 (2026-12-10): earned coins from a crafted good — and a bug it found
+- **The run goes on.** After the wood sale and the food buy, it crafts a hammer (2 plank + 2 stone, no station, 2 s) from the session's planks and sells it as «tools».
+- **Finding 4 (BUG, fixed).** No village could ever buy a hammer the player owned.
+  - Since T-18, the start hammer and every crafted hammer are unique rows (uid + durability).
+  - The market's take and its «you have» count saw plain rows only, so the sale failed with «need».
+  - The only hammers a village could take back were the plain ones it had sold itself.
+  - Fix in `shared/market-take.ts`: the market takes plain units first, then like-new tools.
+    - Like-new means: Common grade, full durability, no refit, not the tool in hand.
+    - The newest crafted hammer goes first, so the start hammer stays.
+  - Graded (Fine and up), refitted and worn tools are still never sold at the plain price. They go to the exchange by UID (IQ4b), or get repaired first.
+  - No price change.
+  - The sold uid goes to `market.uidOut` (the last 32). The I2 ledger then counts it as a sale, not a lost item. The 50-seed fuzzer caught this on seeds 12 and 47 before the fix.
+- **Receipt (seed 42, Family = Classic).**
+  - Meadow's treasury is down to 29 after the wood sale. It refuses the hammer (quote 46), nothing moves (finding 3 again).
+  - The next village that can pay is Forest, 376 m on (96 s of walking).
+  - Forest pays 36 🪙 for the hammer. Its raw inputs (1 wood + 2 stone) would fetch 32 there.
+  - So crafting adds about 12 % for 2 s of work.
+  - The whole session is now 213 s of game time, coins conserved (ledger).
+- **Not checked.** The New Life origin (14-year-old hero, half a sack of potatoes, 0 coins) does not exist in the code yet: no origin, item or text for it in `shared/`, `client/` or `data/`. It stays on the list for when the story lane adds it.
+- **Open (ITEMS, next).** A hammer bought from a village arrives as a plain unit with no durability record, while a crafted one is a unique row. Unifying the two is a save-migration question, so it is left as is.
+- **Tests.**
+  - `tests/items-w207-market-take.test.ts`: rules, order, all-or-nothing, and a Fine hammer refused while a crafted one sells.
+  - `tests/items-w207-first-hour.test.ts`: craft → sell at the next funded village.
+  - e2e `items-w207-craft-sale`: real tap. Shot `docs/shots/items-w207-tools-en-956x440.png`.

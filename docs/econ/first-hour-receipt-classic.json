@@ -61,6 +61,43 @@
    "toast.market_bought"
   ]
  },
+ "madeHammer": {
+  "hammer": 1,
+  "plank": 2,
+  "stone": 2
+ },
+ "craftSale": {
+  "village": "forest",
+  "rawIn": 32,
+  "quoteOut": 36,
+  "treasury": 80,
+  "coins": 36,
+  "fromTreasury": 36,
+  "hammers": 1,
+  "toasts": [
+   "toast.village_caravan",
+   "toast.travel_open",
+   "toast.market_sold"
+  ],
+  "dist": 376,
+  "walkSecs": 96,
+  "firstTry": {
+   "village": "meadow",
+   "rawIn": 39,
+   "quoteOut": 46,
+   "treasury": 29,
+   "coins": 0,
+   "fromTreasury": 0,
+   "hammers": 0,
+   "toasts": [
+    "toast.craft_queued",
+    "toast.crafted_grade",
+    "toast.xp_earn",
+    "toast.craft_done",
+    "toast.market_no_coins"
+   ]
+  }
+ },
  "diff": [],
  "steps": [
   {
@@ -118,8 +155,29 @@
    "cmds": 1969,
    "coins": 201,
    "note": "−15"
+  },
+  {
+   "step": "craft hammer",
+   "t": 117,
+   "cmds": 1970,
+   "coins": 201,
+   "note": "−2 plank −2 stone"
+  },
+  {
+   "step": "walk to forest",
+   "t": 213,
+   "cmds": 3888,
+   "coins": 201,
+   "note": "376 m"
+  },
+  {
+   "step": "sell hammer at forest",
+   "t": 213,
+   "cmds": 3889,
+   "coins": 237,
+   "note": "+36 (its raw inputs would fetch 32)"
   }
  ],
- "t": 115,
+ "t": 213,
  "coinsTotal": 480
 }

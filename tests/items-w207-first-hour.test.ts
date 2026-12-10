@@ -9,6 +9,7 @@
  *      (an over-large batch is refused whole, nothing moves), then buy food;
  *   5. a replayed sale (same txId) pays nothing; coins are conserved over the whole run (ledger: player + villages + …),
  *      items change only by gathering, crafting, the village's own production and the trade.
+ *   6. (stage 3) craft a hammer from the planks + stone and sell it as «tools»: earned coins above the raw inputs' price.
  * UPDATE_RECEIPT=1 writes docs/econ/first-hour-receipt.json from this run (prices follow the seasonal calendar: dated).
  */
 import { describe, it, expect } from 'vitest';
@@ -145,10 +146,41 @@ function run(family: boolean) {
   cmd({ type: 'villageTrade', villageId: v.id, side: 'buy', key: 'food', amount: 2, txId: 'w207:3' });
   const buy = { n: q('meat') - meat0, coins: c3 - s.coins, toasts: ev() };
   log('buy 2 food', `−${buy.coins}`);
+  // stage 3: earned coins from a crafted good — a hammer (2 plank + 2 stone, no station) sold as «tools»
+  const HAM = RECIPES.find((r) => r.id === 'craft_hammer')!;
+  const hc = HAM.cost as Record<string, number>;
+  const h0 = q('hammer');
+  const pl0 = q('plank');
+  const st0 = q('stone');
+  cmd({ type: 'craftQueue', recipeId: 'craft_hammer', qty: 1 });
+  for (let i = 0; i < 100 && q('hammer') < h0 + 1; i++) tick(0.25);
+  const madeHammer = { hammer: q('hammer') - h0, plank: pl0 - q('plank'), stone: st0 - q('stone') };
+  log('craft hammer', `−${madeHammer.plank} plank −${madeHammer.stone} stone`);
+  // Meadow's treasury is nearly spent by the wood sale (finding 3): it refuses the hammer, nothing moves
+  const sellHammer = (vid: string, tx: string) => {
+    const mm = villageMarket(s, vid)!;
+    const out = { village: vid, rawIn: sellQuote(mm, 'wood', Math.ceil(hc.plank! / PLANK.qty)) + sellQuote(mm, 'stone', hc.stone!), quoteOut: sellQuote(mm, 'tools', 1), treasury: Math.floor(mm.stock.coins) };
+    const c = s.coins;
+    const tre = mm.stock.coins;
+    const hb = q('hammer');
+    cmd({ type: 'villageTrade', villageId: vid, side: 'sell', key: 'tools', amount: 1, txId: tx, upTo: true });
+    return { ...out, coins: s.coins - c, fromTreasury: Math.round(tre - mm.stock.coins), hammers: hb - q('hammer'), toasts: ev() };
+  };
+  const firstTry = sellHammer(v.id, 'w207:4');
+  // so the hammer goes to the nearest village that can pay for it: a second walk
+  const here = s.player.position;
+  const v2 = [...s.villages]
+    .filter((o) => o.id !== v.id && villageMarket(s, o.id)!.stock.coins >= sellQuote(villageMarket(s, o.id)!, 'tools', 1))
+    .sort((a, b) => Math.hypot(a.center.x - here.x, a.center.z - here.z) - Math.hypot(b.center.x - here.x, b.center.z - here.z))[0]!;
+  const dist2 = Math.round(Math.hypot(v2.center.x - here.x, v2.center.z - here.z));
+  const walk2 = Math.round(walk(v2.center.x, v2.center.z, v2.radius * 0.5));
+  log(`walk to ${v2.id}`, `${dist2} m`);
+  const craftSale = { ...sellHammer(v2.id, 'w207:5'), dist: dist2, walkSecs: walk2, firstTry };
+  log(`sell hammer at ${v2.id}`, `+${craftSale.coins} (its raw inputs would fetch ${craftSale.rawIn})`);
   tick(0.1);
   // village sims produce food / hides on their own; everything else changes only by gather / craft / trade
-  const diff = ledgerDiff(L0, ledger(s), { allow: ['wood', 'stone', 'fiber', 'plank', 'sawdust', 'meat', 'hide'] });
-  return { start, gained, crafted, village: v.id, dist, walkSecs, refused, sale, replay, buy, diff, steps: x.steps, t: Math.round(x.t), L0, L1: ledger(s) };
+  const diff = ledgerDiff(L0, ledger(s), { allow: ['wood', 'stone', 'fiber', 'plank', 'sawdust', 'meat', 'hide', 'hammer'] });
+  return { start, gained, crafted, village: v.id, dist, walkSecs, refused, sale, replay, buy, madeHammer, craftSale, diff, steps: x.steps, t: Math.round(x.t), L0, L1: ledger(s) };
 }
 
 describe('W2-07 first hour: real commands, honest coins', () => {
@@ -179,6 +211,18 @@ describe('W2-07 first hour: real commands, honest coins', () => {
       // food bought for coins
       expect(r.buy.n).toBe(2);
       expect(r.buy.coins).toBeGreaterThan(0);
+      // stage 3: a crafted hammer sells for earned coins, more than its raw inputs would fetch (value added by crafting)
+      expect(r.madeHammer).toEqual({ hammer: 1, plank: 2, stone: 2 });
+      expect(r.craftSale.hammers).toBe(1);
+      expect(r.craftSale.coins).toBe(r.craftSale.quoteOut);
+      expect(r.craftSale.fromTreasury).toBe(r.craftSale.coins);
+      expect(r.craftSale.coins).toBeGreaterThan(r.craftSale.rawIn);
+      expect(r.craftSale.toasts).toContain('toast.market_sold');
+      // Meadow, drained by the wood sale, refuses it whole first (finding 3), and the next village is a walk away
+      expect(r.craftSale.firstTry.hammers).toBe(0);
+      expect(r.craftSale.firstTry.coins).toBe(0);
+      expect(r.craftSale.firstTry.toasts).toContain('toast.market_no_coins');
+      expect(r.craftSale.village).not.toBe(r.village);
       // no free coins, no lost coins anywhere
       expect(r.diff).toEqual([]);
       expect(r.L1.coins).toBeCloseTo(r.L0.coins, 6);

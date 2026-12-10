@@ -43,6 +43,7 @@ import {
 } from '@shared/market.ts';
 import { getLocale } from '../i18n';
 import { itemQty } from '@shared/inventory.ts';
+import { tradeQty } from '@shared/market-take.ts';
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
 import { isHarvestTradeKey } from '@shared/liveops/seasonal-market.ts';
@@ -91,7 +92,7 @@ function bagKinds(state: GameState): Array<{ id: string; qty: number }> {
 }
 
 function carried(state: GameState, key: TradeKey): number {
-  return itemQty(state.inventory, STOCK_ITEM[key]);
+  return tradeQty(state.inventory, STOCK_ITEM[key]); // W2-07 s3: like-new crafted tools count (what the market takes)
 }
 
 /** Cheap fingerprint of everything these windows draw; hud re-renders only when it changes. */
