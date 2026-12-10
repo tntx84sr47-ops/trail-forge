@@ -19,6 +19,10 @@ export const COPIES_PER_ROOM = 5;
 export const SNAP_WARN_BYTES = 4 * 1024 * 1024;
 /** A room's first steps build its world (tens of ms once): not counted as slow. */
 export const WARMUP_STEPS = 5;
+/** S-2e1101b: a step gap above this is a «busy» moment — the same threshold as the phones' «Сервер перегружен» line
+ *  (client/src/net/server-busy.ts BUSY_GAP_MS). */
+export const BUSY_GAP_MS = 150;
+export const BUSY_WINDOW_MIN = 24 * 60;
 /** Pumps with live rooms and exactly 0 ms measured before we call the clock frozen. */
 const FROZEN_AFTER = 50;
 
@@ -35,6 +39,8 @@ export interface VitalsStats {
   slowPumps: number;
   slowRoomMs: number;
   slowRooms: number;
+  /** S-2e1101b: minutes of the last 24 h (of this hub's life) in which a live room ran with a step gap > BUSY_GAP_MS. */
+  busyMin24h: number;
   rosterRestored: boolean;
   snapRooms: number;
   snapMaxBytes: number;
@@ -66,6 +72,8 @@ export class HubVitals {
   /** S-94906cd: the engine each open connection said in its hello (absent = the web client). */
   private engines = new Map<object, Engine>();
   rosterRestored = false;
+  /** S-2e1101b: wall-clock minute numbers that were busy, oldest first (at most BUSY_WINDOW_MIN). */
+  private busyMins: number[] = [];
 
   constructor(
     private clock: () => number = defaultClock,
@@ -123,6 +131,7 @@ export class HubVitals {
     }
     if (ms >= SLOW_ROOM_MS) this.slowPumps++;
     if (this.roomsThisPump > 0) {
+      if (this.gap > BUSY_GAP_MS) this.markBusy(); // S-2e1101b
       this.livePumps++;
       if (ms === 0) this.zeroLivePumps++;
     }
@@ -154,6 +163,21 @@ export class HubVitals {
     this.steps.delete(code);
   }
 
+  /** S-2e1101b: one busy minute (counted once however many pumps in it were slow). */
+  private markBusy(): void {
+    const m = Math.floor(this.wall() / 60_000);
+    if (this.busyMins[this.busyMins.length - 1] === m) return;
+    this.busyMins.push(m);
+    if (this.busyMins.length > BUSY_WINDOW_MIN) this.busyMins.shift();
+  }
+
+  /** S-2e1101b: busy minutes within the last 24 h. */
+  busyMinutes(): number {
+    const from = Math.floor(this.wall() / 60_000) - BUSY_WINDOW_MIN;
+    while (this.busyMins.length && this.busyMins[0]! <= from) this.busyMins.shift();
+    return this.busyMins.length;
+  }
+
   /** S-c9aa539: the real time between pumps right now (ms, 0.1 ms steps); the phone hears it in every pong. */
   gapMs(): number {
     return r1(this.gap);
@@ -171,6 +195,7 @@ export class HubVitals {
       slowPumps: this.slowPumps,
       slowRoomMs: r1(this.slowRoomMs),
       slowRooms: this.slowLogged.size,
+      busyMin24h: this.busyMinutes(),
       rosterRestored: this.rosterRestored,
       ...this.storage(),
       clients: this.clients(),

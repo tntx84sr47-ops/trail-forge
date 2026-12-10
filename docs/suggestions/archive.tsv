@@ -4554,3 +4554,9 @@ S-2e1101b	S-2e1101b	2026-12-10	LIVEOPS	coord/HANDOFF.md:3025	/health could keep 
 S-ab22ce7	S-ab22ce7	2026-12-10	LIVEOPS	coord/HANDOFF.md:3025	the same gap number could drive the client's pose smoothing (longer interpolation when the hub is slow)
 S-0c499a1	S-0c499a1	2026-12-10	COMBAT	coord/HANDOFF.md:3025	1) COMBAT: a short «villagers calm down if you walk away» line for Classic, so a child knows what to do
 S-0c499a1	S-0c499a1	2026-12-10	COMBAT	coord/HANDOFF.md:3026	1) COMBAT: a short «villagers calm down if you walk away» line for Classic, so a child knows what to do
+S-c488e18	S-c488e18	2026-12-10	COMBAT	coord/HANDOFF.md:3029	RENDER: a small 💢 over an angry villager's head so kids see who is cross
+S-0e760a9	S-0e760a9	2026-12-10	COMBAT	coord/HANDOFF.md:3029	COMBAT: the dialog could offer «Say sorry» (a gift) to calm one on the spot
+S-c488e18	S-c488e18	2026-12-10	COMBAT	coord/HANDOFF.md:3031	RENDER: a small 💢 over an angry villager's head so kids see who is cross
+S-0e760a9	S-0e760a9	2026-12-10	COMBAT	coord/HANDOFF.md:3031	COMBAT: the dialog could offer «Say sorry» (a gift) to calm one on the spot
+S-e974f0b	S-e974f0b	2026-12-10	LIVEOPS	coord/HANDOFF.md:3033	a `busyMax24h` (longest run of busy minutes) would tell one long stall from many short ones
+S-74384f6	S-74384f6	2026-12-10	LIVEOPS	coord/HANDOFF.md:3033	the owner's health page could colour the number (0 green, 1–10 amber, more red)
