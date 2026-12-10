@@ -4527,3 +4527,7 @@ S-738752d	S-738752d	2026-12-10	WORLD	coord/HANDOFF.md:3010	the child map «💧 
 S-e0a3544	S-e0a3544	2026-12-10	WORLD	coord/HANDOFF.md:3010	the zoomed (🔍+) view shows the springs left out
 S-e69a859	S-e69a859	2026-12-10	LIVEOPS	coord/HANDOFF.md:3012	Pause menu could show «обновить сейчас» next to the build sha while an update waits (LEAD hud)
 S-fe7cf8c	S-fe7cf8c	2026-12-10	LIVEOPS	coord/HANDOFF.md:3012	skip the line in the middle of a boss fight and say it after
+S-62196a0	S-62196a0	2026-12-10	COMBAT	coord/HANDOFF.md:3015	ITEMS: a small 🛡 mark on a gift line that came from the squire chip (detail suffix)
+S-8aa5e2d	S-8aa5e2d	2026-12-10	COMBAT	coord/HANDOFF.md:3015	ITEMS: the gift list could say «during the fight with <boss>»
+S-62196a0	S-62196a0	2026-12-10	COMBAT	coord/HANDOFF.md:3018	ITEMS: a small 🛡 mark on a gift line that came from the squire chip (detail suffix)
+S-8aa5e2d	S-8aa5e2d	2026-12-10	COMBAT	coord/HANDOFF.md:3018	ITEMS: the gift list could say «during the fight with <boss>»

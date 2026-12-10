@@ -17,6 +17,7 @@ import { BOSS_DEFS } from './bosses.ts';
 import { isChildMember } from './companions.ts';
 import { playersOf } from './mobs.ts';
 import { gentle } from './rules.ts';
+import { logItemGift } from '../gift-log.ts';
 
 /** Metres behind the grown-up (away from the boss). */
 export const SQUIRE_BACK = 2.5;
@@ -129,6 +130,8 @@ export function squireGive(state: GameState, cmd: GiveCmd, events: GameEvent[]):
     takePlain(state.inventory, id, res.qty);
     addItem(adult.inventory, id as never, res.qty);
   }
+  // S-1c7e8f9: the same `item_gift` act as a one-sided exchange (ITEMS I-D11), so the family «Last gifts» list shows it
+  logItemGift(state, me, cmd.to, { items: cmd.uid ? {} : { [id]: res.qty }, coins: 0 }, { items: {}, coins: 0 }, cmd.uid ? [id] : []);
   const c = state.combat!;
   const boss = squireOf(state, me)?.boss;
   if (boss && c.sqBoss !== boss) {

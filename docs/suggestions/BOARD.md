@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4528** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3510** distinct after merging repeats (`map.tsv`)
+- **4532** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3512** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 111
-- next (P0) 0 · open 3199 · claimed 5 · done 260 · rejected 20 · dup 2
+- next (P0) 0 · open 3201 · claimed 4 · done 261 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 07:30 | WORLD W77: roadside springs as 💧 on the v2 world map (#1137) |
+| WORLD | 2026-12-10 08:04 | WORLD claim: S-a1768ba stage 1 Jacqueline companion triangles (#1144) |
 | COMBAT | 2026-12-10 06:46 | COMBAT S-29dc472: a quiet latch click when the crossbow is spanned (#1128) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
 | LIVEOPS | 2026-12-10 08:02 | LIVEOPS: claim S-c9aa539 (server busy line) (#1143) |
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-1c7e8f9 | P0 | 8 | COMBAT | claimed (claude5) | 3 | 2026-12-09 | a gift from the squire (squireGive, COMBAT) could write the same act so kids see it too |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 | S-1e31130 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | COMBAT: Hardcore raid damage could use spillToGround too |
 | S-c9aa539 | P0 | 4 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome) |
@@ -179,7 +178,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | LEAD | 33 | 162 | 1389 |
 | WORLD | 4 | 14 | 347 |
 | COMBAT | 5 | 9 | 237 |
-| ITEMS | 13 | 26 | 354 |
+| ITEMS | 13 | 26 | 356 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
 | LIVEOPS | 0 | 1 | 45 |
