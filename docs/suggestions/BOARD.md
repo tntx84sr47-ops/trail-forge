@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4407** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3422** distinct after merging repeats (`map.tsv`)
+- **4411** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3426** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 111
-- next (P0) 0 · open 3148 · claimed 4 · done 231 · rejected 13 · dup 2
+- next (P0) 0 · open 3152 · claimed 3 · done 232 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 01:58 | WORLD claim: S-751d910 repair chip on the Stable's broken slot (#1083) |
-| COMBAT | 2026-12-08 21:53 | COMBAT S-d47587d: a dust ring at the boss feet when it shakes into a new phase (#840) |
+| COMBAT | 2026-12-10 02:13 | COMBAT S-d037c76: intro rule lines for the Mirror Keeper and the Turtle (#1085) |
 | ITEMS | 2026-12-10 02:10 | ITEMS I-F3+F4: production board — profit after the courier, alert chip (#1084) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -38,7 +38,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-751d910 | P0 | 8 | ITEMS | claimed (claude3) | 2 | 2026-12-08 | S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair |
-| S-a6f7513 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | the HUD could show the draw ring on the Fire button for the sling too |
 | S-f4b6f34 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | count first fights per mode (Hardcore first fight bold again) |
 
 ## P1 by lane
@@ -171,9 +170,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 155 | 1350 |
+| LEAD | 38 | 155 | 1353 |
 | WORLD | 0 | 17 | 347 |
-| COMBAT | 5 | 11 | 233 |
+| COMBAT | 5 | 11 | 234 |
 | ITEMS | 12 | 26 | 348 |
 | ART | 3 | 23 | 222 |
 | AUDIO | 0 | 3 | 39 |

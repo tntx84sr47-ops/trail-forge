@@ -388,7 +388,7 @@ export class BossRender {
     if (this.timeQ && !this.banner.blocks(1)) { this.banner.say(this.timeQ, 3.2, 1); this.timeQ = null; } // CQ4-7
     if (this.introQ && !this.banner.blocks(1)) { this.banner.say(this.introQ, 6, 1); encounterStats.intros++; encounterStats.lastIntro = this.introQ; this.introQ = null; } // S-317cbf1
     this.strike.update(state, dt);
-    this.fireRing.update(state);
+    this.fireRing.update(state, slingStats); // S-a6f7513 the sling spin power on the Fire orb
     this.sling.update(state, cam, dt);
     this.landMarker?.update(state, dt); // S-1c8c657 where the sling stone / arrow lands
     markFullDraw(slingStats, state); // S-37225f5 / S-f72b4e2 (blowpipe / net reloaded): the aim arc brightens when the throw is ready
