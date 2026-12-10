@@ -4733,3 +4733,7 @@ S-cf6f77f	S-cf6f77f	2026-12-10	LEAD	coord/HANDOFF.md:3117	give the legacy ?horse
 S-337ef1b	S-337ef1b	2026-12-10	LEAD	coord/HANDOFF.md:3117	a real rear/close-up gallery shot of the horse from ChatGPT's lane to judge the tail length and colour
 S-a4e5b26	S-a4e5b26	2026-12-10	LEAD	coord/HANDOFF.md:3119	red-main alarm should name the first bad commit (I bisected 58 commits in 6 min with a 10-line script)
 S-be04c2e	S-be04c2e	2026-12-10	LEAD	coord/HANDOFF.md:3119	lead-courier e2e expectation changed in #1236 ('rank 1') is untouched, FIN-2 should check it
+S-5bedf7b	S-5bedf7b	2026-12-10	LEAD	coord/HANDOFF.md:3120	FIN-2: g150 'old orb hidden' is a stale spec
+S-a956873	S-a956873	2026-12-10	LEAD	coord/HANDOFF.md:3120	in aim mode the hero is hidden, so held-tool shots need the isolated render in lead-tool-props
+S-67c085b	S-67c085b	2026-12-10	LEAD	coord/HANDOFF.md:3121	regenerate the conformance pack only from a CI artifact or in a PR whose shard 3 is green
+S-992fbfd	S-992fbfd	2026-12-10	LEAD	coord/HANDOFF.md:3121	local regen can disagree with CI
