@@ -4429,3 +4429,14 @@ S-2832a01	S-2832a01	2026-12-10	WORLD	coord/HANDOFF.md:2969	Family mode: a gentle
 S-920fdcf	S-920fdcf	2026-12-10	WORLD	coord/HANDOFF.md:2971	same device-local seen list for the hotbar broken-tool flash (LEAD)
 S-93ef7fe	S-93ef7fe	2026-12-10	WORLD	coord/HANDOFF.md:2971	clear tf.horseGearSeen.* when a world is deleted
 S-37d6b9e	S-37d6b9e	2026-12-10	WORLD	coord/HANDOFF.md:2971	a «seen» tick on the Stable slot after the first look
+S-3607e66	S-3607e66	2026-12-10	ITEMS	coord/HANDOFF.md:2971	I-G3 next: a standing order «until my box holds N»
+S-4943340	S-4943340	2026-12-10	ITEMS	coord/HANDOFF.md:2971	I-G4 chain view kiln → smelter → forge
+S-5cefa44	S-5cefa44	2026-12-10	ITEMS	coord/HANDOFF.md:2971	LEAD: the room server could push the «while you were away» card as the first thing a returning member sees (one hook on rejoin)
+S-71d2f2b	S-71d2f2b	2026-12-10	ITEMS	coord/HANDOFF.md:2971	the journal could also note market sales of my lots (E07 / IQ4) so one card answers «what did my world do without me»
+S-524a687	S-4943340	2026-12-10	ITEMS	coord/HANDOFF.md:2972	I-G4 next: chain view kiln → smelter → forge
+S-4f0cb5e	S-4f0cb5e	2026-12-10	ITEMS	coord/HANDOFF.md:2972	«keep stocked» could also feed a player stall (G-3) so a shop never runs out
+S-6d97ba9	S-6d97ba9	2026-12-10	ITEMS	coord/HANDOFF.md:2972	a «stocked» order could show on the map as a ✅ pin in that village
+S-88176a9	S-88176a9	2026-12-10	ITEMS	coord/HANDOFF.md:2972	the away card could say «2 orders paused: stock reached»
+S-920fdcf	S-920fdcf	2026-12-10	WORLD	coord/HANDOFF.md:2973	same device-local seen list for the hotbar broken-tool flash (LEAD)
+S-93ef7fe	S-93ef7fe	2026-12-10	WORLD	coord/HANDOFF.md:2973	clear tf.horseGearSeen.* when a world is deleted
+S-37d6b9e	S-37d6b9e	2026-12-10	WORLD	coord/HANDOFF.md:2973	a «seen» tick on the Stable slot after the first look
