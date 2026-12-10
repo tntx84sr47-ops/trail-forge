@@ -1,0 +1,85 @@
+diff --git a/tests/e2e/lead-hero-art.spec.ts b/tests/e2e/lead-hero-art.spec.ts
+--- a/tests/e2e/lead-hero-art.spec.ts
++++ b/tests/e2e/lead-hero-art.spec.ts
+@@ -3,18 +3,69 @@
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ /** ChatGPT's full-body hero pilot on the live hero for the long-sleeve + jeans + boots look; ?heroart=0 keeps the old body. */
+-for (const [name, q] of [['art', '?jac=0'], ['legacy', '?jac=0&heroart=0']] as const) {
+-  test(`hero body ${name}`, async () => {
+-    test.setTimeout(240_000);
+-    const { browser, page } = await launch({ width: 956, height: 440 }, q);
+-    const errs: string[] = [];
+-    page.on('pageerror', (e) => errs.push(e.message));
+-    await page.evaluate(() => {
+-      const tf = (window as any).__tf; document.getElementById('tutSkip')?.click();
+-      setInterval(() => { tf.state.quests.scenes.length = 0; }, 100);
+-      tf.state.heroLook = { ...tf.state.heroLook, top: 'long', bottom: 'jeans', shoes: 'boots', topColor: '#c4553a' };
+-    });
+-    await page.waitForTimeout(3000);
++/** Inspect the current local scene root, not a cumulative successful-mount counter. */
++async function currentBody(page: any) {
++  return page.evaluate(() => {
++    const tf = (window as any).__tf;
++    const roots = tf.scene.children.filter((o: any) => o.name === 'char-hero-adult');
++    const root = roots.length === 1 ? roots[0] : undefined;
++    const shown = (o: any) => {
++      for (let p = o; p; p = p.parent) if (!p.visible) return false;
++      return true;
++    };
++    const parts = { arms: 0, legs: 0, hands: 0, shown: 0 };
++    root?.traverse((o: any) => {
++      const key = o.name === 'art-hero-weighted-arm' ? 'arms'
++        : o.name === 'art-hero-weighted-leg' ? 'legs'
++        : o.name === 'art-hero-hand' ? 'hands' : null;
++      if (!key || !o.isSkinnedMesh || !(o.geometry?.attributes?.position?.count > 0)) return;
++      parts[key as 'arms' | 'legs' | 'hands']++;
++      if (shown(o)) parts.shown++;
++    });
++    const torso = root?.getObjectByName('gear-vest')?.parent;
++    return { roots: roots.length, uuid: root?.uuid ?? '', mounted: !!root?.userData.heroArt,
++      bodyVisible: !!torso && shown(torso), ...parts };
++  });
++}
++for (const [name, q] of [['art', '?jac=0'], ['legacy', '?jac=0&heroart=0']] as const) {
++  test(`hero body ${name}`, async () => {
++    test.setTimeout(240_000);
++    const { browser, page } = await launch({ width: 956, height: 440 }, q);
++    const errs: string[] = [];
++    page.on('pageerror', (e) => errs.push(e.message));
++    await page.evaluate(() => {
++      const tf = (window as any).__tf; document.getElementById('tutSkip')?.click();
++      setInterval(() => { tf.state.quests.scenes.length = 0; }, 100);
++      tf.state.heroLook = { ...tf.state.heroLook, top: 'long', bottom: 'jeans', shoes: 'boots', topColor: '#c4553a' };
++    });
++    const expected = name === 'art'
++      ? { roots: 1, mounted: true, arms: 2, legs: 2, hands: 2, shown: 6, bodyVisible: true }
++      : { roots: 1, mounted: false, arms: 0, legs: 0, hands: 0, shown: 0, bodyVisible: true };
++    await expect.poll(() => currentBody(page), { timeout: 30_000 }).toMatchObject(expected);
++    const first = await currentBody(page);
++    // Rebuild through the real look-change path, preserving all unrelated look fields.
++    await page.evaluate(() => {
++      const tf = (window as any).__tf;
++      tf.state.heroLook = { ...tf.state.heroLook, top: 'tee' };
++    });
++    await expect.poll(() => currentBody(page), { timeout: 30_000 }).toMatchObject({
++      roots: 1, mounted: false, arms: 0, legs: 0, hands: 0, shown: 0, bodyVisible: true,
++    });
++    const fallback = await currentBody(page);
++    expect(fallback.uuid).not.toBe(first.uuid);
++    await page.evaluate(() => {
++      const tf = (window as any).__tf;
++      tf.state.heroLook = { ...tf.state.heroLook, top: 'long' };
++    });
++    await expect.poll(() => currentBody(page), { timeout: 30_000 }).toMatchObject(expected);
++    const rebuilt = await currentBody(page);
++    expect(rebuilt.uuid).not.toBe(fallback.uuid);
++    await page.evaluate(() => (window as any).__tf.command({ type: 'setCameraMode', mode: 'first' }));
++    await expect.poll(() => currentBody(page), { timeout: 30_000 }).toMatchObject({
++      ...expected, uuid: rebuilt.uuid, shown: 0, bodyVisible: false,
++    });
++    await page.evaluate(() => (window as any).__tf.command({ type: 'setCameraMode', mode: 'third' }));
++    await expect.poll(() => currentBody(page), { timeout: 30_000 }).toMatchObject({ ...expected, uuid: rebuilt.uuid });
+     // open ground, the horse and Adam out of the picture, the hero walks: three frames of the walk
+     await page.evaluate(() => {
+       const tf = (window as any).__tf; const p = tf.state.player.position;
