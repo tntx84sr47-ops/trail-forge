@@ -1,0 +1,15 @@
+# Agent08 P0 integration packet — review only
+
+Main verified 645b1fc51886aafcce7d1d76aa44d45ae0c61a7d; prior checkpoint 79ca2ea74c49756d0b4828edf91e5e916e9707d5. ART #890 head 57155776cef6825831f523ba825ad0601dbb9cd6 still open/unmerged; cumulative garment/neck receipt pending. No new owner acknowledgement observed. 
+
+## Ready for owner review, not applied
+- p0-hero-props-work-order.patch (final 0b86f967a35c459d0a35daf079fe1b44acb76ece): 2 nonoverlapping unified hunks in main.ts, +8 net lines. Independent normalized hero/helper prop keys, Adam rig identity comparison handles async texture replacement, existing hero rebuild resets its own key. Current craft/gather styles before setWork. Preserves existing selection, tool APIs and inventory. No changes to gear ownership/animation policy.
+- p0-tack-visibility.patch (061b773baf7877ac1af066f5dc03276439638cf2): one line change in current binding unchanged-key path, re-hide legacy without rebuilding; existing far rollback remains. QA-D/LEAD check interaction before accepting.
+
+Both exact preimages and reconstructed application verified against pinned main using V8 line-hunk consumer; exact reverse restored original text. Not actual git apply/tsc/CI. Initial main patch had overlapping context hunks, coalesced and revalidated in final version. Executed actual patched held-tool block across 11 mocked frames (start/stop help, Adam identity replacement, hero rebuild, null vs undefined, steady/change). All expected visual sinks correct, no repeated empty calls. Initial fresh Adam receives one explicit clear (intentional). Earlier 140-frame/792-vector/40-state reviews remain linked in reports; exact final patch was not run in full game.
+
+## Owner application
+LEAD/ITEMS and QA-D apply separately in authorized private checkout. First check latest source and whether other PR already fixed. Run git apply --check docs/art/agent08/p0-hero-props-work-order.patch (same for tack), then apply approved patch; run existing tsc/targeted unit/e2e and matched camera private preview. Use git apply -R --check and reverse only in unchanged candidate; never reverse unrelated owner edits. Need actual help start/stop, craft/gather entry/exit with event contacts, near/far/wild/tame/coat gear tests; fix false-positive fixture separately (valid leather_bridle and attached mesh evidence). QA-F render captures, PERF measure exact build. No parallel production controller.
+## Hold pending semantics or approved assets
+Mounted speed authoritative signal (stationary forced trot), jump/seat synchronization, canonical saddle lifecycle, hoof/knee anchor, pants articulation, reins/hand occupancy, cosmetic precedence, carry clock, upper garment/neck candidate. Do not integrate speculative fixes. #935/ART supply full cumulative receipt; #940/QA-B retain contact; #880/10 native; #181 LEAD controls integration. 
+Suggestions #363: small independently reversible patches, no new controller, one matched private run per approved pin, prioritize acceptance over more diagnostics. No main edits, merge, deploy, browser/native/CI execution by this agent.
