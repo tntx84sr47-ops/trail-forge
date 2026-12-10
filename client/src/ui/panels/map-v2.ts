@@ -322,6 +322,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let frameAvoid: MapBox[] = [];
   /** W65 (S-4121246): the 🏊 mark + its name on the map canvas (side px), or null. */
   let poolBox: MapBox | null = null;
+  /** S-abd6077: the kid map's shortened village names (drawn on the cached base), so a tap can show the full one. */
+  let shortVillageHits: { id: string; full: string; x: number; y: number; font: string; align: CanvasTextAlign; box: MapBox }[] = [];
   function drawStatic(g: Game, w: World2Model, geo: ReturnType<typeof geometry>, found: Set<string>): void {
     const { dpr, side, k, X, Z } = geo;
     base.width = base.height = Math.round(side * dpr);
@@ -481,6 +483,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       poolBox = null;
     }
     const shortVillages: string[] = []; // W72
+    shortVillageHits = [];
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
@@ -507,6 +510,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
         const crowd = [...boxes, ...regionBoxes, ...doors.map((d) => ({ x0: X(d.x) - 6, y0: Z(d.z) - 6, x1: X(d.x) + 6, y1: Z(d.z) + 6 }))];
         const sv = shortVillage(vl);
         if (sv !== vl && (labelHits(x, z + 14, fw, fb.y1 - fb.y0, crowd) || fb.x0 < 1 || fb.x1 > side - 1)) {
+          shortVillageHits.push({ id: v.id, full: vl, x, y: z + 14, font: ctx.font, align: ctx.textAlign, box: textBox(ctx, sv, x, z + 14) });
           vl = sv;
           shortVillages.push(v.id);
         }
@@ -787,6 +791,26 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.doorLabels = doorLabels.join(';'); // W58 QA
     canvas.dataset.doorShort = shortDoors.join(','); // W70 QA
     canvas.dataset.doorOffEdge = String(doorsOffEdge); // W72 QA
+    // S-abd6077: a tapped short village name shows in full for 2 s, on a soft card over the cached base
+    const fullVillages: string[] = [];
+    for (const h of shortVillageHits) {
+      if ((fullUntil.get(`village:${h.id}`) ?? 0) <= performance.now()) continue;
+      ctx.save();
+      ctx.font = h.font;
+      ctx.textAlign = h.align;
+      const fb = textBox(ctx, h.full, h.x, h.y);
+      const hw = (fb.x1 - fb.x0) / 2;
+      const cx = Math.max(hw + 3, Math.min(side - hw - 3, h.x)); // never cut at the map's edge
+      const cb = textBox(ctx, h.full, cx, h.y);
+      ctx.fillStyle = 'rgba(246,236,210,.94)';
+      ctx.fillRect(Math.min(cb.x0, h.box.x0) - 2, cb.y0 - 1, Math.max(cb.x1, h.box.x1) - Math.min(cb.x0, h.box.x0) + 4, cb.y1 - cb.y0 + 2);
+      ctx.fillStyle = '#3d2a14';
+      ctx.fillText(h.full, cx, h.y);
+      ctx.restore();
+      fullVillages.push(h.id);
+    }
+    canvas.dataset.villageFull = fullVillages.join(','); // S-abd6077 QA
+    canvas.dataset.villageShortBoxes = JSON.stringify(shortVillageHits.map((h) => [h.id, ...[h.box.x0, h.box.y0, h.box.x1, h.box.y1].map(Math.round)])); // S-abd6077 QA (map units)
     canvas.dataset.doorShortBoxes = JSON.stringify(shortDoorHits.map((h) => [h.id, ...[h.box.x0, h.box.y0, h.box.x1, h.box.y1].map(Math.round)])); // W73 QA (map units)
     canvas.dataset.doors = String(doors.length);
     canvas.dataset.doorIds = doors.map((d) => d.id).join(',');
@@ -1307,18 +1331,26 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
     if (!g.state.childMode) return;
-    // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk)
-    if (g.state.worldV === 2 && shortDoorHits.length) {
+    // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk);
+    // S-abd6077: the same for a shortened village name
+    if (g.state.worldV === 2 && (shortDoorHits.length || shortVillageHits.length)) {
       const r0 = canvas.getBoundingClientRect();
       const s0 = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
       const hx = ((e.clientX - r0.left) * s0) / Math.max(1, r0.width);
       const hy = ((e.clientY - r0.top) * s0) / Math.max(1, r0.height);
-      const hit = shortDoorHits.find((h) => hx >= h.box.x0 - 4 && hx <= h.box.x1 + 4 && hy >= h.box.y0 - 4 && hy <= h.box.y1 + 4);
-      if (hit) {
+      const near = (b: MapBox) => hx >= b.x0 - 4 && hx <= b.x1 + 4 && hy >= b.y0 - 4 && hy <= b.y1 + 4;
+      const hit = shortDoorHits.find((h) => near(h.box));
+      const vhit = hit ? null : shortVillageHits.find((h) => near(h.box));
+      if (hit || vhit) {
         e.preventDefault();
         e.stopPropagation();
-        fullUntil.set(hit.id, performance.now() + FULL_NAME_MS);
-        canvas.dataset.doorFull = hit.id;
+        if (hit) {
+          fullUntil.set(hit.id, performance.now() + FULL_NAME_MS);
+          canvas.dataset.doorFull = hit.id;
+        } else {
+          fullUntil.set(`village:${vhit!.id}`, performance.now() + FULL_NAME_MS);
+          canvas.dataset.villageTap = vhit!.id;
+        }
         draw();
         return;
       }
