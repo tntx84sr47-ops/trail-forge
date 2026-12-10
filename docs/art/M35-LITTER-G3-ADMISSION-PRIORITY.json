@@ -1,0 +1,148 @@
+{
+  "source": "79781ef4fc535858b9364869cd41f1abe9b92ddf",
+  "checks": 135553,
+  "rows": [
+    {
+      "hz": 30,
+      "rows": [
+        {
+          "mode": 0,
+          "frames": 241,
+          "missingArea": 36187121.38769811,
+          "totalArea": 919637072.4062885,
+          "missingVisible": 1318,
+          "maxWait": 366.66666666666697,
+          "peakPending": 176,
+          "peakVisible": 5622,
+          "peakShadow": 900,
+          "firstArea": 447573.0134472698,
+          "firstTotalArea": 3119441.647541543,
+          "firstVisible": 12,
+          "added": 640,
+          "removed": 480,
+          "hard": 8,
+          "missingAreaFraction": 0.039349350383420516,
+          "firstAreaFraction": 0.1434785657234543,
+          "pendingEnd": 0
+        },
+        {
+          "mode": 1,
+          "frames": 241,
+          "missingArea": 7036743.833186546,
+          "totalArea": 919637072.4062885,
+          "missingVisible": 959,
+          "maxWait": 366.66666666666697,
+          "peakPending": 176,
+          "peakVisible": 5622,
+          "peakShadow": 900,
+          "firstArea": 1969504.3423007415,
+          "firstTotalArea": 3119441.647541543,
+          "firstVisible": 16,
+          "added": 640,
+          "removed": 480,
+          "hard": 8,
+          "missingAreaFraction": 0.00765165307524463,
+          "firstAreaFraction": 0.6313643801777551,
+          "pendingEnd": 0
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "rows": [
+        {
+          "mode": 0,
+          "frames": 481,
+          "missingArea": 68704311.49919431,
+          "totalArea": 1838265234.1283474,
+          "missingVisible": 2508,
+          "maxWait": 383.33333333333394,
+          "peakPending": 184,
+          "peakVisible": 5602,
+          "peakShadow": 898,
+          "firstArea": 447573.0134472698,
+          "firstTotalArea": 3119441.647541543,
+          "firstVisible": 12,
+          "added": 640,
+          "removed": 480,
+          "hard": 8,
+          "missingAreaFraction": 0.03737453672280971,
+          "firstAreaFraction": 0.1434785657234543,
+          "pendingEnd": 0
+        },
+        {
+          "mode": 1,
+          "frames": 481,
+          "missingArea": 12593348.918418003,
+          "totalArea": 1838265234.1283474,
+          "missingVisible": 1793,
+          "maxWait": 383.33333333333394,
+          "peakPending": 184,
+          "peakVisible": 5602,
+          "peakShadow": 898,
+          "firstArea": 1969504.3423007415,
+          "firstTotalArea": 3119441.647541543,
+          "firstVisible": 16,
+          "added": 640,
+          "removed": 480,
+          "hard": 8,
+          "missingAreaFraction": 0.006850670232247202,
+          "firstAreaFraction": 0.6313643801777551,
+          "pendingEnd": 0
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "rows": [
+        {
+          "mode": 0,
+          "frames": 961,
+          "missingArea": 133061240.70027955,
+          "totalArea": 3676109685.4456844,
+          "missingVisible": 4862,
+          "maxWait": 383.33333333333394,
+          "peakPending": 184,
+          "peakVisible": 5619,
+          "peakShadow": 898,
+          "firstArea": 447573.0134472698,
+          "firstTotalArea": 3119441.647541543,
+          "firstVisible": 12,
+          "added": 640,
+          "removed": 480,
+          "hard": 8,
+          "missingAreaFraction": 0.03619621069172409,
+          "firstAreaFraction": 0.1434785657234543,
+          "pendingEnd": 0
+        },
+        {
+          "mode": 1,
+          "frames": 961,
+          "missingArea": 23461798.882607564,
+          "totalArea": 3676109685.4456844,
+          "missingVisible": 3452,
+          "maxWait": 383.33333333333394,
+          "peakPending": 184,
+          "peakVisible": 5619,
+          "peakShadow": 898,
+          "firstArea": 1969504.3423007415,
+          "firstTotalArea": 3119441.647541543,
+          "firstVisible": 16,
+          "added": 640,
+          "removed": 480,
+          "hard": 8,
+          "missingAreaFraction": 0.00638223581181395,
+          "firstAreaFraction": 0.6313643801777551,
+          "pendingEnd": 0
+        }
+      ]
+    }
+  ],
+  "method": "same existing desired streaming reserve trace; FIFO vs frustum/projected-area priority, 250ms aging; projected bounds area summed across objects, not pixel union or occlusion",
+  "limitations": [
+    "synthetic camera, no native visual confirmation",
+    "priority aging is not a guaranteed maximum wait",
+    "no new-object fade, immediate removals",
+    "not FPS or actual rendered coverage"
+  ]
+}
