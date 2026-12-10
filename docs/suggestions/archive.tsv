@@ -4552,3 +4552,5 @@ S-adc8e99	S-adc8e99	2026-12-10	COMBAT	coord/HANDOFF.md:3023	LEAD: one 'harm allo
 S-4fa11e9	S-4fa11e9	2026-12-10	LIVEOPS	coord/HANDOFF.md:3025	the EN caravan toast shows Russian village names («Caravan Озёрная → Лесная», WORLD/ITEMS)
 S-2e1101b	S-2e1101b	2026-12-10	LIVEOPS	coord/HANDOFF.md:3025	/health could keep a 24 h count of busy minutes so the owner sees how often families hit it
 S-ab22ce7	S-ab22ce7	2026-12-10	LIVEOPS	coord/HANDOFF.md:3025	the same gap number could drive the client's pose smoothing (longer interpolation when the hub is slow)
+S-0c499a1	S-0c499a1	2026-12-10	COMBAT	coord/HANDOFF.md:3025	1) COMBAT: a short «villagers calm down if you walk away» line for Classic, so a child knows what to do
+S-0c499a1	S-0c499a1	2026-12-10	COMBAT	coord/HANDOFF.md:3026	1) COMBAT: a short «villagers calm down if you walk away» line for Classic, so a child knows what to do

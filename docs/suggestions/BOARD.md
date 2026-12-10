@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4553** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3526** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3213 · claimed 3 · done 264 · rejected 20 · dup 2
+- **4555** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3527** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 112
+- next (P0) 0 · open 3214 · claimed 2 · done 265 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 08:35 | WORLD S-a1768ba stage 1: Jacqueline companion 85k -> 28k triangles, same look (#1149) |
 | COMBAT | 2026-12-10 09:02 | COMBAT S-99d50b1: hitting a villager harms only in Hardcore (Classic is gentle) (#1150) |
 | ITEMS | 2026-12-10 08:18 | ITEMS I-G7: keep the village fed from a food order (#1146) |
-| LIVEOPS | 2026-12-10 08:02 | LIVEOPS: claim S-c9aa539 (server busy line) (#1143) |
+| LIVEOPS | 2026-12-10 09:07 | LIVEOPS S-c9aa539: the phone says when the room server is busy (#1152) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -38,15 +38,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
-| S-efd818c | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | COMBAT: angry villagers hitting the player in Classic — check they tire instead of taking hp |
 
 ## P1 by lane
 
-### LEAD (32)
+### LEAD (31)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -67,7 +66,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -76,7 +75,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 | S-427ae86 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring could pulse once when it closes |
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
-| S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -87,11 +85,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-497d288 | P1 | 7 | WORLD | open | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (5)
+### COMBAT (6)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-a3f9d80 | P1 | 8 | COMBAT | open | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
+| S-0c499a1 | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | 1) COMBAT: a short «villagers calm down if you walk away» line for Classic, so a child knows what to do |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
@@ -174,9 +173,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 162 | 1397 |
+| LEAD | 31 | 162 | 1398 |
 | WORLD | 5 | 14 | 347 |
-| COMBAT | 5 | 8 | 238 |
+| COMBAT | 6 | 8 | 238 |
 | ITEMS | 13 | 26 | 358 |
 | ART | 3 | 22 | 225 |
 | AUDIO | 0 | 3 | 40 |

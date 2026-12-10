@@ -41,3 +41,25 @@ describe('S-99d50b1 native harm is Hardcore only', () => {
     expect(st.vitals.fatigue).toBe(0);
   });
 });
+
+/* S-efd818c — an angry villager at arm's length: hp only in Hardcore; Family and Classic tire. */
+describe('S-efd818c angry villager vs the player', () => {
+  for (const mode of ['family', 'classic', 'hardcore'] as const) {
+    it(`${mode}: ${mode === 'hardcore' ? 'loses hp' : 'tires, hp stays'}`, () => {
+      const { g, st, n } = setup(mode);
+      n.x = st.player.position.x + 0.3;
+      const hp = st.vitals.hp;
+      for (let i = 0; i < 10; i++) {
+        n.hostile = true;
+        n.x = st.player.position.x + 0.3;
+        n.z = st.player.position.z;
+        g.tick(0.1);
+      }
+      if (mode === 'hardcore') expect(st.vitals.hp).toBeLessThan(hp);
+      else {
+        expect(st.vitals.hp).toBe(hp);
+        expect(st.vitals.fatigue).toBeGreaterThan(0);
+      }
+    });
+  }
+});
