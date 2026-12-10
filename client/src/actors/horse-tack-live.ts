@@ -1,7 +1,6 @@
 /**
  * LEAD — the seat for ChatGPT's horse tack art (client/src/render/gfx/horse-tack-art-binding.ts, HORSE-2 art) on the LIVE
- * procedural horse. Opt-in `?gfx=1` only (coord/OWNERSHIP.md: render/gfx stays opt-in until accepted): without the flag this
- * does nothing and the legacy tack looks exactly as before. With it, the actual worn gear of the horse (shared/horse-gear-play
+ * procedural horse. On by default since 2026-12-10 (`?tack=0` = legacy tack as before). The art draws the actual worn gear of the horse (shared/horse-gear-play
  * `wornOf`, nothing inferred) is drawn by the art binding on the body / head / leg pivots of the rig, and the legacy
  * blanket / saddle / bags are hidden while the art is on.
  */
@@ -12,7 +11,8 @@ import { graphicsRequested } from '../render/gfx/model.ts';
 import { HorseTackArtBinding } from '../render/gfx/horse-tack-art-binding.ts';
 
 const BIND = new WeakMap<THREE.Group, HorseTackArtBinding>();
-const ON = typeof location !== 'undefined' && graphicsRequested(location.search);
+/** Owner 2026-12-10 ("integrate everything ChatGPT made"): ON by default; ?tack=0 restores the legacy tack (?gfx=1 still forces it on). */
+const ON = typeof location !== 'undefined' && (graphicsRequested(location.search) || !/[?&]tack=0/.test(location.search));
 /** Test / QA readout (window.__tfTack) — only exists with ?gfx=1. */
 const stats = { synced: 0, legacyHidden: 0, legacyTotal: 0, worn: 0 };
 if (ON && typeof window !== 'undefined') (window as unknown as { __tfTack?: typeof stats }).__tfTack = stats;

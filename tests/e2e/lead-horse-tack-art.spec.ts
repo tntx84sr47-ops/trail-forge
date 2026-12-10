@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { launch } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/** ChatGPT's horse tack art on the live horse: only with ?gfx=1; the legacy tack stays untouched without it. */
+/** ChatGPT's horse tack art on the live horse: on by default (owner 2026-12-10); ?tack=0 keeps the legacy tack untouched. */
 async function horseNearby(page: any) {
   await page.evaluate(() => {
     document.getElementById('tutSkip')?.click();
@@ -15,9 +15,9 @@ async function horseNearby(page: any) {
   });
 }
 for (const gfx of [false, true]) {
-  test(`horse tack art ${gfx ? 'drawn with ?gfx=1' : 'absent without it'}`, async () => {
+  test(`horse tack art ${gfx ? 'drawn by default' : 'absent with ?tack=0'}`, async () => {
     test.setTimeout(240_000);
-    const { browser, page } = await launch({ width: 956, height: 440 }, gfx ? '?gfx=1' : '');
+    const { browser, page } = await launch({ width: 956, height: 440 }, gfx ? '' : '?tack=0');
     await horseNearby(page);
     await page.waitForTimeout(3500);
     if (gfx) {
