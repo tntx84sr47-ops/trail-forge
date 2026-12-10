@@ -1,4 +1,5 @@
 import { caravanInfo } from '@shared/caravan.ts'; // ==== LEAD ==== G-8a
+import { safePlate, type SafePlate } from '@shared/safe-plate.ts'; // ==== LEAD ==== P0 S-af6846e
 import { kidCoinsHtml, ensureKidCoinsCss } from './panels/items-kid-coins.ts'; // ==== ITEMS ==== LR-1
 import { scheduleClearHud } from './hud-clear.ts'; // ==== LEAD ====
 import { planChain, chainCraftable, chainOutputs } from '../../../shared/craft-chain.ts'; // ==== LEAD ====
@@ -636,10 +637,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   /** Small name plates (name · level · health) over characters: only this close, never tappable. */
   const PLATE_MAX_DIST = 30;
   const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  function plateHtml(x: number, y: number, name: string, level?: number, hp?: number, hpMax?: number, cls = '', safe = false): string {
-    const lv = level ? `<i>${t('tag.lv') || 'Lv'} ${level}</i>` : '';
+  function plateHtml(x: number, y: number, name: string, level?: number, hp?: number, hpMax?: number, cls = '', safe: SafePlate = 'none'): string {
+    const lv = level && safe !== 'big' ? `<i>${t('tag.lv') || 'Lv'} ${level}</i>` : '';
     const bar = hp !== undefined && hpMax ? `<span class="cp-hp"><s style="width:${Math.max(0, Math.min(100, (hp / hpMax) * 100)).toFixed(0)}%"></s></span>` : '';
-    return `<div class="cplate ${cls}" style="left:${x}px;top:${y}px"><span class="cp-t"><b>${esc(name)}</b>${lv}${safe ? `<svg class="cp-safe" viewBox="0 0 12 14" aria-label="${esc(t('tag.safe'))}"><path d="M6 1l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V3z" fill="#7fd6a0"/></svg>` : ''}</span>${bar}</div>`; // ==== LEAD ==== G5 safe badge
+    return `<div class="cplate ${cls}" style="left:${x}px;top:${y}px"><span class="cp-t"><b>${esc(name)}</b>${lv}${safe !== 'none' ? `<svg class="cp-safe${safe === 'big' ? ' big' : ''}" viewBox="0 0 12 14" aria-label="${esc(t('tag.safe'))}"><path d="M6 1l5 2v4c0 3-2 5-5 6-3-1-5-3-5-6V3z" fill="#7fd6a0"/>${safe === 'big' ? '<path d="M6 4.2c.9-1 2.4-.4 2.4.8 0 1.1-1.5 2-2.4 2.8-.9-.8-2.4-1.7-2.4-2.8 0-1.2 1.5-1.8 2.4-.8z" fill="#fff"/>' : ''}</svg>` : ''}</span>${bar}</div>`; // ==== LEAD ==== G5 safe badge
   }
 
   interface WorldTag {
@@ -655,7 +656,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     edgeAlways?: boolean;
     tip: string;
     /** Plate over a character: short name, level, health. */
-    plate?: { name: string; level?: number; hp?: number; hpMax?: number; safe?: boolean };
+    plate?: { name: string; level?: number; hp?: number; hpMax?: number; safe?: SafePlate };
   }
 
   function showIconTip(text: string) {
@@ -693,7 +694,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
           tip: `${m.name} · ${t(m.online ? 'tip.player_on' : 'tip.player_off')}`,
           plate: (() => {
             const v = g.state.slices?.[m.id]?.vitals;
-            return { name: m.name, level: v?.level, hp: v?.hp, hpMax: v?.maxHp, safe: net.room!.mode === 'family' && (m.kind === 'child' || m.kind === 'toddler') }; // ==== LEAD ==== G5
+            return { name: m.name, level: v?.level, hp: v?.hp, hpMax: v?.maxHp, safe: safePlate(net.room!.mode, m.kind) }; // ==== LEAD ==== G5 + P0 S-af6846e
           })(),
         });
       }
