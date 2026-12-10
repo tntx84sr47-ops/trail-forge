@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4634** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3580** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 43
-- next (P0) 0 · open 3256 · claimed 3 · done 275 · rejected 20 · dup 2
+- **4637** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3581** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 59
+- next (P0) 0 · open 3257 · claimed 3 · done 275 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 10:29 | WORLD W78: stable 🐴 on the kid reader map (free stalls, name card); toddler pulse at the  |
 | COMBAT | 2026-12-10 12:22 | COMBAT S-fbd6b06: a straw practice target at every village (#1175) |
 | ITEMS | 2026-12-10 12:34 | ITEMS I-E9: crossbow bolts (Hardcore workbench recipe, one per crossbow shot) (#1177) |
-| LIVEOPS | 2026-12-10 11:14 | LIVEOPS S-f0fdc3f: nightly multiplayer e2e on the real room server (#1171) |
+| LIVEOPS | 2026-12-10 13:08 | LIVEOPS Nightly live: green on GitHub (CI-scaled waits, two-phone tests skipped); claim S- |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 12:22 | Villagers carry ChatGPT idle/gait layers; rider on small and tall horses (#1176) |
 
@@ -45,10 +45,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### LEAD (31)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-5031e4d | P1 | 9 | LEAD | open | 3 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
-| S-5031e4d | P1 | 8 | LEAD | open | 2 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
@@ -72,7 +72,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -130,7 +130,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 106
+## Waiting for the owner (Viktor) — top 40 of 107
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -164,6 +164,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-84776a9 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | 1) owner: tell me WHERE it lags (riding? village? start?) so I can profile that exact case |
 | S-ecbe598 | ASK | 6 | LEAD | open | 1 | 2026-12-09 | Viktor runs WD-2/3 main + golden runs |
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
@@ -173,7 +174,6 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-ccefe5d | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P0 diagnose root displacement vs foot drift on v1/v2 slopes, record videos |
 | S-ded9124 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P1 starter T1–T5 and T2–T3 quest armour with coverage view and material-realistic grade differences |
 | S-f0f9bea | ASK | 6 | LEAD | open | 1 | 2026-12-08 | OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which b |
-| S-4bab88a | ASK | 6 | LEAD | open | 1 | 2026-12-07 | owner check: pack saddle now worth ~31 base (traders pay more) — confirm that feels right |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
