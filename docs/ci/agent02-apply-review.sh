@@ -9,6 +9,7 @@ patch_dir=$(cd "$1" && pwd -P) || fail 'Patch directory missing.'
 mode=$2
 [[ $mode == diagnostics || $mode == simulation || $mode == i10 ]] || fail 'Unknown mode.'
 pin=40b4340e5b93f55f07dd5156bcdccdb8644405f2
+if [[ $mode == diagnostics ]]; then pin=645b1fc51886aafcce7d1d76aa44d45ae0c61a7d; fi
 if [[ $mode == i10 ]]; then pin=f18092646a494bc22bd25f2d892aa371f173e051; fi
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Not a git checkout.'
 cd "$root" || fail 'Cannot enter checkout.'
@@ -84,8 +85,10 @@ if [[ $mode == i10 ]]; then
   printf 'candidate_failed=%s\n' "$status" | tee -a "$receipt/summary.txt"
   exit "$status"
 fi
-run m5-original env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed=1922119967
-run m5-isolated env TZ=UTC TF_M5_ISOLATE_FIXTURE=1 node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed=1922119967
+for seed in 1922119967 224326133; do
+  run "m5-original-$seed" env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed="$seed"
+  run "m5-isolated-$seed" env TZ=UTC TF_M5_ISOLATE_FIXTURE=1 node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed="$seed"
+done
 for zone in UTC America/New_York America/Los_Angeles; do
   run "replay-${zone##*/}" env TZ="$zone" node_modules/.bin/vitest run tests/lead-conformance-pack.test.ts
 done
