@@ -1,4 +1,5 @@
 import { NpcPerformanceVisual } from '../render/gfx/npc-performance-visual.ts'; // ==== LEAD ==== ChatGPT idle/talk performance
+import { HumanGaitPerformance } from '../render/gfx/human-gait-performance.ts'; // ==== LEAD ==== ChatGPT walk/run trunk counter-rotation and slope lean
 import type { NpcArtRecipe } from '../render/gfx/npc-art-recipes.ts';
 let personaN = 0; // ==== LEAD ==== a distinct phase per rig
 export const personaStats = { rigs: 0, frames: 0 };
@@ -69,6 +70,8 @@ export class Poser {
   private j: RigJoints;
   private root: THREE.Object3D;
   private opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture'] };
+  private gaitPerf?: HumanGaitPerformance; // ==== LEAD ====
+  private gaitPrev = { y: 0, yaw: 0, speed: 0, have: false }; // ==== LEAD ====
   private perf?: NpcPerformanceVisual; // ==== LEAD ==== ChatGPT idle/talk performance layer (breath, lean, sway)
 
   constructor(j: RigJoints, root: THREE.Object3D, opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture'] } = {}) {
@@ -77,7 +80,7 @@ export class Poser {
     this.opts = opts;
     this.grounding = new Grounding(j, root);
     this.motion = new CharacterMotion(j, root, opts.stride === 3 ? 'toddler' : opts.stiffKneeL ? 'child' : 'adult');
-    if (opts.persona && !/[?&]perf=0/.test(typeof location === 'undefined' ? '' : location.search)) this.perf = new NpcPerformanceVisual(`${opts.persona}${++personaN}`, opts.persona), personaStats.rigs++; // ==== LEAD ====
+    if (opts.persona && !/[?&]perf=0/.test(typeof location === 'undefined' ? '' : location.search)) { this.perf = new NpcPerformanceVisual(`${opts.persona}${++personaN}`, opts.persona); this.gaitPerf = new HumanGaitPerformance(); personaStats.rigs++; } // ==== LEAD ====
   }
 
   impact(ev: MotionEvent, tool?: string | null) { const fl = flashFor(ev as never); if (fl) { this.flash = fl; this.flashT = 0; return; } if (isFelled(ev as never)) { this.fellT = 0; return; } const ml = mealFor(ev); if (ml) { this.meal = ml; this.mealT = 0; return; } if (this.gatherKind && ev.type === 'gatherHit') return; if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes; repair / refit gesture
@@ -149,6 +152,14 @@ export class Poser {
     dt = poseDt;
     this.compute(a);
     if (!this.carry) this.grounding.targets(this.tgt, this.phase, this.speed, a);
+    if (this.gaitPerf) { // ==== LEAD begin: after Grounding.targets, before CharacterMotion.update (render-only) ====
+      const g = this.gaitPrev, yaw = this.root.rotation.y;
+      const dy = g.have ? p.y - g.y : 0, hor = Math.max(0.001, this.speed * dt);
+      let dYaw = g.have ? yaw - g.yaw : 0;
+      dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));
+      this.gaitPerf.update(this.tgt, { dt, speed: this.speed, phase: this.phase, grade: g.have ? dy / hor : 0, turnRate: dt > 0 ? dYaw / dt : 0, acceleration: dt > 0 ? (this.speed - g.speed) / dt : 0, anim: a, actionActive: !!(this.carry || this.meal || this.fellT >= 0 || this.flash || this.workT >= 0) });
+      g.y = p.y; g.yaw = yaw; g.speed = this.speed; g.have = true;
+    } // ==== LEAD end ====
     const contact = !this.carry && this.motion.update(this.tgt, a, this.phase, this.speed, dt);
     if (this.opts.stiffKneeL) {
       this.tgt.kLx *= 0.3;

@@ -13,7 +13,7 @@ for (const [name, q] of [['on', '?jac=0'], ['off', '?jac=0&perf=0']] as const) {
     await page.waitForTimeout(3500);
     const st = await page.evaluate(() => (window as any).__tfPersona);
     console.log(name, JSON.stringify(st));
-    if (name === 'on') { expect(st.rigs).toBeGreaterThanOrEqual(1); expect(st.frames).toBeGreaterThan(5); // software GL builds the compact rigs for Adam and Jacqueline: only the adult hero carries the layer there } else expect(st.rigs).toBe(0);
+    if (name === 'on') { expect(st.rigs).toBeGreaterThanOrEqual(1); expect(st.frames).toBeGreaterThan(5); } else expect(st.rigs).toBe(0); // software GL builds compact rigs for Adam and Jacqueline: only the adult hero carries the layer there
     expect(errs).toEqual([]);
     await browser.close();
   });
