@@ -4377,3 +4377,5 @@ S-925bfae	S-925bfae	2026-12-10	LEAD	coord/HANDOFF.md:2949	villagers need the sam
 S-10fbfa6	S-10fbfa6	2026-12-10	LEAD-3	coord/HANDOFF.md:2950	if a shard is much slower than the others, rebalance with --shard 6
 S-2368328	S-2368328	2026-12-10	LEAD-3	coord/HANDOFF.md:2950	Pages deploy could also skip doc-only commits (PR #898 idea, now the workflow files can be pushed by this session)
 S-28c3252	S-28c3252	2026-12-10	LEAD-3	coord/HANDOFF.md:2951	1) watch that the next doc-only push shows no Tests/Pages run
+S-4c0c75f	S-4c0c75f	2026-12-10	LEAD	coord/HANDOFF.md:2952	compare a walking GIF with ?perf=0 on a phone
+S-bcb4471	S-bcb4471	2026-12-10	LEAD	coord/HANDOFF.md:2952	same hook for villagers once npc-life is on Poser
