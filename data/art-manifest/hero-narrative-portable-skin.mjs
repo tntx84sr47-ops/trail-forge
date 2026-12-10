@@ -36,9 +36,9 @@ export function preparePortableSkin(doc){
   if(indices.some(i=>i>=count))throw Error("index bounds");
   return {positions,joint,weights,colors,indices,material:doc.materials[p.material].name};
  });
- function skinPose(pose){
+ function skinPose(pose,translations={}){
   const world={};
-  function walk(i,p,q){const n=doc.nodes[i];if(n.matrix||n.scale||n.rotation)throw Error("unexpected bind transform");const P=plus(p,apply(rotation(q),n.translation??[0,0,0])),Q=mul(q,pose[n.name]??I);world[i]={P,Q};for(const k of n.children??[])walk(k,P,Q);}
+  function walk(i,p,q){const n=doc.nodes[i];if(n.matrix||n.scale||n.rotation)throw Error("unexpected bind transform");const P=plus(p,apply(rotation(q),translations[n.name]??n.translation??[0,0,0])),Q=mul(q,pose[n.name]??I);world[i]={P,Q};for(const k of n.children??[])walk(k,P,Q);}
   walk(skin.skeleton,[0,0,0],I);
   const transforms=skin.joints.map((id,i)=>{const {P,Q}=world[id],m=rotation(Q),t=plus(P,apply(m,[inv[16*i+12],inv[16*i+13],inv[16*i+14]]));return {m,t};});
   return primitives.map(p=>{
@@ -47,7 +47,38 @@ export function preparePortableSkin(doc){
    return out;
   });
  }
- return {primitives,skinPose};
+ function embeddedClip(name){
+  const clip=doc.animations.find(a=>a.name===name);if(!clip)throw Error("unknown embedded clip");
+  const tracks=clip.channels.map(ch=>{
+   const s=clip.samplers[ch.sampler],kind=ch.target.path,node=doc.nodes[ch.target.node].name;
+   if(s.interpolation!=="LINEAR"||!["rotation","translation"].includes(kind))throw Error("unsupported embedded track");
+   const ts=access(s.input,"SCALAR",5126),n=kind==="rotation"?4:3,vs=access(s.output,kind==="rotation"?"VEC4":"VEC3",5126);
+   if(!ts.length||vs.length!==ts.length*n||ts.some((x,i)=>!Number.isFinite(x)||(i>0&&x<=ts[i-1])))throw Error("embedded key times");
+   return {kind,node,ts,vs,n};
+  });
+  const duration=Math.max(...tracks.map(t=>t.ts.at(-1)));
+  function sample(time){
+   if(!Number.isFinite(time))throw Error("nonfinite time");
+   const rotations={},translations={};
+   for(const tr of tracks){
+    const {ts,vs,n}=tr,t=Math.max(ts[0],Math.min(ts.at(-1),time));
+    let k=0;while(k+1<ts.length&&ts[k+1]<t)k++;
+    const j=Math.min(k+1,ts.length-1),u=k===j?0:(t-ts[k])/(ts[j]-ts[k]),a=Array.from(vs.slice(k*n,k*n+n)),b=Array.from(vs.slice(j*n,j*n+n));
+    let q;
+    if(tr.kind==="rotation"){
+     const normalize=x=>{const len=Math.hypot(...x);if(!(len>0))throw Error("zero rotation");return x.map(v=>v/len);};
+     const A=normalize(a),B=normalize(b);let dot=A.reduce((s,x,i)=>s+x*B[i],0);
+     if(dot<0){dot=-dot;for(let i=0;i<4;i++)B[i]=-B[i];}
+     dot=Math.max(-1,Math.min(1,dot));const theta=Math.acos(dot);
+     q=theta<1e-5?normalize(A.map((x,i)=>x+(B[i]-x)*u)):normalize(A.map((x,i)=>(Math.sin((1-u)*theta)*x+Math.sin(u*theta)*B[i])/Math.sin(theta)));
+     rotations[tr.node]=q;
+    }else translations[tr.node]=a.map((x,i)=>x+(b[i]-x)*u);
+   }
+   return {rotations,translations};
+  }
+  return {duration,sample};
+ }
+ return {primitives,skinPose,embeddedClip};
 }
 export function triangleArea(p,a,b,c){
  a*=3;b*=3;c*=3;const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];
