@@ -69,25 +69,40 @@ const BUILD: Record<string, () => THREE.Object3D> = {
     g.add(loop);
     return g;
   },
+  // LEAD 2026-12-10 (rules audit L3, "no guns anywhere"): the blowpipe and the throwing net used to be built like a rifle (barrel, stock,
+  // iron sights) and a pistol-like launcher. They are now what they are: a long bamboo tube held to the mouth, and a bundle of net with weights.
+  // Same footprint along +z as before so the aiming poses and the fire origin are unchanged.
   dart_rifle: () => {
     const g = new THREE.Group();
-    const barrel = cyl(0.032, 0.038, 0.82, wood(DARK_WOOD), 0, 0, 0.26, 10);
-    barrel.rotation.x = Math.PI / 2;
-    g.add(barrel);
-    g.add(box(0.08, 0.1, 0.18, wood(WOOD), 0, -0.08, 0.06));
-    g.add(cyl(0.016, 0.016, 0.1, iron(IRON), 0, 0.03, 0.64, 8));
-    g.add(box(0.04, 0.04, 0.08, iron(IRON), 0, 0.06, 0.2));
+    const bamboo = wood('#c9b26a');
+    const tube = cyl(0.02, 0.022, 0.95, bamboo, 0, 0, 0.3, 10);
+    tube.rotation.x = Math.PI / 2;
+    g.add(tube);
+    for (const z of [0.05, 0.32, 0.58]) { // bamboo nodes
+      const ring = cyl(0.027, 0.027, 0.018, wood('#a8924e'), 0, 0, z, 10);
+      ring.rotation.x = Math.PI / 2;
+      g.add(ring);
+    }
+    const mouth = cyl(0.03, 0.026, 0.04, wood(DARK_WOOD), 0, 0, -0.17, 10); // mouthpiece
+    mouth.rotation.x = Math.PI / 2;
+    g.add(mouth);
     return g;
   },
   net_gun: () => {
     const g = new THREE.Group();
-    const barrel = cyl(0.036, 0.04, 0.62, wood(WOOD), 0, 0, 0.2, 10);
-    barrel.rotation.x = Math.PI / 2;
-    g.add(barrel);
-    g.add(box(0.12, 0.1, 0.14, foliage('#5a6a4a'), 0, -0.08, 0.05));
-    const net = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), cloth('#d0d8c8'));
-    net.position.set(0, 0.02, 0.48);
-    g.add(net);
+    const grip = cyl(0.018, 0.018, 0.22, wood(WOOD), 0, 0, 0.02, 8); // a short handle, the net is thrown by hand
+    grip.rotation.x = Math.PI / 2;
+    g.add(grip);
+    const bundle = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), cloth('#d0d8c8')); // the folded net
+    bundle.scale.set(1, 0.8, 1);
+    bundle.position.set(0, 0.02, 0.2);
+    g.add(bundle);
+    for (let i = 0; i < 4; i++) { // small stone weights on cords
+      const a = (i * Math.PI) / 2 + 0.4;
+      const wgt = new THREE.Mesh(new THREE.SphereGeometry(0.026, 6, 5), iron(IRON));
+      wgt.position.set(Math.cos(a) * 0.13, 0.02 + Math.sin(a) * 0.1, 0.2);
+      g.add(wgt);
+    }
     return g;
   },
   sling: () => {
