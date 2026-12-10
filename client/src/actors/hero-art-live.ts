@@ -1,8 +1,9 @@
 /**
  * LEAD (owner 2026-12-10: "integrate everything ChatGPT made"): ChatGPT's full-body hero pilot (render/gfx/hero-fullbody-binding
  * mountHeroFullBody: clothed tunic + pelvis + neck, weighted arms and legs, articulated hands, boots with soles) on the live adult
- * hero rig (hero-adult.ts), the same anchors the hero lab uses. The body pilot only draws the long-sleeve + long-trousers + boots
- * outfit, so it is mounted only for that look (top 'long', bottom jeans/cargo, shoes boots). The sculpted face and hair are
+ * hero rig (hero-adult.ts), the same anchors the hero lab uses. The pilot draws the long-sleeve outfit; LEAD added tee (short
+ * sleeves), vest (bare arms) and shorts by painting the sculpted limb below a cut height with skin (hero-fullbody-model), so every
+ * look gets the body; boots are replaced only for the boots look. The sculpted face and hair are
  * mounted for every look and follow the creator's hair style / colour, skin, gender and build (the beard stays the legacy one).
  * Old meshes are hidden, not removed. Also used by the start-screen preview. Off with ?heroart=0.
  */
@@ -20,8 +21,8 @@ if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown
 type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; px: number; pz: number };
 
 /** Supported look of the pilot. */
-export function heroArtSupports(look: HeroLook): boolean {
-  return look.top === 'long' && (look.bottom === 'jeans' || look.bottom === 'cargo') && look.shoes === 'boots';
+export function heroArtSupports(_look: HeroLook): boolean {
+  return true; // tee / long / vest, jeans / cargo / shorts; boots are replaced only for the boots look (sneakers and sandals stay)
 }
 
 const meshes = (x: THREE.Object3D) => x.children.filter((m) => m instanceof THREE.Mesh);
@@ -59,7 +60,7 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
         if (!upper || !lower) throw new Error('limb ' + name);
         return { upper, lower, oldUpper: meshes(upper), oldLower: meshes(lower) };
       };
-      const feet = ['gear-boot-l', 'gear-boot-r'].map((n) => {
+      const feet = look.shoes !== 'boots' ? undefined : ['gear-boot-l', 'gear-boot-r'].map((n) => {
         const pivot = root.getObjectByName(n)?.parent;
         if (!pivot) throw new Error('foot ' + n);
         return { pivot, old: meshes(pivot) };
@@ -68,9 +69,11 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
         torso, oldTorso: meshes(torso),
         arms: [limb('gear-glove-l', false), limb('gear-glove-r', false)],
         legs: [limb('gear-boot-l', true), limb('gear-boot-r', true)],
-        feet, shoeColor: look.shoeColor,
+        ...(feet ? { feet } : {}), shoeColor: look.shoeColor,
       };
       const o: HumanSculpt = { skin: SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, hair: look.hairColor, top: look.topColor, bottom: look.bottomColor, build: look.build, female: look.gender === 'female', age: 'young' };
+      o.sleeve = look.top === 'tee' ? 'short' : look.top === 'vest' ? 'none' : 'long';
+      o.trousers = look.bottom === 'shorts' ? 'short' : 'long';
       art.body = mountHeroFullBody(anchors, o);
       heroArtStats.mounted++;
     } catch (e) {
