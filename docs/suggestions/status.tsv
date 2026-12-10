@@ -463,3 +463,4 @@ date	id	status	by	target	note
 2026-12-10	S-f4b6f34	done	COMBAT		first-fight bold zones counted per rule set: gentle (Family/Classic) and Hardcore apart
 2026-12-10	S-751d910	done	claude3	ITEMS	Stable broken slot: a «🔧 Починить / Repair» chip takes the piece off (same uid, into the bag) and opens repair on it (client/src/ui/horse-broken.ts only, existing stable-ui hook)
 2026-12-10	S-3bed061	claimed	claude3	LEAD	WORLD claude3 world-v2: the mount-bar «broken» alert remembers seen pieces across reloads (localStorage per horse, own file horse-broken.ts; no save.ts hook)
+2026-12-10	S-3bed061	done	claude3	LEAD	mount-bar broken-gear alert keeps its seen set across reloads (localStorage tf.horseGearSeen.<horse>, client/src/ui/horse-broken.ts only)

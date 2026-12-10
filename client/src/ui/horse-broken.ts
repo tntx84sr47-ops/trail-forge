@@ -128,9 +128,11 @@ export function brokenGearKeys(worn: Partial<Record<string, (WornGear & { id?: s
  * Seen-set bookkeeping (pure, mutates `seen`): opening the Stable marks every broken piece as seen; a piece that is whole again
  * leaves the set (it alerts again when it breaks again). Returns true while some broken piece has not been seen in the Stable.
  */
-export function gearAlert(seen: Set<string>, brokenKeys: readonly string[], stableOpen: boolean): boolean {
+export function gearAlert(seen: Set<string>, brokenKeys: readonly string[], stableOpen: boolean, occupied?: ReadonlySet<string>): boolean {
   const now = new Set(brokenKeys);
-  for (const k of [...seen]) if (!now.has(k)) seen.delete(k);
+  // S-3bed061: with `occupied`, only a slot that holds a piece again (repaired / swapped) forgets — an empty slot (gear not loaded
+  // yet after a reload, or the piece is in the bag for repair) keeps what was seen.
+  for (const k of [...seen]) if (!now.has(k) && (!occupied || occupied.has(k.split(':')[0]!))) seen.delete(k);
   if (stableOpen) for (const k of now) seen.add(k);
   return brokenKeys.some((k) => !seen.has(k));
 }
@@ -154,6 +156,38 @@ export function gearCountBadge(n: number): string {
 
 const seenByHorse = new Map<string, Set<string>>();
 
+/* ---- S-3bed061: the seen set survives a reload (device-local, per horse; a cosmetic flag, so it stays out of the save file) ---- */
+
+export const HORSE_SEEN_PREFIX = 'tf.horseGearSeen.';
+
+/** The stored list → a clean key list (bad JSON or junk → empty; at most 16 keys: a horse has 8 slots). Pure. */
+export function parseSeen(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const v: unknown = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string' && k.length < 120).slice(0, 16) : [];
+  } catch {
+    return [];
+  }
+}
+
+function storeOf(doc: Document): Storage | null {
+  try { return doc.defaultView?.localStorage ?? null; } catch { return null; }
+}
+
+function loadSeen(doc: Document, horseId: string): Set<string> {
+  try { return new Set(parseSeen(storeOf(doc)?.getItem(HORSE_SEEN_PREFIX + horseId))); } catch { return new Set(); }
+}
+
+function saveSeen(doc: Document, horseId: string, seen: Set<string>): void {
+  try {
+    const st = storeOf(doc);
+    if (!st) return;
+    if (seen.size) st.setItem(HORSE_SEEN_PREFIX + horseId, JSON.stringify([...seen]));
+    else st.removeItem(HORSE_SEEN_PREFIX + horseId);
+  } catch { /* private mode / full storage: the alert just comes back after a reload */ }
+}
+
 /**
  * Called from the mount bar every update: the folded «🐴 Конь» chip and the 🐎 Stable button pulse red while a horse-gear piece is
  * broken and not yet looked at in the Stable. `word` is the screen-reader text («Сломано» / "Broken").
@@ -167,9 +201,12 @@ export function markHorseGearAlert(bar: HTMLElement, horseId: string, worn: Para
     doc.head.appendChild(st);
   }
   let seen = seenByHorse.get(horseId);
-  if (!seen) seenByHorse.set(horseId, (seen = new Set()));
+  if (!seen) seenByHorse.set(horseId, (seen = loadSeen(doc, horseId)));
   const keys = brokenGearKeys(worn);
-  const on = gearAlert(seen, keys, stableOpen);
+  const before = [...seen].join('\n');
+  const occupied = new Set(Object.keys(worn).filter((k) => !!worn[k]));
+  const on = gearAlert(seen, keys, stableOpen, occupied);
+  if ([...seen].join('\n') !== before) saveSeen(doc, horseId, seen);
   // S-422c7db: «2» on the 🐎 button when two or more pieces are broken (stays after the Stable was opened: it is a count, not a call)
   const st = bar.querySelector<HTMLElement>('[data-ha="stable"]');
   const n = gearCountBadge(keys.length);

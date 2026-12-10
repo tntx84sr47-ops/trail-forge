@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4427** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3438** distinct after merging repeats (`map.tsv`)
+- **4430** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3441** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 111
-- next (P0) 0 · open 3163 · claimed 2 · done 234 · rejected 13 · dup 2
+- next (P0) 0 · open 3166 · claimed 1 · done 235 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 02:49 | WORLD S-751d910: Repair chip on the Stable's broken slot (#1087) |
+| WORLD | 2026-12-10 02:50 | WORLD claim: S-3bed061 seen set for the horse alert survives a reload (#1091) |
 | COMBAT | 2026-12-10 02:38 | COMBAT S-f4b6f34: the first fight is counted per rule set (Hardcore bold again) (#1090) |
 | ITEMS | 2026-12-10 02:29 | ITEMS I-F5: village chains + standing orders (#1088) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-3bed061 | P0 | 8 | LEAD | claimed (claude3) | 2 | 2026-12-08 | S-hbsave keep the seen set in the save so a reload does not re-alert for an already-seen piece |
 
 ## P1 by lane
 
@@ -59,6 +58,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
+| S-920fdcf | P1 | 7 | LEAD | open | 1 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
@@ -80,7 +80,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
-| S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 
 ### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -169,7 +168,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 157 | 1358 |
+| LEAD | 37 | 157 | 1361 |
 | WORLD | 0 | 17 | 347 |
 | COMBAT | 5 | 10 | 237 |
 | ITEMS | 13 | 25 | 351 |

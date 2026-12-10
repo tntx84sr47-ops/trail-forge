@@ -4426,3 +4426,6 @@ S-d8bafaf	S-d8bafaf	2026-12-10	WORLD	coord/HANDOFF.md:2969	same chip on a broken
 S-da5f562	S-da5f562	2026-12-10	WORLD	coord/HANDOFF.md:2969	after repair offer «put it back on the horse»
 S-d3c04d4	S-d3c04d4	2026-12-10	WORLD	coord/HANDOFF.md:2969	a horse-gear repair kit in the Stable when a workbench is near
 S-2832a01	S-2832a01	2026-12-10	WORLD	coord/HANDOFF.md:2969	Family mode: a gentle hint arrow on the chip the first time
+S-920fdcf	S-920fdcf	2026-12-10	WORLD	coord/HANDOFF.md:2971	same device-local seen list for the hotbar broken-tool flash (LEAD)
+S-93ef7fe	S-93ef7fe	2026-12-10	WORLD	coord/HANDOFF.md:2971	clear tf.horseGearSeen.* when a world is deleted
+S-37d6b9e	S-37d6b9e	2026-12-10	WORLD	coord/HANDOFF.md:2971	a «seen» tick on the Stable slot after the first look
