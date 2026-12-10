@@ -1,0 +1,90 @@
+diff --git a/scripts/bench-mac.mjs b/scripts/bench-mac.mjs
+index 9a83582..30f955f 100644
+--- a/scripts/bench-mac.mjs
++++ b/scripts/bench-mac.mjs
+@@ -29,30 +29,69 @@ const outDir = path.resolve('docs/perf/runs');
+ fs.mkdirSync(outDir, { recursive: true });
+ 
+ const launchOpts = { headless: flag('headless') };
+-const browser = browserName === 'webkit' ? await webkit.launch(launchOpts)
+-  : browserName === 'chromium' ? await chromium.launch({ ...launchOpts, args: ['--ignore-gpu-blocklist'] })
+-  : await chromium.launch({ ...launchOpts, channel: 'chrome', args: ['--ignore-gpu-blocklist'] });
+-const ctx = await browser.newContext({ viewport: { width: 1470, height: 835 }, deviceScaleFactor: 2 });
+-const page = await ctx.newPage();
+ const targetUrl = new URL(url);
+ for (const [key, value] of Object.entries({ bench: '1', secs: String(secs), tier, spots })) targetUrl.searchParams.set(key, value);
+ if (flag('fixed')) targetUrl.searchParams.delete('dyn');
+ else targetUrl.searchParams.set('dyn', '1');
+ const target = targetUrl.toString();
+ console.log(`bench: ${browserName} -> ${target}`);
+-await page.goto(target, { waitUntil: 'domcontentloaded' });
+-const budgetMs = (secs * spots.split(',').length * tier.split(',').length + 180) * 1000;
+-await page.waitForFunction(() => window.__tfBench?.done === true, null, { timeout: budgetMs, polling: 2000 });
+-const report = await page.evaluate(() => window.__tfBench);
+-await browser.close();
++let browser, page, report = null;
++let stage = 'launch';
++const runnerErrors = [];
++const recordError = (where, error) => runnerErrors.push({ stage: where, name: String(error?.name ?? 'Error'), message: String(error?.message ?? error).slice(0, 400) });
++try {
++  browser = browserName === 'webkit' ? await webkit.launch(launchOpts)
++    : browserName === 'chromium' ? await chromium.launch({ ...launchOpts, args: ['--ignore-gpu-blocklist'] })
++    : await chromium.launch({ ...launchOpts, channel: 'chrome', args: ['--ignore-gpu-blocklist'] });
++  stage = 'context';
++  const ctx = await browser.newContext({ viewport: { width: 1470, height: 835 }, deviceScaleFactor: 2 });
++  stage = 'page';
++  page = await ctx.newPage();
++  stage = 'navigate';
++  await page.goto(target, { waitUntil: 'domcontentloaded' });
++  stage = 'wait';
++  const budgetMs = (secs * spots.split(',').length * tier.split(',').length + 180) * 1000;
++  await page.waitForFunction(() => window.__tfBench?.done === true, null, { timeout: budgetMs, polling: 2000 });
++} catch (error) {
++  recordError(stage, error);
++} finally {
++  // Preserve whatever the page can still report, even when the completion wait failed.
++  if (page) {
++    try { report = (await page.evaluate(() => window.__tfBench)) ?? null; }
++    catch (error) { recordError('capture', error); }
++  }
++  if (browser) {
++    try { await browser.close(); }
++    catch (error) { recordError('close', error); }
++  }
++}
+ 
+ const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+ const file = path.join(outDir, `${stamp}-${browserName}.json`);
+-const verdict = evaluate(report);
+-fs.writeFileSync(file, JSON.stringify({ host: os.hostname().replace(/\.local$/, ''), platform: `${os.platform()} ${os.arch()}`, browser: browserName, url: target, report, verdict }, null, 2));
++let verdict = evaluate(report);
++if (runnerErrors.length && verdict.status !== 'INVALID') {
++  verdict = { ...verdict, ok: false, status: 'INCOMPLETE', incomplete: [...verdict.incomplete, ...runnerErrors.map(e => `runner ${e.stage}: ${e.name}`)] };
++}
++const receipt = { host: os.hostname().replace(/\.local$/, ''), platform: `${os.platform()} ${os.arch()}`, browser: browserName, headless: launchOpts.headless, url: target, report, verdict, runnerErrors };
++fs.writeFileSync(file, JSON.stringify(receipt, null, 2));
+ 
+ const prevFile = fs.readdirSync(outDir).filter((f) => f.endsWith(`-${browserName}.json`) && f !== path.basename(file)).sort().pop();
+-const prev = prevFile ? JSON.parse(fs.readFileSync(path.join(outDir, prevFile), 'utf8')) : null;
+-console.log(formatVerdict(verdict, prev ? trend(prev.verdict?.rows, verdict.rows) : []));
+-console.log(`saved ${path.relative(process.cwd(), file)}${prev ? `  (compared with ${prevFile})` : ''}`);
+-if (flag('strict') && !verdict.ok) process.exit(1);
++const measured = v => v?.status === 'PASS' || v?.status === 'FAIL';
++let previous = null;
++let skip = '';
++if (prevFile) {
++  try {
++    const prev = JSON.parse(fs.readFileSync(path.join(outDir, prevFile), 'utf8'));
++    const prevVerdict = evaluate(prev.report); // Don't trust historical stored verdicts.
++    const sameBasicConditions = ['host', 'platform', 'browser', 'headless', 'url'].every(k => prev[k] === receipt[k]) &&
++      ['renderer', 'viewport', 'dpr'].every(k => report?.[k] != null && prev.report?.[k] === report[k]);
++    if (!measured(verdict) || runnerErrors.length || !measured(prevVerdict) || prev.runnerErrors?.length) skip = 'invalid or incomplete receipt';
++    else if (!sameBasicConditions) skip = 'basic run conditions differ or are unknown';
++    else previous = prevVerdict;
++  } catch { skip = 'previous receipt unreadable'; }
++}
++console.log(formatVerdict(verdict, previous ? trend(previous.rows, verdict.rows) : []));
++if (skip) console.log(`comparison skipped: ${skip}`);
++for (const error of runnerErrors) console.error(`runner ${error.stage}: ${error.name}: ${error.message}`);
++console.log(`saved ${path.relative(process.cwd(), file)}${previous ? `  (compared with ${prevFile}; basic conditions only)` : ''}`);
++if (runnerErrors.length || (flag('strict') && !verdict.ok)) process.exit(1);
