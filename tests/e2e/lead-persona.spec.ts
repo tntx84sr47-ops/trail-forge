@@ -12,10 +12,11 @@ for (const [name, q] of [['on', '?jac=0'], ['off', '?jac=0&perf=0']] as const) {
     await page.evaluate(() => document.getElementById('tutSkip')?.click());
     if (name === 'on') await page.evaluate(() => { const tf = (window as any).__tf; const v = tf.state.villages[0]; const p = tf.state.player.position; p.x = v.center.x; p.z = v.center.z; p.y = tf.game.heightAt(v.center.x, v.center.z) + 1; });
     await page.waitForTimeout(4500);
+    if (name === 'on') { await page.evaluate(() => (window as any).__tfWho.set('hero')); await page.waitForTimeout(800); }
     const st = await page.evaluate(() => (window as any).__tfPersona);
     console.log(name, JSON.stringify(st));
     // the hero and the villagers around the village centre carry the layer (software GL: Adam/Jacqueline are compact rigs without it)
-    if (name === 'on') { expect(st.rigs).toBeGreaterThanOrEqual(3); expect(st.frames).toBeGreaterThan(5); } else expect(st.rigs).toBe(0);
+    if (name === 'on') { expect(st.rigs).toBeGreaterThanOrEqual(3); expect(st.frames).toBeGreaterThan(5); expect(st.speaking).toBeGreaterThan(0); /* the rig whose key is the on-screen speaker is flagged as speaking */ } else expect(st.rigs).toBe(0);
     expect(errs).toEqual([]);
     await browser.close();
   });

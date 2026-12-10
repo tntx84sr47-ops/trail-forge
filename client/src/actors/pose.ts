@@ -1,8 +1,9 @@
+import { questWho } from './npc-speaker'; // ==== LEAD ==== the speaker nods
 import { NpcPerformanceVisual } from '../render/gfx/npc-performance-visual.ts'; // ==== LEAD ==== ChatGPT idle/talk performance
 import { HumanGaitPerformance } from '../render/gfx/human-gait-performance.ts'; // ==== LEAD ==== ChatGPT walk/run trunk counter-rotation and slope lean
 import type { NpcArtRecipe } from '../render/gfx/npc-art-recipes.ts';
 let personaN = 0; // ==== LEAD ==== a distinct phase per rig
-export const personaStats = { rigs: 0, frames: 0 };
+export const personaStats = { rigs: 0, frames: 0, speaking: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfPersona?: unknown }).__tfPersona = personaStats;
 import * as THREE from 'three';
 import { Grounding, isGait, animationGround } from './grounding';
@@ -69,12 +70,12 @@ export class Poser {
 
   private j: RigJoints;
   private root: THREE.Object3D;
-  private opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture'] };
+  private opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture']; speakKey?: string };
   private gaitPerf?: HumanGaitPerformance; // ==== LEAD ====
   private gaitPrev = { y: 0, yaw: 0, speed: 0, have: false }; // ==== LEAD ====
   private perf?: NpcPerformanceVisual; // ==== LEAD ==== ChatGPT idle/talk performance layer (breath, lean, sway)
 
-  constructor(j: RigJoints, root: THREE.Object3D, opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture'] } = {}) {
+  constructor(j: RigJoints, root: THREE.Object3D, opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture']; speakKey?: string } = {}) {
     this.j = j;
     this.root = root;
     this.opts = opts;
@@ -165,7 +166,7 @@ export class Poser {
       this.tgt.kLx *= 0.3;
       this.tgt.fLx *= 0.2;
     }
-    if (this.perf) { personaStats.frames++; this.perf.apply(this.tgt, dt, a, false, !!(this.meal || this.fellT >= 0 || this.flash)); } // ==== LEAD ==== additive, idle/talk only
+    if (this.perf) { personaStats.frames++; if (this.opts.speakKey && questWho() === this.opts.speakKey) personaStats.speaking++; this.perf.apply(this.tgt, dt, a, !!this.opts.speakKey && questWho() === this.opts.speakKey, !!(this.meal || this.fellT >= 0 || this.flash)); } // ==== LEAD ==== additive, idle/talk only
     const k = 1 - Math.exp(-dt / 0.06);
     for (const key of KEYS) this.cur[key] += (this.tgt[key] - this.cur[key]) * k;
     if (contact) { this.cur.sRx = this.tgt.sRx; this.cur.eRx = this.tgt.eRx; this.cur.sLx = this.tgt.sLx; this.cur.eLx = this.tgt.eLx; }
