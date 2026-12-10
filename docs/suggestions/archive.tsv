@@ -4647,3 +4647,6 @@ S-ce732b8	S-ce732b8	2026-12-10	COMBAT	coord/HANDOFF.md:3069	COMBAT: a short wood
 S-774b9fb	S-774b9fb	2026-12-10	COMBAT	coord/HANDOFF.md:3069	LEAD: show each family member's best round in the family sheet
 S-ec682eb	S-ec682eb	2026-12-10	LIVEOPS	coord/HANDOFF.md:3070	the first real Cloudflare gap shows on the next server deploy — LIVEOPS watches it; if CF timers run slower than 100 ms the line moves, not the check
 S-5524ce8	S-5524ce8	2026-12-10	LIVEOPS	coord/HANDOFF.md:3070	the soak could also join a test room to measure a working room step
+S-f36a67d	S-f36a67d	2026-12-10	WORLD	coord/HANDOFF.md:3072	highlight the chosen 💧 on the map while the drink button shows
+S-d1fa5ce	S-d1fa5ce	2026-12-10	WORLD	coord/HANDOFF.md:3072	the same button offers a bench 🪑 when stamina is low
+S-1fe07cd	S-1fe07cd	2026-12-10	WORLD	coord/HANDOFF.md:3072	a toddler 💧 badge on the 🗺️ button when thirsty

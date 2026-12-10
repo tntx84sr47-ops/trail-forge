@@ -28,6 +28,7 @@ import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
 import { stableGate, stabledHorses, stables } from '@shared/world/stables.ts'; // W74 + W75
 import { horseIdentity, horseName } from '@shared/world/horse-life.ts'; // W76
 import { roadsideSights } from '@shared/world/roadside.ts'; // W77
+import { drinkTarget } from '@shared/world/map-drink.ts'; // W79
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
@@ -1064,8 +1065,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     stableHits = [];
     const tod = !!opts.toddler?.();
     const reader = !tod && !!st.childMode; // W78: the 9-year-old reads the map — the 🐴 with its free stalls, tap = name card
+    const adult = !st.childMode; // W79 (S-c7f91c9): grown-ups see the 🐴 only where the family horse stands
     const cards: string[] = [];
-    if (tod || reader) {
+    if (tod || reader || adult) {
       ctx.save();
       ctx.font = `${Math.round(side / 30)}px system-ui`;
       ctx.textAlign = 'center';
@@ -1084,6 +1086,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
         const inside = stabledHorses(st, s);
         const free = Math.max(0, s.cap - inside.length);
         const ours = inside.some((h) => h.tamed);
+        if (adult && !ours) continue;
         if (tod && ours) {
           // W78 (S-20d2757): the stable where the family horse stands breathes a soft gold ring
           ctx.strokeStyle = `rgba(224,160,30,${(0.75 + 0.25 * Math.sin(t * Math.PI * 1.25)).toFixed(2)})`;
@@ -1338,8 +1341,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const to = swimWalkTarget(w);
     const p = st.player.position;
     swimTo = showSwimButton(st.childMode, to, p.x, p.z) ? to : null;
+    // W79 (S-738752d): a thirsty child gets «💧 Drink» on the same button, walking to the nearest roadside spring
+    const drink = st.worldV === 2 ? drinkTarget(st, p, roadsideSights(findCtx(getGame()))) : null;
+    if (drink) swimTo = { x: drink.x, z: drink.z };
+    canvas.dataset.drink = drink?.id ?? ''; // W79 QA
     swimBtn.style.display = swimTo ? '' : 'none';
-    swimBtn.textContent = L('🏊 Иди купаться', '🏊 Go swimming');
+    swimBtn.textContent = drink ? L('💧 Попить', '💧 Go drink') : L('🏊 Иди купаться', '🏊 Go swimming');
     const goShown = goBtn.style.display !== 'none';
     // W65 (S-4121246): the button must not cover the 🏊 mark it walks to (nor the goal button): first free of
     // above the goal button / left of it in the bottom row / higher up on the right
