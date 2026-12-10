@@ -335,3 +335,4 @@
 | 2026-12-10 | LIVEOPS | parent-menu health button (S-7b9e677) | (none: one button + the existing card) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | ITEMS | Partial sale up to treasury (W2-07 s2) | (none: a loop over our own quote function) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | LIVEOPS | kid tap → Repair (S-d5c927f) | (none: items-ui's own data-items-repair hook) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-10 | WORLD | Action: gather node before signpost (S-4118eb4) | (none: one distance compare over our own resource nodes) | — | 0 | REJECT | nothing to adopt |

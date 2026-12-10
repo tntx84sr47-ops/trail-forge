@@ -4690,4 +4690,9 @@ S-eb651e5	S-eb651e5	2026-12-10	WORLD	coord/HANDOFF.md:3095	the finds pop could p
 S-6a19286	S-6a19286	2026-12-10	LIVEOPS	coord/HANDOFF.md:3096	1) S-593d984 for adults: a long-press on a broken worn slot could open Repair without changing the tap
 S-20a7271	S-20a7271	2026-12-10	LEAD	coord/HANDOFF.md:3098	blink/gaze remain open (sculpt is static)
 S-9249b63	S-9249b63	2026-12-10	LEAD	coord/HANDOFF.md:3098	the face looks 3/4 turned in the shot because the hero idles with a head turn
-S-f48b0a4	S-f48b0a4	2026-12-10	LEAD	coord/HANDOFF.md:3099	1) FIN-3: same rule for the acceptance sheet (do not name files *face*)
+S-b659e32	S-b659e32	2026-12-10	L4	coord/HANDOFF.md:3100	answer the 4 questions in the brief
+S-85bb0f8	S-85bb0f8	2026-12-10	L4	coord/HANDOFF.md:3100	then L4 follow-up packets: ?regionart=1 preview reading b.mat, near-house surface-art pilot with a phone memory check
+S-3768021	S-3768021	2026-12-10	WORLD	coord/HANDOFF.md:3101	fix l11-action-hold-signpost to find the ✕ close button (data attribute instead of the "Close" text)
+S-ae14d6d	S-ae14d6d	2026-12-10	WORLD	coord/HANDOFF.md:3101	the same rule for NPC talk vs a gather node (a villager beside a tree)
+S-d1014a0	S-d1014a0	2026-12-10	WORLD	coord/HANDOFF.md:3101	a small "⇄ Signpost" chip on Action when both a node and a post are in reach, so the child can pick
+S-6d49e11	S-6d49e11	2026-12-10	WORLD	coord/HANDOFF.md:3101	let the margin follow the facing direction (the thing you look at wins)

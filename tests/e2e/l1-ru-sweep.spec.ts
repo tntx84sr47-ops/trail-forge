@@ -20,6 +20,20 @@ const SCREENS: { id: string; panel?: string; prep?: string }[] = [
   { id: 'exchange', panel: 'exchange' },
   { id: 'stable', prep: 'stable' },
   { id: 'hero-editor', panel: 'hero' },
+  { id: 'blueprints', panel: 'blueprints' },
+  { id: 'build', panel: 'build' },
+  { id: 'album', panel: 'album' },
+  { id: 'chat', panel: 'chat' },
+  { id: 'village', panel: 'village' },
+  { id: 'skills', panel: 'skills' },
+  { id: 'controls', panel: 'controls' },
+  { id: 'parental', panel: 'parental' },
+  { id: 'together', panel: 'together' },
+  { id: 'report', panel: 'report' },
+  { id: 'whatsnew', panel: 'whatsnew' },
+  { id: 'minigames', panel: 'minigames' },
+  { id: 'craftmap', panel: 'craftmap' },
+  { id: 'travel', panel: 'travel' },
 ];
 
 const clipped = () => {
