@@ -10,6 +10,7 @@ import { plainTotal } from './inventory.ts';
 import type { GameState } from './types.ts';
 import { villageBoxTotal } from './production-chain.ts';
 import type { BoardJob, BoardSite } from './production-board.ts';
+import { CHAIN_FEED, feedUnits } from './village-feed.ts';
 
 export interface ChainStep {
   site: string;
@@ -143,7 +144,9 @@ export interface ChainRun {
   wage: number;
   /** Side inputs (not made in the village) taken from the bag for all batches, summed over the steps. */
   bag: Record<string, number>;
-  cmds: Array<{ type: 'jobStart'; site: string; units: number; recipe: string; chain: true; repeat: number }>;
+  cmds: Array<{ type: 'jobStart'; site: string; units: number; recipe: string; chain: true; repeat: number; feed?: number }>;
+  /** I-G8: the chain ends in village food (mill → bakery): its last step keeps the village fed. */
+  food: boolean;
 }
 export const CHAIN_UNITS = 2;
 export const CHAIN_REPEAT = 3;
@@ -156,7 +159,9 @@ export function chainRun(state: GameState, c: VillageChain, units = CHAIN_UNITS,
     const need = (recipeOf(next.recipe)?.cost[c.links[i]!.item as never] ?? 0) * u[i + 1]!;
     u[i] = Math.max(1, Math.ceil(need / Math.max(1, recipeOf(c.steps[i]!.recipe)?.qty ?? 1)));
   }
-  const out: ChainRun = { ok: true, steps: [], wage: 0, bag: {}, cmds: [] };
+  const last = c.steps.length - 1;
+  const food = feedUnits(c.steps[last]!.output) > 0;
+  const out: ChainRun = { ok: true, steps: [], wage: 0, bag: {}, cmds: [], food };
   c.steps.forEach((st, i) => {
     const skip = !!st.job && (st.job.rep > 0 || st.job.src === 'box' || st.job.why === 'inputs' || st.job.why === 'stocked');
     const q = jobQuote(state, st.site, u[i]!, st.recipe, { repeat, chain: true });
@@ -168,7 +173,7 @@ export function chainRun(state: GameState, c: VillageChain, units = CHAIN_UNITS,
     }
     out.wage += q.wage;
     for (const [k, n] of Object.entries(q.inputs)) out.bag[k] = (out.bag[k] ?? 0) + n;
-    out.cmds.push({ type: 'jobStart', site: st.site, units: u[i]!, recipe: st.recipe, chain: true, repeat });
+    out.cmds.push({ type: 'jobStart', site: st.site, units: u[i]!, recipe: st.recipe, chain: true, repeat, ...(food && i === last ? { feed: CHAIN_FEED } : {}) });
   });
   if (!out.cmds.length) return { ...out, ok: false, reason: out.reason ?? 'bad' };
   if (out.ok && (state.coins < out.wage || Object.entries(out.bag).some(([k, n]) => plainTotal(state.inventory, k as never) < n))) {

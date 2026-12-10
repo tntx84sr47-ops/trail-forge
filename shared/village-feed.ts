@@ -95,6 +95,26 @@ export function feedVillage(state: GameState, env: Env, cmd: FeedCommand): FeedR
   return 'ok';
 }
 
+/** I-G8: under this many days a village counts as hungry (kid «give bread» tile, red food bar). */
+export const FOOD_LOW_DAYS = 3;
+/** I-G8: the village food store and how many days it lasts (the villages sim's foodDays). Read model. */
+export interface VillageFood {
+  food: number;
+  cap: number;
+  days: number;
+  /** The crews eat from an empty store (I-E8) or it lasts under FOOD_LOW_DAYS. */
+  low: boolean;
+}
+export function villageFood(state: GameState, villageId: string): VillageFood | null {
+  const v = state.villages.find((x) => x.id === villageId);
+  if (!v) return null;
+  const food = Math.floor(v.stock.food ?? 0);
+  const days = Math.max(0, Math.floor(v.foodDays ?? 0));
+  return { food, cap: v.stockCap, days, low: food < 1 || days < FOOD_LOW_DAYS };
+}
+/** I-G8: the «keep fed» target a food chain's last step gets by default. */
+export const CHAIN_FEED = 40;
+
 /** I-G7: the highest «keep the village food ≥ N» an order may ask. */
 export const FEED_TARGET_MAX = 500;
 export function feedTargetOf(x: unknown): number | null {
