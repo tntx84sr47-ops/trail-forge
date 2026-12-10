@@ -8,6 +8,8 @@
  */
 export const BROKEN_WORN_CSS_ID = 'tf-broken-worn-css';
 export const BROKEN_VAR = '--tf-broken-word';
+/** S-01c8feb: the softer Family word («Нужен ремонт» / "Needs repair", the same as WORLD's Stable tag S-8e8a72d). */
+export const BROKEN_FAMILY_VAR = '--tf-broken-family-word';
 
 /* The tag sits centred ON the top frame line: both top corners stay free for the lock (left) and the green «▲ better» badge (right). */
 
@@ -30,6 +32,7 @@ ${on} { position: relative; border-color: #e0453a !important; box-shadow: 0 0 0 
 ${tag} { content: var(${BROKEN_VAR}, "!"); position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none;
   padding: 1px 5px; border-radius: 6px; background: #e0453a; color: #fff; font: 700 9px/1.25 Outfit, sans-serif;
   letter-spacing: .2px; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+${familyTagCss()}
 ${BROKEN_ICON_CSS}`;
 }
 
@@ -49,3 +52,11 @@ export function cssWord(word: string): string {
   return `"${word.replace(/[\\"]/g, (c) => '\\' + c).replace(/[\r\n]+/g, ' ')}"`;
 }
 
+
+/** S-01c8feb: in a Family world (`#hud.family`) the Worn / in-hand slot tag says the softer word; Classic / Hardcore keep «Сломано». */
+export function familyTagCss(): string {
+  const tag = brokenSlotSelectors().map((s) => `#hud.family ${s}::after`).join(',\n');
+  // the longer word: left-aligned and tighter, so it fits beside the corner ▲ badge instead of «Нужен рем…»
+  return `${tag} { content: var(${BROKEN_FAMILY_VAR}, var(${BROKEN_VAR}, "!")); left: 3px; transform: none;
+  padding: 1px 3px; letter-spacing: 0; max-width: calc(100% - 26px); }`;
+}

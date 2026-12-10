@@ -1569,6 +1569,7 @@
   "items.broken": "Сломано",
   "liveops.notice_child_hardcore": "{name} (детский профиль) пытается войти в этот Хардкор-мир. Вход только для взрослых — помогите выбрать семейный мир",
   "liveops.notice_someone": "Кто-то",
+  "liveops.broken_family": "Нужен ремонт",
   "liveops.notice_ask_bring": "{name} просит: {item}",
   "liveops.notice_ask_sent": "Попросили {name}: {item}",
   "liveops.notice_ask_offline": "{name} сейчас не в игре — попросите, когда зайдёт",

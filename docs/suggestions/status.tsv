@@ -483,3 +483,4 @@ date	id	status	by	target	note
 2026-12-10	S-abd6077	done	WORLD		claude3 (elegant-bell): kid map tap on a short village name shows the full name for 2 s (map-v2.ts); PR to follow in HANDOFF
 2026-12-10	S-278c062	claimed	WORLD		claude3 (elegant-bell) W74: toddler map draws a 🐴 at each village stable
 2026-12-10	S-32ae847	claimed	WORLD		claude3 (elegant-bell) W74: kid map — a soft dotted underline under short names that can be tapped (doors, villages)
+2026-12-10	S-01c8feb	done	claude5-liveops	LIVEOPS	Family mode: Worn-tab / in-hand broken tag says «Нужен ремонт» / "Needs repair" (i18n liveops.broken_family, CSS under #hud.family; client/src/ui/broken-worn-css.ts); WORLD's parallel claim #1107 noted in inbox-claude.md
