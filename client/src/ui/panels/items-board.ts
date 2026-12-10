@@ -177,7 +177,7 @@ function blockersHtml(g: Game, s: BoardSite): string {
         : ` <i>${L('почини на месте', 'repair it there')}</i>`;
       out.push(`<div class="bd-row bad" data-bd-block="tools">🛠 ${L('Инструмент', 'Tools')} ${s.tools}% · ×${s.speed}${btns}</div>`);
     } else if (b.blocker === 'hungry') {
-      const o = s.near ? feedOffer(g, s.v) : null; // I-G6
+      const o = s.near && !feedOffer(g, s.v, s.site) ? feedOffer(g, s.v) : null; // I-G6 (the box row of this site has its own button)
       out.push(`<div class="bd-row bad" data-bd-block="hungry">🍞 ${L('В деревне нет еды — продай ей еду на рынке', 'The village is out of food — sell it food at its market')}${o ? feedBtn(s.v, o) : ''}</div>`);
     } else if (b.blocker === 'full') {
       const mine = Object.keys(s.box).length > 0;
