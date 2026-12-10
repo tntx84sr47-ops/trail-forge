@@ -10,7 +10,7 @@ import { npcLife } from './npc-life'; // ==== WORLD ==== N1
 import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
 import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
-import { syncHorseAnatomy, disposeHorseAnatomy } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
+import { syncHorseAnatomy, disposeHorseAnatomy, swayHorseHair } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
 import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
 import { applyMoveCue } from './horse-move-cue.ts'; // ==== LEAD ==== HORSE-2 4b rear / piaffe cue
 import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
@@ -660,6 +660,7 @@ export class FaunaView {
       if (h.mounted) this.rideMesh = m; // ==== LEAD ====
       paintHorse(m, h); // ==== WORLD ==== WQ3 H1a: own coat, marking, size; wild horses carry no tack
       syncHorseAnatomy(m, h); // ==== LEAD ==== ChatGPT anatomical body/head/legs/mane in the horse's coat
+      swayHorseHair(m, gaitSpeed, dt); // ==== LEAD ==== L5c mane sways, sculpted tail
       syncHorseTackArt(m, h, distance); // ==== LEAD ==== ?gfx=1: the horse's real worn gear by ChatGPT's tack art
       applyMoveCue(m, h, performance.now() / 1000); // ==== LEAD ==== HORSE-2 4b rear / piaffe
     }
