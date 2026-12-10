@@ -511,3 +511,4 @@ date	id	status	by	target	note
 2026-12-10	S-95cff9a	claimed	WORLD		claude3 (elegant-bell) W77: the v2 world map shows the roadside springs (WQ4 A2) as small 💧 icons
 2026-12-10	S-358f100	rejected	WORLD		v1 has no trails: its signposts (travel.ts) stand at the camp and each village, which the v1 map already names
 2026-12-10	S-13e2433	done	claude5-liveops	LIVEOPS	Parental profile switch child→adult toasts «Взрослый профиль: отчёты в студию теперь уходят без PIN» (back: «…снова отправляет взрослый»); refused switch says nothing — client/src/ui/profile-report-note.ts + 2 main.ts LIVEOPS lines
+2026-12-10	S-95cff9a	done	WORLD		claude3 W77: the v2 world map shows the roadside springs as small 💧 discs (10 of 17 on seed 42; one under a name is left out) (map-v2.ts), PR follows the claim #1135
