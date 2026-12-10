@@ -8,6 +8,7 @@ import path from 'node:path';
 import { launch, tapExactly, settled } from './helpers/touch';
 
 const SHARED = '/@fs' + path.resolve('shared');
+const V2_MIRROR = 'tf.autosave.v2'; // exact legacy v2 slot in solo-slots.ts; fresh context only
 type Pt = { x: number; z: number };
 type Snapshot = { coins: number; wood: number; pos: Pt; worldV: number; seed: number };
 
@@ -25,7 +26,7 @@ test('04 P0 legacy camp to market sale: command walk + touch trade, no injected 
   const { browser, context, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2');
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
-  const evidence: Record<string, unknown> = { kind: 'legacy-fixture', launchSetup: 'helper goCamp; phone emulation', control: 'movement commands and fixed ticks; trade CDP touch' };
+  const evidence: Record<string, unknown> = { kind: 'legacy-fixture', launchSetup: 'helper goCamp; phone emulation', control: 'movement commands and fixed ticks; trade CDP touch; synthetic background event and real page reload' };
   try {
     // Existing optional story skip, not direct story-state mutation.
     const skip = page.getByRole('button', { name: /skip all|пропустить всё/i }).first();
@@ -35,6 +36,8 @@ test('04 P0 legacy camp to market sale: command walk + touch trade, no injected 
     const start = await snapshot(page);
     evidence.start = start;
     expect(start.worldV).toBe(2);
+    expect(await page.evaluate(() => localStorage.getItem('tf.solo.active'))).toBe('2');
+    expect(await page.evaluate(() => !!localStorage.getItem('tf_room')), 'isolated solo save, not an owner room').toBe(false);
     expect(start.wood, 'legacy starter goods, not a REAL-1 zero-inventory assertion').toBeGreaterThan(0);
     const route = await page.evaluate(async (shared) => {
       const s = (window as any).__tf.state;
@@ -94,6 +97,8 @@ test('04 P0 legacy camp to market sale: command walk + touch trade, no injected 
     const before = await snapshot(page);
     evidence.beforeSale = before;
     expect(before.wood).toBeGreaterThanOrEqual(5);
+    expect(before.coins, 'no unrelated coin award during the route').toBe(start.coins);
+    expect(before.wood, 'sale uses initial legacy stock, no unrelated inventory change').toBe(start.wood);
     const sell = page.locator('[data-ms="wood"]');
     await expect(sell, 'no injected treasury or market stock; a blocked sale is evidence').toBeEnabled();
     await tapSel('[data-ms="wood"]');
@@ -105,8 +110,51 @@ test('04 P0 legacy camp to market sale: command walk + touch trade, no injected 
     await testInfo.attach('sale', {body:await page.screenshot(),contentType:'image/png'});
     await tapSel('.pn-x');
     await expect.poll(() => page.evaluate(() => (window as any).__tf.state.panel)).toBeNull();
+    const preSave = await snapshot(page);
+    expect(preSave.coins).toBe(after.coins);
+    expect(preSave.wood).toBe(after.wood);
+    // K2 pattern: stimulate the existing visibility handler, not the save function itself.
+    // Decode the real mirror, so an older save or a restored default cannot satisfy the test.
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable:true, get:()=>'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    const readMirror = () => page.evaluate(async ({key,shared}) => {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      const save = await import(/* @vite-ignore */ shared + '/save.ts');
+      const b = save.deserializeSave(entry.code);
+      if (!b?.state?.player?.position || !b.state.inventory) return null;
+      const s = b.state;
+      return { coins:s.coins, wood:s.inventory.filter((i:any)=>i.id==='wood').reduce((n:number,i:any)=>n+i.qty,0),
+        pos:{x:s.player.position.x,z:s.player.position.z},seed:b.seed,worldV:b.worldV,at:entry.at };
+    }, {key:V2_MIRROR,shared:SHARED});
+    const expectedLedger = {coins:preSave.coins,wood:preSave.wood,seed:preSave.seed,worldV:2};
+    await expect.poll(readMirror,{timeout:20_000}).toMatchObject(expectedLedger);
+    const persisted = await readMirror();
+    if (!persisted) throw new Error('Sale mirror disappeared before reload');
+    evidence.persisted = persisted;
+    expect(Math.hypot(persisted.pos.x-preSave.pos.x,persisted.pos.z-preSave.pos.z)).toBeLessThanOrEqual(3);
+    await page.reload({waitUntil:'domcontentloaded'});
+    // Do not call launch/goCamp a second time: it would mask position-restoration failures.
+    await page.waitForFunction(()=>!!(window as any).__tf?.goCamp,null,{timeout:90_000});
+    await expect.poll(async()=> {
+      const s=await snapshot(page);
+      return {coins:s.coins,wood:s.wood,seed:s.seed,worldV:s.worldV,
+        atSavedLocation:Math.hypot(s.pos.x-persisted.pos.x,s.pos.z-persisted.pos.z)<=3};
+    },{timeout:30_000}).toEqual({...expectedLedger,atSavedLocation:true});
+    const reloaded=await snapshot(page);
+    evidence.reloaded=reloaded;
+    // Allow restored startup to settle; no direct state changes or second trade.
+    await page.waitForTimeout(1500);
+    const settledState=await snapshot(page);
+    evidence.settledAfterReload=settledState;
+    expect(settledState.coins).toBe(preSave.coins);
+    expect(settledState.wood).toBe(preSave.wood);
+    await testInfo.attach('restored', {body:await page.screenshot(),contentType:'image/png'});
     expect(errors).toEqual([]);
-    evidence.outcome = 'legacy-sale-only; new-origin, craft, stable and rejoin not covered';
+    evidence.outcome = 'legacy-sale-and-local-reload; new-origin, craft, stable, network rejoin not covered';
   } finally {
     evidence.pageErrors = errors;
     await testInfo.attach('agent04-route-evidence',{body:JSON.stringify(evidence,null,2),contentType:'application/json'});
