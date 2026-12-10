@@ -1,0 +1,111 @@
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -618,6 +618,9 @@
+     shotSpot(name: string | null) {
+       shotSpot = name ? (pickSpots(game).find((s) => s.name === name) ?? null) : null;
+     },
++    // ==== LEAD begin ==== e2e free camera: camAt([ex,ey,ez],[tx,ty,tz]) pins the render camera, camAt(null) releases it
++    camAt(eye: number[] | null, at?: number[]) { freeCam = eye && at ? { eye, at } : null; },
++    // ==== LEAD end ====
+     audio() {
+       return { ...ambience.probe(), log: ambience.log.slice() };
+     },
+@@ -1221,6 +1224,7 @@
+ 
+ let bootDismissed = false;
+ let shotSpot: Spot | null = null;
++let freeCam: { eye: number[]; at: number[] } | null = null; // ==== LEAD ==== e2e free camera (__tf.camAt)
+ const benchDyn = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dyn') === '1'; // ==== LEAD ==== WD-1: measure WITH dynamic resolution (what play does)
+ // ==== LEAD begin ==== WD-1 A/B: ?bench=1&off=shadow,grass,undergrowth,trees,reeds,water,chars hides one cost at a time so the phone shows which one the frame pays for; ?bench=1&ab=1 runs the whole comparison by itself (bench.ts)
+ let benchOff = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('off') ?? '').split(',').filter(Boolean) : [];
+@@ -1700,6 +1704,7 @@
+   bench?.update(now, camRig.camera);
+   if (bench) applyBenchOff(); // ==== LEAD ==== WD-1 A/B switches
+   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);
++  if (freeCam) { camRig.camera.position.set(freeCam.eye[0]!, freeCam.eye[1]!, freeCam.eye[2]!); camRig.camera.lookAt(freeCam.at[0]!, freeCam.at[1]!, freeCam.at[2]!); camRig.camera.updateMatrixWorld(); } // ==== LEAD ====
+   ambience.updateFrame(game, character.poser, dt);
+   sfx.master = game.state.audio.master;
+   sfx.muted = game.state.audio.muted;
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -52,7 +52,7 @@
+ import { craftProgressView } from '../render/gfx/craft-progression-art.ts'; // ==== LEAD ==== ChatGPT craft progression view
+ import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
+ import { craftJournalHtml } from './craft-journal-ui.ts'; // ==== LEAD ==== CRAFT-2 §6.2
+-import { wireHoldMake } from './hold-make.ts'; // ==== LEAD ==== CRAFT-2 hold-Make
++import { wireHoldMake, holdMakeHint } from './hold-make.ts'; // ==== LEAD ==== CRAFT-2 hold-Make
+ import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp, growsHtml, growsSig } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
+ import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
+ import { itemTip } from '@shared/item-tip.ts'; // ==== ITEMS ==== I-C5
+@@ -2504,7 +2504,7 @@
+         ${chainOk && !canMake ? `<button type="button" class="cs-make cs-chainbtn" data-chain="1" ${chainPlan!.farStations.length ? 'disabled' : ''}>⛓ ${fmt('craft.chain.make_all', { n: chainPlan!.steps.length })}</button>` : '' /* ==== LEAD ==== CRAFT-2 */}
+         <button type="button" class="cs-make" data-make="1" title="${t('craft.hold_make')}" ${canMake ? '' : 'disabled'} ${chainOk && !canMake ? 'hidden' : ''}>${gi('hammer')} ${
+           single ? (sel.r.meta?.place || sel.r.meta?.farm ? t('craft.make_place') : t('craft.make')) : fmt('craft.make_n', { n: craftQty })
+-        }</button>
++        }</button>${holdMakeHint(sel.max, t('craft.hold_make'))}
+         <button type="button" class="cs-goal ${isGoal ? 'on' : ''}" data-goal="1" title="${isGoal ? t('craft.goal_on') : t('craft.goal')}">${gi('pin')}</button>
+       </div></div>`;
+ 
+diff --git a/client/src/ui/hold-make.ts b/client/src/ui/hold-make.ts
+--- a/client/src/ui/hold-make.ts
++++ b/client/src/ui/hold-make.ts
+@@ -4,6 +4,27 @@
+  * the long press never opens the browser's context menu, and the click that follows the release is swallowed.
+  */
+ export const HOLD_MAKE_MS = 700;
++const KEY = 'tf.holdmake';
++
++/** True once this phone has used hold-Make at least once (the hint then goes away for good). */
++export function holdMakeLearned(): boolean {
++  try {
++    return localStorage.getItem(KEY) === '1';
++  } catch {
++    return false;
++  }
++}
++const learn = (): void => {
++  try {
++    localStorage.setItem(KEY, '1');
++  } catch {
++    /* private mode: the hint just stays */
++  }
++};
++/** One small line under the Make button, only while there is something to gain (`max` > 1) and until the player has held it once. */
++export function holdMakeHint(max: number, text: string): string {
++  return max > 1 && !holdMakeLearned() ? `<small class="cs-holdhint" data-holdhint="1" style="display:block;opacity:.75;font-size:11px;margin-top:2px">${text}</small>` : '';
++}
+ 
+ export function wireHoldMake(btn: HTMLElement | null, onHold: () => void, ms = HOLD_MAKE_MS): void {
+   if (!btn) return;
+@@ -43,6 +64,7 @@
+       clear();
+       fired = true;
+       if (!btn.isConnected || document.hidden || document.getElementById('qaOverlay')?.hidden === false) return;
++      learn();
+       onHold();
+     }, ms);
+   });
+diff --git a/tests/e2e/lead-hold-make.spec.ts b/tests/e2e/lead-hold-make.spec.ts
+--- a/tests/e2e/lead-hold-make.spec.ts
++++ b/tests/e2e/lead-hold-make.spec.ts
+@@ -30,6 +30,8 @@
+   await page.waitForTimeout(1500);
+   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'craft' }));
+   await page.waitForSelector('[data-make]', { state: 'visible', timeout: 30_000 });
++  await expect(page.locator('[data-holdhint]')).toHaveCount(1); // the hint shows until the first hold
++  await page.screenshot({ path: 'docs/shots/lead-hold-hint-956x440.png' });
+   const queued = () => page.evaluate(() => JSON.stringify(((window as any).__tf.state.craftQueue ?? (window as any).__tf.state.slices?.[(window as any).__tf.state.activeId]?.craftQueue ?? [])));
+   const before = await queued();
+   // a quick tap: one job of the chosen amount (1)
+@@ -52,6 +54,9 @@
+   expect(afterHold.length).toBeGreaterThan(JSON.parse(afterTap).length - 1);
+   const last = afterHold.at(-1);
+   expect(last.qty ?? last.n).toBeGreaterThan(tapQty ?? 1);
++  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'craft' }));
++  await page.waitForSelector('[data-make]', { state: 'visible' });
++  await expect(page.locator('[data-holdhint]')).toHaveCount(0); // learned: gone for good
+   await browser.close();
+ });
+ 
