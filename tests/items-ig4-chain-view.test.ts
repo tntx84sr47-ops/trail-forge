@@ -27,7 +27,9 @@ describe('I-G4 chain view', () => {
   it('no part in a chain → no chain; a box of mine along it → kiln → smelter → forge at Ridge', () => {
     const r = room('ridge');
     const s = r.game.state;
-    expect(productionBoard(s, 'dad').chains).toEqual([]);
+    const idle = productionBoard(s, 'dad').chains;
+    expect(idle.filter((c) => c.mine)).toEqual([]); // no part in any chain …
+    expect(idle.map((c) => c.v)).toEqual(['ridge']); // … but the chain of the village I stand in is listed (I-G5: start it)
     box(s, 'kiln:ridge', 'charcoal', 4);
     const ch = productionBoard(s, 'dad').chains;
     expect(ch).toHaveLength(1);
@@ -38,6 +40,7 @@ describe('I-G4 chain view', () => {
       ['ingot', 0],
     ]);
     expect(ch[0]!.fix).toBeNull();
+    expect(ch[0]!.mine).toBe(true);
     expect(ch[0]!.steps.every((x) => x.near)).toBe(true);
   });
 
@@ -73,5 +76,6 @@ describe('I-G4 chain view', () => {
     expect(lake.links[0]).toMatchObject({ item: 'flour', have: 6, need: 2 });
     expect(ch.find((c) => c.v === 'forest')!.steps.map((x) => x.kind)).toEqual(['kiln', 'smelter', 'forge']);
     expect(ch.find((c) => c.v === 'forest')!.steps.some((x) => x.near)).toBe(false);
+    expect(ch.map((c) => c.v).sort()).toEqual(['forest', 'lakeside']); // far chains only when mine
   });
 });

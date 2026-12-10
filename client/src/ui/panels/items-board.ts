@@ -14,7 +14,7 @@ import type { Game } from '@shared/types.ts';
 import { productionBoard, type BoardSite, type ProductionBoard, type BoardRecipe, type BoardJob } from '@shared/production-board.ts';
 import { villageMarket } from '@shared/market.ts';
 import { awayReport, type AwayReport } from '@shared/production-log.ts';
-import type { VillageChain } from '@shared/production-chains.ts';
+import { chainRun, CHAIN_REPEAT, type VillageChain } from '@shared/production-chains.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { gi } from '../gicon';
 import { ensureItemsCss } from './items-art.ts';
@@ -116,6 +116,7 @@ const WHY: Record<string, [string, string]> = {
   hungry: ['медленно: деревня голодает', 'slow: the village is hungry'],
   inputs: ['ждёт сырья в твоих ящиках здесь', 'waiting for goods in your boxes here'],
   stocked: ['запас набран — продолжит, когда заберёшь', 'stock reached — goes on when you take some'], // I-G3
+  feeding: ['ждёт предыдущий шаг цепочки — он в работе', 'waits for the step before — it is at work'], // I-G5
 };
 
 function jobHtml(j: BoardJob, near: boolean): string {
@@ -123,7 +124,7 @@ function jobHtml(j: BoardJob, near: boolean): string {
   const why = j.why ? ` · <i>${L(WHY[j.why]![0], WHY[j.why]![1])}</i>` : ` · ${L('в работе', 'working')}`;
   const cancel = near ? ` <button type="button" class="bd-b" data-bd="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : '';
   const order = `${j.src === 'box' ? ' 📦' : ''}${j.rep ? ` <span data-bd-rep="${j.rep}">🔁 ${j.rep}</span>` : ''}${j.until ? ` <span data-bd-until="${j.until}">🎯 ${j.until}</span>` : ''}`; // I-F5, I-G3
-  const eta = j.why === 'inputs' || j.why === 'stocked' ? '' : ` · ~${dur(j.eta)}`;
+  const eta = j.why === 'inputs' || j.why === 'stocked' || j.why === 'feeding' ? '' : ` · ~${dur(j.eta)}`;
   return `<div class="bd-row${j.why === 'full' || j.why === 'nocrew' || j.why === 'inputs' ? ' bad' : ''}" data-bd-job="${esc(j.id)}" data-why="${j.why ?? ''}">${gi(j.output)} <span class="bd-bar"><span style="width:${pct}%"></span></span> <b>${j.done}/${j.units}</b> ${esc(nameOf(j.output))}${order}${eta}${why}${cancel}</div>`;
 }
 
@@ -226,7 +227,8 @@ function awayHtml(g: Game, b: ProductionBoard, r: AwayReport, kid: boolean): str
       return `<div class="bd-row bad" data-bd-wait="${w.k}" data-site="${esc(w.site)}">${ic} ${KINDS[k]?.[0] ?? '🏭'} ${esc(kindName(k))} (${esc(vName(g, v))}): ${L(ru, en)}${what}${btn}</div>`;
     })
     .join('');
-  return `<div class="bd-away" data-bd-away="${r.batches}"><div class="bd-h">${head}${seen}</div>${madeRow}${waits}</div>`;
+  const paused = r.stocked ? `<div class="bd-row" data-bd-stocked="${r.stocked}">🎯 ${L(`Заказов на паузе (запас набран): ${r.stocked}`, `${r.stocked} ${r.stocked === 1 ? 'order' : 'orders'} paused: stock reached`)}</div>` : ''; // I-G5
+  return `<div class="bd-away" data-bd-away="${r.batches}"><div class="bd-h">${head}${seen}</div>${madeRow}${waits}${paused}</div>`;
 }
 
 /** I-G4: one village's chain as a flow of steps (my job's state at each) joined by what I have vs what the next batch eats. */
@@ -234,6 +236,7 @@ function stepState(st: VillageChain['steps'][number]): string {
   const j = st.job;
   if (!j) return '—';
   if (j.why === 'inputs') return `⚠ ${L('ждёт сырья', 'needs input')}`;
+  if (j.why === 'feeding') return `⏳ ${L('ждёт шаг до', 'waits for feed')}`; // I-G5
   if (j.why === 'stocked') return `🎯 ${j.until}`;
   if (j.why === 'full') return `📦 ${L('полон', 'full')}`;
   return `⏳ ${j.done}/${j.units}${j.rep ? ` 🔁${j.rep}` : ''}`;
@@ -259,7 +262,17 @@ function chainHtml(g: Game, c: VillageChain): string {
       : ` <button type="button" class="bd-b go" data-bd="guide" data-site="${esc(feed.site)}">➜ ${L('Путь', 'Route')}</button>`;
     fix = `<div class="bd-row bad" data-bd-chain-fix="${esc(feed.site)}">⚠ ${esc(kindName(eat.kind))} ${L('ждёт', 'waits for')} ${gi(item)} ${esc(nameOf(item))} — ${L('запусти', 'start the')} ${esc(kindName(feed.kind))}${btn}</div>`;
   }
-  return `<div class="bd-chain" data-bd-chain="${esc(c.v)}"><b>🔗 ${L('Цепочка', 'Chain')} · ${esc(vName(g, c.v))}</b><div class="bd-flow">${flow}</div>${fix}</div>`;
+  // I-G5: start matched standing orders on every free step in one tap (only where I stand: the server checks too)
+  let run = '';
+  if (c.steps.every((x) => x.near)) {
+    const plan = chainRun(g.state, c);
+    if (plan.cmds.length) {
+      const bag = Object.entries(plan.bag).map(([k, n]) => `${gi(k)} ${n}`).join(' ');
+      const why = plan.ok ? '' : ` <i>${plan.reason === 'need' ? L('не хватает сырья в сумке или монет', 'not enough in the bag or coins') : plan.reason === 'limit' ? L('лимит заказов', 'job limit') : ''}</i>`;
+      run = `<div class="bd-row" data-bd-run="${esc(c.v)}"><button type="button" class="bd-b" data-bd="run" data-v="${esc(c.v)}" ${plan.ok ? '' : 'disabled'}>▶ ${L('Запустить всю цепочку', 'Run the whole chain')} ×${1 + CHAIN_REPEAT}</button> <small>🪙 −${plan.wage} · ${bag} · ${L('плата и сырьё вернутся при отмене', 'wages and goods come back on cancel')}</small>${why}</div>`;
+    }
+  }
+  return `<div class="bd-chain" data-bd-chain="${esc(c.v)}"><b>🔗 ${L('Цепочка', 'Chain')} · ${esc(vName(g, c.v))}</b><div class="bd-flow">${flow}</div>${fix}${run}</div>`;
 }
 
 function kidHtml(g: Game, b: ProductionBoard): string {
@@ -346,6 +359,12 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
     if (act === 'tab') tab = (el.dataset.id as BoardTab) || 'all';
     else if (act === 'claim') g.command({ type: 'jobClaim', site, txId: tx } as never);
     else if (act === 'seen') g.command({ type: 'prodSeen' } as never); // I-G2
+    else if (act === 'run') {
+      // I-G5: one jobStart per free step, feeders first (each is checked on its own by the server)
+      const c = productionBoard(g.state, g.state.activeId).chains.find((x) => x.v === el.dataset.v);
+      const plan = c ? chainRun(g.state, c) : null;
+      if (plan?.ok) for (const cmd of plan.cmds) g.command({ ...cmd, txId: txId(g.state.activeId) } as never);
+    }
     else if (act === 'claimAll') {
       const b = productionBoard(g.state, g.state.activeId);
       for (const c of b.claims[el.dataset.v ?? ''] ?? []) g.command({ ...c, txId: txId(g.state.activeId) } as never);
@@ -392,7 +411,7 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
         : '';
     const list = sitesFor(b, t);
     // I-G4: my chains — every one on «Mine», the ones of this village on «Here»
-    const chains = kid || t === 'all' ? '' : b.chains.filter((c) => t === 'mine' || c.steps.some((x) => x.near)).map((c) => chainHtml(g, c)).join('');
+    const chains = kid || t === 'all' ? '' : b.chains.filter((c) => (t === 'mine' ? c.mine : c.steps.some((x) => x.near))).map((c) => chainHtml(g, c)).join('');
     const body = (kid
       ? kidHtml(g, b)
       : list.length

@@ -278,7 +278,7 @@ function randomCmd(r: RoomSim, me: Pid, R: () => number, tx: () => string): Game
         type: 'jobStart',
         site: `${['sawmill', 'forge', 'smelter'][Math.floor(R() * 3)]}:${v.id}`,
         units: 1 + Math.floor(R() * 4),
-        ...(R() < 0.5 ? { src: 'box' } : {}),
+        ...(R() < 0.4 ? { src: 'box' } : R() < 0.5 ? { chain: true } : {}), // I-G5 chain order (side inputs held)
         repeat: Math.floor(R() * 7),
         ...(R() < 0.4 ? { until: Math.floor(R() * 30) } : {}), // I-G3 keep stocked (0 = invalid)
         txId: tx(),

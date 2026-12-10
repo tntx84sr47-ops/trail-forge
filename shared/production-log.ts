@@ -82,6 +82,8 @@ export interface AwayReport {
   waits: Array<{ site: string; k: Exclude<LogKind, 'done'>; item?: string; t: number }>;
   /** Unread entries in all. */
   unread: number;
+  /** I-G5: my keep-stocked orders paused right now (stock reached) — not news by itself, shown with the card. */
+  stocked: number;
 }
 
 type JobLite = { pid: string; site: string; state: string };
@@ -96,7 +98,7 @@ function stillTrue(p: (LogStore & WearStore & { jobs?: JobLite[] }) | undefined,
 export function awayReport(state: GameState, pid: string): AwayReport {
   const p = (state.market as { prod?: LogStore & WearStore & { jobs?: JobLite[] } } | undefined)?.prod;
   const since = p?.seen?.[pid] ?? 0;
-  const out: AwayReport = { since, secs: Math.max(0, state.simTime - since), batches: 0, made: {}, wages: 0, waits: [], unread: 0 };
+  const out: AwayReport = { since, secs: Math.max(0, state.simTime - since), batches: 0, made: {}, wages: 0, waits: [], unread: 0, stocked: (p?.jobs ?? []).filter((j) => j.pid === pid && j.state === 'stocked').length };
   const L = p?.log?.[pid] ?? [];
   const keys = new Set<string>();
   for (let i = L.length - 1; i >= 0; i--) {
