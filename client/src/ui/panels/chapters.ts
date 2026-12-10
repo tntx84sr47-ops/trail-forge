@@ -2,6 +2,7 @@
  * T-22: a "Chapters" tab inside the existing journal panel (Diary | Chapters). The diary (Iva's pages, museum) stays the
  * hud's own markup; this module only adds the tab bar and the chapter list to `#panel` while `panel === 'journal'`.
  */
+import { artIcon } from '../../render/gfx/ui-art-icons.ts'; // ==== LEAD ==== ChatGPT quest marks
 import type { Game } from '@shared/types.ts';
 import { chapterRows, type ObjectiveCtx } from './q1-data.ts';
 import { questLog, type LogEntry } from './quest-log-data.ts';
@@ -104,7 +105,7 @@ export function mountChapters(panelEl: HTMLElement): ChaptersUi {
         const bits = [e.reward.coins ? `${e.reward.coins} ${L('монет', 'coins')}` : '', ...e.reward.items.map(([id, n]) => `${nameOf(id)}${n > 1 ? ' ×' + n : ''}`)].filter(Boolean);
         return bits.length ? `<div class="ql-rew">🎁 ${esc(bits.join(' · '))}</div>` : '';
       };
-      const card = (e: LogEntry) => `<div class="q1-ch active ql-card" data-quest="${e.id}"><span class="q1-ch-ico">▶</span><div class="ql-body">
+      const card = (e: LogEntry) => `<div class="q1-ch active ql-card" data-quest="${e.id}"><span class="q1-ch-ico">${artIcon(e.kind === 'side' ? 'side' : 'main', 20) /* ==== LEAD ==== ChatGPT ui-art-icons: main / side quest mark */}</span><div class="ql-body">
         <b>${head(e)} · ${esc(e.title)} <em>${e.no}/${e.of}</em></b>
         <div class="ql-now">${L('Сейчас', 'Now')}: ${esc(e.now)}</div>
         ${e.why ? `<div class="ql-why">${esc(e.why)}</div>` : ''}
@@ -112,7 +113,7 @@ export function mountChapters(panelEl: HTMLElement): ChaptersUi {
         ${rew(e)}
         ${e.target ? `<button type="button" class="ql-map" data-ql-map="${e.id}">📍 ${L('Показать на карте', 'Show on map')}</button>` : ''}
       </div></div>`;
-      const doneRow = (e: LogEntry) => `<div class="q1-ch done" data-quest="${e.id}"><span class="q1-ch-ico">✓</span><div><b>${head(e)} · ${esc(e.title)}</b><small>${L('пройдено', 'done')}</small></div></div>`;
+      const doneRow = (e: LogEntry) => `<div class="q1-ch done" data-quest="${e.id}"><span class="q1-ch-ico">${artIcon('done', 20) /* ==== LEAD ==== */}</span><div><b>${head(e)} · ${esc(e.title)}</b><small>${L('пройдено', 'done')}</small></div></div>`;
       const recap = recapList();
       list.innerHTML = `${log.active.map(card).join('') || `<p class="muted">${L('Сейчас нет открытых квестов', 'No open quests right now')}</p>`}
         ${log.ahead ? `<p class="ql-ahead">${L('Впереди ещё', 'More ahead')}: ${log.ahead}</p>` : ''}
