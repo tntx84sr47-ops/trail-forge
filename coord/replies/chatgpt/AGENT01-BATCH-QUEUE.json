@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "base": "40b4340e5b93f55f07dd5156bcdccdb8644405f2",
+  "base": "f18092646a494bc22bd25f2d892aa371f173e051",
   "mode": "NO_AUTO_INTEGRATION",
   "refs": {
     "1016": "a216f3f925cec2362188eeacca1b68f3f354ab27",
@@ -23,7 +23,7 @@
     "client/src/story/bake.ts": "23de50ee384df9924283dae291a1ec38f86da5ef",
     "client/src/input/dispatch.ts": "67fc95be7ca38677aa15329bd8da1efe335a76f3",
     "client/src/input/controls.ts": "737dfa34983207c59d5e7c0e32a062ecd490fb4e",
-    "client/src/ui/hud.ts": "d3c6630620f048b81ee0100069d219e2fb460c9e",
+    "client/src/ui/hud.ts": "e40c27a20c8947a3f83abf15373b131933d3e730",
     "client/src/main.ts": "61e2a8f2164f7a7ed5f7211e44b23b53b6c21004",
     "client/src/ui/qa-tester.ts": "f55cdc8a246032bf577ca34b6c31dc2ebe57419a",
     "client/src/combat/sling-charge.ts": "e2d2e519ccfd96f79922e8e64fe26cd5db65d69d",
@@ -373,8 +373,8 @@
     "inputCombinedHunks": 37,
     "inputCombinedEquivalent": true,
     "visualCandidate": {
-      "baseTree": "8874592619893c6eee33b2420b98523c30ee689d",
-      "tree": "56bc60a2f5c3c854749621db2bda23ba8b4d2b34",
+      "baseTree": "96e73f22e95adcb7c90303b58fa03b82033eca67",
+      "tree": "892a4c1e0ed71a72d9503c2b4497e75ba2f9f49a",
       "changedPaths": 10,
       "modified": 7,
       "added": 3,
@@ -382,8 +382,8 @@
       "referenceCreated": false
     },
     "interactionCandidate": {
-      "baseTree": "8874592619893c6eee33b2420b98523c30ee689d",
-      "tree": "9ab941e7e3047c11f244007409bb16e7cd61f67e",
+      "baseTree": "96e73f22e95adcb7c90303b58fa03b82033eca67",
+      "tree": "e8c6121aaa3208f283df8acd412cde6ca98801d1",
       "changedPaths": 21,
       "modified": 13,
       "added": 8,
@@ -394,8 +394,8 @@
       "sourceContextHunks": 50
     },
     "combinedCandidate": {
-      "baseTree": "8874592619893c6eee33b2420b98523c30ee689d",
-      "tree": "6c27ecae1260ada541e25df46808b28dd1f6d917",
+      "baseTree": "96e73f22e95adcb7c90303b58fa03b82033eca67",
+      "tree": "2fd0f572e2e691aba64427a6ed0e7fa16cbe3f04",
       "changedPaths": 31,
       "modified": 20,
       "added": 11,
@@ -419,7 +419,74 @@
         "passed": 4258,
         "skipped": 14,
         "itemsI10SuiteDurationMs": 60140
+      },
+      "latestInspected": {
+        "base": "f18092646a494bc22bd25f2d892aa371f173e051",
+        "tests": 48469177007,
+        "status": "pending",
+        "pages": 48469176982,
+        "pagesStatus": "in_progress",
+        "previousTests": 48468727400,
+        "previousConclusion": "cancelled"
       }
+    },
+    "previousExpectedTrees": {
+      "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "56bc60a2f5c3c854749621db2bda23ba8b4d2b34",
+      "I1-input": "8ed830034683b739e24529b3240c65c250593e96",
+      "I2-pickup": "464d1e5d3bbfac3e178da7ce21568c29dafb3a5e",
+      "I3-save": "9b8ec1aa393dee576d942ea74564e068e64d94bd",
+      "I4-bench": "db2e568d0176854287060d06d953dabc9c5aa74f",
+      "I1-input,I2-pickup,I3-save,I4-bench": "9ab941e7e3047c11f244007409bb16e7cd61f67e",
+      "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "6c27ecae1260ada541e25df46808b28dd1f6d917"
+    },
+    "takeoverRebase": {
+      "baseTree": "96e73f22e95adcb7c90303b58fa03b82033eca67",
+      "base": "f18092646a494bc22bd25f2d892aa371f173e051",
+      "sourceConflict": "client/src/ui/hud.ts",
+      "hudOldCandidate": "dc75300cfd7f6ebac3af2a10a7faf0a8056c6d05",
+      "hudNewCandidate": "9c82ee4ab8b96d5b95cf6e7c450ac4a1f0a227e0",
+      "hunks": 11,
+      "priorCandidateReproduced": true,
+      "holdMakePreserved": true,
+      "exactTextReverse": true,
+      "receipts": {
+        "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": {
+          "tree": "892a4c1e0ed71a72d9503c2b4497e75ba2f9f49a",
+          "paths": 10,
+          "reverseExact": true
+        },
+        "I1-input": {
+          "tree": "4adf5fe666cfee6eb8bf1cd338e8b12c1a449e51",
+          "paths": 13,
+          "reverseExact": true
+        },
+        "I2-pickup": {
+          "tree": "74b2f8aae547be1e4f4b1e449e4c1484f6bfd140",
+          "paths": 3,
+          "reverseExact": true
+        },
+        "I3-save": {
+          "tree": "d946f8f2f8c3de8e1bcfa1ed6098aa411bfa081e",
+          "paths": 1,
+          "reverseExact": true
+        },
+        "I4-bench": {
+          "tree": "761850b5d60c7504cebaf7e2a58dc155fde9ec31",
+          "paths": 4,
+          "reverseExact": true
+        },
+        "I1-input,I2-pickup,I3-save,I4-bench": {
+          "tree": "e8c6121aaa3208f283df8acd412cde6ca98801d1",
+          "paths": 21,
+          "reverseExact": true
+        },
+        "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": {
+          "tree": "2fd0f572e2e691aba64427a6ed0e7fa16cbe3f04",
+          "paths": 31,
+          "reverseExact": true
+        }
+      },
+      "fullGameExecuted": false
     }
   },
   "limitations": [
@@ -428,14 +495,14 @@
     "No runtime, main, merge, deployment or workflow edits",
     "Hardware only after owner-approved substantial batch/release per #1046"
   ],
-  "previousBase": "b903efc6881042032a19db774103d8d63c796348",
+  "previousBase": "40b4340e5b93f55f07dd5156bcdccdb8644405f2",
   "expectedTrees": {
-    "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "56bc60a2f5c3c854749621db2bda23ba8b4d2b34",
-    "I1-input": "8ed830034683b739e24529b3240c65c250593e96",
-    "I2-pickup": "464d1e5d3bbfac3e178da7ce21568c29dafb3a5e",
-    "I3-save": "9b8ec1aa393dee576d942ea74564e068e64d94bd",
-    "I4-bench": "db2e568d0176854287060d06d953dabc9c5aa74f",
-    "I1-input,I2-pickup,I3-save,I4-bench": "9ab941e7e3047c11f244007409bb16e7cd61f67e",
-    "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "6c27ecae1260ada541e25df46808b28dd1f6d917"
+    "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "892a4c1e0ed71a72d9503c2b4497e75ba2f9f49a",
+    "I1-input": "4adf5fe666cfee6eb8bf1cd338e8b12c1a449e51",
+    "I2-pickup": "74b2f8aae547be1e4f4b1e449e4c1484f6bfd140",
+    "I3-save": "d946f8f2f8c3de8e1bcfa1ed6098aa411bfa081e",
+    "I4-bench": "761850b5d60c7504cebaf7e2a58dc155fde9ec31",
+    "I1-input,I2-pickup,I3-save,I4-bench": "e8c6121aaa3208f283df8acd412cde6ca98801d1",
+    "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "2fd0f572e2e691aba64427a6ed0e7fa16cbe3f04"
   }
 }
