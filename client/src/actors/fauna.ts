@@ -542,6 +542,15 @@ export class FaunaView {
   pressure = 0;
 
   /** Consume pending villager-greet positions (soft hello SFX). */
+  // ==== LEAD begin: rider seat (owner: "the hero sits INSIDE the horse") ====
+  private rideMesh: THREE.Group | null = null;
+  /** Extra metres the ridden hero is lifted so the hips sit on the saddle (saddle top ~1.76 in horse model units, hips at pose bodyY 0.5 + 0.92). */
+  riderLift(heroScaleY: number): number {
+    const m = this.rideMesh;
+    if (!m) return 0;
+    return Math.max(0, 1.76 * m.scale.y + 0.02 - 1.42 * heroScaleY);
+  }
+  // ==== LEAD end ====
   drainGreetPings(): { x: number; y: number; z: number }[] {
     if (!this.greetPings.length) return [];
     const q = this.greetPings;
@@ -616,6 +625,7 @@ export class FaunaView {
         return a.d - b.d;
       })
       .slice(0, horseDrawCap(fx, fz)); // ==== WORLD ==== WQ3 H3: 2 as before, all horses of a stable when you stand at it
+    this.rideMesh = null; // ==== LEAD ====
     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
     for (const [id, m] of this.horses) {
       if (!horseKeep.has(id)) {
@@ -641,6 +651,7 @@ export class FaunaView {
       if (enableGlb && glbBudget > 0) glbBudget--;
       updateFaunaClip(m, 'horse', gaitSpeed, dt, enableGlb);
       m.visible = true;
+      if (h.mounted) this.rideMesh = m; // ==== LEAD ====
       paintHorse(m, h); // ==== WORLD ==== WQ3 H1a: own coat, marking, size; wild horses carry no tack
       syncHorseAnatomy(m, h); // ==== LEAD ==== ChatGPT anatomical body/head/legs/mane in the horse's coat
       syncHorseTackArt(m, h, distance); // ==== LEAD ==== ?gfx=1: the horse's real worn gear by ChatGPT's tack art

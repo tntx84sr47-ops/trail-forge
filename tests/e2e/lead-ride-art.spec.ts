@@ -24,6 +24,14 @@ test('ride the anatomical horse', async () => {
   const mounted = await page.evaluate(() => (window as any).__tf.state.horses.some((h: any) => h.mounted));
   console.log('mounted', mounted);
   await page.screenshot({ path: 'docs/shots/lead-ride-stand-956x440.png' });
+  // side view with the free camera: the hips must sit ON the saddle, not inside the horse
+  await page.evaluate(() => {
+    const tf = (window as any).__tf; const p = tf.state.player.position; const y = p.y;
+    tf.camAt([p.x + 4.2, y + 0.4, p.z], [p.x, y - 0.2, p.z]);
+  });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'docs/shots/lead-ride-side-956x440.png' });
+  await page.evaluate(() => (window as any).__tf.camAt(null));
   await page.evaluate(() => { (window as any).__walk = setInterval(() => (window as any).__tf.command({ type: 'move', x: 0, z: 1, sprint: true }), 50); });
   await page.waitForTimeout(3500);
   await page.screenshot({ path: 'docs/shots/lead-ride-gallop-956x440.png' });

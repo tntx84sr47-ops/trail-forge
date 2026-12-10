@@ -1457,6 +1457,7 @@ function frame(now: number) {
     character.root.scale.set(1, 1, 1);
   }
   character.root.position.set(p.position.x, p.position.y - foot, p.position.z);
+  if (p.mounted) character.root.position.y += fauna.riderLift(character.root.scale.y); // ==== LEAD ==== hips on the saddle, not inside the horse
   character.root.rotation.y = p.yaw + (character.facingOffset ?? 0) + (flipHero || game.state.panel === 'hero' ? Math.PI : 0);
   heroBlob.position.set(p.position.x, game.heightAt(p.position.x, p.position.z) + 0.03, p.position.z);
   if (!p.mounted) { const gf = groundFix(terrain, game.heightAt, p.position.x, p.position.z); character.root.position.y += gf; heroBlob.position.y += gf; } // ==== LEAD ==== feet on the DRAWN ground (owner: hero sank into hills)
