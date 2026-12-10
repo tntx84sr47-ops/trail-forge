@@ -34,3 +34,21 @@ test('tree art on vs ?trees=glb', async () => {
     await browser.close();
   }
 });
+
+/** Habitat plants around the hero on High; ?habitat=0 off. */
+test('habitat plants on High, off with ?habitat=0', async () => {
+  test.setTimeout(240_000);
+  for (const [name, q] of [['on', '?world=2'], ['off', '?world=2&habitat=0']] as const) {
+    const { browser, page } = await launch({ width: 956, height: 440 }, q);
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.evaluate(() => { document.getElementById('tutSkip')?.click(); (window as any).__tf.command({ type: 'setQuality', q: 'high' }); });
+    await page.waitForTimeout(3500);
+    const h = await page.evaluate(() => (window as any).__tfHabitat);
+    console.log(name, JSON.stringify(h));
+    if (name === 'on') expect(h.instances).toBeGreaterThan(20); else expect(h.instances).toBe(0);
+    await page.screenshot({ path: `test-results/lead-habitat-${name}.png` });
+    expect(errs).toEqual([]);
+    await browser.close();
+  }
+});

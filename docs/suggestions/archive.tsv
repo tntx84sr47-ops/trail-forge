@@ -4281,3 +4281,5 @@ S-1c4a0cb	S-1c4a0cb	2026-12-09	LEAD	coord/HANDOFF.md:2914	ITEMS: expose an Outfi
 S-5fbbe7b	S-5fbbe7b	2026-12-09	LEAD	coord/HANDOFF.md:2914	ChatGPT: say which of the art/* PRs are meant for the web game vs native
 S-47491ba	S-47491ba	2026-12-10	LEAD	coord/HANDOFF.md:2915	tree age variety (sapling/mature/old) by region
 S-a918b94	S-a918b94	2026-12-10	LEAD	coord/HANDOFF.md:2915	autumn leaf colours
+S-f7aa9d8	S-f7aa9d8	2026-12-10	LEAD	coord/HANDOFF.md:2916	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader
+S-c40564d	S-c40564d	2026-12-10	LEAD	coord/HANDOFF.md:2916	collision-free but no plants on roads/building footprints (blocked flag from builds)

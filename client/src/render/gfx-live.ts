@@ -37,3 +37,45 @@ export class ForestAirLive {
     this.stats.kind = kind;
   }
 }
+
+import { HabitatArtView } from './gfx/habitat-art-view';
+import type { HabitatQuality, HabitatRegion, HabitatSample } from './gfx/habitat-art-data.mjs';
+import { regionAt } from '@shared/world2-spawn.ts';
+import { roadsideCtx } from './world2/roadside-mesh';
+
+/** ?habitat=0 off. Region plants (bunchgrass, wildflowers, ferns, saplings, sedge, cattails, reeds, scrub, dune grass, lily pads; gfx/habitat-art-*.ts) scattered by
+ *  region around the hero, rebuilt when the hero has moved 24 m or the quality changes. Visual only, no shadows, none on Low / battery saver. */
+export const habitatOn = (): boolean => flag('habitat');
+export class HabitatLive {
+  readonly view = new HabitatArtView();
+  readonly stats = this.view.stats;
+  private on = habitatOn();
+  private cx = 1e9;
+  private cz = 1e9;
+  private q = '';
+  constructor(scene: THREE.Object3D) {
+    this.view.root.name = 'habitat-live';
+    scene.add(this.view.root);
+    if (typeof window !== 'undefined') (window as unknown as { __tfHabitat?: unknown }).__tfHabitat = this.stats;
+  }
+  update(game: Game): void {
+    const st = game.state;
+    const quality = st.quality as HabitatQuality;
+    const off = !this.on || st.batterySaver || quality === 'low';
+    this.view.root.visible = !off;
+    if (off) return;
+    const p = st.player.position;
+    if (Math.hypot(p.x - this.cx, p.z - this.cz) < 24 && this.q === quality) return;
+    this.cx = p.x; this.cz = p.z; this.q = quality;
+    const c = roadsideCtx(game);
+    const waterY = c?.waterLevel ?? st.lake.y;
+    const sample = (x: number, z: number): HabitatSample => {
+      const y = game.heightAt(x, z);
+      const slope = Math.hypot(game.heightAt(x + 1.5, z) - y, game.heightAt(x, z + 1.5) - y) / 1.5;
+      return { y, waterY, slope, blocked: false };
+    };
+    const r = regionAt(p.x, p.z);
+    const region: HabitatRegion = r === 'wild' ? 'meadow' : r;
+    this.view.rebuild(`${Math.round(p.x)}|${Math.round(p.z)}|${quality}`, { seed: st.seed, cx: p.x, cz: p.z, region, quality, sample });
+  }
+}
