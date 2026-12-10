@@ -1,0 +1,83 @@
+{
+  "base": "053dce73975a64ff16110f05e7da5ed95ca17e66",
+  "harnessCommit": "ca5f8e402392eda0b1ea35c630e3657e6f9eb889",
+  "harnessBlob": "ff4fd8d7f5dff51c47d83ba477c365d82b3efa83",
+  "baseline": {
+    "C1": {
+      "pass": false,
+      "op": "exclude"
+    },
+    "C2": [
+      {
+        "mode": "original",
+        "pass": false,
+        "retry": 0,
+        "recovered": false
+      },
+      {
+        "mode": "webp",
+        "pass": false,
+        "retry": 0,
+        "recovered": false
+      },
+      {
+        "mode": "ktx",
+        "pass": false,
+        "retry": 0,
+        "recovered": false
+      },
+      {
+        "mode": "ktx-fallback",
+        "pass": false,
+        "retry": 0,
+        "recovered": false
+      }
+    ],
+    "C3model": {
+      "pass": false,
+      "pendingAfterOneErrorAndEnd": 0
+    },
+    "pass": false,
+    "limitations": "Source extraction, mock transport and manager. Not actual browser, GPU or native acceptance. C3 readiness and C4 separate acceptance."
+  },
+  "candidate": {
+    "C1": {
+      "pass": true,
+      "op": "ktx2"
+    },
+    "C2": [
+      {
+        "mode": "original",
+        "pass": true,
+        "retry": 1,
+        "recovered": true
+      },
+      {
+        "mode": "webp",
+        "pass": true,
+        "retry": 1,
+        "recovered": true
+      },
+      {
+        "mode": "ktx",
+        "pass": true,
+        "retry": 1,
+        "recovered": true
+      },
+      {
+        "mode": "ktx-fallback",
+        "pass": true,
+        "retry": 2,
+        "recovered": true
+      }
+    ],
+    "C3model": {
+      "pass": true,
+      "pendingAfterOneErrorAndEnd": 1
+    },
+    "pass": true,
+    "limitations": "Source extraction, mock transport and manager. Not actual browser, GPU or native acceptance. C3 readiness and C4 separate acceptance."
+  },
+  "candidateEdits": "in-memory only: remove sand_nor exclusion, evict rejected cache promise by identity, do not decrement model counter on itemError; C3 failure readiness and C4 not tested here",
+  "execution": "V8 exact persisted harness core; Node CLI entrypoint not executed; no actual browser or native."
+}
