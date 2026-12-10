@@ -46,7 +46,7 @@ test('R2: hold Fire = draw + steady, release = the arrow flies and sticks (Famil
     return { pr: pr ? { tool: pr.tool, pw: pr.pw, v: Math.hypot(pr.vx, pr.vy, pr.vz) } : null, stats: (window as any).__tfB1.sling };
   }, before);
   let stuck = stuck0;
-  for (let i = 0; i < 40 && stuck === stuck0; i++) {
+  for (let i = 0; i < 160 && stuck === stuck0; i++) { // 24 s: in a software-GL run the sim advances slowly in wall time
     await page.waitForTimeout(150);
     stuck = await page.evaluate(() => (window as any).__tfB1.shots.ground as number);
   }

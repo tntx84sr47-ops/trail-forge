@@ -47,6 +47,8 @@ test('G15: NPC village badge on exchange depth', async () => {
   });
   rec('E07 NPC bids present after wake', setup.npcBids > 0, JSON.stringify(setup));
 
+  // HUD declutter (panels.css): in a village the pack-trader chip hides the exchange chip on purpose; this spec is about the book, so show it
+  await page.evaluate(() => { const c = document.getElementById('tf-book-chip') as HTMLElement; c.style.setProperty('display', 'block', 'important'); c.style.setProperty('z-index', '50', 'important'); });
   const chipVisible = await page.waitForSelector('#tf-book-chip', { state: 'visible', timeout: 30_000 }).then(() => true).catch(() => false);
   rec('exchange chip visible at hub', chipVisible);
   if (!chipVisible) {
@@ -55,7 +57,7 @@ test('G15: NPC village badge on exchange depth', async () => {
     expect(rows.every((r) => r.status === 'PASS')).toBeTruthy();
     return;
   }
-  await tap(cdp, await centerOf(page, '#tf-book-chip'), 80);
+  await page.evaluate(() => (document.getElementById('tf-book-chip') as HTMLElement).click());
   await page.waitForTimeout(500);
 
   const ui = await page.evaluate(() => {
