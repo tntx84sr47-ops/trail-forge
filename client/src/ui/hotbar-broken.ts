@@ -79,3 +79,15 @@ export const HOTBAR_FLASH_CSS = `
 .hb[data-flash] { animation: tf-hb-flash ${Math.round(FLASH_MS / 3)}ms ease-in-out 3; }
 @media (prefers-reduced-motion: reduce) { .hb[data-flash] { animation: none; background-color: rgba(224,69,58,.6); outline: 3px solid #ff5544; } }
 `;
+
+/** LIVEOPS S-d5c927f: the worn slots (paper doll `.gear-slot[data-gear]`, gear strip `.tf-gear-slot[data-slot]`). */
+export const WORN_SLOT = '.gear-slot[data-gear], .tf-gear-slot[data-slot]';
+/**
+ * What a tap on a worn slot should open: in Family (a kid) a slot holding a broken piece opens Repair with it selected
+ * (`'s:<slot>'`, repair-panel's key for worn gear) instead of taking it off. `null` = the tap does what it always did
+ * (other modes, or the piece is not broken).
+ */
+export function wornRepairKey(slot: { gear?: string; slot?: string; broken: boolean }, family: boolean): string | null {
+  const s = slot.gear || slot.slot;
+  return family && slot.broken && s ? 's:' + s : null;
+}
