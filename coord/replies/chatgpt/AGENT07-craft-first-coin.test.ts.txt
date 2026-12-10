@@ -1,0 +1,67 @@
+/**
+ * AGENT07 P0 review-only candidate. Copy to tests/agent07-craft-first-coin.test.ts
+ * in an owner-approved private checkout; not yet executed against project.
+ * Synthetic fixture (seeded raw goods, zero purse, positioned near trader).
+ * No claim of real gather/origin/UI/device acceptance.
+ */
+import { describe, expect, it } from 'vitest';
+import { createGame } from '../shared/create-game.ts';
+import { countItem, plainTotal } from '../shared/inventory.ts';
+import { resaleQuote, RESALE_RANGE } from '../shared/resale.ts';
+import { txSeen } from '../shared/market.ts';
+
+const runQueue = (g: ReturnType<typeof createGame>) => {
+  for (let i = 0; i < 1200 && g.state.craftQueue.length; i++) g.tick(0.05);
+  expect(g.state.craftQueue).toHaveLength(0);
+};
+describe('AGENT07 P0: crafted output to first coin (synthetic fixture)', () => {
+  it('consumes raw materials, preserves unique item identity, and credits only one sale', () => {
+    const g = createGame({ seed: 9, mapId: 'moontrail' } as never);
+    const s = g.state;
+    s.inventory = [{ id: 'wood', qty: 1 }, { id: 'stone', qty: 2 }];
+    s.coins = 0; // fixture, NOT new-origin implementation
+    g.command({ type: 'craftQueue', recipeId: 'craft_plank', qty: 1 });
+    expect(s.craftQueue).toHaveLength(1);
+    expect(plainTotal(s.inventory, 'wood')).toBe(0);
+    runQueue(g);
+    expect(plainTotal(s.inventory, 'plank')).toBe(2);
+    g.command({ type: 'craftQueue', recipeId: 'craft_hammer', qty: 1 });
+    expect(s.craftQueue).toHaveLength(1);
+    expect(plainTotal(s.inventory, 'plank')).toBe(0);
+    expect(plainTotal(s.inventory, 'stone')).toBe(0);
+    runQueue(g);
+    expect(countItem(s.inventory, 'hammer')).toBe(1);
+    const row = s.inventory.find(x => x.id === 'hammer' && x.uid !== undefined);
+    expect(row?.uid).toBeTruthy();
+    expect(row?.g).toBeDefined();
+    expect(row?.dur).toBeGreaterThan(0);
+    expect(s.coins).toBe(0);
+    if (!row?.uid) throw new Error('missing crafted UID');
+    const uid = row.uid;
+    const trader = s.npcs.find(n => n.role === 'trader');
+    expect(trader).toBeDefined();
+    if (!trader) throw new Error('seed has no trader; use approved seed');
+    const p = s.player.position;
+    const farX = Math.max(...s.npcs.filter(n => n.role === 'trader').map(n => n.x)) + RESALE_RANGE + 10;
+    p.x = farX;
+    p.z = trader.z;
+    const cmd = { type: 'sellUid', uid, txId: 'agent07-first-coin' } as const;
+    const before = { ...row };
+    g.command(cmd);
+    expect(s.inventory.find(x => x.uid === uid)).toEqual(before);
+    expect(s.coins).toBe(0);
+    expect(txSeen(s, cmd.txId)).toBe(false);
+    p.x = trader.x;
+    p.z = trader.z;
+    const expected = resaleQuote(s, row);
+    expect(expected).toBeGreaterThan(0);
+    g.command(cmd);
+    expect(s.inventory.some(x => x.uid === uid)).toBe(false);
+    expect(s.coins).toBe(expected);
+    expect(txSeen(s, cmd.txId)).toBe(true);
+    g.command(cmd);
+    g.command({ ...cmd, txId: 'agent07-missing-uid' });
+    expect(s.coins).toBe(expected);
+    expect(txSeen(s, 'agent07-missing-uid')).toBe(false);
+  });
+});
