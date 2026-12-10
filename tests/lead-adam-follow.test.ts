@@ -65,3 +65,14 @@ describe('Adam follows (S-7c11316)', () => {
     expect(d).toBeLessThan(6);
   });
 });
+
+describe('Adam follow survives a save/restore (S-7c11316)', () => {
+  it('a copy of the companion made mid-run continues exactly like the original', () => {
+    const a = { x: 0, z: 0, yaw: 0, anim: 'idle', v: undefined as number | undefined };
+    let hz = 5;
+    for (let i = 0; i < 60; i++) { hz += 6.4 / 30; followStep(a, 0, hz, 6.4, 1 / 30); }
+    const b = JSON.parse(JSON.stringify(a)) as typeof a; // what a save, a room restart or a replay checkpoint keeps
+    for (let i = 0; i < 90; i++) { hz += 6.4 / 30; followStep(a, 0, hz, 6.4, 1 / 30); followStep(b, 0, hz, 6.4, 1 / 30); }
+    expect(b).toEqual(a);
+  });
+});

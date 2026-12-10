@@ -750,6 +750,8 @@ export interface GameState {
     carried: boolean;
     anim: string;
     helping: boolean;
+    /** ==== LEAD ==== S-7c11316: Adam's current speed (m/s), part of the state so a save/restore or a replay continues the same run */
+    v?: number;
   };
   /** J1–J3: Jacqueline AI companion until first child login, then player body. */
   companions: {

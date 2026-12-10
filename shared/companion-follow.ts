@@ -9,8 +9,8 @@ export const FOLLOW_CATCHUP_FROM = 3;
 export const FOLLOW_LEASH = 48;
 export const FOLLOW_REJOIN = 6;
 
-const speeds = new WeakMap<object, number>();
-export const adamSpeed = (c: object): number => speeds.get(c) ?? 0;
+/** The speed lives ON the companion (state.companion.v), not in a side table: a restore, a rejoin or a replay must continue the same run bit for bit. */
+export const adamSpeed = (c: FollowCompanion): number => (Number.isFinite(c.v) ? (c.v as number) : 0);
 
 /** The speed Adam wants: the hero's speed (at least a walk), plus a catch-up that grows with the gap, capped. */
 export function wantedSpeed(dist: number, heroSpeed: number): number {
@@ -24,7 +24,7 @@ export function wantedSpeed(dist: number, heroSpeed: number): number {
 
 export const gaitFor = (speed: number): 'idle' | 'walk' | 'run' | 'sprint' => (speed < 0.2 ? 'idle' : speed < 3.4 ? 'walk' : speed < 5.6 ? 'run' : 'sprint');
 
-export interface FollowCompanion { x: number; z: number; yaw: number; anim: string }
+export interface FollowCompanion { x: number; z: number; yaw: number; anim: string; v?: number }
 /** One step. Moves `c` toward (hx, hz); returns the new horizontal speed. */
 export function followStep(c: FollowCompanion, hx: number, hz: number, heroSpeed: number, dt: number): number {
   const dx = hx - c.x;
@@ -35,11 +35,11 @@ export function followStep(c: FollowCompanion, hx: number, hz: number, heroSpeed
     // far away (fell behind in a gallop, loaded a world): come back to just behind the hero instead of walking for a minute
     c.x = hx - (dx / dist) * FOLLOW_REJOIN;
     c.z = hz - (dz / dist) * FOLLOW_REJOIN;
-    speeds.set(c, Math.min(FOLLOW_MAX, Math.max(heroSpeed, 3.6)));
+    c.v = Math.min(FOLLOW_MAX, Math.max(heroSpeed, 3.6));
     c.anim = gaitFor(adamSpeed(c));
     return adamSpeed(c);
   }
-  const cur = speeds.get(c) ?? 0;
+  const cur = adamSpeed(c);
   const want = wantedSpeed(dist, heroSpeed);
   const next = want > cur ? Math.min(want, cur + FOLLOW_ACCEL * dt) : Math.max(want, cur - FOLLOW_BRAKE * dt);
   const step = Math.min(next * dt, Math.max(0, dist - FOLLOW_STOP * 0.9)); // never past the stop ring
@@ -48,7 +48,7 @@ export function followStep(c: FollowCompanion, hx: number, hz: number, heroSpeed
     c.z += (dz / dist) * step;
     dist -= step;
   }
-  speeds.set(c, next);
+  c.v = next;
   c.anim = gaitFor(next);
   return next;
 }
