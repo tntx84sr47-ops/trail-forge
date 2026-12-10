@@ -1,0 +1,12 @@
+# REAL-1 P0 story NPC visibility / grounding intake
+Base c45d9d9b6b4b32408d2f43b293d89bcdea6e216c. Original checkpoint 5a70fe2a4e8c87426bc9e558faaae009a92708be. Existing owner #181 comment 7454054283. Candidate only; WORLD/LEAD review before promotion.
+
+## Actual source findings
+- Pinned npc-view blob 1486ce4cfb8c8ed4faa26d7c96121eb45988202c uses d<=80, no hysteresis. This candidate preserves initial cutoff and existing animation throttling; independent per-view state, 78m enter/82m exit, invalid distances hide. No changes to geometry, root placement, simulation, saves or shared IK.
+- Old branch's one-time body offset is not durable: current pose.ts blob df17b92ffc8bb74e8b9223b46d947c60805a42de line 433 assigns j.body.position.y = C.bodyY each applied pose, and grounding.ts owns the live IK correction. Do NOT blindly port old alignStoryNpcSoles. hero-adult.ts blob cc58f0d16b9bdbb1ece772a7109977d8b12b09e8: rest ankle .92-.02-.4-.4=.10m; boot sole bottom relative ankle .006-.015=-.009m; analytic sole plane .091m above unscaled rest root (not measured rig/world contact). Current Grounding.prepare uses rest ankle as sole target offset; actual contact must be measured with current poser, terrain and profile before shared correction. This is not proof of the reported 0.5m Lakeside hover.
+
+## Evidence
+Direct V8 execution of exact helper after mechanical removal of its TypeScript signature/export: 29214 assertions; 240 alternating synthetic distance samples 79.9/80.1m: baseline 239 visibility flips, candidate 0. This is numerical policy evidence only, not actual Three scene or camera playback. Vitest file authored, NOT executed; root and client tsc/build, full CI, real visual/device tests NOT run. CI tests.yml triggers main push/manual only; no deploy invoked. No native PASS.
+
+## Next
+WORLD: confirm actual Lakeside NPC ID, seed/worldV, root Y, sampled drawn ground, sole contact after Poser at 0/1/60 frames for adult/child/spirit and sit/work/walk. Keep spirit semantics and world authority. LEAD: review candidate against current main, execute focused vitest and root/client tsc, matched locked-camera crossing 77–83m; don't promote if another N4 patch supersedes it. Better: diagnose sole geometry with exact foot pivots versus terrain, not whole-body AABB. Simpler: use existing Grounding owner rather than new IK. Faster: single repro plus distance replay. Peer response pending. No new registry or main/deploy writes.
