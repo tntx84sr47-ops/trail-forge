@@ -62,6 +62,7 @@ try{
  "import {runActualCapitalRoundtrip,runAckLostReconnect} from '../coord/replies/chatgpt/AGENT05-CAPITAL-AND-ACK-RECONNECT.mjs';",
  "import {runRestoreUndoCases} from '../coord/replies/chatgpt/AGENT05-RESTORE-UNDO-CANDIDATE.mjs';",
  "import {runRotationCrashMatrix,runRotationEdgeCases} from '../coord/replies/chatgpt/AGENT05-ROTATION-RECOVERY-CANDIDATE.mjs';",
+ "import {runHubTwoClientRejoin} from '../coord/replies/chatgpt/AGENT05-HUB-TWO-CLIENT-REJOIN.mjs';",
  "const groups=[",
  "['pre-migration',9,()=>runPreMigrationFaults(PreMigrate)],",
  "['shared-keys',3,()=>runSharedPreKeys(PreMigrate,keepPreMigration)],",
@@ -69,7 +70,8 @@ try{
  "['actual-capital-save',4,()=>runActualCapitalRoundtrip({createGame,serializeState,deserializeSave,applySaveBlob})],",
  "['actual-ack-reconnect',2,()=>runAckLostReconnect({RoomSim,MEMBERS,phaseA,at,fairPrice,economyPrint,ledger,ledgerDiff})],",
  "['sequential-undo',7,()=>runRestoreUndoCases(PreMigrate)],",
- "['rotation-edge',4,()=>runRotationEdgeCases(PreMigrate)]];",
+ "['rotation-edge',4,()=>runRotationEdgeCases(PreMigrate)],",
+ "['wire-two-client-rejoin',4,()=>runHubTwoClientRejoin(Hub,ledger,ledgerDiff)]];",
  "let failed=false;const results=[];",
  "for(const [name,count,fn] of groups){try{const rows=await fn();const complete=Array.isArray(rows)&&rows.length===count;const pass=complete&&rows.every(x=>x.pass===true);results.push({name,count,complete,pass,rows});if(!pass)failed=true;}catch(e){results.push({name,count,complete:false,pass:false,error:String(e?.stack??e)});failed=true;}}",
  "console.log('QA05_RESULT '+JSON.stringify(results));if(failed)process.exitCode=1;"
@@ -87,5 +89,5 @@ try{
  receipt.finished=new Date().toISOString();
  fs.writeFileSync(path.join(receiptDir,'summary.json'),JSON.stringify(receipt,null,2)+'\n');
 }
-const complete=Array.isArray(receipt.groups)&&receipt.groups.length===7&&receipt.groups.every(x=>x.complete&&x.pass);
+const complete=Array.isArray(receipt.groups)&&receipt.groups.length===8&&receipt.groups.every(x=>x.complete&&x.pass);
 if(!complete||receipt.steps.length!==3||receipt.steps.some(x=>x.status!==0))process.exitCode=1;
