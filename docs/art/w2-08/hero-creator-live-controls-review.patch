@@ -1,7 +1,7 @@
 diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 --- a/tests/e2e/lead-hero-head.spec.ts
 +++ b/tests/e2e/lead-hero-head.spec.ts
-@@ -1,38 +1,159 @@
+@@ -1,38 +1,168 @@
 -import { test, expect } from '@playwright/test';
 -import { launch } from './helpers/touch';
 -
@@ -106,14 +106,20 @@ diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 +    ['head-z-plus', 0, 1.65, 1.25, 1.55],
 +    ['head-z-minus', 0, 1.65, -1.25, 1.55],
 +  ] as const) {
-+    await page.evaluate(async ({ dx, dy, dz, targetY }) => {
++    const metadata = await page.evaluate(async ({ dx, dy, dz, targetY }) => {
 +      const tf = (window as any).__tf;
 +      const p = tf.state.player.position;
 +      const y = tf.heightAt(p.x, p.z);
-+      tf.camAt([p.x + dx, y + dy, p.z + dz], [p.x, y + targetY, p.z]);
++      const eye = [p.x + dx, y + dy, p.z + dz], at = [p.x, y + targetY, p.z];
++      tf.camAt(eye, at);
 +      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
++      return { eye, at, yaw: p.yaw, timeOfDay: tf.state.timeOfDay, weather: tf.state.weather,
++        quality: tf.state.quality, viewport: [innerWidth, innerHeight], look: tf.state.heroLook };
 +    }, { dx, dy, dz, targetY });
 +    await page.screenshot({ path: prefix + '-' + name + '.png' });
++    await test.info().attach(prefix.split('/').pop() + '-' + name + '-camera', {
++      body: JSON.stringify(metadata), contentType: 'application/json',
++    });
 +  }
 +  await page.evaluate(() => {
 +    const tf = (window as any).__tf;
@@ -150,6 +156,9 @@ diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 +        // not an assertion about companion gameplay.
 +        setInterval(() => {
 +          tf.state.quests.scenes.length = 0;
++          tf.state.timeOfDay = .5;
++          tf.state.weather = 'clear';
++          tf.state.player.yaw = 0;
 +          const c = tf.state.companion;
 +          c.carried = false; c.x = 90; c.z = 90; c.y = tf.heightAt(90, 90); c.v = 0;
 +        }, 100);
@@ -188,7 +197,7 @@ diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 +      await tapControl(page, cdp, '[data-hdone]');
 +      await expect.poll(() => page.evaluate(() => (window as any).__tf.state.panel)).toBeNull();
 +      await page.reload({ waitUntil: 'domcontentloaded' });
-+      await page.waitForFunction(() => !!(window as any).__tf?.rigInfo, null, { timeout: 90_000 });
++      await page.waitForFunction(() => !!(window as any).__tf?.rigInfo && !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
 +      await expect.poll(() => readLook(page)).toEqual(finalLook);
 +      await page.evaluate(() => (window as any).__tf.goCamp());
 +      await expect.poll(() => readLook(page)).toEqual(finalLook);
