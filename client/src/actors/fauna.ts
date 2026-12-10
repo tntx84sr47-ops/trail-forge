@@ -643,7 +643,13 @@ export class FaunaView {
       }
       const motion = faunaMotion(m, 'horse'), distance = Math.hypot(h.x-fx,h.z-fz);
       // G157/G187: mounted ride → trot/gallop; Dash nudges into gallop blend band (>4.8)
-      const speedHint = h.mounted ? ((h.dashT ?? 0) > 0 ? 7.2 : 4.0) : undefined;
+      // ==== LEAD begin: owner: "standing, the horse still runs": the trot hint only while the horse really moves ====
+      const lastX = m.userData.hx as number | undefined, lastZ = m.userData.hz as number | undefined;
+      const movedSpeed = lastX === undefined || !(dt > 0) ? 0 : Math.hypot(h.x - lastX, h.z - (lastZ ?? h.z)) / dt;
+      m.userData.hx = h.x; m.userData.hz = h.z;
+      const moving = movedSpeed > 0.35;
+      const speedHint = h.mounted && moving ? ((h.dashT ?? 0) > 0 ? 7.2 : 4.0) : undefined;
+      // ==== LEAD end ====
       motion.update(h, dt, distance, h.y, speedHint);
       const gaitSpeed = motion.movementSpeed;
       // Prefer Horse.glb for the nearest/ridden mount (8 meshes; reserve budget)

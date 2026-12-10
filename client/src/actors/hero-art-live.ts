@@ -16,10 +16,10 @@ import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
 import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0 };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
-type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; px: number; pz: number; speed: number; yaw: number };
+type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; px: number; pz: number; speed: number; yaw: number };
 
 /** Supported look of the pilot. */
 export function heroArtSupports(_look: HeroLook): boolean {
@@ -91,6 +91,7 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
 export function syncHeroArt(rig: CharacterRig, dt: number): void {
   const a = (rig.root.userData as { heroArt?: Art }).heroArt;
   if (!a || !(dt > 0)) return;
+  const t0 = performance.now();
   const p = rig.root.position;
   const speed = Math.min(9, Math.hypot(p.x - a.px, p.z - a.pz) / dt);
   const accel = (speed - a.speed) / dt;
@@ -101,9 +102,10 @@ export function syncHeroArt(rig: CharacterRig, dt: number): void {
   a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, 0);
   if (a.sec) {
     a.sec.update(speed, Math.max(-8, Math.min(8, accel)), Math.max(-4, Math.min(4, dyaw / d)), 0, d);
-    const bag = rig.root.getObjectByName('gear-bag');
+    const bag = a.bag ?? (a.bag = rig.root.getObjectByName('gear-bag') ?? undefined);
     if (bag) heroArtStats.bagSwing = Math.max(heroArtStats.bagSwing, Math.abs(bag.rotation.x), Math.abs(bag.rotation.z));
   }
+  heroArtStats.ms += (performance.now() - t0 - heroArtStats.ms) * 0.05; // EMA of the cost per frame
 }
 
 /** Before the rig is disposed (the mount's cleanup has to run first). */
