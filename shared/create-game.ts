@@ -44,7 +44,7 @@ import { crossbowBolt, crossbowLive, crossbowLoose, isCrossbow, offeredHere } fr
 import { orderGuard, tickCompanions } from './combat/companions.ts';
 import { applyLead } from './combat/aim-lead.ts'; // ==== COMBAT ==== K2 touch lead on a moving target
 import { squireGive } from './combat/squire.ts'; // ==== COMBAT ==== SQ2 hand over
-import { breakRaidedCrate, raidAllowed, RAID_REFUSED_KEY } from './combat/native-raid.ts'; // ==== COMBAT ==== S-1e31130
+import { breakRaidedCrate, gentleNativeSwing, raidAllowed, RAID_REFUSED_KEY } from './combat/native-raid.ts'; // ==== COMBAT ==== S-1e31130, S-99d50b1
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -2357,6 +2357,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               }
             }
             if (bestN && bestN.hostile) {
+              if (!raidAllowed(state)) { gentleNativeSwing(state, bestN, pending); break; } // ==== COMBAT ==== S-99d50b1 Classic too
               if (state.familyMode) {
                 bestN.anim = 'fight';
                 state.vitals.fatigue = Math.min(100, state.vitals.fatigue + 12);
@@ -3993,6 +3994,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             break;
           }
           if (cmd.act === 'fight') {
+            if (!raidAllowed(state)) { gentleNativeSwing(state, n, pending); break; } // ==== COMBAT ==== S-99d50b1 harm only in Hardcore
             hitNative(n, playerMeleeDamage());
             break;
           }
