@@ -4633,3 +4633,6 @@ S-a1a7ef5	S-71662b0	2026-12-10	L1	coord/HANDOFF.md:3057	sweep Family-mode screen
 S-3d11266	S-3d11266	2026-12-10	L1	coord/HANDOFF.md:3057	add chat, album and village panels to the sweep
 S-f4aef46	S-f4aef46	2026-12-10	LIVEOPS	coord/HANDOFF.md:3059	a 4-core runner (or the Cloudflare worker + one phone per job) to bring the two-phone tests back
 S-5031e4d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3059	add «Nightly live» to red-alarm.yml after 3 green nights
+S-84776a9	S-84776a9	2026-12-10	LEAD	coord/HANDOFF.md:3058	1) owner: tell me WHERE it lags (riding? village? start?) so I can profile that exact case
+S-f4aef46	S-f4aef46	2026-12-10	LIVEOPS	coord/HANDOFF.md:3060	a 4-core runner (or the Cloudflare worker + one phone per job) to bring the two-phone tests back
+S-5031e4d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3060	add «Nightly live» to red-alarm.yml after 3 green nights
