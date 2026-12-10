@@ -12,6 +12,7 @@ import { mountHorseAnatomy, type HorseAnatomyAnchors } from '../render/gfx/anato
 import type { HorseAnatomyPalette } from '../render/gfx/horse-anatomy-model.ts';
 import { horseIdentityFor, horseWeatherNow } from '../render/world2/horse-coat.ts';
 import { batchRig } from '../render/world2/rig-batch.ts';
+import { rigHorseHair, unrigHorseHair } from './horse-mane-live.ts'; // ==== LEAD ==== L5c mane + tail
 import * as THREE_ from 'three';
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
@@ -38,6 +39,7 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   const key = `${coat ?? 'bay'}${socks ? '|socks' : ''}`;
   if (m.userData.anatomyKey === key) return;
   removeKnees(m);
+  unrigHorseHair(m); // ==== LEAD ==== L5c: unwrap the mane before the anatomy cleanup disposes it
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();
   m.userData.anatomyCleanup = undefined;
   m.userData.anatomyKey = key;
@@ -59,6 +61,7 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   }
   if (socks) paintSocks(a);
   articulateLegs(m, a);
+  rigHorseHair(m, a, palette(coat ?? 'bay')); // ==== LEAD ==== L5c mane sway + sculpted tail
   batchRig(m);
   horseAnatomyStats.mounted++;
   if (m.userData.rigBatch) horseAnatomyStats.rebuilt++;
@@ -187,9 +190,11 @@ export function syncHorseAnatomy(m: THREE.Group, h: HorseState): void {
   m.userData.wetAt = performance.now();
   flexKnees(m);
 }
+export { swayHorseHair } from './horse-mane-live.ts'; // ==== LEAD ==== L5c
 
 export function disposeHorseAnatomy(m: THREE.Group): void {
   removeKnees(m);
+  unrigHorseHair(m); // ==== LEAD ==== L5c
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();
   m.userData.anatomyCleanup = undefined;
 }
