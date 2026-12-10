@@ -4283,3 +4283,6 @@ S-47491ba	S-47491ba	2026-12-10	LEAD	coord/HANDOFF.md:2915	tree age variety (sapl
 S-a918b94	S-a918b94	2026-12-10	LEAD	coord/HANDOFF.md:2915	autumn leaf colours
 S-f7aa9d8	S-f7aa9d8	2026-12-10	LEAD	coord/HANDOFF.md:2916	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader
 S-c40564d	S-c40564d	2026-12-10	LEAD	coord/HANDOFF.md:2916	collision-free but no plants on roads/building footprints (blocked flag from builds)
+S-531db06	S-531db06	2026-12-10	LEAD	coord/HANDOFF.md:2917	pastureArt/hitchingRail/ferryBell at stables and ferries
+S-5715edd	S-5715edd	2026-12-10	LEAD	coord/HANDOFF.md:2917	walkers on art-bridge rails collision check
+S-0b72a41	S-0b72a41	2026-12-10	LEAD	coord/HANDOFF.md:2917	lantern posts on lake bridges at night

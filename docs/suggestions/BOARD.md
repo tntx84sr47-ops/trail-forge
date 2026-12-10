@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4284** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3320** distinct after merging repeats (`map.tsv`)
+- **4287** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3323** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 53
-- next (P0) 1 · open 3057 · claimed 4 · done 219 · rejected 13 · dup 2
+- next (P0) 1 · open 3060 · claimed 4 · done 219 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-09 08:48 | ITEMS C2-8: maker's mark with name, title and craft on the item card (#979) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-09 19:30 | Wire ChatGPT tree art into the forest (#1004) |
+| ChatGPT/art | 2026-12-09 19:36 | Wire ChatGPT habitat plants (#1007) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -172,8 +172,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 40 | 153 | 1298 |
-| WORLD | 0 | 17 | 330 |
+| LEAD | 40 | 153 | 1299 |
+| WORLD | 0 | 17 | 332 |
 | COMBAT | 4 | 11 | 231 |
 | ITEMS | 11 | 28 | 338 |
 | ART | 3 | 22 | 214 |
