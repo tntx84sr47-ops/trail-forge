@@ -21,10 +21,27 @@ export const spanStats = { f: -1, flashes: 0, readies: 0, clicks: 0, heard: 0 };
 
 export interface SpanArc { f: number; color: string }
 
+/**
+ * S-1bf426b — the same «ready» flash for the other long reloads: the blowpipe (1.2 s) and the throwing net (2.4 s) keep
+ * the generic amber fill of fire-ring, and when the reload ends the ring flashes warm white for FLASH_S, so the player
+ * sees the moment it can shoot again without watching the fill. No sound (the latch click is the crossbow's own).
+ */
+export const READY_FLASH_TOOLS: ReadonlySet<string> = new Set(['dart_rifle', 'net_gun']);
+export const WAIT_COLOR = '#ffb347'; // = fire-ring's generic reload fill
+export const readyFlashStats = { f: -1, flashes: 0, readies: 0, clicks: 0, heard: 0 };
+
 export class CrossbowSpan {
   private was = 1;
   private flashUntil = -Infinity;
   private ready = false;
+  private readonly color: string;
+  private readonly stats: typeof spanStats;
+
+  /** S-1bf426b: the fill colour and the stats object (defaults: the crossbow's steel, `spanStats`). */
+  constructor(color: string = SPAN_COLOR, stats: typeof spanStats = spanStats) {
+    this.color = color;
+    this.stats = stats;
+  }
 
   /**
    * Once per frame. `xbow`: the held tool is the crossbow. Returns the arc to draw (null = nothing of the crossbow's).
@@ -34,19 +51,19 @@ export class CrossbowSpan {
     if (!xbow) {
       this.was = 1;
       this.flashUntil = -Infinity;
-      spanStats.f = -1;
+      this.stats.f = -1;
       return null;
     }
     if (reload >= 1 && this.was < 1) {
       this.flashUntil = now + FLASH_S;
       this.ready = true;
-      spanStats.flashes++;
+      this.stats.flashes++;
     }
     this.was = reload;
     let arc: SpanArc | null = null;
-    if (reload < 1) arc = { f: Math.max(0.02, reload), color: SPAN_COLOR };
+    if (reload < 1) arc = { f: Math.max(0.02, reload), color: this.color };
     else if (now < this.flashUntil) arc = { f: 1, color: SPAN_READY };
-    spanStats.f = arc ? arc.f : -1;
+    this.stats.f = arc ? arc.f : -1;
     return arc;
   }
 
@@ -54,7 +71,7 @@ export class CrossbowSpan {
   takeReady(): boolean {
     const r = this.ready;
     this.ready = false;
-    if (r) spanStats.readies++;
+    if (r) this.stats.readies++;
     return r;
   }
 }
