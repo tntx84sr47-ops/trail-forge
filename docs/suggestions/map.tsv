@@ -132,7 +132,7 @@ S-ec87e0a	-	8	work	ITEMS	done	claude-items	1	2026-12-07	2026-12-07	ITEMS	kid mod
 S-3235318	ASK	8	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	WORLD	Viktor: try ?phys=1 on the iPhone and say if it feels right; if yes, it becomes the default after W-A4		player phone owner recent		coord/HANDOFF.md:2050
 S-3a2daaf	ASK	8	owner-ask	COMBAT	open		1	2026-12-06	2026-12-06	COMBAT	owner: OK to let the sling aim in Family (stagger + calm only, stones free)?		player family owner recent		coord/HANDOFF.md:2141
 S-4aabe8b	ASK	8	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	owner to confirm LITE as the iPhone default (one tap to Full is remembered)		player phone owner recent		coord/HANDOFF.md:2043
-S-70d2956	P1	8	work	LEAD	open		1	2026-12-06	2026-12-06	ITEMS	Family: a one-line hint «караван приходит каждые 5 мин» under an empty side		player family ux recent		coord/HANDOFF.md:2170
+S-70d2956	-	8	work	LEAD	done	lead-3	1	2026-12-06	2026-12-06	ITEMS	Family: a one-line hint «караван приходит каждые 5 мин» under an empty side		player family ux recent	panels/items-exchange.ts empty-side line already says when the next caravan comes	coord/HANDOFF.md:2170
 S-7e39a1e	P1	8	work	COMBAT	open		6	2026-12-06	2026-12-06	COMBAT	craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers		player x6 recent		coord/inbox-claude.md:507 coord/inbox-claude.md:510 coord/inbox-claude.md:518 coord/inbox-claude.md:521 coord/inbox-claude.md:526 coord/inbox-claude.md:533
 S-9c0607a	ASK	8	owner-ask	LEAD	open		1	2026-12-06	2026-12-06	WORLD	owner sends one Windows FPS number (HUD shows it) to fill the table		player phone owner recent		coord/HANDOFF.md:2083
 S-c0c1212	-	8	owner-ask	LEAD	decided	Viktor	1	2026-12-06	2026-12-06	WORLD	Family: ask the seller's parent profile to confirm a sale by a child (owner decision?)		player family owner recent	superseded by per-person money (Q6)	coord/HANDOFF.md:2183
@@ -195,7 +195,7 @@ S-6729546	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	warmer water
 S-69d3fb1	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	list which hints were seen in the parent panel		player family x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
 S-6b0a502	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	LEAD	COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS	c2fea6c2 COMBAT S-6b0a502: one list of one-time hint keys (#709)	player ux x2 recent	hint-reset derives its keys from hint-scope HINT_KEYS; guard test on every combat device key	coord/HANDOFF.md:2599 coord/HANDOFF.md:2600
 S-6df79c1	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same dot arc for the sling in Family		player family x2 recent	sling (no ring) gets the calm arc around the centre dot while aiming at a calming creature; unit + e2e s-6df7-sling-dot-arc	coord/HANDOFF.md:2544 coord/HANDOFF.md:2545
-S-700d8ec	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the toddler profile: hide pips (the card says «again!»)		player family x2 recent		coord/HANDOFF.md:2640 coord/HANDOFF.md:2643
+S-700d8ec	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the toddler profile: hide pips (the card says «again!»)		player family x2 recent		coord/HANDOFF.md:2640 coord/HANDOFF.md:2643
 S-7c0911d	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once		player ux x2 recent		coord/HANDOFF.md:2517 coord/HANDOFF.md:2518
 S-7de21a1	-	7	work	WORLD	done		2	2026-12-08	2026-12-08	WORLD	a 'walk there' button for the child next to «Show on the map» (W27 Go)	dbf10a52 S-7de21a1: child map Walk-there to a Show-on-the-map pin (v1 + v2) (#654)	player family x2 recent	WORLD claude3: child map Walk-there to a Show-on-the-map pin (v1+v2)	coord/HANDOFF.md:2532 coord/HANDOFF.md:2533
 S-7e1a99e	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the tag in the owner's colour from the roster		player owner x2 recent		coord/HANDOFF.md:2511 coord/HANDOFF.md:2512
@@ -523,7 +523,7 @@ S-1e9c696	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	W13 next (map fram
 S-22e4c93	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Family: show only «new best!», never the slower time		player family recent		coord/HANDOFF.md:2402
 S-27c7399	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	the same button on the craft ⭐ row in kid mode (🛠❗ → repair)		player family recent		coord/HANDOFF.md:2359
 S-2a0eeba	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a small 'safe' badge on the child's name plate in Family/Classic	23e40fd2 G5: device kind in the hub hello; safe shield on child / toddler name plates in	player family recent		coord/HANDOFF.md:2221
-S-2a2a21b	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	same audit at 844x390 for smaller phones		player phone recent		coord/HANDOFF.md:2310
+S-2a2a21b	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	same audit at 844x390 for smaller phones		player phone recent		coord/HANDOFF.md:2310
 S-2b38925	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Market/Exchange empty state: one picture + one line instead of a 400 px black panel		player ux recent		coord/HANDOFF.md:2400
 S-2d940df	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	a rope ferry (a raft pulled on a cable) if the owner ever wants a wide river in v2		player owner recent		coord/HANDOFF.md:2326
 S-2eccb89	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	delete the stray branch claude/vigilant-allen-zamtdu-vq3-ref (the proxy denies me; owner from GitHub)		player owner recent		coord/HANDOFF.md:2405
@@ -3016,6 +3016,7 @@ S-67d861f	P3	-2	work	ITEMS	open		1	2026-12-05	2026-12-05	WORLD	ITEMS: e1-market 
 S-6cf9d6f	P3	-2	work	LEAD	open		4	2026-12-05	2026-12-05	Grok	earthworks preview		player terse x4		coord/HANDOFF.md:598 coord/HANDOFF.md:600 coord/HANDOFF.md:627 coord/HANDOFF.md:629
 S-72b1e3f	P3	-2	work	LEAD	open		1	2026-12-05	2026-12-05	Grok	Lead G45 bag guest crash		player bug/save terse		coord/HANDOFF.md:257
 S-efa9357	P3	-2	work	LEAD	open		2	2026-12-05	2026-12-05	Grok	types.ts uid on family/exchangeOffer		player family terse x2		coord/HANDOFF.md:308 coord/HANDOFF.md:310
+S-a3131e7	P3	-3	work	LEAD	open		2	2026-12-10	2026-12-10	LEAD	sock marking on the sculpt legs		player terse x2 recent		coord/HANDOFF.md:2924 coord/HANDOFF.md:2940
 S-235726d	P3	-3	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	collision for the boulder/arch (WORLD)		player terse x2 recent		coord/HANDOFF.md:2904 coord/HANDOFF.md:2911
 S-464dd5a	P3	-3	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	collision for the door stubs (WORLD)		player terse x2 recent		coord/HANDOFF.md:2918 coord/HANDOFF.md:2920
 S-1271376	P3	-3	work	LIVEOPS	open		2	2026-12-08	2026-12-08	LIVEOPS	/health: worldCapRefusals counter		player terse x2 recent		coord/HANDOFF.md:2468 coord/HANDOFF.md:2467
@@ -3054,9 +3055,10 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-35f5474	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pollen colour by season		player terse recent		coord/HANDOFF.md:2913
+S-3d1c064	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	neck/head bob from the gait		player terse recent		coord/HANDOFF.md:2940
 S-5bd6d89	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	rank-up flash on the strip		player terse recent		coord/HANDOFF.md:2923
 S-60c197b	P3	-4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	drinking animation at the trough		player terse recent		coord/HANDOFF.md:2918
-S-a3131e7	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	sock marking on the sculpt legs		player terse recent		coord/HANDOFF.md:2924
+S-88ed53c	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	hoof lift on the swing		player terse recent		coord/HANDOFF.md:2940
 S-a918b94	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	autumn leaf colours		player terse recent		coord/HANDOFF.md:2915
 S-df7307e	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fireflies only in forest regions		player terse recent		coord/HANDOFF.md:2913
 S-edc17ac	P3	-4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	craftReceipt toast after craft end		player terse recent		coord/HANDOFF.md:2919
