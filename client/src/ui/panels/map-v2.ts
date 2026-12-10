@@ -411,13 +411,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const per = findsByRegion(g.state, fc);
     const tod = !!opts.toddler?.(); // W71 (S-c881f59): a toddler cannot read yet; W72 (S-87475a2): 🎉 for a whole region
     // W67 (S-ed7de5e): the counters are drawn after the village / camp / pool names (below), placed clear of them
-    const findLabels: { id: string; tx: string; x: number; y: number; done: boolean }[] = [];
+    const findLabels: { id: string; tx: string; x: number; y: number; done: boolean; found: number }[] = [];
     for (const r of regionList()) {
       const c = per[r.id];
       if (!c) continue;
       const tx = tod ? `${c.found >= c.total ? '🎉' : '🎁'} ${c.found} / ${c.total}` : L(`Находки ${c.found} / ${c.total}`, `Finds ${c.found} / ${c.total}`); // W71
       const y = Z(r.centre[1]) - side / 40 - side / 34; // above the region name (the village icon sits below it)
-      findLabels.push({ id: r.id, tx, x: X(r.centre[0]), y, done: c.found >= c.total });
+      findLabels.push({ id: r.id, tx, x: X(r.centre[0]), y, done: c.found >= c.total, found: c.found });
     }
     for (const f of findsClaimed(g.state, fc)) {
       const x = X(f.x);
@@ -567,7 +567,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillStyle = f.done ? '#2f6b2a' : '#8a4a12';
       ctx.fillText(f.tx, at.x, at.y);
       boxes.push(textBox(ctx, f.tx, at.x, at.y));
-      if (tod && f.done) popLabels.push({ key: `${st.seed}:${f.id}`, tx: f.tx, x: at.x, y: at.y, font: ctx.font }); // W76
+      if (tod && f.done) popLabels.push({ key: `${st.seed}:${f.id}`, tx: f.tx, x: at.x, y: at.y, font: ctx.font, color: '#2f6b2a' }); // W76
+      // W80 (S-676a314): a reader's «Finds n / N» pops once when n rose since the last look (the count is in the key)
+      else if (!tod && st.childMode && f.found > 0) popLabels.push({ key: `${st.seed}:${f.id}:${f.found}`, tx: f.tx, x: at.x, y: at.y, font: ctx.font, color: f.done ? '#2f6b2a' : '#8a4a12' });
       placed.push(`${Math.round(at.x - f.x)},${Math.round(at.y - f.y)}`);
     }
     canvas.dataset.findsMoved = placed.filter((p) => p !== '0,0').length.toString(); // W67 (e2e)
@@ -603,7 +605,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
 
   /** W76 (S-9d9f295): the toddler's «🎉 n / n» pops (scale 1 → 1.3 → 1) once, the first time the map opens after that
    *  region is complete. Seen regions are kept per device (localStorage), keyed by the world seed. */
-  let popLabels: { key: string; tx: string; x: number; y: number; font: string }[] = [];
+  let popLabels: { key: string; tx: string; x: number; y: number; font: string; color: string }[] = [];
   let popAsk = false;
   let pop: { labels: typeof popLabels; t0: number } | null = null;
   const POP_MS = 700;
@@ -659,7 +661,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(246,236,210,.9)';
       ctx.strokeText(l.tx, 0, 0);
-      ctx.fillStyle = '#2f6b2a';
+      ctx.fillStyle = l.color;
       ctx.fillText(l.tx, 0, 0);
       ctx.restore();
     }
@@ -773,6 +775,19 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     syncGoBtn(st, goal); // W27
     syncHorse(ctx, st, X, Z); // S-f1ed640
     syncSwim(st, w, side); // W64 (+ W65 placement)
+    if (drinkAt) {
+      // W80 (S-f36a67d): the 💧 the «Go drink» button walks to gets a breathing blue ring, so the child sees where
+      const rr = Math.max(6, side / 70);
+      const ph = 0.5 + 0.5 * Math.sin((performance.now() / 1000) * Math.PI * 1.5);
+      ctx.save();
+      ctx.strokeStyle = `rgba(31,95,138,${(0.6 + 0.4 * ph).toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(X(drinkAt.x), Z(drinkAt.z), rr * (1.6 + 0.35 * ph), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    canvas.dataset.drinkRing = drinkAt ? `${Math.round(X(drinkAt.x))},${Math.round(Z(drinkAt.z))}` : ''; // W80 QA
     // WQ4 A7: a pin asked for by MAP_SHOW_EVENT ("Show on map")
     drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, t);
@@ -1337,6 +1352,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   }
   /** W64 (S-7ee2a24): «🏊 Go swimming» for a child away from the swimming hole; sits above the goal button when both show. */
   let swimTo: { x: number; z: number } | null = null;
+  let drinkAt: { id: string; x: number; z: number } | null = null; // W80
   function syncSwim(st: Game['state'], w: World2Model | null | undefined, side: number): void {
     const to = swimWalkTarget(w);
     const p = st.player.position;
@@ -1344,6 +1360,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // W79 (S-738752d): a thirsty child gets «💧 Drink» on the same button, walking to the nearest roadside spring
     const drink = st.worldV === 2 ? drinkTarget(st, p, roadsideSights(findCtx(getGame()))) : null;
     if (drink) swimTo = { x: drink.x, z: drink.z };
+    drinkAt = drink; // W80: draw() rings that 💧
     canvas.dataset.drink = drink?.id ?? ''; // W79 QA
     swimBtn.style.display = swimTo ? '' : 'none';
     swimBtn.textContent = drink ? L('💧 Попить', '💧 Go drink') : L('🏊 Иди купаться', '🏊 Go swimming');
