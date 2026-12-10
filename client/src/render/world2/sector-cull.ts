@@ -29,8 +29,9 @@ export interface CullOpts {
 /** Per group name; unknown groups are not culled. */
 export const CULL_BY_GROUP: Record<string, CullOpts> = {
   trees: { cell: 40, maxDist: Infinity, pad: 14 }, // pad also covers shadows cast into view from just outside it
-  grass: { cell: 24, maxDist: 115, pad: 1 },
-  undergrowth: { cell: 32, maxDist: 170, pad: 2 },
+  // S-a1768ba stage 2: a blade is ~1 px wide past 50 m and cells 50–115 m are most of the grass disc — thin them like far groves
+  grass: { cell: 24, maxDist: 115, pad: 1, thinDist: 50, thin3Dist: 80 },
+  undergrowth: { cell: 32, maxDist: 170, pad: 2, thinDist: 80, thin3Dist: 120 },
   reeds: { cell: 24, maxDist: 190, pad: 2 },
 };
 
@@ -44,6 +45,7 @@ const treeOpts: CullOpts = { ...CULL_BY_GROUP.trees! };
 /** The every-third band starts at this many times treeCull.thinDist. */
 const THIN3_MUL = 2.5;
 if (typeof window !== 'undefined') (window as unknown as { __tfTreeCull: typeof treeCull }).__tfTreeCull = treeCull; // debug / e2e
+if (typeof window !== 'undefined') (window as unknown as { __tfCullOpts: typeof CULL_BY_GROUP }).__tfCullOpts = CULL_BY_GROUP; // S-a1768ba: e2e compares thinning on / off
 
 /**
  * "Must repack" key. Never equal to a visible-cell key: an empty visible set joins to '', and a fresh capture with the

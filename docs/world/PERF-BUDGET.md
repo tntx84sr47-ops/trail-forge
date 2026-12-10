@@ -222,3 +222,13 @@ Change: the same recipe LEAD used for Adam (c89a6ce8): segment counts sized for 
 | evening | 886k → 788k | 841k → 726k | 381k → 303k |
 
 Jacqueline alone: 85k → 28k (regression spec `tests/e2e/world-sa1768ba-jacq-poly.spec.ts`, limit 32k; it fails on the old model with 87.8k). Next stage, still over 350k: terrain 133k, grass ~130k, undergrowth ~73k, trees ~66k, habitat ~60–110k in the camp / evening views.
+
+## S-a1768ba stage 2 — far grass and undergrowth thinned (WORLD claude3, 2026-12-10)
+
+The sector culler (`render/world2/sector-cull.ts`) already thinned far tree cells (W12: every 2nd / 3rd instance, so a grove keeps its outline). Grass and undergrowth now use the same bands: grass every 2nd blade in cells past 50 m and every 3rd past 80 m (it ends at 115 m anyway; a 12 cm blade is about a pixel wide there), undergrowth past 80 / 120 m. The near meadow is untouched.
+
+| v2 High (same page, thinning off → on) | grass | undergrowth |
+|---|---|---|
+| camp | 130k → 106k | 74k → 60k |
+
+Scene totals (separate page loads, scatter is random per load): camp 687k → 646k renderer triangles, evening 790k → 739k; draw calls unchanged. Regression: `tests/e2e/world-sa1768ba-grass-thin.spec.ts` (thinning off vs on in one page; `window.__tfCullOpts` exposes the bands). Not touched: terrain (one streamed mesh, 133k), the villagers / horses rig batches (~60k in the evening view, other lanes), habitat (~60–110k, gfx-live). Every v2 High scene is still over 350k — the next lever is terrain density away from the camera, which needs its own look check.
