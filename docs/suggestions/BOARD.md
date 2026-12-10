@@ -38,6 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
+| S-ce732b8 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | COMBAT: a short wooden thunk (existing hit-wood sample, quiet) on a straw hit |
 
 ## P1 by lane
 
