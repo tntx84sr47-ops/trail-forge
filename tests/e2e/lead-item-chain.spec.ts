@@ -7,7 +7,14 @@ import { launch } from './helpers/touch';
 for (const lang of ['en', 'ru'] as const) {
   test(`item card chain fold @956x440 ${lang}`, async () => {
     test.setTimeout(180_000);
-    const { browser, page } = await launch({ width: 956, height: 440 }, `?jac=0&lang=${lang}`);
+    // the game reads its language only from localStorage tf.locale (the ?lang= param belongs to the labs), so set it and reload
+    const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
+    if (lang === 'ru') {
+      await page.evaluate(() => localStorage.setItem('tf.locale', 'ru'));
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
+      await page.waitForTimeout(1200);
+    }
     await page.evaluate(() => {
       const tf = (window as any).__tf; document.getElementById('tutSkip')?.click();
       tf.state.inventory.length = 0;

@@ -66,7 +66,8 @@ test('T-22: chapter 3 by signals -> scene cards -> chapter 4 pin; Chapters tab i
   await page.waitForSelector('#q1-banner:not([hidden])', { timeout: 10_000 });
   expect(await page.textContent('#q1-banner')).toMatch(/3/);
   const pin = page.locator('#q1-pin');
-  await expect(pin).toBeVisible();
+  // the ch3 intro plays as a bottom subtitle that hides the pin while it shows: check the pin's content, not its visibility
+  await expect(pin).not.toHaveAttribute('hidden', /.*/);
   await expect(pin).toContainText(/Ch\. 3|Гл\. 3/);
   await expect(pin).toContainText(/Moon Grotto|Лунн/);
 
@@ -86,7 +87,7 @@ test('T-22: chapter 3 by signals -> scene cards -> chapter 4 pin; Chapters tab i
     return a;
   };
   let sign = 1;
-  const pitchDir = Number(process.env.PITCH_DIR ?? 1);
+  const pitchDir = Number(process.env.PITCH_DIR ?? -1);
   let ringShown = false;
   let prev = await arrow();
   for (let k = 0; k < 14 && !ringShown; k++) {
@@ -109,12 +110,8 @@ test('T-22: chapter 3 by signals -> scene cards -> chapter 4 pin; Chapters tab i
   await page.waitForSelector('#q1-scene:not([hidden])', { timeout: 15_000 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'docs/shots/t22-scene-card-956x440.png' });
-  const lines = Number((await page.textContent('#q1-scene .q1-who i'))!.split('/')[1]);
-  for (let i = 0; i < lines; i++) {
-    if (await page.locator('#q1-scene').isHidden()) break;
-    await tap(cdp, await centerOf(page, '#q1-scene .q1-text'), 60);
-    await page.waitForTimeout(250);
-  }
+  // scenes without choices are bottom subtitles now (STORY-SUBS, timed by reading speed): Skip is the real touch that ends them
+  await tapSel(page, cdp, '#q1-scene [data-q1="skip"]');
   await expect(page.locator('#q1-scene')).toBeHidden({ timeout: 10_000 });
   await when(page, `!tf.state.quests.scenes.includes('ch3_enter')`, 10_000);
 

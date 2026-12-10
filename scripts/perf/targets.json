@@ -1,0 +1,14 @@
+{
+  "_note": "Secrets are never stored here: ${NAME} is replaced from the environment (CI secrets, or your shell).",
+  "mac-safari": {
+    "hub": "http://127.0.0.1:4444",
+    "caps": { "browserName": "safari" },
+    "setup": "On the MacBook once: `safaridriver --enable`; then keep `safaridriver -p 4444` running (npm run perf:mac does both)."
+  },
+  "iphone": {
+    "hub": "https://hub-cloud.browserstack.com/wd/hub",
+    "headers": { "authorization": "Basic ${BROWSERSTACK_BASIC}" },
+    "caps": { "browserName": "safari", "bstack:options": { "deviceName": "iPhone 17 Pro Max", "osVersion": "26", "realMobile": "true", "idleTimeout": 300, "projectName": "trail-frontier", "sessionName": "perf" } },
+    "setup": "BROWSERSTACK_BASIC = base64(username:accessKey). Change deviceName/osVersion to a device the account lists."
+  }
+}

@@ -2325,7 +2325,9 @@ body:has(#gatherBar:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(sa
     bottom: auto !important;
     right: max(8px, env(safe-area-inset-right)) !important;
   }
-  body:has(#tf-pack-chip:not([hidden])) .tf-book-chip { display: none !important; }
+  /* LEAD e2e-triage: the pack chip is up in EVERY village, so hiding the book chip there made the exchange order book unreachable on a phone (no menu tile opens it).
+     The book chip now sits one row below the pack chip instead of stepping aside. */
+  body:has(#tf-pack-chip:not([hidden])) .tf-book-chip { top: calc(max(6px, env(safe-area-inset-top)) + 188px + 36px) !important; }
   /* a near-dock column of 4-5 chips reaches down to the chat peek (bottom-left): the peek (a one-line preview, chat has its own button) waits */
   body:has(#tf-near-dock > :not([hidden])) .tf-chat-dock { display: none !important; }
   /* the ferry / boat chips (boat-ui.ts, right, bottom 166) own that corner while a pier is in reach: the haul and book chips wait */
@@ -2477,6 +2479,8 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
    it leaves by itself after its reading time; Skip stays one small tap. Decisions keep the card above. */
 .q1-scene.q1-sub { background: rgba(8, 12, 10, .72); border-color: rgba(255,255,255,.14); box-shadow: none; backdrop-filter: none; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 62px); }
 .q1-scene.q1-sub .q1-who i { display: none; }
+/* LEAD e2e-triage: the subtitle strip and the quest pin share the bottom band (62px vs 50px); while a subtitle plays the strip wins and the pin is not tappable under it */
+body:has(#q1-scene.q1-sub:not([hidden])) .q1-pin { visibility: hidden; pointer-events: none; }
 .q1-scene.q1-sub .q1-text { font-size: 16px; }
 .q1-scene.q1-sub .q1-n { opacity: .6; font-size: 11px; }
 .q1-scene.q1-sub .q1-skip { opacity: .75; }
