@@ -455,3 +455,4 @@ date	id	status	by	target	note
 2026-12-09	S-craft-journal	done	lead-3	LEAD	CRAFT-2 6.2 crafting journal (first crafts + first Legendary) in Skills window
 2026-12-09	S-70d2956	done	lead-3	LEAD	panels/items-exchange.ts empty-side line already says when the next caravan comes
 2026-12-09	S-8dbca3c	done	lead-3	LEAD	subtitles: quest scenes (D-1), Iva cards mode subs (STORY-SUBS), speaker turns + gestures (D-2b); NPC trade/choice dialogs stay windows; default mode stays window until owner flips it
+2026-12-09	S-hold-make	done	lead-3	LEAD	CRAFT-2 hold-Make = queue the most the bag allows
