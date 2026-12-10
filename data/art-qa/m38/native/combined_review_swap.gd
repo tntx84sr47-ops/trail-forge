@@ -14,6 +14,8 @@ var _snapshot := {}
 var _selected := {"terrain": false, "water": false}
 var _static_water: Dictionary = {}
 var _dynamic_active := false
+# Lifecycle survives unexpected destruction of the preview root.
+var _staged := false
 
 func _live_world() -> bool:
 	return is_instance_valid(_world) and _world.is_inside_tree() and _world.global_transform.is_equal_approx(Transform3D.IDENTITY)
@@ -33,7 +35,7 @@ func stage_compact(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_l
 	return staged
 
 func _stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: Array[MeshInstance3D], payload: Dictionary, shader: Shader, provenance_verified: bool, terrain_cast_shadow: bool, reader: Compact) -> bool:
-	if is_instance_valid(_root) or not provenance_verified or not is_instance_valid(world) or not world.is_inside_tree() or not world.global_transform.is_equal_approx(Transform3D.IDENTITY):
+	if _staged or is_instance_valid(_root) or not provenance_verified or not is_instance_valid(world) or not world.is_inside_tree() or not world.global_transform.is_equal_approx(Transform3D.IDENTITY):
 		return false
 	if terrain_legacy.is_empty() or water_legacy.is_empty() or world.get_node_or_null("M38CombinedReview") != null:
 		return false
@@ -102,12 +104,16 @@ func _stage(world: Node3D, terrain_legacy: Array[MeshInstance3D], water_legacy: 
 	_dynamic_active = false
 	_snapshot.clear()
 	_selected = {"terrain": false, "water": false}
+	_staged = true
 	world.add_child(root)
+	if not _group_valid("terrain") or not _group_valid("water"):
+		restore()
+		return false
 	root.visible = true
 	return true
 
 func _group_valid(group: String) -> bool:
-	if not _live_world() or not is_instance_valid(_root) or _root.get_parent() != _world or not _root.global_transform.is_equal_approx(Transform3D.IDENTITY) or not _candidate.has(group):
+	if not _staged or not _live_world() or not is_instance_valid(_root) or _root.is_queued_for_deletion() or _root.get_parent() != _world or not _root.global_transform.is_equal_approx(Transform3D.IDENTITY) or not _candidate.has(group):
 		return false
 	for node in _legacy[group]:
 		if not is_instance_valid(node) or node.is_queued_for_deletion() or node.get_parent() != _world:
@@ -117,11 +123,14 @@ func _group_valid(group: String) -> bool:
 			return false
 	return true
 
-# Validate both groups before touching visibility. A failed precondition leaves both unchanged.
+# A broken staged scene must fall back to original visuals, not leave them hidden.
 func select_static(terrain: bool, water: bool) -> bool:
 	if not _group_valid("terrain") or not _group_valid("water"):
+		if _staged:
+			restore()
 		return false
 	if not disable_dynamic_water():
+		restore()
 		return false
 	var wanted := {"terrain": terrain, "water": water}
 	for group in ["terrain", "water"]:
@@ -150,7 +159,10 @@ func select_static(terrain: bool, water: bool) -> bool:
 # WORLD/M3.7 supply a single frozen or advancing frame sample. No autonomous clock.
 # Invalid/revoked approval fails back to the original static candidate materials.
 func set_water_frame(time_s: float, wind: float, heading: float, foam: float, native_verified: bool) -> bool:
-	if not native_verified or not _selected["water"] or not _group_valid("water") or not is_instance_valid(_bank) or not _bank.frame_values_valid(time_s, wind, heading, foam) or (not _dynamic_active and not _bank.interface_valid()):
+	if _staged and (not _group_valid("terrain") or not _group_valid("water")):
+		restore()
+		return false
+	if not native_verified or not _selected["water"] or not is_instance_valid(_bank) or not _bank.frame_values_valid(time_s, wind, heading, foam) or (not _dynamic_active and not _bank.interface_valid()):
 		disable_dynamic_water()
 		return false
 	var shared := _bank.dynamic_water()
@@ -189,18 +201,37 @@ func disable_dynamic_water() -> bool:
 	return complete
 
 func get_review_state() -> Dictionary:
-	return {"staged": is_instance_valid(_root), "terrain": _selected["terrain"], "water": _selected["water"], "dynamic_water": _dynamic_active, "terrain_blocks": _candidate["terrain"].size(), "water_blocks": _candidate["water"].size()}
+	return {"staged": _staged, "root_valid": is_instance_valid(_root), "terrain": _selected["terrain"], "water": _selected["water"], "dynamic_water": _dynamic_active, "terrain_blocks": _candidate["terrain"].size(), "water_blocks": _candidate["water"].size()}
 
 func restore() -> bool:
+	if not _staged:
+		return true
 	var complete := disable_dynamic_water()
 	if is_instance_valid(_root):
 		_root.visible = false
+		if _root.get_parent() != _world or _root.is_queued_for_deletion():
+			complete = false
+	else:
+		complete = false
+	# Candidate nodes belong to this controller even if a host moved them.
+	# Hide every surviving candidate before restoring original visibility.
+	for group in ["terrain", "water"]:
+		for candidate in _candidate[group]:
+			if not is_instance_valid(candidate):
+				complete = false
+				continue
+			candidate.visible = false
+			if not is_instance_valid(_root) or candidate.get_parent() != _root:
+				complete = false
+				candidate.queue_free()
 	for group in ["terrain", "water"]:
 		if _selected[group]:
 			for i in range(_legacy[group].size()):
 				var node: Variant = _legacy[group][i]
 				if is_instance_valid(node):
 					node.visible = _snapshot[group][i]
+					if node.get_parent() != _world or node.is_queued_for_deletion():
+						complete = false
 				else:
 					complete = false
 	if is_instance_valid(_root):
@@ -210,6 +241,7 @@ func restore() -> bool:
 		_root.queue_free()
 	if is_instance_valid(_bank):
 		_bank.reset()
+	_staged = false
 	_world = null
 	_root = null
 	_bank = null
