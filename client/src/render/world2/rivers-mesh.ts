@@ -164,8 +164,11 @@ export function createRiverMeshes(w: World2Model, florida = false): THREE.Group 
  */
 function createBridges(w: World2Model): THREE.Mesh {
   const parts: THREE.BufferGeometry[] = [];
+  const list: { x: number; z: number; yaw: number; length: number }[] = [];
+  (window as unknown as { __tfBridges?: unknown }).__tfBridges = list; // e2e
   for (const b of w.bridges) {
     if (b.surface === 'bridge_or_ferry') continue;
+    list.push({ x: b.x, z: b.z, yaw: b.yaw, length: b.length });
     const look = bridgeLook(b.surface, w.regionAt(b.x, b.z).id);
     parts.push(bridgeGeometry({ x: b.x, z: b.z, y: b.y, yaw: b.yaw, length: b.length, width: b.width, ...look, groundAt: (x, z) => w.heightAt(x, z) }));
   }

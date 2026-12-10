@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/types.ts';
+import { bridgeArt } from '../gfx/regional-crossings';
 import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 
 export type BridgeStyle = 'wood' | 'stone';
@@ -44,7 +45,7 @@ const jitter = (base: THREE.Color, i: number, amt: number) => {
   return new THREE.Color(base.r * k, base.g * k, base.b * k);
 };
 
-export function bridgeGeometry(b: BridgeSpec): THREE.BufferGeometry {
+function bridgeGeometryBase(b: BridgeSpec): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const al = { x: Math.sin(b.yaw), z: Math.cos(b.yaw) };
   const ac = { x: Math.cos(b.yaw), z: -Math.sin(b.yaw) };
@@ -127,8 +128,35 @@ export function bridgeGeometry(b: BridgeSpec): THREE.BufferGeometry {
   }
   const g = mergeGeometries(parts, false)!;
   for (const p of parts) p.dispose();
+  g.deleteAttribute('uv');
   return g;
 }
+
+// ==== LEAD begin: ChatGPT regional bridge art (gfx/regional-crossings), ?bridgeart=0 keeps the plain boxes ====
+const bridgeArtOn = () => typeof location === 'undefined' || !/[?&]bridgeart=0/.test(location.search);
+/** Art bridge in world space, or null when it does not apply (too long, error). */
+function bridgeGeometryArt(b: BridgeSpec): THREE.BufferGeometry | null {
+  if (b.length > 40 || b.length < 2) return null;
+  try {
+    const region = b.style === 'stone' ? 'ridge' : b.tone === 0x6c4c2e ? 'forest' : b.tone === 0x8e7d66 ? 'lake' : 'meadow';
+    const sy = Math.sin(b.yaw), cy = Math.cos(b.yaw);
+    const g = bridgeArt({
+      region, length: b.length, width: b.width, yEnds: b.yEnds ?? [b.y, b.y], detail: 'near',
+      // local x across, z along -> world
+      groundAt: (lx, lz) => b.groundAt(b.x + sy * lz + cy * lx, b.z + cy * lz - sy * lx),
+    });
+    g.rotateY(b.yaw);
+    g.translate(b.x, 0, b.z);
+    g.deleteAttribute('uv');
+    if (!g.attributes.color || !g.attributes.normal) { g.dispose(); return null; }
+    return g;
+  } catch { return null; }
+}
+
+export function bridgeGeometry(b: BridgeSpec): THREE.BufferGeometry {
+  return (bridgeArtOn() ? bridgeGeometryArt(b) : null) ?? bridgeGeometryBase(b);
+}
+// ==== LEAD end ====
 
 let w2cache: { key: string; ctx: HeightContext } | null = null;
 /** Where the chapter-1 bridge was built last (e2e reads it as window.__tfStoryBridge). */
