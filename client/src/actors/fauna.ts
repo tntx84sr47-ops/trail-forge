@@ -10,6 +10,7 @@ import { npcLife } from './npc-life'; // ==== WORLD ==== N1
 import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
 import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
+import { syncHorseAnatomy, disposeHorseAnatomy } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
 import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
 import { applyMoveCue } from './horse-move-cue.ts'; // ==== LEAD ==== HORSE-2 4b rear / piaffe cue
 import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
@@ -507,6 +508,13 @@ export function createHorseMesh(): THREE.Group {
     blanket, saddle, pommel, cantle, breast, bagL, bagR, bedroll,
   );
   g.userData.motionHead = headG;
+  // ==== LEAD begin: replaceable primitives for ChatGPT's anatomical horse (actors/horse-anatomy-live.ts) ====
+  g.userData.anatomyAnchors = {
+    body: g, bodyParts: [chest, withers, barrel, belly, rump, neck], maneParts: [mane, maneFlare],
+    head: headG, headParts: [skull, jaw, muzzle],
+    legs: (g.userData.motionLegs as THREE.Object3D[]).map((pivot, i) => ({ pivot, parts: pivot.children.slice(), hind: i >= 2 })),
+  };
+  // ==== LEAD end ====
   g.userData.legacyTack = [blanket, saddle, pommel, cantle, breast, bagL, bagR, bedroll]; // ==== LEAD ==== the art binding hides these while it draws the real gear
   dynamicPart(g, headG);
   g.scale.setScalar(1.08);
@@ -611,6 +619,7 @@ export class FaunaView {
     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
     for (const [id, m] of this.horses) {
       if (!horseKeep.has(id)) {
+        disposeHorseAnatomy(m); // ==== LEAD ====
         this.group.remove(m);
         this.horses.delete(id);
       }
@@ -633,6 +642,7 @@ export class FaunaView {
       updateFaunaClip(m, 'horse', gaitSpeed, dt, enableGlb);
       m.visible = true;
       paintHorse(m, h); // ==== WORLD ==== WQ3 H1a: own coat, marking, size; wild horses carry no tack
+      syncHorseAnatomy(m, h); // ==== LEAD ==== ChatGPT anatomical body/head/legs/mane in the horse's coat
       syncHorseTackArt(m, h, distance); // ==== LEAD ==== ?gfx=1: the horse's real worn gear by ChatGPT's tack art
       applyMoveCue(m, h, performance.now() / 1000); // ==== LEAD ==== HORSE-2 4b rear / piaffe
     }
