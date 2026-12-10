@@ -1,0 +1,13 @@
+# M35 G3C — ordered-dither LOD renderer experiment
+
+Review-only scope, PR #956. No production Godot/Metal integration or changes to shared WORLD. New shader m35-litter-lod-dither.gdshader, isolated capture m35-litter-dither-capture.gd. Four representative source LOD0→LOD2 pairs (curled leaf, fractured stone, broken twig, dry needle). 4×4 Bayer ordered screen mask, complementary incoming/outgoing discard; no alpha output. Preserve base color/normal/ORM inputs, factors and single/double sided material policy. Screen-locked sampling may shimmer when objects or camera move. Thin silhouettes can change coverage even with complementary masks. Do not call this transparent crossfade or temporal antialiasing.
+
+Direct JS 307 assertions against mathematical threshold mapping (17 phases, exact partition); JSON M35-LITTER-G3-DITHER-PARTITION.json. CI renders 9 phases per representative pair, same-mesh partition controls at 3 intermediate phases, solo destination endpoint comparison. Output 5-column ×4-row board (640×480 tiles, total 3200×1920), pixel metrics JSON. Metrics are changed pixels and RGB differences relative to union foreground, not human perception, not original StandardMaterial equivalence. All captures use fixed camera, no shadows, isolated Godot Compatibility / Mesa software OpenGL. No Apple performance conclusions.
+
+Run [48448856463](https://github.com/tntx84sr47-ops/trail-forge/actions/runs/48448856463) active at time of writing. Earlier queued run 48448827626 was superseded. Check actual logs before claiming a renderer pass. Original 93-file G0 manifest covers prior package; new files pinned through Git history.
+
+## Next gates
+- Measure standard material vs transition material endpoint color and normal response; ensure texture filtering matches. Test dynamic camera and subpixel silhouettes; compare screen-dither to alternative stable sampling on Apple. Do not assume measured fixed-camera RGB improvement implies perceptual quality.
+- Shadow policy: test one stable shadow owner during overlap (visible pair casts no shadows; explicit shadow-only proxy if needed), account for additional shadow-pass geometry and cost. No double contact AO; verify contact field across LOD.
+- Connect actual progress to live/ghost nodes from G3B; cancel ghosts immediately under budget pressure. Incremental per-instance streaming and MultiMesh are next independent tasks, not done here.
+- Rechecked main cf5d787df4ac4c660d45e0caf8fec358aece7eee: same Golden metadata d28b8cad21229e87efb2e105cddf26d620e64cb3, no roads/bridges/masks fields; G1 still blocked for production placement. LEAD reconcile central tree, independent QA #874 intact, no deploy or merge.
