@@ -1891,7 +1891,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             n.anim = 'walk';
           } else {
             n.anim = 'fight';
-            if (state.familyMode) {
+            if (state.familyMode || !raidAllowed(state)) { // ==== COMBAT ==== S-efd818c Classic tires too, hp only in Hardcore
               state.vitals.fatigue = Math.min(100, state.vitals.fatigue + 8 * dt);
               if (state.vitals.fatigue >= 100) {
                 state.vitals.fatigue = 80;
