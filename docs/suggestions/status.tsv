@@ -525,3 +525,4 @@ date	id	status	by	target	note
 2026-12-10	S-ece4ae8	done	claude3	WORLD	already done in 996dada1 (Full screen tip leaves after 8 s)
 2026-12-10	S-1c7e8f9	done	COMBAT		a squire hand-over writes the item_gift act; the family «Last gifts» list shows «kid → dad: Blunt arrow ×5»
 2026-12-10	S-1e31130	done	COMBAT		a native-village raid is Hardcore only (gentle worlds: «Raiding a village is for Hardcore only»); the crate it breaks spills its contents as never-expiring piles
+2026-12-10	S-99d50b1	claimed	claude5	COMBAT	batch 16: hitting a native (melee on a hostile one, nativeAct fight) harms only in Hardcore; Classic now tires like Family instead of defeating villagers

@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4540** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3518** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3207 · claimed 3 · done 262 · rejected 20 · dup 2
+- next (P0) 0 · open 3206 · claimed 4 · done 262 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 08:04 | WORLD claim: S-a1768ba stage 1 Jacqueline companion triangles (#1144) |
-| COMBAT | 2026-12-10 08:13 | COMBAT S-1c7e8f9: squire hand-overs show in the family «Last gifts» (#1145) |
+| COMBAT | 2026-12-10 08:24 | COMBAT S-1e31130: native raids are Hardcore only; a raided crate spills its goods (#1147) |
 | ITEMS | 2026-12-10 08:18 | ITEMS I-G7: keep the village fed from a food order (#1146) |
 | LIVEOPS | 2026-12-10 08:02 | LIVEOPS: claim S-c9aa539 (server busy line) (#1143) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -37,12 +37,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-99d50b1 | P0 | 7 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | COMBAT/LEAD: nativeAct 'fight' has the same gap (hitNative in Family) — check it calms instead of harming |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 | S-c9aa539 | P0 | 4 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome) |
 
 ## P1 by lane
 
-### LEAD (31)
+### LEAD (32)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
@@ -76,6 +77,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 | S-427ae86 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring could pulse once when it closes |
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
+| S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -86,13 +88,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-497d288 | P1 | 7 | WORLD | open | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (6)
+### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-a3f9d80 | P1 | 8 | COMBAT | open | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
-| S-99d50b1 | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | COMBAT/LEAD: nativeAct 'fight' has the same gap (hitNative in Family) — check it calms instead of harming |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
@@ -174,9 +175,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 163 | 1393 |
+| LEAD | 32 | 162 | 1393 |
 | WORLD | 5 | 14 | 347 |
-| COMBAT | 6 | 8 | 238 |
+| COMBAT | 5 | 9 | 237 |
 | ITEMS | 13 | 26 | 357 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
