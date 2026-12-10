@@ -1,0 +1,203 @@
+diff --git a/shared/craft-queue.ts b/shared/craft-queue.ts
+--- a/shared/craft-queue.ts
++++ b/shared/craft-queue.ts
+@@ -112,7 +112,7 @@
+ export function craftCancel(state: GameState, index: unknown, events: GameEvent[]): boolean {
+   const i = Math.floor(Number(index));
+   const job = state.craftQueue[i] as CraftJob | undefined;
+-  if (!job) return false;
++  if (!job || job.progress >= job.duration) return false;
+   const r = RECIPES.find((x) => x.id === job.recipeId);
+   const done = jobDone(job);
+   const left = job.qty - done;
+diff --git a/shared/resale.ts b/shared/resale.ts
+--- a/shared/resale.ts
++++ b/shared/resale.ts
+@@ -53,7 +53,7 @@
+ }
+ 
+ /** True when this bag row can be offered to a trader (unique instance in the bag, not a trade pack). */
+-export const canResell = (row: InvStack | undefined): row is InvStack => !!row && row.uid !== undefined && row.id !== ('trade_pack' as ItemId);
++export const canResell = (row: InvStack | undefined): row is InvStack => !!row && row.uid !== undefined && row.eq !== 1 && row.id !== ('trade_pack' as ItemId);
+ 
+ export function sellUid(state: GameState, cmd: SellUidCommand, events: GameEvent[]): boolean {
+   if (txSeen(state, cmd.txId)) return false;
+diff --git a/shared/orderbook.ts b/shared/orderbook.ts
+--- a/shared/orderbook.ts
++++ b/shared/orderbook.ts
+@@ -27,6 +27,7 @@
+ import { baseValueOf } from './economy.ts';
+ import economyJson from '../data/economy.json';
+ import { tickLots } from './orderbook-lots.ts';
++import { woBoxPut } from './contracts.ts';
+ 
+ /**
+  * IQ4a: the goods on the exchange come from a catalog (data/economy.json `book`: id → [caravan load, caravan cap]) — plain
+@@ -203,7 +204,7 @@
+ }
+ 
+ /** Coins to a member's wallet (active or slice), or to the village treasury for an NPC account. */
+-function pay(state: GameState, pid: string, n: number): void {
++function pay(state: GameState, pid: string, v: string, n: number): void {
+   if (isCar(pid)) {
+     const c = carPool(ensureBook(state), pid);
+     if (c) c.coins += n;
+@@ -216,12 +217,13 @@
+   }
+   const a = acct(state, pid);
+   if (a) a.coins += n;
++  else woBoxPut(state, pid, v, 'coins', n);
+ }
+ 
+ /** Close an order (filled, cancelled, expired): refund its unfilled balance and take it off the book. */
+ function close(state: GameState, b: Book, o: Order, toBag = false): void {
+   if (o.side === 'buy') {
+-    if (o.esc > 0) pay(state, o.pid, o.esc);
++    if (o.esc > 0) pay(state, o.pid, o.v, o.esc);
+     o.esc = 0;
+   } else if (o.qty <= 0) {
+     /* fully filled: nothing to return */
+@@ -255,11 +257,11 @@
+   sell.fee += feeS;
+   buy.qty -= qty;
+   sell.qty -= qty;
+-  pay(state, sell.pid, gross - feeS);
++  pay(state, sell.pid, sell.v, gross - feeS);
+   // Price improvement and unused fee reserve go back now: keep only what the unfilled rest can still cost.
+   const need = buy.qty * buy.price + feeOn(buy.gross + buy.qty * buy.price) - buy.fee;
+   if (buy.esc > need) {
+-    pay(state, buy.pid, buy.esc - need);
++    pay(state, buy.pid, buy.v, buy.esc - need);
+     buy.esc = need;
+   }
+   boxAdd(state, b, buy.pid, buy.v, buy.item, qty);
+diff --git a/tests/items-craft-queue.test.ts b/tests/items-craft-queue.test.ts
+--- a/tests/items-craft-queue.test.ts
++++ b/tests/items-craft-queue.test.ts
+@@ -140,3 +140,31 @@
+     expect((SLICE_KEYS as readonly string[]).includes('craftQueue')).toBe(true);
+   });
+ });
++
++describe('Agent07: completed pending craft cannot be refunded twice', () => {
++  for (const n of [1, 2, 3, 5]) for (const reload of [false, true]) {
++    it(`keeps ${n} finished units after repeated cancel, reload=${reload}`, () => {
++      let g = fresh();
++      g.state.inventory = [{ id: 'wood', qty: 10 }];
++      g.command({ type: 'craftQueue', recipeId: 'craft_plank', qty: 10 });
++      const job = g.state.craftQueue[0] as CraftJob;
++      expect(job.paid).toEqual({ wood: 10 });
++      job.progress = job.duration * (n + 0.05) / job.qty;
++      g.command({ type: 'craftCancel', index: 0 });
++      expect(total(g, 'wood')).toBe(10 - n);
++      expect(g.state.craftQueue[0]!.qty).toBe(n);
++      if (reload) {
++        const next = fresh();
++        applySaveBlob(next.state, deserializeSave(serializeState(g.state))!);
++        g = next;
++      }
++      const before = JSON.stringify([g.state.inventory, g.state.craftQueue, g.state.labor.points]);
++      expect(g.command({ type: 'craftCancel', index: 0 })).toBe(false);
++      expect(JSON.stringify([g.state.inventory, g.state.craftQueue, g.state.labor.points])).toBe(before);
++      run(g, 0.2);
++      expect(g.state.craftQueue).toHaveLength(0);
++      expect(total(g, 'wood')).toBe(10 - n);
++      expect(total(g, 'plank')).toBe(n * 2);
++    });
++  }
++});
+diff --git a/tests/items-i7.test.ts b/tests/items-i7.test.ts
+--- a/tests/items-i7.test.ts
++++ b/tests/items-i7.test.ts
+@@ -10,7 +10,7 @@
+ import { itemMax } from '../shared/repair.ts';
+ import { RECIPES } from '../shared/data.ts';
+ import { TRADER_RATE, traderPay } from '../shared/economy.ts';
+-import { STOCK_ITEM, buyQuote, villageMarket } from '../shared/market.ts';
++import { STOCK_ITEM, buyQuote, txSeen, villageMarket } from '../shared/market.ts';
+ import { checkInvariants, ledger, ledgerDiff } from '../shared/invariants.ts';
+ import { addItem } from '../shared/inventory.ts';
+ import type { GameState } from '../shared/types.ts';
+@@ -143,3 +143,26 @@
+     expect(checkInvariants(s)).toEqual([]);
+   });
+ });
++
++it('Agent07: held UID sale is refused without consuming transaction; unhold permits retry', () => {
++  const g = atTrader();
++  const s = g.state;
++  const uid = give(s, 'bow', 2);
++  expect(g.command({ type: 'equipTool', uid })).toBe(true);
++  const row = s.inventory.find(r => r.uid === uid)!;
++  expect(row.eq).toBe(1);
++  const before = { ...row };
++  const coins = s.coins;
++  const quote = resaleQuote(s, row);
++  const tx = 'agent07-held-bow';
++  expect(sell(g, uid, tx)).toBe(false);
++  expect(s.inventory.find(r => r.uid === uid)).toEqual(before);
++  expect(s.coins).toBe(coins);
++  expect(txSeen(s, tx)).toBe(false);
++  expect(g.command({ type: 'equipTool', uid, off: true })).toBe(true);
++  expect(sell(g, uid, tx)).toBe(true);
++  expect(s.coins).toBe(coins + quote);
++  expect(s.inventory.some(r => r.uid === uid)).toBe(false);
++  expect(sell(g, uid, tx)).toBe(false);
++  expect(s.coins).toBe(coins + quote);
++});
+diff --git a/tests/items-e05.test.ts b/tests/items-e05.test.ts
+--- a/tests/items-e05.test.ts
++++ b/tests/items-e05.test.ts
+@@ -7,9 +7,10 @@
+ import { describe, it, expect } from 'vitest';
+ import { RoomSim } from '../server/world/room-sim.ts';
+ import { checkInvariants, ledger, ledgerDiff } from '../shared/invariants.ts';
+-import { BOOK_ITEMS, buyReserve, bookDepth, ensureBook, exchangeHubs, feeOn, isNpc, quoteMarket, type Book } from '../shared/orderbook.ts';
++import { BOOK_ITEMS, buyReserve, bookDepth, ensureBook, exchangeHubs, feeOn, isNpc, quoteMarket, tickBook, type Book } from '../shared/orderbook.ts';
+ import type { GameState } from '../shared/types.ts';
+ import { addItem } from '../shared/inventory.ts';
++import { ensureWo } from '../shared/contracts.ts';
+ 
+ const IDS = ['dad', 'mom'] as const;
+ type Pid = (typeof IDS)[number];
+@@ -241,3 +242,40 @@
+     }
+   }, 60_000);
+ });
++
++describe('Agent07: exchange funds survive an unavailable member wallet', () => {
++  it('expired buy reserve waits in the existing owner box', () => {
++    const r = room();
++    const s = r.game.state;
++    const v = hub(r);
++    place(r, 'mom', 'buy', 10, 10, { ttl: 60 });
++    const order = book(r).orders.find(o => o.pid === 'mom')!;
++    expect(order.esc).toBe(101);
++    expect(s.activeId).not.toBe('mom');
++    // Explicit missing-wallet fixture, not a simulated ordinary disconnect.
++    delete s.slices.mom;
++    const before = ledger(s);
++    s.simTime = order.exp;
++    tickBook(s, { events: [] });
++    expect(book(r).orders.some(o => o.id === order.id)).toBe(false);
++    expect(ensureWo(s).box.mom?.[v]?.coins).toBe(101);
++    expect(ledgerDiff(before, ledger(s))).toEqual([]);
++    tickBook(s, { events: [] });
++    expect(ensureWo(s).box.mom?.[v]?.coins).toBe(101);
++  });
++
++  it('fill credits absent seller proceeds into existing owner box', () => {
++    const r = room();
++    const s = r.game.state;
++    const v = hub(r);
++    place(r, 'mom', 'sell', 10, 7);
++    expect(s.activeId).not.toBe('mom');
++    delete s.slices.mom;
++    const before = ledger(s);
++    place(r, 'dad', 'buy', 1, 10);
++    expect(book(r).box.dad?.[v]?.wood).toBe(1);
++    expect(ensureWo(s).box.mom?.[v]?.coins).toBe(6);
++    expect(book(r).orders.find(o => o.pid === 'mom')?.qty).toBe(9);
++    expect(ledgerDiff(before, ledger(s))).toEqual([]);
++  });
++});
