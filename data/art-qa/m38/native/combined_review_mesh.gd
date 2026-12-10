@@ -7,7 +7,7 @@ static func _numbers(values: Variant, count: int) -> bool:
 	if not values is Array or values.size() != count:
 		return false
 	for v in values:
-		if (typeof(v) != TYPE_FLOAT and typeof(v) != TYPE_INT) or not is_finite(float(v)):
+		if (typeof(v) != TYPE_FLOAT and typeof(v) != TYPE_INT) or not is_finite(float(v)) or absf(float(v)) > 3.4028234663852886e38:
 			return false
 	return true
 
@@ -35,11 +35,11 @@ static func valid_row(row: Dictionary) -> bool:
 		for i in range(count):
 			var depth := float(row["depth"][i])
 			var flow := Vector2(row["flow"][i*2], row["flow"][i*2+1])
-			if depth < 0.0 or absf(float(row["uv2"][i*2]) - depth) > 0.00001 or absf(float(row["uv2"][i*2+1]) - flow.length()) > 0.00001:
+			if not flow.is_finite() or not is_finite(flow.length()) or depth < 0.0 or absf(float(row["uv2"][i*2]) - depth) > 0.00001 or absf(float(row["uv2"][i*2+1]) - flow.length()) > 0.00001:
 				return false
 	for i in range(count):
 		var normal := Vector3(row["normals"][i*3], row["normals"][i*3+1], row["normals"][i*3+2])
-		if absf(normal.length()-1.0) > 0.00002 or normal.y <= 0.0:
+		if not normal.is_finite() or absf(normal.length()-1.0) > 0.00002 or normal.y <= 0.0:
 			return false
 		for k in range(3):
 			var color := float(row["colors"][i*3+k])
