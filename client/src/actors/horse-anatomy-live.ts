@@ -3,7 +3,7 @@
  * mountHorseAnatomy: lofted body+neck, head, four legs with fetlock and hoof, mane) replaces the sphere-and-capsule
  * primitives of the procedural horse (fauna.ts createHorseMesh) in the horse's own coat colours. The old primitives stay
  * attached but hidden (paintHorse and the tack art look them up by position); eyes, ears, nose, blaze, tail and tack are
- * kept. Rebuilt only when the coat changes. Horses with white socks keep the legacy legs (the sculpt has no sock marking).
+ * kept. Rebuilt only when the coat changes. White socks are painted on the sculpt legs (paintSocks).
  * Off with ?horseart=0.
  */
 import type * as THREE from 'three';
@@ -35,14 +35,13 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   if (!on()) return;
   const a = m.userData.anatomyAnchors as HorseAnatomyAnchors | undefined;
   if (!a) return;
-  const key = socks ? 'off' : coat ?? 'bay';
+  const key = `${coat ?? 'bay'}${socks ? '|socks' : ''}`;
   if (m.userData.anatomyKey === key) return;
   removeKnees(m);
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();
   m.userData.anatomyCleanup = undefined;
   m.userData.anatomyKey = key;
-  if (socks) return;
-  m.userData.anatomyCleanup = mountHorseAnatomy(a, palette(key), 'near');
+  m.userData.anatomyCleanup = mountHorseAnatomy(a, palette(coat ?? 'bay'), 'near');
   // The sculpt's surface-map material cannot join the rig batch (2 draws per part with the shadow pass, ~16 per horse
   // on the phone bench): plain vertex-coloured material instead, then the horse is batched again (W10).
   const parents: THREE.Object3D[] = [a.body, a.head, ...a.legs.map((l) => l.pivot)];
@@ -57,10 +56,30 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
       delete me.userData.noRigBatch;
     }
   }
+  if (socks) paintSocks(a);
   articulateLegs(m, a);
   batchRig(m);
   horseAnatomyStats.mounted++;
   if (m.userData.rigBatch) horseAnatomyStats.rebuilt++;
+}
+
+/** White socks: the sculpt has no marking, so the lower leg vertices below the fetlock fade to white (before the knee split). */
+function paintSocks(a: HorseAnatomyAnchors): void {
+  const white = new THREE_.Color(0xf3eee4), c = new THREE_.Color();
+  for (const l of a.legs) {
+    for (const o of l.pivot.children) {
+      const me = o as THREE.Mesh;
+      if (!me.isMesh || me.name !== 'anatomy-art') continue;
+      const pos = me.geometry.attributes.position!, col = me.geometry.attributes.color!;
+      for (let i = 0; i < pos.count; i++) {
+        const k = Math.max(0, Math.min(1, (-0.78 - pos.getY(i)) / 0.1)); // fully white below y = -0.88 (hoof stays dark)
+        if (k <= 0 || pos.getY(i) < -1.03) continue;
+        c.setRGB(col.getX(i), col.getY(i), col.getZ(i)).lerp(white, k * 0.92);
+        col.setXYZ(i, c.r, c.g, c.b);
+      }
+      col.needsUpdate = true;
+    }
+  }
 }
 
 const KNEE_Y = -0.55; // knee / hock height on the sculpt leg (pivot space)
