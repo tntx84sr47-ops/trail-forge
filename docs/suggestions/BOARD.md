@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4565** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3535** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 42
-- next (P0) 0 · open 3214 · claimed 8 · done 267 · rejected 20 · dup 2
+- **4572** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3538** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 43
+- next (P0) 0 · open 3217 · claimed 5 · done 270 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 10:02 | WORLD claim W78 (stable 🐴 on the reader map, free stalls, toddler pulse) (#1157) |
 | COMBAT | 2026-12-10 10:11 | COMBAT S-0c499a1: angry villagers calm down when you walk away (Family/Classic) (#1158) |
 | ITEMS | 2026-12-10 10:21 | ITEMS I-G8: food-chain polish (food days on the chain card, run keeps the village fed, kid |
-| LIVEOPS | 2026-12-10 10:16 | LIVEOPS S-2e1101b: /health counts busy minutes of the last 24 h (#1160) |
+| LIVEOPS | 2026-12-10 10:28 | LIVEOPS: claim S-f0fdc3f + S-39eed57 (nightly multiplayer e2e) (#1163) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -37,21 +37,18 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-d6cf770 | P0 | 9 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | tap a 🐴 on the kid (reader) map shows the stable name card like villages |
 | S-a3f9d80 | P0 | 8 | COMBAT | claimed (claude5) | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
-| S-20d2757 | P0 | 7 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | a soft pulse on the 🐴 of the stable where the toddler own horse stands |
-| S-497d288 | P0 | 7 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 | S-39eed57 | P0 | 1 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | run d1-live in CI against the node server (it needs no wrangler) |
 | S-f0fdc3f | P0 | 1 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | d1-live against the Node server in CI so the multiplayer flow is checked on every push |
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (35)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -64,6 +61,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
+| S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
@@ -73,7 +71,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -99,7 +97,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (14)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
@@ -115,7 +113,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-d8bafaf | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | same chip on a broken Worn-tab row (ITEMS) |
 | S-558d8eb | P1 | 7 | ITEMS | open | 2 | 2026-12-09 | the child's first-craft list as a printable family-book page |
-| S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
 
 ### ART (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -183,10 +180,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 163 | 1399 |
-| WORLD | 2 | 14 | 348 |
+| LEAD | 35 | 161 | 1402 |
+| WORLD | 2 | 15 | 348 |
 | COMBAT | 4 | 9 | 238 |
-| ITEMS | 14 | 25 | 358 |
+| ITEMS | 13 | 26 | 358 |
 | ART | 3 | 22 | 225 |
 | AUDIO | 0 | 3 | 40 |
 | LIVEOPS | 1 | 1 | 43 |

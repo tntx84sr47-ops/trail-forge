@@ -62,7 +62,7 @@ test('kid map: dotted underline under every tappable short name; grown-ups: none
   console.log('W74 kid', JSON.stringify(d));
   expect(d.under).toBeGreaterThan(0);
   expect(d.under).toBe(d.shortDoors + d.shortVillages);
-  expect(d.horses).toBe(''); // a reader keeps the map as it was (the 🐴 is the toddler's)
+  expect(d.horses.split(';').filter(Boolean).length).toBe(d.stables.length); // W78: a reader sees the stable 🐴 too (with free stalls)
   await page.screenshot({ path: 'docs/shots/world-w74-kid-underlines-956x440.png' });
   await browser.close();
   ({ browser, page, d } = await openMap('?world=2', false));

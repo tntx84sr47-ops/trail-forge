@@ -25,7 +25,7 @@ import { labelHits, mapTapToWorld, shortVillage, mapWalkAllowed, placeLabel, pla
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
-import { stableGate, stables } from '@shared/world/stables.ts'; // W74 + W75
+import { stableGate, stabledHorses, stables } from '@shared/world/stables.ts'; // W74 + W75
 import { horseIdentity, horseName } from '@shared/world/horse-life.ts'; // W76
 import { roadsideSights } from '@shared/world/roadside.ts'; // W77
 import { walkRoute } from '@shared/world/walk-v2.ts';
@@ -1057,35 +1057,93 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** W74 (S-278c062): the toddler map shows a 🐴 at each village stable (no word to read), on a clear spot beside it.
    *  W75 (S-a98a8a2): each 🐴 is a finger-sized tap target that walks to that stable's gate; S-6afaf84: v1 maps too. */
   let stableHits: { id: string; px: number; py: number; r: number; gate: { x: number; z: number } }[] = [];
+  /** W78 (S-d6cf770): a tapped stable 🐴 on the reader map shows its name card until then (ms, performance.now). */
+  const stableCardUntil = new Map<string, number>();
   function drawStableHorses(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number, avoidIn: MapBox[]): void {
     const horses: string[] = [];
     stableHits = [];
-    if (opts.toddler?.()) {
+    const tod = !!opts.toddler?.();
+    const reader = !tod && !!st.childMode; // W78: the 9-year-old reads the map — the 🐴 with its free stalls, tap = name card
+    const cards: string[] = [];
+    if (tod || reader) {
       ctx.save();
       ctx.font = `${Math.round(side / 30)}px system-ui`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const avoid = [...avoidIn];
+      const t = performance.now() / 1000;
+      const cardsToDraw: { text: string; x: number; y: number }[] = [];
       for (const s of stables(st)) {
         const sx = X(s.x);
         const sz = Z(s.z);
         if (sx < 0 || sz < 0 || sx > side || sz > side) continue; // outside this map's view
+        ctx.font = `${Math.round(side / 30)}px system-ui`;
         const hb = textBox(ctx, '🐴', 0, 0);
         const at = clearSpot(sx, sz, (hb.x1 - hb.x0) * 1.25, (hb.y1 - hb.y0) * 1.25, avoid, side);
         const rad = Math.max(hb.x1 - hb.x0, hb.y1 - hb.y0) * 0.62;
+        const inside = stabledHorses(st, s);
+        const free = Math.max(0, s.cap - inside.length);
+        const ours = inside.some((h) => h.tamed);
+        if (tod && ours) {
+          // W78 (S-20d2757): the stable where the family horse stands breathes a soft gold ring
+          ctx.strokeStyle = `rgba(224,160,30,${(0.75 + 0.25 * Math.sin(t * Math.PI * 1.25)).toFixed(2)})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(at.x, at.y, rad * (1.2 + 0.12 * Math.sin(t * Math.PI * 1.25)), 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.fillStyle = 'rgba(246,236,210,.9)';
         ctx.beginPath();
         ctx.arc(at.x, at.y, rad, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#3d2a14';
         ctx.fillText('🐴', at.x, at.y);
+        if (reader) {
+          // W78 (S-497d288): free stalls in a small green pill at the badge's lower right (grey 0 = full)
+          const px = at.x + rad * 0.85;
+          const py = at.y + rad * 0.7;
+          const pr = Math.max(7, rad * 0.5);
+          ctx.fillStyle = free > 0 ? '#2f6b2a' : '#8a8073';
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = `800 ${Math.round(pr * 1.3)}px system-ui`;
+          ctx.fillStyle = '#fff';
+          ctx.fillText(String(free), px, py + 0.5);
+          if ((stableCardUntil.get(s.villageId) ?? 0) > performance.now()) {
+            const vn = VILLAGE_NAME[s.villageId];
+            const vname = vn ? L(vn[0], vn[1]) : s.villageId;
+            cardsToDraw.push({ text: L(`Конюшня: ${vname} · свободно ${free} из ${s.cap}`, `${vname} stable · ${free} of ${s.cap} stalls free`), x: at.x, y: at.y - rad - 12 });
+            cards.push(s.villageId);
+          }
+        }
         avoid.push(textBox(ctx, '🐴', at.x, at.y));
-        horses.push(`${s.villageId}:${Math.round(at.x)},${Math.round(at.y)}:${Math.round(at.c ?? 0)}`); // QA: px² it still covers
+        horses.push(`${s.villageId}:${Math.round(at.x)},${Math.round(at.y)}:${Math.round(at.c ?? 0)}:${free}:${ours ? 1 : 0}`); // QA: px² it still covers, free stalls, family horse inside
         stableHits.push({ id: s.villageId, px: at.x, py: at.y, r: Math.max(rad * 1.4, 18), gate: stableGate(s) });
+      }
+      // the name cards go on top of every badge, kept inside the map
+      ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
+      for (const c of cardsToDraw) {
+        const b = textBox(ctx, c.text, 0, 0);
+        const hw = (b.x1 - b.x0) / 2;
+        const hh = (b.y1 - b.y0) / 2;
+        const cx = Math.max(hw + 6, Math.min(side - hw - 6, c.x));
+        const cy = Math.max(hh + 6, c.y);
+        ctx.fillStyle = 'rgba(246,236,210,.96)';
+        ctx.strokeStyle = '#6b4a24';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cx - hw - 6, cy - hh - 4, hw * 2 + 12, hh * 2 + 8, 6);
+        else ctx.rect(cx - hw - 6, cy - hh - 4, hw * 2 + 12, hh * 2 + 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#3d2a14';
+        ctx.fillText(c.text, cx, cy);
       }
       ctx.restore();
     }
     canvas.dataset.stableHorses = horses.join(';'); // W74 QA
+    canvas.dataset.stableCard = cards.join(','); // W78 QA
   }
   /** W47 (S-3c89c35): Adam and (AI-led) Jacqueline with their names, so a child can find them on the map. */
   let companionHits: CompanionHit[] = [];
@@ -1558,6 +1616,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // W75 (S-a98a8a2): a tap on a toddler 🐴 walks to that stable's gate (the badge sits beside the stable, not on it)
     const sh = pal ? null : stableHits.find((h) => Math.hypot(px - h.px, py - h.py) <= h.r);
     if (sh) canvas.dataset.stableTap = sh.id;
+    if (sh && !opts.toddler?.()) {
+      // W78 (S-d6cf770): a reader's tap shows the stable name card for 2 s (no walk), like a short village name
+      stableCardUntil.set(sh.id, performance.now() + FULL_NAME_MS);
+      e.preventDefault();
+      draw();
+      return;
+    }
     const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
