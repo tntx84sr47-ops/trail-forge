@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "base": "9927a1da7c0746f5c1b320eca370e803ac4c2222",
+  "base": "b903efc6881042032a19db774103d8d63c796348",
   "mode": "NO_AUTO_INTEGRATION",
   "refs": {
     "1016": "a216f3f925cec2362188eeacca1b68f3f354ab27",
     "1021": "fe449f5acb4d49553ccf9f2d6ec7a18d8bb84278",
     "1028": "38d2e6874cbf3b19b9f79e61086a775785e1852a",
     "1029": "36161633ef10174827858c51448e85a9fc570063",
-    "1032": "6e51c7a1f5a4adee0cc23cf7d391eff1c01e2db6",
+    "1032": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
     "1033": "98538b530dde4fc327c139a696745d4a81ac27a9",
     "1034": "b4c793217241a7598286a908cfd668f071e8b4fb",
     "1035": "b219cadffa17d6dffeaa6a826c28f028e5fe0a52",
-    "1036": "eb979d8b1514eb4c4a1b6b0b540321ea91f50487",
+    "1036": "b20cd0813940b26429627e72f5e70202fe95665e",
     "1039": "23d167533354a484dc026e3a8abb57876cfc17d6",
     "1040": "b8849e3c36028c3d9611cc2a53add11705188f09",
     "1041": "6b36e265b98eeb303da4979b2882abf6041754b7"
@@ -201,33 +201,12 @@
         {
           "kind": "patch",
           "pr": 1032,
-          "head": "6e51c7a1f5a4adee0cc23cf7d391eff1c01e2db6",
-          "path": "coord/replies/chatgpt/AGENT06-input-cancellation-review.patch",
-          "blob": "0619b737687bf75ecb4611eb3627f9fdc6241be8"
-        },
-        {
-          "kind": "patch",
-          "pr": 1032,
-          "head": "6e51c7a1f5a4adee0cc23cf7d391eff1c01e2db6",
-          "path": "coord/replies/chatgpt/AGENT06-pad-ownership-review.patch",
-          "blob": "cf7bfe92335cf2bffa8217c161fb407fea795abe"
-        },
-        {
-          "kind": "patch",
-          "pr": 1032,
-          "head": "6e51c7a1f5a4adee0cc23cf7d391eff1c01e2db6",
-          "path": "coord/replies/chatgpt/AGENT06-qa-desktop-ownership-review.patch",
-          "blob": "eaaf7ec1710d9444445ca9c0a3be43392bd9cf24"
-        },
-        {
-          "kind": "patch",
-          "pr": 1032,
-          "head": "6e51c7a1f5a4adee0cc23cf7d391eff1c01e2db6",
-          "path": "coord/replies/chatgpt/AGENT06-touch-charge-review.patch",
-          "blob": "c3b01366a549d0b134c7e9517ce3ed8664fd0af1"
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "path": "coord/replies/chatgpt/AGENT06-combined-review.patch",
+          "blob": "c2d628119fcf586775f9c962b34f8aedbdeb3030"
         }
       ],
-      "evidence": "41/41 exact hunks in sequence, exact reverse on six sources",
+      "evidence": "Combined owner patch 37/37 exact context hunks, byte-identical to old 41-hunk sequence and both exact reverse on current source; do NOT apply both",
       "gate": "owner policy, existing unit/e2e specs and full tsc; red tests not standalone"
     },
     {
@@ -261,7 +240,7 @@
         {
           "kind": "patch",
           "pr": 1036,
-          "head": "eb979d8b1514eb4c4a1b6b0b540321ea91f50487",
+          "head": "b20cd0813940b26429627e72f5e70202fe95665e",
           "path": "coord/replies/chatgpt/AGENT05-PREMIGRATE-REVIEW.patch",
           "blob": "450d51024c67e4c1e8a1be5e17ca9a143cce4fb5"
         }
@@ -314,12 +293,24 @@
     "inputHunks": 41,
     "otherHunks": 13,
     "fullGameExecuted": false,
-    "ownerApprovalObserved": false
+    "ownerApprovalObserved": false,
+    "inputCombinedHunks": 37,
+    "inputCombinedEquivalent": true,
+    "visualCandidate": {
+      "baseTree": "5c15da4d03283b369a7b4333866e852c6b97e169",
+      "tree": "b76c1f9437cc339cb4166d4bdba414f231ad9082",
+      "changedPaths": 10,
+      "modified": 7,
+      "added": 3,
+      "exactReverseTree": true,
+      "referenceCreated": false
+    }
   },
   "limitations": [
     "Exact textual context compatibility is not Git apply or game acceptance",
     "No full repository checkout in agent environment",
     "No runtime, main, merge, deployment or workflow edits",
     "Hardware only after owner-approved substantial batch/release per #1046"
-  ]
+  ],
+  "previousBase": "9927a1da7c0746f5c1b320eca370e803ac4c2222"
 }
