@@ -573,3 +573,5 @@ date	id	status	by	target	note
 2026-12-10	S-e3e5dec	rejected	claude5-liveops	LIVEOPS	no Cloudflare export/backup tool exists in the repo to add meta:bak to (meta + meta:bak live in the hub Durable Object; daily room copies via /admin/copies); revisit when an export tool is built
 2026-12-10	S-6db7044	done	claude5-liveops	LIVEOPS	nightly-live.yml: npm run qa:smoke on the Node server and on the worker (QA inbox Durable Object via wrangler dev)
 2026-12-10	S-7b9e677	done	claude5-liveops	LIVEOPS	parent menu → Profile and PIN → «🩺 Server health» opens the ?health card in place — client/src/ui/server-health.ts watchHealthButton
+2026-12-10	S-f36a67d	claimed	WORLD		claude3 (elegant-bell) W80: the 💧 the «Go drink» button walks to gets a ring on the kid map
+2026-12-10	S-676a314	claimed	WORLD		claude3 (elegant-bell) W80: on the reader map «Finds n / N» pops once when its count rose since the last look
