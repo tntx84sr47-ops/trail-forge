@@ -3,7 +3,7 @@
  * the A3 boss voices. View only: every rule lives in shared/combat/bosses.ts.
  */
 import { AmberHint } from './aim-calm';
-import { StrawTargets } from './straw-target-render'; // S-fbd6b06
+import { StrawTargets, strawRenderStats, THUD_GAIN, THUD_PITCH, THUD_SOUND } from './straw-target-render'; // S-fbd6b06; S-ce732b8
 import { SquireRing } from './squire-ring';
 import { SquireChip } from './squire-chip';
 import { helpLine } from './squire-need';
@@ -206,6 +206,7 @@ export class BossRender {
     if (((ev.type === 'mob' || ev.type === 'boss') && ev.name === 'tire') || (ev.type === 'fx' && ev.name === 'hurt')) { if ((ev as { pid?: string }).pid === state.activeId) this.legend.hit(); } // S-c6c3fc7
     if (ev.type === 'fx' && ev.name.startsWith('dungeon:')) this.banner.show(ev.name, gentle(state)); // B1 K4
     if (ev.type === 'fx' && ev.name.startsWith('straw:hit')) this.straw.hit(ev.x, ev.y, ev.z, ev.name.slice(10)); // S-fbd6b06 the target rocks; S-391449a what hit it stays stuck
+    if (ev.type === 'fx' && ev.name.startsWith('straw:hit')) { strawRenderStats.thuds++; strawRenderStats.heard += audioEngine.play(THUD_SOUND, { x: ev.x, y: ev.y, z: ev.z }, THUD_GAIN, 'effects', THUD_PITCH) ? 1 : 0; } // S-ce732b8 a soft straw thud
     if (ev.type === 'fx' && ev.name.startsWith('capture:')) showCaptureHint(ev.name, ev.x, ev.y, ev.z, this.banner); // B1 K6
     if (ev.type === 'fx' && ev.name.startsWith('jac:')) showJacHint(ev.name, this.banner); // B1 K9
     if (ev.type === 'mob' && ev.name === 'dodged') this.dodge.onDodge(ev.how, state.activeId, gentle(state), getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // C-B1j

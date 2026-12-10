@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4657** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3599** distinct after merging repeats (`map.tsv`)
+- **4659** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3600** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 116
-- next (P0) 0 · open 3265 · claimed 3 · done 285 · rejected 20 · dup 2
+- next (P0) 0 · open 3266 · claimed 2 · done 286 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 14:18 | WORLD W79: kid map «💧 Drink» to the nearest spring; grown-up map 🐴 at the family horse s |
+| WORLD | 2026-12-10 14:28 | WORLD S-a1768ba stage 2: thin far grass and undergrowth like far groves (#1200) |
 | COMBAT | 2026-12-10 14:09 | COMBAT S-391449a + S-d15d60b: stuck arrows and 5-shot rounds at the straw target (#1197) |
 | ITEMS | 2026-12-10 12:34 | ITEMS I-E9: crossbow bolts (Hardcore workbench recipe, one per crossbow shot) (#1177) |
 | LIVEOPS | 2026-12-10 14:21 | LIVEOPS S-74384f6 + S-740b41b: the owner's ?health server card (#1201) |
@@ -38,7 +38,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
-| S-ce732b8 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | COMBAT: a short wooden thunk (existing hit-wood sample, quiet) on a straw hit |
 
 ## P1 by lane
 
@@ -182,7 +181,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | WORLD | 3 | 13 | 354 |
 | COMBAT | 5 | 9 | 239 |
 | ITEMS | 14 | 26 | 362 |
-| ART | 3 | 20 | 231 |
+| ART | 3 | 20 | 232 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 42 |
 | Grok | 2 | 3 | 157 |
