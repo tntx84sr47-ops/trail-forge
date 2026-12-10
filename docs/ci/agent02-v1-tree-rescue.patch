@@ -1,0 +1,21 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -556,6 +556,17 @@
+       patch(kind, cx, cz, kind === 'tree' ? 3 : 4, kind === 'stone' ? 2.6 : 3.0, kind === 'stone' ? 4 : 3, true);
+     }
+ 
++    // v1: keep the existing IDs and RNG sequence; rescue a tree-less starter world only.
++    if (worldV === 1 && !out.some((node) => node.kind === 'tree')) {
++      for (let i = 0; i < 7; i++) {
++        const ang = (i / 7) * Math.PI * 2;
++        const x = camp.x + Math.sin(ang) * 6.2;
++        const z = camp.z + Math.cos(ang) * 6.2;
++        const y = heightAt(x, z);
++        if (Math.hypot(x - lake.x, z - lake.z) >= lakeR && y > waterLevel + 0.5 && y < 22) add('tree', x, z, 3);
++      }
++    }
++
+     return out;
+   }
+ 
