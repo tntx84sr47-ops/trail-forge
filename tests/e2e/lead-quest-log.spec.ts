@@ -45,7 +45,15 @@ test('quest tracker pin: shows step progress; a tap opens the journal on Quests'
     document.getElementById('tutSkip')?.click();
     st.quests.done = { ...(st.quests.done || {}), prologue: 1, ch1_bridge: 1, ch2_net: 1 };
   });
-  await page.waitForTimeout(1800);
+  // slow software GPU: the ch3 quest activates a few seconds in, so wait for the pin instead of a fixed pause
+  await page.waitForFunction(() => { const e = document.getElementById('q1-pin'); return !!e && !e.hidden; }, null, { timeout: 60_000 });
+  // finishing ch2 starts the ch3 intro as a bottom subtitle; the strip covers the pin while it plays, so skip it first
+  for (let i = 0; i < 6; i++) {
+    const open = await page.evaluate(() => { const e = document.getElementById('q1-scene'); return !!e && !e.hidden; });
+    if (!open) break;
+    await page.evaluate(() => (document.querySelector('#q1-scene .q1-skip') as HTMLElement | null)?.click());
+    await page.waitForTimeout(500);
+  }
   const pin = page.locator('#q1-pin');
   await expect(pin).toBeVisible();
   await expect(pin).toContainText(/\d\/\d/);
