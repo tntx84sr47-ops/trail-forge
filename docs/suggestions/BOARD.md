@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4559** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3529** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3210 · claimed 7 · done 266 · rejected 20 · dup 2
+- **4561** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3531** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 39
+- next (P0) 0 · open 3212 · claimed 6 · done 267 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -41,16 +41,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a3f9d80 | P0 | 8 | COMBAT | claimed (claude5) | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-20d2757 | P0 | 7 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | a soft pulse on the 🐴 of the stable where the toddler own horse stands |
 | S-497d288 | P0 | 7 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
-| S-2e1101b | P0 | 6 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-10 | /health could keep a 24 h count of busy minutes so the owner sees how often families hit it |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 
 ## P1 by lane
 
-### LEAD (35)
+### LEAD (34)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -72,7 +71,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -83,7 +82,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
-| S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 
 ### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -123,6 +121,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-54a036b | P1 | 9 | ART | open | 1 | 2026-12-08 | freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison |
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
+
+### LIVEOPS (1)
+| id | prio | score | to | status | ×said | last | suggestion |
+|---|---|---|---|---|---|---|---|
+| S-74384f6 | P1 | 9 | LIVEOPS | open | 1 | 2026-12-10 | the owner's health page could colour the number (0 green, 1–10 amber, more red) |
 
 ### Grok (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -178,11 +181,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 35 | 163 | 1394 |
+| LEAD | 34 | 163 | 1396 |
 | WORLD | 2 | 14 | 347 |
 | COMBAT | 4 | 9 | 238 |
 | ITEMS | 14 | 25 | 358 |
 | ART | 3 | 22 | 225 |
 | AUDIO | 0 | 3 | 40 |
-| LIVEOPS | 0 | 1 | 45 |
+| LIVEOPS | 1 | 1 | 45 |
 | Grok | 2 | 3 | 157 |

@@ -95,6 +95,7 @@ describe('hub vitals on a real Hub', () => {
     expect(s.pumpMaxMs as number).toBeGreaterThanOrEqual(s.pumpAvgMs as number);
     expect(s.pumpMaxMs as number).toBeLessThan(5_000);
     expect(s.rosterRestored).toBe(false);
+    expect(s.busyMin24h).toBe(0); // S-2e1101b: a healthy hub
     expect(JSON.stringify(s)).not.toContain(code);
   });
 
@@ -187,5 +188,44 @@ describe('S-9d2a22f + S-a7e5db5 + S-4b24883 + S-94906cd: physics, versions and e
     expect(st().clients).toEqual({ web: 1, godot: 1, other: 0 });
     expect(st().physCap).toBeGreaterThan(0);
     expect([1, 2]).toContain(st().worldVDefault);
+  });
+});
+
+import { BUSY_GAP_MS, BUSY_WINDOW_MIN } from '../server/world/hub-vitals.ts';
+import { BUSY_GAP_MS as PHONE_BUSY_GAP_MS } from '../client/src/net/server-busy.ts';
+describe('S-2e1101b: /health counts busy minutes of the last 24 h', () => {
+  const rig = () => {
+    let t = 0;
+    let wall = 1_000 * 60_000; // a whole minute
+    const v = new HubVitals(() => t, () => {}, () => wall);
+    const pump = (gapMs: number, live = true) => { v.begin(); t += 1; if (live) v.room('X'); v.end(); t += gapMs - 1; };
+    return { v, pump, tick: (ms: number) => (wall += ms) };
+  };
+  it('the same threshold as the phones', () => expect(BUSY_GAP_MS).toBe(PHONE_BUSY_GAP_MS));
+  it('a minute counts once however many slow pumps it had; a fast hub counts nothing', () => {
+    const { v, pump, tick } = rig();
+    for (let i = 0; i < 40; i++) pump(50);
+    expect(v.stats().busyMin24h).toBe(0);
+    for (let i = 0; i < 40; i++) pump(400); // the smoothed gap climbs over 150 within a few pumps
+    expect(v.stats().busyMin24h).toBe(1);
+    tick(60_000);
+    for (let i = 0; i < 5; i++) pump(400);
+    expect(v.stats().busyMin24h).toBe(2);
+    tick(60_000);
+    for (let i = 0; i < 60; i++) pump(50); // recovered: this minute is not busy (the gap smooths back down)
+    const before = v.stats().busyMin24h;
+    tick(60_000);
+    for (let i = 0; i < 20; i++) pump(50);
+    expect(v.stats().busyMin24h).toBe(before);
+  });
+  it('no live room → not counted (nobody felt it); minutes older than 24 h drop out', () => {
+    const { v, pump, tick } = rig();
+    for (let i = 0; i < 40; i++) pump(400, false);
+    expect(v.stats().busyMin24h).toBe(0);
+    for (let i = 0; i < 40; i++) pump(400);
+    expect(v.stats().busyMin24h).toBe(1);
+    tick((BUSY_WINDOW_MIN + 1) * 60_000);
+    expect(v.stats().busyMin24h).toBe(0);
+    expect(JSON.stringify(v.stats())).toContain('"busyMin24h":0');
   });
 });
