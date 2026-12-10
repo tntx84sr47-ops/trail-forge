@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4559** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3529** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3211 · claimed 6 · done 266 · rejected 20 · dup 2
+- next (P0) 0 · open 3210 · claimed 7 · done 266 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 10:02 | WORLD claim W78 (stable 🐴 on the reader map, free stalls, toddler pulse) (#1157) |
-| COMBAT | 2026-12-10 09:15 | COMBAT S-efd818c: angry villagers hurt the player only in Hardcore (#1153) |
+| COMBAT | 2026-12-10 10:11 | COMBAT S-0c499a1: angry villagers calm down when you walk away (Family/Classic) (#1158) |
 | ITEMS | 2026-12-10 08:18 | ITEMS I-G7: keep the village fed from a food order (#1146) |
 | LIVEOPS | 2026-12-10 10:00 | LIVEOPS: claim S-2e1101b (/health busy minutes) (#1154) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -38,6 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-d6cf770 | P0 | 9 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | tap a 🐴 on the kid (reader) map shows the stable name card like villages |
+| S-a3f9d80 | P0 | 8 | COMBAT | claimed (claude5) | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-20d2757 | P0 | 7 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | a soft pulse on the 🐴 of the stable where the toddler own horse stands |
 | S-497d288 | P0 | 7 | WORLD | claimed (WORLD) | 2 | 2026-12-10 | 🐴 count of free stalls for the 9-year-old map |
 | S-2e1101b | P0 | 6 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-10 | /health could keep a 24 h count of busy minutes so the owner sees how often families hit it |
@@ -45,7 +46,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (35)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
@@ -82,6 +83,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
+| S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
 
 ### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -89,10 +91,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (5)
+### COMBAT (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-a3f9d80 | P1 | 8 | COMBAT | open | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
@@ -177,9 +178,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 163 | 1395 |
+| LEAD | 35 | 163 | 1394 |
 | WORLD | 2 | 14 | 347 |
-| COMBAT | 5 | 9 | 238 |
+| COMBAT | 4 | 9 | 238 |
 | ITEMS | 14 | 25 | 358 |
 | ART | 3 | 22 | 225 |
 | AUDIO | 0 | 3 | 40 |
