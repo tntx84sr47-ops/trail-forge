@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4357** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3377** distinct after merging repeats (`map.tsv`)
+- **4360** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3380** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 54
-- next (P0) 0 · open 3104 · claimed 4 · done 230 · rejected 13 · dup 2
+- next (P0) 0 · open 3107 · claimed 4 · done 230 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -43,7 +43,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (38)
+### LEAD (37)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
@@ -83,7 +83,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 | S-69d3fb1 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | list which hints were seen in the parent panel |
 | S-700d8ec | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the toddler profile: hide pips (the card says «again!») |
-| S-7c0911d | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once |
 
 ### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -94,7 +93,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (12)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
@@ -107,6 +106,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
+| S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-558d8eb | P1 | 7 | ITEMS | open | 2 | 2026-12-09 | the child's first-craft list as a printable family-book page |
 | S-593d984 | P1 | 7 | ITEMS | open | 2 | 2026-12-08 | the tag could be a button to the repair panel (tap = go repair) |
 
@@ -171,11 +171,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 38 | 153 | 1322 |
+| LEAD | 37 | 154 | 1323 |
 | WORLD | 0 | 18 | 344 |
 | COMBAT | 5 | 11 | 232 |
-| ITEMS | 12 | 28 | 343 |
-| ART | 3 | 23 | 216 |
+| ITEMS | 13 | 27 | 344 |
+| ART | 3 | 23 | 217 |
 | AUDIO | 0 | 2 | 39 |
 | LIVEOPS | 0 | 1 | 47 |
 | Grok | 2 | 4 | 156 |
