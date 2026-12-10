@@ -20,7 +20,7 @@ import { aimRankStats } from './aim-rank'; // S-3f80030
 import { dizzyStarStats } from './dizzy-stars'; // S-a94c516
 import { tierPipStats } from './tier-pips'; // S-79ec6c1
 import { landMarkerStats } from './land-marker'; // S-1c8c657
-import { firstAidStats, legendStats } from './first-fight-aid'; // S-a9f217c; S-ed05fea
+import { firstAidStats, legendStats, hcCardStats } from './first-fight-aid'; // S-a9f217c; S-ed05fea; S-d7450bf
 import { aimIdleStats } from './aim-idle'; // S-90dc1cf
 import { brokenThrowStats } from './broken-throw'; // S-d002f2c
 import { shakeDustStats } from './shake-dust'; // S-d47587d
@@ -59,5 +59,5 @@ function dungeonGeometry(id: string, state: GameState) {
 
 export function registerCombatLayer(o: THREE.Object3D): void {
   combatLayers.push(o);
-  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats, amberHint: amberHintStats, frameDt: frameDtStats, squire: squireStats, squireChip: squireChipStats, dusk: duskTipStats, dizzy: dizzyStats, bossDizzy: bossDizzyStats, piles: pileOwnerStats, mobFinish: mobFinishStats, boldZones: boldZonesStats, heavySteps: heavyStepStats, aimFull: aimFullStats, aimRank: aimRankStats, dizzyStars: dizzyStarStats, tierPips: tierPipStats, landMarker: landMarkerStats, firstAid: firstAidStats, legend: legendStats, aimIdle: aimIdleStats, brokenThrow: brokenThrowStats, shakeDust: shakeDustStats };
+  if (typeof window !== 'undefined') (window as unknown as { __tfB1?: unknown }).__tfB1 = { layers: () => combatLayers, feel: feelStats, banner: bannerStats, capture: captureHintStats, dg: dungeonGeometry, encounter: encounterStats, finish: finishStats, fire: fireRingStats, weapon: weaponChipStats, shots: shotStats, waitVoice: waitVoiceStats, glance: glanceStats, turnTip: turnTipStats, dodge: dodgeStats, sling: slingStats, cues: cueStats, poise: poiseChipStats, sep: sepStats, herd: herdStats, aimCalm: aimCalmStats, amberHint: amberHintStats, frameDt: frameDtStats, squire: squireStats, squireChip: squireChipStats, dusk: duskTipStats, dizzy: dizzyStats, bossDizzy: bossDizzyStats, piles: pileOwnerStats, mobFinish: mobFinishStats, boldZones: boldZonesStats, heavySteps: heavyStepStats, aimFull: aimFullStats, aimRank: aimRankStats, dizzyStars: dizzyStarStats, tierPips: tierPipStats, landMarker: landMarkerStats, firstAid: firstAidStats, legend: legendStats, aimIdle: aimIdleStats, brokenThrow: brokenThrowStats, shakeDust: shakeDustStats, hcCard: hcCardStats };
 }
