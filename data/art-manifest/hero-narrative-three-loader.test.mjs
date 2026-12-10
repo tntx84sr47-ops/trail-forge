@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { dirname,resolve } from 'node:path';
 import * as b from './hero-narrative-performance.mjs';
 import * as c from './hero-narrative-continuity.mjs';
 import * as s from './hero-narrative-social.mjs';
@@ -8,7 +9,7 @@ import * as e from './hero-narrative-effort.mjs';
 import * as exp from './hero-narrative-export.mjs';
 import * as skin from './hero-narrative-portable-skin.mjs';
 const req=createRequire(new URL('../../client/package.json',import.meta.url));
-const T=await import(pathToFileURL(req.resolve('three')).href);
+const T=await import(pathToFileURL(resolve(dirname(req.resolve('three')),'three.module.js')).href);
 const { GLTFLoader }=await import(pathToFileURL(req.resolve('three/addons/loaders/GLTFLoader.js')).href);
 if(T.REVISION!=='187')throw Error('expected r187');
 async function auditLoader(T,GLTFLoader,input,b,c,s,e,exp,skin){
@@ -33,4 +34,16 @@ async function auditLoader(T,GLTFLoader,input,b,c,s,e,exp,skin){
  }
  return {revision:T.REVISION,meshCount:meshes.length,bones:nodes.length,animationCount:result.animations.length,renamedJointCount:nodes.filter((n,i)=>n.name!==names[i]).length,renamedExamples:nodes.map((n,i)=>({source:names[i],imported:n.name})).filter(x=>x.source!==x.imported).slice(0,6),frames,rotationChecks,vertexChecks,resetChecks,maxAngleErrorDeg,maxSkinErrorM,rows};
 }
-console.log(JSON.stringify(await auditLoader(T,GLTFLoader,JSON.parse(readFileSync(process.argv[2],'utf8')),b,c,s,e,exp,skin),null,2));
+// Only embedded binary transfers are adapted. The actual GLTFLoader parser is unchanged.
+const original=T.FileLoader.prototype.load;let transfers=0;
+T.FileLoader.prototype.load=function(url,onLoad){
+ const m=/^data:application\/octet-stream;base64,([A-Za-z0-9+/=]+)$/.exec(url);
+ if(!m)throw Error("only embedded binary allowed");
+ const bytes=Uint8Array.from(Buffer.from(m[1],'base64'));
+ transfers++;this.manager.itemStart(url);
+ Promise.resolve().then(()=>{onLoad(bytes.buffer);this.manager.itemEnd(url);});
+};
+try{
+ const result=await auditLoader(T,GLTFLoader,JSON.parse(readFileSync(process.argv[2],'utf8')),b,c,s,e,exp,skin);
+ console.log(JSON.stringify({...result,transfers},null,2));
+}finally{T.FileLoader.prototype.load=original;}
