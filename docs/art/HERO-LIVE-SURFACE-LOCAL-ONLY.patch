@@ -1,0 +1,63 @@
+diff --git a/client/src/actors/hero-adult.ts b/client/src/actors/hero-adult.ts
+--- a/client/src/actors/hero-adult.ts
++++ b/client/src/actors/hero-adult.ts
+@@ -3,6 +3,7 @@
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import type { CharacterRig } from './character';
+ import { Poser } from './pose';
++import { bakeHeroSurfaceFactors, createHeroBakedMaterial } from '../render/gfx/hero-baked-surface';
+ import type { Appearance } from '@shared/appearance.ts';
+ import { applyAppearance, registerAppearanceAnchors } from './appearance/index.ts';
+ import { shapedToolMesh } from './tool-meshes'; // ==== ITEMS ==== OD-2c
+@@ -12,11 +13,11 @@
+  * Bake static meshes into one mesh per material under each animated pivot
+  * (rest pose), so the rig costs a handful of draw calls instead of dozens.
+  */
+-function bakeStatic(root: THREE.Object3D, pivots: THREE.Object3D[]) {
++function bakeStatic(root: THREE.Object3D, pivots: THREE.Object3D[], surfaceFidelity = false) {
+   root.updateMatrixWorld(true);
+   const boundary = new Set<THREE.Object3D>([root, ...pivots]);
+   const palette = new Set<string>();
+-  const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.02 });
++  const vertexMat = surfaceFidelity ? createHeroBakedMaterial() : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.02 });
+   vertexMat.userData.bakeable = true;
+   const isBoundary = (o: THREE.Object3D) => boundary.has(o) || (o.name.startsWith('hero-') && !(o as THREE.Mesh).isMesh);
+   const visit = (b: THREE.Object3D) => {
+@@ -57,6 +58,7 @@
+           arr[i * 3 + 2] = col.b;
+         }
+         flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
++        if (surfaceFidelity) bakeHeroSurfaceFactors(flat, m.material as THREE.MeshStandardMaterial);
+         return flat;
+       });
+       const merged = mergeGeometries(geos, false);
+@@ -93,7 +95,7 @@
+  * no painted face). Joint pivots (shoulder/hip/knee) drive the animation, so look variations
+  * (gender, height, build, clothes) never change how the body moves.
+  */
+-export function createHeroAdult(look: HeroLook, appearance?: Appearance): CharacterRig {
++export function createHeroAdult(look: HeroLook, appearance?: Appearance, surfaceFidelity = false): CharacterRig {
+   const root = new THREE.Group();
+   root.name = 'char-hero-adult';
+   const female = look.gender === 'female';
+@@ -372,7 +374,7 @@
+       top: look.topColor, bottom: look.bottomColor, shoe: look.shoeColor });
+     applyAppearance(root, appearance);
+   }
+-  bakeStatic(root, [body, torso, head, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
++  bakeStatic(root, [body, torso, head, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool], surfaceFidelity);
+ 
+   // G161: gear sockets after bake so worn clothes stay swappable (not merged into body)
+   const gearSock: GearSockets = {
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -905,7 +905,7 @@
+ 
+ let heroTextures: HeroTextures | undefined;
+ let adamTextures: AdamTextures | undefined;
+-const makeHero = () => createHeroAdult(game.state.heroLook, activeAppearance);
++const makeHero = () => createHeroAdult(game.state.heroLook, activeAppearance, true);
+ const appearanceKey = () => activeAppearance ? encodeAppearance(activeAppearance) : '';
+ let flipHero = false;
+ let showcaseShot = false;
