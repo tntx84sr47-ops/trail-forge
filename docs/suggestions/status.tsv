@@ -494,3 +494,5 @@ date	id	status	by	target	note
 2026-12-10	S-6afaf84	claimed	WORLD		claude3 (elegant-bell) W75: the same toddler 🐴 on the v1 child map (v1 has Meadow + Ridge stables)
 2026-12-10	S-8925503	done	COMBAT		the crossbow spanning reload on the Fire ring: steel fill, warm white flash when the string catches
 2026-12-10	S-29dc472	done	COMBAT		a quiet existing latch click (hit-metal, gain 0.22, pitch 1.35) when the crossbow string catches
+2026-12-10	S-a98a8a2	done	WORLD		claude3 W75: tap the toddler 🐴 → walk to that stable gate (map-v2.ts), PR follows the claim #1126
+2026-12-10	S-6afaf84	done	WORLD		claude3 W75: the toddler 🐴 on the v1 child map too (Meadow, Ridge), PR follows the claim #1126
