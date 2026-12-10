@@ -45,6 +45,7 @@ import { createSky } from './render/sky';
 import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
 import { WeatherFx } from './render/weather';
+import { applyGrassArt, ForestAirLive } from './render/gfx-live'; // ==== LEAD ====
 import { wireWorld } from './wire';
 import {
   createHeroStylized,
@@ -482,11 +483,13 @@ let grass = createGrass(
   game,
   isSoftware ? 5000 : game.state.quality === 'ultra' ? 130000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
 );
+applyGrassArt(grass); // ==== LEAD ==== ChatGPT grass blade art
 let trees = createTrees(game, isSoftware ? 40 : 80); // procedural placeholder until Quaternius GLB loads
 let reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'ultra' ? 1100 : game.state.quality === 'high' ? 700 : 400);
 let undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.quality);
 let camp = createCampProps(game);
 scene.add(terrain, water, grass, trees, reeds, undergrowth, camp);
+const forestAir = new ForestAirLive(scene); // ==== LEAD ==== ChatGPT forest air
 const artGfx = new GraphicsArt({ scene, sky, renderer, game, software: isSoftware, enabled: graphicsRequested(location.search) });
 const heroBlob = createBlobShadow();
 const adamBlob = createBlobShadow();
@@ -1037,6 +1040,7 @@ function rebuildWorld() {
     game,
     isSoftware ? 5000 : game.state.quality === 'ultra' ? 130000 : game.state.quality === 'high' ? 85000 : game.state.quality === 'medium' ? 28000 : 10000,
   );
+  applyGrassArt(grass); // ==== LEAD ====
   trees = createTrees(game, isSoftware ? 40 : 80);
   reeds = createReeds(game, isSoftware ? 180 : game.state.quality === 'ultra' ? 1100 : game.state.quality === 'high' ? 700 : 400);
   undergrowth = createUndergrowth(game, isSoftware ? 'low' : game.state.quality);
@@ -1628,6 +1632,7 @@ function frame(now: number) {
     animalFear.set(a.id, a.fear);
   }
   resources.sync(game.state.resources, dt, p.position, game.state.nearResourceId);
+  forestAir.update(game, performance.now() / 1000, renderer.getPixelRatio(), game.heightAt); // ==== LEAD ====
   builds.setGhost(
     game.state.build.selected,
     game.state.build.ghostX,
