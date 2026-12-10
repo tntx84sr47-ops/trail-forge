@@ -4591,3 +4591,5 @@ S-0c3b095	S-0c3b095	2026-12-10	LIVEOPS	coord/HANDOFF.md:3043	add the WORLD/COMBA
 S-cf268a5	S-cf268a5	2026-12-10	LIVEOPS	coord/HANDOFF.md:3043	a Cloudflare (wrangler dev) variant once wrangler is in devDependencies
 S-4e1dd50	S-4e1dd50	2026-12-10	LEAD	coord/HANDOFF.md:3045	next phone bench only after the next big batch or at release
 S-eb116a7	S-eb116a7	2026-12-10	LEAD	coord/HANDOFF.md:3045	texture memory is creeping (78 -> 90 MB): watch it if surface-art materials are ever integrated
+S-cb59060	S-cb59060	2026-12-10	LEAD	coord/HANDOFF.md:3046	assign 1-5 first, 6-10 when free
+S-c00b235	S-c00b235	2026-12-10	LEAD	coord/HANDOFF.md:3046	the Nightly live red is the likeliest release blocker
