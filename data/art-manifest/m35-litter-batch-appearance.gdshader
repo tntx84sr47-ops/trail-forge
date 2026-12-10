@@ -9,9 +9,11 @@ uniform vec4 base_tint : source_color = vec4(1.0);
 uniform float normal_strength : hint_range(0.0, 2.0) = 1.0;
 uniform float rough_factor : hint_range(0.0, 1.0) = 1.0;
 uniform float metal_factor : hint_range(0.0, 1.0) = 1.0;
+uniform bool use_custom = true;
+uniform float reference_progress = 1.0;
 varying flat float instance_progress;
 void vertex() {
-	instance_progress = INSTANCE_CUSTOM.r;
+	instance_progress = use_custom ? INSTANCE_CUSTOM.r : reference_progress;
 }
 float threshold_at(vec2 p) {
 	ivec2 q = ivec2(mod(floor(p), 4.0));
