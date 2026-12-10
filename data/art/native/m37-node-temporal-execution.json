@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "sourceCommit": "da132f0efb8915af986d36291e2d13b4fd851c74",
+  "runtime": "Node v22.16.0 Linux",
+  "scope": "Exact portable source/test files and original JSON; normal ESM, node:fs and node:assert/strict. No Godot or Metal.",
+  "files": {
+    "client/src/render/gfx/cinematic-lighting.mjs": "45ee8539a9ed360093486a7bbbb08aacc30afbb4",
+    "data/art/cinematic-lighting-v1.json": "314b732674771c0a4dc99b59ae1e63727aff778a",
+    "client/src/render/gfx/single-key-transition.mjs": "cce4046955d7caf29582ffc99347246ebf4a796d",
+    "client/src/render/gfx/single-key-transition-check.mjs": "767667f715d6cc36c46f8f7477049a6dd5a99c62",
+    "client/src/render/gfx/environment-adaptation.mjs": "aeebc05d2747c662de69c05a65a66ccadd5cc64b",
+    "client/src/render/gfx/environment-adaptation-check.mjs": "2ea2fec37e90627239aac234a84a182685324672"
+  },
+  "suites": [
+    {
+      "suite": "M37 single key transition",
+      "checks": 115524,
+      "status": "PASS",
+      "naturalSwaps": 11,
+      "naturalHotSwaps": 0,
+      "rawHotSwaps": 5,
+      "maxDelta": 0.020000000000000004
+    },
+    {
+      "suite": "M37 environment adaptation",
+      "checks": 58569,
+      "status": "PASS",
+      "frames": 14400,
+      "rise": 2.9,
+      "fall": 0.8666666666666667,
+      "maxRawDelta": 0.2804149951989023,
+      "maxFilteredDelta": 0.025000000000000022
+    }
+  ],
+  "assertions": 174093,
+  "notes": [
+    "Reconstructed six files from GitHub connector text, confirmed all six by git hash-object. Actual Node executed both unmodified test files with original JSON.",
+    "Combined distinct standalone Node suites recorded over three tranches: 6 of 19, 269457 assertions (151 + 95213 + 174093). Not one full run.",
+    "Synthetic time/weather/zone routes; no real scene luminance or native rendering."
+  ],
+  "nativeAccepted": false,
+  "visualAccepted": false,
+  "deviceAccepted": false
+}

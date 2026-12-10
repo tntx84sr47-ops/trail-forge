@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {createM37WebGradeBridge} from './m37-web-grade-bridge.mjs';
+const keys=['night','gold','blue','dawn','gloom','exposure','fogMul'];
+// Noon and deep-night values from current grade-model.ts; mixed twilight fixture is synthetic.
+const clear={night:0,gold:0,blue:0,dawn:0,gloom:0,exposure:1,fogMul:1};
+const storm={...clear,gloom:1,exposure:1.06,fogMul:1.25};
+const night={...clear,night:1,exposure:1.32};
+const dawn={night:.35,gold:.7,blue:.5,dawn:.7,gloom:.65,exposure:1.232,fogMul:2.03925};
+const grades=[clear,storm,night,dawn];
+let assertions=0,cases=0;const ok=(v,m)=>{assert.ok(v,m);assertions++;};
+const test=(name,fn)=>{fn();cases++;console.log(name+': PASS');};
+const same=(a,b)=>keys.every(k=>Math.abs(a[k]-b[k])<1e-12);
+const near=(a,b,e=1e-8)=>Math.abs(a-b)<=e;
+test('disabled and first admission pass through unchanged',()=>{const b=createM37WebGradeBridge();ok(b.step(storm,.05,false)===storm);ok(b.step(clear,0,true)===clear);ok(same(b.step(clear,.05,true),clear));});
+test('all fields share the same interpolation weight',()=>{const b=createM37WebGradeBridge();b.step(clear,0,true);const out=b.step(dawn,.05,true),a=-Math.expm1(-.05/.65);for(const k of keys)ok(near(out[k],clear[k]+(dawn[k]-clear[k])*a,1e-12),k);});
+test('partition invariant constant target and convex bounds',()=>{for(const from of grades)for(const to of grades){const ends=[];for(const hz of [30,60,120]){const b=createM37WebGradeBridge();b.step(from,0,true);let prev={...from};for(let i=0;i<6*hz;i++){const out=b.step(to,1/hz,true);for(const k of keys){ok(out[k]>=Math.min(from[k],to[k])-1e-12&&out[k]<=Math.max(from[k],to[k])+1e-12,'bounds');ok(Math.abs(out[k]-to[k])<=Math.abs(prev[k]-to[k])+1e-12,'monotone');}prev={...out};if(i+1===2*hz)ends.push(prev);}for(const k of keys)ok(near(prev[k],to[k],.0002),'settle');}ok(ends.every(e=>same(e,ends[0])),'partition');}});
+test('suspension cap and pause',()=>{const b=createM37WebGradeBridge();b.step(clear,0,true);const a={...b.step(storm,3600,true)};ok(near(a.gloom,-Math.expm1(-.1/.65),1e-12));ok(same(b.step(night,0,true),a));});
+test('disable and invalid input reset',()=>{const b=createM37WebGradeBridge();b.step(clear,0,true);b.step(storm,.05,true);ok(b.step(night,.05,false)===night);ok(b.step(storm,.05,true)===storm);for(const invalid of [{...clear,night:NaN},{...clear,gloom:2},{...clear,exposure:0},{...clear,fogMul:5},null]){ok(b.step(invalid,.05,true)===invalid);ok(b.step(clear,.05,true)===clear);}ok(b.step(storm,NaN,true)===storm);ok(b.step(clear,.05,true)===clear);b.reset();ok(b.step(night,.05,true)===night);});
+test('retargeting preserves input and state bounds',()=>{let seed=42;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);const b=createM37WebGradeBridge();let prev=clear;const originals=grades.map(g=>JSON.stringify(g));for(let i=0;i<10000;i++){const target=grades[Math.floor(rand()*grades.length)],dt=rand()*.1;const out=b.step(target,dt,true);if(i>0)for(const k of keys)ok(out[k]>=Math.min(prev[k],target[k])-1e-12&&out[k]<=Math.max(prev[k],target[k])+1e-12,k);prev={...out};}ok(grades.every((g,i)=>JSON.stringify(g)===originals[i]));});
+const results=[];
+test('clear to storm exposure and grade opacity steps',()=>{for(const hz of [30,60,120]){const b=createM37WebGradeBridge();b.step(clear,0,true);let prev={...clear},peakExposure=0,peakOpacity=0;for(let i=0;i<6*hz;i++){const out=b.step(storm,1/hz,true);peakExposure=Math.max(peakExposure,Math.abs(out.exposure-prev.exposure));peakOpacity=Math.max(peakOpacity,.24*Math.abs(out.gloom-prev.gloom));prev={...out};}ok(peakExposure<.06);ok(peakOpacity<.24);results.push({hz,peakExposure,peakOpacity});}});
+console.log(JSON.stringify({cases,assertions,results,synthetic:true,rendererExecuted:false,visualAccepted:false}));

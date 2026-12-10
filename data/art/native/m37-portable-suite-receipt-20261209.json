@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "sourceCommit": "02807826e45cc5ba812d09ba15ad5b391e974d04",
+  "worldReviewCommit": "c58a69474fd064d1fb5027bc399e5552cd23c738",
+  "status": "PASS_MIXED_EXECUTION",
+  "scope": "All registered portable test bodies executed in batches; five standalone Node suites, 27 adapted V8 suites. Not one full standalone integration-check CLI run. Synthetic tests, not native graphics or device evidence.",
+  "totalSuites": 32,
+  "standaloneNodeSuites": 5,
+  "adaptedV8Suites": 27,
+  "assertions": 698846,
+  "scenarios": 26,
+  "standaloneNodeAssertions": 173,
+  "adaptedV8Assertions": 698673,
+  "standaloneFilesVerifiedAgainstPinnedGitBlobs": 12,
+  "fullStandaloneRun": false,
+  "nativeAccepted": false,
+  "visualAccepted": false,
+  "deviceAccepted": false,
+  "notes": [
+    "Initial adapter dependency and import alias errors resolved by including actual dependencies and alias mapping; not failures of checked-in test logic.",
+    "Direct GitHub DNS unavailable in local Linux; GitHub connector used for pinned source retrieval. Godot not on PATH. No native receipts from QA-E #880 or WORLD #873 at inspection."
+  ],
+  "suites": [
+    {
+      "path": "client/src/render/gfx/cinematic-lighting-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 207478,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/frontier-x-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 65,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/cinematic-lighting-temporal-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 7808,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/actor-lighting-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 11773,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/forest-lighting-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 11416,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/wet-lighting-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 11903,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/volume-lighting-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 2741,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/lighting-frame-coordinator-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 7270,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/single-key-transition-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 115524,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/environment-adaptation-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 58569,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/display-tone-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 90394,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/material-calibration-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 13072,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/lighting-load-budget-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 7597,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/lighting-quality-continuity-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 164,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/lighting-resource-preparation-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 2913,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/lighting-residency-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 4819,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/lighting-integration-audit-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 20,
+      "unit": "assertion"
+    },
+    {
+      "path": "data/art/native/m37-capture-evidence-check.mjs",
+      "execution": "standalone Node 22.16.0 Linux",
+      "status": "PASS",
+      "count": 109,
+      "unit": "assertion"
+    },
+    {
+      "path": "data/art/native/m37-golden-batch-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 42,
+      "unit": "assertion"
+    },
+    {
+      "path": "data/art/native/m37-pixel-review-check.mjs",
+      "execution": "standalone Node 22.16.0 Linux",
+      "status": "PASS",
+      "count": 30,
+      "unit": "assertion"
+    },
+    {
+      "path": "data/art/native/m37-repeatability-check.mjs",
+      "execution": "standalone Node 22.16.0 Linux",
+      "status": "PASS",
+      "count": 34,
+      "unit": "assertion"
+    },
+    {
+      "path": "data/art/native/m37-temporal-review-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 26,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/gray-matched-calibration-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 958,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/shadow-toe-study-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 8598,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/fire-light-study-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 51631,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/interior-light-study-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 16273,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/actor-highlight-study-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 49019,
+      "unit": "assertion"
+    },
+    {
+      "path": "client/src/render/gfx/frontier-x-telemetry-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 18548,
+      "unit": "assertion"
+    },
+    {
+      "path": "data/art/native/m37-stage-plan-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 39,
+      "unit": "assertion"
+    },
+    {
+      "path": "data/art/native/m37-stage-native-check.mjs",
+      "execution": "standalone Node 22.16.0 Linux",
+      "status": "PASS",
+      "count": 13,
+      "unit": "scenario"
+    },
+    {
+      "path": "data/art/native/m37-golden-ground-audit-check.mjs",
+      "execution": "V8 with import/export, JSON IO and assertion adapters",
+      "status": "PASS",
+      "count": 13,
+      "unit": "assertion"
+    },
+    {
+      "path": "data/art/native/m37-review-sequence-check.mjs",
+      "execution": "standalone Node 22.16.0 Linux",
+      "status": "PASS",
+      "count": 13,
+      "unit": "scenario"
+    }
+  ]
+}

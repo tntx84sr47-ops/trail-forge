@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "sourceCommit": "1dcc659961c043663ce34b6a9acbc005fd9d91a1",
+  "scope": "portable pure reference and test logic via V8 adapters, not standalone Node or native Godot",
+  "suiteCount": 18,
+  "assertions": 553625,
+  "results": [
+    {
+      "suite": "cinematic-lighting-check",
+      "assertions": 207478,
+      "status": "PASS"
+    },
+    {
+      "suite": "frontier-x-check",
+      "assertions": 65,
+      "status": "PASS"
+    },
+    {
+      "suite": "cinematic-lighting-temporal-check",
+      "assertions": 7808,
+      "status": "PASS"
+    },
+    {
+      "suite": "actor-lighting-check",
+      "assertions": 11773,
+      "status": "PASS"
+    },
+    {
+      "suite": "forest-lighting-check",
+      "assertions": 11416,
+      "status": "PASS"
+    },
+    {
+      "suite": "wet-lighting-check",
+      "assertions": 11903,
+      "status": "PASS"
+    },
+    {
+      "suite": "volume-lighting-check",
+      "assertions": 2741,
+      "status": "PASS"
+    },
+    {
+      "suite": "lighting-frame-coordinator-check",
+      "assertions": 7270,
+      "status": "PASS"
+    },
+    {
+      "suite": "single-key-transition-check",
+      "assertions": 115524,
+      "status": "PASS"
+    },
+    {
+      "suite": "environment-adaptation-check",
+      "assertions": 58569,
+      "status": "PASS"
+    },
+    {
+      "suite": "display-tone-check",
+      "assertions": 90394,
+      "status": "PASS"
+    },
+    {
+      "suite": "material-calibration-check",
+      "assertions": 13072,
+      "status": "PASS"
+    },
+    {
+      "suite": "lighting-load-budget-check",
+      "assertions": 7597,
+      "status": "PASS"
+    },
+    {
+      "suite": "lighting-quality-continuity-check",
+      "assertions": 164,
+      "status": "PASS"
+    },
+    {
+      "suite": "lighting-resource-preparation-check",
+      "assertions": 2913,
+      "status": "PASS"
+    },
+    {
+      "suite": "lighting-residency-check",
+      "assertions": 4819,
+      "status": "PASS"
+    },
+    {
+      "suite": "lighting-integration-audit-check",
+      "assertions": 20,
+      "status": "PASS"
+    },
+    {
+      "suite": "m37-capture-evidence-check",
+      "assertions": 99,
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "Imports and read-only JSON inputs substituted; asserts used strict truth checks and deterministic JSON equality on the base lighting suite.",
+    "Initial orchestration exceeded tool call limit; split into batches. Base suite first adapter lacked deepEqual, rerun with JSON equality succeeded.",
+    "Capture evidence exercised pure functions only, not real filesystem/crypto CLI.",
+    "No native compilation, actual GPU or device performance, browser/CI execution."
+  ],
+  "nativeAccepted": false,
+  "productionAccepted": false
+}
