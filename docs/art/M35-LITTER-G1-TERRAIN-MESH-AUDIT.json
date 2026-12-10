@@ -1,0 +1,54 @@
+{
+  "pins": {
+    "main": "1d03ed1301988f1d044de52d96afc51be8ea8c7b",
+    "world": "944aa8190461e4a8ff09756ba145f922684d343e",
+    "meta": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+    "height": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+  },
+  "checks": 65222,
+  "cells": 62500,
+  "maxBilinearDifference": 0.4150775671005249,
+  "meanCellMax": 0.012598649522419087,
+  "cellsOver2mm": 48193,
+  "cellsOver10mm": 23842,
+  "lods": [
+    {
+      "step": 5,
+      "points": 63001,
+      "maxDifference": 3.1391786575317386,
+      "meanDifference": 0.12738207708384977
+    },
+    {
+      "step": 25,
+      "points": 63001,
+      "maxDifference": 4.928982925415038,
+      "meanDifference": 0.4759003805785208
+    }
+  ],
+  "spots": [
+    {
+      "name": "golden-camp",
+      "points": 3721,
+      "maxDifference": 0.024387554237724984,
+      "meanDifference": 0.007578054461359859
+    },
+    {
+      "name": "golden-river",
+      "points": 3721,
+      "maxDifference": 0.0540045161247269,
+      "meanDifference": 0.017522166044127773
+    },
+    {
+      "name": "golden-market",
+      "points": 3721,
+      "maxDifference": 0.007521162970575368,
+      "meanDifference": 0.0029407246594759413
+    }
+  ],
+  "limitations": [
+    "reconstructed render mesh math, not Godot execution or Jolt heightfield proof",
+    "step 5/25 comparisons at fine-grid vertices only",
+    "no roads or authoritative water/bridge masks",
+    "float32 decoded heights, near mesh uses exported grid"
+  ]
+}

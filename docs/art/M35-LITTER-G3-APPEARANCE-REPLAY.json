@@ -1,0 +1,145 @@
+{
+  "source": "b3ed04494f0fc5ec803bdacf180fe7621c274fe9",
+  "checks": 100693,
+  "rows": [
+    {
+      "hz": 30,
+      "rows": [
+        {
+          "maxActive": 16,
+          "started": 128,
+          "hard": 512,
+          "completed": 128,
+          "cancelled": 0,
+          "peakActive": 16,
+          "peakTriangles": 245,
+          "activeSum": 640,
+          "frames": 241,
+          "remaining": 0,
+          "meanActive": 2.6556016597510372
+        },
+        {
+          "maxActive": 48,
+          "started": 384,
+          "hard": 256,
+          "completed": 382,
+          "cancelled": 2,
+          "peakActive": 48,
+          "peakTriangles": 598,
+          "activeSum": 1918,
+          "frames": 241,
+          "remaining": 0,
+          "meanActive": 7.95850622406639
+        },
+        {
+          "maxActive": 96,
+          "started": 640,
+          "hard": 0,
+          "completed": 636,
+          "cancelled": 4,
+          "peakActive": 80,
+          "peakTriangles": 859,
+          "activeSum": 3193,
+          "frames": 241,
+          "remaining": 0,
+          "meanActive": 13.248962655601659
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "rows": [
+        {
+          "maxActive": 16,
+          "started": 128,
+          "hard": 512,
+          "completed": 128,
+          "cancelled": 0,
+          "peakActive": 16,
+          "peakTriangles": 245,
+          "activeSum": 1280,
+          "frames": 481,
+          "remaining": 0,
+          "meanActive": 2.6611226611226613
+        },
+        {
+          "maxActive": 48,
+          "started": 384,
+          "hard": 256,
+          "completed": 381,
+          "cancelled": 3,
+          "peakActive": 48,
+          "peakTriangles": 598,
+          "activeSum": 3831,
+          "frames": 481,
+          "remaining": 0,
+          "meanActive": 7.964656964656965
+        },
+        {
+          "maxActive": 96,
+          "started": 640,
+          "hard": 0,
+          "completed": 636,
+          "cancelled": 4,
+          "peakActive": 88,
+          "peakTriangles": 900,
+          "activeSum": 6386,
+          "frames": 481,
+          "remaining": 0,
+          "meanActive": 13.276507276507276
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "rows": [
+        {
+          "maxActive": 16,
+          "started": 128,
+          "hard": 512,
+          "completed": 128,
+          "cancelled": 0,
+          "peakActive": 16,
+          "peakTriangles": 245,
+          "activeSum": 2560,
+          "frames": 961,
+          "remaining": 0,
+          "meanActive": 2.663891779396462
+        },
+        {
+          "maxActive": 48,
+          "started": 384,
+          "hard": 256,
+          "completed": 381,
+          "cancelled": 3,
+          "peakActive": 48,
+          "peakTriangles": 598,
+          "activeSum": 7664,
+          "frames": 961,
+          "remaining": 0,
+          "meanActive": 7.975026014568158
+        },
+        {
+          "maxActive": 96,
+          "started": 640,
+          "hard": 0,
+          "completed": 636,
+          "cancelled": 4,
+          "peakActive": 92,
+          "peakTriangles": 941,
+          "activeSum": 12775,
+          "frames": 961,
+          "remaining": 0,
+          "meanActive": 13.293444328824142
+        }
+      ]
+    }
+  ],
+  "method": "160ms entrance lifetime, 16/48/96 active cap; same priority admission trace; removal and overlapping LOD transition cancel entrance",
+  "limitations": [
+    "offline lifecycle only; shader not connected",
+    "shadow owner can appear before entrance finishes",
+    "individual node/draw cost remains to be tested",
+    "no actual image quality or performance claim"
+  ]
+}

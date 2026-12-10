@@ -1,0 +1,30 @@
+{
+  "geometry": "published V11d.8 local mesh, node translation excluded",
+  "triangles": {
+    "legacy": 2068,
+    "enhanced": 4386
+  },
+  "legacy": {
+    "size": 128,
+    "mean": 0.15303859908738177,
+    "max": 0.3799591362476349,
+    "active": 9688,
+    "strong": 7740,
+    "samples": 237939
+  },
+  "enhanced": {
+    "size": 128,
+    "mean": 0.13799132308490847,
+    "max": 0.379919171333313,
+    "active": 9158,
+    "strong": 6959,
+    "samples": 413200
+  },
+  "checks": 49155,
+  "limitations": [
+    "directionless local contact proxy, not ray-traced AO",
+    "no dynamic shadows baked",
+    "not native renderer",
+    "separate patch-space field, not repeating texture"
+  ]
+}

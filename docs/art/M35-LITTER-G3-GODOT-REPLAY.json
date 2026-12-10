@@ -1,0 +1,26 @@
+{
+  "source": "7e645cb0b12ad0909d4cea9ecd8a755d76ae5ca6",
+  "run": 48447433740,
+  "job": 148814754019,
+  "engine": "Godot 4.5.1 headless",
+  "anchors": 480,
+  "checks": 269311,
+  "failures": 0,
+  "frames": 181,
+  "mesh_catalog": 32,
+  "peak_triangles": 6000,
+  "remaining": 320,
+  "removed": 480,
+  "spawned": 800,
+  "swaps": 171,
+  "offlineJob": 148814753443,
+  "nodeTests": {
+    "pass": 15,
+    "fail": 0
+  },
+  "limitations": [
+    "actual Godot mesh instance replay of offline decisions, not native planner",
+    "synthetic world transforms",
+    "no rendering performance or gameplay integration"
+  ]
+}

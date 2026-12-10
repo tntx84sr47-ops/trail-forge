@@ -1,0 +1,814 @@
+{
+  "pins": {
+    "height": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+    "meta": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+    "map": "566090decf33fca3904b9d5405588c851125fda9",
+    "provider": "75158dc714c29768d24a5a475bb44e2da6323df3",
+    "masks": "913a5546308b1e12491d0305390b471c372f46e3",
+    "leaf": {
+      "gltf": "71d0d1a1d059ef7764fdd523e731b35ddbe95f90",
+      "buffers": [
+        "0144bfc2b66365d8e1f64d33b785f722caa4363a"
+      ]
+    },
+    "stone": {
+      "gltf": "294fe378a9bf90c9e421bd4391596124d5125fc4",
+      "buffers": [
+        "47c7766d4740c8bd75b6edac74787105f2897ca8"
+      ]
+    },
+    "twig": {
+      "gltf": "ea6129f0bd19058f25ce205ef9a510fa9a204832",
+      "buffers": [
+        "c25d80d8dbfa423863c90381033c38ea5130cb4d"
+      ]
+    },
+    "needle": {
+      "gltf": "48011c69bd1963d87ea64dad8c6dfa665f2275df",
+      "buffers": [
+        "4c0b3bbc002601a26acd25159a1d1561dbbebeaa"
+      ]
+    }
+  },
+  "wetCells": 2781,
+  "checks": 7207,
+  "totalSamples": 1778100,
+  "results": [
+    {
+      "spot": "golden-camp",
+      "offset": [
+        0,
+        0
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 108,
+      "maxBaselinePenetration": 0.006171494383476528,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 9.23662141307771e-7,
+      "maxSlope": 5.5982063656593795
+    },
+    {
+      "spot": "golden-camp",
+      "offset": [
+        0.6,
+        0
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 200,
+      "maxBaselinePenetration": 0.0081118171116289,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 9.201541464841085e-7,
+      "maxSlope": 7.2612755159654006
+    },
+    {
+      "spot": "golden-camp",
+      "offset": [
+        -0.6,
+        0
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 93,
+      "maxBaselinePenetration": 0.0049908501753179735,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 2.740409280307173e-7,
+      "maxSlope": 3.6840410313502843
+    },
+    {
+      "spot": "golden-camp",
+      "offset": [
+        0,
+        0.6
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 154,
+      "maxBaselinePenetration": 0.0073262338950357275,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 9.21716070333698e-7,
+      "maxSlope": 6.511702439718091
+    },
+    {
+      "spot": "golden-camp",
+      "offset": [
+        0,
+        -0.6
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 57,
+      "maxBaselinePenetration": 0.00501675487192621,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 3.111652104949606e-7,
+      "maxSlope": 5.03945203862078
+    },
+    {
+      "spot": "golden-river",
+      "offset": [
+        0,
+        0
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 417,
+      "maxBaselinePenetration": 0.022272423439551096,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 0.0000014412791549185027,
+      "maxSlope": 17.974903974922842
+    },
+    {
+      "spot": "golden-river",
+      "offset": [
+        0.6,
+        0
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 411,
+      "maxBaselinePenetration": 0.023549674347927763,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 0.0000014444453966414115,
+      "maxSlope": 18.47044370476332
+    },
+    {
+      "spot": "golden-river",
+      "offset": [
+        -0.6,
+        0
+      ],
+      "accepted": 156,
+      "rejected": {
+        "relief": 4
+      },
+      "samples": 118540,
+      "baselinePenetratingLods": 246,
+      "maxBaselinePenetration": 0.014807540392952845,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 0.0000014344462234882,
+      "maxSlope": 17.943986264646732
+    },
+    {
+      "spot": "golden-river",
+      "offset": [
+        0,
+        0.6
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 370,
+      "maxBaselinePenetration": 0.018160368199186698,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 0.0000013660749451741851,
+      "maxSlope": 15.384603546877878
+    },
+    {
+      "spot": "golden-river",
+      "offset": [
+        0,
+        -0.6
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 426,
+      "maxBaselinePenetration": 0.025992233806557734,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 0.0000014216803696796886,
+      "maxSlope": 20.55104146777707
+    },
+    {
+      "spot": "golden-market",
+      "offset": [
+        0,
+        0
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 21,
+      "maxBaselinePenetration": 0.000678880677025262,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 1.8422618080697037e-7,
+      "maxSlope": 0.7526073394537369
+    },
+    {
+      "spot": "golden-market",
+      "offset": [
+        0.6,
+        0
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 0,
+      "maxBaselinePenetration": 0.0003279392370565404,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 7.73788158464953e-8,
+      "maxSlope": 0.3557656748403195
+    },
+    {
+      "spot": "golden-market",
+      "offset": [
+        -0.6,
+        0
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 39,
+      "maxBaselinePenetration": 0.0009964849204378012,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 1.8421021730269567e-7,
+      "maxSlope": 1.0850530737383408
+    },
+    {
+      "spot": "golden-market",
+      "offset": [
+        0,
+        0.6
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 12,
+      "maxBaselinePenetration": 0.0006690889570633018,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 1.8423203744003016e-7,
+      "maxSlope": 0.7168793325260675
+    },
+    {
+      "spot": "golden-market",
+      "offset": [
+        0,
+        -0.6
+      ],
+      "accepted": 160,
+      "rejected": {},
+      "samples": 118540,
+      "baselinePenetratingLods": 39,
+      "maxBaselinePenetration": 0.0009276690847768165,
+      "maxSharedGap": 0.002,
+      "maxLiftDelta": 1.8421389773223095e-7,
+      "maxSlope": 0.9609908176861894
+    }
+  ],
+  "examples": [
+    {
+      "spot": "golden-camp",
+      "id": 0,
+      "kind": "leaf",
+      "position": [
+        8.156691340128118,
+        10.723796694576416,
+        -5.690118436425026
+      ],
+      "basis": [
+        [
+          -0.711166966931797,
+          0.03140413875622866,
+          0.7023213831388075
+        ],
+        [
+          -0.024805428521626247,
+          0.9972588430786542,
+          -0.06971004674566524
+        ],
+        [
+          -0.7025853939991116,
+          -0.06699686537744791,
+          -0.7084385535589586
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0014642655339187627,
+          "contactGap": 0
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0014642655339187627,
+          "contactGap": 0
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0014642655339187627,
+          "contactGap": 0
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 1,
+      "kind": "leaf",
+      "position": [
+        8.513992777159977,
+        10.729104452742472,
+        -5.741596612461746
+      ],
+      "basis": [
+        [
+          0.6061868679832675,
+          -0.056797592572343195,
+          -0.7932915697034871
+        ],
+        [
+          -0.02209481541896436,
+          0.9958590868329472,
+          -0.08818445613514046
+        ],
+        [
+          0.7950152830079673,
+          0.07098389007538769,
+          0.6024217684758136
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0.0030175184664464894,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        },
+        {
+          "flatPenetration": 0.0030175184664464894,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        },
+        {
+          "flatPenetration": 0.0030175184664464894,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 2,
+      "kind": "leaf",
+      "position": [
+        8.174503912787937,
+        10.743753437322251,
+        -5.445020097790273
+      ],
+      "basis": [
+        [
+          0.6354194213775681,
+          0.07834552097348715,
+          0.76818236004193
+        ],
+        [
+          -0.03754598279374993,
+          0.9967975199951171,
+          -0.07060455585608644
+        ],
+        [
+          -0.7712538221054387,
+          0.016021344356098116,
+          0.6363260629683302
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.004844024747097109,
+          "contactGap": 0.002
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.004844024747097109,
+          "contactGap": 0.002
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.004844024747097109,
+          "contactGap": 0.002
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 3,
+      "kind": "leaf",
+      "position": [
+        8.398116096243756,
+        10.75045029791499,
+        -5.440921195716123
+      ],
+      "basis": [
+        [
+          -0.9503652294465897,
+          -0.06116906046631234,
+          -0.30506438123877977
+        ],
+        [
+          -0.037725411926229496,
+          0.9959044647741843,
+          -0.08216501894262433
+        ],
+        [
+          0.30884093633119175,
+          -0.06657809763363728,
+          -0.9487806031752328
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0.0030737410864070114,
+          "flatContactGap": 0,
+          "contactGap": 0
+        },
+        {
+          "flatPenetration": 0.0030737410864070114,
+          "flatContactGap": 0,
+          "contactGap": 0
+        },
+        {
+          "flatPenetration": 0.0030737410864070114,
+          "flatContactGap": 0,
+          "contactGap": 0
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 4,
+      "kind": "leaf",
+      "position": [
+        8.254102890680995,
+        10.734921591180631,
+        -5.587811574101491
+      ],
+      "basis": [
+        [
+          -0.9781537852980313,
+          -0.014000593971571468,
+          0.2074105968256594
+        ],
+        [
+          -0.030115302374428818,
+          0.9967480455552571,
+          -0.07474223869186572
+        ],
+        [
+          -0.20568967127697435,
+          -0.0793556365371629,
+          -0.9753945058691648
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0.0006183661384291383,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        },
+        {
+          "flatPenetration": 0.0006183661384291383,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        },
+        {
+          "flatPenetration": 0.0006183661384291383,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 5,
+      "kind": "leaf",
+      "position": [
+        8.41325201168504,
+        10.72933636034344,
+        -5.725782693096587
+      ],
+      "basis": [
+        [
+          -0.8588715161213989,
+          -0.062111495527281214,
+          -0.5084111337477714
+        ],
+        [
+          -0.022926661352857942,
+          0.9962871456600504,
+          -0.08298368268377042
+        ],
+        [
+          0.5116777178992076,
+          -0.059616151468489254,
+          -0.8571066605093819
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0.0036947765816872646,
+          "flatContactGap": 0,
+          "contactGap": 0.002
+        },
+        {
+          "flatPenetration": 0.0036947765816872646,
+          "flatContactGap": 0,
+          "contactGap": 0.002
+        },
+        {
+          "flatPenetration": 0.0036947765816872646,
+          "flatContactGap": 0,
+          "contactGap": 0.002
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 6,
+      "kind": "leaf",
+      "position": [
+        8.270785715587243,
+        10.746376628304276,
+        -5.4312945722046555
+      ],
+      "basis": [
+        [
+          0.8160328991298813,
+          0.07479880046476207,
+          0.5731452232957313
+        ],
+        [
+          -0.038245058626342913,
+          0.9964057122791712,
+          -0.07558420488504947
+        ],
+        [
+          -0.5767387823168723,
+          0.03975922517442021,
+          0.8159605266097014
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.003549561170673954,
+          "contactGap": 0
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.003549561170673954,
+          "contactGap": 0
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.003549561170673954,
+          "contactGap": 0
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 7,
+      "kind": "leaf",
+      "position": [
+        8.45001698194851,
+        10.747674688184425,
+        -5.507344229773293
+      ],
+      "basis": [
+        [
+          0.33977064386778477,
+          -0.06823855386216178,
+          -0.9380295354265087
+        ],
+        [
+          -0.034269174706542664,
+          0.9958038786940504,
+          -0.08485433897460602
+        ],
+        [
+          0.9398837870878523,
+          0.06097651141780523,
+          0.3360064461058907
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0.003517926695323581,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        },
+        {
+          "flatPenetration": 0.003517926695323581,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        },
+        {
+          "flatPenetration": 0.003517926695323581,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 8,
+      "kind": "leaf",
+      "position": [
+        8.25546165598602,
+        10.730451702149367,
+        -5.660377610260102
+      ],
+      "basis": [
+        [
+          -0.5054726802352988,
+          0.051290273906523076,
+          0.8613168275021319
+        ],
+        [
+          -0.02634267660218846,
+          0.996849013153719,
+          -0.07482050764255137
+        ],
+        [
+          -0.8624403938390038,
+          -0.0605091131735577,
+          -0.5025288193703658
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0032609867481436794,
+          "contactGap": 0.002
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0032609867481436794,
+          "contactGap": 0.002
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0032609867481436794,
+          "contactGap": 0.002
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 9,
+      "kind": "leaf",
+      "position": [
+        8.410000143168677,
+        10.736361032227453,
+        -5.616649043369367
+      ],
+      "basis": [
+        [
+          0.6873860786442963,
+          0.0797405053777575,
+          0.72190153808405
+        ],
+        [
+          -0.028598002796236054,
+          0.9961554659325549,
+          -0.08280363475573375
+        ],
+        [
+          -0.7257289667100822,
+          0.03627312358750362,
+          0.6870238186432273
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0049813910078668755,
+          "contactGap": 0
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0049813910078668755,
+          "contactGap": 0
+        },
+        {
+          "flatPenetration": 0,
+          "flatContactGap": 0.0049813910078668755,
+          "contactGap": 0
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 10,
+      "kind": "leaf",
+      "position": [
+        8.212935959624279,
+        10.751626081423696,
+        -5.340398507282302
+      ],
+      "basis": [
+        [
+          0.7376170210146893,
+          -0.017353468571044764,
+          -0.674996286980876
+        ],
+        [
+          -0.042973688085534575,
+          0.996436512460798,
+          -0.07257781181111053
+        ],
+        [
+          0.6738504228994313,
+          0.08254170923548623,
+          0.7342427894060259
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0.000959148912540897,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        },
+        {
+          "flatPenetration": 0.000959148912540897,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        },
+        {
+          "flatPenetration": 0.000959148912540897,
+          "flatContactGap": 0,
+          "contactGap": 0.001
+        }
+      ]
+    },
+    {
+      "spot": "golden-camp",
+      "id": 11,
+      "kind": "leaf",
+      "position": [
+        8.494606133696038,
+        10.762200135142086,
+        -5.372009402390196
+      ],
+      "basis": [
+        [
+          -0.5779436152972196,
+          -0.09492541934505723,
+          -0.8105370702807765
+        ],
+        [
+          -0.041284186834830525,
+          0.9953410143126242,
+          -0.08713140159840951
+        ],
+        [
+          0.8150317745061024,
+          -0.016894673399670997,
+          -0.5791699030130556
+        ]
+      ],
+      "delta": 0,
+      "lods": [
+        {
+          "flatPenetration": 0.006171494383476528,
+          "flatContactGap": 0,
+          "contactGap": 0.002
+        },
+        {
+          "flatPenetration": 0.006171494383476528,
+          "flatContactGap": 0,
+          "contactGap": 0.002
+        },
+        {
+          "flatPenetration": 0.006171494383476528,
+          "flatContactGap": 0,
+          "contactGap": 0.002
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "actual exported height grid and diagnostic masks, not native terrain",
+    "five independent 0.6m patch trials per bench, not simultaneous placement",
+    "sampled triangle contact only, not continuous collision proof",
+    "shared vertical datum; no per-LOD position jump but different silhouette remains",
+    "no roads or authoritative water masks, no inter-object collision"
+  ]
+}

@@ -1,0 +1,900 @@
+{
+  "schema": 1,
+  "sourceCommit": "c4e367ae5cf0f1a757e85f791540ee2dff2616cf",
+  "reviewPR": 956,
+  "basePR": 849,
+  "scope": "offline package; indexed files and glTF URI dependencies, not native approval",
+  "files": [
+    {
+      "path": "data/art-manifest/m35-collared-twig-kit/README.md",
+      "gitBlobSha": "d1cb808a77a16bd004c58bf1a6f903b364a50b13",
+      "bytes": 735
+    },
+    {
+      "path": "data/art-manifest/m35-collared-twig-kit/geometry.bin",
+      "gitBlobSha": "c25d80d8dbfa423863c90381033c38ea5130cb4d",
+      "bytes": 36408
+    },
+    {
+      "path": "data/art-manifest/m35-collared-twig-kit/metrics.json",
+      "gitBlobSha": "14367acec7133dfad20b56a56a097eb7c1f3f014",
+      "bytes": 695
+    },
+    {
+      "path": "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+      "gitBlobSha": "ea6129f0bd19058f25ce205ef9a510fa9a204832",
+      "bytes": 8769
+    },
+    {
+      "path": "data/art-manifest/m35-collared-twig-kit/weathered-bark-albedo.png",
+      "gitBlobSha": "54cc1316eba3c576cfc4edc3415ccf8da8dc78e8",
+      "bytes": 65750
+    },
+    {
+      "path": "data/art-manifest/m35-collared-twig-kit/weathered-bark-normal.png",
+      "gitBlobSha": "c489f2d753a9614df0b2c8d2ed7e80bddae879db",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-collared-twig-kit/weathered-bark-orm.png",
+      "gitBlobSha": "bd6aac06201f98b63612bef289abbe674a02634a",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-decayed-leaf-kit/README.md",
+      "gitBlobSha": "80c05d3a6b4664d97ce129daaf53bc1857f7a12b",
+      "bytes": 732
+    },
+    {
+      "path": "data/art-manifest/m35-decayed-leaf-kit/geometry.bin",
+      "gitBlobSha": "0144bfc2b66365d8e1f64d33b785f722caa4363a",
+      "bytes": 32220
+    },
+    {
+      "path": "data/art-manifest/m35-decayed-leaf-kit/leaves.gltf",
+      "gitBlobSha": "71d0d1a1d059ef7764fdd523e731b35ddbe95f90",
+      "bytes": 10496
+    },
+    {
+      "path": "data/art-manifest/m35-decayed-leaf-kit/metrics.json",
+      "gitBlobSha": "18cd087c6c435340b3ff0b024466530a878fb8b9",
+      "bytes": 1618
+    },
+    {
+      "path": "data/art-manifest/m35-golden-detail-provider.mjs",
+      "gitBlobSha": "75158dc714c29768d24a5a475bb44e2da6323df3",
+      "bytes": 2407
+    },
+    {
+      "path": "data/art-manifest/m35-golden-refined-masks.mjs",
+      "gitBlobSha": "913a5546308b1e12491d0305390b471c372f46e3",
+      "bytes": 3417
+    },
+    {
+      "path": "data/art-manifest/m35-litter-budget-balanced.mjs",
+      "gitBlobSha": "8e0535996688559c8a5251b00099d0076704a48d",
+      "bytes": 2529
+    },
+    {
+      "path": "data/art-manifest/m35-litter-budget-policy.mjs",
+      "gitBlobSha": "ad628fe309ef3257d7bbfb1501e4b7b2828ed899",
+      "bytes": 2749
+    },
+    {
+      "path": "data/art-manifest/m35-litter-budget-policy.test.mjs",
+      "gitBlobSha": "d948fb0648b4b59f6b639eef91f7fdd305d991dc",
+      "bytes": 2225
+    },
+    {
+      "path": "data/art-manifest/m35-litter-budget-screen-stable.mjs",
+      "gitBlobSha": "18d4af61a74d8c9773d2d682b0dd4ad1ee6f0a1f",
+      "bytes": 3258
+    },
+    {
+      "path": "data/art-manifest/m35-litter-budget-screen.mjs",
+      "gitBlobSha": "ab3424f2edb1bd5733645af3ac4abacd9fe71722",
+      "bytes": 5025
+    },
+    {
+      "path": "data/art-manifest/m35-litter-budget-screen.test.mjs",
+      "gitBlobSha": "f8013b5aabebd1df2fae82859c3eb3ad8db1aba6",
+      "bytes": 2494
+    },
+    {
+      "path": "data/art-manifest/m35-litter-budget-utility.mjs",
+      "gitBlobSha": "2467ea31199134dbbabea5799b83a605d75632ea",
+      "bytes": 2364
+    },
+    {
+      "path": "data/art-manifest/m35-litter-close-kit/decay-rim-albedo.png",
+      "gitBlobSha": "5120b0424cf87000d448ab30e5ecebec2f36185b",
+      "bytes": 65750
+    },
+    {
+      "path": "data/art-manifest/m35-litter-close-kit/decay-rim-normal.png",
+      "gitBlobSha": "8a0b1a69ae4048a5898761494c2313bb65e8014f",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-litter-close-kit/decay-rim-orm.png",
+      "gitBlobSha": "558bcf3651c9f102a7b45f6df66300a3db622e1a",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-litter-close-kit/loam-moss-albedo.png",
+      "gitBlobSha": "ae6c786aecd0aa5141e23fe9a2d2e0ab3f44703d",
+      "bytes": 65750
+    },
+    {
+      "path": "data/art-manifest/m35-litter-close-kit/loam-moss-normal.png",
+      "gitBlobSha": "227dbdfb60d35ff7a2a4b1db211775aacc42ff37",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-litter-close-kit/loam-moss-orm.png",
+      "gitBlobSha": "2c749f7bc8e1c211752a4c68116470027adbb531",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-litter-contact-field.mjs",
+      "gitBlobSha": "76c22796a52374f1e8c62e4b8244570d5363fce9",
+      "bytes": 3347
+    },
+    {
+      "path": "data/art-manifest/m35-litter-contact-field.test.mjs",
+      "gitBlobSha": "2d147c7004239de3631aadd1d36e3ee4a0246c54",
+      "bytes": 1682
+    },
+    {
+      "path": "data/art-manifest/m35-litter-density-kit/README.md",
+      "gitBlobSha": "11ed59b38dc408e70042f1aafc7067decb8268c2",
+      "bytes": 1146
+    },
+    {
+      "path": "data/art-manifest/m35-litter-density-kit/geometry-0.bin",
+      "gitBlobSha": "0af9a6b695f22155e7dab3ac2bb8ad6cb37bd42e",
+      "bytes": 87936
+    },
+    {
+      "path": "data/art-manifest/m35-litter-density-kit/geometry-1.bin",
+      "gitBlobSha": "e1d104fcbf2a7b7b046c2b94b8168382431ec886",
+      "bytes": 90480
+    },
+    {
+      "path": "data/art-manifest/m35-litter-density-kit/geometry-2.bin",
+      "gitBlobSha": "98bb568ac67ec54a8457f472b841469225bf320d",
+      "bytes": 97308
+    },
+    {
+      "path": "data/art-manifest/m35-litter-density-kit/geometry-3.bin",
+      "gitBlobSha": "c3cf8b25eaa53beb7ddac5dbbc941b7ad8d191a7",
+      "bytes": 83352
+    },
+    {
+      "path": "data/art-manifest/m35-litter-density-kit/metrics.json",
+      "gitBlobSha": "17734963b072b00ac3dcb63c7ff86a46b144f639",
+      "bytes": 34570
+    },
+    {
+      "path": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "gitBlobSha": "4bafb3dad5838aaa7d7d3fb46863943011a7eeab",
+      "bytes": 16308
+    },
+    {
+      "path": "data/art-manifest/m35-litter-density-kit/render-metrics.json",
+      "gitBlobSha": "b01be55e51c78f98f6c646b5d4d228f2fdf99f4e",
+      "bytes": 1656
+    },
+    {
+      "path": "data/art-manifest/m35-litter-micro-needle-kit/README.md",
+      "gitBlobSha": "5fe33e2d438ebf3abe047d37ecd002765e9b0577",
+      "bytes": 822
+    },
+    {
+      "path": "data/art-manifest/m35-litter-micro-needle-kit/geometry.bin",
+      "gitBlobSha": "4c0b3bbc002601a26acd25159a1d1561dbbebeaa",
+      "bytes": 18370
+    },
+    {
+      "path": "data/art-manifest/m35-litter-micro-needle-kit/metrics.json",
+      "gitBlobSha": "a30694681f593556365805fc69c074032d7acc23",
+      "bytes": 2065
+    },
+    {
+      "path": "data/art-manifest/m35-litter-micro-needle-kit/needles.gltf",
+      "gitBlobSha": "48011c69bd1963d87ea64dad8c6dfa665f2275df",
+      "bytes": 9610
+    },
+    {
+      "path": "data/art-manifest/m35-litter-package-verify.mjs",
+      "gitBlobSha": "56d8a6b83fda623b735b757a377fb5a2a6142301",
+      "bytes": 1561
+    },
+    {
+      "path": "data/art-manifest/m35-litter-regional-dense.mjs",
+      "gitBlobSha": "24bd263a0f19a4940c5fde467f52a348e9b321e4",
+      "bytes": 4370
+    },
+    {
+      "path": "data/art-manifest/m35-litter-regional-export.mjs",
+      "gitBlobSha": "47c5ddd70992e424b9f33c6853040c17fc2b170e",
+      "bytes": 2049
+    },
+    {
+      "path": "data/art-manifest/m35-litter-regional-material.mjs",
+      "gitBlobSha": "2ab69ef056a23971cf7e66129010ad9def7202d1",
+      "bytes": 6094
+    },
+    {
+      "path": "data/art-manifest/m35-litter-regional-material.test.mjs",
+      "gitBlobSha": "94c7c0cb99706ef9cd6b0ca296922fb59a19b7cd",
+      "bytes": 1167
+    },
+    {
+      "path": "data/art-manifest/m35-litter-terrain-audit.mjs",
+      "gitBlobSha": "76451c4864f39a9266f0b6e76fe190c039e24b60",
+      "bytes": 940
+    },
+    {
+      "path": "data/art-manifest/m35-litter-terrain-fit.mjs",
+      "gitBlobSha": "e2e85e53ee8a642924af7ed0128cdce56e9b9f33",
+      "bytes": 4188
+    },
+    {
+      "path": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+      "gitBlobSha": "2a274e832e463455a334443e6861260858198220",
+      "bytes": 1340
+    },
+    {
+      "path": "data/art-manifest/m35-litter-world-adapter.mjs",
+      "gitBlobSha": "4269acbe43258790a1509ff3e0dbbd639d26d186",
+      "bytes": 352
+    },
+    {
+      "path": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+      "gitBlobSha": "8c12c8d955a0d87950b9104863c0ec3e8642064d",
+      "bytes": 1818
+    },
+    {
+      "path": "data/art-manifest/m35-market-full-kit/m35-needle-albedo.png",
+      "gitBlobSha": "c3ff9bf4146fda154798eaca689d7840638c7970",
+      "bytes": 16529
+    },
+    {
+      "path": "data/art-manifest/m35-market-full-kit/m35-needle-normal.png",
+      "gitBlobSha": "26d1143a19eca356a02d79c7e3cc9afcd6ea6254",
+      "bytes": 16516
+    },
+    {
+      "path": "data/art-manifest/m35-market-full-kit/m35-needle-orm.png",
+      "gitBlobSha": "1c778b1bfc07907c3493f11ef91d4f0e7f26dd68",
+      "bytes": 16516
+    },
+    {
+      "path": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-albedo.png",
+      "gitBlobSha": "98e1eeb0d15027576379cb227589475ffa91c3ef",
+      "bytes": 65750
+    },
+    {
+      "path": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-normal.png",
+      "gitBlobSha": "0e3ab1761558c027d7abd45c837d73e52de550a6",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-orm.png",
+      "gitBlobSha": "fa390348ec2a83ab5942f1833d0297c8033abf74",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-sculpted-stone-kit/README.md",
+      "gitBlobSha": "9c466b43e2957b6573d2f7decc013937a34ea838",
+      "bytes": 908
+    },
+    {
+      "path": "data/art-manifest/m35-sculpted-stone-kit/geometry.bin",
+      "gitBlobSha": "47c7766d4740c8bd75b6edac74787105f2897ca8",
+      "bytes": 71280
+    },
+    {
+      "path": "data/art-manifest/m35-sculpted-stone-kit/metrics.json",
+      "gitBlobSha": "0b6c31d46eabf3e4821ffe4baf18fbeb415371a1",
+      "bytes": 3812
+    },
+    {
+      "path": "data/art-manifest/m35-sculpted-stone-kit/stones.gltf",
+      "gitBlobSha": "294fe378a9bf90c9e421bd4391596124d5125fc4",
+      "bytes": 9580
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-bark-albedo.png",
+      "gitBlobSha": "6a57517c670470793b2d6d477787f559fd8ab054",
+      "bytes": 65750
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-bark-normal.png",
+      "gitBlobSha": "b69e51a51cedbce62e37c1dcbddd2ba81b006b53",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-bark-orm.png",
+      "gitBlobSha": "b17f9ab4a364ea80193ba6e061d46331caf0051d",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-albedo.png",
+      "gitBlobSha": "b76bf08b130219b362ce66438c0558ddfb562f39",
+      "bytes": 65750
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-normal.png",
+      "gitBlobSha": "8a0b1a69ae4048a5898761494c2313bb65e8014f",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-orm.png",
+      "gitBlobSha": "b0515c3edda38b6de1d0853bb1a336a47a09a73e",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-albedo.png",
+      "gitBlobSha": "9805af9bc32fe3888d258fdf1fc5917d4ee675ae",
+      "bytes": 65750
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-normal.png",
+      "gitBlobSha": "d53a1e1d703fb7b26f34736fd542570b52e8e5ce",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-orm.png",
+      "gitBlobSha": "9727b653d173077d3a545498c547b316679c0605",
+      "bytes": 65737
+    },
+    {
+      "path": "data/art-manifest/m35-world-details.mjs",
+      "gitBlobSha": "e52e71fe95643122decd77f132314099426a720d",
+      "bytes": 4680
+    },
+    {
+      "path": "data/art-manifest/m35-world-export.mjs",
+      "gitBlobSha": "a8409a8005a018e281750a1d8cf62ab5551739ee",
+      "bytes": 5354
+    },
+    {
+      "path": "data/art-manifest/m35-world-pbr.mjs",
+      "gitBlobSha": "8f882f8c716928fbc11f90dc87f186c4282121d7",
+      "bytes": 5586
+    },
+    {
+      "path": "data/world-map.json",
+      "gitBlobSha": "566090decf33fca3904b9d5405588c851125fda9",
+      "bytes": 55973
+    },
+    {
+      "path": "docs/art/M35-LITTER-BUDGET-BALANCED.json",
+      "gitBlobSha": "c27864bf6403c7cf378fab6b3f8c58b18ef239f8",
+      "bytes": 2304
+    },
+    {
+      "path": "docs/art/M35-LITTER-BUDGET-HANDOFF.md",
+      "gitBlobSha": "9597a8c3d46e98f973ba1df1ca30362e6b83a58b",
+      "bytes": 2576
+    },
+    {
+      "path": "docs/art/M35-LITTER-BUDGET-METRICS.json",
+      "gitBlobSha": "92cb54424e0a363ea0db937c5da25de6615deafc",
+      "bytes": 24458
+    },
+    {
+      "path": "docs/art/M35-LITTER-BUDGET-UTILITY.json",
+      "gitBlobSha": "89ac99e7a326d5d8255f7ba9f9c975a028db1121",
+      "bytes": 3362
+    },
+    {
+      "path": "docs/art/M35-LITTER-CONTACT-HANDOFF.md",
+      "gitBlobSha": "a91a75c108052e77f246dd29ab3de541e3d57544",
+      "bytes": 2641
+    },
+    {
+      "path": "docs/art/M35-LITTER-CONTACT-METRICS.json",
+      "gitBlobSha": "8c166d636486441c5ad6fc2f25edf5926337d216",
+      "bytes": 681
+    },
+    {
+      "path": "docs/art/M35-LITTER-REGIONAL-DENSE.json",
+      "gitBlobSha": "013131d295fcf759b1d03acfaa68097d1de73e3e",
+      "bytes": 8826
+    },
+    {
+      "path": "docs/art/M35-LITTER-REGIONAL-HANDOFF.md",
+      "gitBlobSha": "16473a5c638954529b91ce44524e9e13c2eb404b",
+      "bytes": 3195
+    },
+    {
+      "path": "docs/art/M35-LITTER-REGIONAL-METRICS.json",
+      "gitBlobSha": "0745297e20f24c46847041937edf0d33b3af5677",
+      "bytes": 28579
+    },
+    {
+      "path": "docs/art/M35-LITTER-SCREEN-CALIBRATION.json",
+      "gitBlobSha": "41bf3a34d9d431060a01813156d4de9ed6c81e61",
+      "bytes": 19591
+    },
+    {
+      "path": "docs/art/M35-LITTER-SCREEN-HANDOFF.md",
+      "gitBlobSha": "dcb0ea29416a442a52c92b95ddec7710e62811fc",
+      "bytes": 3507
+    },
+    {
+      "path": "docs/art/M35-LITTER-SCREEN-METRICS.json",
+      "gitBlobSha": "794a46e6fb482b9eee867254cf0f89825f1ed66d",
+      "bytes": 5500
+    },
+    {
+      "path": "docs/art/M35-LITTER-SCREEN-STABLE.json",
+      "gitBlobSha": "9835452c0ffcbfe608b0f8b09554793da731ae30",
+      "bytes": 2088
+    },
+    {
+      "path": "docs/art/M35-LITTER-TERRAIN-AUDIT.json",
+      "gitBlobSha": "681d33b9709ce9899209f7d114684bba910a9d5f",
+      "bytes": 1605
+    },
+    {
+      "path": "docs/art/M35-LITTER-TERRAIN-HANDOFF.md",
+      "gitBlobSha": "29711eb268f9fa00446e30359111c2e954077729",
+      "bytes": 3087
+    },
+    {
+      "path": "docs/art/M35-LITTER-TERRAIN-METRICS.json",
+      "gitBlobSha": "6e8360a32305e8c17eff7a61006affb878e18c33",
+      "bytes": 18868
+    },
+    {
+      "path": "docs/art/M35-LITTER-WORLD-ADAPTER.json",
+      "gitBlobSha": "2c3037a602caa9e798262a6cc88cd34e11dd9b38",
+      "bytes": 546
+    },
+    {
+      "path": "docs/art/M35-LITTER-WORLD-SLOPE-AUDIT.json",
+      "gitBlobSha": "e4630df778ff1656e120701e8328d9e4021c6c3c",
+      "bytes": 254
+    },
+    {
+      "path": "docs/shots/m35-v11e-regional-dry.svg",
+      "gitBlobSha": "e3fc384a048d74a97c0b0ed381b05f42f2c93dfa",
+      "bytes": 46406
+    },
+    {
+      "path": "docs/shots/m35-v11e-regional-wet.svg",
+      "gitBlobSha": "4152131a61479227c72731853b194391858f084a",
+      "bytes": 46406
+    }
+  ],
+  "gltfParsed": [
+    "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+    "data/art-manifest/m35-decayed-leaf-kit/leaves.gltf",
+    "data/art-manifest/m35-litter-density-kit/patch.gltf",
+    "data/art-manifest/m35-litter-micro-needle-kit/needles.gltf",
+    "data/art-manifest/m35-sculpted-stone-kit/stones.gltf"
+  ],
+  "dependencyEdges": [
+    {
+      "from": "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+      "to": "data/art-manifest/m35-collared-twig-kit/geometry.bin"
+    },
+    {
+      "from": "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+      "to": "data/art-manifest/m35-collared-twig-kit/weathered-bark-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+      "to": "data/art-manifest/m35-collared-twig-kit/weathered-bark-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+      "to": "data/art-manifest/m35-collared-twig-kit/weathered-bark-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-collared-twig-kit/twigs.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-decayed-leaf-kit/leaves.gltf",
+      "to": "data/art-manifest/m35-decayed-leaf-kit/geometry.bin"
+    },
+    {
+      "from": "data/art-manifest/m35-decayed-leaf-kit/leaves.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-decayed-leaf-kit/leaves.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-decayed-leaf-kit/leaves.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-density-kit/geometry-0.bin"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-density-kit/geometry-1.bin"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-density-kit/geometry-2.bin"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-density-kit/geometry-3.bin"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-close-kit/loam-moss-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-close-kit/loam-moss-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-close-kit/loam-moss-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-dry_leaf-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-close-kit/decay-rim-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-close-kit/decay-rim-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-litter-close-kit/decay-rim-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-bark-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-bark-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-bark-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-collared-twig-kit/weathered-bark-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-collared-twig-kit/weathered-bark-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-collared-twig-kit/weathered-bark-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-textured-detail/m35-detail-endgrain-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-market-full-kit/m35-needle-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-market-full-kit/m35-needle-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-density-kit/patch.gltf",
+      "to": "data/art-manifest/m35-market-full-kit/m35-needle-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-micro-needle-kit/needles.gltf",
+      "to": "data/art-manifest/m35-litter-micro-needle-kit/geometry.bin"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-micro-needle-kit/needles.gltf",
+      "to": "data/art-manifest/m35-market-full-kit/m35-needle-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-micro-needle-kit/needles.gltf",
+      "to": "data/art-manifest/m35-market-full-kit/m35-needle-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-micro-needle-kit/needles.gltf",
+      "to": "data/art-manifest/m35-market-full-kit/m35-needle-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-sculpted-stone-kit/stones.gltf",
+      "to": "data/art-manifest/m35-sculpted-stone-kit/geometry.bin"
+    },
+    {
+      "from": "data/art-manifest/m35-sculpted-stone-kit/stones.gltf",
+      "to": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-albedo.png"
+    },
+    {
+      "from": "data/art-manifest/m35-sculpted-stone-kit/stones.gltf",
+      "to": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-normal.png"
+    },
+    {
+      "from": "data/art-manifest/m35-sculpted-stone-kit/stones.gltf",
+      "to": "data/art-manifest/m35-market-limestone-kit/m35-limestone-dry-orm.png"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-budget-policy.test.mjs",
+      "to": "data/art-manifest/m35-litter-budget-policy.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-budget-policy.test.mjs",
+      "to": "data/art-manifest/m35-litter-budget-balanced.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-budget-policy.test.mjs",
+      "to": "data/art-manifest/m35-litter-budget-utility.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-budget-screen-stable.mjs",
+      "to": "data/art-manifest/m35-litter-budget-screen.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-budget-screen.test.mjs",
+      "to": "data/art-manifest/m35-litter-budget-policy.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-budget-screen.test.mjs",
+      "to": "data/art-manifest/m35-litter-budget-screen.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-budget-screen.test.mjs",
+      "to": "data/art-manifest/m35-litter-budget-screen-stable.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-contact-field.test.mjs",
+      "to": "data/art-manifest/m35-litter-contact-field.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+      "to": "data/art-manifest/m35-litter-budget-screen.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+      "to": "data/art-manifest/m35-litter-budget-screen-stable.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+      "to": "data/art-manifest/m35-litter-world-adapter.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+      "to": "data/art-manifest/m35-litter-terrain-fit.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+      "to": "docs/art/M35-LITTER-SCREEN-CALIBRATION.json"
+    },
+    {
+      "from": "data/art-manifest/m35-golden-refined-masks.mjs",
+      "to": "data/art-manifest/m35-golden-detail-provider.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-export.mjs",
+      "to": "data/art-manifest/m35-litter-regional-material.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-export.mjs",
+      "to": "data/art-manifest/m35-litter-regional-dense.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-export.mjs",
+      "to": "data/art-manifest/m35-world-export.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-material.test.mjs",
+      "to": "data/art-manifest/m35-litter-regional-material.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-regional-material.test.mjs",
+      "to": "data/art-manifest/m35-litter-regional-dense.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+      "to": "data/art-manifest/m35-litter-terrain-fit.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+      "to": "data/art-manifest/m35-litter-terrain-audit.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-world-export.mjs",
+      "to": "data/art-manifest/m35-world-pbr.mjs"
+    },
+    {
+      "from": "data/art-manifest/m35-world-export.mjs",
+      "to": "data/art-manifest/m35-world-details.mjs"
+    }
+  ],
+  "missing": [],
+  "externalPins": {
+    "goldenMetadata": "d28b8cad21229e87efb2e105cddf26d620e64cb3",
+    "height": "3cb0be5ad53dcec208b1960348be7dab486a920e",
+    "worldMap": "566090decf33fca3904b9d5405588c851125fda9"
+  },
+  "moduleDependencyAudit": {
+    "checked": 24,
+    "paths": [
+      "data/art-manifest/m35-litter-budget-balanced.mjs",
+      "data/art-manifest/m35-litter-budget-policy.mjs",
+      "data/art-manifest/m35-litter-budget-policy.test.mjs",
+      "data/art-manifest/m35-litter-budget-screen-stable.mjs",
+      "data/art-manifest/m35-litter-budget-screen.mjs",
+      "data/art-manifest/m35-litter-budget-screen.test.mjs",
+      "data/art-manifest/m35-litter-budget-utility.mjs",
+      "data/art-manifest/m35-litter-contact-field.mjs",
+      "data/art-manifest/m35-litter-contact-field.test.mjs",
+      "data/art-manifest/m35-litter-package-verify.mjs",
+      "data/art-manifest/m35-litter-world-adapter.mjs",
+      "data/art-manifest/m35-litter-world-adapter.test.mjs",
+      "data/art-manifest/m35-golden-detail-provider.mjs",
+      "data/art-manifest/m35-golden-refined-masks.mjs",
+      "data/art-manifest/m35-litter-regional-dense.mjs",
+      "data/art-manifest/m35-litter-regional-export.mjs",
+      "data/art-manifest/m35-litter-regional-material.mjs",
+      "data/art-manifest/m35-litter-regional-material.test.mjs",
+      "data/art-manifest/m35-litter-terrain-audit.mjs",
+      "data/art-manifest/m35-litter-terrain-fit.mjs",
+      "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+      "data/art-manifest/m35-world-details.mjs",
+      "data/art-manifest/m35-world-export.mjs",
+      "data/art-manifest/m35-world-pbr.mjs"
+    ],
+    "edges": [
+      {
+        "from": "data/art-manifest/m35-litter-budget-policy.test.mjs",
+        "to": "data/art-manifest/m35-litter-budget-policy.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-budget-policy.test.mjs",
+        "to": "data/art-manifest/m35-litter-budget-balanced.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-budget-policy.test.mjs",
+        "to": "data/art-manifest/m35-litter-budget-utility.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-budget-screen-stable.mjs",
+        "to": "data/art-manifest/m35-litter-budget-screen.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-budget-screen.test.mjs",
+        "to": "data/art-manifest/m35-litter-budget-policy.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-budget-screen.test.mjs",
+        "to": "data/art-manifest/m35-litter-budget-screen.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-budget-screen.test.mjs",
+        "to": "data/art-manifest/m35-litter-budget-screen-stable.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-contact-field.test.mjs",
+        "to": "data/art-manifest/m35-litter-contact-field.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+        "to": "data/art-manifest/m35-litter-budget-screen.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+        "to": "data/art-manifest/m35-litter-budget-screen-stable.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+        "to": "data/art-manifest/m35-litter-world-adapter.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+        "to": "data/art-manifest/m35-litter-terrain-fit.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-world-adapter.test.mjs",
+        "to": "docs/art/M35-LITTER-SCREEN-CALIBRATION.json"
+      },
+      {
+        "from": "data/art-manifest/m35-golden-refined-masks.mjs",
+        "to": "data/art-manifest/m35-golden-detail-provider.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-export.mjs",
+        "to": "data/art-manifest/m35-litter-regional-material.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-export.mjs",
+        "to": "data/art-manifest/m35-litter-regional-dense.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-export.mjs",
+        "to": "data/art-manifest/m35-world-export.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-material.test.mjs",
+        "to": "data/art-manifest/m35-litter-regional-material.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-regional-material.test.mjs",
+        "to": "data/art-manifest/m35-litter-regional-dense.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+        "to": "data/art-manifest/m35-litter-terrain-fit.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-litter-terrain-fit.test.mjs",
+        "to": "data/art-manifest/m35-litter-terrain-audit.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-world-export.mjs",
+        "to": "data/art-manifest/m35-world-pbr.mjs"
+      },
+      {
+        "from": "data/art-manifest/m35-world-export.mjs",
+        "to": "data/art-manifest/m35-world-details.mjs"
+      }
+    ],
+    "dirs": [
+      {
+        "from": "data/art-manifest/m35-litter-contact-field.test.mjs",
+        "to": "data/art-manifest/m35-litter-density-kit/"
+      }
+    ],
+    "missing": [],
+    "scope": "static relative imports and literal URL fixtures of all indexed MJS modules; dynamic paths not exhaustively inferred; no runtime import execution"
+  }
+}

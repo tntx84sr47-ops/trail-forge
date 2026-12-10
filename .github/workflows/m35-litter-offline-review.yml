@@ -1,0 +1,221 @@
+name: M35 litter offline review
+on:
+  push:
+    branches: [review/m35-lit10-contact-20261209]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m35-litter-offline-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  offline:
+    if: github.ref == 'refs/heads/review/m35-lit10-contact-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify pinned package
+        run: node data/art-manifest/m35-litter-package-verify.mjs .
+      - name: Run offline regression fixtures
+        run: |
+          node --test data/art-manifest/m35-litter-contact-field.test.mjs \
+            data/art-manifest/m35-litter-budget-policy.test.mjs \
+            data/art-manifest/m35-litter-budget-screen.test.mjs \
+            data/art-manifest/m35-litter-terrain-fit.test.mjs \
+            data/art-manifest/m35-litter-regional-material.test.mjs \
+            data/art-manifest/m35-litter-world-adapter.test.mjs \
+            data/art-manifest/m35-litter-terrain-native-sampler.test.mjs \
+            data/art-manifest/m35-litter-world-scheduler.test.mjs \
+            data/art-manifest/m35-litter-streaming.test.mjs \
+            data/art-manifest/m35-litter-shadow-budget.test.mjs \
+            data/art-manifest/m35-litter-batch-slots.test.mjs \
+            data/art-manifest/m35-litter-incremental-admission.test.mjs \
+            data/art-manifest/m35-litter-resident-compose.test.mjs \
+            data/art-manifest/m35-litter-admission-priority.test.mjs \
+            data/art-manifest/m35-litter-appearance.test.mjs
+      - name: Export regional texture references
+        run: node data/art-manifest/m35-litter-regional-export.mjs "$RUNNER_TEMP/m35-regional" 128 42 dense
+      - name: Decode and verify every generated PNG mip
+        run: node data/art-manifest/m35-litter-regional-verify.mjs "$RUNNER_TEMP/m35-regional"
+  godot-import:
+    if: github.ref == 'refs/heads/review/m35-lit10-contact-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Stage standalone project
+        run: node data/art-manifest/m35-litter-godot-stage.mjs "$RUNNER_TEMP/m35-godot"
+      - name: Fetch pinned Godot 4.5.1
+        run: |
+          curl --fail --location --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot-bin"
+          "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --version
+      - name: Import glTF through actual Godot engine
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://verify.gd 2>&1 | tee "$RUNNER_TEMP/m35-godot-import.log"
+          grep 'M35_G2_RESULT' "$RUNNER_TEMP/m35-godot-import.log"
+      - name: Replay world scheduler on actual Godot mesh instances
+        run: |
+          node data/art-manifest/m35-litter-world-trace-export.mjs "$RUNNER_TEMP/m35-godot/trace.json"
+          cp data/art-manifest/m35-litter-world-replay.gd "$RUNNER_TEMP/m35-godot/replay.gd"
+          set -o pipefail
+          "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://replay.gd 2>&1 | tee "$RUNNER_TEMP/m35-replay.log"
+          grep 'M35_G3_REPLAY' "$RUNNER_TEMP/m35-replay.log"
+      - name: Replay streaming overlap budget on Godot meshes
+        run: |
+          node data/art-manifest/m35-litter-world-trace-export.mjs "$RUNNER_TEMP/m35-godot/trace.json" streaming
+          set -o pipefail
+          "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://replay.gd 2>&1 | tee "$RUNNER_TEMP/m35-streaming-replay.log"
+          grep 'M35_G3_REPLAY' "$RUNNER_TEMP/m35-streaming-replay.log"
+      - name: Capture diagnostic Godot software OpenGL frames
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-godot-capture.gd "$RUNNER_TEMP/m35-godot/capture.gd"
+          if ! command -v xvfb-run >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y xvfb xauth; fi
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 1200x720 --script res://capture.gd -- "$RUNNER_TEMP/m35-captures"
+      - name: Render matched LOD dither comparison
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-lod-dither.gdshader "$RUNNER_TEMP/m35-godot/lod-dither.gdshader"
+          cp data/art-manifest/m35-litter-dither-capture.gd "$RUNNER_TEMP/m35-godot/dither.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x480 --script res://dither.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-dither.log"
+          grep 'M35_DITHER_RESULT' "$RUNNER_TEMP/m35-dither.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-dither.log"; then exit 1; fi
+      - name: Render motion and shadow owner diagnostics
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-lod-motion.gdshader "$RUNNER_TEMP/m35-godot/lod-motion.gdshader"
+          cp data/art-manifest/m35-litter-motion-capture.gd "$RUNNER_TEMP/m35-godot/motion.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 480x360 --script res://motion.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-motion.log"
+          grep 'M35_MOTION_RESULT' "$RUNNER_TEMP/m35-motion.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-motion.log"; then exit 1; fi
+      - name: Render integrated LOD transitions and shadow owners
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-integrated-replay.gd "$RUNNER_TEMP/m35-godot/integrated.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://integrated.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-integrated.log"
+          grep 'M35_INTEGRATED_RESULT' "$RUNNER_TEMP/m35-integrated.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-integrated.log"; then exit 1; fi
+      - name: Compare original PBR and transition endpoint
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-pbr-endpoint-capture.gd "$RUNNER_TEMP/m35-godot/pbr.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x480 --script res://pbr.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-pbr.log"
+          grep 'M35_PBR_RESULT' "$RUNNER_TEMP/m35-pbr.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-pbr.log"; then exit 1; fi
+      - name: Compare PBR correction variants and MultiMesh batches
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-pbr-variants-capture.gd "$RUNNER_TEMP/m35-godot/pbr-variants.gd"
+          cp data/art-manifest/m35-litter-batch-capture.gd "$RUNNER_TEMP/m35-godot/batch.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x480 --script res://pbr-variants.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-pbr-variants.log"
+          grep 'M35_PBR_VARIANTS' "$RUNNER_TEMP/m35-pbr-variants.log"
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://batch.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-batch.log"
+          grep 'M35_BATCH_RESULT' "$RUNNER_TEMP/m35-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-pbr-variants.log" "$RUNNER_TEMP/m35-batch.log"; then exit 1; fi
+      - name: Replay persistent MultiMesh buffers
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-persistent-batch.gd "$RUNNER_TEMP/m35-godot/persistent-batch.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://persistent-batch.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-persistent-batch.log"
+          grep 'M35_PERSISTENT_BATCH_RESULT' "$RUNNER_TEMP/m35-persistent-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-persistent-batch.log"; then exit 1; fi
+      - name: Replay direct MultiMesh consumer without duplicate nodes
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-direct-batch.gd "$RUNNER_TEMP/m35-godot/direct-batch.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://direct-batch.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-direct-batch.log"
+          grep 'M35_DIRECT_BATCH_RESULT' "$RUNNER_TEMP/m35-direct-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-direct-batch.log"; then exit 1; fi
+      - name: Replay composed resident admission, fades and shadow ownership
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          node data/art-manifest/m35-litter-world-trace-export.mjs "$RUNNER_TEMP/m35-godot/trace.json" resident
+          mkdir -p "$RUNNER_TEMP/m35-captures/resident"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://direct-batch.gd -- "$RUNNER_TEMP/m35-captures/resident" 2>&1 | tee "$RUNNER_TEMP/m35-resident-batch.log"
+          grep 'M35_DIRECT_BATCH_RESULT' "$RUNNER_TEMP/m35-resident-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-resident-batch.log"; then exit 1; fi
+      - name: Replay view-prioritized resident admission
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          node data/art-manifest/m35-litter-world-trace-export.mjs "$RUNNER_TEMP/m35-godot/trace.json" resident-priority
+          mkdir -p "$RUNNER_TEMP/m35-captures/priority"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://direct-batch.gd -- "$RUNNER_TEMP/m35-captures/priority" 2>&1 | tee "$RUNNER_TEMP/m35-priority-batch.log"
+          grep 'M35_DIRECT_BATCH_RESULT' "$RUNNER_TEMP/m35-priority-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-priority-batch.log"; then exit 1; fi
+      - name: Compare source-family reserved MultiMesh capacity
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          mkdir -p "$RUNNER_TEMP/m35-captures/family"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://direct-batch.gd -- "$RUNNER_TEMP/m35-captures/family" family 2>&1 | tee "$RUNNER_TEMP/m35-family-batch.log"
+          grep 'M35_DIRECT_BATCH_RESULT' "$RUNNER_TEMP/m35-family-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-family-batch.log"; then exit 1; fi
+      - name: Render batched incoming appearance with custom data
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          node data/art-manifest/m35-litter-world-trace-export.mjs "$RUNNER_TEMP/m35-godot/trace.json" resident-appearance
+          cp data/art-manifest/m35-litter-batch-appearance.gdshader "$RUNNER_TEMP/m35-godot/batch-appearance.gdshader"
+          cp data/art-manifest/m35-litter-batch-appearance-capture.gd "$RUNNER_TEMP/m35-godot/appearance.gd"
+          mkdir -p "$RUNNER_TEMP/m35-captures/appearance"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://appearance.gd -- "$RUNNER_TEMP/m35-captures/appearance" family 2>&1 | tee "$RUNNER_TEMP/m35-appearance.log"
+          grep 'M35_BATCH_APPEARANCE_RESULT' "$RUNNER_TEMP/m35-appearance.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-appearance.log"; then exit 1; fi
+      - name: Publish diagnostic frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: m35-godot-diagnostic-frames
+          path: |
+            ${{ runner.temp }}/m35-captures/*.png
+            ${{ runner.temp }}/m35-captures/lod-transition-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-motion-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-integrated-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-pbr-endpoint-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-pbr-variants-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-batching-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-persistent-batching-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-direct-batching-metrics.json
+            ${{ runner.temp }}/m35-captures/resident/*.png
+            ${{ runner.temp }}/m35-captures/resident/*.json
+            ${{ runner.temp }}/m35-captures/priority/*.png
+            ${{ runner.temp }}/m35-captures/priority/*.json
+            ${{ runner.temp }}/m35-captures/family/*.png
+            ${{ runner.temp }}/m35-captures/family/*.json
+            ${{ runner.temp }}/m35-captures/appearance/*.png
+            ${{ runner.temp }}/m35-captures/appearance/*.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,114 @@
+{
+  "shaderBlob": "910bc08b873304876b05c8cd145d73ad74e31658",
+  "checks": 307,
+  "values": [
+    0.03125,
+    0.53125,
+    0.15625,
+    0.65625,
+    0.78125,
+    0.28125,
+    0.90625,
+    0.40625,
+    0.21875,
+    0.71875,
+    0.09375,
+    0.59375,
+    0.96875,
+    0.46875,
+    0.84375,
+    0.34375
+  ],
+  "phases": [
+    {
+      "t": 0,
+      "incoming": 0,
+      "outgoing": 1
+    },
+    {
+      "t": 0.0625,
+      "incoming": 0.0625,
+      "outgoing": 0.9375
+    },
+    {
+      "t": 0.125,
+      "incoming": 0.125,
+      "outgoing": 0.875
+    },
+    {
+      "t": 0.1875,
+      "incoming": 0.1875,
+      "outgoing": 0.8125
+    },
+    {
+      "t": 0.25,
+      "incoming": 0.25,
+      "outgoing": 0.75
+    },
+    {
+      "t": 0.3125,
+      "incoming": 0.3125,
+      "outgoing": 0.6875
+    },
+    {
+      "t": 0.375,
+      "incoming": 0.375,
+      "outgoing": 0.625
+    },
+    {
+      "t": 0.4375,
+      "incoming": 0.4375,
+      "outgoing": 0.5625
+    },
+    {
+      "t": 0.5,
+      "incoming": 0.5,
+      "outgoing": 0.5
+    },
+    {
+      "t": 0.5625,
+      "incoming": 0.5625,
+      "outgoing": 0.4375
+    },
+    {
+      "t": 0.625,
+      "incoming": 0.625,
+      "outgoing": 0.375
+    },
+    {
+      "t": 0.6875,
+      "incoming": 0.6875,
+      "outgoing": 0.3125
+    },
+    {
+      "t": 0.75,
+      "incoming": 0.75,
+      "outgoing": 0.25
+    },
+    {
+      "t": 0.8125,
+      "incoming": 0.8125,
+      "outgoing": 0.1875
+    },
+    {
+      "t": 0.875,
+      "incoming": 0.875,
+      "outgoing": 0.125
+    },
+    {
+      "t": 0.9375,
+      "incoming": 0.9375,
+      "outgoing": 0.0625
+    },
+    {
+      "t": 1,
+      "incoming": 1,
+      "outgoing": 0
+    }
+  ],
+  "limitations": [
+    "analytical threshold parity in JavaScript; actual GPU samples not proved by this check",
+    "screen-locked 4x4 pattern can be visible on movement",
+    "no alpha or shadow behavior proof"
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "checks": 1091832,
+  "rows": [
+    {
+      "hz": 30,
+      "frames": 181,
+      "voluntary": 112,
+      "forced": 59,
+      "spawned": 800,
+      "removed": 480,
+      "peak": 6000,
+      "meanTriangles": 4996.022099447514,
+      "retained": 66720,
+      "omissions": 60,
+      "snapshots": [
+        {
+          "t": 0,
+          "triangles": 4692,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 0,
+          "forced": 0
+        },
+        {
+          "t": 1,
+          "triangles": 5919,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 20,
+          "forced": 0
+        },
+        {
+          "t": 2,
+          "triangles": 2349,
+          "admitted": 1,
+          "active": 160,
+          "voluntary": 40,
+          "forced": 15
+        },
+        {
+          "t": 3,
+          "triangles": 5985,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 56,
+          "forced": 20
+        },
+        {
+          "t": 4,
+          "triangles": 4516,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 72,
+          "forced": 34
+        },
+        {
+          "t": 5,
+          "triangles": 4943,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 92,
+          "forced": 48
+        },
+        {
+          "t": 6,
+          "triangles": 5458,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 112,
+          "forced": 59
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "frames": 361,
+      "voluntary": 111,
+      "forced": 62,
+      "spawned": 800,
+      "removed": 480,
+      "peak": 6000,
+      "meanTriangles": 4974.462603878116,
+      "retained": 133920,
+      "omissions": 120,
+      "snapshots": [
+        {
+          "t": 0,
+          "triangles": 4692,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 0,
+          "forced": 0
+        },
+        {
+          "t": 1,
+          "triangles": 5919,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 20,
+          "forced": 0
+        },
+        {
+          "t": 2,
+          "triangles": 2387,
+          "admitted": 1,
+          "active": 160,
+          "voluntary": 40,
+          "forced": 17
+        },
+        {
+          "t": 3,
+          "triangles": 5985,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 55,
+          "forced": 22
+        },
+        {
+          "t": 4,
+          "triangles": 4516,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 71,
+          "forced": 36
+        },
+        {
+          "t": 5,
+          "triangles": 4923,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 91,
+          "forced": 51
+        },
+        {
+          "t": 6,
+          "triangles": 5393,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 111,
+          "forced": 62
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "frames": 721,
+      "voluntary": 111,
+      "forced": 63,
+      "spawned": 800,
+      "removed": 480,
+      "peak": 6000,
+      "meanTriangles": 4983.317614424411,
+      "retained": 268320,
+      "omissions": 240,
+      "snapshots": [
+        {
+          "t": 0,
+          "triangles": 4692,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 0,
+          "forced": 0
+        },
+        {
+          "t": 1,
+          "triangles": 5919,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 20,
+          "forced": 0
+        },
+        {
+          "t": 2,
+          "triangles": 2387,
+          "admitted": 1,
+          "active": 160,
+          "voluntary": 40,
+          "forced": 17
+        },
+        {
+          "t": 3,
+          "triangles": 5985,
+          "admitted": 3,
+          "active": 480,
+          "voluntary": 55,
+          "forced": 22
+        },
+        {
+          "t": 4,
+          "triangles": 4434,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 71,
+          "forced": 36
+        },
+        {
+          "t": 5,
+          "triangles": 4943,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 91,
+          "forced": 52
+        },
+        {
+          "t": 6,
+          "triangles": 5458,
+          "admitted": 2,
+          "active": 320,
+          "voluntary": 111,
+          "forced": 63
+        }
+      ]
+    }
+  ],
+  "method": "three synthetic adjacent 160-anchor patches using real published mesh costs and calibration; six seconds, cap 6000→3000→6000, one chunk removed after 4s; rates and cooldown expressed in milliseconds",
+  "limitations": [
+    "no actual terrain or WORLD chunk source",
+    "admission is distance greedy, no chunk hysteresis",
+    "forced changes and structural spawns/removals are not rate-limited",
+    "fixed fragments excluded from screen proxy",
+    "not a runtime FPS benchmark"
+  ]
+}

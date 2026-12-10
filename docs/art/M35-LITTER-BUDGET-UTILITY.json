@@ -1,0 +1,128 @@
+{
+  "checks": 153276,
+  "results": [
+    {
+      "name": "utility",
+      "cap": 3000,
+      "min": 2982,
+      "peak": 2998,
+      "mean": 2990.240663900415,
+      "changes": 60,
+      "jitter": 0,
+      "meanNear": 0,
+      "meanMid": 35.178423236514526,
+      "meanNeedleNear": 0,
+      "meanDeferred": 61.302904564315355,
+      "proxyQuality": 91.8941748866689
+    },
+    {
+      "name": "utility",
+      "cap": 4514,
+      "min": 4072,
+      "peak": 4514,
+      "mean": 4479.560165975104,
+      "changes": 179,
+      "jitter": 0,
+      "meanNear": 1.7676348547717842,
+      "meanMid": 80.4688796680498,
+      "meanNeedleNear": 0.26556016597510373,
+      "meanDeferred": 20.979253112033195,
+      "proxyQuality": 168.24140807125164
+    },
+    {
+      "name": "utility",
+      "cap": 6000,
+      "min": 4072,
+      "peak": 6000,
+      "mean": 5816.182572614108,
+      "changes": 211,
+      "jitter": 0,
+      "meanNear": 7.763485477178423,
+      "meanMid": 80.2655601659751,
+      "meanNeedleNear": 0.26556016597510373,
+      "meanDeferred": 11.767634854771785,
+      "proxyQuality": 206.6210481525833
+    }
+  ],
+  "prior": [
+    {
+      "name": "mid-first",
+      "cap": 3000,
+      "peak": 3000,
+      "mean": 2993.850622406639,
+      "changes": 38,
+      "jitter": 0,
+      "meanNear": 0,
+      "meanMid": 25.08298755186722,
+      "meanNeedleNear": 0,
+      "meanDeferred": 71.57261410788382,
+      "proxyQuality": 73.99397667499487
+    },
+    {
+      "name": "balanced",
+      "cap": 3000,
+      "peak": 3000,
+      "mean": 2997.2655601659753,
+      "changes": 69,
+      "jitter": 2,
+      "meanNear": 2.4107883817427385,
+      "meanMid": 17.8298755186722,
+      "meanNeedleNear": 0.14522821576763487,
+      "meanDeferred": 72.61825726141079,
+      "proxyQuality": 74.50248220748037
+    },
+    {
+      "name": "mid-first",
+      "cap": 4514,
+      "peak": 4514,
+      "mean": 4484.0248962655605,
+      "changes": 71,
+      "jitter": 0,
+      "meanNear": 0.04149377593360996,
+      "meanMid": 62.3402489626556,
+      "meanNeedleNear": 0,
+      "meanDeferred": 38.82572614107884,
+      "proxyQuality": 141.33911139794162
+    },
+    {
+      "name": "balanced",
+      "cap": 4514,
+      "peak": 4514,
+      "mean": 4496.04979253112,
+      "changes": 104,
+      "jitter": 0,
+      "meanNear": 5.568464730290456,
+      "meanMid": 30.07883817427386,
+      "meanNeedleNear": 0,
+      "meanDeferred": 58.49792531120332,
+      "proxyQuality": 125.28730370845952
+    },
+    {
+      "name": "mid-first",
+      "cap": 6000,
+      "peak": 5998,
+      "mean": 5754.49377593361,
+      "changes": 180,
+      "jitter": 0,
+      "meanNear": 4.20746887966805,
+      "meanMid": 87.04564315352697,
+      "meanNeedleNear": 0.004149377593360996,
+      "meanDeferred": 12.734439834024895,
+      "proxyQuality": 197.9113914969249
+    },
+    {
+      "name": "balanced",
+      "cap": 6000,
+      "peak": 5998,
+      "mean": 5837.8008298755185,
+      "changes": 124,
+      "jitter": 0,
+      "meanNear": 7.630705394190872,
+      "meanMid": 55.33195020746888,
+      "meanNeedleNear": 0,
+      "meanDeferred": 31.497925311203318,
+      "proxyQuality": 180.3814516858417
+    }
+  ],
+  "method": "same 241 frames; marginal utility per triangle, prerequisite-aware greedy upgrades, 15% hysteresis. Quality proxy arbitrary 2.4/1/0 weighted inverse scaled distance; not visual acceptance."
+}

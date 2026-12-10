@@ -1,0 +1,171 @@
+{
+  "source": "501f3ae5cd0a51e8a826f77f95f0620258a84daa",
+  "checks": 271630,
+  "rows": [
+    {
+      "hz": 30,
+      "rows": [
+        {
+          "policy": 8,
+          "writes": 1306,
+          "reallocations": 104,
+          "releases": 46,
+          "peak": 728,
+          "capacitySum": 84184,
+          "full": 52512,
+          "frames": 241,
+          "meanCapacity": 349.31120331950206,
+          "rawPeakBytes": 34944
+        },
+        {
+          "policy": 16,
+          "writes": 1142,
+          "reallocations": 80,
+          "releases": 46,
+          "peak": 880,
+          "capacitySum": 104624,
+          "full": 52512,
+          "frames": 241,
+          "meanCapacity": 434.1244813278008,
+          "rawPeakBytes": 42240
+        },
+        {
+          "policy": 32,
+          "writes": 898,
+          "reallocations": 64,
+          "releases": 46,
+          "peak": 1280,
+          "capacitySum": 156896,
+          "full": 52512,
+          "frames": 241,
+          "meanCapacity": 651.0207468879668,
+          "rawPeakBytes": 61440
+        },
+        {
+          "policy": "family",
+          "writes": 794,
+          "reallocations": 60,
+          "releases": 46,
+          "peak": 607,
+          "capacitySum": 73626,
+          "full": 52512,
+          "frames": 241,
+          "meanCapacity": 305.50207468879665,
+          "rawPeakBytes": 29136
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "rows": [
+        {
+          "policy": 8,
+          "writes": 1314,
+          "reallocations": 104,
+          "releases": 46,
+          "peak": 720,
+          "capacitySum": 168952,
+          "full": 105569,
+          "frames": 481,
+          "meanCapacity": 351.25155925155923,
+          "rawPeakBytes": 34560
+        },
+        {
+          "policy": 16,
+          "writes": 1144,
+          "reallocations": 80,
+          "releases": 46,
+          "peak": 864,
+          "capacitySum": 210176,
+          "full": 105569,
+          "frames": 481,
+          "meanCapacity": 436.95634095634097,
+          "rawPeakBytes": 41472
+        },
+        {
+          "policy": 32,
+          "writes": 898,
+          "reallocations": 64,
+          "releases": 46,
+          "peak": 1248,
+          "capacitySum": 315392,
+          "full": 105569,
+          "frames": 481,
+          "meanCapacity": 655.7006237006237,
+          "rawPeakBytes": 59904
+        },
+        {
+          "policy": "family",
+          "writes": 783,
+          "reallocations": 60,
+          "releases": 46,
+          "peak": 584,
+          "capacitySum": 147965,
+          "full": 105569,
+          "frames": 481,
+          "meanCapacity": 307.61954261954264,
+          "rawPeakBytes": 28032
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "rows": [
+        {
+          "policy": 8,
+          "writes": 1351,
+          "reallocations": 104,
+          "releases": 46,
+          "peak": 720,
+          "capacitySum": 338064,
+          "full": 211247,
+          "frames": 961,
+          "meanCapacity": 351.78355879292405,
+          "rawPeakBytes": 34560
+        },
+        {
+          "policy": 16,
+          "writes": 1168,
+          "reallocations": 80,
+          "releases": 46,
+          "peak": 864,
+          "capacitySum": 420448,
+          "full": 211247,
+          "frames": 961,
+          "meanCapacity": 437.51092611862646,
+          "rawPeakBytes": 41472
+        },
+        {
+          "policy": 32,
+          "writes": 915,
+          "reallocations": 64,
+          "releases": 46,
+          "peak": 1248,
+          "capacitySum": 630624,
+          "full": 211247,
+          "frames": 961,
+          "meanCapacity": 656.216441207076,
+          "rawPeakBytes": 59904
+        },
+        {
+          "policy": "family",
+          "writes": 788,
+          "reallocations": 60,
+          "releases": 46,
+          "peak": 584,
+          "capacitySum": 295859,
+          "full": 211247,
+          "frames": 961,
+          "meanCapacity": 307.86576482830384,
+          "rawPeakBytes": 28032
+        }
+      ]
+    }
+  ],
+  "method": "same priority resident trace, group by chunk/exact mesh; compare geometric growth minimum 8/16/32 vs exact static source family upper bound per group; no retained empty groups; raw 48 bytes per transform only",
+  "limitations": [
+    "offline capacity accounting; native allocation cost unknown",
+    "family bound assumes immutable source chunk membership and mesh catalog",
+    "no GPU memory measurement"
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "checks": 120,
+  "rows": [
+    {
+      "kind": "tropical",
+      "wet": 0,
+      "dominant": "leaf",
+      "before": 0.03308115655271937,
+      "after": 0.06470181611213963,
+      "coverage": {
+        "moss": 0.3530530988706143,
+        "leaf": 0.06470181611213963,
+        "needle": 0,
+        "grit": 0.014249484529006082
+      },
+      "base": {
+        "luminance": 0.06738846483588376,
+        "roughness": 0.7619425455729555,
+        "meanLinearRgb": [
+          0.0788324430911438,
+          0.06839248748202463,
+          0.023744880714229047
+        ],
+        "maxNormalLengthError": 0.004670653754690002
+      },
+      "mip32": {
+        "luminance": 0.0675981807928953,
+        "roughness": 0.7629136029411697,
+        "meanLinearRgb": [
+          0.07918456886653609,
+          0.0685624220862468,
+          0.02392932376434696
+        ],
+        "maxNormalLengthError": 0.004114577909133721
+      },
+      "maxLumaDrift": 0.00038703251850086273,
+      "peakRoughnessCompensation": 0.000031594669117729346,
+      "peakMeanVariance": 0.00007077413911043694
+    },
+    {
+      "kind": "tropical",
+      "wet": 1,
+      "dominant": "leaf",
+      "before": 0.03308115655271937,
+      "after": 0.06470181611213963,
+      "coverage": {
+        "moss": 0.3530530988706143,
+        "leaf": 0.06470181611213963,
+        "needle": 0,
+        "grit": 0.014249484529006082
+      },
+      "base": {
+        "luminance": 0.04287160142069206,
+        "roughness": 0.5602541456036784,
+        "meanLinearRgb": [
+          0.05209762911920258,
+          0.04297298389059535,
+          0.014700379382194506
+        ],
+        "maxNormalLengthError": 0.004670653754690002
+      },
+      "mip32": {
+        "luminance": 0.043061916640245605,
+        "roughness": 0.562576593137254,
+        "meanLinearRgb": [
+          0.05239928235762351,
+          0.04313344605027956,
+          0.014858567809623344
+        ],
+        "maxNormalLengthError": 0.004114577909133721
+      },
+      "maxLumaDrift": 0.00074391980235778,
+      "peakRoughnessCompensation": 0.00006223192401955124,
+      "peakMeanVariance": 0.00007077413911043694
+    },
+    {
+      "kind": "boreal",
+      "wet": 0,
+      "dominant": "needle",
+      "before": 0.05571966902357987,
+      "after": 0.12425390362802305,
+      "coverage": {
+        "moss": 0.2774484936250975,
+        "leaf": 0.02045077690177805,
+        "needle": 0.12425390362802305,
+        "grit": 0.012003326009504533
+      },
+      "base": {
+        "luminance": 0.0725644194829367,
+        "roughness": 0.8654509899662853,
+        "meanLinearRgb": [
+          0.09430422391142705,
+          0.07001814308067404,
+          0.03377237601202498
+        ],
+        "maxNormalLengthError": 0.00497971906240835
+      },
+      "mip32": {
+        "luminance": 0.07272661231892047,
+        "roughness": 0.8665479473039239,
+        "meanLinearRgb": [
+          0.09455394901345629,
+          0.07015053526930354,
+          0.03397202124728194
+        ],
+        "maxNormalLengthError": 0.0038675327301610496
+      },
+      "maxLumaDrift": 0.0004988224165986127,
+      "peakRoughnessCompensation": 0.00000765931372548323,
+      "peakMeanVariance": 0.00002004226182924172
+    },
+    {
+      "kind": "boreal",
+      "wet": 1,
+      "dominant": "needle",
+      "before": 0.05571966902357987,
+      "after": 0.12425390362802305,
+      "coverage": {
+        "moss": 0.2774484936250975,
+        "leaf": 0.02045077690177805,
+        "needle": 0.12425390362802305,
+        "grit": 0.012003326009504533
+      },
+      "base": {
+        "luminance": 0.04607813002174563,
+        "roughness": 0.5965367934284209,
+        "meanLinearRgb": [
+          0.06203724714041542,
+          0.043886929983756984,
+          0.020790567248111003
+        ],
+        "maxNormalLengthError": 0.00497971906240835
+      },
+      "mip32": {
+        "luminance": 0.046200634561795614,
+        "roughness": 0.5987285539215693,
+        "meanLinearRgb": [
+          0.06220254622487035,
+          0.043991961213656075,
+          0.020960146459574495
+        ],
+        "maxNormalLengthError": 0.0038675327301610496
+      },
+      "maxLumaDrift": 0.0004151549337493843,
+      "peakRoughnessCompensation": 0.000013403799019595652,
+      "peakMeanVariance": 0.00002004226182924172
+    },
+    {
+      "kind": "temperate",
+      "wet": 0,
+      "dominant": "leaf",
+      "before": 0.05714093487418008,
+      "after": 0.12656305214523703,
+      "coverage": {
+        "moss": 0.056451266496463454,
+        "leaf": 0.12656305214523703,
+        "needle": 0.008369795213005505,
+        "grit": 0.012003326009504533
+      },
+      "base": {
+        "luminance": 0.08442367366770612,
+        "roughness": 0.8602103439029664,
+        "meanLinearRgb": [
+          0.12771387986859864,
+          0.07656030227778976,
+          0.03484452380285315
+        ],
+        "maxNormalLengthError": 0.004802003636974916
+      },
+      "mip32": {
+        "luminance": 0.08470959416871393,
+        "roughness": 0.860837928921575,
+        "meanLinearRgb": [
+          0.12804491254356895,
+          0.07683358996024024,
+          0.03512274546243086
+        ],
+        "maxNormalLengthError": 0.004250865111349311
+      },
+      "maxLumaDrift": 0.001733400285711062,
+      "peakRoughnessCompensation": 0.00002776501225498773,
+      "peakMeanVariance": 0.00008846064039409386
+    },
+    {
+      "kind": "temperate",
+      "wet": 1,
+      "dominant": "leaf",
+      "before": 0.05714093487418008,
+      "after": 0.12656305214523703,
+      "coverage": {
+        "moss": 0.056451266496463454,
+        "leaf": 0.12656305214523703,
+        "needle": 0.008369795213005505,
+        "grit": 0.012003326009504533
+      },
+      "base": {
+        "luminance": 0.05387323479077454,
+        "roughness": 0.5943648992801406,
+        "meanLinearRgb": [
+          0.08419655627362241,
+          0.04813254313916865,
+          0.02144947470731387
+        ],
+        "maxNormalLengthError": 0.004802003636974916
+      },
+      "mip32": {
+        "luminance": 0.05411319349262322,
+        "roughness": 0.5965916053921579,
+        "meanLinearRgb": [
+          0.08447883329859558,
+          0.04836192878310685,
+          0.02166955772387332
+        ],
+        "maxNormalLengthError": 0.004250865111349311
+      },
+      "maxLumaDrift": 0.0005129920938007904,
+      "peakRoughnessCompensation": 0.0000756357230391469,
+      "peakMeanVariance": 0.00008846064039409386
+    },
+    {
+      "kind": "arid",
+      "wet": 0,
+      "dominant": "grit",
+      "before": 0.0507515245606826,
+      "after": 0.09756409397499487,
+      "coverage": {
+        "moss": 0,
+        "leaf": 0.00872883936176655,
+        "needle": 0,
+        "grit": 0.09756409397499487
+      },
+      "base": {
+        "luminance": 0.203706122389553,
+        "roughness": 0.9274926279105528,
+        "meanLinearRgb": [
+          0.27160810425198867,
+          0.1926525944577274,
+          0.11325628628018158
+        ],
+        "maxNormalLengthError": 0.0053528400262596865
+      },
+      "mip32": {
+        "luminance": 0.20431043394025564,
+        "roughness": 0.9284352022058626,
+        "meanLinearRgb": [
+          0.2723787621034937,
+          0.19322296038755205,
+          0.11370703390410246
+        ],
+        "maxNormalLengthError": 0.004299902018129131
+      },
+      "maxLumaDrift": 0.0021431804766073037,
+      "peakRoughnessCompensation": 0.00034083946078400373,
+      "peakMeanVariance": 0.0012253938402412565
+    },
+    {
+      "kind": "arid",
+      "wet": 1,
+      "dominant": "grit",
+      "before": 0.0507515245606826,
+      "after": 0.09756409397499487,
+      "coverage": {
+        "moss": 0,
+        "leaf": 0.00872883936176655,
+        "needle": 0,
+        "grit": 0.09756409397499487
+      },
+      "base": {
+        "luminance": 0.13265678666503314,
+        "roughness": 0.6273083256741069,
+        "meanLinearRgb": [
+          0.1820970353958476,
+          0.12410863716028321,
+          0.07175151859893725
+        ],
+        "maxNormalLengthError": 0.0053528400262596865
+      },
+      "mip32": {
+        "luminance": 0.13313947966864706,
+        "roughness": 0.6319546568627453,
+        "meanLinearRgb": [
+          0.1826661193575007,
+          0.12458094856351434,
+          0.07208266316644624
+        ],
+        "maxNormalLengthError": 0.004299902018129131
+      },
+      "maxLumaDrift": 0.0013263889287616626,
+      "peakRoughnessCompensation": 0.0009401807598038436,
+      "peakMeanVariance": 0.0012253938402412565
+    }
+  ],
+  "method": "same seed, resolution and shape distribution prefix; increased shape counts only; full mip chain, linear color and normal-aware roughness",
+  "limitations": [
+    "original procedural texture masks, not rendered geometry",
+    "overlapping soft cover values not exclusive area",
+    "no actual game capture, native compression or performance"
+  ]
+}

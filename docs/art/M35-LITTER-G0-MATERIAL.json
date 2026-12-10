@@ -1,0 +1,17 @@
+{
+  "source": "68138112c3cb6d393f4f190927bb78ef2b760c71",
+  "results": [
+    {
+      "name": "periodic regional materials and wet response",
+      "passed": true,
+      "assertions": 76
+    },
+    {
+      "name": "reject invalid input",
+      "passed": true,
+      "assertions": 3
+    }
+  ],
+  "assertions": 79,
+  "execution": "V8 original test bodies with minimal Node API adapters, not Node CI"
+}

@@ -1,0 +1,264 @@
+{
+  "source": "d71e7ee852ff6fe7dda21a47afe4c81652a29ed6",
+  "run": 48450938601,
+  "job": 148826876327,
+  "artifact": 16356149149,
+  "pbr": {
+    "failures": 0,
+    "note": "variants: baseline, matched sampler, matched specular/AO, both",
+    "renderer": "llvmpipe (LLVM 22.1.2, 256 bits)",
+    "rows": [
+      {
+        "name": "leaf",
+        "properties": [
+          {
+            "ao_light": 0,
+            "cull": 2,
+            "filter": 3,
+            "specular": 0.5
+          }
+        ],
+        "variants": [
+          {
+            "changed": 697,
+            "mae": 0.00284974845201307,
+            "sum": 69.3058823529578,
+            "union": 24320
+          },
+          {
+            "changed": 650,
+            "mae": 0.00218932748538044,
+            "sum": 53.2444444444523,
+            "union": 24320
+          },
+          {
+            "changed": 697,
+            "mae": 0.00284974845201307,
+            "sum": 69.3058823529578,
+            "union": 24320
+          },
+          {
+            "changed": 650,
+            "mae": 0.00218932748538044,
+            "sum": 53.2444444444523,
+            "union": 24320
+          }
+        ]
+      },
+      {
+        "name": "stone",
+        "properties": [
+          {
+            "ao_light": 0,
+            "cull": 0,
+            "filter": 3,
+            "specular": 0.5
+          }
+        ],
+        "variants": [
+          {
+            "changed": 3588,
+            "mae": 0.00694129149905713,
+            "sum": 241.376470588213,
+            "union": 34774
+          },
+          {
+            "changed": 3487,
+            "mae": 0.00629438792637099,
+            "sum": 218.881045751625,
+            "union": 34774
+          },
+          {
+            "changed": 3588,
+            "mae": 0.00694129149905713,
+            "sum": 241.376470588213,
+            "union": 34774
+          },
+          {
+            "changed": 3487,
+            "mae": 0.00629438792637099,
+            "sum": 218.881045751625,
+            "union": 34774
+          }
+        ]
+      },
+      {
+        "name": "twig",
+        "properties": [
+          {
+            "ao_light": 0,
+            "cull": 0,
+            "filter": 3,
+            "specular": 0.5
+          },
+          {
+            "ao_light": 0,
+            "cull": 0,
+            "filter": 3,
+            "specular": 0.5
+          }
+        ],
+        "variants": [
+          {
+            "changed": 868,
+            "mae": 0.00816204395419763,
+            "sum": 52.0575163398725,
+            "union": 6378
+          },
+          {
+            "changed": 403,
+            "mae": 0.00422817815325146,
+            "sum": 26.9673202614378,
+            "union": 6378
+          },
+          {
+            "changed": 868,
+            "mae": 0.00816204395419763,
+            "sum": 52.0575163398725,
+            "union": 6378
+          },
+          {
+            "changed": 403,
+            "mae": 0.00422817815325146,
+            "sum": 26.9673202614378,
+            "union": 6378
+          }
+        ]
+      },
+      {
+        "name": "needle",
+        "properties": [
+          {
+            "ao_light": 0,
+            "cull": 2,
+            "filter": 3,
+            "specular": 0.5
+          }
+        ],
+        "variants": [
+          {
+            "changed": 28,
+            "mae": 0.00453695959689825,
+            "sum": 2.87189542483659,
+            "union": 633
+          },
+          {
+            "changed": 16,
+            "mae": 0.00257720781835641,
+            "sum": 1.6313725490196,
+            "union": 633
+          },
+          {
+            "changed": 28,
+            "mae": 0.00453695959689825,
+            "sum": 2.87189542483659,
+            "union": 633
+          },
+          {
+            "changed": 16,
+            "mae": 0.00257720781835641,
+            "sum": 1.6313725490196,
+            "union": 633
+          }
+        ]
+      }
+    ]
+  },
+  "batching": {
+    "batch_rows": [
+      {
+        "diff": {
+          "changed": 0,
+          "mae": 0
+        },
+        "draws_after": 143,
+        "draws_before": 227,
+        "groups": 10,
+        "stable": 160,
+        "step": 0,
+        "triangles": 1564
+      },
+      {
+        "diff": {
+          "changed": 0,
+          "mae": 0
+        },
+        "draws_after": 153,
+        "draws_before": 228,
+        "groups": 17,
+        "stable": 157,
+        "step": 30,
+        "triangles": 2254
+      },
+      {
+        "diff": {
+          "changed": 0,
+          "mae": 0
+        },
+        "draws_after": 131,
+        "draws_before": 207,
+        "groups": 17,
+        "stable": 158,
+        "step": 60,
+        "triangles": 2324
+      },
+      {
+        "diff": {
+          "changed": 0,
+          "mae": 0
+        },
+        "draws_after": 158,
+        "draws_before": 302,
+        "groups": 10,
+        "stable": 155,
+        "step": 120,
+        "triangles": 1525
+      },
+      {
+        "diff": {
+          "changed": 0,
+          "mae": 0
+        },
+        "draws_after": 163,
+        "draws_before": 318,
+        "groups": 36,
+        "stable": 475,
+        "step": 180,
+        "triangles": 5260
+      },
+      {
+        "diff": {
+          "changed": 0,
+          "mae": 0
+        },
+        "draws_after": 141,
+        "draws_before": 153,
+        "groups": 14,
+        "stable": 154,
+        "step": 240,
+        "triangles": 1927
+      }
+    ],
+    "captures": 6,
+    "checks": 315645,
+    "fade_samples": 768,
+    "failures": 0,
+    "frames": 241,
+    "peak_shadow": 900,
+    "peak_shadow_count": 32,
+    "peak_visible": 5622,
+    "renderer": "llvmpipe (LLVM 22.1.2, 256 bits)",
+    "restored": 87
+  },
+  "drawsAcrossSixSamples": {
+    "before": 1435,
+    "after": 889,
+    "reduction": 0.3804878048780488
+  },
+  "limitations": [
+    "software OpenGL, not Apple Metal",
+    "6 sampled frames, total renderer draw counters include other scene objects and shadow passes",
+    "new MultiMesh groups rebuilt only at sampled frames, not persistent live slot consumer",
+    "PBR comparison fixed camera and no shadows, nonzero residual; no equivalence claim"
+  ]
+}

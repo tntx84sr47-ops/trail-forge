@@ -1,0 +1,68 @@
+{
+  "source": "3f65519ff8cd1ab9a50a9cffb848ef09c5f755ad",
+  "main": "1d03ed1301988f1d044de52d96afc51be8ea8c7b",
+  "checks": 486,
+  "results": [
+    {
+      "spot": "golden-camp",
+      "oldAccepted": 160,
+      "newAccepted": 160,
+      "oldPenetrating": 0,
+      "oldFloating": 107,
+      "newPenetrating": 0,
+      "newFloating": 0,
+      "oldWorstPenetration": 0,
+      "oldWorstMinGap": 0.02084909891961395,
+      "newWorstPenetration": 0,
+      "newWorstMinGap": 0.002000000000000668,
+      "oldSamples": 398402,
+      "newSamples": 398402,
+      "oldRejects": {},
+      "newRejects": {},
+      "maxHeightShift": 0.01643689767756662
+    },
+    {
+      "spot": "golden-river",
+      "oldAccepted": 160,
+      "newAccepted": 160,
+      "oldPenetrating": 0,
+      "oldFloating": 105,
+      "newPenetrating": 0,
+      "newFloating": 0,
+      "oldWorstPenetration": 0,
+      "oldWorstMinGap": 0.04431273071498776,
+      "newWorstPenetration": 0,
+      "newWorstMinGap": 0.002170197659205897,
+      "oldSamples": 398402,
+      "newSamples": 398402,
+      "oldRejects": {},
+      "newRejects": {},
+      "maxHeightShift": 0.041498789797191904
+    },
+    {
+      "spot": "golden-market",
+      "oldAccepted": 160,
+      "newAccepted": 160,
+      "oldPenetrating": 0,
+      "oldFloating": 10,
+      "newPenetrating": 0,
+      "newFloating": 0,
+      "oldWorstPenetration": 0,
+      "oldWorstMinGap": 0.007862310153437413,
+      "newWorstPenetration": 0,
+      "newWorstMinGap": 0.0019999999999997797,
+      "oldSamples": 398402,
+      "newSamples": 398402,
+      "oldRejects": {},
+      "newRejects": {},
+      "maxHeightShift": 0.005674912570680313
+    }
+  ],
+  "method": "same central patch anchors and published mesh LODs; compare original bilinear fit at 12mm with near mesh fit at 4mm, independent reconstruction audit at 4mm against Godot triangle reference",
+  "limitations": [
+    "native render mesh reconstructed offline, not Jolt or engine execution",
+    "same diagnostic masks, not authoritative roads/water",
+    "old and new different fitting step; not isolated interpolation-only comparison",
+    "no inter-object collision or far terrain LOD fitting"
+  ]
+}

@@ -1,0 +1,958 @@
+{
+  "checks": 38496,
+  "rows": [
+    {
+      "hz": 30,
+      "mode": "greedy",
+      "frames": 241,
+      "spawned": 7360,
+      "removed": 7200,
+      "remaining": 160,
+      "boundaryChurn": 13440,
+      "admissions": 0,
+      "voluntary": 90,
+      "forced": 52,
+      "started": 109,
+      "hard": 33,
+      "cancelled": 45,
+      "expired": 58,
+      "peak": 6000,
+      "maxGhosts": 8,
+      "extraPeak": 553,
+      "meanExtra": 58.78423236514523,
+      "meanProxy": 1710613.343242089,
+      "meanBase": 2741.3983402489625,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1800,
+          "base": 1782,
+          "total": 1782,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5097,
+          "total": 5124,
+          "admitted": 3,
+          "ghosts": 4
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5816,
+          "total": 5973,
+          "admitted": 3,
+          "ghosts": 4
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1608,
+          "total": 1620,
+          "admitted": 1,
+          "ghosts": 1
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2063,
+          "total": 2616,
+          "admitted": 1,
+          "ghosts": 6
+        }
+      ]
+    },
+    {
+      "hz": 30,
+      "mode": "stable",
+      "frames": 241,
+      "spawned": 640,
+      "removed": 480,
+      "remaining": 160,
+      "boundaryChurn": 0,
+      "admissions": 4,
+      "voluntary": 124,
+      "forced": 74,
+      "started": 141,
+      "hard": 57,
+      "cancelled": 58,
+      "expired": 77,
+      "peak": 6000,
+      "maxGhosts": 8,
+      "extraPeak": 692,
+      "meanExtra": 80.20331950207469,
+      "meanProxy": 1416342.8474447692,
+      "meanBase": 3162.9211618257264,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2587,
+          "total": 2684,
+          "admitted": 1,
+          "ghosts": 5
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2990,
+          "total": 2995,
+          "admitted": 1,
+          "ghosts": 1
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2990,
+          "total": 2990,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1800,
+          "base": 1782,
+          "total": 1782,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 3428,
+          "total": 3433,
+          "admitted": 2,
+          "ghosts": 1
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5530,
+          "total": 5742,
+          "admitted": 3,
+          "ghosts": 6
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1673,
+          "total": 1690,
+          "admitted": 1,
+          "ghosts": 2
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2063,
+          "total": 2616,
+          "admitted": 1,
+          "ghosts": 6
+        }
+      ]
+    },
+    {
+      "hz": 30,
+      "mode": "reserve",
+      "frames": 241,
+      "spawned": 640,
+      "removed": 480,
+      "remaining": 160,
+      "boundaryChurn": 0,
+      "admissions": 4,
+      "voluntary": 105,
+      "forced": 54,
+      "started": 151,
+      "hard": 8,
+      "cancelled": 38,
+      "expired": 107,
+      "peak": 5622,
+      "maxGhosts": 8,
+      "extraPeak": 692,
+      "meanExtra": 111.67219917012449,
+      "meanProxy": 1556280.1909448053,
+      "meanBase": 2865.701244813278,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2354,
+          "total": 2434,
+          "admitted": 1,
+          "ghosts": 3
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2399,
+          "total": 2474,
+          "admitted": 1,
+          "ghosts": 2
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2399,
+          "total": 2474,
+          "admitted": 1,
+          "ghosts": 2
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1564,
+          "base": 1564,
+          "total": 1796,
+          "admitted": 1,
+          "ghosts": 5
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 5400,
+          "base": 3346,
+          "total": 3380,
+          "admitted": 2,
+          "ghosts": 4
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 5400,
+          "base": 5397,
+          "total": 5532,
+          "admitted": 3,
+          "ghosts": 5
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 1803,
+          "total": 1830,
+          "admitted": 1,
+          "ghosts": 4
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2083,
+          "total": 2636,
+          "admitted": 1,
+          "ghosts": 6
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "mode": "greedy",
+      "frames": 481,
+      "spawned": 7360,
+      "removed": 7200,
+      "remaining": 160,
+      "boundaryChurn": 13440,
+      "admissions": 0,
+      "voluntary": 91,
+      "forced": 54,
+      "started": 115,
+      "hard": 30,
+      "cancelled": 54,
+      "expired": 55,
+      "peak": 6000,
+      "maxGhosts": 8,
+      "extraPeak": 509,
+      "meanExtra": 57.41372141372141,
+      "meanProxy": 1722453.8883602933,
+      "meanBase": 2728.155925155925,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1800,
+          "base": 1782,
+          "total": 1782,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5097,
+          "total": 5124,
+          "admitted": 3,
+          "ghosts": 4
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5672,
+          "total": 5917,
+          "admitted": 3,
+          "ghosts": 5
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1998,
+          "total": 2445,
+          "admitted": 1,
+          "ghosts": 6
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "mode": "stable",
+      "frames": 481,
+      "spawned": 640,
+      "removed": 480,
+      "remaining": 160,
+      "boundaryChurn": 0,
+      "admissions": 4,
+      "voluntary": 120,
+      "forced": 70,
+      "started": 144,
+      "hard": 46,
+      "cancelled": 63,
+      "expired": 75,
+      "peak": 6000,
+      "maxGhosts": 8,
+      "extraPeak": 553,
+      "meanExtra": 75.86486486486487,
+      "meanProxy": 1423652.921727793,
+      "meanBase": 3161.6153846153848,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2567,
+          "total": 2684,
+          "admitted": 1,
+          "ghosts": 5
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2990,
+          "total": 2990,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2990,
+          "total": 2990,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1800,
+          "base": 1782,
+          "total": 1782,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 3428,
+          "total": 3433,
+          "admitted": 2,
+          "ghosts": 1
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5465,
+          "total": 5677,
+          "admitted": 3,
+          "ghosts": 6
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1608,
+          "total": 1620,
+          "admitted": 1,
+          "ghosts": 1
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2063,
+          "total": 2616,
+          "admitted": 1,
+          "ghosts": 6
+        }
+      ]
+    },
+    {
+      "hz": 60,
+      "mode": "reserve",
+      "frames": 481,
+      "spawned": 640,
+      "removed": 480,
+      "remaining": 160,
+      "boundaryChurn": 0,
+      "admissions": 4,
+      "voluntary": 82,
+      "forced": 48,
+      "started": 122,
+      "hard": 8,
+      "cancelled": 33,
+      "expired": 83,
+      "peak": 5602,
+      "maxGhosts": 8,
+      "extraPeak": 692,
+      "meanExtra": 84.34095634095634,
+      "meanProxy": 1559112.963814902,
+      "meanBase": 2879.033264033264,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2393,
+          "total": 2393,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2393,
+          "total": 2393,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2393,
+          "total": 2393,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1564,
+          "base": 1564,
+          "total": 1796,
+          "admitted": 1,
+          "ghosts": 5
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 5400,
+          "base": 3346,
+          "total": 3380,
+          "admitted": 2,
+          "ghosts": 4
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 5400,
+          "base": 5397,
+          "total": 5602,
+          "admitted": 3,
+          "ghosts": 6
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 1803,
+          "total": 1830,
+          "admitted": 1,
+          "ghosts": 4
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2083,
+          "total": 2636,
+          "admitted": 1,
+          "ghosts": 6
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "mode": "greedy",
+      "frames": 961,
+      "spawned": 7360,
+      "removed": 7200,
+      "remaining": 160,
+      "boundaryChurn": 13440,
+      "admissions": 0,
+      "voluntary": 91,
+      "forced": 52,
+      "started": 109,
+      "hard": 34,
+      "cancelled": 47,
+      "expired": 56,
+      "peak": 6000,
+      "maxGhosts": 7,
+      "extraPeak": 509,
+      "meanExtra": 52.92299687825182,
+      "meanProxy": 1720747.5995159638,
+      "meanBase": 2737.9604578563994,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1800,
+          "base": 1782,
+          "total": 1782,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5097,
+          "total": 5124,
+          "admitted": 3,
+          "ghosts": 4
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5816,
+          "total": 5973,
+          "admitted": 3,
+          "ghosts": 4
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1998,
+          "total": 2445,
+          "admitted": 1,
+          "ghosts": 6
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "mode": "stable",
+      "frames": 961,
+      "spawned": 640,
+      "removed": 480,
+      "remaining": 160,
+      "boundaryChurn": 0,
+      "admissions": 4,
+      "voluntary": 120,
+      "forced": 70,
+      "started": 145,
+      "hard": 45,
+      "cancelled": 64,
+      "expired": 76,
+      "peak": 5999,
+      "maxGhosts": 7,
+      "extraPeak": 680,
+      "meanExtra": 77.86680541103017,
+      "meanProxy": 1422391.8913182146,
+      "meanBase": 3166.341311134235,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2567,
+          "total": 2684,
+          "admitted": 1,
+          "ghosts": 5
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2990,
+          "total": 2990,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2990,
+          "total": 2990,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1800,
+          "base": 1782,
+          "total": 1782,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 3428,
+          "total": 3433,
+          "admitted": 2,
+          "ghosts": 1
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 6000,
+          "base": 5465,
+          "total": 5672,
+          "admitted": 3,
+          "ghosts": 5
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 1608,
+          "total": 1620,
+          "admitted": 1,
+          "ghosts": 1
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 3000,
+          "base": 2063,
+          "total": 2440,
+          "admitted": 1,
+          "ghosts": 5
+        }
+      ]
+    },
+    {
+      "hz": 120,
+      "mode": "reserve",
+      "frames": 961,
+      "spawned": 640,
+      "removed": 480,
+      "remaining": 160,
+      "boundaryChurn": 0,
+      "admissions": 4,
+      "voluntary": 84,
+      "forced": 47,
+      "started": 123,
+      "hard": 8,
+      "cancelled": 32,
+      "expired": 86,
+      "peak": 5619,
+      "maxGhosts": 8,
+      "extraPeak": 692,
+      "meanExtra": 84.56295525494276,
+      "meanProxy": 1562411.6210467268,
+      "meanBase": 2878.156087408949,
+      "snapshots": [
+        {
+          "t": 0,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 1564,
+          "total": 1564,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 1,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2393,
+          "total": 2393,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 2,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2393,
+          "total": 2393,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 3,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2393,
+          "total": 2393,
+          "admitted": 1,
+          "ghosts": 0
+        },
+        {
+          "t": 4,
+          "cap": 1800,
+          "planCap": 1564,
+          "base": 1564,
+          "total": 1796,
+          "admitted": 1,
+          "ghosts": 5
+        },
+        {
+          "t": 5,
+          "cap": 6000,
+          "planCap": 5400,
+          "base": 3346,
+          "total": 3380,
+          "admitted": 2,
+          "ghosts": 4
+        },
+        {
+          "t": 6,
+          "cap": 6000,
+          "planCap": 5400,
+          "base": 5356,
+          "total": 5563,
+          "admitted": 3,
+          "ghosts": 5
+        },
+        {
+          "t": 7,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 1803,
+          "total": 1830,
+          "admitted": 1,
+          "ghosts": 4
+        },
+        {
+          "t": 8,
+          "cap": 3000,
+          "planCap": 2400,
+          "base": 2018,
+          "total": 2521,
+          "admitted": 1,
+          "ghosts": 5
+        }
+      ]
+    }
+  ],
+  "method": "8s synthetic camera, 7 Hz boundary jitter, moving camera, cap 3000→1800→6000→3000 and source chunk removal; same real source costs, nearest whole chunks; reserved up to 600 triangles while keeping one patch coarse floor",
+  "limitations": [
+    "not actual streaming IO or graphics",
+    "reservation not fade shader",
+    "different admissions and warm-up between policies",
+    "screen proxy not perceptual quality",
+    "structural removals immediate, whole chunks admitted at interval"
+  ]
+}

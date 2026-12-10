@@ -1,0 +1,27 @@
+{
+  "source": "68138112c3cb6d393f4f190927bb78ef2b760c71",
+  "results": [
+    {
+      "name": "published density fixture, field is finite, bounded and order-independent",
+      "passed": true,
+      "assertions": 49156
+    },
+    {
+      "name": "elevation, input rejection, triangle duplicates and boundary taper",
+      "passed": true,
+      "assertions": 6
+    },
+    {
+      "name": "shared transform and independent sampled contact audit",
+      "passed": true,
+      "assertions": 8
+    },
+    {
+      "name": "reject unsuitable terrain and incompatible LOD support",
+      "passed": true,
+      "assertions": 11
+    }
+  ],
+  "assertions": 49185,
+  "execution": "V8 original test bodies with minimal Node API adapters, not Node CI"
+}

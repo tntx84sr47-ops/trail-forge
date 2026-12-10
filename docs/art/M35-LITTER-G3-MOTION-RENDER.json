@@ -1,0 +1,108 @@
+{
+  "source": "7ac4d9e58e11985fdc272b3132be6dd9d2372fe9",
+  "run": 48449545317,
+  "job": 148822166683,
+  "artifact": 16356520528,
+  "failures": 0,
+  "motion": [
+    {
+      "endpoint_mae": 0,
+      "name": "leaf",
+      "object_peak": 496.050980392127,
+      "object_sum": 5903.78496731987,
+      "screen_peak": 45.8248366013229,
+      "screen_sum": 539.711764706065,
+      "steps": 12
+    },
+    {
+      "endpoint_mae": 0,
+      "name": "stone",
+      "object_peak": 1716.82222222207,
+      "object_sum": 20486.0986928088,
+      "screen_peak": 142.543137254917,
+      "screen_sum": 1689.57058823548,
+      "steps": 12
+    },
+    {
+      "endpoint_mae": 0,
+      "name": "twig",
+      "object_peak": 115.432026143794,
+      "object_sum": 1336.10653594775,
+      "screen_peak": 27.0705882352959,
+      "screen_sum": 317.64771241832,
+      "steps": 12
+    },
+    {
+      "endpoint_mae": 0,
+      "name": "needle",
+      "object_peak": 42.9718954248372,
+      "object_sum": 505.403267973865,
+      "screen_peak": 30.4300653594777,
+      "screen_sum": 353.029411764713,
+      "steps": 12
+    }
+  ],
+  "renderer": "llvmpipe (LLVM 21.1.8, 256 bits)",
+  "shadow": [
+    {
+      "dual_delta": {
+        "changed": 1833,
+        "mae": 0.0342877989014469,
+        "sum": 293.023529411766,
+        "union": 8546
+      },
+      "name": "stone",
+      "near_shadow": {
+        "changed": 7978,
+        "mae": 0.458099970998632,
+        "sum": 3654.72156862709,
+        "union": 7978
+      },
+      "owner_swap_delta": {
+        "changed": 3251,
+        "mae": 0.0596490503526478,
+        "sum": 509.760784313728,
+        "union": 8546
+      },
+      "steady_delta": {
+        "changed": 0,
+        "mae": 0,
+        "sum": 0,
+        "union": 7978
+      }
+    },
+    {
+      "dual_delta": {
+        "changed": 458,
+        "mae": 0.0197955336306485,
+        "sum": 46.737254901961,
+        "union": 2361
+      },
+      "name": "twig",
+      "near_shadow": {
+        "changed": 2276,
+        "mae": 0.190375271373929,
+        "sum": 433.294117647061,
+        "union": 2276
+      },
+      "owner_swap_delta": {
+        "changed": 2029,
+        "mae": 0.0951723679730267,
+        "sum": 224.701960784316,
+        "union": 2361
+      },
+      "steady_delta": {
+        "changed": 0,
+        "mae": 0,
+        "sum": 0,
+        "union": 2276
+      }
+    }
+  ],
+  "limitations": [
+    "13 matched orthographic camera positions, 0.75 px step, 50% fixed transition phase; temporal RGB delta residual relative to mean endpoint deltas, not optical flow or human perception",
+    "object-space frequency 64/bounds diagonal, single tested frequency",
+    "shadow-only separate diagnostic, static camera, not live fade shadow composition",
+    "Linux Mesa software OpenGL, no Apple or actual game integration"
+  ]
+}

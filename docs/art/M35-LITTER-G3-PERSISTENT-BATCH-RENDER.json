@@ -1,0 +1,107 @@
+{
+  "source": "af912a429a5f07f9a4964b955808b0204f081a54",
+  "run": 48453021778,
+  "job": 148833853236,
+  "artifact": 16358286624,
+  "nodeTests": {
+    "pass": 24,
+    "fail": 0
+  },
+  "batch_rows": [
+    {
+      "diff": {
+        "changed": 0,
+        "mae": 0
+      },
+      "draws_after": 143,
+      "draws_before": 227,
+      "groups": 10,
+      "stable": 160,
+      "step": 0,
+      "triangles": 1564
+    },
+    {
+      "diff": {
+        "changed": 0,
+        "mae": 0
+      },
+      "draws_after": 153,
+      "draws_before": 228,
+      "groups": 17,
+      "stable": 157,
+      "step": 30,
+      "triangles": 2254
+    },
+    {
+      "diff": {
+        "changed": 0,
+        "mae": 0
+      },
+      "draws_after": 131,
+      "draws_before": 207,
+      "groups": 17,
+      "stable": 158,
+      "step": 60,
+      "triangles": 2324
+    },
+    {
+      "diff": {
+        "changed": 0,
+        "mae": 0
+      },
+      "draws_after": 158,
+      "draws_before": 302,
+      "groups": 10,
+      "stable": 155,
+      "step": 120,
+      "triangles": 1525
+    },
+    {
+      "diff": {
+        "changed": 0,
+        "mae": 0
+      },
+      "draws_after": 163,
+      "draws_before": 318,
+      "groups": 36,
+      "stable": 475,
+      "step": 180,
+      "triangles": 5260
+    },
+    {
+      "diff": {
+        "changed": 0,
+        "mae": 0
+      },
+      "draws_after": 141,
+      "draws_before": 153,
+      "groups": 14,
+      "stable": 154,
+      "step": 240,
+      "triangles": 1927
+    }
+  ],
+  "captures": 6,
+  "checks": 435273,
+  "fade_samples": 768,
+  "failures": 0,
+  "frames": 241,
+  "full_writes": 55712,
+  "moves": 57,
+  "peak_capacity": 728,
+  "peak_groups": 37,
+  "peak_shadow": 900,
+  "peak_shadow_count": 32,
+  "peak_stable": 479,
+  "peak_visible": 5622,
+  "reallocations": 60,
+  "releases": 46,
+  "renderer": "llvmpipe (LLVM 21.1.8, 256 bits)",
+  "restored": 87,
+  "writes": 792,
+  "limitations": [
+    "native API calls, not measured GPU uploads",
+    "hidden individual reference nodes retained",
+    "six actual sample frames, no Apple profiling"
+  ]
+}
