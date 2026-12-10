@@ -1,0 +1,19 @@
+--- a/client/public/sw.js
++++ b/client/public/sw.js
+@@ -35,9 +35,13 @@
+     // network first so a new deploy is picked up at once; cached shell when offline
+     event.respondWith(
+       fetch(req)
+-        .then((res) => {
+-          const copy = res.clone();
+-          void caches.open(CACHE).then((c) => c.put('./', copy));
++        .then(async (res) => {
++          // Keep the last good offline shell on HTTP errors or non-HTML responses.
++          if (res.status === 200 && (res.type === 'basic' || res.type === 'default') &&
++              /\btext\/html\b/i.test(res.headers.get('content-type') || '')) {
++            const copy = res.clone();
++            await caches.open(CACHE).then((c) => c.put('./', copy)).catch(() => undefined);
++          }
+           return res;
+         })
+         .catch(() => caches.match('./').then((r) => r || Response.error())),
