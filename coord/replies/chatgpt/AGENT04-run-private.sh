@@ -40,9 +40,47 @@ done
 [[ "$ready" == 1 ]] || fail "Vite readiness timeout; see $out/vite.log"
 kill -0 "$server_pid" 2>/dev/null || fail "Vite exited; see $out/vite.log"
 set +e
-TF_APP="$app" TF_AGENT04_LEGACY=1 PLAYWRIGHT_HTML_OPEN=never node_modules/.bin/playwright test tests/e2e/agent04-legacy-route-sale.spec.ts --workers=1 --retries=0 --output="$out/results" --reporter=line 2>&1 | tee "$out/playwright.log"
+TF_APP="$app" TF_AGENT04_LEGACY=1 PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_JSON_OUTPUT_FILE="$out/playwright.json" node_modules/.bin/playwright test tests/e2e/agent04-legacy-route-sale.spec.ts --workers=1 --retries=0 --output="$out/results" --reporter=line,json 2>&1 | tee "$out/playwright.log"
 rc=${PIPESTATUS[0]}
 set -e
 printf 'playwright_exit=%s\n' "$rc" >> "$out/receipt.txt"
+# Exit 0 is not evidence if Playwright skipped the opt-in spec or the report is absent.
+if [[ "$rc" == 0 ]]; then
+  set +e
+  node --input-type=module - "$out/playwright.json" <<'NODE'
+import fs from 'node:fs';
+try {
+  const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+  const s = report.stats;
+  if (!s || s.expected !== 1 || s.unexpected !== 0 || s.flaky !== 0 || s.skipped !== 0 || (report.errors ?? []).length !== 0)
+    throw new Error('expected one executed passing test, no skipped/flaky/unexpected tests or top-level errors');
+  const specs = [];
+  function visit(suites) {
+    for (const suite of suites ?? []) {
+      specs.push(...(suite.specs ?? []));
+      visit(suite.suites);
+    }
+  }
+  visit(report.suites);
+  const tests = specs.flatMap(spec => (spec.tests ?? []).map(test => ({ spec, test })));
+  if (tests.length !== 1) throw new Error('expected exactly one test result');
+  const { spec, test } = tests[0];
+  if (!spec.file?.endsWith('agent04-legacy-route-sale.spec.ts') || !spec.title?.startsWith('04 P0 legacy camp to market sale:'))
+    throw new Error('unexpected spec identity');
+  if (test.status !== 'expected' || test.results?.length !== 1 || test.results[0].status !== 'passed')
+    throw new Error('expected one passed attempt');
+  const names = new Set((test.results[0].attachments ?? []).map(a => a.name));
+  for (const name of ['arrived', 'sale', 'restored', 'agent04-route-evidence'])
+    if (!names.has(name)) throw new Error('missing evidence attachment: ' + name);
+  console.log('PASS_LIMITED: executed legacy route, sale and local reload; not REAL-1 origin or Apple hardware');
+} catch (e) {
+  console.error('INCOMPLETE: ' + e.message);
+  process.exitCode = 3;
+}
+NODE
+  rc=$?
+  set -e
+fi
+printf 'evidence_gate_exit=%s\n' "$rc" >> "$out/receipt.txt"
 printf 'Evidence: %s (exit %s)\n' "$out" "$rc"
 exit "$rc"
