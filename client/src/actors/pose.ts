@@ -1,3 +1,8 @@
+import { NpcPerformanceVisual } from '../render/gfx/npc-performance-visual.ts'; // ==== LEAD ==== ChatGPT idle/talk performance
+import type { NpcArtRecipe } from '../render/gfx/npc-art-recipes.ts';
+let personaN = 0; // ==== LEAD ==== a distinct phase per rig
+export const personaStats = { rigs: 0, frames: 0 };
+if (typeof window !== 'undefined') (window as unknown as { __tfPersona?: unknown }).__tfPersona = personaStats;
 import * as THREE from 'three';
 import { Grounding, isGait, animationGround } from './grounding';
 import { PoseGate } from './animal-motion';
@@ -63,14 +68,16 @@ export class Poser {
 
   private j: RigJoints;
   private root: THREE.Object3D;
-  private opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean };
+  private opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture'] };
+  private perf?: NpcPerformanceVisual; // ==== LEAD ==== ChatGPT idle/talk performance layer (breath, lean, sway)
 
-  constructor(j: RigJoints, root: THREE.Object3D, opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean } = {}) {
+  constructor(j: RigJoints, root: THREE.Object3D, opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture'] } = {}) {
     this.j = j;
     this.root = root;
     this.opts = opts;
     this.grounding = new Grounding(j, root);
     this.motion = new CharacterMotion(j, root, opts.stride === 3 ? 'toddler' : opts.stiffKneeL ? 'child' : 'adult');
+    if (opts.persona && !/[?&]perf=0/.test(typeof location === 'undefined' ? '' : location.search)) this.perf = new NpcPerformanceVisual(`${opts.persona}${++personaN}`, opts.persona), personaStats.rigs++; // ==== LEAD ====
   }
 
   impact(ev: MotionEvent, tool?: string | null) { const fl = flashFor(ev as never); if (fl) { this.flash = fl; this.flashT = 0; return; } if (isFelled(ev as never)) { this.fellT = 0; return; } const ml = mealFor(ev); if (ml) { this.meal = ml; this.mealT = 0; return; } if (this.gatherKind && ev.type === 'gatherHit') return; if (this.craftStyle && ev.type === 'craftHit') return; this.motion.event(ev, tool); } // ==== ITEMS ==== OD-2c: styled craft owns its strokes; repair / refit gesture
@@ -147,6 +154,7 @@ export class Poser {
       this.tgt.kLx *= 0.3;
       this.tgt.fLx *= 0.2;
     }
+    if (this.perf) { personaStats.frames++; this.perf.apply(this.tgt, dt, a, false, !!(this.meal || this.fellT >= 0 || this.flash)); } // ==== LEAD ==== additive, idle/talk only
     const k = 1 - Math.exp(-dt / 0.06);
     for (const key of KEYS) this.cur[key] += (this.tgt[key] - this.cur[key]) * k;
     if (contact) { this.cur.sRx = this.tgt.sRx; this.cur.eRx = this.tgt.eRx; this.cur.sLx = this.tgt.sLx; this.cur.eLx = this.tgt.eLx; }
