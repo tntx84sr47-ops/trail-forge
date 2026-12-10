@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4642** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3586** distinct after merging repeats (`map.tsv`)
+- **4646** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3588** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 116
-- next (P0) 0 · open 3257 · claimed 6 · done 277 · rejected 20 · dup 2
+- next (P0) 0 · open 3259 · claimed 4 · done 279 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,15 +37,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-391449a | P0 | 9 | COMBAT | claimed (claude5) | 3 | 2026-12-10 | COMBAT: a stuck arrow left in the straw for a few seconds |
 | S-738752d | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the child map «💧 Drink» button walks to the nearest spring when thirst is low |
 | S-c7f91c9 | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the grown-up map 🐴 only at stables that hold the family horse |
-| S-d15d60b | P0 | 6 | COMBAT | claimed (claude5) | 3 | 2026-12-10 | COMBAT: a 5-shot round score card («Your best: 12») |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 
 ## P1 by lane
 
-### LEAD (31)
+### LEAD (32)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 9 | LEAD | open | 3 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -64,6 +62,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
+| S-774b9fb | P1 | 7 | LEAD | open | 2 | 2026-12-10 | LEAD: show each family member's best round in the family sheet |
 | S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
 | S-c00b235 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | the Nightly live red is the likeliest release blocker |
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
@@ -87,7 +86,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-fbcf548 | P1 | 8 | WORLD | open | 3 | 2026-12-10 | WORLD/LEAD: a 🎯 mark on the minimap / kid map so children find it |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (6)
+### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-1bc7580 | P1 | 8 | COMBAT | open | 3 | 2026-12-10 | COMBAT: a 10 % «the string is fraying» line for bows, like the planned Family worn line |
@@ -95,7 +94,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5e530df | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | COMBAT: make the ready flash 2 px thicker than the fill so it reads on a phone |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
-| S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
 ### ITEMS (14)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -181,10 +179,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 165 | 1427 |
+| LEAD | 32 | 165 | 1427 |
 | WORLD | 3 | 13 | 351 |
-| COMBAT | 6 | 8 | 239 |
-| ITEMS | 14 | 27 | 361 |
+| COMBAT | 5 | 9 | 240 |
+| ITEMS | 14 | 26 | 362 |
 | ART | 3 | 20 | 230 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 2 | 43 |
