@@ -87,6 +87,11 @@ try{
  const upperMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.upperGarment));
  assert.equal(upperMetrics.visible,true);assert.equal(upperMetrics.vertices,1431);assert.equal(upperMetrics.triangles,2616);assert.equal(upperMetrics.bones,5);
  await page.screenshot({path:out+'/upper-shirt-idle.png'});
+ await click('A/B: on');await select('upperFinish','Proof: upperFinish');await click('A/B: off');
+ const upperFinish=await stable();assert.equal(upperFinish.ready,'true');assert.equal(upperFinish.kind,'upperFinish');
+ const finishMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.upperGarment));
+ assert.ok(finishMetrics.visible&&finishMetrics.finished&&finishMetrics.vertices===2142&&finishMetrics.triangles===3164&&finishMetrics.patternVertices===651&&finishMetrics.collarVertices===60);
+ await page.screenshot({path:out+'/upper-finish-idle.png'});
  await click('A/B: on');await select('trouserFit','Proof: trouserFit');await click('A/B: off');
  const trouserFit=await stable();assert.equal(trouserFit.ready,'true');assert.equal(trouserFit.kind,'trouserFit');
  const trouserMetrics=await page.evaluate(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.trousers));
@@ -103,6 +108,9 @@ try{
  await click('A/B: on');await select('upperGarment','Proof: upperGarment');await click('A/B: off');
  const upperMotion=await stable();assert.equal(upperMotion.ready,'true');
  await page.screenshot({path:out+'/upper-shirt-motion.png'});
+ await click('A/B: on');await select('upperFinish','Proof: upperFinish');await click('A/B: off');
+ const finishMotion=await stable();assert.equal(finishMotion.ready,'true');
+ await page.screenshot({path:out+'/upper-finish-motion.png'});
  await click('A/B: on');
  await select('clavicle','Proof: clavicle');
  await page.waitForFunction(()=>JSON.parse(document.querySelector('#hero-proof-lab').dataset.clavicle).potential>.015,{timeout:60000});
@@ -237,5 +245,5 @@ try{
   await page.waitForFunction(()=>{const d=document.querySelector('#hero-proof-lab').dataset;return JSON.parse(d.hands).every(h=>!h.connected)&&!JSON.parse(d.trousers).visible&&!JSON.parse(d.trouserDeformation).correction;},{timeout:15000});
  }
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,upperShirt,upperMetrics,upperMotion,shoulderAnchor,clavicle,clavicleMetrics,posture,postureMetrics,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,fullCandidates,errors},null,2));
+ console.log(JSON.stringify({landscape:a,cached:b,turned:c,portrait:d,waist,neck,shoulders,textiles,construction,folds,boots,bootsSide,ages,lights,contexts,plainBudget,profiles,cumulative,views,neckNormals,neckColor,neckShape,neckShapeMetrics,shirtPattern,patternMetrics,upperShirt,upperMetrics,upperMotion,upperFinish,finishMetrics,finishMotion,shoulderAnchor,clavicle,clavicleMetrics,posture,postureMetrics,trouserFit,trouserMetrics,trouserMotion,trouserDQS,dqsMetrics,leather,cuffFit,handOpen,handClosed,connectedOpen,connectedGrip,connectedMetrics,limbMetrics,fullCandidates,errors},null,2));
 }finally{await browser.close();}
