@@ -146,7 +146,7 @@ jobs:
       - name: Checkout exact Agent10 native fixture
         uses: actions/checkout@v4
         with:
-          ref: 7451c93c96e38c0c7091c6faa651d185881e5c7d
+          ref: 5340a96616000ac9c1f1446ec32b103ab83fbd07
           path: agent10-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-channels.gd
@@ -220,7 +220,7 @@ jobs:
           git hash-object "$PROJECT/scripts/world.gd" | tee "$NEW/world-host-instrumented-blob.log"
           "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_world_host.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/world-host.log"
           grep '^M38_WORLD_HOST_RESULT ' "$NEW/world-host.log"
-          if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/world-host.log"; then exit 1; fi
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|Parse Error|Compile Error|Failed to load script)' "$NEW/world-host.log"; then exit 1; fi
       - name: Retain M38 logs and package manifests
         if: always()
         uses: actions/upload-artifact@v4
@@ -298,6 +298,30 @@ jobs:
           "$GODOT" --headless --path godot --script res://tests/test_agent10_bench_receipt.gd 2>&1 | tee "$NEW/receipt-regression.log"
           grep '"agent10_native_receipt_cases"' "$NEW/receipt-regression.log"
           if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/"*.log; then exit 1; fi
+          # Exercise actual main scene CLI contract, not synthetic FPS measurements.
+          run_invalid() {
+            local label="$1" expected="$2"
+            shift 2
+            local rc=0
+            timeout 90 "$GODOT" --headless --path godot -- --golden --bench=6 "$@" > "$NEW/cli-$label.log" 2>&1 || rc=$?
+            cat "$NEW/cli-$label.log"
+            printf '%s exit=%s expected=%s\n' "$label" "$rc" "$expected" | tee -a "$NEW/cli-exits.log"
+            test "$rc" = "$expected"
+            python3 - "$NEW/cli-$label.log" "$expected" <<'PY'
+          import json, sys
+          from pathlib import Path
+          rows = [json.loads(line.removeprefix("TF_BENCH ")) for line in Path(sys.argv[1]).read_text().splitlines() if line.startswith("TF_BENCH ")]
+          assert len(rows) == 1, rows
+          r = rows[0]
+          assert r.get("invalid") is True and r.get("invalidReasons") and r.get("points") == [], r
+          assert bool(r.get("fallback")) == (sys.argv[2] == "3"), r
+          PY
+          }
+          run_invalid unknown 2 --spots=golden-camp,DOES-NOT-EXIST
+          run_invalid empty 2 --spots=golden-camp,
+          run_invalid duplicate 2 --spots=golden-camp,golden-camp
+          run_invalid wrong-backend 3 --spots=DOES-NOT-EXIST --expect=mobile/metal
+          echo 'WD_CLI_INVALID_EXIT_PASS: 4 cases; no FPS/device verdict'
           git apply -R --check "$FIX/AGENT10-wd-bench-receipt-review.patch"
           git apply -R "$FIX/AGENT10-wd-bench-receipt-review.patch"
           test "$(git hash-object godot/scripts/bench.gd)" = 867f4607bff9d4efadff8abe813384dc5a6b4f7c
