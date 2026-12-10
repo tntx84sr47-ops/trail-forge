@@ -119,6 +119,18 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x480 --script res://pbr.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-pbr.log"
           grep 'M35_PBR_RESULT' "$RUNNER_TEMP/m35-pbr.log"
           if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-pbr.log"; then exit 1; fi
+      - name: Compare PBR correction variants and MultiMesh batches
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          cp data/art-manifest/m35-litter-pbr-variants-capture.gd "$RUNNER_TEMP/m35-godot/pbr-variants.gd"
+          cp data/art-manifest/m35-litter-batch-capture.gd "$RUNNER_TEMP/m35-godot/batch.gd"
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x480 --script res://pbr-variants.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-pbr-variants.log"
+          grep 'M35_PBR_VARIANTS' "$RUNNER_TEMP/m35-pbr-variants.log"
+          xvfb-run -a -s "-screen 0 1280x800x24" "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --path "$RUNNER_TEMP/m35-godot" --rendering-method gl_compatibility --resolution 640x360 --script res://batch.gd -- "$RUNNER_TEMP/m35-captures" 2>&1 | tee "$RUNNER_TEMP/m35-batch.log"
+          grep 'M35_BATCH_RESULT' "$RUNNER_TEMP/m35-batch.log"
+          if grep -E 'SHADER ERROR|SCRIPT ERROR' "$RUNNER_TEMP/m35-pbr-variants.log" "$RUNNER_TEMP/m35-batch.log"; then exit 1; fi
       - name: Publish diagnostic frames
         uses: actions/upload-artifact@v4
         with:
@@ -129,5 +141,7 @@ jobs:
             ${{ runner.temp }}/m35-captures/lod-motion-metrics.json
             ${{ runner.temp }}/m35-captures/lod-integrated-metrics.json
             ${{ runner.temp }}/m35-captures/lod-pbr-endpoint-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-pbr-variants-metrics.json
+            ${{ runner.temp }}/m35-captures/lod-batching-metrics.json
           if-no-files-found: error
           retention-days: 14
