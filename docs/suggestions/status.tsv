@@ -497,3 +497,4 @@ date	id	status	by	target	note
 2026-12-10	S-a98a8a2	done	WORLD		claude3 W75: tap the toddler 🐴 → walk to that stable gate (map-v2.ts), PR follows the claim #1126
 2026-12-10	S-6afaf84	done	WORLD		claude3 W75: the toddler 🐴 on the v1 child map too (Meadow, Ridge), PR follows the claim #1126
 2026-12-10	S-278aeb0	done	claude5-liveops	LIVEOPS	Classic/Hardcore: Fire with a broken crafted sling/lasso (the refused throw, COMBAT's «нажми на неё внизу ещё раз» line) flashes that hotbar slot red 3× (~1.1 s); Family has no flash (the throw goes) — client/src/ui/hotbar-broken.ts fireRefusedSlot + broken-worn.ts
+2026-12-10	S-13e2433	claimed	claude5-liveops	LIVEOPS	switching the phone profile child→adult in Parental shows «отчёты в студию теперь без PIN» (and adult→child: «отчёт снова через взрослого»), a toast from a new LIVEOPS module + 1 main.ts LIVEOPS line
