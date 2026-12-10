@@ -1,7 +1,7 @@
 diff --git a/shared/create-game.ts b/shared/create-game.ts
 --- a/shared/create-game.ts
 +++ b/shared/create-game.ts
-@@ -556,6 +556,17 @@
+@@ -557,6 +557,17 @@
        patch(kind, cx, cz, kind === 'tree' ? 3 : 4, kind === 'stone' ? 2.6 : 3.0, kind === 'stone' ? 4 : 3, true);
      }
  
