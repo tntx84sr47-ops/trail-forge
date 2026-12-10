@@ -1,0 +1,209 @@
+{
+  "base": "00ad9a73cbd3869f378f2737d600baffaaf52ec8",
+  "blob": "643884a5b3a00a10544060c5f589e1801363e5de",
+  "method": "same camera depth raster of 2074 triangles, baseline exact 4/4; four candidate configurations, 16 views; proxy swaps equal footprint roles and materials only; lower upper vertices of service warehouse/tower; no geometry horizontal movement or actual game economics",
+  "pixels": 2073600,
+  "results": [
+    {
+      "config": {
+        "id": "base",
+        "swap": false,
+        "warehouse": 1,
+        "tower": 1
+      },
+      "cameras": [
+        {
+          "id": "A",
+          "bld": 6302,
+          "market": 357,
+          "warehouse": 2263,
+          "tower": 1098,
+          "marketShare": 5.66,
+          "serviceShare": 53.33,
+          "errors": 0
+        },
+        {
+          "id": "B",
+          "bld": 46749,
+          "market": 0,
+          "warehouse": 27599,
+          "tower": 14650,
+          "marketShare": 0,
+          "serviceShare": 90.37,
+          "errors": 0
+        },
+        {
+          "id": "C",
+          "bld": 20582,
+          "market": 4360,
+          "warehouse": 0,
+          "tower": 0,
+          "marketShare": 21.18,
+          "serviceShare": 0,
+          "errors": 0
+        },
+        {
+          "id": "D",
+          "bld": 13904,
+          "market": 50,
+          "warehouse": 745,
+          "tower": 101,
+          "marketShare": 0.36,
+          "serviceShare": 6.08,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "config": {
+        "id": "low_service",
+        "swap": false,
+        "warehouse": 0.55,
+        "tower": 0.82
+      },
+      "cameras": [
+        {
+          "id": "A",
+          "bld": 5058,
+          "market": 357,
+          "warehouse": 1240,
+          "tower": 872,
+          "marketShare": 7.06,
+          "serviceShare": 41.76,
+          "errors": 0
+        },
+        {
+          "id": "B",
+          "bld": 35276,
+          "market": 433,
+          "warehouse": 17226,
+          "tower": 12949,
+          "marketShare": 1.23,
+          "serviceShare": 85.54,
+          "errors": 0
+        },
+        {
+          "id": "C",
+          "bld": 20582,
+          "market": 4360,
+          "warehouse": 0,
+          "tower": 0,
+          "marketShare": 21.18,
+          "serviceShare": 0,
+          "errors": 0
+        },
+        {
+          "id": "D",
+          "bld": 13502,
+          "market": 50,
+          "warehouse": 444,
+          "tower": 0,
+          "marketShare": 0.37,
+          "serviceShare": 3.29,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "config": {
+        "id": "market_at_arrival",
+        "swap": true,
+        "warehouse": 1,
+        "tower": 1
+      },
+      "cameras": [
+        {
+          "id": "A",
+          "bld": 6302,
+          "market": 2263,
+          "warehouse": 357,
+          "tower": 1098,
+          "marketShare": 35.91,
+          "serviceShare": 23.09,
+          "errors": 0
+        },
+        {
+          "id": "B",
+          "bld": 46749,
+          "market": 27599,
+          "warehouse": 0,
+          "tower": 14650,
+          "marketShare": 59.04,
+          "serviceShare": 31.34,
+          "errors": 0
+        },
+        {
+          "id": "C",
+          "bld": 20582,
+          "market": 0,
+          "warehouse": 4360,
+          "tower": 0,
+          "marketShare": 0,
+          "serviceShare": 21.18,
+          "errors": 0
+        },
+        {
+          "id": "D",
+          "bld": 13904,
+          "market": 745,
+          "warehouse": 50,
+          "tower": 101,
+          "marketShare": 5.36,
+          "serviceShare": 1.09,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "config": {
+        "id": "market_at_arrival_low_service",
+        "swap": true,
+        "warehouse": 0.65,
+        "tower": 0.82
+      },
+      "cameras": [
+        {
+          "id": "A",
+          "bld": 5901,
+          "market": 2263,
+          "warehouse": 182,
+          "tower": 872,
+          "marketShare": 38.35,
+          "serviceShare": 17.86,
+          "errors": 0
+        },
+        {
+          "id": "B",
+          "bld": 45048,
+          "market": 27599,
+          "warehouse": 0,
+          "tower": 12949,
+          "marketShare": 61.27,
+          "serviceShare": 28.74,
+          "errors": 0
+        },
+        {
+          "id": "C",
+          "bld": 19217,
+          "market": 0,
+          "warehouse": 3002,
+          "tower": 0,
+          "marketShare": 0,
+          "serviceShare": 15.62,
+          "errors": 0
+        },
+        {
+          "id": "D",
+          "bld": 13757,
+          "market": 745,
+          "warehouse": 0,
+          "tower": 0,
+          "marketShare": 5.42,
+          "serviceShare": 0,
+          "errors": 0
+        }
+      ]
+    }
+  ],
+  "chosenForReview": "market_at_arrival_low_service"
+}
