@@ -475,3 +475,6 @@ date	id	status	by	target	note
 2026-12-10	S-05f4d6a	done	COMBAT		boss meter ring drawn x1.3 on Low graphics (thicker band, still clear of the head)
 2026-12-10	S-8e8a72d	done	claude3	LEAD	Family mode: the Stable broken-slot tag and its screen-reader text say «Нужен ремонт» / "Needs repair" (client/src/ui/horse-broken.ts only)
 2026-12-10	S-01c8feb	claimed	claude3	LEAD	WORLD claude3 world-v2 (LIVEOPS lane idle since 12-08): Family mode — the Worn-tab/hotbar broken tag says «Нужен ремонт» / "Needs repair" (a few lines in client/src/ui/broken-worn.ts setWord; note in inbox for LIVEOPS)
+2026-12-10	S-1f4a94a	claimed	claude5	COMBAT	batch 15: the first-fight controls card counted per rule set (Hardcore shows its own once)
+2026-12-10	S-8925503	claimed	claude5	COMBAT	batch 15: the crossbow spanning reload in the Fire-ring style
+2026-12-10	S-29dc472	claimed	claude5	COMBAT	batch 15: a quiet existing click when the crossbow is spanned

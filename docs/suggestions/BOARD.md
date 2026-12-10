@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4477** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3471** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3190 · claimed 2 · done 240 · rejected 13 · dup 2
+- next (P0) 0 · open 3187 · claimed 5 · done 240 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 04:48 | WORLD S-8e8a72d: Family mode says Needs repair on the Stable broken tag (#1106) |
+| WORLD | 2026-12-10 05:53 | WORLD claim: S-01c8feb Family word on the Worn-tab broken tag (#1107) |
 | COMBAT | 2026-12-10 04:36 | COMBAT S-05f4d6a: a thicker boss meter ring on Low graphics (#1105) |
 | ITEMS | 2026-12-10 04:03 | ITEMS I-G5: ▶ run the whole chain (matched chain orders) (#1099) |
 | LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
@@ -37,7 +37,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-01c8feb | P0 | 9 | LEAD | claimed (claude3) | 1 | 2026-12-10 | same Family word on the Worn-tab tag (LIVEOPS broken-worn-css) _(maybe done: 05abaffc)_ |
+| S-01c8feb | P0 | 9 | LEAD | claimed (claude3) | 1 | 2026-12-10 | same Family word on the Worn-tab tag (LIVEOPS broken-worn-css) _(maybe done: 76a5760b)_ |
+| S-1f4a94a | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the same per-mode count for the first boss card |
+| S-8925503 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the crossbow spanning reload in the same ring style |
+| S-29dc472 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a crossbow spanning sound cue when ready (reuse an existing click, quiet) |
 
 ## P1 by lane
 
@@ -171,7 +174,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 |---|---|---|---|
 | LEAD | 37 | 158 | 1375 |
 | WORLD | 0 | 18 | 349 |
-| COMBAT | 5 | 10 | 238 |
+| COMBAT | 5 | 10 | 235 |
 | ITEMS | 13 | 25 | 353 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
