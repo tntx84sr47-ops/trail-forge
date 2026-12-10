@@ -4,14 +4,50 @@
  * 'ask_bring' (S-679472b): a family member asks this phone's player to bring an item; 'ask_sent' / 'ask_offline' / 'ask_slow' answer the asker.
  */
 import type { NetEvent } from './tf-client';
-import { t } from '../i18n';
+import { getLocale, t } from '../i18n';
 import { localToast, nameOf } from '../ui/panels/text';
 import { noticeText } from './notice-text';
+import { approach, nearestBoxWith } from './ask-where';
+import { CONTAINER_IDS } from '@shared/container.ts';
 
-export function mountNoticeToasts(net: { on(fn: (e: NetEvent) => void): unknown }): void {
+type GameLike = {
+  state: { childMode?: boolean; player: { position: { x: number; z: number } }; builds: { id: string; x: number; z: number; store?: { slots: { id: string; qty: number }[] } }[] };
+  command(c: { type: 'walkTo'; x: number; z: number }): void;
+};
+
+export const ASK_WHERE_ID = 'tfAskWhere';
+export const ASK_WHERE_MS = 12_000; // a child reads the line first, then looks for the button
+
+export function mountNoticeToasts(net: { on(fn: (e: NetEvent) => void): unknown }, getGame?: () => GameLike | null | undefined): void {
   net.on((e) => {
     if (e.k !== 'notice') return;
     const txt = noticeText(e.code, e.name, t, e.item, nameOf);
     if (txt) localToast(txt, 6000);
+    if (e.code === 'ask_bring' && e.item) askWhere(getGame?.(), e.item); // S-920c501
   });
+}
+
+/** S-920c501: a child asked to bring something gets «🧭 Где это?» when a crate within reach of a walk holds it;
+ *  a tap walks there (the child map's walkTo). Grown-ups and «no such box» get the plain line only. */
+function askWhere(game: GameLike | null | undefined, item: string): void {
+  document.getElementById(ASK_WHERE_ID)?.remove();
+  if (!game?.state.childMode) return;
+  const box = nearestBoxWith(game.state.builds ?? [], item, game.state.player.position, CONTAINER_IDS);
+  if (!box) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.id = ASK_WHERE_ID;
+  b.textContent = getLocale() === 'ru' ? `🧭 Где это? · ${Math.round(box.d)} м` : `🧭 Where is it? · ${Math.round(box.d)} m`;
+  b.style.cssText =
+    'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px, env(safe-area-inset-bottom)) + 126px);z-index:71;min-height:48px;padding:0 18px;border-radius:24px;border:2px solid #f2c14e;background:rgba(8,14,11,.94);color:#fff3cf;font:700 17px Outfit,system-ui,sans-serif;touch-action:manipulation;pointer-events:auto';
+  const timer = window.setTimeout(() => b.remove(), ASK_WHERE_MS);
+  for (const ev of ['touchstart', 'pointerdown'] as const) b.addEventListener(ev, (x) => x.stopPropagation(), { passive: true });
+  b.addEventListener('click', (x) => {
+    x.stopPropagation();
+    window.clearTimeout(timer);
+    b.remove();
+    const p = approach(box, game.state.player.position);
+    game.command({ type: 'walkTo', x: p.x, z: p.z });
+  });
+  document.body.appendChild(b);
 }

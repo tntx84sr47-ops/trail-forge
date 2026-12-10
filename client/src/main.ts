@@ -310,7 +310,7 @@ keepStorageAfterFirstTap();
 installBrokenWorn(); // S-fdae4b7: red frame + «Сломано» tag on worn / in-hand slots with a broken piece
 watchHotbarBroken(() => game.state); // S-700cfb2: the same tag on a hotbar slot whose tool is broken
 installChatFold(); // S-31860ac: chat phrases + emoji above the log at 956x440
-mountNoticeToasts(net); // S-279a028: the hub tells a Hardcore room's adults when a child was refused
+mountNoticeToasts(net, () => game as never); // S-279a028: the hub tells a Hardcore room's adults when a child was refused; S-920c501 «🧭 Где это?»
 watchAdultsOnly(net, { inNetWorld: () => !!netWorld, panel: () => game.state.panel, store: start.store, noticeKey: NOTICE_KEY, leave: leaveOnlineWorld }); // S-5951608
 mountAskBring(net, () => game); // S-679472b: tap a thing in a family member's list → «Папа просит: Топор» on their phone
 watchProfileReportNote(() => game.state.parental, (k) => hud.toast(k)); // S-13e2433: profile switch says what it did to QA reports
