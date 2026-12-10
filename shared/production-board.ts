@@ -20,7 +20,7 @@ import { SHARP } from './site-upkeep.ts';
 import { hubFor } from './workshop-worth.ts';
 import { frQuote } from './freight.ts'; // I-F3 what a courier charges to carry the output to where it sells
 
-export type Blocker = 'tools' | 'hungry' | 'full' | 'nocrew' | 'queue' | 'inputs' | 'stocked'; // I-F5 inputs: a repeat waits for goods in my boxes
+export type Blocker = 'tools' | 'hungry' | 'full' | 'nocrew' | 'queue' | 'inputs' | 'stocked' | 'feeding'; // I-F5 inputs: a repeat waits for goods in my boxes; I-G5 feeding: a chain order whose feeder of mine is at work
 export interface BoardFix {
   blocker: Blocker;
   /** What fixes it: repair (materials or smith coins), sell food to the village, claim boxes here, or just wait. */
@@ -71,6 +71,8 @@ export interface BoardJob {
   src: 'box' | null;
   /** I-G3: keep-stocked target (0 = off). */
   until: number;
+  /** I-G5: a chain order (side inputs held, chain inputs from my boxes). */
+  chain: boolean;
 }
 export interface BoardSite {
   site: string;
@@ -244,7 +246,7 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard 
     }
     const mine: BoardJob[] = view.jobs
       .filter((r) => r.mine)
-      .map((r) => ({ id: r.id, recipe: r.recipe, output: recipeOf(r.recipe)?.output ?? '', done: r.done, units: r.units, state: r.state, eta: r.eta, why: whyOf(r.state, speed, view.tools.cond), rep: r.rep, src: r.src, until: r.until }));
+      .map((r) => ({ id: r.id, recipe: r.recipe, output: recipeOf(r.recipe)?.output ?? '', done: r.done, units: r.units, state: r.state, eta: r.eta, why: whyOf(r.state, speed, view.tools.cond), rep: r.rep, src: r.src, until: r.until, chain: r.chain }));
     const box = view.box;
     const waiting = Object.values(box).reduce((a, n) => a + n, 0);
     if (waiting > 0) (claims[si.v] ??= []).push({ type: 'jobClaim', site });
@@ -277,5 +279,21 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard 
   // mine first (jobs or a box), then the workshops I stand at, then by distance
   const rank = (s: BoardSite) => (s.mine.length || Object.keys(s.box).length ? 0 : 2) + (s.near ? 0 : 1);
   sites.sort((a, b) => rank(a) - rank(b) || (a.dist ?? 1e9) - (b.dist ?? 1e9) || (a.site < b.site ? -1 : a.site > b.site ? 1 : 0));
+  // I-G5: a chain order waiting for an input that a job of mine in the same village is making is just the chain flowing
+  // (transitive: the forge waits for the smelter that waits for the kiln at work — passes until nothing changes)
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const st of sites)
+      for (const j of st.mine) {
+        if (j.why !== 'inputs' || !j.chain) continue;
+        const eats = Object.keys(recipeOf(j.recipe)?.cost ?? {});
+        const fed = sites.some((o) => o.v === st.v && o.mine.some((x) => x.why !== 'inputs' && x.why !== 'stocked' && eats.includes(x.output)));
+        if (fed) {
+          j.why = 'feeding';
+          totals.blocked -= 1;
+          changed = true;
+        }
+      }
+  }
   return { sites, claims, totals, best, bestHere, chains: villageChains(p, pid, sites) }; // I-G4
 }

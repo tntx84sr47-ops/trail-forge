@@ -127,6 +127,7 @@ function walk(state: GameState, visit: Visit, coin: (where: string, n: number) =
   if (prod) {
     for (const j of prod.jobs) {
       for (const [id, n] of Object.entries(j.res)) if (n > 0) visit(`job:${j.id}`, { id: id as never, qty: n });
+      for (const [id, n] of Object.entries(j.side ?? {})) if (n > 0) visit(`job:${j.id}:side`, { id: id as never, qty: n }); // I-G5 held side inputs
       coin(`job:${j.id}`, j.esc);
     }
     for (const [pid, sites] of Object.entries(prod.box)) for (const [site, items] of Object.entries(sites)) for (const [id, n] of Object.entries(items)) visit(`site:${pid}:${site}`, { id: id as never, qty: n });
