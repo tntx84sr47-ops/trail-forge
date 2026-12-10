@@ -27,6 +27,7 @@ import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } fro
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
 import { stableGate, stables } from '@shared/world/stables.ts'; // W74 + W75
 import { horseIdentity, horseName } from '@shared/world/horse-life.ts'; // W76
+import { roadsideSights } from '@shared/world/roadside.ts'; // W77
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
@@ -345,6 +346,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** W65 (S-4121246): the 🏊 mark + its name on the map canvas (side px), or null. */
   let poolBox: MapBox | null = null;
   /** S-abd6077: the kid map's shortened village names (drawn on the cached base), so a tap can show the full one. */
+  /** W77: the 💧 springs of the cached base (only the toddler 🐴 keeps off them). */
+  let springBoxes: MapBox[] = [];
   /** W74: region-name boxes of the cached base (the toddler 🐴 keeps off them). */
   let v2RegionBoxes: MapBox[] = [];
   let shortVillageHits: { id: string; full: string; x: number; y: number; font: string; align: CanvasTextAlign; box: MapBox }[] = [];
@@ -569,6 +572,31 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.findsMoved = placed.filter((p) => p !== '0,0').length.toString(); // W67 (e2e)
     canvas.dataset.findBoxes = JSON.stringify(boxes.slice(-findLabels.length).map((b) => [b.x0, b.y0, b.x1, b.y1].map(Math.round)));
     canvas.dataset.findTexts = findLabels.map((f) => f.tx).join(';'); // W71 QA
+    // W77 (S-95cff9a): the roadside springs (WQ4 A2: 💧 Drink, thirst back up) as small 💧 discs, so a thirsty family
+    // knows where to go; one that would cover a name or counter is left out (the names come first)
+    const springs = roadsideSights(fc).filter((r) => r.kind === 'spring');
+    const rr = Math.max(6, side / 70);
+    let shown = 0;
+    springBoxes = [];
+    ctx.font = `${Math.round(rr * 1.3)}px system-ui`;
+    for (const sp of springs) {
+      const x = X(sp.x);
+      const y = Z(sp.z);
+      const b: MapBox = { x0: x - rr, y0: y - rr, x1: x + rr, y1: y + rr };
+      if (x < rr || y < rr || x > side - rr || y > side - rr) continue;
+      if ([...boxes, ...regionBoxes].some((o) => o.x0 < b.x1 && o.x1 > b.x0 && o.y0 < b.y1 && o.y1 > b.y0)) continue;
+      ctx.fillStyle = 'rgba(232,244,252,.95)';
+      ctx.strokeStyle = '#4a90c2';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, rr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillText('💧', x, y + 1);
+      springBoxes.push(b); // not in `boxes`: names drawn later win over a 💧 (no name gets shortened for it)
+      shown++;
+    }
+    canvas.dataset.springs = `${shown}/${springs.length}`; // W77 QA
     v2Boxes = boxes;
   }
 
@@ -902,7 +930,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.restore();
     }
     canvas.dataset.tapUnderlines = String(under.length); // W74 QA
-    drawStableHorses(ctx, st, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...doorBoxes]); // W74 (S-278c062)
+    drawStableHorses(ctx, st, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...doorBoxes, ...springBoxes]); // W74 (S-278c062) + W77
     // S-abd6077: a tapped short village name shows in full for 2 s, on a soft card over the cached base
     const fullVillages: string[] = [];
     for (const h of shortVillageHits) {
