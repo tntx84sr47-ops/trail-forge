@@ -23,7 +23,7 @@ export function packCombinedNative(payload){
   const attrs={};for(const [k,w] of Object.entries(keys(b.kind)))attrs[k]=add(b[k],k==='masks'?'u8':'f32',n*w);
   if(isWater(b.kind)){
    need(Array.isArray(b.uv2)&&b.uv2.length===2*n,'uv2 layout');
-   for(let i=0;i<n;i++)need(b.uv2[i*2]===b.depth[i]&&b.uv2[i*2+1]===Math.hypot(b.flow[i*2],b.flow[i*2+1]),'uv2 derivation');
+   for(let i=0;i<n;i++){const speed=Math.hypot(b.flow[i*2],b.flow[i*2+1]);need(Number.isFinite(Math.fround(speed)),'UV2 Float32 overflow');need(b.uv2[i*2]===b.depth[i]&&b.uv2[i*2+1]===speed,'uv2 derivation');}
   }
   attrs.indices=add(b.indices,n<=65536?'u16':'u32',b.indices.length);
   for(const v of b.indices)need(int(v,0,n-1),'index range');
@@ -65,7 +65,7 @@ export function unpackCombinedNative(d,binary){
   for(let i=0;i<n;i++){
    for(let k=0;k<3;k++){const v=out.positions[i*3+k];min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v);need(out.colors[i*3+k]>=0&&out.colors[i*3+k]<=1,'color');}
    need(Math.abs(Math.hypot(...out.normals.slice(i*3,i*3+3))-1)<1e-5&&out.normals[i*3+1]>0,'normal');
-   if(isWater(b.kind)){need(out.depth[i]>=0&&out.masks[i*4+2]===0&&out.masks[i*4+3]===0,'water channel');out.uv2.push(out.depth[i],Math.hypot(out.flow[i*2],out.flow[i*2+1]));}
+   if(isWater(b.kind)){need(out.depth[i]>=0&&out.masks[i*4+2]===0&&out.masks[i*4+3]===0,'water channel');const speed=Math.hypot(out.flow[i*2],out.flow[i*2+1]);need(Number.isFinite(Math.fround(speed)),'UV2 Float32 overflow');out.uv2.push(out.depth[i],speed);}
   }
   if(!isWater(b.kind))delete out.uv2;
   need(JSON.stringify(min)===JSON.stringify(b.min)&&JSON.stringify(max)===JSON.stringify(b.max),'bounds');
