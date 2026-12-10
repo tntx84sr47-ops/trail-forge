@@ -4325,3 +4325,5 @@ S-509fcb1	S-509fcb1	2026-12-10	LEAD	coord/HANDOFF.md:2927	instanced anatomy hors
 S-6be1ed2	S-6be1ed2	2026-12-10	LEAD	coord/HANDOFF.md:2927	village drop: check landmarks/habitat count in village with ?habitat=0 A/B on phone
 S-984e759	S-984e759	2026-12-09	LEAD	coord/HANDOFF.md:2928	the same shield on the Together member list
 S-d1fa582	S-d1fa582	2026-12-09	LEAD	coord/HANDOFF.md:2928	a red warning plate if a child ever sits in a Hardcore room
+S-c93352f	S-c93352f	2026-12-10	LEAD	coord/HANDOFF.md:2929	phone A/B for village: same link + &habitat=0, then &landmarks=0, then &horseart=0
+S-df8efc1	S-df8efc1	2026-12-10	LEAD	coord/HANDOFF.md:2929	renderer.compileAsync warm-up at game start only if hitches show at ~0 s
