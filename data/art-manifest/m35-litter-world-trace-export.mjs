@@ -1,0 +1,17 @@
+// G3 standalone trace for native consumer; synthetic positions, real mesh geometry.
+import {readFileSync,writeFileSync} from "node:fs";
+import {resolve} from "node:path";
+import assert from "node:assert/strict";
+import {makeAnchors} from "./m35-litter-budget-policy.mjs";
+import {scenario} from "./m35-litter-world-scheduler-fixture.mjs";
+const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),"utf8"));
+const paths={leaf:"m35-decayed-leaf-kit/leaves.gltf",stone:"m35-sculpted-stone-kit/stones.gltf",twig:"m35-collared-twig-kit/twigs.gltf",needle:"m35-litter-micro-needle-kit/needles.gltf"};
+const costs={},catalog={};
+for(const [k,p] of Object.entries(paths)){const d=read("./"+p);costs[k]={};catalog[k]={path:"res://assets/"+p,names:d.meshes.map(m=>m.name),nodes:d.nodes.filter(n=>n.mesh!==undefined).map(n=>({name:n.name,mesh:d.meshes[n.mesh].name}))};for(const m of d.meshes)costs[k][m.name]=m.primitives.reduce((s,q)=>s+d.accessors[q.indices].count/3,0)}
+const anchors=makeAnchors(read("./m35-litter-density-kit/metrics.json").placements,costs),cal=read("../../docs/art/M35-LITTER-SCREEN-CALIBRATION.json").calibration,all={},frames=[];
+const summary=scenario(anchors,cal,30,(v,m)=>assert.ok(v,m),(p,active,cap)=>{
+ for(const c of active)for(const a of c.anchors)if(!all[a.id])all[a.id]={kind:a.fixed?"leaf":a.kind,meshes:a.fixed?["torn-lod2","torn-lod2","torn-lod2"]:[0,1,2].map(l=>a.variant+"-lod"+l),position:a.worldTransform.position,basis:a.worldTransform.basis,scale:a.scale,cost:a.cost};
+ frames.push({nowMs:p.nowMs,cap,triangles:p.triangles,items:Object.fromEntries(Object.entries(p.items).map(([id,v])=>[id,v.lod])),spawned:p.spawned,removed:p.removed.length});
+});
+if(!process.argv[2])throw Error("output trace path required");writeFileSync(resolve(process.argv[2]),JSON.stringify({catalog,anchors:all,frames,summary}));
+console.log("M35_G3_TRACE "+JSON.stringify({anchors:Object.keys(all).length,frames:frames.length,summary}));
