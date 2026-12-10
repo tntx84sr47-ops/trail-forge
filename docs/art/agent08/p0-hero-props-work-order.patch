@@ -1,7 +1,7 @@
 diff --git a/client/src/main.ts b/client/src/main.ts
 --- a/client/src/main.ts
 +++ b/client/src/main.ts
-@@ -1171,9 +1171,11 @@
+@@ -1173,9 +1173,11 @@
  let fpsWall = performance.now();
  let lastFps = 0;
  let last = performance.now();
@@ -16,7 +16,7 @@ diff --git a/client/src/main.ts b/client/src/main.ts
  let lastAudioMuted = game.state.audio.muted;
  let lastAudioMaster = game.state.audio.master;
  let lastFrameAt = 0;
-@@ -1451,16 +1453,22 @@
+@@ -1453,16 +1455,22 @@
    camRig.craftLean = p.anim === 'craft' && game.state.cameraMode !== 'first' ? 1 : 0; // ==== LEAD ==== CRAFT-2 camera craft lean
    if (p.anim === 'craft') { const sy = stationYaw(game.state, game.state.craftQueue[0]?.recipeId); if (sy !== null) { craftFace = turnToward(craftFace ?? character.root.rotation.y, sy + (character.facingOffset ?? 0), dt * 6); character.root.rotation.y = craftFace; } else craftFace = null; } else craftFace = null; // ==== LEAD ==== CRAFT-2 work AT the station
    character.setAnim(p.anim);
