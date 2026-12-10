@@ -260,6 +260,26 @@ function awayHtml(g: Game, b: ProductionBoard, r: AwayReport, kid: boolean): str
   return `<div class="bd-away" data-bd-away="${r.batches}"><div class="bd-h">${head}${seen}</div>${madeRow}${fedRow}${waits}${paused}</div>`;
 }
 
+/** I-G9: villages I work in that run out of food — feed here, or the route there. */
+function hungryHtml(g: Game, b: ProductionBoard, kid: boolean): string {
+  return b.hungry
+    .map((h) => {
+      if (kid) {
+        if (h.near) return ''; // the big «give bread» tile (I-G8) covers the village I stand in
+        return `<button type="button" class="bd-b bd-kidfeed go" data-bd="guide" data-bd-hungry="${esc(h.v)}" data-site="${esc(h.site)}">🍞 ${esc(vName(g, h.v))} ${L('голодает', 'is hungry')} ➜</button>`;
+      }
+      const o = h.near ? feedOffer(g, h.v) : null;
+      const act = h.near
+        ? o
+          ? feedBtn(h.v, o)
+          : ` <i>${L('принеси хлеб или овощи', 'bring bread or vegetables')}</i>`
+        : ` <button type="button" class="bd-b go" data-bd="guide" data-site="${esc(h.site)}">➜ ${L('Путь', 'Route')}${h.dist !== null ? ` ${h.dist} ${L('м', 'm')}` : ''}</button>`;
+      const left = h.food < 1 ? L('еды нет — мастерские работают медленнее', 'no food — the workshops slow down') : `${L('еды на', 'food for')} ${h.days} ${L('дн.', h.days === 1 ? 'day' : 'days')}`;
+      return `<div class="bd-row bad" data-bd-hungry="${esc(h.v)}">🍞 <b>${esc(vName(g, h.v))}</b>: ${left}${act}</div>`;
+    })
+    .join('');
+}
+
 /** I-G4: one village's chain as a flow of steps (my job's state at each) joined by what I have vs what the next batch eats. */
 function stepState(st: VillageChain['steps'][number]): string {
   const j = st.job;
@@ -341,7 +361,7 @@ function kidSites(g: Game, b: ProductionBoard): string {
 /**
  * I-F4: how many things on the board want you somewhere else: my jobs that stopped (storage full / no free worker /
  * I-F5 a repeat with no inputs in my boxes) plus
- * workshops in OTHER villages where my finished goods wait. 0 = no chip.
+ * workshops in OTHER villages where my finished goods wait, plus (I-G9) villages I work in that run out of food. 0 = no chip.
  */
 export function boardAlert(b: ProductionBoard): number {
   let n = 0;
@@ -349,7 +369,7 @@ export function boardAlert(b: ProductionBoard): number {
     n += s.mine.filter((j) => j.why === 'full' || j.why === 'nocrew' || j.why === 'inputs').length;
     if (!s.near && Object.keys(s.box).length) n += 1;
   }
-  return n;
+  return n + b.hungry.length; // I-G9: a village I work in runs out of food
 }
 
 export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardHooks = {}): { update(g: Game): void; open(tab?: BoardTab): void } {
@@ -439,7 +459,8 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
     const kid = !!g.state.childMode;
     const t = tab ?? defaultTab(b);
     const away = awayReport(g.state, g.state.activeId); // I-G2
-    const next = JSON.stringify([b, t, kid, L('ru', 'en'), g.state.coins, away]);
+    const food = g.state.inventory.reduce((a, x) => a + (feedUnits(x.id) > 0 ? x.qty : 0), 0); // I-G9: the feed buttons follow the bag
+    const next = JSON.stringify([b, t, kid, L('ru', 'en'), g.state.coins, away, food]);
     if (next === sig) return;
     sig = next;
     sheet.classList.toggle('kid', kid);
@@ -475,7 +496,7 @@ export function mountBoard(root: HTMLElement, getGame: () => Game, hooks: BoardH
         <span data-bd-totals="1">⚙️ ${b.totals.jobs}${b.totals.blocked ? ` · ⚠ ${b.totals.blocked}` : ''} · 📦 ${b.totals.waiting}</span>
         <button type="button" class="tf-site-x" data-bd="x" aria-label="${L('Закрыть', 'Close')}">✕</button>
       </div>
-      <div class="tf-site-scroll">${awayHtml(g, b, away, kid)}${bestCard}${chains}${body}</div>
+      <div class="tf-site-scroll">${awayHtml(g, b, away, kid)}${hungryHtml(g, b, kid)}${bestCard}${chains}${body}</div>
       ${claimHere.length ? `<div class="tf-site-foot"><button type="button" class="tf-site-go claim" data-bd="claimAll" data-v="${esc(here!)}">${L('Забрать всё здесь', 'Claim all here')} (${claimHere.length})</button></div>` : ''}`;
     const sc = sheet.querySelector('.tf-site-scroll') as HTMLElement | null;
     if (sc && keep && t === shownTab) sc.scrollTop = keep;

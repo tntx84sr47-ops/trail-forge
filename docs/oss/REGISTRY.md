@@ -321,3 +321,4 @@
 | 2026-12-10 | LIVEOPS | Server-busy line (S-c9aa539) | (none: one number on the existing pong + a counter) | — | 0 | REJECT | nothing to adopt for a threshold on one number |
 | 2026-12-10 | LIVEOPS | /health busy minutes (S-2e1101b) | prom-client (a Prometheus histogram) | Apache-2.0 | ~100 KB | REJECT | no metrics backend here; one counter in /health is what the owner reads |
 | 2026-12-10 | ITEMS | Food-chain polish (I-G8) | (none: a bar over existing village food numbers + one default flag) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-10 | ITEMS | Village food watch (I-G9) | (none: a filter over existing village food numbers) | — | 0 | REJECT | nothing to adopt |
