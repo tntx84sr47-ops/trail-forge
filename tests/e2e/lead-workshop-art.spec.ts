@@ -19,8 +19,10 @@ for (const [name, q] of [['on', ''], ['off', '?workshopart=0']] as const) {
         const b = (id: string, f: number, s: number) => tf.state.builds.push({ uid: 'w' + id, id, mat: 'wood', x: p.x + fx * f + sx * s, y: p.y, z: p.z + fz * f + sz * s, rot: yaw });
         b('workbench', 2.6, -1.3); b('furnace', 2.8, 0.3); b('campfire', 2.8, 1.6);
       }, k);
+      if (k === 0) await page.evaluate(() => { (window as any).__tf.state.craftQueue = [{ recipeId: 'craft_axe', qty: 1, progress: 1.2, duration: 3 }]; });
       await page.waitForTimeout(1500);
-      await page.screenshot({ path: `test-results/lead-workshop-art-${name}-${k}.png` });
+      if (k === 0 && name === 'on') expect((await page.evaluate(() => (window as any).__tfWorkshopArt)).piece).toBeGreaterThan(0); // the axe blank lies on the bench
+      await page.screenshot({ path: k === 0 && name === 'on' ? 'docs/shots/lead-workpiece-956x440.png' : `test-results/lead-workshop-art-${name}-${k}.png` });
     }
     expect(errs).toEqual([]);
     await browser.close();

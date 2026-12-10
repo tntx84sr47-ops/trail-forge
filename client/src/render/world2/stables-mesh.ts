@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/index.ts';
+import { regionAt } from '@shared/world2-spawn.ts';
+import { hitchingRailGeometry, artRegion } from './crossings-live'; // ==== LEAD ====
 import { STABLE, stables } from '@shared/world/stables.ts';
 
 const WOOD = new THREE.Color(0x7a5634);
@@ -95,7 +97,14 @@ export class StableView {
     box(2.0, 0.08, 0.42, -W / 4, -D / 2 + 0.45, 0.4, WATER);
     box(2.0, 0.55, 0.5, W / 4, -D / 2 + 0.4, 0.55, HAY);
     box(2.2, 0.08, 0.6, W / 4, -D / 2 + 0.4, 0.5, WOOD);
-    const g = mergeGeometries(parts.map((p) => p.toNonIndexed()), false)!;
+    // ==== LEAD begin: ChatGPT hitching rail + trough outside the gate (?crossart=0 off) ====
+    {
+      const gx = cx + f.x * (D / 2 + 1.6), gz = cz + f.z * (D / 2 + 1.6);
+      const hr = hitchingRailGeometry(gx, heightAt(gx, gz), gz, yaw, artRegion(regionAt(cx, cz)));
+      if (hr) parts.push(hr);
+    }
+    // ==== LEAD end ====
+    const g = mergeGeometries(parts.map((p) => { const n = p.toNonIndexed(); n.deleteAttribute('uv'); return n; }), false)!;
     for (const p of parts) p.dispose();
     g.computeVertexNormals();
     return g;

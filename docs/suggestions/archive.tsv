@@ -4291,3 +4291,17 @@ S-464dd5a	S-464dd5a	2026-12-09	LEAD	coord/HANDOFF.md:2918	collision for the door
 S-d24f91e	S-d24f91e	2026-12-09	LEAD	coord/HANDOFF.md:2918	heart lantern in the Moon Glade when it has a quest signal
 S-eb0faaf	S-5fbbe7b	2026-12-09	LEAD	coord/HANDOFF.md:2918	ChatGPT: say which art/* PRs are for the web game
 S-353d8e6	S-353d8e6	2026-12-09	LEAD	coord/HANDOFF.md:2918	phone check of draw calls near a dungeon
+S-61b927a	S-61b927a	2026-12-10	LEAD	coord/HANDOFF.md:2918	ferryBellArt needs a ferry landing seat (no ferry building in v2 yet)
+S-1c2704e	S-1c2704e	2026-12-10	LEAD	coord/HANDOFF.md:2918	horse tie-up interaction at the hitching rail
+S-60c197b	S-60c197b	2026-12-10	LEAD	coord/HANDOFF.md:2918	drinking animation at the trough
+S-86940e1	S-86940e1	2026-12-10	LEAD	coord/HANDOFF.md:2919	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)
+S-edc17ac	S-edc17ac	2026-12-10	LEAD	coord/HANDOFF.md:2919	craftReceipt toast after craft end
+S-1df013a	S-1df013a	2026-12-10	LEAD	coord/HANDOFF.md:2919	show finished grade piece on the bench for 3 s
+S-3d3703f	S-3d3703f	2026-12-09	LEAD	coord/HANDOFF.md:2920	wire dungeon-relief (close-up joints, High/Ultra only)
+S-464dd5a	S-464dd5a	2026-12-09	LEAD	coord/HANDOFF.md:2920	collision for the door stubs (WORLD)
+S-d24f91e	S-d24f91e	2026-12-09	LEAD	coord/HANDOFF.md:2920	heart lantern in the Moon Glade when it has a quest signal
+S-eb0faaf	S-5fbbe7b	2026-12-09	LEAD	coord/HANDOFF.md:2920	ChatGPT: say which art/* PRs are for the web game
+S-353d8e6	S-353d8e6	2026-12-09	LEAD	coord/HANDOFF.md:2920	phone check of draw calls near a dungeon
+S-b41235e	S-b41235e	2026-12-09	LEAD-3	coord/HANDOFF.md:2921	before claiming an integration block, grep main for the module name (I skipped this and lost an hour)
+S-0a81a3e	S-0a81a3e	2026-12-09	LEAD-3	coord/HANDOFF.md:2921	ART-11 and ITEMS to name the adapters they need for held-prop / worn-gear
+S-27479f0	S-27479f0	2026-12-09	LEAD-3	coord/HANDOFF.md:2921	WORLD to review regional-architecture-art against house anchors with shots
