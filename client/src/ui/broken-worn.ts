@@ -1,7 +1,7 @@
 /** LIVEOPS S-fdae4b7: installs broken-worn-css.ts and keeps the tag's word in the current language. */
 import { t } from '../i18n';
 import { BROKEN_FAMILY_VAR, BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
-import { activeToolBroken, brokenHotbarSlots, FIRE_BUTTONS, fireRefusedSlot, FLASH_MS, HOTBAR_FLASH_CSS, hotbarBrokenCss, IN_HAND_BUTTONS, repairKeyOnTap } from './hotbar-broken';
+import { activeToolBroken, brokenHotbarSlots, FIRE_BUTTONS, fireRefusedSlot, FLASH_MS, HOTBAR_FLASH_CSS, hotbarBrokenCss, IN_HAND_BUTTONS, repairKeyOnTap, WORN_SLOT, wornRepairKey } from './hotbar-broken';
 import { CHAT_FOLD_CSS_ID, chatFoldCss } from './chat-fold-css';
 
 function setWord(root: HTMLElement) {
@@ -19,6 +19,30 @@ export function installBrokenWorn(doc: Document = document): void {
   const root = doc.documentElement;
   setWord(root);
   new MutationObserver(() => setWord(root)).observe(root, { attributes: true, attributeFilter: ['lang'] });
+  watchWornRepairTap(doc); // S-d5c927f
+}
+
+/** LIVEOPS S-d5c927f: in Family a tap on a worn slot with a broken piece opens Repair on it (capture phase: the hud's
+ *  own handler, which would take the piece off, never sees that click). Other modes are unchanged. */
+export function watchWornRepairTap(doc: Document = document): void {
+  doc.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(WORN_SLOT);
+    if (!el) return;
+    const family = !!doc.getElementById('hud')?.classList.contains('family');
+    const key = wornRepairKey({ gear: el.dataset.gear, slot: el.dataset.slot, broken: !!el.querySelector('.it-ico.broken') }, family);
+    if (key === null) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const host = el.parentElement ?? doc.body;
+    setTimeout(() => {
+      const opener = doc.createElement('button');
+      opener.hidden = true;
+      opener.dataset.itemsRepair = key;
+      host.appendChild(opener);
+      opener.click();
+      opener.remove();
+    }, 0);
+  }, true);
 }
 
 /** LIVEOPS S-700cfb2: marks play-mode hotbar buttons (`#hotbar .hb[data-h]`) whose tool is broken; the hud re-renders the
