@@ -4531,3 +4531,11 @@ S-62196a0	S-62196a0	2026-12-10	COMBAT	coord/HANDOFF.md:3015	ITEMS: a small 🛡 
 S-8aa5e2d	S-8aa5e2d	2026-12-10	COMBAT	coord/HANDOFF.md:3015	ITEMS: the gift list could say «during the fight with <boss>»
 S-62196a0	S-62196a0	2026-12-10	COMBAT	coord/HANDOFF.md:3018	ITEMS: a small 🛡 mark on a gift line that came from the squire chip (detail suffix)
 S-8aa5e2d	S-8aa5e2d	2026-12-10	COMBAT	coord/HANDOFF.md:3018	ITEMS: the gift list could say «during the fight with <boss>»
+S-99d50b1	S-99d50b1	2026-12-10	COMBAT	coord/HANDOFF.md:3019	COMBAT/LEAD: nativeAct 'fight' has the same gap (hitNative in Family) — check it calms instead of harming
+S-bc4f44a	S-bc4f44a	2026-12-10	COMBAT	coord/HANDOFF.md:3019	WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are
+S-a76fcfa	S-a76fcfa	2026-12-10	ITEMS	coord/HANDOFF.md:3019	«▶ Run the whole chain» for mill → bakery could default to «keep the village fed»
+S-51d746b	S-51d746b	2026-12-10	ITEMS	coord/HANDOFF.md:3019	a village «food days» bar on the chain card
+S-5307e36	S-5307e36	2026-12-10	ITEMS	coord/HANDOFF.md:3019	LEAD: the family's feeding could count toward the village standing (G-6 council)
+S-093e8a0	S-093e8a0	2026-12-10	ITEMS	coord/HANDOFF.md:3019	ITEMS: I-E9 bolts still wait for COMBAT's k8c line (asked 12-07, 12-10)
+S-99d50b1	S-99d50b1	2026-12-10	COMBAT	coord/HANDOFF.md:3020	COMBAT/LEAD: nativeAct 'fight' has the same gap (hitNative in Family) — check it calms instead of harming
+S-bc4f44a	S-bc4f44a	2026-12-10	COMBAT	coord/HANDOFF.md:3020	WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are
