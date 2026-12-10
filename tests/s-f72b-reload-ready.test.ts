@@ -49,6 +49,7 @@ describe('S-f72b4e2 reload ready', () => {
     (g.state as typeof g.state & { hardcore?: boolean }).hardcore = true;
     g.state.hotbar[g.state.hotbarIndex] = 'crossbow' as never;
     g.state.player.pitch = 0.1;
+    g.state.inventory.push({ id: 'crossbow_bolt', qty: 5 } as never); // bolts for the shots once ITEMS ships crossbow_bolt (I-E9)
     g.command({ type: 'aim', on: true });
     g.tick(0.05);
     expect(reloadReady(g.state)).toBe(true);

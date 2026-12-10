@@ -62,6 +62,7 @@ test('S-1536c54: the aim arc brightens when the crossbow is spanned (Hardcore)',
     st.timeOfDay = 0.45;
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     st.hotbar[st.hotbarIndex] = 'crossbow';
+    st.inventory.push({ id: 'crossbow_bolt', qty: 10 }); // bolts once ITEMS ships crossbow_bolt (I-E9)
     tf.command({ type: 'look', yaw: 0.6, pitch: 0.05 });
   });
   await page.waitForTimeout(500);

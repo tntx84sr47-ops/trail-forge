@@ -47,6 +47,7 @@ describe('K8c crossbow', () => {
   it('Hardcore: Aim + Fire shoots a bolt at once (no draw); the next one waits for the 2.6 s reload', () => {
     const g = game('hardcore');
     expect(crossbowLive(g.state, 'crossbow')).toBe(true);
+    g.state.inventory.push({ id: BOLT, qty: 5 } as never); // bolts for the shots once ITEMS ships crossbow_bolt (I-E9)
     const a = shoot(g);
     expect(a.pr?.tool).toBe('crossbow');
     expect(Math.hypot(a.pr!.vx, a.pr!.vy, a.pr!.vz)).toBeCloseTo(55, 0);
