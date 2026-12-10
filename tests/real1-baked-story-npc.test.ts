@@ -54,31 +54,51 @@ describe('REAL-1 baked story NPC contact (requires client Three)',()=>{
     try{expect(new THREE.Box3().setFromObject(baked.group).min.y).toBeCloseTo(.2,6);}
     finally{baked.dispose();}
   });
-  it.skipIf(!threeOk)('actual resident_fisher, elder and child rigs have a grounded baked bound',async()=>{
+  it.skipIf(!threeOk)('all 19 actual NPC profiles and both live shore variants preserve scale and intended contact',async()=>{
     const THREE=await import('three');
     const {bakeNpc}=await import('../client/src/story/bake.ts');
     const {createStoryNpc}=await import('../client/src/mobs/npc-view.ts');
+    const {NPC_IDS}=await import('../client/src/mobs/npc-profiles.ts');
     const {setAnimationGround,animationGround}=await import('../client/src/actors/grounding.ts');
     const prior=animationGround();
-    const cam=new THREE.PerspectiveCamera();
-    setAnimationGround(undefined);
+    const cam=new THREE.PerspectiveCamera();cam.position.set(0,1.6,4);
+    const fixtures: {id:string;label:string;overrides?:Parameters<typeof createStoryNpc>[1]}[]=[
+      ...NPC_IDS.map(id=>({id,label:id})),
+      {id:'resident_fisher',label:'story_marta',overrides:{gender:'female',hairStyle:'bun'}},
+      {id:'resident_fisher',label:'story_iva_shore',overrides:{gender:'female',hairStyle:'long',topColor:'#a8604f'}},
+    ];
+    let queryCount=0;
+    const ground={heightAt(){queryCount++;return 25;},focus:{x:1000,z:1000},interest(){queryCount++;return {x:1000,y:50,z:1000};}};
+    setAnimationGround(ground);
     try{
-      for(const id of ['resident_fisher','elder_lakeside','resident_child_girl','resident_child_boy']){
-        const npc=createStoryNpc(id)!;
+      expect(fixtures).toHaveLength(21);
+      for(const fixture of fixtures){
+        const npc=createStoryNpc(fixture.id,fixture.overrides)!;
         const scale=npc.group.scale.y;
         const baked=bakeNpc(npc,cam);
-        if(!baked){npc.dispose();throw Error('bake failed: '+id);}
+        if(!baked){npc.dispose();throw Error('bake failed: '+fixture.label);}
         try{
-          expect(baked.group.scale.y).toBeCloseTo(scale,6);
-          baked.group.position.y=7;
-          for(let i=0;i<10;i++){
-            baked.update(1/60,cam);
-            const b=new THREE.Box3().setFromObject(baked.group);
-            expect(b.min.y).toBeCloseTo(7,5);
-            expect(b.max.y).toBeGreaterThan(7.5);
+          expect(animationGround()).toBe(ground);
+          expect(baked.group.scale.x).toBe(scale);
+          expect(baked.group.children.length).toBeGreaterThanOrEqual(1);
+          expect(baked.group.children.length).toBeLessThanOrEqual(2);
+          for(const floor of [-6,7,18]){
+            baked.group.position.set(11,floor,-7);baked.group.rotation.y=.8;
+            for(let i=0;i<60;i++){
+              baked.update(1/60,cam);
+              baked.group.updateWorldMatrix(true,true);
+              const b=new THREE.Box3().setFromObject(baked.group,true);
+              const height=b.max.y-b.min.y,gap=b.min.y-floor;
+              expect(Number.isFinite(height)&&height>.5,fixture.label).toBe(true);
+              if(fixture.id==='keeper_iva'){
+                expect(gap,fixture.label).toBeGreaterThan(.005);
+                expect(gap,fixture.label).toBeLessThan(.3);
+              }else expect(Math.abs(gap),fixture.label).toBeLessThan(1e-5);
+            }
           }
         }finally{baked.dispose();}
       }
+      expect(queryCount).toBe(0);
     }finally{setAnimationGround(prior);}
   });
 });
