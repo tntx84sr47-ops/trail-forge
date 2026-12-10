@@ -533,3 +533,6 @@ date	id	status	by	target	note
 2026-12-10	S-efd818c	done	COMBAT		an angry villager at arm's length takes hp only in Hardcore; Classic tires like Family (rest at camp at 100 % fatigue)
 2026-12-10	S-2e1101b	claimed	claude5-liveops	LIVEOPS	/health busyMin24h: minutes of the last 24 h in which the hub step gap went over 150 ms (the same line the phones show), numbers only — server/world/hub-vitals.ts
 2026-12-10	S-0c499a1	claimed	claude5	COMBAT	batch 17: Family/Classic — an angry villager calms down when you walk away (16 m for 4 s), and the first time one reaches you the line says so
+2026-12-10	S-d6cf770	claimed	WORLD		claude3 (elegant-bell) W78: the kid (reader) map shows the stable 🐴 too; a tap shows the stable name card for 2 s, like villages
+2026-12-10	S-497d288	claimed	WORLD		claude3 (elegant-bell) W78: the reader map 🐴 carries the count of free stalls
+2026-12-10	S-20d2757	claimed	WORLD		claude3 (elegant-bell) W78: on the toddler map the 🐴 of the stable where the family horse stands pulses softly
