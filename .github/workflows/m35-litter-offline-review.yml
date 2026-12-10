@@ -33,6 +33,8 @@ jobs:
             data/art-manifest/m35-litter-terrain-native-sampler.test.mjs
       - name: Export regional texture references
         run: node data/art-manifest/m35-litter-regional-export.mjs "$RUNNER_TEMP/m35-regional" 128 42 dense
+      - name: Decode and verify every generated PNG mip
+        run: node data/art-manifest/m35-litter-regional-verify.mjs "$RUNNER_TEMP/m35-regional"
   godot-import:
     if: github.ref == 'refs/heads/review/m35-lit10-contact-20261209'
     runs-on: ubuntu-latest
