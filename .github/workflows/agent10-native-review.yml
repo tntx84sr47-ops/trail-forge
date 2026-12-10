@@ -236,7 +236,7 @@ jobs:
           test "$(git hash-object "$PROJECT/m38-review/water_high.gdshader")" = fc7db25fdcf8a0a4272676d64ecfa64a4b205ffd
           cp "$GITHUB_WORKSPACE/agent10-fixture/coord/replies/chatgpt/AGENT10-m38-software-render.gd" "$PROJECT/m38-review/test_agent10_software_render.gd"
           mkdir "$NEW/software-frames"
-          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$PROJECT" --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 640x360 --script res://m38-review/test_agent10_software_render.gd -- "$NEW/compact" "$NEW/expanded.json" "$NEW/software-frames" 2>&1 | tee "$NEW/software-render.log"
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$PROJECT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --script res://m38-review/test_agent10_software_render.gd -- "$NEW/compact" "$NEW/expanded.json" "$NEW/software-frames" 2>&1 | tee "$NEW/software-render.log"
           grep '^M38_SOFTWARE_RENDER_RESULT ' "$NEW/software-render.log"
           if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$NEW/software-render.log"; then exit 1; fi
           test "$(find "$NEW/software-frames" -name '*.png' | wc -l)" = 16
