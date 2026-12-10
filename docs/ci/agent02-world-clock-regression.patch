@@ -1,0 +1,48 @@
+diff --git a/tests/agent02-ci-regressions.test.ts b/tests/agent02-ci-regressions.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/agent02-ci-regressions.test.ts
+@@ -0,0 +1,43 @@
++import { describe, expect, it, vi } from 'vitest';
++import { createGame } from '../shared/index.ts';
++import { RoomSim } from '../server/world/room-sim.ts';
++import { defaultParental, inQuietHours } from '../shared/parental.ts';
++
++describe('Agent 02 P0 regressions (requires reviewed world and clock patches)', () => {
++  it('v1 Moontrail seed 56584 has a live starter tree on dry terrain', () => {
++    const g = createGame({ seed: 56584, mapId: 'moontrail', worldV: 1 });
++    const trees = g.state.resources.filter((node) => node.kind === 'tree' && node.hp > 0);
++    expect(trees.length).toBeGreaterThan(0);
++    expect(new Set(g.state.resources.map((node) => node.id)).size).toBe(g.state.resources.length);
++    for (const tree of trees) expect(tree.y).toBeCloseTo(g.heightAt(tree.x, tree.z), 8);
++  });
++
++  it('ordinary quiet hours continue using the local clock', () => {
++    const stamp = new Date('2026-12-10T01:38:12.779Z');
++    const local = vi.spyOn(Date.prototype, 'getHours').mockReturnValue(20);
++    try {
++      expect(inQuietHours(defaultParental(), stamp)).toBe(false);
++      expect(inQuietHours(defaultParental(), stamp, true)).toBe(true);
++    } finally { local.mockRestore(); }
++  });
++
++  it('new RoomSim recordings replay across different host local hours', () => {
++    const local = vi.spyOn(Date.prototype, 'getHours').mockReturnValue(20);
++    const r = new RoomSim({ seed: 300, record: true, clock0: 1796866692779 });
++    try {
++      r.join('dad', { profile: 'adult', char: 'hero' });
++      for (let i = 0; i < 8; i++) r.advance(0.25);
++      expect(r.log!.opts.quietHoursUtc).toBe(true);
++      expect(r.game.state.audio.master).toBe(0.45);
++      const log = JSON.parse(JSON.stringify(r.log!)) as NonNullable<typeof r.log>;
++      const expected = r.stateHash();
++      for (const hour of [1, 20]) {
++        local.mockReturnValue(hour);
++        const out = RoomSim.replay(log);
++        expect(out.checked).toBeGreaterThan(0);
++        expect(out.ok).toBe(true);
++        expect(out.hash).toBe(expected);
++      }
++    } finally { r.dispose(); local.mockRestore(); }
++  });
++});
