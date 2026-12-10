@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
-import {checkGoldenReceipt,parityContract,checkNativeReceipt,checkGodotVersion,checkGodotLog} from './m37-preflight-receipt.mjs';
+import {spawnSync} from 'node:child_process';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {checkGoldenReceipt,parityContract,checkNativeReceipt,checkGodotVersion,checkGodotLog,godotProcessReceipt} from './m37-preflight-receipt.mjs';
 const meta={n:251,origin:[168,-52],bench:{spots:['golden-camp','golden-river','golden-market'].map(name=>({name}))}};
 const g={golden_load:true,mismatches:0,stable:true,n:251,origin:[168,-52],spots:meta.bench.spots.map(x=>x.name)};
 const expected=Object.fromEntries(Array.from({length:28},(_,i)=>['v'+i,i]));
@@ -25,4 +29,25 @@ for(const bad of ['','Godot Engine','4.4.1.stable.official','3.6.stable.official
 for(const line of ['SCRIPT ERROR: Invalid call','Parse Error: bad syntax','Failed to load script','ERROR: Failed loading resource: res://world.tscn','ERROR: Failed to load resource','ERROR: Error loading resource','ERROR: Failed to import asset'])reject(()=>checkGodotLog(log(g)+line));
 ok(checkGodotLog('WARNING: optional renderer feature disabled\n'+log(g)),'benign warning and valid marker');
 ok(checkGodotLog(log(n)),'native receipt without fatal error');
+// Actual child-process termination tests (Node fixtures, never Godot).
+const dir=mkdtempSync(join(tmpdir(),'m37-process-'));
+try{
+ const missing=spawnSync(join(dir,'missing-godot'),['--version'],{encoding:'utf8'});
+ const m=godotProcessReceipt(missing);
+ ok(m.status==='BLOCKED'&&m.error.code==='ENOENT'&&m.exitCode===null&&m.signal===null,'missing host retained');
+ ok(m.error.message.includes('missing-godot'),'missing binary message');
+ const child=(script,options={})=>spawnSync(process.execPath,['-e',script],{encoding:'utf8',timeout:5000,...options});
+ const good=child('console.log("fixture")');
+ ok(godotProcessReceipt(good).status==='EXIT_OK'&&good.stdout.trim()==='fixture','zero exit');
+ const fail=child('console.error("fixture failure");process.exit(7)');
+ ok(godotProcessReceipt(fail).status==='REJECTED'&&godotProcessReceipt(fail).exitCode===7&&fail.stderr.includes('fixture failure'),'nonzero exit');
+ const timeout=godotProcessReceipt(child('setInterval(()=>{},100)',{timeout:100,killSignal:'SIGKILL'}));
+ ok(timeout.status==='REJECTED'&&timeout.error.code==='ETIMEDOUT'&&timeout.signal==='SIGKILL','timeout retained');
+ const overflow=godotProcessReceipt(child('process.stdout.write("x".repeat(65536))',{maxBuffer:1024}));
+ ok(overflow.status==='REJECTED'&&overflow.error.code==='ENOBUFS','buffer overflow retained');
+ if(process.platform!=='win32'){
+  const signal=godotProcessReceipt(child('process.kill(process.pid,"SIGTERM")'));
+  ok(signal.status==='REJECTED'&&signal.signal==='SIGTERM'&&signal.exitCode===null,'signal retained');
+ }
+}finally{rmSync(dir,{recursive:true,force:true});}
 console.log(JSON.stringify({suite:'M37 strict preflight receipt',checks,status:'PASS',synthetic:true,visualAccepted:false,deviceAccepted:false}));
