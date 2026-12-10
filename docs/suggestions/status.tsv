@@ -551,3 +551,4 @@ date	id	status	by	target	note
 2026-12-10	S-39eed57	done	claude5-liveops	LIVEOPS	same stage as S-f0fdc3f (.github/workflows/nightly-live.yml)
 2026-12-10	S-fbd6b06	claimed	claude5	COMBAT	batch 18: a straw target at every village (placed once, clear of buildings) — sling stones and arrows score 1/2/3 and count as practice, any mode, no creature involved
 2026-12-10	S-fbd6b06	done	COMBAT		a straw target at every village (13-19 m from the centre, clear of buildings, open lane); sling stones and arrows score 1/2/3, count as practice; every mode
+2026-12-10	S-1271376	claimed	claude5-liveops	LIVEOPS	/health worldCapRefusals24h: how many «too many worlds» refusals (S-225f37e) in the last 24 h — hub-vitals.ts + my LIVEOPS line in hub.ts
