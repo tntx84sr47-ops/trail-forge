@@ -1,0 +1,9382 @@
+{
+  "base": "b903efc6881042032a19db774103d8d63c796348",
+  "sourceBlobs": {
+    "shared/terrain.ts": "f1c902b8c9a27ec2808a8ae16ee3f2f4c4b584a8",
+    "shared/world/model.ts": "7dbe19c5b80a2ae768836b57a740c6fe7daaba73",
+    "data/terrain-v2.json": "a0b879f80b71148052a0a82f19de7a72dd046b4d",
+    "data/world-map.json": "566090decf33fca3904b9d5405588c851125fda9"
+  },
+  "method": "Exact extracted base height + plateau/drypad/dungeon lift functions, TS annotations removed. No final lake repair, river carving or road cut/fill; no tree/building occlusion. 4m ray steps target center, 8m panorama steps. Water surface uses base water level. Heights in metres. Visibility is sampled, not certified.",
+  "heightSamples": 122198,
+  "rows": [
+    {
+      "seed": 1,
+      "point": "ridge_gate",
+      "x": -465,
+      "z": -340,
+      "eyeY": 72.2778118158576,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 141.5,
+          "bearing": 302,
+          "angle": 15.93,
+          "maxObstructionAngle": 18.58,
+          "angularMargin": -2.65,
+          "minClearance": -5.69,
+          "blockAt": 112,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 393.7,
+          "bearing": 319.6,
+          "angle": 17.8,
+          "maxObstructionAngle": 17.78,
+          "angularMargin": 0.02,
+          "minClearance": 0.18,
+          "blockAt": 380,
+          "visible": true
+        },
+        {
+          "id": "forest",
+          "distance": 193,
+          "bearing": 126.6,
+          "angle": -8.12,
+          "maxObstructionAngle": -8.34,
+          "angularMargin": 0.22,
+          "minClearance": 0.74,
+          "blockAt": 188,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 681.5,
+          "bearing": 108.8,
+          "angle": -5.63,
+          "maxObstructionAngle": -4.66,
+          "angularMargin": -0.97,
+          "minClearance": -6.54,
+          "blockAt": 384,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1083.1,
+          "bearing": 124.3,
+          "angle": -3.49,
+          "maxObstructionAngle": -3.5,
+          "angularMargin": 0.01,
+          "minClearance": 0.19,
+          "blockAt": 1080,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "point": "ridge",
+      "x": -585,
+      "z": -415,
+      "eyeY": 114.31400769339555,
+      "targets": [
+        {
+          "id": "summit",
+          "distance": 262.4,
+          "bearing": 329,
+          "angle": 17.83,
+          "maxObstructionAngle": 17.84,
+          "angularMargin": 0,
+          "minClearance": -0.02,
+          "blockAt": 248,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 334.3,
+          "bearing": 124.6,
+          "angle": -11.76,
+          "maxObstructionAngle": -6.93,
+          "angularMargin": -4.83,
+          "minClearance": -2.03,
+          "blockAt": 20,
+          "visible": false
+        },
+        {
+          "id": "lake",
+          "distance": 819.9,
+          "bearing": 111.1,
+          "angle": -7.59,
+          "maxObstructionAngle": -6.78,
+          "angularMargin": -0.81,
+          "minClearance": -0.29,
+          "blockAt": 20,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1224.5,
+          "bearing": 124,
+          "angle": -5.05,
+          "maxObstructionAngle": -5.07,
+          "angularMargin": 0.02,
+          "minClearance": 0.41,
+          "blockAt": 1220,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "point": "summit_turn",
+      "x": -665,
+      "z": -510,
+      "eyeY": 155.22867769976907,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 124.2,
+          "bearing": 139.9,
+          "angle": -18.92,
+          "maxObstructionAngle": -17.5,
+          "angularMargin": -1.42,
+          "minClearance": -0.66,
+          "blockAt": 24,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 141.2,
+          "bearing": 337.1,
+          "angle": 17.13,
+          "maxObstructionAngle": 17.11,
+          "angularMargin": 0.02,
+          "minClearance": 0.04,
+          "blockAt": 128,
+          "visible": true
+        },
+        {
+          "id": "forest",
+          "distance": 455.2,
+          "bearing": 128.8,
+          "angle": -13.64,
+          "maxObstructionAngle": -13.74,
+          "angularMargin": 0.1,
+          "minClearance": 0.8,
+          "blockAt": 452,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 930.7,
+          "bearing": 114.8,
+          "angle": -9.17,
+          "maxObstructionAngle": -9.16,
+          "angularMargin": -0.01,
+          "minClearance": -0.13,
+          "blockAt": 928,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1344.4,
+          "bearing": 125.5,
+          "angle": -6.33,
+          "maxObstructionAngle": -6.35,
+          "angularMargin": 0.02,
+          "minClearance": 0.5,
+          "blockAt": 1340,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "point": "summit",
+      "x": -720,
+      "z": -640,
+      "eyeY": 200.3745045448825,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 262.4,
+          "bearing": 149,
+          "angle": -18.48,
+          "maxObstructionAngle": -18.59,
+          "angularMargin": 0.11,
+          "minClearance": 0.33,
+          "blockAt": 156,
+          "visible": true
+        },
+        {
+          "id": "forest",
+          "distance": 583.4,
+          "bearing": 135.3,
+          "angle": -14.94,
+          "maxObstructionAngle": -15.02,
+          "angularMargin": 0.08,
+          "minClearance": 0.92,
+          "blockAt": 580,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 1039.4,
+          "bearing": 120,
+          "angle": -10.64,
+          "maxObstructionAngle": -10.65,
+          "angularMargin": 0.01,
+          "minClearance": 0.16,
+          "blockAt": 1036,
+          "visible": true
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1466.5,
+          "bearing": 128.4,
+          "angle": -7.54,
+          "maxObstructionAngle": -7.56,
+          "angularMargin": 0.01,
+          "minClearance": 0.33,
+          "blockAt": 1464,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "point": "switchback_view",
+      "x": -665,
+      "z": -540,
+      "eyeY": 159.74458504297442,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 148.4,
+          "bearing": 147.4,
+          "angle": -17.6,
+          "maxObstructionAngle": -15.19,
+          "angularMargin": -2.41,
+          "minClearance": -1.82,
+          "blockAt": 36,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 114.1,
+          "bearing": 331.2,
+          "angle": 18.86,
+          "maxObstructionAngle": 19.03,
+          "angularMargin": -0.17,
+          "minClearance": -0.34,
+          "blockAt": 100,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 474.6,
+          "bearing": 131.6,
+          "angle": -13.62,
+          "maxObstructionAngle": -13.7,
+          "angularMargin": 0.07,
+          "minClearance": 0.64,
+          "blockAt": 472,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 943.6,
+          "bearing": 116.4,
+          "angle": -9.31,
+          "maxObstructionAngle": -9.32,
+          "angularMargin": 0.01,
+          "minClearance": 0.11,
+          "blockAt": 940,
+          "visible": true
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1362,
+          "bearing": 126.5,
+          "angle": -6.43,
+          "maxObstructionAngle": -6.44,
+          "angularMargin": 0.01,
+          "minClearance": 0.23,
+          "blockAt": 1360,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "point": "ridge_gate",
+      "x": -465,
+      "z": -340,
+      "eyeY": 64.89000648922658,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 141.5,
+          "bearing": 302,
+          "angle": 16.59,
+          "maxObstructionAngle": 19.69,
+          "angularMargin": -3.1,
+          "minClearance": -6.49,
+          "blockAt": 104,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 393.7,
+          "bearing": 319.6,
+          "angle": 19.19,
+          "maxObstructionAngle": 20.39,
+          "angularMargin": -1.21,
+          "minClearance": -1.91,
+          "blockAt": 80,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 193,
+          "bearing": 126.6,
+          "angle": -8.52,
+          "maxObstructionAngle": -8.74,
+          "angularMargin": 0.22,
+          "minClearance": 0.74,
+          "blockAt": 188,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 681.5,
+          "bearing": 108.8,
+          "angle": -5.1,
+          "maxObstructionAngle": -4.97,
+          "angularMargin": -0.12,
+          "minClearance": -1.45,
+          "blockAt": 672,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1083.1,
+          "bearing": 124.3,
+          "angle": -3.1,
+          "maxObstructionAngle": -3.11,
+          "angularMargin": 0.01,
+          "minClearance": 0.16,
+          "blockAt": 1080,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "point": "ridge",
+      "x": -585,
+      "z": -415,
+      "eyeY": 108.7010664012067,
+      "targets": [
+        {
+          "id": "summit",
+          "distance": 262.4,
+          "bearing": 329,
+          "angle": 19.56,
+          "maxObstructionAngle": 19.46,
+          "angularMargin": 0.1,
+          "minClearance": 0.32,
+          "blockAt": 260,
+          "visible": true
+        },
+        {
+          "id": "forest",
+          "distance": 334.3,
+          "bearing": 124.6,
+          "angle": -12.27,
+          "maxObstructionAngle": -6.42,
+          "angularMargin": -5.86,
+          "minClearance": -2.49,
+          "blockAt": 20,
+          "visible": false
+        },
+        {
+          "id": "lake",
+          "distance": 819.9,
+          "bearing": 111.1,
+          "angle": -7.27,
+          "maxObstructionAngle": -6.17,
+          "angularMargin": -1.1,
+          "minClearance": -1.18,
+          "blockAt": 24,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1224.5,
+          "bearing": 124,
+          "angle": -4.78,
+          "maxObstructionAngle": -4.8,
+          "angularMargin": 0.02,
+          "minClearance": 0.37,
+          "blockAt": 1220,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "point": "summit_turn",
+      "x": -665,
+      "z": -510,
+      "eyeY": 152.49318510311795,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 124.2,
+          "bearing": 139.9,
+          "angle": -20.1,
+          "maxObstructionAngle": -19.13,
+          "angularMargin": -0.97,
+          "minClearance": -0.53,
+          "blockAt": 28,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 141.2,
+          "bearing": 337.1,
+          "angle": 19.3,
+          "maxObstructionAngle": 18.93,
+          "angularMargin": 0.37,
+          "minClearance": 0.97,
+          "blockAt": 136,
+          "visible": true
+        },
+        {
+          "id": "forest",
+          "distance": 455.2,
+          "bearing": 128.8,
+          "angle": -14.36,
+          "maxObstructionAngle": -14.45,
+          "angularMargin": 0.1,
+          "minClearance": 0.82,
+          "blockAt": 452,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 930.7,
+          "bearing": 114.8,
+          "angle": -9.06,
+          "maxObstructionAngle": -9,
+          "angularMargin": -0.06,
+          "minClearance": -1.03,
+          "blockAt": 928,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1344.4,
+          "bearing": 125.5,
+          "angle": -6.21,
+          "maxObstructionAngle": -6.23,
+          "angularMargin": 0.02,
+          "minClearance": 0.47,
+          "blockAt": 1340,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "point": "summit",
+      "x": -720,
+      "z": -640,
+      "eyeY": 203.5623724326006,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 262.4,
+          "bearing": 149,
+          "angle": -20.19,
+          "maxObstructionAngle": -20.15,
+          "angularMargin": -0.04,
+          "minClearance": -0.14,
+          "blockAt": 172,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 583.4,
+          "bearing": 135.3,
+          "angle": -16.03,
+          "maxObstructionAngle": -16.12,
+          "angularMargin": 0.09,
+          "minClearance": 0.96,
+          "blockAt": 580,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 1039.4,
+          "bearing": 120,
+          "angle": -10.86,
+          "maxObstructionAngle": -10.81,
+          "angularMargin": -0.05,
+          "minClearance": -0.9,
+          "blockAt": 1036,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1466.5,
+          "bearing": 128.4,
+          "angle": -7.66,
+          "maxObstructionAngle": -7.68,
+          "angularMargin": 0.01,
+          "minClearance": 0.32,
+          "blockAt": 1464,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "point": "switchback_view",
+      "x": -665,
+      "z": -540,
+      "eyeY": 160.76244291918272,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 148.4,
+          "bearing": 147.4,
+          "angle": -19.9,
+          "maxObstructionAngle": -19.13,
+          "angularMargin": -0.77,
+          "minClearance": -0.84,
+          "blockAt": 56,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 114.1,
+          "bearing": 331.2,
+          "angle": 19.83,
+          "maxObstructionAngle": 19.63,
+          "angularMargin": 0.2,
+          "minClearance": 0.44,
+          "blockAt": 112,
+          "visible": true
+        },
+        {
+          "id": "forest",
+          "distance": 474.6,
+          "bearing": 131.6,
+          "angle": -14.73,
+          "maxObstructionAngle": -14.81,
+          "angularMargin": 0.08,
+          "minClearance": 0.68,
+          "blockAt": 472,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 943.6,
+          "bearing": 116.4,
+          "angle": -9.43,
+          "maxObstructionAngle": -9.37,
+          "angularMargin": -0.06,
+          "minClearance": -1,
+          "blockAt": 940,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1362,
+          "bearing": 126.5,
+          "angle": -6.47,
+          "maxObstructionAngle": -6.48,
+          "angularMargin": 0.01,
+          "minClearance": 0.22,
+          "blockAt": 1360,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "point": "ridge_gate",
+      "x": -465,
+      "z": -340,
+      "eyeY": 79.72063221799347,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 141.5,
+          "bearing": 302,
+          "angle": 12.37,
+          "maxObstructionAngle": 14.57,
+          "angularMargin": -2.2,
+          "minClearance": -4.54,
+          "blockAt": 112,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 393.7,
+          "bearing": 319.6,
+          "angle": 16.83,
+          "maxObstructionAngle": 17.15,
+          "angularMargin": -0.33,
+          "minClearance": -1.72,
+          "blockAt": 276,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 193,
+          "bearing": 126.6,
+          "angle": -11.52,
+          "maxObstructionAngle": -11.82,
+          "angularMargin": 0.29,
+          "minClearance": 1.01,
+          "blockAt": 188,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 681.5,
+          "bearing": 108.8,
+          "angle": -6.31,
+          "maxObstructionAngle": -6.24,
+          "angularMargin": -0.07,
+          "minClearance": -0.84,
+          "blockAt": 676,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1083.1,
+          "bearing": 124.3,
+          "angle": -3.92,
+          "maxObstructionAngle": -3.93,
+          "angularMargin": 0.01,
+          "minClearance": 0.2,
+          "blockAt": 1080,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "point": "ridge",
+      "x": -585,
+      "z": -415,
+      "eyeY": 112.41274047841242,
+      "targets": [
+        {
+          "id": "summit",
+          "distance": 262.4,
+          "bearing": 329,
+          "angle": 18.22,
+          "maxObstructionAngle": 20.15,
+          "angularMargin": -1.92,
+          "minClearance": -4.92,
+          "blockAt": 128,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 334.3,
+          "bearing": 124.6,
+          "angle": -12.16,
+          "maxObstructionAngle": -6.04,
+          "angularMargin": -6.12,
+          "minClearance": -2.77,
+          "blockAt": 24,
+          "visible": false
+        },
+        {
+          "id": "lake",
+          "distance": 819.9,
+          "bearing": 111.1,
+          "angle": -7.51,
+          "maxObstructionAngle": -5.57,
+          "angularMargin": -1.94,
+          "minClearance": -1,
+          "blockAt": 24,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1224.5,
+          "bearing": 124,
+          "angle": -4.99,
+          "maxObstructionAngle": -5.01,
+          "angularMargin": 0.02,
+          "minClearance": 0.38,
+          "blockAt": 1220,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "point": "summit_turn",
+      "x": -665,
+      "z": -510,
+      "eyeY": 157.3959822332421,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 124.2,
+          "bearing": 139.9,
+          "angle": -20.58,
+          "maxObstructionAngle": -21.21,
+          "angularMargin": 0.63,
+          "minClearance": 0.48,
+          "blockAt": 120,
+          "visible": true
+        },
+        {
+          "id": "summit",
+          "distance": 141.2,
+          "bearing": 337.1,
+          "angle": 16.35,
+          "maxObstructionAngle": 16.37,
+          "angularMargin": -0.02,
+          "minClearance": -0.04,
+          "blockAt": 112,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 455.2,
+          "bearing": 128.8,
+          "angle": -14.42,
+          "maxObstructionAngle": -14.51,
+          "angularMargin": 0.1,
+          "minClearance": 0.82,
+          "blockAt": 452,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 930.7,
+          "bearing": 114.8,
+          "angle": -9.34,
+          "maxObstructionAngle": -9.27,
+          "angularMargin": -0.07,
+          "minClearance": -1.17,
+          "blockAt": 928,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1344.4,
+          "bearing": 125.5,
+          "angle": -6.45,
+          "maxObstructionAngle": -6.47,
+          "angularMargin": 0.02,
+          "minClearance": 0.48,
+          "blockAt": 1340,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "point": "summit",
+      "x": -720,
+      "z": -640,
+      "eyeY": 200.4479629522033,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 262.4,
+          "bearing": 149,
+          "angle": -18.87,
+          "maxObstructionAngle": -16.93,
+          "angularMargin": -1.94,
+          "minClearance": -4.93,
+          "blockAt": 128,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 583.4,
+          "bearing": 135.3,
+          "angle": -15.34,
+          "maxObstructionAngle": -15.43,
+          "angularMargin": 0.08,
+          "minClearance": 0.91,
+          "blockAt": 580,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 1039.4,
+          "bearing": 120,
+          "angle": -10.69,
+          "maxObstructionAngle": -10.64,
+          "angularMargin": -0.05,
+          "minClearance": -0.92,
+          "blockAt": 1036,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1466.5,
+          "bearing": 128.4,
+          "angle": -7.57,
+          "maxObstructionAngle": -7.59,
+          "angularMargin": 0.01,
+          "minClearance": 0.32,
+          "blockAt": 1464,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "point": "switchback_view",
+      "x": -665,
+      "z": -540,
+      "eyeY": 167.1494459577855,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 148.4,
+          "bearing": 147.4,
+          "angle": -20.8,
+          "maxObstructionAngle": -20.98,
+          "angularMargin": 0.18,
+          "minClearance": 0.07,
+          "blockAt": 20,
+          "visible": true
+        },
+        {
+          "id": "summit",
+          "distance": 114.1,
+          "bearing": 331.2,
+          "angle": 15.5,
+          "maxObstructionAngle": 15.44,
+          "angularMargin": 0.06,
+          "minClearance": 0.13,
+          "blockAt": 112,
+          "visible": true
+        },
+        {
+          "id": "forest",
+          "distance": 474.6,
+          "bearing": 131.6,
+          "angle": -14.96,
+          "maxObstructionAngle": -15.03,
+          "angularMargin": 0.08,
+          "minClearance": 0.68,
+          "blockAt": 472,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 943.6,
+          "bearing": 116.4,
+          "angle": -9.79,
+          "maxObstructionAngle": -9.74,
+          "angularMargin": -0.05,
+          "minClearance": -0.92,
+          "blockAt": 940,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1362,
+          "bearing": 126.5,
+          "angle": -6.77,
+          "maxObstructionAngle": -6.78,
+          "angularMargin": 0.01,
+          "minClearance": 0.23,
+          "blockAt": 1360,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 20260412,
+      "point": "ridge_gate",
+      "x": -465,
+      "z": -340,
+      "eyeY": 72.77632295451569,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 141.5,
+          "bearing": 302,
+          "angle": 12.72,
+          "maxObstructionAngle": 14.62,
+          "angularMargin": -1.9,
+          "minClearance": -4.08,
+          "blockAt": 116,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 393.7,
+          "bearing": 319.6,
+          "angle": 17.87,
+          "maxObstructionAngle": 17.97,
+          "angularMargin": -0.1,
+          "minClearance": -0.72,
+          "blockAt": 376,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 193,
+          "bearing": 126.6,
+          "angle": -8.63,
+          "maxObstructionAngle": -8.1,
+          "angularMargin": -0.53,
+          "minClearance": -0.78,
+          "blockAt": 76,
+          "visible": false
+        },
+        {
+          "id": "lake",
+          "distance": 681.5,
+          "bearing": 108.8,
+          "angle": -5.75,
+          "maxObstructionAngle": -5.75,
+          "angularMargin": 0,
+          "minClearance": -0.03,
+          "blockAt": 676,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1083.1,
+          "bearing": 124.3,
+          "angle": -3.5,
+          "maxObstructionAngle": -3.51,
+          "angularMargin": 0.01,
+          "minClearance": 0.19,
+          "blockAt": 1080,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 20260412,
+      "point": "ridge",
+      "x": -585,
+      "z": -415,
+      "eyeY": 106.37199187372664,
+      "targets": [
+        {
+          "id": "summit",
+          "distance": 262.4,
+          "bearing": 329,
+          "angle": 19.58,
+          "maxObstructionAngle": 20.38,
+          "angularMargin": -0.79,
+          "minClearance": -2.59,
+          "blockAt": 144,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 334.3,
+          "bearing": 124.6,
+          "angle": -10.66,
+          "maxObstructionAngle": -7.05,
+          "angularMargin": -3.61,
+          "minClearance": -1.47,
+          "blockAt": 20,
+          "visible": false
+        },
+        {
+          "id": "lake",
+          "distance": 819.9,
+          "bearing": 111.1,
+          "angle": -7.11,
+          "maxObstructionAngle": -6.79,
+          "angularMargin": -0.32,
+          "minClearance": -0.11,
+          "blockAt": 20,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1224.5,
+          "bearing": 124,
+          "angle": -4.66,
+          "maxObstructionAngle": -4.68,
+          "angularMargin": 0.02,
+          "minClearance": 0.37,
+          "blockAt": 1220,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 20260412,
+      "point": "summit_turn",
+      "x": -665,
+      "z": -510,
+      "eyeY": 153.59025234419732,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 124.2,
+          "bearing": 139.9,
+          "angle": -21.48,
+          "maxObstructionAngle": -21.75,
+          "angularMargin": 0.27,
+          "minClearance": 0.35,
+          "blockAt": 64,
+          "visible": true
+        },
+        {
+          "id": "summit",
+          "distance": 141.2,
+          "bearing": 337.1,
+          "angle": 18.1,
+          "maxObstructionAngle": 19.75,
+          "angularMargin": -1.65,
+          "minClearance": -2.7,
+          "blockAt": 80,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 455.2,
+          "bearing": 128.8,
+          "angle": -13.6,
+          "maxObstructionAngle": -13.68,
+          "angularMargin": 0.09,
+          "minClearance": 0.73,
+          "blockAt": 452,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 930.7,
+          "bearing": 114.8,
+          "angle": -9.12,
+          "maxObstructionAngle": -9.11,
+          "angularMargin": -0.01,
+          "minClearance": -0.18,
+          "blockAt": 928,
+          "visible": false
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1344.4,
+          "bearing": 125.5,
+          "angle": -6.24,
+          "maxObstructionAngle": -6.26,
+          "angularMargin": 0.02,
+          "minClearance": 0.48,
+          "blockAt": 1340,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 20260412,
+      "point": "summit",
+      "x": -720,
+      "z": -640,
+      "eyeY": 201.36473274600434,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 262.4,
+          "bearing": 149,
+          "angle": -20.22,
+          "maxObstructionAngle": -18.62,
+          "angularMargin": -1.6,
+          "minClearance": -2.12,
+          "blockAt": 32,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 583.4,
+          "bearing": 135.3,
+          "angle": -15.14,
+          "maxObstructionAngle": -15.22,
+          "angularMargin": 0.08,
+          "minClearance": 0.85,
+          "blockAt": 580,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 1039.4,
+          "bearing": 120,
+          "angle": -10.74,
+          "maxObstructionAngle": -10.74,
+          "angularMargin": 0,
+          "minClearance": 0.03,
+          "blockAt": 1036,
+          "visible": true
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1466.5,
+          "bearing": 128.4,
+          "angle": -7.56,
+          "maxObstructionAngle": -7.58,
+          "angularMargin": 0.01,
+          "minClearance": 0.33,
+          "blockAt": 1464,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "seed": 20260412,
+      "point": "switchback_view",
+      "x": -665,
+      "z": -540,
+      "eyeY": 162.82423695737535,
+      "targets": [
+        {
+          "id": "ridge",
+          "distance": 148.4,
+          "bearing": 147.4,
+          "angle": -21.38,
+          "maxObstructionAngle": -21.26,
+          "angularMargin": -0.12,
+          "minClearance": -0.22,
+          "blockAt": 88,
+          "visible": false
+        },
+        {
+          "id": "summit",
+          "distance": 114.1,
+          "bearing": 331.2,
+          "angle": 17.91,
+          "maxObstructionAngle": 18.96,
+          "angularMargin": -1.05,
+          "minClearance": -1.5,
+          "blockAt": 60,
+          "visible": false
+        },
+        {
+          "id": "forest",
+          "distance": 474.6,
+          "bearing": 131.6,
+          "angle": -14.11,
+          "maxObstructionAngle": -14.18,
+          "angularMargin": 0.07,
+          "minClearance": 0.6,
+          "blockAt": 472,
+          "visible": true
+        },
+        {
+          "id": "lake",
+          "distance": 943.6,
+          "bearing": 116.4,
+          "angle": -9.54,
+          "maxObstructionAngle": -9.54,
+          "angularMargin": 0,
+          "minClearance": 0,
+          "blockAt": 940,
+          "visible": true
+        },
+        {
+          "id": "florida-coast",
+          "distance": 1362,
+          "bearing": 126.5,
+          "angle": -6.54,
+          "maxObstructionAngle": -6.55,
+          "angularMargin": 0.01,
+          "minClearance": 0.23,
+          "blockAt": 1360,
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "panos": [
+    {
+      "point": "ridge_gate",
+      "eyeY": 64.89000648922658,
+      "profile": [
+        {
+          "bearing": 0,
+          "angles": [
+            14.677,
+            14.677,
+            14.677,
+            14.677
+          ]
+        },
+        {
+          "bearing": 2,
+          "angles": [
+            14.359,
+            14.359,
+            14.359,
+            14.359
+          ]
+        },
+        {
+          "bearing": 4,
+          "angles": [
+            14.027,
+            14.027,
+            14.027,
+            14.027
+          ]
+        },
+        {
+          "bearing": 6,
+          "angles": [
+            13.611,
+            13.611,
+            13.611,
+            13.611
+          ]
+        },
+        {
+          "bearing": 8,
+          "angles": [
+            13.118,
+            13.118,
+            13.118,
+            13.118
+          ]
+        },
+        {
+          "bearing": 10,
+          "angles": [
+            12.544,
+            12.544,
+            12.544,
+            12.544
+          ]
+        },
+        {
+          "bearing": 12,
+          "angles": [
+            11.91,
+            11.91,
+            11.91,
+            11.91
+          ]
+        },
+        {
+          "bearing": 14,
+          "angles": [
+            11.358,
+            11.358,
+            11.358,
+            11.358
+          ]
+        },
+        {
+          "bearing": 16,
+          "angles": [
+            10.877,
+            10.877,
+            10.877,
+            10.877
+          ]
+        },
+        {
+          "bearing": 18,
+          "angles": [
+            10.388,
+            10.388,
+            10.388,
+            10.388
+          ]
+        },
+        {
+          "bearing": 20,
+          "angles": [
+            9.817,
+            9.817,
+            9.817,
+            9.817
+          ]
+        },
+        {
+          "bearing": 22,
+          "angles": [
+            9.206,
+            9.206,
+            9.206,
+            9.206
+          ]
+        },
+        {
+          "bearing": 24,
+          "angles": [
+            8.595,
+            8.595,
+            8.595,
+            8.595
+          ]
+        },
+        {
+          "bearing": 26,
+          "angles": [
+            7.949,
+            7.949,
+            7.949,
+            7.949
+          ]
+        },
+        {
+          "bearing": 28,
+          "angles": [
+            7.204,
+            7.204,
+            7.204,
+            7.204
+          ]
+        },
+        {
+          "bearing": 30,
+          "angles": [
+            6.372,
+            6.471,
+            6.471,
+            6.471
+          ]
+        },
+        {
+          "bearing": 32,
+          "angles": [
+            5.575,
+            5.911,
+            5.911,
+            5.911
+          ]
+        },
+        {
+          "bearing": 34,
+          "angles": [
+            4.987,
+            5.291,
+            5.291,
+            5.291
+          ]
+        },
+        {
+          "bearing": 36,
+          "angles": [
+            4.489,
+            4.621,
+            4.621,
+            4.621
+          ]
+        },
+        {
+          "bearing": 38,
+          "angles": [
+            4.073,
+            4.073,
+            4.073,
+            4.073
+          ]
+        },
+        {
+          "bearing": 40,
+          "angles": [
+            3.727,
+            3.727,
+            3.727,
+            3.727
+          ]
+        },
+        {
+          "bearing": 42,
+          "angles": [
+            3.282,
+            3.282,
+            3.282,
+            3.282
+          ]
+        },
+        {
+          "bearing": 44,
+          "angles": [
+            2.834,
+            2.834,
+            2.834,
+            2.834
+          ]
+        },
+        {
+          "bearing": 46,
+          "angles": [
+            2.462,
+            2.462,
+            2.462,
+            2.462
+          ]
+        },
+        {
+          "bearing": 48,
+          "angles": [
+            2.038,
+            2.038,
+            2.038,
+            2.038
+          ]
+        },
+        {
+          "bearing": 50,
+          "angles": [
+            1.608,
+            1.608,
+            1.608,
+            1.608
+          ]
+        },
+        {
+          "bearing": 52,
+          "angles": [
+            1.118,
+            1.118,
+            1.118,
+            1.118
+          ]
+        },
+        {
+          "bearing": 54,
+          "angles": [
+            0.511,
+            0.511,
+            0.511,
+            0.511
+          ]
+        },
+        {
+          "bearing": 56,
+          "angles": [
+            -0.002,
+            -0.002,
+            -0.002,
+            -0.002
+          ]
+        },
+        {
+          "bearing": 58,
+          "angles": [
+            -0.575,
+            -0.575,
+            -0.575,
+            -0.575
+          ]
+        },
+        {
+          "bearing": 60,
+          "angles": [
+            -1.271,
+            -1.271,
+            -1.271,
+            -1.271
+          ]
+        },
+        {
+          "bearing": 62,
+          "angles": [
+            -2.039,
+            -2.039,
+            -2.039,
+            -2.039
+          ]
+        },
+        {
+          "bearing": 64,
+          "angles": [
+            -2.604,
+            -2.604,
+            -2.587,
+            -2.095
+          ]
+        },
+        {
+          "bearing": 66,
+          "angles": [
+            -3.091,
+            -3.091,
+            -2.815,
+            -1.821
+          ]
+        },
+        {
+          "bearing": 68,
+          "angles": [
+            -3.507,
+            -3.507,
+            -3.029,
+            -1.931
+          ]
+        },
+        {
+          "bearing": 70,
+          "angles": [
+            -3.881,
+            -3.881,
+            -3.274,
+            -2.146
+          ]
+        },
+        {
+          "bearing": 72,
+          "angles": [
+            -4.339,
+            -4.339,
+            -3.594,
+            -2.18
+          ]
+        },
+        {
+          "bearing": 74,
+          "angles": [
+            -4.864,
+            -4.864,
+            -3.792,
+            -2.23
+          ]
+        },
+        {
+          "bearing": 76,
+          "angles": [
+            -5.359,
+            -5.359,
+            -4.058,
+            -2.235
+          ]
+        },
+        {
+          "bearing": 78,
+          "angles": [
+            -5.689,
+            -5.689,
+            -4.389,
+            -2.28
+          ]
+        },
+        {
+          "bearing": 80,
+          "angles": [
+            -6.038,
+            -6.038,
+            -4.587,
+            -2.293
+          ]
+        },
+        {
+          "bearing": 82,
+          "angles": [
+            -6.35,
+            -6.35,
+            -4.696,
+            -2.311
+          ]
+        },
+        {
+          "bearing": 84,
+          "angles": [
+            -6.703,
+            -6.703,
+            -4.717,
+            -2.295
+          ]
+        },
+        {
+          "bearing": 86,
+          "angles": [
+            -6.948,
+            -6.948,
+            -4.853,
+            -2.346
+          ]
+        },
+        {
+          "bearing": 88,
+          "angles": [
+            -7.118,
+            -7.118,
+            -4.916,
+            -2.301
+          ]
+        },
+        {
+          "bearing": 90,
+          "angles": [
+            -7.257,
+            -7.257,
+            -4.898,
+            -2.355
+          ]
+        },
+        {
+          "bearing": 92,
+          "angles": [
+            -7.501,
+            -7.501,
+            -4.93,
+            -2.303
+          ]
+        },
+        {
+          "bearing": 94,
+          "angles": [
+            -7.787,
+            -7.596,
+            -5.189,
+            -2.298
+          ]
+        },
+        {
+          "bearing": 96,
+          "angles": [
+            -8.145,
+            -7.459,
+            -5.28,
+            -2.31
+          ]
+        },
+        {
+          "bearing": 98,
+          "angles": [
+            -8.594,
+            -7.355,
+            -5.32,
+            -2.293
+          ]
+        },
+        {
+          "bearing": 100,
+          "angles": [
+            -9.057,
+            -7.199,
+            -5.423,
+            -2.245
+          ]
+        },
+        {
+          "bearing": 102,
+          "angles": [
+            -9.443,
+            -7.175,
+            -5.324,
+            -2.204
+          ]
+        },
+        {
+          "bearing": 104,
+          "angles": [
+            -9.819,
+            -7.23,
+            -5.352,
+            -2.233
+          ]
+        },
+        {
+          "bearing": 106,
+          "angles": [
+            -10.148,
+            -7.218,
+            -5.533,
+            -2.186
+          ]
+        },
+        {
+          "bearing": 108,
+          "angles": [
+            -10.619,
+            -7.229,
+            -5.416,
+            -2.206
+          ]
+        },
+        {
+          "bearing": 110,
+          "angles": [
+            -10.923,
+            -7.275,
+            -5.336,
+            -2.224
+          ]
+        },
+        {
+          "bearing": 112,
+          "angles": [
+            -11.224,
+            -7.334,
+            -5.238,
+            -2.159
+          ]
+        },
+        {
+          "bearing": 114,
+          "angles": [
+            -11.507,
+            -7.384,
+            -5.315,
+            -2.145
+          ]
+        },
+        {
+          "bearing": 116,
+          "angles": [
+            -11.766,
+            -7.439,
+            -5.419,
+            -2.091
+          ]
+        },
+        {
+          "bearing": 118,
+          "angles": [
+            -12.024,
+            -7.336,
+            -5.607,
+            -2.013
+          ]
+        },
+        {
+          "bearing": 120,
+          "angles": [
+            -12.322,
+            -7.061,
+            -5.426,
+            -2.041
+          ]
+        },
+        {
+          "bearing": 122,
+          "angles": [
+            -12.423,
+            -6.877,
+            -5.365,
+            -1.964
+          ]
+        },
+        {
+          "bearing": 124,
+          "angles": [
+            -12.255,
+            -6.75,
+            -5.18,
+            -1.911
+          ]
+        },
+        {
+          "bearing": 126,
+          "angles": [
+            -12.122,
+            -6.655,
+            -5.248,
+            -1.907
+          ]
+        },
+        {
+          "bearing": 128,
+          "angles": [
+            -12.046,
+            -6.618,
+            -5.302,
+            -1.888
+          ]
+        },
+        {
+          "bearing": 130,
+          "angles": [
+            -12.026,
+            -6.553,
+            -5.239,
+            -1.913
+          ]
+        },
+        {
+          "bearing": 132,
+          "angles": [
+            -11.907,
+            -6.522,
+            -5.221,
+            -1.906
+          ]
+        },
+        {
+          "bearing": 134,
+          "angles": [
+            -11.88,
+            -6.721,
+            -5.283,
+            -1.843
+          ]
+        },
+        {
+          "bearing": 136,
+          "angles": [
+            -12.014,
+            -6.86,
+            -5.296,
+            -1.884
+          ]
+        },
+        {
+          "bearing": 138,
+          "angles": [
+            -12.227,
+            -6.716,
+            -5.454,
+            -1.876
+          ]
+        },
+        {
+          "bearing": 140,
+          "angles": [
+            -12.452,
+            -6.605,
+            -5.402,
+            -1.983
+          ]
+        },
+        {
+          "bearing": 142,
+          "angles": [
+            -12.76,
+            -6.657,
+            -5.296,
+            -2.007
+          ]
+        },
+        {
+          "bearing": 144,
+          "angles": [
+            -13.124,
+            -6.722,
+            -5.267,
+            -2.072
+          ]
+        },
+        {
+          "bearing": 146,
+          "angles": [
+            -13.294,
+            -6.701,
+            -5.243,
+            -2.111
+          ]
+        },
+        {
+          "bearing": 148,
+          "angles": [
+            -13.294,
+            -6.689,
+            -5.22,
+            -2.165
+          ]
+        },
+        {
+          "bearing": 150,
+          "angles": [
+            -13.143,
+            -6.534,
+            -5.145,
+            -2.203
+          ]
+        },
+        {
+          "bearing": 152,
+          "angles": [
+            -12.976,
+            -6.477,
+            -5.242,
+            -2.23
+          ]
+        },
+        {
+          "bearing": 154,
+          "angles": [
+            -12.776,
+            -6.287,
+            -5.364,
+            -2.262
+          ]
+        },
+        {
+          "bearing": 156,
+          "angles": [
+            -12.518,
+            -6.091,
+            -5.317,
+            -2.264
+          ]
+        },
+        {
+          "bearing": 158,
+          "angles": [
+            -12.111,
+            -6.026,
+            -5.458,
+            -2.347
+          ]
+        },
+        {
+          "bearing": 160,
+          "angles": [
+            -11.702,
+            -5.975,
+            -5.6,
+            -2.396
+          ]
+        },
+        {
+          "bearing": 162,
+          "angles": [
+            -11.291,
+            -5.963,
+            -5.512,
+            -2.446
+          ]
+        },
+        {
+          "bearing": 164,
+          "angles": [
+            -10.86,
+            -6.071,
+            -5.588,
+            -2.465
+          ]
+        },
+        {
+          "bearing": 166,
+          "angles": [
+            -10.392,
+            -6.214,
+            -5.466,
+            -2.42
+          ]
+        },
+        {
+          "bearing": 168,
+          "angles": [
+            -9.883,
+            -6.2,
+            -5.336,
+            -2.467
+          ]
+        },
+        {
+          "bearing": 170,
+          "angles": [
+            -9.311,
+            -6.081,
+            -5.186,
+            -2.479
+          ]
+        },
+        {
+          "bearing": 172,
+          "angles": [
+            -8.783,
+            -6.001,
+            -5.109,
+            -2.523
+          ]
+        },
+        {
+          "bearing": 174,
+          "angles": [
+            -8.31,
+            -5.936,
+            -4.979,
+            -2.569
+          ]
+        },
+        {
+          "bearing": 176,
+          "angles": [
+            -7.847,
+            -5.757,
+            -4.982,
+            -2.531
+          ]
+        },
+        {
+          "bearing": 178,
+          "angles": [
+            -7.342,
+            -5.435,
+            -4.978,
+            -2.573
+          ]
+        },
+        {
+          "bearing": 180,
+          "angles": [
+            -6.799,
+            -5.091,
+            -4.949,
+            -2.515
+          ]
+        },
+        {
+          "bearing": 182,
+          "angles": [
+            -6.196,
+            -4.873,
+            -4.813,
+            -2.53
+          ]
+        },
+        {
+          "bearing": 184,
+          "angles": [
+            -5.564,
+            -4.786,
+            -4.779,
+            -2.536
+          ]
+        },
+        {
+          "bearing": 186,
+          "angles": [
+            -4.944,
+            -4.784,
+            -4.655,
+            -2.516
+          ]
+        },
+        {
+          "bearing": 188,
+          "angles": [
+            -4.373,
+            -4.373,
+            -4.373,
+            -2.482
+          ]
+        },
+        {
+          "bearing": 190,
+          "angles": [
+            -3.875,
+            -3.875,
+            -3.875,
+            -2.413
+          ]
+        },
+        {
+          "bearing": 192,
+          "angles": [
+            -3.405,
+            -3.405,
+            -3.405,
+            -2.374
+          ]
+        },
+        {
+          "bearing": 194,
+          "angles": [
+            -2.958,
+            -2.958,
+            -2.958,
+            -2.188
+          ]
+        },
+        {
+          "bearing": 196,
+          "angles": [
+            -2.553,
+            -2.553,
+            -2.553,
+            -2.164
+          ]
+        },
+        {
+          "bearing": 198,
+          "angles": [
+            -2.181,
+            -2.181,
+            -2.181,
+            -2.113
+          ]
+        },
+        {
+          "bearing": 200,
+          "angles": [
+            -1.835,
+            -1.835,
+            -1.835,
+            -1.835
+          ]
+        },
+        {
+          "bearing": 202,
+          "angles": [
+            -1.552,
+            -1.552,
+            -1.552,
+            -1.552
+          ]
+        },
+        {
+          "bearing": 204,
+          "angles": [
+            -1.309,
+            -1.309,
+            -1.309,
+            -1.309
+          ]
+        },
+        {
+          "bearing": 206,
+          "angles": [
+            -1.064,
+            -1.064,
+            -1.064,
+            -1.064
+          ]
+        },
+        {
+          "bearing": 208,
+          "angles": [
+            -0.736,
+            -0.736,
+            -0.736,
+            -0.736
+          ]
+        },
+        {
+          "bearing": 210,
+          "angles": [
+            -0.287,
+            -0.287,
+            -0.287,
+            -0.287
+          ]
+        },
+        {
+          "bearing": 212,
+          "angles": [
+            0.136,
+            0.136,
+            0.136,
+            0.136
+          ]
+        },
+        {
+          "bearing": 214,
+          "angles": [
+            0.519,
+            0.519,
+            0.519,
+            0.519
+          ]
+        },
+        {
+          "bearing": 216,
+          "angles": [
+            1.078,
+            1.078,
+            1.078,
+            1.078
+          ]
+        },
+        {
+          "bearing": 218,
+          "angles": [
+            1.664,
+            1.664,
+            1.664,
+            1.664
+          ]
+        },
+        {
+          "bearing": 220,
+          "angles": [
+            2.257,
+            2.257,
+            2.257,
+            2.257
+          ]
+        },
+        {
+          "bearing": 222,
+          "angles": [
+            2.848,
+            2.848,
+            2.848,
+            2.848
+          ]
+        },
+        {
+          "bearing": 224,
+          "angles": [
+            3.424,
+            3.424,
+            3.424,
+            3.424
+          ]
+        },
+        {
+          "bearing": 226,
+          "angles": [
+            3.987,
+            3.987,
+            3.987,
+            3.987
+          ]
+        },
+        {
+          "bearing": 228,
+          "angles": [
+            4.562,
+            4.562,
+            4.562,
+            4.562
+          ]
+        },
+        {
+          "bearing": 230,
+          "angles": [
+            5.163,
+            5.163,
+            5.163,
+            5.163
+          ]
+        },
+        {
+          "bearing": 232,
+          "angles": [
+            5.781,
+            5.781,
+            5.781,
+            5.781
+          ]
+        },
+        {
+          "bearing": 234,
+          "angles": [
+            6.383,
+            6.383,
+            6.383,
+            6.383
+          ]
+        },
+        {
+          "bearing": 236,
+          "angles": [
+            6.929,
+            6.929,
+            6.929,
+            6.929
+          ]
+        },
+        {
+          "bearing": 238,
+          "angles": [
+            7.433,
+            7.433,
+            7.433,
+            7.433
+          ]
+        },
+        {
+          "bearing": 240,
+          "angles": [
+            7.905,
+            7.905,
+            7.905,
+            7.905
+          ]
+        },
+        {
+          "bearing": 242,
+          "angles": [
+            8.365,
+            8.365,
+            8.365,
+            8.365
+          ]
+        },
+        {
+          "bearing": 244,
+          "angles": [
+            9.054,
+            9.054,
+            9.054,
+            9.054
+          ]
+        },
+        {
+          "bearing": 246,
+          "angles": [
+            9.782,
+            9.782,
+            9.782,
+            9.782
+          ]
+        },
+        {
+          "bearing": 248,
+          "angles": [
+            10.506,
+            10.506,
+            10.506,
+            10.506
+          ]
+        },
+        {
+          "bearing": 250,
+          "angles": [
+            11.209,
+            11.209,
+            11.209,
+            11.209
+          ]
+        },
+        {
+          "bearing": 252,
+          "angles": [
+            11.876,
+            11.876,
+            11.876,
+            11.876
+          ]
+        },
+        {
+          "bearing": 254,
+          "angles": [
+            12.522,
+            12.522,
+            12.522,
+            12.522
+          ]
+        },
+        {
+          "bearing": 256,
+          "angles": [
+            13.158,
+            13.158,
+            13.158,
+            13.158
+          ]
+        },
+        {
+          "bearing": 258,
+          "angles": [
+            13.766,
+            13.766,
+            13.766,
+            13.766
+          ]
+        },
+        {
+          "bearing": 260,
+          "angles": [
+            14.328,
+            14.328,
+            14.328,
+            14.328
+          ]
+        },
+        {
+          "bearing": 262,
+          "angles": [
+            14.79,
+            14.79,
+            14.79,
+            14.79
+          ]
+        },
+        {
+          "bearing": 264,
+          "angles": [
+            15.147,
+            15.147,
+            15.147,
+            15.147
+          ]
+        },
+        {
+          "bearing": 266,
+          "angles": [
+            15.453,
+            15.453,
+            15.453,
+            15.453
+          ]
+        },
+        {
+          "bearing": 268,
+          "angles": [
+            15.771,
+            15.771,
+            15.771,
+            15.771
+          ]
+        },
+        {
+          "bearing": 270,
+          "angles": [
+            16.086,
+            16.086,
+            16.086,
+            16.086
+          ]
+        },
+        {
+          "bearing": 272,
+          "angles": [
+            16.377,
+            16.377,
+            16.377,
+            16.377
+          ]
+        },
+        {
+          "bearing": 274,
+          "angles": [
+            16.648,
+            16.648,
+            16.648,
+            16.648
+          ]
+        },
+        {
+          "bearing": 276,
+          "angles": [
+            16.928,
+            16.928,
+            16.928,
+            16.928
+          ]
+        },
+        {
+          "bearing": 278,
+          "angles": [
+            17.188,
+            17.188,
+            17.188,
+            17.188
+          ]
+        },
+        {
+          "bearing": 280,
+          "angles": [
+            17.394,
+            17.394,
+            17.394,
+            17.394
+          ]
+        },
+        {
+          "bearing": 282,
+          "angles": [
+            17.611,
+            17.611,
+            17.611,
+            17.611
+          ]
+        },
+        {
+          "bearing": 284,
+          "angles": [
+            17.892,
+            17.892,
+            17.892,
+            17.892
+          ]
+        },
+        {
+          "bearing": 286,
+          "angles": [
+            18.081,
+            18.081,
+            18.081,
+            18.081
+          ]
+        },
+        {
+          "bearing": 288,
+          "angles": [
+            18.161,
+            18.161,
+            18.161,
+            18.161
+          ]
+        },
+        {
+          "bearing": 290,
+          "angles": [
+            18.168,
+            18.168,
+            18.168,
+            18.168
+          ]
+        },
+        {
+          "bearing": 292,
+          "angles": [
+            18.143,
+            18.143,
+            18.143,
+            18.143
+          ]
+        },
+        {
+          "bearing": 294,
+          "angles": [
+            18.521,
+            18.521,
+            18.521,
+            18.521
+          ]
+        },
+        {
+          "bearing": 296,
+          "angles": [
+            18.713,
+            18.915,
+            18.915,
+            18.915
+          ]
+        },
+        {
+          "bearing": 298,
+          "angles": [
+            18.806,
+            19.222,
+            19.222,
+            19.222
+          ]
+        },
+        {
+          "bearing": 300,
+          "angles": [
+            18.877,
+            19.508,
+            19.508,
+            19.508
+          ]
+        },
+        {
+          "bearing": 302,
+          "angles": [
+            18.966,
+            19.683,
+            19.683,
+            19.683
+          ]
+        },
+        {
+          "bearing": 304,
+          "angles": [
+            19.068,
+            19.776,
+            19.776,
+            19.776
+          ]
+        },
+        {
+          "bearing": 306,
+          "angles": [
+            19.179,
+            19.816,
+            19.816,
+            19.816
+          ]
+        },
+        {
+          "bearing": 308,
+          "angles": [
+            19.382,
+            19.805,
+            19.805,
+            19.805
+          ]
+        },
+        {
+          "bearing": 310,
+          "angles": [
+            19.594,
+            19.702,
+            19.702,
+            19.702
+          ]
+        },
+        {
+          "bearing": 312,
+          "angles": [
+            19.751,
+            19.751,
+            19.751,
+            19.751
+          ]
+        },
+        {
+          "bearing": 314,
+          "angles": [
+            19.889,
+            19.889,
+            19.889,
+            19.889
+          ]
+        },
+        {
+          "bearing": 316,
+          "angles": [
+            20.072,
+            20.14,
+            20.14,
+            20.14
+          ]
+        },
+        {
+          "bearing": 318,
+          "angles": [
+            20.197,
+            20.304,
+            20.304,
+            20.304
+          ]
+        },
+        {
+          "bearing": 320,
+          "angles": [
+            20.2,
+            20.352,
+            20.352,
+            20.352
+          ]
+        },
+        {
+          "bearing": 322,
+          "angles": [
+            20.177,
+            20.43,
+            20.43,
+            20.43
+          ]
+        },
+        {
+          "bearing": 324,
+          "angles": [
+            20.143,
+            20.548,
+            20.548,
+            20.548
+          ]
+        },
+        {
+          "bearing": 326,
+          "angles": [
+            20.089,
+            20.445,
+            20.445,
+            20.445
+          ]
+        },
+        {
+          "bearing": 328,
+          "angles": [
+            19.977,
+            20.194,
+            20.194,
+            20.194
+          ]
+        },
+        {
+          "bearing": 330,
+          "angles": [
+            19.808,
+            19.93,
+            19.93,
+            19.93
+          ]
+        },
+        {
+          "bearing": 332,
+          "angles": [
+            19.652,
+            19.749,
+            19.749,
+            19.749
+          ]
+        },
+        {
+          "bearing": 334,
+          "angles": [
+            19.454,
+            19.601,
+            19.601,
+            19.601
+          ]
+        },
+        {
+          "bearing": 336,
+          "angles": [
+            19.245,
+            19.364,
+            19.364,
+            19.364
+          ]
+        },
+        {
+          "bearing": 338,
+          "angles": [
+            18.95,
+            19.007,
+            19.007,
+            19.007
+          ]
+        },
+        {
+          "bearing": 340,
+          "angles": [
+            18.517,
+            18.613,
+            18.613,
+            18.613
+          ]
+        },
+        {
+          "bearing": 342,
+          "angles": [
+            18.098,
+            18.288,
+            18.288,
+            18.288
+          ]
+        },
+        {
+          "bearing": 344,
+          "angles": [
+            17.837,
+            17.975,
+            17.975,
+            17.975
+          ]
+        },
+        {
+          "bearing": 346,
+          "angles": [
+            17.496,
+            17.556,
+            17.556,
+            17.556
+          ]
+        },
+        {
+          "bearing": 348,
+          "angles": [
+            17.117,
+            17.121,
+            17.121,
+            17.121
+          ]
+        },
+        {
+          "bearing": 350,
+          "angles": [
+            16.713,
+            16.713,
+            16.713,
+            16.713
+          ]
+        },
+        {
+          "bearing": 352,
+          "angles": [
+            16.177,
+            16.177,
+            16.177,
+            16.177
+          ]
+        },
+        {
+          "bearing": 354,
+          "angles": [
+            15.795,
+            15.795,
+            15.795,
+            15.795
+          ]
+        },
+        {
+          "bearing": 356,
+          "angles": [
+            15.389,
+            15.389,
+            15.389,
+            15.389
+          ]
+        },
+        {
+          "bearing": 358,
+          "angles": [
+            14.997,
+            14.997,
+            14.997,
+            14.997
+          ]
+        },
+        {
+          "bearing": 360,
+          "angles": [
+            14.677,
+            14.677,
+            14.677,
+            14.677
+          ]
+        }
+      ]
+    },
+    {
+      "point": "ridge",
+      "eyeY": 108.7010664012067,
+      "profile": [
+        {
+          "bearing": 0,
+          "angles": [
+            13.592,
+            15.092,
+            15.092,
+            15.092
+          ]
+        },
+        {
+          "bearing": 2,
+          "angles": [
+            13.31,
+            14.519,
+            14.519,
+            14.519
+          ]
+        },
+        {
+          "bearing": 4,
+          "angles": [
+            12.988,
+            13.959,
+            13.959,
+            13.959
+          ]
+        },
+        {
+          "bearing": 6,
+          "angles": [
+            12.665,
+            13.527,
+            13.527,
+            13.527
+          ]
+        },
+        {
+          "bearing": 8,
+          "angles": [
+            12.325,
+            13.014,
+            13.014,
+            13.014
+          ]
+        },
+        {
+          "bearing": 10,
+          "angles": [
+            11.855,
+            12.592,
+            12.592,
+            12.592
+          ]
+        },
+        {
+          "bearing": 12,
+          "angles": [
+            11.147,
+            11.985,
+            11.985,
+            11.985
+          ]
+        },
+        {
+          "bearing": 14,
+          "angles": [
+            10.342,
+            11.346,
+            11.346,
+            11.346
+          ]
+        },
+        {
+          "bearing": 16,
+          "angles": [
+            9.48,
+            10.63,
+            10.63,
+            10.63
+          ]
+        },
+        {
+          "bearing": 18,
+          "angles": [
+            8.711,
+            9.94,
+            9.94,
+            9.94
+          ]
+        },
+        {
+          "bearing": 20,
+          "angles": [
+            8.14,
+            9.315,
+            9.315,
+            9.315
+          ]
+        },
+        {
+          "bearing": 22,
+          "angles": [
+            7.602,
+            8.629,
+            8.629,
+            8.629
+          ]
+        },
+        {
+          "bearing": 24,
+          "angles": [
+            7.225,
+            7.858,
+            7.858,
+            7.858
+          ]
+        },
+        {
+          "bearing": 26,
+          "angles": [
+            6.777,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "bearing": 28,
+          "angles": [
+            6.193,
+            6.193,
+            6.193,
+            6.193
+          ]
+        },
+        {
+          "bearing": 30,
+          "angles": [
+            5.634,
+            5.634,
+            5.634,
+            5.634
+          ]
+        },
+        {
+          "bearing": 32,
+          "angles": [
+            5.047,
+            5.047,
+            5.047,
+            5.047
+          ]
+        },
+        {
+          "bearing": 34,
+          "angles": [
+            4.377,
+            4.419,
+            4.419,
+            4.419
+          ]
+        },
+        {
+          "bearing": 36,
+          "angles": [
+            3.771,
+            3.771,
+            3.771,
+            3.771
+          ]
+        },
+        {
+          "bearing": 38,
+          "angles": [
+            3.108,
+            3.108,
+            3.108,
+            3.108
+          ]
+        },
+        {
+          "bearing": 40,
+          "angles": [
+            2.429,
+            2.429,
+            2.429,
+            2.429
+          ]
+        },
+        {
+          "bearing": 42,
+          "angles": [
+            1.863,
+            1.863,
+            1.863,
+            1.863
+          ]
+        },
+        {
+          "bearing": 44,
+          "angles": [
+            1.427,
+            1.427,
+            1.427,
+            1.427
+          ]
+        },
+        {
+          "bearing": 46,
+          "angles": [
+            0.962,
+            0.962,
+            0.962,
+            0.962
+          ]
+        },
+        {
+          "bearing": 48,
+          "angles": [
+            0.39,
+            0.39,
+            0.39,
+            0.39
+          ]
+        },
+        {
+          "bearing": 50,
+          "angles": [
+            -0.157,
+            -0.157,
+            -0.157,
+            -0.157
+          ]
+        },
+        {
+          "bearing": 52,
+          "angles": [
+            -0.571,
+            -0.571,
+            -0.571,
+            -0.571
+          ]
+        },
+        {
+          "bearing": 54,
+          "angles": [
+            -1.006,
+            -1.006,
+            -1.006,
+            -1.006
+          ]
+        },
+        {
+          "bearing": 56,
+          "angles": [
+            -1.485,
+            -1.485,
+            -1.485,
+            -1.485
+          ]
+        },
+        {
+          "bearing": 58,
+          "angles": [
+            -1.976,
+            -1.976,
+            -1.976,
+            -1.976
+          ]
+        },
+        {
+          "bearing": 60,
+          "angles": [
+            -2.429,
+            -2.429,
+            -2.429,
+            -2.429
+          ]
+        },
+        {
+          "bearing": 62,
+          "angles": [
+            -2.832,
+            -2.832,
+            -2.832,
+            -2.832
+          ]
+        },
+        {
+          "bearing": 64,
+          "angles": [
+            -3.228,
+            -3.228,
+            -3.228,
+            -3.228
+          ]
+        },
+        {
+          "bearing": 66,
+          "angles": [
+            -3.617,
+            -3.617,
+            -3.617,
+            -3.617
+          ]
+        },
+        {
+          "bearing": 68,
+          "angles": [
+            -3.975,
+            -3.975,
+            -3.975,
+            -3.677
+          ]
+        },
+        {
+          "bearing": 70,
+          "angles": [
+            -4.329,
+            -4.329,
+            -4.329,
+            -3.204
+          ]
+        },
+        {
+          "bearing": 72,
+          "angles": [
+            -4.462,
+            -4.462,
+            -4.462,
+            -3.353
+          ]
+        },
+        {
+          "bearing": 74,
+          "angles": [
+            -4.585,
+            -4.585,
+            -4.585,
+            -3.557
+          ]
+        },
+        {
+          "bearing": 76,
+          "angles": [
+            -4.707,
+            -4.707,
+            -4.707,
+            -3.594
+          ]
+        },
+        {
+          "bearing": 78,
+          "angles": [
+            -4.836,
+            -4.836,
+            -4.836,
+            -3.648
+          ]
+        },
+        {
+          "bearing": 80,
+          "angles": [
+            -4.971,
+            -4.971,
+            -4.971,
+            -3.663
+          ]
+        },
+        {
+          "bearing": 82,
+          "angles": [
+            -5.109,
+            -5.109,
+            -5.109,
+            -3.712
+          ]
+        },
+        {
+          "bearing": 84,
+          "angles": [
+            -5.242,
+            -5.242,
+            -5.242,
+            -3.727
+          ]
+        },
+        {
+          "bearing": 86,
+          "angles": [
+            -5.364,
+            -5.364,
+            -5.364,
+            -3.712
+          ]
+        },
+        {
+          "bearing": 88,
+          "angles": [
+            -5.483,
+            -5.483,
+            -5.483,
+            -3.68
+          ]
+        },
+        {
+          "bearing": 90,
+          "angles": [
+            -5.605,
+            -5.605,
+            -5.605,
+            -3.743
+          ]
+        },
+        {
+          "bearing": 92,
+          "angles": [
+            -5.696,
+            -5.696,
+            -5.696,
+            -3.766
+          ]
+        },
+        {
+          "bearing": 94,
+          "angles": [
+            -5.761,
+            -5.761,
+            -5.761,
+            -3.686
+          ]
+        },
+        {
+          "bearing": 96,
+          "angles": [
+            -5.825,
+            -5.825,
+            -5.825,
+            -3.706
+          ]
+        },
+        {
+          "bearing": 98,
+          "angles": [
+            -5.886,
+            -5.886,
+            -5.886,
+            -3.69
+          ]
+        },
+        {
+          "bearing": 100,
+          "angles": [
+            -5.945,
+            -5.945,
+            -5.945,
+            -3.673
+          ]
+        },
+        {
+          "bearing": 102,
+          "angles": [
+            -6.003,
+            -6.003,
+            -6.003,
+            -3.595
+          ]
+        },
+        {
+          "bearing": 104,
+          "angles": [
+            -6.059,
+            -6.059,
+            -6.059,
+            -3.584
+          ]
+        },
+        {
+          "bearing": 106,
+          "angles": [
+            -6.111,
+            -6.111,
+            -6.111,
+            -3.552
+          ]
+        },
+        {
+          "bearing": 108,
+          "angles": [
+            -6.16,
+            -6.16,
+            -6.16,
+            -3.557
+          ]
+        },
+        {
+          "bearing": 110,
+          "angles": [
+            -6.206,
+            -6.206,
+            -6.206,
+            -3.509
+          ]
+        },
+        {
+          "bearing": 112,
+          "angles": [
+            -6.249,
+            -6.249,
+            -6.249,
+            -3.462
+          ]
+        },
+        {
+          "bearing": 114,
+          "angles": [
+            -6.288,
+            -6.288,
+            -6.288,
+            -3.449
+          ]
+        },
+        {
+          "bearing": 116,
+          "angles": [
+            -6.322,
+            -6.322,
+            -6.322,
+            -3.36
+          ]
+        },
+        {
+          "bearing": 118,
+          "angles": [
+            -6.35,
+            -6.35,
+            -6.35,
+            -3.272
+          ]
+        },
+        {
+          "bearing": 120,
+          "angles": [
+            -6.374,
+            -6.374,
+            -6.374,
+            -3.257
+          ]
+        },
+        {
+          "bearing": 122,
+          "angles": [
+            -6.395,
+            -6.395,
+            -6.395,
+            -3.297
+          ]
+        },
+        {
+          "bearing": 124,
+          "angles": [
+            -6.413,
+            -6.413,
+            -6.413,
+            -3.253
+          ]
+        },
+        {
+          "bearing": 126,
+          "angles": [
+            -6.43,
+            -6.43,
+            -6.43,
+            -3.298
+          ]
+        },
+        {
+          "bearing": 128,
+          "angles": [
+            -6.447,
+            -6.447,
+            -6.447,
+            -3.257
+          ]
+        },
+        {
+          "bearing": 130,
+          "angles": [
+            -6.465,
+            -6.465,
+            -6.465,
+            -3.29
+          ]
+        },
+        {
+          "bearing": 132,
+          "angles": [
+            -6.483,
+            -6.483,
+            -6.483,
+            -3.251
+          ]
+        },
+        {
+          "bearing": 134,
+          "angles": [
+            -6.499,
+            -6.499,
+            -6.499,
+            -3.306
+          ]
+        },
+        {
+          "bearing": 136,
+          "angles": [
+            -6.513,
+            -6.513,
+            -6.513,
+            -3.25
+          ]
+        },
+        {
+          "bearing": 138,
+          "angles": [
+            -6.524,
+            -6.524,
+            -6.524,
+            -3.241
+          ]
+        },
+        {
+          "bearing": 140,
+          "angles": [
+            -6.533,
+            -6.533,
+            -6.533,
+            -3.328
+          ]
+        },
+        {
+          "bearing": 142,
+          "angles": [
+            -6.542,
+            -6.542,
+            -6.542,
+            -3.324
+          ]
+        },
+        {
+          "bearing": 144,
+          "angles": [
+            -6.55,
+            -6.55,
+            -6.55,
+            -3.383
+          ]
+        },
+        {
+          "bearing": 146,
+          "angles": [
+            -6.558,
+            -6.558,
+            -6.558,
+            -3.525
+          ]
+        },
+        {
+          "bearing": 148,
+          "angles": [
+            -6.565,
+            -6.565,
+            -6.565,
+            -3.554
+          ]
+        },
+        {
+          "bearing": 150,
+          "angles": [
+            -6.572,
+            -6.572,
+            -6.572,
+            -3.596
+          ]
+        },
+        {
+          "bearing": 152,
+          "angles": [
+            -6.577,
+            -6.577,
+            -6.577,
+            -3.69
+          ]
+        },
+        {
+          "bearing": 154,
+          "angles": [
+            -6.581,
+            -6.581,
+            -6.581,
+            -3.734
+          ]
+        },
+        {
+          "bearing": 156,
+          "angles": [
+            -6.583,
+            -6.583,
+            -6.583,
+            -3.855
+          ]
+        },
+        {
+          "bearing": 158,
+          "angles": [
+            -6.584,
+            -6.584,
+            -6.584,
+            -3.846
+          ]
+        },
+        {
+          "bearing": 160,
+          "angles": [
+            -6.583,
+            -6.583,
+            -6.583,
+            -3.954
+          ]
+        },
+        {
+          "bearing": 162,
+          "angles": [
+            -6.579,
+            -6.579,
+            -6.579,
+            -3.941
+          ]
+        },
+        {
+          "bearing": 164,
+          "angles": [
+            -6.57,
+            -6.57,
+            -6.57,
+            -3.988
+          ]
+        },
+        {
+          "bearing": 166,
+          "angles": [
+            -6.555,
+            -6.555,
+            -6.555,
+            -4.023
+          ]
+        },
+        {
+          "bearing": 168,
+          "angles": [
+            -6.532,
+            -6.532,
+            -6.532,
+            -4.081
+          ]
+        },
+        {
+          "bearing": 170,
+          "angles": [
+            -6.504,
+            -6.504,
+            -6.504,
+            -4.135
+          ]
+        },
+        {
+          "bearing": 172,
+          "angles": [
+            -6.473,
+            -6.473,
+            -6.473,
+            -4.136
+          ]
+        },
+        {
+          "bearing": 174,
+          "angles": [
+            -6.439,
+            -6.439,
+            -6.439,
+            -4.207
+          ]
+        },
+        {
+          "bearing": 176,
+          "angles": [
+            -6.401,
+            -6.401,
+            -6.401,
+            -4.184
+          ]
+        },
+        {
+          "bearing": 178,
+          "angles": [
+            -6.361,
+            -6.361,
+            -6.361,
+            -4.17
+          ]
+        },
+        {
+          "bearing": 180,
+          "angles": [
+            -6.319,
+            -6.319,
+            -6.319,
+            -4.17
+          ]
+        },
+        {
+          "bearing": 182,
+          "angles": [
+            -6.276,
+            -6.276,
+            -6.276,
+            -4.135
+          ]
+        },
+        {
+          "bearing": 184,
+          "angles": [
+            -6.231,
+            -6.231,
+            -6.231,
+            -4.098
+          ]
+        },
+        {
+          "bearing": 186,
+          "angles": [
+            -6.186,
+            -6.186,
+            -6.186,
+            -4.046
+          ]
+        },
+        {
+          "bearing": 188,
+          "angles": [
+            -6.141,
+            -6.141,
+            -6.141,
+            -3.94
+          ]
+        },
+        {
+          "bearing": 190,
+          "angles": [
+            -6.094,
+            -6.094,
+            -6.094,
+            -3.844
+          ]
+        },
+        {
+          "bearing": 192,
+          "angles": [
+            -6.045,
+            -6.045,
+            -6.045,
+            -3.772
+          ]
+        },
+        {
+          "bearing": 194,
+          "angles": [
+            -5.994,
+            -5.994,
+            -5.994,
+            -3.703
+          ]
+        },
+        {
+          "bearing": 196,
+          "angles": [
+            -5.901,
+            -5.901,
+            -5.901,
+            -3.567
+          ]
+        },
+        {
+          "bearing": 198,
+          "angles": [
+            -5.739,
+            -5.739,
+            -5.739,
+            -4.041
+          ]
+        },
+        {
+          "bearing": 200,
+          "angles": [
+            -5.573,
+            -5.573,
+            -5.573,
+            -4.621
+          ]
+        },
+        {
+          "bearing": 202,
+          "angles": [
+            -5.409,
+            -5.409,
+            -5.409,
+            -5.007
+          ]
+        },
+        {
+          "bearing": 204,
+          "angles": [
+            -5.254,
+            -5.254,
+            -5.254,
+            -5.231
+          ]
+        },
+        {
+          "bearing": 206,
+          "angles": [
+            -5.112,
+            -5.112,
+            -5.112,
+            -5.09
+          ]
+        },
+        {
+          "bearing": 208,
+          "angles": [
+            -4.979,
+            -4.979,
+            -4.979,
+            -4.979
+          ]
+        },
+        {
+          "bearing": 210,
+          "angles": [
+            -4.849,
+            -4.849,
+            -4.849,
+            -4.849
+          ]
+        },
+        {
+          "bearing": 212,
+          "angles": [
+            -4.718,
+            -4.718,
+            -4.718,
+            -4.718
+          ]
+        },
+        {
+          "bearing": 214,
+          "angles": [
+            -4.589,
+            -4.589,
+            -4.589,
+            -4.589
+          ]
+        },
+        {
+          "bearing": 216,
+          "angles": [
+            -4.467,
+            -4.467,
+            -4.467,
+            -4.467
+          ]
+        },
+        {
+          "bearing": 218,
+          "angles": [
+            -4.357,
+            -4.357,
+            -4.357,
+            -4.357
+          ]
+        },
+        {
+          "bearing": 220,
+          "angles": [
+            -4.258,
+            -4.258,
+            -4.258,
+            -4.258
+          ]
+        },
+        {
+          "bearing": 222,
+          "angles": [
+            -4.161,
+            -3.971,
+            -3.971,
+            -3.971
+          ]
+        },
+        {
+          "bearing": 224,
+          "angles": [
+            -4.058,
+            -2.857,
+            -2.857,
+            -2.857
+          ]
+        },
+        {
+          "bearing": 226,
+          "angles": [
+            -3.948,
+            -1.877,
+            -1.877,
+            -1.877
+          ]
+        },
+        {
+          "bearing": 228,
+          "angles": [
+            -3.811,
+            -1.109,
+            -1.109,
+            -1.109
+          ]
+        },
+        {
+          "bearing": 230,
+          "angles": [
+            -3.472,
+            -0.55,
+            -0.55,
+            -0.55
+          ]
+        },
+        {
+          "bearing": 232,
+          "angles": [
+            -3.141,
+            -0.113,
+            -0.113,
+            -0.113
+          ]
+        },
+        {
+          "bearing": 234,
+          "angles": [
+            -2.635,
+            0.274,
+            0.274,
+            0.274
+          ]
+        },
+        {
+          "bearing": 236,
+          "angles": [
+            -1.846,
+            0.528,
+            0.528,
+            0.528
+          ]
+        },
+        {
+          "bearing": 238,
+          "angles": [
+            -1.222,
+            0.817,
+            0.817,
+            0.817
+          ]
+        },
+        {
+          "bearing": 240,
+          "angles": [
+            -0.808,
+            1.046,
+            1.046,
+            1.046
+          ]
+        },
+        {
+          "bearing": 242,
+          "angles": [
+            -0.38,
+            1.544,
+            1.544,
+            1.544
+          ]
+        },
+        {
+          "bearing": 244,
+          "angles": [
+            0.051,
+            1.947,
+            1.947,
+            1.947
+          ]
+        },
+        {
+          "bearing": 246,
+          "angles": [
+            0.552,
+            2.416,
+            2.416,
+            2.416
+          ]
+        },
+        {
+          "bearing": 248,
+          "angles": [
+            1.195,
+            2.907,
+            2.907,
+            2.907
+          ]
+        },
+        {
+          "bearing": 250,
+          "angles": [
+            1.846,
+            3.272,
+            3.272,
+            3.272
+          ]
+        },
+        {
+          "bearing": 252,
+          "angles": [
+            2.538,
+            3.535,
+            3.535,
+            3.535
+          ]
+        },
+        {
+          "bearing": 254,
+          "angles": [
+            3.212,
+            3.876,
+            3.876,
+            3.876
+          ]
+        },
+        {
+          "bearing": 256,
+          "angles": [
+            3.948,
+            4.374,
+            4.374,
+            4.374
+          ]
+        },
+        {
+          "bearing": 258,
+          "angles": [
+            4.738,
+            4.855,
+            4.855,
+            4.855
+          ]
+        },
+        {
+          "bearing": 260,
+          "angles": [
+            5.347,
+            5.389,
+            5.389,
+            5.389
+          ]
+        },
+        {
+          "bearing": 262,
+          "angles": [
+            5.931,
+            6.088,
+            6.088,
+            6.088
+          ]
+        },
+        {
+          "bearing": 264,
+          "angles": [
+            6.386,
+            6.695,
+            6.695,
+            6.695
+          ]
+        },
+        {
+          "bearing": 266,
+          "angles": [
+            6.757,
+            7.386,
+            7.386,
+            7.386
+          ]
+        },
+        {
+          "bearing": 268,
+          "angles": [
+            7.042,
+            8.068,
+            8.068,
+            8.068
+          ]
+        },
+        {
+          "bearing": 270,
+          "angles": [
+            7.228,
+            8.616,
+            8.616,
+            8.616
+          ]
+        },
+        {
+          "bearing": 272,
+          "angles": [
+            7.474,
+            9.043,
+            9.043,
+            9.043
+          ]
+        },
+        {
+          "bearing": 274,
+          "angles": [
+            7.914,
+            9.53,
+            9.53,
+            9.53
+          ]
+        },
+        {
+          "bearing": 276,
+          "angles": [
+            8.448,
+            10.04,
+            10.04,
+            10.04
+          ]
+        },
+        {
+          "bearing": 278,
+          "angles": [
+            8.925,
+            10.552,
+            10.552,
+            10.552
+          ]
+        },
+        {
+          "bearing": 280,
+          "angles": [
+            9.383,
+            10.978,
+            10.978,
+            10.978
+          ]
+        },
+        {
+          "bearing": 282,
+          "angles": [
+            9.837,
+            11.316,
+            11.316,
+            11.316
+          ]
+        },
+        {
+          "bearing": 284,
+          "angles": [
+            10.254,
+            11.707,
+            11.707,
+            11.707
+          ]
+        },
+        {
+          "bearing": 286,
+          "angles": [
+            10.664,
+            12.314,
+            12.314,
+            12.314
+          ]
+        },
+        {
+          "bearing": 288,
+          "angles": [
+            11.057,
+            12.767,
+            12.767,
+            12.767
+          ]
+        },
+        {
+          "bearing": 290,
+          "angles": [
+            11.412,
+            13.149,
+            13.149,
+            13.149
+          ]
+        },
+        {
+          "bearing": 292,
+          "angles": [
+            11.862,
+            13.566,
+            13.566,
+            13.566
+          ]
+        },
+        {
+          "bearing": 294,
+          "angles": [
+            12.442,
+            14.003,
+            14.003,
+            14.003
+          ]
+        },
+        {
+          "bearing": 296,
+          "angles": [
+            13.028,
+            14.626,
+            14.626,
+            14.626
+          ]
+        },
+        {
+          "bearing": 298,
+          "angles": [
+            13.572,
+            15.216,
+            15.216,
+            15.216
+          ]
+        },
+        {
+          "bearing": 300,
+          "angles": [
+            14.149,
+            15.754,
+            15.754,
+            15.754
+          ]
+        },
+        {
+          "bearing": 302,
+          "angles": [
+            14.695,
+            16.201,
+            16.201,
+            16.201
+          ]
+        },
+        {
+          "bearing": 304,
+          "angles": [
+            15.183,
+            16.677,
+            16.677,
+            16.677
+          ]
+        },
+        {
+          "bearing": 306,
+          "angles": [
+            15.61,
+            17.155,
+            17.155,
+            17.155
+          ]
+        },
+        {
+          "bearing": 308,
+          "angles": [
+            16.023,
+            17.672,
+            17.672,
+            17.672
+          ]
+        },
+        {
+          "bearing": 310,
+          "angles": [
+            16.435,
+            18.141,
+            18.141,
+            18.141
+          ]
+        },
+        {
+          "bearing": 312,
+          "angles": [
+            16.778,
+            18.599,
+            18.599,
+            18.599
+          ]
+        },
+        {
+          "bearing": 314,
+          "angles": [
+            17.2,
+            18.882,
+            18.882,
+            18.882
+          ]
+        },
+        {
+          "bearing": 316,
+          "angles": [
+            17.579,
+            19.162,
+            19.162,
+            19.162
+          ]
+        },
+        {
+          "bearing": 318,
+          "angles": [
+            17.816,
+            19.347,
+            19.347,
+            19.347
+          ]
+        },
+        {
+          "bearing": 320,
+          "angles": [
+            17.89,
+            19.434,
+            19.434,
+            19.434
+          ]
+        },
+        {
+          "bearing": 322,
+          "angles": [
+            17.971,
+            19.479,
+            19.479,
+            19.479
+          ]
+        },
+        {
+          "bearing": 324,
+          "angles": [
+            18.106,
+            19.469,
+            19.469,
+            19.469
+          ]
+        },
+        {
+          "bearing": 326,
+          "angles": [
+            18.204,
+            19.525,
+            19.525,
+            19.525
+          ]
+        },
+        {
+          "bearing": 328,
+          "angles": [
+            18.263,
+            19.425,
+            19.425,
+            19.425
+          ]
+        },
+        {
+          "bearing": 330,
+          "angles": [
+            18.304,
+            19.326,
+            19.326,
+            19.326
+          ]
+        },
+        {
+          "bearing": 332,
+          "angles": [
+            18.224,
+            19.287,
+            19.287,
+            19.287
+          ]
+        },
+        {
+          "bearing": 334,
+          "angles": [
+            18.03,
+            19.199,
+            19.199,
+            19.199
+          ]
+        },
+        {
+          "bearing": 336,
+          "angles": [
+            17.856,
+            19.054,
+            19.054,
+            19.054
+          ]
+        },
+        {
+          "bearing": 338,
+          "angles": [
+            17.682,
+            18.826,
+            18.826,
+            18.826
+          ]
+        },
+        {
+          "bearing": 340,
+          "angles": [
+            17.501,
+            18.561,
+            18.561,
+            18.561
+          ]
+        },
+        {
+          "bearing": 342,
+          "angles": [
+            17.371,
+            18.229,
+            18.229,
+            18.229
+          ]
+        },
+        {
+          "bearing": 344,
+          "angles": [
+            17.116,
+            17.949,
+            17.949,
+            17.949
+          ]
+        },
+        {
+          "bearing": 346,
+          "angles": [
+            16.742,
+            17.657,
+            17.657,
+            17.657
+          ]
+        },
+        {
+          "bearing": 348,
+          "angles": [
+            16.3,
+            17.349,
+            17.349,
+            17.349
+          ]
+        },
+        {
+          "bearing": 350,
+          "angles": [
+            15.845,
+            17.224,
+            17.224,
+            17.224
+          ]
+        },
+        {
+          "bearing": 352,
+          "angles": [
+            15.374,
+            17.032,
+            17.032,
+            17.032
+          ]
+        },
+        {
+          "bearing": 354,
+          "angles": [
+            14.872,
+            16.565,
+            16.565,
+            16.565
+          ]
+        },
+        {
+          "bearing": 356,
+          "angles": [
+            14.381,
+            15.992,
+            15.992,
+            15.992
+          ]
+        },
+        {
+          "bearing": 358,
+          "angles": [
+            13.932,
+            15.547,
+            15.547,
+            15.547
+          ]
+        },
+        {
+          "bearing": 360,
+          "angles": [
+            13.592,
+            15.092,
+            15.092,
+            15.092
+          ]
+        }
+      ]
+    },
+    {
+      "point": "summit_turn",
+      "eyeY": 152.49318510311795,
+      "profile": [
+        {
+          "bearing": 0,
+          "angles": [
+            15.899,
+            15.928,
+            15.928,
+            15.928
+          ]
+        },
+        {
+          "bearing": 2,
+          "angles": [
+            15.447,
+            15.447,
+            15.447,
+            15.447
+          ]
+        },
+        {
+          "bearing": 4,
+          "angles": [
+            14.951,
+            14.951,
+            14.951,
+            14.951
+          ]
+        },
+        {
+          "bearing": 6,
+          "angles": [
+            14.351,
+            14.351,
+            14.351,
+            14.351
+          ]
+        },
+        {
+          "bearing": 8,
+          "angles": [
+            13.756,
+            13.812,
+            13.812,
+            13.812
+          ]
+        },
+        {
+          "bearing": 10,
+          "angles": [
+            13.193,
+            13.315,
+            13.315,
+            13.315
+          ]
+        },
+        {
+          "bearing": 12,
+          "angles": [
+            12.707,
+            12.75,
+            12.75,
+            12.75
+          ]
+        },
+        {
+          "bearing": 14,
+          "angles": [
+            12.248,
+            12.248,
+            12.248,
+            12.248
+          ]
+        },
+        {
+          "bearing": 16,
+          "angles": [
+            11.74,
+            11.74,
+            11.74,
+            11.74
+          ]
+        },
+        {
+          "bearing": 18,
+          "angles": [
+            11.21,
+            11.21,
+            11.21,
+            11.21
+          ]
+        },
+        {
+          "bearing": 20,
+          "angles": [
+            10.626,
+            10.626,
+            10.626,
+            10.626
+          ]
+        },
+        {
+          "bearing": 22,
+          "angles": [
+            9.957,
+            9.957,
+            9.957,
+            9.957
+          ]
+        },
+        {
+          "bearing": 24,
+          "angles": [
+            9.233,
+            9.233,
+            9.233,
+            9.233
+          ]
+        },
+        {
+          "bearing": 26,
+          "angles": [
+            8.513,
+            8.513,
+            8.513,
+            8.513
+          ]
+        },
+        {
+          "bearing": 28,
+          "angles": [
+            7.817,
+            7.817,
+            7.817,
+            7.817
+          ]
+        },
+        {
+          "bearing": 30,
+          "angles": [
+            7.131,
+            7.131,
+            7.131,
+            7.131
+          ]
+        },
+        {
+          "bearing": 32,
+          "angles": [
+            6.441,
+            6.441,
+            6.441,
+            6.441
+          ]
+        },
+        {
+          "bearing": 34,
+          "angles": [
+            5.744,
+            5.957,
+            5.957,
+            5.957
+          ]
+        },
+        {
+          "bearing": 36,
+          "angles": [
+            5.035,
+            5.426,
+            5.426,
+            5.426
+          ]
+        },
+        {
+          "bearing": 38,
+          "angles": [
+            4.289,
+            4.769,
+            4.769,
+            4.769
+          ]
+        },
+        {
+          "bearing": 40,
+          "angles": [
+            3.603,
+            4.182,
+            4.182,
+            4.182
+          ]
+        },
+        {
+          "bearing": 42,
+          "angles": [
+            2.867,
+            3.507,
+            3.507,
+            3.507
+          ]
+        },
+        {
+          "bearing": 44,
+          "angles": [
+            2.213,
+            2.658,
+            2.658,
+            2.658
+          ]
+        },
+        {
+          "bearing": 46,
+          "angles": [
+            1.499,
+            1.751,
+            1.751,
+            1.751
+          ]
+        },
+        {
+          "bearing": 48,
+          "angles": [
+            0.854,
+            0.874,
+            0.874,
+            0.874
+          ]
+        },
+        {
+          "bearing": 50,
+          "angles": [
+            0.169,
+            0.169,
+            0.169,
+            0.169
+          ]
+        },
+        {
+          "bearing": 52,
+          "angles": [
+            -0.552,
+            -0.552,
+            -0.552,
+            -0.552
+          ]
+        },
+        {
+          "bearing": 54,
+          "angles": [
+            -1.203,
+            -1.203,
+            -1.203,
+            -1.203
+          ]
+        },
+        {
+          "bearing": 56,
+          "angles": [
+            -1.765,
+            -1.765,
+            -1.765,
+            -1.765
+          ]
+        },
+        {
+          "bearing": 58,
+          "angles": [
+            -2.372,
+            -2.372,
+            -2.372,
+            -2.372
+          ]
+        },
+        {
+          "bearing": 60,
+          "angles": [
+            -3.035,
+            -3.035,
+            -3.035,
+            -3.035
+          ]
+        },
+        {
+          "bearing": 62,
+          "angles": [
+            -3.736,
+            -3.736,
+            -3.736,
+            -3.736
+          ]
+        },
+        {
+          "bearing": 64,
+          "angles": [
+            -4.431,
+            -4.431,
+            -4.431,
+            -4.431
+          ]
+        },
+        {
+          "bearing": 66,
+          "angles": [
+            -5.09,
+            -5.09,
+            -5.09,
+            -5.09
+          ]
+        },
+        {
+          "bearing": 68,
+          "angles": [
+            -5.714,
+            -5.714,
+            -5.714,
+            -5.714
+          ]
+        },
+        {
+          "bearing": 70,
+          "angles": [
+            -6.319,
+            -6.319,
+            -6.319,
+            -5.673
+          ]
+        },
+        {
+          "bearing": 72,
+          "angles": [
+            -6.914,
+            -6.914,
+            -6.914,
+            -5.255
+          ]
+        },
+        {
+          "bearing": 74,
+          "angles": [
+            -7.495,
+            -7.495,
+            -7.495,
+            -4.555
+          ]
+        },
+        {
+          "bearing": 76,
+          "angles": [
+            -8.043,
+            -8.043,
+            -8.043,
+            -4.737
+          ]
+        },
+        {
+          "bearing": 78,
+          "angles": [
+            -8.577,
+            -8.577,
+            -8.577,
+            -4.908
+          ]
+        },
+        {
+          "bearing": 80,
+          "angles": [
+            -9.13,
+            -9.13,
+            -9.13,
+            -4.965
+          ]
+        },
+        {
+          "bearing": 82,
+          "angles": [
+            -9.735,
+            -9.735,
+            -9.735,
+            -5.02
+          ]
+        },
+        {
+          "bearing": 84,
+          "angles": [
+            -10.377,
+            -10.377,
+            -10.337,
+            -5.022
+          ]
+        },
+        {
+          "bearing": 86,
+          "angles": [
+            -10.999,
+            -10.999,
+            -10.337,
+            -5.043
+          ]
+        },
+        {
+          "bearing": 88,
+          "angles": [
+            -11.509,
+            -11.509,
+            -10.332,
+            -5.047
+          ]
+        },
+        {
+          "bearing": 90,
+          "angles": [
+            -12.039,
+            -12.039,
+            -10.448,
+            -5.023
+          ]
+        },
+        {
+          "bearing": 92,
+          "angles": [
+            -12.603,
+            -12.603,
+            -10.55,
+            -5.041
+          ]
+        },
+        {
+          "bearing": 94,
+          "angles": [
+            -13.185,
+            -13.185,
+            -10.848,
+            -5.003
+          ]
+        },
+        {
+          "bearing": 96,
+          "angles": [
+            -13.681,
+            -13.681,
+            -11.148,
+            -5.056
+          ]
+        },
+        {
+          "bearing": 98,
+          "angles": [
+            -14.167,
+            -14.167,
+            -11.487,
+            -5.023
+          ]
+        },
+        {
+          "bearing": 100,
+          "angles": [
+            -14.661,
+            -14.661,
+            -11.578,
+            -4.991
+          ]
+        },
+        {
+          "bearing": 102,
+          "angles": [
+            -15.037,
+            -15.037,
+            -11.673,
+            -4.974
+          ]
+        },
+        {
+          "bearing": 104,
+          "angles": [
+            -15.389,
+            -15.389,
+            -11.711,
+            -4.905
+          ]
+        },
+        {
+          "bearing": 106,
+          "angles": [
+            -15.751,
+            -15.751,
+            -11.888,
+            -4.775
+          ]
+        },
+        {
+          "bearing": 108,
+          "angles": [
+            -16.112,
+            -16.112,
+            -11.935,
+            -4.763
+          ]
+        },
+        {
+          "bearing": 110,
+          "angles": [
+            -16.463,
+            -16.443,
+            -11.808,
+            -4.781
+          ]
+        },
+        {
+          "bearing": 112,
+          "angles": [
+            -16.79,
+            -16.434,
+            -11.799,
+            -4.704
+          ]
+        },
+        {
+          "bearing": 114,
+          "angles": [
+            -17.089,
+            -16.555,
+            -11.866,
+            -4.691
+          ]
+        },
+        {
+          "bearing": 116,
+          "angles": [
+            -17.383,
+            -16.633,
+            -11.772,
+            -4.693
+          ]
+        },
+        {
+          "bearing": 118,
+          "angles": [
+            -17.649,
+            -16.802,
+            -11.754,
+            -4.644
+          ]
+        },
+        {
+          "bearing": 120,
+          "angles": [
+            -17.863,
+            -16.954,
+            -11.969,
+            -4.702
+          ]
+        },
+        {
+          "bearing": 122,
+          "angles": [
+            -18.046,
+            -17.084,
+            -11.885,
+            -4.652
+          ]
+        },
+        {
+          "bearing": 124,
+          "angles": [
+            -18.232,
+            -17.181,
+            -11.71,
+            -4.659
+          ]
+        },
+        {
+          "bearing": 126,
+          "angles": [
+            -18.428,
+            -17.402,
+            -11.625,
+            -4.679
+          ]
+        },
+        {
+          "bearing": 128,
+          "angles": [
+            -18.654,
+            -17.637,
+            -11.647,
+            -4.698
+          ]
+        },
+        {
+          "bearing": 130,
+          "angles": [
+            -18.845,
+            -17.695,
+            -11.672,
+            -4.679
+          ]
+        },
+        {
+          "bearing": 132,
+          "angles": [
+            -18.848,
+            -17.548,
+            -11.69,
+            -4.679
+          ]
+        },
+        {
+          "bearing": 134,
+          "angles": [
+            -18.857,
+            -17.418,
+            -11.692,
+            -4.662
+          ]
+        },
+        {
+          "bearing": 136,
+          "angles": [
+            -18.902,
+            -17.38,
+            -11.589,
+            -4.697
+          ]
+        },
+        {
+          "bearing": 138,
+          "angles": [
+            -19,
+            -17.381,
+            -11.679,
+            -4.731
+          ]
+        },
+        {
+          "bearing": 140,
+          "angles": [
+            -19.137,
+            -17.409,
+            -11.55,
+            -4.691
+          ]
+        },
+        {
+          "bearing": 142,
+          "angles": [
+            -19.292,
+            -17.492,
+            -11.564,
+            -4.685
+          ]
+        },
+        {
+          "bearing": 144,
+          "angles": [
+            -19.447,
+            -17.611,
+            -11.497,
+            -4.663
+          ]
+        },
+        {
+          "bearing": 146,
+          "angles": [
+            -19.587,
+            -17.74,
+            -11.662,
+            -4.712
+          ]
+        },
+        {
+          "bearing": 148,
+          "angles": [
+            -19.705,
+            -17.896,
+            -11.672,
+            -4.708
+          ]
+        },
+        {
+          "bearing": 150,
+          "angles": [
+            -19.792,
+            -18.064,
+            -11.656,
+            -4.791
+          ]
+        },
+        {
+          "bearing": 152,
+          "angles": [
+            -19.839,
+            -18.311,
+            -11.716,
+            -4.856
+          ]
+        },
+        {
+          "bearing": 154,
+          "angles": [
+            -19.859,
+            -18.471,
+            -11.657,
+            -5.018
+          ]
+        },
+        {
+          "bearing": 156,
+          "angles": [
+            -19.866,
+            -18.519,
+            -11.489,
+            -5.057
+          ]
+        },
+        {
+          "bearing": 158,
+          "angles": [
+            -19.869,
+            -18.487,
+            -11.528,
+            -5.205
+          ]
+        },
+        {
+          "bearing": 160,
+          "angles": [
+            -19.866,
+            -18.436,
+            -11.553,
+            -5.223
+          ]
+        },
+        {
+          "bearing": 162,
+          "angles": [
+            -19.752,
+            -18.383,
+            -11.663,
+            -5.288
+          ]
+        },
+        {
+          "bearing": 164,
+          "angles": [
+            -19.616,
+            -18.074,
+            -11.779,
+            -5.329
+          ]
+        },
+        {
+          "bearing": 166,
+          "angles": [
+            -19.471,
+            -17.863,
+            -11.687,
+            -5.393
+          ]
+        },
+        {
+          "bearing": 168,
+          "angles": [
+            -19.319,
+            -17.809,
+            -11.698,
+            -5.476
+          ]
+        },
+        {
+          "bearing": 170,
+          "angles": [
+            -19.213,
+            -17.74,
+            -11.848,
+            -5.482
+          ]
+        },
+        {
+          "bearing": 172,
+          "angles": [
+            -19.154,
+            -17.481,
+            -11.918,
+            -5.522
+          ]
+        },
+        {
+          "bearing": 174,
+          "angles": [
+            -19.118,
+            -17.183,
+            -11.764,
+            -5.532
+          ]
+        },
+        {
+          "bearing": 176,
+          "angles": [
+            -19.083,
+            -16.788,
+            -11.69,
+            -5.565
+          ]
+        },
+        {
+          "bearing": 178,
+          "angles": [
+            -19.022,
+            -16.232,
+            -11.654,
+            -5.545
+          ]
+        },
+        {
+          "bearing": 180,
+          "angles": [
+            -18.91,
+            -15.614,
+            -11.601,
+            -5.507
+          ]
+        },
+        {
+          "bearing": 182,
+          "angles": [
+            -18.721,
+            -15.008,
+            -11.488,
+            -5.486
+          ]
+        },
+        {
+          "bearing": 184,
+          "angles": [
+            -18.463,
+            -14.497,
+            -11.515,
+            -5.426
+          ]
+        },
+        {
+          "bearing": 186,
+          "angles": [
+            -18.154,
+            -14.247,
+            -11.47,
+            -5.266
+          ]
+        },
+        {
+          "bearing": 188,
+          "angles": [
+            -17.804,
+            -14.176,
+            -11.386,
+            -5.213
+          ]
+        },
+        {
+          "bearing": 190,
+          "angles": [
+            -17.422,
+            -13.979,
+            -11.255,
+            -5.156
+          ]
+        },
+        {
+          "bearing": 192,
+          "angles": [
+            -17.022,
+            -13.461,
+            -11.056,
+            -5.018
+          ]
+        },
+        {
+          "bearing": 194,
+          "angles": [
+            -16.614,
+            -13.118,
+            -10.998,
+            -5.692
+          ]
+        },
+        {
+          "bearing": 196,
+          "angles": [
+            -16.211,
+            -12.819,
+            -10.682,
+            -6.568
+          ]
+        },
+        {
+          "bearing": 198,
+          "angles": [
+            -15.812,
+            -12.538,
+            -10.318,
+            -7.231
+          ]
+        },
+        {
+          "bearing": 200,
+          "angles": [
+            -15.406,
+            -12.368,
+            -10.065,
+            -7.352
+          ]
+        },
+        {
+          "bearing": 202,
+          "angles": [
+            -14.992,
+            -12.008,
+            -9.981,
+            -7.714
+          ]
+        },
+        {
+          "bearing": 204,
+          "angles": [
+            -14.561,
+            -11.624,
+            -9.635,
+            -7.773
+          ]
+        },
+        {
+          "bearing": 206,
+          "angles": [
+            -14.106,
+            -11.349,
+            -9.238,
+            -8.01
+          ]
+        },
+        {
+          "bearing": 208,
+          "angles": [
+            -13.617,
+            -11.12,
+            -8.98,
+            -7.939
+          ]
+        },
+        {
+          "bearing": 210,
+          "angles": [
+            -13.086,
+            -10.768,
+            -8.797,
+            -8.049
+          ]
+        },
+        {
+          "bearing": 212,
+          "angles": [
+            -12.506,
+            -10.473,
+            -8.472,
+            -8.225
+          ]
+        },
+        {
+          "bearing": 214,
+          "angles": [
+            -11.879,
+            -10.449,
+            -8.4,
+            -8.4
+          ]
+        },
+        {
+          "bearing": 216,
+          "angles": [
+            -11.215,
+            -10.182,
+            -8.803,
+            -8.803
+          ]
+        },
+        {
+          "bearing": 218,
+          "angles": [
+            -10.521,
+            -9.828,
+            -8.948,
+            -8.948
+          ]
+        },
+        {
+          "bearing": 220,
+          "angles": [
+            -9.802,
+            -9.59,
+            -8.684,
+            -8.684
+          ]
+        },
+        {
+          "bearing": 222,
+          "angles": [
+            -9.065,
+            -9.065,
+            -8.259,
+            -8.259
+          ]
+        },
+        {
+          "bearing": 224,
+          "angles": [
+            -8.322,
+            -8.322,
+            -7.899,
+            -7.899
+          ]
+        },
+        {
+          "bearing": 226,
+          "angles": [
+            -7.589,
+            -7.589,
+            -7.545,
+            -7.545
+          ]
+        },
+        {
+          "bearing": 228,
+          "angles": [
+            -6.879,
+            -6.879,
+            -6.879,
+            -6.879
+          ]
+        },
+        {
+          "bearing": 230,
+          "angles": [
+            -6.195,
+            -6.195,
+            -6.195,
+            -6.195
+          ]
+        },
+        {
+          "bearing": 232,
+          "angles": [
+            -5.531,
+            -5.531,
+            -5.531,
+            -5.531
+          ]
+        },
+        {
+          "bearing": 234,
+          "angles": [
+            -4.87,
+            -4.87,
+            -4.87,
+            -4.87
+          ]
+        },
+        {
+          "bearing": 236,
+          "angles": [
+            -4.193,
+            -4.193,
+            -4.193,
+            -4.193
+          ]
+        },
+        {
+          "bearing": 238,
+          "angles": [
+            -3.494,
+            -3.494,
+            -3.494,
+            -3.494
+          ]
+        },
+        {
+          "bearing": 240,
+          "angles": [
+            -2.772,
+            -2.772,
+            -2.772,
+            -2.772
+          ]
+        },
+        {
+          "bearing": 242,
+          "angles": [
+            -2.031,
+            -2.031,
+            -2.031,
+            -2.031
+          ]
+        },
+        {
+          "bearing": 244,
+          "angles": [
+            -1.27,
+            -1.27,
+            -1.27,
+            -1.27
+          ]
+        },
+        {
+          "bearing": 246,
+          "angles": [
+            -0.492,
+            -0.492,
+            -0.492,
+            -0.492
+          ]
+        },
+        {
+          "bearing": 248,
+          "angles": [
+            0.29,
+            0.29,
+            0.29,
+            0.29
+          ]
+        },
+        {
+          "bearing": 250,
+          "angles": [
+            1.061,
+            1.061,
+            1.061,
+            1.061
+          ]
+        },
+        {
+          "bearing": 252,
+          "angles": [
+            1.799,
+            1.799,
+            1.799,
+            1.799
+          ]
+        },
+        {
+          "bearing": 254,
+          "angles": [
+            2.482,
+            2.482,
+            2.482,
+            2.482
+          ]
+        },
+        {
+          "bearing": 256,
+          "angles": [
+            3.085,
+            3.085,
+            3.085,
+            3.085
+          ]
+        },
+        {
+          "bearing": 258,
+          "angles": [
+            3.591,
+            3.591,
+            3.591,
+            3.591
+          ]
+        },
+        {
+          "bearing": 260,
+          "angles": [
+            3.996,
+            3.996,
+            3.996,
+            3.996
+          ]
+        },
+        {
+          "bearing": 262,
+          "angles": [
+            4.324,
+            4.324,
+            4.324,
+            4.324
+          ]
+        },
+        {
+          "bearing": 264,
+          "angles": [
+            4.601,
+            4.601,
+            4.601,
+            4.601
+          ]
+        },
+        {
+          "bearing": 266,
+          "angles": [
+            4.862,
+            4.862,
+            4.862,
+            4.862
+          ]
+        },
+        {
+          "bearing": 268,
+          "angles": [
+            5.141,
+            5.141,
+            5.141,
+            5.141
+          ]
+        },
+        {
+          "bearing": 270,
+          "angles": [
+            5.464,
+            5.464,
+            5.464,
+            5.464
+          ]
+        },
+        {
+          "bearing": 272,
+          "angles": [
+            5.9,
+            5.9,
+            5.9,
+            5.9
+          ]
+        },
+        {
+          "bearing": 274,
+          "angles": [
+            6.343,
+            6.343,
+            6.343,
+            6.343
+          ]
+        },
+        {
+          "bearing": 276,
+          "angles": [
+            6.799,
+            6.799,
+            6.799,
+            6.799
+          ]
+        },
+        {
+          "bearing": 278,
+          "angles": [
+            7.261,
+            7.261,
+            7.261,
+            7.261
+          ]
+        },
+        {
+          "bearing": 280,
+          "angles": [
+            7.722,
+            7.722,
+            7.722,
+            7.722
+          ]
+        },
+        {
+          "bearing": 282,
+          "angles": [
+            8.175,
+            8.175,
+            8.175,
+            8.175
+          ]
+        },
+        {
+          "bearing": 284,
+          "angles": [
+            8.769,
+            8.769,
+            8.769,
+            8.769
+          ]
+        },
+        {
+          "bearing": 286,
+          "angles": [
+            9.44,
+            9.44,
+            9.44,
+            9.44
+          ]
+        },
+        {
+          "bearing": 288,
+          "angles": [
+            10.037,
+            10.037,
+            10.037,
+            10.037
+          ]
+        },
+        {
+          "bearing": 290,
+          "angles": [
+            10.533,
+            10.533,
+            10.533,
+            10.533
+          ]
+        },
+        {
+          "bearing": 292,
+          "angles": [
+            10.957,
+            10.957,
+            10.957,
+            10.957
+          ]
+        },
+        {
+          "bearing": 294,
+          "angles": [
+            11.307,
+            11.307,
+            11.307,
+            11.307
+          ]
+        },
+        {
+          "bearing": 296,
+          "angles": [
+            11.56,
+            11.56,
+            11.56,
+            11.56
+          ]
+        },
+        {
+          "bearing": 298,
+          "angles": [
+            11.89,
+            11.89,
+            11.89,
+            11.89
+          ]
+        },
+        {
+          "bearing": 300,
+          "angles": [
+            12.215,
+            12.215,
+            12.215,
+            12.215
+          ]
+        },
+        {
+          "bearing": 302,
+          "angles": [
+            12.57,
+            12.57,
+            12.57,
+            12.57
+          ]
+        },
+        {
+          "bearing": 304,
+          "angles": [
+            12.971,
+            12.971,
+            12.971,
+            12.971
+          ]
+        },
+        {
+          "bearing": 306,
+          "angles": [
+            13.384,
+            13.384,
+            13.384,
+            13.384
+          ]
+        },
+        {
+          "bearing": 308,
+          "angles": [
+            13.786,
+            13.786,
+            13.786,
+            13.786
+          ]
+        },
+        {
+          "bearing": 310,
+          "angles": [
+            14.155,
+            14.155,
+            14.155,
+            14.155
+          ]
+        },
+        {
+          "bearing": 312,
+          "angles": [
+            14.557,
+            14.557,
+            14.557,
+            14.557
+          ]
+        },
+        {
+          "bearing": 314,
+          "angles": [
+            15.031,
+            15.031,
+            15.031,
+            15.031
+          ]
+        },
+        {
+          "bearing": 316,
+          "angles": [
+            15.425,
+            15.425,
+            15.425,
+            15.425
+          ]
+        },
+        {
+          "bearing": 318,
+          "angles": [
+            15.674,
+            15.674,
+            15.674,
+            15.674
+          ]
+        },
+        {
+          "bearing": 320,
+          "angles": [
+            15.859,
+            15.859,
+            15.859,
+            15.859
+          ]
+        },
+        {
+          "bearing": 322,
+          "angles": [
+            16.052,
+            16.328,
+            16.328,
+            16.328
+          ]
+        },
+        {
+          "bearing": 324,
+          "angles": [
+            16.275,
+            16.796,
+            16.796,
+            16.796
+          ]
+        },
+        {
+          "bearing": 326,
+          "angles": [
+            16.501,
+            17.165,
+            17.165,
+            17.165
+          ]
+        },
+        {
+          "bearing": 328,
+          "angles": [
+            16.779,
+            17.592,
+            17.592,
+            17.592
+          ]
+        },
+        {
+          "bearing": 330,
+          "angles": [
+            17.016,
+            17.884,
+            17.884,
+            17.884
+          ]
+        },
+        {
+          "bearing": 332,
+          "angles": [
+            17.448,
+            18.246,
+            18.246,
+            18.246
+          ]
+        },
+        {
+          "bearing": 334,
+          "angles": [
+            17.769,
+            18.732,
+            18.732,
+            18.732
+          ]
+        },
+        {
+          "bearing": 336,
+          "angles": [
+            17.972,
+            19.12,
+            19.12,
+            19.12
+          ]
+        },
+        {
+          "bearing": 338,
+          "angles": [
+            18.04,
+            19.025,
+            19.025,
+            19.025
+          ]
+        },
+        {
+          "bearing": 340,
+          "angles": [
+            18.045,
+            18.356,
+            18.356,
+            18.356
+          ]
+        },
+        {
+          "bearing": 342,
+          "angles": [
+            17.991,
+            18.263,
+            18.263,
+            18.263
+          ]
+        },
+        {
+          "bearing": 344,
+          "angles": [
+            17.835,
+            18.135,
+            18.135,
+            18.135
+          ]
+        },
+        {
+          "bearing": 346,
+          "angles": [
+            17.615,
+            17.958,
+            17.958,
+            17.958
+          ]
+        },
+        {
+          "bearing": 348,
+          "angles": [
+            17.353,
+            17.778,
+            17.778,
+            17.778
+          ]
+        },
+        {
+          "bearing": 350,
+          "angles": [
+            17.179,
+            17.596,
+            17.596,
+            17.596
+          ]
+        },
+        {
+          "bearing": 352,
+          "angles": [
+            17.006,
+            17.388,
+            17.388,
+            17.388
+          ]
+        },
+        {
+          "bearing": 354,
+          "angles": [
+            16.755,
+            17.078,
+            17.078,
+            17.078
+          ]
+        },
+        {
+          "bearing": 356,
+          "angles": [
+            16.471,
+            16.689,
+            16.689,
+            16.689
+          ]
+        },
+        {
+          "bearing": 358,
+          "angles": [
+            16.231,
+            16.352,
+            16.352,
+            16.352
+          ]
+        },
+        {
+          "bearing": 360,
+          "angles": [
+            15.899,
+            15.928,
+            15.928,
+            15.928
+          ]
+        }
+      ]
+    },
+    {
+      "point": "summit",
+      "eyeY": 203.5623724326006,
+      "profile": [
+        {
+          "bearing": 0,
+          "angles": [
+            -14.233,
+            -12.985,
+            -12.879,
+            -12.879
+          ]
+        },
+        {
+          "bearing": 2,
+          "angles": [
+            -14.319,
+            -12.859,
+            -12.859,
+            -12.859
+          ]
+        },
+        {
+          "bearing": 4,
+          "angles": [
+            -14.439,
+            -12.765,
+            -12.765,
+            -12.765
+          ]
+        },
+        {
+          "bearing": 6,
+          "angles": [
+            -14.649,
+            -12.903,
+            -12.903,
+            -12.903
+          ]
+        },
+        {
+          "bearing": 8,
+          "angles": [
+            -14.847,
+            -12.872,
+            -12.872,
+            -12.872
+          ]
+        },
+        {
+          "bearing": 10,
+          "angles": [
+            -14.99,
+            -12.766,
+            -12.766,
+            -12.766
+          ]
+        },
+        {
+          "bearing": 12,
+          "angles": [
+            -15.171,
+            -12.743,
+            -12.743,
+            -12.743
+          ]
+        },
+        {
+          "bearing": 14,
+          "angles": [
+            -15.41,
+            -12.544,
+            -12.544,
+            -12.544
+          ]
+        },
+        {
+          "bearing": 16,
+          "angles": [
+            -15.62,
+            -12.201,
+            -12.201,
+            -12.201
+          ]
+        },
+        {
+          "bearing": 18,
+          "angles": [
+            -15.925,
+            -11.945,
+            -11.945,
+            -11.945
+          ]
+        },
+        {
+          "bearing": 20,
+          "angles": [
+            -16.239,
+            -11.92,
+            -11.92,
+            -11.92
+          ]
+        },
+        {
+          "bearing": 22,
+          "angles": [
+            -16.456,
+            -11.927,
+            -11.927,
+            -11.927
+          ]
+        },
+        {
+          "bearing": 24,
+          "angles": [
+            -16.665,
+            -11.906,
+            -11.906,
+            -11.906
+          ]
+        },
+        {
+          "bearing": 26,
+          "angles": [
+            -16.896,
+            -11.927,
+            -11.927,
+            -11.927
+          ]
+        },
+        {
+          "bearing": 28,
+          "angles": [
+            -17.077,
+            -12.071,
+            -12.071,
+            -12.071
+          ]
+        },
+        {
+          "bearing": 30,
+          "angles": [
+            -17.287,
+            -12.278,
+            -12.278,
+            -12.278
+          ]
+        },
+        {
+          "bearing": 32,
+          "angles": [
+            -17.548,
+            -12.437,
+            -12.437,
+            -12.437
+          ]
+        },
+        {
+          "bearing": 34,
+          "angles": [
+            -17.734,
+            -12.478,
+            -12.478,
+            -12.478
+          ]
+        },
+        {
+          "bearing": 36,
+          "angles": [
+            -17.895,
+            -12.466,
+            -12.466,
+            -12.466
+          ]
+        },
+        {
+          "bearing": 38,
+          "angles": [
+            -18.105,
+            -12.68,
+            -12.633,
+            -12.633
+          ]
+        },
+        {
+          "bearing": 40,
+          "angles": [
+            -18.215,
+            -12.685,
+            -12.589,
+            -12.589
+          ]
+        },
+        {
+          "bearing": 42,
+          "angles": [
+            -18.231,
+            -12.862,
+            -12.831,
+            -12.831
+          ]
+        },
+        {
+          "bearing": 44,
+          "angles": [
+            -18.211,
+            -13.307,
+            -13.183,
+            -13.183
+          ]
+        },
+        {
+          "bearing": 46,
+          "angles": [
+            -18.308,
+            -13.361,
+            -13.361,
+            -13.361
+          ]
+        },
+        {
+          "bearing": 48,
+          "angles": [
+            -18.41,
+            -13.337,
+            -13.337,
+            -13.337
+          ]
+        },
+        {
+          "bearing": 50,
+          "angles": [
+            -18.574,
+            -13.372,
+            -13.372,
+            -13.372
+          ]
+        },
+        {
+          "bearing": 52,
+          "angles": [
+            -18.771,
+            -13.658,
+            -13.658,
+            -13.658
+          ]
+        },
+        {
+          "bearing": 54,
+          "angles": [
+            -19.002,
+            -13.847,
+            -13.614,
+            -13.228
+          ]
+        },
+        {
+          "bearing": 56,
+          "angles": [
+            -19.234,
+            -14.049,
+            -13.778,
+            -12.867
+          ]
+        },
+        {
+          "bearing": 58,
+          "angles": [
+            -19.398,
+            -14.282,
+            -13.689,
+            -11.949
+          ]
+        },
+        {
+          "bearing": 60,
+          "angles": [
+            -19.525,
+            -14.632,
+            -13.451,
+            -11.363
+          ]
+        },
+        {
+          "bearing": 62,
+          "angles": [
+            -19.676,
+            -14.952,
+            -13.303,
+            -10.439
+          ]
+        },
+        {
+          "bearing": 64,
+          "angles": [
+            -19.827,
+            -15.319,
+            -13.21,
+            -10.033
+          ]
+        },
+        {
+          "bearing": 66,
+          "angles": [
+            -19.953,
+            -15.514,
+            -13.029,
+            -10.143
+          ]
+        },
+        {
+          "bearing": 68,
+          "angles": [
+            -20.05,
+            -15.429,
+            -12.821,
+            -10.051
+          ]
+        },
+        {
+          "bearing": 70,
+          "angles": [
+            -20.067,
+            -15.316,
+            -12.795,
+            -9.657
+          ]
+        },
+        {
+          "bearing": 72,
+          "angles": [
+            -20.073,
+            -15.379,
+            -12.786,
+            -9.189
+          ]
+        },
+        {
+          "bearing": 74,
+          "angles": [
+            -20.105,
+            -15.504,
+            -12.869,
+            -8.481
+          ]
+        },
+        {
+          "bearing": 76,
+          "angles": [
+            -20.112,
+            -15.655,
+            -12.976,
+            -7.451
+          ]
+        },
+        {
+          "bearing": 78,
+          "angles": [
+            -20.061,
+            -15.757,
+            -13.053,
+            -6.337
+          ]
+        },
+        {
+          "bearing": 80,
+          "angles": [
+            -19.954,
+            -15.94,
+            -13.19,
+            -6.275
+          ]
+        },
+        {
+          "bearing": 82,
+          "angles": [
+            -19.97,
+            -16.184,
+            -13.29,
+            -6.49
+          ]
+        },
+        {
+          "bearing": 84,
+          "angles": [
+            -20.031,
+            -16.505,
+            -13.437,
+            -6.529
+          ]
+        },
+        {
+          "bearing": 86,
+          "angles": [
+            -20.04,
+            -16.893,
+            -13.547,
+            -6.552
+          ]
+        },
+        {
+          "bearing": 88,
+          "angles": [
+            -20.11,
+            -17.198,
+            -13.758,
+            -6.568
+          ]
+        },
+        {
+          "bearing": 90,
+          "angles": [
+            -20.309,
+            -17.382,
+            -14.021,
+            -6.596
+          ]
+        },
+        {
+          "bearing": 92,
+          "angles": [
+            -20.477,
+            -17.353,
+            -14.276,
+            -6.589
+          ]
+        },
+        {
+          "bearing": 94,
+          "angles": [
+            -20.579,
+            -17.339,
+            -14.418,
+            -6.537
+          ]
+        },
+        {
+          "bearing": 96,
+          "angles": [
+            -20.736,
+            -17.371,
+            -14.427,
+            -6.502
+          ]
+        },
+        {
+          "bearing": 98,
+          "angles": [
+            -20.872,
+            -17.67,
+            -14.529,
+            -6.5
+          ]
+        },
+        {
+          "bearing": 100,
+          "angles": [
+            -20.959,
+            -17.774,
+            -14.689,
+            -6.519
+          ]
+        },
+        {
+          "bearing": 102,
+          "angles": [
+            -21.027,
+            -18.019,
+            -14.688,
+            -6.451
+          ]
+        },
+        {
+          "bearing": 104,
+          "angles": [
+            -20.98,
+            -18.167,
+            -14.961,
+            -6.37
+          ]
+        },
+        {
+          "bearing": 106,
+          "angles": [
+            -20.92,
+            -18.432,
+            -15.155,
+            -6.354
+          ]
+        },
+        {
+          "bearing": 108,
+          "angles": [
+            -20.871,
+            -18.497,
+            -15.521,
+            -6.272
+          ]
+        },
+        {
+          "bearing": 110,
+          "angles": [
+            -20.766,
+            -18.589,
+            -15.625,
+            -6.251
+          ]
+        },
+        {
+          "bearing": 112,
+          "angles": [
+            -20.702,
+            -18.724,
+            -15.757,
+            -6.292
+          ]
+        },
+        {
+          "bearing": 114,
+          "angles": [
+            -20.697,
+            -18.87,
+            -15.809,
+            -6.292
+          ]
+        },
+        {
+          "bearing": 116,
+          "angles": [
+            -20.655,
+            -18.967,
+            -15.954,
+            -6.238
+          ]
+        },
+        {
+          "bearing": 118,
+          "angles": [
+            -20.6,
+            -19.095,
+            -16.1,
+            -6.244
+          ]
+        },
+        {
+          "bearing": 120,
+          "angles": [
+            -20.616,
+            -19.253,
+            -16.206,
+            -6.3
+          ]
+        },
+        {
+          "bearing": 122,
+          "angles": [
+            -20.609,
+            -19.597,
+            -16.098,
+            -6.302
+          ]
+        },
+        {
+          "bearing": 124,
+          "angles": [
+            -20.662,
+            -19.876,
+            -15.908,
+            -6.262
+          ]
+        },
+        {
+          "bearing": 126,
+          "angles": [
+            -20.73,
+            -19.998,
+            -15.796,
+            -6.293
+          ]
+        },
+        {
+          "bearing": 128,
+          "angles": [
+            -20.724,
+            -20.15,
+            -15.813,
+            -6.293
+          ]
+        },
+        {
+          "bearing": 130,
+          "angles": [
+            -20.708,
+            -20.238,
+            -15.861,
+            -6.289
+          ]
+        },
+        {
+          "bearing": 132,
+          "angles": [
+            -20.706,
+            -20.281,
+            -15.813,
+            -6.289
+          ]
+        },
+        {
+          "bearing": 134,
+          "angles": [
+            -20.8,
+            -20.324,
+            -15.711,
+            -6.293
+          ]
+        },
+        {
+          "bearing": 136,
+          "angles": [
+            -21.074,
+            -20.366,
+            -15.694,
+            -6.294
+          ]
+        },
+        {
+          "bearing": 138,
+          "angles": [
+            -21.246,
+            -20.503,
+            -15.677,
+            -6.28
+          ]
+        },
+        {
+          "bearing": 140,
+          "angles": [
+            -21.421,
+            -20.507,
+            -15.513,
+            -6.272
+          ]
+        },
+        {
+          "bearing": 142,
+          "angles": [
+            -21.61,
+            -20.448,
+            -15.373,
+            -6.284
+          ]
+        },
+        {
+          "bearing": 144,
+          "angles": [
+            -21.763,
+            -20.375,
+            -15.325,
+            -6.313
+          ]
+        },
+        {
+          "bearing": 146,
+          "angles": [
+            -21.765,
+            -20.289,
+            -15.228,
+            -6.26
+          ]
+        },
+        {
+          "bearing": 148,
+          "angles": [
+            -21.824,
+            -20.215,
+            -15.295,
+            -6.295
+          ]
+        },
+        {
+          "bearing": 150,
+          "angles": [
+            -21.883,
+            -20.084,
+            -15.4,
+            -6.293
+          ]
+        },
+        {
+          "bearing": 152,
+          "angles": [
+            -21.89,
+            -20.035,
+            -15.392,
+            -6.307
+          ]
+        },
+        {
+          "bearing": 154,
+          "angles": [
+            -21.891,
+            -19.945,
+            -15.165,
+            -6.303
+          ]
+        },
+        {
+          "bearing": 156,
+          "angles": [
+            -21.945,
+            -19.867,
+            -14.967,
+            -6.293
+          ]
+        },
+        {
+          "bearing": 158,
+          "angles": [
+            -21.985,
+            -19.843,
+            -15.049,
+            -6.446
+          ]
+        },
+        {
+          "bearing": 160,
+          "angles": [
+            -22.043,
+            -19.904,
+            -15.025,
+            -6.46
+          ]
+        },
+        {
+          "bearing": 162,
+          "angles": [
+            -22.2,
+            -19.862,
+            -14.957,
+            -6.542
+          ]
+        },
+        {
+          "bearing": 164,
+          "angles": [
+            -22.161,
+            -19.766,
+            -15.093,
+            -6.636
+          ]
+        },
+        {
+          "bearing": 166,
+          "angles": [
+            -22.215,
+            -19.716,
+            -15.354,
+            -6.712
+          ]
+        },
+        {
+          "bearing": 168,
+          "angles": [
+            -22.239,
+            -19.768,
+            -15.274,
+            -6.724
+          ]
+        },
+        {
+          "bearing": 170,
+          "angles": [
+            -22.28,
+            -19.602,
+            -15.223,
+            -6.838
+          ]
+        },
+        {
+          "bearing": 172,
+          "angles": [
+            -22.307,
+            -19.386,
+            -15.354,
+            -6.843
+          ]
+        },
+        {
+          "bearing": 174,
+          "angles": [
+            -22.301,
+            -19.105,
+            -15.28,
+            -6.873
+          ]
+        },
+        {
+          "bearing": 176,
+          "angles": [
+            -22.317,
+            -18.831,
+            -15.154,
+            -6.851
+          ]
+        },
+        {
+          "bearing": 178,
+          "angles": [
+            -22.407,
+            -18.5,
+            -15.028,
+            -6.847
+          ]
+        },
+        {
+          "bearing": 180,
+          "angles": [
+            -22.482,
+            -18.257,
+            -14.841,
+            -6.827
+          ]
+        },
+        {
+          "bearing": 182,
+          "angles": [
+            -22.431,
+            -17.977,
+            -14.824,
+            -6.757
+          ]
+        },
+        {
+          "bearing": 184,
+          "angles": [
+            -22.376,
+            -17.654,
+            -14.826,
+            -6.64
+          ]
+        },
+        {
+          "bearing": 186,
+          "angles": [
+            -22.384,
+            -17.565,
+            -14.646,
+            -6.613
+          ]
+        },
+        {
+          "bearing": 188,
+          "angles": [
+            -22.393,
+            -17.488,
+            -14.527,
+            -6.493
+          ]
+        },
+        {
+          "bearing": 190,
+          "angles": [
+            -22.348,
+            -17.378,
+            -14.249,
+            -6.663
+          ]
+        },
+        {
+          "bearing": 192,
+          "angles": [
+            -22.347,
+            -17.031,
+            -14.052,
+            -8.154
+          ]
+        },
+        {
+          "bearing": 194,
+          "angles": [
+            -22.268,
+            -16.813,
+            -14.024,
+            -9.129
+          ]
+        },
+        {
+          "bearing": 196,
+          "angles": [
+            -22.093,
+            -16.511,
+            -13.948,
+            -9.745
+          ]
+        },
+        {
+          "bearing": 198,
+          "angles": [
+            -21.74,
+            -16.365,
+            -13.709,
+            -10.141
+          ]
+        },
+        {
+          "bearing": 200,
+          "angles": [
+            -21.321,
+            -16.099,
+            -13.34,
+            -10.549
+          ]
+        },
+        {
+          "bearing": 202,
+          "angles": [
+            -20.925,
+            -15.823,
+            -13.167,
+            -10.988
+          ]
+        },
+        {
+          "bearing": 204,
+          "angles": [
+            -20.497,
+            -15.387,
+            -13.024,
+            -11.492
+          ]
+        },
+        {
+          "bearing": 206,
+          "angles": [
+            -20.147,
+            -15.199,
+            -12.768,
+            -12.241
+          ]
+        },
+        {
+          "bearing": 208,
+          "angles": [
+            -19.904,
+            -15.027,
+            -12.681,
+            -12.681
+          ]
+        },
+        {
+          "bearing": 210,
+          "angles": [
+            -19.724,
+            -15.01,
+            -12.959,
+            -12.959
+          ]
+        },
+        {
+          "bearing": 212,
+          "angles": [
+            -19.643,
+            -15.141,
+            -12.629,
+            -12.629
+          ]
+        },
+        {
+          "bearing": 214,
+          "angles": [
+            -19.584,
+            -15.136,
+            -12.329,
+            -12.329
+          ]
+        },
+        {
+          "bearing": 216,
+          "angles": [
+            -19.469,
+            -15.139,
+            -12.348,
+            -12.348
+          ]
+        },
+        {
+          "bearing": 218,
+          "angles": [
+            -19.402,
+            -15.149,
+            -12.325,
+            -12.325
+          ]
+        },
+        {
+          "bearing": 220,
+          "angles": [
+            -19.302,
+            -15.162,
+            -12.527,
+            -12.527
+          ]
+        },
+        {
+          "bearing": 222,
+          "angles": [
+            -19.059,
+            -14.992,
+            -12.774,
+            -12.774
+          ]
+        },
+        {
+          "bearing": 224,
+          "angles": [
+            -18.729,
+            -14.793,
+            -12.955,
+            -12.955
+          ]
+        },
+        {
+          "bearing": 226,
+          "angles": [
+            -18.476,
+            -14.671,
+            -12.902,
+            -12.902
+          ]
+        },
+        {
+          "bearing": 228,
+          "angles": [
+            -18.128,
+            -14.501,
+            -12.83,
+            -12.83
+          ]
+        },
+        {
+          "bearing": 230,
+          "angles": [
+            -17.807,
+            -14.377,
+            -12.739,
+            -12.739
+          ]
+        },
+        {
+          "bearing": 232,
+          "angles": [
+            -17.543,
+            -14.099,
+            -12.614,
+            -12.614
+          ]
+        },
+        {
+          "bearing": 234,
+          "angles": [
+            -17.292,
+            -13.704,
+            -12.639,
+            -12.639
+          ]
+        },
+        {
+          "bearing": 236,
+          "angles": [
+            -17.216,
+            -13.412,
+            -12.772,
+            -12.772
+          ]
+        },
+        {
+          "bearing": 238,
+          "angles": [
+            -17.112,
+            -13.005,
+            -12.905,
+            -12.905
+          ]
+        },
+        {
+          "bearing": 240,
+          "angles": [
+            -16.973,
+            -12.708,
+            -12.631,
+            -12.631
+          ]
+        },
+        {
+          "bearing": 242,
+          "angles": [
+            -16.832,
+            -12.523,
+            -12.452,
+            -12.452
+          ]
+        },
+        {
+          "bearing": 244,
+          "angles": [
+            -16.641,
+            -12.408,
+            -12.37,
+            -12.37
+          ]
+        },
+        {
+          "bearing": 246,
+          "angles": [
+            -16.37,
+            -12.252,
+            -12.252,
+            -12.252
+          ]
+        },
+        {
+          "bearing": 248,
+          "angles": [
+            -15.996,
+            -12.032,
+            -12.032,
+            -12.032
+          ]
+        },
+        {
+          "bearing": 250,
+          "angles": [
+            -15.585,
+            -11.946,
+            -11.946,
+            -11.946
+          ]
+        },
+        {
+          "bearing": 252,
+          "angles": [
+            -15.282,
+            -11.982,
+            -11.982,
+            -11.982
+          ]
+        },
+        {
+          "bearing": 254,
+          "angles": [
+            -15.055,
+            -11.858,
+            -11.858,
+            -11.858
+          ]
+        },
+        {
+          "bearing": 256,
+          "angles": [
+            -14.875,
+            -11.802,
+            -11.802,
+            -11.802
+          ]
+        },
+        {
+          "bearing": 258,
+          "angles": [
+            -14.737,
+            -11.923,
+            -11.923,
+            -11.923
+          ]
+        },
+        {
+          "bearing": 260,
+          "angles": [
+            -14.476,
+            -11.984,
+            -11.984,
+            -11.984
+          ]
+        },
+        {
+          "bearing": 262,
+          "angles": [
+            -14.234,
+            -12.086,
+            -12.086,
+            -12.086
+          ]
+        },
+        {
+          "bearing": 264,
+          "angles": [
+            -13.922,
+            -12.127,
+            -12.127,
+            -12.127
+          ]
+        },
+        {
+          "bearing": 266,
+          "angles": [
+            -13.608,
+            -12.001,
+            -12.001,
+            -12.001
+          ]
+        },
+        {
+          "bearing": 268,
+          "angles": [
+            -13.374,
+            -11.806,
+            -11.806,
+            -11.806
+          ]
+        },
+        {
+          "bearing": 270,
+          "angles": [
+            -13.123,
+            -11.605,
+            -11.605,
+            -11.605
+          ]
+        },
+        {
+          "bearing": 272,
+          "angles": [
+            -12.922,
+            -11.518,
+            -11.518,
+            -11.518
+          ]
+        },
+        {
+          "bearing": 274,
+          "angles": [
+            -12.855,
+            -11.573,
+            -11.573,
+            -11.573
+          ]
+        },
+        {
+          "bearing": 276,
+          "angles": [
+            -12.708,
+            -11.793,
+            -11.793,
+            -11.793
+          ]
+        },
+        {
+          "bearing": 278,
+          "angles": [
+            -12.528,
+            -11.614,
+            -11.614,
+            -11.614
+          ]
+        },
+        {
+          "bearing": 280,
+          "angles": [
+            -12.307,
+            -11.537,
+            -11.537,
+            -11.537
+          ]
+        },
+        {
+          "bearing": 282,
+          "angles": [
+            -12.079,
+            -11.603,
+            -11.603,
+            -11.603
+          ]
+        },
+        {
+          "bearing": 284,
+          "angles": [
+            -11.877,
+            -11.648,
+            -11.648,
+            -11.648
+          ]
+        },
+        {
+          "bearing": 286,
+          "angles": [
+            -11.719,
+            -11.701,
+            -11.701,
+            -11.701
+          ]
+        },
+        {
+          "bearing": 288,
+          "angles": [
+            -11.647,
+            -11.647,
+            -11.647,
+            -11.647
+          ]
+        },
+        {
+          "bearing": 290,
+          "angles": [
+            -11.466,
+            -11.466,
+            -11.466,
+            -11.466
+          ]
+        },
+        {
+          "bearing": 292,
+          "angles": [
+            -11.217,
+            -11.217,
+            -11.217,
+            -11.217
+          ]
+        },
+        {
+          "bearing": 294,
+          "angles": [
+            -11,
+            -11,
+            -11,
+            -11
+          ]
+        },
+        {
+          "bearing": 296,
+          "angles": [
+            -10.84,
+            -10.84,
+            -10.84,
+            -10.84
+          ]
+        },
+        {
+          "bearing": 298,
+          "angles": [
+            -10.748,
+            -10.748,
+            -10.748,
+            -10.748
+          ]
+        },
+        {
+          "bearing": 300,
+          "angles": [
+            -10.692,
+            -10.692,
+            -10.692,
+            -10.692
+          ]
+        },
+        {
+          "bearing": 302,
+          "angles": [
+            -10.675,
+            -10.675,
+            -10.675,
+            -10.675
+          ]
+        },
+        {
+          "bearing": 304,
+          "angles": [
+            -10.7,
+            -10.7,
+            -10.7,
+            -10.7
+          ]
+        },
+        {
+          "bearing": 306,
+          "angles": [
+            -10.719,
+            -10.719,
+            -10.719,
+            -10.719
+          ]
+        },
+        {
+          "bearing": 308,
+          "angles": [
+            -10.698,
+            -10.698,
+            -10.698,
+            -10.698
+          ]
+        },
+        {
+          "bearing": 310,
+          "angles": [
+            -10.685,
+            -10.685,
+            -10.685,
+            -10.685
+          ]
+        },
+        {
+          "bearing": 312,
+          "angles": [
+            -10.709,
+            -10.709,
+            -10.709,
+            -10.709
+          ]
+        },
+        {
+          "bearing": 314,
+          "angles": [
+            -10.78,
+            -10.78,
+            -10.78,
+            -10.78
+          ]
+        },
+        {
+          "bearing": 316,
+          "angles": [
+            -10.891,
+            -10.891,
+            -10.891,
+            -10.891
+          ]
+        },
+        {
+          "bearing": 318,
+          "angles": [
+            -11.028,
+            -11.028,
+            -11.028,
+            -11.028
+          ]
+        },
+        {
+          "bearing": 320,
+          "angles": [
+            -11.174,
+            -11.174,
+            -11.174,
+            -11.174
+          ]
+        },
+        {
+          "bearing": 322,
+          "angles": [
+            -11.32,
+            -11.32,
+            -11.32,
+            -11.32
+          ]
+        },
+        {
+          "bearing": 324,
+          "angles": [
+            -11.464,
+            -11.464,
+            -11.464,
+            -11.464
+          ]
+        },
+        {
+          "bearing": 326,
+          "angles": [
+            -11.609,
+            -11.609,
+            -11.609,
+            -11.609
+          ]
+        },
+        {
+          "bearing": 328,
+          "angles": [
+            -11.767,
+            -11.767,
+            -11.767,
+            -11.767
+          ]
+        },
+        {
+          "bearing": 330,
+          "angles": [
+            -11.955,
+            -11.955,
+            -11.955,
+            -11.955
+          ]
+        },
+        {
+          "bearing": 332,
+          "angles": [
+            -12.187,
+            -12.187,
+            -12.187,
+            -12.187
+          ]
+        },
+        {
+          "bearing": 334,
+          "angles": [
+            -12.451,
+            -12.274,
+            -12.274,
+            -12.274
+          ]
+        },
+        {
+          "bearing": 336,
+          "angles": [
+            -12.737,
+            -12.243,
+            -12.243,
+            -12.243
+          ]
+        },
+        {
+          "bearing": 338,
+          "angles": [
+            -12.874,
+            -12.205,
+            -12.205,
+            -12.205
+          ]
+        },
+        {
+          "bearing": 340,
+          "angles": [
+            -12.992,
+            -12.289,
+            -12.289,
+            -12.289
+          ]
+        },
+        {
+          "bearing": 342,
+          "angles": [
+            -13.134,
+            -12.341,
+            -12.341,
+            -12.341
+          ]
+        },
+        {
+          "bearing": 344,
+          "angles": [
+            -13.313,
+            -12.49,
+            -12.49,
+            -12.49
+          ]
+        },
+        {
+          "bearing": 346,
+          "angles": [
+            -13.514,
+            -12.538,
+            -12.538,
+            -12.538
+          ]
+        },
+        {
+          "bearing": 348,
+          "angles": [
+            -13.713,
+            -12.662,
+            -12.662,
+            -12.662
+          ]
+        },
+        {
+          "bearing": 350,
+          "angles": [
+            -13.887,
+            -12.726,
+            -12.726,
+            -12.726
+          ]
+        },
+        {
+          "bearing": 352,
+          "angles": [
+            -14.031,
+            -12.797,
+            -12.797,
+            -12.797
+          ]
+        },
+        {
+          "bearing": 354,
+          "angles": [
+            -14.123,
+            -12.87,
+            -12.87,
+            -12.87
+          ]
+        },
+        {
+          "bearing": 356,
+          "angles": [
+            -14.137,
+            -12.87,
+            -12.87,
+            -12.87
+          ]
+        },
+        {
+          "bearing": 358,
+          "angles": [
+            -14.161,
+            -12.884,
+            -12.884,
+            -12.884
+          ]
+        },
+        {
+          "bearing": 360,
+          "angles": [
+            -14.233,
+            -12.985,
+            -12.879,
+            -12.879
+          ]
+        }
+      ]
+    },
+    {
+      "point": "switchback_view",
+      "eyeY": 160.76244291918272,
+      "profile": [
+        {
+          "bearing": 0,
+          "angles": [
+            16.345,
+            16.345,
+            16.345,
+            16.345
+          ]
+        },
+        {
+          "bearing": 2,
+          "angles": [
+            15.782,
+            15.782,
+            15.782,
+            15.782
+          ]
+        },
+        {
+          "bearing": 4,
+          "angles": [
+            15.188,
+            15.188,
+            15.188,
+            15.188
+          ]
+        },
+        {
+          "bearing": 6,
+          "angles": [
+            14.655,
+            14.655,
+            14.655,
+            14.655
+          ]
+        },
+        {
+          "bearing": 8,
+          "angles": [
+            14.155,
+            14.155,
+            14.155,
+            14.155
+          ]
+        },
+        {
+          "bearing": 10,
+          "angles": [
+            13.637,
+            13.637,
+            13.637,
+            13.637
+          ]
+        },
+        {
+          "bearing": 12,
+          "angles": [
+            13.06,
+            13.06,
+            13.06,
+            13.06
+          ]
+        },
+        {
+          "bearing": 14,
+          "angles": [
+            12.457,
+            12.457,
+            12.457,
+            12.457
+          ]
+        },
+        {
+          "bearing": 16,
+          "angles": [
+            11.857,
+            11.857,
+            11.857,
+            11.857
+          ]
+        },
+        {
+          "bearing": 18,
+          "angles": [
+            11.323,
+            11.323,
+            11.323,
+            11.323
+          ]
+        },
+        {
+          "bearing": 20,
+          "angles": [
+            10.784,
+            10.784,
+            10.784,
+            10.784
+          ]
+        },
+        {
+          "bearing": 22,
+          "angles": [
+            10.092,
+            10.092,
+            10.092,
+            10.092
+          ]
+        },
+        {
+          "bearing": 24,
+          "angles": [
+            9.427,
+            9.427,
+            9.427,
+            9.427
+          ]
+        },
+        {
+          "bearing": 26,
+          "angles": [
+            8.94,
+            8.94,
+            8.94,
+            8.94
+          ]
+        },
+        {
+          "bearing": 28,
+          "angles": [
+            8.416,
+            8.416,
+            8.416,
+            8.416
+          ]
+        },
+        {
+          "bearing": 30,
+          "angles": [
+            7.852,
+            7.852,
+            7.852,
+            7.852
+          ]
+        },
+        {
+          "bearing": 32,
+          "angles": [
+            7.241,
+            7.241,
+            7.241,
+            7.241
+          ]
+        },
+        {
+          "bearing": 34,
+          "angles": [
+            6.591,
+            6.591,
+            6.591,
+            6.591
+          ]
+        },
+        {
+          "bearing": 36,
+          "angles": [
+            5.905,
+            5.905,
+            5.905,
+            5.905
+          ]
+        },
+        {
+          "bearing": 38,
+          "angles": [
+            5.19,
+            5.19,
+            5.19,
+            5.19
+          ]
+        },
+        {
+          "bearing": 40,
+          "angles": [
+            4.454,
+            4.454,
+            4.454,
+            4.454
+          ]
+        },
+        {
+          "bearing": 42,
+          "angles": [
+            3.713,
+            3.713,
+            3.713,
+            3.713
+          ]
+        },
+        {
+          "bearing": 44,
+          "angles": [
+            2.984,
+            2.984,
+            2.984,
+            2.984
+          ]
+        },
+        {
+          "bearing": 46,
+          "angles": [
+            2.275,
+            2.275,
+            2.275,
+            2.275
+          ]
+        },
+        {
+          "bearing": 48,
+          "angles": [
+            1.577,
+            1.577,
+            1.577,
+            1.577
+          ]
+        },
+        {
+          "bearing": 50,
+          "angles": [
+            0.879,
+            0.879,
+            0.879,
+            0.879
+          ]
+        },
+        {
+          "bearing": 52,
+          "angles": [
+            0.167,
+            0.167,
+            0.167,
+            0.167
+          ]
+        },
+        {
+          "bearing": 54,
+          "angles": [
+            -0.567,
+            -0.567,
+            -0.567,
+            -0.567
+          ]
+        },
+        {
+          "bearing": 56,
+          "angles": [
+            -1.235,
+            -1.235,
+            -1.235,
+            -1.235
+          ]
+        },
+        {
+          "bearing": 58,
+          "angles": [
+            -1.923,
+            -1.923,
+            -1.923,
+            -1.923
+          ]
+        },
+        {
+          "bearing": 60,
+          "angles": [
+            -2.679,
+            -2.679,
+            -2.679,
+            -2.679
+          ]
+        },
+        {
+          "bearing": 62,
+          "angles": [
+            -3.543,
+            -3.543,
+            -3.543,
+            -3.543
+          ]
+        },
+        {
+          "bearing": 64,
+          "angles": [
+            -4.396,
+            -4.396,
+            -4.396,
+            -4.396
+          ]
+        },
+        {
+          "bearing": 66,
+          "angles": [
+            -5.063,
+            -5.063,
+            -5.063,
+            -5.063
+          ]
+        },
+        {
+          "bearing": 68,
+          "angles": [
+            -5.679,
+            -5.679,
+            -5.679,
+            -5.679
+          ]
+        },
+        {
+          "bearing": 70,
+          "angles": [
+            -6.278,
+            -6.278,
+            -6.278,
+            -6.278
+          ]
+        },
+        {
+          "bearing": 72,
+          "angles": [
+            -6.883,
+            -6.883,
+            -6.883,
+            -5.861
+          ]
+        },
+        {
+          "bearing": 74,
+          "angles": [
+            -7.514,
+            -7.514,
+            -7.514,
+            -5.125
+          ]
+        },
+        {
+          "bearing": 76,
+          "angles": [
+            -8.189,
+            -8.189,
+            -8.189,
+            -4.942
+          ]
+        },
+        {
+          "bearing": 78,
+          "angles": [
+            -8.916,
+            -8.916,
+            -8.916,
+            -5.157
+          ]
+        },
+        {
+          "bearing": 80,
+          "angles": [
+            -9.678,
+            -9.678,
+            -9.678,
+            -5.26
+          ]
+        },
+        {
+          "bearing": 82,
+          "angles": [
+            -10.452,
+            -10.452,
+            -10.452,
+            -5.276
+          ]
+        },
+        {
+          "bearing": 84,
+          "angles": [
+            -11.214,
+            -11.214,
+            -10.819,
+            -5.316
+          ]
+        },
+        {
+          "bearing": 86,
+          "angles": [
+            -11.946,
+            -11.946,
+            -11.088,
+            -5.303
+          ]
+        },
+        {
+          "bearing": 88,
+          "angles": [
+            -12.63,
+            -12.618,
+            -11.152,
+            -5.36
+          ]
+        },
+        {
+          "bearing": 90,
+          "angles": [
+            -13.229,
+            -13.17,
+            -11.111,
+            -5.356
+          ]
+        },
+        {
+          "bearing": 92,
+          "angles": [
+            -13.615,
+            -13.615,
+            -11.108,
+            -5.299
+          ]
+        },
+        {
+          "bearing": 94,
+          "angles": [
+            -14.125,
+            -14.125,
+            -11.279,
+            -5.316
+          ]
+        },
+        {
+          "bearing": 96,
+          "angles": [
+            -14.606,
+            -14.606,
+            -11.442,
+            -5.336
+          ]
+        },
+        {
+          "bearing": 98,
+          "angles": [
+            -14.924,
+            -14.924,
+            -11.779,
+            -5.281
+          ]
+        },
+        {
+          "bearing": 100,
+          "angles": [
+            -15.266,
+            -15.266,
+            -12.018,
+            -5.256
+          ]
+        },
+        {
+          "bearing": 102,
+          "angles": [
+            -15.645,
+            -15.645,
+            -12.242,
+            -5.205
+          ]
+        },
+        {
+          "bearing": 104,
+          "angles": [
+            -16.043,
+            -16.043,
+            -12.293,
+            -5.177
+          ]
+        },
+        {
+          "bearing": 106,
+          "angles": [
+            -16.433,
+            -16.433,
+            -12.343,
+            -5.073
+          ]
+        },
+        {
+          "bearing": 108,
+          "angles": [
+            -16.782,
+            -16.782,
+            -12.524,
+            -5.129
+          ]
+        },
+        {
+          "bearing": 110,
+          "angles": [
+            -17.126,
+            -17.126,
+            -12.568,
+            -4.991
+          ]
+        },
+        {
+          "bearing": 112,
+          "angles": [
+            -17.455,
+            -17.384,
+            -12.53,
+            -4.949
+          ]
+        },
+        {
+          "bearing": 114,
+          "angles": [
+            -17.715,
+            -17.527,
+            -12.475,
+            -4.96
+          ]
+        },
+        {
+          "bearing": 116,
+          "angles": [
+            -17.921,
+            -17.602,
+            -12.554,
+            -4.956
+          ]
+        },
+        {
+          "bearing": 118,
+          "angles": [
+            -18.084,
+            -17.658,
+            -12.557,
+            -4.963
+          ]
+        },
+        {
+          "bearing": 120,
+          "angles": [
+            -18.244,
+            -17.6,
+            -12.476,
+            -4.929
+          ]
+        },
+        {
+          "bearing": 122,
+          "angles": [
+            -18.369,
+            -17.638,
+            -12.617,
+            -4.95
+          ]
+        },
+        {
+          "bearing": 124,
+          "angles": [
+            -18.462,
+            -17.677,
+            -12.524,
+            -4.93
+          ]
+        },
+        {
+          "bearing": 126,
+          "angles": [
+            -18.548,
+            -17.739,
+            -12.368,
+            -4.924
+          ]
+        },
+        {
+          "bearing": 128,
+          "angles": [
+            -18.654,
+            -17.819,
+            -12.264,
+            -4.913
+          ]
+        },
+        {
+          "bearing": 130,
+          "angles": [
+            -18.712,
+            -17.828,
+            -12.256,
+            -4.904
+          ]
+        },
+        {
+          "bearing": 132,
+          "angles": [
+            -18.808,
+            -17.964,
+            -12.268,
+            -4.92
+          ]
+        },
+        {
+          "bearing": 134,
+          "angles": [
+            -18.986,
+            -18.078,
+            -12.318,
+            -4.941
+          ]
+        },
+        {
+          "bearing": 136,
+          "angles": [
+            -19.138,
+            -18.259,
+            -12.338,
+            -4.941
+          ]
+        },
+        {
+          "bearing": 138,
+          "angles": [
+            -19.214,
+            -18.1,
+            -12.161,
+            -4.967
+          ]
+        },
+        {
+          "bearing": 140,
+          "angles": [
+            -19.22,
+            -17.892,
+            -12.134,
+            -4.925
+          ]
+        },
+        {
+          "bearing": 142,
+          "angles": [
+            -19.31,
+            -17.752,
+            -12.128,
+            -4.944
+          ]
+        },
+        {
+          "bearing": 144,
+          "angles": [
+            -19.389,
+            -17.671,
+            -12.096,
+            -4.9
+          ]
+        },
+        {
+          "bearing": 146,
+          "angles": [
+            -19.32,
+            -17.625,
+            -12.27,
+            -4.971
+          ]
+        },
+        {
+          "bearing": 148,
+          "angles": [
+            -19.184,
+            -17.629,
+            -12.283,
+            -4.936
+          ]
+        },
+        {
+          "bearing": 150,
+          "angles": [
+            -19.059,
+            -17.715,
+            -12.349,
+            -4.978
+          ]
+        },
+        {
+          "bearing": 152,
+          "angles": [
+            -18.998,
+            -17.817,
+            -12.206,
+            -5.089
+          ]
+        },
+        {
+          "bearing": 154,
+          "angles": [
+            -18.995,
+            -17.921,
+            -12.035,
+            -5.17
+          ]
+        },
+        {
+          "bearing": 156,
+          "angles": [
+            -18.721,
+            -18.043,
+            -11.986,
+            -5.277
+          ]
+        },
+        {
+          "bearing": 158,
+          "angles": [
+            -18.449,
+            -18.247,
+            -12.007,
+            -5.377
+          ]
+        },
+        {
+          "bearing": 160,
+          "angles": [
+            -18.28,
+            -18.28,
+            -12.136,
+            -5.426
+          ]
+        },
+        {
+          "bearing": 162,
+          "angles": [
+            -18.184,
+            -18.184,
+            -12.116,
+            -5.474
+          ]
+        },
+        {
+          "bearing": 164,
+          "angles": [
+            -18.075,
+            -18.075,
+            -12.138,
+            -5.536
+          ]
+        },
+        {
+          "bearing": 166,
+          "angles": [
+            -17.897,
+            -17.897,
+            -12.122,
+            -5.612
+          ]
+        },
+        {
+          "bearing": 168,
+          "angles": [
+            -17.701,
+            -17.701,
+            -12.266,
+            -5.671
+          ]
+        },
+        {
+          "bearing": 170,
+          "angles": [
+            -17.552,
+            -17.552,
+            -12.286,
+            -5.704
+          ]
+        },
+        {
+          "bearing": 172,
+          "angles": [
+            -17.407,
+            -17.407,
+            -12.301,
+            -5.746
+          ]
+        },
+        {
+          "bearing": 174,
+          "angles": [
+            -17.223,
+            -17.223,
+            -12.337,
+            -5.73
+          ]
+        },
+        {
+          "bearing": 176,
+          "angles": [
+            -17.041,
+            -16.851,
+            -12.169,
+            -5.753
+          ]
+        },
+        {
+          "bearing": 178,
+          "angles": [
+            -16.955,
+            -16.213,
+            -12.086,
+            -5.735
+          ]
+        },
+        {
+          "bearing": 180,
+          "angles": [
+            -16.833,
+            -15.608,
+            -11.984,
+            -5.699
+          ]
+        },
+        {
+          "bearing": 182,
+          "angles": [
+            -16.443,
+            -14.984,
+            -11.979,
+            -5.675
+          ]
+        },
+        {
+          "bearing": 184,
+          "angles": [
+            -16.036,
+            -14.547,
+            -11.979,
+            -5.617
+          ]
+        },
+        {
+          "bearing": 186,
+          "angles": [
+            -15.622,
+            -14.412,
+            -11.879,
+            -5.476
+          ]
+        },
+        {
+          "bearing": 188,
+          "angles": [
+            -15.071,
+            -14.384,
+            -11.78,
+            -5.41
+          ]
+        },
+        {
+          "bearing": 190,
+          "angles": [
+            -14.571,
+            -14.186,
+            -11.74,
+            -5.367
+          ]
+        },
+        {
+          "bearing": 192,
+          "angles": [
+            -14.16,
+            -13.931,
+            -11.556,
+            -5.21
+          ]
+        },
+        {
+          "bearing": 194,
+          "angles": [
+            -13.781,
+            -13.606,
+            -11.381,
+            -6.091
+          ]
+        },
+        {
+          "bearing": 196,
+          "angles": [
+            -13.386,
+            -13.337,
+            -11.215,
+            -6.977
+          ]
+        },
+        {
+          "bearing": 198,
+          "angles": [
+            -12.94,
+            -12.94,
+            -10.941,
+            -7.571
+          ]
+        },
+        {
+          "bearing": 200,
+          "angles": [
+            -12.472,
+            -12.472,
+            -10.827,
+            -7.802
+          ]
+        },
+        {
+          "bearing": 202,
+          "angles": [
+            -11.996,
+            -11.996,
+            -10.484,
+            -7.984
+          ]
+        },
+        {
+          "bearing": 204,
+          "angles": [
+            -11.531,
+            -11.531,
+            -9.992,
+            -8.153
+          ]
+        },
+        {
+          "bearing": 206,
+          "angles": [
+            -11.099,
+            -11.099,
+            -9.682,
+            -8.426
+          ]
+        },
+        {
+          "bearing": 208,
+          "angles": [
+            -10.719,
+            -10.719,
+            -9.538,
+            -8.357
+          ]
+        },
+        {
+          "bearing": 210,
+          "angles": [
+            -10.366,
+            -10.366,
+            -9.364,
+            -8.532
+          ]
+        },
+        {
+          "bearing": 212,
+          "angles": [
+            -9.919,
+            -9.919,
+            -9.286,
+            -8.666
+          ]
+        },
+        {
+          "bearing": 214,
+          "angles": [
+            -9.6,
+            -9.6,
+            -9.089,
+            -9.089
+          ]
+        },
+        {
+          "bearing": 216,
+          "angles": [
+            -9.334,
+            -9.334,
+            -9.334,
+            -9.334
+          ]
+        },
+        {
+          "bearing": 218,
+          "angles": [
+            -9.034,
+            -9.034,
+            -9.034,
+            -9.034
+          ]
+        },
+        {
+          "bearing": 220,
+          "angles": [
+            -8.708,
+            -8.708,
+            -8.708,
+            -8.708
+          ]
+        },
+        {
+          "bearing": 222,
+          "angles": [
+            -8.402,
+            -8.402,
+            -8.402,
+            -8.402
+          ]
+        },
+        {
+          "bearing": 224,
+          "angles": [
+            -8.1,
+            -8.1,
+            -8.1,
+            -8.1
+          ]
+        },
+        {
+          "bearing": 226,
+          "angles": [
+            -7.729,
+            -7.729,
+            -7.729,
+            -7.729
+          ]
+        },
+        {
+          "bearing": 228,
+          "angles": [
+            -7.271,
+            -7.271,
+            -7.271,
+            -7.271
+          ]
+        },
+        {
+          "bearing": 230,
+          "angles": [
+            -6.84,
+            -6.84,
+            -6.84,
+            -6.84
+          ]
+        },
+        {
+          "bearing": 232,
+          "angles": [
+            -6.461,
+            -6.461,
+            -6.461,
+            -6.461
+          ]
+        },
+        {
+          "bearing": 234,
+          "angles": [
+            -6.046,
+            -6.046,
+            -6.046,
+            -6.046
+          ]
+        },
+        {
+          "bearing": 236,
+          "angles": [
+            -5.469,
+            -5.469,
+            -5.469,
+            -5.469
+          ]
+        },
+        {
+          "bearing": 238,
+          "angles": [
+            -4.755,
+            -4.755,
+            -4.755,
+            -4.755
+          ]
+        },
+        {
+          "bearing": 240,
+          "angles": [
+            -4.005,
+            -4.005,
+            -4.005,
+            -4.005
+          ]
+        },
+        {
+          "bearing": 242,
+          "angles": [
+            -3.281,
+            -3.281,
+            -3.281,
+            -3.281
+          ]
+        },
+        {
+          "bearing": 244,
+          "angles": [
+            -2.594,
+            -2.594,
+            -2.594,
+            -2.594
+          ]
+        },
+        {
+          "bearing": 246,
+          "angles": [
+            -1.981,
+            -1.981,
+            -1.981,
+            -1.981
+          ]
+        },
+        {
+          "bearing": 248,
+          "angles": [
+            -1.38,
+            -1.38,
+            -1.38,
+            -1.38
+          ]
+        },
+        {
+          "bearing": 250,
+          "angles": [
+            -0.569,
+            -0.569,
+            -0.569,
+            -0.569
+          ]
+        },
+        {
+          "bearing": 252,
+          "angles": [
+            0.219,
+            0.219,
+            0.219,
+            0.219
+          ]
+        },
+        {
+          "bearing": 254,
+          "angles": [
+            0.915,
+            0.915,
+            0.915,
+            0.915
+          ]
+        },
+        {
+          "bearing": 256,
+          "angles": [
+            1.507,
+            1.507,
+            1.507,
+            1.507
+          ]
+        },
+        {
+          "bearing": 258,
+          "angles": [
+            2.062,
+            2.062,
+            2.062,
+            2.062
+          ]
+        },
+        {
+          "bearing": 260,
+          "angles": [
+            2.62,
+            2.62,
+            2.62,
+            2.62
+          ]
+        },
+        {
+          "bearing": 262,
+          "angles": [
+            3.153,
+            3.153,
+            3.153,
+            3.153
+          ]
+        },
+        {
+          "bearing": 264,
+          "angles": [
+            3.662,
+            3.662,
+            3.662,
+            3.662
+          ]
+        },
+        {
+          "bearing": 266,
+          "angles": [
+            4.178,
+            4.178,
+            4.178,
+            4.178
+          ]
+        },
+        {
+          "bearing": 268,
+          "angles": [
+            4.761,
+            4.761,
+            4.761,
+            4.761
+          ]
+        },
+        {
+          "bearing": 270,
+          "angles": [
+            5.366,
+            5.366,
+            5.366,
+            5.366
+          ]
+        },
+        {
+          "bearing": 272,
+          "angles": [
+            5.964,
+            5.964,
+            5.964,
+            5.964
+          ]
+        },
+        {
+          "bearing": 274,
+          "angles": [
+            6.543,
+            6.543,
+            6.543,
+            6.543
+          ]
+        },
+        {
+          "bearing": 276,
+          "angles": [
+            7.105,
+            7.105,
+            7.105,
+            7.105
+          ]
+        },
+        {
+          "bearing": 278,
+          "angles": [
+            7.647,
+            7.647,
+            7.647,
+            7.647
+          ]
+        },
+        {
+          "bearing": 280,
+          "angles": [
+            8.159,
+            8.159,
+            8.159,
+            8.159
+          ]
+        },
+        {
+          "bearing": 282,
+          "angles": [
+            8.669,
+            8.669,
+            8.669,
+            8.669
+          ]
+        },
+        {
+          "bearing": 284,
+          "angles": [
+            9.227,
+            9.227,
+            9.227,
+            9.227
+          ]
+        },
+        {
+          "bearing": 286,
+          "angles": [
+            9.957,
+            9.957,
+            9.957,
+            9.957
+          ]
+        },
+        {
+          "bearing": 288,
+          "angles": [
+            10.661,
+            10.661,
+            10.661,
+            10.661
+          ]
+        },
+        {
+          "bearing": 290,
+          "angles": [
+            11.243,
+            11.243,
+            11.243,
+            11.243
+          ]
+        },
+        {
+          "bearing": 292,
+          "angles": [
+            11.754,
+            11.754,
+            11.754,
+            11.754
+          ]
+        },
+        {
+          "bearing": 294,
+          "angles": [
+            12.211,
+            12.211,
+            12.211,
+            12.211
+          ]
+        },
+        {
+          "bearing": 296,
+          "angles": [
+            12.612,
+            12.612,
+            12.612,
+            12.612
+          ]
+        },
+        {
+          "bearing": 298,
+          "angles": [
+            12.988,
+            12.988,
+            12.988,
+            12.988
+          ]
+        },
+        {
+          "bearing": 300,
+          "angles": [
+            13.387,
+            13.387,
+            13.387,
+            13.387
+          ]
+        },
+        {
+          "bearing": 302,
+          "angles": [
+            13.805,
+            13.805,
+            13.805,
+            13.805
+          ]
+        },
+        {
+          "bearing": 304,
+          "angles": [
+            14.232,
+            14.232,
+            14.232,
+            14.232
+          ]
+        },
+        {
+          "bearing": 306,
+          "angles": [
+            14.701,
+            14.701,
+            14.701,
+            14.701
+          ]
+        },
+        {
+          "bearing": 308,
+          "angles": [
+            15.198,
+            15.198,
+            15.198,
+            15.198
+          ]
+        },
+        {
+          "bearing": 310,
+          "angles": [
+            15.612,
+            15.612,
+            15.612,
+            15.612
+          ]
+        },
+        {
+          "bearing": 312,
+          "angles": [
+            16.079,
+            16.079,
+            16.079,
+            16.079
+          ]
+        },
+        {
+          "bearing": 314,
+          "angles": [
+            16.549,
+            16.549,
+            16.549,
+            16.549
+          ]
+        },
+        {
+          "bearing": 316,
+          "angles": [
+            17.11,
+            17.11,
+            17.11,
+            17.11
+          ]
+        },
+        {
+          "bearing": 318,
+          "angles": [
+            17.593,
+            17.593,
+            17.593,
+            17.593
+          ]
+        },
+        {
+          "bearing": 320,
+          "angles": [
+            18.103,
+            18.103,
+            18.103,
+            18.103
+          ]
+        },
+        {
+          "bearing": 322,
+          "angles": [
+            18.502,
+            18.502,
+            18.502,
+            18.502
+          ]
+        },
+        {
+          "bearing": 324,
+          "angles": [
+            18.73,
+            18.73,
+            18.73,
+            18.73
+          ]
+        },
+        {
+          "bearing": 326,
+          "angles": [
+            18.9,
+            18.9,
+            18.9,
+            18.9
+          ]
+        },
+        {
+          "bearing": 328,
+          "angles": [
+            19.032,
+            19.055,
+            19.055,
+            19.055
+          ]
+        },
+        {
+          "bearing": 330,
+          "angles": [
+            19.099,
+            19.474,
+            19.474,
+            19.474
+          ]
+        },
+        {
+          "bearing": 332,
+          "angles": [
+            19.07,
+            19.495,
+            19.495,
+            19.495
+          ]
+        },
+        {
+          "bearing": 334,
+          "angles": [
+            19.006,
+            19.006,
+            19.006,
+            19.006
+          ]
+        },
+        {
+          "bearing": 336,
+          "angles": [
+            19,
+            19,
+            19,
+            19
+          ]
+        },
+        {
+          "bearing": 338,
+          "angles": [
+            18.934,
+            18.934,
+            18.934,
+            18.934
+          ]
+        },
+        {
+          "bearing": 340,
+          "angles": [
+            18.789,
+            18.789,
+            18.789,
+            18.789
+          ]
+        },
+        {
+          "bearing": 342,
+          "angles": [
+            18.631,
+            18.631,
+            18.631,
+            18.631
+          ]
+        },
+        {
+          "bearing": 344,
+          "angles": [
+            18.546,
+            18.546,
+            18.546,
+            18.546
+          ]
+        },
+        {
+          "bearing": 346,
+          "angles": [
+            18.382,
+            18.382,
+            18.382,
+            18.382
+          ]
+        },
+        {
+          "bearing": 348,
+          "angles": [
+            18.188,
+            18.188,
+            18.188,
+            18.188
+          ]
+        },
+        {
+          "bearing": 350,
+          "angles": [
+            17.965,
+            17.965,
+            17.965,
+            17.965
+          ]
+        },
+        {
+          "bearing": 352,
+          "angles": [
+            17.67,
+            17.67,
+            17.67,
+            17.67
+          ]
+        },
+        {
+          "bearing": 354,
+          "angles": [
+            17.358,
+            17.358,
+            17.358,
+            17.358
+          ]
+        },
+        {
+          "bearing": 356,
+          "angles": [
+            17.075,
+            17.075,
+            17.075,
+            17.075
+          ]
+        },
+        {
+          "bearing": 358,
+          "angles": [
+            16.768,
+            16.768,
+            16.768,
+            16.768
+          ]
+        },
+        {
+          "bearing": 360,
+          "angles": [
+            16.345,
+            16.345,
+            16.345,
+            16.345
+          ]
+        }
+      ]
+    }
+  ]
+}
