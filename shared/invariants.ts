@@ -32,6 +32,8 @@ export interface Ledger {
   uniq: Record<string, string>;
   /** Coins of every member, the family wallet and every village treasury. */
   coins: number;
+  /** W2-07 s3: uids a village market bought as plain stock lately (a sale, not a loss: the unit count above still holds). */
+  sold?: string[];
 }
 
 interface Worn {
@@ -178,6 +180,8 @@ export function ledger(state: GameState): Ledger {
     },
   );
   // I-A1: caravans are an explicit source — what they brought into the world is not a mint by a move.
+  const sold = (state.market as { uidOut?: string[] } | undefined)?.uidOut;
+  if (sold?.length) out.sold = [...sold];
   const mint = (state.market as { book?: Book } | undefined)?.book?.carMint;
   if (mint) {
     out.coins -= mint.coins;
@@ -201,6 +205,7 @@ export function ledgerDiff(a: Ledger, b: Ledger, opts: { coins?: number; allow?:
   // but an existing one must never vanish or change item, grade or maker.
   for (const u of Object.keys(a.uniq)) {
     if (opts.allow?.includes(String(a.uniq[u]!.split('|')[0]))) continue;
+    if (b.uniq[u] === undefined && b.sold?.includes(u) && !a.sold?.includes(u)) continue; // W2-07 s3: sold to a village
     if (a.uniq[u] !== b.uniq[u]) out.push(`uid ${u}: ${a.uniq[u]} → ${b.uniq[u] ?? '∅'}`);
   }
   const dc = b.coins - a.coins - (opts.coins ?? 0);

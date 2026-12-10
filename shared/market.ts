@@ -118,6 +118,8 @@ export interface MarketState {
   seenBy?: Record<string, SeenBy>;
   /** E12b: units of each item sold to wandering traders recently, world-wide (economy.ts traderSat / traderSold). */
   trader?: Record<string, { s: number; t: number }>;
+  /** W2-07 s3: uids of like-new tools a village bought (they became plain stock); the last UID_OUT_KEEP, for the ledger. */
+  uidOut?: string[];
 }
 
 /** E02: the member's last SEEN_PER txIds and the newest client time of any id pushed out of that window. */
