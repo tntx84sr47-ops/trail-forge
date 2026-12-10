@@ -1,0 +1,717 @@
+{
+  "schema": "hist-bael-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "parentIssue": 1056,
+  "baseCommit": "645b1fc51886aafcce7d1d76aa44d45ae0c61a7d",
+  "sourceCheckpoints": [
+    7574713623,
+    7574748667,
+    7574788588,
+    7574819545,
+    7574917097,
+    7575096098,
+    7575139046
+  ],
+  "notes": [
+    "All characters and personal stories fictional; historical name forms are candidates, not verified local 117 CE attestations.",
+    "Historical calendar 117–145 and starter crop require owner reconciliation with existing REAL-1 policies.",
+    "No runtime imports or hooks. No production rewards, coordinates, legal statuses or save schema assumed.",
+    "Historical events use windows; London fire dating uncertain (museum 120s; alternative c125–135), 145 is campaign boundary not historical wall completion.",
+    "Quest design IDs QD01–30 stable, not runtime IDs; Q001 prior Prayer to Isis reference not reused."
+  ],
+  "namePreference": {
+    "default": "adapted",
+    "options": [
+      "adapted",
+      "historical"
+    ],
+    "persist": "existing settings authority (pending mapping)",
+    "playerNames": "unchanged",
+    "historicalPersons": "established historical forms"
+  },
+  "cast": [
+    {
+      "id": "BAEL-N001",
+      "name": "Mark",
+      "phases": [
+        "fish",
+        "sell-catch",
+        "repair-nets"
+      ],
+      "age117": 47,
+      "historicalNameCandidate": "Marcus",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N002",
+      "name": "Emilia",
+      "phases": [
+        "home",
+        "sell-fish",
+        "family"
+      ],
+      "age117": 39,
+      "historicalNameCandidate": "Aemilia",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N003",
+      "name": "Leo",
+      "phases": [
+        "assist-fishing",
+        "unload",
+        "social"
+      ],
+      "age117": 17,
+      "historicalNameCandidate": "Leo",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N004",
+      "name": "Flora",
+      "phases": [
+        "home",
+        "assist-market",
+        "play"
+      ],
+      "age117": 12,
+      "historicalNameCandidate": "Flora",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N005",
+      "name": "Max",
+      "phases": [
+        "exercise",
+        "train",
+        "family"
+      ],
+      "age117": 38,
+      "historicalNameCandidate": "Maximus",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N006",
+      "name": "Livia",
+      "phases": [
+        "home",
+        "wool-work",
+        "family"
+      ],
+      "age117": 34,
+      "historicalNameCandidate": "Livia",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N007",
+      "name": "Felix",
+      "phases": [
+        "family",
+        "play-learn",
+        "rest"
+      ],
+      "age117": 9,
+      "historicalNameCandidate": "Felix",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N008",
+      "name": "Anthony",
+      "phases": [
+        "stock-check",
+        "manage-factory",
+        "home"
+      ],
+      "age117": 52,
+      "historicalNameCandidate": "Antonius",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N009",
+      "name": "Claudia",
+      "phases": [
+        "accounts",
+        "negotiate",
+        "family"
+      ],
+      "age117": 45,
+      "historicalNameCandidate": "Claudia",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N010",
+      "name": "Julian",
+      "phases": [
+        "receive-goods",
+        "errands",
+        "social"
+      ],
+      "age117": 21,
+      "historicalNameCandidate": "Julianus",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N011",
+      "name": "Cora",
+      "phases": [
+        "home",
+        "odd-jobs",
+        "rest"
+      ],
+      "age117": 61,
+      "historicalNameCandidate": "Cornelia",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N012",
+      "name": "Paul",
+      "phases": [
+        "tool-check",
+        "boat-repair",
+        "workshop"
+      ],
+      "age117": 29,
+      "historicalNameCandidate": "Paulus",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N013",
+      "name": "Lucia",
+      "phases": [
+        "prepare-clay",
+        "pottery",
+        "kiln-care"
+      ],
+      "age117": 26,
+      "historicalNameCandidate": "Lucia",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N014",
+      "name": "Apollo",
+      "phases": [
+        "coerced-work",
+        "fish-processing",
+        "rest"
+      ],
+      "age117": 35,
+      "historicalNameCandidate": "Apollonius",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N015",
+      "name": "Rufus",
+      "phases": [
+        "cargo-check",
+        "trade",
+        "accounts"
+      ],
+      "age117": 43,
+      "historicalNameCandidate": "Rufus",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N016",
+      "name": "Diana",
+      "phases": [
+        "prepare-goods",
+        "textile-sale",
+        "home"
+      ],
+      "age117": 23,
+      "historicalNameCandidate": "Diana",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N017",
+      "name": "Val",
+      "phases": [
+        "gear-check",
+        "cargo-guard",
+        "train"
+      ],
+      "age117": 31,
+      "historicalNameCandidate": "Valentinus",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N018",
+      "name": "Helen",
+      "phases": [
+        "home",
+        "translation-errands",
+        "social"
+      ],
+      "age117": 28,
+      "historicalNameCandidate": "Helena",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N019",
+      "name": "Victor",
+      "phases": [
+        "forge-prep",
+        "smithing",
+        "tool-care"
+      ],
+      "age117": 56,
+      "historicalNameCandidate": "Victor",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    },
+    {
+      "id": "BAEL-N020",
+      "name": "Alex",
+      "phases": [
+        "odd-jobs",
+        "errands",
+        "train"
+      ],
+      "age117": 16,
+      "historicalNameCandidate": "Alexander",
+      "evidence": "H4",
+      "nameAttestationStatus": "pending"
+    }
+  ],
+  "households": [
+    {
+      "id": "BAEL-H01",
+      "members": [
+        "BAEL-N001",
+        "BAEL-N002",
+        "BAEL-N003",
+        "BAEL-N004"
+      ]
+    },
+    {
+      "id": "BAEL-H02",
+      "members": [
+        "BAEL-N005",
+        "BAEL-N006",
+        "BAEL-N007"
+      ]
+    },
+    {
+      "id": "BAEL-H03",
+      "members": [
+        "BAEL-N008",
+        "BAEL-N009",
+        "BAEL-N010"
+      ]
+    },
+    {
+      "id": "BAEL-H04",
+      "members": [
+        "BAEL-N011"
+      ]
+    },
+    {
+      "id": "BAEL-H05",
+      "members": [
+        "BAEL-N012"
+      ]
+    },
+    {
+      "id": "BAEL-H06",
+      "members": [
+        "BAEL-N013"
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "BAEL-QD01",
+      "title": "Last Net",
+      "npc": [
+        "BAEL-N001",
+        "BAEL-N012"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD02",
+      "title": "Price of Bread",
+      "npc": [
+        "BAEL-N002",
+        "BAEL-N011"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD03",
+      "title": "First Mentor",
+      "npc": [
+        "BAEL-N005"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD04",
+      "title": "Old Blade",
+      "npc": [
+        "BAEL-N005",
+        "BAEL-N019"
+      ],
+      "prereq": [
+        "BAEL-QD03"
+      ]
+    },
+    {
+      "id": "BAEL-QD05",
+      "title": "Weight of Freedom",
+      "npc": [
+        "BAEL-N014",
+        "BAEL-N008"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD06",
+      "title": "Foreign Tongue",
+      "npc": [
+        "BAEL-N018",
+        "BAEL-N015"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD07",
+      "title": "Broken Amphora",
+      "npc": [
+        "BAEL-N013",
+        "BAEL-N010"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD08",
+      "title": "Family Debt",
+      "npc": [
+        "BAEL-N001",
+        "BAEL-N008"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD09",
+      "title": "Old Rival",
+      "npc": [
+        "BAEL-N020"
+      ],
+      "prereq": [
+        "BAEL-QD03"
+      ]
+    },
+    {
+      "id": "BAEL-QD10",
+      "title": "Prayer to Isis",
+      "npc": [
+        "BAEL-N016",
+        "BAEL-N002"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD11",
+      "title": "Dangerous Road",
+      "npc": [
+        "BAEL-N017",
+        "BAEL-N015"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD12",
+      "title": "Across the Strait",
+      "npc": [
+        "BAEL-N015",
+        "BAEL-N018"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD13",
+      "title": "First Free Morning",
+      "npc": [],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD14",
+      "title": "Salted Silver",
+      "npc": [
+        "BAEL-N001",
+        "BAEL-N008",
+        "BAEL-N013"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD15",
+      "title": "Five Days of Wind",
+      "npc": [
+        "BAEL-N001",
+        "BAEL-N002",
+        "BAEL-N012",
+        "BAEL-N015"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD16",
+      "title": "Land Without an Owner",
+      "npc": [
+        "BAEL-N009",
+        "BAEL-N011"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD17",
+      "title": "Broken Boat",
+      "npc": [
+        "BAEL-N001",
+        "BAEL-N012"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD18",
+      "title": "First Harvest",
+      "npc": [
+        "BAEL-N002",
+        "BAEL-N004"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD19",
+      "title": "Emilia's Lesson",
+      "npc": [
+        "BAEL-N002"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD20",
+      "title": "Wooden Horse",
+      "npc": [
+        "BAEL-N007",
+        "BAEL-N012"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD21",
+      "title": "Letter for Livia",
+      "npc": [
+        "BAEL-N006",
+        "BAEL-N005"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD22",
+      "title": "Flora's Little Garden",
+      "npc": [
+        "BAEL-N004",
+        "BAEL-N002"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD23",
+      "title": "Leo's Choice",
+      "npc": [
+        "BAEL-N003",
+        "BAEL-N001"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD24",
+      "title": "Claudia's Accounts",
+      "npc": [
+        "BAEL-N009",
+        "BAEL-N010"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD25",
+      "title": "Honest Measure",
+      "npc": [
+        "BAEL-N002",
+        "BAEL-N016",
+        "BAEL-N015"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD26",
+      "title": "Stranger from Africa",
+      "npc": [
+        "BAEL-N018",
+        "BAEL-N015"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD27",
+      "title": "Spoiled Cargo",
+      "npc": [
+        "BAEL-N008",
+        "BAEL-N010",
+        "BAEL-N015"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD28",
+      "title": "A Roof of One's Own",
+      "npc": [
+        "BAEL-N012",
+        "BAEL-N011"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD29",
+      "title": "Day Without Wages",
+      "npc": [
+        "BAEL-N011",
+        "BAEL-N002",
+        "BAEL-N014"
+      ],
+      "prereq": []
+    },
+    {
+      "id": "BAEL-QD30",
+      "title": "Road to the Wider World",
+      "npc": [
+        "BAEL-N015",
+        "BAEL-N018",
+        "BAEL-N017"
+      ],
+      "prereq": []
+    }
+  ],
+  "firstSlice": [
+    "BAEL-QD13",
+    "BAEL-QD01",
+    "BAEL-QD02",
+    "BAEL-QD03",
+    "BAEL-QD07",
+    "BAEL-QD09",
+    "BAEL-QD10",
+    "BAEL-QD14",
+    "BAEL-QD19",
+    "BAEL-QD28"
+  ],
+  "historicalEvents": [
+    {
+      "id": "HIST-E01",
+      "startYear": 117,
+      "endYear": 117,
+      "label": "Hadrian accession",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E02",
+      "startYear": 121,
+      "endYear": 122,
+      "label": "Western tour",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E03",
+      "startYear": 122,
+      "endYear": 122,
+      "label": "Hadrian Wall construction",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E04",
+      "startYear": 122,
+      "endYear": 123,
+      "label": "Tarraco winter",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E05",
+      "startYear": 120,
+      "endYear": 129,
+      "label": "London fire uncertain date; broader scholarly range 125–135",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E06",
+      "startYear": 128,
+      "endYear": 129,
+      "label": "Africa/Greece journeys",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E07",
+      "startYear": 131,
+      "endYear": 132,
+      "label": "Olympieion completion/dedication",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E08",
+      "startYear": 132,
+      "endYear": 135,
+      "label": "Bar Kokhba revolt conventional range",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E09",
+      "startYear": 138,
+      "endYear": 138,
+      "label": "Antoninus Pius accession",
+      "status": "research-window"
+    },
+    {
+      "id": "HIST-E10",
+      "startYear": 142,
+      "endYear": 145,
+      "label": "Antonine frontier building, start c.142, campaign window only",
+      "status": "research-window"
+    }
+  ],
+  "checks": {
+    "scope": "structural data checks only, not game runtime",
+    "npcCount": true,
+    "questCount": true,
+    "uniqueNPCs": true,
+    "uniqueQuests": true,
+    "allQuestNPCs": true,
+    "allNPCsCovered": true,
+    "householdsValid": true,
+    "householdExclusive": true,
+    "prereqEarlier": true,
+    "firstSliceClosed": true,
+    "firstSliceTen": true,
+    "oldIdsStable": true,
+    "nameCandidatesNonblank": true,
+    "eventsRanges": true
+  }
+}
