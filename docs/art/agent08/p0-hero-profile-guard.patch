@@ -1,0 +1,42 @@
+diff --git a/client/src/actors/hero-art-live.ts b/client/src/actors/hero-art-live.ts
+--- a/client/src/actors/hero-art-live.ts
++++ b/client/src/actors/hero-art-live.ts
+@@ -7,7 +7,8 @@
+  */
+ import * as THREE from 'three';
+ import type { CharacterRig } from './character.ts';
+-import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
++import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
++import type { Appearance } from '@shared/appearance.ts';
+ import { mountHeroFullBody, type HeroBodyAnchors } from '../render/gfx/hero-fullbody-binding.ts';
+ import type { HumanSculpt } from '../render/gfx/human-anatomy-model.ts';
+ 
+@@ -25,9 +26,13 @@
+ const meshes = (x: THREE.Object3D) => x.children.filter((m) => m instanceof THREE.Mesh);
+ 
+ /** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
+-export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
+-  if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
+-  if (!heroArtSupports(look)) { heroArtStats.skipped = 'look'; return rig; }
++export function attachHeroArt(rig: CharacterRig, look: HeroLook, appearance?: Appearance): CharacterRig {
++  if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
++  if (!heroArtSupports(look)) { heroArtStats.skipped = 'look'; return rig; }
++  // Adult pilot cannot yet preserve the child rig or a backpack baked into the torso.
++  if (appearance && (appearance.body !== 0 || appearance.backpack !== 0)) {
++    heroArtStats.skipped = 'profile'; return rig;
++  }
+   try {
+     const root = rig.root;
+     const torso = root.getObjectByName('gear-vest')?.parent;
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -906,7 +906,7 @@
+ 
+ let heroTextures: HeroTextures | undefined;
+ let adamTextures: AdamTextures | undefined;
+-const makeHero = () => attachHeroArt(createHeroAdult(game.state.heroLook, activeAppearance), game.state.heroLook); // ==== LEAD ==== ChatGPT hero full-body pilot (?heroart=0 off)
++const makeHero = () => attachHeroArt(createHeroAdult(game.state.heroLook, activeAppearance), game.state.heroLook, activeAppearance); // ==== LEAD ==== ChatGPT hero full-body pilot (?heroart=0 off)
+ const appearanceKey = () => activeAppearance ? encodeAppearance(activeAppearance) : '';
+ let flipHero = false;
+ let showcaseShot = false;
