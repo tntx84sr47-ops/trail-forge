@@ -40,7 +40,8 @@
   "choice:<id>": "a story choice taken",
   "courier:far": "G-8c: a real pack/freight delivery over 200 road metres (courierDelivered)",
   "courier:trip": "G-8c: any real pack/freight delivery that paid courier XP",
-  "courier:rank2": "G-8c: a delivery by a courier of rank 2 or more (sent on every delivery, so crossing early never loses the step)"
+  "courier:rank2": "G-8c: a delivery by a courier of rank 2 or more (sent on every delivery, so crossing early never loses the step)",
+  "mentor:learn": "G-7b: a child earned real XP beside a higher-ranked adult (counter sale or finished unit); mentor:rank3: that lesson took the child to the shift cap (rank 3)"
  },
  "quests": [
   {
@@ -162,6 +163,37 @@
     },
     "flags": [
      "cosmetic:signature_cast"
+    ]
+   }
+  },
+  {
+   "id": "mentor_apprentice",
+   "chapter": 0,
+   "side": true,
+   "when": "family",
+   "requires": [
+    "prologue"
+   ],
+   "steps": [
+    {
+     "id": "lessons",
+     "goal": {
+      "signal": "mentor:learn",
+      "n": 3
+     }
+    },
+    {
+     "id": "rank3",
+     "goal": {
+      "signal": "mentor:rank3",
+      "n": 1
+     }
+    }
+   ],
+   "reward": {
+    "coins": 60,
+    "flags": [
+     "title:mentor"
     ]
    }
   },

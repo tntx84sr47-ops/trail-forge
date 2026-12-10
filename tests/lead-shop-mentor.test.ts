@@ -10,6 +10,7 @@ import { STOCK_ITEM, villageMarket } from '../shared/market.ts';
 import { ensureProd, tickJobs } from '../shared/production.ts';
 import { PROF_RANK_XP, profXp } from '../shared/professions.ts';
 import { MENTOR_MUL, SHIFT_RANK_CAP, apprenticeOf } from '../shared/shop-work.ts';
+import { activate, ensureQuests } from '../shared/quests.ts';
 import type { GameState } from '../shared/types.ts';
 
 const acc = (s: GameState, id: string) => (id === s.activeId ? s : (s.slices[id] as unknown as GameState));
@@ -119,5 +120,34 @@ describe('G-7 mentor in a workshop crew', () => {
       else expect(kid).toBeLessThanOrEqual(Math.floor(done)); // no mentor above him: 1 XP per unit at most
       expect(xp(s, 'dad', 'smith') - d0).toBeLessThanOrEqual(done);
     }
+  });
+});
+
+describe('G-7b quest «Teach an apprentice»', () => {
+  const q = (s: GameState) => (s.quests as { active: Record<string, { step: string; count: number }>; done: Record<string, number>; flags: Record<string, true> });
+  it('three mentored lessons, then the child reaching rank 3 beside the adult finishes it (title:mentor, 60 coins, once)', () => {
+    const { r, s } = room();
+    ensureQuests(s).done.prologue = 1;
+    activate(s, { events: [] });
+    expect(q(s).active.mentor_apprentice?.step).toBe('lessons');
+    setXp(s, 'dad', 'woodcutter', PROF_RANK_XP[3]!);
+    setXp(s, 'kid', 'woodcutter', PROF_RANK_XP[3]! - 8); // four mentored sales (x2) from the cap
+    expect(cmd(r, 'dad', { type: 'shopStand', uid: 'st1', on: true })).toBe(true);
+    expect(cmd(r, 'kid', { type: 'shopStand', uid: 'st1', on: true })).toBe(true);
+    sell(s);
+    expect(xp(s, 'kid', 'woodcutter')).toBe(PROF_RANK_XP[3]!);
+    expect(q(s).done.mentor_apprentice).toBeDefined();
+    expect(q(s).flags['title:mentor']).toBe(true);
+  });
+  it('a child at the shift cap learns nothing, so no signal: the quest stays on step one', () => {
+    const { r, s } = room();
+    ensureQuests(s).done.prologue = 1;
+    activate(s, { events: [] });
+    setXp(s, 'dad', 'woodcutter', PROF_RANK_XP[3]!);
+    setXp(s, 'kid', 'woodcutter', PROF_RANK_XP[3]!);
+    expect(cmd(r, 'dad', { type: 'shopStand', uid: 'st1', on: true })).toBe(true);
+    expect(cmd(r, 'kid', { type: 'shopStand', uid: 'st1', on: true })).toBe(true);
+    sell(s);
+    expect(q(s).active.mentor_apprentice).toMatchObject({ step: 'lessons', count: 0 });
   });
 });
