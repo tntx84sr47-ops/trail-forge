@@ -16,7 +16,7 @@ cd "$root" || fail 'Cannot enter checkout.'
 [[ -x node_modules/.bin/vitest && -x node_modules/.bin/tsc ]] || fail 'Install locked root dependencies first.'
 [[ -d client/node_modules ]] || fail 'Install locked client dependencies first.'
 command -v node >/dev/null || fail 'Node is missing.'
-unset UPDATE_CONFORMANCE
+unset UPDATE_CONFORMANCE TF_M5_ISOLATE_FIXTURE
 receipt=$(mktemp -d "${TMPDIR:-/tmp}/tf-agent02.XXXXXXXX") || fail 'Cannot create receipt.'
 status=0
 printf 'SHA=%s\nnode=%s\nmode=%s\n' "$expected" "$(node --version)" "${mode:-targeted}" > "$receipt/summary.txt"
@@ -33,12 +33,16 @@ run replay-utc env TZ=UTC node_modules/.bin/vitest run tests/lead-conformance-pa
 run replay-new-york env TZ=America/New_York node_modules/.bin/vitest run tests/lead-conformance-pack.test.ts
 run replay-los-angeles env TZ=America/Los_Angeles node_modules/.bin/vitest run tests/lead-conformance-pack.test.ts
 run m5-normal env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts
-run m5-shuffle env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed=1922119967
+for seed in 1922119967 224326133; do
+  run "m5-shuffle-$seed" env TZ=UTC node_modules/.bin/vitest run tests/m5-online-client.test.ts --sequence.shuffle --sequence.seed="$seed"
+done
 run adam-restore env TZ=UTC node_modules/.bin/vitest run tests/lead-adam-follow.test.ts
 run tsc-root node_modules/.bin/tsc --noEmit -p .
 run tsc-client node_modules/.bin/tsc --noEmit -p client
 if [[ $mode == --full ]]; then
-  run nightly-full env TZ=UTC node_modules/.bin/vitest run --sequence.shuffle --sequence.seed=1922119967
+  for seed in 1922119967 224326133; do
+    run "nightly-full-$seed" env TZ=UTC node_modules/.bin/vitest run --sequence.shuffle --sequence.seed="$seed"
+  done
 fi
 if [[ $(git rev-parse HEAD) != "$expected" || -n $(git status --porcelain --untracked-files=normal) ]]; then
   printf 'ERROR: checkout changed during run; preserve evidence and inspect.\n' | tee -a "$receipt/summary.txt"
