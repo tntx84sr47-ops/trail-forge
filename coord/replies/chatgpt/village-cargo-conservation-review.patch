@@ -1,0 +1,32 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -912,7 +912,21 @@
+-    const added = addStock(v, n.cargo.resource, n.cargo.amount);
+-    if (v.project && added > 0) {
+-      const k = n.cargo.resource;
+-      v.project.delivered[k] = (v.project.delivered[k] ?? 0) + Math.min(added, n.cargo.amount);
+-    }
+-    n.cargo = null;
+-    n.loads = 0;
++    // The movement fallback can rewrite tx/tz to the NPC's current position.
++    // Check the original delivery destination, not the rewritten movement target.
++    const destinationR = arriveRadius(villageSolids(v), v.center.x, v.center.z);
++    if (Math.hypot(n.x - v.center.x, n.z - v.center.z) > destinationR || ctx.wet?.(n.x, n.z)) {
++      n.taskKind = 'idle';
++      n.taskTargetId = null;
++      n.anim = 'idle';
++      return; // keep cargo; next council retries the existing delivery
++    }
++    const added = addStock(v, n.cargo.resource, n.cargo.amount);
++    // advanceBuild transfers stock to project.delivered when it funds a stage.
++    // Crediting both here would count the same cargo twice.
++    if (added < n.cargo.amount) {
++      n.cargo.amount -= added; // full warehouse: keep the remainder
++      n.taskKind = 'idle';
++      n.taskTargetId = null;
++      n.anim = 'idle';
++      return;
++    }
++    n.cargo = null;
++    n.loads = 0;
