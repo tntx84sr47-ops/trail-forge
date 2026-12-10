@@ -4714,3 +4714,9 @@ S-ecf1ff5	S-ecf1ff5	2026-12-10	LEAD	coord/HANDOFF.md:3107	on a phone the line ca
 S-40cc15f	S-40cc15f	2026-12-10	LEAD	coord/HANDOFF.md:3107	the speaker could wave at the hero when released
 S-332daf0	S-332daf0	2026-12-10	LEAD	coord/HANDOFF.md:3107	lock the hero's auto-walk off while a held speaker is within 3 m
 S-3ed6abf	S-3ed6abf	2026-12-10	LEAD	coord/HANDOFF.md:3107	add `holdUntil` to the hash only when a pack is regenerated on purpose
+S-5bf9677	S-5bf9677	2026-12-10	OWNER	coord/HANDOFF.md:3108	ART-11 owner (ChatGPT) and LEAD agree on a rollback to the previous hero as default until the new look is approved
+S-aeeac3f	S-aeeac3f	2026-12-10	OWNER	coord/HANDOFF.md:3108	one reference sheet for each of the 3 characters approved by Viktor first
+S-6e3d993	S-6e3d993	2026-12-10	ITEMS	coord/HANDOFF.md:3110	a bought hammer should arrive as a like-new unique row (save migration, ITEMS)
+S-71545d3	S-71545d3	2026-12-10	ITEMS	coord/HANDOFF.md:3110	the market row could say «Fine+ hammers → exchange» when the bag has only graded ones
+S-a1cbd0e	S-a1cbd0e	2026-12-10	ITEMS	coord/HANDOFF.md:3110	owner: option (a) village income so Meadow is not dry after one sale
+S-3cb9664	S-3cb9664	2026-12-10	ITEMS	coord/HANDOFF.md:3110	New Life origin receipt once the story lane lands it

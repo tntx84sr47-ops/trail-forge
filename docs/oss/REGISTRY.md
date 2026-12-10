@@ -337,3 +337,4 @@
 | 2026-12-10 | LIVEOPS | kid tap → Repair (S-d5c927f) | (none: items-ui's own data-items-repair hook) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | WORLD | Action: gather node before signpost (S-4118eb4) | (none: one distance compare over our own resource nodes) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | ITEMS | market takes like-new unique tools (W2-07 s3) | lodash `partition`/`remove` (MIT) | 0 new (not a dep) | READ | a 40-line filter over InvStack rows; a dependency adds nothing |
+| 2026-12-10 | LIVEOPS | Family hotbar 🔧 tag (S-b6ea500) | (none: one CSS rule, system emoji) | — | 0 | REJECT | nothing to adopt |

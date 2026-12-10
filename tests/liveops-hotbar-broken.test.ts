@@ -35,3 +35,13 @@ describe('LIVEOPS S-a9b3ec7: broken tool in hand marks Aim / Fire', () => {
     expect(IN_HAND_BUTTONS).toBe('[data-btn="aim"], [data-btn="fire"], [data-btn="fire2"]');
   });
 });
+
+describe('S-b6ea500: Family hotbar tag', () => {
+  it('in Family the broken hotbar / in-hand tag is 🔧; other modes keep the word', async () => {
+    const { hotbarBrokenCss: css0, FAMILY_HOTBAR_TAG } = await import('../client/src/ui/hotbar-broken.ts');
+    const css = css0('--tf-broken-word');
+    expect(FAMILY_HOTBAR_TAG).toBe('🔧');
+    expect(css).toContain('#hud.family .hb[data-broken]::after, #hud.family .orb[data-broken]::after { content: "🔧"');
+    expect(css).toContain('.hb[data-broken]::after, .orb[data-broken]::after { content: var(--tf-broken-word, "!")');
+  });
+});
