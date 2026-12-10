@@ -313,36 +313,37 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
 
   const hips = new THREE.Group();
 
-  // Higher-poly athletic build (shoulders / arms / legs split for silhouette)
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.52, 24, 48), mats.shirt);
+  // Athletic build (shoulders / arms / legs split for silhouette). WORLD S-a1768ba: segment counts sized for the screen (was ~169k
+  // triangles in view on v2 High, more than all trees; Adam got the same in c89a6ce8) — smooth shading keeps the look.
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.52, 11, 31), mats.shirt);
   torso.position.y = 1.22;
   torso.castShadow = true;
-  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.2, 48, 38), mats.shirt);
+  const chest = new THREE.Mesh(new THREE.SphereGeometry(0.2, 35, 27), mats.shirt);
   chest.position.set(0, 1.36, 0.02);
   chest.scale.set(1.12, 0.65, 0.82);
-  const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.095, 35, 28), mats.shirt);
+  const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), mats.shirt);
   const shoulderR = shoulderL.clone();
   shoulderL.position.set(-0.28, 1.4, 0);
   shoulderR.position.set(0.28, 1.4, 0);
 
-  const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.22, 35, 7), mats.shirt);
+  const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.075, 0.22, 21, 2), mats.shirt);
   const sleeveR = sleeveL.clone();
   sleeveL.position.set(-0.33, 1.18, 0);
   sleeveR.position.set(0.33, 1.18, 0);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.12, 35, 5), mats.skin);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.12, 21, 2), mats.skin);
   neck.position.y = 1.52;
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 55, 42), mats.skin);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 40, 30), mats.skin);
   head.position.y = 1.66;
   head.castShadow = true;
-  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.035, 24, 21), mats.skin);
+  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 12), mats.skin);
   const earR = earL.clone();
   earL.position.set(-0.165, 1.66, 0);
   earR.position.set(0.165, 1.66, 0);
   earL.scale.set(0.55, 1, 0.8);
   earR.scale.set(0.55, 1, 0.8);
-  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.12, 35, 24), mats.skin);
+  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 14), mats.skin);
   jaw.position.set(0, 1.56, 0.04);
   jaw.scale.set(1.05, 0.55, 0.9);
 
@@ -356,22 +357,22 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
       alphaTest: 0.12,
       depthWrite: false,
     });
-    const faceFront = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.34, 17, 21), faceMat);
+    const faceFront = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.34, 4, 4), faceMat);
     faceFront.position.set(0, 1.66, 0.17);
     hips.add(faceFront);
     const billMat = faceMat.clone();
     billMat.side = THREE.DoubleSide;
-    faceBillboard = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.4, 17, 21), billMat);
+    faceBillboard = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.4, 4, 4), billMat);
     faceBillboard.position.set(0, 1.74, 0);
     faceBillboard.renderOrder = 2;
     root.add(faceBillboard);
   } else {
     const eye = M('#2a2218');
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 28, 21), eye);
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.025, 16, 12), eye);
     const eyeR = eyeL.clone();
     eyeL.position.set(-0.05, 1.68, 0.155);
     eyeR.position.set(0.05, 1.68, 0.155);
-    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.05, 10, 21), mats.hair);
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.05, 4, 14), mats.hair);
     const browL = brow.clone();
     const browR = brow.clone();
     browL.position.set(-0.05, 1.705, 0.15);
@@ -382,51 +383,51 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   }
 
   // Center-parted light hair + ponytail
-  const hairSide = new THREE.Mesh(new THREE.SphereGeometry(0.178, 48, 38), mats.hair);
+  const hairSide = new THREE.Mesh(new THREE.SphereGeometry(0.178, 35, 27), mats.hair);
   hairSide.position.set(0, 1.68, -0.01);
   hairSide.scale.set(1.06, 0.72, 1.05);
-  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.13, 42, 31), mats.hair);
+  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), mats.hair);
   hairTop.position.set(0, 1.82, 0.02);
   hairTop.scale.set(1.15, 0.85, 0.95);
-  const hairFringe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 35, 28), mats.hair);
+  const hairFringe = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 16), mats.hair);
   hairFringe.position.set(0.02, 1.78, 0.1);
   hairFringe.scale.set(1.3, 0.55, 0.7);
-  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.11, 35, 28), mats.hair);
+  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 16), mats.hair);
   hairBack.position.set(0, 1.72, -0.1);
   hairBack.scale.set(1.15, 0.7, 0.75);
-  const ponytail = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.28, 14, 24), mats.hair);
+  const ponytail = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.28, 6, 16), mats.hair);
   ponytail.name = 'ponytail';
   ponytail.position.set(0.02, 1.55, -0.18);
   ponytail.rotation.x = 0.55;
-  const ponyTie = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 12, 24), M('#d4789c'));
+  const ponyTie = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 14), M('#d4789c'));
   ponyTie.position.set(0.02, 1.72, -0.14);
   ponyTie.rotation.x = Math.PI / 2;
 
-  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.028, 24, 62), mats.belt);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.028, 12, 37), mats.belt);
   belt.rotation.x = Math.PI / 2;
   belt.position.y = 0.96;
-  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.055, 0.04, 4, 4, 4), mats.buckle);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.055, 0.04), mats.buckle);
   buckle.position.set(0, 0.96, 0.225);
 
-  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.195, 42, 31), mats.jeans);
+  const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.195, 30, 22), mats.jeans);
   pelvis.position.y = 0.9;
   pelvis.scale.set(1.12, 0.48, 0.85);
 
-  const thighL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.32, 21, 38), mats.jeans);
+  const thighL = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.32, 9, 25), mats.jeans);
   const thighR = thighL.clone();
   thighL.position.set(-0.105, 0.62, 0);
   thighR.position.set(0.105, 0.62, 0);
-  const kneeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 31, 24), mats.jeans);
+  const kneeL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 18, 14), mats.jeans);
   const kneeR = kneeL.clone();
   kneeL.position.set(-0.105, 0.42, 0.02);
   kneeR.position.set(0.105, 0.42, 0.02);
   // Left leg in plaster cast + blue wrap; right jeans
-  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 21, 38), mats.cast);
+  const legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.3, 9, 25), mats.cast);
   legL.name = 'cast';
-  const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.28, 21, 38), mats.jeans);
+  const legR = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.28, 9, 25), mats.jeans);
   legL.position.set(-0.105, 0.22, 0);
   legR.position.set(0.105, 0.22, 0);
-  const wrapBand = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.018, 12, 28), mats.castWrap);
+  const wrapBand = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.018, 6, 17), mats.castWrap);
   wrapBand.rotation.x = Math.PI / 2;
   wrapBand.position.set(-0.105, 0.32, 0);
   const wrapBand2 = wrapBand.clone();
@@ -439,20 +440,20 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   const makeShoe = (x: number, casted = false) => {
     const g = new THREE.Group();
     if (casted) {
-      const boot = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.16, 17, 31), mats.cast);
+      const boot = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.16, 8, 20), mats.cast);
       boot.rotation.x = Math.PI / 2;
       boot.position.set(0, 0.08, 0.05);
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 24, 18), mats.castWrap);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), mats.castWrap);
       tip.position.set(0, 0.06, 0.14);
       g.add(boot, tip);
     } else {
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.12, 17, 31), mats.shoe);
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.12, 8, 20), mats.shoe);
       body.rotation.x = Math.PI / 2;
       body.position.set(0, 0.07, 0.06);
-      const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.14, 17, 31), mats.sole);
+      const sole = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.14, 8, 20), mats.sole);
       sole.rotation.x = Math.PI / 2;
       sole.position.set(0, 0.02, 0.05);
-      const lace = new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.08, 10, 21), mats.lace);
+      const lace = new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.08, 4, 14), mats.lace);
       lace.rotation.x = Math.PI / 2;
       lace.position.set(0, 0.12, 0.08);
       g.add(body, sole, lace);
@@ -461,20 +462,20 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
     return g;
   };
 
-  const upperArmL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.16, 21, 31), mats.skin);
+  const upperArmL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.16, 9, 20), mats.skin);
   const upperArmR = upperArmL.clone();
   upperArmL.position.set(-0.34, 1.18, 0);
   upperArmR.position.set(0.34, 1.18, 0);
-  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.18, 21, 31), mats.skin);
+  const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.18, 9, 20), mats.skin);
   const armR = armL.clone();
   armL.position.set(-0.34, 0.98, 0);
   armR.position.set(0.34, 0.98, 0);
   const makeHand = (x: number) => {
     const g = new THREE.Group();
-    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.048, 31, 24), mats.skin);
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.048, 18, 14), mats.skin);
     g.add(palm);
     for (let i = 0; i < 4; i++) {
-      const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.04, 10, 17), mats.skin);
+      const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.04, 4, 11), mats.skin);
       f.position.set((i - 1.5) * 0.018, -0.055, 0.02 + i * 0.008);
       f.rotation.x = 0.4;
       g.add(f);

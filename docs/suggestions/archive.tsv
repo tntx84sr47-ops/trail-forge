@@ -4539,3 +4539,9 @@ S-5307e36	S-5307e36	2026-12-10	ITEMS	coord/HANDOFF.md:3019	LEAD: the family's fe
 S-093e8a0	S-093e8a0	2026-12-10	ITEMS	coord/HANDOFF.md:3019	ITEMS: I-E9 bolts still wait for COMBAT's k8c line (asked 12-07, 12-10)
 S-99d50b1	S-99d50b1	2026-12-10	COMBAT	coord/HANDOFF.md:3020	COMBAT/LEAD: nativeAct 'fight' has the same gap (hitNative in Family) — check it calms instead of harming
 S-bc4f44a	S-bc4f44a	2026-12-10	COMBAT	coord/HANDOFF.md:3020	WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are
+S-11f8687	S-11f8687	2026-12-10	WORLD	coord/HANDOFF.md:3021	the player hero createHeroAdult is 47k — same pass (LEAD actors)
+S-76dd290	S-76dd290	2026-12-10	WORLD	coord/HANDOFF.md:3021	a per-character triangle limit in CI for every rig
+S-9b5f434	S-9b5f434	2026-12-10	WORLD	coord/HANDOFF.md:3021	stage 2: grass + undergrowth density per tier on v2 High
+S-11f8687	S-11f8687	2026-12-10	WORLD	coord/HANDOFF.md:3022	the player hero createHeroAdult is 47k — same pass (LEAD actors)
+S-76dd290	S-76dd290	2026-12-10	WORLD	coord/HANDOFF.md:3022	a per-character triangle limit in CI for every rig
+S-9b5f434	S-9b5f434	2026-12-10	WORLD	coord/HANDOFF.md:3022	stage 2: grass + undergrowth density per tier on v2 High
