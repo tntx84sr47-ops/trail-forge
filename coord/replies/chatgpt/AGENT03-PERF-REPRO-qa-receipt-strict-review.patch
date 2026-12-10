@@ -1,0 +1,129 @@
+diff --git a/shared/bench-submit.ts b/shared/bench-submit.ts
+--- a/shared/bench-submit.ts
++++ b/shared/bench-submit.ts
+@@ -15,17 +15,33 @@
+   rows: string[];
+   matched: string[];
+   matchedHeader: string;
+-  /** The full JSON report; cut so the whole text fits the inbox limit. */
++  /** The full JSON report; omitted from explicitly partial receipts when it does not fit. */
+   json: string;
+   /** Link the run was started from (shows the tier / spots / dyn flags). */
+   url: string;
+ }
+ 
+-/** The report text: rows first (what people read), then the contract rows, then as much JSON as still fits. */
++/** The report text: full normal receipt, or a bounded explicit partial summary with validity metadata first. */
+ export function benchText(c: BenchSubmitCtx): string {
+   const head = `WD BENCH · build ${c.sha} · ${c.screen}\n${c.url}\n\n${c.rows.join('\n')}\n\n${c.matchedHeader}\n${c.matched.join('\n')}\n\n`;
+-  const room = Math.max(0, QA_LIMITS.textMax - head.length - 20);
+-  return head + (c.json.length <= room ? c.json : `${c.json.slice(0, room)} …[cut]`);
++  const limit = QA_LIMITS.textMax;
++  if (head.length + c.json.length <= limit - 20) return head + c.json;
++  // A partial receipt must not look like machine-readable raw benchmark JSON.
++  let report: Record<string, unknown> | null = null;
++  try {
++    const parsed = JSON.parse(c.json);
++    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) report = parsed;
++  } catch { /* Unknown validity is not a pass. */ }
++  const done = report?.done === true ? 'true' : report?.done === false ? 'false' : 'unknown';
++  const invalid = !report ? 'unknown' : report.invalid == null || report.invalid === '' || report.invalid === false ? 'not reported' : 'present';
++  const reason = typeof report?.invalid === 'string' ? JSON.stringify(report.invalid.slice(0, 240)) : '';
++  const mode = c.url.slice(0, 300);
++  let text = `WD BENCH · build ${c.sha.slice(0, 40)} · ${c.screen.slice(0, 24)}\n[cut] PARTIAL — raw JSON omitted; Copy report / Share for full receipt. Do not evaluate or trend this summary.\ndone=${done}; invalid=${invalid}${reason ? '; reason=' + reason : ''}\n${mode}\n\n`;
++  for (const line of [...c.rows, '', c.matchedHeader, ...c.matched]) {
++    if (text.length + line.length + 1 > limit) break;
++    text += line + '\n';
++  }
++  return text;
+ }
+ 
+ /** The body for POST /qa/submit, or the reason the inbox would refuse it. */
+diff --git a/scripts/qa-pull.mts b/scripts/qa-pull.mts
+--- a/scripts/qa-pull.mts
++++ b/scripts/qa-pull.mts
+@@ -37,6 +37,30 @@
+ 
+ const when = (t: number) => new Date(t).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+ 
++/** Receipt structure only; never a performance verdict or proof of a complete run. */
++function benchReceiptStatus(text: string): string {
++  const t = text.trimEnd();
++  if (t.split('\n')[1]?.startsWith('[cut] PARTIAL') || t.endsWith(' …[cut]'))
++    return 'PARTIAL — full Copy/Share JSON required; do not evaluate or trend';
++  if (!t.startsWith('WD BENCH · build '))
++    return 'UNVERIFIED — unknown benchmark receipt format; do not evaluate or trend';
++  const start = t.lastIndexOf('\n\n{');
++  if (start < 0) return 'UNVERIFIED — raw JSON missing; do not evaluate or trend';
++  try {
++    const raw = JSON.parse(t.slice(start + 2));
++    if (!raw || typeof raw !== 'object' || Array.isArray(raw))
++      return 'UNVERIFIED — raw JSON malformed; do not evaluate or trend';
++    if (raw.invalid != null && raw.invalid !== false && raw.invalid !== '')
++      return 'INVALID — do not evaluate or trend';
++    if (raw.done !== true || !Array.isArray(raw.tiers) || !raw.tiers.length ||
++        raw.tiers.some((tier: unknown) => !tier || typeof tier !== 'object' || !('points' in tier) || !Array.isArray(tier.points) || !tier.points.length))
++      return 'INCOMPLETE — do not evaluate or trend';
++    return 'RAW JSON PRESENT — check validity, plan and matched conditions in evaluator; not a PASS';
++  } catch {
++    return 'UNVERIFIED — raw JSON malformed or truncated; do not evaluate or trend';
++  }
++}
++
+ export function reportMarkdown(r: QaRecord, shotFile: string | null): string {
+   const tf = decodeTfReport(r.tf);
+   const repro = r.pos ? `${GAME}?qa=${r.id}${r.world?.v === 2 ? '&world=2' : ''}` : null;
+@@ -53,6 +77,8 @@
+     `| screenshot | ${shotFile ? `![shot](${shotFile})` : 'none'} |`,
+     repro ? `| reproduce | ${repro} (opens the game at this spot with the report on screen) |` : null,
+     '',
++    r.ver === 'bench' ? `**Benchmark receipt: ${benchReceiptStatus(r.text)}**` : null,
++    r.ver === 'bench' ? '' : null,
+     '## Report text',
+     '```',
+     r.text.trim() || '(empty)',
+diff --git a/tests/perf-auto-bench-submit.test.ts b/tests/perf-auto-bench-submit.test.ts
+--- a/tests/perf-auto-bench-submit.test.ts
++++ b/tests/perf-auto-bench-submit.test.ts
+@@ -1,6 +1,6 @@
+-/** PERF-AUTO-1 — a bench run becomes a valid QA-inbox submission: rows first, JSON cut to fit, never refused for size. */
++/** PERF-AUTO-1 — a bench run becomes a valid QA-inbox submission: full JSON when it fits, explicit partial summary otherwise. */
+ import { describe, expect, it } from 'vitest';
+-import { QA_LIMITS } from '../shared/qa-inbox.ts';
++import { QA_LIMITS, checkQaSubmit } from '../shared/qa-inbox.ts';
+ import { benchSubmit, benchText, type BenchSubmitCtx } from '../shared/bench-submit.ts';
+ 
+ const ctx = (json: string): BenchSubmitCtx => ({
+@@ -25,6 +25,32 @@
+     expect(t).toContain('| iPhone | high | camp |');
+     expect(benchSubmit(ctx('x'.repeat(100_000))).ok).toBe(true);
+   });
++  it('keeps complete raw JSON at the reserved boundary and labels one character over', () => {
++    const base = ctx('');
++    const room = QA_LIMITS.textMax - 20 - benchText(base).length;
++    const empty = JSON.stringify({ done: true, pad: '' });
++    const exact = JSON.stringify({ done: true, pad: 'x'.repeat(room - empty.length) });
++    expect(benchText({ ...base, json: exact }).endsWith(exact)).toBe(true);
++    const partial = benchText({ ...base, json: JSON.stringify({ done: true, pad: 'x'.repeat(room - empty.length + 1) }) });
++    expect(partial).toContain('[cut] PARTIAL');
++    expect(partial).not.toContain('{"done":');
++  });
++  it('bounds oversized tables and retains invalid metadata before optional rows', () => {
++    const long = Array.from({ length: 128 }, (_, i) => '| ' + i + ' | ' + 'x'.repeat(150));
++    const built = benchSubmit({ ...ctx(JSON.stringify({ done: false, invalid: 'page hidden qa@example.invalid' })), rows: long, matched: long });
++    expect(built.ok).toBe(true);
++    if (built.ok) {
++      expect(built.body.text.length).toBeLessThanOrEqual(QA_LIMITS.textMax);
++      const stored = checkQaSubmit(built.body);
++      expect(stored.ok).toBe(true);
++      if (stored.ok) {
++        expect(stored.rec.text).toContain('[cut] PARTIAL');
++        expect(stored.rec.text).toContain('done=false; invalid=present');
++        expect(stored.rec.text).toContain('page hidden [email]');
++        expect(stored.rec.text).not.toContain('qa@example.invalid');
++      }
++    }
++  });
+   it('a bad device key is refused by the inbox check, not sent', () => {
+     expect(benchSubmit({ ...ctx('{}'), device: 'short' }).ok).toBe(false);
+   });
