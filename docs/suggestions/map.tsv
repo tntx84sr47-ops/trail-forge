@@ -363,6 +363,7 @@ S-32ae847	-	6	work	LEAD	done	WORLD	1	2026-12-10	2026-12-10	WORLD	a soft 'tap me'
 S-3a3f442	P2	6	work	ITEMS	open		3	2026-12-10	2026-12-10	COMBAT	ITEMS: a small coin or XP reward for the first bull's-eye of the day		player x3 recent		coord/HANDOFF.md:3045 coord/HANDOFF.md:3046 coord/HANDOFF.md:3050
 S-3dcce2e	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) owner: new chats 1-10 = W2-NN, extra chats = L1-L4		player owner recent		coord/HANDOFF.md:3048
 S-3f4a0db	P2	6	work	AUDIO	open		1	2026-12-10	2026-12-10	LEAD	bellows sound (realistic, new sound needs owner ok)		player owner recent		coord/HANDOFF.md:2948
+S-46a2bb5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	cheap CPU win if ever needed: update HUD plates/pin at 10 Hz and batch DOM reads before writes (hud.ts hot file: owner of the lane)		player owner recent		coord/HANDOFF.md:3086
 S-4c0c75f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	compare a walking GIF with ?perf=0 on a phone		player phone recent		coord/HANDOFF.md:2952
 S-4e1dd50	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	next phone bench only after the next big batch or at release		player phone recent		coord/HANDOFF.md:3045
 S-5307e36	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	LEAD: the family's feeding could count toward the village standing (G-6 council)		player family recent		coord/HANDOFF.md:3019
@@ -553,7 +554,7 @@ S-df6cf0e	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a soft existing ti
 S-e37d1ba	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	Family dusk line: "time to head back to camp"		player family recent		coord/HANDOFF.md:2497
 S-e3d17a8	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a short sparkle over the new pile so the child sees where		player family recent		coord/HANDOFF.md:2637
 S-e3e8917	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	WORLD: a small apron / counter prop on the keeper so kids recognise him		player family recent		coord/HANDOFF.md:2675
-S-e530c3b	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	list the hints the reset will bring back in the confirm dialog		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
+S-e530c3b	P3	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	list the hints the reset will bring back in the confirm dialog		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
 S-e5464e6	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	adult v1 map from the kid base	284432fb WORLD W31 (S-e5464e6): the adult host's v1 map from the kid base (#626)	player family recent	W31: the adult host v1 map (kid base) + big world v2 button	coord/HANDOFF.md:2496
 S-e6036f6	P3	6	work	Grok	open		3	2026-12-08	2026-12-08	LEAD	Grok: an unread dot on the chat button while the peek waits		player x3 recent		coord/HANDOFF.md:2621 coord/HANDOFF.md:2622 coord/HANDOFF.md:2623
 S-e6ee08f	P3	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	show «you have 0/1 repair kit — the workbench at camp is 12 m away» with a map pin		player x3 recent		coord/HANDOFF.md:2624 coord/HANDOFF.md:2629 coord/HANDOFF.md:2630
@@ -1202,6 +1203,7 @@ S-c28d94f	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the same toast wh
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
 S-c50b1e5	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the horse name on the 🗺️ button badge (W55)		player recent		coord/HANDOFF.md:3007
 S-c9228e8	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	FIN-1 first: the PR pile is the biggest drag		player recent		coord/HANDOFF.md:3085
+S-c932620	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	the GPU levers are resolution (floor 1.2) and the shadow pass, already tuned		player recent		coord/HANDOFF.md:3086
 S-c93d399	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	freight / take icons in the market and stall rows		player recent		coord/HANDOFF.md:2960
 S-cb59060	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	assign 1-5 first, 6-10 when free		player recent		coord/HANDOFF.md:3046
 S-cbc9183	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	PARK all M37/M38/native review PRs, they are not web release		player recent		coord/HANDOFF.md:3085

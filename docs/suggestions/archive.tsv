@@ -4675,3 +4675,5 @@ S-6db7044	S-6db7044	2026-12-10	LIVEOPS	coord/HANDOFF.md:3081	a worker-only spec 
 S-e515559	S-e515559	2026-12-10	LIVEOPS	coord/HANDOFF.md:3083	1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml
 S-c9228e8	S-c9228e8	2026-12-10	LEAD	coord/HANDOFF.md:3085	FIN-1 first: the PR pile is the biggest drag
 S-cbc9183	S-cbc9183	2026-12-10	LEAD	coord/HANDOFF.md:3085	PARK all M37/M38/native review PRs, they are not web release
+S-46a2bb5	S-46a2bb5	2026-12-10	LEAD	coord/HANDOFF.md:3086	cheap CPU win if ever needed: update HUD plates/pin at 10 Hz and batch DOM reads before writes (hud.ts hot file: owner of the lane)
+S-c932620	S-c932620	2026-12-10	LEAD	coord/HANDOFF.md:3086	the GPU levers are resolution (floor 1.2) and the shadow pass, already tuned
