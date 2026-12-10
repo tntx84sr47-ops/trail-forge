@@ -1,0 +1,118 @@
+diff --git a/tests/e2e/lead-hold-make.spec.ts b/tests/e2e/lead-hold-make.spec.ts
+--- a/tests/e2e/lead-hold-make.spec.ts
++++ b/tests/e2e/lead-hold-make.spec.ts
+@@ -63,3 +63,114 @@
+   expect(last.qty ?? last.n).toBeGreaterThan(tapQty ?? 1);
+   await browser.close();
+ });
++
++// INPUT-06 / Agent01: real game acceptance for ownership across a wired rerender.
++// Mouse events are real browser input; QA and recipe reselection use actual DOM
++// handlers via synthetic clicks while the pointer remains held. Not iOS hardware.
++for (const interruptedBy of ['recipe-rerender', 'qa-open-close', 'normal-hold'] as const) {
++  test(`hold-Make ownership: ${interruptedBy}, no duplicate resource consumption`, async () => {
++    test.setTimeout(240_000);
++    const browser = await chromium.launch({ headless: true, args: SWIFT });
++    try {
++      const context = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
++      const page = await context.newPage();
++      await page.goto(APP + '?gpu=1', { waitUntil: 'domcontentloaded' });
++      await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
++      await page.evaluate(() => {
++        const tf = (window as any).__tf;
++        tf.command({ type: 'setQuality', q: 'low' });
++        tf.goCamp();
++        document.getElementById('tutSkip')?.click();
++        if (tf.state.quests?.scenes) tf.state.quests.scenes.length = 0;
++        if (tf.state.story) tf.state.story.card = null;
++        // Isolated fixture: craft_plank costs one wood, produces two planks,
++        // needs no station, starts unlocked. No live save or account.
++        tf.state.craftQueue.length = 0;
++        tf.state.inventory = tf.state.inventory.filter((row: any) => row.id !== 'wood' && row.id !== 'plank');
++        tf.state.inventory.push({ id: 'wood', qty: 40 });
++        tf.command({ type: 'openPanel', panel: 'craft' });
++      });
++      const tile = page.locator('[data-rid="craft_plank"]');
++      await expect(tile).toBeVisible({ timeout: 30_000 });
++      await tile.click();
++      const make = page.locator('[data-make]');
++      await expect(make).toBeVisible();
++      await expect(make).toBeEnabled();
++      const snapshot = () => page.evaluate(() => {
++        const s = (window as any).__tf.state;
++        const count = (id: string) => s.inventory.filter((r: any) => r.id === id).reduce((n: number, r: any) => n + r.qty, 0);
++        return {
++          wood: count('wood'), planks: count('plank'),
++          jobs: s.craftQueue.filter((j: any) => j.recipeId === 'craft_plank').reduce((n: number, j: any) => n + j.qty, 0),
++        };
++      });
++      const before = await snapshot();
++      expect(before).toEqual({ wood: 40, planks: 0, jobs: 0 });
++      const max = await page.locator('[data-q="max"]').evaluate(b => Number(b.textContent?.match(/\d+/)?.[0] ?? 0));
++      expect(max, 'fixture must permit a real batch').toBeGreaterThan(1);
++      await make.scrollIntoViewIfNeeded();
++      const b = await make.boundingBox();
++      expect(b).not.toBeNull();
++      const at = { x: b!.x + b!.width / 2, y: b!.y + b!.height / 2 };
++      // Record actual target and deadline, not merely that a selector exists.
++      await page.evaluate(() => {
++        const w = window as any;
++        w.__input06Hold = { node: null, time: 0, trusted: false };
++        document.addEventListener('pointerdown', e => {
++          const target = (e.target as HTMLElement | null)?.closest('[data-make]');
++          if (target) w.__input06Hold = { node: target, time: performance.now(), trusted: e.isTrusted };
++        }, true);
++      });
++      await page.mouse.move(at.x, at.y);
++      await page.mouse.down();
++      try {
++        const start = await page.evaluate(() => {
++          const h = (window as any).__input06Hold;
++          return { trusted: h.trusted, hit: !!h.node };
++        });
++        expect(start).toEqual({ trusted: true, hit: true });
++        if (interruptedBy !== 'normal-hold') {
++          const transition = await page.evaluate((mode) => {
++            const h = (window as any).__input06Hold;
++            let qaOpened = false, qaClosed = false;
++            if (mode === 'recipe-rerender') {
++              (document.querySelector('[data-rid="craft_plank"]') as HTMLElement).click();
++            } else {
++              document.getElementById('qaBtn')!.click();
++              qaOpened = document.getElementById('qaOverlay')?.hidden === false;
++              (document.querySelector('[data-qa="close"]') as HTMLElement).click();
++              qaClosed = document.getElementById('qaOverlay')?.hidden === true;
++            }
++            return { elapsed: performance.now() - h.time, detached: !h.node.isConnected, qaOpened, qaClosed };
++          }, interruptedBy);
++          expect(transition.elapsed, 'interruption must precede 700ms hold deadline').toBeLessThan(700);
++          if (interruptedBy === 'recipe-rerender') expect(transition.detached, 'real HUD replaced old wired Make').toBe(true);
++          else expect(transition).toMatchObject({ qaOpened: true, qaClosed: true });
++          await page.waitForTimeout(850);
++        } else {
++          // Wait for actual accepted craft command, not just elapsed wall time.
++          await expect.poll(async () => (await snapshot()).wood, { timeout: 8_000 }).toBe(before.wood - max);
++        }
++      } finally {
++        await page.mouse.up();
++      }
++      // Allow the 140ms touch-rescue delay and ordinary click/queue processing.
++      await page.waitForTimeout(350);
++      const after = await snapshot();
++      const expectedSpend = interruptedBy === 'normal-hold' ? max : 0;
++      expect(after.wood, 'exact wood spent; an extra tap consumes an extra unit').toBe(before.wood - expectedSpend);
++      expect(after.jobs + after.planks / 2, 'queued + completed plank batches').toBe(expectedSpend);
++      // Fresh ordinary input still works. After a max batch, capacity may be full;
++      // the two interruption cases are sufficient positive controls for recovery.
++      if (interruptedBy !== 'normal-hold') {
++        await expect(make).toBeEnabled();
++        await make.click();
++        await expect.poll(async () => (await snapshot()).wood).toBe(before.wood - 1);
++        const recovered = await snapshot();
++        expect(recovered.jobs + recovered.planks / 2).toBe(1);
++      }
++    } finally {
++      await browser.close();
++    }
++  });
++}
