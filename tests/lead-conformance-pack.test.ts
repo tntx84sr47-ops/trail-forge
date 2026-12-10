@@ -24,7 +24,8 @@ describe('conformance pack', () => {
     const pack = JSON.parse(readFileSync(file(i), 'utf8')) as { format: string; finalHash: string; log: RoomLog };
     expect(pack.format).toBe('trail-frontier-roomlog-1');
     const out = RoomSim.replay(pack.log);
-    expect(out.ok).toBe(true);
-    expect(out.hash).toBe(pack.finalHash);
+    const how = 'The recorded economy sessions no longer replay to their pinned hashes: some game logic that changes the world state landed. If the change is intended, regenerate the pack ON THE LATEST MAIN and commit it: UPDATE_CONFORMANCE=1 npx vitest run tests/lead-conformance-pack.test.ts (never keep sim state in module-level tables: it does not survive a restore).';
+    expect(out.ok, how).toBe(true);
+    expect(out.hash, how).toBe(pack.finalHash);
   });
 });
