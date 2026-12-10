@@ -6,7 +6,12 @@ export function screenFootprint(anchor,calibration,camera){
  if(anchor.fixed)return {visible:false,area:0,errors:[0,0,0]};
  const m=calibration[anchor.kind]?.[anchor.variant];if(!m||!Number.isFinite(m.radius)||m.radius<=0)throw Error("calibration missing");
  const c=Math.cos(anchor.yaw),s=Math.sin(anchor.yaw),[mx,my,mz]=m.center,R=m.radius*anchor.scale;
- const q=[anchor.x+anchor.scale*(c*mx-s*mz)-camera.x,.018*anchor.x+.012*anchor.z+(anchor.layer??0)+anchor.scale*my-camera.y,anchor.z+anchor.scale*(s*mx+c*mz)-camera.z];
+ let q;
+ if(anchor.worldTransform){const {position,basis}=anchor.worldTransform;
+ if(!Array.isArray(position)||position.length!==3||!position.every(Number.isFinite)||!Array.isArray(basis)||basis.length!==3||basis.some(v=>!Array.isArray(v)||v.length!==3||!v.every(Number.isFinite)))throw Error("invalid world transform");
+ for(let i=0;i<3;i++){if(Math.abs(Math.hypot(...basis[i])-1)>1e-6)throw Error("basis length");for(let j=i+1;j<3;j++)if(Math.abs(dot(basis[i],basis[j]))>1e-6)throw Error("basis orthogonality")}
+ q=position.map((v,k)=>v+anchor.scale*(mx*basis[0][k]+my*basis[1][k]+mz*basis[2][k])-[camera.x,camera.y,camera.z][k]);
+ }else q=[anchor.x+anchor.scale*(c*mx-s*mz)-camera.x,.018*anchor.x+.012*anchor.z+(anchor.layer??0)+anchor.scale*my-camera.y,anchor.z+anchor.scale*(s*mx+c*mz)-camera.z];
  const z=dot(q,forward),x=dot(q,right),y=dot(q,up),ty=Math.tan(camera.fovY*Math.PI/360),tx=ty*camera.width/camera.height;
  if(z+R<=.005||Math.abs(x)>z*tx+R*Math.hypot(1,tx)||Math.abs(y)>z*ty+R*Math.hypot(1,ty))return {visible:false,area:0,errors:[0,0,0]};
  const focal=camera.height/(2*ty),radiusPx=Math.min(Math.hypot(camera.width,camera.height),R*focal/Math.max(.005,z-R)),area=Math.min(camera.width*camera.height,Math.PI*radiusPx*radiusPx);
