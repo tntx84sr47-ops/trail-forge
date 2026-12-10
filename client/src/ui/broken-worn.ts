@@ -1,7 +1,7 @@
 /** LIVEOPS S-fdae4b7: installs broken-worn-css.ts and keeps the tag's word in the current language. */
 import { t } from '../i18n';
 import { BROKEN_FAMILY_VAR, BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
-import { activeToolBroken, brokenHotbarSlots, hotbarBrokenCss, IN_HAND_BUTTONS, repairKeyOnTap } from './hotbar-broken';
+import { activeToolBroken, brokenHotbarSlots, FIRE_BUTTONS, fireRefusedSlot, FLASH_MS, HOTBAR_FLASH_CSS, hotbarBrokenCss, IN_HAND_BUTTONS, repairKeyOnTap } from './hotbar-broken';
 import { CHAT_FOLD_CSS_ID, chatFoldCss } from './chat-fold-css';
 
 function setWord(root: HTMLElement) {
@@ -27,7 +27,7 @@ export function watchHotbarBroken(getState: () => Parameters<typeof brokenHotbar
   const st = doc.createElement('style');
   st.id = 'tf-hotbar-broken-css';
   if (doc.getElementById(st.id)) return;
-  st.textContent = hotbarBrokenCss(BROKEN_VAR);
+  st.textContent = hotbarBrokenCss(BROKEN_VAR) + HOTBAR_FLASH_CSS;
   doc.head.appendChild(st);
   const mark = (b: HTMLElement, on: boolean) => {
     if (on !== b.hasAttribute('data-broken')) b.toggleAttribute('data-broken', on);
@@ -42,8 +42,28 @@ export function watchHotbarBroken(getState: () => Parameters<typeof brokenHotbar
     const inHand = activeToolBroken(s as Parameters<typeof activeToolBroken>[0]); // S-a9b3ec7: Aim / Fire too
     doc.querySelectorAll<HTMLElement>(IN_HAND_BUTTONS).forEach((b) => mark(b, inHand));
     const bad = new Set(brokenHotbarSlots(s));
-    bar.querySelectorAll<HTMLElement>('.hb[data-h]').forEach((b) => mark(b, bad.has(Number(b.dataset.h))));
+    const fl = flash && (performance.now() < flash.until || holdFlash()) ? flash.slot : -1;
+    bar.querySelectorAll<HTMLElement>('.hb[data-h]').forEach((b) => {
+      mark(b, bad.has(Number(b.dataset.h)));
+      const on = Number(b.dataset.h) === fl;
+      if (on !== b.hasAttribute('data-flash')) b.toggleAttribute('data-flash', on);
+    });
   };
+  // S-278aeb0: Fire with a broken sling / lasso (refused, COMBAT says «нажми на неё внизу ещё раз») flashes that slot red.
+  let flash: { slot: number; until: number } | null = null;
+  const holdFlash = () => !!doc.defaultView?.navigator.webdriver && doc.defaultView.localStorage.getItem('tf_e2e_hold_flash') === '1'; // e2e shot only
+  doc.addEventListener('pointerdown', (e) => {
+    if (!(e.target as HTMLElement | null)?.closest?.(FIRE_BUTTONS)) return;
+    const s = getState() as Parameters<typeof fireRefusedSlot>[0] | null | undefined;
+    const slot = s ? fireRefusedSlot(s) : null;
+    if (slot === null) return;
+    const bar = doc.getElementById('hotbar');
+    bar?.querySelector(`.hb[data-h="${slot}"]`)?.removeAttribute('data-flash'); // a new tap restarts the pulses
+    void bar?.offsetWidth;
+    flash = { slot, until: performance.now() + FLASH_MS };
+    apply();
+    setTimeout(apply, FLASH_MS + 30);
+  }, true);
   setInterval(apply, 400);
   const hook = () => {
     const bar = doc.getElementById('hotbar');

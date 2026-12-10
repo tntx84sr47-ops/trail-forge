@@ -3,7 +3,8 @@
  * can load it. The rule is shared/loadout.ts candOf's: a bag row with wear → `dur <= 0`; a starting tool without a row →
  * `toolDurability[id] <= 0`. The hud shows the first bag row of an id in the slot, so that row decides here too.
  */
-import { isDurable } from '@shared/repair.ts';
+import { isDurable, toolInstance } from '@shared/repair.ts';
+import { THROW_WEAR_TOOLS } from '@shared/combat/use-wear.ts';
 
 type Row = { id: string; dur?: number };
 type St = { hotbar: (string | null)[]; inventory: Row[]; toolDurability?: Record<string, number> };
@@ -51,3 +52,30 @@ export function activeToolBroken(st: St & { hotbarIndex?: number }): boolean {
 
 /** The play buttons that act with the tool in hand (fire2 = the second, left-thumb Fire). */
 export const IN_HAND_BUTTONS = '[data-btn="aim"], [data-btn="fire"], [data-btn="fire2"]';
+
+/**
+ * LIVEOPS S-278aeb0: the hotbar slot to flash when Fire is tapped, or null. Exactly shared/combat/use-wear.ts `throwUse`'s
+ * refusal (Classic / Hardcore, a crafted sling or lasso in hand at durability 0), which is also when COMBAT's line
+ * «…нажми на неё внизу ещё раз, чтобы починить» (broken-throw.ts) appears: the flash shows WHICH slot "below" means.
+ */
+export function fireRefusedSlot(st: St & { hotbarIndex?: number; familyMode?: boolean }): number | null {
+  const i = st.hotbarIndex;
+  if (st.familyMode || typeof i !== 'number') return null;
+  const tool = st.hotbar[i];
+  if (!tool || !THROW_WEAR_TOOLS.has(tool)) return null;
+  const inst = toolInstance(st as unknown as Parameters<typeof toolInstance>[0], tool);
+  return inst && typeof inst.dur === 'number' && inst.dur <= 0 ? i : null;
+}
+
+/** How long the slot flashes (3 red pulses). */
+export const FLASH_MS = 1100;
+/** The play buttons that throw (a tap there with a broken sling / lasso is refused). */
+export const FIRE_BUTTONS = '[data-btn="fire"], [data-btn="fire2"]';
+
+/** CSS of the flash: 3 quick red pulses on the slot (outline + glow: the broken frame holds box-shadow with !important, and the
+ *  slot's frame art covers most of its background); a steady red tint when the phone asks for reduced motion. */
+export const HOTBAR_FLASH_CSS = `
+@keyframes tf-hb-flash { 50% { background-color: rgba(224,69,58,.85); outline: 3px solid #ff5544; outline-offset: 1px; filter: drop-shadow(0 0 10px #ff3b2b) brightness(1.25); } }
+.hb[data-flash] { animation: tf-hb-flash ${Math.round(FLASH_MS / 3)}ms ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .hb[data-flash] { animation: none; background-color: rgba(224,69,58,.6); outline: 3px solid #ff5544; } }
+`;

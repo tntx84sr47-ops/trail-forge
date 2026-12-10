@@ -4508,3 +4508,5 @@ S-6918d3d	S-6918d3d	2026-12-10	COMBAT	coord/HANDOFF.md:3001	the same click for t
 S-20d2757	S-20d2757	2026-12-10	WORLD	coord/HANDOFF.md:3002	a soft pulse on the 🐴 of the stable where the toddler own horse stands
 S-497d288	S-497d288	2026-12-10	WORLD	coord/HANDOFF.md:3002	🐴 count of free stalls for the 9-year-old map
 S-d6cf770	S-d6cf770	2026-12-10	WORLD	coord/HANDOFF.md:3002	tap a 🐴 on the kid (reader) map shows the stable name card like villages
+S-0474df2	S-0474df2	2026-12-10	LIVEOPS	coord/HANDOFF.md:3003	the same flash on the bag icon when a broken tool is not on the hotbar
+S-d7ccfc4	S-d7ccfc4	2026-12-10	LIVEOPS	coord/HANDOFF.md:3003	a soft vibration (navigator.vibrate 30 ms) with the flash on phones that allow it
