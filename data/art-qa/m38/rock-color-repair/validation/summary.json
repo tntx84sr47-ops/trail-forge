@@ -1,0 +1,322 @@
+{
+  "schema": 1,
+  "version": "2.0.0-dev.3.10",
+  "repository": "flwmxd/QuadSimplify",
+  "ref": "a3c752077faa12cfc6538ef63b112c9cd23478d5",
+  "path": "tools/gltf-validator/package/gltf_validator.dart.js",
+  "sha": "fde3c816678a25c5f5bfdf73ecfde3b096f30c4a",
+  "provenance": "public vendored mirror; exact version match, npm tarball integrity not established; V8 scheduling adapter, no official CI",
+  "results": [
+    {
+      "name": "rock_a",
+      "kind": "original",
+      "sha": "7c65790c051f469d70df2857251572e36ee1a6ee",
+      "bytes": 43380,
+      "errors": 1017,
+      "warnings": 0,
+      "infos": 1,
+      "hints": 0,
+      "codes": {
+        "UNUSED_OBJECT:2": 1,
+        "ACCESSOR_NON_CLAMPED:0": 1017
+      },
+      "info": {
+        "version": "2.0",
+        "generator": "trail-frontier gen-models",
+        "resources": [
+          {
+            "pointer": "/buffers/0",
+            "mimeType": "application/gltf-buffer",
+            "storage": "glb",
+            "byteLength": 42240
+          }
+        ],
+        "animationCount": 0,
+        "materialCount": 1,
+        "hasMorphTargets": false,
+        "hasSkins": false,
+        "hasTextures": false,
+        "hasDefaultScene": true,
+        "drawCallCount": 1,
+        "totalVertexCount": 960,
+        "totalTriangleCount": 320,
+        "maxUVs": 1,
+        "maxInfluences": 0,
+        "maxAttributes": 4
+      },
+      "first": [
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+        }
+      ]
+    },
+    {
+      "name": "rock_a",
+      "kind": "candidate",
+      "sha": "d1db81e829d29c3e724567558acaa67b55d93b38",
+      "bytes": 43380,
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "hints": 0,
+      "codes": {
+        "UNUSED_OBJECT:2": 1
+      },
+      "info": {
+        "version": "2.0",
+        "generator": "trail-frontier gen-models",
+        "resources": [
+          {
+            "pointer": "/buffers/0",
+            "mimeType": "application/gltf-buffer",
+            "storage": "glb",
+            "byteLength": 42240
+          }
+        ],
+        "animationCount": 0,
+        "materialCount": 1,
+        "hasMorphTargets": false,
+        "hasSkins": false,
+        "hasTextures": false,
+        "hasDefaultScene": true,
+        "drawCallCount": 1,
+        "totalVertexCount": 960,
+        "totalTriangleCount": 320,
+        "maxUVs": 1,
+        "maxInfluences": 0,
+        "maxAttributes": 4
+      },
+      "first": [
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+        }
+      ]
+    },
+    {
+      "name": "rock_b",
+      "kind": "original",
+      "sha": "09282508be76228485c62f428ae1bbaa4616ae6e",
+      "bytes": 43384,
+      "errors": 927,
+      "warnings": 0,
+      "infos": 1,
+      "hints": 0,
+      "codes": {
+        "UNUSED_OBJECT:2": 1,
+        "ACCESSOR_NON_CLAMPED:0": 927
+      },
+      "info": {
+        "version": "2.0",
+        "generator": "trail-frontier gen-models",
+        "resources": [
+          {
+            "pointer": "/buffers/0",
+            "mimeType": "application/gltf-buffer",
+            "storage": "glb",
+            "byteLength": 42240
+          }
+        ],
+        "animationCount": 0,
+        "materialCount": 1,
+        "hasMorphTargets": false,
+        "hasSkins": false,
+        "hasTextures": false,
+        "hasDefaultScene": true,
+        "drawCallCount": 1,
+        "totalVertexCount": 960,
+        "totalTriangleCount": 320,
+        "maxUVs": 1,
+        "maxInfluences": 0,
+        "maxAttributes": 4
+      },
+      "first": [
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+        }
+      ]
+    },
+    {
+      "name": "rock_b",
+      "kind": "candidate",
+      "sha": "16ba520b89ab64e5cfbe5cd95c56bed03f5edc37",
+      "bytes": 43384,
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "hints": 0,
+      "codes": {
+        "UNUSED_OBJECT:2": 1
+      },
+      "info": {
+        "version": "2.0",
+        "generator": "trail-frontier gen-models",
+        "resources": [
+          {
+            "pointer": "/buffers/0",
+            "mimeType": "application/gltf-buffer",
+            "storage": "glb",
+            "byteLength": 42240
+          }
+        ],
+        "animationCount": 0,
+        "materialCount": 1,
+        "hasMorphTargets": false,
+        "hasSkins": false,
+        "hasTextures": false,
+        "hasDefaultScene": true,
+        "drawCallCount": 1,
+        "totalVertexCount": 960,
+        "totalTriangleCount": 320,
+        "maxUVs": 1,
+        "maxInfluences": 0,
+        "maxAttributes": 4
+      },
+      "first": [
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+        }
+      ]
+    },
+    {
+      "name": "rock_c",
+      "kind": "original",
+      "sha": "486f5c937e21df6f136478da04312aaa556ea7ca",
+      "bytes": 43380,
+      "errors": 963,
+      "warnings": 0,
+      "infos": 1,
+      "hints": 0,
+      "codes": {
+        "UNUSED_OBJECT:2": 1,
+        "ACCESSOR_NON_CLAMPED:0": 963
+      },
+      "info": {
+        "version": "2.0",
+        "generator": "trail-frontier gen-models",
+        "resources": [
+          {
+            "pointer": "/buffers/0",
+            "mimeType": "application/gltf-buffer",
+            "storage": "glb",
+            "byteLength": 42240
+          }
+        ],
+        "animationCount": 0,
+        "materialCount": 1,
+        "hasMorphTargets": false,
+        "hasSkins": false,
+        "hasTextures": false,
+        "hasDefaultScene": true,
+        "drawCallCount": 1,
+        "totalVertexCount": 960,
+        "totalTriangleCount": 320,
+        "maxUVs": 1,
+        "maxInfluences": 0,
+        "maxAttributes": 4
+      },
+      "first": [
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+        }
+      ]
+    },
+    {
+      "name": "rock_c",
+      "kind": "candidate",
+      "sha": "bccbdb3959446bf6cd37a169568da19736c37a44",
+      "bytes": 43380,
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "hints": 0,
+      "codes": {
+        "UNUSED_OBJECT:2": 1
+      },
+      "info": {
+        "version": "2.0",
+        "generator": "trail-frontier gen-models",
+        "resources": [
+          {
+            "pointer": "/buffers/0",
+            "mimeType": "application/gltf-buffer",
+            "storage": "glb",
+            "byteLength": 42240
+          }
+        ],
+        "animationCount": 0,
+        "materialCount": 1,
+        "hasMorphTargets": false,
+        "hasSkins": false,
+        "hasTextures": false,
+        "hasDefaultScene": true,
+        "drawCallCount": 1,
+        "totalVertexCount": 960,
+        "totalTriangleCount": 320,
+        "maxUVs": 1,
+        "maxInfluences": 0,
+        "maxAttributes": 4
+      },
+      "first": [
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+        }
+      ]
+    }
+  ],
+  "rawReports": [
+    {
+      "name": "rock_a",
+      "kind": "original",
+      "sha": "7c65790c051f469d70df2857251572e36ee1a6ee",
+      "path": "data/art-qa/m38/rock-color-repair/validation/rock_a-original.json"
+    },
+    {
+      "name": "rock_a",
+      "kind": "candidate",
+      "sha": "d1db81e829d29c3e724567558acaa67b55d93b38",
+      "path": "data/art-qa/m38/rock-color-repair/validation/rock_a-candidate.json"
+    },
+    {
+      "name": "rock_b",
+      "kind": "original",
+      "sha": "09282508be76228485c62f428ae1bbaa4616ae6e",
+      "path": "data/art-qa/m38/rock-color-repair/validation/rock_b-original.json"
+    },
+    {
+      "name": "rock_b",
+      "kind": "candidate",
+      "sha": "16ba520b89ab64e5cfbe5cd95c56bed03f5edc37",
+      "path": "data/art-qa/m38/rock-color-repair/validation/rock_b-candidate.json"
+    },
+    {
+      "name": "rock_c",
+      "kind": "original",
+      "sha": "486f5c937e21df6f136478da04312aaa556ea7ca",
+      "path": "data/art-qa/m38/rock-color-repair/validation/rock_c-original.json"
+    },
+    {
+      "name": "rock_c",
+      "kind": "candidate",
+      "sha": "bccbdb3959446bf6cd37a169568da19736c37a44",
+      "path": "data/art-qa/m38/rock-color-repair/validation/rock_c-candidate.json"
+    }
+  ]
+}
