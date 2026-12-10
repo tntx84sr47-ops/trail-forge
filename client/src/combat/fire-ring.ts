@@ -6,9 +6,12 @@
  * (`slingStats.p`, 0..1) in pale gold, turning warm white inside the perfect window — the same cue as the cord.
  * S-eda009a: the bow too — while it is drawn the ring fills with the full-draw fraction (`slingStats.d`), and at full
  * draw it takes the bowstring's colour: warm white while steady (best moment), red once the arm starts to shake.
+ * S-8925503: the crossbow's spanning reload fills in steel and flashes warm white when the string catches (crossbow-span.ts).
  */
 import type { GameState } from '../../../shared/types.ts';
 import { rangedGate } from '../../../shared/combat/ranged.ts';
+import { isCrossbow } from '../../../shared/combat/crossbow.ts';
+import { CrossbowSpan } from './crossbow-span';
 
 /** For tests / e2e (`__tfB1.fire`). */
 export const fireRingStats = { reload: 1, draw: 1, frames: 0, spin: -1, spinFrames: 0 };
@@ -34,6 +37,8 @@ export function spinArc(spin: SpinIn | null | undefined): { f: number; color: st
 export class FireRing {
   private el: HTMLSpanElement | null = null;
   private last = '';
+  /** S-8925503 (and S-29dc472 reads `span.takeReady()`). */
+  readonly span = new CrossbowSpan();
 
   update(state: GameState, spin?: SpinIn): void {
     if (typeof document === 'undefined') return;
@@ -44,9 +49,10 @@ export class FireRing {
     const drawing = state.player.aiming && g.draw < 1;
     fireRingStats.reload = g.reload;
     fireRingStats.draw = g.draw;
-    const arc = g.reload < 1 || drawing ? null : spinArc(spin); // S-a6f7513: reload / draw first, then the spin
-    fireRingStats.spin = arc ? arc.f : -1;
-    if (arc) fireRingStats.spinFrames++;
+    const xb = this.span.tick(isCrossbow(tool), g.reload, (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000); // S-8925503
+    const arc = xb ?? (g.reload < 1 || drawing ? null : spinArc(spin)); // S-a6f7513: reload / draw first, then the spin
+    fireRingStats.spin = arc && !xb ? arc.f : -1;
+    if (arc && !xb) fireRingStats.spinFrames++;
     const busy = g.reload < 1 || drawing || !!arc;
     if (busy) fireRingStats.frames++;
     if (!this.el || this.el.parentElement !== btn) {
