@@ -566,3 +566,4 @@ date	id	status	by	target	note
 2026-12-10	S-ce732b8	claimed	claude5	COMBAT	batch 20: a soft straw thud on a straw-target hit (existing hit-wood sample, quiet, low; no new sound)
 2026-12-10	S-74384f6	done	claude5-liveops	LIVEOPS	?health card: /health numbers coloured 0 green / 1–10 amber / more red — client/src/ui/server-health.ts
 2026-12-10	S-740b41b	done	claude5-liveops	LIVEOPS	?health card: busyMin24h and worldCapRefusals24h are the first two rows, side by side
+2026-12-10	S-ec682eb	done	claude5-liveops	LIVEOPS	watched: the first real Cloudflare deploy soak (run 48625635680) read pumpGapMs 50 / 50 with a socket open; the 100 ms line stays

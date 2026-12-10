@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **4653** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3595** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 43
-- next (P0) 0 · open 3262 · claimed 3 · done 284 · rejected 20 · dup 2
+- next (P0) 0 · open 3261 · claimed 3 · done 285 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 14:18 | WORLD W79: kid map «💧 Drink» to the nearest spring; grown-up map 🐴 at the family horse s |
 | COMBAT | 2026-12-10 14:09 | COMBAT S-391449a + S-d15d60b: stuck arrows and 5-shot rounds at the straw target (#1197) |
 | ITEMS | 2026-12-10 12:34 | ITEMS I-E9: crossbow bolts (Hardcore workbench recipe, one per crossbow shot) (#1177) |
-| LIVEOPS | 2026-12-10 14:13 | LIVEOPS S-2ba4ab4: deploy health soak on pumpGapMs (#1193) |
+| LIVEOPS | 2026-12-10 14:21 | LIVEOPS S-74384f6 + S-740b41b: the owner's ?health server card (#1201) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 12:22 | Villagers carry ChatGPT idle/gait layers; rider on small and tall horses (#1176) |
 
@@ -184,5 +184,5 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | ITEMS | 14 | 26 | 362 |
 | ART | 3 | 20 | 230 |
 | AUDIO | 0 | 2 | 41 |
-| LIVEOPS | 1 | 1 | 43 |
+| LIVEOPS | 1 | 1 | 42 |
 | Grok | 2 | 3 | 157 |
