@@ -452,3 +452,4 @@ date	id	status	by	target	note
 2026-12-09	S-5dda9be	done	lead-3	LEAD	toast.wear25 / toast.wear10 in shared/repair.ts wear()
 2026-12-09	S-d1fa582	done	lead-3	LEAD	hub refuses non-adults at create/join/enter of Hardcore (hub.ts 344, 422) and the phone shows the adults-only plate + leaves (net/adults-only-plate.ts)
 2026-12-09	S-courier-explore	done	lead-3	LEAD	G-8c: Courier explorer XP for first finds (villages, map places)
+2026-12-09	S-craft-journal	done	lead-3	LEAD	CRAFT-2 6.2 crafting journal (first crafts + first Legendary) in Skills window
