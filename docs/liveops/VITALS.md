@@ -32,3 +32,7 @@ Measured on the Node server (one family room, this container): pump 2.6 ms avg, 
 
 Code: `server/world/hub-vitals.ts` (read only; never changes a room). Hooks in `server/world/hub.ts` marked `==== LIVEOPS ==== S-06d3063`.
 Tests: `tests/liveops-hub-vitals.test.ts`.
+
+## Телефон тоже видит задержку сервера (S-c9aa539)
+Ответ сервера на `ping` теперь несёт `gap` — то же `pumpGapMs` (реальное время между шагами комнаты): `{ t: 'pong', at, gap }`. Если два ответа подряд дают больше 150 мс (ответы приходят примерно раз в 10 с), телефон один раз показывает «Сервер перегружен — движения могут дёргаться, это не телефон», не чаще раза в 10 минут. Старый сервер без `gap` — ничего не показывается.
+Код: `client/src/net/server-busy.ts`; тесты: `tests/liveops-server-busy.test.ts`, `tests/e2e/liveops-server-busy.spec.ts`.

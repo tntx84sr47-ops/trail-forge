@@ -4549,3 +4549,6 @@ S-efd818c	S-efd818c	2026-12-10	COMBAT	coord/HANDOFF.md:3022	COMBAT: angry villag
 S-adc8e99	S-adc8e99	2026-12-10	COMBAT	coord/HANDOFF.md:3022	LEAD: one 'harm allowed' helper used by every damage path, with a test that greps for raw hp subtraction outside it
 S-efd818c	S-efd818c	2026-12-10	COMBAT	coord/HANDOFF.md:3023	COMBAT: angry villagers hitting the player in Classic — check they tire instead of taking hp
 S-adc8e99	S-adc8e99	2026-12-10	COMBAT	coord/HANDOFF.md:3023	LEAD: one 'harm allowed' helper used by every damage path, with a test that greps for raw hp subtraction outside it
+S-4fa11e9	S-4fa11e9	2026-12-10	LIVEOPS	coord/HANDOFF.md:3025	the EN caravan toast shows Russian village names («Caravan Озёрная → Лесная», WORLD/ITEMS)
+S-2e1101b	S-2e1101b	2026-12-10	LIVEOPS	coord/HANDOFF.md:3025	/health could keep a 24 h count of busy minutes so the owner sees how often families hit it
+S-ab22ce7	S-ab22ce7	2026-12-10	LIVEOPS	coord/HANDOFF.md:3025	the same gap number could drive the client's pose smoothing (longer interpolation when the hub is slow)

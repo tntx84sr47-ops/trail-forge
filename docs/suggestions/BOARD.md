@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4550** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3523** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3210 · claimed 4 · done 263 · rejected 20 · dup 2
+- **4553** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3526** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 39
+- next (P0) 0 · open 3213 · claimed 3 · done 264 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -39,7 +39,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 | S-efd818c | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | COMBAT: angry villagers hitting the player in Classic — check they tire instead of taking hp |
-| S-c9aa539 | P0 | 4 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | client: show 'server busy' chip when pumpGapMs > 150 (needs the number in welcome) |
 
 ## P1 by lane
 
@@ -47,7 +46,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -68,7 +67,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
@@ -177,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 |---|---|---|---|
 | LEAD | 32 | 162 | 1397 |
 | WORLD | 5 | 14 | 347 |
-| COMBAT | 5 | 9 | 237 |
-| ITEMS | 13 | 26 | 357 |
-| ART | 3 | 22 | 224 |
+| COMBAT | 5 | 8 | 238 |
+| ITEMS | 13 | 26 | 358 |
+| ART | 3 | 22 | 225 |
 | AUDIO | 0 | 3 | 40 |
-| LIVEOPS | 0 | 1 | 45 |
+| LIVEOPS | 0 | 2 | 45 |
 | Grok | 2 | 3 | 157 |

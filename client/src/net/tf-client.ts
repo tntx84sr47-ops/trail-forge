@@ -85,6 +85,7 @@ export type NetEvent =
   | { k: 'events'; list: Any[] }
   | { k: 'reject'; seq: number | null; reason: string }
   | { k: 'notice'; code: string; name: string; item?: string } // ==== LIVEOPS ==== S-279a028 hub notice to the room's adults; S-679472b item
+  | { k: 'serverGap'; ms: number } // ==== LIVEOPS ==== S-c9aa539 hub step gap from the pong
   | { k: 'error'; code: string };
 
 export interface PoseSample {
@@ -760,6 +761,7 @@ export class TfClient {
       case 'probe': this.desync.probe(m as unknown as ProbeMsg, this.base); break; // ==== LIVEOPS ==== S-2388d1c
       case 'notice': this.emit({ k: 'notice', code: String(m.k), name: String(m.name ?? ''), ...(typeof m.item === 'string' ? { item: m.item } : {}) }); break; // ==== LIVEOPS ==== S-279a028, S-679472b
       case 'pong':
+        if (typeof m.gap === 'number') this.emit({ k: 'serverGap', ms: m.gap }); // ==== LIVEOPS ==== S-c9aa539
         if (this.pingTimer) this.o.clearTimer(this.pingTimer);
         this.pingTimer = null;
         break;
