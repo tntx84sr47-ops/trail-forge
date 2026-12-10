@@ -9,7 +9,7 @@ import {coatBase64,coatPng} from "./fauna02-deer-coat-gltf.mjs";
 import {faunaCharts} from "./fauna03-charts.mjs";
 import {packFaunaCharts} from "./fauna03-pack.mjs";
 import {bakeFaunaCharts} from "./fauna03-bake.mjs";
-export const smallKinds04=Object.freeze(["armadillo","opossum","iguana","anolis_green","anolis_brown"]);
+export const smallKinds04=Object.freeze(["armadillo","opossum","iguana","anolis_green","anolis_brown","gecko","skink","gopher_tortoise"]);
 export function smallPairs04(){return [["stand","walk"],["walk","run"],["run","run"],["run","walk"],["walk","stand"]];}
 export function smallTrack04(mesh,from,to,{fps=60,curvature=.15}={}){
  if(!Number.isInteger(fps)||fps<30||fps>120)throw Error("fps");
@@ -27,6 +27,6 @@ export function exportSmall04(kind,tier,{fps=60,seed=53,atlas=null,deflate}={}){
  g.images=[a.baseColor,a.normal,a.orm].map((rgb,i)=>({name:["baseColor_sRGB","normal_linear","roughness_linear"][i],uri:"data:image/png;base64,"+coatBase64(coatPng(rgb,a.size,a.size,deflate))}));
  g.samplers=[{magFilter:9729,minFilter:9729,wrapS:33071,wrapT:33071}];g.textures=g.images.map((_,source)=>({source,sampler:0}));
  g.materials=[{name:kind+" surface candidate",pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],baseColorTexture:{index:0},metallicFactor:0,roughnessFactor:1,metallicRoughnessTexture:{index:2}},normalTexture:{index:1,scale:.85}}];
- g.asset.generator="Trail Frontier FAUNA-04B.3";g.extras={...g.extras,seed,atlasSize:a.size,scale:smallProfile04(kind).scale,mipmapPolicy:"linear no-mip",runtimeIntegrated:false,limitations:"conservative authored gait, surface armor relief and static dewlap, no gameplay authority"};
+ g.asset.generator="Trail Frontier FAUNA-04B.3";g.extras={...g.extras,seed,atlasSize:a.size,scale:smallProfile04(kind).scale,mipmapPolicy:"linear no-mip",runtimeIntegrated:false,limitations:kind==="gopher_tortoise"?"rigid dorsal shell region, conservative walking/fast-walk review; no retraction or gameplay authority":kind==="gecko"||kind==="skink"?"conservative ground gait, no climbing or gameplay authority":"conservative authored gait, surface armor relief and static dewlap, no gameplay authority"};
  return g;
 }
