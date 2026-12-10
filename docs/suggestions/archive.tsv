@@ -4613,3 +4613,11 @@ S-3a3f442	S-3a3f442	2026-12-10	COMBAT	coord/HANDOFF.md:3050	ITEMS: a small coin 
 S-391449a	S-391449a	2026-12-10	COMBAT	coord/HANDOFF.md:3050	COMBAT: a stuck arrow left in the straw for a few seconds
 S-4282796	S-4282796	2026-12-10	LEAD	coord/HANDOFF.md:3051	set anim 'talk' for companions when they are the speaker so their nod plays too
 S-2fa459d	S-2fa459d	2026-12-10	LEAD	coord/HANDOFF.md:3051	blink for villager faces
+S-0e9717f	S-0e9717f	2026-12-10	LEAD	coord/HANDOFF.md:3052	1) release gate (W2-01/02): the remaining reds are browser e2e only (see the 14 listed in my sweep line) and Nightly live
+S-a73ae15	S-a73ae15	2026-12-10	LEAD	coord/HANDOFF.md:3052	unit/logic level is clean
+S-2923c5b	S-2923c5b	2026-12-10	ITEMS	coord/HANDOFF.md:3053	bolts on the exchange as goods once Hardcore worlds trade
+S-2ea8414	S-2ea8414	2026-12-10	ITEMS	coord/HANDOFF.md:3053	a «quiver» counter next to the crossbow in the hotbar (COMBAT HUD)
+S-f619480	S-f619480	2026-12-10	ITEMS	coord/HANDOFF.md:3053	the forge's rivet recipe as the bolt chain's step on the production board (rivets → bolts at a workbench is player craft, not a workshop)
+S-2923c5b	S-2923c5b	2026-12-10	ITEMS	coord/HANDOFF.md:3054	bolts on the exchange as goods once Hardcore worlds trade
+S-2ea8414	S-2ea8414	2026-12-10	ITEMS	coord/HANDOFF.md:3054	a «quiver» counter next to the crossbow in the hotbar (COMBAT HUD)
+S-f619480	S-f619480	2026-12-10	ITEMS	coord/HANDOFF.md:3054	the forge's rivet recipe as the bolt chain's step on the production board (rivets → bolts at a workbench is player craft, not a workshop)
