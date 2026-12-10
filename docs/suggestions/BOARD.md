@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **4477** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3471** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 112
-- next (P0) 0 · open 3187 · claimed 5 · done 240 · rejected 13 · dup 2
+- possibly already done (a later commit matches; check before taking): 39
+- next (P0) 0 · open 3186 · claimed 6 · done 240 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -38,6 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-01c8feb | P0 | 9 | LEAD | claimed (claude3) | 1 | 2026-12-10 | same Family word on the Worn-tab tag (LIVEOPS broken-worn-css) _(maybe done: 76a5760b)_ |
+| S-abd6077 | P0 | 7 | LEAD | claimed (WORLD) | 2 | 2026-12-09 | a tap on a short village name could show it in full too |
 | S-1f4a94a | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the same per-mode count for the first boss card |
 | S-8925503 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the crossbow spanning reload in the same ring style |
 | S-29dc472 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a crossbow spanning sound cue when ready (reuse an existing click, quiet) |
@@ -68,7 +69,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
 | S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
 | S-99003f2 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | 1) first real run on Viktor's Mac |
-| S-abd6077 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a tap on a short village name could show it in full too |
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
@@ -84,6 +84,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
+| S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 
 ### COMBAT (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -172,11 +173,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 158 | 1375 |
+| LEAD | 37 | 157 | 1375 |
 | WORLD | 0 | 18 | 349 |
 | COMBAT | 5 | 10 | 235 |
 | ITEMS | 13 | 25 | 353 |
-| ART | 3 | 22 | 224 |
+| ART | 3 | 23 | 223 |
 | AUDIO | 0 | 3 | 40 |
 | LIVEOPS | 0 | 1 | 49 |
 | Grok | 2 | 3 | 157 |

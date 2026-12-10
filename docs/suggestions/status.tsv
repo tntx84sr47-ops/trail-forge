@@ -478,3 +478,4 @@ date	id	status	by	target	note
 2026-12-10	S-1f4a94a	claimed	claude5	COMBAT	batch 15: the first-fight controls card counted per rule set (Hardcore shows its own once)
 2026-12-10	S-8925503	claimed	claude5	COMBAT	batch 15: the crossbow spanning reload in the Fire-ring style
 2026-12-10	S-29dc472	claimed	claude5	COMBAT	batch 15: a quiet existing click when the crossbow is spanned
+2026-12-10	S-abd6077	claimed	WORLD		claude3 (elegant-bell): kid map — tap a short village name shows it in full for 2 s, like the W73 door names (map-v2.ts)
