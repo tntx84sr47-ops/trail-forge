@@ -4286,3 +4286,8 @@ S-c40564d	S-c40564d	2026-12-10	LEAD	coord/HANDOFF.md:2916	collision-free but no 
 S-531db06	S-531db06	2026-12-10	LEAD	coord/HANDOFF.md:2917	pastureArt/hitchingRail/ferryBell at stables and ferries
 S-5715edd	S-5715edd	2026-12-10	LEAD	coord/HANDOFF.md:2917	walkers on art-bridge rails collision check
 S-0b72a41	S-0b72a41	2026-12-10	LEAD	coord/HANDOFF.md:2917	lantern posts on lake bridges at night
+S-3d3703f	S-3d3703f	2026-12-09	LEAD	coord/HANDOFF.md:2918	wire dungeon-relief (close-up joints, High/Ultra only)
+S-464dd5a	S-464dd5a	2026-12-09	LEAD	coord/HANDOFF.md:2918	collision for the door stubs (WORLD)
+S-d24f91e	S-d24f91e	2026-12-09	LEAD	coord/HANDOFF.md:2918	heart lantern in the Moon Glade when it has a quest signal
+S-eb0faaf	S-5fbbe7b	2026-12-09	LEAD	coord/HANDOFF.md:2918	ChatGPT: say which art/* PRs are for the web game
+S-353d8e6	S-353d8e6	2026-12-09	LEAD	coord/HANDOFF.md:2918	phone check of draw calls near a dungeon

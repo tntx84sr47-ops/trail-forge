@@ -36,5 +36,8 @@ export function villagerFaceArt(n: NpcState, key: string, look: { skin: string; 
   if (look.female) { f.beard = 'none'; if (f.style === 'short' || f.style === 'buzz' || f.style === 'bald') f.style = npcHash(key, 6) < 0.5 ? 'bun' : 'long'; }
   else if (f.style === 'long' || f.style === 'bun') f.style = 'short';
   if (look.elder && !look.female && npcHash(key, 7) < 0.5 && f.beard === 'none') f.beard = 'short';
-  return npcFaceArt(f, 'near') as THREE.Mesh;
+  const mesh = npcFaceArt(f, 'near') as THREE.Mesh;
+  // a NAMED part is skipped by mergeStatic, which would otherwise re-colour it flat (a face merged with a hat lost its vertex colours); batchRig keeps vertex colours
+  mesh.name = 'npc-face-art';
+  return mesh;
 }
