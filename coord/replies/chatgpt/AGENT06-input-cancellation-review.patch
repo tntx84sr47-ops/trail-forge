@@ -1,0 +1,69 @@
+diff --git a/client/src/input/dispatch.ts b/client/src/input/dispatch.ts
+--- a/client/src/input/dispatch.ts
++++ b/client/src/input/dispatch.ts
+@@ -122,8 +122,10 @@
+     }
+   }
+ 
+-  releaseAll(): void {
+-    for (const a of [...this.held]) this.release(a);
++  releaseAll(): void {
++    // Cancellation (blur, lock loss, rebinding) is not an intentional KeyF release.
++    this.fireOnAimRelease = false;
++    for (const a of [...this.held]) this.release(a);
+     this.analogX = this.analogZ = 0;
+   }
+ 
+diff --git a/client/src/input/controls.ts b/client/src/input/controls.ts
+--- a/client/src/input/controls.ts
++++ b/client/src/input/controls.ts
+@@ -104,7 +104,12 @@
+       true,
+     );
+     window.addEventListener('pointerup', (e) => this.onPointerUp(e));
+-    window.addEventListener('pointercancel', (e) => this.onPointerUp(e));
++    window.addEventListener('pointercancel', (e) => {
++      if (e.pointerType !== 'mouse') return;
++      // A cancelled fallback drag must not become a click on pointerup.
++      this.dragging = false;
++      for (const a of this.mouseActions(e.button)) this.router.release(a);
++    });
+     window.addEventListener('pointermove', (e) => this.onPointerMove(e));
+     canvas.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
+     document.addEventListener('pointerlockchange', () => this.onLockChange());
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -1227,8 +1227,30 @@
+     stickId = null;
+     hideStick();
+   };
+-  stickZone.addEventListener('pointerup', endStick);
+-  stickZone.addEventListener('pointercancel', endStick);
++  stickZone.addEventListener('pointerup', endStick);
++  const cancelStick = (e: PointerEvent) => {
++    if (e.pointerId !== stickId) return;
++    controls.autoRun = false;
++    endStick(e);
++  };
++  stickZone.addEventListener('pointercancel', cancelStick);
++  stickZone.addEventListener('lostpointercapture', cancelStick);
++  const cancelStickOnInterruption = () => {
++    const captured = stickId;
++    controls.autoRun = false;
++    stickId = null;
++    hideStick();
++    if (captured != null) {
++      try {
++        if (stickZone.hasPointerCapture(captured)) stickZone.releasePointerCapture(captured);
++      } catch { /* capture may already have been revoked */ }
++    }
++  };
++  window.addEventListener('blur', cancelStickOnInterruption);
++  window.addEventListener('pagehide', cancelStickOnInterruption);
++  document.addEventListener('visibilitychange', () => {
++    if (document.hidden) cancelStickOnInterruption();
++  });
+ 
+   // Right half = look (except buttons — combat has higher z-index + pointer-events)
+   const lookPad = root.querySelector('#lookPad') as HTMLElement;
