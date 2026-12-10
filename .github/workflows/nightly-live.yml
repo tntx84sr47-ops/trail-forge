@@ -49,6 +49,8 @@ jobs:
           tests/e2e/liveops-ask-bring.spec.ts
           tests/e2e/liveops-adults-only.spec.ts
           tests/e2e/liveops-server-busy.spec.ts
+      - name: health soak (S-2ba4ab4)
+        run: node scripts/health-soak.mjs http://127.0.0.1:8791 20 100
       - name: server log
         if: failure()
         run: tail -n 100 "$RUNNER_TEMP/tf2.log" || true
