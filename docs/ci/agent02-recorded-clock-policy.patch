@@ -9,7 +9,7 @@ diff --git a/shared/parental.ts b/shared/parental.ts
 diff --git a/shared/types.ts b/shared/types.ts
 --- a/shared/types.ts
 +++ b/shared/types.ts
-@@ -798,2 +798,4 @@
+@@ -800,2 +800,4 @@
 -export interface CreateGameOpts {
 -  seed?: number;
 +export interface CreateGameOpts {
@@ -19,7 +19,7 @@ diff --git a/shared/types.ts b/shared/types.ts
 diff --git a/shared/create-game.ts b/shared/create-game.ts
 --- a/shared/create-game.ts
 +++ b/shared/create-game.ts
-@@ -1377,1 +1377,1 @@
+@@ -1378,1 +1378,1 @@
 -      if (inQuietHours(state.parental) && state.audio.master > 0.45) {
 +      if (inQuietHours(state.parental, undefined, opts.quietHoursUtc) && state.audio.master > 0.45) {
 diff --git a/server/world/room-sim.ts b/server/world/room-sim.ts
