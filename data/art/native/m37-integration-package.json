@@ -40,7 +40,8 @@
     "data/art/native/m37-review-manual-triplet-check.mjs",
     "data/art/native/m37-motion-sequence-check.mjs",
     "data/art/native/m37-compare-sky-trials-check.mjs",
-    "data/art/native/m37-align-weather-samples-check.mjs"
+    "data/art/native/m37-align-weather-samples-check.mjs",
+    "client/src/render/gfx/m37-web-key-bridge-check.mjs"
   ],
   "nativeFiles": [
     {
