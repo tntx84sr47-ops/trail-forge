@@ -1,0 +1,92 @@
+{
+  "base": "f0f8747f5db5e031d4cf63a6b3873efca1b7cebc",
+  "helper": "a773510c4594c3556870925d923db23bde76118d",
+  "actualThreeReceipt": "9d8723b4f350fbec3a11cd245410b97b382be66b",
+  "opticsReceipt": "7829fd4da858eeb2cfbcab5cbe951dab90e4f4fe",
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "version": "4.5 (Compatibility Profile) Mesa 25.0.7-2",
+  "egl": "1.5",
+  "draws": 30,
+  "pixels_read": 1728000,
+  "packedFloatComparedPixels": 576000,
+  "packedFloatChangedPixels": 134,
+  "maxChannelDelta": 1,
+  "rows": [
+    {
+      "light": "Daylight",
+      "material": "Skin",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 11,
+      "baseline_changed_pixels": 40124
+    },
+    {
+      "light": "Daylight",
+      "material": "Hair",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 12,
+      "baseline_changed_pixels": 38918
+    },
+    {
+      "light": "Daylight",
+      "material": "Cloth",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 14,
+      "baseline_changed_pixels": 29092
+    },
+    {
+      "light": "Daylight",
+      "material": "Eye",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 29,
+      "baseline_changed_pixels": 41873
+    },
+    {
+      "light": "Daylight",
+      "material": "Boot leather",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 6,
+      "baseline_changed_pixels": 30613
+    },
+    {
+      "light": "Firelight",
+      "material": "Skin",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 15,
+      "baseline_changed_pixels": 38443
+    },
+    {
+      "light": "Firelight",
+      "material": "Hair",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 13,
+      "baseline_changed_pixels": 37619
+    },
+    {
+      "light": "Firelight",
+      "material": "Cloth",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 11,
+      "baseline_changed_pixels": 27362
+    },
+    {
+      "light": "Firelight",
+      "material": "Eye",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 19,
+      "baseline_changed_pixels": 42539
+    },
+    {
+      "light": "Firelight",
+      "material": "Boot leather",
+      "max_rgba8_delta": 1,
+      "changed_pixels": 4,
+      "baseline_changed_pixels": 24585
+    }
+  ],
+  "localFilesSHA256": {
+    "script": "05c65109f494e5275c9fb12f2c3e37786feae79801f9b3296c9979d567d8021c",
+    "image": "9ebe9084769a6ea9aed912c267a97d1941f1c09bc3fb66962f5045df2167e0ab",
+    "json": "2da6afa88813e1bc8931b93adae57dcb2f41fdce9d633b8afa33429f65a2b010"
+  },
+  "limits": "Actual local EGL OpenGL compile/link/draw/readback of isolated direct isotropic GGX sphere fixture, same geometry and light, float32 versus GL_UNSIGNED_SHORT normalized vertex attribute. Simplified ambient and tone map, synthetic sphere normals and colors. Not full Three shader or actual game render, no hardware Apple, full build or visual acceptance. Local exact source, image and JSON attached to conversation; this repository file records values and hashes, not local binary uploads."
+}
