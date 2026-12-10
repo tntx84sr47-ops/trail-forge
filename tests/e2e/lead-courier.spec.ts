@@ -58,7 +58,8 @@ for (const lang of ['en', 'ru'] as const) {
     await page.waitForSelector('#tf-pack-chip', { state: 'visible', timeout: 30_000 });
     await tap(cdp, await centerOf(page, '#tf-pack-chip'), 80);
     await page.waitForSelector('#tf-pack [data-courier]', { timeout: 15_000 });
-    expect(await page.locator('#tf-pack [data-courier]').first().getAttribute('data-courier')).toBe('0');
+    // teleporting between villages now pays explorer XP (G-8c #1038), so a fresh courier can already be rank 1; no delivery has happened yet
+    expect(await page.locator('#tf-pack [data-courier]').first().getAttribute('data-courier')).toMatch(/^[01]$/);
     const routeLine = page.locator('#tf-pack [data-courier-route]').first();
     await expect(routeLine).toHaveCount(1);
     const txt = (await routeLine.textContent()) ?? '';
