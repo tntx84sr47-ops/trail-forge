@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4640** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3584** distinct after merging repeats (`map.tsv`)
+- **4642** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3586** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 43
-- next (P0) 0 · open 3260 · claimed 2 · done 276 · rejected 20 · dup 2
+- next (P0) 0 · open 3261 · claimed 2 · done 277 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 10:29 | WORLD W78: stable 🐴 on the kid reader map (free stalls, name card); toddler pulse at the  |
 | COMBAT | 2026-12-10 12:22 | COMBAT S-fbd6b06: a straw practice target at every village (#1175) |
 | ITEMS | 2026-12-10 12:34 | ITEMS I-E9: crossbow bolts (Hardcore workbench recipe, one per crossbow shot) (#1177) |
-| LIVEOPS | 2026-12-10 13:08 | LIVEOPS Nightly live: green on GitHub (CI-scaled waits, two-phone tests skipped); claim S- |
+| LIVEOPS | 2026-12-10 13:24 | LIVEOPS S-1271376: /health counts world-cap refusals of the last 24 h (#1188) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 12:22 | Villagers carry ChatGPT idle/gait layers; rider on small and tall horses (#1176) |
 
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 164 | 1427 |
-| WORLD | 3 | 14 | 351 |
+| LEAD | 31 | 164 | 1428 |
+| WORLD | 3 | 14 | 352 |
 | COMBAT | 6 | 10 | 239 |
 | ITEMS | 14 | 26 | 362 |
 | ART | 3 | 20 | 230 |
 | AUDIO | 0 | 2 | 41 |
-| LIVEOPS | 1 | 2 | 44 |
+| LIVEOPS | 1 | 2 | 43 |
 | Grok | 2 | 2 | 158 |

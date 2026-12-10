@@ -174,6 +174,22 @@ describe('S-9d2a22f + S-a7e5db5 + S-4b24883 + S-94906cd: physics, versions and e
     expect(engineOf('<script>')).toBe('other'); // never echoes what a client sent
   });
 
+  it('S-5a9dd2c: hubShape counts rooms whose Jolt step is slow and reports the slowest step', async () => {
+    const { hubShape, PHYS_SLOW_STEP_US } = await import('../server/world/hub-vitals.ts');
+    const sh = hubShape(
+      [
+        { physWorlds: 1, phys: { stats: { error: null, stepUs: 120 } } },
+        { physWorlds: 1, phys: { stats: { error: null, stepUs: PHYS_SLOW_STEP_US + 1 } } },
+        { physWorlds: 1, phys: { stats: { error: null, stepUs: PHYS_SLOW_STEP_US } } }, // exactly at the line is not slow
+        { physWorlds: 0, phys: null },
+      ],
+      {},
+    );
+    expect(sh.physSlowSteps).toBe(1);
+    expect(sh.physStepUsMax).toBe(PHYS_SLOW_STEP_US + 1);
+    expect(hubShape([], {})).toMatchObject({ physSlowSteps: 0, physStepUsMax: 0 });
+  });
+
   it('a real hub counts connected clients per engine and forgets them on close', async () => {
     const hub = new Hub(memStore(), { now: () => 3_000_000 });
     await hub.init();
