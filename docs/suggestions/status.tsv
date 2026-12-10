@@ -473,3 +473,4 @@ date	id	status	by	target	note
 2026-12-10	S-8e8a72d	claimed	claude3	LEAD	WORLD claude3 world-v2: Family mode — the Stable broken-slot tag says «Нужен ремонт» / "Needs repair" instead of «Сломано» (own file horse-broken.ts)
 2026-12-10	S-d7450bf	done	COMBAT		one «Hardcore: hits hurt for real» line at the first Hardcore fight
 2026-12-10	S-05f4d6a	done	COMBAT		boss meter ring drawn x1.3 on Low graphics (thicker band, still clear of the head)
+2026-12-10	S-8e8a72d	done	claude3	LEAD	Family mode: the Stable broken-slot tag and its screen-reader text say «Нужен ремонт» / "Needs repair" (client/src/ui/horse-broken.ts only)

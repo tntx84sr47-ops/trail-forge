@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { launch, tap, centerOf } from './helpers/touch';
 
-/** WORLD S-2832a01: in Family mode the Stable's «🔧 Починить» chip has a bouncing 👇 the first time; after the first tap it is gone
+/** WORLD S-2832a01 (+ S-8e8a72d: Family tag «Needs repair», Classic «Broken»): in Family mode the Stable's «🔧 Починить» chip has a bouncing 👇 the first time; after the first tap it is gone
  *  for good on this device. Outside Family mode there is no hint. Chromium + SwiftShader emulation at 956x440, not a physical iPhone. */
 test('stable: Family mode shows a hint arrow on the repair chip until the first tap', async () => {
   test.setTimeout(240_000);
@@ -35,6 +35,11 @@ test('stable: Family mode shows a hint arrow on the repair chip until the first 
   await page.waitForSelector('#tf-horse-aa [data-ha="toggle"]', { state: 'visible', timeout: 20_000 });
   await openStable();
   await expect(page.locator('#tf-horse-stable .st-fix-hint')).toHaveCount(0);
+  const tag = () => page.evaluate(() => {
+    const b = document.querySelector('#tf-horse-stable [data-slot="horseshoes"]') as HTMLElement;
+    return { tag: getComputedStyle(b, '::after').content, aria: b.getAttribute('aria-description') };
+  });
+  expect(await tag()).toEqual({ tag: '"Broken"', aria: 'Broken' }); // S-8e8a72d: Classic keeps the shared word
   await tap(cdp, await centerOf(page, '#tf-horse-stable [data-stx]'));
   await page.waitForFunction(() => !document.querySelector('#tf-horse-stable.on'), null, { timeout: 5000 });
   // Family: the hint is there, bouncing
@@ -49,6 +54,8 @@ test('stable: Family mode shows a hint arrow on the repair chip until the first 
   });
   expect(arrow.content).toContain('👇');
   expect(arrow.anim).toBe('tf-fix-hint');
+  expect(await tag()).toEqual({ tag: '"Needs repair"', aria: 'Needs repair' }); // S-8e8a72d: the softer Family word
+  await expect(page.locator('#tf-horse-stable .st-fix')).toHaveText('🔧 Repair');
   await page.screenshot({ path: 'docs/shots/world-s2832a01-fix-hint-956x440.png' });
   // first tap: repair opens, the flag is set
   await tap(cdp, await centerOf(page, '#tf-horse-stable .st-fix'));
