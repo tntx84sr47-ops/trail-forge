@@ -1,0 +1,85 @@
+{
+  "status": "PASS_LIMITED",
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "gl": "4.5 (Compatibility Profile) Mesa 25.0.7-2",
+  "source_fnv": 1971457152,
+  "source_chars": 1761,
+  "draws": 24,
+  "pixels_read": 32832,
+  "exact_corrected_pixel_matches": 10944,
+  "rows": [
+    {
+      "state": "gradient",
+      "spot": "river",
+      "old_changed_pixels": 1320,
+      "old_mean_abs_rgb": 4.673489,
+      "old_max_rgb": 61,
+      "corrected_changed_pixels": 0,
+      "corrected_sha256": "3da7f5ea62aea297d9096a86272946cf92d85bdaf3d8b985b5ce607d7880c580"
+    },
+    {
+      "state": "gradient",
+      "spot": "market",
+      "old_changed_pixels": 1327,
+      "old_mean_abs_rgb": 6.015838,
+      "old_max_rgb": 80,
+      "corrected_changed_pixels": 0,
+      "corrected_sha256": "3da7f5ea62aea297d9096a86272946cf92d85bdaf3d8b985b5ce607d7880c580"
+    },
+    {
+      "state": "day",
+      "spot": "river",
+      "old_changed_pixels": 1368,
+      "old_mean_abs_rgb": 16.836501,
+      "old_max_rgb": 228,
+      "corrected_changed_pixels": 0,
+      "corrected_sha256": "885b601337a8859f8d6a47e7cde90038c3b8bc3cb559bd3d53459842cf39d1be"
+    },
+    {
+      "state": "day",
+      "spot": "market",
+      "old_changed_pixels": 1368,
+      "old_mean_abs_rgb": 19.361598,
+      "old_max_rgb": 227,
+      "corrected_changed_pixels": 0,
+      "corrected_sha256": "885b601337a8859f8d6a47e7cde90038c3b8bc3cb559bd3d53459842cf39d1be"
+    },
+    {
+      "state": "twilight",
+      "spot": "river",
+      "old_changed_pixels": 1368,
+      "old_mean_abs_rgb": 15.846004,
+      "old_max_rgb": 117,
+      "corrected_changed_pixels": 0,
+      "corrected_sha256": "a145b8e21be7ecf275f0daaf7a2df6c22eaf92bc0cf7bf2bba2ab2faecee76c6"
+    },
+    {
+      "state": "twilight",
+      "spot": "market",
+      "old_changed_pixels": 1368,
+      "old_mean_abs_rgb": 18.837963,
+      "old_max_rgb": 121,
+      "corrected_changed_pixels": 0,
+      "corrected_sha256": "a145b8e21be7ecf275f0daaf7a2df6c22eaf92bc0cf7bf2bba2ab2faecee76c6"
+    },
+    {
+      "state": "storm",
+      "spot": "river",
+      "old_changed_pixels": 1368,
+      "old_mean_abs_rgb": 22.726608,
+      "old_max_rgb": 181,
+      "corrected_changed_pixels": 0,
+      "corrected_sha256": "c59b3574578b281d9c5bd98d783226b0336e80f0faf0215e5fcf8a0b840f273c"
+    },
+    {
+      "state": "storm",
+      "spot": "market",
+      "old_changed_pixels": 1368,
+      "old_mean_abs_rgb": 29.393031,
+      "old_max_rgb": 184,
+      "corrected_changed_pixels": 0,
+      "corrected_sha256": "c59b3574578b281d9c5bd98d783226b0336e80f0faf0215e5fcf8a0b840f273c"
+    }
+  ],
+  "scope": "Full shared tfSkyColor with exact vertex expressions, isolated software OpenGL, synthetic textures and uniform fixtures; no Three tone mapping, real sky textures, geometry, water, game or device acceptance"
+}
