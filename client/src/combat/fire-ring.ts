@@ -7,11 +7,12 @@
  * S-eda009a: the bow too — while it is drawn the ring fills with the full-draw fraction (`slingStats.d`), and at full
  * draw it takes the bowstring's colour: warm white while steady (best moment), red once the arm starts to shake.
  * S-8925503: the crossbow's spanning reload fills in steel and flashes warm white when the string catches (crossbow-span.ts).
+ * S-1bf426b: the blowpipe / net reload keeps the amber fill and ends with the same warm-white flash.
  */
 import type { GameState } from '../../../shared/types.ts';
 import { rangedGate } from '../../../shared/combat/ranged.ts';
 import { isCrossbow } from '../../../shared/combat/crossbow.ts';
-import { CrossbowSpan } from './crossbow-span';
+import { CrossbowSpan, READY_FLASH_TOOLS, readyFlashStats, WAIT_COLOR } from './crossbow-span';
 
 /** For tests / e2e (`__tfB1.fire`). */
 export const fireRingStats = { reload: 1, draw: 1, frames: 0, spin: -1, spinFrames: 0 };
@@ -39,6 +40,8 @@ export class FireRing {
   private last = '';
   /** S-8925503 (and S-29dc472 reads `span.takeReady()`). */
   readonly span = new CrossbowSpan();
+  /** S-1bf426b: the blowpipe / net reload ends with the same warm-white flash. */
+  readonly readyFlash = new CrossbowSpan(WAIT_COLOR, readyFlashStats);
 
   update(state: GameState, spin?: SpinIn): void {
     if (typeof document === 'undefined') return;
@@ -49,7 +52,8 @@ export class FireRing {
     const drawing = state.player.aiming && g.draw < 1;
     fireRingStats.reload = g.reload;
     fireRingStats.draw = g.draw;
-    const xb = this.span.tick(isCrossbow(tool), g.reload, (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000); // S-8925503
+    const now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+    const xb = this.span.tick(isCrossbow(tool), g.reload, now) ?? this.readyFlash.tick(!!tool && READY_FLASH_TOOLS.has(tool), g.reload, now); // S-8925503; S-1bf426b
     const arc = xb ?? (g.reload < 1 || drawing ? null : spinArc(spin)); // S-a6f7513: reload / draw first, then the spin
     fireRingStats.spin = arc && !xb ? arc.f : -1;
     if (arc && !xb) fireRingStats.spinFrames++;

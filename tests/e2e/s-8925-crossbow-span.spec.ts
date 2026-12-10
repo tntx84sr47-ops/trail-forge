@@ -21,7 +21,6 @@ test('S-8925503: the crossbow spanning reload on the Fire ring', async () => {
     st.timeOfDay = 0.45;
     st.inventory.push({ id: 'crossbow_bolt', qty: 20 });
     st.hotbar[st.hotbarIndex] = 'crossbow';
-    st.inventory.push({ id: 'crossbow_bolt', qty: 10 }); // bolts once ITEMS ships crossbow_bolt (I-E9)
     tf.command({ type: 'look', yaw: 0.6, pitch: 0.05 });
   });
   await tap(cdp, { x: 478, y: 250 }); // a real touch unlocks the browser's audio (S-29dc472 is heard, not only asked for)

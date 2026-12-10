@@ -4577,3 +4577,12 @@ S-d81ae8b	S-d81ae8b	2026-12-10	COMBAT	coord/HANDOFF.md:3036	ITEMS: check 100 sho
 S-1bc7580	S-1bc7580	2026-12-10	COMBAT	coord/HANDOFF.md:3036	COMBAT: a 10 % «the string is fraying» line for bows, like the planned Family worn line
 S-d81ae8b	S-d81ae8b	2026-12-10	COMBAT	coord/HANDOFF.md:3038	ITEMS: check 100 shots per bow feels right next to arrow cost (a bow could last longer than a sling)
 S-1bc7580	S-1bc7580	2026-12-10	COMBAT	coord/HANDOFF.md:3038	COMBAT: a 10 % «the string is fraying» line for bows, like the planned Family worn line
+S-5e530df	S-5e530df	2026-12-10	COMBAT	coord/HANDOFF.md:3041	COMBAT: make the ready flash 2 px thicker than the fill so it reads on a phone
+S-8f84540	S-8f84540	2026-12-10	COMBAT	coord/HANDOFF.md:3041	me: ship.sh should stage only listed paths, never docs/shots unless asked
+S-a98b2e3	S-a98b2e3	2026-12-10	ITEMS	coord/HANDOFF.md:3041	a hungry village on the world map as a 🍞 pin (WORLD map file: ask)
+S-720ae28	S-720ae28	2026-12-10	ITEMS	coord/HANDOFF.md:3041	a family-goal «keep our villages fed this week»
+S-b42a543	S-b42a543	2026-12-10	ITEMS	coord/HANDOFF.md:3041	let a standing bakery order feed a different village of mine via the courier
+S-a89eaf0	S-a89eaf0	2026-12-10	ITEMS	coord/HANDOFF.md:3041	the jerky check: buying meat to smoke and feed is not a coin loop (10 meat cost 162, 10 jerky are paid
+S-bb0e139	S-bb0e139	2026-12-10	ITEMS	coord/HANDOFF.md:3041	— keep feedQuote's spread cap
+S-5e530df	S-5e530df	2026-12-10	COMBAT	coord/HANDOFF.md:3042	COMBAT: make the ready flash 2 px thicker than the fill so it reads on a phone
+S-8f84540	S-8f84540	2026-12-10	COMBAT	coord/HANDOFF.md:3042	me: ship.sh should stage only listed paths, never docs/shots unless asked

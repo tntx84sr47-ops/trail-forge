@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4578** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3540** distinct after merging repeats (`map.tsv`)
+- **4587** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3547** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 115
-- next (P0) 0 · open 3218 · claimed 5 · done 271 · rejected 20 · dup 2
+- next (P0) 0 · open 3225 · claimed 4 · done 272 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -19,7 +19,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 10:29 | WORLD W78: stable 🐴 on the kid reader map (free stalls, name card); toddler pulse at the  |
 | COMBAT | 2026-12-10 10:39 | COMBAT: bolts in the crossbow tests (unblocks ITEMS I-E9) (#1167) |
-| ITEMS | 2026-12-10 10:21 | ITEMS I-G8: food-chain polish (food days on the chain card, run keeps the village fed, kid |
+| ITEMS | 2026-12-10 10:49 | ITEMS I-G9: village food watch on the production board (#1169) |
 | LIVEOPS | 2026-12-10 10:28 | LIVEOPS: claim S-f0fdc3f + S-39eed57 (nightly multiplayer e2e) (#1163) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
@@ -38,13 +38,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
-| S-1bf426b | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the same flash for the blowpipe / net reload end |
 | S-39eed57 | P0 | 1 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | run d1-live in CI against the node server (it needs no wrangler) |
 | S-f0fdc3f | P0 | 1 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-08 | d1-live against the Node server in CI so the multiplayer flow is checked on every push |
 
 ## P1 by lane
 
-### LEAD (34)
+### LEAD (33)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
@@ -80,7 +79,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
 | S-427ae86 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring could pulse once when it closes |
 | S-4b724ce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | Family: the kid profile line in simpler words |
-| S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 
 ### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -88,11 +86,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (5)
+### COMBAT (6)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-1bc7580 | P1 | 8 | COMBAT | open | 3 | 2026-12-10 | COMBAT: a 10 % «the string is fraying» line for bows, like the planned Family worn line |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
+| S-5e530df | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | COMBAT: make the ready flash 2 px thicker than the fill so it reads on a phone |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
@@ -180,11 +179,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 161 | 1403 |
-| WORLD | 2 | 15 | 348 |
-| COMBAT | 5 | 8 | 238 |
+| LEAD | 33 | 162 | 1408 |
+| WORLD | 2 | 15 | 349 |
+| COMBAT | 6 | 8 | 238 |
 | ITEMS | 13 | 27 | 358 |
-| ART | 3 | 22 | 225 |
+| ART | 3 | 21 | 226 |
 | AUDIO | 0 | 3 | 40 |
 | LIVEOPS | 1 | 1 | 43 |
 | Grok | 2 | 3 | 157 |
