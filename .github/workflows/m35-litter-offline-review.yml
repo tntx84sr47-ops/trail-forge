@@ -30,7 +30,8 @@ jobs:
             data/art-manifest/m35-litter-terrain-fit.test.mjs \
             data/art-manifest/m35-litter-regional-material.test.mjs \
             data/art-manifest/m35-litter-world-adapter.test.mjs \
-            data/art-manifest/m35-litter-terrain-native-sampler.test.mjs
+            data/art-manifest/m35-litter-terrain-native-sampler.test.mjs \
+            data/art-manifest/m35-litter-world-scheduler.test.mjs
       - name: Export regional texture references
         run: node data/art-manifest/m35-litter-regional-export.mjs "$RUNNER_TEMP/m35-regional" 128 42 dense
       - name: Decode and verify every generated PNG mip
