@@ -47,11 +47,14 @@ export async function runHubTwoClientRejoin(Hub,ledger,ledgerDiff) {
     return response.t;
   }
   const before=balances(), initialLedger=ledger(state());
+  // ledgerDiff intentionally allows new unique IDs; for pure coin movement require both directions.
+  const conserved=()=>{const current=ledger(state());return ledgerDiff(initialLedger,current).length===0&&ledgerDiff(current,initialLedger).length===0;};
+  const recorded=(id,txId)=>state().market.seen.includes(txId)&&state().market.seenBy?.[id]?.ids.includes(txId)===true;
   if(before.a<10||before.b<10)throw Error('QA05 legacy fixture insufficient capital');
   const deposit={type:'familyPut',coins:5,txId:tx(a.id,1)};
   const ack1=await cmd(a,1,deposit);
   const once=balances(), expected={a:before.a-5,b:before.b,family:before.family+5};
-  row('first transport deposit moves coins exactly once',{ack:ack1==='ack',effect:same(once,expected),conserved:ledgerDiff(initialLedger,ledger(state())).length===0},{before,once,ack:ack1});
+  row('first transport deposit moves coins exactly once',{ack:ack1==='ack',effect:same(once,expected),recorded:recorded(a.id,deposit.txId),conserved:conserved()},{before,once,ack:ack1});
   if(!same(once,expected))throw Error('QA05 prerequisite deposit not applied');
   // Lose the acknowledged transport reply, persist, close both connections, start fresh Hub.
   // No tick advancement or test balance mutation.
@@ -63,13 +66,14 @@ export async function runHubTwoClientRejoin(Hub,ledger,ledgerDiff) {
   await a.send({t:'joinRoom',code});await b.send({t:'joinRoom',code});
   if(!a.msgs.some(x=>x.t==='room'&&x.room?.code===code)||!b.msgs.some(x=>x.t==='room'&&x.room?.code===code))throw Error('QA05 rejoin failed');
   const restored=balances();
-  row('two token rejoin after Hub restart',{identity:a.id===aid&&b.id===bid,balances:same(restored,once),conserved:ledgerDiff(initialLedger,ledger(state())).length===0},{restored});
+  row('two token rejoin after Hub restart',{identity:a.id===aid&&b.id===bid,balances:same(restored,once),recorded:recorded(a.id,deposit.txId),conserved:conserved()},{restored});
   const ack2=await cmd(a,2,deposit);
   const repeated=balances();
-  row('resend same txId with new transport seq',{noSecondDebit:same(repeated,restored),conserved:ledgerDiff(initialLedger,ledger(state())).length===0},{repeated,ack:ack2});
-  const ack3=await cmd(b,3,{type:'familyPut',coins:3,txId:tx(b.id,2)});
+  row('resend same txId with new transport seq',{noSecondDebit:same(repeated,restored),recorded:recorded(a.id,deposit.txId),conserved:conserved()},{repeated,ack:ack2});
+  const freshTx=tx(b.id,2);
+  const ack3=await cmd(b,3,{type:'familyPut',coins:3,txId:freshTx});
   const final=balances();
-  row('other client fresh transaction remains usable',{ack:ack3==='ack',effect:same(final,{a:restored.a,b:restored.b-3,family:restored.family+3}),conserved:ledgerDiff(initialLedger,ledger(state())).length===0},{final,ack:ack3});
+  row('other client fresh transaction remains usable',{ack:ack3==='ack',effect:same(final,{a:restored.a,b:restored.b-3,family:restored.family+3}),recorded:recorded(b.id,freshTx),priorRecorded:recorded(a.id,deposit.txId),conserved:conserved()},{final,ack:ack3});
   a.close();b.close();await hub.save();
   return rows;
 }
