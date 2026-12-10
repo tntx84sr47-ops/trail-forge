@@ -18,7 +18,8 @@ export interface SpeakerSpot {
   npcId?: string;
 }
 
-export function speakerSpot(state: GameState, who: string): SpeakerSpot | null {
+/** `prefer`: the villager who already walked up for this line stays its speaker (the closest one changes as they move; STORY-SUBS L2). */
+export function speakerSpot(state: GameState, who: string, prefer?: string): SpeakerSpot | null {
   const p = state.player.position;
   if (who === 'hero') return { x: p.x, z: p.z, up: 2.1, kind: 'hero' };
   if (who === 'adam') return { x: p.x + 0.6, z: p.z, up: 1.6, kind: 'companion' };
@@ -34,6 +35,7 @@ export function speakerSpot(state: GameState, who: string): SpeakerSpot | null {
   for (const n of state.npcs ?? []) {
     if (n.role === 'child' || n.role === 'elder' || n.hostile) continue;
     const d = Math.hypot(n.x - p.x, n.z - p.z);
+    if (prefer && n.id === prefer && d < SPEAK_RANGE * 2) return { x: n.x, z: n.z, up: 2.1, kind: 'villager', npcId: n.id };
     if (d < bd) {
       bd = d;
       best = { x: n.x, z: n.z, up: 2.1, kind: 'villager', npcId: n.id };

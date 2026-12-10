@@ -1,5 +1,6 @@
 /** Shared game core — no DOM. */
 import { followStep } from './companion-follow.ts'; // ==== LEAD ==== S-7c11316
+import { npcHoldCommand } from './npc-hold.ts'; // ==== STORY-SUBS L2 ====
 import { grantByproduct } from './byproduct.ts'; // ==== ITEMS ==== C2-5
 import { benchGrowsMul } from './bench-grows.ts'; // ==== ITEMS ==== C2-4
 import { applyCompanionFeature } from './companion-feature.ts'; // ==== LEAD ====
@@ -3523,6 +3524,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         case 'setControlProfile':
         case 'storyMini':
           storyCommand(state, cmd, storyEnv());
+          break;
+        case 'npcHold': // ==== STORY-SUBS L2 ==== D-2 the speaker walks up and stands still while the line plays
+          npcHoldCommand(state, cmd.id, cmd.seconds);
           break;
         case 'questScene':
         case 'questSignal':
