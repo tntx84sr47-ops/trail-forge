@@ -24,7 +24,7 @@ test('S-1bf426b: the net reload ends with a ready flash on the Fire ring', async
   const ring = () => page.evaluate(() => {
     const el = document.querySelector('[data-btn="fire"] .tf-fire-ring') as HTMLElement | null;
     const s = (window as any).__tfB1.readyFlash;
-    return { f: s.f as number, flashes: s.flashes as number, shown: !!el && el.style.display !== 'none', bg: el?.style.background ?? '', shots: (window as any).__tf.state.projectiles.length as number };
+    return { f: s.f as number, flashes: s.flashes as number, shown: !!el && el.style.display !== 'none', bg: el?.style.background ?? '', w: el?.dataset.w ?? '', shots: (window as any).__tf.state.projectiles.length as number };
   });
   const cmd = (c: any) => page.evaluate((x) => (window as any).__tf.command(x), c);
   expect((await ring()).f).toBe(-1);
@@ -38,10 +38,12 @@ test('S-1bf426b: the net reload ends with a ready flash on the Fire ring', async
   const mid = await ring();
   expect(mid.shown).toBe(true);
   expect(mid.bg).toContain('rgb(255, 179, 71)'); // the generic amber fill stays
+  expect(mid.w).toBe('5');
   await expect.poll(async () => (await ring()).flashes, { timeout: 20_000, intervals: [20] }).toBe(f0 + 1);
   const flash = await ring();
   console.log('flash', JSON.stringify(flash));
   expect(flash.bg).toContain('rgb(255, 248, 236)'); // warm white
+  expect(flash.w).toBe('7'); // S-5e530df: 2 px thicker than the 5 px fill
   await expect.poll(async () => (await ring()).f, { timeout: 10_000, intervals: [30] }).toBe(-1);
   await browser.close();
 });
