@@ -31,7 +31,8 @@ jobs:
             data/art-manifest/m35-litter-regional-material.test.mjs \
             data/art-manifest/m35-litter-world-adapter.test.mjs \
             data/art-manifest/m35-litter-terrain-native-sampler.test.mjs \
-            data/art-manifest/m35-litter-world-scheduler.test.mjs
+            data/art-manifest/m35-litter-world-scheduler.test.mjs \
+            data/art-manifest/m35-litter-streaming.test.mjs
       - name: Export regional texture references
         run: node data/art-manifest/m35-litter-regional-export.mjs "$RUNNER_TEMP/m35-regional" 128 42 dense
       - name: Decode and verify every generated PNG mip
@@ -66,6 +67,12 @@ jobs:
           set -o pipefail
           "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://replay.gd 2>&1 | tee "$RUNNER_TEMP/m35-replay.log"
           grep 'M35_G3_REPLAY' "$RUNNER_TEMP/m35-replay.log"
+      - name: Replay streaming overlap budget on Godot meshes
+        run: |
+          node data/art-manifest/m35-litter-world-trace-export.mjs "$RUNNER_TEMP/m35-godot/trace.json" streaming
+          set -o pipefail
+          "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://replay.gd 2>&1 | tee "$RUNNER_TEMP/m35-streaming-replay.log"
+          grep 'M35_G3_REPLAY' "$RUNNER_TEMP/m35-streaming-replay.log"
       - name: Capture diagnostic Godot software OpenGL frames
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
