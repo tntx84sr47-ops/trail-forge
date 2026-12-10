@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "claim": 941,
+  "worldRevision": "939c391d9763337245ef592cca4b5871f2644520",
+  "appearanceVersion": "m38-local-bank-shallow-confluence-v1",
+  "checks": {
+    "canonical": 71222,
+    "synthetic": 10
+  },
+  "cases": [
+    {
+      "span": 100,
+      "nodes": 42,
+      "bytes": 2700820,
+      "changedBytes": 394837,
+      "terrainColorVertices": 34421,
+      "waterColorVertices": 7978,
+      "roughnessVertices": 27,
+      "vertices": 45933,
+      "triangles": 82594,
+      "nativeCompared": 429,
+      "compactBytes": 2700820,
+      "descriptorBytes": 25552,
+      "candidateGltfChars": 3656545
+    },
+    {
+      "span": 60,
+      "nodes": 114,
+      "bytes": 2803056,
+      "changedBytes": 414590,
+      "terrainColorVertices": 36477,
+      "waterColorVertices": 8080,
+      "roughnessVertices": 27,
+      "vertices": 48185,
+      "triangles": 82594,
+      "nativeCompared": 1125,
+      "compactBytes": 2803056,
+      "descriptorBytes": 64235,
+      "candidateGltfChars": 3878707
+    }
+  ],
+  "scope": "Both canonical pairs built and compared in V8 with exact pinned WORLD blobs and source import/encoding adapters. All nonappearance buffer bytes and metadata equal, native payload conversion and compact roundtrip pass; native refers to data format only. Descriptor lengths exclude source provenance. Synthetic comparison tests use minimal byte-layout fixture, not a valid full glTF asset. Filesystem exporter authored, not executed. No native Godot rendering or performance measurement."
+}
