@@ -1,6 +1,9 @@
 import './style.css';
 // A laboratory must never run a second renderer or start network/autosave.
-if (new URLSearchParams(location.search).get('gfxlab') === '1') {
+if (new URLSearchParams(location.search).get('heroproof') === '1') {
+  document.getElementById('boot')?.remove();
+  (await import('./labs/hero-vertical-lab')).mountHeroVerticalLab();
+} else if (new URLSearchParams(location.search).get('gfxlab') === '1') {
   const { mountGraphicsLab } = await import('./labs/graphics');
   await mountGraphicsLab();
 } else if (new URLSearchParams(location.search).get('exlab') === '1') {

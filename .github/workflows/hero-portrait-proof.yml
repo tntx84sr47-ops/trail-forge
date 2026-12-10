@@ -1,0 +1,58 @@
+name: Hero portrait proof
+on:
+  push:
+    branches: [art/hero-portrait-proof-20261209]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hero-portrait-proof-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - name: Install pinned dependencies
+        run: |
+          npm ci
+          npm --prefix client ci
+      - name: Typecheck client
+        working-directory: client
+        run: npx tsc --noEmit
+      - name: Run portrait regressions
+        working-directory: client
+        run: |
+          for script in hero-neck-calibration hero-hair-profile hero-hairline hero-eye-optics hero-brow-motion hero-lower-face hero-body-life hero-idle-life hero-proof-policy hero-lab-runtime hero-waist-fit hero-neck-bridge hero-shoulder-fit hero-fabric-study hero-garment-construction hero-joint-folds hero-boot-study hero-age-body hero-light-study hero-clearing-study hero-review-budget hero-review-camera hero-art-11abc hero-trouser-cut hero-extremity-fit hero-trouser-deformation hero-cuff-fit hero-connected-hand hero-clavicle-study hero-posture-study hero-cumulative-plan hero-upper-garment-cut hero-upper-garment-finish hero-upper-cuffs hero-neck-root-fit; do
+            node "scripts/${script}-test.mjs" || exit 1
+          done
+      - name: Browser proof (software WebGL)
+        working-directory: client
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/hero-proof
+          npm run dev -- --host 127.0.0.1 > artifacts/hero-proof/vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:4851/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4851/ >/dev/null
+          CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable)" node scripts/smoke-hero-proof.mjs | tee artifacts/hero-proof/smoke.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hero-portrait-proof
+          path: client/artifacts/hero-proof/
+          if-no-files-found: ignore
+          retention-days: 7
