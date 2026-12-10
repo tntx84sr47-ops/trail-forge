@@ -1,0 +1,386 @@
+{
+  "base": "250d4b477f6bdb24abc606e9fdb530f300995dcc",
+  "patchPin": "bbc8c8c58e91dac5171a30a4eb3a94a26dea8fb2",
+  "patchBlob": "0b0e7c7d551202403642e75b9b16dbd0702857af",
+  "sourceBlobs": [
+    "3dbf2b1a7437ef461d395371476b1ed02cb0c745",
+    "858c33a55d038797bfa11c92c3783e54e976c9d2"
+  ],
+  "results": [
+    {
+      "version": "baseline",
+      "loader": [
+        {
+          "scenario": "success",
+          "mid": {
+            "ready": true,
+            "models": 0
+          },
+          "final": {
+            "coreReady": true,
+            "coreAt": 0
+          },
+          "dedup": true,
+          "pass": true
+        },
+        {
+          "scenario": "core-failed",
+          "mid": {
+            "ready": true,
+            "models": 0
+          },
+          "final": {
+            "coreReady": true,
+            "coreAt": 0
+          },
+          "dedup": true,
+          "pass": false
+        },
+        {
+          "scenario": "two-models-one-failed",
+          "mid": {
+            "ready": true,
+            "models": 0
+          },
+          "final": {
+            "coreReady": true,
+            "coreAt": 50
+          },
+          "dedup": true,
+          "pass": false
+        },
+        {
+          "scenario": "both-models-success",
+          "mid": {
+            "ready": false,
+            "models": 1
+          },
+          "final": {
+            "coreReady": true,
+            "coreAt": 150
+          },
+          "dedup": true,
+          "pass": true
+        },
+        {
+          "scenario": "near-core-dedup",
+          "mid": {
+            "ready": true,
+            "models": 0
+          },
+          "final": {
+            "coreReady": true,
+            "coreAt": 0
+          },
+          "dedup": true,
+          "pass": false
+        }
+      ],
+      "measure": [
+        {
+          "scenario": "success",
+          "result": {
+            "firstFrameMs": 10,
+            "hudMs": 20,
+            "coreMs": 100,
+            "playableMs": 100,
+            "idleMs": 0,
+            "timedOut": false,
+            "atPlayable": {
+              "total": 0
+            },
+            "atIdle": {
+              "total": 0
+            }
+          },
+          "clock": 100,
+          "unpaused": false,
+          "stopPause": false,
+          "pass": false
+        },
+        {
+          "scenario": "failure",
+          "result": {
+            "firstFrameMs": 10,
+            "hudMs": 20,
+            "coreMs": null,
+            "playableMs": null,
+            "idleMs": 0,
+            "timedOut": false,
+            "atPlayable": null,
+            "atIdle": {
+              "total": 0
+            }
+          },
+          "clock": 300,
+          "unpaused": false,
+          "stopPause": false,
+          "pass": false
+        },
+        {
+          "scenario": "timeout",
+          "result": {
+            "firstFrameMs": 10,
+            "hudMs": 20,
+            "coreMs": null,
+            "playableMs": null,
+            "idleMs": 0,
+            "timedOut": false,
+            "atPlayable": null,
+            "atIdle": {
+              "total": 0
+            }
+          },
+          "clock": 300,
+          "unpaused": false,
+          "stopPause": false,
+          "pass": false
+        },
+        {
+          "scenario": "legacy",
+          "result": {
+            "firstFrameMs": 10,
+            "hudMs": 20,
+            "coreMs": null,
+            "playableMs": 20,
+            "idleMs": 0,
+            "timedOut": false,
+            "atPlayable": {
+              "total": 0
+            },
+            "atIdle": {
+              "total": 0
+            }
+          },
+          "clock": 100,
+          "unpaused": false,
+          "stopPause": false,
+          "pass": false
+        }
+      ],
+      "pause": [
+        {
+          "scenario": "success",
+          "initial": true,
+          "unpaused": true,
+          "pending": 0,
+          "pass": true
+        },
+        {
+          "scenario": "failure",
+          "initial": true,
+          "unpaused": false,
+          "pending": 1,
+          "pass": false
+        },
+        {
+          "scenario": "timeout",
+          "initial": true,
+          "unpaused": false,
+          "pending": 1,
+          "pass": false
+        }
+      ]
+    },
+    {
+      "version": "candidate",
+      "loader": [
+        {
+          "scenario": "success",
+          "mid": {
+            "ready": true,
+            "models": 0
+          },
+          "final": {
+            "coreReady": true,
+            "coreSettled": true,
+            "failed": [],
+            "coreAt": 0
+          },
+          "dedup": true,
+          "pass": true
+        },
+        {
+          "scenario": "core-failed",
+          "mid": {
+            "ready": false,
+            "models": 0
+          },
+          "final": {
+            "coreReady": false,
+            "coreSettled": true,
+            "failed": [
+              "./assets/ground/grass_meadow.jpg"
+            ],
+            "coreAt": null
+          },
+          "dedup": true,
+          "pass": true
+        },
+        {
+          "scenario": "two-models-one-failed",
+          "mid": {
+            "ready": false,
+            "models": 1
+          },
+          "final": {
+            "coreReady": false,
+            "coreSettled": true,
+            "failed": [
+              "a.glb"
+            ],
+            "coreAt": null
+          },
+          "dedup": true,
+          "pass": true
+        },
+        {
+          "scenario": "both-models-success",
+          "mid": {
+            "ready": false,
+            "models": 1
+          },
+          "final": {
+            "coreReady": true,
+            "coreSettled": true,
+            "failed": [],
+            "coreAt": 150
+          },
+          "dedup": true,
+          "pass": true
+        },
+        {
+          "scenario": "near-core-dedup",
+          "mid": {
+            "ready": false,
+            "models": 0
+          },
+          "final": {
+            "coreReady": true,
+            "coreSettled": true,
+            "failed": [],
+            "coreAt": 200
+          },
+          "dedup": true,
+          "pass": true
+        }
+      ],
+      "measure": [
+        {
+          "scenario": "success",
+          "result": {
+            "firstFrameMs": 10,
+            "hudMs": 20,
+            "coreMs": 100,
+            "playableMs": 100,
+            "idleMs": 0,
+            "timedOut": false,
+            "coreFailed": false,
+            "coreFailures": [],
+            "atPlayable": {
+              "total": 0
+            },
+            "atIdle": {
+              "total": 0
+            }
+          },
+          "clock": 100,
+          "unpaused": true,
+          "stopPause": true,
+          "pass": true
+        },
+        {
+          "scenario": "failure",
+          "result": {
+            "firstFrameMs": 10,
+            "hudMs": 20,
+            "coreMs": null,
+            "playableMs": null,
+            "idleMs": 0,
+            "timedOut": false,
+            "coreFailed": true,
+            "coreFailures": [
+              "grass.jpg"
+            ],
+            "atPlayable": null,
+            "atIdle": {
+              "total": 0
+            }
+          },
+          "clock": 100,
+          "unpaused": true,
+          "stopPause": true,
+          "pass": true
+        },
+        {
+          "scenario": "timeout",
+          "result": {
+            "firstFrameMs": 10,
+            "hudMs": 20,
+            "coreMs": null,
+            "playableMs": null,
+            "idleMs": 0,
+            "timedOut": true,
+            "coreFailed": false,
+            "coreFailures": [],
+            "atPlayable": null,
+            "atIdle": {
+              "total": 0
+            }
+          },
+          "clock": 300,
+          "unpaused": true,
+          "stopPause": true,
+          "pass": true
+        },
+        {
+          "scenario": "legacy",
+          "result": {
+            "firstFrameMs": 10,
+            "hudMs": 20,
+            "coreMs": null,
+            "playableMs": 20,
+            "idleMs": 0,
+            "timedOut": false,
+            "coreFailed": false,
+            "coreFailures": [],
+            "atPlayable": {
+              "total": 0
+            },
+            "atIdle": {
+              "total": 0
+            }
+          },
+          "clock": 100,
+          "unpaused": true,
+          "stopPause": true,
+          "pass": true
+        }
+      ],
+      "pause": [
+        {
+          "scenario": "success",
+          "initial": true,
+          "unpaused": true,
+          "pending": 0,
+          "pass": true
+        },
+        {
+          "scenario": "failure",
+          "initial": true,
+          "unpaused": true,
+          "pending": 0,
+          "pass": true
+        },
+        {
+          "scenario": "timeout",
+          "initial": true,
+          "unpaused": true,
+          "pending": 0,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "limits": "Re-fetched patch and exact hunk reconstruction; extracted source with mock transport, LoadingManager, server, page, timers and clocks; actual FileLoader r187 source confirms error then end (blob 329989c10ca1b2fdfb8afcd49105ddea05391999). No browser/Node CLI/typecheck/real build/native/visual acceptance. Startup sample conservatively invalid after any tracked required error even if later recovered; no automatic placeholder recovery; no priority promotion; C2 overlapping patch context may require ordered application."
+}
