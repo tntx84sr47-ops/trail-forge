@@ -11,7 +11,8 @@
   const group = scene.children.find(o => o.name === 'sky');
   const skies = group?.children.filter(o => o.isMesh && o.material?.isShaderMaterial && o.material?.uniforms?.sunDir) ?? [];
   const discs = group?.children.filter(o => o.isMesh && o.geometry?.type === 'SphereGeometry' && o.geometry.parameters?.radius === 9) ?? [];
-  const lights = scene.children.filter(o => o.isDirectionalLight && o.castShadow);
+  // The sun has an explicit target added to the scene; the fill does not. Software GL may disable castShadow.
+  const lights = scene.children.filter(o => o.isDirectionalLight && o.target?.parent === scene);
   if (skies.length !== 1 || discs.length !== 1 || lights.length !== 1)
     throw new Error('M37: live object identity ambiguous: ' + JSON.stringify({skies:skies.length,discs:discs.length,lights:lights.length}));
   const [dome] = skies, [disc] = discs, [light] = lights;
