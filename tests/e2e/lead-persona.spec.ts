@@ -10,10 +10,12 @@ for (const [name, q] of [['on', '?jac=0'], ['off', '?jac=0&perf=0']] as const) {
     const errs: string[] = [];
     page.on('pageerror', (e) => errs.push(e.message));
     await page.evaluate(() => document.getElementById('tutSkip')?.click());
-    await page.waitForTimeout(3500);
+    if (name === 'on') await page.evaluate(() => { const tf = (window as any).__tf; const v = tf.state.villages[0]; const p = tf.state.player.position; p.x = v.center.x; p.z = v.center.z; p.y = tf.game.heightAt(v.center.x, v.center.z) + 1; });
+    await page.waitForTimeout(4500);
     const st = await page.evaluate(() => (window as any).__tfPersona);
     console.log(name, JSON.stringify(st));
-    if (name === 'on') { expect(st.rigs).toBeGreaterThanOrEqual(1); expect(st.frames).toBeGreaterThan(5); } else expect(st.rigs).toBe(0); // software GL builds compact rigs for Adam and Jacqueline: only the adult hero carries the layer there
+    // the hero and the villagers around the village centre carry the layer (software GL: Adam/Jacqueline are compact rigs without it)
+    if (name === 'on') { expect(st.rigs).toBeGreaterThanOrEqual(3); expect(st.frames).toBeGreaterThan(5); } else expect(st.rigs).toBe(0);
     expect(errs).toEqual([]);
     await browser.close();
   });
