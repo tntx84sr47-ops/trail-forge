@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4526** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3508** distinct after merging repeats (`map.tsv`)
+- **4528** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3510** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3204 · claimed 2 · done 257 · rejected 19 · dup 2
+- next (P0) 0 · open 3206 · claimed 1 · done 258 · rejected 19 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 07:30 | WORLD W77: roadside springs as 💧 on the v2 world map (#1137) |
 | COMBAT | 2026-12-10 06:46 | COMBAT S-29dc472: a quiet latch click when the crossbow is spanned (#1128) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
-| LIVEOPS | 2026-12-10 07:25 | LIVEOPS S-13e2433: profile switch says what it did to QA reports (#1136) |
+| LIVEOPS | 2026-12-10 07:35 | LIVEOPS: claim S-45da20b (update-ready line); reject S-8aceefa, S-0474df2 (#1138) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-45da20b | P0 | 4 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-08 | in-game: the version chip shows 'update waiting' when /health commit ≠ the page's build commit for > 30 min |
 
 ## P1 by lane
 
@@ -173,9 +172,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 161 | 1390 |
+| LEAD | 32 | 161 | 1391 |
 | WORLD | 4 | 15 | 348 |
-| COMBAT | 6 | 9 | 238 |
+| COMBAT | 6 | 9 | 239 |
 | ITEMS | 13 | 26 | 354 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
