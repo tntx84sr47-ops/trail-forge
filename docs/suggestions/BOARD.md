@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **4642** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3586** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 43
-- next (P0) 0 · open 3259 · claimed 4 · done 277 · rejected 20 · dup 2
+- possibly already done (a later commit matches; check before taking): 116
+- next (P0) 0 · open 3257 · claimed 6 · done 277 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 10:29 | WORLD W78: stable 🐴 on the kid reader map (free stalls, name card); toddler pulse at the  |
+| WORLD | 2026-12-10 13:55 | WORLD claim W79 (kid map Drink button, grown-up stable 🐴) (#1194) |
 | COMBAT | 2026-12-10 12:22 | COMBAT S-fbd6b06: a straw practice target at every village (#1175) |
 | ITEMS | 2026-12-10 12:34 | ITEMS I-E9: crossbow bolts (Hardcore workbench recipe, one per crossbow shot) (#1177) |
 | LIVEOPS | 2026-12-10 13:36 | LIVEOPS S-5a9dd2c: /health physSlowSteps + physStepUsMax (#1191) |
@@ -37,8 +37,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-391449a | P0 | 9 | COMBAT | claimed (claude5) | 3 | 2026-12-10 | COMBAT: a stuck arrow left in the straw for a few seconds |
 | S-738752d | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the child map «💧 Drink» button walks to the nearest spring when thirst is low |
 | S-c7f91c9 | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the grown-up map 🐴 only at stables that hold the family horse |
+| S-d15d60b | P0 | 6 | COMBAT | claimed (claude5) | 3 | 2026-12-10 | COMBAT: a 5-shot round score card («Your best: 12») |
 | S-a1768ba | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-09 | WORLD: triangle budget per scene for the phone tier (target <= 350k): LOD / cull the trees and vegetation first (the camp and forest rows) |
 
 ## P1 by lane
@@ -88,12 +90,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### COMBAT (6)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-391449a | P1 | 9 | COMBAT | open | 3 | 2026-12-10 | COMBAT: a stuck arrow left in the straw for a few seconds |
 | S-1bc7580 | P1 | 8 | COMBAT | open | 3 | 2026-12-10 | COMBAT: a 10 % «the string is fraying» line for bows, like the planned Family worn line |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-5e530df | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | COMBAT: make the ready flash 2 px thicker than the fill so it reads on a phone |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
+| S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
 ### ITEMS (14)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -181,9 +183,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 |---|---|---|---|
 | LEAD | 31 | 165 | 1427 |
 | WORLD | 3 | 13 | 351 |
-| COMBAT | 6 | 10 | 239 |
-| ITEMS | 14 | 26 | 362 |
+| COMBAT | 6 | 8 | 239 |
+| ITEMS | 14 | 27 | 361 |
 | ART | 3 | 20 | 230 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 2 | 43 |
-| Grok | 2 | 2 | 158 |
+| Grok | 2 | 3 | 157 |
