@@ -1349,7 +1349,7 @@ S-343473b	P3	4	work	COMBAT	open		1	2026-12-08	2026-12-08	LEAD	pause the subtitle
 S-34860d0	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	ART	refine geometry instead of promoting this prototype to production		player recent		coord/HANDOFF.md:2733
 S-35608e6	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	WORLD	ITEMS: decide caravan<-village stale-quote crosses		player recent		coord/HANDOFF.md:2496
 S-358b7b3	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	the log could auto-scroll to the newest line on open		player recent		coord/HANDOFF.md:2618
-S-358f100	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	mark trails (signposts) on the v1 map		player recent		coord/HANDOFF.md:2491
+S-358f100	-	4	work	WORLD	rejected	WORLD	1	2026-12-08	2026-12-08	WORLD	mark trails (signposts) on the v1 map		player recent	v1 has no trails: its signposts (travel.ts) stand at the camp and each village, which the v1 map already names	coord/HANDOFF.md:2491
 S-35bb2f7	P3	4	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a hit-check helper in tap() that fails loudly when the tap lands on another element		process phone x3 recent		coord/HANDOFF.md:2504 coord/HANDOFF.md:2505 coord/HANDOFF.md:2506
 S-35f1995	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P0 ART phase-aware swing clearance, rate-limited trunk orientation and anatomical joint constraints, quantify root jitter and rider attachment displacement		player recent		coord/HANDOFF.md:2806
 S-36bfb7e	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a «helped by» line in the ledger		player recent		coord/HANDOFF.md:2755
@@ -1369,7 +1369,7 @@ S-3cdaa3a	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	ChatGPT	ITEMS add genuin
 S-3eda003	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add the non-violent professions that the callings imply (baker, herbalist, courier, trader) as new I8 professions, each with its own chain		player recent		coord/HANDOFF.md:2441
 S-3f8650f	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART use root and bark variation at close range only, with shared wind foliage and existing far impostors		player recent		coord/HANDOFF.md:2706
 S-3f96f4f	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART use region-specific flowering seasons as cosmetic variation without changing harvest logic		player recent		coord/HANDOFF.md:2696
-S-401bcbb	-	4	work	WORLD	done	WORLD	1	2026-12-08	2026-12-08	WORLD	show the horse's name on the map under 🐴	893fc699 WORLD W76: horse name under the map 🐴; the toddler 🎉 pops once after a region	player recent	claude3 W76: the horse name under the map 🐴 for readers and grown-ups, placed clear of the names (map-v2.ts), PR follows the claim #1132	coord/HANDOFF.md:2657
+S-401bcbb	-	4	work	WORLD	done	WORLD	1	2026-12-08	2026-12-08	WORLD	show the horse's name on the map under 🐴	0c181396 WORLD W76: horse name under the map 🐴; toddler 🎉 pops once after a region comp	player recent	claude3 W76: the horse name under the map 🐴 for readers and grown-ups, placed clear of the names (map-v2.ts), PR follows the claim #1132	coord/HANDOFF.md:2657
 S-4219e69	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	native Golden Scene/device budget evidence before promotion		player recent		coord/HANDOFF.md:2844
 S-435ce5f	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the same badges on the minimap edge when a companion is out of view		player recent		coord/HANDOFF.md:2614
 S-43fae58	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LIVEOPS	a «✔ несу!» answer back to the asker		player recent		coord/HANDOFF.md:2659
@@ -1806,7 +1806,7 @@ S-9360528	P3	4	work	Grok	open		1	2026-12-07	2026-12-07	COMBAT	GROK: in the left-
 S-941f41e	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	the remaining peak is terrain 30k + rigs ~40k + the camp ring		player recent		coord/HANDOFF.md:2410
 S-94442a0	P3	4	work	ART	open		1	2026-12-07	2026-12-07	LEAD	ChatGPT lane: a real silhouette SVG + slot icons instead of the placeholder figure		player recent		coord/HANDOFF.md:2288
 S-94d9181	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	a 📋 entry in the pause menu so the board opens away from villages		player recent		coord/HANDOFF.md:2393
-S-95cff9a	P3	4	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	map-v2 shows springs as small icons		player recent		coord/HANDOFF.md:2270
+S-95cff9a	P0	4	work	WORLD	claimed	WORLD	1	2026-12-07	2026-12-07	WORLD	map-v2 shows springs as small icons		player recent	claude3 (elegant-bell) W77: the v2 world map shows the roadside springs (WQ4 A2) as small 💧 icons	coord/HANDOFF.md:2270
 S-9609c09	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	a 'longest walk without a sight' line in the dev QA overlay		player recent		coord/HANDOFF.md:2231
 S-97e0e36	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	add the scan to t29-smoke's setup so one run covers it		player recent		coord/HANDOFF.md:2346
 S-97ea84c	P3	4	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a «missed while away» list in the journal		player recent		coord/HANDOFF.md:2395
