@@ -51,3 +51,31 @@ for (const lang of ['ru', 'en'] as const) {
     await browser.close();
   });
 }
+
+// S-b6ea500: in a Family world the hotbar tag is a wrench (the toddler cannot read the 8 px word); Classic keeps the word.
+test('S-b6ea500: Family hotbar shows 🔧 on a broken tool, Classic the word @956x440', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 });
+  await page.waitForSelector('#tutSkip', { state: 'attached', timeout: 120_000 });
+  const axe = await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150);
+    const st = tf.state;
+    if (st.story) st.story.card = null;
+    st.familyMode = true;
+    st.inventory = st.inventory.filter((r: any) => r.id !== 'axe');
+    st.toolDurability = { ...(st.toolDurability || {}), axe: 0 };
+    return st.hotbar.indexOf('axe');
+  });
+  await expect.poll(() => page.evaluate(() => document.getElementById('hud')?.classList.contains('family'))).toBe(true);
+  await expect.poll(async () => (await slotTag(page, axe))?.content, { timeout: 10_000 }).toBe('"🔧"');
+  const t = (await slotTag(page, axe))!;
+  expect(t.top).toBeGreaterThanOrEqual(0); // the tag is on screen
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'docs/shots/liveops-hotbar-broken-family-956x440.png' });
+  await page.evaluate(() => ((window as any).__tf.state.familyMode = false));
+  await expect.poll(() => page.evaluate(() => document.getElementById('hud')?.classList.contains('family'))).toBe(false);
+  await expect.poll(async () => (await slotTag(page, axe))?.content, { timeout: 10_000 }).not.toBe('"🔧"');
+  await browser.close();
+});

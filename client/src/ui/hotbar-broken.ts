@@ -28,8 +28,13 @@ export function hotbarBrokenCss(varName: string): string {
 .hb[data-broken]::after, .orb[data-broken]::after { content: var(${varName}, "!"); position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 2;
   pointer-events: none; padding: 0 4px; border-radius: 5px; background: #e0453a; color: #fff; font: 700 8px/1.35 Outfit, sans-serif;
   white-space: nowrap; max-width: calc(100% + 10px); overflow: hidden; text-overflow: ellipsis; }
+#hud.family .hb[data-broken]::after, #hud.family .orb[data-broken]::after { content: "${FAMILY_HOTBAR_TAG}"; font-size: 12px; line-height: 1.2; padding: 0 3px; }
 `;
 }
+
+/** LIVEOPS S-b6ea500: in Family the hotbar tag is a wrench, not a word — the 8 px word was too small for the kids and the
+ *  toddler cannot read it; the Worn tab keeps its «Нужен ремонт» (S-01c8feb). */
+export const FAMILY_HOTBAR_TAG = '🔧';
 
 /**
  * LIVEOPS S-d911d1c: what a tap on hotbar slot `slot` should open. `null` = not broken (the tap only selects, as before).
