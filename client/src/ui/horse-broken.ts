@@ -78,6 +78,11 @@ export function slotTagWord(family: boolean, locale: 'ru' | 'en'): string | null
   return locale === 'en' ? 'Needs repair' : 'Нужен ремонт';
 }
 
+/** S-184f542, pure: the screen-reader word of the mount-bar alert — the soft Family word, else the word the bar passed in. */
+export function alertWord(family: boolean, word: string): string {
+  return slotTagWord(family, localeOfWord(word)) ?? word;
+}
+
 /* ---- S-751d910: a «🔧 Починить» chip on the broken slot — off the horse (same uid, into the bag) and straight into repair ---- */
 
 /** The chip's words (RU/EN). Pure. */
@@ -239,6 +244,8 @@ function saveSeen(doc: Document, horseId: string, seen: Set<string>): void {
  */
 export function markHorseGearAlert(bar: HTMLElement, horseId: string, worn: Parameters<typeof brokenGearKeys>[0], stableOpen: boolean, word: string): boolean {
   const doc = bar.ownerDocument;
+  // S-184f542: Family mode says «Нужен ремонт» / "Needs repair" to screen readers too (same as the Stable and Worn tags)
+  word = alertWord(!!doc.querySelector('#hud.family'), word);
   if (!doc.getElementById(HORSE_ALERT_CSS_ID)) {
     const st = doc.createElement('style');
     st.id = HORSE_ALERT_CSS_ID;
@@ -258,10 +265,10 @@ export function markHorseGearAlert(bar: HTMLElement, horseId: string, worn: Para
   if (st && (st.getAttribute('data-gear-count') ?? '') !== n) { if (n) st.setAttribute('data-gear-count', n); else st.removeAttribute('data-gear-count'); }
   for (const sel of ['[data-ha="toggle"]', '[data-ha="stable"]']) {
     const b = bar.querySelector<HTMLElement>(sel);
-    if (!b || b.hasAttribute('data-gear-broken') === on) continue;
-    b.toggleAttribute('data-gear-broken', on);
-    if (on) b.setAttribute('aria-description', word);
-    else b.removeAttribute('aria-description');
+    if (!b) continue;
+    if (b.hasAttribute('data-gear-broken') !== on) b.toggleAttribute('data-gear-broken', on);
+    if (!on) { if (b.hasAttribute('aria-description')) b.removeAttribute('aria-description'); }
+    else if (b.getAttribute('aria-description') !== word) b.setAttribute('aria-description', word); // the word changes with mode / language
   }
   // S-f888053: the Stable just opened while something is broken → select the first broken slot (its «put on» list shows)
   const was = openBefore.get(bar) ?? false;

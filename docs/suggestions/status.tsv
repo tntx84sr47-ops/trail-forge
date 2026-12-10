@@ -505,3 +505,4 @@ date	id	status	by	target	note
 2026-12-10	S-5a8b561	rejected	WORLD		v1 worlds have no finds (region-packs.ts findsActive: v2 Moontrail only) — nothing to count on the v1 child map
 2026-12-10	S-0dd4701	rejected	WORLD		v1 worlds have no finds (region-packs.ts) — revive if v1 ever gets finds
 2026-12-10	S-7fae96a	rejected	WORLD		there is no kid day summary in the game to count river wood in (revive with whoever adds one)
+2026-12-10	S-184f542	done	claude3	WORLD	mount-bar horse alert: screen readers hear «Нужен ремонт» / "Needs repair" in Family mode, and the word follows a mode/language change (client/src/ui/horse-broken.ts only)
