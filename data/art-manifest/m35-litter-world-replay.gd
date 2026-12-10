@@ -6,6 +6,9 @@ var checks := 0
 var catalog := {}
 var triangle_cost := {}
 var live := {}
+var ghosts := {}
+var peak_combined := 0
+var peak_ghosts := 0
 var total_swaps := 0
 var total_spawned := 0
 var total_removed := 0
@@ -108,6 +111,42 @@ func apply_frame(frame: Dictionary, anchors: Dictionary) -> void:
 	total_removed += removed
 	peak_triangles = maxi(peak_triangles, triangles)
 
+func apply_ghosts(frame: Dictionary, anchors: Dictionary) -> void:
+	var requested: Dictionary = frame.get("ghosts", {})
+	for id in ghosts.keys():
+		if not requested.has(id) or ghosts[id].start_ms != requested[id].startMs:
+			var old: MeshInstance3D = ghosts[id].node
+			old.free()
+			ghosts.erase(id)
+	var extra := 0
+	for id in requested:
+		var g: Dictionary = requested[id]
+		var a: Dictionary = anchors[id]
+		var key: String = str(a.kind) + ":" + str(a.meshes[int(g.from)])
+		check(live.has(id) and int(live[id].lod) == int(g.to), "ghost target missing")
+		check(float(frame.nowMs) < float(g.endMs), "expired ghost")
+		if not catalog.has(key):
+			check(false, "ghost mesh missing")
+			continue
+		if not ghosts.has(id):
+			var instance := MeshInstance3D.new()
+			instance.mesh = catalog[key]
+			var basis := Basis(vec(a.basis[0]), vec(a.basis[1]), vec(a.basis[2])).scaled(Vector3.ONE * float(a.scale))
+			instance.transform = Transform3D(basis, vec(a.position))
+			stage.add_child(instance)
+			ghosts[id] = {"node": instance, "start_ms": g.startMs}
+		var instance: MeshInstance3D = ghosts[id].node
+		check(instance.mesh == catalog[key], "ghost mesh mismatch")
+		if live.has(id):
+			check(instance.transform.is_equal_approx(live[id].node.transform), "ghost pose mismatch")
+		extra += int(triangle_cost[key])
+	check(ghosts.size() == requested.size(), "ghost count")
+	check(extra == int(frame.get("extraTriangles", 0)), "ghost triangle count")
+	var combined: int = int(frame.triangles) + extra
+	check(combined == int(frame.get("totalTriangles", frame.triangles)) and combined <= int(frame.cap), "overlap budget")
+	peak_combined = maxi(peak_combined, combined)
+	peak_ghosts = maxi(peak_ghosts, ghosts.size())
+
 func _initialize() -> void:
 	var trace: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://trace.json"))
 	if not trace is Dictionary:
@@ -119,9 +158,10 @@ func _initialize() -> void:
 	load_catalog(trace.catalog)
 	for frame in trace.frames:
 		apply_frame(frame, trace.anchors)
+		apply_ghosts(frame, trace.anchors)
 	check(total_spawned == int(trace.summary.spawned), "total spawn count")
 	check(total_removed == int(trace.summary.removed), "total remove count")
 	check(total_swaps == int(trace.summary.voluntary) + int(trace.summary.forced), "total swap count")
-	print("M35_G3_REPLAY " + JSON.stringify({"frames": trace.frames.size(), "anchors": trace.anchors.size(), "mesh_catalog": catalog.size(), "checks": checks, "failures": failures, "peak_triangles": peak_triangles, "spawned": total_spawned, "removed": total_removed, "swaps": total_swaps, "remaining": live.size()}))
+	print("M35_G3_REPLAY " + JSON.stringify({"frames": trace.frames.size(), "anchors": trace.anchors.size(), "mesh_catalog": catalog.size(), "checks": checks, "failures": failures, "peak_triangles": peak_triangles, "peak_combined": peak_combined, "peak_ghosts": peak_ghosts, "spawned": total_spawned, "removed": total_removed, "swaps": total_swaps, "remaining": live.size()}))
 	stage.free()
 	quit(0 if failures == 0 else 1)
