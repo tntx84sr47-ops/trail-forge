@@ -48,6 +48,7 @@ import { levelStats } from '@shared/balance.ts';
 import { mountItemsWeight } from './panels/items-weight.ts'; // ==== ITEMS ==== B3
 import { mountItemsUi, itemsCard, itemIcon, bagStackMarks } from './panels/items-ui.ts'; // ==== ITEMS ==== B4 + Grok bag sg
 import { craftQualityRow } from './panels/items-ui.ts'; // ==== ITEMS ==== I-E3
+import { craftProgressView } from '../render/gfx/craft-progression-art.ts'; // ==== LEAD ==== ChatGPT craft progression view
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp, growsHtml, growsSig } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
@@ -2463,6 +2464,12 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       </div>
       <input type="search" class="cs-search" placeholder="${getLocale() === 'ru' ? '🔎 Предмет или материал' : '🔎 Item or material'}" value="${craftQ.replace(/"/g, '&quot;')}" />
       <div class="cs-tabs">${tabs}</div>
+      ${(() => { // ==== LEAD begin: profession strip of the selected recipe (craft-progression-art, read-only) ====
+        const pv = craftProgressView(game.state, craftSel ?? undefined);
+        if (!pv.professionName || !pv.profession) return '';
+        const pr = pv.profession;
+        return `<div class="cs-prof" data-prof="${pv.professionName}" style="display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:12px;opacity:.9"><b>${t('prof.' + pv.professionName)} · ${t('prof.rank')} ${pr.rank}/5</b><span style="flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden"><i style="display:block;height:100%;width:${Math.round((pv.professionFraction ?? 0) * 100)}%;background:#e0b45a"></i></span><small>${pr.next === null ? t('skills.max') : `${pr.xp}/${pr.next}`}</small></div>`;
+      })() /* ==== LEAD end ==== */}
       <div class="cs-body">
         <div class="cs-list">${tiles}</div>
         <div class="cs-detail">${detail}</div>
