@@ -1,6 +1,6 @@
 import {birdProfile} from "./fauna04b-mesh.mjs";
-export function birdCoat04(mesh){
- const d=birdProfile(mesh.kind),[L,B,H]=d.body,h=d.neck.at(-1),cl=x=>Math.max(0,Math.min(1,x)),sm=(a,b,t)=>{const q=cl((t-a)/(b-a));return q*q*(3-2*q);},mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*cl(t));
+export function birdCoat04(mesh,profile=null){
+ const d=profile??birdProfile(mesh.kind),[L,B,H]=d.body,h=d.neck.at(-1),cl=x=>Math.max(0,Math.min(1,x)),sm=(a,b,t)=>{const q=cl((t-a)/(b-a));return q*q*(3-2*q);},mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*cl(t));
  return (p,variant,seed=71,face=0)=>{
  const [x,y,z]=p,part=mesh.parts.find(q=>face>=q.start&&face<q.start+q.count)?.name;if(!part)throw Error("face");
  const a=Math.abs(x),primary=part.startsWith("primary"),wing=part.startsWith("wing")||primary,tail=part==="tail",hard=part==="bill"||part.startsWith("foot")||part.startsWith("leg");
