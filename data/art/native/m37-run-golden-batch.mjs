@@ -12,7 +12,7 @@ import {buildGoldenBatch,checkGoldenBatch} from './m37-golden-batch-plan.mjs';
 import {runCaptureEvidence,inspectPng} from './m37-capture-evidence.mjs';
 import {reviewCapturePixels} from './m37-pixel-review.mjs';
 import {auditGoldenGround} from './m37-golden-ground-audit.mjs';
-import {checkGoldenReceipt,parityContract,checkNativeReceipt,checkGodotVersion,checkGodotLog} from './m37-preflight-receipt.mjs';
+import {checkGoldenReceipt,parityContract,checkNativeReceipt,checkGodotVersion,checkGodotLog,godotProcessReceipt} from './m37-preflight-receipt.mjs';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const cli=process.argv.slice(2);
@@ -52,15 +52,22 @@ const spec=verifiedFile(source,s,'data/art/cinematic-lighting-v1.json');
 const plan=buildGoldenBatch(JSON.parse(meta),{source_commit:s,world_commit:w,world_sha256:hash(meta),height_sha256:hash(height),spec_sha256:hash(spec)});
 mkdirSync(out); // must be new, never overwrite
 const results=[];
-const state={schema:1,source_commit:s,world_commit:w,mode,scope:mode==='preflight'?'Headless Godot import and state checks only; no graphics acceptance':'WORLD pilot static preview; not final M3.8 or performance acceptance',status:'INCOMPLETE',results:[],visualAccepted:false,deviceAccepted:false};
+const state={schema:1,source_commit:s,world_commit:w,mode,scope:mode==='preflight'?'Headless Godot import and state checks only; no graphics acceptance':'WORLD pilot static preview; not final M3.8 or performance acceptance',status:'INCOMPLETE',results:[],processes:[],visualAccepted:false,deviceAccepted:false};
 const save=()=>writeFileSync(join(out,'batch-report.json'),JSON.stringify(state,null,2)+'\n');
 const godot=options.godot;
 const project=join(worldRoot,'godot');
 function run(label,args,timeout=180000){
- const r=spawnSync(godot,['--path',project,...args],{encoding:'utf8',timeout,killSignal:'SIGKILL',maxBuffer:16*1024*1024});
+ const argv=['--path',project,...args];
+ const r=spawnSync(godot,argv,{encoding:'utf8',timeout,killSignal:'SIGKILL',maxBuffer:16*1024*1024});
  const log=(r.stdout||'')+'\n'+(r.stderr||'');
  writeFileSync(join(out,label+'.log'),log);
- if(r.error||r.status!==0)throw Error(label+' failed; inspect log');
+ const receipt=godotProcessReceipt(r);
+ state.processes.push({label,executable:godot,args:argv,timeoutMs:timeout,...receipt});save();
+ if(receipt.status!=='EXIT_OK'){
+  const e=Error(label+' failed: '+(receipt.error?receipt.error.code+' '+receipt.error.message:receipt.signal??('exit '+receipt.exitCode))+'; inspect log and process receipt');
+  if(receipt.status==='BLOCKED')e.code='M37_HOST_BLOCKED';
+  throw e;
+ }
  try{checkGodotLog(log);}catch(e){throw Error(label+' failed; inspect log: '+String(e));}
  return log;
 }
@@ -95,4 +102,4 @@ try{
  if(verdict.status!=='REVIEWABLE')throw Error('Cross-capture consistency rejected');
  console.log(JSON.stringify(state,null,2));
  }
-}catch(e){state.status='REJECTED';state.error=String(e);save();console.error(String(e));process.exitCode=1;}
+}catch(e){state.status=e.code==='M37_HOST_BLOCKED'?'BLOCKED':'REJECTED';state.error=String(e);save();console.error(String(e));process.exitCode=1;}
