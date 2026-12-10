@@ -146,7 +146,7 @@ jobs:
       - name: Checkout exact Agent10 native fixture
         uses: actions/checkout@v4
         with:
-          ref: 9ab84d30665c8a4e4d3038f1e977611a4267a8b0
+          ref: 7d8e57086c86a3c434978e9e575f1b73c9cbf743
           path: agent10-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-channels.gd
@@ -352,5 +352,67 @@ jobs:
         with:
           name: wd-bench-receipt-regression-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/wd-evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  m38-variant-reference-export:
+    if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact M38 source
+        uses: actions/checkout@v4
+        with:
+          ref: 1e449e8cfa3331e3c3b6a49879b027c9d19e00d8
+          path: variant-art
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Execute four remaining existing spatial export combinations
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/variant-art"
+          test "$(git rev-parse HEAD)" = 1e449e8cfa3331e3c3b6a49879b027c9d19e00d8
+          test -z "$(git status --porcelain)"
+          OUT="$RUNNER_TEMP/m38-variants"
+          mkdir "$OUT"
+          # Prior 100/100 reference is retained separately. These are first-run
+          # reproducibility receipts; no fresh manifest is promoted to QA authority.
+          for row in "500 500 3" "60 60 114" "60 100 98" "100 60 58"; do
+            read -r t w n <<< "$row"
+            NEW="$OUT/$t-$w"
+            mkdir "$NEW"
+            node data/art-qa/m38/export-spatial-scene-package.mjs "$PWD" "$NEW/scene" "$t" "$w" 2>&1 | tee "$NEW/spatial.log"
+            node data/art-qa/m38/export-combined-native-payload.mjs "$NEW/scene" "$NEW/expanded.json" 2>&1 | tee "$NEW/expanded.log"
+            node data/art-qa/m38/export-compact-native-payload.mjs "$NEW/expanded.json" "$NEW/compact" 2>&1 | tee "$NEW/compact.log"
+            node - "$NEW" "$t" "$w" "$n" <<'JS' | tee "$NEW/reference.log"
+          const fs = require('node:fs'), crypto = require('node:crypto'), assert = require('node:assert/strict');
+          const [dir,t,w,n] = process.argv.slice(2);
+          const read = p => fs.readFileSync(dir+'/'+p);
+          const hash = b => crypto.createHash('sha256').update(b).digest('hex');
+          const manifest = read('compact/manifest.json'), m = JSON.parse(manifest);
+          const expanded = read('expanded.json'), binary = read('compact/combined-native.bin'), descriptor = read('compact/combined-native.json');
+          assert.equal(m.source.terrainSpan, Number(t)); assert.equal(m.source.waterSpan, Number(w));
+          assert.equal(m.stats.nodes, Number(n)); assert.equal(m.stats.triangles, 82594);
+          assert.equal(m.expandedSHA256, hash(expanded));
+          assert.equal(m.nativeAcceptance,false);
+          for (const [name,b] of [['combined-native.json',descriptor],['combined-native.bin',binary]]) {
+            const row=m.outputs.find(x=>x.path===name); assert.equal(row.bytes,b.length); assert.equal(row.sha256,hash(b));
+          }
+          console.log('M38_VARIANT_REFERENCE '+JSON.stringify({terrainSpan:Number(t),waterSpan:Number(w),nodes:Number(n),triangles:82594,bytes:binary.length,manifest_sha256:hash(manifest),expanded_sha256:hash(expanded),binary_sha256:hash(binary),descriptor_sha256:hash(descriptor),scope:'first filesystem export receipt, not native admission'}));
+          JS
+          done
+          cat "$OUT/"*/reference.log | tee "$OUT/all-reference.log"
+          test "$(grep -c '^M38_VARIANT_REFERENCE ' "$OUT/all-reference.log")" = 4
+      - name: Retain full independent variant export receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m38-variant-reference-export-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/m38-variants/
           if-no-files-found: warn
           retention-days: 14
