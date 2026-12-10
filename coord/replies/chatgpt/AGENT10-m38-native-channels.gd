@@ -1,0 +1,130 @@
+# Agent10 diagnostic only: exercise existing M38 compact reader and ArrayMesh builder.
+# No live world hooks, shaders, renderer or production provenance decision.
+extends SceneTree
+
+const Reader = preload("combined_compact_reader.gd")
+const Builder = preload("combined_review_mesh.gd")
+const EXPECTED_MANIFEST = "4fde63d81db03e7395bedd43745dbc94b27596c4a34faa84c0dc386c90a6afa5"
+var checks: int = 0
+var failures: int = 0
+var examples: Array[String] = []
+var maxima: Dictionary = {"position": 0.0, "normal": 0.0, "color": 0.0, "uv": 0.0, "uv2": 0.0}
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		if examples.size() < 30:
+			examples.append(label)
+
+func measure(key: String, error: float, tolerance: float, label: String) -> void:
+	if is_finite(error):
+		maxima[key] = maxf(float(maxima[key]), error)
+	check(is_finite(error) and error <= tolerance, label + " " + key + " error=" + str(error))
+
+func _init() -> void:
+	call_deferred("run")
+
+func report(blocks: int, vertices: int, water_vertices: int, triangles: int) -> void:
+	print("M38_NATIVE_CHANNEL_RESULT " + JSON.stringify({"blocks": blocks, "vertices": vertices, "water_vertices": water_vertices, "triangles": triangles, "checks": checks, "failures": failures, "max_error": maxima, "examples": examples, "scope": "headless ArrayMesh CPU readback; not GPU or production admission"}))
+	quit(0 if failures == 0 and blocks == 42 and triangles == 82594 else 1)
+
+func run() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 2:
+		check(false, "expected compact dir and independently generated expanded json")
+		report(0, 0, 0, 0)
+		return
+	var expanded: Variant = JSON.parse_string(FileAccess.get_file_as_string(args[1]))
+	if not expanded is Dictionary:
+		check(false, "expanded JSON")
+		report(0, 0, 0, 0)
+		return
+	var reader := Reader.new()
+	check(not reader.open_package(args[0], expanded.source, "0".repeat(64), 42, 2700820), "reject wrong manifest digest")
+	var opened: bool = reader.open_package(args[0], expanded.source, EXPECTED_MANIFEST, 42, 2700820)
+	check(opened, "open reproducible manifest from previous independent CI run")
+	if not opened:
+		report(0, 0, 0, 0)
+		return
+	var blocks: int = 0
+	var vertices: int = 0
+	var water_vertices: int = 0
+	var triangles: int = 0
+	for i in range(42):
+		var row: Dictionary = reader.next_block()
+		if row.is_empty():
+			check(false, "missing block " + str(i))
+			break
+		var label: String = str(row.name)
+		var reference: Dictionary = expanded.blocks[i]
+		check(row.name == reference.name and row.kind == reference.kind, label + " identity")
+		for key in ["positions", "normals", "colors", "uv", "indices"]:
+			check(row[key] == reference[key], label + " compact " + key)
+		var mesh: ArrayMesh = Builder.make_surface(row)
+		if mesh == null or mesh.get_surface_count() != 1:
+			check(false, label + " ArrayMesh creation")
+			continue
+		var arrays: Array = mesh.surface_get_arrays(0)
+		if arrays.size() != Mesh.ARRAY_MAX:
+			check(false, label + " ArrayMesh readback shape")
+			continue
+		var n: int = int(row.positions.size() / 3)
+		var water: bool = row.kind != "terrain"
+		var format: int = mesh.surface_get_format(0)
+		var positions: Variant = arrays[Mesh.ARRAY_VERTEX]
+		var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
+		var colors: Variant = arrays[Mesh.ARRAY_COLOR]
+		var uv: Variant = arrays[Mesh.ARRAY_TEX_UV]
+		var indices: Variant = arrays[Mesh.ARRAY_INDEX]
+		var uv2: Variant = arrays[Mesh.ARRAY_TEX_UV2]
+		var masks: Variant = arrays[Mesh.ARRAY_CUSTOM0]
+		var shape_ok: bool = positions is PackedVector3Array and normals is PackedVector3Array and colors is PackedColorArray and uv is PackedVector2Array and indices is PackedInt32Array
+		check(shape_ok, label + " base types")
+		if not shape_ok:
+			continue
+		shape_ok = positions.size() == n and normals.size() == n and colors.size() == n and uv.size() == n and indices.size() == row.indices.size()
+		check(shape_ok, label + " base lengths")
+		if not shape_ok:
+			continue
+		if water:
+			for key in ["depth", "flow", "masks"]:
+				check(row[key] == reference[key], label + " compact " + key)
+			var channels_ok: bool = uv2 is PackedVector2Array and masks is PackedByteArray
+			check(channels_ok, label + " UV2/CUSTOM0 types")
+			if not channels_ok:
+				continue
+			channels_ok = uv2.size() == n and masks.size() == n * 4
+			check(channels_ok, label + " UV2/CUSTOM0 lengths")
+			if not channels_ok:
+				continue
+			check((format & Mesh.ARRAY_FORMAT_TEX_UV2) != 0 and (format & Mesh.ARRAY_FORMAT_CUSTOM0) != 0, label + " channel presence flags")
+			check(((format >> Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) & 7) == Mesh.ARRAY_CUSTOM_RGBA8_UNORM, label + " RGBA8_UNORM format")
+			water_vertices += n
+		else:
+			check((format & Mesh.ARRAY_FORMAT_TEX_UV2) == 0 and (format & Mesh.ARRAY_FORMAT_CUSTOM0) == 0, label + " no water channels on terrain")
+		for j in range(n):
+			var p: Vector3 = positions[j]
+			var normal: Vector3 = normals[j]
+			var color: Color = colors[j]
+			var t: Vector2 = uv[j]
+			measure("position", p.distance_to(Vector3(row.positions[j*3], row.positions[j*3+1], row.positions[j*3+2])), 0.0001, label)
+			measure("normal", normal.distance_to(Vector3(row.normals[j*3], row.normals[j*3+1], row.normals[j*3+2])), 0.002, label)
+			var expected_color := Vector3(row.colors[j*3], row.colors[j*3+1], row.colors[j*3+2])
+			var color_error: float = maxf(maxf(absf(color.r-expected_color.x), absf(color.g-expected_color.y)), maxf(absf(color.b-expected_color.z), absf(color.a-1.0)))
+			measure("color", color_error, 1.0/255.0 + 0.00001, label)
+			measure("uv", t.distance_to(Vector2(row.uv[j*2], row.uv[j*2+1])), 0.0001, label)
+			if water:
+				var d: Vector2 = uv2[j]
+				measure("uv2", d.distance_to(Vector2(reference.uv2[j*2], reference.uv2[j*2+1])), 0.0001, label)
+				for k in range(4):
+					check(masks[j*4+k] == int(reference.masks[j*4+k]), label + " mask byte")
+		for j in range(indices.size()):
+			check(indices[j] == int(reference.indices[j]), label + " index")
+		blocks += 1
+		vertices += n
+		triangles += int(indices.size() / 3)
+	check(reader.finish(), "all compact streams consumed")
+	reader.close()
+	check(blocks == 42 and triangles == 82594 and water_vertices > 0, "complete expected geometry")
+	report(blocks, vertices, water_vertices, triangles)
