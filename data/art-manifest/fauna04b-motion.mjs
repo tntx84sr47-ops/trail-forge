@@ -11,7 +11,7 @@ export function birdPose04(mesh,clip,phase){
  rotations[id("neck")]=axis((d.type==="wader"?-.20:d.type==="water"?-.10:-.06)*flight+.018*Math.sin(tau*t),0);
  rotations[id("head")]=qm(axis(.045*Math.sin(tau*t)-.5*(d.type==="wader"?-.20:-.08)*flight,0),axis(clip==="idle"||clip==="perch"?.12*Math.sin(tau*t):0,1));
  rotations[id("tail")]=axis(.06*stroke*flight,0);
- for(const w of mesh.wings){const s=w.sign;rotations[w.upper]=qm(axis(s*mix(1.10,.06,unfold),1),axis(s*mix(-.12,.12+.60*stroke*flutter,unfold),2));rotations[w.lower]=qm(axis(s*mix(.60,.08,unfold),1),axis(s*unfold*.22*Math.sin((clip==="takeoff"?3:clip==="land"?2:1)*tau*t-.4)*flutter,2));rotations[w.tip]=qm(axis(s*mix(.23,.03,unfold),1),axis(s*unfold*.16*Math.sin((clip==="takeoff"?3:clip==="land"?2:1)*tau*t-.7)*flutter,2));}
+ for(const w of mesh.wings){const s=w.sign;rotations[w.upper]=qm(axis(s*mix(0.9,.06,unfold),1),axis(s*mix(-.12,.12+.60*stroke*flutter,unfold),2));rotations[w.lower]=qm(axis(s*mix(0.32,.08,unfold),1),axis(s*unfold*.22*Math.sin((clip==="takeoff"?3:clip==="land"?2:1)*tau*t-.4)*flutter,2));rotations[w.tip]=qm(axis(s*mix(0.03,.03,unfold),1),axis(s*unfold*.16*Math.sin((clip==="takeoff"?3:clip==="land"?2:1)*tau*t-.7)*flutter,2));}
  for(const l of mesh.legs){const swing=clip==="walk"?Math.max(0,Math.sin(tau*t+(l.sign===1?Math.PI:0))):0,step=clip==="walk"?Math.sin(tau*t+(l.sign===1?Math.PI:0)):0,fold=d.type==="wader"?.48:d.type==="water"?.40:.65;
  rotations[l.upper]=axis(flight*fold+step*.17,0);rotations[l.lower]=axis(-flight*(d.type==="wader"?.14:.48)-swing*.26,0);rotations[l.foot]=axis(-flight*(d.type==="wader"?.25:.12)+swing*.12,0);}
  // Ground clearance is a visual envelope relative to the lowest skinned vertex, not physics or contact IK.
