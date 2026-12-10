@@ -1,0 +1,164 @@
+diff --git a/client/src/assets/loader.ts b/client/src/assets/loader.ts
+--- a/client/src/assets/loader.ts
++++ b/client/src/assets/loader.ts
+@@ -49,6 +49,8 @@
+ let ktxBroken = false;
+ const imageLoader = new THREE.ImageLoader();
+ const inflight = new Map<string, Promise<Loaded>>();
++const corePending = new Set<Promise<Loaded>>();
++const failures = new Set<string>(); // conservative startup measurement: any required failure invalidates this sample
+ const queue: Pending[] = [];
+ let active = 0;
+ let seq = 0;
+@@ -108,7 +110,7 @@
+   return new Promise((resolve) => {
+     const check = () => {
+       const transcoding = [...pendingTranscodes].some(([p, n]) => p <= limit && n > 0);
+-      if (!queue.some((q) => q.pri <= limit) && ![...running.values()].some((p) => p <= limit) && !transcoding) resolve();
++      if (corePending.size === 0 && !queue.some((q) => q.pri <= limit) && ![...running.values()].some((p) => p <= limit) && !transcoding) resolve();
+       else setTimeout(check, 50);
+     };
+     check();
+@@ -171,12 +173,24 @@
+   return imageLoader.loadAsync(url);
+ }
+ 
++function trackCoreRequest(key: string, p: Promise<Loaded>): void {
++  if (corePending.has(p)) return;
++  corePending.add(p);
++  void p.then(
++    () => { corePending.delete(p); },
++    () => { corePending.delete(p); failures.add(key); },
++  );
++}
++
+ /** Fetch + decode once per (url) — KTX2 first, then the fallbacks. */
+ function load(url: string, pri: number): Promise<Loaded> {
+   const hit = entryOf(url);
+   const key = hit?.rel ?? url;
+   let p = inflight.get(key);
+-  if (p) return p;
++  if (p) {
++    if (pri === PRI.core) trackCoreRequest(key, p);
++    return p;
++  }
+   loaderStats.requested++;
+   const base = () => new URL(import.meta.env?.BASE_URL ?? './', document.baseURI);
+   const abs = (rel: string) => new URL(rel, base()).href;
+@@ -223,6 +237,7 @@
+       loaderStats.activeKeys.delete(key);
+     }
+   });
++  if (pri === PRI.core) trackCoreRequest(key, p);
+   inflight.set(key, p);
+   return p;
+ }
+@@ -363,7 +378,7 @@
+     end(u);
+   };
+   m.itemError = (u: string) => {
+-    if (isModel(u)) modelsInFlight = Math.max(0, modelsInFlight - 1);
++    if (isModel(u)) failures.add(u); // itemEnd performs the decrement, including on FileLoader errors
+     err(u);
+   };
+ }
+@@ -371,6 +386,8 @@
+ export interface LoadState {
+   /** start scene complete: core textures in and on the GPU path, models asked for at start loaded */
+   coreReady: boolean;
++  coreSettled: boolean;
++  failed: string[];
+   coreAt: number | null;
+ }
+ 
+@@ -379,16 +396,18 @@
+  * (core textures + the models requested so far) is in.
+  */
+ export function afterFirstFrame(): void {
+-  const st: LoadState = { coreReady: false, coreAt: null };
++  const st: LoadState = { coreReady: false, coreSettled: false, failed: [], coreAt: null };
+   (window as unknown as { __tfLoad: LoadState }).__tfLoad = st;
+   // background waits for the start scene (bandwidth is shared once a download starts), at most 4 s
+   const open = window.setTimeout(startBackgroundLoads, 4000);
+   void whenSettled('core').then(async () => {
+     window.clearTimeout(open);
+     startBackgroundLoads();
+-    while (modelsInFlight > 0) await new Promise((r) => setTimeout(r, 50));
+-    st.coreReady = true;
+-    st.coreAt = performance.now();
++    while (modelsInFlight > 0 || corePending.size > 0) await new Promise((r) => setTimeout(r, 50));
++    st.failed = [...failures];
++    st.coreReady = st.failed.length === 0;
++    st.coreAt = st.coreReady ? performance.now() : null;
++    st.coreSettled = true;
+   });
+ }
+ 
+diff --git a/scripts/measure-load.mjs b/scripts/measure-load.mjs
+--- a/scripts/measure-load.mjs
++++ b/scripts/measure-load.mjs
+@@ -182,11 +182,11 @@
+ const PHONE_CPU = () => {
+   const tick = () => {
+     const ld = window.__tfLoad;
+-    if (ld && !ld.coreReady) window.__tfIdle = true;
+-    else if (ld && ld.coreReady) {
++    if (window.__tfMeasureStopPause || (ld && (ld.coreReady || ld.coreSettled))) {
+       window.__tfIdle = false;
+       return;
+     }
++    if (ld) window.__tfIdle = true;
+     setTimeout(tick, 20);
+   };
+   tick();
+@@ -218,6 +218,9 @@
+   let idleMs = null;
+   let atPlayable = null;
+   let usedCoreSignal = false;
++  let coreFailed = false;
++  let coreFailures = [];
++  let timedOut = false;
+   for (;;) {
+     await sleep(100);
+     const now = Date.now() - t0;
+@@ -226,6 +229,8 @@
+         ...window.__tfMeasure,
+         core: window.__tfLoad?.coreReady ? (window.__tfLoad.coreAt ?? performance.now()) : null,
+         hasCore: !!window.__tfLoad,
++        coreFailed: !!window.__tfLoad?.coreSettled && !window.__tfLoad.coreReady,
++        coreFailures: window.__tfLoad?.failed ?? [],
+         origin: performance.timeOrigin,
+       }))
+       .catch(() => null);
+@@ -236,22 +241,26 @@
+       if (marks.hud !== null && hudMs === null) hudMs = Math.round(marks.hud + shift);
+       if (marks.hasCore) usedCoreSignal = true;
+       if (marks.core !== null && coreMs === null) coreMs = Math.round(marks.core + shift);
++      if (marks.coreFailed) { coreFailed = true; coreFailures = marks.coreFailures; coreMs = null; atPlayable = null; }
+     }
+     const act = server.activity();
+     if (idleMs === null && hudMs !== null && act.inflight === 0 && act.quietMs >= IDLE_QUIET_MS) idleMs = Math.max(0, now - act.quietMs);
+     const coreDone = usedCoreSignal ? coreMs !== null : idleMs !== null;
+-    if (hudMs !== null && coreDone && !atPlayable) atPlayable = cloneStats(server.stats());
+-    if (idleMs !== null && atPlayable) break;
+-    if (now > maxMs) break;
++    if (!coreFailed && hudMs !== null && coreDone && !atPlayable) atPlayable = cloneStats(server.stats());
++    if (idleMs !== null && (atPlayable || coreFailed)) break;
++    if (now > maxMs) { timedOut = true; break; }
+   }
+-  const playableMs = hudMs === null ? null : Math.max(hudMs, usedCoreSignal ? (coreMs ?? Infinity) : (idleMs ?? Infinity));
++  await page.evaluate(() => { window.__tfMeasureStopPause = true; window.__tfIdle = false; }).catch(() => null);
++  const playableMs = coreFailed || hudMs === null ? null : Math.max(hudMs, usedCoreSignal ? (coreMs ?? Infinity) : (idleMs ?? Infinity));
+   return {
+     firstFrameMs,
+     hudMs,
+     coreMs: usedCoreSignal ? coreMs : null,
+     playableMs: Number.isFinite(playableMs) ? playableMs : null,
+     idleMs,
+-    timedOut: idleMs === null,
++    timedOut,
++    coreFailed,
++    coreFailures,
+     atPlayable: atPlayable ? bytesByKind(atPlayable) : null,
+     atIdle: bytesByKind(server.stats()),
+   };
