@@ -4621,3 +4621,15 @@ S-f619480	S-f619480	2026-12-10	ITEMS	coord/HANDOFF.md:3053	the forge's rivet rec
 S-2923c5b	S-2923c5b	2026-12-10	ITEMS	coord/HANDOFF.md:3054	bolts on the exchange as goods once Hardcore worlds trade
 S-2ea8414	S-2ea8414	2026-12-10	ITEMS	coord/HANDOFF.md:3054	a «quiver» counter next to the crossbow in the hotbar (COMBAT HUD)
 S-f619480	S-f619480	2026-12-10	ITEMS	coord/HANDOFF.md:3054	the forge's rivet recipe as the bolt chain's step on the production board (rivets → bolts at a workbench is player craft, not a workshop)
+S-9c640da	S-9c640da	2026-12-10	L1	coord/HANDOFF.md:3056	make `check:i18n` a CI step
+S-deb0b26	S-deb0b26	2026-12-10	L1	coord/HANDOFF.md:3056	add the start screen to the sweep via a no-autostart query
+S-ea4567a	S-ea4567a	2026-12-10	L1	coord/HANDOFF.md:3056	a RU-long EN-length ratio guard for new keys (RU > 1.6x EN and > 18 chars = 12 keys today, listed by the audit)
+S-9f13da7	S-9f13da7	2026-12-10	L1	coord/HANDOFF.md:3056	sweep the same panels at 844x390
+S-71662b0	S-71662b0	2026-12-10	L1	coord/HANDOFF.md:3056	extend the sweep to Family mode screens
+S-0dfaf74	S-0dfaf74	2026-12-10	L1	coord/HANDOFF.md:3057	conformance economy replays are red on main: ITEMS/LEAD to regenerate the pinned hashes on purpose and say so
+S-9c640da	S-9c640da	2026-12-10	L1	coord/HANDOFF.md:3057	make check:i18n a CI step
+S-f7dbb1f	S-f7dbb1f	2026-12-10	L1	coord/HANDOFF.md:3057	RU-vs-EN length guard for new keys (12 candidates today)
+S-a1a7ef5	S-71662b0	2026-12-10	L1	coord/HANDOFF.md:3057	sweep Family-mode screens
+S-3d11266	S-3d11266	2026-12-10	L1	coord/HANDOFF.md:3057	add chat, album and village panels to the sweep
+S-f4aef46	S-f4aef46	2026-12-10	LIVEOPS	coord/HANDOFF.md:3059	a 4-core runner (or the Cloudflare worker + one phone per job) to bring the two-phone tests back
+S-5031e4d	S-5031e4d	2026-12-10	LIVEOPS	coord/HANDOFF.md:3059	add «Nightly live» to red-alarm.yml after 3 green nights
