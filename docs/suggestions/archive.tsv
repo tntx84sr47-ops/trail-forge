@@ -4487,3 +4487,8 @@ S-7e4fa8e	S-7e4fa8e	2026-12-10	COMBAT	coord/HANDOFF.md:2987	the parent panel cou
 S-d39d72a	S-d39d72a	2026-12-10	COMBAT	coord/HANDOFF.md:2994	SlingWhere and AmberHint read their key only at boot — the same re-read while unseen
 S-66e3d43	S-66e3d43	2026-12-10	COMBAT	coord/HANDOFF.md:2994	a banner queue so a once-per-device lesson never waits forever behind a stream of lines
 S-7e4fa8e	S-7e4fa8e	2026-12-10	COMBAT	coord/HANDOFF.md:2994	the parent panel could list which first-fight cards each person has seen
+S-5be4c47	S-5be4c47	2026-12-10	ITEMS	coord/HANDOFF.md:2995	a «keep the village fed» option on a bakery chain order (deliver each batch while food < N)
+S-5e98856	S-5e98856	2026-12-10	ITEMS	coord/HANDOFF.md:2995	show the village food days on the chain card of mill → bakery
+S-81a79cd	S-81a79cd	2026-12-10	ITEMS	coord/HANDOFF.md:2995	WORLD/LEAD: the villagers' own farm output and our bread could share one «food days» meter on the map
+S-7bd4e38	S-7bd4e38	2026-12-10	ITEMS	coord/HANDOFF.md:2995	a kid-mode «🍞 Give bread» big tile
+S-5ce48f2	S-5ce48f2	2026-12-10	WORLD	coord/HANDOFF.md:2996	claims made while a lane is idle should be checked against that lane's open claims right before merging
