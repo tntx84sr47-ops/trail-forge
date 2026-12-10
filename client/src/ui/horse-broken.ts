@@ -37,6 +37,11 @@ ${on}::after { content: var(${BROKEN_VAR}, "!"); position: absolute; top: -7px; 
   letter-spacing: .2px; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #tf-horse-stable .st-slot .st-fix { margin-left: auto; flex: none; padding: 5px 8px; min-height: 28px; display: inline-flex; align-items: center;
   border-radius: 8px; background: #e0453a; color: #fff; font: 700 11px/1 Outfit, sans-serif; white-space: nowrap; cursor: pointer; }
+#tf-horse-stable .st-slot .st-fix-hint { position: relative; box-shadow: 0 0 0 2px #ffd36a; }
+#tf-horse-stable .st-slot .st-fix-hint::before { content: "👇"; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: 18px; line-height: 1;
+  pointer-events: none; animation: tf-fix-hint 1.2s ease-in-out infinite; }
+@keyframes tf-fix-hint { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+@media (prefers-reduced-motion: reduce) { #tf-horse-stable .st-slot .st-fix-hint::before { animation: none; } }
 `;
 }
 
@@ -83,6 +88,25 @@ function markFixChip(slot: HTMLElement, uid: string | undefined, word: string): 
   }
   chip.dataset.hbfix = uid!;
   chip.textContent = fixChipText(localeOfWord(word));
+  const doc = slot.ownerDocument;
+  chip.classList.toggle('st-fix-hint', showFixHint(!!doc.querySelector('#hud.family'), readFlag(doc, FIX_HINT_KEY)));
+}
+
+/* ---- S-2832a01: Family mode — a gentle bouncing 👇 over the chip until the first tap on it (device-local flag) ---- */
+
+export const FIX_HINT_KEY = 'tf.horseFixHintDone';
+
+/** Pure: the hint shows only in Family mode and only until the chip has been tapped once on this device. */
+export function showFixHint(family: boolean, done: boolean): boolean {
+  return family && !done;
+}
+
+function readFlag(doc: Document, key: string): boolean {
+  try { return doc.defaultView?.localStorage.getItem(key) === '1'; } catch { return false; }
+}
+
+function writeFlag(doc: Document, key: string): void {
+  try { doc.defaultView?.localStorage.setItem(key, '1'); } catch { /* private mode: the hint simply shows again next time */ }
 }
 
 const fixWired = new WeakSet<object>();
@@ -99,6 +123,7 @@ function installFixClick(root: ParentNode): void {
     e.preventDefault();
     const uid = chip.dataset.hbfix!;
     const key = fixRepairKey(uid);
+    writeFlag(el.ownerDocument, FIX_HINT_KEY);
     chip.closest('.st-slot')?.querySelector<HTMLElement>('[data-off]')?.click();
     // Taking it off failed (the game says why): the same piece is still on the horse — do not open repair on nothing.
     if (!key || el.querySelector(`.st-fix[data-hbfix="${CSS.escape(uid)}"]`)) return;
