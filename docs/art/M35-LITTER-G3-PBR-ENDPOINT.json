@@ -1,0 +1,53 @@
+{
+  "source": "baa9d3e6c1f1e1e04a7cd7888838cd1f59b9fdd4",
+  "run": 48450354254,
+  "job": 148824939951,
+  "artifact": 16355998283,
+  "failures": 0,
+  "note": "measurement only; no visual equivalence acceptance threshold",
+  "renderer": "llvmpipe (LLVM 22.1.2, 256 bits)",
+  "rows": [
+    {
+      "comparison": {
+        "changed": 697,
+        "mae": 0.00284974845201307,
+        "sum": 69.3058823529578,
+        "union": 24320
+      },
+      "name": "leaf"
+    },
+    {
+      "comparison": {
+        "changed": 3588,
+        "mae": 0.00694129149905713,
+        "sum": 241.376470588213,
+        "union": 34774
+      },
+      "name": "stone"
+    },
+    {
+      "comparison": {
+        "changed": 868,
+        "mae": 0.00816204395419763,
+        "sum": 52.0575163398725,
+        "union": 6378
+      },
+      "name": "twig"
+    },
+    {
+      "comparison": {
+        "changed": 28,
+        "mae": 0.00453695959689825,
+        "sum": 2.87189542483659,
+        "union": 633
+      },
+      "name": "needle"
+    }
+  ],
+  "limitations": [
+    "fixed camera no shadows",
+    "normalized RGB MAE on foreground union, not perceptual metric",
+    "no visual equivalence acceptance threshold",
+    "Mesa software OpenGL not Apple"
+  ]
+}
