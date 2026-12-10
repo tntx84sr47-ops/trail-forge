@@ -497,7 +497,8 @@ func run_replay() -> void:
 			captures += 1
 	check(total_spawned==int(trace.summary.spawned),"total spawns")
 	check(total_removed==int(trace.summary.removed),"total removals")
-	check(total_swaps==int(trace.summary.voluntary)+int(trace.summary.forced),"total swaps")
+	var expected_swaps: int = int(trace.summary.swaps) if trace.summary.has("swaps") else int(trace.summary.voluntary)+int(trace.summary.forced)
+	check(total_swaps==expected_swaps,"total swaps")
 	check(fade_samples>0 and restored>0,"transition lifecycle")
 	check(captures==6,"capture count")
 	check(board.save_png(args[0].path_join("lod-direct-batching-board.png"))==OK,"save board")
