@@ -22,6 +22,7 @@ export const HINT_KEYS: readonly string[] = [
   'tf.b1.boldZones',
   'tf.b1.firstFightAid', // ==== COMBAT ==== S-a9f217c bold danger zones in the first fight
   'tf.b1.firstFightAid.hc', // ==== COMBAT ==== S-f4b6f34 the first Hardcore fight is bold again
+  'tf.b1.firstFightHint.hc', // ==== COMBAT ==== S-1f4a94a the Hardcore controls card once per person
   'tf.cutscenes.seen',
   'tf.b1.lastTry', // S-fb5ceb8: «vs your last try» compares with THIS person's time, and the parent reset clears it for a new child
 ];

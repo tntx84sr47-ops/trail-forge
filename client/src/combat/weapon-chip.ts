@@ -4,7 +4,8 @@
  * - Chip (top-left, under the coins): the held weapon's name, calm / damage per hit, reach, speed, draw, reload — shown
  *   while a ranged tool that can shoot here is in hand, or in Hardcore while a foe is within 12 m (melee).
  * - First fight: the first time a creature or boss comes within 15 m on this phone, the banner explains the controls
- *   (Family / Classic: aim, red ring, Fire calms; Hardcore: Strike, Fire, step out of the ground circle). Once per phone;
+ *   (Family / Classic: aim, red ring, Fire calms; Hardcore: Strike, Fire, step out of the ground circle). Once per person
+ *   and rule set (S-1f4a94a, first-hint-key.ts);
  *   it waits while the banner shows another line (a boss name card, a dungeon room), never replacing it.
  */
 import type { GameState } from '../../../shared/types.ts';
@@ -16,11 +17,11 @@ import { crossbowLive } from '../../../shared/combat/crossbow.ts';
 import { getLocale, t } from '../i18n';
 import { SlingWhere } from './sling-where';
 import { hintEpoch } from './hint-reset';
+import { FirstHintGate } from './first-hint-key'; // S-1f4a94a
 
 const now = (): number => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 export const FOE_NEAR_R = 12;
 export const FIRST_FIGHT_R = 15;
-const HINT_KEY = 'tf.b1.firstFightHint';
 
 /** For tests / e2e (`__tfB1.weapon`). */
 export const weaponChipStats = { line: '', hints: 0 };
@@ -36,40 +37,26 @@ const nearestFoe = (state: GameState): number => {
 
 export class WeaponChip {
   private el: HTMLDivElement | null = null;
-  private hinted: boolean;
+  private readonly gate = new FirstHintGate((() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; } })()); // S-1f4a94a per rule set
   private epoch = hintEpoch.n;
   private readonly slingWhere = new SlingWhere(); // S-f599e7d
   private hintAt = -Infinity; // when the first-fight hint was said (the sling line waits for it to end)
-
-  constructor() {
-    let seen = false;
-    try {
-      seen = typeof localStorage !== 'undefined' && localStorage.getItem(HINT_KEY) === '1';
-    } catch {
-      /* private mode: show the hint once per session */
-    }
-    this.hinted = seen;
-  }
 
   update(state: GameState, say: (text: string, sec: number) => void, bannerBusy = false): void {
     if (typeof document === 'undefined') return;
     const ru = getLocale() === 'ru';
     const isGentle = gentle(state);
     const foe = nearestFoe(state);
-    if (this.epoch !== hintEpoch.n) { this.epoch = hintEpoch.n; this.hinted = false; this.hintAt = -Infinity; } // S-bec0ae1 parent reset
-    if (!this.hinted && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy) {
-      this.hinted = true;
+    if (this.epoch !== hintEpoch.n) { this.epoch = hintEpoch.n; this.gate.reset(); this.hintAt = -Infinity; } // S-bec0ae1 parent reset
+    const hinted = this.gate.seen(state); // S-1f4a94a: the gentle card and the Hardcore card are counted apart
+    if (!hinted && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy) {
+      this.gate.mark(state);
       weaponChipStats.hints++;
       this.hintAt = now();
       say(firstFightHint(ru, isGentle), 7);
-      try {
-        localStorage.setItem(HINT_KEY, '1');
-      } catch {
-        /* ignore */
-      }
     }
     // S-f599e7d: after the first-fight hint, once per device: where the sling comes from (no sling yet)
-    if (this.hinted && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy && now() - this.hintAt > 7500) this.slingWhere.maybe(state, ru, t, say);
+    if (this.gate.seen(state) && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy && now() - this.hintAt > 7500) this.slingWhere.maybe(state, ru, t, say);
     const tool = state.hotbar[state.hotbarIndex] ?? null;
     const canShoot = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso' || tool === 'sling' || isBow(tool) || crossbowLive(state, tool); // RANGED-1: sling + bow in every mode; K8c crossbow Hardcore
     const info = weaponInfo(tool, !isGentle, heldGradeMul(state, tool)); // CQ3: grade-scaled hit

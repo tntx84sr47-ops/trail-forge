@@ -16,6 +16,7 @@ test('S-ff70957: Hardcore dusk hint in the dark, none in Family', async () => {
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
     localStorage.setItem('tf.b1.firstFightHint', '1');
+    localStorage.setItem('tf.b1.firstFightHint.hc', '1'); // S-1f4a94a the Hardcore card is its own
     st.combat.mobs.length = 0;
     st.familyMode = true; // Family first: dusk says nothing
     st.timeOfDay = 0.74;

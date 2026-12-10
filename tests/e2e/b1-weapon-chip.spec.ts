@@ -1,7 +1,8 @@
 /* LEAD P0-3 (COMBAT) — weapon identity and the first-fight hint (real client, 956x440).
    Family, RU (real tap on the language chip): blowpipe in hand → the chip "Духовая трубка · успокоение 30 · 35 м · …";
    a purple slug comes within 15 m → the banner explains how to calm it (once per phone).
-   Hardcore, EN: an axe and a creature near → "Axe · damage 18 · 2.6 m · pace 0.6 s".
+   Hardcore, EN: an axe and a creature near → "Axe · damage 18 · 2.6 m · pace 0.6 s"; S-1f4a94a: the Hardcore controls card
+   once (shot docs/shots/first-card-hc-956x440.png).
    Shot: docs/shots/p0-weapon-chip-<TF_TAG>-956x440.png (TF_TAG=before|after). */
 import { test, expect, type Page } from '@playwright/test';
 import { launch, tap, centerOf } from './helpers/touch';
@@ -72,7 +73,14 @@ test('P0-3: the held weapon shows its numbers; the first creature near brings th
   await slugAt(page, 5);
   await page.waitForFunction(() => (document.getElementById('b1WeaponChip')?.textContent ?? '').startsWith('Axe'), null, { timeout: 5_000 });
   expect(await chip(page)).toBe('Axe · damage 18 · 2.6 m · pace 0.6 s');
-  expect(await page.evaluate(() => (window as any).__tfB1.weapon.hints)).toBe(1);
+  // S-1f4a94a: the first Hardcore fight brings the Hardcore controls card once (counted apart from the calm card)
+  await page.waitForFunction(() => (window as any).__tfB1.weapon.hints === 2, null, { timeout: 5_000 });
+  expect(await banner(page)).toContain('Strike up close');
+  expect(await page.evaluate(() => localStorage.getItem('tf.b1.firstFightHint.hc'))).toBe('1');
+  await page.screenshot({ path: 'docs/shots/first-card-hc-956x440.png' });
+  await slugAt(page, 6);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => (window as any).__tfB1.weapon.hints)).toBe(2);
   // nothing near and no ranged tool → no chip
   await page.evaluate(() => {
     (window as any).__tf.state.combat.mobs.length = 0;

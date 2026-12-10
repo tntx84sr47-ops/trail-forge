@@ -35,6 +35,7 @@ test('S-6df79c1: the sling calm arc around the centre dot', async () => {
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
     localStorage.setItem('tf.b1.firstFightHint', '1');
+    localStorage.setItem('tf.b1.firstFightHint.hc', '1'); // S-1f4a94a the Hardcore card is its own
     localStorage.setItem('tf.b1.amberHint', '1');
     if (!st.hotbar.includes('sling')) {
       st.inventory.push({ id: 'sling', qty: 1 });

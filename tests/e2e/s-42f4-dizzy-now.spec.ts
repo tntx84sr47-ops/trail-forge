@@ -19,6 +19,7 @@ test('S-42f44e9: a dizzy boss gets «dizzy — now!» in Family', async () => {
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
     localStorage.setItem('tf.b1.firstFightHint', '1');
+    localStorage.setItem('tf.b1.firstFightHint.hc', '1'); // S-1f4a94a the Hardcore card is its own
     const p = st.player.position;
     p.x += 40; p.z -= 25; p.y = tf.heightAt(p.x, p.z) + 0.1;
     Object.assign(st.companions.jacqueline, { controller: 'ai', mode: 'stay', x: p.x - 20, z: p.z - 20 });
