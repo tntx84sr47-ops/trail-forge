@@ -45,6 +45,7 @@ import { orderGuard, tickCompanions } from './combat/companions.ts';
 import { applyLead } from './combat/aim-lead.ts'; // ==== COMBAT ==== K2 touch lead on a moving target
 import { squireGive } from './combat/squire.ts'; // ==== COMBAT ==== SQ2 hand over
 import { breakRaidedCrate, gentleNativeSwing, raidAllowed, RAID_REFUSED_KEY } from './combat/native-raid.ts'; // ==== COMBAT ==== S-1e31130, S-99d50b1
+import { villagerCalm } from './combat/villager-calm.ts'; // ==== COMBAT ==== S-0c499a1
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -1880,7 +1881,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
               }
             }
           }
-        } else if (n.hostile && n.role !== 'child' && n.knockedOutT <= 0) {
+        } else if (n.hostile && n.role !== 'child' && n.knockedOutT <= 0 && !villagerCalm(state, n, dt, pending)) { // ==== COMBAT ==== S-0c499a1 gentle worlds: walk away and it calms down
           n.tx = p.position.x;
           n.tz = p.position.z;
           const pd = Math.hypot(n.x - p.position.x, n.z - p.position.z);

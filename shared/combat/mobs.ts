@@ -122,6 +122,10 @@ export interface CombatState {
   sqHelp?: Record<string, number>;
   /** SQ3: the boss uid sqHelp belongs to (a new fight starts the count again). */
   sqBoss?: string;
+  /** S-0c499a1 (villager-calm.ts): seconds each angry villager has been far from the player (gentle worlds). */
+  vcalm?: Record<string, number>;
+  /** S-0c499a1: the «walk away and it calms down» line was said in this world. */
+  vtold?: 1;
 }
 
 export const MOB_DEFS: Record<string, MobDef> = Object.fromEntries(
