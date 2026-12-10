@@ -1,0 +1,224 @@
+{
+  "schema": "hist-relations-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceAudit": {
+    "main": "6937ba9e853044da770150515bbf985536e2e8ef",
+    "branchParent": "cf6355d5f2e4e4e4f8e5e8e33c3b1bd2d316f7f5",
+    "pins": {
+      "shared/dialog.ts": "13e9b1c5632c8ad36a20560f1b59a2a2241813a1",
+      "shared/villages/types.ts": "b4359e46b676fdfe39799e14e670d7bbb730ce21",
+      "shared/villages/sim.ts": "488b3b7e8d9fc344cded965a2daabe12a2d3de6a",
+      "shared/create-game.ts": "cb6322515b3e1e87460d89fe5955268b3de8d762",
+      "shared/quests.ts": "66406076bcaf5b90536d1c69c625ad17d8a02baf",
+      "shared/gift-log.ts": "28d1f2e8d012583d6c0efd2f63f89d066fa2b3c8"
+    }
+  },
+  "findings": [
+    "Existing village relations['player'] is village-scoped, clamped -100..100. Not proven per-member personal reputation.",
+    "Existing applyGift consumes one item, adds village stock, updates village relation, changes NPC mood/hostility. No personal historical memory inferred.",
+    "Dialog uses npcId, quest signals are not proof of paid transactions. Existing family gift log is separate, capped change log is not durable lifetime biography.",
+    "No direct individual-reputation module established in inspected paths; not proof of exhaustive absence. Existing diplomacy/legacy rates remain unchanged."
+  ],
+  "dimensions": [
+    "personal-trust",
+    "friendship",
+    "professional-respect",
+    "rivalry",
+    "public-reputation"
+  ],
+  "profiles": [
+    {
+      "npcId": "BAEL-N001",
+      "kind": "aid",
+      "questContext": "Last Net",
+      "status": "illustrative-not-scripted-outcome"
+    },
+    {
+      "npcId": "BAEL-N002",
+      "kind": "contract-fulfilled",
+      "questContext": "Emilia's Lesson",
+      "status": "illustrative-not-scripted-outcome"
+    },
+    {
+      "npcId": "BAEL-N013",
+      "kind": "aid",
+      "questContext": "Broken Amphora",
+      "status": "illustrative-not-scripted-outcome"
+    },
+    {
+      "npcId": "BAEL-N020",
+      "kind": "fair-contest",
+      "questContext": "Old Rival",
+      "status": "illustrative-not-scripted-outcome"
+    },
+    {
+      "npcId": "BAEL-N005",
+      "kind": "training-completed",
+      "questContext": "First Mentor",
+      "status": "illustrative-not-scripted-outcome"
+    },
+    {
+      "npcId": "BAEL-N015",
+      "kind": "contract-disputed",
+      "questContext": "Across the Strait",
+      "status": "illustrative-not-scripted-outcome"
+    }
+  ],
+  "memoryEvidencePolicy": [
+    "Require approved actor and NPC stable IDs, actual committed event identifier, historical time mapping and provenance from existing authority. Client toast/choice or local fixture cannot authenticate.",
+    "Separate direct witness from verified message, hearsay, and unknown; no omniscient information sharing. Away is not death. Do not invent an event due to unloaded state.",
+    "Proposal only: one authoritative memory record per verified receipt and scope, with explicit personal vs village distinction. No arbitrary numerical deltas, per-NPC XP, gifts-for-friendship exploit, new ledger or save schema in this branch.",
+    "NPC can refuse, forgive or remain distant; no automatic romance, marriage, ownership or coercive relationships. Child interactions age-appropriate; no change to player profiles or safety.",
+    "Historical names are display only. Existing legacy diplomacy, trade, quest and journal behavior unchanged; approval required before personal historical memory storage.",
+    "When replaying, do not pay or mutate twice. A bounded recent event list alone is not durable dedup; LEAD/SAVE must choose authoritative persistent event ID policy. No decay or historical lifetime retention claim."
+  ],
+  "acceptance": [
+    "Two players act independently; NPC knows only verified subject.",
+    "An action changes public reputation only if existing authority does so; personal memory does not overwrite village score.",
+    "A verified contract receipt can create at most one candidate memory; failed/refunded/duplicate payment excluded.",
+    "NPC away returns with same identity; no invented residence or private facts.",
+    "Rumour does not become fact until verified; no global broadcast.",
+    "Save/rejoin/replay and name toggle retain identity, no duplicate XP or economic changes.",
+    "Actual private QA capture on approved scene; legacy diplomacy regression unchanged."
+  ],
+  "checks": {
+    "scope": "six exact-source checks, five catalog checks, twenty synthetic classifier cases; not runtime/authentication",
+    "sourceChecks": {
+      "villageScope": true,
+      "clamp": true,
+      "dialogID": true,
+      "giftConsumption": true,
+      "giftVillage": true,
+      "giftMood": true
+    },
+    "checks": {
+      "allProfileIDs": true,
+      "uniqueProfiles": true,
+      "allKnownKinds": true,
+      "catalogTwenty": true,
+      "fixturesPassed": true
+    },
+    "results": [
+      {
+        "name": "valid",
+        "expected": "CANDIDATE",
+        "actual": "CANDIDATE",
+        "pass": true
+      },
+      {
+        "name": "away verified message",
+        "expected": "CANDIDATE",
+        "actual": "CANDIDATE",
+        "pass": true
+      },
+      {
+        "name": "unverified rumor",
+        "expected": "DEFER",
+        "actual": "DEFER",
+        "pass": true
+      },
+      {
+        "name": "no knowledge",
+        "expected": "DEFER",
+        "actual": "DEFER",
+        "pass": true
+      },
+      {
+        "name": "replay",
+        "expected": "REPLAY",
+        "actual": "REPLAY",
+        "pass": true
+      },
+      {
+        "name": "client toast",
+        "expected": "BLOCKED",
+        "actual": "BLOCKED",
+        "pass": true
+      },
+      {
+        "name": "missing receipt",
+        "expected": "BLOCKED",
+        "actual": "BLOCKED",
+        "pass": true
+      },
+      {
+        "name": "wrong actor",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "pass": true
+      },
+      {
+        "name": "wrong NPC",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "pass": true
+      },
+      {
+        "name": "unknown NPC",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "pass": true
+      },
+      {
+        "name": "self",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "pass": true
+      },
+      {
+        "name": "not committed",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "pass": true
+      },
+      {
+        "name": "unknown kind",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "pass": true
+      },
+      {
+        "name": "unknown presence",
+        "expected": "BLOCKED",
+        "actual": "BLOCKED",
+        "pass": true
+      },
+      {
+        "name": "dead not assumed available",
+        "expected": "BLOCKED",
+        "actual": "BLOCKED",
+        "pass": true
+      },
+      {
+        "name": "negative time",
+        "expected": "BLOCKED",
+        "actual": "BLOCKED",
+        "pass": true
+      },
+      {
+        "name": "nan time",
+        "expected": "BLOCKED",
+        "actual": "BLOCKED",
+        "pass": true
+      },
+      {
+        "name": "unsafe time",
+        "expected": "BLOCKED",
+        "actual": "BLOCKED",
+        "pass": true
+      },
+      {
+        "name": "missing build",
+        "expected": "BLOCKED",
+        "actual": "BLOCKED",
+        "pass": true
+      },
+      {
+        "name": "other receipt",
+        "expected": "CANDIDATE",
+        "actual": "CANDIDATE",
+        "pass": true
+      }
+    ]
+  }
+}
