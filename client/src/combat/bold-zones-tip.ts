@@ -9,9 +9,9 @@
 import type { GameState } from '../../../shared/types.ts';
 import { teleAidOn } from './tele-aid-rules';
 import { hintEpoch } from './hint-reset';
+import { anyFirstHint } from './first-hint-key'; // S-1f4a94a
 
 export const BOLD_KEY = 'tf.b1.boldZones';
-const FIRST_FIGHT_KEY = 'tf.b1.firstFightHint';
 export const boldZonesStats = { shown: 0, last: '' };
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -61,7 +61,7 @@ export class BoldZonesTip {
     if (this.told || !rose || blocked || state.panel || teleAidOn(state.a11y)) return null;
     let hinted = false;
     try {
-      hinted = this.store?.getItem(FIRST_FIGHT_KEY) === '1';
+      hinted = anyFirstHint(this.store); // S-1f4a94a: the gentle or the Hardcore first-fight card
     } catch {
       /* unreadable */
     }

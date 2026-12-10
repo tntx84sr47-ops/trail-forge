@@ -29,12 +29,14 @@ test('S-833d825: amber reticle over a calming creature in Family, red otherwise'
   await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
   await page.evaluate(() => {
     document.getElementById('tutSkip')?.click();
+    localStorage.setItem('tf.b1.firstFightHint', '1'); // S-1f4a94a: the amber line waits for the controls card, which is not under test here
     const tf = (window as any).__tf;
     const st = tf.state;
     st.familyMode = true;
     st.timeOfDay = 0.5;
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
+    if (!st.inventory.some((r: any) => r.id === 'sling')) st.inventory.push({ id: 'sling', qty: 1 }); // S-1f4a94a: no «where is the sling» line either
     if (!st.hotbar.includes('dart_rifle')) {
       st.inventory.push({ id: 'dart_rifle', qty: 1 });
       tf.command({ type: 'setHotbarItem', slot: 3, itemId: 'dart_rifle' });

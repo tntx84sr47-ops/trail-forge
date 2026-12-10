@@ -32,3 +32,19 @@ describe('S-b4f15e6: the red slash of a broken icon stays red', () => {
     expect(brokenWornCss()).toContain(BROKEN_ICON_CSS);
   });
 });
+
+import { BROKEN_FAMILY_VAR, familyTagCss } from '../client/src/ui/broken-worn-css.ts';
+describe('S-01c8feb: a Family world says «Нужен ремонт» on the slot tag', () => {
+  it('every slot tag under #hud.family reads the Family word (falls back to the normal one)', () => {
+    const css = familyTagCss();
+    for (const s of SLOT_SELECTORS) expect(css).toContain(`#hud.family ${s}`);
+    expect(css).toContain(`content: var(${BROKEN_FAMILY_VAR}, var(${BROKEN_VAR}, "!"))`);
+    expect(brokenWornCss()).toContain(css);
+    // the Family rule comes after the plain one, so it wins on equal-or-higher specificity
+    expect(brokenWornCss().indexOf(css)).toBeGreaterThan(brokenWornCss().indexOf(`content: var(${BROKEN_VAR}`));
+  });
+  it('the Family word matches WORLD\'s Stable tag (S-8e8a72d) in both languages', () => {
+    expect((ru as Record<string, string>)['liveops.broken_family']).toBe('Нужен ремонт');
+    expect((en as Record<string, string>)['liveops.broken_family']).toBe('Needs repair');
+  });
+});

@@ -1569,6 +1569,7 @@
   "items.broken": "Broken",
   "liveops.notice_child_hardcore": "{name} (child profile) tried to enter this Hardcore world. It is adults-only — help them pick a family world",
   "liveops.notice_someone": "Someone",
+  "liveops.broken_family": "Needs repair",
   "liveops.notice_ask_bring": "{name} asks: {item}",
   "liveops.notice_ask_sent": "Asked {name}: {item}",
   "liveops.notice_ask_offline": "{name} is not playing right now — ask when they are back",

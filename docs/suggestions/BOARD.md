@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4480** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3474** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3189 · claimed 5 · done 241 · rejected 13 · dup 2
+- **4488** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3479** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 112
+- next (P0) 0 · open 3191 · claimed 6 · done 243 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 05:54 | WORLD claim: S-abd6077 tap a short village name on the kid map (#1109) |
+| WORLD | 2026-12-10 06:13 | WORLD claim: W74 toddler stable 🐴 + dotted underline on tappable short names (#1117) |
 | COMBAT | 2026-12-10 04:36 | COMBAT S-05f4d6a: a thicker boss meter ring on Low graphics (#1105) |
 | ITEMS | 2026-12-10 04:03 | ITEMS I-G5: ▶ run the whole chain (matched chain orders) (#1099) |
-| LIVEOPS | 2026-12-10 05:55 | LIVEOPS: claim S-01c8feb (Family word on the Worn tag) (#1111) |
+| LIVEOPS | 2026-12-10 06:23 | LIVEOPS: claim S-278aeb0 (red flash on the broken hotbar slot with the line) (#1120) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -37,17 +37,17 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-01c8feb | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-10 | same Family word on the Worn-tab tag (LIVEOPS broken-worn-css) _(maybe done: 76a5760b)_ |
-| S-1f4a94a | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the same per-mode count for the first boss card |
+| S-278aeb0 | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap _(maybe done: 600c4588)_ |
+| S-32ae847 | P0 | 6 | LEAD | claimed (WORLD) | 1 | 2026-12-10 | a soft 'tap me' dotted underline on short names for readers _(maybe done: cb22592c)_ |
+| S-278c062 | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-09 | the toddler map: a 🐴 at the stable instead of its name |
 | S-8925503 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the crossbow spanning reload in the same ring style |
 | S-29dc472 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a crossbow spanning sound cue when ready (reuse an existing click, quiet) |
 
 ## P1 by lane
 
-### LEAD (37)
+### LEAD (35)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
@@ -83,23 +83,24 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4dddb43 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | tap anywhere on the 3D view to go to the next line (the strip is small now) |
 | S-4fbab75 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a Family 'what is hidden here' line in Settings for parents |
 | S-6069e54 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | a client counter of geometry uploads in ?fps=1 to see hitches on the phone |
-| S-65563a7 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | a ring that fills while the boar calms, before the Calmed line |
 
-### COMBAT (5)
+### COMBAT (6)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-1c7e8f9 | P1 | 8 | COMBAT | open | 3 | 2026-12-09 | a gift from the squire (squireGive, COMBAT) could write the same act so kids see it too |
 | S-a3f9d80 | P1 | 8 | COMBAT | open | 2 | 2026-12-09 | the same line for a broken bow once bows block when broken (ITEMS rule) |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
+| S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 | S-2b06733 | P1 | 7 | COMBAT | open | 2 | 2026-12-08 | the first fight could also slow telegraphs a little (Family already 1.2 s) |
 
-### ITEMS (13)
+### ITEMS (14)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
+| S-d5c927f | P1 | 8 | ITEMS | open | 1 | 2026-12-10 | a kid tap on the tag could open Repair straight away |
 | S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
@@ -172,10 +173,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 37 | 157 | 1377 |
-| WORLD | 0 | 19 | 349 |
-| COMBAT | 5 | 10 | 235 |
-| ITEMS | 13 | 25 | 353 |
+| LEAD | 35 | 158 | 1379 |
+| WORLD | 0 | 18 | 349 |
+| COMBAT | 6 | 10 | 235 |
+| ITEMS | 14 | 25 | 353 |
 | ART | 3 | 22 | 224 |
 | AUDIO | 0 | 3 | 40 |
 | LIVEOPS | 0 | 1 | 49 |
