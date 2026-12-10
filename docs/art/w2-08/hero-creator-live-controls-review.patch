@@ -1,7 +1,7 @@
 diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 --- a/tests/e2e/lead-hero-head.spec.ts
 +++ b/tests/e2e/lead-hero-head.spec.ts
-@@ -1,38 +1,118 @@
+@@ -1,38 +1,159 @@
 -import { test, expect } from '@playwright/test';
 -import { launch } from './helpers/touch';
 -
@@ -96,6 +96,32 @@ diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 +  await expect(page.locator('[data-hk="gender"][data-hv="' + look.gender + '"]')).toHaveClass(/\bon\b/);
 +  await expect.poll(() => readLook(page)).toEqual(look);
 +}
++async function captureMatchedViews(page: Page, cdp: CDPSession, prefix: string) {
++  await tapControl(page, cdp, '[data-hdone]');
++  await expect.poll(() => page.evaluate(() => (window as any).__tf.state.panel)).toBeNull();
++  for (const [name, dx, dy, dz, targetY] of [
++    ['z-plus', 0, 1.1, 3.6, .9],
++    ['x-plus', 3.6, 1.1, 0, .9],
++    ['z-minus', 0, 1.1, -3.6, .9],
++    ['head-z-plus', 0, 1.65, 1.25, 1.55],
++    ['head-z-minus', 0, 1.65, -1.25, 1.55],
++  ] as const) {
++    await page.evaluate(async ({ dx, dy, dz, targetY }) => {
++      const tf = (window as any).__tf;
++      const p = tf.state.player.position;
++      const y = tf.heightAt(p.x, p.z);
++      tf.camAt([p.x + dx, y + dy, p.z + dz], [p.x, y + targetY, p.z]);
++      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
++    }, { dx, dy, dz, targetY });
++    await page.screenshot({ path: prefix + '-' + name + '.png' });
++  }
++  await page.evaluate(() => {
++    const tf = (window as any).__tf;
++    tf.camAt(null);
++    tf.command({ type: 'openPanel', panel: 'hero' });
++  });
++  await expect(page.locator('.hero-sheet')).toBeVisible();
++}
 +async function expectRig(page: Page, art: boolean) {
 +  await expect.poll(async () => page.evaluate(() => {
 +    const info = (window as any).__tf.rigInfo();
@@ -112,7 +138,7 @@ diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 +
 +for (const [mode, q] of [['art', '?jac=0'], ['legacy', '?jac=0&heroart=0']] as const) {
 +  test('hero head follows actual creator controls ' + mode, async () => {
-+    test.setTimeout(600_000);
++    test.setTimeout(900_000);
 +    const { browser, page, cdp } = await launch({ width: 956, height: 440 }, q);
 +    const errs: string[] = [];
 +    page.on('pageerror', e => errs.push(e.message));
@@ -120,20 +146,33 @@ diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 +      await page.evaluate(() => {
 +        const tf = (window as any).__tf;
 +        document.getElementById('tutSkip')?.click();
-+        setInterval(() => { tf.state.quests.scenes.length = 0; }, 100);
++        // Capture fixture only: keep the AI companion out of the silhouette,
++        // not an assertion about companion gameplay.
++        setInterval(() => {
++          tf.state.quests.scenes.length = 0;
++          const c = tf.state.companion;
++          c.carried = false; c.x = 90; c.z = 90; c.y = tf.heightAt(90, 90); c.v = 0;
++        }, 100);
 +        const p = tf.state.player.position;
 +        p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
 +        for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
 +        tf.command({ type: 'openPanel', panel: 'hero' });
 +      });
 +      await expect(page.locator('.hero-sheet')).toBeVisible();
++      // The initial default can exist without a storage key. Exercise an actual
++      // change and restore it before requiring persistent default state.
++      await tab(page, cdp, 'body');
++      await selectLook(page, cdp, 'gender', 'female');
++      await selectLook(page, cdp, 'gender', 'male');
 +      for (const [name, delta] of LOOKS) {
 +        const look = { ...defaultHeroLook(), ...delta };
 +        await setLook(page, cdp, look);
 +        // Wait for the live rebuild and its persistence rather than a fixed sleep.
 +        await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tf.heroLook.v1') ?? 'null'))).toEqual(look);
 +        await expectRig(page, mode === 'art');
-+        await page.screenshot({ path: 'test-results/lead-hero-head-' + mode + '-' + name + '.png' });
++        const prefix = 'test-results/lead-hero-head-' + mode + '-' + name;
++        await page.screenshot({ path: prefix + '.png' });
++        await captureMatchedViews(page, cdp, prefix);
 +      }
 +      const finalLook = { ...defaultHeroLook(), gender: 'female' as const, hairStyle: 'long' as const, hairColor: '#a8742f', skin: 2, top: 'vest' as const, topColor: '#5a8a4a' };
 +      await setLook(page, cdp, finalLook);
@@ -150,6 +189,8 @@ diff --git a/tests/e2e/lead-hero-head.spec.ts b/tests/e2e/lead-hero-head.spec.ts
 +      await expect.poll(() => page.evaluate(() => (window as any).__tf.state.panel)).toBeNull();
 +      await page.reload({ waitUntil: 'domcontentloaded' });
 +      await page.waitForFunction(() => !!(window as any).__tf?.rigInfo, null, { timeout: 90_000 });
++      await expect.poll(() => readLook(page)).toEqual(finalLook);
++      await page.evaluate(() => (window as any).__tf.goCamp());
 +      await expect.poll(() => readLook(page)).toEqual(finalLook);
 +      await expectRig(page, mode === 'art');
 +      expect(errs).toEqual([]);
