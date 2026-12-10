@@ -17,6 +17,7 @@ import { bookDepth, BOOK_ITEMS, CARAVAN, caravanRefRaw, exchangeHubs } from './o
 import { crews, jobView, siteInfo, siteRecipes, sitesOf, siteStored, type Prod } from './production.ts';
 import { SHARP } from './site-upkeep.ts';
 import { hubFor } from './workshop-worth.ts';
+import { frQuote } from './freight.ts'; // I-F3 what a courier charges to carry the output to where it sells
 
 export type Blocker = 'tools' | 'hungry' | 'full' | 'nocrew' | 'queue';
 export interface BoardFix {
@@ -46,6 +47,11 @@ export interface BoardRecipe {
   est: boolean;
   /** Seconds of your own crafting one unit saves (the recipe's bench time): the crew works while you are away. */
   saves: number;
+  /** I-F3: coins per unit of work a courier asks to carry the output from the workshop to `sellAt` (a batch of
+   *  FREIGHT_BATCH units priced together, like a real freight offer); 0 when it sells in the workshop's own village. */
+  freight: number | null;
+  /** I-F3: `net` − `freight`: what a unit really earns if you hire the carrying out. */
+  netAfter: number | null;
   /** Buyers at `sellAt` now: best bid and how many units are bid (players, villages and caravans). */
   demand: { best: number; qty: number } | null;
 }
@@ -90,7 +96,7 @@ export interface BoardBest {
   sellAt: string | null;
   recipe: string;
   output: string;
-  /** Coins per unit of work (see BoardRecipe.net). */
+  /** Coins per unit of work after the courier (BoardRecipe.netAfter). */
   net: number;
   near: boolean;
 }
@@ -140,6 +146,15 @@ function unitNet(
     if (price > 0 && (!best || price > best.price || (price === best.price && h === hub))) best = { price, at: h, est: !(bid > 0) };
   }
   return best ? { net: best.price * rec.qty - inputs - wage, sellAt: best.at, price: Math.round(best.price * 10) / 10, est: best.est } : null;
+}
+
+/** I-F3: units priced together for a courier (a real freight offer is one batch; per-unit pay falls with the batch). */
+export const FREIGHT_BATCH = 20;
+/** Coins per unit of work to carry its output from village `from` to `dest` (0 = same village; null = no route). */
+function freightPerUnit(state: GameState, from: string, dest: string, item: string, qty: number): number | null {
+  if (from === dest) return 0;
+  const q = frQuote(state, from, dest, item, FREIGHT_BATCH * qty);
+  return q ? q.pay / FREIGHT_BATCH : null;
 }
 
 /** Why one of my jobs is not producing at full speed (jobView row state + the site's slow-downs). */
@@ -193,11 +208,27 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard 
       const u = rec ? unitNet(state, hub, rec, si.spec.wage) : null;
       const net = u === null ? null : Math.round(u.net * 10) / 10;
       const sellAt = u?.sellAt ?? hub;
-      return { recipe: rid, output: rec?.output ?? '', qty: rec?.qty ?? 0, sec: Math.round(sec * 10) / 10, net, hub, sellAt, price: u?.price ?? null, est: u?.est ?? true, saves: unitTime(rid), demand: demandAt(state, sellAt, rec?.output ?? '') };
+      const fr = u && rec ? freightPerUnit(state, si.v, u.sellAt, rec.output, rec.qty) : null;
+      const netAfter = u === null || fr === null ? null : Math.round((u.net - fr) * 10) / 10;
+      return {
+        recipe: rid,
+        output: rec?.output ?? '',
+        qty: rec?.qty ?? 0,
+        sec: Math.round(sec * 10) / 10,
+        net,
+        hub,
+        sellAt,
+        price: u?.price ?? null,
+        est: u?.est ?? true,
+        saves: unitTime(rid),
+        freight: fr === null ? null : Math.round(fr * 10) / 10,
+        netAfter,
+        demand: demandAt(state, sellAt, rec?.output ?? ''),
+      };
     });
     for (const r of recipes) {
-      if (r.net === null || !(r.net > 0) || !free) continue;
-      const b: BoardBest = { site, v: si.v, sellAt: r.sellAt, recipe: r.recipe, output: r.output, net: r.net, near };
+      if (r.netAfter === null || !(r.netAfter > 0) || !free) continue; // I-F3: only what still pays after the courier
+      const b: BoardBest = { site, v: si.v, sellAt: r.sellAt, recipe: r.recipe, output: r.output, net: r.netAfter, near };
       if (!best || b.net > best.net) best = b;
       if (near && (!bestHere || b.net > bestHere.net)) bestHere = b;
     }

@@ -8,7 +8,8 @@ import { RoomSim } from '../server/world/room-sim.ts';
 import { addItem } from '../shared/inventory.ts';
 import { ensureBook, exchangeHubs, CARAVAN, caravanRefRaw } from '../shared/orderbook.ts';
 import { ensureProd, sitesOf, SITE_KINDS } from '../shared/production.ts';
-import { productionBoard } from '../shared/production-board.ts';
+import { FREIGHT_BATCH, productionBoard } from '../shared/production-board.ts';
+import { frQuote } from '../shared/freight.ts';
 import type { GameState } from '../shared/types.ts';
 
 function room(): RoomSim {
@@ -109,10 +110,35 @@ describe('I-F1 production board', () => {
     expect(saw.demand).toEqual({ best: Math.ceil(ref * 3) + 2, qty: 40 });
     // best = the most coins per unit among workshops with a worker; bestHere only among the ones I stand at
     expect(b2.best).not.toBeNull();
-    const nets = b2.sites.filter((x) => x.crew > 0).flatMap((x) => x.recipes.map((rc) => rc.net ?? -1));
+    const nets = b2.sites.filter((x) => x.crew > 0).flatMap((x) => x.recipes.map((rc) => rc.netAfter ?? -1)); // I-F3: after the courier
     expect(b2.best!.net).toBe(Math.max(...nets));
     if (b2.bestHere) expect(b2.sites.find((x) => x.site === b2.bestHere!.site)!.near).toBe(true);
     expect(CARAVAN.bidMul).toBeLessThan(1);
+  });
+
+  it('I-F3: profit after the courier — freight 0 in the selling village, a real freight quote (per unit of a batch) elsewhere', () => {
+    const r = room();
+    const s = r.game.state;
+    const b = productionBoard(s, 'dad');
+    let far = 0;
+    for (const x of b.sites)
+      for (const rc of x.recipes) {
+        if (rc.net === null) {
+          expect(rc.netAfter).toBeNull();
+          continue;
+        }
+        if (rc.sellAt === x.v) expect(rc.freight).toBe(0);
+        else {
+          const q = frQuote(s, x.v, rc.sellAt!, rc.output, FREIGHT_BATCH * rc.qty)!;
+          expect(rc.freight).toBe(Math.round((q.pay / FREIGHT_BATCH) * 10) / 10);
+          expect(rc.freight).toBeGreaterThan(0);
+          far++;
+        }
+        expect(rc.netAfter!).toBeCloseTo(rc.net - rc.freight!, 0);
+        expect(rc.netAfter!).toBeLessThanOrEqual(rc.net + 0.05);
+      }
+    expect(far).toBeGreaterThan(0);
+    if (b.best) expect(b.best.net).toBeGreaterThan(0);
   });
 
   it('claims: one jobClaim per workshop with my goods waiting, grouped by village; totals count them', () => {
