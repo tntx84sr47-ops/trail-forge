@@ -30,6 +30,8 @@ test('hold-Make queues the maximum, a tap queues one', async () => {
   await page.waitForTimeout(1500);
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'craft' }));
   await page.waitForSelector('[data-make]', { state: 'visible', timeout: 30_000 });
+  await expect(page.locator('[data-holdhint]')).toHaveCount(1); // the hint shows until the first hold
+  await page.screenshot({ path: 'docs/shots/lead-hold-hint-956x440.png' });
   const queued = () => page.evaluate(() => JSON.stringify(((window as any).__tf.state.craftQueue ?? (window as any).__tf.state.slices?.[(window as any).__tf.state.activeId]?.craftQueue ?? [])));
   const before = await queued();
   // a quick tap: one job of the chosen amount (1)
@@ -61,5 +63,8 @@ test('hold-Make queues the maximum, a tap queues one', async () => {
   expect(afterHold.length).toBeGreaterThan(JSON.parse(afterTap).length - 1);
   const last = afterHold.at(-1);
   expect(last.qty ?? last.n).toBeGreaterThan(tapQty ?? 1);
+  await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'craft' }));
+  await page.waitForSelector('[data-make]', { state: 'visible' });
+  await expect(page.locator('[data-holdhint]')).toHaveCount(0); // learned: gone for good
   await browser.close();
 });

@@ -4,6 +4,27 @@
  * the long press never opens the browser's context menu, and the click that follows the release is swallowed.
  */
 export const HOLD_MAKE_MS = 700;
+const KEY = 'tf.holdmake';
+
+/** True once this phone has used hold-Make at least once (the hint then goes away for good). */
+export function holdMakeLearned(): boolean {
+  try {
+    return localStorage.getItem(KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+const learn = (): void => {
+  try {
+    localStorage.setItem(KEY, '1');
+  } catch {
+    /* private mode: the hint just stays */
+  }
+};
+/** One small line under the Make button, only while there is something to gain (`max` > 1) and until the player has held it once. */
+export function holdMakeHint(max: number, text: string): string {
+  return max > 1 && !holdMakeLearned() ? `<small class="cs-holdhint" data-holdhint="1" style="display:block;opacity:.75;font-size:11px;margin-top:2px">${text}</small>` : '';
+}
 
 export function wireHoldMake(btn: HTMLElement | null, onHold: () => void, ms = HOLD_MAKE_MS): void {
   if (!btn) return;
@@ -19,6 +40,7 @@ export function wireHoldMake(btn: HTMLElement | null, onHold: () => void, ms = H
     timer = setTimeout(() => {
       timer = null;
       fired = true;
+      learn();
       onHold();
     }, ms);
   });

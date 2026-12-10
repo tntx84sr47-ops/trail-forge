@@ -52,7 +52,7 @@ import { craftQualityRow } from './panels/items-ui.ts'; // ==== ITEMS ==== I-E3
 import { craftProgressView } from '../render/gfx/craft-progression-art.ts'; // ==== LEAD ==== ChatGPT craft progression view
 import { professionsHtml } from './panels/items-skills.ts'; // ==== ITEMS ==== I8
 import { craftJournalHtml } from './craft-journal-ui.ts'; // ==== LEAD ==== CRAFT-2 §6.2
-import { wireHoldMake } from './hold-make.ts'; // ==== LEAD ==== CRAFT-2 hold-Make
+import { wireHoldMake, holdMakeHint } from './hold-make.ts'; // ==== LEAD ==== CRAFT-2 hold-Make
 import { craftQueueCap, queueSlotsHtml, queueUpHtml, wireQueueUp, growsHtml, growsSig } from './panels/items-craft-queue.ts'; // ==== ITEMS ==== IQ1
 import { gearTotal } from '@shared/tool-sheet.ts'; // ==== ITEMS ==== I-B2d
 import { itemTip } from '@shared/item-tip.ts'; // ==== ITEMS ==== I-C5
@@ -2431,7 +2431,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         ${chainOk && !canMake ? `<button type="button" class="cs-make cs-chainbtn" data-chain="1" ${chainPlan!.farStations.length ? 'disabled' : ''}>⛓ ${fmt('craft.chain.make_all', { n: chainPlan!.steps.length })}</button>` : '' /* ==== LEAD ==== CRAFT-2 */}
         <button type="button" class="cs-make" data-make="1" title="${t('craft.hold_make')}" ${canMake ? '' : 'disabled'} ${chainOk && !canMake ? 'hidden' : ''}>${gi('hammer')} ${
           single ? (sel.r.meta?.place || sel.r.meta?.farm ? t('craft.make_place') : t('craft.make')) : fmt('craft.make_n', { n: craftQty })
-        }</button>
+        }</button>${holdMakeHint(sel.max, t('craft.hold_make'))}
         <button type="button" class="cs-goal ${isGoal ? 'on' : ''}" data-goal="1" title="${isGoal ? t('craft.goal_on') : t('craft.goal')}">${gi('pin')}</button>
       </div></div>`;
 
