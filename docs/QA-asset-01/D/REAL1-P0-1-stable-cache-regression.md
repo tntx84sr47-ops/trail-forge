@@ -1,0 +1,17 @@
+# REAL-1 P0 QA-D — stable/pasture cache regression follow-up
+Main pin 053dce73975a64ff16110f05e7da5ed95ca17e66 unchanged. Prior report 4823c1d381eca7bdf99abadfc5fa8e2b6cf04352. Stable/Pasture source blobs c897b24c16eb8f9d13221e435907a9387cc26220 / 3966add4591bdf3623a42842ed3b9f3efd30727b. No owner correction or actual private build received in checked #879/#181 comments. QA-C C4 covers material/profile state; do not duplicate. Same P0 #1017 geometry integration claim.
+Actual V8 run of exact StableView.update and PastureView.context/update, type annotations stripped, mock scene/geometries, mock pastureFence and build functions record authoritative coordinates and seed/height. Nine successive state cases with 60 unchanged updates after each. Original and conceptual candidate each exercise 549 updates of each view; 2160 idle view updates across both variants. Test oracle compares stable records (x,z,yaw,synthetic height=seed) and pasture records (x,z,seed), stats and rebuild calls. No actual terrain, physical world, Three, GPU, native or mounted movement test.
+| Case | Stable original | Pasture original | Candidate both |
+|---|---|---|---|
+| initial | pass | pass | pass |
+| add | pass | pass | pass |
+| same ID relocated | fail | fail | pass |
+| remove one | fail | fail | pass |
+| seed change reused ID | fail | pass | pass |
+| empty | fail | fail | pass |
+| restore | fail | fail | pass |
+| yaw change | fail | fail | pass |
+| map change | fail | pass | pass |
+Original 6/18 view/case outcomes match, candidate18/18. Candidate conceptual wrapper invalidates source and merged owned geometry on stable signature change (seed/map/version + sorted ID/x/z/yaw), then delegates to existing update. Resets counters and handles empty. No new runtime subsystem. Mock candidate 28 allocation calls,25 disposal calls,3 live (one stable source/merged pair and one pasture), no duplicate disposal. Original 9/5/4; those counts are not comparable as leak or performance measures because original scene is incorrect. Candidate builds20 vs original7 on transition cases, zero builds in 2160 unchanged-state view updates across variants. Candidate coarse reset deliberately rebuilds all at actual changes; use per-ID diff if profiling shows cost. Terrain edit revision, stable removal/empty policy and async/network state identity require actual owner contract. No proof in-place world switch occurs in current gameplay.
+Read-only historical replay stable-cache-replay.mjs saved a6c7e81af0860cc72e38484f10963dde164073e8. Equivalent V8 test executed; Node CLI not run. Candidate is test-only and does not close prior defect. Suggested owner-side focused tests using actual Three and actual state lifecycle, then existing stable A/B entrance route (including earlier hitch crossbar). Tests workflow 48448320239 exact pin in progress at check: setup/npm/photo/glTF/list successful, Vitest in progress; Pages workflow 48448320417 in progress. Not release acceptance. 
+Better: exact owner patch and private integration. Simpler: reuse existing view and ownership, no new cache manager. Faster: run nine state cases and one real gate approach with clear matched camera. Peer question LEAD/WORLD: confirm same view reuse and provide correction or runner. All prior P1/P2 parked. No runtime/main/CI/merge/deploy edits. Blocked for full acceptance; don't expand unrelated diagnostics absent concrete delta. LEAD reconcile existing Suggestions registry.
