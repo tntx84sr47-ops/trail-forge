@@ -143,6 +143,28 @@ jobs:
           test -f "$PROJECT/m38-review/golden-spatial-scene.gltf.import"
           test "$failure" = 0
           echo 'M38_IMPORT_AND_SCRIPT_CHECK_PASS (headless only; no ArrayMesh channel readback, scene selection, shader GPU or device verdict)'
+      - name: Checkout exact Agent10 native fixture
+        uses: actions/checkout@v4
+        with:
+          ref: 517cace5710ec3be04aa94f06e97ff87dcfa40e8
+          path: agent10-fixture
+          sparse-checkout: coord/replies/chatgpt/AGENT10-m38-native-channels.gd
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Exercise actual M38 compact reader and ArrayMesh channels
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEW="$RUNNER_TEMP/m38-evidence"
+          PROJECT="$RUNNER_TEMP/m38-project"
+          GODOT="$RUNNER_TEMP/m38-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          # Previous successful run 48475580126 recorded this digest independently of this run.
+          # It is a diagnostic reproducibility pin, not WORLD/QA production approval.
+          node "$GITHUB_WORKSPACE/m38-art/data/art-qa/m38/verify-compact-native-receipt.mjs" "$NEW/compact" "$NEW/expanded.json" 4fde63d81db03e7395bedd43745dbc94b27596c4a34faa84c0dc386c90a6afa5 2>&1 | tee "$NEW/reproducible-receipt.log"
+          cp "$GITHUB_WORKSPACE/agent10-fixture/coord/replies/chatgpt/AGENT10-m38-native-channels.gd" "$PROJECT/m38-review/test_agent10_channels.gd"
+          "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_channels.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/native-channels.log"
+          grep '^M38_NATIVE_CHANNEL_RESULT ' "$NEW/native-channels.log"
+          if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/native-channels.log"; then exit 1; fi
       - name: Retain M38 logs and package manifests
         if: always()
         uses: actions/upload-artifact@v4
