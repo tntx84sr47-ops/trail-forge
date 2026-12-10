@@ -14,6 +14,7 @@ export const HORSE_BROKEN_CSS_ID = 'tf-horse-broken-css';
 export interface WornGear {
   cond?: number;
   max?: number;
+  uid?: string;
 }
 
 /** Broken = it has a known condition and that condition is 0 (tack with no recorded wear counts as whole). */
@@ -34,6 +35,8 @@ ${on} .st-ico { filter: grayscale(.6); opacity: .8; }
 ${on}::after { content: var(${BROKEN_VAR}, "!"); position: absolute; top: -7px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none;
   padding: 1px 5px; border-radius: 6px; background: #e0453a; color: #fff; font: 700 9px/1.25 Outfit, sans-serif;
   letter-spacing: .2px; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tf-horse-stable .st-slot .st-fix { margin-left: auto; flex: none; padding: 5px 8px; min-height: 28px; display: inline-flex; align-items: center;
+  border-radius: 8px; background: #e0453a; color: #fff; font: 700 11px/1 Outfit, sans-serif; white-space: nowrap; cursor: pointer; }
 `;
 }
 
@@ -45,7 +48,71 @@ export function markBrokenHorseSlots(root: ParentNode, worn: Partial<Record<stri
     b.toggleAttribute('data-broken', on);
     if (on) b.setAttribute('aria-description', word);
     else b.removeAttribute('aria-description');
+    markFixChip(b, on ? worn[b.dataset.slot ?? '']?.uid : undefined, word);
   });
+  installFixClick(root);
+}
+
+/* ---- S-751d910: a «🔧 Починить» chip on the broken slot — off the horse (same uid, into the bag) and straight into repair ---- */
+
+/** The chip's words (RU/EN). Pure. */
+export function fixChipText(locale: string): string {
+  return locale === 'en' ? '🔧 Repair' : '🔧 Починить';
+}
+
+/** The repair-window key for a piece once it is back in the bag, or null when it has no uid (old saves: no chip). Pure. */
+export function fixRepairKey(uid: string | undefined): string | null {
+  return uid ? 'u:' + uid : null;
+}
+
+/** The Stable passes t('items.broken') in the current language; Cyrillic there means RU (keeps this file free of i18n imports). Pure. */
+export function localeOfWord(word: string): 'ru' | 'en' {
+  return /[а-яё]/i.test(word) ? 'ru' : 'en';
+}
+
+/** One chip per broken slot that the player may take off (LEAD renders `[data-off]` only for those). */
+function markFixChip(slot: HTMLElement, uid: string | undefined, word: string): void {
+  let chip = slot.querySelector<HTMLElement>('.st-fix');
+  const show = !!uid && !!slot.querySelector('[data-off]');
+  if (!show) { chip?.remove(); return; }
+  if (!chip) {
+    chip = slot.ownerDocument.createElement('span');
+    chip.className = 'st-fix';
+    chip.setAttribute('role', 'button');
+    slot.appendChild(chip);
+  }
+  chip.dataset.hbfix = uid!;
+  chip.textContent = fixChipText(localeOfWord(word));
+}
+
+const fixWired = new WeakSet<object>();
+
+/** Capture-phase so the Stable's own click (select slot) does not run first; it opens repair the way the hotbar does. */
+function installFixClick(root: ParentNode): void {
+  if (fixWired.has(root) || !(root as Element).addEventListener) return;
+  fixWired.add(root);
+  const el = root as HTMLElement;
+  el.addEventListener('click', (e) => {
+    const chip = (e.target as HTMLElement).closest<HTMLElement>('.st-fix[data-hbfix]');
+    if (!chip || !el.contains(chip)) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const uid = chip.dataset.hbfix!;
+    const key = fixRepairKey(uid);
+    chip.closest('.st-slot')?.querySelector<HTMLElement>('[data-off]')?.click();
+    // Taking it off failed (the game says why): the same piece is still on the horse — do not open repair on nothing.
+    if (!key || el.querySelector(`.st-fix[data-hbfix="${CSS.escape(uid)}"]`)) return;
+    el.querySelector<HTMLElement>('[data-stx]')?.click();
+    const doc = el.ownerDocument;
+    setTimeout(() => {
+      const opener = doc.createElement('button');
+      opener.hidden = true;
+      opener.dataset.itemsRepair = key;
+      (doc.getElementById('hotbar')?.parentElement ?? doc.body).appendChild(opener);
+      opener.click();
+      opener.remove();
+    }, 0);
+  }, true);
 }
 
 /* ---- S-020bc54: the mount bar tells you a piece just broke (the Stable is one tap deeper, behind a folded chip) ---- */
