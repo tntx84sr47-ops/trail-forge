@@ -446,6 +446,7 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
       legR,
     },
     root,
+    { persona: 'steady' }, // ==== LEAD ==== ChatGPT idle layer
   );
 
   return {

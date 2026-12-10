@@ -20,6 +20,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | craft-progression-art (craftProgressView) | ui/hud.ts craft sheet: profession rank strip of the selected recipe (craftReceipt toast still unused) | none (read-only) |
 | horse-anatomy-model + anatomy-binding (mountHorseAnatomy) | actors/horse-anatomy-live.ts; fauna.ts hooks; pack horses in travellers-mesh | ?horseart=0 |
 | hero-fullbody-binding / -model / human-anatomy (mountHeroFullBody pilot) | actors/hero-art-live.ts + 3 hook lines in main.ts; ONLY for top=long, bottom=jeans/cargo, shoes=boots (the pilot's outfit); head, hair, beard stay from the creator | ?heroart=0 |
+| npc-performance-visual (idle breath, lean, sway; talk nod when a speaker signal exists) | actors/pose.ts Poser option `persona` (3 marked lines) + hero-adult 'steady', Adam 'child', Jacqueline 'open'; villagers (npc-life groups, not Poser) and the compact software-GL rigs do not carry it | ?perf=0 |
 | regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
 | regional-crossings: pastureArt, hitchingRailArt | world2/pasture-mesh.ts, stables-mesh.ts, crossings-live.ts | ?crossart=0 |
 
@@ -27,7 +28,6 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | Module | Why |
 |---|---|
 | regional-crossings: ferryBellArt | no ferry landing building in the v2 world model |
-| npc-performance-visual | acts on the Poser PoseVec; villagers are animated by npc-life groups, not Poser (companions only) |
 | ui-art-icons | quest/trade icon set; the HUD uses its own gicon atlas (G169): swap needs a UI pass |
 | interior-art-view / interior-prop-art | no interior scenes in the live game yet |
 | dungeon-relief / dungeon-finish / ridge-shrine | no live dungeon/shrine seat (WORLD lane) |

@@ -531,7 +531,7 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
   const poser = new Poser(
     { body: hips, torso: torsoP, torsoY: 0.92, head: headP, armL: armLJ, armR: armRJ, legL: legLJ, legR: legRJ },
     root,
-    { idle: 'crossed', stiffKneeL: true },
+    { idle: 'crossed', stiffKneeL: true, persona: 'open' }, // ==== LEAD ==== persona: ChatGPT idle layer
   );
   faceBillboard?.userData && (faceBillboard.userData.followHead = headP);
 
@@ -761,7 +761,7 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
   const poser = new Poser(
     { body: hips, torso: torsoP, torsoY: 0.8, head: headP, armL: armLJ, armR: armRJ, legL: legLJ, legR: legRJ },
     root,
-    { stride: 3.0 },
+    { stride: 3.0, persona: 'child' }, // ==== LEAD ====
   );
   // G179: Adam wardrobe sockets (smaller scale)
   const gearSock = makeGearSockets();
