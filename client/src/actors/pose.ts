@@ -396,12 +396,14 @@ export class Poser {
       T.headRX = -0.9;
     } else if (a === 'ride_horse') {
       T.bodyY = 0.5;
-      T.hLx = -1.1;
-      T.hRx = -1.1;
-      T.hLz = -0.5;
-      T.hRz = 0.5;
-      T.kLx = 1.1;
-      T.kRx = 1.1;
+      // ==== L5 begin: thighs lower along the flank, shins hang just behind vertical (feet in the stirrups, not knees up like on a chair) ====
+      T.hLx = -0.72;
+      T.hRx = -0.72;
+      T.hLz = -0.42;
+      T.hRz = 0.42;
+      T.kLx = 0.86;
+      T.kRx = 0.86;
+      // ==== L5 end ====
       T.sLx = -0.9;
       T.sRx = -0.9;
       T.eLx = -0.7;
