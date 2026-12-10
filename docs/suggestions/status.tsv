@@ -539,3 +539,6 @@ date	id	status	by	target	note
 2026-12-10	S-0c499a1	done	COMBAT		Family/Classic: an angry villager calms down and walks home when the player keeps 16 m away for 4 s; the first time one reaches the player a one-time line says «walk away and it calms down»
 2026-12-10	S-a3f9d80	claimed	claude5	COMBAT	batch 17: a crafted bow / crossbow wears 1 per loosed shot (like the sling); broken = no shot in Classic/Hardcore (Family still shoots), with the clack and «tap it again on the bar below to repair» line
 2026-12-10	S-2e1101b	done	claude5-liveops	LIVEOPS	/health busyMin24h: minutes of the last 24 h in which a live room ran with a hub step gap > 150 ms (the phones' «Сервер перегружен» threshold), numbers only — server/world/hub-vitals.ts
+2026-12-10	S-d6cf770	done	WORLD		claude3 W78: the kid reader map shows the stable 🐴; a tap shows «Meadow village stable · n of N stalls free» for 2 s, no walk (map-v2.ts), PR follows the claim #1157
+2026-12-10	S-497d288	done	WORLD		claude3 W78: free stalls in a green pill on the reader map 🐴 (grey 0 = full) (map-v2.ts)
+2026-12-10	S-20d2757	done	WORLD		claude3 W78: toddler map — a soft gold ring breathes round the 🐴 of the stable where the family horse stands (map-v2.ts)

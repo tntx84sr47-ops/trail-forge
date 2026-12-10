@@ -4560,3 +4560,6 @@ S-c488e18	S-c488e18	2026-12-10	COMBAT	coord/HANDOFF.md:3031	RENDER: a small 💢
 S-0e760a9	S-0e760a9	2026-12-10	COMBAT	coord/HANDOFF.md:3031	COMBAT: the dialog could offer «Say sorry» (a gift) to calm one on the spot
 S-e974f0b	S-e974f0b	2026-12-10	LIVEOPS	coord/HANDOFF.md:3033	a `busyMax24h` (longest run of busy minutes) would tell one long stall from many short ones
 S-74384f6	S-74384f6	2026-12-10	LIVEOPS	coord/HANDOFF.md:3033	the owner's health page could colour the number (0 green, 1–10 amber, more red)
+S-aafccb0	S-aafccb0	2026-12-10	WORLD	coord/HANDOFF.md:3034	the stable card could say whose horses stand there (names)
+S-d6861ec	S-d6861ec	2026-12-10	WORLD	coord/HANDOFF.md:3034	a 🔒 on the pill when the stable fee is due
+S-c7f91c9	S-c7f91c9	2026-12-10	WORLD	coord/HANDOFF.md:3034	the grown-up map 🐴 only at stables that hold the family horse
