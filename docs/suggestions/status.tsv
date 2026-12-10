@@ -587,3 +587,5 @@ date	id	status	by	target	note
 2026-12-10	S-1bc7580	done	COMBAT		a bow / crossbow at 10 % says «Тетива лука перетирается — почини его, пока не порвалась» on the COMBAT banner (own bow only)
 2026-12-10	S-5e530df	done	COMBAT		the Fire-ring ready flash is 7 px wide, 2 px more than the 5 px fill
 2026-12-10	S-b3df4bc	done	COMBAT		the sling / bow landing ring turns warm white in the perfect window (same white as the Fire ring)
+2026-12-10	S-f36a67d	done	WORLD		claude3 W80: a breathing blue ring on the 💧 the «Go drink» button walks to (map-v2.ts), PR follows the claim #1213
+2026-12-10	S-676a314	done	WORLD		claude3 W80: reader map «Finds n / N» pops once when n rose since the last look (per device, keyed by seed + region + count) (map-v2.ts)

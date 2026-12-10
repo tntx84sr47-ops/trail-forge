@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4681** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3613** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 116
-- next (P0) 0 · open 3265 · claimed 4 · done 297 · rejected 21 · dup 2
+- **4688** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3620** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 43
+- next (P0) 0 · open 3272 · claimed 2 · done 299 · rejected 21 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,8 +18,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
 | WORLD | 2026-12-10 15:58 | WORLD claim: S-4118eb4 Action gathers before a signpost; close S-a1768ba (#1216) |
-| COMBAT | 2026-12-10 14:32 | COMBAT S-ce732b8: a soft straw thud when the target is hit (#1203) |
-| ITEMS | 2026-12-10 14:36 | ITEMS W2-07 stage 1: first-hour receipt (real commands, coins conserved); market follows R |
+| COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
+| ITEMS | 2026-12-10 16:14 | ITEMS W2-07 stage 2: sell up to the village treasury (#1218) |
 | LIVEOPS | 2026-12-10 15:41 | LIVEOPS S-7b9e677: parent menu button opens the server health card (#1211) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 12:22 | Villagers carry ChatGPT idle/gait layers; rider on small and tall horses (#1176) |
@@ -38,8 +38,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-4118eb4 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-10 | WORLD: action prefers a gatherable node in reach over the signpost when an axe/pick/sickle is held |
-| S-676a314 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the same pop when a found-count rises on the reader map (Finds 3 → 4) |
-| S-f36a67d | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | highlight the chosen 💧 on the map while the drink button shows |
 
 ## P1 by lane
 
@@ -131,7 +129,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 108
+## Waiting for the owner (Viktor) — top 40 of 109
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -166,6 +164,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-3d90151 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | owner brief: village income (a) vs bigger treasuries (b) |
 | S-84776a9 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | 1) owner: tell me WHERE it lags (riding? village? start?) so I can profile that exact case |
 | S-ecbe598 | ASK | 6 | LEAD | open | 1 | 2026-12-09 | Viktor runs WD-2/3 main + golden runs |
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
@@ -174,15 +173,14 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-446a1c1 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | on-device overlay: calls per owner in the QA panel (same split, no headless guess) |
 | S-61580e9 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P0 actual NPC equipment sockets and ground/shadow alignment |
 | S-ccefe5d | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P0 diagnose root displacement vs foot drift on v1/v2 slopes, record videos |
-| S-ded9124 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P1 starter T1–T5 and T2–T3 quest armour with coverage view and material-realistic grade differences |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 33 | 166 | 1434 |
-| WORLD | 3 | 13 | 352 |
+| LEAD | 33 | 166 | 1438 |
+| WORLD | 3 | 13 | 353 |
 | COMBAT | 4 | 8 | 238 |
-| ITEMS | 14 | 27 | 363 |
+| ITEMS | 14 | 27 | 364 |
 | ART | 3 | 20 | 232 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 40 |
