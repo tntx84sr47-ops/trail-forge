@@ -1,0 +1,55 @@
+{
+  "source": "89a8292c009ead28f853059c6c172d7d15917db5",
+  "checks": 504271,
+  "rows": [
+    {
+      "hz": 30,
+      "frames": 241,
+      "full": 55712,
+      "writes": 792,
+      "realloc": 60,
+      "releases": 46,
+      "moves": 57,
+      "peakCapacity": 728,
+      "peakVisible": 479,
+      "peakGroups": 37,
+      "writeReduction": 0.9857840321654222,
+      "rawTransformBytes": 34944
+    },
+    {
+      "hz": 60,
+      "frames": 481,
+      "full": 111833,
+      "writes": 783,
+      "realloc": 60,
+      "releases": 46,
+      "moves": 53,
+      "peakCapacity": 720,
+      "peakVisible": 479,
+      "peakGroups": 36,
+      "writeReduction": 0.9929984888181485,
+      "rawTransformBytes": 34560
+    },
+    {
+      "hz": 120,
+      "frames": 961,
+      "full": 223479,
+      "writes": 787,
+      "realloc": 60,
+      "releases": 46,
+      "moves": 54,
+      "peakCapacity": 720,
+      "peakVisible": 480,
+      "peakGroups": 36,
+      "writeReduction": 0.9964784163165219,
+      "rawTransformBytes": 34560
+    }
+  ],
+  "method": "same 480-anchor streaming trace; group by chunk and exact source mesh, exclude active fades, packed slots with swap-delete and geometric capacity growth; compare transform writes to full rewrite of all visible stable instances per step",
+  "limitations": [
+    "counts proposed writes, not GPU uploads or timings",
+    "stationary transforms only, moving objects need explicit dirty transform tracking",
+    "groups released when empty; allocation reuse not native implemented",
+    "48 bytes per 3x4 float32 transform only, not GPU memory"
+  ]
+}
