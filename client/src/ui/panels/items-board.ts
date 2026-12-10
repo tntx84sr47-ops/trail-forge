@@ -104,14 +104,15 @@ const WHY: Record<string, [string, string]> = {
   tools: ['медленно: инструмент изношен', 'slow: tools worn'],
   hungry: ['медленно: деревня голодает', 'slow: the village is hungry'],
   inputs: ['ждёт сырья в твоих ящиках здесь', 'waiting for goods in your boxes here'],
+  stocked: ['запас набран — продолжит, когда заберёшь', 'stock reached — goes on when you take some'], // I-G3
 };
 
 function jobHtml(j: BoardJob, near: boolean): string {
   const pct = j.units ? Math.round((100 * j.done) / j.units) : 0;
   const why = j.why ? ` · <i>${L(WHY[j.why]![0], WHY[j.why]![1])}</i>` : ` · ${L('в работе', 'working')}`;
   const cancel = near ? ` <button type="button" class="bd-b" data-bd="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : '';
-  const order = `${j.src === 'box' ? ' 📦' : ''}${j.rep ? ` <span data-bd-rep="${j.rep}">🔁 ${j.rep}</span>` : ''}`; // I-F5
-  const eta = j.why === 'inputs' ? '' : ` · ~${dur(j.eta)}`;
+  const order = `${j.src === 'box' ? ' 📦' : ''}${j.rep ? ` <span data-bd-rep="${j.rep}">🔁 ${j.rep}</span>` : ''}${j.until ? ` <span data-bd-until="${j.until}">🎯 ${j.until}</span>` : ''}`; // I-F5, I-G3
+  const eta = j.why === 'inputs' || j.why === 'stocked' ? '' : ` · ~${dur(j.eta)}`;
   return `<div class="bd-row${j.why === 'full' || j.why === 'nocrew' || j.why === 'inputs' ? ' bad' : ''}" data-bd-job="${esc(j.id)}" data-why="${j.why ?? ''}">${gi(j.output)} <span class="bd-bar"><span style="width:${pct}%"></span></span> <b>${j.done}/${j.units}</b> ${esc(nameOf(j.output))}${order}${eta}${why}${cancel}</div>`;
 }
 
