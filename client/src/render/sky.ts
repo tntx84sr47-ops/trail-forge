@@ -279,6 +279,10 @@ export function createSky(scene: THREE.Scene): SkyRig {
       sunMesh.position.copy(sun.position).sub(cameraPos).setLength(180).add(cameraPos);
       sunMesh.scale.setScalar(1 - 0.35 * nightK);
       celestial.sub(cameraPos).setLength(180).add(cameraPos);
+      const shadowNear = Math.max(0.5, Math.floor((sun.position.distanceTo(sunTarget.position) - 44 + 1e-6) / 4) * 4);
+      if (sun.shadow.camera.near !== shadowNear || sun.shadow.camera.far !== shadowNear + 89.5) {
+        sun.shadow.camera.near = shadowNear; sun.shadow.camera.far = shadowNear + 89.5; sun.shadow.camera.updateProjectionMatrix();
+      }
       const sunset = day > 0.02 && day < 0.35;
       const fancy = quality !== 'low';
       const morning = timeOfDay < 0.5;
