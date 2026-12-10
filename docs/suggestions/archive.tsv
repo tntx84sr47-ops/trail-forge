@@ -4275,3 +4275,7 @@ S-6cba37e	S-235726d	2026-12-09	LEAD	coord/HANDOFF.md:2911	arch collision (WORLD)
 S-6762fd8	S-6762fd8	2026-12-09	LEAD	coord/HANDOFF.md:2911	dungeon-specific props (flooded shrine reeds, root caves roots)
 S-98a7500	S-98a7500	2026-12-09	LEAD	coord/HANDOFF.md:2912	if lite=0 has no hitch, make stage 2 uniform-only forever
 S-d6c1054	S-d6c1054	2026-12-09	LEAD	coord/HANDOFF.md:2912	log hitches >200 ms with a reason tag in the bench
+S-df7307e	S-df7307e	2026-12-10	LEAD	coord/HANDOFF.md:2913	fireflies only in forest regions
+S-35f5474	S-35f5474	2026-12-10	LEAD	coord/HANDOFF.md:2913	pollen colour by season
+S-1c4a0cb	S-1c4a0cb	2026-12-09	LEAD	coord/HANDOFF.md:2914	ITEMS: expose an OutfitSnapshot adapter so outfit-visual-binding can go live
+S-5fbbe7b	S-5fbbe7b	2026-12-09	LEAD	coord/HANDOFF.md:2914	ChatGPT: say which of the art/* PRs are meant for the web game vs native
