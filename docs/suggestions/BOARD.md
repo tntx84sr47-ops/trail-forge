@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4495** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3486** distinct after merging repeats (`map.tsv`)
+- **4497** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3487** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 39
-- next (P0) 0 · open 3198 · claimed 4 · done 245 · rejected 13 · dup 2
+- next (P0) 0 · open 3198 · claimed 5 · done 245 · rejected 13 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 06:13 | WORLD claim: W74 toddler stable 🐴 + dotted underline on tappable short names (#1117) |
+| WORLD | 2026-12-10 06:29 | WORLD claim: S-184f542 Family word for the mount-bar horse alert (#1125) |
 | COMBAT | 2026-12-10 06:23 | COMBAT S-1f4a94a: the first-fight controls card per rule set (#1121) |
 | ITEMS | 2026-12-10 06:27 | ITEMS I-G6: feed the village from the bag or my workshop boxes (#1122) |
 | LIVEOPS | 2026-12-10 06:23 | LIVEOPS: claim S-278aeb0 (red flash on the broken hotbar slot with the line) (#1120) |
@@ -38,6 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-278aeb0 | P0 | 10 | LIVEOPS | claimed (claude5-liveops) | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap _(maybe done: 600c4588)_ |
+| S-184f542 | P0 | 6 | WORLD | claimed (claude3) | 1 | 2026-12-10 | the mount-bar alert's screen-reader word in Family too |
 | S-8925503 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the crossbow spanning reload in the same ring style |
 | S-29dc472 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a crossbow spanning sound cue when ready (reuse an existing click, quiet) |
 
@@ -175,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 34 | 158 | 1384 |
-| WORLD | 1 | 19 | 350 |
+| LEAD | 34 | 159 | 1384 |
+| WORLD | 1 | 18 | 350 |
 | COMBAT | 6 | 9 | 236 |
 | ITEMS | 14 | 25 | 353 |
 | ART | 3 | 22 | 224 |
