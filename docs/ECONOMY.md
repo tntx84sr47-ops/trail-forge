@@ -742,3 +742,7 @@ the same route (either direction) again within 15 min of play pays a quarter, so
 Perk: the cart slowdown of G-8a shrinks by 8 % per rank (rank 5 = 40 % less). Every mode, children included (they walk the route); nothing is minted; stored in `market.courier[pid]`
 (kept by `ensureMarket`). UI: a Courier card and, under every route of the pack sheet (`pack-ui.ts`, and the market list in `e1-ui.ts`), "286 m · ~76 s · +4 courier XP" (time uses the
 current load and weather). Hook lines: market.ts (packDeliver + ensureMarket), freight.ts (frDeliver), pack-ui.ts, e1-ui.ts; UI in `client/src/ui/courier-ui.ts`.
+
+### Courier: explorer half (G-8c)
+
+The Courier ladder also grows from exploring: the member who is first of the family to reach a village signpost earns 10 courier XP, a map place (`poi:`) 3 XP. A place is in `state.discovered` once per world, so it pays once and cannot be farmed; camp and region keys pay nothing; XP only (no coins). The Courier card shows «N places found». Code: `courierExplored` in `shared/courier.ts`, one marked hook in the discovery tick of `shared/create-game.ts`. Test: `tests/lead-courier-explorer.test.ts`.

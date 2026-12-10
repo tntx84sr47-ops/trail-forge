@@ -21,6 +21,9 @@ export const COURIER_LOAD_BONUS = 0.5;
 export const COURIER_CART_BONUS = 1.25;
 export const COURIER_REPEAT_SEC = 900;
 export const COURIER_REPEAT_MUL = 0.25;
+/** G-8c Explorer: XP for being the first of the family to reach a place. Each place pays once per world, so it cannot be farmed. */
+export const EXPLORE_XP_VILLAGE = 10;
+export const EXPLORE_XP_PLACE = 3;
 /** Straight distance x this when there is no trail graph (world v1), same as freight quotes. */
 export const COURIER_ROAD = 1.25;
 /** Share of the cart slowdown a courier takes off, per rank (rank 5 = 40 %). */
@@ -36,6 +39,8 @@ export interface CourierRec {
   m: number;
   /** Last delivery time (sim seconds) per route key. */
   last: Record<string, number>;
+  /** G-8c: places this member was the first of the family to find (villages, map places). */
+  f?: number;
 }
 interface Env {
   events: GameEvent[];
@@ -87,13 +92,33 @@ export function courierDelivered(state: GameState, env: Env, pid: string, from: 
   return xp;
 }
 
+/** G-8c: the keys that just entered `state.discovered` (a village id or `poi:<id>`; `camp` and `region:` keys pay nothing). Returns the XP paid. */
+export function courierExplored(state: GameState, env: Env, pid: string, keys: readonly string[]): number {
+  let xp = 0;
+  let n = 0;
+  for (const k of keys) {
+    if (k === 'camp' || k.startsWith('region:')) continue;
+    xp += k.startsWith('poi:') ? EXPLORE_XP_PLACE : EXPLORE_XP_VILLAGE;
+    n++;
+  }
+  const mk = state.market as ({ courier?: Record<string, CourierRec> } & object) | undefined;
+  if (!xp || !mk) return 0;
+  const r = ((mk.courier ??= {})[pid] ??= { xp: 0, n: 0, m: 0, last: {} });
+  const before = rankFromXp(r.xp);
+  r.xp = Math.min(PROF_RANK_XP[PROF_MAX_RANK]!, r.xp + xp);
+  r.f = (r.f ?? 0) + n;
+  const after = rankFromXp(r.xp);
+  if (after > before) env.events.push({ type: 'toast', key: `toast.courier_up_${courierTitle(after)}`, args: { rank: after }, pid });
+  return xp;
+}
+
 /** UI read model: rank, title, XP toward the next rank and the lifetime counters. */
 export function courierInfo(state: GameState, pid: string = state.activeId) {
   const r = recs(state)?.[pid];
   const xp = r?.xp ?? 0;
   const rank = rankFromXp(xp);
   const next = rank < PROF_MAX_RANK ? PROF_RANK_XP[rank + 1]! : null;
-  return { rank, title: courierTitle(rank), xp, from: PROF_RANK_XP[rank]!, next, deliveries: r?.n ?? 0, metres: r?.m ?? 0, ease: courierEase(rank) };
+  return { rank, title: courierTitle(rank), xp, from: PROF_RANK_XP[rank]!, next, deliveries: r?.n ?? 0, metres: r?.m ?? 0, found: r?.f ?? 0, ease: courierEase(rank) };
 }
 
 /** Plain walking speed with a load, m/s (the game's walk is 3.8; a loaded cart slows it by caravanInfo's mul). */

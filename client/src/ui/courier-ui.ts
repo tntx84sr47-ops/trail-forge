@@ -28,7 +28,7 @@ export function courierCardHtml(game: GameApi): string {
   const bar = i.next ? Math.round(((i.xp - i.from) / (i.next - i.from)) * 100) : 100;
   const next = i.next ? `${i.xp} / ${i.next} XP` : `${i.xp} XP · ${L('вершина', 'top')}`;
   const ease = i.ease > 0 ? ` · ${L('телега медленнее на', 'cart slowdown')} -${Math.round(i.ease * 100)}% ${L('меньше', 'less')}` : '';
-  return `<div class="mk-courier" data-courier="${i.rank}"><b>${esc(t('courier.title.' + i.title))}</b> · ${L('ранг', 'rank')} ${i.rank} · ${next}<span class="mk-bar"><i style="width:${bar}%"></i></span><small>${i.deliveries} ${L('доставок', 'deliveries')} · ${i.metres} ${L('м пути', 'm of road')}${ease}</small></div>`;
+  return `<div class="mk-courier" data-courier="${i.rank}"><b>${esc(t('courier.title.' + i.title))}</b> · ${L('ранг', 'rank')} ${i.rank} · ${next}<span class="mk-bar"><i style="width:${bar}%"></i></span><small>${i.deliveries} ${L('доставок', 'deliveries')} · ${i.metres} ${L('м пути', 'm of road')}${i.found ? ` · ${i.found} ${L('мест найдено', 'places found')}` : ''}${ease}</small></div>`;
 }
 
 /** The line under one pack route: road metres, time with the current load and weather, and the XP the trip teaches. */
