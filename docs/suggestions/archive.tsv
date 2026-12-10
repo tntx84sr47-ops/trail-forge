@@ -4361,3 +4361,6 @@ S-d15a87a	S-d15a87a	2026-12-10	LEAD	coord/HANDOFF.md:2943	use the recap icon on 
 S-6587829	S-6587829	2026-12-10	LEAD	coord/HANDOFF.md:2943	locked/broken icons for grade-locked and broken gear rows
 S-fb5591a	S-fb5591a	2026-12-10	LEAD	coord/HANDOFF.md:2944	shake-off animation when the rain stops
 S-6105157	S-6105157	2026-12-10	LEAD	coord/HANDOFF.md:2944	mud on the legs by walking in mud paths
+S-c5bca71	S-c5bca71	2026-12-09	LEAD	coord/HANDOFF.md:2945	show a small «hold = max» line under the Make button the first 3 times the craft sheet opens
+S-816bf10	S-816bf10	2026-12-09	LEAD	coord/HANDOFF.md:2945	the same hold on the pack «Deliver» row for several loads
+S-fa4cadc	S-fa4cadc	2026-12-09	LEAD	coord/HANDOFF.md:2945	a progress ring on the button while holding

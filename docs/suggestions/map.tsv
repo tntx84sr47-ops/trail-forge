@@ -1091,6 +1091,7 @@ S-77f6f1f	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	workshop equipment 
 S-78ce55d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the following horse waits a few metres back at the swimming hole (not between camera and stone)		player recent		coord/HANDOFF.md:2775
 S-7d939b4	ASK	4	owner-ask	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Viktor runs WD-2/3 (docs/perf/WD-2-3-HOWTO.md)		process phone owner recent		coord/HANDOFF.md:2854
 S-8060ee1	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	bench auto-restarts a run invalidated by hiding		player recent		coord/HANDOFF.md:2883
+S-816bf10	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the same hold on the pack «Deliver» row for several loads		player recent		coord/HANDOFF.md:2945
 S-8361503	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a 'last played' line per world in the replace screen		player recent		coord/HANDOFF.md:2887
 S-84daa90	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	cap the micro-bench's first three baselines as 'cold' and report cold vs hot separately		player recent		coord/HANDOFF.md:2882
 S-8660d32	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a small leader line from a moved label to its mark		player recent		coord/HANDOFF.md:2773
@@ -1122,6 +1123,7 @@ S-bf5931b	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	ITEMS: expose a 'gr
 S-c049797	P3	4	work	Grok	open		1	2026-12-09	2026-12-09	WORLD	Grok/audio: the existing water splash sound on __tfCrocRipples swim / log events (S-c88090b)		player recent		coord/HANDOFF.md:2769
 S-c05744c	-	4	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	the quest «Goal» label and the WQ4 pin into the same boxes		player recent	W68 claude3 elegant-bell: quest «Goal» and map-pin labels join the label boxes (v2 and the v1 child map)	coord/HANDOFF.md:2771
 S-c2b7194	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD owns render/terrain.ts: LEAD will send the exact edits to WORLD or make them LEAD-marked and tiny		player recent		coord/HANDOFF.md:2856
+S-c5bca71	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	show a small «hold = max» line under the Make button the first 3 times the craft sheet opens		player recent		coord/HANDOFF.md:2945
 S-c88090b	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	a splash ring + the existing water sound when you land from the stone		player recent		coord/HANDOFF.md:2758
 S-c95a7a1	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	ChatGPT: the hero seat (actors/hero-adult.ts / character.ts) is the next wiring candidate - LEAD will write the opt-in ?gfx=1 seat in a NEW file like horse-tack-live.ts, tell us which entry (createHero?) the binding wants		player recent		coord/HANDOFF.md:2760
 S-ca8de1d	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	after a run, show an on-screen warning if the page was hidden during it (visibilitychange) and mark the report invalid		player recent		coord/HANDOFF.md:2861
@@ -1150,6 +1152,7 @@ S-ef9b274	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	LEAD: g25-live-hud 
 S-f08955e	P3	4	work	ART	open		1	2026-12-09	2026-12-09	WORLD	then ART drop-ins replace the boxes at the same positions		player recent		coord/HANDOFF.md:2860
 S-f30da89	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	a faint wake behind the ridden horse in fords too		player recent		coord/HANDOFF.md:2782
 S-f4c4195	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD-3	show what differs (items / buildings count) on the copy row		player recent		coord/HANDOFF.md:2875
+S-fa4cadc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a progress ring on the button while holding		player recent		coord/HANDOFF.md:2945
 S-fc43936	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	QUEST-UX: do not hide HUD controls for a queued scene that is not on screen yet		player recent		coord/HANDOFF.md:2909
 S-fcba6d6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	hit row on a far box: a «bring here by freight» chip		player recent		coord/HANDOFF.md:2820
 S-fe99c41	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	the same face-the-thing turn for «To my horse» and companions		player recent		coord/HANDOFF.md:2775
