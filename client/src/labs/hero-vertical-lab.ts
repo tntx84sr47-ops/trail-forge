@@ -175,6 +175,7 @@ export function mountHeroVerticalLab():()=>void{
  if(!proofOn&&!stopped){breath=breathStep(breathState,dt,speed0,currentAnim);idleOverlay.update(dt,currentAnim,speed0,lastTool!==null||grip>0,breath.weight,idleOn);}
  else if(!proofOn&&grip>0)idleOverlay.reset();
  if(!proofOn&&!stopped)body.samplePosture(dt,currentAnim,speed0,accel,visualAge,lastTool!==null||grip>0);
+ else if(!proofOn&&(lastTool!==null||grip>0))body.resetPosture();
  if(!proofOn)body.syncUpperVisual();
  if(!proofOn)body.setLife(head,connectedOn?0:breath.weight,lifeOn);
  if(connectedOn&&!proofOn)connected.sync();if(!proofOn)trousers.sync();
