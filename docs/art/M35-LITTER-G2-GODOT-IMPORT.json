@@ -1,0 +1,56 @@
+{
+  "source": "22846a3a395697acf196c8160002384f38447567",
+  "run": 48442303465,
+  "job": 148797007961,
+  "engine": "4.5.1.stable.official.f62fdbde1",
+  "failures": 0,
+  "results": [
+    {
+      "meshes": 10,
+      "path": "res://assets/m35-decayed-leaf-kit/leaves.gltf",
+      "pbr_surfaces": 10,
+      "surfaces": 10,
+      "triangles": 890
+    },
+    {
+      "meshes": 9,
+      "path": "res://assets/m35-sculpted-stone-kit/stones.gltf",
+      "pbr_surfaces": 9,
+      "surfaces": 9,
+      "triangles": 1872
+    },
+    {
+      "meshes": 4,
+      "path": "res://assets/m35-collared-twig-kit/twigs.gltf",
+      "pbr_surfaces": 8,
+      "surfaces": 8,
+      "triangles": 916
+    },
+    {
+      "meshes": 9,
+      "path": "res://assets/m35-litter-micro-needle-kit/needles.gltf",
+      "pbr_surfaces": 9,
+      "surfaces": 9,
+      "triangles": 300
+    },
+    {
+      "meshes": 2,
+      "path": "res://assets/m35-litter-density-kit/patch.gltf",
+      "pbr_surfaces": 13,
+      "surfaces": 13,
+      "triangles": 6710
+    },
+    {
+      "meshes": 8,
+      "path": "res://regional/swatches.gltf",
+      "pbr_surfaces": 8,
+      "surfaces": 8,
+      "triangles": 16
+    }
+  ],
+  "limitations": [
+    "GLTFDocument headless import, not editor import settings",
+    "no GPU rendering or Apple performance",
+    "only base-level regional textures imported; custom mip chain native consumption not tested"
+  ]
+}
