@@ -10,6 +10,8 @@ import { join } from 'node:path';
 import { launch } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+const K = process.env.CI ? 3 : 1; // the GitHub runner is ~2-3x slower than a dev machine (Nightly live)
+
 const PORT = 3894;
 const QUERY = `?gpu=1&server=ws://127.0.0.1:${PORT}/tf-ws`;
 let srv: ChildProcess;
@@ -23,14 +25,14 @@ const ev = (page: Page, expr: string) => page.evaluate(`(() => { const tf = wind
 
 for (const lang of ['ru', 'en'] as const) {
   test(`S-5951608: auto-enter refused for a child → adults-only plate, back to the local world (${lang}) @956x440`, async () => {
-    test.setTimeout(300_000);
+    test.setTimeout(300_000 * K);
     const A = await launch({ width: 956, height: 440 }, QUERY);
     const page = A.page;
     await page.evaluate((l) => { localStorage.setItem('tf.locale', l); (window as any).__tf.state.parental.profile = 'adult'; }, lang);
     await page.waitForTimeout(1600);
     await page.evaluate(() => { (window as any).__preRoom = 1; }); // the page reloads into the online world: wait for the new one
     await ev(page, `tf.net.createRoom('hardcore', { pin: '2468' })`).catch(() => undefined);
-    await page.waitForFunction(() => !(window as any).__preRoom && !!(window as any).__tf?.net?.room?.code && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 });
+    await page.waitForFunction(() => !(window as any).__preRoom && !!(window as any).__tf?.net?.room?.code && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 * K });
     const code = (await ev(page, 'tf.net.room.code')) as string;
     expect(await page.evaluate(() => localStorage.getItem('tf_room'))).toBe(code);
 
@@ -43,7 +45,7 @@ for (const lang of ['ru', 'en'] as const) {
       if (!e || e.hidden || !e.textContent) return null;
       const r = e.getBoundingClientRect();
       return r.width > 0 ? { at: performance.now(), text: e.textContent, err: (window as any).__tf?.net?.lastError ?? null, room: localStorage.getItem('tf_room'), box: [r.left, r.top, r.right, r.bottom] } : null;
-    }, null, { timeout: 120_000, polling: 100 })).jsonValue()) as { at: number; text: string; err: string | null; room: string | null; box: number[] };
+    }, null, { timeout: 120_000 * K, polling: 100 })).jsonValue()) as { at: number; text: string; err: string | null; room: string | null; box: number[] };
     await page.screenshot({ path: `docs/shots/liveops-adults-only-${lang}-956x440.png` });
     expect(await page.evaluate(() => performance.now())).toBeGreaterThan(seen.at); // the same page: the shot shows the plate
     await page.evaluate(() => sessionStorage.removeItem('tf_e2e_hold_leave'));
@@ -54,7 +56,7 @@ for (const lang of ['ru', 'en'] as const) {
     expect(seen.box[2]).toBeLessThanOrEqual(956);
 
     // the reload lands in the local world: no online world, no room
-    await page.waitForFunction(() => performance.getEntriesByType('navigation').length > 0 && !(window as any).__tf?.net?.room && !sessionStorage.getItem('tf_net_world') && !!(window as any).__tf?.state, null, { timeout: 60_000 });
+    await page.waitForFunction(() => performance.getEntriesByType('navigation').length > 0 && !(window as any).__tf?.net?.room && !sessionStorage.getItem('tf_net_world') && !!(window as any).__tf?.state, null, { timeout: 60_000 * K });
     await page.waitForTimeout(4000);
     expect(await ev(page, 'tf.net.room?.code ?? null')).toBeNull();
     expect(await page.evaluate(() => sessionStorage.getItem('tf_start_notice'))).toBe('hardcore_adults_only');

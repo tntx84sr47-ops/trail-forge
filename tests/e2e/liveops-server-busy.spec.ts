@@ -13,6 +13,8 @@ import { launch } from './helpers/touch';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const PORT = 3897;
 const QUERY = `?gpu=1&server=ws://127.0.0.1:${PORT}/tf-ws`;
+const K = process.env.CI ? 3 : 1; // the GitHub runner is ~2-3x slower than a dev machine (Nightly live)
+
 const TXT = { ru: 'Сервер перегружен — движения могут дёргаться, это не телефон', en: 'The server is busy — moves may stutter, it is not your phone' };
 let srv: ChildProcess;
 test.beforeAll(async () => {
@@ -25,11 +27,11 @@ const shown = (page: Page, s: string) => page.evaluate((s) => document.body.inne
 
 for (const lang of ['ru', 'en'] as const) {
   test(`S-c9aa539: a slow room server says so once (${lang}) @956x440`, async () => {
-    test.setTimeout(300_000);
+    test.setTimeout(300_000 * K);
     const { browser, page } = await launch({ width: 956, height: 440 }, QUERY);
     await page.evaluate((l) => localStorage.setItem('tf.locale', l), lang);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#tutSkip', { state: 'attached', timeout: 120_000 });
+    await page.waitForSelector('#tutSkip', { state: 'attached', timeout: 120_000 * K });
     await page.evaluate(() => {
       document.getElementById('tutSkip')?.click();
       setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150);
@@ -38,13 +40,13 @@ for (const lang of ['ru', 'en'] as const) {
     await page.evaluate(() => { (window as any).__preRoom = 1; });
     await page.evaluate(() => (window as any).__tf.net.createRoom('family')).catch(() => undefined);
     // the page reloads into the online world: wait for the NEW page with a world (the old one can see a first snap first)
-    await page.waitForFunction(() => !(window as any).__preRoom && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 });
+    await page.waitForFunction(() => !(window as any).__preRoom && (window as any).__tf?.online?.stats?.snaps > 0, null, { timeout: 150_000 * K });
     await page.evaluate(() => { (window as any).__tf.command({ type: 'openPanel', panel: null }); document.getElementById('tutSkip')?.click(); setInterval(() => document.querySelectorAll('.q1-scene,.q1-foot').forEach((e) => e.remove()), 150); });
     setTimeout(() => console.log('SEEN', JSON.stringify((globalThis as any).__seen)), 25_000);
     // every real pong of the real hub now carries its step gap → the client's serverGap event
     await page.evaluate(() => { const w = window as any; w.__gaps = []; w.__tf.net.on((e: any) => { if (e.k === 'serverGap') w.__gaps.push(e.ms); }); });
     const gaps = () => page.evaluate(() => (window as any).__gaps as number[]);
-    const ping = async () => { const n = (await gaps()).length; await page.evaluate(() => (window as any).__tf.net.heartbeat()); await expect.poll(async () => (await gaps()).length, { timeout: 10_000 }).toBe(n + 1); };
+    const ping = async () => { const n = (await gaps()).length; await page.evaluate(() => (window as any).__tf.net.heartbeat()); await expect.poll(async () => (await gaps()).length, { timeout: 10_000 * K }).toBeGreaterThan(n); }; // ≥ 1: the game's own heartbeat may add a pong
     await ping();
     await ping();
     const real = await gaps();
@@ -69,7 +71,7 @@ for (const lang of ['ru', 'en'] as const) {
     }, { n, txt, holdForShot });
     expect(await slowPongs(2, TXT[lang], true)).toEqual([false, true]); // one slow pong is not enough, two in a row say it
     await page.screenshot({ path: `docs/shots/liveops-server-busy-${lang}-956x440.png` });
-    await expect.poll(() => shown(page, TXT[lang]), { timeout: 30_000 }).toBe(false);
+    await expect.poll(() => shown(page, TXT[lang]), { timeout: 30_000 * K }).toBe(false);
     expect(await slowPongs(3, TXT[lang])).toEqual([false, false, false]); // still slow: not repeated within 10 min
     await browser.close();
   });
