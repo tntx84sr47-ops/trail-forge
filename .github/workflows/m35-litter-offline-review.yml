@@ -59,6 +59,13 @@ jobs:
           set -o pipefail
           "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://verify.gd 2>&1 | tee "$RUNNER_TEMP/m35-godot-import.log"
           grep 'M35_G2_RESULT' "$RUNNER_TEMP/m35-godot-import.log"
+      - name: Replay world scheduler on actual Godot mesh instances
+        run: |
+          node data/art-manifest/m35-litter-world-trace-export.mjs "$RUNNER_TEMP/m35-godot/trace.json"
+          cp data/art-manifest/m35-litter-world-replay.gd "$RUNNER_TEMP/m35-godot/replay.gd"
+          set -o pipefail
+          "$RUNNER_TEMP/godot-bin/Godot_v4.5.1-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/m35-godot" --script res://replay.gd 2>&1 | tee "$RUNNER_TEMP/m35-replay.log"
+          grep 'M35_G3_REPLAY' "$RUNNER_TEMP/m35-replay.log"
       - name: Capture diagnostic Godot software OpenGL frames
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
