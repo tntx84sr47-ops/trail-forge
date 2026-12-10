@@ -517,3 +517,6 @@ date	id	status	by	target	note
 2026-12-10	S-0474df2	rejected	claude5-liveops	LIVEOPS	not needed: only the tool in the active hotbar slot fires, so a refused throw is always on the hotbar (S-278aeb0 flashes it); a broken tool elsewhere is already marked in the bag and Worn tab
 2026-12-10	S-45da20b	done	claude5-liveops	LIVEOPS	in-game «Готово обновление игры — оно включится, когда закроешь и снова откроешь игру» once per new deploy (HEAD of the page's own URL: ETag / Last-Modified vs the boot baseline, at most every 30 min while visible; never reloads) — client/src/net/update-ready.ts + 2 main.ts LIVEOPS lines
 2026-12-10	S-557d4a8	rejected	claude5-liveops	LIVEOPS	not worth doing: server/tf is the phase-1 server, used only by the legacy root vite.config.js (old index.html page); the game runs on server/world (tf2, Node) and the Cloudflare worker, which wraps the same Hub and already sends the notice
+2026-12-10	S-1c7e8f9	claimed	claude5	COMBAT	batch 16: a squire hand-over is logged as item_gift so it shows in the family «Last gifts»
+2026-12-10	S-1e31130	claimed	claude5	COMBAT	batch 16: a native-village raid is Hardcore only and the crate it breaks spills its contents (spillToGround) instead of deleting them
+2026-12-10	S-2ab6f6f	done	COMBAT		already on main: hub.ts sends room.loadFailed and hud.ts (GROK:loadFailed) shows the room mark
