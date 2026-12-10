@@ -20,14 +20,14 @@ export function wildReviewTrack(mesh,from,to,{fps=60,curvature=.18,span=3,height
  frames.push({time,cycle,rootY:p.rootY,rotations:p.rotations,root:[p.root.x,0,p.root.z],heading:p.root.yaw,contacts:p.targets.map(t=>({leg:t.leg,stance:t.stance,world:t.world,lift:t.lift}))});}
  return {from,to,curvature,span,fps,duration,frames};
 }
-export function exportWildReview(mesh,{fps=60,curvature=.18}={}){
+export function exportWildReview(mesh,{fps=60,curvature=.18,pairFn=wildPairs,trackFn=wildReviewTrack}={}){
  // Reuse existing validated stream layout for geometry/skin only, then append quaternion animation channels.
  const g=exportDeer(mesh,()=>{throw Error("unexpected legacy pose")},{clips:[]}),raw=g.buffers[0].uri.split(",")[1],abc="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",bytes=[];
  for(let i=0;i<raw.length;i+=4){const a=abc.indexOf(raw[i]),b=abc.indexOf(raw[i+1]),c=abc.indexOf(raw[i+2]),d=abc.indexOf(raw[i+3]);bytes.push(a<<2|b>>4);if(c>=0)bytes.push((b&15)<<4|c>>2);if(d>=0)bytes.push((c&3)<<6|d);}
  function add(values,type,range=false){while(bytes.length%4)bytes.push(0);const offset=bytes.length,dim={SCALAR:1,VEC3:3,VEC4:4}[type],buf=new ArrayBuffer(values.length*4),d=new DataView(buf);for(let i=0;i<values.length;i++)d.setFloat32(i*4,values[i],true);for(const x of new Uint8Array(buf))bytes.push(x);g.bufferViews.push({buffer:0,byteOffset:offset,byteLength:buf.byteLength});const a={bufferView:g.bufferViews.length-1,componentType:5126,count:values.length/dim,type};if(range){a.min=[Math.fround(Math.min(...values))];a.max=[Math.fround(Math.max(...values))];}g.accessors.push(a);return g.accessors.length-1;}
  const worldNode=g.nodes.length;g.nodes.push({name:"review_world_trajectory",children:[0,1]});g.scenes[0].nodes=[worldNode];
  const rig=prepareMotionRig(mesh),M=motionMath(),continuous=qs=>{let prev=null;return qs.flatMap(q=>{if(prev&&M.dot(q,prev)<0)q=q.map(x=>-x);prev=q;return q;});};
- for(const [from,to] of wildPairs(mesh.kind)){const track=wildReviewTrack(mesh,from,to,{fps,curvature,rig}),f=track.frames,input=add(f.map(p=>p.time),"SCALAR",true),samplers=[],channels=[];
+ for(const [from,to] of pairFn(mesh.kind)){const track=trackFn(mesh,from,to,{fps,curvature,rig}),f=track.frames,input=add(f.map(p=>p.time),"SCALAR",true),samplers=[],channels=[];
  const channel=(node,path,data,type)=>{samplers.push({input,output:add(data,type),interpolation:"LINEAR"});channels.push({sampler:samplers.length-1,target:{node,path}});};
  channel(worldNode,"translation",f.flatMap(p=>p.root),"VEC3");channel(worldNode,"rotation",continuous(f.map(p=>M.axis(p.heading,1))),"VEC4");channel(1,"translation",f.flatMap(p=>[0,p.rootY,0]),"VEC3");
  for(let i=0;i<mesh.bones.length;i++){const qs=f.map(p=>p.rotations[i]);if(qs.every(q=>Math.abs(q[3]-1)<1e-12&&q.slice(0,3).every(x=>Math.abs(x)<1e-12)))continue;channel(i+1,"rotation",continuous(qs),"VEC4");}
