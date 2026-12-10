@@ -17,6 +17,7 @@ test('S-d47587d: a dust ring at the boss feet as it shakes into a new phase', as
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
     localStorage.setItem('tf.b1.firstFightHint', '1');
+    localStorage.setItem('tf.b1.firstFightHint.hc', '1'); // S-1f4a94a the Hardcore card is its own
     localStorage.setItem('tf.b1.firstFightAid', '1');
     const p = st.player.position;
     p.x += 40; p.z -= 25; p.y = tf.heightAt(p.x, p.z) + 0.1;

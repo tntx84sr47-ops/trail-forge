@@ -33,6 +33,7 @@ test('S-84accb6: the lasso calm arc around the centre dot', async () => {
     if (st.quests?.scenes) st.quests.scenes.length = 0;
     if (st.story) st.story.card = null;
     localStorage.setItem('tf.b1.firstFightHint', '1');
+    localStorage.setItem('tf.b1.firstFightHint.hc', '1'); // S-1f4a94a the Hardcore card is its own
     if (!st.hotbar.includes('lasso')) {
       st.inventory.push({ id: 'lasso', qty: 1 });
       tf.command({ type: 'setHotbarItem', slot: 3, itemId: 'lasso' });

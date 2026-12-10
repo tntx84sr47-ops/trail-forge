@@ -397,7 +397,7 @@ export class BossRender {
     this.landMarker?.update(state, dt); // S-1c8c657 where the sling stone / arrow lands
     markFullDraw(slingStats, state); // S-37225f5 / S-f72b4e2 (blowpipe / net reloaded): the aim arc brightens when the throw is ready
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
-    this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // S-3eb4dd5
+    this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(0)); // S-3eb4dd5; S-1f4a94a waits for the controls card too
     this.squire.update(state, dt, this.heightAt, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // SQ1
     this.squireChip.update(state); // SQ3
     this.poise.update(state, getLocale() === 'ru');
