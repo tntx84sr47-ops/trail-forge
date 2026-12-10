@@ -2,18 +2,29 @@
  * LEAD P0-4 — the cooldown ring on the Fire orb (DOM only; the rules are shared/combat/ranged.ts).
  * Reloading: an amber arc fills around the orb and the orb dims; drawing a sling / bow (Aim held): a light arc fills;
  * ready: no ring. Lives inside the HUD's `[data-btn="fire"]` button (re-attached if the HUD rewrites the button text).
+ * S-a6f7513: while the sling spins (Fire held), the ring keeps going after the short draw and shows the spin power
+ * (`slingStats.p`, 0..1) in pale gold, turning warm white inside the perfect window — the same cue as the cord.
  */
 import type { GameState } from '../../../shared/types.ts';
 import { rangedGate } from '../../../shared/combat/ranged.ts';
 
 /** For tests / e2e (`__tfB1.fire`). */
-export const fireRingStats = { reload: 1, draw: 1, frames: 0 };
+export const fireRingStats = { reload: 1, draw: 1, frames: 0, spin: -1, spinFrames: 0 };
+
+export const SPIN_COLOR = '#ffd98a';
+export const SPIN_PERFECT = '#fff8ec';
+
+/** S-a6f7513: the spin arc, or null when the sling is not spinning. Pure. */
+export function spinArc(spin: { spinning: boolean; p: number; perfect: boolean } | null | undefined): { f: number; color: string } | null {
+  if (!spin?.spinning) return null;
+  return { f: Math.max(0.02, Math.min(1, spin.p)), color: spin.perfect ? SPIN_PERFECT : SPIN_COLOR };
+}
 
 export class FireRing {
   private el: HTMLSpanElement | null = null;
   private last = '';
 
-  update(state: GameState): void {
+  update(state: GameState, spin?: { spinning: boolean; p: number; perfect: boolean }): void {
     if (typeof document === 'undefined') return;
     const btn = document.querySelector('[data-btn="fire"]') as HTMLElement | null;
     if (!btn) return;
@@ -22,7 +33,10 @@ export class FireRing {
     const drawing = state.player.aiming && g.draw < 1;
     fireRingStats.reload = g.reload;
     fireRingStats.draw = g.draw;
-    const busy = g.reload < 1 || drawing;
+    const arc = g.reload < 1 || drawing ? null : spinArc(spin); // S-a6f7513: reload / draw first, then the spin
+    fireRingStats.spin = arc ? arc.f : -1;
+    if (arc) fireRingStats.spinFrames++;
+    const busy = g.reload < 1 || drawing || !!arc;
     if (busy) fireRingStats.frames++;
     if (!this.el || this.el.parentElement !== btn) {
       this.el = document.createElement('span');
@@ -37,8 +51,8 @@ export class FireRing {
       btn.appendChild(this.el);
       this.last = '';
     }
-    const f = g.reload < 1 ? g.reload : g.draw;
-    const color = g.reload < 1 ? '#ffb347' : '#bfe6ff';
+    const f = arc ? arc.f : g.reload < 1 ? g.reload : g.draw;
+    const color = arc ? arc.color : g.reload < 1 ? '#ffb347' : '#bfe6ff';
     const key = busy ? `${color}:${Math.round(f * 50)}` : 'off';
     if (key === this.last) return;
     this.last = key;
