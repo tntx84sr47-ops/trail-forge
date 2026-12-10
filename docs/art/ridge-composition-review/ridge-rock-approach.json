@@ -1,0 +1,113 @@
+{
+  "base": "cd98a491e0b3f23d30be733717dcae0a94d45ec8",
+  "rockRef": "c10d1f078b0ca3611e4c033d42bc9d7207b9531c",
+  "sourceFixture": "32ea5b4847f07f25c1c2a1db941cf63a93ed5571",
+  "sourceCandidates": [
+    {
+      "blob": "d1db81e829d29c3e724567558acaa67b55d93b38",
+      "radius": 1.1079391241073608,
+      "storedVertices": 960
+    },
+    {
+      "blob": "16ba520b89ab64e5cfbe5cd95c56bed03f5edc37",
+      "radius": 0.943062011558609,
+      "storedVertices": 960
+    },
+    {
+      "blob": "bccbdb3959446bf6cd37a169568da19736c37a44",
+      "radius": 1.270263454871164,
+      "storedVertices": 960
+    }
+  ],
+  "placements": [
+    {
+      "name": "ridge_approach_rock_1",
+      "source": "16ba520b89ab64e5cfbe5cd95c56bed03f5edc37",
+      "local": [
+        -36.5,
+        -4.263250766295932,
+        9.5
+      ],
+      "yaw": 2.181373701506851,
+      "scale": [
+        2.3,
+        3.8,
+        1.8
+      ],
+      "conservativeRadius": 2.1690426265848006,
+      "roadGap": 1.5604620003727536,
+      "objectGap": 16.56591821940976,
+      "baseSamples": 538,
+      "buriedFraction": 0.8698884758364313,
+      "maxBaseGap": 0.5282374512637338
+    },
+    {
+      "name": "ridge_approach_rock_3",
+      "source": "16ba520b89ab64e5cfbe5cd95c56bed03f5edc37",
+      "local": [
+        -27,
+        -1.872638985797833,
+        20
+      ],
+      "yaw": 3.6812478977713923,
+      "scale": [
+        2,
+        3,
+        1.7
+      ],
+      "conservativeRadius": 1.886124023117218,
+      "roadGap": 3.9009752154461017,
+      "objectGap": 10.104635608804276,
+      "baseSamples": 538,
+      "buriedFraction": 0.8698884758364313,
+      "maxBaseGap": 0.34021330316583764
+    },
+    {
+      "name": "ridge_approach_rock_4",
+      "source": "bccbdb3959446bf6cd37a169568da19736c37a44",
+      "local": [
+        -24,
+        -1.597872450436047,
+        -4
+      ],
+      "yaw": 0.539781013025537,
+      "scale": [
+        2.5,
+        2,
+        2
+      ],
+      "conservativeRadius": 3.17565863717791,
+      "roadGap": 7.27640000680299,
+      "objectGap": 4.051115824739607,
+      "baseSamples": 658,
+      "buriedFraction": 0.8829787234042553,
+      "maxBaseGap": 0.3248349984652057
+    },
+    {
+      "name": "ridge_approach_rock_5",
+      "source": "d1db81e829d29c3e724567558acaa67b55d93b38",
+      "local": [
+        -19,
+        -0.8476662613366327,
+        23
+      ],
+      "yaw": 5.010891631791386,
+      "scale": [
+        2.3,
+        2.3,
+        1.8
+      ],
+      "conservativeRadius": 2.5482599854469297,
+      "roadGap": 4.7567248408685,
+      "objectGap": 4.109619736753382,
+      "baseSamples": 610,
+      "buriedFraction": 0.8721311475409836,
+      "maxBaseGap": 0.35436443498082737
+    }
+  ],
+  "tests": 1734,
+  "contactSamples": 2954,
+  "addedTriangles": 1280,
+  "addedNodes": 4,
+  "limitations": "Only isolated pre-carving terrain fixture and conservative road/building proxy masks. Exact corrected candidate GLB geometry/vertex colors imported; runtime rock diffuse/normal maps not included in offline glTF, so not material appearance proof. Nonuniform scaling is a visual proposal, not a cliff asset or collider. Base point sample burial and gaps not full contact/collision. Original candidates not approved/live; no runtime, official validator, GPU, device or native test. Preserve source fixture and existing economic logic."
+}
