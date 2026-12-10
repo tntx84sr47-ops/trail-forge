@@ -163,3 +163,102 @@ Fixed stage28 reference remains `cd9448cab1ce726c8f8a9d1ab94419b7ed242ce6`. Loca
 Reproduction: HTML with separate 100x100 stick at (0,0) and 80x60 buttons A/B/Make at left 120/240/360, top20; touch-action:none. CDP touchStart stick (40,40,id1); touchStart stick+A(150,45,id2), touchEnd [A]; touchStart stick+B(270,45,id3), touchEnd [B]; wait220ms, touchEnd []; wait220ms. Nonempty CDP touchEnd releases named contact on tested Chromium. For mixed input, secondary B then mouse click A before 140ms. Synthetic QA open event and separate single/moved/Make/same-target controls as in table. No change to timeouts, movement or epoch. Same-target fast distinct clicks still use time-window deduplication, not solved; native delayed-click and keyboard/assistive technology behavior require real Safari/game tests. WeakMap does not retain removed buttons.
 
 LEAD/GROK/Agent01: accept or reject this small delta in existing shared candidate after reviewing ownership. Do not silently swap stage28 runner pins; if accepted, update rescue patch + runner pins and exact candidate SHA together. Existing stage28 four-argument gate still valid for its own candidate. Suggestions #363: prefer per-target acknowledgment to global suppression, validate independent button actions under held stick and real iOS; do not start another input implementation. No runtime/main/workflow edits, new candidate commit, merge, dispatch or deploy. Actual game execution remains blocked.
+
+
+## Stage 31 — independent same-target touch contacts and late-click fault injection
+
+Stage30 head `ba8f6e706debfe113011abbe2a7ca9b3da29c393`. Actual local git ls-remote exit128 DNS; no checkout. Reconstructed exact original stage28 blob dd464de6ed1f39f43f7b22ef1321a59408e1e001 and stage30 blob e65ae633e43bb3f54662b76063e30f2f40ffdd72, verified with git hash-object. Compiled stage30 and stage31 together with actual TypeScript 5.8.3 --strict --target ES2022 --module commonjs. Both compiled successfully. Actual Python Playwright + system Chromium 144.0.7559.96, 600x200 minimal HTML, CDP touch contacts, no game renderer.
+
+| Scenario (click counts A,B,Make) | Stage30 | Stage31 |
+|---|---|---|
+| Two rapid distinct touch contacts on A, held stick | 1,0,0 FAIL | 2,0,0 PASS |
+| Two rapid different buttons A/B | 1,1,0 | 1,1,0 |
+| Single native tap A | 1,0,0 | 1,0,0 |
+| Held stick + B | 0,1,0 | 0,1,0 |
+| Injected late matching touch click | 2,0,0 FAIL | 1,0,0 PASS |
+| Injected early matching touch click | 1,0,0 | 1,0,0 |
+| Injected late unrelated pointer ID | 2,0,0 | 2,0,0 |
+| QA open cancels pending B | 0,0,0 | 0,0,0 |
+| Make excluded | 0,0,0 | 0,0,0 |
+| Movement >14px | 0,0,0 | 0,0,0 |
+| Fresh touch after rescue | 2,0,0 | 2,0,0 |
+| Keyboard Enter after rescue | 2,0,0 | 2,0,0 |
+
+24 actual browser scenarios: baseline 10/12, proposal 12/12. Same-target loss actually observed: trusted pointerdown/up contact 3, then contact 4 on A while stick pointer2 held; only one synthetic click in stage30, two in stage31. Late-click failure is **fault injection**, not an observed native Safari event: test dispatched an untrusted PointerEvent('click', {bubbles:true,cancelable:true,pointerType:'touch',pointerId:3,detail:1}) after 210ms, producing double action baseline, one corrected. Early injected event before fallback produced one both. The late unrelated case uses pointerId+100. Real keyboard activation remained available.
+
+**Reproduction:** minimal HTML with touch-action:none, stick 100x100 at (0,0); A/B/Make 80x60 at left120/240/360 top20. CDP touchStart stick (40,40,id1); touchStart stick+A(150,45,id2); touchEnd [A]; touchStart stick+A(150,45,id3); touchEnd [A]; wait220ms; touchEnd []; wait200ms. Pointer IDs recorded from browser pointerup trace, not assumed to equal CDP IDs. Each scenario fresh page. For early/late injection use last A pointerup ID; wait210ms before late injection. For movement use touchMove to (190,45,id2). For fresh after rescue, wait210ms then tap contact id3. For keyboard wait210ms, focus A and press Enter. Count click handlers independently.
+
+Exact proposed stage31 Git blob `11c82e80c535a329148147778d82ed9ad91f9463` matches local git hash-object and remote created blob. Durable delta against exact stage30 source:
+
+```diff
+@@ -8,9 +8,11 @@
+ export function installTouchRescue(doc: Document = document): () => void {
+   const down = new Map<number, { x: number; y: number; t: number; el: HTMLElement | null; multi: boolean }>();
+   const clickSeenAt = new WeakMap<HTMLElement, number>();
++  const pending = new Map<number, { el: HTMLElement; acknowledged: boolean; rescued: boolean }>();
++  let rescueDepth = 0;
+   let inputEpoch = 0;
+   // Ownership can change and return before the delayed rescue callback runs.
+-  const cancelPending = () => { inputEpoch++; down.clear(); };
++  const cancelPending = () => { inputEpoch++; down.clear(); pending.clear(); };
+   const onVisibility = () => { if (doc.hidden) cancelPending(); };
+   const view = doc.defaultView;
+   view?.addEventListener('tf-qa-input-open', cancelPending);
+@@ -19,6 +21,7 @@
+   doc.addEventListener('visibilitychange', onVisibility);
+   const onDown = (e: PointerEvent) => {
+     if (e.pointerType !== 'touch') return;
++    pending.delete(e.pointerId); // a new press must never inherit an old click tombstone
+     const el = (e.target as HTMLElement | null)?.closest?.(BUTTONY) as HTMLElement | null;
+     down.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp, el, multi: down.size > 0 });
+   };
+@@ -34,16 +37,41 @@
+     const el = d.el;
+     const t0 = performance.now();
+     const epoch = inputEpoch;
++    const id = e.pointerId;
++    const record = { el, acknowledged: false, rescued: false };
++    pending.set(id, record);
+     setTimeout(() => {
+-      if (epoch !== inputEpoch) return;
+-      if ((clickSeenAt.get(el) ?? -1e9) >= t0 - 5 || !el.isConnected || (el as HTMLButtonElement).disabled) return;
+-      el.click();
++      if (epoch !== inputEpoch || pending.get(id) !== record) return;
++      if (record.acknowledged || (clickSeenAt.get(el) ?? -1e9) >= t0 - 5 || !el.isConnected || (el as HTMLButtonElement).disabled) {
++        pending.delete(id);
++        return;
++      }
++      record.rescued = true;
++      rescueDepth++;
++      try { el.click(); } finally { rescueDepth--; }
++      // Bound late native-click deduplication to this particular touch identity.
++      setTimeout(() => { if (pending.get(id) === record) pending.delete(id); }, 500);
+     }, 140);
+   };
+   const onCancel = (e: PointerEvent) => void down.delete(e.pointerId);
+   const onClick = (e: MouseEvent) => {
++    if (rescueDepth) return; // our own fallback must not acknowledge a different contact
+     const el = (e.target as HTMLElement | null)?.closest?.(BUTTONY) as HTMLElement | null;
+-    if (el) clickSeenAt.set(el, performance.now());
++    if (!el) return;
++    const pointer = e as PointerEvent;
++    if (pointer.pointerType === 'touch' && pointer.pointerId >= 0) {
++      const record = pending.get(pointer.pointerId);
++      if (record?.el === el) {
++        if (record.rescued) {
++          e.preventDefault();
++          e.stopImmediatePropagation();
++        }
++        record.acknowledged = true;
++      }
++      return;
++    }
++    // Legacy MouseEvent clicks without contact identity retain target-level fallback.
++    clickSeenAt.set(el, performance.now());
+   };
+   doc.addEventListener('pointerdown', onDown, true);
+   doc.addEventListener('pointerup', onUp, true);
+   doc.addEventListener('pointercancel', onCancel, true);
+```
+
+Limitations: 500ms post-rescue identity retention is a provisional policy, not iOS measurement. Legacy MouseEvent without pointer identity still uses stage30 target time fallback. Pointer ID reuse before fallback, late event after epoch reset or retention expiry, and capture listener ordering are not resolved/verified; no claim of global exactly-once game commands. No full project tsc, real Safari, physical iPhone, game or CI. LEAD/GROK/Agent01: review optional stage30+31 delta together; do not change stage28 candidate/runner pins silently. Suggestions #363: preserve independent contact identity and accessibility; test real native click identity and lifecycle races before integrating. Existing stage28 candidate cd9448c remains pinned; no new candidate ref/main/merge/workflow/deploy changes. Next verify epoch and reused identity cases, then actual game acceptance instead of treating isolated results as production readiness.
