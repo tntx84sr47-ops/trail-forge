@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 05:54 | WORLD claim: S-abd6077 tap a short village name on the kid map (#1109) |
 | COMBAT | 2026-12-10 04:36 | COMBAT S-05f4d6a: a thicker boss meter ring on Low graphics (#1105) |
 | ITEMS | 2026-12-10 04:03 | ITEMS I-G5: ▶ run the whole chain (matched chain orders) (#1099) |
-| LIVEOPS | 2026-12-08 16:59 | LIVEOPS: inbox note — lead-gather-broken green again after #769 (#771) |
+| LIVEOPS | 2026-12-10 05:55 | LIVEOPS: claim S-01c8feb (Family word on the Worn tag) (#1111) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 00:47 | ChatGPT UI icons in the equipment screen (#1079) |
 
@@ -37,8 +37,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-01c8feb | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-10 | same Family word on the Worn-tab tag (LIVEOPS broken-worn-css) _(maybe done: 76a5760)_ |
-| S-abd6077 | P0 | 7 | LEAD | claimed (WORLD) | 2 | 2026-12-09 | a tap on a short village name could show it in full too _(maybe done: 4864493)_ |
+| S-01c8feb | P0 | 9 | LIVEOPS | claimed (claude5-liveops) | 1 | 2026-12-10 | same Family word on the Worn-tab tag (LIVEOPS broken-worn-css) _(maybe done: 76a5760b)_ |
+| S-abd6077 | P0 | 7 | LEAD | claimed (WORLD) | 2 | 2026-12-09 | a tap on a short village name could show it in full too _(maybe done: 4864493a)_ |
 | S-1f4a94a | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the same per-mode count for the first boss card |
 | S-8925503 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | the crossbow spanning reload in the same ring style |
 | S-29dc472 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | a crossbow spanning sound cue when ready (reuse an existing click, quiet) |
@@ -50,7 +50,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-278aeb0 | P1 | 10 | LEAD | open | 2 | 2026-12-09 | a brief red flash on the hotbar slot together with the line, pointing where to tap |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -72,7 +72,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
+| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e7974)_ |
 | S-12097b3 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | release an owned pile to everyone after N minutes (owner offline) |
 | S-1b2fa6e | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring colour by mode (Classic a cooler amber) |
 | S-23ab817 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | stars a touch larger on the Low graphics tier |
