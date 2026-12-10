@@ -14,6 +14,7 @@ import { turnToward, villagerScene } from '../../actors/npc-style';
 import type { Poser } from '../../actors/pose';
 import { roadsideCtx } from './roadside-mesh';
 import { createHorseMesh } from '../../actors/fauna';
+import { mountOn as mountHorseAnatomyDefault } from '../../actors/horse-anatomy-live'; // ==== LEAD ====
 import { faunaMotion } from '../../actors/animal-rig';
 import { updateFaunaClip } from '../../actors/glb-fauna';
 import { hasPackHorse, packHorseAt, type TieSpot } from '@shared/world/pack-horses.ts';
@@ -131,6 +132,7 @@ export class TravellerView {
       const fresh = !m;
       if (!m) {
         m = createHorseMesh();
+        mountHorseAnatomyDefault(m); // ==== LEAD ==== ChatGPT anatomical horse (bay)
         batchRig(m); // W10: one pack horse ~34 draw calls → 2
         m.name = h.id;
         this.packs.set(h.id, m);
