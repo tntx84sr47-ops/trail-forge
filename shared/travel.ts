@@ -1,4 +1,5 @@
 import type { GameState } from './types.ts';
+import { TOOL_FOR } from './data.ts';
 import { WORLD_MAP } from './world/map-data.ts';
 
 export interface Signpost {
@@ -37,7 +38,27 @@ export function nearestSignpost(state: GameState, maxDist = SIGNPOST_USE_RADIUS)
       best = s;
     }
   }
+  // S-4118eb4: the Action / hint radius only (the travel window's own 6 m lookup is untouched) — a node the tool in hand
+  // can gather that is clearly nearer than the post (by GATHER_MARGIN) takes Action, so chopping the tree beside a signpost no
+  // longer opens Travel; at a near tie the post still wins (K4: the camp tree stands 1.79 m away, the post 1.82 m).
+  if (best && maxDist <= SIGNPOST_USE_RADIUS && gatherNodeWithin(state, bd - GATHER_MARGIN)) return null;
   return best;
+}
+
+/** S-4118eb4: how much nearer (m) than the signpost a gatherable node must be to take Action. */
+export const GATHER_MARGIN = 0.5;
+
+/** S-4118eb4, pure: an axe / pick / sickle is in hand and a live node it can gather is closer than `dist` (m). */
+export function gatherNodeWithin(state: GameState, dist: number): boolean {
+  const tool = state.hotbar?.[state.hotbarIndex];
+  if (tool !== 'axe' && tool !== 'pick' && tool !== 'sickle') return false;
+  const p = state.player.position;
+  for (const n of state.resources ?? []) {
+    if (n.hp <= 0) continue;
+    const fits = n.kind === 'carcass' ? tool === 'axe' || tool === 'pick' : TOOL_FOR[n.kind] === tool;
+    if (fits && Math.hypot(n.x - p.x, n.z - p.z) < dist) return true;
+  }
+  return false;
 }
 
 export function discoveredPosts(state: GameState): Signpost[] {
