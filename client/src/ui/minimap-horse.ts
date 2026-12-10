@@ -4,8 +4,10 @@
  */
 import type { Game } from '@shared/index.ts';
 import { minimapEdgeMark } from '@shared/world/minimap-edge.ts';
+import { drawMinimapStraw } from './panels/map-straw.ts';
 
 export function drawMinimapHorse(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
+  drawMinimapStraw(ctx, g, w, range); // S-fbcf548: 🎯 straw targets inside the minimap range (under the horse / Adam marks)
   const st = g.state;
   const h = st.player.mounted ? undefined : st.horses.find((x) => x.tamed && !x.mounted);
   const p = st.player.position;
