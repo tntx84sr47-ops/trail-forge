@@ -4341,3 +4341,12 @@ S-3f70096	S-3f70096	2026-12-10	LEAD	coord/HANDOFF.md:2933	batch the 7 remaining 
 S-dcd0fda	S-dcd0fda	2026-12-09	LEAD-3	coord/HANDOFF.md:2934	1) never keep sim state in module-level tables (add to the lane rules)
 S-276b12f	S-276b12f	2026-12-10	LEAD	coord/HANDOFF.md:2935	if the owner wants forest above 40, a per-tier shadow-caster cull for small foliage is the one untested lever
 S-9d595da	S-9d595da	2026-12-10	LEAD	coord/HANDOFF.md:2935	bench: warm the phone first or randomise spot order to separate heat from scene cost
+S-d239b24	S-d239b24	2026-12-10	LEAD	coord/HANDOFF.md:2936	1) next phone bench: after the next batch of integrations or at release candidate
+S-163259e	S-163259e	2026-12-09	LEAD	coord/HANDOFF.md:2937	SlopeGaitVisual stride scale on slopes needs Poser hook
+S-c462f72	S-c462f72	2026-12-09	LEAD	coord/HANDOFF.md:2937	villager-lite is still opt-in ?litevillagers=1: measure on the phone and decide default
+S-ddaa4f8	S-ddaa4f8	2026-12-09	LEAD	coord/HANDOFF.md:2938	show the maker's first craft date as a real calendar day instead of play time
+S-6a80da3	S-6a80da3	2026-12-09	LEAD	coord/HANDOFF.md:2938	hold-Make = process all of that kind (the other half of T-46)
+S-558d8eb	S-558d8eb	2026-12-09	LEAD	coord/HANDOFF.md:2938	the child's first-craft list as a printable family-book page
+S-ddaa4f8	S-ddaa4f8	2026-12-09	LEAD	coord/HANDOFF.md:2939	show the maker's first craft date as a real calendar day instead of play time
+S-6a80da3	S-6a80da3	2026-12-09	LEAD	coord/HANDOFF.md:2939	hold-Make = process all of that kind (the other half of T-46)
+S-558d8eb	S-558d8eb	2026-12-09	LEAD	coord/HANDOFF.md:2939	the child's first-craft list as a printable family-book page

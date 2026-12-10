@@ -148,6 +148,7 @@ S-4f65d99	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-03	2026-12-03	Claude	a red dep
 S-f0a64b6	-	8	work	WORLD	done		1	2026-12-03	2026-12-03	ChatGPT	review T-26 terrain integration, old save compatibility and phone performance before adoption		player bug/save phone	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget	coord/HANDOFF.md:39
 S-353d8e6	P1	7	work	COMBAT	open		2	2026-12-09	2026-12-09	LEAD	phone check of draw calls near a dungeon		player phone x2 recent		coord/HANDOFF.md:2918 coord/HANDOFF.md:2920
 S-4fdda45	P1	7	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	sim hold: freeze the speaker's task while talking		player bug/save recent		coord/HANDOFF.md:2910
+S-558d8eb	P1	7	work	ITEMS	open		2	2026-12-09	2026-12-09	LEAD	the child's first-craft list as a printable family-book page		player family x2 recent		coord/HANDOFF.md:2938 coord/HANDOFF.md:2939
 S-5743186	-	7	work	LEAD	done	lead-3	2	2026-12-09	2026-12-09	LEAD	Parental has 19 controls on one page: sections with a summary line and a "show advanced" fold		player family x2 recent	PARENTAL window folds (HANDOFF S-79d10da stage 3)	coord/HANDOFF.md:2761 coord/HANDOFF.md:2868
 S-5dda9be	-	7	work	LEAD	done	lead-3	2	2026-12-09	2026-12-09	COMBAT	Family: a gentle «she is getting worn» line at 10 % so the kid repairs before it breaks		player family x2 recent	toast.wear25 / toast.wear10 in shared/repair.ts wear()	coord/HANDOFF.md:2777 coord/HANDOFF.md:2780
 S-65656ac	P1	7	work	LEAD	open		2	2026-12-09	2026-12-09	PERF-AUTO	after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS		player phone x2 recent		coord/HANDOFF.md:2856 coord/HANDOFF.md:2857
@@ -194,7 +195,7 @@ S-6729546	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	warmer water
 S-69d3fb1	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	list which hints were seen in the parent panel		player family x2 recent		coord/HANDOFF.md:2489 coord/HANDOFF.md:2490
 S-6b0a502	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	LEAD	COMBAT: register new one-time hint keys in hint-scope HINT_KEYS (and in hint-reset ONE_TIME_HINT_KEYS) — one list would be better: hint-reset could import HINT_KEYS	c2fea6c2 COMBAT S-6b0a502: one list of one-time hint keys (#709)	player ux x2 recent	hint-reset derives its keys from hint-scope HINT_KEYS; guard test on every combat device key	coord/HANDOFF.md:2599 coord/HANDOFF.md:2600
 S-6df79c1	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the same dot arc for the sling in Family		player family x2 recent	sling (no ring) gets the calm arc around the centre dot while aiming at a calming creature; unit + e2e s-6df7-sling-dot-arc	coord/HANDOFF.md:2544 coord/HANDOFF.md:2545
-S-700d8ec	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the toddler profile: hide pips (the card says «again!»)		player family x2 recent		coord/HANDOFF.md:2640 coord/HANDOFF.md:2643
+S-700d8ec	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the toddler profile: hide pips (the card says «again!»)		player family x2 recent		coord/HANDOFF.md:2640 coord/HANDOFF.md:2643
 S-7c0911d	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	LIVEOPS	the hint hides by a 300 ms poll when a dialog opens — a dialog-open event would hide it at once		player ux x2 recent		coord/HANDOFF.md:2517 coord/HANDOFF.md:2518
 S-7de21a1	-	7	work	WORLD	done		2	2026-12-08	2026-12-08	WORLD	a 'walk there' button for the child next to «Show on the map» (W27 Go)	dbf10a52 S-7de21a1: child map Walk-there to a Show-on-the-map pin (v1 + v2) (#654)	player family x2 recent	WORLD claude3: child map Walk-there to a Show-on-the-map pin (v1+v2)	coord/HANDOFF.md:2532 coord/HANDOFF.md:2533
 S-7e1a99e	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the tag in the owner's colour from the roster		player owner x2 recent		coord/HANDOFF.md:2511 coord/HANDOFF.md:2512
@@ -320,6 +321,7 @@ S-6be1ed2	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	village drop: check 
 S-82a44d9	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone bench again (same link): expect draws about 130-140		player phone recent		coord/HANDOFF.md:2933
 S-9d595da	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench: warm the phone first or randomise spot order to separate heat from scene cost		player phone recent		coord/HANDOFF.md:2935
 S-c93352f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone A/B for village: same link + &habitat=0, then &landmarks=0, then &horseart=0		player phone recent		coord/HANDOFF.md:2929
+S-d239b24	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) next phone bench: after the next batch of integrations or at release candidate		player phone recent		coord/HANDOFF.md:2936
 S-eed0b85	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tap the strip to open the skills panel		player phone recent		coord/HANDOFF.md:2923
 S-08a987a	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if heat is the story: a thermal governor - after 60-90 s of falling FPS lower the ratio one step before the OS throttles harder		player phone recent		coord/HANDOFF.md:2862
 S-0acc36e	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	Safari gives no memory number to the page: a tab-killed-on-scene-X note is the key result, the HOWTO says so		player phone recent		coord/HANDOFF.md:2767
@@ -521,8 +523,8 @@ S-1e9c696	P2	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	W13 next (map fram
 S-22e4c93	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Family: show only «new best!», never the slower time		player family recent		coord/HANDOFF.md:2402
 S-27c7399	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	the same button on the craft ⭐ row in kid mode (🛠❗ → repair)		player family recent		coord/HANDOFF.md:2359
 S-2a0eeba	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a small 'safe' badge on the child's name plate in Family/Classic	23e40fd2 G5: device kind in the hub hello; safe shield on child / toddler name plates in	player family recent		coord/HANDOFF.md:2221
-S-2a2a21b	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	same audit at 844x390 for smaller phones		player phone recent		coord/HANDOFF.md:2310
-S-2b38925	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Market/Exchange empty state: one picture + one line instead of a 400 px black panel		player ux recent		coord/HANDOFF.md:2400
+S-2a2a21b	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	same audit at 844x390 for smaller phones		player phone recent		coord/HANDOFF.md:2310
+S-2b38925	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Market/Exchange empty state: one picture + one line instead of a 400 px black panel		player ux recent		coord/HANDOFF.md:2400
 S-2d940df	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	a rope ferry (a raft pulled on a cable) if the owner ever wants a wide river in v2		player owner recent		coord/HANDOFF.md:2326
 S-2eccb89	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	delete the stray branch claude/vigilant-allen-zamtdu-vq3-ref (the proxy denies me; owner from GitHub)		player owner recent		coord/HANDOFF.md:2405
 S-381b8e5	P3	6	work	AUDIO	open		1	2026-12-07	2026-12-07	WORLD	audio owner: a short region sting / ambience bed from the pack `bed` + `music` fields when the card shows		player owner recent		coord/HANDOFF.md:2401
@@ -704,6 +706,7 @@ S-41e4722	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	ITEMS	LEAD: weather facto
 S-460d4d6	P3	5	work	WORLD	open		2	2026-12-09	2026-12-09	LEAD	WORLD: client/src/ui/panels/map-v2.ts:1131 still shows the map 'Call horse' only inside HORSE_CALL_MAX (160 m), switch it to bondCallMax(horse) so the map button matches the whistle		player x2 recent		coord/HANDOFF.md:2902 coord/HANDOFF.md:2903
 S-5584f2f	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	COMBAT	a soft fade of the arc in the last 2 s		player x2 recent		coord/HANDOFF.md:2754 coord/HANDOFF.md:2757
 S-6532508	P3	5	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a sustained-heat block at the end of the auto test (60 s baseline) so the throttle curve is a number		process bug/save phone recent		coord/HANDOFF.md:2882
+S-6a80da3	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	hold-Make = process all of that kind (the other half of T-46)		player x2 recent		coord/HANDOFF.md:2938 coord/HANDOFF.md:2939
 S-6f9bd73	P3	5	work	ART	open		2	2026-12-09	2026-12-09	LEAD	ART/ChatGPT: fix the 8 assets (re-export rocks with clamped vertex colours, give the fauna skins a valid skeleton root) then run npm run check:gltf -- --update to lock the lower counts		player x2 recent		coord/HANDOFF.md:2894 coord/HANDOFF.md:2895
 S-74f0378	P3	5	work	WORLD	open		2	2026-12-09	2026-12-09	PERF-AUTO	trees 125–146k, grass 108–132k, undergrowth 73–100k and terrain 75k tris (shadow pass included) are the biggest GPU lines at camp / hill: WORLD to decide which to thin first, measured by the same bench pair		player x2 recent		coord/HANDOFF.md:2856 coord/HANDOFF.md:2857
 S-7f98abf	P3	5	work	ITEMS	open		2	2026-12-09	2026-12-09	ITEMS	search the Exchange order book («who sells it, at what price») in the same box		player x2 recent		coord/HANDOFF.md:2813 coord/HANDOFF.md:2815
@@ -719,6 +722,7 @@ S-c5166c0	P3	5	work	ART	open		2	2026-12-09	2026-12-09	LEAD	ART: run npm run chec
 S-cf3b0fe	P3	5	work	WORLD	open		2	2026-12-09	2026-12-09	LEAD	WORLD/ChatGPT: real rear and piaffe clips on the horse rig to replace my procedural pitch		player x2 recent		coord/HANDOFF.md:2901 coord/HANDOFF.md:2902
 S-d24f91e	P3	5	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	heart lantern in the Moon Glade when it has a quest signal		player x2 recent		coord/HANDOFF.md:2918 coord/HANDOFF.md:2920
 S-d64ca70	P3	5	work	ITEMS	open		2	2026-12-09	2026-12-09	LEAD	tell me if WORLD already has a road-quality API so I read it instead of inventing one		player x2 recent		coord/HANDOFF.md:2864 coord/HANDOFF.md:2863
+S-ddaa4f8	P3	5	work	ITEMS	open		2	2026-12-09	2026-12-09	LEAD	show the maker's first craft date as a real calendar day instead of play time		player x2 recent		coord/HANDOFF.md:2938 coord/HANDOFF.md:2939
 S-e5410d5	-	5	work	WORLD	done	claude3	2	2026-12-09	2026-12-09	WORLD	a «🏊» chip on the HUD when standing on the stone: «Прыгай! / Jump!»		player x2 recent	W65 claude3 elegant-bell: kids chip «🏊 Прыгай в воду! / Jump in!» on the diving stone	coord/HANDOFF.md:2761 coord/HANDOFF.md:2762
 S-ed9e5b3	P3	5	work	WORLD	open		2	2026-12-09	2026-12-09	LEAD	whistle range by bond (HORSE-2 §5.4, still open)		player x2 recent		coord/HANDOFF.md:2901 coord/HANDOFF.md:2902
 S-eff69f6	P3	5	work	ITEMS	open		2	2026-12-09	2026-12-09	COMBAT	a repair-kit shortcut in the line when the bag has one		player x2 recent		coord/HANDOFF.md:2777 coord/HANDOFF.md:2780
@@ -1033,6 +1037,7 @@ S-0b0d989	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	a per-window "where
 S-0d32928	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	client may use the false reply to skip optimistic UI		player recent		coord/HANDOFF.md:2839
 S-0f5e032	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	LEAD	the same landmarks at the 8 dungeon entrances		player recent		coord/HANDOFF.md:2904
 S-14c9da1	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	LEAD: move the maker line up under the item name in the card	8c38a420 ITEMS C2-8: maker's mark with name, title and craft on the item card (#979)	player recent		coord/HANDOFF.md:2889
+S-163259e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	SlopeGaitVisual stride scale on slopes needs Poser hook		player recent		coord/HANDOFF.md:2937
 S-1757048	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	ITEMS	recipes could pick the attachment that helps them (grindstone for tools / weapons) in stage 5		player recent		coord/HANDOFF.md:2871
 S-175df1d	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	compile the shaders of horse / tack / NPC variants too (compileAsync only sees what is in the scene at boot)		player recent		coord/HANDOFF.md:2801
 S-1794e88	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the Build window (42 buttons) groups by kind with a "recent 4" row on top		player recent		coord/HANDOFF.md:2873
@@ -2645,6 +2650,7 @@ S-c90d6c2	P3	3	work	WORLD	open		1	?	?	?	Material atlas and world-aligned texel d
 S-0155492	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	add a thermal variant: a final 60 s baseline to measure the heat drop		process phone recent		coord/HANDOFF.md:2858
 S-06584f0	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	CI could skip Tests for coord/docs-only pushes (workflow edit, needs owner OK: .github/workflows is closed to lanes)		process owner recent		coord/HANDOFF.md:2859
 S-5fe813c	P3	2	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a real phone smoke list in coord/QA.md for the controls (call, mount, dash, moves)		process phone recent		coord/HANDOFF.md:2909
+S-c462f72	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	villager-lite is still opt-in ?litevillagers=1: measure on the phone and decide default		process phone recent		coord/HANDOFF.md:2937
 S-d3173ee	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	1) check:fast could always include tests/r3-kid-toasts when client/src/i18n/*.json changes		process family recent		coord/HANDOFF.md:2881
 S-0e2821c	P3	2	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	tests/hint-scope.test.ts tsc TS2352 (cast via unknown)		process ux recent		coord/HANDOFF.md:2603
 S-35639d3	P3	2	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	a shared e2e helper `fastForward(page, s)` for sim-time waits		process x3 recent		coord/HANDOFF.md:2583 coord/HANDOFF.md:2584 coord/HANDOFF.md:2585
