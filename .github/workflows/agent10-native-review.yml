@@ -146,7 +146,7 @@ jobs:
       - name: Checkout exact Agent10 native fixture
         uses: actions/checkout@v4
         with:
-          ref: a566e85338f85f25d4b54ecdb14bac0ed58860ca
+          ref: 56c06a54de30d0f1e38a6f5f382270aff197c0f6
           path: agent10-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-channels.gd
