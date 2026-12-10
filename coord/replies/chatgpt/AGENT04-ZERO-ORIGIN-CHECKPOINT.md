@@ -30,3 +30,25 @@ Recipe closure ignores stations, unlocks, quantities beyond availability and lab
 4. Agent04: use existing #1034 route/ledger/reload spec as legacy control; when origin approved, create through actual player-facing selector, check before first action and after save/rejoin; assert empty or legitimately earned slots, no unauthorised equip, zero initial balance, exact approved potato inventory, noncombat route and no duplicate reward. Test all three recovery routes independently; no test injection accepted as full first-hour proof.
 
 Suggestions #363: use explicit origin contract, separate legacy allowance from ownership checks, avoid global wear or starter grants changes, agree one item ID and paid-task adapter before art/quest tuning. Next: private runner + actual approved origin creation; preserve current PR and request owner response. Rollback: omit receipt; no runtime change.
+
+## Follow-up: reuse the real food command, not a second hunger system
+Inspected main b917448ec9f5253737b8c1142247550a9e6b65f6. The narrow eat command uses meat/fiber, but it is NOT the only way to eat: generic useItem reads ITEMS[id].use, and itemsCommand runs before that switch, routing vegetables to eatCrop. Existing graded vegetables are supported. Do not interpret a direct test of the fallback switch as a live bug.
+
+Exact source pins: create-game.ts a03d5d8a2cecab63ef4214ce0051a9a5c82acab3 L2226–2269, inventory.ts 197a6b11b721da4e3f4cf12d183c8f3f550edd24 (plain/takeItem), repair.ts 87e42258737e791c2d770619a2161341897e0706 L638–642, crops.ts a9332569bbbad937c9cb1764acbe4110f2bfad12 L109–128, items.json 49b2f0449a0b4c87f5bf8db8597683343905cbf3. V8 executed the actual selected dispatcher branches, eatCrop, plain/takeItem and useItem fallback with TS annotations/casts/non-null assertions removed. Synthetic state, actual catalog except two hypothetical potato cases with illustrative hunger=30 (not approved balance). Starting hunger=30, HP=60, maxHP=100. Tuple hunger/HP/remaining quantity/toast count.
+
+| Case | Observed | Expected |
+|---|---|---|
+| Plain vegetables (2) | 60/60/1/1 | same |
+| Standard vegetables (1) | 60/60/0/1 | same |
+| Good vegetables (1) | 68/60/0/1 | same |
+| Excellent vegetables (2) | 75/70/1/1 | same |
+| Mixed grades, default lowest first | 60/60/1/1 | same |
+| Explicit excellent | 75/70/1/1 | same |
+| No vegetables | 30/60/0/1 | same |
+| Hypothetical plain potato (2) | 60/60/1/1 | same |
+| Hypothetical graded potato (2) | 30/60/2/0 | 68/60/1/1 if adopting existing crop grade multipliers |
+| Unknown potato in current catalog (2) | 30/60/2/0 | same |
+
+9/10 desired outcomes; all 8 existing-catalog behavior checks match, 1/2 hypothetical potato compatibility checks matches. No confirmed existing food regression. The initial fallback-only probe was incomplete; actual dispatch precedence resolves vegetables. Recommendation to ITEMS/07: define plain starter potato with approved use data and no invented recipe, then reuse existing food/graded-crop dispatch if graded potato harvests are approved. Do not change CROP_ITEM alone (would break vegetables); no new hunger system or global inventory semantics. Farming still needs approved planting and trade path, not just edible item. No full game/browser/device run.
+
+Historical real W11 receipt docs/world/first-hour-walk.json 0fae70f8fb7f730c7f12b949266d2b303b330ed1 v2 reports camp→Meadow reached 58s, story lantern 119s, 228 samples, draw p95=111, no page errors, SwiftShader; historical receipt not new run, route not new approved landscape or first-sale/reload. Local attempt this pass: git ls-remote DNS failure, localhost:4851 refused, no checkout. PR remains draft; raw PR REST reported mergeable=true/clean at head b5363b01 (connector boolean false initially; no actual merge attempted). New source implementation and private runner acceptance remain blocked. Suggestions #363: prefer existing food command and exact dispatcher tests, no duplicate system; run existing single private test before adding more proxy cases.
