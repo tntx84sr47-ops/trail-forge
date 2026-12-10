@@ -22,14 +22,63 @@ func measure(key: String, error: float, tolerance: float, label: String) -> void
 		maxima[key] = maxf(float(maxima[key]), error)
 	check(is_finite(error) and error <= tolerance, label + " " + key + " error=" + str(error))
 
+# Godot JSON numbers are doubles; compact streams are exact binary32 or integers.
+# Normalize only the reference representation, never relax a binary32 mismatch.
+var stream_failures: Dictionary = {}
+var stream_values: int = 0
+
+func compare_stream(actual: Variant, expected: Variant, integer: bool, label: String) -> void:
+	var valid: bool = actual is Array and expected is Array
+	if not valid:
+		check(false, label + " array type")
+		return
+	if actual.size() != expected.size():
+		check(false, label + " array length")
+		return
+	var wrong: int = 0
+	var first: String = ""
+	var reference32 := PackedFloat32Array()
+	if not integer:
+		reference32 = PackedFloat32Array(expected)
+	for i in range(actual.size()):
+		var av: Variant = actual[i]
+		var ev: Variant = expected[i]
+		var numeric: bool = (typeof(av) == TYPE_FLOAT or typeof(av) == TYPE_INT) and (typeof(ev) == TYPE_FLOAT or typeof(ev) == TYPE_INT)
+		var equal: bool = false
+		if numeric and is_finite(float(av)) and is_finite(float(ev)):
+			if integer:
+				equal = float(av) == floorf(float(av)) and float(ev) == floorf(float(ev)) and av == ev
+			else:
+				equal = is_finite(reference32[i]) and float(av) == float(reference32[i])
+		stream_values += 1
+		if not equal:
+			wrong += 1
+			if first.is_empty():
+				first = " index=" + str(i) + " actual=" + str(av) + " reference=" + str(ev)
+	if wrong > 0:
+		stream_failures[label] = wrong
+	check(wrong == 0, label + " mismatches=" + str(wrong) + first)
+
+func test_numeric_contract() -> void:
+	var expected := {"terrain": 63792, "lake": 9505, "rivers": 9297}
+	check(Reader._same_totals({"terrain": 63792.0, "lake": 9505.0, "rivers": 9297.0}, expected), "totals JSON numeric equivalence")
+	check(not Reader._same_totals({"terrain": 63793.0, "lake": 9505.0, "rivers": 9297.0}, expected), "totals wrong count")
+	check(not Reader._same_totals({"terrain": 63792.5, "lake": 9505.0, "rivers": 9297.0}, expected), "totals fractional count")
+	check(not Reader._same_totals({"terrain": true, "lake": 9505.0, "rivers": 9297.0}, expected), "totals boolean")
+	check(not Reader._same_totals({"terrain": "63792", "lake": 9505.0, "rivers": 9297.0}, expected), "totals string")
+	check(not Reader._same_totals({"terrain": INF, "lake": 9505.0, "rivers": 9297.0}, expected), "totals infinite")
+	check(not Reader._same_totals({"terrain": 63792.0, "lake": 9505.0}, expected), "totals missing key")
+	check(not Reader._same_totals({"terrain": 63792.0, "lake": 9505.0, "rivers": 9297.0, "extra": 0}, expected), "totals extra key")
+
 func _init() -> void:
 	call_deferred("run")
 
 func report(blocks: int, vertices: int, water_vertices: int, triangles: int) -> void:
-	print("M38_NATIVE_CHANNEL_RESULT " + JSON.stringify({"blocks": blocks, "vertices": vertices, "water_vertices": water_vertices, "triangles": triangles, "checks": checks, "failures": failures, "max_error": maxima, "examples": examples, "scope": "headless ArrayMesh CPU readback; not GPU or production admission"}))
+	print("M38_NATIVE_CHANNEL_RESULT " + JSON.stringify({"blocks": blocks, "vertices": vertices, "water_vertices": water_vertices, "triangles": triangles, "checks": checks, "failures": failures, "max_error": maxima, "stream_values": stream_values, "stream_failures": stream_failures, "examples": examples, "scope": "headless ArrayMesh CPU readback; not GPU or production admission"}))
 	quit(0 if failures == 0 and blocks == 42 and triangles == 82594 else 1)
 
 func run() -> void:
+	test_numeric_contract()
 	var args := OS.get_cmdline_user_args()
 	if args.size() != 2:
 		check(false, "expected compact dir and independently generated expanded json")
@@ -60,7 +109,7 @@ func run() -> void:
 		var reference: Dictionary = expanded.blocks[i]
 		check(row.name == reference.name and row.kind == reference.kind, label + " identity")
 		for key in ["positions", "normals", "colors", "uv", "indices"]:
-			check(row[key] == reference[key], label + " compact " + key)
+			compare_stream(row[key], reference[key], key == "indices", label + " compact " + key)
 		var mesh: ArrayMesh = Builder.make_surface(row)
 		if mesh == null or mesh.get_surface_count() != 1:
 			check(false, label + " ArrayMesh creation")
@@ -89,7 +138,7 @@ func run() -> void:
 			continue
 		if water:
 			for key in ["depth", "flow", "masks"]:
-				check(row[key] == reference[key], label + " compact " + key)
+				compare_stream(row[key], reference[key], key == "masks", label + " compact " + key)
 			var channels_ok: bool = uv2 is PackedVector2Array and masks is PackedByteArray
 			check(channels_ok, label + " UV2/CUSTOM0 types")
 			if not channels_ok:
