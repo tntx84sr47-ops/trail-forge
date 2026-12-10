@@ -46,6 +46,7 @@ import { applyLead } from './combat/aim-lead.ts'; // ==== COMBAT ==== K2 touch l
 import { squireGive } from './combat/squire.ts'; // ==== COMBAT ==== SQ2 hand over
 import { breakRaidedCrate, gentleNativeSwing, raidAllowed, RAID_REFUSED_KEY } from './combat/native-raid.ts'; // ==== COMBAT ==== S-1e31130, S-99d50b1
 import { villagerCalm } from './combat/villager-calm.ts'; // ==== COMBAT ==== S-0c499a1
+import { strawHit } from './combat/straw-target.ts'; // ==== COMBAT ==== S-fbd6b06
 // ==== COMBAT end ====
 import {
   ITEMS,
@@ -1329,6 +1330,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
         pr.life -= dt;
         stepFlight(pr, ballisticOf(pr.tool), state.wind, dt); // ==== COMBAT ==== C-B3 per-tool drag / wind (no tool = legacy)
         if (trunkHit(state, pr, dt, heightAt, pending)) { state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== C-B2a tree trunks stop shots
+        if (strawHit(state, pr, dt, heightAt, pending)) { state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== S-fbd6b06 village straw targets: practice, points
         if (pr.sling) { if (slingStone(state, pr, { events: pending, heightAt }, dt) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== a stone: sling hit, scares animals, never captures
         if (pr.tool === 'bow') { if (bowArrow(state, pr, { events: pending, heightAt }, dt) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== RANGED-1 R2 an arrow: blunt (gentle) / harm (Hardcore), never captures
         if (pr.tool === 'crossbow') { if (crossbowBolt(state, pr, { events: pending, heightAt }, dt) || pr.life <= 0 || pr.y < heightAt(pr.x, pr.z)) state.projectiles.splice(i, 1); continue; } // ==== COMBAT ==== K8c a bolt harms (Hardcore), never captures
