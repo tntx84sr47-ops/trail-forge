@@ -28,6 +28,13 @@ export function buildBird04(kind,tier="near"){
  const shoulder=[sign*B*.80,d.height+H*.40,L*.09],elbow=[sign*d.span*.25,shoulder[1],-L*.025],wrist=[sign*d.span*.39,shoulder[1]-.015,-L*.15],upper=bone("wing"+sign+"_upper",body,shoulder),lower=bone("wing"+sign+"_lower",upper,elbow),tip=bone("wing"+sign+"_tip",lower,wrist);
  const sec=[[shoulder,d.chord*.36,H*.26],[[sign*d.span*.15,shoulder[1],L*.02],d.chord*.48,H*.21],[elbow,d.chord*.5,H*.145],[[sign*d.span*.32,shoulder[1]-.006,-L*.09],d.chord*.43,H*.10],[wrist,d.chord*.30,H*.07],[[sign*d.span*.46,shoulder[1]-.023,-L*.24],d.chord*.15,H*.035],[[sign*d.span*.5,shoulder[1]-.035,-L*.32],d.chord*.028,H*.013]];
  tube("wing"+sign,near?sec:sec.filter((_,i)=>i!==1&&i!==3),near?12:8,(i,j,a,p)=>{const x=Math.abs(p[0])/(d.span*.5);return mix(d.coat,d.tip,Math.max(0,Math.min(1,(x-.54)*2.4+(j%3===0?.08:0))));},i=>{const k=near?i:[0,2,4,5,6][i];return k<=1?[[upper,1]]:k===2?[[upper,.5],[lower,.5]]:k===3?[[lower,1]]:k===4?[[lower,.5],[tip,.5]]:[[tip,1]];},[0,1,0]);wings.push({sign,upper,lower,tip,shoulder,elbow,wrist});
+ // Discrete primary feather lobes extend the trailing silhouette. Closed overlapping
+ // vanes use matching wing blend weights; not independent simulated feather bones.
+ for(const k of (near?[2,3,4,5]:[2,4,5])){
+ const [c,ch,th]=sec[k],w=k===2?[[upper,.5],[lower,.5]]:k===3?[[lower,1]]:k===4?[[lower,.5],[tip,.5]]:[[tip,1]],len=d.chord*0.22*(k===5?.65:1),a=[c[0],c[1],c[2]-ch*.52],b=[c[0]+sign*len*.12,c[1]-.002,c[2]-ch*.82-len*.40],e=[c[0]+sign*len*.23,c[1]-.005,c[2]-ch-len],width=d.span*.022*(k===5?.66:1);
+ tube("primary"+sign+"_"+k,[[a,width*.56,th*.28],[b,width,th*.22],[e,width*.09,th*.065]],4,(i)=>mix(d.coat,d.tip,.55+i*.16),()=>w,[0,1,0]);
+ }
+
  const x=sign*B*.52,hip=[x,d.height-H*.56,-L*.08],knee=[x,d.leg*.55,-L*.12],ankle=[x,d.leg*.14,L*.035],foot=[x,0,L*.11],u=bone("leg"+sign+"_upper",body,hip),l=bone("leg"+sign+"_lower",u,knee),f=bone("leg"+sign+"_foot",l,ankle),radius=kind==="pelican"?.016:kind==="osprey"?.012:.010;
  tube("leg"+sign,[[hip,radius*1.35,radius*1.35],[knee,radius,radius],[ankle,radius*.8,radius*.8],[[x,.011,ankle[2]+.008],radius*.65,radius*.65]],near?8:6,()=>d.legColor,i=>i===0?[[u,1]]:i===1?[[u,.4],[l,.6]]:i===2?[[l,.3],[f,.7]]:[[f,1]],[0,0,1]);
  // Separate closed flattened toe fan, contact surface exactly y=0.
