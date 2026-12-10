@@ -35,11 +35,11 @@ export function buildBird04(kind,tier="near",profile=null){
  tube("primary"+sign+"_"+k,[[a,width*.56,th*.28],[b,width,th*.22],[e,width*.09,th*.065]],4,(i)=>mix(d.coat,d.tip,.55+i*.16),()=>w,[0,1,0]);
  }
 
- const x=sign*B*.52,hip=[x,d.height-H*.56,-L*.08],knee=[x,d.leg*.55,-L*.12],ankle=[x,d.leg*.14,L*.035],foot=[x,0,L*.11],u=bone("leg"+sign+"_upper",body,hip),l=bone("leg"+sign+"_lower",u,knee),f=bone("leg"+sign+"_foot",l,ankle),radius=kind==="pelican"?.016:kind==="osprey"?.012:.010;
- tube("leg"+sign,[[hip,radius*1.35,radius*1.35],[knee,radius,radius],[ankle,radius*.8,radius*.8],[[x,.011,ankle[2]+.008],radius*.65,radius*.65]],near?8:6,()=>d.legColor,i=>i===0?[[u,1]]:i===1?[[u,.4],[l,.6]]:i===2?[[l,.3],[f,.7]]:[[f,1]],[0,0,1]);
+ const x=sign*B*.52,hip=[x,d.height-H*.56,-L*.08],knee=[x,d.leg*.55,-L*.12],ankle=[x,d.leg*.14,L*.035],foot=[x,0,L*.11],u=bone("leg"+sign+"_upper",body,hip),l=bone("leg"+sign+"_lower",u,knee),f=bone("leg"+sign+"_foot",l,ankle),radius=d.foot?.radius??(kind==="pelican"?.016:kind==="osprey"?.012:.010);
+ tube("leg"+sign,[[hip,radius*1.35,radius*1.35],[knee,radius,radius],[ankle,radius*.8,radius*.8],[[x,d.foot?.seatY??.011,ankle[2]+(d.foot?.seatZ??.008)],radius*.65,radius*.65]],near?8:6,()=>d.legColor,i=>i===0?[[u,1]]:i===1?[[u,.4],[l,.6]]:i===2?[[l,.3],[f,.7]]:[[f,1]],[0,0,1]);
  // Separate closed flattened toe fan, contact surface exactly y=0.
- const fw=kind==="pelican"?.047:kind==="osprey"?.027:.022,fl=kind==="pelican"?.09:kind==="osprey"?.055:.055;
- tube("foot"+sign,[[[x,.009,ankle[2]-.012],fw*.36,.009],[[x,.009,ankle[2]+fl*.32],fw,.009],[[x,.006,ankle[2]+fl],fw*.83,.006]],near?8:8,()=>d.legColor,()=>[[f,1]]);legs.push({sign,upper:u,lower:l,foot:f,hip,knee,ankle});
+ const fw=d.foot?.width??(kind==="pelican"?.047:kind==="osprey"?.027:.022),fl=d.foot?.length??(kind==="pelican"?.09:kind==="osprey"?.055:.055),fy=d.foot?.height??.009,ft=d.foot?.tipHeight??.006,back=d.foot?.back??.012;
+ tube("foot"+sign,[[[x,fy,ankle[2]-back],fw*.36,fy],[[x,fy,ankle[2]+fl*.32],fw,fy],[[x,ft,ankle[2]+fl],fw*.83,ft]],near?8:8,()=>d.legColor,()=>[[f,1]]);legs.push({sign,upper:u,lower:l,foot:f,hip,knee,ankle});
  }
  const normals=Array(P.length).fill(0);for(let i=0;i<I.length;i+=3){const ids=I.slice(i,i+3),[a,b,c]=ids.map(pos),n=cross(sub(b,a),sub(c,a));if(Math.hypot(...n)<1e-12)throw Error("degenerate");for(const j of ids)for(let k=0;k<3;k++)normals[j*3+k]+=n[k];}for(let i=0;i<normals.length;i+=3){const l=Math.hypot(...normals.slice(i,i+3));if(l<1e-12)throw Error("normal");for(let k=0;k<3;k++)normals[i+k]/=l;}
  return {kind,tier,positions:P,normals,colors:C,joints:J,weights:W,indices:I,parts,bones,wings,legs,bind:"extended wing, feet on ground",componentPolicy:"closed separate seated shells, not welded"};
