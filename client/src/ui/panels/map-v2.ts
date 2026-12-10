@@ -26,6 +26,7 @@ import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
 import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
 import { stableGate, stables } from '@shared/world/stables.ts'; // W74 + W75
+import { horseIdentity, horseName } from '@shared/world/horse-life.ts'; // W76
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
@@ -406,13 +407,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const per = findsByRegion(g.state, fc);
     const tod = !!opts.toddler?.(); // W71 (S-c881f59): a toddler cannot read yet; W72 (S-87475a2): 🎉 for a whole region
     // W67 (S-ed7de5e): the counters are drawn after the village / camp / pool names (below), placed clear of them
-    const findLabels: { tx: string; x: number; y: number; done: boolean }[] = [];
+    const findLabels: { id: string; tx: string; x: number; y: number; done: boolean }[] = [];
     for (const r of regionList()) {
       const c = per[r.id];
       if (!c) continue;
       const tx = tod ? `${c.found >= c.total ? '🎉' : '🎁'} ${c.found} / ${c.total}` : L(`Находки ${c.found} / ${c.total}`, `Finds ${c.found} / ${c.total}`); // W71
       const y = Z(r.centre[1]) - side / 40 - side / 34; // above the region name (the village icon sits below it)
-      findLabels.push({ tx, x: X(r.centre[0]), y, done: c.found >= c.total });
+      findLabels.push({ id: r.id, tx, x: X(r.centre[0]), y, done: c.found >= c.total });
     }
     for (const f of findsClaimed(g.state, fc)) {
       const x = X(f.x);
@@ -552,6 +553,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // camp / pool name (or another counter); then the W34 tries move it. Doors, ferry labels and «You» avoid it in turn.
     ctx.font = `700 ${Math.round(side / 52)}px system-ui`;
     const placed: string[] = [];
+    popLabels = []; // W76
     for (const f of findLabels) {
       const b = textBox(ctx, f.tx, 0, 0);
       const at = placeLabelAt(f.x, f.y, b.x1 - b.x0, b.y1 - b.y0, [...boxes, ...regionBoxes], Math.round((b.y1 - b.y0) * 1.1));
@@ -561,6 +563,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillStyle = f.done ? '#2f6b2a' : '#8a4a12';
       ctx.fillText(f.tx, at.x, at.y);
       boxes.push(textBox(ctx, f.tx, at.x, at.y));
+      if (tod && f.done) popLabels.push({ key: `${st.seed}:${f.id}`, tx: f.tx, x: at.x, y: at.y, font: ctx.font }); // W76
       placed.push(`${Math.round(at.x - f.x)},${Math.round(at.y - f.y)}`);
     }
     canvas.dataset.findsMoved = placed.filter((p) => p !== '0,0').length.toString(); // W67 (e2e)
@@ -569,6 +572,69 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     v2Boxes = boxes;
   }
 
+  /** W76 (S-9d9f295): the toddler's «🎉 n / n» pops (scale 1 → 1.3 → 1) once, the first time the map opens after that
+   *  region is complete. Seen regions are kept per device (localStorage), keyed by the world seed. */
+  let popLabels: { key: string; tx: string; x: number; y: number; font: string }[] = [];
+  let popAsk = false;
+  let pop: { labels: typeof popLabels; t0: number } | null = null;
+  const POP_MS = 700;
+  const POP_KEY = 'tf.map.regionPop';
+  function popSeen(): Set<string> {
+    try {
+      const v = JSON.parse(localStorage.getItem(POP_KEY) ?? '[]');
+      return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+    } catch {
+      return new Set();
+    }
+  }
+  function drawRegionPop(ctx: CanvasRenderingContext2D): void {
+    if (popAsk) {
+      popAsk = false;
+      const seen = popSeen();
+      const fresh = popLabels.filter((l) => !seen.has(l.key));
+      if (fresh.length) {
+        for (const l of fresh) seen.add(l.key);
+        try {
+          localStorage.setItem(POP_KEY, JSON.stringify([...seen].slice(-200)));
+        } catch {
+          /* private mode: it may pop again next time */
+        }
+        pop = { labels: fresh, t0: performance.now() };
+        canvas.dataset.regionPop = fresh.map((l) => l.key.split(':')[1]).join(','); // QA
+        const step = (): void => {
+          if (!pop || layer.hidden) return;
+          draw();
+          if (performance.now() - pop.t0 < POP_MS) requestAnimationFrame(step);
+          else {
+            pop = null;
+            draw();
+          }
+        };
+        requestAnimationFrame(step);
+      }
+    }
+    if (!pop) return;
+    const k = Math.min(1, (performance.now() - pop.t0) / POP_MS);
+    const sc = 1 + 0.3 * Math.sin(Math.PI * k);
+    canvas.dataset.regionPopScale = sc.toFixed(2); // QA
+    for (const l of pop.labels) {
+      ctx.save();
+      ctx.font = l.font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const b = textBox(ctx, l.tx, l.x, l.y);
+      ctx.fillStyle = 'rgba(246,236,210,.95)'; // cover the still label, then draw it scaled about its centre
+      ctx.fillRect(b.x0 - 3, b.y0 - 2, b.x1 - b.x0 + 6, b.y1 - b.y0 + 4);
+      ctx.translate(l.x, l.y);
+      ctx.scale(sc, sc);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(246,236,210,.9)';
+      ctx.strokeText(l.tx, 0, 0);
+      ctx.fillStyle = '#2f6b2a';
+      ctx.fillText(l.tx, 0, 0);
+      ctx.restore();
+    }
+  }
   /** W73 (S-56477d6): this frame's shortened door names (tap → the full name) and the doors showing it until when. */
   let shortDoorHits: { id: string; box: MapBox }[] = [];
   const fullUntil = new Map<string, number>();
@@ -673,6 +739,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.restore();
     }
     frameAvoid = [...v2Boxes]; // W68
+    drawRegionPop(ctx); // W76 (S-9d9f295)
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
     syncGoBtn(st, goal); // W27
     syncHorse(ctx, st, X, Z); // S-f1ed640
@@ -1230,6 +1297,22 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.font = '20px system-ui';
       ctx.textAlign = 'center';
       ctx.fillText('🐴', X(h.x), Z(h.z) + 7);
+      // W76 (S-401bcbb): readers and grown-ups see the horse's name under it (a toddler gets the 🐴 alone)
+      const nm = opts.toddler?.() ? '' : horseName(horseIdentity(st, h), getLocale() === 'ru' ? 'ru' : 'en');
+      if (nm) {
+        ctx.save();
+        ctx.font = '700 11px system-ui';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(246,236,210,.92)';
+        const nb = textBox(ctx, nm, 0, 0);
+        const at = placeLabelAt(X(h.x), Z(h.z) + 21, nb.x1 - nb.x0, nb.y1 - nb.y0, frameAvoid, 14); // clear of the names (e.g. «Camp»)
+        ctx.strokeText(nm, at.x, at.y);
+        ctx.fillStyle = '#4a3418';
+        ctx.fillText(nm, at.x, at.y);
+        frameAvoid.push(textBox(ctx, nm, at.x, at.y));
+        ctx.restore();
+      }
+      canvas.dataset.horseName = nm; // W76 QA
       if (d > 12) {
         if (d <= bondCallMax(h) || !h.summoned) horseAct = { call: true }; // ==== LEAD ==== HORSE-2 4c: the whistle grows with the bond; a horse at home is always callable
         else if (mapWalkAllowed(st, p, h)) horseAct = { x: h.x, z: h.z };
@@ -1340,6 +1423,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
         renderCard();
         return;
       }
+      popAsk = v2; // W76: a region completed since the last look pops once
       draw();
       timer = window.setInterval(draw, 250);
     },
