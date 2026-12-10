@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4592** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3552** distinct after merging repeats (`map.tsv`)
+- **4597** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3557** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 58
-- next (P0) 0 · open 3229 · claimed 3 · done 274 · rejected 20 · dup 2
+- next (P0) 0 · open 3234 · claimed 3 · done 274 · rejected 20 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -61,6 +61,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
+| S-c00b235 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | the Nightly live red is the likeliest release blocker |
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
@@ -77,7 +78,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-32697db | P1 | 7 | LEAD | open | 2 | 2026-12-08 | toddler profile: hide the number, keep "again!" |
 | S-337d093 | P1 | 7 | LEAD | open | 2 | 2026-12-08 | rematch reward hint in the card ("+1 trophy") |
 | S-40dd5cd | P1 | 7 | LEAD | open | 2 | 2026-12-08 | show 'grown-ups only' on the earthworks button for kids instead of a refusal |
-| S-427ae86 | P1 | 7 | LEAD | open | 4 | 2026-12-08 | the ring could pulse once when it closes |
 
 ### WORLD (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -178,11 +178,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 33 | 163 | 1409 |
-| WORLD | 2 | 15 | 349 |
+| LEAD | 33 | 163 | 1412 |
+| WORLD | 2 | 15 | 350 |
 | COMBAT | 6 | 8 | 238 |
 | ITEMS | 13 | 26 | 359 |
-| ART | 3 | 22 | 226 |
+| ART | 3 | 22 | 227 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 44 |
 | Grok | 2 | 3 | 157 |

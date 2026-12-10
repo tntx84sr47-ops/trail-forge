@@ -170,6 +170,7 @@ S-7e4fa8e	P1	7	work	COMBAT	open		2	2026-12-10	2026-12-10	COMBAT	the parent panel
 S-99d50b1	-	7	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	COMBAT/LEAD: nativeAct 'fight' has the same gap (hitNative in Family) — check it calms instead of harming		player family x2 recent	hitting a villager (swing at a hostile one, nativeAct fight) harms only in Hardcore; Classic tires like Family	coord/HANDOFF.md:3019 coord/HANDOFF.md:3020
 S-bb2781b	P1	7	work	LEAD	open		2	2026-12-10	2026-12-10	ITEMS	kid quest «feed Lakeside 3 times» with a small reward		player family x2 recent		coord/HANDOFF.md:3034 coord/HANDOFF.md:3035
 S-bc4f44a	P1	7	work	WORLD	open		2	2026-12-10	2026-12-10	COMBAT	WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are		player owner x2 recent		coord/HANDOFF.md:3019 coord/HANDOFF.md:3020
+S-c00b235	P1	7	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	the Nightly live red is the likeliest release blocker		player bug/save recent		coord/HANDOFF.md:3046
 S-c488e18	P1	7	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	RENDER: a small 💢 over an angry villager's head so kids see who is cross		player family x2 recent		coord/HANDOFF.md:3029 coord/HANDOFF.md:3031
 S-d48c931	P1	7	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	a toddler-short version of both lines		player family x2 recent		coord/HANDOFF.md:2962 coord/HANDOFF.md:2964
 S-d8bafaf	P1	7	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	same chip on a broken Worn-tab row (ITEMS)		player bug/save recent		coord/HANDOFF.md:2969
@@ -206,7 +207,7 @@ S-32697db	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	toddler profile: h
 S-337d093	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	rematch reward hint in the card ("+1 trophy")		player ux x2 recent		coord/HANDOFF.md:2538 coord/HANDOFF.md:2539
 S-3c89c35	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	show Adam / Jacqueline on the child map too		player family x2 recent	W47: Adam and AI-led Jacqueline on the world map with their names (child + adult, v1 + v2; shared/world/map-companions.ts, drawCompanions in map-v2.ts)	coord/HANDOFF.md:2565 coord/HANDOFF.md:2566
 S-40dd5cd	P1	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	show 'grown-ups only' on the earthworks button for kids instead of a refusal		player family x2 recent		coord/HANDOFF.md:2506 coord/HANDOFF.md:2507
-S-427ae86	P1	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	the ring could pulse once when it closes		player x4 recent		coord/HANDOFF.md:2636 coord/HANDOFF.md:2638 coord/HANDOFF.md:2640 coord/HANDOFF.md:2639
+S-427ae86	P2	7	work	LEAD	open		4	2026-12-08	2026-12-08	COMBAT	the ring could pulse once when it closes		player x4 recent		coord/HANDOFF.md:2636 coord/HANDOFF.md:2638 coord/HANDOFF.md:2640 coord/HANDOFF.md:2639
 S-42f44e9	-	7	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the boss name card could say 'dizzy — now!' in Family	a8be1de2 COMBAT S-42f44e9: "dizzy — now!" when a boss turns dizzy (Family) (#655)	player family x2 recent	a boss turning dizzy in Family / Classic: top line "Tinnik: dizzy — now!" (RU too), after the name card, once per 6 s; unit + e2e s-42f4-dizzy-now	coord/HANDOFF.md:2519 coord/HANDOFF.md:2520
 S-4339a01	-	7	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	WORLD	S-ringcard the horse-taming card can cover the gather ring at 956x440 — move the ring above the card when both show		player phone x2 recent	the gather ring over a node steps below the horse-trust card when they overlap (gather-ring-broken.ts overlapShift, existing hud hook)	coord/HANDOFF.md:2677 coord/HANDOFF.md:2678
 S-4b724ce	P2	7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	Family: the kid profile line in simpler words		player family x2 recent		coord/HANDOFF.md:2600 coord/HANDOFF.md:2605
@@ -348,6 +349,7 @@ S-276b12f	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	if the owner wants 
 S-2b0200c	P2	6	work	LEAD	open		3	2026-12-10	2026-12-10	COMBAT	the same arc on the left-thumb Fire (fire2)		player x3 recent		coord/HANDOFF.md:2965 coord/HANDOFF.md:2979 coord/HANDOFF.md:2980
 S-2e1101b	-	6	work	LIVEOPS	done	claude5-liveops	1	2026-12-10	2026-12-10	LIVEOPS	/health could keep a 24 h count of busy minutes so the owner sees how often families hit it		player owner recent	/health busyMin24h: minutes of the last 24 h in which a live room ran with a hub step gap > 150 ms (the phones' «Сервер перегружен» threshold), numbers only — server/world/hub-vitals.ts	coord/HANDOFF.md:3025
 S-32ae847	-	6	work	LEAD	done	WORLD	1	2026-12-10	2026-12-10	WORLD	a soft 'tap me' dotted underline on short names for readers	0b53a4f4 WORLD W74: toddler map 🐴 at the stables, dotted underline under tappable short	player phone recent	claude3 W74: dotted underline under tappable short names on the kid map (map-v2.ts)	coord/HANDOFF.md:2990
+S-3dcce2e	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) owner: new chats 1-10 = W2-NN, extra chats = L1-L4		player owner recent		coord/HANDOFF.md:3048
 S-3f4a0db	P2	6	work	AUDIO	open		1	2026-12-10	2026-12-10	LEAD	bellows sound (realistic, new sound needs owner ok)		player owner recent		coord/HANDOFF.md:2948
 S-4c0c75f	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	compare a walking GIF with ?perf=0 on a phone		player phone recent		coord/HANDOFF.md:2952
 S-4e1dd50	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	next phone bench only after the next big batch or at release		player phone recent		coord/HANDOFF.md:3045
@@ -544,10 +546,10 @@ S-e8fbf17	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add a fixed ne
 S-e9d160b	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	the reset could also clear tf.cutscenes.seen behind a second checkbox («show the story scenes again»)		player x3 recent		coord/HANDOFF.md:2608 coord/HANDOFF.md:2610 coord/HANDOFF.md:2613
 S-ebd4170	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	dungeon-door names into placeLabel too so «Swimming hole» and «Sunken Galleon» never touch		player phone recent	W58 claude3 elegant-bell: v2 map dungeon-door names placed off village/camp/pool names and each other (placeLabel)	coord/HANDOFF.md:2680
 S-ed907bd	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a "my goods" quick-list in the stall window to put a whole tool set on the shelf in one tap		player phone recent		coord/HANDOFF.md:2499
-S-f023f1f	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a tiny reload pie on the Fire button		player x3 recent		coord/HANDOFF.md:2657 coord/HANDOFF.md:2666 coord/HANDOFF.md:2667
+S-f023f1f	P3	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	a tiny reload pie on the Fire button		player x3 recent		coord/HANDOFF.md:2657 coord/HANDOFF.md:2666 coord/HANDOFF.md:2667
 S-f0f9bea	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	LEAD	OWNER idea 18 (dialogue as subtitles, story told by cutscenes and NPC / hero actions) needs a design pass with the story lane: list every dialogue window and mark which become in-world actions, cutscenes, subtitles		player owner recent		coord/HANDOFF.md:2619
 S-f57b40b	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	toddler profile: keep only «Ура!» (no number) — S-32697db		player family recent	W62 claude3 elegant-bell: toddler log-race win chip says only «Ура!» (no numbers)	coord/HANDOFF.md:2751
-S-f6b3f09	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a child's «apprentice» at the parent's counter gets double XP		player family recent		coord/HANDOFF.md:2755
+S-f6b3f09	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a child's «apprentice» at the parent's counter gets double XP		player family recent		coord/HANDOFF.md:2755
 S-f72b4e2	-	6	work	COMBAT	done	COMBAT	3	2026-12-08	2026-12-08	COMBAT	the same for the blowpipe reload ready		player x3 recent	aim arc bright while the blowpipe / net is reloaded; dashed while aimed during the reload	coord/HANDOFF.md:2598 coord/HANDOFF.md:2599 coord/HANDOFF.md:2599
 S-f7cdc21	P3	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	G-3 player stall is next: a real buildable shop (same materials and rules as NPC shops), child may own one, bounded price band, till box, offline sales		player family recent		coord/HANDOFF.md:2441
 S-f7f82dc	-	6	work	WORLD	done		3	2026-12-08	2026-12-08	WORLD	at camp the 'Camp' and 'You' labels overlap — offset 'You' when within 20 m of a label		player x3 recent	W34: placeLabel in shared/world/map-walk.ts, v1 map You keeps off Camp / village names	coord/HANDOFF.md:2531 coord/HANDOFF.md:2533 coord/HANDOFF.md:2534
@@ -1097,6 +1099,7 @@ S-05f1cb9	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	blink/gaze: the scul
 S-093e8a0	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	ITEMS	ITEMS: I-E9 bolts still wait for COMBAT's k8c line (asked 12-07, 12-10)	516d8d33 coord: ITEMS claims I-G production journal; re-ask COMBAT for the k8c seed line	player recent		coord/HANDOFF.md:3019
 S-0b59c95	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a size picker on the run button (×2 / ×4 / ×6 rounds, end batch 2 / 5)		player recent		coord/HANDOFF.md:2979
 S-0b72a41	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	lantern posts on lake bridges at night		player recent		coord/HANDOFF.md:2917
+S-0f38915	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	PACKAGE 9: stirrups/foot placement and a seated pose with the legs lower along the flank		player recent		coord/HANDOFF.md:3047
 S-10fbfa6	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	if a shard is much slower than the others, rebalance with --shard 6		player recent		coord/HANDOFF.md:2950
 S-1294d15	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	LEAD/WORLD: villagers could haul between neighbouring villages for a fee (a real cart), making cross-village chains possible without teleport		player recent		coord/HANDOFF.md:2966
 S-18c9f2e	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	the gather-ring 🔧 could carry the same aria word		player recent		coord/HANDOFF.md:3006
@@ -1167,6 +1170,7 @@ S-c28d94f	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the same toast wh
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
 S-c50b1e5	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	the horse name on the 🗺️ button badge (W55)		player recent		coord/HANDOFF.md:3007
 S-c93d399	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	freight / take icons in the market and stall rows		player recent		coord/HANDOFF.md:2960
+S-cb59060	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	assign 1-5 first, 6-10 when free		player recent		coord/HANDOFF.md:3046
 S-cf268a5	P3	4	work	LIVEOPS	open		1	2026-12-10	2026-12-10	LIVEOPS	a Cloudflare (wrangler dev) variant once wrangler is in devDependencies		player recent		coord/HANDOFF.md:3043
 S-d15a87a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	use the recap icon on the Story-so-far fold		player recent		coord/HANDOFF.md:2943
 S-d3c04d4	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	a horse-gear repair kit in the Stable when a workbench is near		player recent		coord/HANDOFF.md:2969
@@ -1174,6 +1178,7 @@ S-d6861ec	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	a 🔒 on the pill 
 S-da5f562	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	after repair offer «put it back on the horse»		player recent		coord/HANDOFF.md:2969
 S-df8efc1	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	renderer.compileAsync warm-up at game start only if hitches show at ~0 s		player recent		coord/HANDOFF.md:2929
 S-e0a3544	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	the zoomed (🔍+) view shows the springs left out		player recent		coord/HANDOFF.md:3010
+S-e26a21b	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	check a big and a small horse (height 1.4 / 1.7) and a foal		player recent		coord/HANDOFF.md:3047
 S-e647316	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	the ring nudged up when the player name plate overlaps it		player recent		coord/HANDOFF.md:2983
 S-e69a859	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	Pause menu could show «обновить сейчас» next to the build sha while an update waits (LEAD hud)		player recent		coord/HANDOFF.md:3012
 S-e974f0b	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	a `busyMax24h` (longest run of busy minutes) would tell one long stall from many short ones		player recent		coord/HANDOFF.md:3033
