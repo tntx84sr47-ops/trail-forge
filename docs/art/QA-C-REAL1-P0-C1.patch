@@ -1,0 +1,35 @@
+diff --git a/client/assets.config.mjs b/client/assets.config.mjs
+--- a/client/assets.config.mjs
++++ b/client/assets.config.mjs
+@@ -23,7 +23,7 @@
+     // never referenced by the game (checked with grep over client/, shared/, server/, legacy/ on 2026-12-03)
+     /^assets\/painted\/[^/]+\.jpg$/,
+     /^assets\/painted\/sprites2?\//,
+-    /^assets\/ground\/(grass_diff|grass_nor|sand_nor)\.jpg$/,
++    /^assets\/ground\/(grass_diff|grass_nor)\.jpg$/,
+     /^assets\/sky\/water_(dark|light)\.jpg$/,
+     /^assets\/ui2\/.*_disabled\.png$/,
+     /^assets\/ui2\/(back_button|back_button_pressed|chat_bubble_frame|checkmark_green|checkmark_green_pressed|cross_red|cross_red_pressed|joystick_knob_pressed|lock_icon|lock_icon_pressed|pin_icon|pin_icon_pressed|slider_knob_pressed|slot_empty_pressed|slot_locked_pressed|slot_selected_pressed|tab_active_pressed|tab_inactive_pressed|toggle_off_pressed|toggle_on_pressed)\.png$/,
+diff --git a/tests/p1-asset-rules.test.ts b/tests/p1-asset-rules.test.ts
+--- a/tests/p1-asset-rules.test.ts
++++ b/tests/p1-asset-rules.test.ts
+@@ -19,7 +19,8 @@
+ 
+ describe('P1 asset pipeline rules', () => {
+   it('classifies textures, UI pictures, PWA icons and excluded files', () => {
+-    expect(classify('assets/ground/dirt_nor.jpg', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc', normal: true } });
++    expect(classify('assets/ground/dirt_nor.jpg', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc', normal: true } });
++    expect(classify('assets/ground/sand_nor.jpg', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc', normal: true, maxPx: 512 }, keepOriginal: false });
+     expect(classify('assets/ground/dirt_diff.jpg', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'etc1s' } });
+     expect(classify('assets/sky/cloud_01.png', config).op).toBe('ktx2');
+     expect(classify('assets/ground/rock_diff.jpg', config)).toMatchObject({ keepOriginal: false });
+@@ -74,7 +75,8 @@
+       'assets/ground/dirt_nor.jpg',
+       'assets/ground/rock_diff.jpg',
+       'assets/ground/rock_nor.jpg',
+-      'assets/ground/sand_diff.jpg',
++      'assets/ground/sand_diff.jpg',
++      'assets/ground/sand_nor.jpg',
+     ];
+     for (const f of used) {
+       expect(files, f).toContain(f);
