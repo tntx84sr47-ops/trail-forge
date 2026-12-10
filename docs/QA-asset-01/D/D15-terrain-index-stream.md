@@ -1,0 +1,19 @@
+# QA-D D15 — graded terrain index overhead and streaming review
+Pin main b89418e04a24257c0377cc19526083b3ba96f50d; terrain-graded.ts c9377dcfafebf8ec362ea532314b5e6fc7a168be; terrain-stream.ts 274dc88140519d1570fb2ff4356742d0129d2886; terrain-worker.ts 1de4623599913b76483901724bf936ecb55a59c2.
+Exact GRADED_BANDS, axisOffsets, gradedIndex, snapCentre extracted and evaluated in V8 with TS annotations removed. Analytical clamped-axis census, not height sampler/worker/render execution. Assumption half=1100m for a 2.2km terrain; verify live scene half before applying results. 7x7 camera centres (-1080,-1000,-512,0,512,1000,1080) per axis, snapped per original function; four tiers, 196 grids. Each rectangular cell with positive X and Z spans contributes two nonzero projected-area faces. Repeated clamped rows/columns give zero-area projected triangles; for deterministic sampled height at identical X/Z they also collapse in 3D.
+
+| Tier | Grid side | Vertices | Stored triangles | Center valid | Corner valid | Degenerate center | Degenerate corner | Index bytes | Attribute+index bytes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ultra | 241 | 58081 | 115200 | 59168 | 30258 | 56032 | 84942 | 691200 | 2898278 |
+| high | 241 | 58081 | 115200 | 59168 | 30258 | 56032 | 84942 | 691200 | 2898278 |
+| medium | 217 | 47089 | 93312 | 42632 | 24200 | 50680 | 69112 | 559872 | 2349254 |
+| low | 123 | 15129 | 29768 | 15488 | 7938 | 14280 | 21830 | 178608 | 753510 |
+
+All four tiers use uint16 indices by source threshold. Attribute payload = pos12 + normal3 + uv8 + splat3 + tint12 =38 bytes/vertex, indices 2 bytes each. Excludes worker copies, morph arrays, cache, GPU allocator/driver. Corner example snapped from (1080,1080); total duplicate-face submissions across 49 samples per tier: ultra/high 3,473,272 each, medium 2,916,088, low 905,280. Counts are analytical sample sums, not real draw counters. Degeneracy explicitly intended by current source, not malformed asset.
+
+D-35 P2: optional compact index experiment skipping collapsed rows/columns while preserving full vertex/morph layout. High center 48.64% collapsed, corner 73.73%; compact list could reduce submitted index count, but actual GPU savings unmeasured, and rebuilding index on recenter may cost more CPU/upload. No topology cracks expected from skipping only zero-area cells, but actual adjacent edge/morph/river tests mandatory. Preserve fixed lattice, draw distances, quality and authoritative terrain. Not a recommendation to reduce fine ground resolution.
+
+D-36 P2: terrain-stream applies new grid's bounding sphere at morph START (positions temporarily hold b.from heights), and subsequently modifies Y each frame without recomputing bounds; boundingBox computed only first grid. Review frustum/raycast consumers and test conservative bounds spanning both height endpoints during recenter/earthworks, especially high relief. This is source-review risk, not an observed clipping defect. Do not blindly recompute every frame; include endpoints at apply time if necessary.
+
+D-37 P2: worker delta sends do not set pending (comment says unchanged tiles may yield no reply), while build sends set pending. If delta does change tiles and camera recenters before its reply, multiple requests can be outstanding. inbox application prioritizes new grid over continuing existing morph; review scheduling with actual worker test, ensure next morph starts from currently displayed surface or serialize replies with explicit no-change acknowledgement. No demonstrated live discontinuity; do not change protocol in QA. Worker dispose listener terminates worker, not evidence of leak. 
+Suggestions: WORLD/LEAD decide whether compact-index experiment useful after device profile; test conservative bounds and delayed delta/build responses; QA-D remains independent and no production edits. Actual engine/hardware checks BLOCKED.
