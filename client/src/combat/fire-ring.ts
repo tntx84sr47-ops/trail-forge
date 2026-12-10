@@ -12,9 +12,12 @@
 import type { GameState } from '../../../shared/types.ts';
 import { rangedGate } from '../../../shared/combat/ranged.ts';
 import { isCrossbow } from '../../../shared/combat/crossbow.ts';
-import { CrossbowSpan, READY_FLASH_TOOLS, readyFlashStats, WAIT_COLOR } from './crossbow-span';
+import { CrossbowSpan, READY_FLASH_TOOLS, readyFlashStats, SPAN_READY, WAIT_COLOR } from './crossbow-span';
 
 /** For tests / e2e (`__tfB1.fire`). */
+/** Ring width (px): the fill, and the ready flash (S-5e530df: 2 px thicker). */
+export const RING_PX = 5;
+export const RING_FLASH_PX = 7;
 export const fireRingStats = { reload: 1, draw: 1, frames: 0, spin: -1, spinFrames: 0 };
 
 export const SPIN_COLOR = '#ffd98a';
@@ -77,6 +80,14 @@ export class FireRing {
     const key = busy ? `${color}:${Math.round(f * 50)}` : 'off';
     if (key === this.last) return;
     this.last = key;
+    // S-5e530df: the ready flash is drawn RING_FLASH_PX wide (2 px more than the fill) so it reads on a phone
+    const w = color === SPAN_READY ? RING_FLASH_PX : RING_PX;
+    if (this.el.dataset.w !== String(w)) {
+      this.el.dataset.w = String(w);
+      const m = `radial-gradient(farthest-side, transparent calc(100% - ${w}px), #000 calc(100% - ${w - 1}px))`;
+      this.el.style.setProperty('-webkit-mask', m);
+      this.el.style.setProperty('mask', m);
+    }
     this.el.style.display = busy ? 'block' : 'none';
     this.el.style.background = `conic-gradient(${color} ${(f * 360).toFixed(1)}deg, rgba(255,255,255,.18) 0deg)`;
     btn.style.opacity = g.reload < 1 ? '0.6' : '';

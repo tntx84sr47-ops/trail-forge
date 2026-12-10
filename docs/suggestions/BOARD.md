@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4679** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3612** distinct after merging repeats (`map.tsv`)
+- **4681** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3613** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 116
-- next (P0) 0 · open 3264 · claimed 7 · done 294 · rejected 21 · dup 2
+- next (P0) 0 · open 3265 · claimed 4 · done 297 · rejected 21 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | 2026-12-10 00:30 | LEAD: hold-Make hint until first use (#1074) |
-| WORLD | 2026-12-10 15:53 | WORLD claim W80 (drink 💧 ring, reader finds pop) (#1213) |
+| WORLD | 2026-12-10 15:58 | WORLD claim: S-4118eb4 Action gathers before a signpost; close S-a1768ba (#1216) |
 | COMBAT | 2026-12-10 14:32 | COMBAT S-ce732b8: a soft straw thud when the target is hit (#1203) |
 | ITEMS | 2026-12-10 14:36 | ITEMS W2-07 stage 1: first-hour receipt (real commands, coins conserved); market follows R |
 | LIVEOPS | 2026-12-10 15:41 | LIVEOPS S-7b9e677: parent menu button opens the server health card (#1211) |
@@ -37,9 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-1bc7580 | P0 | 8 | COMBAT | claimed (claude5) | 3 | 2026-12-10 | COMBAT: a 10 % «the string is fraying» line for bows, like the planned Family worn line |
-| S-b3df4bc | P0 | 8 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | red-free: the ring turns warm white in the perfect window |
-| S-5e530df | P0 | 7 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | COMBAT: make the ready flash 2 px thicker than the fill so it reads on a phone |
 | S-4118eb4 | P0 | 5 | WORLD | claimed (claude3) | 2 | 2026-12-10 | WORLD: action prefers a gatherable node in reach over the signpost when an axe/pick/sickle is held |
 | S-676a314 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | the same pop when a found-count rises on the reader map (Finds 3 → 4) |
 | S-f36a67d | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | highlight the chosen 💧 on the map while the drink button shows |
@@ -184,7 +181,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 |---|---|---|---|
 | LEAD | 33 | 166 | 1434 |
 | WORLD | 3 | 13 | 352 |
-| COMBAT | 4 | 8 | 237 |
+| COMBAT | 4 | 8 | 238 |
 | ITEMS | 14 | 27 | 363 |
 | ART | 3 | 20 | 232 |
 | AUDIO | 0 | 2 | 41 |
