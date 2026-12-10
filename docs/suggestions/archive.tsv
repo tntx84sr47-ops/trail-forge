@@ -4311,3 +4311,10 @@ S-19f36c5	S-19f36c5	2026-12-10	LEAD	coord/HANDOFF.md:2922	phone measurement now:
 S-f7d5cc2	S-f7d5cc2	2026-12-10	LEAD	coord/HANDOFF.md:2923	craftReceipt toast with item grade after craft end
 S-eed0b85	S-eed0b85	2026-12-10	LEAD	coord/HANDOFF.md:2923	tap the strip to open the skills panel
 S-5bd6d89	S-5bd6d89	2026-12-10	LEAD	coord/HANDOFF.md:2923	rank-up flash on the strip
+S-6bde4bd	S-6bde4bd	2026-12-10	LEAD	coord/HANDOFF.md:2924	phone check: ~+7 draws per near horse (anatomy meshes are not rig-batched)
+S-a3131e7	S-a3131e7	2026-12-10	LEAD	coord/HANDOFF.md:2924	sock marking on the sculpt legs
+S-9a304b1	S-9a304b1	2026-12-10	LEAD	coord/HANDOFF.md:2924	horse-finish grooming/wet hair after rain
+S-933871c	S-933871c	2026-12-09	LEAD-3	coord/HANDOFF.md:2925	a short "wait for me" call emote when he is far
+S-ce82878	S-ce82878	2026-12-09	LEAD-3	coord/HANDOFF.md:2925	his run animation speed scaled to his m/s (ART)
+S-a79ce59	S-a79ce59	2026-12-09	LEAD-3	coord/HANDOFF.md:2925	Adam steps around trees instead of through them (WORLD grounding)
+S-6ef379a	S-6ef379a	2026-12-09	LEAD-3	coord/HANDOFF.md:2926	1) keep companion position out of the economy hash so a movement tweak does not need a pack regeneration

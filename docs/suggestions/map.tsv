@@ -91,7 +91,7 @@ S-700cfb2	-	8	work	LIVEOPS	done	claude5-liveops	2	2026-12-08	2026-12-08	LIVEOPS	
 S-7506f03	P1	8	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column		player owner x3 recent		coord/HANDOFF.md:2621 coord/HANDOFF.md:2622 coord/HANDOFF.md:2623
 S-751d910	P1	8	work	ITEMS	open		2	2026-12-08	2026-12-08	WORLD	S-stablefix the Stable's broken slot could show a «🔧 починить» button that opens repair		player bug/save x2 recent		coord/HANDOFF.md:2685 coord/HANDOFF.md:2686
 S-7be257d	-	8	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	a one-tap Ledger screen (income, costs, sold goods) in plain RU/EN for the family brand		player family phone recent	G-9a shop ledger (shopLedger + 📒 view in the stall window), see HANDOFF lead-3	coord/HANDOFF.md:2437
-S-7c11316	ASK	8	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	ART	owner P0 Adam catch-up acceleration/speed/endurance with measured gait, keep Family safety		player family owner recent		coord/HANDOFF.md:2713
+S-7c11316	-	8	owner-ask	LEAD	done	lead-3	1	2026-12-08	2026-12-08	ART	owner P0 Adam catch-up acceleration/speed/endurance with measured gait, keep Family safety		player family owner recent	Adam follows the hero real speed with catch-up, smooth accel, cap 10 m/s, rejoin when >48 m (shared/companion-follow.ts)	coord/HANDOFF.md:2713
 S-8d5ca8e	-	8	work	WORLD	done	claude3	2	2026-12-08	2026-12-08	LEAD	the world ring over the tree could turn grey with a 🔧 while the tool is broken	f6faf0b4 WORLD S-8d5ca8e: the gather ring over a tree turns grey with a 🔧 while the tool	player bug/save x2 recent	gather ring over the node: grey track + 🔧 while the tool in hand is broken; «Broken» outside Family (client/src/ui/gather-ring-broken.ts, 2 hook lines in hud.ts)	coord/HANDOFF.md:2623 coord/HANDOFF.md:2624
 S-9554508	P1	8	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	price hint chip: "other stalls here ask N" so a child learns to compare		player family ux recent		coord/HANDOFF.md:2450
 S-9aa9bff	P1	8	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	tap a row to open that item's chain		player phone x3 recent		coord/HANDOFF.md:2849 coord/HANDOFF.md:2850 coord/HANDOFF.md:2851
@@ -247,7 +247,7 @@ S-9590f0d	P2	7	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	swarm blocks the v
 S-9dcbfb5	-	7	work	LEAD	decided	Viktor	1	2026-12-07	2026-12-07	LEAD	in a room that was never saved yet, a host who brings her back and then everybody leaves gets her removed again on re-open — save the room right after the first setCompanion		player bug/save recent	moot: Jacqueline off for now (Q4)	coord/HANDOFF.md:2283
 S-aa61f47	P2	7	work	ART	open		1	2026-12-07	2026-12-07	COMBAT	bolts stuck in wood/bodies already render (shot-model 'bolt'); pick them back up like arrows		player bug/save recent		coord/HANDOFF.md:2351
 S-acce25c	-	7	work	ITEMS	done		1	2026-12-07	2026-12-07	LEAD	ITEMS: e1-market still red on the pack buy (same funded-destination cause as g24/g28, fix = `stock.coins` on the other villages)		player bug/save recent	done by #615 (spec funds destination villages)	coord/HANDOFF.md:2407
-S-af6846e	P0	7	work	ART	next		1	2026-12-07	2026-12-07	LEAD	the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only		player bug/save recent	20 LEAD pick: toddler icon-only plate	coord/HANDOFF.md:2340
+S-af6846e	-	7	work	LEAD	done	lead-3	1	2026-12-07	2026-12-07	LEAD	the plate also needs the age-appropriate wording for toddlers who cannot read — a shield is enough, keep it icon-only		player bug/save recent	adults-only plate: toddler profile gets icon-only shield (render/gfx/adults-only-art.ts, wired in net/adults-only-plate.ts)	coord/HANDOFF.md:2340
 S-befd0e3	P2	7	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	give g44 the same env filters as g27 (size and language) so the three red windows are a 1-minute run		player bug/save recent		coord/HANDOFF.md:2398
 S-ec3cc0b	-	7	owner-ask	LEAD	done	LEAD	2	2026-12-07	2026-12-07	LEAD	owner batch 2 of 10 ASK next		player owner x2 recent	batch 2 brought to Viktor 2026-12-07	coord/HANDOFF.md:2408 coord/HANDOFF.md:2409
 S-ef0dce0	P2	7	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	the generic no-covered-buttons scan should also open each tf-* sheet (it only scans #hud now) — that is how this bug hid		player bug/save recent		coord/HANDOFF.md:2407
@@ -313,6 +313,7 @@ S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key sc
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-19f36c5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone measurement now: 12 integrations landed since 8acb421		player phone recent		coord/HANDOFF.md:2922
+S-6bde4bd	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	phone check: ~+7 draws per near horse (anatomy meshes are not rig-batched)		player phone recent		coord/HANDOFF.md:2924
 S-eed0b85	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tap the strip to open the skills panel		player phone recent		coord/HANDOFF.md:2923
 S-08a987a	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if heat is the story: a thermal governor - after 60-90 s of falling FPS lower the ratio one step before the OS throttles harder		player phone recent		coord/HANDOFF.md:2862
 S-0acc36e	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	Safari gives no memory number to the page: a tab-killed-on-scene-X note is the key result, the HOWTO says so		player phone recent		coord/HANDOFF.md:2767
@@ -515,7 +516,7 @@ S-22e4c93	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	Family: show only 
 S-27c7399	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	ITEMS	the same button on the craft ⭐ row in kid mode (🛠❗ → repair)		player family recent		coord/HANDOFF.md:2359
 S-2a0eeba	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	COMBAT	a small 'safe' badge on the child's name plate in Family/Classic	23e40fd2 G5: device kind in the hub hello; safe shield on child / toddler name plates in	player family recent		coord/HANDOFF.md:2221
 S-2a2a21b	P2	6	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	same audit at 844x390 for smaller phones		player phone recent		coord/HANDOFF.md:2310
-S-2b38925	P2	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Market/Exchange empty state: one picture + one line instead of a 400 px black panel		player ux recent		coord/HANDOFF.md:2400
+S-2b38925	P3	6	work	ITEMS	open		1	2026-12-07	2026-12-07	LEAD	Market/Exchange empty state: one picture + one line instead of a 400 px black panel		player ux recent		coord/HANDOFF.md:2400
 S-2d940df	P3	6	work	WORLD	open		1	2026-12-07	2026-12-07	WORLD	a rope ferry (a raft pulled on a cable) if the owner ever wants a wide river in v2		player owner recent		coord/HANDOFF.md:2326
 S-2eccb89	P3	6	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	delete the stray branch claude/vigilant-allen-zamtdu-vq3-ref (the proxy denies me; owner from GitHub)		player owner recent		coord/HANDOFF.md:2405
 S-381b8e5	P3	6	work	AUDIO	open		1	2026-12-07	2026-12-07	WORLD	audio owner: a short region sting / ambience bed from the pack `bed` + `music` fields when the card shows		player owner recent		coord/HANDOFF.md:2401
@@ -1001,6 +1002,7 @@ S-531db06	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pastureArt/hitchingR
 S-5715edd	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	walkers on art-bridge rails collision check		player recent		coord/HANDOFF.md:2917
 S-61b927a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	ferryBellArt needs a ferry landing seat (no ferry building in v2 yet)		player recent		coord/HANDOFF.md:2918
 S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)		player recent		coord/HANDOFF.md:2919
+S-9a304b1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	horse-finish grooming/wet hair after rain		player recent		coord/HANDOFF.md:2924
 S-c40564d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	collision-free but no plants on roads/building footprints (blocked flag from builds)		player recent		coord/HANDOFF.md:2916
 S-f3c7696	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD to default ?gfx=1 plants/reeds		player recent		coord/HANDOFF.md:2922
 S-f7aa9d8	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	per-material wetness (grass/soil/rock/sand) from gfx/surface-moisture on the terrain shader		player recent		coord/HANDOFF.md:2916
@@ -1055,6 +1057,7 @@ S-679d901	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	wet darker stone wh
 S-6b3dbd7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	a tiny wooden medal mesh on the flag pole on medal wins		player recent		coord/HANDOFF.md:2754
 S-6b889d1	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	1) highlight the matched ingredient in the tile		player recent		coord/HANDOFF.md:2906
 S-6d9bc1e	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	stage-2 governor at the px floor (lite shadows, cheaper ground/water)		player recent		coord/HANDOFF.md:2890
+S-6ef379a	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD-3	1) keep companion position out of the economy hash so a movement tweak does not need a pack regeneration		player recent		coord/HANDOFF.md:2926
 S-70be4e5	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	ITEMS	a pointer-events pass-through around the minimap would fix it		player recent		coord/HANDOFF.md:2886
 S-74a8d9e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	a bot that rebases open green PRs so lanes stop racing		player recent		coord/HANDOFF.md:2859
 S-77f6f1f	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	workshop equipment art in the sawmill/workshops		player recent		coord/HANDOFF.md:2893
@@ -1071,6 +1074,7 @@ S-8d681cc	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	LEAD	merge ART / Grok /
 S-8f5eb42	P3	4	work	COMBAT	open		1	2026-12-09	2026-12-09	WORLD	dungeon door names avoid the DOM buttons the same way		player recent		coord/HANDOFF.md:2765
 S-9238b1e	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the first run was in the in-app browser (a chat app) whose viewport changed during the run (440x748 -> 440x956): repeat in plain Safari		player recent		coord/HANDOFF.md:2801
 S-930f1a0	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	zoom-in (W39) re-places labels at the new scale		player recent		coord/HANDOFF.md:2773
+S-933871c	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	a short "wait for me" call emote when he is far		player recent		coord/HANDOFF.md:2925
 S-9449096	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	WORLD	Godot loads golden-v2-s42 after WD-4		player recent		coord/HANDOFF.md:2854
 S-97fc559	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD	one line under every window title saying what it is for (6-year-old reader, icon + 4 words)		player recent		coord/HANDOFF.md:2873
 S-987f61c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	story step 'teach an apprentice' reading market.grads (story lane)		player recent		coord/HANDOFF.md:2855
@@ -1079,6 +1083,7 @@ S-9a459c6	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	G-8b Courier calling
 S-9c298a7	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	the same keep-awake for the Godot bench later		player recent		coord/HANDOFF.md:2861
 S-9d44d2c	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	Hero window (60 controls, 1064 px): split into 3 tabs (Look / Clothes / Name) like the bag tabs		player recent		coord/HANDOFF.md:2761
 S-9d9f295	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	WORLD	🎉 could pop (scale 1→1.3→1) the first time the map opens after a region completes		player recent		coord/HANDOFF.md:2785
+S-a79ce59	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD-3	Adam steps around trees instead of through them (WORLD grounding)		player recent		coord/HANDOFF.md:2925
 S-a9a2ffc	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	CHATGPT	P0 native eyelid/eye/lip/mouth collision and actual expression playback		player recent		coord/HANDOFF.md:2853
 S-aa83911	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	ITEMS: show the focus bonus in the craft-odds view		player recent		coord/HANDOFF.md:2907
 S-adca25c	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	voice-less lip flap on the speaker while the line shows		player recent		coord/HANDOFF.md:2879
@@ -1097,6 +1102,7 @@ S-cab0f64	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	graduate gift (cosme
 S-cb5f1ae	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	shot of the camp with workshops on a clear spot		player recent		coord/HANDOFF.md:2894
 S-cb6a38b	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD/ChatGPT: a 'rear' pose clip on the horse rig would replace my procedural pitch		player recent		coord/HANDOFF.md:2885
 S-cd438d8	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	market.ts routeFactor to road metres (ITEMS)		player recent		coord/HANDOFF.md:2876
+S-ce82878	P3	4	work	ART	open		1	2026-12-09	2026-12-09	LEAD-3	his run animation speed scaled to his m/s (ART)		player recent		coord/HANDOFF.md:2925
 S-d26db52	P3	4	work	ITEMS	open		1	2026-12-09	2026-12-09	LEAD	remember the Craft tab per session only if the user changed it (today it always resets on open)		player recent		coord/HANDOFF.md:2868
 S-d271129	P3	4	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	WORLD road quality (dirt vs paved) as a speed factor		player recent		coord/HANDOFF.md:2876
 S-d6c1054	P3	4	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	log hitches >200 ms with a reason tag in the bench		player recent		coord/HANDOFF.md:2912
@@ -3026,6 +3032,7 @@ S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor list
 S-35f5474	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pollen colour by season		player terse recent		coord/HANDOFF.md:2913
 S-5bd6d89	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	rank-up flash on the strip		player terse recent		coord/HANDOFF.md:2923
 S-60c197b	P3	-4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	drinking animation at the trough		player terse recent		coord/HANDOFF.md:2918
+S-a3131e7	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	sock marking on the sculpt legs		player terse recent		coord/HANDOFF.md:2924
 S-a918b94	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	autumn leaf colours		player terse recent		coord/HANDOFF.md:2915
 S-df7307e	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fireflies only in forest regions		player terse recent		coord/HANDOFF.md:2913
 S-edc17ac	P3	-4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	craftReceipt toast after craft end		player terse recent		coord/HANDOFF.md:2919
