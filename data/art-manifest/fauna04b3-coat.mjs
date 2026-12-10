@@ -1,0 +1,10 @@
+import {smallProfile04} from "./fauna04b3-profiles.mjs";
+export function smallCoat04(kind,p,variant="default",seed=53){
+ const d=smallProfile04(kind),[x,y,z]=p.map(v=>v/d.scale),cl=v=>Math.max(0,Math.min(1,v)),sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t);},mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*cl(t)),a=Math.abs(x),noise=.5+.5*Math.sin(123*x+61*y+77*z+seed*.11),scale=.5+.5*Math.cos(2*Math.PI*(z*68+.22*Math.sin(x*155+y*94))),grain=.5+.5*Math.sin(y*180+x*73-z*38);
+ let color=d.color,roughness=.82,height=0;
+ if(kind==="armadillo"){const shell=sm(.17,.27,y)*sm(-.26,-.17,z)*(1-sm(.14,.22,z)),band=Math.pow(.5+.5*Math.cos(2*Math.PI*(z+.198)/.040),9),plate=scale*grain; color=mix(color,[.43,.35,.25],shell*.65);color=mix(color,d.dark,band*shell*.63);height=.0005*shell*(1-band)+.00016*plate;roughness=.71+.12*band;const tail=1-sm(-.31,-.25,z);color=mix(color,d.light,tail*.25);}
+ else if(kind==="opossum"){const head=sm(.185,.26,z),ears=sm(.32,.36,y)*head,tail=1-sm(-.33,-.26,z);color=mix(color,[.76,.72,.66],head*.85);color=mix(color,[.075,.055,.047],ears*.85);color=mix(color,[.47,.29,.23],tail);color=mix(color,d.dark,(1-sm(.05,.13,y))* (1-tail)*.72);height=.00055*(noise-.5)*(1-tail)+.00012*scale*tail;roughness=.84-.18*tail;}
+ else{const dorsal=sm(.18,.25,y),throat=sm(.14,.20,z)*(1-sm(.27,.31,z))*(1-sm(.13,.19,y))*(1-sm(.012,.035,a)),stripe=.5+.5*Math.sin(z*44+3*Math.sin(y*23));color=mix(color,d.light,(1-sm(.08,.18,y))*.55);color=mix(color,d.dark,stripe*dorsal*(kind==="anolis_brown"?.65:.30));if(kind.startsWith("anolis"))color=mix(color,kind==="anolis_green"?[.73,.16,.23]:[.79,.26,.055],throat*.9);else color=mix(color,[.26,.39,.11],throat);height=d.scale*(.00035*scale+.00013*grain);roughness=.68+.13*scale;}
+ const head=d.sections[13],eye=Math.exp(-(((a-head[2]*.91)/.013)**2+((y-head[1]-.009)/.015)**2+((z-head[0])/.024)**2));color=mix(color,[.013,.010,.008],sm(.25,.64,eye));roughness-=.35*sm(.25,.64,eye);
+ return {color:color.map(c=>cl(c*(.90+.18*noise+.08*grain))),roughness:cl(roughness),height};
+}
