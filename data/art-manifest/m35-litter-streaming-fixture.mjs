@@ -1,6 +1,6 @@
 import {stableLitterId,planWorldLitter} from './m35-litter-world-scheduler.mjs';
 import {planStreamingLitter,planFadeBudget} from './m35-litter-streaming.mjs';
-export function streamingScenario(anchors,cal,hz,mode,assert){
+export function streamingScenario(anchors,cal,hz,mode,assert,onFrame=null){
  const chunks=[-1,0,1].map(cx=>({id:"study:"+cx+":0",cx,anchors:anchors.map(a=>({...a,id:stableLitterId("study",cx,0,a.id),x:a.x+cx*.65,worldTransform:{position:[a.x+cx*.65,.018*a.x+.012*a.z+(a.layer??0),a.z],basis:[[Math.cos(a.yaw),0,Math.sin(a.yaw)],[0,1,0],[-Math.sin(a.yaw),0,Math.cos(a.yaw)]]}}))}));
  const all=Object.fromEntries(chunks.flatMap(c=>c.anchors.map(a=>[a.id,a])));let prev=null,fade=null,peak=0,spawned=0,removed=0,voluntary=0,forced=0,started=0,hard=0,cancelled=0,expired=0,maxGhosts=0,extraPeak=0,extraSum=0,proxySum=0,baseSum=0,admissions=0,lastAdmit=-Infinity,boundaryChurn=0;const snapshots=[];
  for(let i=0;i<=hz*8;i++){
@@ -18,7 +18,7 @@ export function streamingScenario(anchors,cal,hz,mode,assert){
   if(i&&t<3)boundaryChurn+=p.spawned+p.removed.length;
   spawned+=p.spawned;removed+=p.removed.length;voluntary+=p.voluntary;forced+=p.forced;started+=f.started;hard+=f.hard;cancelled+=f.cancelled;expired+=f.expired;peak=Math.max(peak,f.triangles);extraPeak=Math.max(extraPeak,f.extraTriangles);maxGhosts=Math.max(maxGhosts,Object.keys(f.ghosts).length);extraSum+=f.extraTriangles;proxySum+=p.proxy;baseSum+=p.triangles;
   if(i%hz===0)snapshots.push({t,cap,planCap,base:p.triangles,total:f.triangles,admitted:p.admitted.length,ghosts:Object.keys(f.ghosts).length});
-  prev=state;fade=f;
+  if(onFrame)onFrame(p,f,active,cap);prev=state;fade=f;
  }
  return {hz,mode,frames:hz*8+1,spawned,removed,remaining:Object.keys(prev.plan.items).length,boundaryChurn,admissions,voluntary,forced,started,hard,cancelled,expired,peak,maxGhosts,extraPeak,meanExtra:extraSum/(hz*8+1),meanProxy:proxySum/(hz*8+1),meanBase:baseSum/(hz*8+1),snapshots};
 }
