@@ -23,10 +23,10 @@ export function exportBird04(kind,tier,{fps=60,seed=71,atlas=null,deflate}={}){
  for(let i=0;i<raw.length;i+=4){const A=abc.indexOf(raw[i]),B=abc.indexOf(raw[i+1]),C=abc.indexOf(raw[i+2]),D=abc.indexOf(raw[i+3]);bytes.push(A<<2|B>>4);if(C>=0)bytes.push((B&15)<<4|C>>2);if(D>=0)bytes.push((C&3)<<6|D);}
  function add(values,type,range=false){while(bytes.length%4)bytes.push(0);const off=bytes.length,dim={SCALAR:1,VEC3:3,VEC4:4}[type],buf=new ArrayBuffer(values.length*4),v=new DataView(buf);for(let i=0;i<values.length;i++)v.setFloat32(i*4,values[i],true);for(const x of new Uint8Array(buf))bytes.push(x);g.bufferViews.push({buffer:0,byteOffset:off,byteLength:buf.byteLength});const ac={bufferView:g.bufferViews.length-1,componentType:5126,count:values.length/dim,type};if(range){ac.min=[Math.fround(Math.min(...values))];ac.max=[Math.fround(Math.max(...values))];}g.accessors.push(ac);return g.accessors.length-1;}
  const M=motionMath(),continuous=qs=>{let prev=null;return qs.flatMap(q=>{if(prev&&M.dot(q,prev)<0)q=q.map(x=>-x);prev=q;return q;});};
- for(const clip of birdClips04){const t=birdTrack04(source,clip,{fps}),f=t.frames,input=add(f.map(x=>x.time),"SCALAR",true),samplers=[],channels=[],channel=(node,path,values,type)=>{samplers.push({input,output:add(values,type),interpolation:"LINEAR"});channels.push({sampler:samplers.length-1,target:{node,path}});};
+ for(const clip of birdClips04){const sampleRate=kind==="osprey"&&["takeoff","flap","land"].includes(clip)?Math.max(fps,120):fps,t=birdTrack04(source,clip,{fps:sampleRate}),f=t.frames,input=add(f.map(x=>x.time),"SCALAR",true),samplers=[],channels=[],channel=(node,path,values,type)=>{samplers.push({input,output:add(values,type),interpolation:"LINEAR"});channels.push({sampler:samplers.length-1,target:{node,path}});};
  channel(1,"translation",f.flatMap(p=>[0,p.rootY,0]),"VEC3");
  for(let i=0;i<source.bones.length;i++){const qs=f.map(p=>p.rotations[i]);if(qs.every(q=>q[3]===1&&q.slice(0,3).every(x=>x===0)))continue;channel(i+1,"rotation",continuous(qs),"VEC4");}
- g.animations.push({name:clip,samplers,channels,extras:{period:t.period,loop:t.loop,visualOnly:true,verticalClearanceEnvelope:true}});
+ g.animations.push({name:clip,samplers,channels,extras:{period:t.period,loop:t.loop,sampleRate,visualOnly:true,verticalClearanceEnvelope:true}});
  }
  g.buffers[0]={byteLength:bytes.length,uri:"data:application/octet-stream;base64,"+coatBase64(Uint8Array.from(bytes))};
  g.asset.generator="Trail Frontier FAUNA-04B";g.nodes[0].name=kind+"_"+tier;
