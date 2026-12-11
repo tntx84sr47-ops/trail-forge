@@ -1,0 +1,64 @@
+diff --git a/client/src/render/gfx/actor-motion-study.ts b/client/src/render/gfx/actor-motion-study.ts
+--- a/client/src/render/gfx/actor-motion-study.ts
++++ b/client/src/render/gfx/actor-motion-study.ts
+@@ -16,7 +16,9 @@
+ }
+ export interface ClothSignals {bend:number;twist:number;swing:number}
+ export class ClothMotion{
+- private x=0;private v=0;
++ private x=0;private v=0;
++ getState():readonly [number,number]{return [this.x,this.v];}
++ restoreState(state:readonly [number,number]):void{this.x=state[0];this.v=state[1];}
+  update(dt:number,speed:number,acceleration:number,turn:number,phase:number):ClothSignals{
+   dt=clamp(dt,0,.1);speed=clamp(speed,0,10);const a=clamp(acceleration,-8,8),r=clamp(turn,-4,4);
+   const goal=clamp(.013*a+.011*speed*Math.sin(Number.isFinite(phase)?phase:0),-.09,.09);
+diff --git a/client/src/render/gfx/actor-morph-art.ts b/client/src/render/gfx/actor-morph-art.ts
+--- a/client/src/render/gfx/actor-morph-art.ts
++++ b/client/src/render/gfx/actor-morph-art.ts
+@@ -56,5 +56,7 @@
+    const s=this.spring.update(dt,speed,acceleration,turn,phase);
+    weight(this.mesh,this.bend,s.bend/.09);weight(this.mesh,this.twist,s.twist/.048);weight(this.mesh,this.swing,s.swing/.024);
+  }
+- reset(){this.spring.reset();for(const i of [this.bend,this.twist,this.swing])weight(this.mesh,i,0);}
++ getState(){return this.spring.getState();}
++ restoreState(state:ReturnType<ClothMotion['getState']>){this.spring.restoreState(state);}
++ reset(){this.spring.reset();for(const i of [this.bend,this.twist,this.swing])weight(this.mesh,i,0);}
+ }
+diff --git a/client/src/render/gfx/hero-fullbody-binding.ts b/client/src/render/gfx/hero-fullbody-binding.ts
+--- a/client/src/render/gfx/hero-fullbody-binding.ts
++++ b/client/src/render/gfx/hero-fullbody-binding.ts
+@@ -50,7 +50,9 @@
+  for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
+  return {setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
+  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip:number|readonly [number,number]=0){for(const l of limbs)l.sync();for(let i=0;i<hands.length;i++)hands[i]!.update(dt,typeof grip==='number'?grip:grip[i]??0,speed);hem.update(dt,speed,acceleration,turn,phase);},
+- getGripState():number[]{return hands.map(hand=>hand.getGrip());},
++ getClothState(){return hem.getState();},
++ restoreClothState(state:ReturnType<GarmentMorphArt['getState']>){hem.restoreState(state);},
++ getGripState():number[]{return hands.map(hand=>hand.getGrip());},
+  restoreGripState(values:readonly number[]){for(let i=0;i<hands.length;i++)hands[i]!.restoreGrip(values[i]??0);},
+  dispose(){for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
+ }
+diff --git a/client/src/actors/hero-art-live.ts b/client/src/actors/hero-art-live.ts
+--- a/client/src/actors/hero-art-live.ts
++++ b/client/src/actors/hero-art-live.ts
+@@ -110,12 +110,14 @@
+   if (!a || !(dt > 0)) return;
+   if (a.look && a.lite !== artLite()) {
+     const prev = a;
+-    const gripState = prev.body?.getGripState();
+-    releaseHeroArt(rig);
+-    attachHeroArt(rig, prev.look!);
+-    a = (rig.root.userData as { heroArt?: Art }).heroArt;
+-    if (!a) return;
+-    if (gripState) a.body?.restoreGripState(gripState);
++    const gripState = prev.body?.getGripState();
++    const clothState = prev.body?.getClothState();
++    releaseHeroArt(rig);
++    attachHeroArt(rig, prev.look!);
++    a = (rig.root.userData as { heroArt?: Art }).heroArt;
++    if (!a) return;
++    if (gripState) a.body?.restoreGripState(gripState);
++    if (clothState) a.body?.restoreClothState(clothState);
+     // Tier changes replace the surfaces, not the persistent accessory pivots.
+     // Keep the original spring rest and velocity; update the new skin this frame.
+     a.sec = prev.sec ?? a.sec; a.bag = prev.bag;
