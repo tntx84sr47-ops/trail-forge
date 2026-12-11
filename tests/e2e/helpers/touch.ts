@@ -98,3 +98,19 @@ export async function settled(page: Page, selector: string, timeoutMs = 8000): P
     prev = cur;
   }
 }
+
+/** LEAD: wait until the hero stops being moved by the game's own start-up (camp placement after a page reload lands a few seconds late
+ *  under SwiftShader). A spec that builds something next to the hero right after `page.reload()` otherwise builds it in the wrong place and
+ *  the hero is teleported away from it. Resolves when the position is the same on reads 1.5 s apart (or after the timeout). */
+export async function bootSettled(page: Page, timeoutMs = 25_000): Promise<void> {
+  const read = () => page.evaluate(() => { const p = (window as unknown as { __tf?: { state?: { player?: { position?: { x: number; z: number } } } } }).__tf?.state?.player?.position; return p ? `${p.x.toFixed(1)},${p.z.toFixed(1)}` : ''; });
+  const t0 = Date.now();
+  let prev = await read();
+  let stableSince = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    await page.waitForTimeout(250);
+    const cur = await read();
+    if (cur !== prev) { prev = cur; stableSince = Date.now(); }
+    else if (Date.now() - stableSince >= 1500) return;
+  }
+}

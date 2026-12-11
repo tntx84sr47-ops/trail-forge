@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { launch, tap, centerOf, settled } from './helpers/touch';
+import { launch, tap, centerOf, settled, bootSettled } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** G-7 at 956x440 by a real tap: a child beside an adult at the counter. The adult is a second (faked) online member standing at the
@@ -19,7 +19,7 @@ for (const loc of ['en', 'ru'] as const) {
       await page.evaluate(() => localStorage.setItem('tf.locale', 'ru'));
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
-      await page.waitForTimeout(1200);
+      await bootSettled(page); // the camp placement after a reload lands late: wait until the hero stops moving
     }
     await page.evaluate(() => {
       document.getElementById('tutSkip')?.click();

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { launch, tap, centerOf, settled } from './helpers/touch';
+import { launch, tap, centerOf, settled, bootSettled } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** G-9: the owner taps 📒 Ledger in his stall window at 956x440 and reads income, costs and best sellers in plain words. EN + RU. */
@@ -18,7 +18,7 @@ for (const loc of ['en', 'ru'] as const) {
       await page.evaluate(() => localStorage.setItem('tf.locale', 'ru'));
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
-      await page.waitForTimeout(1200);
+      await bootSettled(page); // the camp placement after a reload lands late: wait until the hero stops moving
     }
     await page.evaluate(() => {
       document.getElementById('tutSkip')?.click();
