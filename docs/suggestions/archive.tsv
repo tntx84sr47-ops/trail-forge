@@ -4923,3 +4923,5 @@ S-0c2f536	S-0c2f536	2026-12-11	LEAD	coord/HANDOFF.md:3222	ITEMS' other note (lef
 S-33cc52c	S-33cc52c	2026-12-11	LEAD	coord/HANDOFF.md:3222	add 956x440 to h3-overlap's viewport list (the owner's phone; it only tests 844 and 932)
 S-92fc237	S-92fc237	2026-12-11	LEAD	coord/HANDOFF.md:3224	one `?herolook=review` alias for the 12 flags
 S-0bd842f	S-0bd842f	2026-12-11	LEAD	coord/HANDOFF.md:3224	iPhone `?gpu=1` run before anyone considers a default
+S-74ce344	S-74ce344	2026-12-11	LEAD	coord/HANDOFF.md:3225	next phone bench should be a village at dawn (the new props)
+S-e1b7d22	S-e1b7d22	2026-12-11	LEAD	coord/HANDOFF.md:3225	if a villager looks odd, tell which village and time of day — there is no off-switch yet, add `?npcindiv=0` if the owner wants one

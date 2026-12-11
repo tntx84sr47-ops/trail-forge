@@ -394,6 +394,7 @@ S-4bd5a0a	P2	6	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	next ITEMS: an aud
 S-605d350	ASK	6	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	owner: decide on village self-production (cap / more demand / keep)		player owner recent		coord/HANDOFF.md:3177
 S-6a1c27c	P2	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	a gamepad pass of the same hold/release check		player x3 recent		coord/HANDOFF.md:3160 coord/HANDOFF.md:3165 coord/HANDOFF.md:3166
 S-6c82b25	P2	6	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	world-part/forest lifetime (dispose on rebuild) only with a phone renderer.info before/after		player phone recent		coord/HANDOFF.md:3152
+S-74ce344	P2	6	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	next phone bench should be a village at dawn (the new props)		player phone recent		coord/HANDOFF.md:3225
 S-8bacfd1	P2	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	short pulse when the count drops to 3		player x3 recent		coord/HANDOFF.md:3141 coord/HANDOFF.md:3146 coord/HANDOFF.md:3147
 S-8c5b854	P2	6	work	LIVEOPS	open		1	2026-12-11	2026-12-11	LIVEOPS	LIVEOPS nightly-live owner (claude5 s2): add `npm run restore:dry-run` as a step (wrangler dev is already there, +45 s) so a change to the restore path is caught the same night		player owner recent		coord/HANDOFF.md:3218
 S-a21cd3d	P2	6	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	re-derive the slope/travel-lean opt-ins on the new grounding.ts only if the owner notices slope stepping		player owner recent		coord/HANDOFF.md:3157
@@ -402,6 +403,7 @@ S-c9edb30	-	6	work	LIVEOPS	rejected	claude5-liveops	1	2026-12-11	2026-12-11	LIVE
 S-d29fa42	P2	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	PC key for the turn (S-5e7b26a)		player x3 recent		coord/HANDOFF.md:3217 coord/HANDOFF.md:3219 coord/HANDOFF.md:3220
 S-d98613b	P2	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	mouse-wheel to switch arrow type later		player x3 recent		coord/HANDOFF.md:3160 coord/HANDOFF.md:3165 coord/HANDOFF.md:3166
 S-dfd1c7f	P2	6	work	LEAD	open		1	2026-12-11	2026-12-11	COMBAT	a hint line when the slowdown ends («they get quicker now»)		player ux recent		coord/HANDOFF.md:3193
+S-e1b7d22	ASK	6	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	LEAD	if a villager looks odd, tell which village and time of day — there is no off-switch yet, add `?npcindiv=0` if the owner wants one		player owner recent		coord/HANDOFF.md:3225
 S-e583f92	P2	6	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	NOT looked at: the actual 3 h sunrise/sunset look and night readability on a phone (the sky code is unchanged, only the rate)		player phone recent		coord/HANDOFF.md:3136
 S-eaa7a71	ASK	6	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	owner: with resets gone, treasuries really never refill — option (a) village income matters now		player owner recent		coord/HANDOFF.md:3143
 S-f1aee25	-	6	work	LIVEOPS	done	claude5-liveops	3	2026-12-11	2026-12-11	LIVEOPS	1) the soak could walk the soak player a few metres (a move command) so the character controller really sweeps, not only stands		player x3 recent	nightly phys soak walks its player a slow square (a move every 250 ms, 4 s a side) for the whole soak; every move must be acked; locally physStepUsMax 118 → 344 µs while walking	coord/HANDOFF.md:3163 coord/HANDOFF.md:3164 coord/HANDOFF.md:3165
@@ -567,7 +569,7 @@ S-53683d3	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ART	compare held models at
 S-53be8cc	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	let the craft hint icons under the banner fade while it shows		player ux recent		coord/HANDOFF.md:2449
 S-556ad92	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)		player family recent		coord/HANDOFF.md:2450
 S-57c4d19	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	ART	add distinct occupation wardrobe to NPC profiles through authoritative data owner		player owner recent		coord/HANDOFF.md:2717
-S-5cf1fb6	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges		player owner recent		coord/HANDOFF.md:2437
+S-5cf1fb6	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges		player owner recent		coord/HANDOFF.md:2437
 S-60084df	-	6	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules)		player owner recent	G-3 player stall v1 (shared/shops.ts, shop-ui.ts); graded goods = G-3b	coord/HANDOFF.md:2437
 S-61580e9	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	ART	owner P0 actual NPC equipment sockets and ground/shadow alignment		player owner recent		coord/HANDOFF.md:2713
 S-6423f94	P3	6	work	WORLD	open		1	2026-12-08	2026-12-08	LEAD	WORLD: one new villager-brain leaf "Listen" - the speaker NPC walks to 3 m from the hero, faces them, plays the talk anim for the length of the subtitle (OD-2a NPC animation owner)		player owner recent		coord/HANDOFF.md:2682
@@ -1828,7 +1830,7 @@ S-debbe7a	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	OWNER	protect economy an
 S-dfb98d7	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	reduce distant animation tracks only after measuring performance		player recent		coord/HANDOFF.md:2795
 S-e07cc00	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ART	bake static bellows pieces per material after silhouette approval		player recent		coord/HANDOFF.md:2725
 S-e44983c	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the badge opens the map centred on the horse		player recent		coord/HANDOFF.md:2665
-S-e4e5f7b	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add hand-object contact anchors for meaningful silent actions		player recent		coord/HANDOFF.md:2703
+S-e4e5f7b	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add hand-object contact anchors for meaningful silent actions	403b21e1 art(npc): add persistent hand center anchors for domestic prop contact	player recent		coord/HANDOFF.md:2703
 S-e52d8fb	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	mark rows the village currently wishes for (G-4 board)		player recent		coord/HANDOFF.md:2849
 S-e71051a	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P0 ART solve root continuity with explicit velocity/acceleration constraints, include fallback transitions		player recent		coord/HANDOFF.md:2810
 S-e72f39e	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ChatGPT	WORLD add terrain-sampled hoof contact and rider pelvis compensation on slopes before enabling the new rig		player recent		coord/HANDOFF.md:2689
