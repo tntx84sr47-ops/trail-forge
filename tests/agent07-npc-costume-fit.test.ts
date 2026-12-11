@@ -18,7 +18,7 @@ describe('agent07 live wardrobe clearance',()=>{
     const {villagerCostume,wardrobeFor}=await import('../client/src/actors/npc-costume-live');
     const {npcHash}=await import('../client/src/actors/npc-style');
     const profiles=[['migrant','farmer'],['migrant','lumberjack'],['migrant','forager'],['migrant','fisher'],['migrant','trader'],['hunter','hunter'],['rancher','farmer'],['elder','elder'],['child','child']] as const;
-    let vertices=0,interiors=0,min=Infinity;
+    let vertices=0,interiors=0,min=Infinity,triangles=0,maxTriangles=0;
     const styles=new Set<string>();
     for(const female of [false,true])for(const [role,profession] of profiles)for(let seed=0;seed<12;seed++){
       const id='fit-'+role+'-'+profession+'-'+seed;
@@ -27,6 +27,7 @@ describe('agent07 live wardrobe clearance',()=>{
       const mesh=villagerCostume(n,id,{female});expect(mesh).not.toBeNull();if(!mesh)continue;
       const p=mesh.geometry.getAttribute('position');
       expect(p.count%3).toBe(0);
+      triangles+=p.count/3;maxTriangles=Math.max(maxTriangles,p.count/3);
       const clearance=(x:number,y:number,z:number)=>Math.hypot(x,z/TUNIC_DEPTH)-tunicRadiusAt(y,female);
       for(let i=0;i<p.count;i++){
         const y=p.getY(i);if(tunicRadiusAt(y,female)<=0)continue;
@@ -40,8 +41,11 @@ describe('agent07 live wardrobe clearance',()=>{
       }
       mesh.geometry.dispose();if(!Array.isArray(mesh.material))mesh.material.dispose();
     }
-    console.log('AGENT07_COSTUME_FIT',JSON.stringify({styles:[...styles],vertices,interiors,minInteriorClearance:min}));
+    console.log('AGENT07_COSTUME_FIT',JSON.stringify({styles:[...styles],vertices,interiors,triangles,maxTriangles,minInteriorClearance:min,priorVertices:1926624}));
     expect(styles.size).toBeGreaterThanOrEqual(10);
     expect(min).toBeGreaterThanOrEqual(-.003);
+    // Prior blanket split had 1,926,624 in-body vertices in these exact fixtures.
+    // Require at least 35% reduction with the original intersection gate intact.
+    expect(vertices).toBeLessThanOrEqual(Math.floor(1926624*.65));
   });
 });
