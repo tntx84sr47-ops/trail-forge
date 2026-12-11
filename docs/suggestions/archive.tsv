@@ -4795,3 +4795,4 @@ S-fead04e	S-fead04e	2026-12-11	COMBAT	coord/HANDOFF.md:3147	badge on the Fire bu
 S-8bacfd1	S-8bacfd1	2026-12-11	COMBAT	coord/HANDOFF.md:3147	short pulse when the count drops to 3
 S-434d2f3	S-434d2f3	2026-12-11	COMBAT	coord/HANDOFF.md:3147	show lasso rope wear the same way
 S-ec28bc4	S-ec28bc4	2026-12-11	COMBAT	coord/HANDOFF.md:3147	tap-and-hold the badge to craft more arrows
+S-538fb7a	S-538fb7a	2026-12-11	LIVEOPS	coord/HANDOFF.md:3148	1) e2e note: Playwright's locator.click can take >3 s in the cloud container — use page.mouse.click at a fixed box for timed double taps

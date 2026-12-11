@@ -36,3 +36,19 @@ export function refusalLine(r: Refusal, now: number, lang: 'ru' | 'en'): string 
   const day = sameDay ? (lang === 'ru' ? 'сегодня' : 'today') : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
   return `${r.name || (lang === 'ru' ? 'Ребёнок' : 'A child')} — ${day} ${hm}`;
 }
+
+/** S-bf177b7: the parent wipes this phone's list (the «🧹 Clear» button under it). */
+export function clearRefusals(store: Pick<Storage, 'removeItem'> = localStorage): void {
+  try {
+    store.removeItem(REFUSAL_LOG_KEY);
+  } catch {
+    /* private mode: nothing was kept anyway */
+  }
+}
+
+/** S-bf177b7: two taps so a stray tap does not wipe it — the first arms (3 s), the second clears. */
+export const CLEAR_ARM_MS = 3000;
+export function clearLabel(armed: boolean, lang: 'ru' | 'en'): string {
+  if (armed) return lang === 'ru' ? '🧹 Точно очистить? Нажми ещё раз' : '🧹 Really clear? Tap again';
+  return lang === 'ru' ? '🧹 Очистить список' : '🧹 Clear the list';
+}
