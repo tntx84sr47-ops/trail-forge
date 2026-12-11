@@ -1,0 +1,90 @@
+diff --git a/client/src/actors/npc-look.ts b/client/src/actors/npc-look.ts
+--- a/client/src/actors/npc-look.ts
++++ b/client/src/actors/npc-look.ts
+@@ -64,7 +64,7 @@
+       const arr = new Float32Array(n * 3);
+       for (let i = 0; i < n; i++) arr.set([col.r, col.g, col.b], i * 3);
+       geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+-    } else if (keep.itemSize !== 3) return;
++    } else if (keep.itemSize !== 3) { geo.dispose(); return; }
+     geos.push(geo);
+   });
+   const merged = geos.length ? mergeGeometries(geos, false) : null;
+@@ -294,6 +294,8 @@
+   // ==== LEAD begin ==== art face (one batchable mesh) instead of the primitive head parts; headwear below stays
+   const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder });
+   if (artFace) {
++    // These factory-owned primitives were never attached; their palette materials are shared.
++    for (const part of headParts) (part as THREE.Mesh).geometry.dispose();
+     headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace);
+     if (!Array.isArray(artFace.material)) ownedMaterials.add(artFace.material);
+   }
+@@ -509,6 +511,7 @@
+     g,
+     { stride: child ? 3.6 : 2.8 }, // villagers get the ChatGPT idle/lean layers from actors/npc-visual-live.ts (ART-INT-7a, ?npcvisual=0); no persona here, or they would be applied twice
+   );
++  trackNearVillager(g);
+   batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
+   return g;
+ }
+@@ -568,6 +571,30 @@
+   legL: { hip: THREE.Object3D; knee: THREE.Object3D };
+   legR: { hip: THREE.Object3D; knee: THREE.Object3D };
+ };
++const nearOwnedGeometry = new WeakMap<THREE.Group, Set<THREE.BufferGeometry>>();
++
++function trackNearVillager(root: THREE.Group): void {
++  const owned = new Set<THREE.BufferGeometry>();
++  root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (m.isMesh && m.geometry) owned.add(m.geometry);
++  });
++  nearOwnedGeometry.set(root, owned);
++}
++
++/** Permanent near-rig retirement, not LOD visibility toggling. Undo the batch
++ * before detaching so its removed-event release cannot run a second time. */
++export function disposeNearVillager(root: THREE.Group): void {
++  const owned = nearOwnedGeometry.get(root);
++  if (!owned) return;
++  nearOwnedGeometry.delete(root);
++  (root.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
++  root.removeFromParent();
++  for (const geo of owned) geo.dispose();
++  const mats = root.userData.npcOwnedMaterials as Set<THREE.Material> | undefined;
++  if (mats) { for (const mat of mats) mat.dispose(); mats.clear(); }
++}
++
+ function releaseFarRepresentation(m: THREE.Object3D): void {
+   (m.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
+   const owned = new Set<THREE.BufferGeometry>();
+diff --git a/client/src/actors/fauna.ts b/client/src/actors/fauna.ts
+--- a/client/src/actors/fauna.ts
++++ b/client/src/actors/fauna.ts
+@@ -5,7 +5,7 @@
+ import { dynamicPart, faunaMotion, legPivot, quadParts, finishQuadHead } from './animal-rig';
+ import { BIRDS } from './animal-motion';
+ import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
+-import { createVillager, syncFarVillagers, syncVillagerProps } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
++import { createVillager, syncFarVillagers, syncVillagerProps, disposeNearVillager } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
+ import { npcLife } from './npc-life'; // ==== WORLD ==== N1
+ import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
+ import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
+@@ -667,7 +667,7 @@
+     const alive = new Set(npcs.map((n) => n.id));
+     for (const [id, m] of this.npcs) {
+       if (!alive.has(id)) {
+-        this.group.remove(m);
++        disposeNearVillager(m);
+         this.npcs.delete(id);
+       }
+     }
+@@ -676,7 +676,7 @@
+     syncFarVillagers(this.group, npcs, nearNpcIds, fx, fz, dt, this.pressure); // ==== WORLD ==== WQ1: 1-mesh villagers beyond the 3 full rigs
+     for (const [id, m] of this.npcs) {
+       if (!nearNpcIds.has(id)) {
+-        this.group.remove(m);
++        disposeNearVillager(m);
+         this.npcs.delete(id);
+       }
+     }
