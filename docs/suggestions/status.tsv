@@ -648,3 +648,4 @@ date	id	status	by	target	note
 2026-12-11	S-dbdffd7	done	claude5-liveops	LIVEOPS	already: node-server.ts TF_PHYS=1 passes phys + mobPhys (COMBAT C-A4 stage 2); the nightly physics soak (S-45b0bb6, #1296) runs it every night
 2026-12-11	S-c9edb30	rejected	claude5-liveops	LIVEOPS	the admin answers carry no CORS on purpose (cf/worker.ts adminJson, LEAD Q9) and the token also restores worlds — a browser page should not hold it; support uses curl /admin/vitals (docs/liveops/VITALS.md)
 2026-12-11	S-d3fa14c	rejected	claude5-liveops	LIVEOPS	not LIVEOPS: the Hand over chip is COMBAT's (SQ3); left for COMBAT to re-file if wanted
+2026-12-11	S-7c0911d	done	claude5-liveops	LIVEOPS	the install hint is checked every frame (requestAnimationFrame) instead of a 300 ms poll: a panel / story dialog opening hides it the next frame; client/src/pwa.ts

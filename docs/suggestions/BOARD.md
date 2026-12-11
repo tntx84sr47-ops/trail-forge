@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4905** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3789** distinct after merging repeats (`map.tsv`)
+- **4906** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3790** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 46
-- next (P0) 0 · open 3395 · claimed 1 · done 335 · rejected 32 · dup 2
+- next (P0) 0 · open 3395 · claimed 1 · done 336 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -49,6 +49,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
+| S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
@@ -70,7 +71,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
 | S-d1014a0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a small "⇄ Signpost" chip on Action when both a node and a post are in reach, so the child can pick |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
-| S-e515559 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | 1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |

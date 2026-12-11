@@ -36,3 +36,32 @@ for (const lang of ['ru', 'en'] as const) {
     }
   });
 }
+
+// S-7c0911d: a panel opening hides the hint in the same frame (was up to 300 ms later, long enough to sit on a dialog's Skip).
+test('S-7c0911d: the install hint goes the frame a panel opens @956x440', async () => {
+  test.setTimeout(180_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?pwahint=1');
+  try {
+    // frames are ~300 ms in this container, as long as the old poll: stretch any 300 ms poll to 5 s so only a per-frame check passes
+    await page.addInitScript(() => {
+      const si = window.setInterval.bind(window);
+      (window as unknown as { setInterval: typeof setInterval }).setInterval = ((fn: TimerHandler, ms?: number, ...a: unknown[]) => si(fn, ms === 300 ? 5000 : ms, ...a)) as typeof setInterval;
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#tutSkip', { state: 'attached', timeout: 120_000 });
+    await page.evaluate(() => (document.getElementById('tutSkip') as HTMLButtonElement | null)?.click());
+    await page.waitForSelector('#pwaHint', { timeout: 30_000 });
+    const r = await page.evaluate(async () => {
+      const raf = () => new Promise<void>((ok) => requestAnimationFrame(() => ok()));
+      await raf();
+      const t0 = performance.now();
+      (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'openPanel', panel: 'inventory' });
+      await raf(); // the next frame
+      return { gone: !document.getElementById('pwaHint'), ms: Math.round(performance.now() - t0) };
+    });
+    console.log(`hint gone after ${r.ms} ms: ${r.gone}`);
+    expect(r.gone).toBe(true);
+  } finally {
+    await browser.close();
+  }
+});
