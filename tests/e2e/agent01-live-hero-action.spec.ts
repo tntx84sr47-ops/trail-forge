@@ -185,20 +185,37 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
   // even if the independent second gesture later fails.
   console.log('AGENT01_TOUCH_FIRST_PASS',JSON.stringify({after:await sample(),trace:await trace()}));
   await expect.poll(async()=> (await trace()).stickHidden,{timeout:30000}).toBe(true);
-  await expect.poll(async()=>{
-   const a=await probe(),fresh=a.points.find(p=>p.free);
-   if(!fresh)return false;
-   finger={x:fresh.x,y:fresh.y,id:8};
-   await page.waitForTimeout(500);
-   return page.evaluate(({x,y})=>{
-    const z=document.getElementById('stickZone')!,hit=document.elementFromPoint(x,y);
-    return hit===z||!!(hit&&z.contains(hit));
-   },finger);
-  },{timeout:30000}).toBe(true);
-  console.log('AGENT01_TOUCH_SECOND_TARGET',JSON.stringify({finger,probe:await probe()}));
+  // A world-space quest pin moved over the prior second point between
+  // hit-test and native touch delivery. Prefer the far edge of the stick.
+  // Retry ONLY a proven non-stick hit, cancelling it without clicking it.
+  // If the native event reaches the stick but it fails to open, fail normally.
+  const misses:unknown[]=[];
+  let started=false;
   try{
-   await touch(cdp,'touchStart',[finger]);
-   await stickOpen();
+   for(let attempt=0;attempt<4&&!started;attempt++){
+    const a=await probe();
+    const candidates=a.points.filter(p=>p.free).sort((a,b)=>a.x-b.x||b.y-a.y);
+    const fresh=candidates.find(p=>!misses.some((m:any)=>m.x===p.x&&m.y===p.y));
+    expect(fresh,'unobstructed thumb point').toBeDefined();
+    finger={x:fresh!.x,y:fresh!.y,id:8+attempt};
+    await page.evaluate(()=>{(window as any).__agent01PointerTrace.length=0;});
+    await touch(cdp,'touchStart',[finger]);
+    await expect.poll(async()=> (await trace()).events.some((e:any)=>e.type==='pointerdown'),{timeout:30000}).toBe(true);
+    const t=await trace();
+    const hit=t.events.find((e:any)=>e.type==='pointerdown');
+    expect(hit.trusted).toBe(true);
+    expect(hit.pointer).toBe('touch');
+    if(!hit.zone){
+     misses.push({x:finger.x,y:finger.y,target:hit.target});
+     await touch(cdp,'touchCancel',[]);
+     await expect.poll(async()=> (await sample()).panel,{timeout:15000}).toBeNull();
+     continue;
+    }
+    started=true;
+    await stickOpen();
+   }
+   console.log('AGENT01_TOUCH_SECOND_TARGET',JSON.stringify({finger,misses,started,trace:await trace()}));
+   expect(started,'native second touch must reach the stick').toBe(true);
    await deflect(38);
    await align('walk','quiet');
   }catch(error){
