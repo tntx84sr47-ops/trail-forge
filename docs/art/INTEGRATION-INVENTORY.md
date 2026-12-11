@@ -71,3 +71,14 @@ Newest `origin/art/*` and `origin/review/*` branches carry the hero lane (ART-11
 | 7 authored camera assets (`pro_arrive`, `pro_mist`, `lake_lantern_framed`, `crossroads_lantern_framed`, `ch1_marta_meet`, `ch1_night`, `ch2_lantern_bottom`) + `cutscene-anchor.ts` + preview hook (`CUTSCENE_IDS`, wire.ts) | WIRED, PREVIEW ONLY | `window.__tfWire.playCutscene(id)` / `?cutscene=id`; off-site previews do nothing; NOT mapped to quest scenes (story mapping unchanged — L2/owner decide) and not marked seen. Frames viewed: docs/shots/lead-cinematic-pro_{arrive,mist}-956x440.png (a tree stands in front of the camera at this seed — ChatGPT says vegetation clipping was not checked) |
 | `cinematic-performance.ts` + Poser/cutscene/main hooks (speaker nod, listener nod, partner gaze, arm residue) | WIRED | active only while an authored preview plays (`?cinematicpose=0` off); the Poser early-outs otherwise; lead-persona/t5/lead-cutscene-scenes green |
 | Agent01 skin atlas (`?heroskin=atlas`, needs `heroneck=bridge`, creator skin 1) | WIRED, OPT-IN | one more commit on top of the combined candidate (review/agent01-live-skin-atlas-20261210); ChatGPT's file had a TS2451 (`edge` declared twice in `hero-live-neck-bridge.ts`), LEAD renamed the new one `edgeRgb`; agent01-live-skin-atlas ×2 + combined ×3 + lead-hero-art ×2 green; `data/art-manifest/hero-authored-skin.json` + `hero-skin-atlas.ts` |
+
+## Other ChatGPT review branches looked at 2026-12-11 (LEAD)
+| Branch | Status | Why |
+|---|---|---|
+| review/w2-05-save-accept-20261210 (30 server patches: hub save queue, roster, transaction ack, backup/daily) | NEEDS-SEAT (FIN-4 owner) | stacked, order-dependent patches on `server/world/hub.ts` / `room-backup.ts`; 14 of 30 no longer apply on current main; only `W2-05-consolidated-server-review.patch` (4 files, applies) is a candidate and it changes how the server saves families' worlds: wants the server tests + a throwaway-room restore dry-run before anyone applies it |
+| review/agent02-explicit-m5-seeds-20261210 (docs/ci economy A/B, release-gate patches) | PARK | economy review reports and CI scripts; ITEMS (W2-07) owns economy; `agent02-server-release-gate.patch` belongs to FIN-4 |
+| review/agent03-perf-repro-20261209 (bench integrity, QA receipt reader) | PARK | benchmark tooling; the owner asked to stop benchmark work before the release |
+| review/ng04-regional-lod-20261210 | SKIPPED | regional village buildings (owner rule: NPC villages follow player building rules and materials) |
+| review/hist-discovery-continuity-20261210 (docs/story/hist-bael review scripts) | PARK | story review scripts for L2 (docs only) |
+| review/next10-02-ik-lateral: slope-pitch, slope-normal, travel-lean opt-ins | SKIPPED | do not apply on the current `grounding.ts` (the combined patch was taken instead) |
+| review/w2-04: world-part-lifetime, forest-epoch-lifetime, cold-start prewarm | see the W2-04 table above | |
