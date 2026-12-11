@@ -1,0 +1,1706 @@
+{
+  "schema": "design-economic-geography-v1",
+  "source": "4213cbc14597267db1a94b9276f66505b8269db2",
+  "records": [
+    {
+      "hub": "baelo",
+      "offerCandidates": [
+        "salted_fish",
+        "fish_sauce"
+      ],
+      "demandCandidates": [
+        "salt",
+        "amphora"
+      ],
+      "focus": "fish processing",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "tingis",
+      "offerCandidates": [
+        "freight_service",
+        "brokerage_service"
+      ],
+      "demandCandidates": [
+        "grain",
+        "tools"
+      ],
+      "focus": "strait exchange",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "gades",
+      "offerCandidates": [
+        "freight_service",
+        "salted_fish"
+      ],
+      "demandCandidates": [
+        "wood",
+        "grain"
+      ],
+      "focus": "maritime trade",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "hispalis",
+      "offerCandidates": [
+        "olive_oil",
+        "grain"
+      ],
+      "demandCandidates": [
+        "tools",
+        "cloth"
+      ],
+      "focus": "river agriculture",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "arelate",
+      "offerCandidates": [
+        "freight_service",
+        "storage_service"
+      ],
+      "demandCandidates": [
+        "olive_oil",
+        "wine"
+      ],
+      "focus": "river exchange",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "lugdunum",
+      "offerCandidates": [
+        "pottery",
+        "brokerage_service"
+      ],
+      "demandCandidates": [
+        "olive_oil",
+        "salted_fish"
+      ],
+      "focus": "inland exchange",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "ostia",
+      "offerCandidates": [
+        "storage_service",
+        "freight_service"
+      ],
+      "demandCandidates": [
+        "grain",
+        "olive_oil"
+      ],
+      "focus": "port distribution",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "roma",
+      "offerCandidates": [
+        "brokerage_service",
+        "clothing"
+      ],
+      "demandCandidates": [
+        "grain",
+        "olive_oil",
+        "wine"
+      ],
+      "focus": "urban demand",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "florentia",
+      "offerCandidates": [
+        "cloth",
+        "grain"
+      ],
+      "demandCandidates": [
+        "salt",
+        "iron_stock"
+      ],
+      "focus": "inland craft",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "mediolanum",
+      "offerCandidates": [
+        "tools",
+        "cloth"
+      ],
+      "demandCandidates": [
+        "olive_oil",
+        "salt"
+      ],
+      "focus": "inland craft",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "altinum",
+      "offerCandidates": [
+        "freight_service",
+        "storage_service"
+      ],
+      "demandCandidates": [
+        "grain",
+        "tools"
+      ],
+      "focus": "lagoon exchange",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "halaesa",
+      "offerCandidates": [
+        "grain",
+        "olive_oil"
+      ],
+      "demandCandidates": [
+        "tools",
+        "cloth"
+      ],
+      "focus": "agriculture",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "athenae",
+      "offerCandidates": [
+        "pottery",
+        "brokerage_service"
+      ],
+      "demandCandidates": [
+        "grain",
+        "wood"
+      ],
+      "focus": "urban craft",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "sparta",
+      "offerCandidates": [
+        "grain",
+        "wool"
+      ],
+      "demandCandidates": [
+        "salt",
+        "tools"
+      ],
+      "focus": "rural economy",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "londinium",
+      "offerCandidates": [
+        "brokerage_service",
+        "storage_service"
+      ],
+      "demandCandidates": [
+        "wine",
+        "olive_oil"
+      ],
+      "focus": "provincial exchange",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "vindolanda",
+      "offerCandidates": [
+        "escort_service"
+      ],
+      "demandCandidates": [
+        "grain",
+        "clothing",
+        "tools"
+      ],
+      "focus": "frontier demand",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "caesarea",
+      "offerCandidates": [
+        "freight_service",
+        "brokerage_service"
+      ],
+      "demandCandidates": [
+        "tools",
+        "cloth"
+      ],
+      "focus": "provincial exchange",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "baesippo",
+      "offerCandidates": [
+        "salted_fish"
+      ],
+      "demandCandidates": [
+        "salt",
+        "amphora"
+      ],
+      "focus": "coastal production candidate",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "mellaria",
+      "offerCandidates": [
+        "fresh_fish"
+      ],
+      "demandCandidates": [
+        "tools",
+        "grain"
+      ],
+      "focus": "coastal service candidate",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "iulia_traducta",
+      "offerCandidates": [
+        "salted_fish",
+        "freight_service"
+      ],
+      "demandCandidates": [
+        "salt",
+        "amphora"
+      ],
+      "focus": "coastal production candidate",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "carteia",
+      "offerCandidates": [
+        "salted_fish"
+      ],
+      "demandCandidates": [
+        "salt",
+        "wood"
+      ],
+      "focus": "coastal production candidate",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "barbesula",
+      "offerCandidates": [
+        "grain",
+        "fresh_fish"
+      ],
+      "demandCandidates": [
+        "tools",
+        "salt"
+      ],
+      "focus": "river coast candidate",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "zilil",
+      "offerCandidates": [
+        "grain",
+        "wool"
+      ],
+      "demandCandidates": [
+        "tools",
+        "salt"
+      ],
+      "focus": "rural exchange candidate",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "lixus",
+      "offerCandidates": [
+        "salted_fish",
+        "grain"
+      ],
+      "demandCandidates": [
+        "salt",
+        "amphora"
+      ],
+      "focus": "coastal production candidate",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    },
+    {
+      "hub": "septem",
+      "offerCandidates": [
+        "freight_service",
+        "fresh_fish"
+      ],
+      "demandCandidates": [
+        "grain",
+        "tools"
+      ],
+      "focus": "strait service candidate",
+      "evidence": "H3",
+      "status": "design hypothesis; dated local evidence and ECON approval pending"
+    }
+  ],
+  "routes": [
+    {
+      "from": "baelo",
+      "to": "lugdunum",
+      "good": "salted_fish",
+      "path": [
+        "baelo",
+        "gades",
+        "hispalis",
+        "arelate",
+        "lugdunum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "gades",
+      "to": "lugdunum",
+      "good": "salted_fish",
+      "path": [
+        "gades",
+        "hispalis",
+        "arelate",
+        "lugdunum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "arelate",
+      "good": "olive_oil",
+      "path": [
+        "hispalis",
+        "arelate"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "lugdunum",
+      "good": "olive_oil",
+      "path": [
+        "hispalis",
+        "arelate",
+        "lugdunum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "ostia",
+      "good": "olive_oil",
+      "path": [
+        "hispalis",
+        "arelate",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "roma",
+      "good": "olive_oil",
+      "path": [
+        "hispalis",
+        "arelate",
+        "ostia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "mediolanum",
+      "good": "olive_oil",
+      "path": [
+        "hispalis",
+        "arelate",
+        "lugdunum",
+        "mediolanum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "londinium",
+      "good": "olive_oil",
+      "path": [
+        "hispalis",
+        "arelate",
+        "lugdunum",
+        "londinium"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "tingis",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "gades",
+        "baelo",
+        "tingis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "gades",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "gades"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "ostia",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "arelate",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "roma",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "arelate",
+        "ostia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "altinum",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "arelate",
+        "ostia",
+        "athenae",
+        "altinum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "athenae",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "arelate",
+        "ostia",
+        "athenae"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "vindolanda",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "arelate",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "mellaria",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "gades",
+        "baelo",
+        "mellaria"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "hispalis",
+      "to": "septem",
+      "good": "grain",
+      "path": [
+        "hispalis",
+        "gades",
+        "baelo",
+        "mellaria",
+        "iulia_traducta",
+        "septem"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "roma",
+      "to": "vindolanda",
+      "good": "clothing",
+      "path": [
+        "roma",
+        "ostia",
+        "arelate",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "hispalis",
+      "good": "cloth",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia",
+        "arelate",
+        "hispalis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "halaesa",
+      "good": "cloth",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia",
+        "halaesa"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "caesarea",
+      "good": "cloth",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia",
+        "caesarea"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "tingis",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia",
+        "caesarea",
+        "tingis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "gades",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia",
+        "arelate",
+        "hispalis",
+        "gades"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "ostia",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "roma",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "altinum",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "mediolanum",
+        "altinum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "athenae",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia",
+        "athenae"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "vindolanda",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "mediolanum",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "mellaria",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia",
+        "caesarea",
+        "tingis",
+        "baelo",
+        "mellaria"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "florentia",
+      "to": "septem",
+      "good": "grain",
+      "path": [
+        "florentia",
+        "roma",
+        "ostia",
+        "caesarea",
+        "tingis",
+        "baelo",
+        "mellaria",
+        "iulia_traducta",
+        "septem"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "tingis",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "ostia",
+        "caesarea",
+        "tingis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "hispalis",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "hispalis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "altinum",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "altinum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "halaesa",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "altinum",
+        "athenae",
+        "halaesa"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "sparta",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "altinum",
+        "athenae",
+        "sparta"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "vindolanda",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "caesarea",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "ostia",
+        "caesarea"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "mellaria",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "hispalis",
+        "gades",
+        "baelo",
+        "mellaria"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "barbesula",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "hispalis",
+        "gades",
+        "baelo",
+        "mellaria",
+        "iulia_traducta",
+        "carteia",
+        "barbesula"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "zilil",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "ostia",
+        "caesarea",
+        "tingis",
+        "zilil"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "septem",
+      "good": "tools",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "hispalis",
+        "gades",
+        "baelo",
+        "mellaria",
+        "iulia_traducta",
+        "septem"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "hispalis",
+      "good": "cloth",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "hispalis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "halaesa",
+      "good": "cloth",
+      "path": [
+        "mediolanum",
+        "altinum",
+        "athenae",
+        "halaesa"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "mediolanum",
+      "to": "caesarea",
+      "good": "cloth",
+      "path": [
+        "mediolanum",
+        "lugdunum",
+        "arelate",
+        "ostia",
+        "caesarea"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "tingis",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "ostia",
+        "caesarea",
+        "tingis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "gades",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "ostia",
+        "arelate",
+        "hispalis",
+        "gades"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "ostia",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "roma",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "ostia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "altinum",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "athenae",
+        "altinum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "athenae",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "athenae"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "vindolanda",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "ostia",
+        "arelate",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "mellaria",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "ostia",
+        "caesarea",
+        "tingis",
+        "baelo",
+        "mellaria"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "septem",
+      "good": "grain",
+      "path": [
+        "halaesa",
+        "ostia",
+        "caesarea",
+        "tingis",
+        "baelo",
+        "mellaria",
+        "iulia_traducta",
+        "septem"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "arelate",
+      "good": "olive_oil",
+      "path": [
+        "halaesa",
+        "ostia",
+        "arelate"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "lugdunum",
+      "good": "olive_oil",
+      "path": [
+        "halaesa",
+        "ostia",
+        "arelate",
+        "lugdunum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "ostia",
+      "good": "olive_oil",
+      "path": [
+        "halaesa",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "roma",
+      "good": "olive_oil",
+      "path": [
+        "halaesa",
+        "ostia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "mediolanum",
+      "good": "olive_oil",
+      "path": [
+        "halaesa",
+        "athenae",
+        "altinum",
+        "mediolanum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "halaesa",
+      "to": "londinium",
+      "good": "olive_oil",
+      "path": [
+        "halaesa",
+        "ostia",
+        "arelate",
+        "lugdunum",
+        "londinium"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "tingis",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae",
+        "ostia",
+        "caesarea",
+        "tingis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "gades",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae",
+        "ostia",
+        "arelate",
+        "hispalis",
+        "gades"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "ostia",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "roma",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae",
+        "ostia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "altinum",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae",
+        "altinum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "athenae",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "vindolanda",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae",
+        "ostia",
+        "arelate",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "mellaria",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae",
+        "ostia",
+        "caesarea",
+        "tingis",
+        "baelo",
+        "mellaria"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "sparta",
+      "to": "septem",
+      "good": "grain",
+      "path": [
+        "sparta",
+        "athenae",
+        "ostia",
+        "caesarea",
+        "tingis",
+        "baelo",
+        "mellaria",
+        "iulia_traducta",
+        "septem"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "baesippo",
+      "to": "lugdunum",
+      "good": "salted_fish",
+      "path": [
+        "baesippo",
+        "gades",
+        "hispalis",
+        "arelate",
+        "lugdunum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "iulia_traducta",
+      "to": "lugdunum",
+      "good": "salted_fish",
+      "path": [
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "gades",
+        "hispalis",
+        "arelate",
+        "lugdunum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "carteia",
+      "to": "lugdunum",
+      "good": "salted_fish",
+      "path": [
+        "carteia",
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "gades",
+        "hispalis",
+        "arelate",
+        "lugdunum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "tingis",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "tingis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "gades",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "gades"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "ostia",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "tingis",
+        "caesarea",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "roma",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "altinum",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "athenae",
+        "altinum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "athenae",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "athenae"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "vindolanda",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "mellaria",
+        "baelo",
+        "gades",
+        "hispalis",
+        "arelate",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "mellaria",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "mellaria"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "barbesula",
+      "to": "septem",
+      "good": "grain",
+      "path": [
+        "barbesula",
+        "carteia",
+        "iulia_traducta",
+        "septem"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "tingis",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "gades",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis",
+        "baelo",
+        "gades"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "ostia",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "roma",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "altinum",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "athenae",
+        "altinum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "athenae",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "athenae"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "vindolanda",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "arelate",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "mellaria",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis",
+        "baelo",
+        "mellaria"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "zilil",
+      "to": "septem",
+      "good": "grain",
+      "path": [
+        "zilil",
+        "tingis",
+        "baelo",
+        "mellaria",
+        "iulia_traducta",
+        "septem"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "lugdunum",
+      "good": "salted_fish",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "arelate",
+        "lugdunum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "tingis",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "gades",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "baelo",
+        "gades"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "ostia",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "roma",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "roma"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "altinum",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "athenae",
+        "altinum"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "athenae",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "athenae"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "vindolanda",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "caesarea",
+        "ostia",
+        "arelate",
+        "lugdunum",
+        "londinium",
+        "vindolanda"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "mellaria",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "baelo",
+        "mellaria"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    },
+    {
+      "from": "lixus",
+      "to": "septem",
+      "good": "grain",
+      "path": [
+        "lixus",
+        "zilil",
+        "tingis",
+        "baelo",
+        "mellaria",
+        "iulia_traducta",
+        "septem"
+      ],
+      "status": "candidate; not profitability or historical route proof"
+    }
+  ],
+  "checks": {
+    "hubs": 25,
+    "missingHubs": [],
+    "unknownGoods": [],
+    "candidateMatches": 99,
+    "serviceMatches": 0
+  },
+  "policy": [
+    "Offers and demands are hypotheses, not historical production facts",
+    "Services are local contracts, never freight inventory",
+    "No fixed prices, quantities, margins or runtime changes",
+    "Profit = realized revenue minus purchase, freight, fees, losses and other authorized costs",
+    "No guaranteed arbitrage; validate demand and capacity",
+    "ECON/ITEMS/WORLD retain authority"
+  ],
+  "tests": [
+    {
+      "name": "no duplicate hub",
+      "status": "not_run"
+    },
+    {
+      "name": "all hub references resolve",
+      "status": "not_run"
+    },
+    {
+      "name": "goods vocabulary review",
+      "status": "not_run"
+    },
+    {
+      "name": "route connectivity",
+      "status": "not_run"
+    },
+    {
+      "name": "no service cargo",
+      "status": "not_run"
+    },
+    {
+      "name": "no negative inventory",
+      "status": "not_run"
+    },
+    {
+      "name": "no unlimited demand",
+      "status": "not_run"
+    },
+    {
+      "name": "no guaranteed profit",
+      "status": "not_run"
+    },
+    {
+      "name": "seasonal stock conservation",
+      "status": "not_run"
+    },
+    {
+      "name": "save/rejoin transaction integrity",
+      "status": "not_run"
+    }
+  ]
+}
