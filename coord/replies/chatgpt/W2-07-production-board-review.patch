@@ -1,0 +1,102 @@
+diff --git a/shared/production-board.ts b/shared/production-board.ts
+index f84833f..fb88536 100644
+--- a/shared/production-board.ts
++++ b/shared/production-board.ts
+@@ -14,7 +14,7 @@ import { villageChains, type VillageChain } from './production-chains.ts'; // I-
+ import type { GameState } from './types.ts';
+ import { RECIPES } from './data.ts';
+ import { MARKET_PAD, villageMarket } from './market.ts';
+-import { bookDepth, BOOK_ITEMS, CARAVAN, caravanRefRaw, exchangeHubs } from './orderbook.ts';
++import { bookDepth, BOOK_ITEMS, CARAVAN, caravanRefRaw, exchangeHubs, quoteMarket, feeOn } from './orderbook.ts';
+ import { crews, jobView, siteInfo, siteRecipes, sitesOf, siteStored, type Prod } from './production.ts';
+ import { SHARP } from './site-upkeep.ts';
+ import { hubFor } from './workshop-worth.ts';
+@@ -43,7 +43,7 @@ export interface BoardRecipe {
+   net: number | null;
+   /** The workshop's own hub (inputs priced there). */
+   hub: string | null;
+-  /** Where the output sells best now (a hub id), at what price per item; `est` = no bid there, the caravan's likely bid. */
++  /** Where the output sells best now (a hub id), at what price per item; `est` = at least one leg lacks a currently funded full quote. */
+   sellAt: string | null;
+   price: number | null;
+   est: boolean;
+@@ -142,34 +142,46 @@ function demandAt(state: GameState, hub: string | null, item: string): BoardReci
+   return { best: bids[0]?.price ?? 0, qty: bids.reduce((a, l) => a + l.qty, 0) };
+ }
+ 
+-/**
+- * Coins one unit of work earns: inputs bought at the workshop's own hub at the reference price (IP5: what the exchange
+- * values them at, so a processed good is worth exactly its inputs there) and the output SOLD — to the best real bid at a
+- * hub, or, where nobody bids, to that hub's caravan at about reference × CARAVAN.bidMul (`est`). At one hub that is a loss
+- * by design (no craft-and-sell loop); the profit is in carrying goods to the hub where they are dear, or to a buyer who
+- * bids more. null = an input or the output is not an exchange good.
+- */
++/** One recipe batch, using full executable book depth where available; reference-only values are estimates. */
+ function unitNet(
+   state: GameState,
+   hub: string | null,
+   rec: NonNullable<ReturnType<typeof recipeOf>>,
+   wage: number,
++  pid: string,
+ ): { net: number; sellAt: string; price: number; est: boolean } | null {
+   if (!hub || !BOOK_ITEMS.includes(rec.output)) return null;
++  // Matching stops at one's own resting order. Conservatively decline a firm quote on a side containing one.
++  const own = (v: string, item: string, side: 'buy' | 'sell') =>
++    (state.market as { book?: { orders: Array<{ v: string; item: string; side: string; pid: string; qty: number }> } } | undefined)?.book?.orders.some(o => o.v === v && o.item === item && o.side === side && o.pid === pid && o.qty > 0);
+   let inputs = 0;
++  let inputEst = false;
+   for (const [k, n] of Object.entries(rec.cost)) {
+-    const pr = BOOK_ITEMS.includes(k) ? caravanRefRaw(state, hub, k) : null;
+-    if (pr === null) return null;
+-    inputs += pr * (n ?? 0);
++    if (!BOOK_ITEMS.includes(k)) return null;
++    const qty = n ?? 0;
++    const q = quoteMarket(state, hub, k, 'buy', qty);
++    if (q.filled === qty && !own(hub, k, 'sell')) inputs += q.gross + q.fee;
++    else {
++      const ref = caravanRefRaw(state, hub, k);
++      if (ref === null) return null;
++      const gross = Math.max(1, Math.round(ref * CARAVAN.askMul)) * qty;
++      inputs += gross + feeOn(gross);
++      inputEst = true;
++    }
+   }
+-  let best: { price: number; at: string; est: boolean } | null = null;
++  let best: { gross: number; price: number; at: string; est: boolean } | null = null;
+   for (const h of exchangeHubs(state)) {
+-    const bid = bookDepth(state, h, rec.output, 1).bids[0]?.price ?? 0;
++    const q = quoteMarket(state, h, rec.output, 'sell', rec.qty);
++    const est = q.filled !== rec.qty || !!own(h, rec.output, 'buy');
+     const ref = caravanRefRaw(state, h, rec.output) ?? 0;
+-    const price = bid > 0 ? bid : ref * CARAVAN.bidMul;
+-    if (price > 0 && (!best || price > best.price || (price === best.price && h === hub))) best = { price, at: h, est: !(bid > 0) };
++    const price = est ? (ref > 0 ? Math.max(1, Math.round(ref * CARAVAN.bidMul)) : 0) : q.vwap;
++    const gross = est ? price * rec.qty : q.gross;
++    // Prefer a currently funded full lot over a hypothetical caravan sale.
++    if (price > 0 && (!best || (best.est && !est) || (best.est === est && (gross > best.gross || (gross === best.gross && h === hub))))) {
++      best = { gross, price, at: h, est };
++    }
+   }
+-  return best ? { net: best.price * rec.qty - inputs - wage, sellAt: best.at, price: Math.round(best.price * 10) / 10, est: best.est } : null;
++  return best ? { net: best.gross - feeOn(best.gross) - inputs - Math.ceil(wage), sellAt: best.at, price: Math.round(best.price * 10) / 10, est: best.est || inputEst } : null;
+ }
+ 
+ /** I-F3: units priced together for a courier (a real freight offer is one batch; per-unit pay falls with the batch). */
+@@ -231,7 +243,7 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard
+     const recipes: BoardRecipe[] = siteRecipes(si.spec).map((rid) => {
+       const rec = recipeOf(rid);
+       const sec = unitTime(rid) / Math.max(0.01, (w?.speed ?? 1) * speed);
+-      const u = rec ? unitNet(state, hub, rec, si.spec.wage) : null;
++      const u = rec ? unitNet(state, hub, rec, si.spec.wage, pid) : null;
+       const net = u === null ? null : Math.round(u.net * 10) / 10;
+       const sellAt = u?.sellAt ?? hub;
+       const fr = u && rec ? freightPerUnit(state, si.v, u.sellAt, rec.output, rec.qty) : null;
+@@ -253,7 +265,7 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard
+       };
+     });
+     for (const r of recipes) {
+-      if (r.netAfter === null || !(r.netAfter > 0) || !free) continue; // I-F3: only what still pays after the courier
++      if (r.est || r.netAfter === null || !(r.netAfter > 0) || !free) continue; // I-F3: only what still pays after the courier
+       const b: BoardBest = { site, v: si.v, sellAt: r.sellAt, recipe: r.recipe, output: r.output, net: r.netAfter, near };
+       if (!best || b.net > best.net) best = b;
+       if (near && (!bestHere || b.net > bestHere.net)) bestHere = b;
