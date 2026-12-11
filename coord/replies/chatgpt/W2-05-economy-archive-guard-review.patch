@@ -1,0 +1,162 @@
+diff --git a/server/world/room-invariants.ts b/server/world/room-invariants.ts
+index d45ff0a..450ad5e 100644
+--- a/server/world/room-invariants.ts
++++ b/server/world/room-invariants.ts
+@@ -4,13 +4,12 @@
+  * coins, worn gear out of step). Owner rule: family worlds are never broken by the game or by an update, so:
+  *  - READ ONLY: a check never changes, repairs, closes or deletes a world, and never throws into the hub (a failing
+  *    check is counted as `errors`, the room plays on);
+- *  - every live room is checked at most every INV_EVERY_MS (after its autosave, so the check sees what was stored);
+- *  - the first check after a room loads is its BASELINE (old saves may already carry an old issue); a room whose issue
+- *    count grows past its baseline is WORSE: it is logged once per change and the hourly backup ring stops taking new
+- *    copies of it, so the last good copies are not pushed out by a damaged world (room-backup.ts keeps 3) — the
+- *    autosave itself is untouched and the ring resumes as soon as the count is back at or under the baseline;
+- *  - bounded: one record per live room (dropped when the room unloads), a log of the last LOG_MAX changes, at most
+- *    SAMPLE issues kept per room.
++ *  - routine checks are throttled by INV_EVERY_MS; Hub forces a check at load and immediately before capturing an autosave;
++ *  - the load baseline is a multiset of issue identities, not just a count. New identities or increased multiplicities
++ *    mark the room WORSE; a failed/unknown check also blocks new hourly and daily copies. Autosave remains untouched.
++ *    The check and serialization must be synchronous; both archives use the captured bytes, not a later live state.
++ *  - one baseline multiset and one report per live room (dropped on unload), a log of the last LOG_MAX changes,
++ *    at most SAMPLE issues in each report. Measure baseline memory and forced-check cost on the private host.
+  * Public numbers go on /health (counts only); the details (member ids, item ids) need the owner token.
+  */
+ import { checkInvariants, type Issue } from '../../shared/invariants.ts';
+@@ -31,7 +30,7 @@
+   count: number;
+   kinds: Record<string, number>;
+   sample: Issue[];
+-  /** Issue count at the first check after the room loaded. */
++  /** Number of issue occurrences admitted by the load baseline. */
+   base: number;
+   worse: boolean;
+   /** Time the check took (ms). */
+@@ -47,6 +46,8 @@
+ 
+ export class RoomWatch {
+   private rooms = new Map<string, RoomInv>();
++  private baselines = new Map<string, Map<string, number>>();
++  private failed = new Set<string>();
+   private log: InvLogLine[] = [];
+   private runs = 0;
+   private errors = 0;
+@@ -63,13 +64,15 @@
+     const prev = this.rooms.get(code);
+     const t = this.now();
+     if (!force && prev && t - prev.at < this.every) return null;
+-    if (!state) return null;
++    if (!state) { this.failed.add(code); if (!this.baselines.has(code)) this.baselines.set(code, new Map()); return null; }
+     let issues: Issue[];
+     const t0 = performance.now();
+     try {
+       issues = checkInvariants(state);
+     } catch (e) {
+       this.errors++;
++      this.failed.add(code);
++      if (!this.baselines.has(code)) this.baselines.set(code, new Map());
+       this.note(code, mode, `check failed: ${(e as Error)?.message ?? e}`);
+       return null;
+     }
+@@ -78,24 +81,37 @@
+     this.maxMs = Math.max(this.maxMs, ms);
+     const kinds: Record<string, number> = {};
+     for (const i of issues) kinds[i.kind] = (kinds[i.kind] ?? 0) + 1;
+-    const base = prev ? prev.base : issues.length;
+-    const rec: RoomInv = { code, mode, at: t, count: issues.length, kinds, sample: issues.slice(0, SAMPLE), base, worse: issues.length > base, ms: Math.round(ms * 100) / 100 };
++    const current = new Map<string, number>();
++    for (const i of issues) {
++      const key = JSON.stringify([i.kind, i.where, i.detail]);
++      current.set(key, (current.get(key) ?? 0) + 1);
++    }
++    if (!this.baselines.has(code)) this.baselines.set(code, current);
++    const baseline = this.baselines.get(code)!;
++    const base = [...baseline.values()].reduce((a, b) => a + b, 0);
++    const worse = [...current].some(([key, n]) => n > (baseline.get(key) ?? 0));
++    this.failed.delete(code);
++    const rec: RoomInv = { code, mode, at: t, count: issues.length, kinds, sample: issues.slice(0, SAMPLE), base, worse, ms: Math.round(ms * 100) / 100 };
+     this.rooms.set(code, rec);
+     if (!prev && issues.length) this.note(code, mode, `loaded with ${issues.length} issue(s) (baseline): ${fmt(kinds)}`);
+-    else if (prev && issues.length !== prev.count) {
++    else if (prev && issues.length === prev.count && rec.worse !== prev.worse) {
++      this.note(code, mode, rec.worse ? 'new issue identity at the same count — backups paused' : 'issues back within the load baseline — backups resume');
++    } else if (prev && issues.length !== prev.count) {
+       this.note(code, mode, issues.length > prev.count ? `${issues.length - prev.count} new issue(s), now ${issues.length}: ${fmt(kinds)}${rec.worse ? ' — WORSE than at load, backups paused' : ''}` : `issues down to ${issues.length}${prev.worse && !rec.worse ? ' — back at baseline, backups resume' : ''}`);
+     }
+     return rec;
+   }
+ 
+-  /** May the hourly backup ring take a copy of this room now? Not while it is worse than when it loaded. */
++  /** May hourly and daily archives take a copy? A successful check within the baseline is required. */
+   allowBackup(code: string): boolean {
+-    return !this.rooms.get(code)?.worse;
++    return this.rooms.has(code) && !this.failed.has(code) && !this.rooms.get(code)?.worse;
+   }
+ 
+   /** The room unloaded: drop its record (the next load sets a new baseline). */
+   forget(code: string): void {
+     this.rooms.delete(code);
++    this.baselines.delete(code);
++    this.failed.delete(code);
+   }
+ 
+   /** Public counters for /health: numbers only. */
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 23387d1..9c25263 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -319,6 +319,7 @@
+     if (s.restoredFrom !== null) console.warn('[tf2] room', code, 'restored from backup', s.restoredFrom);
+     if (s.loadFailed) console.warn('[tf2] room', code, 'snapshot not loaded, kept verbatim:', s.loadProblems.join(', ') || 'unreadable'); // COMBAT: snapshot guard (#108)
+     this.sims.set(code, s);
++    this.watch.maybe(code, s.game.state, r.mode, true); // baseline before gameplay
+     return s;
+   }
+   private roomView(r: Room) {
+@@ -781,11 +782,17 @@
+     const sim = this.sims.get(code);
+     if (!sim) return;
+     try {
+-      await this.store.put('sim:' + code, this.vitals.snap(code, sim.save())); // ==== LIVEOPS ==== S-159782a snapshot size (value unchanged)
++      // Check and capture synchronously: no live mutation can interleave the two.
++      this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family', true);
++      const snapshot = sim.save();
++      const archive = { loadFailed: sim.loadFailed, save: () => snapshot };
++      const allowArchive = this.watch.allowBackup(code);
++      await this.store.put('sim:' + code, this.vitals.snap(code, snapshot)); // ==== LIVEOPS ==== S-159782a snapshot size (value unchanged)
+       const pm = nextPlayed(this.rooms[code]?.played, sim.game.state.simTime); if (pm !== undefined && this.rooms[code]) { this.rooms[code]!.played = pm; this.metaDirty = true; } // ==== LEAD ==== ORPHAN-1
+-      this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family'); // ==== LIVEOPS ==== S-b7e4cd5 read-only check, never throws
+-      if (this.watch.allowBackup(code)) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts); LIVEOPS: paused while the world is worse than at load
+-      await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)
++      if (allowArchive) {
++        await this.backups.maybeBackup(code, archive);
++        await this.daily.maybeDaily(code, archive);
++      }
+     } catch (e) {
+       if (this.sims.get(code) === sim) this.dirty.add(code);
+       throw e;
+diff --git a/server/world/room-backup.ts b/server/world/room-backup.ts
+index 648c1bf..d4d97c1 100644
+--- a/server/world/room-backup.ts
++++ b/server/world/room-backup.ts
+@@ -68,7 +68,7 @@
+   }
+ 
+   /** After an autosave: copy the room into the backup ring when the last copy is old enough. True when it did. */
+-  async maybeBackup(code: string, sim: RoomSim): Promise<boolean> {
++  async maybeBackup(code: string, sim: Pick<RoomSim, 'loadFailed' | 'save'>): Promise<boolean> {
+     if (await this.recover(code)) return true;
+     if (sim.loadFailed) return false;
+     const now = this.now();
+diff --git a/server/world/room-daily.ts b/server/world/room-daily.ts
+index 6e705bc..b15546b 100644
+--- a/server/world/room-daily.ts
++++ b/server/world/room-daily.ts
+@@ -50,7 +50,7 @@
+   ) {}
+ 
+   /** After an autosave: refresh the daily copy when it is a day old. True when it wrote one. */
+-  async maybeDaily(code: string, sim: RoomSim): Promise<boolean> {
++  async maybeDaily(code: string, sim: Pick<RoomSim, 'loadFailed' | 'save'>): Promise<boolean> {
+     if (sim.loadFailed) return false;
+     const now = this.now();
+     let t = this.last.get(code);
