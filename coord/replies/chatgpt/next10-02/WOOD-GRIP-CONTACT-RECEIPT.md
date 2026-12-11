@@ -1,0 +1,26 @@
+# NG06 checkpoint26 — right-palm grip-lock counterexample, retain planned arc baseline
+Main f55372df599e5db20f38a22f5fb75a41e9d968d1, exact current Pose27ec97592951d284f80b3da1a0e2b39d169bd6c8, hero-adult a4cfc17b5ec063c9c30627d8cc996e8972e96c33, tool-meshes0bc72d7f489bd83eb23d844d74b81c267435e182. Only review directory writes, no production patch or flag. Prior planned arc stays reference. Two exact offline alternatives derive from prior module. Right marker interpolates legacy socket-relative palm center (0,0,-.05) toward proposed (.18,-.14,-.02). Lock derives prop translation from actual posed right palm; bounded alternative permits at most .015m torso-local correction scaled by proximity to analytic cylinder surface (radius .0675m); neither guarantees actual finger or skin contact. Legacy marker radial gap sqrt(.14²+.10²)-.0675≈.10455m, so literal continuous surface grasp is impossible from unchanged baseline pose. Marker migration is not a fixed material-point lock. Actual historical compiled hero/Poser/wood geometry from official Pages artifact16559919542, Three r187 Node22.16.
+
+Two actual matched replays, each 88 cases (4 looks x2 rates30/60 x11 routes), 3 seconds, 4 copies base/off/previous/candidate. Total95040 actual updates,17141760 wood vertex observations (repeated, not unique),23760 exact default and23760 lower/root/body/head/torso comparisons,7112 blocked upper/socket exact. Each candidate8324 active frames. Flat terrain, small yaw, actual compiled motion fields rather than live item events. Same body proxy and marker metrics as checkpoint25, plus analytic radial surface gap (not actual skin contact).
+
+|Metric|Planned arc|Hard lock|Bounded|
+|---|---:|---:|---:|
+|Active fixed proposed right marker error >15mm|2857|2785|2538|
+|Migrating marker error >15mm|not applicable (fixed marker)|0|2511|
+|Migrating marker radial surface gap >15mm|not applicable|2280|2280|
+|Normal entry proxy depth >5mm|46|217|46|
+|Normal entry max prop center frame step mm|80.789|233.304|80.789|
+|Planned release max step mm|128.907|130.188|128.907|
+|Reversal max step mm|74.979|102.757|74.979|
+|Normal settled both proposed markers within15mm|3088/3088|3088/3088|3088/3088|
+|Action hard exit max step mm|524.854|524.854|524.854|
+
+Hard lock numerical migrating-marker error max2.22e-15m by construction; does not mean real grasp. Max marker radial surface gap104.292mm; hard lock worsens clearance and motion; reject. Bounded fixed target error frames -11.17% vs prior, preserves measured entry/release/reversal maxima and normal transition proxy count but does not fix surface or hard exit. Action route settled-window both within15mm203→206, hard lock has26 proxy penetrations vs0 prior, bounded0. Both/far/swap exit655.774mm unchanged; swap metric not same physical prop. HOLD both alternatives, retain prior arc as offline reference. No actual rendered pixels, skin/cloth contact, actual gameplay dispatch, production build, tsc, device/GPU/CI/main/deploy.
+
+## Admission contract requested from LEAD/CHAR/item owner (not an approval)
+1. Authored object-local surface grasp markers and hand-local palm/wrist frames, tied to actual mesh revision; separate one-hand and two-hand markers, validate transforms and dimensions for each appearance.
+2. Planned acquire/release state with explicit prop identity and owner; only one transform writer per frame. Define right-hand regrip interval explicitly; no assertion of continuous surface contact where legacy marker is outside mesh.
+3. Before hard work/cinematic/gear swap, agree ownership handoff protocol; if immediate authoritative takeover mandatory, no hidden residue. Separate planned release from unexpected swap/despawn. Require same-prop world transform comparisons and visible right/left contact; do not compare replaced props as identical objects.
+4. On actual integrated runtime, reject regression in body/cloth/tool intersections and prop step versus approved baseline; require rendered closeups, reach/angle bounds, and device frame cost. Do not stack other NG06 layers before approval. Coordinate wrist/finger rig with ART-11/HERO owners, no unilateral replacement.
+
+Exact executed modules Git blobs49acbd14f2bc769b6364b55f7b7317917591f3c1 and cf52ae518e3d2b2ca71a34c7f533d039ff821093 verified remote. Archive ng06-wood-grip-contact-evidence.zip CRC clean SHA256 e641a5795c0820d6b92db4be773a5ee7c5b920810b21936c5b871ff77c6d3e1a; exact lock runner da8bfdb79a360ff37845998ac6a37bf1d9d50716936db229c22d974afd5321a1 raw6b08dfafa4ee203b7fe0faf23fe169ba383b2fccf4b5542f90dfd101a969fbac; bounded runner9bcd1d4b28054e3ba4d291ce9eb18f70695900810893a25055f11d6253b2055e raw cd257f97f0e202fbed4206027f1c3e5ef974a8870ff5b0671723e43b6c8f69fc. Replay with prior historical ng06-artifact/game/assets, restored Three and ng06-wood-two-hand.mjs from checkpoint24 (unused import retained). Suggestions: stop further socket-only tuning until real grip surface and item authority are agreed; use existing planned arc as comparison, not production.
