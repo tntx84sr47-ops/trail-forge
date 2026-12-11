@@ -1,0 +1,358 @@
+{
+  "schema": "hist-exploration-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceMain": "eb7f5c1149c57f01d252fda420f2c4a0b332918d",
+  "sourceQuarter": "635299d4eda3a38769f39bff41fc64dc8d7bf045",
+  "sourceCatalog": "b009238106d41311cb18f0a9be844c4105f5eab6",
+  "sourcePins": {
+    "shared/travel.ts": "26c0311900a05123a31c6f2a17eb2fef1712c32f",
+    "shared/courier.ts": "6bd0de23ba8dd56f668a1e29e3391a7761cedf97",
+    "shared/quest-sites.ts": "e4d7ddd32eb095daa25871794c6ad7d951e94b0c",
+    "data/world-map.json": "566090decf33fca3904b9d5405588c851125fda9"
+  },
+  "sites": [
+    {
+      "id": "HX-E01",
+      "name": {
+        "ru": "Первый вид на город",
+        "en": "First view of town"
+      },
+      "node": "spine0",
+      "category": "orientation",
+      "description": "Observe the modest quarter silhouette from the approved entrance; no guaranteed discovery before actual arrival.",
+      "status": "REVIEW_ONLY",
+      "evidence": "H4 fictional connective experience; geography and actual object pending",
+      "discoveryKey": null,
+      "reward": null
+    },
+    {
+      "id": "HX-E02",
+      "name": {
+        "ru": "Городской колодец",
+        "en": "Town well"
+      },
+      "node": "Q-WELL-door",
+      "category": "daily-life",
+      "description": "Observe a valid water task when present; no automatic reward or item.",
+      "status": "REVIEW_ONLY",
+      "evidence": "H4 fictional connective experience; geography and actual object pending",
+      "discoveryKey": null,
+      "reward": null
+    },
+    {
+      "id": "HX-E03",
+      "name": {
+        "ru": "Знакомство с рынком",
+        "en": "Market introduction"
+      },
+      "node": "Q-MARKET-door",
+      "category": "social",
+      "description": "Optional conversation with Emilia if available; refer to existing QD19, no new quest reward.",
+      "status": "REVIEW_ONLY",
+      "evidence": "H4 fictional connective experience; geography and actual object pending",
+      "discoveryKey": null,
+      "reward": null
+    },
+    {
+      "id": "HX-E04",
+      "name": {
+        "ru": "Работа плотника",
+        "en": "Carpenter at work"
+      },
+      "node": "Q-WORK-door",
+      "category": "craft",
+      "description": "Observe an actual task and correct tool contact; no free craft or skill.",
+      "status": "REVIEW_ONLY",
+      "evidence": "H4 fictional connective experience; geography and actual object pending",
+      "discoveryKey": null,
+      "reward": null
+    },
+    {
+      "id": "HX-E05",
+      "name": {
+        "ru": "Торговые запасы",
+        "en": "Trade supplies"
+      },
+      "node": "Q-STORE-door",
+      "category": "economy",
+      "description": "Public exterior only; see actual permitted delivery if available, no private inventory.",
+      "status": "REVIEW_ONLY",
+      "evidence": "H4 fictional connective experience; geography and actual object pending",
+      "discoveryKey": null,
+      "reward": null
+    },
+    {
+      "id": "HX-E06",
+      "name": {
+        "ru": "Голос кузницы",
+        "en": "Sound of the forge"
+      },
+      "node": "Q-FORGE-door",
+      "category": "craft",
+      "description": "Actual working contact only; idle if no task.",
+      "status": "REVIEW_ONLY",
+      "evidence": "H4 fictional connective experience; geography and actual object pending",
+      "discoveryKey": null,
+      "reward": null
+    },
+    {
+      "id": "HX-E07",
+      "name": {
+        "ru": "Запах моря",
+        "en": "Life by the sea"
+      },
+      "node": "Q-FISH-door",
+      "category": "industry",
+      "description": "Exterior of candidate fish processing facility; no invented local plant or output.",
+      "status": "REVIEW_ONLY",
+      "evidence": "H4 fictional connective experience; geography and actual object pending",
+      "discoveryKey": null,
+      "reward": null
+    },
+    {
+      "id": "HX-E08",
+      "name": {
+        "ru": "Дорога дальше",
+        "en": "The road onward"
+      },
+      "node": "spine64",
+      "category": "travel",
+      "description": "Known approved route out of quarter; no teleport or guaranteed arrival at a historical port.",
+      "status": "REVIEW_ONLY",
+      "evidence": "H4 fictional connective experience; geography and actual object pending",
+      "discoveryKey": null,
+      "reward": null
+    }
+  ],
+  "deferred": [
+    {
+      "id": "HXD-01",
+      "category": "coastal viewpoint",
+      "requires": "Approved georeferenced safe path and shoreline",
+      "position": null,
+      "status": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "HXD-02",
+      "category": "dune and shore observation",
+      "requires": "Actual historical ecology and safe habitat, no invented collecting",
+      "position": null,
+      "status": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "HXD-03",
+      "category": "harbor arrival",
+      "requires": "Dated port location, collision and transport proof",
+      "position": null,
+      "status": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "HXD-04",
+      "category": "forum visit",
+      "requires": "Dated archaeological phase and approved public access",
+      "position": null,
+      "status": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "HXD-05",
+      "category": "public water infrastructure",
+      "requires": "Dated site and safe actual path",
+      "position": null,
+      "status": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "HXD-06",
+      "category": "countryside road",
+      "requires": "Actual georef and existing travel authority",
+      "position": null,
+      "status": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "HXD-07",
+      "category": "interregional voyage",
+      "requires": "Approved route, vessel, custody and arrival",
+      "position": null,
+      "status": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "HXD-08",
+      "category": "regional historic landmark",
+      "requires": "Verified date, access and approved reconstruction",
+      "position": null,
+      "status": "BLOCKED_PENDING_APPROVAL"
+    }
+  ],
+  "route": [
+    {
+      "from": "HX-E01",
+      "to": "HX-E02",
+      "nodes": [
+        "spine0",
+        "spine16",
+        "Q-WELL-junction",
+        "Q-WELL-door"
+      ],
+      "metres": 23
+    },
+    {
+      "from": "HX-E02",
+      "to": "HX-E03",
+      "nodes": [
+        "Q-WELL-door",
+        "Q-WELL-junction",
+        "spine16",
+        "spine32",
+        "Q-MARKET-door"
+      ],
+      "metres": 46
+    },
+    {
+      "from": "HX-E03",
+      "to": "HX-E04",
+      "nodes": [
+        "Q-MARKET-door",
+        "spine32",
+        "spine16",
+        "Q-WELL-junction",
+        "Q-WORK-junction",
+        "Q-WORK-door"
+      ],
+      "metres": 55
+    },
+    {
+      "from": "HX-E04",
+      "to": "HX-E05",
+      "nodes": [
+        "Q-WORK-door",
+        "Q-WORK-junction",
+        "Q-STORE-junction",
+        "Q-STORE-door"
+      ],
+      "metres": 23
+    },
+    {
+      "from": "HX-E05",
+      "to": "HX-E06",
+      "nodes": [
+        "Q-STORE-door",
+        "Q-STORE-junction",
+        "Q-WORK-junction",
+        "Q-WELL-junction",
+        "spine16",
+        "spine32",
+        "spine48",
+        "Q-FORGE-junction",
+        "Q-FORGE-door"
+      ],
+      "metres": 79
+    },
+    {
+      "from": "HX-E06",
+      "to": "HX-E07",
+      "nodes": [
+        "Q-FORGE-door",
+        "Q-FORGE-junction",
+        "Q-FISH-junction",
+        "Q-FISH-door"
+      ],
+      "metres": 23
+    },
+    {
+      "from": "HX-E07",
+      "to": "HX-E08",
+      "nodes": [
+        "Q-FISH-door",
+        "Q-FISH-junction",
+        "Q-FORGE-junction",
+        "spine48",
+        "spine64"
+      ],
+      "metres": 47
+    }
+  ],
+  "routeLengthMetres": 296,
+  "checks": {
+    "uniqueIDs": true,
+    "allNodes": true,
+    "sevenSegments": true,
+    "bilingual": true,
+    "noReward": true,
+    "deferredUnplaced": true,
+    "noRuntimeIDs": true,
+    "catalog20": true
+  },
+  "acceptance": [
+    {
+      "id": "X01",
+      "case": "Legacy discovery first visit/repeat",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X02",
+      "case": "Actual map scope and finite coordinates",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X03",
+      "case": "Family-shared key / per-member XP and rejoin",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X04",
+      "case": "Known POI distinct from quest-site claim",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X05",
+      "case": "Dynamic anchor resolved by actual story",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X06",
+      "case": "Legacy signpost travel and permissions unchanged",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X07",
+      "case": "Historical profile gate, no auto migration",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X08",
+      "case": "Actual first quarter pedestrian path and contact",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X09",
+      "case": "Unknown sites not advertised through unauthorized view",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X10",
+      "case": "BIRD-EYE does not reveal beyond approved visibility",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X11",
+      "case": "No forced combat, collection or extra payment",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X12",
+      "case": "Actual device route, HUD and save/rejoin proof",
+      "status": "NOT_RUN"
+    }
+  ],
+  "findings": [
+    "59 POI records, 57 without dynamic anchors, 36 optional in existing map data. updatePoiDiscovery only world v2, distance45+radius, dynamicAnchor skipped, shared saved discovered; does not independently filter mapId or finite position. Nine isolated cases, four source checks at review commit 0944c3515e5c24d099abbbc1f1f027f788d9b321. Actual terrain bounds and command/serialization guards not verified. Map is a combined graph in current design; map-tag policy must be confirmed, not assumed a bug.",
+    "Existing courierExplored pays 3 XP per new poi key and 10 per village, ignores camp and region, cap300; it is called from actual discovery delta. Do not call from design, camera or duplicate reward. Existing quest-site claims scoped to active step and flags; discovery does not imply completion. Existing legacy fast travel is immediate relocation, preserve legacy; historic global passage gated.",
+    "No confirmed exploration fog-of-war grid. Known-place filtering described in source, actual UI not verified. No new fog renderer, quest engine or route authority."
+  ],
+  "policy": [
+    "Local route uses prior fictional quarter graph, no real-world coordinates, no actual game map, historical measured distance, navigation or terrain proof. Graph path length is static design metres only.",
+    "Eight optional observations are not quests or new POIs. No new XP, items, coins or forced combat; actual actions use existing authority only. No hidden treasure or unauthorized archaeological collection.",
+    "Eight deferred historic experiences remain unplaced. Historical site phase, land rights, access and source evidence must be verified before actual placement. No modern or fantasy asset copied into historic profile.",
+    "Use approved public view and known-place visibility; no camera-based discovery or remote teleport. Preserve family save and legacy story, no forced reveal or personal journal duplicate."
+  ],
+  "next": "Existing WORLD/LEAD/QA verify actual discovery map semantics, finite-coordinate guards, first visit/repeat and save/rejoin in private build. After historical approval, instantiate one existing approved route to well/market/workshop and use actual contact/quest receipt where supported. No game, device, Node replay or runtime edit."
+}
