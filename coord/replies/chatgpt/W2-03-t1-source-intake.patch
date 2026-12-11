@@ -1,0 +1,433 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -30,6 +30,7 @@
+ import { tickArenas } from './combat/arenas.ts';
+ // ==== COMBAT begin ====
+ import { meleeStrike } from './combat/strike.ts';
++import { meleeBaseDamage, MELEE_BARE, isHistoricalMelee, requiresOwnedWeapon } from './combat/weapon-roles.ts';
+ import { tickDungeons } from './combat/dungeons.ts';
+ import { captureHit, tickCapture } from './combat/capture.ts';
+ import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
+@@ -1015,7 +1016,7 @@
+   const equipped = () => state.hotbar[state.hotbarIndex];
+   // Review scope: non-starter ranged weapons only. Allow selection of a plain legacy row; firing requires the equipped UID.
+   const canUseOwnedRanged = (tool: string | null | undefined, firing = false): boolean =>
+-    !tool || !['bow', 'crossbow', 'sling'].includes(tool) || state.inventory.some((r) => r.id === tool && r.qty > 0 &&
++    !requiresOwnedWeapon(tool) || state.inventory.some((r) => r.id === tool && r.qty > 0 &&
+       ((r.uid !== undefined && r.eq === 1) || (!firing && r.uid === undefined)));
+ 
+   function angerVillage(villageId: string, exceptId?: string) {
+@@ -1028,12 +1029,9 @@
+ 
+   function playerMeleeDamage(commit = true): number {
+     const tool = equipped();
+-    if (!weaponHit(state, tool, pending, commit)) return 6; // ==== ITEMS ==== T-18 a hit wears the tool; broken = bare hands
+-    if (tool === 'axe' || tool === 'pick') return 18;
+-    if (tool === 'hammer') return 14;
+-    if (tool === 'sickle') return 10;
+-    if (tool === 'lasso' || tool === 'sling') return 8;
+-    return 6;
++    if (isHistoricalMelee(tool) && (!canUseOwnedRanged(tool, true) || !offeredHere(state, tool))) return MELEE_BARE;
++    if (!weaponHit(state, tool, pending, commit)) return MELEE_BARE; // T-18: broken = bare hands
++    return meleeBaseDamage(tool);
+   }
+ 
+   function lootNative(n: NpcState) {
+@@ -2546,6 +2544,7 @@
+           // Inspect first: refused swings never wear the tool; the last usable point still gives its grade.
+           const tool = equipped();
+           const i0 = pending.length;
++          if (isHistoricalMelee(tool) && (!canUseOwnedRanged(tool, true) || !offeredHere(state, tool))) break;
+           meleeStrike(state, state.activeId, state.player.position, state.player.yaw, playerMeleeDamage(false), state.vitals.level, { events: pending, heightAt });
+           // The strike may select a phase-immune boss or cleave two targets. Charge only once for a real hit.
+           if (pending.slice(i0).some((e) => (e.type === 'mob' || e.type === 'boss') && e.name === 'hit' && 'pid' in e && e.pid === state.activeId)) {
+diff --git a/shared/repair.ts b/shared/repair.ts
+--- a/shared/repair.ts
++++ b/shared/repair.ts
+@@ -26,6 +26,7 @@
+ import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
+ import { frPostBox } from './box-freight.ts';
+ import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
++import { requiresOwnedWeapon } from './combat/weapon-roles.ts';
+ import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
+ import { claimTx, txSeen } from './market.ts';
+ import { recipeShown, unlockFromBuilds } from './craft.ts';
+@@ -146,7 +147,7 @@
+     const g = (r.g ?? 0) as Grade;
+     let n = Number.isFinite(r.qty) ? Math.max(0, Math.floor(r.qty)) : 0;
+     // Preserve one selected plain ranged row when it becomes a UID; never replace an existing equipped instance.
+-    let select = ['bow', 'crossbow', 'sling'].includes(r.id) && hotbar?.includes(r.id) &&
++    let select = requiresOwnedWeapon(r.id) && hotbar?.includes(r.id) &&
+       !inv.some((x) => x.id === r.id && x.uid !== undefined && x.eq === 1);
+     if (r.dur !== undefined && n > 0) {
+       // A row that knew its condition always keeps it as one instance (never repaired for free); extra units stay plain
+@@ -270,6 +271,12 @@
+ }
+ 
+ /** A melee hit with the held tool. Returns 0 when broken, else 1. With commit=false only inspect usability. */
++export function weaponUsable(state: GameState, tool: string | null | undefined): boolean {
++  if (!tool) return true;
++  const t = toolHolder(state, tool);
++  return !t || t.h.dur > 0;
++}
++
+ export function weaponHit(state: GameState, tool: string | null | undefined, events: GameEvent[], commit = true): number {
+   if (!tool) return 1;
+   const t = toolHolder(state, tool);
+diff --git a/shared/combat/weapon-roles.ts b/shared/combat/weapon-roles.ts
+--- a/shared/combat/weapon-roles.ts
++++ b/shared/combat/weapon-roles.ts
+@@ -9,7 +9,7 @@
+  *                  (everyone hits ×staggerMul for staggerSec), then POISE_CD s before poise builds again.
+  * - sickle quick:  0.4 s, wide 150°, short 2.4 m, a lighter hit (×0.8).
+  * Anything else (lasso, sling, bare hands, a broken tool): the plain swing.
+- * Damage per tool stays in create-game playerMeleeDamage (mirrored in weapon-info MELEE_TOOL).
++ * Canonical base melee tuning for simulation and read model. New historical entries require separate item admission.
+  */
+ export type MeleeRoleId = 'plain' | 'cleave' | 'pierce' | 'stun' | 'quick';
+ export interface MeleeRole {
+@@ -24,12 +24,32 @@
+   mul: number;
+ }
+ 
++// T1 provisional historical IDs; one registry for mode and ownership gates.
++export const HISTORICAL_MELEE_IDS = ["hist_staff","hist_club","hist_knife","hist_gladius","hist_hasta"] as const;
++export const isHistoricalMelee = (id: string | null | undefined): boolean =>
++  !!id && (HISTORICAL_MELEE_IDS as readonly string[]).includes(id);
++export const requiresOwnedWeapon = (id: string | null | undefined): boolean =>
++  !!id && (['bow', 'crossbow', 'sling'].includes(id) || isHistoricalMelee(id));
++
++export const MELEE_BARE = 6;
++export const MELEE_TOOL: Readonly<Record<string, number>> = {
++  axe: 18, pick: 18, hammer: 14, sickle: 10, lasso: 8, sling: 8,
++  hist_staff: 12, hist_club: 14, hist_knife: 8, hist_gladius: 16, hist_hasta: 18,
++};
++export const meleeBaseDamage = (tool: string | null | undefined): number =>
++  tool && Object.prototype.hasOwnProperty.call(MELEE_TOOL, tool) ? MELEE_TOOL[tool]! : MELEE_BARE;
++
+ export const PLAIN_ROLE: MeleeRole = { role: 'plain', pace: 0.6, reach: 2.6, arc: 120, mul: 1 };
+ export const MELEE_ROLES: Readonly<Record<string, MeleeRole>> = {
+   axe: { role: 'cleave', pace: 0.6, reach: 2.6, arc: 120, mul: 1 },
+   pick: { role: 'pierce', pace: 0.6, reach: 3.0, arc: 60, mul: 1 },
+   hammer: { role: 'stun', pace: 0.7, reach: 2.4, arc: 120, mul: 1.17 },
+   sickle: { role: 'quick', pace: 0.4, reach: 2.4, arc: 150, mul: 0.8 },
++  hist_staff: { role: 'plain', pace: 0.6, reach: 3.1, arc: 105, mul: 1 },
++  hist_club: { role: 'stun', pace: 0.7, reach: 2.4, arc: 100, mul: 1 },
++  hist_knife: { role: 'quick', pace: 0.4, reach: 1.8, arc: 95, mul: 1 },
++  hist_gladius: { role: 'plain', pace: 0.6, reach: 2.5, arc: 110, mul: 1 },
++  hist_hasta: { role: 'plain', pace: 0.75, reach: 3.4, arc: 60, mul: 1 },
+ };
+ /** Cleave: the second creature in the arc takes this share of the hit. */
+ export const CLEAVE_SHARE = 0.5;
+@@ -46,4 +66,4 @@
+ export const STUN_SEC = 0.8;
+ 
+ /** The role of the held tool (null / unknown = plain). */
+-export const meleeRoleOf = (tool: string | null | undefined): MeleeRole => (tool && MELEE_ROLES[tool]) || PLAIN_ROLE;
++export const meleeRoleOf = (tool: string | null | undefined): MeleeRole => tool && Object.prototype.hasOwnProperty.call(MELEE_ROLES, tool) ? MELEE_ROLES[tool]! : PLAIN_ROLE;
+diff --git a/shared/combat/weapon-info.ts b/shared/combat/weapon-info.ts
+--- a/shared/combat/weapon-info.ts
++++ b/shared/combat/weapon-info.ts
+@@ -2,15 +2,13 @@
+  * LEAD P0-3 — weapon identity (pure; for the HUD chip and, later, the ITEMS tooltips).
+  * One answer to "what does my equipped thing do in a fight": ranged tools from data/ranged.json (calm or damage per hit,
+  * reach of the aim dot, launch speed, reload, draw); in Hardcore any held tool also swings in melee (create-game
+- * playerMeleeDamage values, mirrored here and checked against the source by a test; reach and pace from the tool's role, weapon-roles.ts).
+- */
+-import { RANGED } from './ranged.ts';
+-import { meleeRoleOf } from './weapon-roles.ts';
+-import { maxReach } from './ballistics.ts';
+-
+-/** create-game.ts playerMeleeDamage, by tool (others: 6, bare hands). */
+-export const MELEE_TOOL: Readonly<Record<string, number>> = { axe: 18, pick: 18, hammer: 14, sickle: 10, lasso: 8, sling: 8 };
+-export const MELEE_BARE = 6;
++ * base damage, reach and pace all come from weapon-roles.ts).
++ */
++import { RANGED } from './ranged.ts';
++import { meleeBaseDamage, meleeRoleOf } from './weapon-roles.ts';
++export { MELEE_TOOL, MELEE_BARE } from './weapon-roles.ts';
++import { maxReach } from './ballistics.ts';
++
+ /** The aim dot's reach (create-game shotFrom: first hit on the camera ray, else 35 m). */
+ export const AIM_REACH = 35;
+ 
+@@ -29,7 +27,7 @@
+ }
+ 
+ /** What the held tool does in a fight; null = nothing (gentle worlds without a ranged tool). */
+-export function weaponInfo(tool: string | null | undefined, hardcore: boolean, gradeMul = 1): WeaponInfo | null {
++export function weaponInfo(tool: string | null | undefined, hardcore: boolean, gradeMul = 1, usable = true): WeaponInfo | null {
+   const r = tool ? RANGED[tool] : undefined;
+   // CQ3: the held weapon's grade (gear-grade.ts heldGradeMul) scales melee, sling and bow hits — shown here too
+   const graded = (v: number) => Math.round(v * gradeMul);
+@@ -40,8 +38,9 @@
+   }
+   if (!hardcore) return null;
+   // CQ3-3: the tool's role sets reach, pace and the per-hit factor (weapon-roles.ts)
+-  const role = meleeRoleOf(tool);
+-  return { kind: 'melee', hit: graded(((tool && MELEE_TOOL[tool]) || MELEE_BARE) * role.mul), reach: role.reach, pace: role.pace, draw: 0, speed: 0 };
++  const effective = usable ? tool : null;
++  const role = meleeRoleOf(effective);
++  return { kind: 'melee', hit: Math.round(meleeBaseDamage(effective) * role.mul * (usable ? gradeMul : 1)), reach: role.reach, pace: role.pace, draw: 0, speed: 0 };
+ }
+ 
+ /** One RU / EN line for the HUD chip: "Духовая трубка · успокоение 30 · 35 м · 26 м/с · перезарядка 1,2 с". */
+diff --git a/client/src/combat/weapon-chip.ts b/client/src/combat/weapon-chip.ts
+--- a/client/src/combat/weapon-chip.ts
++++ b/client/src/combat/weapon-chip.ts
+@@ -12,6 +12,7 @@
+ import { gentle } from '../../../shared/combat/rules.ts';
+ import { firstFightHint, weaponInfo, weaponLine } from '../../../shared/combat/weapon-info.ts';
+ import { heldGradeMul } from '../../../shared/combat/gear-grade.ts';
++import { weaponUsable } from '../../../shared/repair.ts';
+ import { isBow } from '../../../shared/combat/bow-draw.ts';
+ import { crossbowLive } from '../../../shared/combat/crossbow.ts';
+ import { getLocale, t } from '../i18n';
+@@ -59,13 +60,14 @@
+     if (this.gate.seen(state) && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy && now() - this.hintAt > 7500) this.slingWhere.maybe(state, ru, t, say);
+     const tool = state.hotbar[state.hotbarIndex] ?? null;
+     const canShoot = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso' || tool === 'sling' || isBow(tool) || crossbowLive(state, tool); // RANGED-1: sling + bow in every mode; K8c crossbow Hardcore
+-    const info = weaponInfo(tool, !isGentle, heldGradeMul(state, tool)); // CQ3: grade-scaled hit
++    const usable = weaponUsable(state, tool);
++    const info = weaponInfo(tool, !isGentle, heldGradeMul(state, tool), usable); // CQ3: grade-scaled hit
+     const show = !!info && !state.panel && (info.kind === 'ranged' ? canShoot : foe <= FOE_NEAR_R);
+     let line = '';
+     if (show && info) {
+       const key = tool ? `item.${tool}` : '';
+       const nm = tool ? t(key) : '';
+-      const name = !tool ? (ru ? 'Руки' : 'Bare hands') : nm !== key ? nm : tool;
++      const name = !tool || (info.kind === 'melee' && !usable) ? (ru ? 'Руки' : 'Bare hands') : nm !== key ? nm : tool;
+       line = weaponLine(name, info, ru, !isGentle);
+     }
+     if (!this.el) {
+diff --git a/tests/b1-weapon-info.test.ts b/tests/b1-weapon-info.test.ts
+--- a/tests/b1-weapon-info.test.ts
++++ b/tests/b1-weapon-info.test.ts
+@@ -4,6 +4,7 @@
+ import { MELEE_BARE, MELEE_TOOL, weaponInfo, weaponLine } from '../shared/combat/weapon-info.ts';
+ import { RANGED } from '../shared/combat/ranged.ts';
+ import { MELEE_REACH } from '../shared/combat/strike.ts';
++import { meleeBaseDamage, meleeRoleOf } from '../shared/combat/weapon-roles.ts';
+ 
+ describe('LEAD P0-3: what the held weapon does', () => {
+   it('ranged tools read data/ranged.json; the bow and crossbow exist only in Hardcore', () => {
+@@ -24,8 +25,17 @@
+     expect(weaponInfo(null, true)!.hit).toBe(MELEE_BARE);
+     const src = readFileSync('shared/create-game.ts', 'utf8');
+     const fn = src.slice(src.indexOf('function playerMeleeDamage'), src.indexOf('function lootNative'));
+-    for (const [tool, dmg] of Object.entries(MELEE_TOOL)) expect(new RegExp(`'${tool}'[^\\n]*return ${dmg};`).test(fn), tool).toBe(true);
+-    expect(fn).toContain(`return ${MELEE_BARE};`);
++    expect(fn).toContain('return meleeBaseDamage(tool);');
++    expect(fn).toContain('return MELEE_BARE;');
++    for (const [tool, dmg] of Object.entries(MELEE_TOOL)) {
++      expect(meleeBaseDamage(tool), tool).toBe(dmg);
++      if (weaponInfo(tool, true)?.kind === 'melee') {
++        expect(weaponInfo(tool, true)!.hit, tool).toBe(Math.round(dmg * meleeRoleOf(tool).mul));
++        expect(weaponInfo(tool, true, 1.22, false), tool).toMatchObject({ hit: MELEE_BARE, reach: MELEE_REACH, pace: 0.6 });
++      }
++    }
++    expect(meleeBaseDamage('constructor')).toBe(MELEE_BARE);
++    expect(meleeRoleOf('constructor')).toEqual(meleeRoleOf(null));
+   });
+   it('RU / EN lines: gentle worlds say calm, Hardcore says damage; RU decimals with a comma', () => {
+     expect(weaponLine('Духовая трубка', weaponInfo('dart_rifle', false)!, true, false)).toBe('Духовая трубка · успокоение 30 · 35 м · 26 м/с · перезарядка 1,2 с');
+diff --git a/data/items.json b/data/items.json
+--- a/data/items.json
++++ b/data/items.json
+@@ -8,39 +8,78 @@
+     "lasso"
+   ],
+   "items": {
+-    "axe": {
+-      "id": "axe",
++    "hist_staff": {
++      "id": "hist_staff",
+       "quality": {
+         "enabled": true,
+         "maxGrade": 4,
+         "durability": 100
+       },
+-      "sidegrades": {
+-        "swift": {
+-          "effect": 1.12,
+-          "durability": 0.75
+-        },
+-        "sturdy": {
+-          "effect": 0.92,
+-          "durability": 1.4
+-        },
+-        "steady": {
+-          "effect": 0.96,
+-          "stamina": 0.7
+-        }
+-      },
+-      "icon": "🪓",
+-      "stack": 1,
+-      "tool": true,
+-      "anim": "swing_axe"
+-    },
+-    "pick": {
+-      "id": "pick",
++      "icon": "🪵",
++      "stack": 1,
++      "tool": true,
++      "anim": "use_tool",
++      "loadout": "main"
++    },
++    "hist_club": {
++      "id": "hist_club",
+       "quality": {
+         "enabled": true,
+         "maxGrade": 4,
+         "durability": 100
+       },
++      "icon": "🪵",
++      "stack": 1,
++      "tool": true,
++      "anim": "use_tool",
++      "loadout": "main"
++    },
++    "hist_knife": {
++      "id": "hist_knife",
++      "quality": {
++        "enabled": true,
++        "maxGrade": 4,
++        "durability": 100
++      },
++      "icon": "⚔",
++      "stack": 1,
++      "tool": true,
++      "anim": "use_tool",
++      "loadout": "main"
++    },
++    "hist_gladius": {
++      "id": "hist_gladius",
++      "quality": {
++        "enabled": true,
++        "maxGrade": 4,
++        "durability": 100
++      },
++      "icon": "⚔",
++      "stack": 1,
++      "tool": true,
++      "anim": "use_tool",
++      "loadout": "main"
++    },
++    "hist_hasta": {
++      "id": "hist_hasta",
++      "quality": {
++        "enabled": true,
++        "maxGrade": 4,
++        "durability": 100
++      },
++      "icon": "⚔",
++      "stack": 1,
++      "tool": true,
++      "anim": "use_tool",
++      "loadout": "main"
++    },
++    "axe": {
++      "id": "axe",
++      "quality": {
++        "enabled": true,
++        "maxGrade": 4,
++        "durability": 100
++      },
+       "sidegrades": {
+         "swift": {
+           "effect": 1.12,
+@@ -55,6 +94,32 @@
+           "stamina": 0.7
+         }
+       },
++      "icon": "🪓",
++      "stack": 1,
++      "tool": true,
++      "anim": "swing_axe"
++    },
++    "pick": {
++      "id": "pick",
++      "quality": {
++        "enabled": true,
++        "maxGrade": 4,
++        "durability": 100
++      },
++      "sidegrades": {
++        "swift": {
++          "effect": 1.12,
++          "durability": 0.75
++        },
++        "sturdy": {
++          "effect": 0.92,
++          "durability": 1.4
++        },
++        "steady": {
++          "effect": 0.96,
++          "stamina": 0.7
++        }
++      },
+       "icon": "⛏️",
+       "stack": 1,
+       "tool": true,
+diff --git a/shared/mode-items.ts b/shared/mode-items.ts
+--- a/shared/mode-items.ts
++++ b/shared/mode-items.ts
+@@ -12,6 +12,7 @@
+  * (craft menu, craft chains, repair) both delegate here.
+  */
+ import { RECIPES, type Recipe } from './data.ts';
++import { HISTORICAL_MELEE_IDS } from './combat/weapon-roles.ts';
+ import { hardcoreRules, type RulesState } from './combat/rules.ts';
+ 
+ function hardcoreOnly(recipes: readonly Recipe[]): Set<string> {
+@@ -20,6 +21,8 @@
+   for (const r of recipes) (r.meta?.mode === 'hardcore' ? hard : soft).add(r.output);
+   for (const id of soft) hard.delete(id);
+   hard.add('crossbow');
++  // Historical melee is mode-gated even before any recipe is admitted.
++  for (const id of HISTORICAL_MELEE_IDS) hard.add(id);
+   return hard;
+ }
+ 
+diff --git a/shared/weight.ts b/shared/weight.ts
+--- a/shared/weight.ts
++++ b/shared/weight.ts
+@@ -13,6 +13,7 @@
+ const W: Record<string, number> = {
+   wood: 0.8, stone: 1, fiber: 0.1, sawdust: 0.05, slag: 0.6, meat: 0.8, hide: 1, scrap: 0.4, seed_fiber: 0.02, bandage: 0.05, water_skin: 1, trade_pack: 8,
+   feed: 0.5, hay: 0.35, plank: 0.65, rope: 0.4, leather: 0.6, charcoal: 0.3, ingot: 1.2, cloth: 0.2, flour: 0.5, bread: 0.3, vegetables: 0.5, jerky: 0.15, brick: 2, bone: 0.4,
++  hist_staff: 1.2, hist_club: 1.5, hist_knife: 0.3, hist_gladius: 0.9, hist_hasta: 1.8, // provisional gameplay carry mass
+   axe: 2, pick: 2.5, sickle: 0.6, dart_rifle: 3, net_gun: 3.5, lasso: 0.7, sling: 0.3, hammer: 1.5,
+   cloth_hat: 0.2, hide_vest: 1.5, hide_pants: 1, leather_gloves: 0.3, trail_boots: 1, ranger_bag: 1, saddle: 6, repair_kit: 0.8,
+   thread: 0.02, strap: 0.15, resin: 0.4, waxed_leather: 0.65, canvas: 0.5, rivet: 0.02, // IQ2 I1 processed materials
+diff --git a/client/src/i18n/ru.json b/client/src/i18n/ru.json
+--- a/client/src/i18n/ru.json
++++ b/client/src/i18n/ru.json
+@@ -737,6 +737,11 @@
+   "toast.drowned": "Чуть не утонул — очнулся в лагере",
+   "hud.breath": "ВОЗД",
+   "item.axe": "Топор",
++  "item.hist_staff": "Посох",
++  "item.hist_club": "Дубина",
++  "item.hist_knife": "Нож",
++  "item.hist_gladius": "Гладиус",
++  "item.hist_hasta": "Гаста",
+   "item.pick": "Кирка",
+   "item.sickle": "Серп",
+   "item.dart_rifle": "Духовая трубка",
+diff --git a/client/src/i18n/en.json b/client/src/i18n/en.json
+--- a/client/src/i18n/en.json
++++ b/client/src/i18n/en.json
+@@ -737,6 +737,11 @@
+   "toast.drowned": "You nearly drowned and woke up at camp",
+   "hud.breath": "AIR",
+   "item.axe": "Axe",
++  "item.hist_staff": "Staff",
++  "item.hist_club": "Club",
++  "item.hist_knife": "Knife",
++  "item.hist_gladius": "Gladius",
++  "item.hist_hasta": "Hasta",
+   "item.pick": "Pickaxe",
+   "item.sickle": "Sickle",
+   "item.dart_rifle": "Sleep-dart blowpipe",
