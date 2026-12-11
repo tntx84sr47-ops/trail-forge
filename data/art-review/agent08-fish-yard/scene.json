@@ -1,0 +1,396 @@
+{
+  "schema": 1,
+  "id": "fish-yard-composition-a",
+  "classification": "H3/H4 illustrative composition; no archaeological footprint or terrain claim",
+  "units": "m",
+  "axes": "x east, z north, y up; local art-review frame only",
+  "bounds": [
+    -22,
+    -18,
+    22,
+    18
+  ],
+  "seaEdgeZ": -15,
+  "parts": [
+    {
+      "id": "west-workshop",
+      "rect": [
+        -19,
+        2,
+        -10,
+        12
+      ],
+      "h": 3.8,
+      "kind": "roofed masonry",
+      "finish": "salt-worn limewash over rubble masonry",
+      "door": [
+        -14.5,
+        2
+      ],
+      "evidence": "H3"
+    },
+    {
+      "id": "west-shelter",
+      "rect": [
+        -19,
+        -1,
+        -16,
+        1
+      ],
+      "h": 2.5,
+      "kind": "open shade canopy",
+      "finish": "reused timber and woven shade",
+      "evidence": "H3"
+    },
+    {
+      "id": "vat-west-a",
+      "rect": [
+        -8,
+        4,
+        -5,
+        7
+      ],
+      "h": 0.85,
+      "kind": "vat",
+      "finish": "worn reddish waterproof mortar",
+      "evidence": "H3"
+    },
+    {
+      "id": "vat-west-b",
+      "rect": [
+        -8,
+        8,
+        -5,
+        11
+      ],
+      "h": 0.85,
+      "kind": "vat",
+      "finish": "worn reddish waterproof mortar",
+      "evidence": "H3"
+    },
+    {
+      "id": "vat-east-a",
+      "rect": [
+        -3,
+        4,
+        0,
+        7
+      ],
+      "h": 0.85,
+      "kind": "vat",
+      "finish": "worn reddish waterproof mortar",
+      "evidence": "H3"
+    },
+    {
+      "id": "vat-east-b",
+      "rect": [
+        -3,
+        8,
+        0,
+        11
+      ],
+      "h": 0.85,
+      "kind": "vat",
+      "finish": "worn reddish waterproof mortar",
+      "evidence": "H3"
+    },
+    {
+      "id": "east-store",
+      "rect": [
+        8,
+        2,
+        18,
+        12
+      ],
+      "h": 4.6,
+      "kind": "roofed masonry",
+      "finish": "patched ochre lime plaster, clay tile silhouette",
+      "door": [
+        12,
+        2
+      ],
+      "evidence": "H3"
+    },
+    {
+      "id": "amphora-stack",
+      "rect": [
+        8,
+        -1,
+        11,
+        1
+      ],
+      "h": 1.4,
+      "kind": "storage props",
+      "finish": "terracotta, alternating covered and open vessels",
+      "evidence": "H3"
+    },
+    {
+      "id": "sorting-bench",
+      "rect": [
+        -8,
+        -11,
+        -4,
+        -8
+      ],
+      "h": 0.95,
+      "kind": "work prop",
+      "finish": "dark damp wood and rope",
+      "evidence": "H3"
+    },
+    {
+      "id": "unloading-crates",
+      "rect": [
+        7,
+        -12,
+        10,
+        -9
+      ],
+      "h": 1.1,
+      "kind": "work prop",
+      "finish": "wood and woven baskets",
+      "evidence": "H3"
+    },
+    {
+      "id": "north-wall-west",
+      "rect": [
+        -19,
+        14,
+        2,
+        15
+      ],
+      "h": 2.1,
+      "kind": "boundary",
+      "finish": "exposed rubble wall, irregular coping",
+      "evidence": "H4"
+    },
+    {
+      "id": "north-wall-east",
+      "rect": [
+        6,
+        14,
+        18,
+        15
+      ],
+      "h": 2.1,
+      "kind": "boundary",
+      "finish": "exposed rubble wall, irregular coping",
+      "evidence": "H4"
+    },
+    {
+      "id": "north-pier-left",
+      "rect": [
+        2,
+        13.8,
+        2.8,
+        15.2
+      ],
+      "h": 2.7,
+      "kind": "gate pier",
+      "finish": "masonry repair band",
+      "evidence": "H4"
+    },
+    {
+      "id": "north-pier-right",
+      "rect": [
+        5.2,
+        13.8,
+        6,
+        15.2
+      ],
+      "h": 2.7,
+      "kind": "gate pier",
+      "finish": "masonry repair band",
+      "evidence": "H4"
+    }
+  ],
+  "routes": [
+    {
+      "id": "shore-to-north-gate",
+      "radius": 0.65,
+      "points": [
+        [
+          4,
+          -14
+        ],
+        [
+          4,
+          -4
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          4,
+          16.5
+        ]
+      ]
+    },
+    {
+      "id": "west-to-east-crossing",
+      "radius": 0.65,
+      "points": [
+        [
+          -21,
+          -4
+        ],
+        [
+          -14.5,
+          -4
+        ],
+        [
+          4,
+          -4
+        ],
+        [
+          12,
+          -4
+        ],
+        [
+          21,
+          -4
+        ]
+      ]
+    },
+    {
+      "id": "workshop-delivery",
+      "radius": 0.65,
+      "points": [
+        [
+          4,
+          -14
+        ],
+        [
+          4,
+          -4
+        ],
+        [
+          -14.5,
+          -4
+        ],
+        [
+          -14.5,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "store-delivery",
+      "radius": 0.65,
+      "points": [
+        [
+          4,
+          -14
+        ],
+        [
+          4,
+          -4
+        ],
+        [
+          12,
+          -4
+        ],
+        [
+          12,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "vat-service",
+      "radius": 0.5,
+      "points": [
+        [
+          4,
+          -4
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          -4,
+          2
+        ],
+        [
+          -4,
+          12
+        ]
+      ]
+    },
+    {
+      "id": "sorting-service",
+      "radius": 0.5,
+      "points": [
+        [
+          4,
+          -14
+        ],
+        [
+          4,
+          -6
+        ],
+        [
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -7
+        ]
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "shore-reveal",
+      "eye": [
+        4,
+        1.65,
+        -14
+      ],
+      "target": [
+        4,
+        1.8,
+        15.2
+      ],
+      "intent": "through-gap inland reveal; vats left and store roof right"
+    },
+    {
+      "id": "cross-yard-reveal",
+      "eye": [
+        -14.5,
+        1.65,
+        -4
+      ],
+      "target": [
+        4,
+        1.8,
+        13
+      ],
+      "intent": "oblique sight of inland threshold with vat silhouettes below eye height"
+    }
+  ],
+  "beats": [
+    {
+      "zone": "shore",
+      "purpose": "wet sorting and unloading; first human scale foreground",
+      "palette": "wet wood, rope, ochre baskets, sea haze"
+    },
+    {
+      "zone": "middle",
+      "purpose": "branching service routes, contrast between low vats and tall workshop/store",
+      "palette": "mortar red, warm limewash, shaded timber"
+    },
+    {
+      "zone": "north",
+      "purpose": "wall and asymmetrical piers frame continuation inland, not a decorative dead end",
+      "palette": "pale stone, patchwork repair, deep shadow"
+    }
+  ],
+  "integration": "Existing WORLD owns terrain and collision; ART owns modules and material assets; no spawn IDs, quest changes, geometry runtime, or exact historical coordinates."
+}
