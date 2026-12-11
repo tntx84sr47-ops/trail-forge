@@ -11,6 +11,7 @@ import { groundFix } from './render/mesh-ground.ts'; // ==== LEAD ====
 import { frameProbe } from './debug/frame-probe.ts'; // ==== LEAD ====
 import { setCompanionFeature } from '../../shared/companion-feature.ts'; // ==== LEAD ====
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
+const MOUNTED_TOOLS: ReadonlySet<string> = new Set(['dart_rifle', 'net_gun', 'sling', 'lasso', 'bow', 'crossbow']); // ==== LEAD ==== data/ranged.json weapons: shown in the hand while riding
 import { LookSmoother } from './input/look-smooth.ts'; // ==== LEAD ====
 const touchLook = new LookSmoother(); // ==== LEAD ====
 import { carryFit, type CarryFit } from './actors/carry-fit.ts'; // ==== LEAD ====
@@ -1457,7 +1458,8 @@ function frame(now: number) {
   { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); character.poser?.setGather(p.work?.kind); } // ==== ITEMS ==== OD-2c
   character.setSlots?.(p.slots);
   // crafting: the hero holds a hammer while the craft queue runs
-  const tool = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture
+  const toolHeld = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture
+  const tool = p.mounted && toolHeld && !MOUNTED_TOOLS.has(toolHeld) ? null : toolHeld; // ==== LEAD ==== a rider does not hold an axe out in front of the horse (acceptance frame 05); weapons stay
   if (tool !== toolPulse) {
     toolPulse = tool || '';
     character.holdTool(tool);
