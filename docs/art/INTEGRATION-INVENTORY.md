@@ -27,6 +27,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | regional-lantern-view (lake mooring-post lantern, forest hanging trunk lantern, meadow dry-stone lantern; ChatGPT W2-09) | render/world2/lantern-art-live.ts: 3-line factory dispatch (ridge and lighthouse unchanged, createLantern fallback) | none (art replaces the plain post) |
 | regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
 | regional-crossings: pastureArt, hitchingRailArt | world2/pasture-mesh.ts, stables-mesh.ts, crossings-live.ts | ?crossart=0 |
+| plant-geometry (shrub 88 tris, fern 192 tris, High/Ultra only) + cover-fade (reeds, undergrowth) | render/terrain.ts 3 marked lines; default ON since 2026-12-10 (about +57k instanced triangles at High, +83k at Ultra over the old spheres/cones, 2 draw calls) | ?gfx=0 |
 
 ## NEEDS A SEAT (code exists, no live place to attach it yet)
 | Module | Why |
@@ -36,7 +37,6 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | interior-art-view / interior-prop-art | no interior scenes in the live game yet |
 | dungeon-relief / dungeon-finish / ridge-shrine | no live dungeon/shrine seat (WORLD lane) |
 | horse-finish (grooming/wet), horse-motion, horse-skinned-leg, equine-gait-blend | the live horse keeps its own motion + coat painter; socks painted and wet coat in rain by the adapter; grooming not wired |
-| `?gfx=1` plants/reeds in render/terrain.ts | WORLD lane file: ask WORLD to default them on |
 
 ## SKIPPED (reason)
 | Module | Reason |
