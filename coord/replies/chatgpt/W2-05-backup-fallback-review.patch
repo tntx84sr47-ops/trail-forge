@@ -1,0 +1,27 @@
+--- a/server/world/room-backup.ts
++++ b/server/world/room-backup.ts
+@@ -105,7 +105,14 @@
+         restored.dispose(); // C-A4: a discarded attempt frees its physics worlds
+         continue;
+       }
+-      await this.store.put(damagedKey(code, this.now()), saved);
++      let at = this.now();
++      let key = damagedKey(code, at);
++      let previous = await this.store.get(key);
++      while (previous !== undefined && previous !== saved) {
++        key = damagedKey(code, ++at);
++        previous = await this.store.get(key);
++      }
++      if (previous === undefined) await this.store.put(key, saved);
+       restored.restoredFrom = i;
+       sim.dispose(); // C-A4: the damaged room's sim is replaced
+       return restored;
+@@ -148,7 +155,7 @@
+ /** The roster to start from: `meta`, else (damaged, kept under metabad:) its last copy; null = a brand-new hub. */
+ export async function loadMeta<P, R>(store: Store, now: () => number): Promise<MetaShape<P, R> | null> {
+   const raw = await store.get(META_KEY);
+-  if (raw === undefined) return null;
++  if (raw === undefined) return parseMeta<P, R>(await store.get(META_BAK));
+   const ok = parseMeta<P, R>(raw);
+   if (ok) return ok;
+   const bad = metaDamagedKey(now());
