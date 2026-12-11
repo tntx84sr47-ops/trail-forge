@@ -22,7 +22,7 @@ import { installLiveSkinMaterials } from './hero-live-surface.ts';
 import { clearActorCameraFade } from '../render/gfx/companion-camera-fade.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', upperActive: 0, upperMounts: 0, upperVertices: 0, upperTriangles: 0, upperBones: 0, upperCuffTriangles: 0, upperPatternVertices: 0, upperCollarVertices: 0, upperError: '', lowerActive: 0, lowerMounts: 0, lowerVertices: 0, lowerTriangles: 0, lowerBones: 0, lowerWaist: 0, lowerAnkleFit: false, lowerBootMeshes: 0, lowerBootTriangles: 0, lowerError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', upperActive: 0, upperMounts: 0, upperVertices: 0, upperTriangles: 0, upperBones: 0, upperCuffTriangles: 0, upperPatternVertices: 0, upperCollarVertices: 0, upperError: '', lowerActive: 0, lowerMounts: 0, lowerVertices: 0, lowerTriangles: 0, lowerBones: 0, lowerWaist: 0, lowerAnkleFit: false, lowerBootMeshes: 0, lowerBootTriangles: 0, lowerError: '', lowerBeltTriangles: 0, lowerDqs: false, lowerDqsRigid: false, lowerDqsUpdates: 0, lowerDqsMs: 0, atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
@@ -239,15 +239,18 @@ function requestUpperGarment(art:Art,root:THREE.Object3D,anchors:HeroBodyAnchors
       let lower:ReturnType<NonNullable<typeof lowerMod>['mountLiveLower']>|undefined;
       if(lowerMod){
         try{
-          lower=lowerMod.mountLiveLower(stage,anchors,segmented,look);
+          const flags=new URLSearchParams(location.search);
+          lower=lowerMod.mountLiveLower(stage,anchors,segmented,look,{dqs:flags.get('herodeform')==='dqs',waist:flags.get('herowaist')==='fitted'});
           const m=lower.metrics;
           heroArtStats.lowerActive++;heroArtStats.lowerMounts++;
           heroArtStats.lowerVertices=m.vertices;heroArtStats.lowerTriangles=m.triangles;heroArtStats.lowerBones=m.bones;
-          heroArtStats.lowerWaist=m.waist;heroArtStats.lowerAnkleFit=m.ankleFit;heroArtStats.lowerBootMeshes=m.bootMeshes;heroArtStats.lowerBootTriangles=m.bootTriangles;
+          heroArtStats.lowerWaist=m.waist;heroArtStats.lowerAnkleFit=m.ankleFit;heroArtStats.lowerBootMeshes=m.bootMeshes;heroArtStats.lowerBootTriangles=m.bootTriangles;heroArtStats.lowerBeltTriangles=m.beltTriangles;
         }catch(error){heroArtStats.lowerError=String(error);}
       }
-      const releaseLower=()=>{if(lower){const old=lower;lower=undefined;clearActorCameraFade(art.root);try{old.dispose();}finally{heroArtStats.lowerActive--;}}};
-      art.tailored={sync:()=>{mounted.sync();if(lower){try{lower.sync();}catch(error){heroArtStats.lowerError=String(error);releaseLower();}}},dispose:()=>{
+      const syncLowerMetrics=()=>{if(!lower)return;const d=lower.deformation();heroArtStats.lowerDqs=d.correction;heroArtStats.lowerDqsRigid=d.rigid;heroArtStats.lowerDqsUpdates=d.updates;heroArtStats.lowerDqsMs=d.cpuMs;};
+      syncLowerMetrics();
+      const releaseLower=()=>{if(lower){const old=lower;lower=undefined;clearActorCameraFade(art.root);try{old.dispose();}finally{heroArtStats.lowerActive--;heroArtStats.lowerDqs=false;heroArtStats.lowerDqsRigid=false;heroArtStats.lowerDqsUpdates=0;heroArtStats.lowerDqsMs=0;heroArtStats.lowerBeltTriangles=0;}}};
+      art.tailored={sync:()=>{mounted.sync();if(lower){try{lower.sync();syncLowerMetrics();}catch(error){heroArtStats.lowerError=String(error);releaseLower();}}},dispose:()=>{
         try{releaseLower();}
         finally{try{mounted.dispose();}
           finally{stage.removeFromParent();segmented.setUpperVisible(true);heroArtStats.upperActive--;}}
