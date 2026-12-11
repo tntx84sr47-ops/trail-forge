@@ -103,3 +103,26 @@ export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:
   if (!speaking) pose.headRX+=.04*a.envelope*a.pulse*weight;
   return true;
 }
+
+// Track only the four added arm channels through the existing linear Poser
+// blend. On hard ownership loss subtract the old contribution, not the base pose.
+const armFields = ['sRx','sRy','sRz','eRx'] as const;
+type ArmPose = Record<typeof armFields[number], number>;
+export function cinematicArmBase(pose: ArmPose, key: string | undefined, anim: string, blocked: boolean, root: object): number[] | undefined {
+  if (blocked || anim !== 'idle' || !owner || !cast.some(c => c.root === root && c.key === key && c.handsFree === true)) return undefined;
+  return armFields.map(k => pose[k]);
+}
+export class CinematicArmResidue {
+  private readonly delta = [0,0,0,0];
+  step(cur: ArmPose, tgt: ArmPose, base: number[] | undefined, k: number, contact: boolean): void {
+    for (let i=0;i<armFields.length;i++) {
+      const field=armFields[i]!;
+      const old=this.delta[i]!*(1-k);
+      if (!base) {
+        // Contact already snapped the pitch/elbow to the gameplay target.
+        if (!(contact && (field==='sRx'||field==='eRx'))) cur[field]-=old;
+        this.delta[i]=0;
+      } else this.delta[i]=old+(tgt[field]-base[i]!)*k;
+    }
+  }
+}
