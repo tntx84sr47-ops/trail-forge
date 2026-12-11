@@ -1,0 +1,19 @@
+diff --git a/shared/production.ts b/shared/production.ts
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -348,6 +348,13 @@
+     return 'far';
+   }
+-  if (!claimTx(state, cmd.txId)) return 'dup';
+-  const cap = env.bagCap?.() ?? Infinity;
++  if (txSeen(state, cmd.txId)) return 'dup';
++  const cap = env.bagCap?.() ?? Infinity;
++  // A claim moving nothing must remain retryable after the bag gains space.
++  const canMerge = (item: string) => state.inventory.some((r) => r.id === item && r.g === undefined && r.dur === undefined && r.uid === undefined);
++  if (state.inventory.length >= cap && !Object.keys(box).some(canMerge)) {
++    toast(env, 'toast.bag_full', undefined, pid);
++    return 'full';
++  }
++  if (!claimTx(state, cmd.txId)) return 'dup';
+   let full = false;
+   for (const [item, n] of Object.entries(box)) {
