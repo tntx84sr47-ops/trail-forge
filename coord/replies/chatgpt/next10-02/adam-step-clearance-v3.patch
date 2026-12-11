@@ -1,0 +1,87 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -15,8 +15,8 @@
+ export function animationGround():GroundContext|undefined{return ground;}
+ const MOVING=new Set(['walk','run','sprint','carry','crouch']);
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+-interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; target:THREE.Vector3}
+-function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingBeat:-1,swingX:0,swingZ:0,wasSwing:false,age:Infinity,stopT:-1,stopX:0,stopZ:0,stopLift:0,lastLift:0,target:new THREE.Vector3()};}
++interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; stepActive:boolean; stepSurface:number; target:THREE.Vector3}
++function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingBeat:-1,swingX:0,swingZ:0,wasSwing:false,age:Infinity,stopT:-1,stopX:0,stopZ:0,stopLift:0,lastLift:0,stepActive:false,stepSurface:0,target:new THREE.Vector3()};}
+ /** A driver for existing hierarchical Poser rigs; does not allocate vectors per frame. */
+ export class Grounding {
+   private readonly j:RigJoints;private readonly root:THREE.Object3D;
+@@ -29,6 +29,7 @@
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   private pelvis=0;
+   private readonly adamSoleReview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adamsole')==='1';
++  private readonly adamStepReview=this.adamSoleReview&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('adamstep')==='1';
+   constructor(j:RigJoints,root:THREE.Object3D){this.j=j;this.root=root;}
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legL.foot?.position.y??.4);}
+   advance(phase:number,dt:number,speed:number,anim:string):number {
+@@ -92,7 +93,7 @@
+     this.pelvis+=(want-this.pelvis)*Math.min(1,dt*14);
+     j.body.position.y-=this.pelvis;
+     j.body.updateWorldMatrix(true,true);
+-    if(!stiffLeft)this.solve(this.L,j.legL);this.solve(this.R,j.legR);
++    if(!stiffLeft){this.solve(this.L,j.legL);this.clearSwingStep(this.L,j.legL);}this.solve(this.R,j.legR);this.clearSwingStep(this.R,j.legR);
+   }
+   private prepare(f:FootState,leg:RigJoints['legL'],phase:number,speed:number,anim:string,dt:number):number {
+     const knee=leg.knee!,ankle=leg.foot!;
+@@ -138,12 +139,54 @@
+     const boot=this.adamSoleReview&&leg.soleLocal!==undefined?leg.foot!.getObjectByName(leg===this.j.legL?'gear-boot-l':'gear-boot-r'):undefined;
+     const localSole=this.adamSoleReview&&leg.soleLocal!==undefined&&boot&&boot.children.length===0?leg.soleLocal:clamp(rest,0,.14);
+     const sole=localSole*Math.abs(this.j.body.scale.y*this.root.scale.y);
+-    f.target.set(f.x,ground!.heightAt(f.x,f.z)+sole+s.lift,f.z);
++    let surface=ground!.heightAt(f.x,f.z);
++    f.stepActive=false;f.stepSurface=surface;
++    if(this.adamStepReview&&leg.soleLocal!==undefined&&boot&&boot.children.length===0&&anim==='walk'&&ground?.focus&&Math.hypot(f.x-ground.focus.x,f.z-ground.focus.z)<=8){
++      f.stepActive=true;
++      const m=this.root.matrixWorld.elements,scaleX=this.j.body.scale.x,scaleZ=this.j.body.scale.z;
++      let high=surface,low=surface,required=surface;
++      const vertical=Math.abs(this.j.body.scale.y*this.root.scale.y);
++      // Broad-phase bounds enclose the actual sock and shoe. For swing use the
++      // conservative bound, for stance refine only near a sampled discontinuity.
++      for(let i=0;i<2;i++)for(let j=0;j<2;j++){
++        const x=i===0?-.071:.071,z=j===0?-.061:.141;
++        const h=ground!.heightAt(f.x+m[0]*x*scaleX+m[8]*z*scaleZ,f.z+m[2]*x*scaleX+m[10]*z*scaleZ);
++        high=Math.max(high,h);low=Math.min(low,h);
++      }
++      if(high-low>.06&&s.stance){
++      // Sample the lower envelope of Adam's capsule shoe, not its enclosing rectangle.
++      for(let i=0;i<5;i++)for(let j=0;j<7;j++){
++        const x=-.05+i*.025,z=-.055+j*.0316666666667;
++        const dz=Math.max(0,Math.abs(z-.04)-.04),rad=.06*.06-x*x-dz*dz;
++        if(rad<0)continue;
++        const h=ground!.heightAt(f.x+m[0]*x*scaleX+m[8]*z*scaleZ,f.z+m[2]*x*scaleX+m[10]*z*scaleZ);
++        high=Math.max(high,h);low=Math.min(low,h);
++        required=Math.max(required,h-(.06-Math.sqrt(rad))*vertical);
++      }
++      }
++      if(high-low>.06)surface+=clamp((s.stance?required:high)-surface,0,.24);
++    }
++    f.target.set(f.x,surface+sole+s.lift,f.z);
+     f.lastLift=s.lift;f.age=0;
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+     const max=Math.abs(knee.position.y)+Math.abs(ankle.position.y)-.018;
+     const horizontal=Math.hypot(this.local.x,this.local.z);
+     return Math.max(0,-this.local.y-Math.sqrt(Math.max(.01,max*max-horizontal*horizontal)));
++  }
++  private clearSwingStep(f:FootState,leg:RigJoints['legL']):void {
++    if(!f.stepActive||f.sample.stance||!ground)return;
++    const foot=leg.foot!;foot.updateWorldMatrix(true,false);
++    let high=f.stepSurface,low=f.stepSurface,deficit=0;
++    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
++      this.world.set(i===0?-.071:.071,-.13,j===0?-.061:.141);
++      foot.localToWorld(this.world);
++      const h=ground.heightAt(this.world.x,this.world.z);
++      high=Math.max(high,h);low=Math.min(low,h);deficit=Math.max(deficit,h-this.world.y);
++    }
++    if(high-low>.06&&deficit>.01){
++      f.target.y+=clamp(deficit,0,.18);
++      this.solve(f,leg);
++    }
+   }
+   private solve(f:FootState,leg:RigJoints['legL']):void {
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
