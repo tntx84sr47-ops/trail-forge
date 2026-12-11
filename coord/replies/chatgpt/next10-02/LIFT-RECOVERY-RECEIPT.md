@@ -1,0 +1,21 @@
+# NG06 checkpoint28 — planned stationary lift recovery and technical geometry projection
+
+Main observed 24f51069f261c7f7d5e4bf829f8cc82d98c09e92, current Pose27ec97592951d284f80b3da1a0e2b39d169bd6c8 unchanged. Independent offline successor to checkpoint27, no production flag. Exact recovery module Git blob89b57ab1824b0b905cf1bbf1cf58092d4829bf47 verified remote, imports prior lift balance module59cc0a66757e0caff9e7895b22ed52f4d2e651f7. Distinguishes safe planned release (requested=false) from authority cancellation (safe=false). Planned .60s smoothstep depth/pitch decay, re-entry approach bounded .8m/s and1.8rad/s. Immediate safety/authority reset remains intentional; does not introduce gameplay/item event or actual ownership protocol. Existing stationary synthetic mass proxy and shoe extent limitations retained. No held object or hand grasp changes.
+
+Actual historical compiled adult rigs/Poser, Three r187 Node22.16. Initial larger matrix timed out with no complete JSON; separate completed 30Hz and60Hz suites each four adult looks, load ratio .30, requested depth .34m, five routes (ordinary bend/return, planned release, restart, hard interrupt, mid-recovery hard interrupt); 2.5s, four matched copies. 40 cases total,18000 updates,4500 exact default comparisons,9000 root exact comparisons,2016 blocked whole-pose comparisons, zero active requested failures. Max ankle residual4.893e-16m, max sole matrix component delta6.662e-16. Feet preserve baseline transforms, including baseline hovering; no ground-contact correction.
+
+|Max body local Y/Z frame step|Immediate30Hz|Recovery30Hz|Immediate60Hz|Recovery60Hz|
+|---|---:|---:|---:|---:|
+|Ordinary bend/return|28.838mm|28.838mm|14.456mm|14.456mm|
+|Planned release|387.685mm|31.213mm|387.697mm|16.551mm|
+|Restart boundary|387.369mm|28.399mm|387.422mm|14.170mm|
+|Hard interrupt|387.685mm|387.685mm|387.697mm|387.697mm|
+|Hard interrupt during recovery (at block boundary)|0|297.561mm|0|297.574mm|
+
+Last row is a NEW residual at block boundary because previous immediate method already reset at planned release; whole-route max is 387.697→297.574mm at60Hz. Do not misrepresent as solved hard handoff. All metrics are sampled transform displacement, not physical velocity/jerk or dynamics. No full client build or actual events.
+
+Attempted actual Chromium WebGL screenshot; EGL/ANGLE initialization failed and command timed out, no screenshot. Created inspected CPU painter projection of actual historical mesh triangles, 8 panels/93024 triangle observations, approximate material colors (no textures), no depth buffer, no lighting fidelity, same illustrative camera and broad male model; first row immediate reset and second planned recovery at .97/1.00/1.30/1.60s. It is technical geometry projection, NOT actual in-game render or visual acceptance; geometry historical and untextured. The visual script uses yaw0 for clarity versus test yaw.6. 
+
+Archive ng06-lift-recovery-evidence.zip CRC clean SHA256 07165f23da6a68aa96ecae1c6aa706b586009902f3ae4fac9caa475c26fa5dea. Exact module SHA256 3388fb708e78ace9d79168359be071b782bf170b744af88ed0f3bcc2674cf641; 30Hz runner e4868fb839c503176a0cbffa17d9e0190d63e1df5351383c994ed5aba9ac0e13 JSON ab4a0ad494654f6f7894ae8a7fcaedcd60f40fb1b05285c0f9aa3f99f21ef5b7; 60Hz runner a041d14ce6dd398f52ba5c6aa85501fe2f71d3040ef680093fa38ad1ba810c9c JSON da3745d7876ffe39b17492f83e96ada54fc798eb19ef298aea24143a92f41ea3; projection PNG ba2666673b0870553b7b4c3a348f9666c5b5244d17307668471a3e6ffc4607ab, triangle projection exporter 6cef80f4b572ee085627e98b1669d06bfcc6ce53db52aa2966e4385d5f88595e. Replay requires prior ng06-artifact/game/assets and ng06-checkout/client/node_modules/three/build. Archive includes browser HTML and failure log; no successful GPU output. No main/CI/deploy. 
+
+Suggestions: retain offline HOLD until LEAD/CHAR and item owner define planned lift/recovery vs immediate action contract, actual grounded stance and grip surfaces; run on native or browser-capable host with real scene, same-prop events and closeups. Do not claim historical mesh projection as current character quality or integrate on metric alone.
