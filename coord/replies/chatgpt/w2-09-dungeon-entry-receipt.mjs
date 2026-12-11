@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import {t as createGame,In as world2Spaces,Jn as DUNGEON_DEFS} from '../current/game/assets/create-game-DiBP3iiC.js';
+import {dungeonArtLayout} from './dungeon-art-layout.js';
+import {dungeonEntryArt} from './dungeon-entry-art.js';
+import {DUNGEON_IDS,dungeonModules} from './dungeon-recipes.js';
+import {DungeonRoom} from './dungeon-view.js';
+THREE.TextureLoader.prototype.load=function(){return new THREE.Texture()};
+const census=[];const bounds=(p)=>({left:p.pos[0]-p.size[0]/2,right:p.pos[0]+p.size[0]/2,bottom:p.pos[1]-p.size[1]/2,top:p.pos[1]+p.size[1]/2});
+function opening(parts){const jamb=parts.filter(p=>bounds(p).bottom<1.8&&bounds(p).top>0);const width=2*Math.min(...jamb.map(p=>Math.abs(p.pos[0])-p.size[0]/2));const height=Math.min(...parts.filter(p=>bounds(p).left<.00001&&bounds(p).right>-.00001).map(p=>bounds(p).bottom));return{width,height};}
+const signatures=new Set();
+for(const id of DUNGEON_IDS){const old=dungeonModules(id).find(m=>m.id==='doorway'),next=dungeonEntryArt(id);assert.equal(next.id,old.id);assert.equal(next.material,old.material);assert(next.parts.every(p=>p.shape==='box'&&p.size.every(x=>x>0)&&p.rotation.every(x=>x===0)));const o=opening(old.parts),n=opening(next.parts);assert(n.width>=1.6-1e-9&&n.height>=2.4-1e-9);assert(next.parts.every(p=>Math.abs(p.pos[0])+p.size[0]/2<=1.09+1e-9));const room=new DungeonRoom(id,[{id:'doorway',x:12,y:5,z:7,yaw:.7}],[next]);assert.equal(room.group.children.length,1);const mesh=room.group.children[0];assert.equal(mesh.count,next.parts.length);const matrix=new THREE.Matrix4();for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,matrix);assert(matrix.elements.every(Number.isFinite));}const tri=mesh.geometry.index.count/3*mesh.count;assert(tri<=400);census.push({id,old:o,next:n,triangles:tri,parts:mesh.count,batches:1});signatures.add(JSON.stringify(next.parts));room.dispose();}assert.equal(signatures.size,8);
+const rows=[];for(const seed of [...Array.from({length:32},(_,i)=>i),42,43,123,56584])for(const mapId of ['moontrail','florida']){const g=createGame({seed,mapId,worldV:2});for(const d of world2Spaces(seed,mapId).dungeons.filter(d=>d.mapId===mapId)){const door=dungeonArtLayout(d,DUNGEON_DEFS[d.id])[0];const y=g.heightAt(door.x,door.z)-.1;let highest=-Infinity;for(let ix=-4;ix<=4;ix++)for(let iz=-2;iz<=2;iz++){const x=ix*.2,z=iz*.15;highest=Math.max(highest,g.heightAt(door.x+x*Math.cos(door.yaw)+z*Math.sin(door.yaw),door.z-x*Math.sin(door.yaw)+z*Math.cos(door.yaw)));}rows.push({seed,id:d.id,oldHeadroom:y+1.84-highest,newHeadroom:y+2.4-highest});}}
+console.log(JSON.stringify({three:THREE.REVISION,census,cases:rows.length,oldUnder2:rows.filter(r=>r.oldHeadroom<2).length,newUnder2:rows.filter(r=>r.newHeadroom<2).length,minOld:Math.min(...rows.map(r=>r.oldHeadroom)),minNew:Math.min(...rows.map(r=>r.newHeadroom)),rows},null,2));
