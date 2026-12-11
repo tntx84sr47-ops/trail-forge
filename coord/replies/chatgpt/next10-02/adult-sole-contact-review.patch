@@ -1,0 +1,142 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+index da4f7d6..864512b 100644
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -15,8 +15,8 @@ export function setAnimationGround(next:GroundContext|undefined):void {ground=ne
+ export function animationGround():GroundContext|undefined{return ground;}
+ const MOVING=new Set(['walk','run','sprint','carry','crouch']);
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+-interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; target:THREE.Vector3}
+-function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingBeat:-1,swingX:0,swingZ:0,wasSwing:false,age:Infinity,stopT:-1,stopX:0,stopZ:0,stopLift:0,lastLift:0,target:new THREE.Vector3()};}
++interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; adultSole:boolean; adultOwned:boolean; adultBase:THREE.Quaternion; target:THREE.Vector3}
++function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingBeat:-1,swingX:0,swingZ:0,wasSwing:false,age:Infinity,stopT:-1,stopX:0,stopZ:0,stopLift:0,lastLift:0,adultSole:false,adultOwned:false,adultBase:new THREE.Quaternion(),target:new THREE.Vector3()};}
+ /** A driver for existing hierarchical Poser rigs; does not allocate vectors per frame. */
+ export class Grounding {
+   private readonly j:RigJoints;private readonly root:THREE.Object3D;
+@@ -28,6 +28,11 @@ export class Grounding {
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   private pelvis=0;
++  private readonly adultReview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultsole')==='1';
++  private readonly contactPoint=new THREE.Vector3();
++  private readonly normalAxis=new THREE.Vector3();
++  private readonly deltaQ=new THREE.Quaternion();private readonly baseQ=new THREE.Quaternion();
++  private readonly zAxis=new THREE.Vector3(0,0,1);
+   constructor(j:RigJoints,root:THREE.Object3D){this.j=j;this.root=root;}
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legL.foot?.position.y??.4);}
+   advance(phase:number,dt:number,speed:number,anim:string):number {
+@@ -74,6 +79,10 @@ export class Grounding {
+       const k=Math.sin(Math.PI*clamp(this.landT/.25,0,1));t.bodyY-=.12*k;t.kLx+=.35*k;t.kRx+=.35*k;t.torsoRX+=.12*k;
+     }
+   }
++  releaseAdultSole():void{
++    if(this.L.adultOwned){this.j.legL.foot?.quaternion.copy(this.L.adultBase);this.L.adultOwned=false;}
++    if(this.R.adultOwned){this.j.legR.foot?.quaternion.copy(this.R.adultBase);this.R.adultOwned=false;}
++  }
+   /** IK after FK. World contact anchors, actual ground height, reach clamp. */
+   apply(phase:number,speed:number,anim:string,dt:number,stiffLeft=false):void {
+     if(!ground||!isGait(anim)&&anim!=='idle'||this.j.body.parent===null)return;
+@@ -88,10 +97,10 @@ export class Grounding {
+     // prepare() returns a body-local deficit; body.position is parent-local.
+     // Root scaling cancels because the translation and limb share that parent.
+     const want=clamp(Math.max(a,b)*Math.abs(j.body.scale.y),0,.23);
+-    this.pelvis+=(want-this.pelvis)*Math.min(1,dt*14);
++    if(this.L.adultSole||this.R.adultSole)this.pelvis+=clamp((want-this.pelvis)*Math.min(1,dt*40),-0.6*dt,0.6*dt);else this.pelvis+=(want-this.pelvis)*Math.min(1,dt*14);
+     j.body.position.y-=this.pelvis;
+     j.body.updateWorldMatrix(true,true);
+-    if(!stiffLeft)this.solve(this.L,j.legL);this.solve(this.R,j.legR);
++    if(!stiffLeft){this.solve(this.L,j.legL);this.adultContact(this.L,j.legL);}this.solve(this.R,j.legR);this.adultContact(this.R,j.legR);
+   }
+   private prepare(f:FootState,leg:RigJoints['legL'],phase:number,speed:number,anim:string,dt:number):number {
+     const knee=leg.knee!,ankle=leg.foot!;
+@@ -133,7 +142,13 @@ export class Grounding {
+     if(Math.hypot(f.x-this.world.x,f.z-this.world.z)>this.length*.85+.15){f.x=x;f.z=z;}
+     // Adult shoe ankle is near sole; stylized rigs use ankle at .1 above root.
+     const rest=leg.hip.position.y+knee.position.y+ankle.position.y;
+-    const sole=clamp(rest,0,.14)*Math.abs(this.j.body.scale.y*this.root.scale.y);
++    const boot=this.adultReview&&leg.soleBox?ankle.getObjectByName(leg===this.j.legL?'gear-boot-l':'gear-boot-r'):undefined;
++    f.adultSole=!!(this.adultReview&&leg.soleBox&&boot&&boot.children.length===0&&anim==='walk'&&ground?.focus&&Math.hypot(f.x-ground.focus.x,f.z-ground.focus.z)<=8);
++    if(f.adultSole){
++      const r=.27,c=ground!.heightAt(f.x,f.z),x0=ground!.heightAt(f.x-r,f.z),x1=ground!.heightAt(f.x+r,f.z),z0=ground!.heightAt(f.x,f.z-r),z1=ground!.heightAt(f.x,f.z+r);
++      if(!Number.isFinite(c+x0+x1+z0+z1)||Math.abs(x0+x1-2*c)>.025||Math.abs(z0+z1-2*c)>.025||Math.hypot(x1-x0,z1-z0)/(2*r)>.8)f.adultSole=false;
++    }
++    const sole=(f.adultSole?-leg.soleBox![1]:clamp(rest,0,.14))*Math.abs(this.j.body.scale.y*this.root.scale.y);
+     f.target.set(f.x,ground!.heightAt(f.x,f.z)+sole+s.lift,f.z);
+     f.lastLift=s.lift;f.age=0;
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+@@ -141,12 +156,40 @@ export class Grounding {
+     const horizontal=Math.hypot(this.local.x,this.local.z);
+     return Math.max(0,-this.local.y-Math.sqrt(Math.max(.01,max*max-horizontal*horizontal)));
+   }
++  private adultContact(f:FootState,leg:RigJoints['legL']):void {
++    if(!f.adultSole||!f.sample.stance||!ground)return;
++    const foot=leg.foot!,box=leg.soleBox!;
++    foot.updateWorldMatrix(true,false);
++    let signed=-Infinity;
++    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
++      this.contactPoint.set(i===0?-box[0]:box[0],box[1],j===0?box[2]:box[3]);
++      foot.localToWorld(this.contactPoint);
++      signed=Math.max(signed,ground.heightAt(this.contactPoint.x,this.contactPoint.z)-this.contactPoint.y);
++    }
++    if(Number.isFinite(signed)&&Math.abs(signed)>.002&&(!f.ik.clamped||signed>0)){f.target.y+=clamp(signed,-.04,.04);this.solve(f,leg);}
++  }
+   private solve(f:FootState,leg:RigJoints['legL']):void {
++    if(f.adultOwned){leg.foot!.quaternion.copy(f.adultBase);f.adultOwned=false;}
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+     const down=Math.max(.015,-this.local.y);
+     const roll=clamp(Math.atan2(this.local.x,down),-.45,.45);
++    let normalAngle=0;
++    if(f.adultSole&&ground&&f.sample.lift<.08){
++      const r=.10,x=f.x,z=f.z,c=ground.heightAt(x,z),x0=ground.heightAt(x-r,z),x1=ground.heightAt(x+r,z),z0=ground.heightAt(x,z-r),z1=ground.heightAt(x,z+r);
++      const gx=(x1-x0)/(2*r),gz=(z1-z0)/(2*r),m=leg.hip.parent!.matrixWorld.elements;
++      if(Math.abs(x0+x1-2*c)<=.025&&Math.abs(z0+z1-2*c)<=.025&&Math.hypot(gx,gz)<=.8){
++        const nx=-gx*m[0]+m[1]-gz*m[2],ny=-gx*m[4]+m[5]-gz*m[6],nz=-gx*m[8]+m[9]-gz*m[10],len=Math.hypot(nx,ny,nz);
++        const bx=-Math.sin(roll),by=Math.cos(roll),ax=by*nz,ay=-bx*nz,az=bx*ny-by*nx,mag=Math.hypot(ax,ay,az);
++        if(len>.001&&ny>0&&mag>1e-9){this.normalAxis.set(ax/mag,ay/mag,az/mag);normalAngle=Math.min(.436332313,Math.atan2(mag,bx*nx+by*ny))*smooth(1-Math.max(0,f.sample.lift)/.08);}
++      }
++    }
+     const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y));
+     leg.hip.quaternion.setFromEuler(this.hipEuler.set(ik.hip,0,roll,'ZXY'));leg.knee!.rotation.x=ik.knee;leg.foot!.rotation.x=ik.foot;
++    if(normalAngle>0){
++      f.adultBase.copy(leg.foot!.quaternion);
++      this.deltaQ.setFromAxisAngle(this.normalAxis,normalAngle);this.baseQ.setFromAxisAngle(this.zAxis,roll);
++      leg.foot!.quaternion.setFromEuler(this.hipEuler.set(-ik.hip-ik.knee,0,-roll,'XZY')).multiply(this.deltaQ).multiply(this.baseQ);f.adultOwned=true;
++    }
+   }
+ }
+ /** Uses the existing game terrain and simple visual foundation/stair dimensions.
+diff --git a/client/src/actors/hero-adult.ts b/client/src/actors/hero-adult.ts
+index a4cfc17..8022d08 100644
+--- a/client/src/actors/hero-adult.ts
++++ b/client/src/actors/hero-adult.ts
+@@ -353,7 +353,8 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
+     }
+     knee.add(foot);
+     hip.add(knee);
+-    return { hip, knee, foot };
++    const soleBox = look.shoes === 'sandals' ? [0.05,0.005,-0.06,0.20] as const : [0.0575,-0.009,-0.06,0.21] as const;
++    return { hip, knee, foot, soleBox };
+   };
+   const legL = makeLeg(-1);
+   const legR = makeLeg(1);
+diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
+index 27ec975..23e9908 100644
+--- a/client/src/actors/pose.ts
++++ b/client/src/actors/pose.ts
+@@ -27,6 +27,8 @@ export interface LegJoints {
+   hip: THREE.Object3D;
+   knee?: THREE.Object3D;
+   foot?: THREE.Object3D;
++  /** Authored outsole half-width, bottom Y, heel Z and toe Z in ankle space. */
++  soleBox?: readonly [number,number,number,number];
+ }
+ export interface RigJoints {
+   /** Whole-body offset (crouch, riding) */
+@@ -184,6 +186,7 @@ export class Poser {
+     if (armBase || this.cinematicArm) {
+       (this.cinematicArm ??= new CinematicArmResidue()).step(this.cur, this.tgt, armBase, k, !!contact);
+     }
++    this.grounding.releaseAdultSole();
+     this.apply();
+     if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
+   }
