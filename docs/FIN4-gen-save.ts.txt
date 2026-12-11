@@ -1,0 +1,35 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { createGame, serializeState } from '../shared/index.ts';
+import { addItem } from '../shared/inventory.ts';
+
+it('generate an old-build save', () => {
+  const sha = process.env.OLD_SHA ?? 'unknown';
+  const out = process.env.OUT_DIR ?? '/tmp';
+  const opts: any = { seed: 7, mapId: 'moontrail', worldV: Number(process.env.WORLDV ?? 2) };
+  const g: any = createGame(opts);
+  const st = g.state;
+  for (const [id, q] of [['wood', 40], ['stone', 25], ['plank', 8], ['fiber', 12], ['berry', 6]] as const) { try { addItem(st.inventory, id as any, q); } catch { /* item unknown in this build */ } }
+  st.coins = 321;
+  st.vitals.level = 6;
+  const notes: string[] = [];
+  const tryCmd = (c: any) => { try { g.command(c); } catch (e) { notes.push(`${c.type}: ${String(e).slice(0, 60)}`); } };
+  tryCmd({ type: 'callHorse' });
+  for (let i = 0; i < 1500; i++) {
+    st.player.position.x += Math.sin(i / 60) * 0.12;
+    st.player.position.z += Math.cos(i / 60) * 0.12;
+    g.tick(0.1);
+    if (i === 300) tryCmd({ type: 'mount' });
+    if (i === 900) tryCmd({ type: 'dismount' });
+  }
+  const sum = {
+    sha, v: st.v, coins: st.coins, level: st.vitals.level, worldV: st.worldV ?? 1, mapId: st.mapId, seed: st.seed,
+    inv: Object.fromEntries(st.inventory.map((r: any) => [r.id, r.qty])),
+    villages: st.villages?.length ?? 0, horses: st.horses?.length ?? 0, tamed: st.horses?.filter((h: any) => h.tamed).length ?? 0,
+    builds: st.builds?.length ?? st.structures?.length ?? 0, camp: [Math.round(st.camp.x), Math.round(st.camp.z)],
+    timeOfDay: Math.round(st.timeOfDay * 1000) / 1000, notes,
+  };
+  const code = serializeState(st);
+  writeFileSync(`${out}/${sha}${process.env.SUFFIX ?? ''}.tfsave`, `TRAILFRONTIER-SAVE v${sum.v ?? 4}\n${code}\n`);
+  writeFileSync(`${out}/${sha}${process.env.SUFFIX ?? ''}.json`, JSON.stringify(sum, null, 1));
+});

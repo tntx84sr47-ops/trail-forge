@@ -1,0 +1,28 @@
+{
+ "sha": "aa55a86f",
+ "coins": 321,
+ "level": 6,
+ "worldV": 1,
+ "mapId": "moontrail",
+ "seed": 7,
+ "inv": {
+  "wood": 64,
+  "stone": 37,
+  "fiber": 28,
+  "hide": 2,
+  "scrap": 4,
+  "plank": 8,
+  "berry": 6,
+  "hammer": 1
+ },
+ "villages": 4,
+ "horses": 5,
+ "tamed": 1,
+ "builds": 20,
+ "camp": [
+  0,
+  0
+ ],
+ "timeOfDay": 0.905,
+ "notes": []
+}
