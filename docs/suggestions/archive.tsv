@@ -4840,3 +4840,5 @@ S-36e7c79	S-36e7c79	2026-12-11	LIVEOPS	coord/HANDOFF.md:3169	1) the parent menu'
 S-2240afb	S-2240afb	2026-12-11	ITEMS	coord/HANDOFF.md:3170	1) FIN-4 fixtures could carry the world version in the file stem (-v1 / -v2) so every loader picks it the same way
 S-2240afb	S-2240afb	2026-12-11	ITEMS	coord/HANDOFF.md:3171	1) FIN-4 fixtures could carry the world version in the file stem (-v1 / -v2) so every loader picks it the same way
 S-8dec3a4	S-8dec3a4	2026-12-11	LEAD	coord/HANDOFF.md:3172	1) the sweep takes 47 min: shard it in CI nightly with `--shard` so a red is found within the hour
+S-b8fe868	S-b8fe868	2026-12-11	LEAD	coord/HANDOFF.md:3173	WORLD: put the boat beside the jetty, not under its deck
+S-9b155ba	S-9b155ba	2026-12-11	LEAD	coord/HANDOFF.md:3173	decide whether Woman gets its own body (post-release)

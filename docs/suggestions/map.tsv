@@ -1184,6 +1184,8 @@ S-66e4d63	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	PRs #1028 #1029 #103
 S-6dc69ce	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	FIN-3: aim with the blowpipe with Adam on the line		player recent		coord/HANDOFF.md:3144
 S-8402e94	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	do not auto-play `ch1_night` during combat (ChatGPT's own warning)		player recent		coord/HANDOFF.md:3155
 S-98b89cf	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	offer the authored head in the creator only for the matching looks so nobody sees it silently drop back		player recent		coord/HANDOFF.md:3154
+S-9b155ba	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	decide whether Woman gets its own body (post-release)		player recent		coord/HANDOFF.md:3173
+S-b8fe868	P3	4	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	WORLD: put the boat beside the jetty, not under its deck		player recent		coord/HANDOFF.md:3173
 S-bca00b2	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	a `?lang=` line in the in-game settings help so testers know the switch		player recent		coord/HANDOFF.md:3150
 S-0203210	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the Profile fold could show a one-line «what changes» list (reports, Hardcore, chat) under the switch (LEAD panel)		player recent		coord/HANDOFF.md:3009
 S-0417acc	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	a short haptic tick when the ring turns white		player recent		coord/HANDOFF.md:2965
