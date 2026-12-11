@@ -688,7 +688,7 @@ jobs:
   m38-prop-native-intake:
     if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
@@ -713,9 +713,13 @@ jobs:
       - name: Checkout exact native review fixture
         uses: actions/checkout@v4
         with:
-          ref: dc101fbdcaa2d46e5a5ebdd415637789d8bf7ac2
+          ref: b5d50ee532c90e42beb21957f367b6e6dbfd4402
           path: prop-fixture
-          sparse-checkout: coord/replies/chatgpt/AGENT10-m38-native-prop-review.gd
+          sparse-checkout: |
+            coord/replies/chatgpt/AGENT10-m38-native-prop-review.gd
+            coord/replies/chatgpt/AGENT10-m38-combined-prop-layer.gd
+            coord/replies/chatgpt/AGENT10-m38-matched-capture.gd
+            coord/replies/chatgpt/AGENT10-m38-reader-candidate.gd.txt
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -951,7 +955,9 @@ jobs:
         with:
           ref: 17d8477fd86116f8893cb24236464ac346365624
           path: prop-pixels
-          sparse-checkout: data/art/native/m37-pixel-review.mjs
+          sparse-checkout: |
+            data/art/native
+            data/art/cinematic-lighting-v1.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Compare actual matched rock repair captures without assuming visual improvement
@@ -978,6 +984,136 @@ jobs:
           const result={rows,scope:'exact rock COLOR_0 clamp only; software renderer; zero effect may mean importer already clamps',visualAccepted:false,deviceAccepted:false};
           writeFileSync(join(out,'rock-pixel-ab.json'),JSON.stringify(result,null,2)+'\n');
           console.log('M38_ROCK_PIXEL_AB_RESULT '+JSON.stringify(result));
+          JS
+      - name: Prepare exact existing combined M37 M38 prop capture project
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          SRC="$GITHUB_WORKSPACE/prop-world-native"
+          ART="$GITHUB_WORKSPACE/prop-pixels"
+          FIX="$GITHUB_WORKSPACE/prop-fixture/coord/replies/chatgpt"
+          PROJECT="$RUNNER_TEMP/combined-prop-project"
+          GODOT="$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          test "$(git -C "$ART" rev-parse HEAD)" = 17d8477fd86116f8893cb24236464ac346365624
+          cp -a "$RUNNER_TEMP/rock-prop-project" "$PROJECT"
+          rm -rf "$PROJECT/.godot"
+          mkdir "$PROJECT/m38-review" "$OUT/combined-m38" "$OUT/combined-golden"
+          cp "$SRC"/data/art-qa/m38/native/*.gd "$SRC"/data/art-qa/m38/native/*.gdshader "$PROJECT/m38-review/"
+          test "$(git hash-object "$PROJECT/m38-review/combined_compact_reader.gd")" = 121fba33dae32e147fe9222b7b08b319ba89b802
+          test "$(git hash-object "$FIX/AGENT10-m38-reader-candidate.gd.txt")" = 4e9dc1f74dc6e68787bdeb90936147e7da5721bf
+          cp "$FIX/AGENT10-m38-reader-candidate.gd.txt" "$PROJECT/m38-review/combined_compact_reader.gd"
+          test "$(git hash-object "$PROJECT/m38-review/combined_review_swap.gd")" = dfff68536506a31d8073fadfb8f21ac6cf604375
+          cmp "$PROJECT/prop-review/golden-props-review.gltf" "$OUT/rock-corrected-export/golden-props-review.gltf"
+          cp "$FIX/AGENT10-m38-matched-capture.gd" "$PROJECT/m38-review/matched_capture.gd"
+          cp "$FIX/AGENT10-m38-combined-prop-layer.gd" "$PROJECT/m38-review/combined_prop_layer.gd"
+          cd "$SRC"
+          NEW="$OUT/combined-m38"
+          node data/art-qa/m38/export-spatial-scene-package.mjs "$PWD" "$NEW/scene" 100 100 2>&1 | tee "$NEW/spatial.log"
+          node data/art-qa/m38/export-combined-native-payload.mjs "$NEW/scene" "$NEW/expanded.json" 2>&1 | tee "$NEW/expanded.log"
+          node data/art-qa/m38/export-compact-native-payload.mjs "$NEW/expanded.json" "$NEW/compact" 2>&1 | tee "$NEW/compact.log"
+          node data/art-qa/m38/verify-compact-native-receipt.mjs "$NEW/compact" "$NEW/expanded.json" 4fde63d81db03e7395bedd43745dbc94b27596c4a34faa84c0dc386c90a6afa5 2>&1 | tee "$NEW/receipt.log"
+          # Same exact 11-file M37 intake as existing successful matched capture.
+          python3 - "$ART" "$PROJECT" <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          a,p=map(Path,sys.argv[1:])
+          m=json.loads((a/"data/art/native/m37-integration-package.json").read_bytes())
+          assert len(m["nativeFiles"])==11
+          for e in m["nativeFiles"]:
+              src,dst=a/e["source"],p/e["destination"]
+              raw=subprocess.check_output(["git","-C",str(a),"show","HEAD:"+e["source"]])
+              assert src.read_bytes()==raw,src
+              if dst.exists():assert dst.read_bytes()==raw,dst
+              else:dst.write_bytes(raw)
+          PY
+          test "$(git hash-object "$PROJECT/tests/m37_capture.gd")" = 1471376cbc37b4ab888f61ea0b4c6e167db161d1
+          # Existing prop refs are already present; add the exact previously tested
+          # terrain/water creation-site instrumentation in this disposable copy.
+          python3 - "$PROJECT" <<'PY'
+          import sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          w=p/"scripts/world.gd";s=w.read_text()
+          old="var lod := true\n"
+          assert s.count(old)==1 and s.count("agent10_prop_visuals.append(")==2
+          s=s.replace(old,old+"var agent10_terrain_refs: Array[MeshInstance3D] = []\nvar agent10_water_refs: Array[MeshInstance3D] = []\n")
+          for func,next_func,indent,refs in [("_build_terrain","_chunk_mesh","\t\t\t\t","agent10_terrain_refs"),("_build_water","_build_rivers","\t","agent10_water_refs"),("_build_rivers","_mm","\t\t","agent10_water_refs")]:
+              a,b=s.index("func "+func+"("),s.index("func "+next_func+"(")
+              part=s[a:b];old=indent+"add_child(mi)\n"
+              assert part.count(old)==1,func
+              s=s[:a]+part.replace(old,old+indent+refs+".append(mi)\n")+s[b:]
+          w.write_text(s)
+          f=p/"tests/m37_capture.gd";s=f.read_text()
+          a='\tvar after_ok: bool = await _shot(after, settle_frames)\n'
+          b='\tif after_ok and restored_ok:\n'
+          assert s.count(a)==1 and s.count(b)==1
+          s=s.replace(a,a+'\tvar matched = preload("res://m38-review/matched_capture.gd").new()\n\tvar m38: Dictionary = await matched.run(world, cam, adapter, sample, args, folder, settle_frames, Callable(self, "_shot"))\n\tafter_ok = after_ok and m38.get("failures", ["missing"]).is_empty()\n')
+          s=s.replace(b,'\treport["m38"] = m38\n'+b)
+          f.write_text(s)
+          f=p/"m38-review/matched_capture.gd";s=f.read_text()
+          a='\t\tcheck(await shot.call(folder.path_join("m38-dynamic.png"), settle_frames), "dynamic capture")\n'
+          assert s.count(a)==1
+          s=s.replace(a,a+'\t\tvar layer = preload("res://m38-review/combined_prop_layer.gd").new()\n\t\tvar props: Dictionary = await layer.run(world, cam, adapter, s, folder, settle_frames, shot)\n\t\tresult["props"] = props\n\t\tcheck(props.get("failures", ["missing"]).is_empty(), "combined prop layer checks")\n')
+          f.write_text(s)
+          PY
+          git hash-object "$PROJECT/scripts/world.gd" "$PROJECT/tests/m37_capture.gd" "$PROJECT/m38-review/matched_capture.gd" "$PROJECT/prop-review/golden-props-review.gltf" | tee "$OUT/combined-instrumented-blobs.log"
+          "$GODOT" --headless --path "$PROJECT" --import 2>&1 | tee "$OUT/combined-import.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/combined-import.log"; then exit 1; fi
+      - name: Capture combined detailed world in six matched day-night cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          NEW="$OUT/combined-m38"
+          PROJECT="$RUNNER_TEMP/combined-prop-project"
+          GODOT="$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          failure=0
+          for spot in camp river market; do
+            for hour in 12 23; do
+              LABEL="$spot-$hour"
+              DIR="$OUT/combined-golden/$LABEL"
+              if ! LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$PROJECT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --script res://tests/m37_capture.gd -- --world=res://data/golden-v2-s42 --spot=golden-"$spot" --zone="$spot" --hour="$hour" --weather=clear --tier=medium --static_sky=1 --settle_frames=12 --expect_method=gl_compatibility --expect_driver=opengl3 --source_commit=17d8477fd86116f8893cb24236464ac346365624 --world_commit=1e449e8cfa3331e3c3b6a49879b027c9d19e00d8 --m38_expanded="$NEW/expanded.json" --m38_compact="$NEW/compact" --out="$DIR" 2>&1 | tee "$OUT/combined-$LABEL.log"; then failure=1; fi
+              if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/combined-$LABEL.log"; then failure=1; fi
+              if ! test -f "$DIR/report.json"; then failure=1; fi
+            done
+          done
+          test "$failure" = 0
+          node --input-type=module - "$GITHUB_WORKSPACE/prop-pixels/data/art/native/m37-pixel-review.mjs" "$OUT/combined-golden" <<'JS' | tee "$OUT/combined-summary.log"
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const [mod,root]=process.argv.slice(2);
+          const {decodePng,comparePixels,reviewCapturePixels}=await import(pathToFileURL(mod).href);
+          const rows=[];
+          const sha=b=>createHash('sha256').update(b).digest('hex');
+          for(const spot of ['camp','river','market'])for(const hour of [12,23]){
+            const d=join(root,spot+'-'+hour),r=JSON.parse(readFileSync(join(d,'report.json'))),m=r.m38,p=m.props;
+            assert.equal(r.saved,true);assert.equal(r.spot,'golden-'+spot);assert.equal(r.hour,hour);
+            assert.match(r.adapter,/llvmpipe/i);assert.equal(r.driver,'opengl3');
+            assert.deepEqual(m.failures,[]);assert.deepEqual(p.failures,[]);assert.equal(p.prop_meshes,331);assert.equal(p.original_colliders,330);
+            assert.equal(p.visualAccepted,false);assert.equal(p.deviceAccepted,false);
+            const m37=reviewCapturePixels(d,r.hashes);assert.equal(m37.flags.restorePixelIdentical,true);
+            const frames={};
+            for(const [name,h] of Object.entries({...m.hashes,...p.hashes})){
+              const raw=readFileSync(join(d,name));assert.equal(sha(raw),h);
+              const im=decodePng(raw);assert.equal(im.width,640);assert.equal(im.height,360);frames[name]=im;
+            }
+            assert.equal(Object.keys(frames).length,7);
+            const diff=(a,b)=>comparePixels(frames[a],frames[b]).changedPixels;
+            const propEffect=diff('m38-dynamic.png','combined-props.png');
+            const propRestore=diff('m38-dynamic.png','combined-props-restored.png');
+            const allRestore=diff('m38-repeat.png','m38-restored.png');
+            assert.ok(propEffect>0,spot+' '+hour+' visible props');
+            assert.equal(propRestore,0);assert.equal(allRestore,0);
+            rows.push({spot,hour,propEffect,propRestore,allRestore,m38Checks:m.checks,propChecks:p.checks,camera:r.camera_position,basis:r.camera_basis});
+          }
+          for(const spot of ['camp','river','market'])assert.equal(new Set(rows.filter(r=>r.spot===spot).map(r=>r.camera+' '+r.basis)).size,1);
+          const result={cases:rows.length,images:54,checks:rows.reduce((n,r)=>n+r.m38Checks+r.propChecks,0),visualAccepted:false,deviceAccepted:false,scope:'actual combined llvmpipe software review, not hardware or artistic acceptance',rows};
+          writeFileSync(join(root,'combined-review.json'),JSON.stringify(result,null,2)+'\n');
+          console.log('M38_COMBINED_PROPS_RESULT '+JSON.stringify(result));
           JS
       - name: Retain full actual prop export and native evidence
         if: always()
