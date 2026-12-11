@@ -18,7 +18,7 @@ import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts
 import { wantsAuthoredLiveHead, wantsTailoredLiveOutfit } from './hero-live-head-policy.mjs';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number) => void; dispose: () => void };
@@ -58,9 +58,19 @@ function mountHead(root: THREE.Object3D, look: HeroLook) {
  * The asynchronous request is owned by the exact rig mount, not the global hero. */
 function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, look: HeroLook): void {
   if (typeof location === 'undefined' || !wantsAuthoredLiveHead(location.search, look, artLite())) return;
-  void import('../render/gfx/hero-authored-head.ts').then((mod) => {
+  const regionalRequested = new URLSearchParams(location.search).get('herohair') === 'regional';
+  void Promise.all([import('../render/gfx/hero-authored-head.ts'), regionalRequested
+    ? import('./hero-live-regional-hair.ts').catch((error: unknown) => {
+      if (art.active) heroArtStats.regionalHairError = String(error);
+      return null;
+    }) : Promise.resolve(null)]).then(([mod, regional]) => {
     if (!art.active || artLite()) return;
     const face = mod.createAuthoredHeroHead(SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, look.hairColor, 25);
+    let hairFit: {capTriangles:number;groomTriangles:number}|undefined;
+    if (regional) {
+      try { hairFit = regional.installRegionalLiveHair(face, look.hairColor, 25); }
+      catch (error) { heroArtStats.regionalHairError = String(error); }
+    }
     try {
       face.traverse((m) => { m.userData.noRigBatch = true; });
       mounted.head.add(face);
@@ -73,11 +83,15 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
       update: (dt, speed) => mod.updateAuthoredHeroFace(face, dt, 'quiet', speed),
       dispose: () => {
         try { mod.disposeAuthoredHeroHead(face); }
-        finally { mounted.face.visible = true; heroArtStats.authoredActive--; }
+        finally { mounted.face.visible = true; heroArtStats.authoredActive--; if (hairFit) heroArtStats.regionalHairActive--; }
       },
     };
     heroArtStats.authoredHeads++;
     heroArtStats.authoredActive++;
+    if (hairFit) {
+      heroArtStats.regionalHairMounts++; heroArtStats.regionalHairActive++;
+      heroArtStats.regionalCapTriangles = hairFit.capTriangles; heroArtStats.regionalGroomTriangles = hairFit.groomTriangles;
+    }
   }).catch((error: unknown) => {
     if (art.active) heroArtStats.authoredError = String(error);
   });

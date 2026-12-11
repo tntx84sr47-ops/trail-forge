@@ -1,0 +1,10 @@
+# Agent01 — ART regional hair on live hero
+Source ART #890 exact 57155776cef6825831f523ba825ad0601dbb9cd6, original authorship retained, no upstream modifications. Copy exact existing source/test blobs (no new geometry algorithm):
+- client/src/render/gfx/hero-hair-groom.ts 87d58c2c35d50b944a8b1c30c114edc9e9875852
+- client/src/render/gfx/hero-hairline.mjs 48442c76101ed4150848247ffb023a337aff8d0a
+- client/src/render/gfx/hero-hair-profile.mjs d21171ae28e7c8d57e2d0ad20f04e916bd93177a
+- client/scripts/hero-hair-profile-test.mjs 87b29aa969c986e6347c98b079ac03a280623963
+- client/scripts/hero-hairline-test.mjs 1b6a895f6bde37b50fde96dacf33673c7c850c36
+Base #1271 db659df88683e9cf92e5b1abb19654b32ba67416; independent stacked review to avoid disturbing #1272/#1273 or proof CI. Opt-in `?herohead=authored&herohair=regional` for compatible non-LITE male crop only. Clips scalp triangles at existing ART implicit contour and applies regional direction/taper to 620 ribbons, same hair choice and age-25 review. Original cap/ribbons retained hidden; fallback if candidate construction/import fails. Shared cap material and head-owner disposal; no default, no game progression, no new art source or deployment.
+Prior #1271 technical PASS 5/5, visual FAIL. #1273 exact material test, root/client tsc, actual software browser comparison PASS, 4 PNGs reviewed from artifact 16476599100. Visible harsh limb shading and primitive body silhouette remain; material separation alone is not enough. Prior #1272 retry failed at sprint; independent test fix 6ef69262069adc343c12a4cae3e5cbaed1c0fa7d uses actual held keyboard and diagnoses simulation/pose/art. No competing edit.
+New CI runs original ART tests and live matched portrait comparison + creator/LOD restoration. Not yet executed at commit. No claim of final hairline, strands, skin fit, physical GPU or performance; 3720 ribbon triangles expected, cap overhead to measure. Suggestions: inspect pixels against old scalp at same light and close-up; integrate approved ART neck/garment separately only with owner/Lead. Keep prototype optional until visual acceptance.
