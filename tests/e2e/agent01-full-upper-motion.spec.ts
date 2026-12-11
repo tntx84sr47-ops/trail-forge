@@ -54,7 +54,8 @@ for(const dqs of [false,true]){
     // before sprinting; the joint test previously inherited the starter hotbar.
     // First prove the contact gate, then prove free motion independently.
     await page.evaluate(()=>{const tf=(window as any).__tf;tf.state.hotbar[tf.state.hotbarIndex]='axe';});
-    await expect.poll(async()=>(await read()).grips,{timeout:45000}).toEqual([.34,.34]);
+    // Daytime axe is right-hand only; the isolated dusk test also held a lantern.
+    await expect.poll(async()=>(await read()).grips,{timeout:45000}).toEqual([0,.34]);
     await expect.poll(async()=>(await read()).upperMotionWeights,{timeout:30000}).toEqual([0,0,0,0]);
     samples.push({label:'held-axe-excluded',...await read()});
     await page.evaluate(()=>{const tf=(window as any).__tf;tf.state.hotbar[tf.state.hotbarIndex]=null;tf.state.timeOfDay=.5;});
