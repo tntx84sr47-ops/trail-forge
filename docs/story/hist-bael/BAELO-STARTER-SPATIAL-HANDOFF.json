@@ -1,0 +1,273 @@
+{
+  "schema": "design-spatial-handoff-v1",
+  "source": "d089f78aab9215b080cdadd609c023bd57de9b63",
+  "pilotMeters": [
+    500,
+    500
+  ],
+  "anchors": [
+    {
+      "zone": "shore",
+      "placement": "south coast",
+      "evidence": "bay; ancient shoreline pending",
+      "production": [
+        "fishery",
+        "boat_repair"
+      ]
+    },
+    {
+      "zone": "processing",
+      "placement": "coastal industrial district",
+      "evidence": "fish factories; phase pending",
+      "production": [
+        "salting",
+        "garum",
+        "pottery",
+        "mill",
+        "bakery",
+        "oil_press",
+        "winery",
+        "smithing",
+        "cartwright"
+      ]
+    },
+    {
+      "zone": "market",
+      "placement": "urban street network",
+      "evidence": "macellum; forum separate civic anchor",
+      "production": [
+        "merchant"
+      ]
+    },
+    {
+      "zone": "homes",
+      "placement": "urban blocks",
+      "evidence": "domus footprints pending",
+      "production": [
+        "netmaking",
+        "dairy",
+        "spinning",
+        "weaving",
+        "tailoring",
+        "carpentry",
+        "construction"
+      ]
+    },
+    {
+      "zone": "water",
+      "placement": "infrastructure network",
+      "evidence": "Punta Paloma candidate; Sierra de Plata opening uncertain",
+      "production": [
+        "waterworks"
+      ]
+    },
+    {
+      "zone": "gardens",
+      "placement": "unlocated peripheral",
+      "evidence": "fictional placement",
+      "production": [
+        "garden"
+      ]
+    },
+    {
+      "zone": "fields",
+      "placement": "unlocated hinterland",
+      "evidence": "may be outside 500m pilot",
+      "production": [
+        "grain_farm",
+        "olive_farm",
+        "vineyard"
+      ]
+    },
+    {
+      "zone": "pasture",
+      "placement": "unlocated hinterland",
+      "evidence": "may be outside pilot",
+      "production": [
+        "shepherding"
+      ]
+    },
+    {
+      "zone": "woodland",
+      "placement": "unlocated upland",
+      "evidence": "may be outside pilot",
+      "production": [
+        "woodcutting",
+        "charcoal"
+      ]
+    },
+    {
+      "zone": "road",
+      "placement": "east-west and north-south axes",
+      "evidence": "survey pending",
+      "production": [
+        "carriage",
+        "escort"
+      ]
+    },
+    {
+      "zone": "storage",
+      "placement": "unlocated near freight access",
+      "evidence": "no attested warehouse footprint",
+      "production": [
+        "warehouse"
+      ]
+    },
+    {
+      "zone": "regional_gate",
+      "placement": "east/west approaches and shore transfer",
+      "evidence": "distinct access points; not one physical gate",
+      "production": []
+    }
+  ],
+  "quests": [
+    {
+      "id": "baelo.q01",
+      "title": "First shore wage",
+      "proposedRoute": [
+        "shore",
+        "processing"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q02",
+      "title": "Repair a fishing net",
+      "proposedRoute": [
+        "shore",
+        "processing"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q03",
+      "title": "Salt delivery",
+      "proposedRoute": [
+        "regional_gate",
+        "shore",
+        "processing"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q04",
+      "title": "Sort the catch",
+      "proposedRoute": [
+        "shore",
+        "processing"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q05",
+      "title": "Amphora shipment",
+      "proposedRoute": [
+        "processing",
+        "storage",
+        "road",
+        "regional_gate"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q06",
+      "title": "Compare market offers",
+      "proposedRoute": [
+        "homes",
+        "market"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q07",
+      "title": "Missing bedding",
+      "proposedRoute": [
+        "homes",
+        "market",
+        "homes"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q08",
+      "title": "Escort inland cart",
+      "proposedRoute": [
+        "market",
+        "road",
+        "woodland"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q09",
+      "title": "Recover stray sheep",
+      "proposedRoute": [
+        "market",
+        "pasture",
+        "fields"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q10",
+      "title": "Water shortage delivery",
+      "proposedRoute": [
+        "water",
+        "gardens",
+        "market"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q11",
+      "title": "Repair storm storage",
+      "proposedRoute": [
+        "processing",
+        "storage"
+      ],
+      "status": "H4 route proposal; no quest change"
+    },
+    {
+      "id": "baelo.q12",
+      "title": "Tingis cargo contract",
+      "proposedRoute": [
+        "market",
+        "road",
+        "regional_gate",
+        "shore"
+      ],
+      "status": "H4 route proposal; no quest change"
+    }
+  ],
+  "validation": {
+    "invalidRouteEdges": [],
+    "productionMapped": 30,
+    "zoneCount": 12
+  },
+  "rules": [
+    "No coordinates before BAEL-03 survey",
+    "No forcing hinterland inside pilot",
+    "No archaeological phase acceptance",
+    "No runtime changes",
+    "Existing origin quest remains unchanged"
+  ],
+  "firstPlayableSlice": {
+    "route": [
+      "homes",
+      "market",
+      "processing",
+      "shore",
+      "processing",
+      "market",
+      "homes"
+    ],
+    "gates": [
+      "actual traversal",
+      "NPC presence",
+      "existing transaction",
+      "save/rejoin",
+      "nadir parity",
+      "device proof"
+    ]
+  }
+}
