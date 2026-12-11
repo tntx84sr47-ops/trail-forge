@@ -26,7 +26,8 @@ function digitGeometry(d:Digit,side:-1|1):THREE.BufferGeometry{
   const p=g.getAttribute('position');
   for(let i=0;i<=6;i++){
     const t=i/6,center=path.getPointAt(t);
-    const k=i===6?0:1-.30*t;
+    if(i===0)center.multiplyScalar(.76);
+    const k=i===0||i===6?0:1-.30*t;
     for(let j=0;j<=8;j++){
       const idx=i*9+j;
       p.setXYZ(idx,center.x+(p.getX(idx)-center.x)*k,center.y+(p.getY(idx)-center.y)*k,center.z+(p.getZ(idx)-center.z)*k);
