@@ -1,0 +1,26 @@
+import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const raw=readFileSync(new URL('./create-game-DiBP3iiC.js',import.meta.url),'utf8'),sha=s=>createHash('sha256').update(s).digest('hex');
+if(sha(raw)!=='169374fe430875b383160dc64c48856420129b33781e7b6908ddded136459de3')throw Error('wrong artifact');
+const edits=[
+ ['let f=[...c],p=[];for(let e of i){let t=f.indexOf(e.profession);t>=0?f.splice(t,1):p.push(e)}','let f=[...c],p=[],busy=e=>(e.taskKind===`harvest`||e.taskKind===`yard`)&&(e.workT??0)>0;for(let e of [...i.filter(busy),...i.filter(e=>!busy(e))]){let t=f.indexOf(e.profession);t>=0?f.splice(t,1):busy(e)||p.push(e)}'],
+ ['t&&(t.profession=`fisher`)}}function Zv(','t&&(t.profession=`fisher`)}if(e.foodDays<3&&!e.buildings.some(e=>e.type===`field`&&e.stage===`done`)&&!i.some(e=>e.profession===`hunter`||e.profession===`fisher`)){let e=i.find(e=>e.profession===`farmer`&&!((e.workT??0)>0));e&&(e.profession=`hunter`)}}function Zv('],
+ ['function dy(e,t,n,r,i){if(Xv(','function dy(e,t,n,r,i){for(const w of t.npcs)if(w.villageId===e.id&&w.knockedOutT<=0&&w.hiredT<=0&&!Re(w)&&w.hold===void 0&&(w.taskKind===`harvest`||w.taskKind===`yard`)&&(w.workT??0)>0){w.workT=0;w.taskKind=`idle`;w.taskTargetId=null;w.anim=`idle`;w.tx=w.x;w.tz=w.z}if(Xv(']
+];let cand=raw;for(const [a,b] of edits){if(cand.split(a).length!==2)throw Error('preimage');cand=cand.replace(a,b)}let rev=cand;for(const [a,b] of edits.slice().reverse())rev=rev.replace(b,a);if(rev!==raw)throw Error('reverse');if(sha(cand)!=='38b8803cce728a1349672a1019a1f3171dad4636c4b9bffe3f1c404435b321a3')throw Error('candidate mismatch');
+
+const extra=[['e.hiredT<=0&&!e.cargo);if(!i.length','e.hiredT<=0&&!e.cargo&&!Re(e));if(!i.length'],['let r=t.filter(t=>t.villageId===e.id&&t.knockedOutT<=0),i=e=>','let r=t.filter(t=>t.villageId===e.id&&t.knockedOutT<=0&&!Re(t)),i=e=>']];let ext=cand;for(const [a,b] of extra){if(ext.split(a).length!==2)throw Error('keeper anchor '+a);ext=ext.replace(a,b)}let back=ext;for(const [a,b] of extra.slice().reverse())back=back.replace(b,a);if(back!==cand)throw Error('keeper reverse');
+const files=['hist-protected-parent.mjs','hist-protected-candidate.mjs'].map(n=>new URL(n,import.meta.url));writeFileSync(files[0],cand);writeFileSync(files[1],ext);
+let checks=0,fail=0,rows=[];const check=(ok,msg)=>{checks++;if(!ok){fail++;console.error(msg)}};
+try{const [parent,updated]=await Promise.all(files.map(f=>import(f.href)));
+function run(create,seed,mapId,worldV,mode){let rng=seed;const old=Math.random;Math.random=()=>((rng=Math.imul(rng,1664525)+1013904223>>>0)/4294967296);try{
+ const g=create({seed,mapId,worldV}),s=g.state,v=s.villages.find(v=>v.id==='forest'),n=s.npcs.find(n=>n.villageId===v.id);s.villages=[v];s.npcs=[n];s.caravans=[];s.raids=[];v.population=[n.id];v.buildings=[];v.project=null;v.councilT=v.buildRestT=9999;v.aggregateT=9999;v.stock={wood:0,stone:0,fiber:0,food:0,hide:0,tools:0,goods:0,coins:100};v.stockCap=40;v.foodDays=0;
+ Object.assign(n,{profession:'lumberjack',role:'adult',knockedOutT:0,hiredT:0,hostile:false,cargo:null,workT:0,taskKind:'idle'});delete n.shopKeep;delete n.hold;
+ const b={uid:'review-crate',id:'crate',mat:'wood',...v.center,y:0,rot:0,owner:s.activeId,access:'family',shopLvl:1,store:{slots:[]}};s.builds.push(b);s.player.position={...v.center,y:0};
+ if(mode.startsWith('keeper')){g.command({type:'shopOpen',uid:b.uid,name:'Review',txId:'open'});g.command({type:'shopHire',uid:b.uid,txId:'hire'});if(b.shop?.keeper!==n.id||n.shopKeep!==b.uid)throw Error('actual hire failed '+JSON.stringify({seed,mapId,worldV,mode,n,b}));}
+ if(mode==='held'){n.hold=10;n.taskKind='yard';n.workT=5;n.anim='work';}
+ if(mode==='keeper-role'||mode==='normal-role'){v.stock.wood=40;v.aggregateT=0;}if(mode==='held'){v.aggregateT=0;}
+ s.player.position={x:100000,y:0,z:100000};const snap=()=>({profession:n.profession,work:n.workT,task:n.taskKind,hold:n.hold??null,keeper:n.shopKeep??null,wood:v.stock.wood,food:v.stock.food,coins:v.stock.coins,shopKeeper:b.shop?.keeper??null});const before=snap();g.catchUp(2);const after=snap();return {before,after};
+ }finally{Math.random=old;}}
+for(const seed of [7,42])for(const mapId of ['moontrail','florida'])for(const worldV of [1,2])for(const mode of ['keeper-role','keeper-yield','normal-role','normal-yield','held']){const a=run(parent.t,seed,mapId,worldV,mode),b=run(updated.t,seed,mapId,worldV,mode);const label=JSON.stringify({seed,mapId,worldV,mode});check(JSON.stringify(a.before)===JSON.stringify(b.before),'initial '+label);if(mode.startsWith('keeper')){check(b.after.profession==='lumberjack'&&b.after.keeper==='review-crate'&&b.after.shopKeeper===b.before.shopKeeper,'keeper role '+label);if(mode==='keeper-yield')check(a.after.wood>0&&b.after.wood===0,'keeper yield '+label);else check(a.after.profession!=='lumberjack','keeper reassigned '+label);check(a.after.coins===b.after.coins,'coin '+label);}else check(JSON.stringify(a)===JSON.stringify(b),'control '+label);rows.push({seed,mapId,worldV,mode,a,b});}
+}finally{for(const f of files)unlinkSync(f)}
+console.log(JSON.stringify({cases:rows.length,checks,fail,parentSha:sha(cand),candidateSha:sha(ext),rows},null,2));if(fail)process.exitCode=1;
