@@ -1,0 +1,47 @@
+diff --git a/shared/world/village-day.ts b/shared/world/village-day.ts
+--- a/shared/world/village-day.ts
++++ b/shared/world/village-day.ts
+@@ -224,1 +224,2 @@
+-  if (n.taskTargetId === e.target && n.taskKind === 'idle') return true; // already on it (keeps the seat, no re-walk)
++  if (n.taskTargetId === e.target && n.taskKind === 'idle' &&
++      Math.hypot(n.tx - e.x, n.tz - e.z) <= 0.01) return true; // keep only the still-current destination
+@@ -238,1 +239,1 @@
+-export function tickDayErrand(n: NpcState, v: VillageState, dt: number): boolean {
++export function tickDayErrand(n: NpcState, v: VillageState, dt: number, wet?: ((x: number, z: number) => boolean) | null): boolean {
+@@ -263,2 +264,10 @@
+-    const b = v.buildings.find((x) => x.id === place);
+-    if (b && (n.workT ?? 0) === 0) {
++    const b = v.buildings.find((x) => x.id === place && x.stage === 'done' && ROOFED.has(x.type));
++    // This checks the existing radial shelter contract, not actual roof coverage.
++    const gap = b ? Math.hypot(n.x - b.x, n.z - b.z) - (SOLID_R[b.type] ?? 2.3) : Infinity;
++    if (!b || Math.abs(gap - 0.75) > 0.6 || wet?.(n.x, n.z) || villageSolids(v).at(n.x, n.z) >= 0) {
++      n.taskTargetId = null;
++      n.workT = 0;
++      n.anim = 'idle';
++      return true;
++    }
++    if ((n.workT ?? 0) === 0) {
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -773,6 +773,11 @@
+-        n.taskTargetId = null;
+-      }
+-      n.anim = 'idle';
+-      return;
+-    }
+-    n.yaw = yaw;
++        n.taskTargetId = null;
++      }
++      // A stopped daily errand must not be reported as a successful arrival next tick.
++      if (String(n.taskTargetId ?? '').startsWith('day:')) {
++        n.taskTargetId = null;
++        n.workT = 0;
++      }
++      n.anim = 'idle';
++      return;
++    }
++    n.yaw = yaw;
+@@ -794,1 +799,1 @@
+-  if (tickDayErrand(n, v, dt)) return; // T-36 WQ2: at the well / hearth / in bed
++  if (tickDayErrand(n, v, dt, ctx.wet)) return; // T-36 WQ2: at the well / hearth / in bed
