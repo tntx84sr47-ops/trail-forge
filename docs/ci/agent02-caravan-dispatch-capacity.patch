@@ -1,0 +1,15 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1090,3 +1090,6 @@
+   for (const need of needs) {
++    // Incoming cargo already occupies the destination's currently available space.
++    const room = Math.max(0, Math.floor(need.to.stockCap - need.to.stock[need.key] - inbound(need.to, need.key)));
++    if (room < 3) continue;
+     const keep = need.urgent ? SOFT_STOCK[need.key] * 0.25 : SOFT_STOCK[need.key] * 0.75;
+     const from = state.villages
+@@ -1098,3 +1101,3 @@
+     const floor = need.urgent ? SOFT_STOCK[need.key] * 0.25 : SOFT_STOCK[need.key] * 0.55;
+-    const amt = Math.min(need.urgent ? 20 : 14, Math.floor(from.stock[need.key] - floor), Math.ceil(need.deficit * 0.7));
++    const amt = Math.min(need.urgent ? 20 : 14, Math.floor(from.stock[need.key] - floor), Math.ceil(need.deficit * 0.7), room);
+     if (amt < 3) continue;
