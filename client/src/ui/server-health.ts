@@ -65,8 +65,18 @@ export function installServerHealth(base: string, search = location.search, fetc
   card.innerHTML = head('') + `<div>${T.loading[L]}</div>`;
   void read();
   timer = window.setInterval(() => void read(), REFRESH_MS);
+  // S-6dd1a16: no /health reads while the page is hidden (phone locked, another app) — the battery; shown again and not
+  // paused → it reads at once and refreshes as before.
+  const onVis = () => {
+    window.clearInterval(timer);
+    if (document.hidden || paused) return;
+    void read();
+    timer = window.setInterval(() => void read(), REFRESH_MS);
+  };
+  document.addEventListener('visibilitychange', onVis);
   const off = () => {
     window.clearInterval(timer);
+    document.removeEventListener('visibilitychange', onVis);
     card.remove();
   };
   card.addEventListener('click', (e) => {
@@ -83,7 +93,7 @@ export function installServerHealth(base: string, search = location.search, fetc
     if (b) Object.assign(b, { textContent: p.icon, title: p.label }).setAttribute('aria-label', p.label);
     const note = card.querySelector('[data-sh="note"]');
     if (note) note.textContent = p.note;
-    if (!paused) {
+    if (!paused && !document.hidden) {
       void read();
       timer = window.setInterval(() => void read(), REFRESH_MS);
     }
