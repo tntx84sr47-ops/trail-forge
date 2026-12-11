@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4806** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3716** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 44
-- next (P0) 0 · open 3352 · claimed 1 · done 314 · rejected 23 · dup 2
+- **4809** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3718** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 60
+- next (P0) 0 · open 3354 · claimed 1 · done 314 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 20:34 | COMBAT S-2ea8414: ammo count on the hotbar (#1269) |
 | ITEMS | 2026-12-10 20:23 | ITEMS W2-07 stage 4: save/rejoin receipt + fix: villages no longer reset on every reload ( |
-| LIVEOPS | 2026-12-10 21:19 | LIVEOPS S-4a9494b: pause the server health card refresh (#1281) |
+| LIVEOPS | 2026-12-10 21:46 | LIVEOPS S-e974f0b: /health busyMax24h (longest busy stretch) + card row (#1287) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 21:42 | ChatGPT Agent01 live hero combined candidate (opt-in review flags) (#1286) |
 
@@ -40,14 +40,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (30)
+### LEAD (29)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4a2359a | P1 | 11 | LEAD | open | 1 | 2026-12-10 | a tap anywhere should not skip (only the button) so kids do not lose the scene by accident |
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-6dd1a16 | P1 | 10 | LEAD | open | 2 | 2026-12-11 | 1) the card could stop refreshing by itself when the tab is hidden (visibilitychange) to save the phone's battery |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
@@ -72,13 +72,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-e515559 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | 1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
-| S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
 
-### WORLD (3)
+### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-88da906 | P1 | 8 | WORLD | open | 1 | 2026-12-10 | tap the 🎯 on the kid map to walk to the target (like the 🐴 stables) |
+| S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
 ### COMBAT (3)
@@ -176,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 30 | 166 | 1490 |
-| WORLD | 3 | 15 | 361 |
-| COMBAT | 3 | 8 | 239 |
+| LEAD | 29 | 166 | 1491 |
+| WORLD | 4 | 15 | 361 |
+| COMBAT | 3 | 8 | 240 |
 | ITEMS | 17 | 24 | 372 |
 | ART | 4 | 23 | 237 |
 | AUDIO | 0 | 2 | 41 |
