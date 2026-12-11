@@ -1,0 +1,20 @@
+diff --git a/shared/orderbook-lots.ts b/shared/orderbook-lots.ts
+--- a/shared/orderbook-lots.ts
++++ b/shared/orderbook-lots.ts
+@@ -283,5 +283,11 @@
+-  }
+-  if (!claimTx(state, cmd.txId)) return 'dup';
+-  const cap = env.bagCap?.() ?? Infinity;
+-  const keep: InvStack[] = [];
+-  for (const row of box) {
++  }
++  if (txSeen(state, cmd.txId)) return 'dup';
++  const cap = env.bagCap?.() ?? Infinity;
++  // Do not consume the transaction ID if no item can be claimed.
++  if (state.inventory.length >= cap || !box.some((row) => row.uid !== undefined && !state.inventory.some((r) => r.uid === row.uid))) {
++    toast(env, 'toast.bag_full', undefined, pid);
++    return 'full';
++  }
++  if (!claimTx(state, cmd.txId)) return 'dup';
++  const keep: InvStack[] = [];
++  for (const row of box) {
