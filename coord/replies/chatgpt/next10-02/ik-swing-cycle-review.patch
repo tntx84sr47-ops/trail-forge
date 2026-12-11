@@ -1,0 +1,23 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -17,4 +17,4 @@
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+-interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingX:number;swingZ:number;wasSwing:boolean; target:THREE.Vector3}
+-function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingX:0,swingZ:0,wasSwing:false,target:new THREE.Vector3()};}
++interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; target:THREE.Vector3}
++function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingBeat:-1,swingX:0,swingZ:0,wasSwing:false,target:new THREE.Vector3()};}
+ /** A driver for existing hierarchical Poser rigs; does not allocate vectors per frame. */
+@@ -100,5 +100,11 @@
+       // Lift from the actual last planted anchor, not an independently moving FK foot.
+       const u=((phase/(2*Math.PI))%1+1)%1,q=smooth((u-.5)*2);
+-      if(!f.wasSwing){f.swingX=f.planted?f.x:x;f.swingZ=f.planted?f.z:z;f.wasSwing=true;}
++      if(!f.wasSwing||f.swingBeat!==beat){
++        // A hidden/low-rate rig can miss a whole stance. Never reuse an old cycle's anchor.
++        const valid=f.planted&&f.lastBeat===beat;
++        f.swingX=valid?f.x:this.world.x-this.forward.x*this.length*.5;
++        f.swingZ=valid?f.z:this.world.z-this.forward.z*this.length*.5;
++        f.wasSwing=true;f.swingBeat=beat;
++      }
+       f.planted=false;const endX=this.world.x+this.forward.x*this.length*.5,endZ=this.world.z+this.forward.z*this.length*.5;
+       f.x=f.swingX+(endX-f.swingX)*q;f.z=f.swingZ+(endZ-f.swingZ)*q;
