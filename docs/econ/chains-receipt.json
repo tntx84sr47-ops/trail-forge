@@ -1,0 +1,600 @@
+{
+ "seed": 42,
+ "world": "v2 moontrail",
+ "counterFloor": {
+  "wood": 10,
+  "stone": 15,
+  "fiber": 8,
+  "meat": 6,
+  "hide": 17,
+  "hammer": 34,
+  "scrap": 24
+ },
+ "loopsPer10": {
+  "newWorld": {
+   "profit": -40,
+   "recipe": "craft_jerky"
+  },
+  "deepFlood": {
+   "profit": 2,
+   "recipe": "craft_arrow"
+  },
+  "masterNewWorld": {
+   "profit": -36,
+   "recipe": "craft_jerky"
+  },
+  "masterFlood": {
+   "profit": 30.3,
+   "recipe": "craft_waxed_boots"
+  }
+ },
+ "carryKgLevel1": 150,
+ "bestTrip": {
+  "from": "forest",
+  "to": "meadow",
+  "key": "wood",
+  "n": 11,
+  "profit": 25,
+  "dist": 381
+ },
+ "woodTimeline": [
+  {
+   "min": 0,
+   "villages": [
+    {
+     "id": "lakeside",
+     "stall": 40,
+     "wood": 4,
+     "sell5wood": 52,
+     "treasury": 100
+    },
+    {
+     "id": "meadow",
+     "stall": 40,
+     "wood": 4,
+     "sell5wood": 66,
+     "treasury": 80
+    },
+    {
+     "id": "ridge",
+     "stall": 40,
+     "wood": 6,
+     "sell5wood": 52,
+     "treasury": 70
+    },
+    {
+     "id": "forest",
+     "stall": 50,
+     "wood": 12,
+     "sell5wood": 39,
+     "treasury": 80
+    }
+   ]
+  },
+  {
+   "min": 30,
+   "villages": [
+    {
+     "id": "lakeside",
+     "stall": 280,
+     "wood": 10,
+     "sell5wood": 51,
+     "treasury": 100
+    },
+    {
+     "id": "meadow",
+     "stall": 200,
+     "wood": 4,
+     "sell5wood": 66,
+     "treasury": 80
+    },
+    {
+     "id": "ridge",
+     "stall": 40,
+     "wood": 13,
+     "sell5wood": 48,
+     "treasury": 70
+    },
+    {
+     "id": "forest",
+     "stall": 130,
+     "wood": 32,
+     "sell5wood": 16,
+     "treasury": 80
+    }
+   ]
+  },
+  {
+   "min": 60,
+   "villages": [
+    {
+     "id": "lakeside",
+     "stall": 330,
+     "wood": 42,
+     "sell5wood": 16,
+     "treasury": 100
+    },
+    {
+     "id": "meadow",
+     "stall": 280,
+     "wood": 44,
+     "sell5wood": 18,
+     "treasury": 80
+    },
+    {
+     "id": "ridge",
+     "stall": 170,
+     "wood": 53,
+     "sell5wood": 13,
+     "treasury": 70
+    },
+    {
+     "id": "forest",
+     "stall": 260,
+     "wood": 172,
+     "sell5wood": 3,
+     "treasury": 80
+    }
+   ]
+  },
+  {
+   "min": 120,
+   "villages": [
+    {
+     "id": "lakeside",
+     "stall": 350,
+     "wood": 194,
+     "sell5wood": 4,
+     "treasury": 100
+    },
+    {
+     "id": "meadow",
+     "stall": 340,
+     "wood": 196,
+     "sell5wood": 5,
+     "treasury": 80
+    },
+    {
+     "id": "ridge",
+     "stall": 330,
+     "wood": 330,
+     "sell5wood": 4,
+     "treasury": 70
+    },
+    {
+     "id": "forest",
+     "stall": 350,
+     "wood": 350,
+     "sell5wood": 3,
+     "treasury": 80
+    }
+   ]
+  }
+ ],
+ "chains": [
+  {
+   "recipe": "craft_jerky",
+   "out": "jerky",
+   "inputs10": 60,
+   "trader10": 20,
+   "legendary10": 24,
+   "share": 0.33
+  },
+  {
+   "recipe": "craft_seed",
+   "out": "seed_fiber",
+   "inputs10": 53.3,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.23
+  },
+  {
+   "recipe": "craft_farm_plot",
+   "out": "seed_fiber",
+   "inputs10": 53.3,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.23
+  },
+  {
+   "recipe": "craft_arrow",
+   "out": "arrow",
+   "inputs10": 55,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.22
+  },
+  {
+   "recipe": "craft_blunt_arrow",
+   "out": "blunt_arrow",
+   "inputs10": 58.3,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.21
+  },
+  {
+   "recipe": "craft_leather",
+   "out": "leather",
+   "inputs10": 340,
+   "trader10": 50,
+   "legendary10": 68,
+   "share": 0.15
+  },
+  {
+   "recipe": "craft_thread",
+   "out": "thread",
+   "inputs10": 53.3,
+   "trader10": 8,
+   "legendary10": 10,
+   "share": 0.15
+  },
+  {
+   "recipe": "craft_waxed_leather",
+   "out": "waxed_leather",
+   "inputs10": 540,
+   "trader10": 79,
+   "legendary10": 112,
+   "share": 0.15
+  },
+  {
+   "recipe": "craft_rope",
+   "out": "rope",
+   "inputs10": 240,
+   "trader10": 33,
+   "legendary10": 45,
+   "share": 0.14
+  },
+  {
+   "recipe": "craft_cloth",
+   "out": "cloth",
+   "inputs10": 320,
+   "trader10": 45,
+   "legendary10": 62,
+   "share": 0.14
+  },
+  {
+   "recipe": "craft_flour",
+   "out": "flour",
+   "inputs10": 80,
+   "trader10": 11,
+   "legendary10": 11,
+   "share": 0.14
+  },
+  {
+   "recipe": "craft_bread",
+   "out": "bread",
+   "inputs10": 160,
+   "trader10": 22,
+   "legendary10": 30,
+   "share": 0.14
+  },
+  {
+   "recipe": "craft_strap",
+   "out": "strap",
+   "inputs10": 113.3,
+   "trader10": 16,
+   "legendary10": 20,
+   "share": 0.14
+  },
+  {
+   "recipe": "craft_resin",
+   "out": "resin",
+   "inputs10": 200,
+   "trader10": 28,
+   "legendary10": 39,
+   "share": 0.14
+  },
+  {
+   "recipe": "craft_canvas",
+   "out": "canvas",
+   "inputs10": 840,
+   "trader10": 119,
+   "legendary10": 170,
+   "share": 0.14
+  },
+  {
+   "recipe": "craft_horse_blanket",
+   "out": "horse_blanket",
+   "inputs10": 1666.7,
+   "trader10": 239,
+   "legendary10": 346,
+   "share": 0.14
+  },
+  {
+   "recipe": "craft_plank",
+   "out": "plank",
+   "inputs10": 50,
+   "trader10": 6,
+   "legendary10": 6,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_campfire",
+   "out": "wood",
+   "inputs10": 100,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_sleeping_bag",
+   "out": "wood",
+   "inputs10": 100,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_tent",
+   "out": "wood",
+   "inputs10": 100,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_workbench",
+   "out": "wood",
+   "inputs10": 100,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_cabin",
+   "out": "wood",
+   "inputs10": 100,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_door_lock",
+   "out": "wood",
+   "inputs10": 100,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_crate",
+   "out": "wood",
+   "inputs10": 100,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_workbench_2",
+   "out": "wood",
+   "inputs10": 100,
+   "trader10": 12,
+   "legendary10": 12,
+   "share": 0.12
+  },
+  {
+   "recipe": "craft_brick",
+   "out": "brick",
+   "inputs10": 150,
+   "trader10": 15,
+   "legendary10": 20,
+   "share": 0.1
+  },
+  {
+   "recipe": "craft_furnace",
+   "out": "stone",
+   "inputs10": 150,
+   "trader10": 15,
+   "legendary10": 20,
+   "share": 0.1
+  },
+  {
+   "recipe": "craft_sling",
+   "out": "sling",
+   "inputs10": 580,
+   "trader10": 51,
+   "legendary10": 119,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_water",
+   "out": "water_skin",
+   "inputs10": 340,
+   "trader10": 30,
+   "legendary10": 68,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_trade_pack",
+   "out": "trade_pack",
+   "inputs10": 1020,
+   "trader10": 93,
+   "legendary10": 208,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_lasso",
+   "out": "lasso",
+   "inputs10": 820,
+   "trader10": 74,
+   "legendary10": 169,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_waxed_boots",
+   "out": "waxed_boots",
+   "inputs10": 1300,
+   "trader10": 123,
+   "legendary10": 277,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_canvas_coat",
+   "out": "canvas_coat",
+   "inputs10": 1953.3,
+   "trader10": 182,
+   "legendary10": 407,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_field_hat",
+   "out": "field_hat",
+   "inputs10": 893.3,
+   "trader10": 80,
+   "legendary10": 182,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_work_gloves",
+   "out": "work_gloves",
+   "inputs10": 646.7,
+   "trader10": 59,
+   "legendary10": 136,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_quilted_barding",
+   "out": "quilted_barding",
+   "inputs10": 2360,
+   "trader10": 221,
+   "legendary10": 491,
+   "share": 0.09
+  },
+  {
+   "recipe": "craft_bandage",
+   "out": "bandage",
+   "inputs10": 160,
+   "trader10": 12,
+   "legendary10": 30,
+   "share": 0.08
+  },
+  {
+   "recipe": "craft_hay",
+   "out": "hay",
+   "inputs10": 160,
+   "trader10": 12,
+   "legendary10": 20,
+   "share": 0.08
+  },
+  {
+   "recipe": "craft_hide_vest",
+   "out": "hide_vest",
+   "inputs10": 670,
+   "trader10": 51,
+   "legendary10": 119,
+   "share": 0.08
+  },
+  {
+   "recipe": "craft_ranger_bag",
+   "out": "ranger_bag",
+   "inputs10": 1160,
+   "trader10": 93,
+   "legendary10": 208,
+   "share": 0.08
+  },
+  {
+   "recipe": "craft_hide_pants",
+   "out": "hide_pants",
+   "inputs10": 500,
+   "trader10": 38,
+   "legendary10": 87,
+   "share": 0.08
+  },
+  {
+   "recipe": "craft_leather_gloves",
+   "out": "leather_gloves",
+   "inputs10": 420,
+   "trader10": 35,
+   "legendary10": 83,
+   "share": 0.08
+  },
+  {
+   "recipe": "craft_rope_halter",
+   "out": "rope_halter",
+   "inputs10": 480,
+   "trader10": 40,
+   "legendary10": 95,
+   "share": 0.08
+  },
+  {
+   "recipe": "craft_bow",
+   "out": "bow",
+   "inputs10": 620,
+   "trader10": 45,
+   "legendary10": 105,
+   "share": 0.07
+  },
+  {
+   "recipe": "craft_hammer",
+   "out": "hammer",
+   "inputs10": 340,
+   "trader10": 25,
+   "legendary10": 62,
+   "share": 0.07
+  },
+  {
+   "recipe": "craft_saddle",
+   "out": "saddle",
+   "inputs10": 1410,
+   "trader10": 105,
+   "legendary10": 238,
+   "share": 0.07
+  },
+  {
+   "recipe": "craft_wood_stirrups",
+   "out": "wood_stirrups",
+   "inputs10": 213.3,
+   "trader10": 16,
+   "legendary10": 40,
+   "share": 0.07
+  },
+  {
+   "recipe": "craft_plume",
+   "out": "plume",
+   "inputs10": 373.3,
+   "trader10": 26,
+   "legendary10": 62,
+   "share": 0.07
+  },
+  {
+   "recipe": "craft_cloth_hat",
+   "out": "cloth_hat",
+   "inputs10": 320,
+   "trader10": 20,
+   "legendary10": 50,
+   "share": 0.06
+  },
+  {
+   "recipe": "craft_trail_boots",
+   "out": "trail_boots",
+   "inputs10": 580,
+   "trader10": 37,
+   "legendary10": 85,
+   "share": 0.06
+  },
+  {
+   "recipe": "craft_axe",
+   "out": "axe",
+   "inputs10": 1260,
+   "trader10": 67,
+   "legendary10": 154,
+   "share": 0.05
+  },
+  {
+   "recipe": "craft_pick",
+   "out": "pick",
+   "inputs10": 1500,
+   "trader10": 79,
+   "legendary10": 180,
+   "share": 0.05
+  },
+  {
+   "recipe": "craft_repair_kit",
+   "out": "repair_kit",
+   "inputs10": 480,
+   "trader10": 26,
+   "legendary10": 62,
+   "share": 0.05
+  }
+ ]
+}

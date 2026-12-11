@@ -156,3 +156,32 @@ Baseline: main after #1196. New world as the client creates it for a new player:
   - The calendar edge works: the minute before harvest has plain prices, the first harvest minute has festival prices.
   - A guard: the LIVEOPS multipliers must stay ≤ MAX_MARKET_BONUS.
   - e2e `items-w207-harvest`: real taps, Ridge, rank 3, buy ×5 → sell ×5. Each button showed exactly what was charged or paid, and the round trip lost coins. Shot `docs/shots/items-w207-harvest-en-956x440.png`.
+
+## Stage 6 — processing chains: is there a counter → craft → trader loop? (W2-07 s6)
+
+- **Method** (`tests/items-w207-chains.test.ts`, receipt `docs/econ/chains-receipt.json`, `UPDATE_RECEIPT=1` rewrites it).
+  - Every recipe whose inputs some village counter sells. Inputs are costed at the cheapest counter or recipe, recursively, with the maximum trader skill bonus.
+  - The output is sold to a fresh wandering trader on its wish of the day, a batch of 10 (each unit sold lowers the next price).
+  - Two stock levels: a new world as it is, and a deep flood (×20 the stall cap).
+  - Two grades: plain, and Legendary (full mastery).
+- **Findings.**
+  - **New world, any grade: no loop.** The best chain (jerky) returns a third of its inputs.
+  - **Raw goods: counter → trader never pays**, at either stock level (E12 floor).
+  - **Exchange NPC bids** stay under the same village's counter.
+  - **Real commands**: fibre bought at the counter → cloth → sold to a trader loses coins.
+  - **Deep flood, plain: arrows +2 coins per 10** (less than gathering the same time). Bounded, no fix.
+  - **Deep flood, Legendary: waxed boots +30 per 10.** This is the designed reward for mastery, throttled by the trader's saturation (`TRADER_HALF_UNITS` 60, recovers in 600 s). No fix: changing it would be rebalancing.
+  - The test holds these as ceilings (≤ 0 / ≤ 2 / ≤ 35 per 10), so a change that makes a loop bigger fails.
+- **Owner finding (value, not a loop): village raw prices collapse after 1–2 h.**
+  - Villages build storage, so the stall cap grows by design, and they fill it themselves.
+  - Five wood sold at a village:
+
+    | min | Lakeside stall / wood / pays | Meadow | Ridge | Forest |
+    |---|---|---|---|---|
+    | 0 | 40 / 4 / 52 | 40 / 4 / 66 | 40 / 6 / 52 | 50 / 12 / 39 |
+    | 30 | 280 / 10 / 51 | 200 / 4 / 66 | 40 / 13 / 48 | 130 / 32 / 16 |
+    | 60 | 330 / 42 / 16 | 280 / 44 / 18 | 170 / 53 / 13 | 260 / 172 / 3 |
+    | 120 | 350 / 194 / 4 | 340 / 196 / 5 | 330 / 330 / 4 | 350 / 350 / 3 |
+
+  - Treasuries stay at 100 / 80 / 70 / 80. After two idle hours a family's wood is worth almost nothing at villages; traders and the exchange still pay.
+  - Owner decision: cap village self-production, raise village demand, or keep it (gathering for money ends early; building and trading routes matter).

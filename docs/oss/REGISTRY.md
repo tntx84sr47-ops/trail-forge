@@ -351,3 +351,4 @@
 | 2026-12-11 | LIVEOPS | nightly physics soak (S-45b0bb6) | (none: reuses health-soak.mjs + /health fields) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-11 | ITEMS | harvest festival vs skill bonus (W2-07 s5) | #1054 stage10 / stage11 patches (in-repo review, not OSS) | — | REJECT | larger price moves (+78 / −99 on its grid); a non-stacking bonus keeps the existing spread proof |
 | 2026-12-11 | LIVEOPS | health card sleeps while hidden (S-6dd1a16) | (none: Page Visibility API, built in) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-11 | ITEMS | processing-chain loop search (W2-07 s6) | (none: the game's own price functions; a generic market sim would not use them) | — | — | REJECT | the test calls buyQuote / traderPay / resalePayAt directly |
