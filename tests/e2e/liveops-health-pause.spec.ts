@@ -1,5 +1,6 @@
 /* ==== LIVEOPS ==== S-4a9494b at 956x440 touch: the ?health server card has ⏸ — tapped, the 10 s refresh stops (no
    /health read for 12 s, the numbers stay, «⏸ paused» shows); ▶ reads at once and the refresh goes on. RU + EN.
+   S-6dd1a16: no reads while the page is hidden, one read at once when shown.
    /health is stubbed (counted), so no server is needed. Shots: docs/shots/liveops-health-pause-{ru,en}-956x440.png. */
 import { test, expect } from '@playwright/test';
 import { launch, tapExactly } from './helpers/touch';
@@ -53,3 +54,41 @@ for (const lang of ['ru', 'en'] as const) {
     }
   });
 }
+
+// S-6dd1a16: the page hidden (phone locked / another app) → no /health reads; shown again → one read at once, then every 10 s.
+test('S-6dd1a16: no health reads while the page is hidden @956x440', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, `?server=ws://127.0.0.1:3899/tf-ws&health`);
+  try {
+    let reads = 0;
+    await page.route(`${BASE}/health`, (r) => {
+      reads++;
+      return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(DAY) });
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#tfServerHealth [data-row="busyMin24h"]', { timeout: 90_000 });
+    const setHidden = (h: boolean) =>
+      page.evaluate((hid) => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => hid });
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hid ? 'hidden' : 'visible') });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, h);
+    await setHidden(true);
+    const atHide = reads;
+    await page.waitForTimeout(12_000); // longer than the 10 s refresh
+    expect(reads).toBe(atHide);
+    await setHidden(false);
+    await expect.poll(() => reads, { timeout: 5_000 }).toBe(atHide + 1); // reads at once when shown
+    await expect.poll(() => reads, { timeout: 15_000 }).toBeGreaterThanOrEqual(atHide + 2); // and refreshes again
+    // paused + hidden + shown → still paused (no read)
+    await page.click('#tfServerHealth [data-sh="pause"]');
+    const atPause = reads;
+    await setHidden(true);
+    await setHidden(false);
+    await page.waitForTimeout(1500);
+    expect(reads).toBe(atPause);
+    await expect(page.locator('#tfServerHealth [data-sh="pause"]')).toHaveText('▶');
+  } finally {
+    await browser.close();
+  }
+});
