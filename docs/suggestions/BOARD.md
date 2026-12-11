@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4762** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3685** distinct after merging repeats (`map.tsv`)
+- **4766** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3689** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3329 · claimed 1 · done 306 · rejected 23 · dup 2
+- next (P0) 0 · open 3333 · claimed 1 · done 306 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,13 +16,13 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-10 19:24 | LEAD: fast-check property tests (ADOPT), honest OSS status, owner questions, note to ChatG |
+| LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
 | LIVEOPS | 2026-12-10 18:27 | LIVEOPS S-ff90c36: the parent panel lists a child's Hardcore refusals (#1245) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-10 19:36 | Fix input cancel bugs and full-bag pickup overflow (ChatGPT regression tests) (#1253) |
+| ChatGPT/art | 2026-12-10 19:44 | REAL-1 P0 from ChatGPT #1016: story NPC range hysteresis + grounded bake (#1259) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 164 | 1474 |
+| LEAD | 31 | 164 | 1477 |
 | WORLD | 3 | 13 | 360 |
 | COMBAT | 3 | 9 | 241 |
-| ITEMS | 16 | 26 | 370 |
+| ITEMS | 16 | 26 | 371 |
 | ART | 4 | 24 | 233 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 41 |
