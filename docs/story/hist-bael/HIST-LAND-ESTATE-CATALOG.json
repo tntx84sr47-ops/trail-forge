@@ -1,0 +1,470 @@
+{
+  "schema": "design-only-v1",
+  "period": [
+    117,
+    145
+  ],
+  "records": [
+    {
+      "id": "urban_room",
+      "zone": "homes",
+      "outputs": [
+        "housing"
+      ],
+      "needs": [
+        "water",
+        "access"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "urban_house",
+      "zone": "homes",
+      "outputs": [
+        "housing",
+        "storage"
+      ],
+      "needs": [
+        "water",
+        "access"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "garden_plot",
+      "zone": "gardens",
+      "outputs": [
+        "vegetables"
+      ],
+      "needs": [
+        "water",
+        "soil"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "grain_plot",
+      "zone": "fields",
+      "outputs": [
+        "grain"
+      ],
+      "needs": [
+        "soil",
+        "access"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "olive_grove",
+      "zone": "fields",
+      "outputs": [
+        "olives"
+      ],
+      "needs": [
+        "soil",
+        "access"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "vineyard",
+      "zone": "fields",
+      "outputs": [
+        "grapes"
+      ],
+      "needs": [
+        "soil",
+        "access"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "pasture",
+      "zone": "pasture",
+      "outputs": [
+        "wool",
+        "milk"
+      ],
+      "needs": [
+        "water",
+        "feed"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "woodland_lease",
+      "zone": "woodland",
+      "outputs": [
+        "wood"
+      ],
+      "needs": [
+        "access",
+        "regrowth"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "fish_workshop",
+      "zone": "processing",
+      "outputs": [
+        "salted_fish",
+        "fish_sauce"
+      ],
+      "needs": [
+        "water",
+        "salt",
+        "freight"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "artisan_workshop",
+      "zone": "processing",
+      "outputs": [
+        "tools",
+        "pottery"
+      ],
+      "needs": [
+        "fuel",
+        "freight"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "warehouse",
+      "zone": "storage",
+      "outputs": [
+        "storage_service"
+      ],
+      "needs": [
+        "freight",
+        "access"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "rural_estate",
+      "zone": "fields",
+      "outputs": [
+        "grain",
+        "olives",
+        "wool"
+      ],
+      "needs": [
+        "water",
+        "soil",
+        "freight",
+        "labor"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "roadside_service",
+      "zone": "road",
+      "outputs": [
+        "freight_service"
+      ],
+      "needs": [
+        "water",
+        "access"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    },
+    {
+      "id": "shore_service",
+      "zone": "shore",
+      "outputs": [
+        "boat_repair_service"
+      ],
+      "needs": [
+        "freight",
+        "access"
+      ],
+      "evidence": "H3",
+      "status": "candidate",
+      "tenure": "existing legal and ownership authority; historical eligibility pending"
+    }
+  ],
+  "buildings": [
+    {
+      "id": "dwelling",
+      "category": "housing",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "well",
+      "category": "water",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "cistern",
+      "category": "water",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "barn",
+      "category": "storage",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "granary",
+      "category": "storage",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "animal_fold",
+      "category": "livestock",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "stable",
+      "category": "livestock",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "coop",
+      "category": "livestock",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "fence",
+      "category": "boundary",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "drain",
+      "category": "water",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "irrigation_channel",
+      "category": "water",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "mill",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "oven",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "oil_press",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "wine_press",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "pottery_kiln",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "smithy",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "carpentry_shop",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "fish_vats",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "drying_rack",
+      "category": "production",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "warehouse",
+      "category": "storage",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "loading_yard",
+      "category": "transport",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "cart_shed",
+      "category": "transport",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    },
+    {
+      "id": "worker_quarters",
+      "category": "housing",
+      "evidence": "H3",
+      "status": "candidate; no mesh or runtime ID"
+    }
+  ],
+  "progression": [
+    "paid labor",
+    "rented workspace",
+    "managed plot",
+    "specialized enterprise",
+    "multi-enterprise estate"
+  ],
+  "placementRules": [
+    "Public roads, aqueducts, civic sites and necropoleis excluded from private claims",
+    "No claim over existing NPC property without authorized transaction",
+    "Terrain slope, water, freight access and archaeology determine suitability",
+    "No new settlements without WORLD and owner approval",
+    "No historical land tenure assumptions based on modern property law"
+  ],
+  "economyRules": [
+    "Revenue only from authorized sales or services",
+    "Track labor, inputs, maintenance, transport and storage",
+    "No guaranteed profit or offline minting",
+    "No new currency, save format, permission or ownership implementation"
+  ],
+  "historicalResearch": [
+    "Roman citizenship and capacity to hold land in provincial communities",
+    "Baetica land tenure and tenancy",
+    "villa rustica dated plans",
+    "municipal public land and water rights",
+    "historical labor and slavery context without treating people as purchasable player assets"
+  ],
+  "acceptanceTests": [
+    {
+      "id": "LAND-QA-1",
+      "name": "deny unauthorized parcel transfer",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-2",
+      "name": "deny overlapping claims",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-3",
+      "name": "deny construction on public road or water infrastructure",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-4",
+      "name": "deny construction without materials",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-5",
+      "name": "deny duplicate transaction replay",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-6",
+      "name": "preserve inventory on failed transfer",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-7",
+      "name": "preserve ownership on save/rejoin",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-8",
+      "name": "preserve existing quest access",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-9",
+      "name": "verify NPC access and pathfinding",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-10",
+      "name": "verify drainage and terrain fit",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-11",
+      "name": "verify operating expenses",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-12",
+      "name": "verify no income without stock or labor",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-13",
+      "name": "verify no automatic resource creation",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-14",
+      "name": "verify abandonment does not erase third-party assets",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-15",
+      "name": "verify multiplayer concurrent claim",
+      "status": "not_run"
+    },
+    {
+      "id": "LAND-QA-16",
+      "name": "verify existing estate view parity",
+      "status": "not_run"
+    }
+  ],
+  "authority": "WORLD/ESTATE/ECON/ITEMS/LEAD retain implementation ownership; design only"
+}
