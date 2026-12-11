@@ -1,0 +1,40 @@
+# HIST-ARCHITECTURE-PRO — first enterable house and construction authority
+Review only. Parent #1056/#181 and existing VISUAL-01 #375; original base 645b1fc51886aafcce7d1d76aa44d45ae0c61a7d, audited main a48e1d31b2ab5c5a9eca9057f8cd6f4a1dc086ae. Existing WORLD/ART/LEAD/ITEMS/QA owners. No competing building/collision system or main edits.
+## Actual source audit
+building.ts 70a8488c2ded48c618571aadf9537c4bf26c6b9e: wood/stone/metal, HP100/300/600, support graph uses 2.3m horizontal and2.8m vertical reach, upkeep and decay. rights.ts 81c5ea9b6f956c84a217da280b076085a9a2aee6: personal/family/public, owner/host/adult/child/guest, protected landmarks. data/buildables.json ee5440f6104d7c82a111b5278ff2bc6d30dbb60d:23 existing object definitions (bed, crate, workbench, door, window, roof, etc.). No generic furniture or true enterable NPC interiors verified. blueprints.ts c9ac58e3e7d8fb9ac301370a558b189b392a3215 prechecks cost, overlap, water, landmark and support for kit; block-upgrade.ts 7bc0225f6358a0666f08a06f829680b140b6c2f4 owner/reach/cost. collapse-rules.ts 384871794ed9048e51345cf15a7007b21c87e87e mode-specific collapse/spill. player-solids.ts 3f5fcb9288e97cb7f67e7cd0965e282fb9d99155 and village-solids.ts 011a0c87f66c4aa6c49810bacedcf0a03140c026: finished houses block circles r2.3+body0.35, not room/door geometry. create-game.ts 3afa35b42d825b4d216e518b8d3f46e56134cd8e nearBuild only player-built, normal door use within3.5m with rights; cannot assume village door interaction available. buildPlace checks cached canPlace then consumes costs; need actual dispatch revalidation test, not demonstrated reachable exploit. Current placement uses heightAt and overlap, no historical plot approval inferred.
+## Isolated diagnostics
+architecture-support-review.mjs commit 4a3262fc61f62af2bfb6e5ebd96ad4fb9c3cea68: six normalized source-body comparisons, 16/16 expected synthetic cases (3 diagnostics). 287 sample combinations; 60 accepted roof placements then unsupported according to same graph. This count is a constructed sweep, not prevalence in real game. Placement roof may accept any supported object whereas propagation only from support carriers; crate and roof extension reproduced. applyBuildingDamage with HP below floor and zero amount can increase HP, synthetic diagnostic. Need owner-approved semantics, actual reachability/settle and legacy mode behavior. No actual game, UI, physics or exploit claimed. Preserve gentle mode warnings and Hardcore spill.
+## First pilot
+BAELO-HOUSE-PILOT.json 8e6ba59db1164982c27636c1b1ebcf3172cdb99b: fictional 8×6m modest single storey footprint (48m² gross), 0.3m walls, 1.4m proposed openings, 2.5m proposed height, two rooms, 7 wall rectangles, 2 doors, 4 furnishings. 5 structural checks, 7/7 expected route outcomes with 1200 sampled points, 3 clear paths minimum clearance0.60m vs proposed body radius0.35m, 4 blocked paths. Sampling of static AABBs, NOT engine collision or measured archaeological plan. Actual roof/door swings, vertical contacts, camera/animation and accessibility not tested. No real mesh, asset IDs, kit, materials or gameplay created. Existing bed/crate/workbench may be reused after owner approval, table decorative candidate. Existing 2m snapping and overlap rules cannot be assumed to fit this prototype. Choose one approved enterable player house or coordinated selected NPC building after current P0, no global collision rewrite. Real collision/interaction authority and visible geometry must agree; no painting doorway on circle.
+Art brief: weathered light plaster over stone, exposed timber selectively, simple pitched tile roof candidate, modest unpainted furniture, worn ground and ordinary household/work implements. Not rich domus by default; no exact local 117 construction techniques claimed. West House https://www.museosdeandalucia.es/web/conjuntoarqueologicobaeloclaudia/espacios-singulares/-/asset_publisher/GRnu6ntjtLfp/content/vivienda-domus-del-oeste?inheritRedirect=true and House of Sundial https://www.museosdeandalucia.es/web/conjuntoarqueologicobaeloclaudia/-/viviendas-domus-del-cuadrante-solar-y-domus-del-oeste?inheritRedirect=true official museum evidence for later richer house/courtyard/well/drainage/painted rooms, not our starter plan. Urban property study https://idus.us.es/items/e1743f86-cb95-4ada-bf03-3fc592a11aaf supports changing urban property, no exact individual title. No archaeological grave/landmark overlay. Keep source licenses and dates checked before real meshes.
+## Progression
+One modest home → repaired home and storage → approved separate workshop → enclosed courtyard/yard → expanded productive holding → richer courtyard house → estate. Optional, paid actual materials, existing rights, no auto title, no compulsory grind. No extra mechanical benefit from cosmetics. Furniture uses existing inventory and interaction when available. Roof cutaway view only authorized visible interior, same state and IDs; no remote building or unlocked access. NPCs retain agency/household identities. No new estate economy.
+## 25 proposed acceptance rows, all NOT RUN
+| ID | Priority | Case | Pass criterion |
+|---|---|---|---|
+| A01 | P0 | Legacy support | Same accepted placement and stability; roof on non-support fails or explicitly approved support |
+| A02 | P0 | Collapse modes | Existing gentle warning vs Hardcore fall; no extra resource or damage |
+| A03 | P0 | Landmark floor | No unintended repair from damage, protect landmarks |
+| A04 | P0 | Placement authority | Recheck actual inventory, overlap, support and reach at commit; stale ghost not authority |
+| A05 | P0 | Kit atomicity | Actual costs/placements all-or-nothing, denied no resource mutation |
+| A06 | P0 | Rights | Personal/family/public and owner/host/guest unchanged |
+| A07 | P0 | Door state | Opening and closing actual object with permission/range; same collision |
+| A08 | P0 | Interior entry | Approved door gap replaces solid footprint for pilot only; real hero passes |
+| A09 | P0 | Closed door | No clipping/remote interaction; real exit remains safe |
+| A10 | P0 | Furniture | Actual bed, crate, workbench contacts, no phantom items |
+| A11 | P0 | NPC route | Existing job/home/arrival authority; no path through wall |
+| A12 | P0 | Save/rejoin | Existing IDs/owner/access/door state; no duplicate house or contents |
+| A13 | P0 | Two actors | Private state and actual interaction rights, no bypass via camera |
+| A14 | P1 | Roof cutaway | Visual only; no visibility of unauthorized rooms/items |
+| A15 | P1 | Mobile touch | Door/selection/interaction without input conflict |
+| A16 | P1 | Actual hero art | Shoulders, head, hands, footplant and furniture interaction, matched rig |
+| A17 | P1 | Materials | Stone/plaster/tile/wood appearance; existing physical authority |
+| A18 | P1 | Lighting | Natural daylight and interior readable lighting; no competing sky engine |
+| A19 | P1 | Street/yard | Measured terrain, protected archaeology, walkable paths, drainage candidate |
+| A20 | P1 | Device budgets | Actual same-build iPhone/M2 frames, CPU/GPU/memory with existing QA |
+| A21 | P2 | Expanded home | Lawful construction and existing upgrade/rights, no free title |
+| A22 | P2 | Workshop and storage | Existing production/container access and actual receipts |
+| A23 | P2 | Courtyard house | Dated design evidence, approved larger footprint and paths |
+| A24 | P2 | Estate overview | Same actual state, no remote unauthorized build/teleport |
+| A25 | P2 | Urban quarter | Approved georef, compatible street/house identities and land rights |
+Next: existing WORLD/LEAD review source diagnostics and stale placement guard in approved private harness, ART/WORLD jointly approve one existing house pilot and actual entry geometry; verify normal entry/exit/locked door, bed/crate/workbench, save/rejoin and matched normal/nadir frames on actual device, #873/#881/#874/#879. No main, PR, merge, deploy, actual runtime or device tests in review. Suggestions #363: fix support parity before expanding houses, prove one enterable home before city, preserve single collision/rights authority.
