@@ -1,0 +1,37 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+index 6261caa..bfa89a6 100644
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -29,6 +29,7 @@ export class Grounding {
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   private pelvis=0;
+   private readonly adamSoleReview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adamsole')==='1';
++  private readonly adamStepReview=this.adamSoleReview&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('adamstep')==='1';
+   constructor(j:RigJoints,root:THREE.Object3D){this.j=j;this.root=root;}
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legL.foot?.position.y??.4);}
+   advance(phase:number,dt:number,speed:number,anim:string):number {
+@@ -138,7 +139,23 @@ export class Grounding {
+     const boot=this.adamSoleReview&&leg.soleLocal!==undefined?leg.foot!.getObjectByName(leg===this.j.legL?'gear-boot-l':'gear-boot-r'):undefined;
+     const localSole=this.adamSoleReview&&leg.soleLocal!==undefined&&boot&&boot.children.length===0?leg.soleLocal:clamp(rest,0,.14);
+     const sole=localSole*Math.abs(this.j.body.scale.y*this.root.scale.y);
+-    f.target.set(f.x,ground!.heightAt(f.x,f.z)+sole+s.lift,f.z);
++    let surface=ground!.heightAt(f.x,f.z);
++    if(this.adamStepReview&&leg.soleLocal!==undefined&&boot&&boot.children.length===0&&anim==='walk'&&ground?.focus&&Math.hypot(f.x-ground.focus.x,f.z-ground.focus.z)<=8){
++      const m=this.root.matrixWorld.elements,scaleX=this.j.body.scale.x,scaleZ=this.j.body.scale.z;
++      let high=surface,low=surface,required=surface;
++      const vertical=Math.abs(this.j.body.scale.y*this.root.scale.y);
++      // Sample the lower envelope of Adam's capsule shoe, not its enclosing rectangle.
++      for(let i=0;i<5;i++)for(let j=0;j<7;j++){
++        const x=-.05+i*.025,z=-.055+j*.0316666666667;
++        const dz=Math.max(0,Math.abs(z-.04)-.04),rad=.06*.06-x*x-dz*dz;
++        if(rad<0)continue;
++        const h=ground!.heightAt(f.x+m[0]*x*scaleX+m[8]*z*scaleZ,f.z+m[2]*x*scaleX+m[10]*z*scaleZ);
++        high=Math.max(high,h);low=Math.min(low,h);
++        required=Math.max(required,h-(.06-Math.sqrt(rad))*vertical);
++      }
++      if(high-low>.06)surface+=clamp((s.stance?required:high)-surface,0,.24);
++    }
++    f.target.set(f.x,surface+sole+s.lift,f.z);
+     f.lastLift=s.lift;f.age=0;
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+     const max=Math.abs(knee.position.y)+Math.abs(ankle.position.y)-.018;
