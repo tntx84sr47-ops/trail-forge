@@ -25,7 +25,7 @@ export const layout={
       -0.34
     ],
     "sacks": [
-      0.95,
+      0.82,
       -1
     ],
     "crates": [
