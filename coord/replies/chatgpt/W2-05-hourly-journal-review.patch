@@ -1,0 +1,86 @@
+diff --git a/server/world/room-backup.ts b/server/world/room-backup.ts
+index d53d281..70aee35 100644
+--- a/server/world/room-backup.ts
++++ b/server/world/room-backup.ts
+@@ -16,6 +16,8 @@ export const BACKUP_EVERY_MS = 60 * 60 * 1000;
+ 
+ export const backupKey = (code: string, i: number): string => `simbak:${code}:${i}`;
+ const timeKey = (code: string): string => `simbak:${code}:t`;
++const pendingKey = (code: string): string => `simbak:${code}:pending`;
++interface PendingBackup { at: number; slots: (string | null)[] }
+ export const damagedKey = (code: string, now: number): string => `simbad:${code}:${now}`;
+ 
+ export class RoomBackups {
+@@ -26,8 +28,34 @@ export class RoomBackups {
+     private readonly now: () => number,
+   ) {}
+ 
++  /** Replay the exact staged rotation, never rotate the partially written ring a second time.
++   * As with the existing I3 pre-migration ring, the caller must serialize operations for this room. */
++  private async finish(code: string, pending: PendingBackup): Promise<void> {
++    for (let i = BACKUP_SLOTS - 1; i >= 0; i--) {
++      const bytes = pending.slots[i];
++      if (bytes !== null && bytes !== undefined) await this.store.put(backupKey(code, i), bytes);
++    }
++    await this.store.put(timeKey(code), String(pending.at));
++    if (this.store.del) await this.store.del(pendingKey(code));
++    else await this.store.put(pendingKey(code), '');
++    this.last.set(code, pending.at);
++  }
++
++  private async recover(code: string): Promise<boolean> {
++    const raw = await this.store.get(pendingKey(code));
++    if (!raw) return false;
++    const p = JSON.parse(raw) as PendingBackup;
++    if (!p || !Number.isFinite(p.at) || !Array.isArray(p.slots) || p.slots.length !== BACKUP_SLOTS ||
++        typeof p.slots[0] !== 'string' || !p.slots.every(x => x === null || typeof x === 'string')) {
++      throw new Error('Invalid hourly backup pending record');
++    }
++    await this.finish(code, p);
++    return true;
++  }
++
+   /** After an autosave: copy the room into the backup ring when the last copy is old enough. True when it did. */
+   async maybeBackup(code: string, sim: RoomSim): Promise<boolean> {
++    if (await this.recover(code)) return true;
+     if (sim.loadFailed) return false;
+     const now = this.now();
+     let t = this.last.get(code);
+@@ -37,13 +65,13 @@ export class RoomBackups {
+       this.last.set(code, t);
+     }
+     if (now - t < BACKUP_EVERY_MS) return false;
+-    for (let i = BACKUP_SLOTS - 1; i > 0; i--) {
+-      const older = await this.store.get(backupKey(code, i - 1));
+-      if (older !== undefined) await this.store.put(backupKey(code, i), older);
+-    }
+-    await this.store.put(backupKey(code, 0), sim.save());
+-    await this.store.put(timeKey(code), String(now));
+-    this.last.set(code, now);
++    // Stage all intended writes before mutating any slot. Null means leave an existing
++    // destination unchanged, matching the old sparse-ring behaviour.
++    const slots: (string | null)[] = [sim.save()];
++    for (let i = 1; i < BACKUP_SLOTS; i++) slots.push((await this.store.get(backupKey(code, i - 1))) ?? null);
++    const pending = { at: now, slots };
++    await this.store.put(pendingKey(code), JSON.stringify(pending));
++    await this.finish(code, pending);
+     return true;
+   }
+ 
+@@ -52,6 +80,7 @@ export class RoomBackups {
+    * kept under `simbad:`). `make` builds a RoomSim from a snapshot with the room's settings.
+    */
+   async open(code: string, saved: string | undefined, make: (save: string | undefined) => RoomSim): Promise<RoomSim> {
++    await this.recover(code);
+     const sim = make(saved);
+     if (!sim.loadFailed || saved === undefined) return sim;
+     for (let i = 0; i < BACKUP_SLOTS; i++) {
+@@ -73,6 +102,8 @@ export class RoomBackups {
+   /** A deleted room takes its backups with it (damaged copies stay for support). */
+   async drop(code: string): Promise<void> {
+     this.last.delete(code);
++    if (this.store.del) await this.store.del(pendingKey(code));
++    else await this.store.put(pendingKey(code), '');
+     for (let i = 0; i < BACKUP_SLOTS; i++) await this.store.del?.(backupKey(code, i));
+     await this.store.del?.(timeKey(code));
+   }
