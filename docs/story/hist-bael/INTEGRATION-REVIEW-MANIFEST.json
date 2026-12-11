@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "main": "5957fea2f3abced38f1e2c89c3da9cfe4044ddf2",
+  "reviewHead": "46315b13d9f22ce5cba9d840fcd4bf6f05505cfc",
+  "mergeBase": "271c809ad04a64f2213891d4159ee8c93fcb99ec",
+  "sourceCurrent": {
+    "shared/travel.ts": "26c0311900a05123a31c6f2a17eb2fef1712c32f",
+    "shared/courier.ts": "6bd0de23ba8dd56f668a1e29e3391a7761cedf97",
+    "shared/professions.ts": "db459fbfcd58f713f818472cab9eea578aa01fb4",
+    "shared/create-game.ts": "9effcf407e10c38614e8799fbc83a49b6905ae78",
+    "shared/save.ts": "b9cf11e80c6045b27a4669d0592633932f463505",
+    "shared/migrate/items-save-guard.ts": "0d44eb0f34305856845810d0fa3685737d86f993",
+    "shared/market.ts": "202d19663a477432504058b7e5d42fa1d4b0e3ee",
+    "data/world-map.json": "566090decf33fca3904b9d5405588c851125fda9",
+    "shared/villages/sim.ts": "a38ec95e0a4cc34269b83cce7a45ad1287820e4d",
+    "shared/shops.ts": "88c347b5b9cb719b8ee3b4ef451ebacd14d19a62",
+    "shared/shop-keeper.ts": "36e84124f03f1d8826df1e18443ac4ea7119775e",
+    "shared/economy.ts": "27edf80a5ed1099070e95f992d2b88eefcef22b0",
+    "data/villages.json": "1668f6457592ae51910f292dd0c6d224be5974ce",
+    "shared/villages/catalog.ts": "17aa2a78fd19249b4a94d4559106d14ed672673b",
+    "shared/dialog.ts": "13e9b1c5632c8ad36a20560f1b59a2a2241813a1",
+    "shared/inventory.ts": "197a6b11b721da4e3f4cf12d183c8f3f550edd24",
+    "shared/multi.ts": "2969d39a568b7c363728d182c1ca868789eca248",
+    "shared/npc-hold.ts": "1c2e1c8d2fe8409b4b1017eaa1b3d7a85c029a3a",
+    "shared/world/village-day.ts": "4977bb029b04d18dc140b83cd88668ce20debe56",
+    "shared/villages/brain.ts": "a69de805559d6bd0d49ce6c5f119dfdbdf458f80",
+    "tests/npc-hold.test.ts": "bc7794396467404e480785f9636423ffffccc583",
+    "tests/world-villager-brain.test.ts": "77d5a653c80ef948d792829ad39c13a0fda89638",
+    "shared/village-needs.ts": "334a1ad03032f3ca7fdc76b6c6a32038f9d3d53a",
+    "shared/standing.ts": "e36493e32aa2b7c2b7732bfaea8cc75262217543",
+    "data/production.json": "37aff50143d7b4da9fa079acacbcb685354da16d",
+    "data/recipes.json": "852722cfc163dd694dbf83ba654f2e1cc5d20f6b",
+    "data/items.json": "8caf8db1a47b5ff070a53959d15fa2a2931005cc",
+    "data/quests.json": "39eb8aba16cc31690273a61db42a869115c1ab6f",
+    "shared/villages/seed.ts": "1825ebef4548c7a7a67a849dba0a8f6699c1b3bc",
+    "shared/world/logs.ts": "98f6eb5a2200086fbe47503854ce4b597d36328d",
+    "data/plants.json": "7f6d81b3163e90be5f136b8e6fbfef16d7b9b3a3",
+    "data/animals.json": "b2dc9f801ad8fa7dffbe0f88643b8a60ee6fdd2f",
+    "shared/world-climate.ts": "48023e35b1c6051c90b5d970533f1754ee3b9ced"
+  },
+  "scripts": [
+    {
+      "file": "caravan-arrival-review.mjs",
+      "blob": "23324f7fd1bc8d4c07e10e6e2afe4edf2f504da1",
+      "pins": {
+        "shared/villages/sim.ts": "a38ec95e0a4cc34269b83cce7a45ad1287820e4d"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "cases": 4000,
+        "fail": 0,
+        "legacyStuck": 26,
+        "overflowCases": 41,
+        "overflowLossCases": 10
+      }
+    },
+    {
+      "file": "discovery-continuity-review.mjs",
+      "blob": "9283c34c6b8c68d60c6ea8c6444c0bbac6f95540",
+      "pins": {
+        "shared/travel.ts": "26c0311900a05123a31c6f2a17eb2fef1712c32f",
+        "shared/courier.ts": "6bd0de23ba8dd56f668a1e29e3391a7761cedf97",
+        "shared/professions.ts": "db459fbfcd58f713f818472cab9eea578aa01fb4",
+        "shared/create-game.ts": "3afa35b42d825b4d216e518b8d3f46e56134cd8e",
+        "shared/save.ts": "b9cf11e80c6045b27a4669d0592633932f463505",
+        "shared/migrate/items-save-guard.ts": "e63c8bccd23274a8bb1abe4d949791e7dc6e0289",
+        "shared/market.ts": "202d19663a477432504058b7e5d42fa1d4b0e3ee",
+        "data/world-map.json": "566090decf33fca3904b9d5405588c851125fda9"
+      },
+      "drift": [
+        {
+          "path": "shared/create-game.ts",
+          "expected": "3afa35b42d825b4d216e518b8d3f46e56134cd8e",
+          "current": "9effcf407e10c38614e8799fbc83a49b6905ae78"
+        },
+        {
+          "path": "shared/migrate/items-save-guard.ts",
+          "expected": "e63c8bccd23274a8bb1abe4d949791e7dc6e0289",
+          "current": "0d44eb0f34305856845810d0fa3685737d86f993"
+        }
+      ],
+      "fail": 0,
+      "expectedNumbers": {
+        "sourceComparisonsAtExtraction": 14,
+        "staticPoi": 57
+      },
+      "expectedTotals": {
+        "pass": 6898,
+        "fail": 0
+      }
+    },
+    {
+      "file": "dynamic-needs-identity-review.mjs",
+      "blob": "facb551224a1bc4a0afb83d376bda9c6cefff615",
+      "pins": {
+        "shared/village-needs.ts": "334a1ad03032f3ca7fdc76b6c6a32038f9d3d53a",
+        "shared/standing.ts": "e36493e32aa2b7c2b7732bfaea8cc75262217543",
+        "data/production.json": "37aff50143d7b4da9fa079acacbcb685354da16d",
+        "data/recipes.json": "852722cfc163dd694dbf83ba654f2e1cc5d20f6b",
+        "data/items.json": "8caf8db1a47b5ff070a53959d15fa2a2931005cc",
+        "data/villages.json": "1668f6457592ae51910f292dd0c6d224be5974ce",
+        "shared/market.ts": "202d19663a477432504058b7e5d42fa1d4b0e3ee",
+        "data/quests.json": "39eb8aba16cc31690273a61db42a869115c1ab6f"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "cases": 3840,
+        "fail": 0,
+        "overlap": 5529,
+        "councilCases": 3072,
+        "displaced": 3072,
+        "progressChecks": 3840,
+        "periodResetChecks": 3840
+      }
+    },
+    {
+      "file": "ecosystem-resource-continuity-review.mjs",
+      "blob": "68ce52aea4f45f86d7500999a2600e3c4a2147ae",
+      "pins": {
+        "shared/create-game.ts": "9effcf407e10c38614e8799fbc83a49b6905ae78",
+        "shared/save.ts": "b9cf11e80c6045b27a4669d0592633932f463505",
+        "shared/world/logs.ts": "98f6eb5a2200086fbe47503854ce4b597d36328d",
+        "shared/villages/sim.ts": "a38ec95e0a4cc34269b83cce7a45ad1287820e4d",
+        "data/plants.json": "7f6d81b3163e90be5f136b8e6fbfef16d7b9b3a3",
+        "data/animals.json": "b2dc9f801ad8fa7dffbe0f88643b8a60ee6fdd2f"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "cases": 1824,
+        "baselineMismatch": 1552,
+        "candidateMismatch": 0,
+        "continuityChecks": 9120,
+        "invalid": 7,
+        "fail": 0
+      }
+    },
+    {
+      "file": "household-wage-review.mjs",
+      "blob": "7b43c0ab6798ae2d7db87f2de9b2d7e5eae73d63",
+      "pins": {
+        "shared/shops.ts": "88c347b5b9cb719b8ee3b4ef451ebacd14d19a62"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "cases": 4000,
+        "fail": 0,
+        "partitionDiff": 1685,
+        "affordCases": 5050,
+        "netAffordableBlocked": 105
+      }
+    },
+    {
+      "file": "immersive-climate-continuity-review.mjs",
+      "blob": "fa5dbeffbfcae5fb70bc3721096889893b972bbe",
+      "pins": {
+        "shared/world-climate.ts": "48023e35b1c6051c90b5d970533f1754ee3b9ced",
+        "shared/world/village-day.ts": "4977bb029b04d18dc140b83cd88668ce20debe56",
+        "shared/create-game.ts": "9effcf407e10c38614e8799fbc83a49b6905ae78",
+        "shared/save.ts": "b9cf11e80c6045b27a4669d0592633932f463505"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "checks": 19440,
+        "cases": 2880,
+        "phaseLoss": 2880,
+        "weatherLoss": 2160,
+        "candidateMismatch": 0,
+        "fail": 0
+      }
+    },
+    {
+      "file": "npc-intelligence-hold-review.mjs",
+      "blob": "9c036ad3b3c684383973ce06b8886d03223de49a",
+      "pins": {
+        "shared/npc-hold.ts": "1c2e1c8d2fe8409b4b1017eaa1b3d7a85c029a3a",
+        "shared/world/village-day.ts": "4977bb029b04d18dc140b83cd88668ce20debe56",
+        "shared/villages/brain.ts": "a69de805559d6bd0d49ce6c5f119dfdbdf458f80",
+        "shared/villages/sim.ts": "a38ec95e0a4cc34269b83cce7a45ad1287820e4d",
+        "tests/npc-hold.test.ts": "bc7794396467404e480785f9636423ffffccc583",
+        "tests/world-villager-brain.test.ts": "77d5a653c80ef948d792829ad39c13a0fda89638",
+        "shared/create-game.ts": "9effcf407e10c38614e8799fbc83a49b6905ae78"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "cases": 3072,
+        "legacyAbedAccepted": 48,
+        "candidateAbedAccepted": 0,
+        "cargoAccepted": 48,
+        "expiryCases": 25,
+        "fail": 0
+      }
+    },
+    {
+      "file": "settlement-labor-review.mjs",
+      "blob": "900daac3e283140d08ddb1c876befbc85499ec70",
+      "pins": {
+        "shared/villages/sim.ts": "a38ec95e0a4cc34269b83cce7a45ad1287820e4d",
+        "shared/shop-keeper.ts": "36e84124f03f1d8826df1e18443ac4ea7119775e",
+        "shared/economy.ts": "27edf80a5ed1099070e95f992d2b88eefcef22b0",
+        "data/villages.json": "1668f6457592ae51910f292dd0c6d224be5974ce",
+        "shared/villages/catalog.ts": "17aa2a78fd19249b4a94d4559106d14ed672673b"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "roleCases": 8640,
+        "legacyKeeperChanged": 5300,
+        "candidateKeeperChanged": 0,
+        "productionCases": 160,
+        "legacyKeeperOutputCases": 120,
+        "candidateKeeperOutputCases": 0,
+        "fail": 0
+      }
+    },
+    {
+      "file": "social-quest-receipt-review.mjs",
+      "blob": "871ad927c56dc964f0b4ddd02a4a3b0a81b1ffed",
+      "pins": {
+        "shared/dialog.ts": "13e9b1c5632c8ad36a20560f1b59a2a2241813a1",
+        "shared/inventory.ts": "197a6b11b721da4e3f4cf12d183c8f3f550edd24",
+        "shared/villages/sim.ts": "a38ec95e0a4cc34269b83cce7a45ad1287820e4d",
+        "shared/create-game.ts": "9effcf407e10c38614e8799fbc83a49b6905ae78",
+        "shared/multi.ts": "2969d39a568b7c363728d182c1ca868789eca248"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "cases": 4920,
+        "fail": 0,
+        "staleLoss": 1830,
+        "successful": 1830,
+        "dualCredit": 1830,
+        "stanceCases": 402
+      }
+    },
+    {
+      "file": "world-evolution-id-review.mjs",
+      "blob": "b9b92a47d3cc9ddbfdbcfadec9044b0425535624",
+      "pins": {
+        "shared/villages/sim.ts": "a38ec95e0a4cc34269b83cce7a45ad1287820e4d",
+        "shared/create-game.ts": "9effcf407e10c38614e8799fbc83a49b6905ae78",
+        "shared/save.ts": "b9cf11e80c6045b27a4669d0592633932f463505",
+        "shared/villages/seed.ts": "1825ebef4548c7a7a67a849dba0a8f6699c1b3bc",
+        "shared/migrate/items-save-guard.ts": "0d44eb0f34305856845810d0fa3685737d86f993"
+      },
+      "drift": [],
+      "fail": 0,
+      "expectedNumbers": {
+        "cases": 1440,
+        "legacyCollisions": 4272,
+        "candidateCollisions": 0,
+        "fail": 0,
+        "overflowRejected": true
+      }
+    }
+  ]
+}
