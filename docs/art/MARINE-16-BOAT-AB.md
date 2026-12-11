@@ -1,0 +1,19 @@
+# MARINE-16 — isolated boat A/B integration candidate
+Base main 2216999185f254d934c9f25c2a642a123e4cef30 (WD-1b). Supersedes MARINE-08 only as the first small review tranche; #858 retained as art R&D, not merged wholesale. Files only in ART ownership. No shared state, hot files, gameplay, deployment or original BoatView edits.
+
+## Scope
+Isolated geometry, oar pose, indexed presentation and instanced renderer copied from #858 at 0230a521cbc0f91b1668a5ebee1fb4349ba95670, renamed to marine16 to avoid path collision during review. No PBR/wakes/hero animation/other boats. Default-off wrapper returns the actual legacy instance unchanged. Opt-in wrapper runs actual legacy update, keeps piers visible and hides legacy boat groups/oars only after candidate coverage matches, restores visibility and disposes candidate on mismatch/exception. The old CPU update and geometry allocations still occur during A/B; no runtime CPU, memory, or FPS gain claim. This is a visual review adapter, not the optimized production replacement. Candidate shadows disabled; legacy lighting equivalence and full passenger/horse/cart fit unverified. No hook installed yet.
+
+## HOOKS (LEAD only; proposal, not applied)
+In client/src/main.ts add import { createMarine16BoatView } from './render/gfx/marine16-ab.mjs'; and replace the BoatView construction on current line 468 with createMarine16BoatView(BoatView, location.search, () => camera.position) after confirming actual camera identifier/scope. Existing scene.add, window stats and update calls stay unchanged. Default query absent -> exact legacy object. Explicit ?marine16=1 -> review mode. Do not enable by default. Confirm teardown lifecycle and camera, quality and clock before applying. No mutation to current Golden capture. For fair performance test use a later adapter that does NOT double-update legacy; first establish visual parity.
+
+## Tests
+- node data/art-manifest/marine16-check.mjs: exact copied sources and regression test logic executed in V8 with Node assert/import adapters, 135963 numeric assertions PASS. 40 synthetic boats -> 4 body batches + 1 oar batch (excluding pier); 467952 indexed vs 527904 nonindexed bytes for same geometry.
+- node client/src/render/gfx/marine16-ab-check.mjs: wrapper logic exercised in V8 with injected fake Legacy and candidate, equivalent query predicate adapter; default-off, coverage, piers, exception fallback, mismatch fallback and dispose PASS. Not a real Three.js integration test.
+- Actual comparison lab /src/labs/marine16.html imports main's real BoatView and candidate wrapper, same synthetic state, camera, lighting and water, selectable 2/8/40 craft. Shows actual renderer.info if run. Not executed in browser here; not a real-world scene, no performance benchmark (both update). No Node CLI, tsc, Vite, actual WebGL, native, CI or physical device verification yet. 
+- WD docs: iPhone high/dyn 45–49 FPS, target 55; MacBook DEV 38–44 not comparable to production. WD-1b current phone protocol takes priority. No speculative performance claim.
+
+## Acceptance
+P0 LEAD/WORLD review current code/CI and capture real Golden Scene before/after with same camera/exposure, pier visibility, boarding, ferry NPC, riders, horse/cart, removal/reload, no clipping. Use A/B mode only after owner hook approval; report fallback. P0 separate optimized production adapter after visual review, no dual update; actual production iPhone/M2 thermal test and baseline vs candidate p95/p99. P1 shared M3.4 textures and wakes separately gated. Keep #858 future assets separate; avoid duplicated versions once production accepted.
+
+2026-12-09 | ART ChatGPT | MARINE-16 extracted independent current-main boat A/B tranche, real BoatView lab and fallback, 135963 V8 numeric checks + injected wrapper regression PASS. HOOKS proposal above, none applied. LEAD append once. No merge/deploy.
