@@ -1,0 +1,119 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -13,6 +13,28 @@
+ let ground:GroundContext|undefined;
+ export function setAnimationGround(next:GroundContext|undefined):void {ground=next;}
+ export function animationGround():GroundContext|undefined{return ground;}
++/** Visual support-foot bias; not mass, force or dynamic stability simulation.
++ * Input feet relative to hips in body-local space; output is body-parent-local X/Z. */
++export function supportShift(out:{x:number;z:number},lx:number,ly:number,lz:number,lr:number,
++  rx:number,ry:number,rz:number,rr:number,tx:number,tz:number,sx:number,sy:number,sz:number,oldX:number,oldZ:number,dt:number):void {
++  out.x=out.z=0;
++  if(!Number.isFinite(lx+ly+lz+lr+rx+ry+rz+rr+tx+tz+sx+sy+sz+oldX+oldZ+dt)||Math.min(sx,sy,sz,lr,rr)<=0||dt<=0)return;
++  const cap=.045*sy,mag=Math.hypot(tx,tz),factor=mag>cap?cap/mag:1,k=1-Math.exp(-Math.min(dt,.15)*12);
++  let x=oldX+(tx*factor-oldX)*k,z=oldZ+(tz*factor-oldZ)*k;
++  const size=Math.hypot(x,z);if(size>cap){x*=cap/size;z*=cap/size;}
++  const deficit=(x:number,y:number,z:number,r:number)=>Math.max(0,-y-Math.sqrt(Math.max(.01,r*r-x*x-z*z)));
++  const before=Math.max(deficit(lx,ly,lz,lr),deficit(rx,ry,rz,rr));
++  // Preserve the existing reach policy to within an 8mm parent-local budget.
++  // Also reject increasing lateral angle beyond the original IK roll clamp.
++  const lcap=Math.max(Math.abs(lx),Math.max(.015,-ly)*Math.tan(.45));
++  const rcap=Math.max(Math.abs(rx),Math.max(.015,-ry)*Math.tan(.45));
++  for(let i=0;i<5;i++){
++    const dx=x/sx,dz=z/sz;
++    const after=Math.max(deficit(lx-dx,ly,lz-dz,lr),deficit(rx-dx,ry,rz-dz,rr));
++    if((after-before)*sy<=.008&&Math.abs(lx-dx)<=lcap+1e-9&&Math.abs(rx-dx)<=rcap+1e-9){out.x=x;out.z=z;return;}
++    x*=.5;z*=.5;
++  }
++}
+ const MOVING=new Set(['walk','run','sprint','carry','crouch']);
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+ interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; target:THREE.Vector3}
+@@ -28,6 +50,8 @@
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   private pelvis=0;
++  private readonly supportPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('supportshift')==='1';
++  private readonly support={x:0,z:0};private supportX=0;private supportZ=0;
+   constructor(j:RigJoints,root:THREE.Object3D){this.j=j;this.root=root;}
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legL.foot?.position.y??.4);}
+   advance(phase:number,dt:number,speed:number,anim:string):number {
+@@ -36,6 +60,7 @@
+     const dist=Math.hypot(dx,dz);const teleport=dist>Math.max(1,dt*16);this.previous.copy(p);
+     if(teleport){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;}
+     this.L.age+=dt;this.R.age+=dt;
++    if(teleport||!isGait(anim)){this.supportX=this.supportZ=0;}
+     if(teleport||(!isGait(anim)&&anim!=='idle')){
+       this.L.age=this.R.age=Infinity;this.L.stopT=this.R.stopT=-1;
+     }
+@@ -74,8 +99,19 @@
+       const k=Math.sin(Math.PI*clamp(this.landT/.25,0,1));t.bodyY-=.12*k;t.kLx+=.35*k;t.kRx+=.35*k;t.torsoRX+=.12*k;
+     }
+   }
++  /** Undo only the prior frame's owned additive translation, before FK. */
++  releaseSupportShift():void{
++    this.j.body.position.x-=this.support.x;this.j.body.position.z-=this.support.z;
++    this.support.x=this.support.z=0;
++  }
++  private reachDeficit(f:FootState,leg:RigJoints['legL']):number{
++    this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
++    const max=Math.abs(leg.knee!.position.y)+Math.abs(leg.foot!.position.y)-.018;
++    const horizontal=Math.hypot(this.local.x,this.local.z);
++    return Math.max(0,-this.local.y-Math.sqrt(Math.max(.01,max*max-horizontal*horizontal)));
++  }
+   /** IK after FK. World contact anchors, actual ground height, reach clamp. */
+-  apply(phase:number,speed:number,anim:string,dt:number,stiffLeft=false):void {
++  apply(phase:number,speed:number,anim:string,dt:number,stiffLeft=false,supportAllowed=false):void {
+     if(!ground||!isGait(anim)&&anim!=='idle'||this.j.body.parent===null)return;
+     const j=this.j; if(!j.legL.knee||!j.legL.foot||!j.legR.knee||!j.legR.foot)return;
+     // Root local +Z is forward; use actual world transform so scaled rigs work.
+@@ -84,7 +120,33 @@
+     // Strafe uses world displacement, not a fictitious forward speed.
+     const d=Math.hypot(this.dx,this.dz);
+     if(d>.0001){this.forward.set(this.dx/d,0,this.dz/d);}
+-    const a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
++    let a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
++    const supportOK=this.supportPilot&&supportAllowed&&!stiffLeft&&j.body.parent===this.root&&
++      j.legL.hip.parent===j.body&&j.legR.hip.parent===j.body&&
++      (anim==='walk'||anim==='run'||anim==='sprint')&&speed>.25&&ground.focus&&
++      Math.hypot(this.root.position.x-ground.focus.x,this.root.position.z-ground.focus.z)<8;
++    if(supportOK){
++      const L=this.L,R=this.R,body=j.body;
++      // Only bias toward the actual stance target after target preparation, not the nominal hip.
++      const left=L.sample.stance&&!R.sample.stance,right=R.sample.stance&&!L.sample.stance;
++      const f=left?L:right?R:null;
++      let tx=0,tz=0;
++      if(f){
++        this.local.copy(f.target);this.root.worldToLocal(this.local);
++        const strength=.30*smooth((left?R.sample.lift:L.sample.lift)/.055);
++        tx=(this.local.x-body.position.x)*strength;tz=(this.local.z-body.position.z)*strength;
++      }
++      this.local.copy(L.target);body.worldToLocal(this.local);this.local.sub(j.legL.hip.position);
++      const lx=this.local.x,ly=this.local.y,lz=this.local.z,lr=Math.abs(j.legL.knee.position.y)+Math.abs(j.legL.foot.position.y)-.018;
++      this.local.copy(R.target);body.worldToLocal(this.local);this.local.sub(j.legR.hip.position);
++      const rr=Math.abs(j.legR.knee.position.y)+Math.abs(j.legR.foot.position.y)-.018;
++      supportShift(this.support,lx,ly,lz,lr,this.local.x,this.local.y,this.local.z,rr,tx,tz,
++        body.scale.x,body.scale.y,body.scale.z,this.supportX,this.supportZ,dt);
++      this.supportX=this.support.x;this.supportZ=this.support.z;
++      body.position.x+=this.support.x;body.position.z+=this.support.z;
++      body.updateWorldMatrix(true,true);
++      a=this.reachDeficit(L,j.legL);b=this.reachDeficit(R,j.legR);
++    }else{this.supportX=this.supportZ=0;}
+     // prepare() returns a body-local deficit; body.position is parent-local.
+     // Root scaling cancels because the translation and limb share that parent.
+     const want=clamp(Math.max(a,b)*Math.abs(j.body.scale.y),0,.23);
+diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
+--- a/client/src/actors/pose.ts
++++ b/client/src/actors/pose.ts
+@@ -184,8 +184,9 @@
+     if (armBase || this.cinematicArm) {
+       (this.cinematicArm ??= new CinematicArmResidue()).step(this.cur, this.tgt, armBase, k, !!contact);
+     }
++    this.grounding.releaseSupportShift();
+     this.apply();
+-    if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
++    if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL, !contact && !this.meal && this.fellT < 0 && !this.flash && this.workT < 0 && !this.craftStyle && !armBase && !cinematicOwnsSpeech());
+   }
+ 
+   private compute(a: string) {
