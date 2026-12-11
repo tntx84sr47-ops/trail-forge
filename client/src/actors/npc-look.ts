@@ -5,7 +5,7 @@ import { marketSample, type MarketSample } from './npc-market-art';
 import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
-import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, type NpcTool } from './npc-style';
+import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, farWalkCue, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
 import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
@@ -541,6 +541,8 @@ function farMeshFor(n: NpcState): THREE.Mesh {
   const m = new THREE.Mesh(geo.clone(), propMat);
   m.name = 'npc-far';
   m.userData.farLookKey = key;
+  m.userData.walkSeed = npcHash(n.id, 17);
+  m.userData.walkBob = 0;
   return m;
 }
 
@@ -587,7 +589,9 @@ export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[
       group.add(m);
       m.rotation.y = n.yaw;
     }
-    const bob = n.anim === 'walk' ? Math.abs(Math.sin(st.t * 8 + n.x)) * 0.05 : 0;
+    const scale = n.role === 'child' || n.profession === 'child' ? .62 : n.role === 'elder' || n.profession === 'elder' ? .92 : 1;
+    const bob = farWalkCue(m.userData.walkBob, n.anim === 'walk', st.t, m.userData.walkSeed, dt, scale);
+    m.userData.walkBob = bob;
     m.position.set(n.x, n.y + bob, n.z);
     m.rotation.y = turnToward(m.rotation.y, n.yaw, dt);
   }
