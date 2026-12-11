@@ -176,6 +176,12 @@ function needsExplode(inv: readonly InvStack[]): boolean {
   return false;
 }
 
+/** ITEMS I-H2: right after something lands in a bag (a market buy), give durable plain units their instances exactly as the loader
+ *  would (same INSTANCE_CAP rule), so a bought hammer is a real tool at once, not only after the next load. Idempotent. */
+export function instanceDurables(state: GameState, inv: InvStack[]): void {
+  if (needsExplode(inv)) explode(state, inv);
+}
+
 /**
  * Old or partial saves: uid counter above every known uid, durable bag rows become unique instances (full condition,
  * Standard unless the row knew its grade), worn gear gets an instance. Idempotent. Never deletes or downgrades anything.

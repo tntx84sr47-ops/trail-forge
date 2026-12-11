@@ -10,9 +10,10 @@
  * Graded (Fine and up), refitted or worn rows are never taken here: they sell by UID on the exchange (IQ4b) or get repaired
  * first, so a Legendary never goes for the price of a plain one. No price change.
  */
-import type { InvStack } from './types.ts';
-import { plainTotal, takePlain } from './inventory.ts';
-import { itemMax } from './repair.ts';
+import { addItem, plainTotal, takePlain } from './inventory.ts';
+import { instanceDurables, itemMax } from './repair.ts';
+import type { GameState, InvStack } from './types.ts';
+import type { ItemId } from './data.ts';
 
 const plain = (r: InvStack) => r.g === undefined && r.dur === undefined && r.uid === undefined;
 
@@ -54,4 +55,11 @@ export function takeTrade(inv: InvStack[], id: string, qty: number, out?: { uidO
     }
   }
   return left === 0;
+}
+
+/** ITEMS I-H2: what a village market gives on a buy — durable goods (the «tools» hammer) arrive as real tool instances
+ *  (Standard, full condition, a fresh uid), like a crafted one; everything else as a plain stack. */
+export function giveTrade(state: GameState, inv: InvStack[], id: string, qty: number): void {
+  addItem(inv, id as ItemId, qty);
+  instanceDurables(state, inv);
 }
