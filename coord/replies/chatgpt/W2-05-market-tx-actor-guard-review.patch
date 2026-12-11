@@ -1,0 +1,52 @@
+diff --git a/shared/market.ts b/shared/market.ts
+index a2422bb..5811867 100644
+--- a/shared/market.ts
++++ b/shared/market.ts
+@@ -131,11 +131,17 @@
+ 
+ /** Client txIds are `<pid>.<ms base36>.<n>.<rand>` (e1-ui tx()). Anything else (tests, old clients) uses the global ring only. */
+ export function parseTx(txId: string): { pid: string; t: number } | null {
++  if (typeof txId !== 'string') return null;
+   const parts = txId.split('.');
+   if (parts.length < 4) return null;
+-  const t = parseInt(parts[parts.length - 3]!, 36);
++  const stamp = parts[parts.length - 3]!;
++  const seq = parts[parts.length - 2]!;
++  const nonce = parts[parts.length - 1]!;
+   const pid = parts.slice(0, -3).join('.');
+-  return pid && Number.isFinite(t) && t > 0 ? { pid, t } : null;
++  if (!pid || !/^[0-9a-z]+$/i.test(stamp) || !/^\d+$/.test(seq) ||
++      !Number.isSafeInteger(Number(seq)) || !/^[0-9a-z]+$/i.test(nonce)) return null;
++  const t = parseInt(stamp, 36);
++  return Number.isSafeInteger(t) && t > 0 ? { pid, t } : null;
+ }
+ 
+ /** The per-member entry, only when the txId names the member who sent it (nobody can move someone else's watermark). */
+@@ -208,9 +214,16 @@
+ }
+ 
+ /** One unique id per money move: false when it was already applied (retry, reconnect, double tap). */
+-/** True when this txId was already applied (a repeat of a successful command). Does not record anything. */
++/** True when a txId must be refused (already applied, stale, or invalid structured actor id). Does not record anything. */
+ export function txSeen(state: GameState, txId: string | undefined): boolean {
+-  if (!txId) return false;
++  if (txId === undefined || txId === '') return false;
++  if (typeof txId !== 'string') return true;
++  // Structured client ids are actor-bound. Do not fall back to the short global
++  // ring for forged or malformed structured ids. Short legacy/internal ids stay compatible.
++  if (txId.split('.').length >= 4) {
++    const parsed = parseTx(txId);
++    if (!parsed || parsed.pid !== state.activeId) return true;
++  }
+   const m = ensureMarket(state);
+   if (m.seen.includes(txId)) return true;
+   const own = txOwn(state, m, txId);
+@@ -225,7 +238,7 @@
+  *  moves happened since. Cost: a client whose clock jumps back more than its last SEEN_PER moves sees those moves refused
+  *  ('dup') until the clock passes the watermark again. */
+ export function claimTx(state: GameState, txId: string | undefined): boolean {
+-  if (!txId) return true;
++  if (txId === undefined || txId === '') return true;
+   if (txSeen(state, txId)) return false;
+   const m = ensureMarket(state);
+   m.seen.push(txId);
