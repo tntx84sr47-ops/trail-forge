@@ -2,7 +2,7 @@
    24-hour counts side by side. Pure parts here; the card itself in tests/e2e/liveops-server-health.spec.ts. */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { countLevel, gapLevel, healthRows, worst } from '../client/src/ui/server-health-rows';
+import { countLevel, gapLevel, healthRows, worst, pauseButton } from '../client/src/ui/server-health-rows';
 
 describe('S-74384f6 + S-740b41b: server health card', () => {
   it('counts: 0 green, 1–10 amber, more red', () => {
@@ -41,5 +41,15 @@ describe('S-74384f6 + S-740b41b: server health card', () => {
       expect(r.en).not.toMatch(/[а-яё]/i);
     }
     expect(healthRows({ code: 'ABCD' }).some((r) => r.value.includes('ABCD'))).toBe(false);
+  });
+});
+
+// S-4a9494b: ⏸ / ▶ on the card
+describe('S-4a9494b: pause the health card refresh', () => {
+  it('⏸ while updating, ▶ + a «paused» note while paused, RU and EN', () => {
+    expect(pauseButton(false, 'ru')).toEqual({ icon: '⏸', label: 'Пауза обновления', note: '' });
+    expect(pauseButton(false, 'en').label).toBe('Pause updates');
+    expect(pauseButton(true, 'ru')).toEqual({ icon: '▶', label: 'Обновлять снова', note: '⏸ пауза' });
+    expect(pauseButton(true, 'en')).toEqual({ icon: '▶', label: 'Resume updates', note: '⏸ paused' });
   });
 });
