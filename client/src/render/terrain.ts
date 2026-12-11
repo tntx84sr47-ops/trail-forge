@@ -968,7 +968,7 @@ export function createReeds(game: Game, count: number): THREE.Group {
   applyWind(stemMat, { height: 0.7, amp: 0.3 });
   applyWind(tipMat, { height: 1, amp: 0.3, flat: true });
   applyWind(leafMat, { height: 1.1, amp: 0.42 });
-  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') === '1') for (const mat of [stemMat, tipMat, leafMat]) applyCoverFade(mat, 'reeds');
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') !== '0' /* ==== LEAD ==== owner 2026-12-10 "integrate everything ChatGPT made": ON by default, ?gfx=0 restores the legacy spheres/cones */) for (const mat of [stemMat, tipMat, leafMat]) applyCoverFade(mat, 'reeds');
   const stems = new THREE.InstancedMesh(stemGeo, stemMat, count);
   const tips = new THREE.InstancedMesh(tipGeo, tipMat, count);
   const leaves = new THREE.InstancedMesh(leafGeo, leafMat, count * 2);
@@ -1042,7 +1042,7 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const logN = quality === 'ultra' ? 80 : quality === 'high' ? 58 : quality === 'medium' ? 26 : 10;
   const fernN = quality === 'ultra' ? 320 : quality === 'high' ? 220 : quality === 'medium' ? 90 : 0;
 
-  const detailedPlants = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') === '1' && (quality === 'high' || quality === 'ultra');
+  const detailedPlants = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') !== '0' /* ==== LEAD ==== owner 2026-12-10 "integrate everything ChatGPT made": ON by default, ?gfx=0 restores the legacy spheres/cones */ && (quality === 'high' || quality === 'ultra');
   const bushGeo = detailedPlants ? shrubGeometry() : new THREE.SphereGeometry(0.55, 7, 5);
   const bushMat = new THREE.MeshStandardMaterial({ color: detailedPlants ? 0xffffff : 0x3d7a38, vertexColors: detailedPlants, side: detailedPlants ? THREE.DoubleSide : THREE.FrontSide, roughness: 0.95 });
   applyWind(bushMat, { height: 0.55, amp: 0.13 });
@@ -1057,7 +1057,7 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const fernGeo = detailedPlants ? fernGeometry() : new THREE.ConeGeometry(0.35, 0.95, 5);
   const fernMat = new THREE.MeshStandardMaterial({ color: detailedPlants ? 0xffffff : 0x3a7038, vertexColors: detailedPlants, side: detailedPlants ? THREE.DoubleSide : THREE.FrontSide, roughness: 1, flatShading: true });
   applyWind(fernMat, { height: 0.48, amp: 0.2 });
-  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') === '1') for (const mat of [bushMat, fernMat]) applyCoverFade(mat, 'undergrowth');
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') !== '0' /* ==== LEAD ==== owner 2026-12-10 "integrate everything ChatGPT made": ON by default, ?gfx=0 restores the legacy spheres/cones */) for (const mat of [bushMat, fernMat]) applyCoverFade(mat, 'undergrowth');
   const ferns = new THREE.InstancedMesh(fernGeo, fernMat, fernN);
   const dummy = new THREE.Object3D();
 
