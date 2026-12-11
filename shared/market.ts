@@ -23,7 +23,7 @@ import { regionalMul, CARAVAN_BONUS, CART_REACH } from './trade-route.ts';
 import { courierDelivered } from './courier.ts'; // ==== LEAD ==== G-8b
 import { sellableAmount, traderPay } from './economy.ts';
 import { skillEffects } from './skills.ts';
-import { applySeasonalQuote, seasonalQuoteMulAt } from './liveops/seasonal-market.ts';
+import { seasonalQuoteMulAt } from './liveops/seasonal-market.ts';
 
 export const TRADE_KEYS = ['wood', 'stone', 'fiber', 'food', 'hide', 'tools', 'goods'] as const;
 export type TradeKey = (typeof TRADE_KEYS)[number];
@@ -318,6 +318,36 @@ export function sellQuote(m: VillageMarket, key: TradeKey, n: number, bonus = 0)
   return Math.floor(sum * (1 - SPREAD) * (1 + bonus));
 }
 
+/** When and where a quote is made (the harvest calendar is per map). */
+export interface QuoteAt {
+  nowMs: number;
+  mapId: 'moontrail' | 'florida';
+}
+export const quoteAt = (state: GameState, nowMs = Date.now()): QuoteAt => ({ nowMs, mapId: state.mapId === 'florida' ? 'florida' : 'moontrail' });
+
+/**
+ * W2-07 s5: the harvest festival (G192, food / fiber: buy ×0.9, sell ×1.08) works as a free trader bonus that does NOT stack
+ * with the trader skill: a trade gets the better of the two. Both stay under MAX_MARKET_BONUS (< SPREAD), so the old proof
+ * holds in harvest too: no buy→sell order, in any partition, at any skill, before or after a respec, earns a coin.
+ * Before, the multipliers were applied on top of the skill bonus: in harvest a trader of rank 1+ bought food and sold it
+ * straight back for more (+3 … +17 coins a cycle in play, #1054 found it on a grid). For a member without the skill the
+ * festival prices are as before (±1 coin of rounding); a skilled trader gets their normal prices, never less.
+ */
+export function festivalBonus(side: 'buy' | 'sell', key: TradeKey, at: QuoteAt): number {
+  const mul = seasonalQuoteMulAt(at.nowMs, at.mapId, key, side);
+  return side === 'buy' ? Math.max(0, 1 - mul) : Math.max(0, mul - 1);
+}
+
+/** What `n` units cost at the counter now, the harvest festival included (better of skill and festival). */
+export function buyNow(m: VillageMarket, key: TradeKey, n: number, bonus: number, at: QuoteAt): number {
+  return buyQuote(m, key, n, Math.max(bonus, festivalBonus('buy', key, at)));
+}
+
+/** What the village pays for `n` units now, the harvest festival included (better of skill and festival). */
+export function sellNow(m: VillageMarket, key: TradeKey, n: number, bonus: number, at: QuoteAt): number {
+  return sellQuote(m, key, n, Math.max(bonus, festivalBonus('sell', key, at)));
+}
+
 export interface QuoteRow {
   key: TradeKey;
   item: ItemId;
@@ -339,8 +369,8 @@ export function marketRows(state: GameState, villageId: string, nowMs = Date.now
     const base = priceFor({ ...m.stock, [key]: 40 }, key) * regionalMul(m.id, key as StockKey);
     const mid = midAt(m, key, m.stock[key]);
     // G192: harvest festival soft-adjusts food/fiber board prices
-    const buy = applySeasonalQuote(buyQuote(m, key, 1, b), seasonalQuoteMulAt(nowMs, mapId, key, 'buy'));
-    const sell = applySeasonalQuote(sellQuote(m, key, 1, b), seasonalQuoteMulAt(nowMs, mapId, key, 'sell'));
+    const buy = buyNow(m, key, 1, b, { nowMs, mapId }); // W2-07 s5: the harvest loop stays closed
+    const sell = sellNow(m, key, 1, b, { nowMs, mapId });
     return {
       key,
       item: STOCK_ITEM[key],
@@ -391,10 +421,7 @@ export function villageTrade(
       toast(env, 'toast.market_stock', undefined, state.activeId);
       return 'stock';
     }
-    const cost = applySeasonalQuote(
-      buyQuote(m, key, n, marketBonus(state)),
-      seasonalQuoteMulAt(nowMs, mapId, key, 'buy'),
-    );
+    const cost = buyNow(m, key, n, marketBonus(state), { nowMs, mapId }); // G192 harvest + W2-07 s5 closed loop
     if (state.coins < cost) {
       toast(env, 'toast.need', undefined, state.activeId);
       return 'need';
@@ -416,12 +443,12 @@ export function villageTrade(
   n = Math.min(n, room);
   const asked = n;
   const bonus = marketBonus(state, caravan);
-  const mul = seasonalQuoteMulAt(nowMs, mapId, key, 'sell');
+  const at: QuoteAt = { nowMs, mapId };
   // W2-07: «up to» — the market window asks for as many of the batch as the treasury can pay (never more coins, never a debt)
-  if (cmd.upTo === true) n = Math.max(1, sellFit(m, key, n, bonus, mul));
+  if (cmd.upTo === true) n = Math.max(1, sellFit(m, key, n, bonus, at));
   // ITEMS E0/I2: the village pays from its own treasury. Quote and check BEFORE taking goods or claiming the tx: a village that
   // cannot pay changes nothing (no goods, coins, relations or tx), and the same txId can be retried after it earns money.
-  const gain = applySeasonalQuote(sellQuote(m, key, n, bonus), mul);
+  const gain = sellNow(m, key, n, bonus, at);
   if (!villageCanPay(m, gain)) {
     toast(env, 'toast.market_no_coins', { coins: Math.floor(m.stock.coins) }, state.activeId);
     return 'need';
@@ -442,10 +469,11 @@ export function villageTrade(
 
 /**
  * W2-07: how many of `n` units this village can pay for now (0 = not even one). The quote grows with every unit, so the
- * largest k whose price fits the treasury; the seasonal multiplier as the sale applies it.
+ * largest k whose price fits the treasury; with `at`, the harvest quote as the sale applies it (sellNow).
  */
-export function sellFit(m: VillageMarket, key: TradeKey, n: number, bonus = 0, mul = 1): number {
-  for (let k = Math.min(n, Math.floor(m.cap - m.stock[key])); k >= 1; k--) if (villageCanPay(m, applySeasonalQuote(sellQuote(m, key, k, bonus), mul))) return k;
+export function sellFit(m: VillageMarket, key: TradeKey, n: number, bonus = 0, at?: QuoteAt): number {
+  const pay = (k: number) => (at ? sellNow(m, key, k, bonus, at) : sellQuote(m, key, k, bonus));
+  for (let k = Math.min(n, Math.floor(m.cap - m.stock[key])); k >= 1; k--) if (villageCanPay(m, pay(k))) return k;
   return 0;
 }
 
