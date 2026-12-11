@@ -27,3 +27,30 @@ jobs:
         if: always()
         working-directory: client
         run: npx tsc --noEmit
+      - name: Build full client
+        run: npm --prefix client run build
+        env:
+          VITE_TF_SERVER: http://127.0.0.1:49999
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Render deterministic NPC fixtures in Chromium SwiftShader
+        run: |
+          npm --prefix client run dev -- --host 127.0.0.1 > /tmp/agent07-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4851/agent07-qa.html > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/agent07-webgl-qa.mjs
+        env:
+          VITE_TF_SERVER: http://127.0.0.1:49999
+      - name: Retain fixture captures and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent07-webgl-fixtures
+          path: |
+            test-results/agent07/
+            /tmp/agent07-vite.log
+          if-no-files-found: warn
