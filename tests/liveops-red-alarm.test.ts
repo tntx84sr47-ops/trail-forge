@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 // @ts-expect-error plain .mjs script, no types
-import { decide, bodyFor, titleFor, alarm } from '../scripts/red-alarm.mjs';
+import { decide, bodyFor, titleFor, alarm, firstRed } from '../scripts/red-alarm.mjs';
 
 describe('S-4f65d99 red-main alarm', () => {
   it('decides per run', () => {
@@ -70,5 +70,33 @@ describe('S-4f65d99 red-main alarm', () => {
     expect(issues[0]!.state).toBe('closed');
     expect(issues[0]!.comments.at(-1)).toContain('green again');
     expect(await alarm(env(2), gh, quiet)).toBe('none'); // a late alarm for an older red run: a newer run is green
+  });
+});
+
+// S-a4e5b26: the issue names the first red commit of the streak
+describe('S-a4e5b26: first red run of the streak', () => {
+  const r = (n: number, conclusion: string | null, sha = 'c' + n) => ({ run_number: n, conclusion, head_sha: sha + '0000000', html_url: `https://x/runs/${n}`, display_title: `PR ${n}` });
+  it('the oldest red after the last green, ignoring cancelled ones', () => {
+    const runs = [r(10, 'success'), r(11, 'failure'), r(12, 'cancelled'), r(13, 'failure'), r(14, 'failure')];
+    expect(firstRed(runs, runs[4]!)).toEqual({ run: runs[1], sure: true });
+  });
+  it('green in between restarts the streak; newer runs than this one do not count', () => {
+    const runs = [r(1, 'failure'), r(2, 'success'), r(3, 'timed_out'), r(4, 'failure'), r(5, 'success'), r(6, 'failure')];
+    expect(firstRed(runs, runs[3]!)!.run.run_number).toBe(3);
+    expect(firstRed(runs, runs[5]!)!.run.run_number).toBe(6);
+  });
+  it('no green in the window → the oldest red, marked not sure; a green run → nothing', () => {
+    const runs = [r(7, 'failure'), r(8, 'failure')];
+    expect(firstRed(runs, runs[1]!)).toEqual({ run: runs[0], sure: false });
+    expect(firstRed([r(9, 'success')], r(9, 'success'))).toBeNull();
+  });
+  it('the issue body names it (sha, PR title, link), or says «this run»', () => {
+    const runs = [r(20, 'success'), r(21, 'failure', 'abcdef1'), r(22, 'failure')];
+    const run = { ...runs[2]!, name: 'Tests' };
+    const body = bodyFor(run, firstRed(runs, run));
+    expect(body).toContain('**First red:** `abcdef1` «PR 21» https://x/runs/21');
+    const solo = { ...r(30, 'failure'), name: 'Tests' };
+    expect(bodyFor(solo, firstRed([r(29, 'success'), solo], solo))).toContain('(this run)');
+    expect(bodyFor(solo)).not.toContain('First red'); // older callers unchanged
   });
 });
