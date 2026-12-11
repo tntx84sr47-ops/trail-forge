@@ -6,13 +6,45 @@
  * its RU / EN name sits in the middle. Readable when the boss is behind the camera, where
  * the 3D meter over its head is not. Hidden with a window open, after the fight, and for a calmed / defeated boss.
  * S-425f99b: a tap on the ring turns the camera to that boss, smoothly (TURN_SEC, the shortest way round; BossTurn).
- * Pure model (ringModel, BossTurn) + a tiny DOM element.
+ * S-53cbdc9: the ring pulses (PULSE_MS, 3 beats) when the boss leaves the camera view, so a child learns the tap — at most
+ * once per PULSE_GAP_S, and never again for a person who has tapped it once (RING_TAPPED_KEY, per profile via hint-scope).
+ * Pure model (ringModel, BossTurn, RingPulse) + a tiny DOM element.
  */
 import { BOSS_TITLES, calmShare } from './boss-encounter';
 
 export const RING_CHIP_PX = 34;
 export const RING_GAP_PX = 10;
 export const TURN_SEC = 0.35;
+export const PULSE_GAP_S = 20;
+export const PULSE_MS = 1200;
+export const RING_TAPPED_KEY = 'tf.b1.ringTapped';
+
+/** S-53cbdc9: the third-person camera looks along the hero's yaw; the boss is in view when it is within VIEW_HALF_RAD of
+ *  that direction (a 956x440 landscape view is ~100° wide). Pure, no camera matrices (they can lag a teleport). */
+export const VIEW_HALF_RAD = (55 * Math.PI) / 180;
+export function bossInView(p: { x: number; z: number }, yaw: number, b: { x: number; z: number }): boolean {
+  const dx = b.x - p.x, dz = b.z - p.z;
+  if (Math.hypot(dx, dz) < 2) return true;
+  let d = Math.atan2(dx, dz) - yaw;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  return Math.abs(d) <= VIEW_HALF_RAD;
+}
+
+/** S-53cbdc9: when to pulse — the boss went out of view (or the fight starts with it out of view). Pure. */
+export class RingPulse {
+  private wasIn: boolean | null = null;
+  private last = -Infinity;
+
+  /** Each frame while the ring may show; true = pulse now. `shown` false resets the edge (a new fight). */
+  tick(shown: boolean, inView: boolean, tapped: () => boolean, now: number): boolean {
+    if (!shown) { this.wasIn = null; return false; }
+    const left = !inView && this.wasIn !== false; // in → out, or out from the start
+    this.wasIn = inView;
+    if (!left || now - this.last < PULSE_GAP_S || tapped()) return false; // storage is read only at an out-of-view edge
+    this.last = now;
+    return true;
+  }
+}
 
 /** Yaw facing from (x, z) toward (tx, tz) — the game's convention: forward = (sin yaw, cos yaw). */
 export const yawToward = (x: number, z: number, tx: number, tz: number): number => Math.atan2(tx - x, tz - z);
@@ -49,7 +81,7 @@ export class BossTurn {
 }
 export const CALM_COLOR = '#ffc35a';
 export const HP_COLOR = '#ff5a4a';
-export const bossRingStats = { shown: false, f: -1, color: '', uid: '', frames: 0, taps: 0, turns: 0 };
+export const bossRingStats = { shown: false, f: -1, color: '', uid: '', frames: 0, taps: 0, turns: 0, pulses: 0, inView: true };
 
 export interface RingBoss { uid: string; id: string; bar: number; barMax: number; mode: string }
 
@@ -92,6 +124,7 @@ export class BossRingChip {
         e.preventDefault();
         e.stopPropagation();
         bossRingStats.taps++;
+        try { localStorage.setItem(RING_TAPPED_KEY, '1'); } catch { /* private mode */ }
         this.onTap?.();
       });
       document.body.appendChild(el);
@@ -107,6 +140,22 @@ export class BossRingChip {
     this.el.textContent = m.letter;
     // the ring: a conic fill masked to a 5 px band over a dark disc (the letter sits in the disc)
     this.el.style.background = `radial-gradient(circle, rgba(0,0,0,.55) 0 58%, transparent 59%), conic-gradient(${m.color} ${(m.f * 360).toFixed(1)}deg, rgba(255,255,255,.22) 0deg)`;
+  }
+
+  /** S-53cbdc9: has this person tapped the ring before (then no more teaching pulses)? */
+  tapped(): boolean {
+    try {
+      return localStorage.getItem(RING_TAPPED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  /** S-53cbdc9: three soft beats, so the eye finds the ring. */
+  pulse(): void {
+    if (!this.el || this.el.style.display === 'none' || typeof this.el.animate !== 'function') return;
+    bossRingStats.pulses++;
+    this.el.animate([{ transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,195,90,0)' }, { transform: 'scale(1.3)', boxShadow: '0 0 0 6px rgba(255,195,90,.45)' }, { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,195,90,0)' }], { duration: PULSE_MS / 3, iterations: 3, easing: 'ease-in-out' });
   }
 
   /** Next to the minimap's left edge, level with its top (it moves with left-hand mode / safe areas). */
