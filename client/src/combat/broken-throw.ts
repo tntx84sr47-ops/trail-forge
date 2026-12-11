@@ -19,13 +19,16 @@ export const brokenThrowStats = { clacks: 0, lines: 0, last: '', frays: 0 };
 /**
  * S-1bc7580 — before a bow / crossbow breaks: ITEMS' wear says «10 %» once (toast.wear10); COMBAT adds what it means
  * for a string and what to do, on the top banner: RU «Тетива лука перетирается — почини его, пока не порвалась» /
- * EN "The bow string is fraying — repair it before it snaps" (crossbow wording too).
+ * EN "The bow string is fraying — repair it before it snaps" (crossbow wording too; S-be6c420: sling cord, lasso rope).
  */
 export function frayLine(ev: GameEvent, ru: boolean): string | null {
   if (ev.type !== 'toast' || ev.key !== 'toast.wear10') return null;
   const item = (ev as { args?: { item?: unknown } }).args?.item;
   if (item === 'bow') return ru ? 'Тетива лука перетирается — почини его, пока не порвалась' : 'The bow string is fraying — repair it before it snaps';
   if (item === 'crossbow') return ru ? 'Тетива арбалета перетирается — почини его, пока не порвалась' : 'The crossbow string is fraying — repair it before it snaps';
+  // S-be6c420: the sling cord and the lasso rope too
+  if (item === 'sling') return ru ? 'Шнур пращи перетирается — почини её, пока он не порвался' : 'The sling cord is fraying — repair it before it snaps';
+  if (item === 'lasso') return ru ? 'Верёвка лассо перетирается — почини его, пока она не порвалась' : 'The lasso rope is fraying — repair it before it snaps';
   return null;
 }
 

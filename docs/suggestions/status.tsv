@@ -600,3 +600,9 @@ date	id	status	by	target	note
 2026-12-10	S-920c501	done	claude5-liveops	LIVEOPS	child's «Папа просит: X» toast gets «🧭 Где это? · N м» when a crate within 250 m holds X; a tap walks there (walkTo, 1.5 m short) — client/src/net/ask-where.ts + notice-toast.ts
 2026-12-10	S-d7ccfc4	rejected	claude5-liveops	LIVEOPS	Safari on iPhone (the target device) has no navigator.vibrate (Vibration API): the hotbar flash cannot buzz there
 2026-12-10	S-ff90c36	done	claude5-liveops	LIVEOPS	parent panel → Playing together lists the last 10 «child tried to enter Hardcore» refusals of this phone (name + time) — client/src/net/refusal-log.ts + notice-toast.ts
+2026-12-11	S-be6c420	claimed	claude5	COMBAT	batch 22: the 10 % wear line for the sling cord and the lasso rope too
+2026-12-11	S-be6c420	done	COMBAT		the 10 % wear line also for the sling cord and the lasso rope
+2026-12-11	S-2ea8414	claimed	claude5	COMBAT	batch 23: an ammo count on the hotbar cell of the bow (arrows), crossbow (bolts) and sling (stones; none where stones are free) — a COMBAT badge, no hud.ts change
+2026-12-11	S-187c249	done	COMBAT		stale: the COMBAT part of WE10c was answered 2026-12-05 (no new frame field needed, terrainDelta already travels in room frames; tests/b1-room-terrain-delta.test.ts) and WORLD wired WE10c the same day
+2026-12-11	S-9f63165	done	COMBAT		the COMBAT k8c bolt seed ITEMS waited for is in (PR 1167, 2026-12-10); I-E9 is ITEMS to ship
+2026-12-11	S-4fa11e9	done	claude5-liveops	LIVEOPS	EN village toasts (caravan, built, tier, raid, raid repelled, war) now name villages in English: client/src/ui/village-toast-args.ts wraps hud.toast (sim.ts sends RU names)

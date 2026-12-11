@@ -4765,3 +4765,7 @@ S-737adc0	S-737adc0	2026-12-10	LEAD	coord/HANDOFF.md:3134	ITEMS: a property for 
 S-254d7ae	S-254d7ae	2026-12-10	LEAD-int	coord/HANDOFF.md:3135	one matched Lakeside replay on the iPhone before calling REAL-1 P0 accepted
 S-bede642	S-bede642	2026-12-10	LEAD-int	coord/HANDOFF.md:3135	fix o1-story setup so it runs in headless (LEAD e2e triage)
 S-bb3675f	S-bb3675f	2026-12-10	LEAD-int	coord/HANDOFF.md:3135	close #1016 as integrated
+S-69c975f	S-69c975f	2026-12-10	L4	coord/HANDOFF.md:3138	the live GLB house is richer than the flat-colour art: ask ChatGPT for shutters/frames/plinth before default-on
+S-8978673	S-8978673	2026-12-10	L4	coord/HANDOFF.md:3138	regional palette could tint the GLB kit instead
+S-55a2492	S-55a2492	2026-12-10	L4	coord/HANDOFF.md:3138	LOD 1/2 impostors do not know the art
+S-6f24a91	S-6f24a91	2026-12-11	LIVEOPS	coord/HANDOFF.md:3141	1) the village event log (pushEvent ru/en pairs) is already bilingual — sim.ts toasts could use the same pattern
