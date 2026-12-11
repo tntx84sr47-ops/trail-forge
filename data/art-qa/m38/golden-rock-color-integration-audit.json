@@ -1,0 +1,207 @@
+{
+  "world": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+  "candidate": "c10d1f078b0ca3611e4c033d42bc9d7207b9531c",
+  "sourceRef": "baaf4e496859cb4a2787c1bfd19c74b1c81f5f8e",
+  "pins": [
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/nature/PineTree_1.glb",
+      "sha": "ad802951468ccc02465a2a0ee1b4a7395acc28fb"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/nature/CommonTree_2.glb",
+      "sha": "e2555c67e165b79deaa6af905ed59eaaa705ad4e"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/nature/BirchTree_1.glb",
+      "sha": "f471d85eacf2d55daaf5eb2adc384f0fa6fc9401"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/nature/PineTree_3.glb",
+      "sha": "99b4a0d0c2b588482fc75b6ed11bef14c3c5fbf3"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/rocks/rock_a.glb",
+      "sha": "7c65790c051f469d70df2857251572e36ee1a6ee"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/rocks/rock_b.glb",
+      "sha": "09282508be76228485c62f428ae1bbaa4616ae6e"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/rocks/rock_c.glb",
+      "sha": "486f5c937e21df6f136478da04312aaa556ea7ca"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/village/house_a.glb",
+      "sha": "24fb6dafd7e807c61b947201a46e131255ab4b66"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/village/house_b.glb",
+      "sha": "33b14d1eb090724e5fc0d99dcab58d5f14f4e1c8"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/village/barn.glb",
+      "sha": "09c169b51ab9997de0e18c43d3d65bd121494301"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/village/house_c.glb",
+      "sha": "f3327ac5ca84c28aaf95a13687493e6021cf45d1"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/village/hall.glb",
+      "sha": "62bc4879b97a62985b95d08328292ad9b877b767"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/public/assets/village/workshop.glb",
+      "sha": "05fd760b73405aff5ae554fa77462f9490c26cbb"
+    },
+    {
+      "ref": "c10d1f078b0ca3611e4c033d42bc9d7207b9531c",
+      "path": "data/art-qa/m38/rock-color-repair/rock_a.glb",
+      "sha": "d1db81e829d29c3e724567558acaa67b55d93b38"
+    },
+    {
+      "ref": "c10d1f078b0ca3611e4c033d42bc9d7207b9531c",
+      "path": "data/art-qa/m38/rock-color-repair/rock_b.glb",
+      "sha": "16ba520b89ab64e5cfbe5cd95c56bed03f5edc37"
+    },
+    {
+      "ref": "c10d1f078b0ca3611e4c033d42bc9d7207b9531c",
+      "path": "data/art-qa/m38/rock-color-repair/rock_c.glb",
+      "sha": "bccbdb3959446bf6cd37a169568da19736c37a44"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/src/render/world2/stables-mesh.ts",
+      "sha": "6795872b27ccbcff42e31c7d4de67a1fa0269a56"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "client/src/world/village-meshes.ts",
+      "sha": "16048f3e46c36e57f93e6f0f16d7f3892aca0902"
+    },
+    {
+      "ref": "1919bda3b03e3c3383040c71ff5a33fb02c2452a",
+      "path": "shared/world/stables.ts",
+      "sha": "0c191468b14848a4a98fb2caa31b354ef4ecaf62"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "n": "golden-landscape-audit.json",
+      "sha": "529389ded481c5a716e2112737c4c9550f9d7312"
+    },
+    {
+      "n": "golden-seam-audit.json",
+      "sha": "9b49986d1996275ec74ccf010b9ce1ac2c4718ef"
+    },
+    {
+      "n": "golden-tree-props-audit.json",
+      "sha": "e65c7415587d58862f2e868325e48f0b2997c0f6"
+    },
+    {
+      "n": "golden-rock-props-audit.json",
+      "sha": "759c0a01efaa623e9a5ae96bdff53f13bb5e4ccf"
+    },
+    {
+      "n": "golden-village-props-audit.json",
+      "sha": "acce851d5824cca0fff229f9f1463d58c9639e0d"
+    },
+    {
+      "n": "golden-village-recipes-audit.json",
+      "sha": "f7848ef9019fefe4b24f3cb84c747196d8275b4e"
+    },
+    {
+      "n": "golden-landscape.mjs",
+      "sha": "7094e787bd0fa1c0480e6e06d277d3f8e08bb34a"
+    },
+    {
+      "n": "golden-seam-tiles.mjs",
+      "sha": "1729e5e2f31d281ceb337e76d4788d2ff47f2118"
+    },
+    {
+      "n": "golden-landscape-review.mjs",
+      "sha": "0f34ab2bab40217ad1f9aedda1bcdad89b0a62f4"
+    },
+    {
+      "n": "golden-props.mjs",
+      "sha": "a77a8cd0b2796ba11cf4fa0254633dd2ef2f71b0"
+    },
+    {
+      "n": "golden-village-recipes.mjs",
+      "sha": "53534bd664b14c9346c9a3046d7ffd7fa5a17f1a"
+    }
+  ],
+  "summary": {
+    "studyOnly": true,
+    "instances": 327,
+    "proceduralStructures": 3,
+    "templates": 13,
+    "triangles": 358607,
+    "primitiveInstances": 487,
+    "rawBufferBytes": 3907864,
+    "omitted": [
+      "water",
+      "decorative forest",
+      "actors",
+      "NPCs",
+      "live material parity"
+    ]
+  },
+  "buffers": 34,
+  "unchangedBuffers": 31,
+  "changed": [
+    {
+      "key": "rocks/rock_a",
+      "buffer": 9,
+      "components": 1017,
+      "changedBytes": 2979,
+      "instances": 76
+    },
+    {
+      "key": "rocks/rock_b",
+      "buffer": 10,
+      "components": 927,
+      "changedBytes": 2718,
+      "instances": 76
+    },
+    {
+      "key": "rocks/rock_c",
+      "buffer": 11,
+      "components": 963,
+      "changedBytes": 2835,
+      "instances": 76
+    }
+  ],
+  "components": 2907,
+  "changedBytes": 8532,
+  "checks": 8731,
+  "serializedChars": [
+    5323665,
+    5323665
+  ],
+  "scope": "Actual existing full prop composition and village recipe functions from #1019 executed in V8 memory; 21 source/candidate inputs checked (18 assembled data inputs, three recipe source references); all original audit counts matched. Same unchanged baseline/candidate structural metadata and every non-rock buffer. Not stock CLI/file export, official validator, native/game render or runtime placement acceptance."
+}
