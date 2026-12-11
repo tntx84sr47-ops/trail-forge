@@ -286,3 +286,14 @@ export function villagerAtMeal(n: Pick<NpcState, 'anim'> & { taskTargetId?: stri
 export function villagerFarLookKey(n: Pick<NpcState, 'id' | 'role' | 'gender' | 'palette' | 'profession' | 'taskKind'>): string {
   return JSON.stringify([n.id, n.role, n.gender, n.palette, n.profession, n.taskKind === 'build']);
 }
+
+/** Distant one-mesh walk cue. Stable seed is cached on creation; fade on
+ * start/stop instead of snapping. No fake work motion or limb animation. */
+export function farWalkCue(previous: number, walking: boolean, t: number, seed: number, dt: number, scale: number): number {
+  const ageScale = Math.max(.62, Math.min(1, scale));
+  const phase = (Number.isFinite(t) ? t : 0) * (7.6 + seed*.8) + seed*Math.PI*2;
+  const target = walking ? Math.abs(Math.sin(phase)) * .045 * ageScale : 0;
+  const elapsed = Number.isFinite(dt) ? Math.max(0, Math.min(.1, dt)) : 0;
+  const before = Number.isFinite(previous) ? Math.max(0, Math.min(.045, previous)) : 0;
+  return before+(target-before)*(1-Math.exp(-elapsed*12));
+}
