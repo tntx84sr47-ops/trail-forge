@@ -1,0 +1,105 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -27,10 +27,32 @@
+   if(!Number.isFinite(a)||!Number.isFinite(b)||b<.001)return 0;
+   return clamp(Math.atan2(a,b),-.436332313,.436332313)*smooth(1-Math.max(0,lift)/.08);
+ }
++/** Experimental full sole normal. Output axis is in leg-parent local coordinates.
++ * Rotate baseline roll-only normal toward M^T world plane normal, without adding twist.
++ * Returns bounded angle, fades with swing lift; invalid/edge samples retain baseline. */
++export function soleNormalAxis(out:{x:number;y:number;z:number},center:number,x0:number,x1:number,z0:number,z1:number,r:number,
++  m:ArrayLike<number>,roll:number,lift:number):number {
++  out.x=out.y=out.z=0;
++  if(!Number.isFinite(center+x0+x1+z0+z1+r+roll+lift)||r<=0)return 0;
++  if(Math.abs(x0+x1-2*center)>.025||Math.abs(z0+z1-2*center)>.025)return 0;
++  const gx=(x1-x0)/(2*r),gz=(z1-z0)/(2*r);
++  if(Math.hypot(gx,gz)>.8)return 0;
++  const nx=-gx*m[0]+m[1]-gz*m[2],ny=-gx*m[4]+m[5]-gz*m[6],nz=-gx*m[8]+m[9]-gz*m[10];
++  const len=Math.hypot(nx,ny,nz);
++  if(!Number.isFinite(len)||len<.001||ny<=0)return 0;
++  const bx=-Math.sin(roll),by=Math.cos(roll);
++  const ax=by*nz/len,ay=-bx*nz/len,az=(bx*ny-by*nx)/len;
++  const mag=Math.hypot(ax,ay,az);
++  if(mag<1e-9)return 0;
++  const angle=Math.min(.436332313,Math.atan2(mag,(bx*nx+by*ny)/len))*smooth(1-Math.max(0,lift)/.08);
++  if(angle<=0)return 0;
++  out.x=ax/mag;out.y=ay/mag;out.z=az/mag;
++  return angle;
++}
+ const MOVING=new Set(['walk','run','sprint','carry','crouch']);
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+-interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; target:THREE.Vector3}
+-function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingBeat:-1,swingX:0,swingZ:0,wasSwing:false,age:Infinity,stopT:-1,stopX:0,stopZ:0,stopLift:0,lastLift:0,target:new THREE.Vector3()};}
++interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; soleOwned:boolean; target:THREE.Vector3}
++function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingBeat:-1,swingX:0,swingZ:0,wasSwing:false,age:Infinity,stopT:-1,stopX:0,stopZ:0,stopLift:0,lastLift:0,soleOwned:false,target:new THREE.Vector3()};}
+ /** A driver for existing hierarchical Poser rigs; does not allocate vectors per frame. */
+ export class Grounding {
+   private readonly j:RigJoints;private readonly root:THREE.Object3D;
+@@ -38,7 +60,11 @@
+   private readonly world=new THREE.Vector3();private readonly local=new THREE.Vector3();
+   private readonly forward=new THREE.Vector3();
+   private readonly hipEuler=new THREE.Euler(0,0,0,'ZXY');
+-  private readonly slopePilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('solepitch')==='1';
++  private readonly slopeMode=typeof location==='undefined'?null:new URLSearchParams(location.search).get('solepitch');
++  private readonly soleAxis=new THREE.Vector3();
++  private readonly soleDelta=new THREE.Quaternion();
++  private readonly soleBase=new THREE.Quaternion();
++  private readonly soleZ=new THREE.Vector3(0,0,1);
+   private readonly previous=new THREE.Vector3();private have=false;
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+@@ -89,6 +115,12 @@
+       const k=Math.sin(Math.PI*clamp(this.landT/.25,0,1));t.bodyY-=.12*k;t.kLx+=.35*k;t.kRx+=.35*k;t.torsoRX+=.12*k;
+     }
+   }
++  /** Release only rotations written by the full sole pilot, before the existing FK writer.
++   * Also invalidate contact history when an action bypasses grounding altogether. */
++  releaseSolePilot():void {
++    if(this.L.soleOwned){this.j.legL.foot?.rotation.set(0,0,0);this.L.soleOwned=false;}
++    if(this.R.soleOwned){this.j.legR.foot?.rotation.set(0,0,0);this.R.soleOwned=false;}
++  }
+   /** IK after FK. World contact anchors, actual ground height, reach clamp. */
+   apply(phase:number,speed:number,anim:string,dt:number,stiffLeft=false):void {
+     if(!ground||!isGait(anim)&&anim!=='idle'||this.j.body.parent===null)return;
+@@ -160,15 +192,25 @@
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+     const down=Math.max(.015,-this.local.y);
+     const roll=clamp(Math.atan2(this.local.x,down),-.45,.45);
+-    let pitch=0;
++    let pitch=0,normalAngle=0;
+     // Explicit review opt-in, near focus only; no additional height queries at rest of LODs.
+-    if(this.slopePilot&&ground?.focus&&Math.hypot(f.x-ground.focus.x,f.z-ground.focus.z)<=8&&f.sample.lift<.08){
++    if((this.slopeMode==='1'||this.slopeMode==='2')&&ground?.focus&&Math.hypot(f.x-ground.focus.x,f.z-ground.focus.z)<=8&&f.sample.lift<.08){
+       const r=.10, x=f.x,z=f.z;
+-      pitch=solePitch(ground.heightAt(x,z),ground.heightAt(x-r,z),ground.heightAt(x+r,z),
+-        ground.heightAt(x,z-r),ground.heightAt(x,z+r),r,leg.hip.parent!.matrixWorld.elements,roll,f.sample.lift);
++      const center=ground.heightAt(x,z),x0=ground.heightAt(x-r,z),x1=ground.heightAt(x+r,z),
++        z0=ground.heightAt(x,z-r),z1=ground.heightAt(x,z+r),m=leg.hip.parent!.matrixWorld.elements;
++      if(this.slopeMode==='2')normalAngle=soleNormalAxis(this.soleAxis,center,x0,x1,z0,z1,r,m,roll,f.sample.lift);
++      else pitch=solePitch(center,x0,x1,z0,z1,r,m,roll,f.sample.lift);
+     }
+     const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y),pitch);
+     leg.hip.quaternion.setFromEuler(this.hipEuler.set(ik.hip,0,roll,'ZXY'));leg.knee!.rotation.x=ik.knee;leg.foot!.rotation.x=ik.foot;
++    if(normalAngle>0){
++      // Foot local = inverse(hip*knee) * normal correction * baseline roll.
++      this.soleDelta.setFromAxisAngle(this.soleAxis,normalAngle);
++      this.soleBase.setFromAxisAngle(this.soleZ,roll);
++      leg.foot!.quaternion.setFromEuler(this.hipEuler.set(-ik.hip-ik.knee,0,-roll,'XZY'))
++        .multiply(this.soleDelta).multiply(this.soleBase);
++      f.soleOwned=true;
++    }
+   }
+ }
+ /** Uses the existing game terrain and simple visual foundation/stair dimensions.
+diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
+--- a/client/src/actors/pose.ts
++++ b/client/src/actors/pose.ts
+@@ -170,6 +170,7 @@
+     const k = 1 - Math.exp(-dt / 0.06);
+     for (const key of KEYS) this.cur[key] += (this.tgt[key] - this.cur[key]) * k;
+     if (contact) { this.cur.sRx = this.tgt.sRx; this.cur.eRx = this.tgt.eRx; this.cur.sLx = this.tgt.sLx; this.cur.eLx = this.tgt.eLx; }
++    this.grounding.releaseSolePilot();
+     this.apply();
+     if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
+   }
