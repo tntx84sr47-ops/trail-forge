@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
 import { limbProfile } from './npc-limb-art';
+import { createLimbDeformer, npcDeformEnabled } from './npc-limb-deform';
 import { midCandidate, midPose, easeMid } from './npc-mid-motion';
 import { yardArt, type YardKind } from './npc-yard-art';
 import { marketSample, type MarketSample } from './npc-market-art';
@@ -323,18 +324,18 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
 
   // ---- arms: shoulder cap + sleeve on the upper arm, cuff + forearm + hand on the elbow
   const SH_X = 0.27;
+  const deform = !restOnly && npcDeformEnabled();
   const mkArm = (sx: number) => {
     const shAbs: [number, number, number] = [sx * SH_X, 1.39, 0];
     const elAbs: [number, number, number] = [sx * (SH_X + 0.02), 1.12, 0];
     const sp = joint(torsoP, shAbs, HIP);
     const ep = joint(sp, elAbs, shAbs);
-    const sleeve = mesh(lathe(limbProfile('sleeve'), 12), cloth, sx * (SH_X + 0.01), 0, 0);
-    into(sp, sleeve);
+    if (!deform) into(sp, mesh(lathe(limbProfile('sleeve'), 12), cloth, sx * (SH_X + 0.01), 0, 0));
     const cuff = mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.06, 9), clothDark, sx * (SH_X + 0.02), 1.08, 0.005);
-    const fore = mesh(lathe(limbProfile('forearm'), 12), skin, sx * (SH_X + 0.02), 0, 0.01);
+    if (!deform) into(ep, mesh(lathe(limbProfile('forearm'), 12), skin, sx * (SH_X + 0.02), 0, 0.01));
     const hand = mesh(new THREE.SphereGeometry(0.052, 9, 7), skin, sx * (SH_X + 0.02), 0.85, 0.02);
     hand.scale.set(0.8, 1.1, 0.95);
-    into(ep, cuff, fore, hand);
+    into(ep, cuff, hand);
     // Persistent center marker: mesh batching may remove the original hand mesh.
     const handCenter = new THREE.Object3D();
     handCenter.name = 'npc-hand-center';
@@ -352,12 +353,14 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
     const kneeAbs: [number, number, number] = [x, 0.46, 0];
     const hp = joint(body, hipAbs);
     const kp = joint(hp, kneeAbs, hipAbs);
-    into(hp, mesh(lathe(limbProfile('thigh'), 12), trousers, x, 0, 0));
-    const shin = mesh(lathe(limbProfile('shin'), 12), trousers, x, 0, 0);
+    if (!deform) {
+      into(hp, mesh(lathe(limbProfile('thigh'), 12), trousers, x, 0, 0));
+      into(kp, mesh(lathe(limbProfile('shin'), 12), trousers, x, 0, 0));
+    }
     const shaft = mesh(lathe(limbProfile('boot-shaft'), 12), boots, x, 0, 0);
     const foot = mesh(lathe(limbProfile('boot-foot'), 12), boots, x, 0, 0.045);
     foot.scale.set(0.95, 1, 1.65);
-    into(kp, shin, shaft, foot);
+    into(kp, shaft, foot);
     return { hip: hp, knee: kp };
   };
   const legL = mkLeg(-1);
@@ -479,6 +482,16 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   }
   hips.add(body);
   g.add(hips);
+  if (deform) {
+    const d = createLimbDeformer(g, [
+      {upper:armL.shoulder,lower:armL.elbow,kind:'arm',side:-1},
+      {upper:armR.shoulder,lower:armR.elbow,kind:'arm',side:1},
+      {upper:legL.hip,lower:legL.knee,kind:'leg',side:-1},
+      {upper:legR.hip,lower:legR.knee,kind:'leg',side:1},
+    ],cloth,skin,trousers);
+    g.userData.limbDeform = d;
+    ownedMaterials.add(d.mesh.material as THREE.Material);
+  }
   const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
   ownedMaterials.add(tint);
   tint.color.set('#ffffff');
