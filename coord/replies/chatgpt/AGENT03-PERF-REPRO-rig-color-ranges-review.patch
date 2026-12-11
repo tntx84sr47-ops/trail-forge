@@ -6,7 +6,7 @@ diff --git a/client/src/render/world2/rig-batch.ts b/client/src/render/world2/ri
    sync(batch: number, out: Float32Array): void {
      const parts = this.byBatch[batch]!;
      const sk = this.meshes[batch]!;
-+    const color = sk.geometry.attributes.color!;
++    const color = sk.geometry.attributes.color as THREE.BufferAttribute;
      let recolour = false;
      for (let i = 0; i < parts.length; i++) {
        const p = parts[i]!;
