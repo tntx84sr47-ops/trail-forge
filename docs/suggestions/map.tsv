@@ -1149,6 +1149,7 @@ S-093e8a0	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	ITEMS	ITEMS: I-E9 bolts 
 S-0b59c95	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a size picker on the run button (×2 / ×4 / ×6 rounds, end batch 2 / 5)		player recent		coord/HANDOFF.md:2979
 S-0b5ddc2	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pro_arrive / pro_mist (4 lines each) are good prologue cutscene candidates: ask ChatGPT for camera keys		player recent		coord/HANDOFF.md:3114
 S-0b72a41	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	lantern posts on lake bridges at night		player recent		coord/HANDOFF.md:2917
+S-0bf0ec6	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	FIN-3 acceptance: look at the lake lantern from the path at dusk		player recent		coord/HANDOFF.md:3127
 S-0f38915	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	PACKAGE 9: stirrups/foot placement and a seated pose with the legs lower along the flank		player recent		coord/HANDOFF.md:3047
 S-10fbfa6	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	if a shard is much slower than the others, rebalance with --shard 6		player recent		coord/HANDOFF.md:2950
 S-1294d15	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	LEAD/WORLD: villagers could haul between neighbouring villages for a fee (a real cart), making cross-village chains possible without teleport		player recent		coord/HANDOFF.md:2966
@@ -1258,6 +1259,7 @@ S-d15a87a	P3	4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	use the recap icon on
 S-d1fa5ce	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	the same button offers a bench 🪑 when stamina is low		player recent		coord/HANDOFF.md:3072
 S-d326bce	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	after #337 every owner phone test needs a manual 'Run workflow' (or LEAD asks 'выкати для теста')		process phone owner recent		coord/HANDOFF.md:3105
 S-d3c04d4	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	a horse-gear repair kit in the Stable when a workbench is near		player recent		coord/HANDOFF.md:2969
+S-d44ff34	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	the ChatGPT W2 review branches (review/w2-*) carry more patches: LEAD checks each for web-side code		player recent		coord/HANDOFF.md:3127
 S-d6861ec	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	a 🔒 on the pill when the stable fee is due		player recent		coord/HANDOFF.md:3034
 S-da5f562	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	after repair offer «put it back on the horse»		player recent		coord/HANDOFF.md:2969
 S-deb0b26	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	L1	add the start screen to the sweep via a no-autostart query		player recent		coord/HANDOFF.md:3056
@@ -2493,6 +2495,7 @@ S-eda9abb	P3	4	work	LEAD	open		2	2026-12-05	2026-12-05	WORLD	sleep inside the ho
 S-fffe22e	P3	4	work	AUDIO	open		2	2026-12-05	2026-12-05	WORLD	a soft greeting sound (realistic, quiet "hello" foley) could pair with the wave — Grok owns audio		player x2		coord/HANDOFF.md:620 coord/HANDOFF.md:728
 S-039090b	P3	4	work	ITEMS	open		2	2026-12-04	2026-12-04	COMBAT	ITEMS lane — bow/crossbow items can call rangedHit()		player x2		coord/HANDOFF.md:142 coord/HANDOFF.md:158
 S-98fc7af	ASK	4	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	Lead: decide the b1-dungeons RPC fix owner (main Tests stay red until then)		process bug/save owner		coord/HANDOFF.md:188
+S-d25a56d	P3	4	work	LEAD	open		2	2026-12-03	2026-12-03	ChatGPT	` at the end of each. Pull main first (Q1 engine, W1 rights, O1 canon are on it)		player x2		coord/inbox-chatgpt.md:7 coord/inbox-chatgpt.md:10
 S-1339e2a	P3	3	work	LEAD	open		2	2026-12-10	2026-12-10	WORLD	a shared one-time-hint helper (hint-scope registerHint) so lanes stop writing their own flags (LEAD)		process ux x2 recent		coord/HANDOFF.md:2975 coord/HANDOFF.md:2977
 S-90a12fb	P3	3	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	1) still red alone (not mine, FIN-2): lead-courier en+ru ('No good routes from here' with the spec's setup: check packRoutes after W2-07), lead-coin-gift, lead-craft-lean (129.9 vs 151.7), lead-item-chain ru, lead-pc-input WASD, lead-stable x2		process bug/save recent		coord/HANDOFF.md:3126
 S-c89af74	P3	3	work	ITEMS	open		1	2026-12-10	2026-12-10	L1	conformance economy replays are still red on main (3 tests, lead-conformance-pack) — LEAD/ITEMS		process bug/save recent		coord/HANDOFF.md:3104
@@ -2855,6 +2858,7 @@ S-31f9491	P3	3	work	ITEMS	open		1	2026-12-03	2026-12-03	Claude	W1 should keep In
 S-31fb757	P3	3	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT T-16 hit/phase FX on 'boss' events		player		coord/HANDOFF.md:23
 S-3970b9b	P3	3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	Claude-B emits boss:/nest:/night: signals in B1 stage 2		player		coord/HANDOFF.md:17
 S-46be908	P3	3	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT next T-26 lake patch review		player		coord/HANDOFF.md:107
+S-471dca2	P3	3	work	ART	open		2	2026-12-03	2026-12-03	ChatGPT	`. Screenshots: you cannot run the client, so give a `?lab=` page for each visual piece (like ?moblab=1) so Lead/Grok can screenshot it (coord/QA.md). Order = priority:		process bug/save x2		coord/inbox-chatgpt.md:65 coord/inbox-chatgpt.md:68
 S-48be20a	P3	3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	Claude-B stage 2 builds on shared/combat/mobs.ts		player		coord/HANDOFF.md:12
 S-4be36f5	P3	3	work	LIVEOPS	open		1	2026-12-03	2026-12-03	Grok	let non-host phones place kits via a server-side ghost		player		coord/HANDOFF.md:93
 S-4cfa833	P3	3	work	ART	open		1	2026-12-03	2026-12-03	Grok/Cursor	the Jacqueline cast is on her LEG in the model but ARM in canon — ChatGPT T-13 cast accessory should move it to the arm		player		coord/HANDOFF.md:40
@@ -2894,7 +2898,6 @@ S-c7da733	P3	3	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	check Grok/Claude-
 S-c7f1f78	P3	3	work	WORLD	open		1	2026-12-03	2026-12-03	Claude	Claude starts T-26 terrain from world-map.json		player		coord/HANDOFF.md:47
 S-c95522c	P3	3	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT T-16 realistic sounds pass should cover hit-metal/grass too		player		coord/HANDOFF.md:36
 S-d0bf1e2	P3	3	work	LIVEOPS	open		1	2026-12-03	2026-12-03	Grok/Cursor	Claude decides whether the offline world should upload to the server		player		coord/HANDOFF.md:41
-S-d25a56d	P3	3	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	` at the end of each. Pull main first (Q1 engine, W1 rights, O1 canon are on it)		player		coord/inbox-chatgpt.md:7
 S-d2c41a7	P3	3	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	fix the A2/A3 double Copy report in AudioLab		player		coord/HANDOFF.md:96
 S-d501fa4	P3	3	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT delivers appearance.json before art so Grok's creator UI is not blocked		player		coord/HANDOFF.md:16
 S-d66e69a	P3	3	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	every AI checks 'gh run list' after pushing		player		coord/HANDOFF.md:42
@@ -2956,7 +2959,6 @@ S-43dada9	P3	2	work	LEAD	open		1	2026-12-04	2026-12-04	WORLD	v2 walking test sho
 S-44f23f9	P3	2	work	COMBAT	open		1	2026-12-04	2026-12-04	WORLD	COMBAT: b1-dungeons Hardcore test needs await-yields (it is the only >50 s synchronous test; main Tests red until then)		process bug/save		coord/HANDOFF.md:197
 S-4921a01	P3	2	work	LEAD	open		1	2026-12-04	2026-12-04	Claude	if Tests goes red again read the log for 'FAIL' lines, not the RPC line		process bug/save		coord/HANDOFF.md:195
 S-3d052d0	P3	2	work	LEAD	open		1	2026-12-03	2026-12-03	WORLD	actual corridor walk test, stable save version, align forest with harvestable positions		process bug/save		coord/HANDOFF.md:124
-S-471dca2	P3	2	work	ART	open		1	2026-12-03	2026-12-03	ChatGPT	`. Screenshots: you cannot run the client, so give a `?lab=` page for each visual piece (like ?moblab=1) so Lead/Grok can screenshot it (coord/QA.md). Order = priority:		process bug/save		coord/inbox-chatgpt.md:65
 S-6db7044	-	1	work	LIVEOPS	done	claude5-liveops	2	2026-12-10	2026-12-10	LIVEOPS	a worker-only spec for the QA inbox (POST /qa/submit → GET /qa/r) so the Durable Object inbox is checked nightly		process x2 recent	nightly-live.yml: npm run qa:smoke on the Node server and on the worker (QA inbox Durable Object via wrangler dev)	coord/HANDOFF.md:3080 coord/HANDOFF.md:3081
 S-76dd290	P3	1	work	LEAD	open		2	2026-12-10	2026-12-10	WORLD	a per-character triangle limit in CI for every rig		process x2 recent		coord/HANDOFF.md:3021 coord/HANDOFF.md:3022
 S-8f84540	P3	1	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	me: ship.sh should stage only listed paths, never docs/shots unless asked		process x2 recent		coord/HANDOFF.md:3041 coord/HANDOFF.md:3042
@@ -3259,7 +3261,7 @@ S-3551c28	P3	-1	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	Claude-B/anyone
 S-3b2df4b	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT sends T-20 as two messages (docs, then JSON patch) to stay under 4.2 MB		process		coord/HANDOFF.md:20
 S-55bbaa9	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	test creator/local/remote parity and merge T-19 rig carefully		process		coord/HANDOFF.md:50
 S-71c1610	P3	-1	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	** optional quality contracts at markets		player terse x6		coord/inbox-claude.md:28 coord/inbox-claude.md:31 coord/inbox-claude.md:39 coord/inbox-claude.md:42 coord/inbox-claude.md:47 coord/inbox-claude.md:54
-S-90eb850	P3	-1	work	LEAD	open		5	2026-12-03	2026-12-03	ChatGPT,Grok	` at the end of each:		player terse x5		coord/inbox-chatgpt.md:21 coord/inbox-grok.md:8 coord/inbox-grok.md:14 coord/inbox-grok.md:13 coord/inbox-grok.md:15
+S-90eb850	P3	-1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT,Grok	` at the end of each:		player terse x6		coord/inbox-chatgpt.md:21 coord/inbox-grok.md:8 coord/inbox-grok.md:14 coord/inbox-grok.md:13 coord/inbox-grok.md:15 coord/inbox-chatgpt.md:24
 S-9490e44	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	ChatGPT	ChatGPT next = T-26 hydrology design (rivers/sea) as docs + pure module		process		coord/HANDOFF.md:108
 S-9a8f372	P3	-1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	one production integration at a time		player terse x6		coord/inbox-claude.md:60 coord/inbox-claude.md:63 coord/inbox-claude.md:71 coord/inbox-claude.md:74 coord/inbox-claude.md:79 coord/inbox-claude.md:86
 S-a1fab71	P3	-1	work	LIVEOPS	open		1	2026-12-03	2026-12-03	Claude	add world export/backup later (spec §2)		process		coord/HANDOFF.md:10

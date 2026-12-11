@@ -4743,3 +4743,8 @@ S-195fd39	S-195fd39	2026-12-10	LEAD	coord/HANDOFF.md:3125	~100 g-series specs us
 S-dbbb800	S-dbbb800	2026-12-10	LEAD	coord/HANDOFF.md:3125	STILL RED (for FIN-2): g150 (stale: 'old orb hidden'), lead-coin-gift, lead-courier en+ru, lead-craft-lean, lead-g3-perf-budget, lead-item-chain ru, lead-pc-input WASD, lead-stable x2, lead-story-skip, lead-worlds-cap
 S-90a12fb	S-90a12fb	2026-12-10	LEAD	coord/HANDOFF.md:3126	1) still red alone (not mine, FIN-2): lead-courier en+ru ('No good routes from here' with the spec's setup: check packRoutes after W2-07), lead-coin-gift, lead-craft-lean (129.9 vs 151.7), lead-item-chain ru, lead-pc-input WASD, lead-stable x2
 S-357571b	S-357571b	2026-12-10	LEAD	coord/HANDOFF.md:3126	story-skip and worlds-cap pass alone (flaky under load)
+S-0bf0ec6	S-0bf0ec6	2026-12-10	LEAD	coord/HANDOFF.md:3127	FIN-3 acceptance: look at the lake lantern from the path at dusk
+S-d44ff34	S-d44ff34	2026-12-10	LEAD	coord/HANDOFF.md:3127	the ChatGPT W2 review branches (review/w2-*) carry more patches: LEAD checks each for web-side code
+S-d25a56d	S-d25a56d	2026-12-03	ChatGPT	coord/inbox-chatgpt.md:10	` at the end of each. Pull main first (Q1 engine, W1 rights, O1 canon are on it)
+S-90eb850	S-90eb850	2026-12-03	ChatGPT	coord/inbox-chatgpt.md:24	` at the end of each:
+S-471dca2	S-471dca2	2026-12-03	ChatGPT	coord/inbox-chatgpt.md:68	`. Screenshots: you cannot run the client, so give a `?lab=` page for each visual piece (like ?moblab=1) so Lead/Grok can screenshot it (coord/QA.md). Order = priority:
