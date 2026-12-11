@@ -1,0 +1,39 @@
+diff --git a/client/src/render/world2/lantern-art-live.ts b/client/src/render/world2/lantern-art-live.ts
+index 30f6ecd..3f7af3d 100644
+--- a/client/src/render/world2/lantern-art-live.ts
++++ b/client/src/render/world2/lantern-art-live.ts
+@@ -31,6 +31,8 @@ export class LanternArtView {
+   private on = lanternsOn();
+   private tick = 0;
+   private last = 0;
++  private world: Game | null = null;
++  private worldKey = '';
+ 
+   constructor() {
+     this.group.name = 'lantern-art-live';
+@@ -39,12 +41,24 @@ export class LanternArtView {
+ 
+   update(game: Game): void {
+     if (!this.on) return;
++    const st = game.state;
++    const worldKey = `${st.worldV}|${st.seed}|${st.mapId}`;
++    if (this.world !== game || this.worldKey !== worldKey) {
++      // Site positions and terrain are world-specific; discard old views before any tick.
++      for (const b of this.items.values()) b.view.dispose();
++      this.items.clear();
++      this.stats.sites = {};
++      this.stats.lit = 0;
++      this.world = game;
++      this.worldKey = worldKey;
++      this.tick = 0;
++      this.last = 0;
++    }
+     const now = typeof performance !== 'undefined' ? performance.now() : 0;
+     const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0;
+     this.last = now;
+     for (const b of this.items.values()) b.view.update(dt);
+     if ((this.tick++ & 7) !== 0) return;
+-    const st = game.state;
+     const sites = st.worldV === 2 ? questSitesV2(st.seed, st.mapId) : (v1Sites ??= questSites(1));
+     const p = st.player.position;
+     for (const l of LANTERNS) {
