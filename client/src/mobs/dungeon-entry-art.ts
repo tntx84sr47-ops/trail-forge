@@ -8,7 +8,8 @@ export function dungeonEntryArt(id: DungeonId): DungeonModule {
   const original = dungeonModules(id).find(m => m.id === 'doorway')!;
   const main = original.parts[0]!.palette, edge = original.parts[2]!.palette;
   const parts: ModulePart[] = [];
-  const box = (x:number,y:number,z:number,w:number,h:number,d:number,c:number) => parts.push(part('box',x,y,z,w,h,d,c));
+  // DungeonArtLayout's local +Z points inward; details face the outside approach (-Z).
+  const box = (x:number,y:number,z:number,w:number,h:number,d:number,c:number) => parts.push(part('box',x,y,-z,w,h,d,c));
   const stone = original.material === 'stone';
   // Footings and jambs remain outside the central approach. The thicker depth
   // makes the structure read as masonry or timber rather than a flat sign.
