@@ -1,0 +1,10 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1088,3 +1088,5 @@
+   }
+-  needs.sort((a, b) => b.deficit - a.deficit);
++  // Rank uncovered demand rather than repeatedly prioritizing already dispatched aid.
++  needs.sort((a, b) =>
++    (b.deficit - inbound(b.to, b.key)) - (a.deficit - inbound(a.to, a.key)));
+   for (const need of needs) {
