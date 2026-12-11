@@ -52,3 +52,14 @@ export function doorAudit(c,o){
  for(let iy=0;iy<=34;iy++){const y=foot+.05+iy*(h-.05)/34,cs=slices(c,y),os=slices(o,y);for(let j=0;j<=56;j++){const z=2.55-j*.025,x=center;const cd=Math.min(...cs.map(s=>dist(x,z,s))),od=Math.min(...os.map(s=>dist(x,z,s)));samples++;if(cd<rad)blockedClosed++;if(od<rad){blockedOpen++;if(!firstBad)firstBad={y,z,od};}minOpen=Math.min(minOpen,od);}}
  return {samples,blockedClosed,blockedOpen,minOpen,firstBad};
 }
+
+export function porchAudit(c,o){
+ const rad=.35,foot=.34,h=1.75,center=-1.25;
+ // Vertical body cross-sections crossing the plane: exact triangle intersection with each horizontal slice,
+ // projected to XZ segments, tested against standing cylindrical proxy.
+ function slices(model,y){const segments=[];for(const [key,p] of model.prims)for(let i=0;i<p.pos.length;i+=9){const v=[p.pos.slice(i,i+3),p.pos.slice(i+3,i+6),p.pos.slice(i+6,i+9)];if(y<Math.min(...v.map(p=>p[1]))||y>Math.max(...v.map(p=>p[1])))continue;const hits=[];for(let k=0;k<3;k++){const a=v[k],b=v[(k+1)%3];if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y)){const t=(y-a[1])/(b[1]-a[1]);hits.push([a[0]+t*(b[0]-a[0]),a[2]+t*(b[2]-a[2])]);}}if(hits.length===2)segments.push(hits);}return segments;}
+ function dist(x,z,[a,b]){const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz,k=l?Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l)):0;return Math.hypot(x-a[0]-k*dx,z-a[1]-k*dz);}
+ let samples=0,blockedClosed=0,blockedOpen=0,minOpen=Infinity,firstBad=null;
+ for(let iy=0;iy<=34;iy++){const y=foot+.05+iy*(h-.05)/34,cs=slices(c,y),os=slices(o,y);for(let j=0;j<=94;j++){const z=3.50-j*.025,x=z>=2.75?-1.55:z>=2.55?-1.55+(2.75-z)*1.5:center;const cd=Math.min(...cs.map(s=>dist(x,z,s))),od=Math.min(...os.map(s=>dist(x,z,s)));samples++;if(cd<rad)blockedClosed++;if(od<rad){blockedOpen++;if(!firstBad)firstBad={y,z,od};}minOpen=Math.min(minOpen,od);}}
+ return {samples,blockedClosed,blockedOpen,minOpen,firstBad};
+}
