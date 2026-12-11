@@ -74,7 +74,7 @@ export function npcLife(
   s.t += dt;
   const P = poser.snapshot();
   const k = 1 - Math.exp(-dt / 0.25);
-  const work = n.anim ? villagerWorkForClip({ anim: n.anim, profession: n.profession, taskKind: n.taskKind, taskTargetId: n.taskTargetId }, anim) : null;
+  const work = n.anim ? villagerWorkForClip({ anim: n.anim, profession: n.profession, taskKind: n.taskKind ?? 'idle', taskTargetId: n.taskTargetId ?? null }, anim) : null;
 
   // ---- look at the viewer
   let wantYaw = 0;
