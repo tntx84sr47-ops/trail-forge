@@ -11,7 +11,7 @@ test('Agent01 matched wardrobe, daylight and tracked motion evidence',async()=>{
  const read=()=>page.evaluate(()=>{
   const tf=(window as any).__tf,s=(window as any).__tfHeroArt,p=tf.state.player,info=tf.sceneInfo(),cam=(window as any).__wardrobeCamera;
   const c=tf.state.companion,j=tf.state.companions.jacqueline;
-  return {position:{...p.position},yaw:p.yaw,anim:p.anim,pose:tf.joints('hero').anim,mode:s.actionMode,quality:tf.state.quality,time:tf.state.timeOfDay,weather:tf.state.weather,gear:{...tf.state.equipment},
+  return {position:{...p.position},yaw:p.yaw,anim:p.anim,pose:tf.joints('hero').anim,mode:s.actionMode,grips:[s.gripLeft,s.gripRight],campDistance:Math.hypot(p.position.x-tf.state.camp.x,p.position.z-tf.state.camp.z),quality:tf.state.quality,time:tf.state.timeOfDay,weather:tf.state.weather,gear:{...tf.state.equipment},
    upper:s.upperActive,lower:s.lowerActive,head:s.authoredActive,neck:s.neckActive,atlas:s.atlasActive,eyes:s.eyeOpticsActive,feet:s.lowerFootwear,
    errors:[s.upperError,s.lowerError,s.authoredError,s.neckError,s.atlasError,s.eyeError],cam:cam?{...cam}:null,
    companionDistance:Math.hypot(c.x-p.position.x,c.z-p.position.z),jacDistance:Math.hypot(j.x-p.position.x,j.z-p.position.z),artMs:s.ms,
@@ -48,11 +48,22 @@ test('Agent01 matched wardrobe, daylight and tracked motion evidence',async()=>{
    for(const [name,angle,h,d] of [['portrait',0,.6,.88],['shoulder',Math.PI/2,.38,1.2],['full-rear',Math.PI,-.12,2.65]] as const){await camera(angle,h,d);await capture(label+'-'+name);}
   }
   // Actual held keyboard input with a following free camera, not fixed world coordinates.
-  await page.evaluate(()=>{const tf=(window as any).__tf;tf.command({type:'openPanel',panel:null});(document.activeElement as HTMLElement|null)?.blur();});
+  // Prior capture walked toward the tent and the waist camera entered its wall.
+  // Start outside the camp, facing away, and reset to daylight for readability.
+  await page.evaluate(()=>{
+   const tf=(window as any).__tf,p=tf.state.player,c=tf.state.camp;
+   const yaw=Math.atan2(p.position.x-c.x,p.position.z-c.z);
+   p.position.x=c.x+16*Math.sin(yaw);p.position.z=c.z+16*Math.cos(yaw);
+   p.position.y=tf.game.heightAt(p.position.x,p.position.z)+1;p.yaw=yaw;
+   if(Array.isArray(tf.state.hotbar))tf.state.hotbar[tf.state.hotbarIndex]=null;
+   (window as any).__wardrobeTime=.5;
+   tf.command({type:'openPanel',panel:null});(document.activeElement as HTMLElement|null)?.blur();
+  });
+  await expect.poll(async()=>page.evaluate(()=>{const tf=(window as any).__tf,p=tf.state.player,c=tf.state.camp;return Math.hypot(p.position.x-c.x,p.position.z-c.z);}),{timeout:30000}).toBeGreaterThan(14);
   await page.keyboard.down('Shift');await page.keyboard.down('KeyW');
   try{
    await expect.poll(async()=>page.evaluate(()=>{const tf=(window as any).__tf,s=(window as any).__tfHeroArt;return ['run','sprint'].includes(tf.state.player.anim)&&tf.joints('hero').anim===tf.state.player.anim&&s.actionMode==='effort';}),{timeout:45000}).toBe(true);
-   for(const [label,angle,h,d] of [['run-knee',Math.PI/2,-.43,1.25],['run-waist',Math.PI/4,-.1,1.6],['run-shoulder',Math.PI/2,.37,1.2]] as const){await camera(angle,h,d);const s=await capture(label);expect(['run','sprint']).toContain(s.anim);}
+   for(const [label,angle,h,d] of [['run-knee',Math.PI/2,-.43,1.25],['run-waist',Math.PI/4,-.1,1.6],['run-shoulder',Math.PI/2,.37,1.2]] as const){await camera(angle,h,d);const s=await capture(label);expect(['run','sprint']).toContain(s.anim);expect(s.campDistance).toBeGreaterThan(10);}
   }finally{await page.keyboard.up('KeyW');await page.keyboard.up('Shift');}
   expect((await read()).errors).toEqual(['','','','','','']);expect(errors).toEqual([]);
  }finally{writeFileSync(dir+'/receipt.json',JSON.stringify({samples,errors,final:await read().catch(()=>null),limits:'test-only equipment/companion/camera positioning; ground cover retained; no pixel or real hardware acceptance'},null,2));await browser.close();}
