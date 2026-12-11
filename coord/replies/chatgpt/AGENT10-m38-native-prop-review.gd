@@ -19,6 +19,8 @@ var collision_transforms: Array[Transform3D] = []
 var triangles: int = 0
 var surfaces: int = 0
 var meshes: int = 0
+var anchor_counts: Dictionary = {"tree": 0, "rock": 0, "building": 0}
+var anchor_max: Dictionary = {"position_m": 0.0, "ground_m": 0.0, "scale": 0.0, "rotation_dot_error": 0.0}
 
 func check(ok: bool, msg: String) -> void:
 	checks += 1
@@ -42,6 +44,49 @@ func census(node: Node) -> void:
 				triangles += int(count / 3)
 	for child in node.get_children():
 		census(child)
+
+# Verify all imported root transforms against the existing exporter roster.
+# These are source-relative anchors, not art bounds or live gameplay approval.
+func verify_anchors(roster_path: String) -> void:
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(roster_path))
+	check(raw is Dictionary and raw.get("instances") is Array, "existing roster shape")
+	if not raw is Dictionary or not raw.get("instances") is Array:
+		return
+	var items: Array = raw["instances"]
+	check(items.size() == 327, "roster count")
+	var seen: Dictionary = {}
+	for item in items:
+		var id: String = item.id
+		check(not seen.has(id), "unique roster " + id)
+		seen[id] = true
+		var matches: Array[Node] = imported.find_children(id, "Node3D", true, false)
+		check(matches.size() == 1, "exact imported anchor " + id)
+		if matches.size() != 1:
+			continue
+		var node: Node3D = matches[0] as Node3D
+		var t: Array = item.translation
+		var scale_row: Array = item.scale
+		var q: Array = item.rotation
+		var p := Vector3(float(t[0]), float(t[1]), float(t[2]))
+		var wanted_scale := Vector3(float(scale_row[0]), float(scale_row[1]), float(scale_row[2]))
+		var wanted_rotation := Quaternion(float(q[0]), float(q[1]), float(q[2]), float(q[3])).normalized()
+		var actual := node.global_transform
+		var ep: float = actual.origin.distance_to(p)
+		var eg: float = absf(actual.origin.y - w.height_at(actual.origin.x, actual.origin.z))
+		var es: float = actual.basis.get_scale().distance_to(wanted_scale)
+		var er: float = absf(1.0 - absf(actual.basis.get_rotation_quaternion().dot(wanted_rotation)))
+		for pair in [["position_m", ep, 0.001], ["ground_m", eg, 0.01], ["scale", es, 0.001], ["rotation_dot_error", er, 0.00001]]:
+			var key: String = pair[0]
+			var value: float = pair[1]
+			if is_finite(value):
+				anchor_max[key] = maxf(float(anchor_max[key]), value)
+			check(is_finite(value) and value <= float(pair[2]), id + " " + key + "=" + str(value))
+		var group: String = "tree" if str(item.key).begins_with("nature/") else ("rock" if str(item.key).begins_with("rocks/") else "building")
+		anchor_counts[group] += 1
+	check(anchor_counts == {"tree": 87, "rock": 228, "building": 12}, "all imported source groups")
+	for name in ["stable", "hearth", "hearth_fire", "field"]:
+		check(imported.find_children(name, "MeshInstance3D", true, false).size() == 1, "exact procedural mesh " + name)
+	check(imported.find_children("*", "CollisionObject3D", true, false).is_empty(), "imported visual scene adds no colliders")
 
 func collision_snapshot() -> void:
 	collision_ids.clear()
@@ -146,6 +191,7 @@ func run() -> void:
 	collision_snapshot()
 	check(collision_ids.size() == 330, "original physics")
 	w.add_child(imported)
+	verify_anchors(args[0])
 	imported.visible = false
 	camera = Camera3D.new()
 	root.add_child(camera)
@@ -183,5 +229,5 @@ func run() -> void:
 	finish()
 
 func finish() -> void:
-	print("M38_PROP_NATIVE_RESULT " + JSON.stringify({"checks":checks,"failures":failures.size(),"examples":failures.slice(0,30),"mesh_instances":meshes,"surfaces":surfaces,"triangles":triangles,"rows":rows,"scope":"existing parked prop composition imported into disposable current WORLD software preview; no production, visual, GPU or device acceptance","visualAccepted":false,"deviceAccepted":false}))
+	print("M38_PROP_NATIVE_RESULT " + JSON.stringify({"checks":checks,"failures":failures.size(),"examples":failures.slice(0,30),"mesh_instances":meshes,"surfaces":surfaces,"triangles":triangles,"anchor_counts":anchor_counts,"anchor_max_error":anchor_max,"rows":rows,"scope":"existing parked prop composition imported into disposable current WORLD software preview; no production, visual, GPU or device acceptance","visualAccepted":false,"deviceAccepted":false}))
 	quit(0 if failures.is_empty() and rows.size() == 3 else 1)
