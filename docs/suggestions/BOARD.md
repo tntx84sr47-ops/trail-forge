@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4820** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3727** distinct after merging repeats (`map.tsv`)
+- **4833** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3732** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3361 · claimed 2 · done 315 · rejected 23 · dup 2
+- next (P0) 0 · open 3366 · claimed 1 · done 316 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-10 21:59 | COMBAT claim S-9c30e9f (#1291) |
+| COMBAT | 2026-12-10 22:15 | COMBAT S-9c30e9f: PC bow/sling hold-release + reticle under windows (#1299) |
 | ITEMS | 2026-12-10 20:23 | ITEMS W2-07 stage 4: save/rejoin receipt + fix: villages no longer reset on every reload ( |
 | LIVEOPS | 2026-12-10 22:09 | LIVEOPS S-45b0bb6: nightly physics soak on a TF_PHYS=1 server (#1296) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -84,8 +84,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### COMBAT (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-1bf19c5 | P1 | 8 | COMBAT | open | 3 | 2026-12-11 | show the F/RMB hint next to the bow on PC |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
-| S-1bf19c5 | P1 | 7 | COMBAT | open | 2 | 2026-12-11 | show the F/RMB hint next to the bow on PC |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 29 | 170 | 1494 |
+| LEAD | 29 | 170 | 1497 |
 | WORLD | 4 | 14 | 362 |
-| COMBAT | 3 | 6 | 241 |
-| ITEMS | 17 | 24 | 372 |
-| ART | 4 | 22 | 238 |
+| COMBAT | 4 | 6 | 242 |
+| ITEMS | 16 | 25 | 372 |
+| ART | 4 | 21 | 239 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 42 |
 | Grok | 2 | 2 | 158 |
