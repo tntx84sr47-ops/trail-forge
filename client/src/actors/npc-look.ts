@@ -421,7 +421,7 @@ export function createVillager(n: NpcState): THREE.Group {
   pail.position.set(.38 * scale, 0, .12 * scale); // lateral to the well-facing feet
   bowl.scale.setScalar(scale); pail.scale.setScalar(scale);
   g.add(bowl, pail);
-  g.userData.domesticProps = { bowl, pail, mealHand: armL.handCenter, scratch: new THREE.Vector3(), scale };
+  g.userData.domesticProps = { bowl, pail, mealHand: armL.handCenter, scratch: new THREE.Vector3(), handInverse: new THREE.Matrix4(), scale };
   hips.add(body);
   g.add(hips);
   const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
