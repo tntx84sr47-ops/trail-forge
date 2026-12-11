@@ -1,0 +1,19 @@
+--- a/client/src/actors/hero-art-live.ts
++++ b/client/src/actors/hero-art-live.ts
+@@ -15,6 +15,7 @@
+ import type { HumanSculpt } from '../render/gfx/human-anatomy-model.ts';
+ import { artDetail, artLite } from './art-lite.ts';
+ import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
++import { clearActorCameraFade } from '../render/gfx/companion-camera-fade.ts';
+ import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
+ 
+ const heroArtMode = () => {
+@@ -144,6 +145,8 @@
+ 
+ /** Before the rig is disposed (the mount's cleanup has to run first). */
+ export function releaseHeroArt(rig: CharacterRig): void {
++  // Restore authored materials before their owning surfaces dispose them.
++  clearActorCameraFade(rig.root);
+   const ud = rig.root.userData as { heroArt?: Art };
+   if (!ud.heroArt) return;
+   ud.heroArt.body?.dispose();
