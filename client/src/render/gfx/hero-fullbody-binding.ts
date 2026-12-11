@@ -48,7 +48,8 @@ export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|
    }
  }
  for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
- return {neck,setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
+ return {neck,setUpperVisible(on:boolean){tunic.visible=on;for(const l of limbs)if(l.mesh.name==='art-hero-weighted-arm')l.mesh.visible=on;},
+ setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
  update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip:number|{left:number;right:number}=0){for(const l of limbs)l.sync();for(const {hand,side} of hands)hand.update(dt,typeof grip==='number'?grip:grip[side],speed);hem.update(dt,speed,acceleration,turn,phase);},
  dispose(){for(const {hand} of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
 }
