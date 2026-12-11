@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {bindCutscenes,playCutscene,skipCutscene,validate} from './client/src/g6/cutscene.ts';
-import {applyCinematicAccent,cinematicOwnsSpeech,beginCinematicPerformance} from './client/src/g6/cinematic-performance.ts';
+import {applyCinematicAccent,cinematicOwnsSpeech,beginCinematicPerformance,setCinematicCast} from './client/src/g6/cinematic-performance.ts';
 const ids=['pro_arrive','pro_mist','crossroads_lantern_framed','ch1_marta_meet','ch1_night','ch2_lantern_bottom','lake_lantern_framed'];
 const scenes=Object.fromEntries(ids.map(id=>[id,JSON.parse(readFileSync(new URL('client/public/assets/g6/cutscenes/'+id+'.json',import.meta.url),'utf8'))]));
 class El extends EventTarget {style={};children=[];textContent='';append(...x){for(const e of x){e.parent=this;this.children.push(e);}}remove(){if(this.parent)this.parent.children=this.parent.children.filter(e=>e!==this);}}
@@ -14,10 +14,13 @@ const settle=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
 const step=t=>{ms=t;const fs=[...frames.entries()];for(const [id,f] of fs){frames.delete(id);f(ms);}};
 const keys=['hero','jacqueline','adam','marta','npc-nearest',undefined];
 const map={'Папа':'hero','Жаклин':'jacqueline','Адам':'adam'};
-const base=()=>({headRX:.1,torsoRX:.02,torsoRZ:.01,headRY:.33,sRx:-.8,hLx:.12,bodyY:.02});
+const base=()=>({headRX:.1,torsoRX:.02,torsoRY:0,torsoRZ:.01,headRY:.33,sRx:-.8,hLx:.12,bodyY:.02});
+const roots=new Map(keys.map(key=>[key,{}]));
+const supplyCast=()=>setCinematicCast(['hero','jacqueline','adam'].map(key=>({key,root:roots.get(key),x:0,z:0}))); // co-located: isolate the original accent/cleanup contract
+const apply=(pose,key,anim,blocked)=>applyCinematicAccent(pose,key,anim,blocked,roots.get(key),0);
 const result={scenes:[],cleanup:[],samples:0,assertions:0};
 const check=(v,msg)=>{assert.ok(v,msg);result.assertions++;};
-function inspect(who,allow=true){for(const key of keys){const p=base(),hit=applyCinematicAccent(p,key,'idle',false);check(hit===(allow&&!!who&&key===who),'speaker identity');for(const field of ['headRY','sRx','hLx','bodyY'])check(p[field]===base()[field],'untouched channel '+field);check(Math.abs(p.headRX-base().headRX)<=.1300001&&Math.abs(p.torsoRX-base().torsoRX)<=.0550001&&Math.abs(p.torsoRZ-base().torsoRZ)<=.0450001,'bounded');if(!hit)check(JSON.stringify(p)===JSON.stringify(base()),'no influence');if(hit){for(const a of ['walk','run','fight','craft','carry','swim','ride_horse','aim','jump']){const q=base();check(!applyCinematicAccent(q,key,a,false)&&JSON.stringify(q)===JSON.stringify(base()),'animation gate '+a);}const q=base();check(!applyCinematicAccent(q,key,'idle',true)&&JSON.stringify(q)===JSON.stringify(base()),'overlay gate');}}}
+function inspect(who,allow=true){supplyCast();for(const key of keys){const p=base(),hit=apply(p,key,'idle',false);check(hit===(allow&&!!who&&key===who),'speaker identity');for(const field of ['headRY','sRx','hLx','bodyY'])check(p[field]===base()[field],'untouched channel '+field);check(Math.abs(p.headRX-base().headRX)<=.1300001&&Math.abs(p.torsoRX-base().torsoRX)<=.0550001&&Math.abs(p.torsoRZ-base().torsoRZ)<=.0450001,'bounded');if(!hit)check(JSON.stringify(p)===JSON.stringify(base()),'no influence');if(hit){for(const a of ['walk','run','fight','craft','carry','swim','ride_horse','aim','jump']){const q=base();check(!apply(q,key,a,false)&&JSON.stringify(q)===JSON.stringify(base()),'animation gate '+a);}const q=base();check(!apply(q,key,'idle',true)&&JSON.stringify(q)===JSON.stringify(base()),'overlay gate');}}}
 async function runScene(id,hz,reduced=false,off=false){const s=scenes[id];check(validate(s),'actual validator');globalThis.location.search=off?'?cinematicpose=0':'';bindCutscenes(host(reduced));const start=ms;const r=restored;const promise=playCutscene(id);await settle();check(root.children.length===1,'overlay mounted');check(cinematicOwnsSpeech()===!off,'ownership');let samples=0,lineHits=Array(s.lines.length).fill(0);for(let i=0;i<Math.ceil(s.duration*hz);i++){const t=i/hz+.00001;step(start+t*1000);const li=s.lines.findIndex(l=>t>=l.at&&t<l.end);const who=li>=0?map[s.lines[li].speaker]:undefined;inspect(who,!reduced&&!off);if(li>=0&&who&&!reduced&&!off)lineHits[li]++;samples++;}step(start+(s.duration+.01)*1000);await promise;check(!cinematicOwnsSpeech()&&root.children.length===0&&restored===r+1&&frames.size===0,'natural finish');result.samples+=samples;result.scenes.push({id,hz,reduced,off,samples,lineHits});}
 for(const hz of [30,60,120])for(const id of ids)await runScene(id,hz);
 for(const id of ids)await runScene(id,30,true);
