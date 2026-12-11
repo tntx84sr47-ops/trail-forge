@@ -49,7 +49,7 @@ import { audioEngine } from '../audio/engine';
 import { Encounters, encounterStats, pickMusic, titleLine, DizzyCalls, dizzyLine, introHint, DizzyHits, calmShare } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
-import { mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690
+import { CalmLineQueue, mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690; S-4dcd58c
 import { JacCheer } from './jac-cheer'; // S-cefbbfb
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
@@ -131,6 +131,8 @@ export class BossRender {
   /** C-B1j: Family praise for stepping out of a wind-up. */
   private readonly dodge = new DodgePraise();
   private readonly jacCheer = new JacCheer(); // S-cefbbfb Jacqueline cheers on a person's first big calm
+  private readonly calmLines = new CalmLineQueue(); // S-4dcd58c
+  private calmClock = 0; // S-4dcd58c: the banner's own clock (frame dt), so «stale» means the same seconds the banner counts
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
   private readonly poise = new PoiseChip(); // CQ3-4 hammer poise count
   /** B1 K11: name card, entrance roar and boss music by phase (existing A3 tracks through a3-music BossMusic). */
@@ -435,7 +437,8 @@ export class BossRender {
       if (audioEngine.play(`hoof-${surf}` as Parameters<typeof audioEngine.play>[0], { x: f.x, y: gy, z: f.z }, HEAVY_GAIN)) heavyStepStats.played++;
     }
     const mf = mobFinishes.drain(); // S-c95c690: big mobs calmed in a gentle world
-    for (const l of mf.lines) if (!this.banner.blocks(1)) { this.banner.say(l, 3.2, 1); this.banner.arc(1); mobFinishStats.banners++; mobFinishStats.last = l; this.jacCheer.onCalmed(state); } // S-a43e2ca: the full calm ring on a big mob's Calmed line too (gentle worlds only make these lines)
+    this.calmClock += dt; const nowS = this.calmClock; for (const l of mf.lines) this.calmLines.push(l, nowS); // S-4dcd58c a busy banner = wait, not drop
+    { const l = this.calmLines.take(nowS, this.banner.blocks(1)); if (l) { this.banner.say(l, 3.2, 1); this.banner.arc(1); mobFinishStats.banners++; mobFinishStats.last = l; this.jacCheer.onCalmed(state); } } // S-a43e2ca: the full calm ring on a big mob's Calmed line too (gentle worlds only make these lines)
     for (const b of mf.bursts) { this.finishBurst(b.stage, true, b.x, b.z, b.size); mobFinishStats.bursts++; }
     { const jc = this.jacCheer.tick(state, dt, getLocale() === 'ru', this.banner.blocks(1)); if (jc) this.banner.say(jc, 3.2, 1); } // S-cefbbfb
     this.tele.update(dt);

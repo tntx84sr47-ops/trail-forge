@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4891** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3778** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 46
-- next (P0) 0 · open 3394 · claimed 2 · done 329 · rejected 27 · dup 2
+- **4897** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3781** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 119
+- next (P0) 0 · open 3397 · claimed 1 · done 330 · rejected 27 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-11 08:02 | COMBAT claim S-4dcd58c (#1336) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
-| LIVEOPS | 2026-12-11 06:14 | LIVEOPS S-a4e5b26: the red-main alarm names the first red commit (#1333) |
+| LIVEOPS | 2026-12-11 08:10 | LIVEOPS S-3297d20: the red-main alarm names the lane of the first red PR (#1337) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 22:29 | inventory: the other ChatGPT review branches and why they are parked (#1303) |
 
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-4dcd58c | P0 | 1 | COMBAT | claimed (claude5) | 2 | 2026-12-11 | a 'Calmed' line dropped while the banner is busy could queue instead (seen in e2e: a second boar's line is skipped while Jacqueline speaks) |
 
 ## P1 by lane
 
@@ -47,7 +46,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -177,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 170 | 1511 |
+| LEAD | 28 | 170 | 1513 |
 | WORLD | 5 | 14 | 365 |
-| COMBAT | 3 | 6 | 242 |
+| COMBAT | 3 | 6 | 243 |
 | ITEMS | 17 | 26 | 376 |
 | ART | 4 | 20 | 240 |
 | AUDIO | 0 | 2 | 41 |

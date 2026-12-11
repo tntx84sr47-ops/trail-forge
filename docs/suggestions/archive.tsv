@@ -4890,3 +4890,9 @@ S-27033a6	S-27033a6	2026-12-11	ITEMS	coord/HANDOFF.md:3200	room join could give 
 S-899f767	S-899f767	2026-12-11	ITEMS	coord/HANDOFF.md:3200	next ITEMS: owner decisions from docs/econ/W2-07-HANDOFF.md
 S-442e433	S-442e433	2026-12-11	ITEMS	coord/HANDOFF.md:3200	item rows in a crate (builds' store) could show condition for plain durable stacks
 S-8adf94e	S-8adf94e	2026-12-11	LIVEOPS	coord/HANDOFF.md:3203	1) teams could agree on one prefix for checklists/release PRs (e.g. «LEAD release: …») so the alarm can name them too
+S-0af6735	S-0af6735	2026-12-11	COMBAT	coord/HANDOFF.md:3203	the same wait-queue for dodge praise and boss cue lines (they still drop when busy)
+S-3425a64	S-3425a64	2026-12-11	COMBAT	coord/HANDOFF.md:3203	a banner 'priority + queue' in the banner itself so every caller gets it
+S-4e18529	S-4e18529	2026-12-11	COMBAT	coord/HANDOFF.md:3203	note: in headless e2e the frame clock runs ~5× slower than the wall clock — timers that pair with the banner must use dt, not performance.now()
+S-0af6735	S-0af6735	2026-12-11	COMBAT	coord/HANDOFF.md:3204	the same wait-queue for dodge praise and boss cue lines (they still drop when busy)
+S-3425a64	S-3425a64	2026-12-11	COMBAT	coord/HANDOFF.md:3204	a banner 'priority + queue' in the banner itself so every caller gets it
+S-4e18529	S-4e18529	2026-12-11	COMBAT	coord/HANDOFF.md:3204	note: in headless e2e the frame clock runs ~5× slower than the wall clock — timers that pair with the banner must use dt, not performance.now()
