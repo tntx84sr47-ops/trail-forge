@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **4766** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3689** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3333 · claimed 1 · done 306 · rejected 23 · dup 2
+- possibly already done (a later commit matches; check before taking): 117
+- next (P0) 0 · open 3332 · claimed 2 · done 306 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
 | LIVEOPS | 2026-12-10 18:27 | LIVEOPS S-ff90c36: the parent panel lists a child's Hardcore refusals (#1245) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-10 19:44 | REAL-1 P0 from ChatGPT #1016: story NPC range hysteresis + grounded bake (#1259) |
+| ChatGPT/art | 2026-12-10 19:47 | ChatGPT MARINE-16 boat art on live boats (guarded) (#1257) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -37,6 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-be6c420 | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-10 | 1) COMBAT: the same 10 % line for the sling cord and the lasso rope _(maybe done: 7e549318)_ |
 
 ## P1 by lane
 
@@ -178,7 +179,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 |---|---|---|---|
 | LEAD | 31 | 164 | 1477 |
 | WORLD | 3 | 13 | 360 |
-| COMBAT | 3 | 9 | 241 |
+| COMBAT | 3 | 9 | 240 |
 | ITEMS | 16 | 26 | 371 |
 | ART | 4 | 24 | 233 |
 | AUDIO | 0 | 2 | 41 |
