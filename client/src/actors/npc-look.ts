@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
+import { midCandidate, midPose, easeMid } from './npc-mid-motion';
 import { yardArt, type YardKind } from './npc-yard-art';
 import { marketSample, type MarketSample } from './npc-market-art';
 import { joint, into, mergeStatic } from './character';
@@ -400,6 +401,7 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   if (restOnly) {
     hips.add(body);
     g.add(hips);
+    g.userData.midJoints = { torso: torsoP, head: headP, armL, armR, legL, legR };
     return g;
   }
 
@@ -546,44 +548,105 @@ function farMeshFor(n: NpcState): THREE.Mesh {
   return m;
 }
 
+/** Opt-in until real Three / device acceptance. Keep the ordinary far path default. */
+function npcMidEnabled(): boolean {
+  return typeof location !== 'undefined' && new URLSearchParams(location.search).get('npcmid') === '1';
+}
+type MidJoints = {
+  torso: THREE.Object3D; head: THREE.Object3D;
+  armL: { shoulder: THREE.Object3D; elbow: THREE.Object3D };
+  armR: { shoulder: THREE.Object3D; elbow: THREE.Object3D };
+  legL: { hip: THREE.Object3D; knee: THREE.Object3D };
+  legR: { hip: THREE.Object3D; knee: THREE.Object3D };
+};
+function releaseFarRepresentation(m: THREE.Object3D): void {
+  (m.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
+  const owned = new Set<THREE.BufferGeometry>();
+  m.traverse(o => {
+    const part = o as THREE.Mesh;
+    if (part.isMesh && part.geometry) owned.add(part.geometry);
+  });
+  for (const geo of owned) geo.dispose();
+}
+function farRepresentationFor(n: NpcState, mid: boolean): THREE.Object3D {
+  if (mid) {
+    const rig = createVillager(n, true);
+    const batch = batchRig(rig);
+    let visibleMeshes = 0;
+    rig.traverseVisible(o => { if ((o as THREE.Mesh).isMesh && o.layers.isEnabled(0)) visibleMeshes++; });
+    // Same layer-0 mesh count as a static far slot. Fail closed, no extra draws promised.
+    if (batch && visibleMeshes === 1) {
+      rig.name = 'npc-mid';
+      rig.userData.midAttempt = true;
+      rig.userData.midActive = true;
+      rig.userData.farLookKey = villagerFarLookKey(n);
+      rig.userData.walkSeed = npcHash(n.id, 17);
+      rig.userData.walkBob = 0;
+      return rig;
+    }
+    releaseFarRepresentation(rig);
+  }
+  const mesh = farMeshFor(n);
+  mesh.userData.midAttempt = mid; // do not retry a rejected batch every frame
+  return mesh;
+}
+function updateMidRig(m: THREE.Object3D, n: NpcState, t: number, dt: number, scale: number): void {
+  const j = m.userData.midJoints as MidJoints;
+  const p = midPose(n.anim, !!n.cargo, t, m.userData.walkSeed, scale);
+  const ease = (cur: number, goal: number) => easeMid(cur, goal, dt);
+  j.torso.rotation.x = ease(j.torso.rotation.x, p.torsoX);
+  j.torso.rotation.y = ease(j.torso.rotation.y, p.torsoY);
+  j.head.rotation.y = ease(j.head.rotation.y, p.headY);
+  j.legL.hip.rotation.x = ease(j.legL.hip.rotation.x, p.hipL);
+  j.legR.hip.rotation.x = ease(j.legR.hip.rotation.x, p.hipR);
+  j.legL.knee.rotation.x = ease(j.legL.knee.rotation.x, p.kneeL);
+  j.legR.knee.rotation.x = ease(j.legR.knee.rotation.x, p.kneeR);
+  j.armL.shoulder.rotation.x = ease(j.armL.shoulder.rotation.x, p.armL);
+  j.armR.shoulder.rotation.x = ease(j.armR.shoulder.rotation.x, p.armR);
+  j.armL.elbow.rotation.x = ease(j.armL.elbow.rotation.x, p.elbowL);
+  j.armR.elbow.rotation.x = ease(j.armR.elbow.rotation.x, p.elbowR);
+}
+
 /** Far villager cap at a render pressure level. */
 export function villagerFarCap(pressure: number): number {
   return pressure <= 0 ? 3 : pressure === 1 ? 1 : 0;
 }
 
-const farSets = new WeakMap<THREE.Object3D, { shown: Map<string, THREE.Mesh>; t: number }>();
+const farSets = new WeakMap<THREE.Object3D, { shown: Map<string, THREE.Object3D>; t: number; midId: string | null }>();
 /**
  * Draws the next nearest villagers (after the full rigs in `fullIds`) as one-mesh figures, with the same hysteresis
  * as the full set. Call once per frame from the fauna sync.
  */
 export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[], fullIds: ReadonlySet<string>, fx: number, fz: number, dt: number, pressure: number): void {
   let st = farSets.get(group);
-  if (!st) farSets.set(group, (st = { shown: new Map(), t: 0 }));
+  if (!st) farSets.set(group, (st = { shown: new Map(), t: 0, midId: null }));
   st.t += dt;
   const cand = npcs.filter((n) => !fullIds.has(n.id)).map((n) => ({ id: n.id, n, d: Math.hypot(n.x - fx, n.z - fz) }));
   const pick = pickShownVillagers(cand, new Set(st.shown.keys()), villagerFarCap(pressure));
   const keep = new Set(pick.map((x) => x.id));
+  st.midId = midCandidate(pick, st.midId, npcMidEnabled(), pressure);
   for (const [id, m] of st.shown) {
     if (keep.has(id)) continue;
+    releaseFarRepresentation(m);
     group.remove(m);
-    m.geometry.dispose();
     st.shown.delete(id);
   }
   for (const { n } of pick) {
     let m = st.shown.get(n.id);
     const key = villagerFarLookKey(n);
-    if (m && m.userData.farLookKey !== key) {
+    const wantMid = st.midId === n.id;
+    if (m && (m.userData.farLookKey !== key || m.userData.midAttempt !== wantMid)) {
       // The same resident may mature or change profession while already visible.
       const yaw = m.rotation.y;
+      releaseFarRepresentation(m);
       group.remove(m);
-      m.geometry.dispose();
-      m = farMeshFor(n);
+      m = farRepresentationFor(n, wantMid);
       m.rotation.y = yaw;
       st.shown.set(n.id, m);
       group.add(m);
     }
     if (!m) {
-      m = farMeshFor(n);
+      m = farRepresentationFor(n, wantMid);
       // flattenProp already bakes the full rig's child/elder scale into geometry.
       st.shown.set(n.id, m);
       group.add(m);
@@ -592,7 +655,8 @@ export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[
     const scale = n.role === 'child' || n.profession === 'child' ? .62 : n.role === 'elder' || n.profession === 'elder' ? .92 : 1;
     const bob = farWalkCue(m.userData.walkBob, n.anim === 'walk', st.t, m.userData.walkSeed, dt, scale);
     m.userData.walkBob = bob;
-    m.position.set(n.x, n.y + bob, n.z);
+    if (m.userData.midActive) updateMidRig(m, n, st.t, dt, scale);
+    m.position.set(n.x, n.y + bob * (m.userData.midActive ? .4 : 1), n.z);
     m.rotation.y = turnToward(m.rotation.y, n.yaw, dt);
   }
 }
