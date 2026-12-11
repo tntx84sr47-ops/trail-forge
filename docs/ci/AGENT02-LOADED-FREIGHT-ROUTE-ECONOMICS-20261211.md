@@ -1,0 +1,31 @@
+# Agent02 — actual loaded freight journeys and industrial freight quote audit (2026-12-11)
+Review-only, no new balance patch proposed. Current inspected main dc9a9b075d7cb283265fe61dea37c6d64e2fb983, shared/freight.ts 38a3d6809fad8ad90c700bd31577716938eb7bf3, shared/weight.ts d56042652359368b1ebefed32cd9baea740e43f8, shared/create-game.ts 7363ffdebadbb4fc1bd488326f1b5f300e38d629, shared/production.ts 7a244c5d203c600b5be591445a352da77356f8b1. Node22.16.0, original official archived Pages kernel b138a2c98e92843b44c204a3ea1627e14a136618, original game a04f7acfc39427cba0ea599a6701348639b54540cc083cf74a0f100503d5e6f0 and gear 2dae2aaa8174ed3017e09a58ad7ec40489c7400ddfebe36b868a18430dcf7a27 verified by every harness. No patched production or freight variant used.
+## Actual loaded freight travel
+Moontrail17 / Florida42, V2 Forest -> Ridge. Two test adults, owner given fixture stock of cargo (not actually produced in this block), p1 hauler empty bag, both placed at source initially; actual frPost default quote pay, explicit col0; actual frAccept, attempted far frDeliver refused. Foot uses actual walkTo, horse uses fixture positioned tamed horse and actual mount, cart uses fixture attached family cart and actual frAccept with cart:true. During journey no position assignments: fixed 50ms actual game.step, reissue walkTo on expiry, actual frDeliver checked every20 steps when near target. childMode enabled to allow automatic pathfinding; not adult manual controller, no real device/render, no network. Each delivery transfers actual quantity to owner's Ridge contract box, pay to carrier; all scoped money630 before/after. All22 journeys succeeded, 21860 actual steps, 2280 cargo units across independent fresh worlds. Actual path length approx7.95km combined, not real-world travel. Quote road349m, actual traversed 354.9..369.3m, stops in delivery radius not center. Arrival sampling resolution1s. 
+| load | quote pay | quoted col (not escrowed) | Moontrail foot/horse/cart seconds | Florida foot/horse/cart seconds |
+|---|---:|---:|---|---|
+| charcoal20 (6 kg) |2|80|69/30/32|70/30/33|
+| charcoal80 (24 kg)|5|320|69/30/41|70/30/42|
+| stone80 (80 kg)|14|400|69/30/41|70/30/42|
+| stone300 (300 kg)|53|1500|91/40/not tried|93/41/not tried|
+All actual logs exit0, PASS6+6+6+4; 5280+5640+5640+5300 steps. Actual cargo totals120+480+480+1200; carts empty after delivery, no claim gear condition/feeding economy, roundtrip, weather, return leg or ownership acquisition costs. At qty80 both stone and charcoal below starter150kg capacity; cart slows with cargo unit count, not observed mass difference in these fixtures. At stone300, foot mean92 vs69.5 (+32.4%), horse40.5 vs30 (+35%). Source deliberately allows overcapacity with slowdown (family floor0.75, no penalty below100%); this is owner balance, not a demonstrated bug. Source base walking childMode5.2 vs adult3.8, so don't apply measured seconds to adult controller. FR_DUR840s quote, actual ordinary freight default3600s; not a claim missed deadline or required delivery duration. 
+## Actual freight quote matrix
+2016 rows = 2 maps x3 seeds17/42/56584 x12 directed routes x4 items wood/stone/charcoal/ingot x7 lot sizes1/2/5/10/20/40/80. Actual compiled export Zn frQuote, assertions quote exists, positive distance, nondecreasing fees by quantity, fee>=1, bounded duration, reverse quote distance/pay/col equal. PASS2016 exit0. Distances349..1173m, fees1..57 coins. No measured travel on routes other than Forest->Ridge. These are repeated deterministic observations, not independent market demand measurements. Forest->Ridge actual tariff sample:
+| qty | wood | stone | charcoal | ingot |
+|---:|---:|---:|---:|---:|
+|1|1|1|1|1|
+|10|2|2|1|3|
+|20|3|4|2|5|
+|40|6|7|3|9|
+|80|12|14|5|17|
+Charcoal freight fee/unit at qty20=.10, qty80=.0625 (-37.5%); suggested collateral80/320, above starter150 at qty80. Avoid mandatory full quote collateral without access analysis. Gross one-way courier payment/time at charcoal80 = 5/30s horse, 5/41.5s cart, 5/69.5s foot. This is not net profit, nor an hourly income estimate; does not include backhaul, travel to source, maintenance or risk. Cart capacity80 vs much more permissive bag in Family mode; user policy needed before rebalance, not a request to remove existing generous carry.
+## Illustrative production cost, not tested full commercial sale
+Source kiln craft_charcoal: wood2 -> charcoal2, wage ceil(.4*units). For charcoal20, 10 batches cost20 wood +4 wage +2 freight =20 wood +6 coins; 80, 40 batches cost80 wood +16 wage +5 freight =80 wood +21 coins. This is arithmetic from current source recipe/wage and verified freight quote; not actual 20/80 batch manufacturing, resource procurement price, final sale, or profitability. With raw wood acquisition cost W per unit, delivered cost per charcoal W+.30 or W+.2625. No guaranteed margin, demand, fixed cost, or unlimited supply. Next actual paid production and procurement lots, route-specific prices, paid supplier contract and sale receipt, quantify raw scarcity and processing capacity rather than inventing demand.
+## Reproduction receipts (actual local, not uploaded)
+All /tmp/agent02-freight- prefix, SHA256 script / JSONL:
+travel.mjs 8d5d4d86768f45ace3d302a383aff88995ddb91c69fe6145f159a5a9c05b4f52 / edbab7469b4052e387437ccffc6fb8d16a8ac7a43ab60b65e9bac435651b29ed
+travel80.mjs 589cdbea6abcb40a2bbc291c3de7274a0d0bac13c105027e9f0906d96a567353 / d56486e5237ac07943a4eed6d3e79cd17aafad8c8aab499d77fdce40e627e3c3
+travelstone.mjs ec0e84443520ec5fb23ad1399518522313651c99eae4328d2ef35da6d4d6f480 / dc86327f1c5221445ab084aa2cbde80e62da7901c9fa4b9682f616ecc8f2dbf5
+travelheavy.mjs 567908ff915a9771ab24a94b560ecc3f1d74f4f8ee86bd12ac56dfea60ba855c / e8a83a724d35f8bb0c7e7618e589e32003eaeac918ddb0e72fb7f117fbdb8901
+quote-matrix.mjs 119e75bde329eb15bafe9a8761ba2ee144ef470e02027a7741e98cee7a2c1052 / b7418e35a5355df61140bf4c602c0ed95b26610b8d0929d11abe58b0e6f02499.
+First streaming exec failed before file creation; reran nonstreaming, all final processes report success. Preliminary remote adult player walkTo probe did not move because childMode is not a slice setting; final tests use p1 as courier, owner as second player. No main/other branch/CI/deploy changes, no current source build, no native device or multiplayer transport evidence.
