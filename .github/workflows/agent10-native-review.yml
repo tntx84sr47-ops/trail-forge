@@ -684,3 +684,137 @@ jobs:
           path: ${{ runner.temp }}/m38-variants/
           if-no-files-found: warn
           retention-days: 14
+
+  m38-prop-native-intake:
+    if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout existing prop ART exporter
+        uses: actions/checkout@v4
+        with:
+          ref: baaf4e496859cb4a2787c1bfd19c74b1c81f5f8e
+          path: prop-art
+          persist-credentials: false
+      - name: Checkout exact original prop WORLD inputs
+        uses: actions/checkout@v4
+        with:
+          ref: 1919bda3b03e3c3383040c71ff5a33fb02c2452a
+          path: prop-world-old
+          persist-credentials: false
+      - name: Checkout current pinned native host (no old water replacement)
+        uses: actions/checkout@v4
+        with:
+          ref: 1e449e8cfa3331e3c3b6a49879b027c9d19e00d8
+          path: prop-world-native
+          persist-credentials: false
+      - name: Checkout exact native review fixture
+        uses: actions/checkout@v4
+        with:
+          ref: 50dcc55e070eb63cf83258218a6908a0bbaf9994
+          path: prop-fixture
+          sparse-checkout: coord/replies/chatgpt/AGENT10-m38-native-prop-review.gd
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Execute existing parser regression and full prop exporter
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          mkdir "$OUT"
+          ART="$GITHUB_WORKSPACE/prop-art"
+          OLD="$GITHUB_WORKSPACE/prop-world-old"
+          CURRENT="$GITHUB_WORKSPACE/prop-world-native"
+          test "$(git -C "$ART" rev-parse HEAD)" = baaf4e496859cb4a2787c1bfd19c74b1c81f5f8e
+          test "$(git -C "$OLD" rev-parse HEAD)" = 1919bda3b03e3c3383040c71ff5a33fb02c2452a
+          test "$(git -C "$CURRENT" rev-parse HEAD)" = 1e449e8cfa3331e3c3b6a49879b027c9d19e00d8
+          test "$(git hash-object "$OLD/godot/data/golden-v2-s42.json")" = 0659471ca212b8e6591256c16b3b90a55fca01d4
+          test "$(git hash-object "$CURRENT/godot/data/golden-v2-s42.json")" = d28b8cad21229e87efb2e105cddf26d620e64cb3
+          cmp "$OLD/godot/data/golden-height-v2-s42.bin" "$CURRENT/godot/data/golden-height-v2-s42.bin"
+          python3 - "$OLD" "$CURRENT" <<'PY' | tee "$OUT/world-source-parity.log"
+          import json, sys
+          from pathlib import Path
+          a,b = [json.loads((Path(x)/"godot/data/golden-v2-s42.json").read_bytes()) for x in sys.argv[1:]]
+          keys = ["format","window","checkpoints","village","stable","ford","trees","rocks","cell","n","hMin","hStep","waterLevel","lake"]
+          assert all(a[k]==b[k] for k in keys)
+          assert a["rivers"]!=b["rivers"]
+          assert len(b["trees"])==87 and len(b["rocks"])==228 and len(b["buildings"])==15 and b["deco"]==[]
+          print(json.dumps({"equal_keys":keys,"old_rivers_differ":True,"current_water_retained":True}))
+          PY
+          cd "$ART"
+          node data/art-qa/m38/static-prop-admission-p0.test.mjs "$OLD" 2>&1 | tee "$OUT/parser-regression.log"
+          node data/art-qa/m38/export-golden-props.mjs "$OLD" "$OUT/export" 2>&1 | tee "$OUT/export.log"
+          node - "$OUT/export" <<'JS' | tee "$OUT/prop-summary.log"
+          const assert=require('node:assert/strict'),fs=require('node:fs');
+          const path=process.argv[2],s=JSON.parse(fs.readFileSync(path+'/golden-props-summary.json'));
+          const r=JSON.parse(fs.readFileSync(path+'/golden-prop-roster.json'));
+          assert.equal(s.instances,327);assert.equal(s.proceduralStructures,3);assert.equal(s.templates,13);
+          assert.equal(s.triangles,358607);assert.equal(s.primitiveInstances,487);assert.equal(s.rawBufferBytes,3907864);
+          assert.equal(r.instances.length,327);assert.equal(s.studyOnly,true);
+          console.log('M38_PROP_EXPORT_RESULT '+JSON.stringify(s));
+          JS
+          sha256sum "$OUT/export/"* | tee "$OUT/export-hashes.log"
+      - name: Fetch verified Godot for actual prop import
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          curl --fail --location --retry 2 --max-time 120 https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/prop-godot.zip"
+          echo "02ec53d1cc7dbb9cc6355393c61b9ab43d1244751a124f10248a4802830788cd  $RUNNER_TEMP/prop-godot.zip" | sha256sum -c - | tee "$OUT/engine-digest.log"
+          unzip -q "$RUNNER_TEMP/prop-godot.zip" -d "$RUNNER_TEMP/prop-godot-bin"
+          "$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64" --version | tee "$OUT/engine-version.log"
+      - name: Import actual existing prop scene and collect explicit original visual refs
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          PROJECT="$RUNNER_TEMP/prop-project"
+          GODOT="$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          cp -a "$GITHUB_WORKSPACE/prop-world-native/godot" "$PROJECT"
+          mkdir "$PROJECT/prop-review"
+          cp "$OUT/export/golden-props-review.gltf" "$PROJECT/prop-review/"
+          test "$(git hash-object "$PROJECT/scripts/world.gd")" = 944aa8190461e4a8ff09756ba145f922684d343e
+          python3 - "$PROJECT/scripts/world.gd" <<'PY'
+          import sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);s=p.read_text()
+          for a,b in [
+              ("var lod := true\n","var lod := true\nvar agent10_prop_visuals: Array[Node3D] = []\n"),
+              ("\tadd_child(mmi)\n","\tadd_child(mmi)\n\tagent10_prop_visuals.append(mmi)\n"),
+              ("\t\tadd_child(node)\n\t\t_static_cylinder", "\t\tadd_child(node)\n\t\tagent10_prop_visuals.append(node)\n\t\t_static_cylinder"),
+          ]:
+              assert s.count(a)==1,a
+              s=s.replace(a,b,1)
+          p.write_text(s)
+          PY
+          git hash-object "$PROJECT/scripts/world.gd" | tee "$OUT/instrumented-world-blob.log"
+          cp "$GITHUB_WORKSPACE/prop-fixture/coord/replies/chatgpt/AGENT10-m38-native-prop-review.gd" "$PROJECT/prop-review/test_native_props.gd"
+          "$GODOT" --headless --path "$PROJECT" --import 2>&1 | tee "$OUT/import.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/import.log"; then exit 1; fi
+          test -f "$PROJECT/prop-review/golden-props-review.gltf.import"
+      - name: Actual native prop inventory and same-camera current WORLD software preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          PROJECT="$RUNNER_TEMP/prop-project"
+          GODOT="$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          mkdir "$OUT/frames"
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$PROJECT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --script res://prop-review/test_native_props.gd -- "$OUT/export/golden-prop-roster.json" "$OUT/frames" 2>&1 | tee "$OUT/native-props.log"
+          grep '^M38_PROP_NATIVE_RESULT ' "$OUT/native-props.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/native-props.log"; then exit 1; fi
+          test "$(find "$OUT/frames" -name '*.png' | wc -l)" = 9
+          sha256sum "$OUT/frames/"*.png | tee "$OUT/frames-hashes.log"
+      - name: Retain full actual prop export and native evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m38-prop-native-intake-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/prop-evidence/
+          if-no-files-found: warn
+          retention-days: 14
