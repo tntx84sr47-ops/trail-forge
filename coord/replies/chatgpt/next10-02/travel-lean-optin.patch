@@ -1,0 +1,69 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -49,6 +49,27 @@
+   out.x=ax/mag;out.y=ay/mag;out.z=az/mag;
+   return angle;
+ }
++/** Experimental lateral acceleration lean, not a centre-of-mass or physics solver.
++ * World velocities are filtered before differentiating; project onto current local right.
++ * No allocations per frame. Positive rightward acceleration => negative torso Z rotation. */
++export class TravelLean {
++  private vx=0;private vz=0;private lean=0;private have=false;
++  reset():void{this.vx=this.vz=this.lean=0;this.have=false;}
++  update(dx:number,dz:number,yaw:number,dt:number,active:boolean,teleport:boolean):number {
++    if(teleport||!active||!Number.isFinite(dx+dz+yaw+dt)||dt<=0||dt>.15){this.reset();return 0;}
++    const x=dx/dt,z=dz/dt;
++    if(Math.hypot(x,z)>14){this.reset();return 0;}
++    if(!this.have){this.vx=x;this.vz=z;this.have=true;return 0;}
++    const k=1-Math.exp(-dt*12),vx=this.vx+(x-this.vx)*k,vz=this.vz+(z-this.vz)*k;
++    const ax=(vx-this.vx)/dt,az=(vz-this.vz)/dt;
++    this.vx=vx;this.vz=vz;
++    const lateral=ax*Math.cos(yaw)-az*Math.sin(yaw);
++    const weight=smooth((Math.hypot(vx,vz)-.20)/.55);
++    const want=clamp(-Math.atan(lateral/9.81)*.55,-.20,.20)*weight;
++    this.lean+=(want-this.lean)*(1-Math.exp(-dt*10));
++    return this.lean;
++  }
++}
+ const MOVING=new Set(['walk','run','sprint','carry','crouch']);
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+ interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; soleOwned:boolean; target:THREE.Vector3}
+@@ -69,6 +90,8 @@
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   private pelvis=0;
++  readonly travelLeanPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('travellean')==='1';
++  private readonly travelLean=new TravelLean();private travelRoll=0;
+   constructor(j:RigJoints,root:THREE.Object3D){this.j=j;this.root=root;}
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legL.foot?.position.y??.4);}
+   advance(phase:number,dt:number,speed:number,anim:string):number {
+@@ -88,6 +111,7 @@
+     if((this.previousAnim==='fall'||this.previousAnim==='jump')&&anim!=='fall'&&anim!=='jump')this.landT=0;
+     this.previousAnim=anim;this.jumpT+=dt;this.landT+=dt;
+     const active=isGait(anim)&&speed>.20&&dist<Math.max(1,dt*16);
++    if(this.travelLeanPilot)this.travelRoll=this.travelLean.update(dx,dz,yaw,dt,active&&(anim==='walk'||anim==='run'||anim==='sprint'),teleport);
+     this.moving+=(Number(active)-this.moving)*Math.min(1,dt*10);
+     const leg=this.legLength()*Math.abs(this.j.body.scale.y*this.root.scale.y);
+     this.length=stepLength(speed,leg,anim==='crouch');
+@@ -103,7 +127,7 @@
+       if(anim==='carry'){t.sLx=t.sRx=-1;t.eLx=t.eRx=-1.1;}
+       if(anim==='crouch'){t.sLx=t.sRx=-.5;t.eLx=t.eRx=-.5;}
+       t.torsoRX=(.04+.21*run)*blend+this.accel*.013+(anim==='crouch'?.28:0);
+-      t.torsoRZ=-this.turn*.045+s*.026*blend;t.torsoRY=s*.06*blend;
++      t.torsoRZ=(this.travelLeanPilot&&(anim==='walk'||anim==='run'||anim==='sprint')?this.travelRoll:-this.turn*.045)+s*.026*blend;t.torsoRY=s*.06*blend;
+       t.bodyY=(anim==='crouch'?-.22:0)-(.035+.025*Math.abs(c))*blend;
+       t.hLx=-s*.45*blend;t.hRx=s*.45*blend;t.kLx=.25+Math.max(0,s)*.45*blend;t.kRx=.25+Math.max(0,-s)*.45*blend;
+     }else if(anim==='jump'||anim==='fall'){
+diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
+--- a/client/src/actors/pose.ts
++++ b/client/src/actors/pose.ts
+@@ -158,7 +158,7 @@
+       const dy = g.have ? p.y - g.y : 0, hor = Math.max(0.001, this.speed * dt);
+       let dYaw = g.have ? yaw - g.yaw : 0;
+       dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));
+-      this.gaitPerf.update(this.tgt, { dt, speed: this.speed, phase: this.phase, grade: g.have ? dy / hor : 0, turnRate: dt > 0 ? dYaw / dt : 0, acceleration: dt > 0 ? (this.speed - g.speed) / dt : 0, anim: a, actionActive: !!(this.carry || this.meal || this.fellT >= 0 || this.flash || this.workT >= 0) });
++      this.gaitPerf.update(this.tgt, { dt, speed: this.speed, phase: this.phase, grade: g.have ? dy / hor : 0, turnRate: this.grounding.travelLeanPilot ? 0 : dt > 0 ? dYaw / dt : 0, acceleration: dt > 0 ? (this.speed - g.speed) / dt : 0, anim: a, actionActive: !!(this.carry || this.meal || this.fellT >= 0 || this.flash || this.workT >= 0) });
+       g.y = p.y; g.yaw = yaw; g.speed = this.speed; g.have = true;
+     } // ==== LEAD end ====
+     const contact = !this.carry && this.motion.update(this.tgt, a, this.phase, this.speed, dt);
