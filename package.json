@@ -36,6 +36,7 @@
     "check:gltf": "node scripts/check-gltf.mjs",
     "bench:mac": "node scripts/bench-mac.mjs",
     "qa:smoke": "node scripts/qa-inbox-smoke.mjs",
+    "restore:dry-run": "node scripts/restore-world-dry-run.mjs",
     "check:i18n": "node scripts/i18n-audit.mjs"
   },
   "devDependencies": {

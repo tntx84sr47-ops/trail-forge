@@ -16,7 +16,7 @@ Candidate commit: whatever `main` is when the last line is filled (today: see `g
 | 9 | Pages deploy | PASS (but see 14) | Deploy success on `86567f5`; every push to main publishes publicly |
 | 10 | Server deploy (`deploy-server.yml`, `TF_BUILD_SHA`) | OWNER / PENDING | Viktor adds the `TF_BUILD_SHA` secret; nobody has run the deploy; health card `?health` exists (LIVEOPS) |
 | 11 | Saves — older builds load | PASS | `tests/lead-old-build-saves.test.ts`, 15 checks, builds of 12-06 / 12-08 / 12-10, worlds v1 and v2 (`docs/FIN4-SAVES.md`) |
-| 12 | Saves — restore workflow dry-run | PENDING | `.github/workflows/restore-world.yml` on a throwaway room, `action=list` |
+| 12 | Saves — restore workflow dry-run | PASS (dry-run) | LIVEOPS 2026-12-11: `npm run restore:dry-run` runs the workflow's own shell step against the real worker code in local workerd: list → h0 + day, restore refused while a player is in (`room_busy`), restore h0 + day OK, the rejoining hero is back at the copy's spot, the replaced world kept as `simprev:*`; 3 × PASS. Details `docs/liveops/RESTORE-DRY-RUN.md`. A run on the LIVE server stays an owner choice (it uploads a new ADMIN_TOKEN = server restart) |
 | 13 | Rules audit (L3, PR #1183) | OWNER | PR #1183 is READY (tsc clean, 9 files / 78 tests) but my API merge was refused: Viktor taps "Merge" |
 | 14 | Public release gate (PR #337) | OWNER | decision 2026-12-06 "no public deploy before approval" is not implemented: `pages.yml` still deploys on every push; fix = PR #337 (2 lines) — Viktor taps "Merge" or lets LEAD edit `pages.yml` |
 | 15 | Acceptance sheet (FIN-3) | PASS (2 defects filed) | `docs/shots/acceptance/README.md`, 9 frames from `tests/e2e/lead-acceptance.spec.ts`, every frame viewed: 7 OK; fixed: rider held an axe out in front of the horse; filed: Woman option changes face/hair only (no own body), ferry boat moored through the jetty deck (legacy too, WORLD). Emulation only |
@@ -25,5 +25,5 @@ Candidate commit: whatever `main` is when the last line is filled (today: see `g
 | 18 | Release notes RU + EN | DRAFT | `docs/RELEASE-NOTES-1.4.0.md` |
 
 ## GO / NO-GO
-**NO-GO today.** Reasons: line 12 (restore-world dry-run) is not run; lines 10, 13, 14, 16, 17 need Viktor. Nothing found so far is a blocker in the game itself.
-Becomes **GO** when: line 12 PASS, Viktor merged #337 (so "release" is one deliberate tap), Viktor's 15-minute check says "ок", and every PASS above is re-run on the final commit.
+**NO-GO today.** Reasons: lines 10, 13, 14, 16, 17 need Viktor (line 12 dry-run PASS since 2026-12-11, LIVEOPS). Nothing found so far is a blocker in the game itself.
+Becomes **GO** when: Viktor merged #337 (so "release" is one deliberate tap), Viktor's 15-minute check says "ок", and every PASS above is re-run on the final commit.
