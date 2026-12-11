@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {workshopSource,workshopVariant,layout,doorAudit} from './ng04-workshop-pilot-source.mjs';
+import {workshopSource,workshopVariant,layout,doorAudit,porchAudit} from './ng04-workshop-pilot-source.mjs';
 import {changes} from './ng04-facade-recess-source.mjs';
 import {doorSource} from './ng04-house-a-entry-source.mjs';
 import {edits,capture} from './ng04-authored-surface-source.mjs';
@@ -27,3 +27,5 @@ function stepAudit(m){
 function apply(s,e){for(const [a,b] of e){if(s.split(a).length!==2)throw Error("drift "+a);s=s.replace(a,b);}return s;}
 const gen=readFileSync('scripts/gen-models.mjs','utf8'),facade=apply(gen,changes),models={};let labels=0;for(const n of ['closed','open']){const m=models[n]=parse(readFileSync('docs/art/ng04-interior-preview/workshop_pilot_'+n+'.glb'));const p=m.prims.get('main'),expected=capture(apply(workshopVariant(facade,n==='open',doorSource,workshopSource),[...edits,...interiorTags.slice(0,2),interiorTags.at(-1)])).workshop.prims.get('main').surface;const l=authoredSurfaceLabels('workshop',p.pos,p.nor,p.col);if(!l||l.length!==expected.length||!l.every((x,i)=>x===expected[i]))throw Error('labels');labels+=l.length;}
 const door=doorAudit(models.closed,models.open),paths=meshClearance(layout,models.open,{prims:new Map([['main',{pos:[]}]])}),step=stepAudit(models.open);if(door.blockedOpen||!door.blockedClosed||Object.values(paths.anchors).some(v=>!v)||step.maxRise>.15||step.maxDrop>.15||step.missingInnerFloor)throw Error('audit');console.log(JSON.stringify({labels,door,paths,step},null,2));
+
+const porch=porchAudit(models.closed,models.open);if(porch.blockedOpen||!porch.blockedClosed)throw Error('porch approach');console.log(JSON.stringify({porch}));
