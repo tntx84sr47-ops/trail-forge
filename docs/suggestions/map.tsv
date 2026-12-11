@@ -2494,6 +2494,7 @@ S-fffe22e	P3	4	work	AUDIO	open		2	2026-12-05	2026-12-05	WORLD	a soft greeting so
 S-039090b	P3	4	work	ITEMS	open		2	2026-12-04	2026-12-04	COMBAT	ITEMS lane — bow/crossbow items can call rangedHit()		player x2		coord/HANDOFF.md:142 coord/HANDOFF.md:158
 S-98fc7af	ASK	4	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	Lead: decide the b1-dungeons RPC fix owner (main Tests stay red until then)		process bug/save owner		coord/HANDOFF.md:188
 S-1339e2a	P3	3	work	LEAD	open		2	2026-12-10	2026-12-10	WORLD	a shared one-time-hint helper (hint-scope registerHint) so lanes stop writing their own flags (LEAD)		process ux x2 recent		coord/HANDOFF.md:2975 coord/HANDOFF.md:2977
+S-90a12fb	P3	3	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	1) still red alone (not mine, FIN-2): lead-courier en+ru ('No good routes from here' with the spec's setup: check packRoutes after W2-07), lead-coin-gift, lead-craft-lean (129.9 vs 151.7), lead-item-chain ru, lead-pc-input WASD, lead-stable x2		process bug/save recent		coord/HANDOFF.md:3126
 S-c89af74	P3	3	work	ITEMS	open		1	2026-12-10	2026-12-10	L1	conformance economy replays are still red on main (3 tests, lead-conformance-pack) — LEAD/ITEMS		process bug/save recent		coord/HANDOFF.md:3104
 S-f4aef46	P3	3	work	LIVEOPS	open		2	2026-12-10	2026-12-10	LIVEOPS	a 4-core runner (or the Cloudflare worker + one phone per job) to bring the two-phone tests back		process phone x2 recent		coord/HANDOFF.md:3059 coord/HANDOFF.md:3060
 S-1d8ff62	P3	3	work	LIVEOPS	open		2	2026-12-09	2026-12-09	PERF-AUTO	LIVEOPS: a CI job that runs qa:pull for new `WD BENCH` reports and appends the rows to docs/perf/DEVICE-2026-12.md		process phone x2 recent		coord/HANDOFF.md:2856 coord/HANDOFF.md:2857
@@ -3013,6 +3014,7 @@ S-1326a8a	P3	0	work	LEAD	open		3	2026-12-10	2026-12-10	COMBAT	a kid-profile thic
 S-195fd39	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	~100 g-series specs use the same reload+sleep pattern and pass today by luck: use bootSettled		process recent		coord/HANDOFF.md:3125
 S-2368328	P3	0	work	LIVEOPS	open		1	2026-12-10	2026-12-10	LEAD-3	Pages deploy could also skip doc-only commits (PR #898 idea, now the workflow files can be pushed by this session)		process recent		coord/HANDOFF.md:2950
 S-28c3252	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-3	1) watch that the next doc-only push shows no Tests/Pages run		process recent		coord/HANDOFF.md:2951
+S-357571b	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	story-skip and worlds-cap pass alone (flaky under load)		process recent		coord/HANDOFF.md:3126
 S-37f3bba	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) run the whole e2e list once a day in CI nightly and post the reds to HANDOFF		process recent		coord/HANDOFF.md:2942
 S-5524ce8	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the soak could also join a test room to measure a working room step		process recent		coord/HANDOFF.md:3070
 S-5bedf7b	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	FIN-2: g150 'old orb hidden' is a stale spec		process recent		coord/HANDOFF.md:3120
