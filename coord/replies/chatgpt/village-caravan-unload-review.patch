@@ -1,0 +1,30 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1053,5 +1053,15 @@
+-      for (const k of STOCK_KEYS) {
+-        const amt = c.cargo[k] ?? 0;
+-        if (amt) addStock(to, k, amt);
+-      }
+-      to.relations[from.id]
++      for (const k of STOCK_KEYS) {
++        const amt = c.cargo[k] ?? 0;
++        if (amt > 0) {
++          const accepted = addStock(to, k, amt);
++          if (accepted >= amt) delete c.cargo[k];
++          else c.cargo[k] = amt - accepted;
++        }
++      }
++      // Keep undelivered goods on the same caravan until storage is available.
++      // Do not award relations or emit arrival twice for partial unloading.
++      if (STOCK_KEYS.some(k => (c.cargo[k] ?? 0) > 0)) {
++        c.progress = Math.min(0.99, c.progress);
++        continue;
++      }
++      to.relations[from.id]
+@@ -1065,2 +1075,3 @@
+-      c.x += Math.sin(c.yaw) * spd * dt;
+-      c.z += Math.cos(c.yaw) * spd * dt;
++      const step = Math.min(dist, Math.max(0, spd * dt));
++      c.x += Math.sin(c.yaw) * step;
++      c.z += Math.cos(c.yaw) * step;
