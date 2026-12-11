@@ -4929,3 +4929,5 @@ S-e62d201	S-e62d201	2026-12-11	LEAD	coord/HANDOFF.md:3226	ask ChatGPT for a `?np
 S-a8acb97	S-a8acb97	2026-12-11	LEAD	coord/HANDOFF.md:3227	a HUD change must run the horse/stable/AA specs too — my batch for #1376 missed lead-stable
 S-fcd1c83	S-fcd1c83	2026-12-11	LEAD	coord/HANDOFF.md:3227	add the unfolded horse bar to h3-overlap's state list
 S-c1d17d0	S-c1d17d0	2026-12-11	LEAD	coord/HANDOFF.md:3228	1) bench specs should assert on draw calls and triangles, not on software-GL frame times
+S-6db00c6	S-6db00c6	2026-12-11	LEAD	coord/HANDOFF.md:3229	owner answers the two questions in coord/HERO-NEXTGEN-LEAD.md §5 (style canon, base mesh source), nothing else blocks production
+S-7e0bfbd	S-7e0bfbd	2026-12-11	LEAD	coord/HANDOFF.md:3229	H02/H03/H05/H07/H08/H10/H11/H12/H14 sessions start from the paste messages in §6
