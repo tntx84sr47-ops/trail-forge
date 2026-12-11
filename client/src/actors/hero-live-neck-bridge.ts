@@ -52,9 +52,9 @@ export function installLiveNeckBridge(root:THREE.Group,neck:THREE.Mesh<THREE.Buf
     g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
    }else{(old.array as Float32Array).set(data.positions);old.needsUpdate=true;}
    const colors=g.getAttribute('color');
-   const edge=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
-   const useEdge=!!edge&&edge.length===colors.array.length;
-   if(useEdge){(colors.array as Float32Array).set(edge);}
+   const pigment=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
+   const useEdge=!!pigment&&pigment.length===colors.array.length;
+   if(useEdge){(colors.array as Float32Array).set(pigment);}
    else{for(let i=0;i<colors.count;i++)colors.setXYZ(i,baseColor[0]!,baseColor[1]!,baseColor[2]!);}
    colors.needsUpdate=true;
    if(useEdge!==metrics.calibrated){
