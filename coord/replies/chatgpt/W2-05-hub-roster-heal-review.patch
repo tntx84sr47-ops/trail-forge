@@ -1,0 +1,15 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 04f9d18..38ba979 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -177,5 +177,9 @@
+-    this.vitals.rosterRestored = rawMeta !== undefined && !parseMeta(rawMeta); // ==== LIVEOPS ==== S-893717a
++    this.vitals.rosterRestored = !!meta && !parseMeta(rawMeta); // ==== LIVEOPS ==== S-893717a
+     if (meta) {
+       this.players = meta.players;
+       this.rooms = meta.rooms;
++      if (this.vitals.rosterRestored) {
++        this.metaDirty = true;
++        await this.flushMeta(); // repair the primary before serving or resuming deletion
++      }
+     }
