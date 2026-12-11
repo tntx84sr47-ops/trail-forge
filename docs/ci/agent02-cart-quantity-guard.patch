@@ -1,0 +1,12 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -3460,4 +3460,8 @@
+           const id = cmd.item as ItemId;
++          if (typeof cmd.qty !== 'number' || !Number.isFinite(cmd.qty)) {
++            pending.push({ type: 'toast', key: 'toast.need' });
++            break;
++          }
+           const want = Math.max(0, Math.floor(cmd.qty));
+           c.cargo = c.cargo ?? {};
+           if (cmd.type === 'cartLoad') {
