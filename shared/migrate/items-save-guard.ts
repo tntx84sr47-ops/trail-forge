@@ -83,7 +83,7 @@ export function guardSaveBlob(blob: unknown): GuardReport | null {
   }
   if (Array.isArray(st.inventory)) st.inventory = (st.inventory as Obj[]).filter((r) => guardRow(r, dropped));
   if (Array.isArray(st.builds)) st.builds = (st.builds as Obj[]).filter((b) => typeof b.id === 'string' || !dropped.push('builds[].id'));
-  deepGuard(st, typeof blob.mapId === 'string' ? blob.mapId : undefined, dropped);
+  deepGuard(st, typeof blob.mapId === 'string' ? blob.mapId : undefined, dropped, blob.worldV === 2 ? 2 : 1);
   return { dropped };
 }
 
@@ -98,13 +98,19 @@ export function guardSaveBlob(blob: unknown): GuardReport | null {
  * - records (quests, story, market, …) get the fresh default for a broken nested value.
  */
 const WORLD_LISTS = ['villages', 'npcs', 'caravans', 'raids'];
+/**
+ * W2-07 s4: fields of world-list entries typed `X | null` (VillageState.project, NpcState.cargo). A finished village project
+ * is null: the guard took that for a broken village and regenerated ALL villages on load (treasuries, stock, relations).
+ */
+const NULL_OK: Record<string, Set<string>> = { villages: new Set(['project']), npcs: new Set(['cargo']) };
 const PLAYER_LISTS = ['builds', 'farms', 'horses'];
 const templates = new Map<string, Obj>();
-function template(mapId: string | undefined): Obj {
-  const key = mapId ?? '';
+function template(mapId: string | undefined, worldV: 1 | 2 = 1): Obj {
+  const key = `${mapId ?? ''}|${worldV}`;
   let t = templates.get(key);
   if (!t) {
-    const g = createGame(mapId ? ({ seed: 1, mapId } as never) : { seed: 1 });
+    // W2-07 s4: a v2 save is checked against a v2 world (its villages / npcs carry v2 fields)
+    const g = createGame({ seed: 1, ...(mapId ? { mapId } : {}), ...(worldV === 2 ? { worldV: 2 } : {}) } as never);
     g.step(); // quests and the story records are filled on the first tick
     t = JSON.parse(JSON.stringify(g.state)) as Obj;
     // lists a fresh world starts empty: their entry shape (shared/villages/types.ts CaravanState, RaidState)
@@ -118,13 +124,14 @@ const kind = (v: unknown) => (Array.isArray(v) ? 'list' : v === null ? 'null' : 
 const container = (v: unknown) => typeof v === 'object' && v !== null;
 
 /** True when every container of `tmpl` that `v` also has is of the same kind (to `depth` levels). */
-function fits(v: unknown, tmpl: unknown, depth: number): boolean {
+function fits(v: unknown, tmpl: unknown, depth: number, nullOk?: Set<string>): boolean {
   if (!container(tmpl)) return true;
   if (kind(v) !== kind(tmpl)) return false;
   if (depth <= 0) return true;
   if (Array.isArray(tmpl)) return tmpl[0] === undefined || (v as unknown[]).every((e) => fits(e, tmpl[0], depth - 1));
   for (const [k, tv] of Object.entries(tmpl as Obj)) {
     const sv = (v as Obj)[k];
+    if (sv === null && nullOk?.has(k)) continue; // only the entry's own top-level fields (W2-07 s4)
     if (sv !== undefined && !fits(sv, tv, depth - 1)) return false;
   }
   return true;
@@ -142,13 +149,13 @@ function repair(v: Obj, tmpl: Obj, path: string, depth: number, dropped: string[
   }
 }
 
-function deepGuard(st: Obj, mapId: string | undefined, dropped: string[]): void {
-  const t = template(mapId);
+function deepGuard(st: Obj, mapId: string | undefined, dropped: string[], worldV: 1 | 2 = 1): void {
+  const t = template(mapId, worldV);
   for (const k of WORLD_LISTS) {
     const a = st[k];
     const t0 = (t[k] as unknown[] | undefined)?.[0];
     if (!Array.isArray(a) || t0 === undefined) continue;
-    if (!a.every((e) => fits(e, t0, 2))) {
+    if (!a.every((e) => fits(e, t0, 2, NULL_OK[k]))) {
       delete st[k];
       dropped.push(`${k} (regenerated)`);
     }
