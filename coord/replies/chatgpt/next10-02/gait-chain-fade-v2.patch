@@ -1,0 +1,76 @@
+--- a/client/src/actors/pose.ts
++++ b/client/src/actors/pose.ts
+@@ -57,23 +57,34 @@
+  * Uses actual solved thigh directions; never writes root/body/leg transforms. */
+ export class GaitChainReview {
+   private yaw=0;private roll=0;private arm=0;private weight=0;
++  private fadeT=0;private fadeStart=0;
+   private readonly left=new THREE.Vector3();private readonly right=new THREE.Vector3();
+   private readonly oldTorso=new THREE.Quaternion();private readonly correction=new THREE.Quaternion();
+   private readonly identity=new THREE.Quaternion();
+-  reset():void{this.yaw=this.roll=this.arm=this.weight=0;}
+-  apply(j:RigJoints,dt:number,speed:number,support:number,active:boolean):void{
+-    if(!active||!Number.isFinite(dt+speed+support)||dt<=0||dt>.15||speed<.25||
++  reset():void{this.yaw=this.roll=this.arm=this.weight=this.fadeT=this.fadeStart=0;}
++  apply(j:RigJoints,dt:number,speed:number,support:number,active:boolean,mayFade=false):void{
++    if(!Number.isFinite(dt+speed+support)||dt<=0||dt>.15||
+       j.torso.parent!==j.body||j.head?.parent!==j.torso||j.armL.shoulder.parent!==j.torso||j.armR.shoulder.parent!==j.torso){this.reset();return;}
+     const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
+-    this.left.set(0,-1,0).applyQuaternion(j.legL.hip.quaternion);
+-    this.right.set(0,-1,0).applyQuaternion(j.legR.hip.quaternion);
+-    const diff=clamp(this.left.z-this.right.z,-1.5,1.5),k=1-Math.exp(-dt*14);
+-    const run=clamp((speed-1.5)/4,0,1),amplitude=.10+.04*run;
+-    this.weight+=(1-this.weight)*(1-Math.exp(-dt*8));
+-    const yaw=clamp(-amplitude*diff-j.torso.rotation.y,-.085,.085);
+-    const roll=clamp(.035*support-j.torso.rotation.z,-.055,.055);
+-    const arm=clamp((1.15*diff-(j.armL.shoulder.rotation.x-j.armR.shoulder.rotation.x))*.22,-.11,.11);
+-    this.yaw+=(yaw-this.yaw)*k;this.roll+=(roll-this.roll)*k;this.arm+=(arm-this.arm)*k;
++    if(!active||speed<.25){
++      if(!mayFade||this.weight<=0){this.reset();return;}
++      if(this.fadeT===0)this.fadeStart=this.weight;
++      this.fadeT=Math.min(.24,this.fadeT+dt);
++      const u=this.fadeT/.24;
++      this.weight=this.fadeStart*(1-u*u*(3-2*u));
++      if(this.fadeT>=.24){this.reset();return;}
++    }else{
++      this.fadeT=this.fadeStart=0;
++      this.left.set(0,-1,0).applyQuaternion(j.legL.hip.quaternion);
++      this.right.set(0,-1,0).applyQuaternion(j.legR.hip.quaternion);
++      const diff=clamp(this.left.z-this.right.z,-1.5,1.5),k=1-Math.exp(-dt*14);
++      const run=clamp((speed-1.5)/4,0,1),amplitude=.10+.04*run;
++      this.weight+=(1-this.weight)*(1-Math.exp(-dt*8));
++      const yaw=clamp(-amplitude*diff-j.torso.rotation.y,-.085,.085);
++      const roll=clamp(.035*support-j.torso.rotation.z,-.055,.055);
++      const arm=clamp((1.15*diff-(j.armL.shoulder.rotation.x-j.armR.shoulder.rotation.x))*.22,-.11,.11);
++      this.yaw+=(yaw-this.yaw)*k;this.roll+=(roll-this.roll)*k;this.arm+=(arm-this.arm)*k;
++    }
+     this.oldTorso.copy(j.torso.quaternion);
+     j.torso.rotation.y+=this.yaw*this.weight;j.torso.rotation.z+=this.roll*this.weight;
+     // Keep existing head/gaze authority: compensate only the new torso delta.
+@@ -182,7 +193,7 @@
+     this.phase = this.grounding.advance(this.phase, dt, this.speed, a) + (isGait(a) ? 0 : dt * rate);
+     const focus = animationGround()?.focus;
+     const poseDt = this.poseGate.tick(dt, focus ? Math.hypot(p.x-focus.x,p.z-focus.z) : 0);
+-    if (!poseDt) return;
++    if (!poseDt) { this.gaitChain?.reset(); return; }
+     dt = poseDt;
+     this.compute(a);
+     if (!this.carry) this.grounding.targets(this.tgt, this.phase, this.speed, a);
+@@ -218,10 +229,13 @@
+     this.apply();
+     if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
+     if(this.gaitChain){
+-      const active=this.root.name==='char-hero-adult'&&!this.opts.stiffKneeL&&
+-        (a==='walk'||a==='run'||a==='sprint')&&!!focus&&Math.hypot(p.x-focus.x,p.z-focus.z)<8&&
+-        !contact&&!this.motion.actionActive&&!this.carry&&!this.motion.freeFeet&&!this.meal&&this.fellT<0&&!this.flash&&this.workT<0&&!this.craftStyle&&!armBase&&!cinematicOwnsSpeech();
+-      this.gaitChain.apply(this.j,dt,this.speed,this.grounding.supportBias(),active);
++      const safe=this.root.name==='char-hero-adult'&&!this.opts.stiffKneeL&&
++        !!focus&&Math.hypot(p.x-focus.x,p.z-focus.z)<8&&
++        !contact&&!this.motion.actionActive&&!this.carry&&!this.motion.freeFeet&&!this.meal&&this.fellT<0&&!this.flash&&this.workT<0&&!this.craftStyle&&!armBase&&!cinematicOwnsSpeech()&&
++        !(this.opts.speakKey&&questWho()===this.opts.speakKey);
++      const active=safe&&(a==='walk'||a==='run'||a==='sprint');
++      const mayFade=safe&&(active||a==='idle');
++      this.gaitChain.apply(this.j,dt,this.speed,this.grounding.supportBias(),active,mayFade);
+     }
+   }
+ 
