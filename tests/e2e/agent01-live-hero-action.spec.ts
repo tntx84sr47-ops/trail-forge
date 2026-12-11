@@ -105,17 +105,27 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
    const zone=document.getElementById('stickZone')!;
    const events:unknown[]=[];
    (window as any).__agent01PointerTrace=events;
-   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','gotpointercapture','lostpointercapture']){
-    zone.addEventListener(type,e=>{
-     const p=e as PointerEvent;
-     events.push({type,x:p.clientX,y:p.clientY,id:p.pointerId,pointer:p.pointerType,captured:zone.hasPointerCapture(p.pointerId),
-      panel:(window as any).__tf.state.panel});
+   (window as any).__agent01StickZone=zone;
+   // Observe the entire document in capture phase: the previous trace on the
+   // zone alone was empty, so it could not distinguish a wrong target, a
+   // replaced HUD node, or missing browser delivery.
+   for(const type of ['touchstart','touchmove','touchend','touchcancel','pointerdown','pointermove','pointerup','pointercancel','gotpointercapture','lostpointercapture']){
+    document.addEventListener(type,e=>{
+     const p=e as PointerEvent, t=(e as TouchEvent).changedTouches?.[0];
+     const current=document.getElementById('stickZone')!;
+     const target=e.target as Element|null;
+     events.push({type,x:t?.clientX??p.clientX,y:t?.clientY??p.clientY,id:p.pointerId,pointer:p.pointerType,
+      target:target?.id||target?.tagName,zone:target===current||!!(target&&current.contains(target)),
+      captured:Number.isInteger(p.pointerId)&&current.hasPointerCapture(p.pointerId),
+      trusted:e.isTrusted,panel:(window as any).__tf.state.panel});
      if(events.length>80)events.shift();
-    });
+    },{capture:true,passive:true});
    }
   });
   const trace=()=>page.evaluate(()=>({events:(window as any).__agent01PointerTrace,stickHidden:document.getElementById('stick')?.hidden,
-   knob:document.getElementById('knob')?.style.transform,viewport:[innerWidth,innerHeight]}));
+   knob:document.getElementById('knob')?.style.transform,viewport:[innerWidth,innerHeight],
+   visualViewport:[visualViewport?.width,visualViewport?.height,visualViewport?.scale,visualViewport?.offsetLeft,visualViewport?.offsetTop],
+   sameZone:(window as any).__agent01StickZone===document.getElementById('stickZone')}));
   const stickOpen=()=>expect.poll(async()=> (await trace()).stickHidden,{timeout:30000}).toBe(false);
   const deflect=async(distance:number)=>{
    // Multiple incremental native touch moves, as the existing fingerWalk helper uses.
@@ -128,7 +138,7 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
    return {x,y,hit:hit===z||z.contains(hit)};
   });
   expect(origin.hit,'unobstructed movement zone').toBe(true);
-  const finger={x:origin.x,y:origin.y,id:7};
+  const finger={x:Math.round(origin.x),y:Math.round(origin.y),id:7};
   const align=(anim:string,mode:string)=>expect.poll(async()=>{
    const s=await sample();return {anim:s.anim,pose:s.pose,mode:s.mode};
   },{timeout:30000}).toEqual({anim,pose:anim,mode});
@@ -147,13 +157,14 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
     const s=await sample();return {running:['run','sprint'].includes(s.anim),same:s.pose===s.anim,effort:s.mode==='effort',sprint:s.sprint};
    },{timeout:30000}).toEqual({running:true,same:true,effort:true,sprint:true});
    await page.screenshot({path:'test-results/agent01-touch-sprint.png'});
-  }catch(error){console.error('AGENT01_TOUCH_FAILURE',JSON.stringify({before,last:await sample(),trace:await trace()}));throw error;}
+  }catch(error){console.error('AGENT01_TOUCH_FAILURE',JSON.stringify({before,finger,last:await sample(),trace:await trace()}));throw error;}
   finally{await touch(cdp,'touchEnd',[]);}
   await align('idle','quiet');
   // A new real finger, then OS-style cancellation, must clear movement as well.
   try{
    await touch(cdp,'touchStart',[finger]);
-   await touch(cdp,'touchMove',[{...finger,y:finger.y-38}]);
+   await stickOpen();
+   await deflect(38);
    await align('walk','quiet');
   }finally{await touch(cdp,'touchCancel',[]);}
   await align('idle','quiet');
