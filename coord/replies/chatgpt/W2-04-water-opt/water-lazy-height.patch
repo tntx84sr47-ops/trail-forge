@@ -1,0 +1,15 @@
+--- a/shared/world/water.ts
++++ b/shared/world/water.ts
+@@ -100,10 +100,10 @@
+ 
+ /** Water at (x, z). `swimDepth` comes from BALANCE.swim.swimDepth (1.3 m). */
+ export function waterAt(c: HeightContext, x: number, z: number, swimDepth: number): WaterHit {
+-  const ground = c.heightAt(x, z);
+   let best: WaterHit = DRY;
+   if (Math.hypot(x - c.lake.x, z - c.lake.z) < c.lakeRadius) {
+-    const depth = c.waterLevel - ground;
++    // Only the lake uses the live ground height; riverAt computes its own depth.
++    const depth = c.waterLevel - c.heightAt(x, z);
+     if (depth > 0.05) best = { kind: classifyDepth(depth, swimDepth), source: 'lake', surface: c.waterLevel, depth };
+   }
+   const w = c.world2;
