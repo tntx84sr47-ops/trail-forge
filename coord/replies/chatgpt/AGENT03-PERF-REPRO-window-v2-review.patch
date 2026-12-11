@@ -1,17 +1,32 @@
 diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
 --- a/client/src/render/bench.ts
 +++ b/client/src/render/bench.ts
-@@ -29,1 +29,3 @@
+@@ -26,7 +26,9 @@
+   low1Fps?: number;
+   worstMs?: number;
+   /** Frames slower than 250 ms: seconds after the point started recording and their length (a start-up stall shows at ~0 s). */
 -  hitches?: { at: number; ms: number }[];
 +  hitches?: { at: number; ms: number }[];
 +  /** Opt-in review contract: full elapsed window from record entry to first callback at/after deadline. */
 +  windowTiming?: { version: 2; nominalMs: number; observedMs: number; sampledMs: number; openingGapMs: number | null; overshootMs: number };
-@@ -209,1 +211,3 @@
+   slow33?: number;
+   fpsFirst?: number;
+   fpsLast?: number;
+@@ -206,7 +208,9 @@
+   private readonly pointMs: number;
+   private readonly orbit: boolean;
+   private readonly only: string[] | null;
 -  private rec0 = 0;
 +  private rec0 = 0;
 +  private openingGapMs: number | null = null;
 +  private observedMs = 0;
-@@ -332,2 +336,5 @@
+   private tierIx = 0;
+   private spots: Spot[] = [];
+   private spotIx = -1;
+@@ -329,15 +333,16 @@
+     } else if (this.phase === 'settle' && now - this.phaseAt > SETTLE_MS) {
+       this.phase = 'record';
+       this.phaseAt = now;
 -      this.rec0 = now;
 -      this.ms = [];
 +      this.rec0 = now;
@@ -19,18 +34,33 @@ diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
 +      this.observedMs = 0;
 +      this.lastNow = now; // entry establishes the first timestamp, not a sample
 +      this.ms = [];
-@@ -338,3 +345,1 @@
+       this.hitchList = [];
+       this.cpu = [];
+       this.calls = 0;
+       this.live = { triangles: 0, geometries: 0, textures: 0, programs: 0 };
 -    } else if (this.phase === 'record' && now - this.phaseAt > this.pointMs) {
 -      this.next(now);
 -    }
 +    } // close ordinary recording after sample(), so the last interval is retained
-@@ -377,2 +382,3 @@
+     const s0 = this.spots[Math.max(0, this.spotIx)];
+     if (!s0 || this.phase === 'done') return;
+     // WD-1: a slow full turn while recording, so the view (and the streaming) changes like in play (WD_CONTRACT.orbitTurns)
+@@ -374,8 +379,9 @@
+     if (!this.active) return;
+     const dt = this.lastNow ? now - this.lastNow : 0;
+     this.lastNow = now;
 -    if (this.phase !== 'record') return;
 -    if (dt > 250 && this.hitchList.length < 8) this.hitchList.push({ at: Math.round((now - this.rec0) / 100) / 10, ms: Math.round(dt) });
 +    if (this.phase !== 'record') return;
 +    this.observedMs = now - this.rec0;
 +    if (dt > 250 && this.hitchList.length < 8) this.hitchList.push({ at: Math.round((now - this.rec0) / 100) / 10, ms: Math.round(dt) });
-@@ -388,5 +394,6 @@
+     if (dt > 0) {
+       this.ms.push(dt);
+       this.cpu.push(cpuMs);
+@@ -385,11 +391,12 @@
+       triangles: Math.max(this.live.triangles, info.render.triangles),
+       geometries: info.memory.geometries,
+       textures: info.memory.textures,
 -      programs: info.programs?.length ?? 0,
 -    };
 -  }
@@ -42,16 +72,28 @@ diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
 +  }
 +
 +  private finishPoint(): void {
-@@ -412,2 +419,3 @@
+     const fs = frameStats(this.ms); // M1a: the contract's numbers (the Godot bench computes the same)
+     const live = this.live;
+     const cs = [...this.cpu].sort((a, b) => a - b);
+@@ -409,8 +416,9 @@
+       p99Ms: fs.p99Ms,
+       low1Fps: fs.low1Fps,
+       worstMs: fs.worstMs,
 -      hitches: this.hitchList,
 -      slow33: fs.slow33,
 +      hitches: this.hitchList,
 +      ...(!this.micro ? { windowTiming: { version: 2 as const, nominalMs: this.pointMs, observedMs: this.observedMs, sampledMs: this.ms.reduce((a, b) => a + b, 0), openingGapMs: this.openingGapMs, overshootMs: Math.max(0, this.observedMs - this.pointMs) } } : {}),
 +      slow33: fs.slow33,
+       fpsFirst: fs.fpsFirst,
+       fpsLast: fs.fpsLast,
+       cpuMs: Math.round(cpuMean * 10) / 10,
 diff --git a/godot/scripts/bench.gd b/godot/scripts/bench.gd
 --- a/godot/scripts/bench.gd
 +++ b/godot/scripts/bench.gd
-@@ -30,2 +30,5 @@
+@@ -27,8 +27,11 @@
+ var _ix := -1
+ var _loop := 0
+ var _ms := PackedFloat64Array()
 -var _last_us := 0
 -var _draws := 0
 +var _last_us := 0
@@ -59,30 +101,52 @@ diff --git a/godot/scripts/bench.gd b/godot/scripts/bench.gd
 +var _opening_gap_ms: Variant = null
 +var _observed_ms := 0.0
 +var _draws := 0
-@@ -108,2 +111,4 @@
+ var _tris := 0
+ var _start_us := 0
+ var _rows: PackedStringArray = []
+@@ -105,8 +108,10 @@
+ func _process(_dt: float) -> void:
+ 	if _spots.is_empty() or _phase == "done":
+ 		return
 -	var now := Time.get_ticks_usec()
 -	var since_ms := (now - _phase_us) / 1000.0
 +	var now := Time.get_ticks_usec()
 +	var previous := _prev_callback_us
 +	_prev_callback_us = now
 +	var since_ms := (now - _phase_us) / 1000.0
-@@ -118,2 +123,4 @@
+ 	if _phase == "warm":
+ 		if since_ms > float(_contract.get("warmMs", 3500)):
+ 			_next(now)
+@@ -115,17 +120,20 @@
+ 			_phase = "record"
+ 			_phase_us = now
+ 			_ms = PackedFloat64Array()
 -			_last_us = 0
 -			_draws = 0
 +			_last_us = now # same start timestamp as the web recorder
 +			_opening_gap_ms = (now - previous) / 1000.0 if previous > 0 else null
 +			_observed_ms = 0.0
 +			_draws = 0
-@@ -125,2 +132,3 @@
+ 			_tris = 0
+ 	elif _phase == "record":
+ 		# real time per frame (Godot clamps the process delta on slow frames)
+ 		if _last_us > 0:
+ 			_ms.append((now - _last_us) / 1000.0)
 -		_last_us = now
 -		_draws = maxi(_draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 +		_last_us = now
 +		_observed_ms = since_ms
 +		_draws = maxi(_draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
-@@ -128,1 +136,1 @@
+ 		_tris = maxi(_tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 -		if since_ms > secs * 1000.0:
 +		if since_ms >= secs * 1000.0:
-@@ -227,2 +235,6 @@
+ 			_next(now)
+ 	if _phase != "done":
+ 		_place(clampf(since_ms / (secs * 1000.0), 0.0, 1.0) if _phase == "record" else 0.0)
+@@ -224,8 +232,12 @@
+ 	var res := "%dx%d" % [int(vp.size.x * vp.scaling_3d_scale), int(vp.size.y * vp.scaling_3d_scale)] # the 3D internal resolution
+ 	var fb := fallback_reason()
+ 	var point := {"scene": scene, "loop": _loop, "stats": st, "draws": _draws, "tris": _tris, "texMB": tex, "videoMB": vid, "memMB": mem, "res": res, "fallback": fb}
 -	_points.append(point)
 -	var note := ("stress loop %d" % _loop) if _loop > 0 else ""
 +	var sampled_ms := 0.0
@@ -91,3 +155,6 @@ diff --git a/godot/scripts/bench.gd b/godot/scripts/bench.gd
 +	point["windowTiming"] = {"version": 2, "nominalMs": secs * 1000.0, "observedMs": _observed_ms, "sampledMs": sampled_ms, "openingGapMs": _opening_gap_ms, "overshootMs": maxf(0.0, _observed_ms - secs * 1000.0)}
 +	_points.append(point)
 +	var note := ("stress loop %d" % _loop) if _loop > 0 else ""
+ 	if int(st.frames) < 10:
+ 		note = ("TOO FEW FRAMES (%d): the numbers mean nothing" % int(st.frames)) + ("; " + note if note != "" else "")
+ 	if fb != "":
