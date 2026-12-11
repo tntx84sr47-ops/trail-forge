@@ -63,6 +63,8 @@ export type VillagerWork = 'axe' | 'pick' | 'hammer' | 'sickle' | 'fish' | 'guar
 /** N2: which work motion a working villager shows (null when not working). Tasks win over professions. */
 export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null }): VillagerWork | null {
   if (n.anim === 'build') return 'hammer';
+  // The simulation marks an arrived sentry idle, not work. Preserve duty at night.
+  if (n.anim === 'idle' && n.taskKind === 'guard') return 'guard';
   if (n.anim !== 'work') return null;
   if (n.taskKind === 'build') return 'hammer';
   if (n.taskKind === 'farm') return 'sickle';
@@ -144,8 +146,12 @@ export function villagerScene(): Readonly<VillagerScene> {
 export function villagerClipIn(n: Pick<NpcState, 'id' | 'anim' | 'profession' | 'taskKind' | 'cargo'> & { taskTargetId?: string | null }, sc: Readonly<VillagerScene> = scene): string {
   if (sc.talkId && n.id === sc.talkId) return 'talk';
   const c = villagerClip(n);
+  // A roofless resident's bedtime uses the existing supper target at the hearth.
+  if (c === 'idle' && !n.cargo && sc.deep && String(n.taskTargetId ?? '').startsWith('day:supper:') && n.anim === 'idle') return 'sleep';
   if (c === 'idle' && villagerAtMeal(n)) return 'sit'; // WQ2: meals and supper are eaten sitting round the hearth
   if (c === 'idle' && villagerResting(n)) return 'sit'; // W-C2c: sat down for a while round the hearth / the middle
+  // Eaves are a standing shelter; do not create a seat underneath the wall.
+  if (c === 'idle' && n.anim === 'idle' && String(n.taskTargetId ?? '').startsWith('day:eaves:')) return 'idle';
   if (c === 'idle' && !villagerWork(n) && sc.night) return sc.deep ? 'sleep' : 'sit';
   return c;
 }
