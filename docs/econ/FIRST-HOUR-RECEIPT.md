@@ -185,3 +185,30 @@ Baseline: main after #1196. New world as the client creates it for a new player:
 
   - Treasuries stay at 100 / 80 / 70 / 80. After two idle hours a family's wood is worth almost nothing at villages; traders and the exchange still pay.
   - Owner decision: cap village self-production, raise village demand, or keep it (gathering for money ends early; building and trading routes matter).
+
+## Stage 7 — the first hour on the integrated build (W2-07 s7, packet step 6)
+
+- **How.** The live main build at 956x440 touch (SwiftShader), default world and `?world=2`, no test shortcuts until the village. Real stick, swipe, held Action and taps.
+- **What works.**
+  - The four tutorial hints (stick → look → Action → Bag) each advance on the real input.
+  - The first tree falls and drops wood, but only after holding Action for about 28 s.
+  - The «Can craft / Goal» cloud is correct: Tent asks for 6 planks + 4 cloth, so 0/6 and 0/4 is right with a raw-goods starting bag.
+  - The quest pin shows the prologue and its distance.
+- **Dead end found and fixed (ITEMS).**
+  - In a village there was no visible way to sell.
+  - The market opened only from ☰ Menu → **Trade** → Market (33 menu entries). The one hint, a 4.5 s toast shown once per session, said «Menu → Market», which skips the Trade tab.
+  - Now «🪙 Market / 🪙 Рынок» is the first button in the village near-action column (with Post / Board / Sawmill / Workshops). It shows while you stand in a village and no window is open.
+  - The toast names it: «Village market: tap 🪙 Market on the left».
+  - Code: `client/src/ui/panels/items-market-chip.ts`, mounted in items-ui.ts.
+- **Acceptance** (`tests/e2e/items-w207-market-chip.spec.ts`; Family EN on the default world and Classic RU on Moontrail):
+  1. Outside the village there is no button.
+  2. Walk in: the toast names the button, and the button appears in the column.
+  3. A real tap opens the market. The button is not covered, as checked with elementFromPoint.
+  4. Selling ×5 wood is paid coin for coin from the treasury.
+  5. The market's own Close brings the button back.
+  6. Walking out removes it.
+  - Shots: `docs/shots/items-w207-market-chip-{en,ru}-956x440.png`.
+- **Seen, other lanes (not changed here).**
+  - The «Ride» / «Trader 100%» bubbles sit over the right quest chip («Lead Blizzard · 1/3») and the minimap edge (#06 HUD).
+  - The coin pill says «150 coins» in RU.
+  - The near-action column covers the woodcutter rank and the action-progress label on the left in villages. This was already so with Post / Board.

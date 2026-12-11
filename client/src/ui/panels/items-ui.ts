@@ -24,6 +24,7 @@ import { t } from '../../i18n';
 import { durBar, ensureItemsCss, gradeChip, gradeName, GRADE_COLORS, itemIcon, isGraded, rowMax } from './items-art.ts';
 import { gearSheetLines, mountItemsPc, toolSheetLines, tipCtx } from './items-pc.ts';
 import { mountWorkshops } from './items-workshops.ts'; // IP1
+import { mountMarketChip } from './items-market-chip.ts'; // W2-07 s7
 import { mountStorage } from './items-storage.ts'; // IP2
 import { mountBoard } from './items-board.ts'; // I-F2
 import { confirmRepair, renderRepair, REPAIR_CSS } from './repair-panel.ts';
@@ -310,6 +311,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
   ensureItemsCss();
   mountItemsPc(getGame); // I-A3 PC layer: hover tooltips, right-click quick use, crate shift-click / drag (mouse only)
   const shops = mountWorkshops(root, getGame); // IP1 village workshops (tannery, ropewalk, weaver, kiln)
+  const mkChip = mountMarketChip(root, getGame); // W2-07 s7 «🪙 Market» in the village column
   const store = mountStorage(root, getGame); // IP2 «My storage»
   const board = mountBoard(root, getGame, { openSite: shops.openSite, guide: shops.guide }); // I-F2 «Production»
   ensureItemsCss('items-ui-css', CSS + REPAIR_CSS);
@@ -426,6 +428,7 @@ export function mountItemsUi(root: HTMLElement, getGame: () => Game) {
     /** Re-render when the relevant state changed (bag rows, worn gear, level). Cheap signature, no per-frame DOM churn. */
     update(g: Game) {
       shops.update(g); // IP1
+      mkChip.update(g); // W2-07 s7
       store.update(g); // IP2
       board.update(g); // I-F2
       if (!view) return;

@@ -354,3 +354,4 @@
 | 2026-12-11 | ITEMS | processing-chain loop search (W2-07 s6) | (none: the game's own price functions; a generic market sim would not use them) | — | — | REJECT | the test calls buyQuote / traderPay / resalePayAt directly |
 | 2026-12-11 | LIVEOPS | soak player walking + busy minutes in the soak log (S-f1aee25, S-031adc7) | (none: the game's own move command) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-11 | LIVEOPS | save version on the menu line (S-1ae49a1) | (none: one span) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-11 | ITEMS | village market entry point (W2-07 s7) | (none: one button in the existing near-action dock) | — | — | REJECT | nothing to adopt |
