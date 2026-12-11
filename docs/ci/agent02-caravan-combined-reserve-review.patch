@@ -1,0 +1,118 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1054,3 +1054,4 @@
+-        const amt = c.cargo[k] ?? 0;
+-        if (amt) addStock(to, k, amt);
+-      }
++        const amt = c.cargo[k] ?? 0;
++        // Preserve cargo removed from the source even if the destination filled during transit.
++        if (amt > 0) to.stock[k] += amt;
++      }
+@@ -1073,47 +1074,59 @@
+-function maybeLaunchCaravan(state: GameState, ctx: VillageTickCtx, idSeq: { n: number }) {
+-  if (state.caravans.length >= 4) return;
+-  // A stalled project's missing input outranks general soft-stock deficits; famine outranks both
+-  type Need = { to: VillageState; key: StockKey; deficit: number; urgent: boolean };
+-  const needs: Need[] = [];
+-  const inbound = (to: VillageState, key: StockKey) =>
+-    state.caravans.reduce((n, c) => n + (c.toId === to.id ? (c.cargo[key] ?? 0) : 0), 0);
+-  for (const to of state.villages) {
+-    const short = projectShortage(to);
+-    for (const key of ['wood', 'food', 'stone', 'fiber', 'hide'] as StockKey[]) {
+-      const famine = key === 'food' && to.foodDays < 3;
+-      const stall = short[key] ?? 0;
+-      const deficit = Math.max(stockDeficit(to, key), stall ? stall + 10 : 0, famine ? 30 : 0);
+-      if (deficit >= 8 && deficit > inbound(to, key)) needs.push({ to, key, deficit: deficit + (famine ? 40 : 0) + (stall ? 15 : 0), urgent: famine || stall > 0 });
+-    }
+-  }
+-  needs.sort((a, b) => b.deficit - a.deficit);
+-  for (const need of needs) {
+-    const keep = need.urgent ? SOFT_STOCK[need.key] * 0.25 : SOFT_STOCK[need.key] * 0.75;
+-    const from = state.villages
+-      .filter((v) => v.id !== need.to.id && (v.relations[need.to.id] ?? 0) > -40 && !v.atWar)
+-      .filter((v) => v.stock[need.key] > keep + 6)
+-      .sort((a, b) => b.stock[need.key] - a.stock[need.key])[0];
+-    if (!from) continue;
+-    if (!need.urgent && ctx.rng.next() > 0.55) continue;
+-    const floor = need.urgent ? SOFT_STOCK[need.key] * 0.25 : SOFT_STOCK[need.key] * 0.55;
+-    const amt = Math.min(need.urgent ? 20 : 14, Math.floor(from.stock[need.key] - floor), Math.ceil(need.deficit * 0.7));
+-    if (amt < 3) continue;
+-    from.stock[need.key] -= amt;
+-    const trader = state.npcs.find((n) => n.villageId === from.id && n.profession === 'trader');
+-    state.caravans.push({
+-      id: `cv${idSeq.n++}`,
+-      fromId: from.id,
+-      toId: need.to.id,
+-      x: from.center.x,
+-      z: from.center.z,
+-      yaw: Math.atan2(need.to.center.x - from.center.x, need.to.center.z - from.center.z),
+-      cargo: { [need.key]: amt },
+-      progress: 0,
+-      members: trader ? [trader.id] : [],
+-      horse: from.tier !== 'camp',
+-    });
+-    pushEvent(from, ctx.simTime, 'caravan_out', `${from.name.ru} отправила караван`, `${from.name.en} sent a caravan`);
+-    break;
+-  }
+-}
+-
++function maybeLaunchCaravan(state: GameState, ctx: VillageTickCtx, idSeq: { n: number }) {
++  if (state.caravans.length >= 4) return;
++  // A stalled project's missing input outranks general soft-stock deficits; famine outranks both
++  type Need = { to: VillageState; key: StockKey; deficit: number; urgent: boolean };
++  const needs: Need[] = [];
++  const inbound = (to: VillageState, key: StockKey) =>
++    state.caravans.reduce((n, c) => n + (c.toId === to.id ? (c.cargo[key] ?? 0) : 0), 0);
++  for (const to of state.villages) {
++    const short = projectShortage(to);
++    for (const key of ['wood', 'food', 'stone', 'fiber', 'hide'] as StockKey[]) {
++      const famine = key === 'food' && to.foodDays < 3;
++      const stall = short[key] ?? 0;
++      const deficit = Math.max(stockDeficit(to, key), stall ? stall + 10 : 0, famine ? 30 : 0);
++      if (deficit >= 8 && deficit > inbound(to, key)) needs.push({ to, key, deficit: deficit + (famine ? 40 : 0) + (stall ? 15 : 0), urgent: famine || stall > 0 });
++    }
++  }
++  // Rank uncovered demand rather than already dispatched aid.
++  needs.sort((a, b) => (b.deficit - inbound(b.to, b.key)) - (a.deficit - inbound(a.to, a.key)));
++  for (const need of needs) {
++    const room = Math.max(0, Math.floor(need.to.stockCap - need.to.stock[need.key] - inbound(need.to, need.key)));
++    if (room < 3) continue;
++    const foodReserve = (v: VillageState) => 3 * Math.max(1, v.population.length * 0.35);
++    const keep = need.urgent ? SOFT_STOCK[need.key] * 0.25 : SOFT_STOCK[need.key] * 0.75;
++    const from = state.villages
++      .filter((v) => v.id !== need.to.id && (v.relations[need.to.id] ?? 0) > -40 && !v.atWar)
++      .filter((v) => v.stock[need.key] > keep + 6 &&
++        (need.key !== 'food' || (v.foodDays >= 3 && Math.floor(v.stock.food - foodReserve(v)) >= 3)))
++      .sort((a, b) => {
++        if (need.urgent) {
++          const eta = (v: VillageState) => Math.hypot(v.center.x - need.to.center.x, v.center.z - need.to.center.z) / (v.tier === 'camp' ? 2.2 : 3.2);
++          return eta(a) - eta(b) || b.stock[need.key] - a.stock[need.key];
++        }
++        return b.stock[need.key] - a.stock[need.key];
++      })[0];
++    if (!from) continue;
++    if (!need.urgent && ctx.rng.next() > 0.55) continue;
++    const floor = need.urgent ? SOFT_STOCK[need.key] * 0.25 : SOFT_STOCK[need.key] * 0.55;
++    const amt = Math.min(need.urgent ? 20 : 14, Math.floor(from.stock[need.key] - floor), Math.ceil(need.deficit * 0.7), room,
++      need.key === 'food' ? Math.floor(from.stock.food - foodReserve(from)) : Infinity);
++    if (amt < 3) continue;
++    from.stock[need.key] -= amt;
++    const trader = state.npcs.find((n) => n.villageId === from.id && n.profession === 'trader');
++    state.caravans.push({
++      id: `cv${idSeq.n++}`,
++      fromId: from.id,
++      toId: need.to.id,
++      x: from.center.x,
++      z: from.center.z,
++      yaw: Math.atan2(need.to.center.x - from.center.x, need.to.center.z - from.center.z),
++      cargo: { [need.key]: amt },
++      progress: 0,
++      members: trader ? [trader.id] : [],
++      horse: from.tier !== 'camp',
++    });
++    pushEvent(from, ctx.simTime, 'caravan_out', `${from.name.ru} отправила караван`, `${from.name.en} sent a caravan`);
++    break;
++  }
++}
++
