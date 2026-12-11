@@ -4797,3 +4797,6 @@ S-434d2f3	S-434d2f3	2026-12-11	COMBAT	coord/HANDOFF.md:3147	show lasso rope wear
 S-ec28bc4	S-ec28bc4	2026-12-11	COMBAT	coord/HANDOFF.md:3147	tap-and-hold the badge to craft more arrows
 S-538fb7a	S-538fb7a	2026-12-11	LIVEOPS	coord/HANDOFF.md:3148	1) e2e note: Playwright's locator.click can take >3 s in the cloud container — use page.mouse.click at a fixed box for timed double taps
 S-6dd1a16	S-6dd1a16	2026-12-11	LIVEOPS	coord/HANDOFF.md:3150	1) the card could stop refreshing by itself when the tab is hidden (visibilitychange) to save the phone's battery
+S-3d7ecbc	S-3d7ecbc	2026-12-11	LEAD	coord/HANDOFF.md:3150	one shared `bootSettled` for every spec that reloads
+S-bca00b2	S-bca00b2	2026-12-11	LEAD	coord/HANDOFF.md:3150	a `?lang=` line in the in-game settings help so testers know the switch
+S-6dd1a16	S-6dd1a16	2026-12-11	LIVEOPS	coord/HANDOFF.md:3151	1) the card could stop refreshing by itself when the tab is hidden (visibilitychange) to save the phone's battery
