@@ -1,0 +1,44 @@
+diff --git a/shared/repair.ts b/shared/repair.ts
+--- a/shared/repair.ts
++++ b/shared/repair.ts
+@@ -26,7 +26,7 @@
+ import { frAccept, frCancel, frDeliver, frPost } from './freight.ts';
+ import { frPostBox } from './box-freight.ts';
+ import { GEAR, ITEMS, RECIPES, type ItemId, type Recipe } from './data.ts';
+-import { findUid, itemQty, takeItem, takeUid } from './inventory.ts';
++import { findUid, itemQty, plainTotal, takeItem, takePlain, takeUid } from './inventory.ts';
+ import { claimTx, txSeen } from './market.ts';
+ import { recipeShown, unlockFromBuilds } from './craft.ts';
+ import { craftCancel, craftEnqueue, craftMove } from './craft-queue.ts';
+@@ -466,8 +466,8 @@
+     cost[mat] = (cost[mat] ?? 0) + Math.max(1, Math.ceil(q.cost / 2));
+     if (!workshop) cost[FIELD_KIT] = 1;
+   }
+-  const affordable = Object.entries(cost).every(([id, n]) => itemQty(state.inventory, id as ItemId) >= n);
++  const affordable = Object.entries(cost).every(([id, n]) => plainTotal(state.inventory, id) >= n);
+-  const reason = q.restore <= 0 ? (t.h.dur >= t.max ? 'full' : 'none') : !workshop && itemQty(state.inventory, FIELD_KIT) < 1 ? 'no_kit' : undefined;
++  const reason = q.restore <= 0 ? (t.h.dur >= t.max ? 'full' : 'none') : !workshop && plainTotal(state.inventory, FIELD_KIT) < 1 ? 'no_kit' : undefined;
+   return { ok: q.restore > 0, reason, item: t.item, grade: t.grade, dur: t.h.dur, max: t.max, target: t.h.dur + q.restore, workshop, cost, affordable };
+ }
+ 
+@@ -486,7 +486,7 @@
+     return false;
+   }
+   claimTx(state, ref.txId);
+-  for (const [id, n] of Object.entries(q.cost)) takeItem(state.inventory, id as ItemId, n);
++  for (const [id, n] of Object.entries(q.cost)) takePlain(state.inventory, id, n);
+   t.h.dur = q.target;
+   t.commit();
+   events.push({ type: 'toast', key: 'toast.repaired', args: { item: t.item, dur: q.target, max: q.max } });
+diff --git a/shared/professions.ts b/shared/professions.ts
+--- a/shared/professions.ts
++++ b/shared/professions.ts
+@@ -34,7 +34,7 @@
+ export function craftProf(r: Pick<Recipe, 'meta'> | undefined): Profession | undefined {
+   const cat = r?.meta?.cat;
+   // G139: materials/build also train the smith; food trains the forager — owner saw zero XP on most crafts.
+-  if (cat === 'tools' || cat === 'materials' || cat === 'build') return 'smith';
++  if (cat === 'tools' || cat === 'weapons' || cat === 'materials' || cat === 'build') return 'smith';
+   if (cat === 'clothes') return 'tailor';
+   if (cat === 'food') return 'forager';
+   return undefined;
