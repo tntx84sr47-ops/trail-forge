@@ -1,4 +1,5 @@
 import { springStep, secondaryTargets } from '../render/gfx/secondary-motion-data.mjs';
+import { sampleHeroMotion } from './hero-motion-continuity.mjs';
 
 /** H09 / rig-contract/1. Presentation only: H10 supplies dedicated exported
  * child bones and calls after core pose drive, before render. No gameplay
@@ -10,6 +11,10 @@ export type SecondaryChannel = 'hairPitch' | 'hairRoll' | 'clothPitch' | 'clothR
 export type SecondaryPose = { dt: number; speed: number; accel: number; turn: number; wind: number; phase: number; rebase?: boolean; tier: SecondaryTier };
 type Q = { x: number; y: number; z: number; w: number; set(x: number, y: number, z: number, w: number): unknown };
 type Pivot = { name: string; isBone?: boolean; parent: Pivot | null; quaternion: Q };
+type ModelNode = Pivot & { traverse(callback: (node: Pivot) => void): void };
+export type SecondaryBoneSpec = Omit<SecondaryBinding, 'bone'> & { name: string };
+export type SecondaryFrame = { x: number; z: number; yaw: number; dt: number; wind: number; phase: number; tier: SecondaryTier; rebase?: boolean };
+const owners = new WeakMap<Pivot, object>();
 export type SecondaryRange = readonly [number, number];
 export type SecondaryBinding = { bone: Pivot; channel: SecondaryChannel; axis: readonly [number, number, number]; gain: number; range: SecondaryRange; clearance: (pose: SecondaryPose) => SecondaryRange | null };
 type State = { binding: SecondaryBinding; rest: readonly [number, number, number, number]; axis: readonly [number, number, number]; x: number; v: number };
@@ -50,7 +55,7 @@ export class HeroV2Secondary {
     for (const b of bindings) {
       const q = b.bone.quaternion, n = Math.hypot(...b.axis);
       const rest = [q.x,q.y,q.z,q.w] as const;
-      if (!dedicated(b.bone) || seen.has(b.bone) || names.has(b.bone.name) ||
+      if (!dedicated(b.bone) || owners.has(b.bone) || seen.has(b.bone) || names.has(b.bone.name) ||
           !Object.hasOwn(RATE,b.channel) || !Number.isFinite(n) || n < 1e-8 ||
           !Number.isFinite(b.gain) || Math.abs(b.gain)>2 || !validRange(b.range) ||
           b.range[0]<-.8 || b.range[1]>.8 || typeof b.clearance !== 'function' ||
@@ -59,6 +64,15 @@ export class HeroV2Secondary {
       const binding = { ...b, range: [b.range[0],b.range[1]] as const };
       this.states.push({ binding, rest, axis:[b.axis[0]/n,b.axis[1]/n,b.axis[2]/n], x:0,v:0 });
     }
+    // Tier priority is a prefix: a moving child cannot outlive its parent
+    // when tier truncation occurs. Bind every secondary ancestor first.
+    const prior = new Set<Pivot>();
+    for (const s of this.states) {
+      const p = s.binding.bone.parent;
+      if (p && !CORE.has(p.name) && !prior.has(p)) throw new Error('secondary parent must be bound first: '+s.binding.bone.name);
+      prior.add(s.binding.bone);
+    }
+    for (const s of this.states) owners.set(s.binding.bone,this);
   }
   reset(): void { if (!this.released) for (const s of this.states) neutral(s); }
   update(p: SecondaryPose): void {
@@ -82,5 +96,58 @@ export class HeroV2Secondary {
       write(s,s.x);
     }
   }
-  release(): void { if (this.released) return; this.reset(); this.released=true; this.states.length=0; }
+  release(): void { if (this.released) return; this.reset(); this.released=true; for (const s of this.states) owners.delete(s.binding.bone); this.states.length=0; }
+}
+
+/** H10 mount helper: bind only explicit names supplied by the approved asset
+ * owner. Never auto-animate a bone merely because its name matches. Duplicate
+ * names in the GLB are errors, and a dedicated subtree cannot contain a
+ * contract joint. All validation completes before any quaternion is changed.
+ * The owner must still validate the combined pose envelope across all axes. */
+export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryBoneSpec[]): HeroV2Secondary {
+  if (specs.length > LIMIT.high) throw new Error('secondary binding budget');
+  const names = new Set(specs.map(s => s.name));
+  if (names.size !== specs.length) throw new Error('duplicate secondary spec');
+  const found = new Map<string, Pivot>();
+  model.traverse(node => {
+    if (CORE.has(node.name)) {
+      for (let p = node.parent, i=0; p && i<64; p=p.parent,i++) {
+        if (names.has(p.name)) throw new Error('secondary ancestor of core joint');
+      }
+    }
+    if (!names.has(node.name)) return;
+    if (found.has(node.name)) throw new Error('duplicate exported secondary node: '+node.name);
+    found.set(node.name,node);
+  });
+  const bindings = specs.map(s => {
+    const bone = found.get(s.name);
+    if (!bone) throw new Error('missing exported secondary bone: '+s.name);
+    return { ...s, bone };
+  });
+  return new HeroV2Secondary(bindings);
+}
+
+/** One clock/trajectory per mounted presentation. H10 calls after its pose
+ * update with authoritative root coordinates, yaw, actual dt and existing
+ * animation phase; never derives motion from already-deformed mesh vertices.
+ * First frame / warp / explicit reset seeds position without false impulses. */
+export class HeroV2SecondaryDriver {
+  private prev: { px: number; pz: number; yaw: number; speed: number } | null = null;
+  private released = false;
+  private readonly controller: HeroV2Secondary;
+  constructor(controller: HeroV2Secondary) { this.controller=controller; }
+  update(f: SecondaryFrame): void {
+    if (this.released) return;
+    if (![f.x,f.z,f.yaw,f.dt,f.wind,f.phase].every(Number.isFinite) || f.dt<=0 || !Object.hasOwn(LIMIT,f.tier)) {
+      this.reset(); return;
+    }
+    const prev=this.prev;
+    const motion=prev && !f.rebase ? sampleHeroMotion(prev,f.x,f.z,f.yaw,f.dt) : null;
+    const rebase=!motion || !motion.valid || motion.rebase;
+    const speed=rebase ? 0 : motion.speed;
+    this.prev={px:f.x,pz:f.z,yaw:f.yaw,speed};
+    this.controller.update({dt:f.dt,speed,accel:rebase?0:motion.accel,turn:rebase?0:motion.turn,wind:f.wind,phase:f.phase,tier:f.tier,rebase});
+  }
+  reset(): void { this.prev=null; this.controller.reset(); }
+  release(): void { if (this.released) return; this.reset(); this.controller.release(); this.released=true; }
 }
