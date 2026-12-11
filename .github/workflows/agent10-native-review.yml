@@ -747,7 +747,36 @@ jobs:
           print(json.dumps({"equal_keys":keys,"old_rivers_differ":True,"current_water_retained":True}))
           PY
           cd "$ART"
+          # The original fixture receives a Node Buffer; Buffer.slice aliases memory.
+          # Verify the exact upstream fixture, preserve original, fix ONLY disposable test.
+          test "$(git hash-object data/art-qa/m38/static-prop-admission-p0.test.mjs)" = a72167b1fe5e8ec5bb30524bf339e7e6b51cbef3
+          test "$(git hash-object data/art-qa/m38/golden-props.mjs)" = a77a8cd0b2796ba11cf4fa0254633dd2ef2f71b0
+          node - "$OLD" <<'JS' | tee "$OUT/buffer-alias-repro.log"
+          const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
+          const b=fs.readFileSync(process.argv[2]+'/client/public/assets/nature/PineTree_1.glb');
+          assert.equal(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'ad802951468ccc02465a2a0ee1b4a7395acc28fb');
+          const view=b.slice();view.writeUInt32LE(0,0);assert.equal(b.readUInt32LE(0),0);
+          const original=fs.readFileSync(process.argv[2]+'/client/public/assets/nature/PineTree_1.glb');
+          const u=new Uint8Array(original);const copy=u.slice();new DataView(copy.buffer).setUint32(0,0,true);
+          assert.equal(new DataView(u.buffer).getUint32(0,true),0x46546c67);
+          assert.equal(original.readUInt32LE(0),0x46546c67);
+          console.log('M38_PROP_BUFFER_ALIAS_REPRO_PASS');
+          JS
+          cp data/art-qa/m38/static-prop-admission-p0.test.mjs "$OUT/original-parser-fixture.mjs"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("data/art-qa/m38/static-prop-admission-p0.test.mjs")
+          s=p.read_text()
+          a="export function testStaticAdmission(bytes,encode,encodeUtf8,parse=parseStaticGlb){\n"
+          assert s.count(a)==1
+          p.write_text(s.replace(a,a+" bytes=new Uint8Array(bytes); // isolate all mutation cases from Node Buffer views\n"))
+          PY
+          git diff -- data/art-qa/m38/static-prop-admission-p0.test.mjs | tee "$OUT/parser-fixture-review.patch"
+          git hash-object data/art-qa/m38/static-prop-admission-p0.test.mjs | tee "$OUT/candidate-fixture-blob.log"
           node data/art-qa/m38/static-prop-admission-p0.test.mjs "$OLD" 2>&1 | tee "$OUT/parser-regression.log"
+          test "$(git hash-object data/art-qa/m38/golden-props.mjs)" = a77a8cd0b2796ba11cf4fa0254633dd2ef2f71b0
+          git restore -- data/art-qa/m38/static-prop-admission-p0.test.mjs
+          test "$(git hash-object data/art-qa/m38/static-prop-admission-p0.test.mjs)" = a72167b1fe5e8ec5bb30524bf339e7e6b51cbef3
           node data/art-qa/m38/export-golden-props.mjs "$OLD" "$OUT/export" 2>&1 | tee "$OUT/export.log"
           node - "$OUT/export" <<'JS' | tee "$OUT/prop-summary.log"
           const assert=require('node:assert/strict'),fs=require('node:fs');
