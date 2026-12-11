@@ -1,0 +1,1321 @@
+diff --git a/client/src/actors/hero-adult.ts b/client/src/actors/hero-adult.ts
+--- a/client/src/actors/hero-adult.ts
++++ b/client/src/actors/hero-adult.ts
+@@ -1,479 +1,480 @@
+-import * as THREE from 'three';
+-import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
+-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+-import type { CharacterRig } from './character';
+-import { Poser } from './pose';
+-import type { Appearance } from '@shared/appearance.ts';
+-import { applyAppearance, registerAppearanceAnchors } from './appearance/index.ts';
+-import { shapedToolMesh } from './tool-meshes'; // ==== ITEMS ==== OD-2c
+-import { applyWornGear, type GearSockets } from './gear-meshes.ts'; // G161 worn clothes
+-
+-/**
+- * Bake static meshes into one mesh per material under each animated pivot
+- * (rest pose), so the rig costs a handful of draw calls instead of dozens.
+- */
+-function bakeStatic(root: THREE.Object3D, pivots: THREE.Object3D[]) {
+-  root.updateMatrixWorld(true);
+-  const boundary = new Set<THREE.Object3D>([root, ...pivots]);
+-  const palette = new Set<string>();
+-  const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.02 });
+-  vertexMat.userData.bakeable = true;
+-  const isBoundary = (o: THREE.Object3D) => boundary.has(o) || (o.name.startsWith('hero-') && !(o as THREE.Mesh).isMesh);
+-  const visit = (b: THREE.Object3D) => {
+-    const buckets = new Map<THREE.Material, THREE.Mesh[]>();
+-    const nested: THREE.Object3D[] = [];
+-    const walk = (o: THREE.Object3D) => {
+-      for (const c of o.children) {
+-        if (isBoundary(c)) {
+-          nested.push(c);
+-          continue;
+-        }
+-        const m = c as THREE.Mesh;
+-        if (m.isMesh && (!m.name || /^hero-(torso|pelvis|head|bottom)/.test(m.name)) && !Array.isArray(m.material) && !m.material.transparent) {
+-          const key = vertexMat;
+-          const list = buckets.get(key) ?? [];
+-          list.push(m);
+-          buckets.set(key, list);
+-          palette.add((m.material as THREE.MeshStandardMaterial).color.getHexString());
+-        }
+-        walk(c);
+-      }
+-    };
+-    walk(b);
+-    const inv = new THREE.Matrix4().copy(b.matrixWorld).invert();
+-    for (const [material, list] of buckets) {
+-      if (list.length < 2 && !material.userData.bakeable) continue;
+-      const geos = list.map((m) => {
+-        const g = m.geometry.clone();
+-        g.deleteAttribute('uv');
+-        g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+-        const flat = g.index ? g.toNonIndexed() : g;
+-        const col = (m.material as THREE.MeshStandardMaterial).color;
+-        const n = flat.attributes.position.count;
+-        const arr = new Float32Array(n * 3);
+-        for (let i = 0; i < n; i++) {
+-          arr[i * 3] = col.r;
+-          arr[i * 3 + 1] = col.g;
+-          arr[i * 3 + 2] = col.b;
+-        }
+-        flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+-        return flat;
+-      });
+-      const merged = mergeGeometries(geos, false);
+-      if (!merged) continue;
+-      const mesh = new THREE.Mesh(merged, material);
+-      mesh.castShadow = true;
+-      for (const m of list) {
+-        m.parent?.remove(m);
+-        m.geometry.dispose();
+-      }
+-      b.add(mesh);
+-    }
+-    for (const n of nested) visit(n);
+-  };
+-  visit(root);
+-  vertexMat.userData.palette = [...palette];
+-  root.traverse((o) => {
+-    const m = o as THREE.Mesh;
+-    if (!m.isMesh) return;
+-    m.geometry.computeBoundingSphere();
+-    m.castShadow = m.geometry.boundingSphere!.radius > 0.14;
+-  });
+-}
+-
+-function mat(color: string, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
+-  return new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.02, ...opts });
+-}
+-
+-const cap = (r: number, len: number, m: THREE.Material, seg = 6) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, seg, 14), m);
+-const ball = (r: number, m: THREE.Material, seg = 18) => new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75)), m);
+-
+-/**
+- * Customisable adult hero (separate from Jacqueline's stylised rig: no plaster cast, no ponytail,
+- * no painted face). Joint pivots (shoulder/hip/knee) drive the animation, so look variations
+- * (gender, height, build, clothes) never change how the body moves.
+- */
+-export function createHeroAdult(look: HeroLook, appearance?: Appearance): CharacterRig {
+-  const root = new THREE.Group();
+-  root.name = 'char-hero-adult';
+-  const female = look.gender === 'female';
+-  const skinHex = SKIN_TONES[look.skin] ?? SKIN_TONES[1];
+-
+-  const m = {
+-    skin: mat(skinHex, { roughness: 0.55 }),
+-    hair: mat(look.hairColor, { roughness: 0.9 }),
+-    top: mat(look.topColor, { roughness: 0.85 }),
+-    bottom: mat(look.bottomColor, { roughness: 0.85 }),
+-    shoe: mat(look.shoeColor, { roughness: 0.8 }),
+-    sole: mat(look.shoes === 'sneakers' ? '#f2f0ea' : '#1c1a18', { roughness: 0.9 }),
+-    belt: mat('#1a1410'),
+-    eye: mat('#1c1612', { roughness: 0.3 }),
+-    white: mat('#f4f1ea', { roughness: 0.3 }),
+-  };
+-
+-  const body = new THREE.Group();
+-  body.name = 'hero-body';
+-  root.add(body);
+-
+-  const shoulderW = female ? 0.255 : 0.3;
+-  const torsoR = (female ? 0.155 : 0.195) * (0.88 + look.build * 0.3);
+-  const hipW = female ? 0.115 : 0.1;
+-  const limbK = 0.88 + look.build * 0.3;
+-  const HIP_Y = 0.92;
+-  const THIGH = 0.4;
+-  const SHIN = 0.4;
+-
+-  // Torso
+-  const torso = new THREE.Group();
+-  torso.position.y = HIP_Y;
+-  body.add(torso);
+-  const trunk = cap(torsoR, 0.34, m.top);
+-  trunk.name = 'hero-torso';
+-  trunk.position.y = 0.3;
+-  trunk.scale.set(1.12, 1, 0.82);
+-  const chest = ball(torsoR * 1.12, m.top);
+-  chest.position.set(0, 0.46, 0.01);
+-  chest.scale.set(1.12, 0.6, 0.78);
+-  const pelvis = ball(0.19, m.bottom);
+-  pelvis.name = 'hero-pelvis';
+-  pelvis.position.y = -0.02;
+-  pelvis.scale.set(female ? 1.22 : 1.1, 0.55, 0.85);
+-  const belt = new THREE.Mesh(new THREE.TorusGeometry(torsoR * 1.02, 0.025, 8, 28), m.belt);
+-  belt.rotation.x = Math.PI / 2;
+-  belt.position.y = 0.08;
+-  belt.scale.set(1.12, 0.82, 1);
+-  torso.add(trunk, chest, pelvis, belt);
+-  if (look.top === 'vest') {
+-    // exposed shoulders: skin caps under the vest
+-    const sk = ball(0.09 * limbK, m.skin);
+-    sk.position.set(-shoulderW, 0.5, 0);
+-    const sk2 = sk.clone();
+-    sk2.position.x = shoulderW;
+-    torso.add(sk, sk2);
+-  }
+-
+-  // Neck + head
+-  const neck = cap(0.058, 0.08, m.skin);
+-  neck.position.y = 0.66;
+-  const head = new THREE.Group();
+-  head.position.y = 0.84;
+-  const skull = ball(0.165, m.skin, 28);
+-  skull.name = 'hero-head';
+-  skull.scale.set(0.95, 1.08, 1.0);
+-  const jaw = ball(0.115, m.skin, 20);
+-  jaw.position.set(0, -0.08, 0.035);
+-  jaw.scale.set(female ? 0.92 : 1.05, 0.7, 0.9);
+-  const nose = ball(0.026, m.skin, 10);
+-  nose.position.set(0, -0.02, 0.165);
+-  const earL = ball(0.034, m.skin, 10);
+-  earL.position.set(-0.157, -0.01, 0);
+-  earL.scale.set(0.5, 1, 0.8);
+-  const earR = earL.clone();
+-  earR.position.x = 0.157;
+-  const eyeL = ball(0.022, m.eye, 12);
+-  eyeL.position.set(-0.058, 0.03, 0.14);
+-  const eyeR = eyeL.clone();
+-  eyeR.position.x = 0.058;
+-  const browMat = m.hair;
+-  const browL = cap(0.01, 0.05, browMat, 4);
+-  browL.rotation.z = Math.PI / 2 + 0.12;
+-  browL.position.set(-0.058, 0.075, 0.145);
+-  const browR = browL.clone();
+-  browR.rotation.z = Math.PI / 2 - 0.12;
+-  browR.position.x = 0.058;
+-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.008, 0.01), mat('#7a3c34'));
+-  mouth.position.set(0, -0.085, 0.152);
+-  head.add(skull, jaw, nose, earL, earR, eyeL, eyeR, browL, browR, mouth);
+-
+-  // Hair
+-  const hairGroup = new THREE.Group();
+-  hairGroup.name = 'hero-hair';
+-  const hs = look.hairStyle;
+-  if (hs !== 'bald') {
+-    const crown = ball(0.172, m.hair, 26);
+-    crown.position.set(0, 0.035, -0.012);
+-    crown.scale.set(hs === 'buzz' ? 0.99 : 1.04, hs === 'buzz' ? 0.72 : 0.82, hs === 'buzz' ? 1.0 : 1.05);
+-    crown.position.y = hs === 'buzz' ? 0.045 : 0.05;
+-    hairGroup.add(crown);
+-    if (hs === 'short') {
+-      const fringe = ball(0.09, m.hair, 14);
+-      fringe.position.set(0.015, 0.14, 0.1);
+-      fringe.scale.set(1.5, 0.45, 0.7);
+-      const sideL = ball(0.06, m.hair, 12);
+-      sideL.position.set(-0.13, 0.0, -0.02);
+-      sideL.scale.set(0.6, 1.2, 1.1);
+-      const sideR = sideL.clone();
+-      sideR.position.x = 0.13;
+-      hairGroup.add(fringe, sideL, sideR);
+-    } else if (hs === 'long') {
+-      const back = cap(0.13, 0.3, m.hair, 8);
+-      back.position.set(0, -0.17, -0.1);
+-      back.scale.set(1.15, 1, 0.65);
+-      const lockL = cap(0.04, 0.22, m.hair, 6);
+-      lockL.position.set(-0.14, -0.1, 0.0);
+-      const lockR = lockL.clone();
+-      lockR.position.x = 0.14;
+-      hairGroup.add(back, lockL, lockR);
+-    } else if (hs === 'bun') {
+-      const bun = ball(0.07, m.hair, 14);
+-      bun.position.set(0, 0.2, -0.09);
+-      hairGroup.add(bun);
+-    }
+-  }
+-  head.add(hairGroup);
+-
+-  // Beard
+-  if (look.beard !== 'none' && !female) {
+-    const bm = look.beard === 'stubble' ? mat(look.hairColor, { transparent: true, opacity: 0.38, roughness: 1 }) : m.hair;
+-    const chin = ball(0.12, bm, 18);
+-    chin.name = 'hero-beard';
+-    chin.position.set(0, look.beard === 'full' ? -0.1 : -0.085, 0.04);
+-    const k = look.beard === 'full' ? 1.12 : look.beard === 'short' ? 1.04 : 1.02;
+-    chin.scale.set(1.0 * k, look.beard === 'full' ? 0.95 : 0.7, 0.9 * k);
+-    head.add(chin);
+-    if (look.beard !== 'stubble') {
+-      const stache = cap(0.012, 0.07, bm, 4);
+-      stache.rotation.z = Math.PI / 2;
+-      stache.position.set(0, -0.055, 0.155);
+-      head.add(stache);
+-    }
+-  }
+-  torso.add(neck, head);
+-
+-  // Arms (pivot at shoulder)
+-  const armLen = 0.3;
+-  const foreLen = 0.28;
+-  const longSleeve = look.top === 'long';
+-  const shortSleeve = look.top === 'tee';
+-  const makeArm = (side: -1 | 1) => {
+-    const shoulder = new THREE.Group();
+-    shoulder.position.set(side * shoulderW, 0.5, 0);
+-    const ball0 = ball(0.075 * limbK, look.top === 'vest' ? m.skin : m.top, 14);
+-    const upperSkin = cap(0.052 * limbK, armLen - 0.05, m.skin, 5);
+-    upperSkin.position.y = -armLen / 2;
+-    const sleeveLen = longSleeve ? armLen : shortSleeve ? armLen * 0.55 : 0;
+-    shoulder.add(ball0, upperSkin);
+-    if (sleeveLen > 0) {
+-      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.066 * limbK, 0.062 * limbK, sleeveLen, 14), m.top);
+-      s.position.y = -sleeveLen / 2;
+-      shoulder.add(s);
+-    }
+-    const elbow = new THREE.Group();
+-    elbow.position.y = -armLen;
+-    const fore = cap(0.045 * limbK, foreLen - 0.06, m.skin, 5);
+-    fore.position.y = -foreLen / 2;
+-    elbow.add(fore);
+-    if (longSleeve) {
+-      const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.058 * limbK, 0.05 * limbK, foreLen * 0.75, 14), m.top);
+-      s2.position.y = -foreLen * 0.375;
+-      elbow.add(s2);
+-    }
+-    const hand = ball(0.05, m.skin, 12);
+-    hand.position.y = -foreLen - 0.02;
+-    hand.scale.set(0.9, 1.1, 0.7);
+-    elbow.add(hand);
+-    shoulder.add(elbow);
+-    return { shoulder, elbow, hand };
+-  };
+-  const armL = makeArm(-1);
+-  const armR = makeArm(1);
+-  torso.add(armL.shoulder, armR.shoulder);
+-
+-  // Tool in right hand
+-  const tool = new THREE.Group();
+-  tool.position.set(0, -0.04, 0.05);
+-  armR.elbow.add(tool);
+-  tool.position.y = -foreLen - 0.02;
+-  // G178: off-hand (left) — lantern etc.
+-  const offhand = new THREE.Group();
+-  offhand.name = 'offhand';
+-  armL.elbow.add(offhand);
+-  offhand.position.set(0, -foreLen - 0.02, 0.04);
+-
+-  // Legs
+-  const shorts = look.bottom === 'shorts';
+-  const makeLeg = (side: -1 | 1) => {
+-    const hip = new THREE.Group();
+-    hip.position.set(side * hipW, HIP_Y - 0.02, 0);
+-    const thighSkin = cap(0.075 * limbK, THIGH - 0.1, m.skin, 6);
+-    thighSkin.position.y = -THIGH / 2;
+-    hip.add(thighSkin);
+-    const clothLen = shorts ? THIGH * 0.62 : THIGH;
+-    const thighCloth = new THREE.Mesh(
+-      new THREE.CylinderGeometry(0.087 * limbK, 0.078 * limbK, clothLen, 16),
+-      m.bottom,
+-    );
+-    thighCloth.name = 'hero-bottom';
+-    thighCloth.position.y = -clothLen / 2 + 0.01;
+-    hip.add(thighCloth);
+-    const knee = new THREE.Group();
+-    knee.position.y = -THIGH;
+-    const shinSkin = cap(0.058 * limbK, SHIN - 0.12, m.skin, 6);
+-    shinSkin.position.y = -SHIN / 2 - 0.02;
+-    knee.add(shinSkin);
+-    if (!shorts) {
+-      const shinCloth = new THREE.Mesh(
+-        new THREE.CylinderGeometry(0.074 * limbK, 0.062 * limbK, SHIN * 0.92, 16),
+-        m.bottom,
+-      );
+-      shinCloth.position.y = -SHIN * 0.46;
+-      knee.add(shinCloth);
+-      if (look.bottom === 'cargo') {
+-        const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.09), m.bottom);
+-        pocket.position.set(side * 0.082 * limbK, -0.2, 0.0);
+-        knee.add(pocket);
+-      }
+-    }
+-    const foot = new THREE.Group();
+-    foot.position.y = -SHIN;
+-    if (look.shoes === 'sandals') {
+-      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.26), m.shoe);
+-      sole.position.set(0, 0.015, 0.07);
+-      const toes = ball(0.045, m.skin, 10);
+-      toes.position.set(0, 0.04, 0.16);
+-      toes.scale.set(1.05, 0.5, 1.2);
+-      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.02, 0.04), m.shoe);
+-      strap.position.set(0, 0.05, 0.08);
+-      foot.add(sole, toes, strap);
+-    } else {
+-      const high = look.shoes === 'boots';
+-      const shoe = cap(0.062, 0.14, m.shoe, 6);
+-      shoe.rotation.x = Math.PI / 2;
+-      shoe.position.set(0, 0.06, 0.07);
+-      shoe.scale.set(1, 1.05, 1.0);
+-      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.03, 0.27), m.sole);
+-      sole.position.set(0, 0.006, 0.075);
+-      foot.add(shoe, sole);
+-      if (high) {
+-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.07, 0.15, 14), m.shoe);
+-        shaft.position.set(0, 0.11, 0.0);
+-        foot.add(shaft);
+-      }
+-    }
+-    knee.add(foot);
+-    hip.add(knee);
+-    return { hip, knee, foot };
+-  };
+-  const legL = makeLeg(-1);
+-  const legR = makeLeg(1);
+-  body.add(legL.hip, legR.hip);
+-
+-  const h = THREE.MathUtils.lerp(0.93, 1.07, look.height) * (female ? 0.95 : 1);
+-  const w = THREE.MathUtils.lerp(0.94, 1.1, look.build);
+-  body.scale.set(w, h, w);
+-
+-  body.traverse((o) => {
+-    if ((o as THREE.Mesh).isMesh) o.castShadow = true;
+-  });
+-  if (appearance) {
+-    registerAppearanceAnchors(root, { head, hair: hairGroup, torso, leftElbow: armL.elbow,
+-      shoulders: [armL.shoulder, armR.shoulder], knees: [legL.knee, legR.knee], feet: [legL.foot, legR.foot],
+-      skull, jaw, nose, eyes: [eyeL, eyeR], brows: [browL, browR], skin: skinHex, hairColor: look.hairColor,
+-      top: look.topColor, bottom: look.bottomColor, shoe: look.shoeColor });
+-    applyAppearance(root, appearance);
+-  }
+-  bakeStatic(root, [body, torso, head, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
+-
+-  // G161: gear sockets after bake so worn clothes stay swappable (not merged into body)
+-  const gearSock: GearSockets = {
+-    hat: new THREE.Group(),
+-    vest: new THREE.Group(),
+-    pants: new THREE.Group(),
+-    gloveL: new THREE.Group(),
+-    gloveR: new THREE.Group(),
+-    bootL: new THREE.Group(),
+-    bootR: new THREE.Group(),
+-    bag: new THREE.Group(),
+-  };
+-  gearSock.hat.name = 'gear-hat';
+-  gearSock.vest.name = 'gear-vest';
+-  gearSock.pants.name = 'gear-pants';
+-  gearSock.gloveL.name = 'gear-glove-l';
+-  gearSock.gloveR.name = 'gear-glove-r';
+-  gearSock.bootL.name = 'gear-boot-l';
+-  gearSock.bootR.name = 'gear-boot-r';
+-  gearSock.bag.name = 'gear-bag';
+-  head.add(gearSock.hat);
+-  torso.add(gearSock.vest);
+-  torso.add(gearSock.bag);
+-  body.add(gearSock.pants);
+-  gearSock.pants.position.y = HIP_Y;
+-  armL.elbow.add(gearSock.gloveL);
+-  gearSock.gloveL.position.set(0, -foreLen - 0.02, 0);
+-  armR.elbow.add(gearSock.gloveR);
+-  gearSock.gloveR.position.set(0, -foreLen - 0.02, 0);
+-  legL.foot.add(gearSock.bootL);
+-  legR.foot.add(gearSock.bootR);
+-
+-  function makeToolMesh(kind: string | null) {
+-    while (tool.children.length) tool.remove(tool.children[0]);
+-    if (!kind) return;
+-    const shaped = shapedToolMesh(kind); // ==== ITEMS ==== OD-2c / G161 shaped props
+-    if (shaped) return void tool.add(shaped); // ==== ITEMS ====
+-    const long = kind.includes('rifle') || kind.includes('gun');
+-    const mesh = new THREE.Mesh(
+-      long ? new THREE.BoxGeometry(0.07, 0.07, 0.75) : new THREE.BoxGeometry(0.07, 0.5, 0.07),
+-      mat('#6a4a2a'),
+-    );
+-    if (long) mesh.position.set(0, 0.0, 0.22);
+-    else mesh.position.set(0, -0.1, 0.05);
+-    tool.add(mesh);
+-  }
+-
+-  function makeOffhandMesh(kind: string | null) {
+-    while (offhand.children.length) offhand.remove(offhand.children[0]!);
+-    if (!kind) return;
+-    const shaped = shapedToolMesh(kind);
+-    if (shaped) offhand.add(shaped);
+-  }
+-
+-  function wearGear(
+-    equipment: Parameters<NonNullable<CharacterRig['wearGear']>>[0],
+-    grades?: Parameters<NonNullable<CharacterRig['wearGear']>>[1],
+-  ) {
+-    applyWornGear(gearSock, equipment, grades);
+-  }
+-
+-  const poser = new Poser(
+-    {
+-      body,
+-      torso,
+-      torsoY: HIP_Y,
+-      head,
+-      armL: { shoulder: armL.shoulder, elbow: armL.elbow },
+-      armR: { shoulder: armR.shoulder, elbow: armR.elbow },
+-      legL,
+-      legR,
+-    },
+-    root,
+-    { persona: 'steady', speakKey: 'hero' }, // ==== LEAD ==== ChatGPT idle layer
+-  );
+-
+-  return {
+-    root,
+-    id: 'hero',
+-    setSlots() {},
+-    setAnim: (name) => poser.setAnim(name),
+-    holdTool: makeToolMesh,
+-    holdOffhand: makeOffhandMesh,
+-    wearGear,
+-    setCarried: (on) => poser.setCarried(on),
+-    setVisibleBody(v) {
+-      body.visible = v;
+-    },
+-    update(dt) {
+-      poser.update(dt);
+-    },
+-    poser,
+-  };
+-}
+-
+-export function disposeRig(rig: { root: THREE.Object3D }) {
+-  rig.root.traverse((o) => {
+-    const mesh = o as THREE.Mesh;
+-    if (!mesh.isMesh) return;
+-    mesh.geometry?.dispose();
+-    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+-    for (const mm of mats) mm?.dispose();
+-  });
+-}
++import * as THREE from 'three';
++import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
++import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
++import type { CharacterRig } from './character';
++import { Poser } from './pose';
++import type { Appearance } from '@shared/appearance.ts';
++import { applyAppearance, registerAppearanceAnchors } from './appearance/index.ts';
++import { shapedToolMesh } from './tool-meshes'; // ==== ITEMS ==== OD-2c
++import { applyWornGear, type GearSockets } from './gear-meshes.ts'; // G161 worn clothes
++
++/**
++ * Bake static meshes into one mesh per material under each animated pivot
++ * (rest pose), so the rig costs a handful of draw calls instead of dozens.
++ */
++function bakeStatic(root: THREE.Object3D, pivots: THREE.Object3D[]) {
++  root.updateMatrixWorld(true);
++  const boundary = new Set<THREE.Object3D>([root, ...pivots]);
++  const palette = new Set<string>();
++  const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.02 });
++  vertexMat.userData.bakeable = true;
++  const isBoundary = (o: THREE.Object3D) => boundary.has(o) || (o.name.startsWith('hero-') && !(o as THREE.Mesh).isMesh);
++  const visit = (b: THREE.Object3D) => {
++    const buckets = new Map<THREE.Material, THREE.Mesh[]>();
++    const nested: THREE.Object3D[] = [];
++    const walk = (o: THREE.Object3D) => {
++      for (const c of o.children) {
++        if (isBoundary(c)) {
++          nested.push(c);
++          continue;
++        }
++        const m = c as THREE.Mesh;
++        if (m.isMesh && (!m.name || /^hero-(torso|pelvis|head|bottom)/.test(m.name)) && !Array.isArray(m.material) && !m.material.transparent) {
++          const key = vertexMat;
++          const list = buckets.get(key) ?? [];
++          list.push(m);
++          buckets.set(key, list);
++          palette.add((m.material as THREE.MeshStandardMaterial).color.getHexString());
++        }
++        walk(c);
++      }
++    };
++    walk(b);
++    const inv = new THREE.Matrix4().copy(b.matrixWorld).invert();
++    for (const [material, list] of buckets) {
++      if (list.length < 2 && !material.userData.bakeable) continue;
++      const geos = list.map((m) => {
++        const g = m.geometry.clone();
++        g.deleteAttribute('uv');
++        g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
++        const flat = g.index ? g.toNonIndexed() : g;
++        const col = (m.material as THREE.MeshStandardMaterial).color;
++        const n = flat.attributes.position.count;
++        const arr = new Float32Array(n * 3);
++        for (let i = 0; i < n; i++) {
++          arr[i * 3] = col.r;
++          arr[i * 3 + 1] = col.g;
++          arr[i * 3 + 2] = col.b;
++        }
++        flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
++        return flat;
++      });
++      const merged = mergeGeometries(geos, false);
++      if (!merged) continue;
++      const mesh = new THREE.Mesh(merged, material);
++      mesh.castShadow = true;
++      for (const m of list) {
++        m.parent?.remove(m);
++        m.geometry.dispose();
++      }
++      b.add(mesh);
++    }
++    for (const n of nested) visit(n);
++  };
++  visit(root);
++  vertexMat.userData.palette = [...palette];
++  root.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    m.geometry.computeBoundingSphere();
++    m.castShadow = m.geometry.boundingSphere!.radius > 0.14;
++  });
++}
++
++function mat(color: string, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
++  return new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.02, ...opts });
++}
++
++const cap = (r: number, len: number, m: THREE.Material, seg = 6) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, seg, 14), m);
++const ball = (r: number, m: THREE.Material, seg = 18) => new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75)), m);
++
++/**
++ * Customisable adult hero (separate from Jacqueline's stylised rig: no plaster cast, no ponytail,
++ * no painted face). Joint pivots (shoulder/hip/knee) drive the animation, so look variations
++ * (gender, height, build, clothes) never change how the body moves.
++ */
++export function createHeroAdult(look: HeroLook, appearance?: Appearance): CharacterRig {
++  const root = new THREE.Group();
++  root.name = 'char-hero-adult';
++  const female = look.gender === 'female';
++  const skinHex = SKIN_TONES[look.skin] ?? SKIN_TONES[1];
++
++  const m = {
++    skin: mat(skinHex, { roughness: 0.55 }),
++    hair: mat(look.hairColor, { roughness: 0.9 }),
++    top: mat(look.topColor, { roughness: 0.85 }),
++    bottom: mat(look.bottomColor, { roughness: 0.85 }),
++    shoe: mat(look.shoeColor, { roughness: 0.8 }),
++    sole: mat(look.shoes === 'sneakers' ? '#f2f0ea' : '#1c1a18', { roughness: 0.9 }),
++    belt: mat('#1a1410'),
++    eye: mat('#1c1612', { roughness: 0.3 }),
++    white: mat('#f4f1ea', { roughness: 0.3 }),
++  };
++
++  const body = new THREE.Group();
++  body.name = 'hero-body';
++  root.add(body);
++
++  const shoulderW = female ? 0.255 : 0.3;
++  const torsoR = (female ? 0.155 : 0.195) * (0.88 + look.build * 0.3);
++  const hipW = female ? 0.115 : 0.1;
++  const limbK = 0.88 + look.build * 0.3;
++  const HIP_Y = 0.92;
++  const THIGH = 0.4;
++  const SHIN = 0.4;
++
++  // Torso
++  const torso = new THREE.Group();
++  torso.position.y = HIP_Y;
++  body.add(torso);
++  const trunk = cap(torsoR, 0.34, m.top);
++  trunk.name = 'hero-torso';
++  trunk.position.y = 0.3;
++  trunk.scale.set(1.12, 1, 0.82);
++  const chest = ball(torsoR * 1.12, m.top);
++  chest.position.set(0, 0.46, 0.01);
++  chest.scale.set(1.12, 0.6, 0.78);
++  const pelvis = ball(0.19, m.bottom);
++  pelvis.name = 'hero-pelvis';
++  pelvis.position.y = -0.02;
++  pelvis.scale.set(female ? 1.22 : 1.1, 0.55, 0.85);
++  const belt = new THREE.Mesh(new THREE.TorusGeometry(torsoR * 1.02, 0.025, 8, 28), m.belt);
++  belt.rotation.x = Math.PI / 2;
++  belt.position.y = 0.08;
++  belt.scale.set(1.12, 0.82, 1);
++  torso.add(trunk, chest, pelvis, belt);
++  if (look.top === 'vest') {
++    // exposed shoulders: skin caps under the vest
++    const sk = ball(0.09 * limbK, m.skin);
++    sk.position.set(-shoulderW, 0.5, 0);
++    const sk2 = sk.clone();
++    sk2.position.x = shoulderW;
++    torso.add(sk, sk2);
++  }
++
++  // Neck + head
++  const neck = cap(0.058, 0.08, m.skin);
++  neck.position.y = 0.66;
++  const head = new THREE.Group();
++  head.position.y = 0.84;
++  const skull = ball(0.165, m.skin, 28);
++  skull.name = 'hero-head';
++  skull.scale.set(0.95, 1.08, 1.0);
++  const jaw = ball(0.115, m.skin, 20);
++  jaw.position.set(0, -0.08, 0.035);
++  jaw.scale.set(female ? 0.92 : 1.05, 0.7, 0.9);
++  const nose = ball(0.026, m.skin, 10);
++  nose.position.set(0, -0.02, 0.165);
++  const earL = ball(0.034, m.skin, 10);
++  earL.position.set(-0.157, -0.01, 0);
++  earL.scale.set(0.5, 1, 0.8);
++  const earR = earL.clone();
++  earR.position.x = 0.157;
++  const eyeL = ball(0.022, m.eye, 12);
++  eyeL.position.set(-0.058, 0.03, 0.14);
++  const eyeR = eyeL.clone();
++  eyeR.position.x = 0.058;
++  const browMat = m.hair;
++  const browL = cap(0.01, 0.05, browMat, 4);
++  browL.rotation.z = Math.PI / 2 + 0.12;
++  browL.position.set(-0.058, 0.075, 0.145);
++  const browR = browL.clone();
++  browR.rotation.z = Math.PI / 2 - 0.12;
++  browR.position.x = 0.058;
++  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.008, 0.01), mat('#7a3c34'));
++  mouth.position.set(0, -0.085, 0.152);
++  head.add(skull, jaw, nose, earL, earR, eyeL, eyeR, browL, browR, mouth);
++
++  // Hair
++  const hairGroup = new THREE.Group();
++  hairGroup.name = 'hero-hair';
++  const hs = look.hairStyle;
++  if (hs !== 'bald') {
++    const crown = ball(0.172, m.hair, 26);
++    crown.position.set(0, 0.035, -0.012);
++    crown.scale.set(hs === 'buzz' ? 0.99 : 1.04, hs === 'buzz' ? 0.72 : 0.82, hs === 'buzz' ? 1.0 : 1.05);
++    crown.position.y = hs === 'buzz' ? 0.045 : 0.05;
++    hairGroup.add(crown);
++    if (hs === 'short') {
++      const fringe = ball(0.09, m.hair, 14);
++      fringe.position.set(0.015, 0.14, 0.1);
++      fringe.scale.set(1.5, 0.45, 0.7);
++      const sideL = ball(0.06, m.hair, 12);
++      sideL.position.set(-0.13, 0.0, -0.02);
++      sideL.scale.set(0.6, 1.2, 1.1);
++      const sideR = sideL.clone();
++      sideR.position.x = 0.13;
++      hairGroup.add(fringe, sideL, sideR);
++    } else if (hs === 'long') {
++      const back = cap(0.13, 0.3, m.hair, 8);
++      back.position.set(0, -0.17, -0.1);
++      back.scale.set(1.15, 1, 0.65);
++      const lockL = cap(0.04, 0.22, m.hair, 6);
++      lockL.position.set(-0.14, -0.1, 0.0);
++      const lockR = lockL.clone();
++      lockR.position.x = 0.14;
++      hairGroup.add(back, lockL, lockR);
++    } else if (hs === 'bun') {
++      const bun = ball(0.07, m.hair, 14);
++      bun.position.set(0, 0.2, -0.09);
++      hairGroup.add(bun);
++    }
++  }
++  head.add(hairGroup);
++
++  // Beard
++  if (look.beard !== 'none' && !female) {
++    const bm = look.beard === 'stubble' ? mat(look.hairColor, { transparent: true, opacity: 0.38, roughness: 1 }) : m.hair;
++    const chin = ball(0.12, bm, 18);
++    chin.name = 'hero-beard';
++    chin.position.set(0, look.beard === 'full' ? -0.1 : -0.085, 0.04);
++    const k = look.beard === 'full' ? 1.12 : look.beard === 'short' ? 1.04 : 1.02;
++    chin.scale.set(1.0 * k, look.beard === 'full' ? 0.95 : 0.7, 0.9 * k);
++    head.add(chin);
++    if (look.beard !== 'stubble') {
++      const stache = cap(0.012, 0.07, bm, 4);
++      stache.rotation.z = Math.PI / 2;
++      stache.position.set(0, -0.055, 0.155);
++      head.add(stache);
++    }
++  }
++  torso.add(neck, head);
++
++  // Arms (pivot at shoulder)
++  const armLen = 0.3;
++  const foreLen = 0.28;
++  const longSleeve = look.top === 'long';
++  const shortSleeve = look.top === 'tee';
++  const makeArm = (side: -1 | 1) => {
++    const shoulder = new THREE.Group();
++    shoulder.position.set(side * shoulderW, 0.5, 0);
++    const ball0 = ball(0.075 * limbK, look.top === 'vest' ? m.skin : m.top, 14);
++    const upperSkin = cap(0.052 * limbK, armLen - 0.05, m.skin, 5);
++    upperSkin.position.y = -armLen / 2;
++    const sleeveLen = longSleeve ? armLen : shortSleeve ? armLen * 0.55 : 0;
++    shoulder.add(ball0, upperSkin);
++    if (sleeveLen > 0) {
++      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.066 * limbK, 0.062 * limbK, sleeveLen, 14), m.top);
++      s.position.y = -sleeveLen / 2;
++      shoulder.add(s);
++    }
++    const elbow = new THREE.Group();
++    elbow.position.y = -armLen;
++    const fore = cap(0.045 * limbK, foreLen - 0.06, m.skin, 5);
++    fore.position.y = -foreLen / 2;
++    elbow.add(fore);
++    if (longSleeve) {
++      const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.058 * limbK, 0.05 * limbK, foreLen * 0.75, 14), m.top);
++      s2.position.y = -foreLen * 0.375;
++      elbow.add(s2);
++    }
++    const hand = ball(0.05, m.skin, 12);
++    hand.position.y = -foreLen - 0.02;
++    hand.scale.set(0.9, 1.1, 0.7);
++    elbow.add(hand);
++    shoulder.add(elbow);
++    return { shoulder, elbow, hand };
++  };
++  const armL = makeArm(-1);
++  const armR = makeArm(1);
++  torso.add(armL.shoulder, armR.shoulder);
++
++  // Tool in right hand
++  const tool = new THREE.Group();
++  tool.name = 'hero-tool-right';
++  tool.position.set(0, -0.04, 0.05);
++  armR.elbow.add(tool);
++  tool.position.y = -foreLen - 0.02;
++  // G178: off-hand (left) — lantern etc.
++  const offhand = new THREE.Group();
++  offhand.name = 'offhand';
++  armL.elbow.add(offhand);
++  offhand.position.set(0, -foreLen - 0.02, 0.04);
++
++  // Legs
++  const shorts = look.bottom === 'shorts';
++  const makeLeg = (side: -1 | 1) => {
++    const hip = new THREE.Group();
++    hip.position.set(side * hipW, HIP_Y - 0.02, 0);
++    const thighSkin = cap(0.075 * limbK, THIGH - 0.1, m.skin, 6);
++    thighSkin.position.y = -THIGH / 2;
++    hip.add(thighSkin);
++    const clothLen = shorts ? THIGH * 0.62 : THIGH;
++    const thighCloth = new THREE.Mesh(
++      new THREE.CylinderGeometry(0.087 * limbK, 0.078 * limbK, clothLen, 16),
++      m.bottom,
++    );
++    thighCloth.name = 'hero-bottom';
++    thighCloth.position.y = -clothLen / 2 + 0.01;
++    hip.add(thighCloth);
++    const knee = new THREE.Group();
++    knee.position.y = -THIGH;
++    const shinSkin = cap(0.058 * limbK, SHIN - 0.12, m.skin, 6);
++    shinSkin.position.y = -SHIN / 2 - 0.02;
++    knee.add(shinSkin);
++    if (!shorts) {
++      const shinCloth = new THREE.Mesh(
++        new THREE.CylinderGeometry(0.074 * limbK, 0.062 * limbK, SHIN * 0.92, 16),
++        m.bottom,
++      );
++      shinCloth.position.y = -SHIN * 0.46;
++      knee.add(shinCloth);
++      if (look.bottom === 'cargo') {
++        const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.09), m.bottom);
++        pocket.position.set(side * 0.082 * limbK, -0.2, 0.0);
++        knee.add(pocket);
++      }
++    }
++    const foot = new THREE.Group();
++    foot.position.y = -SHIN;
++    if (look.shoes === 'sandals') {
++      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.26), m.shoe);
++      sole.position.set(0, 0.015, 0.07);
++      const toes = ball(0.045, m.skin, 10);
++      toes.position.set(0, 0.04, 0.16);
++      toes.scale.set(1.05, 0.5, 1.2);
++      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.02, 0.04), m.shoe);
++      strap.position.set(0, 0.05, 0.08);
++      foot.add(sole, toes, strap);
++    } else {
++      const high = look.shoes === 'boots';
++      const shoe = cap(0.062, 0.14, m.shoe, 6);
++      shoe.rotation.x = Math.PI / 2;
++      shoe.position.set(0, 0.06, 0.07);
++      shoe.scale.set(1, 1.05, 1.0);
++      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.03, 0.27), m.sole);
++      sole.position.set(0, 0.006, 0.075);
++      foot.add(shoe, sole);
++      if (high) {
++        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.07, 0.15, 14), m.shoe);
++        shaft.position.set(0, 0.11, 0.0);
++        foot.add(shaft);
++      }
++    }
++    knee.add(foot);
++    hip.add(knee);
++    return { hip, knee, foot };
++  };
++  const legL = makeLeg(-1);
++  const legR = makeLeg(1);
++  body.add(legL.hip, legR.hip);
++
++  const h = THREE.MathUtils.lerp(0.93, 1.07, look.height) * (female ? 0.95 : 1);
++  const w = THREE.MathUtils.lerp(0.94, 1.1, look.build);
++  body.scale.set(w, h, w);
++
++  body.traverse((o) => {
++    if ((o as THREE.Mesh).isMesh) o.castShadow = true;
++  });
++  if (appearance) {
++    registerAppearanceAnchors(root, { head, hair: hairGroup, torso, leftElbow: armL.elbow,
++      shoulders: [armL.shoulder, armR.shoulder], knees: [legL.knee, legR.knee], feet: [legL.foot, legR.foot],
++      skull, jaw, nose, eyes: [eyeL, eyeR], brows: [browL, browR], skin: skinHex, hairColor: look.hairColor,
++      top: look.topColor, bottom: look.bottomColor, shoe: look.shoeColor });
++    applyAppearance(root, appearance);
++  }
++  bakeStatic(root, [body, torso, head, armL.shoulder, armR.shoulder, armL.elbow, armR.elbow, legL.hip, legR.hip, legL.knee, legR.knee, legL.foot, legR.foot, tool]);
++
++  // G161: gear sockets after bake so worn clothes stay swappable (not merged into body)
++  const gearSock: GearSockets = {
++    hat: new THREE.Group(),
++    vest: new THREE.Group(),
++    pants: new THREE.Group(),
++    gloveL: new THREE.Group(),
++    gloveR: new THREE.Group(),
++    bootL: new THREE.Group(),
++    bootR: new THREE.Group(),
++    bag: new THREE.Group(),
++  };
++  gearSock.hat.name = 'gear-hat';
++  gearSock.vest.name = 'gear-vest';
++  gearSock.pants.name = 'gear-pants';
++  gearSock.gloveL.name = 'gear-glove-l';
++  gearSock.gloveR.name = 'gear-glove-r';
++  gearSock.bootL.name = 'gear-boot-l';
++  gearSock.bootR.name = 'gear-boot-r';
++  gearSock.bag.name = 'gear-bag';
++  head.add(gearSock.hat);
++  torso.add(gearSock.vest);
++  torso.add(gearSock.bag);
++  body.add(gearSock.pants);
++  gearSock.pants.position.y = HIP_Y;
++  armL.elbow.add(gearSock.gloveL);
++  gearSock.gloveL.position.set(0, -foreLen - 0.02, 0);
++  armR.elbow.add(gearSock.gloveR);
++  gearSock.gloveR.position.set(0, -foreLen - 0.02, 0);
++  legL.foot.add(gearSock.bootL);
++  legR.foot.add(gearSock.bootR);
++
++  function makeToolMesh(kind: string | null) {
++    while (tool.children.length) tool.remove(tool.children[0]);
++    if (!kind) return;
++    const shaped = shapedToolMesh(kind); // ==== ITEMS ==== OD-2c / G161 shaped props
++    if (shaped) return void tool.add(shaped); // ==== ITEMS ====
++    const long = kind.includes('rifle') || kind.includes('gun');
++    const mesh = new THREE.Mesh(
++      long ? new THREE.BoxGeometry(0.07, 0.07, 0.75) : new THREE.BoxGeometry(0.07, 0.5, 0.07),
++      mat('#6a4a2a'),
++    );
++    if (long) mesh.position.set(0, 0.0, 0.22);
++    else mesh.position.set(0, -0.1, 0.05);
++    tool.add(mesh);
++  }
++
++  function makeOffhandMesh(kind: string | null) {
++    while (offhand.children.length) offhand.remove(offhand.children[0]!);
++    if (!kind) return;
++    const shaped = shapedToolMesh(kind);
++    if (shaped) offhand.add(shaped);
++  }
++
++  function wearGear(
++    equipment: Parameters<NonNullable<CharacterRig['wearGear']>>[0],
++    grades?: Parameters<NonNullable<CharacterRig['wearGear']>>[1],
++  ) {
++    applyWornGear(gearSock, equipment, grades);
++  }
++
++  const poser = new Poser(
++    {
++      body,
++      torso,
++      torsoY: HIP_Y,
++      head,
++      armL: { shoulder: armL.shoulder, elbow: armL.elbow },
++      armR: { shoulder: armR.shoulder, elbow: armR.elbow },
++      legL,
++      legR,
++    },
++    root,
++    { persona: 'steady', speakKey: 'hero' }, // ==== LEAD ==== ChatGPT idle layer
++  );
++
++  return {
++    root,
++    id: 'hero',
++    setSlots() {},
++    setAnim: (name) => poser.setAnim(name),
++    holdTool: makeToolMesh,
++    holdOffhand: makeOffhandMesh,
++    wearGear,
++    setCarried: (on) => poser.setCarried(on),
++    setVisibleBody(v) {
++      body.visible = v;
++    },
++    update(dt) {
++      poser.update(dt);
++    },
++    poser,
++  };
++}
++
++export function disposeRig(rig: { root: THREE.Object3D }) {
++  rig.root.traverse((o) => {
++    const mesh = o as THREE.Mesh;
++    if (!mesh.isMesh) return;
++    mesh.geometry?.dispose();
++    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
++    for (const mm of mats) mm?.dispose();
++  });
++}
+diff --git a/client/src/render/gfx/hero-fullbody-binding.ts b/client/src/render/gfx/hero-fullbody-binding.ts
+--- a/client/src/render/gfx/hero-fullbody-binding.ts
++++ b/client/src/render/gfx/hero-fullbody-binding.ts
+@@ -1,54 +1,54 @@
+-import * as THREE from 'three';
+-import {anatomicalMesh} from './anatomy-mesh.ts';
+-import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroNeck,heroBoot,heroBootSole,type HeroLimb} from './hero-fullbody-model.ts';
+-import type {HumanSculpt} from './human-anatomy-model.ts';
+-import {GarmentMorphArt} from './actor-morph-art.ts';
+-import {HeroArticulatedHand} from './hero-articulated-hand.ts';
+-/** Existing animation pivots are authoritative. Internal bones copy the
+- * actual child-joint quaternion, preserving IK and tools/gear transforms. */
+-export class HeroWeightedLimb {
+- readonly mesh:THREE.SkinnedMesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
+- private readonly lower=new THREE.Bone();
+- private readonly source:THREE.Object3D;
+- constructor(kind:HeroLimb,o:HumanSculpt,source:THREE.Object3D,detail:'near'|'mid'='near'){
+-   this.source=source;
+-   const m=anatomicalMesh(heroClothedLimb(o,kind,detail),.85,'linen',detail),g=m.geometry,p=g.getAttribute('position');
+-   const ids=new Uint16Array(p.count*4),weights=new Float32Array(p.count*4);
+-   for(let i=0;i<p.count;i++){const w=heroJointWeight(p.getY(i),kind);ids[i*4+1]=1;weights[i*4]=1-w;weights[i*4+1]=w;}
+-   g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ids,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
+-   const upper=new THREE.Bone();this.lower.position.y=HERO_JOINT_Y[kind];upper.add(this.lower);
+-   this.mesh=new THREE.SkinnedMesh(g,m.material);this.mesh.name='art-hero-weighted-'+kind;this.mesh.add(upper);
+-   this.mesh.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton([upper,this.lower]));
+-   this.mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,-.3,0),1.05);
+-   this.mesh.castShadow=true;this.mesh.receiveShadow=true;
+- }
+- sync(){this.lower.quaternion.copy(this.source.quaternion);}
+- dispose(){this.mesh.skeleton.dispose();this.mesh.geometry.dispose();this.mesh.material.dispose();this.mesh.removeFromParent();}
+-}
+-interface LimbAnchors{upper:THREE.Object3D;lower:THREE.Object3D;oldUpper:readonly THREE.Object3D[];oldLower:readonly THREE.Object3D[]}
+-export interface HeroBodyAnchors{torso:THREE.Object3D;oldTorso:readonly THREE.Object3D[];arms:readonly LimbAnchors[];legs:readonly LimbAnchors[];feet?:readonly {pivot:THREE.Object3D;old:readonly THREE.Object3D[]}[];shoeColor?:string}
+-/** Only the adult full-length clothing pilot. Explicit old mesh refs, never
+- * touches gear sockets. Retain foot pivots, tool and head geometry in owner rig. */
+-export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|'mid'='near'){
+- const hidden=new Map<THREE.Object3D,boolean>(),parts:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],limbs:HeroWeightedLimb[]=[],hands:HeroArticulatedHand[]=[];
+- const hide=(parent:THREE.Object3D,old:readonly THREE.Object3D[])=>{for(const m of old)if(m.parent===parent){hidden.set(m,m.visible);m.visible=false;}};
+- const add=(parent:THREE.Object3D,m:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>)=>{parent.add(m);parts.push(m);return m;};
+- hide(a.torso,a.oldTorso);
+- const tunic=add(a.torso,anatomicalMesh(heroTunic(o,detail),.85,'linen',detail));
+- const pelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail),.85,'linen',detail));
+- add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
+- const hem=new GarmentMorphArt(tunic);
+- // Retain a simple belt with its own material; no claim that it is equipped gear.
+- const belt=new THREE.Mesh(new THREE.TorusGeometry(.16,.012,8,36),new THREE.MeshStandardMaterial({color:'#473023',roughness:.86}));
+- belt.rotation.x=Math.PI/2;belt.position.y=.07;belt.scale.set(.88+o.build*.3,.74,1);add(a.torso,belt);
+- for(const [kind,rows] of [['arm',a.arms],['leg',a.legs]] as const){
+-   for(const l of rows){hide(l.upper,l.oldUpper);hide(l.lower,l.oldLower);
+-     const m=new HeroWeightedLimb(kind,o,l.lower,detail);l.upper.add(m.mesh);limbs.push(m);
+-     if(kind==='arm'){const hand=new HeroArticulatedHand(o.skin,l.upper.position.x<0?-1:1,detail);l.lower.add(hand.mesh);hands.push(hand);}
+-   }
+- }
+- for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
+- return {setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
+- update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip=0){for(const l of limbs)l.sync();for(const hand of hands)hand.update(dt,grip,speed);hem.update(dt,speed,acceleration,turn,phase);},
+- dispose(){for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
+-}
++import * as THREE from 'three';
++import {anatomicalMesh} from './anatomy-mesh.ts';
++import {heroClothedLimb,heroJointWeight,HERO_JOINT_Y,heroTunic,heroPelvis,heroNeck,heroBoot,heroBootSole,type HeroLimb} from './hero-fullbody-model.ts';
++import type {HumanSculpt} from './human-anatomy-model.ts';
++import {GarmentMorphArt} from './actor-morph-art.ts';
++import {HeroArticulatedHand} from './hero-articulated-hand.ts';
++/** Existing animation pivots are authoritative. Internal bones copy the
++ * actual child-joint quaternion, preserving IK and tools/gear transforms. */
++export class HeroWeightedLimb {
++ readonly mesh:THREE.SkinnedMesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
++ private readonly lower=new THREE.Bone();
++ private readonly source:THREE.Object3D;
++ constructor(kind:HeroLimb,o:HumanSculpt,source:THREE.Object3D,detail:'near'|'mid'='near'){
++   this.source=source;
++   const m=anatomicalMesh(heroClothedLimb(o,kind,detail),.85,'linen',detail),g=m.geometry,p=g.getAttribute('position');
++   const ids=new Uint16Array(p.count*4),weights=new Float32Array(p.count*4);
++   for(let i=0;i<p.count;i++){const w=heroJointWeight(p.getY(i),kind);ids[i*4+1]=1;weights[i*4]=1-w;weights[i*4+1]=w;}
++   g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(ids,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
++   const upper=new THREE.Bone();this.lower.position.y=HERO_JOINT_Y[kind];upper.add(this.lower);
++   this.mesh=new THREE.SkinnedMesh(g,m.material);this.mesh.name='art-hero-weighted-'+kind;this.mesh.add(upper);
++   this.mesh.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton([upper,this.lower]));
++   this.mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,-.3,0),1.05);
++   this.mesh.castShadow=true;this.mesh.receiveShadow=true;
++ }
++ sync(){this.lower.quaternion.copy(this.source.quaternion);}
++ dispose(){this.mesh.skeleton.dispose();this.mesh.geometry.dispose();this.mesh.material.dispose();this.mesh.removeFromParent();}
++}
++interface LimbAnchors{upper:THREE.Object3D;lower:THREE.Object3D;oldUpper:readonly THREE.Object3D[];oldLower:readonly THREE.Object3D[]}
++export interface HeroBodyAnchors{torso:THREE.Object3D;oldTorso:readonly THREE.Object3D[];arms:readonly LimbAnchors[];legs:readonly LimbAnchors[];feet?:readonly {pivot:THREE.Object3D;old:readonly THREE.Object3D[]}[];shoeColor?:string}
++/** Only the adult full-length clothing pilot. Explicit old mesh refs, never
++ * touches gear sockets. Retain foot pivots, tool and head geometry in owner rig. */
++export function mountHeroFullBody(a:HeroBodyAnchors,o:HumanSculpt,detail:'near'|'mid'='near'){
++ const hidden=new Map<THREE.Object3D,boolean>(),parts:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],limbs:HeroWeightedLimb[]=[],hands:HeroArticulatedHand[]=[];
++ const hide=(parent:THREE.Object3D,old:readonly THREE.Object3D[])=>{for(const m of old)if(m.parent===parent){hidden.set(m,m.visible);m.visible=false;}};
++ const add=(parent:THREE.Object3D,m:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>)=>{parent.add(m);parts.push(m);return m;};
++ hide(a.torso,a.oldTorso);
++ const tunic=add(a.torso,anatomicalMesh(heroTunic(o,detail),.85,'linen',detail));
++ const pelvis=add(a.torso,anatomicalMesh(heroPelvis(o,detail),.85,'linen',detail));
++ add(a.torso,anatomicalMesh(heroNeck(o),.65,'skin',detail));
++ const hem=new GarmentMorphArt(tunic);
++ // Retain a simple belt with its own material; no claim that it is equipped gear.
++ const belt=new THREE.Mesh(new THREE.TorusGeometry(.16,.012,8,36),new THREE.MeshStandardMaterial({color:'#473023',roughness:.86}));
++ belt.rotation.x=Math.PI/2;belt.position.y=.07;belt.scale.set(.88+o.build*.3,.74,1);add(a.torso,belt);
++ for(const [kind,rows] of [['arm',a.arms],['leg',a.legs]] as const){
++   for(const l of rows){hide(l.upper,l.oldUpper);hide(l.lower,l.oldLower);
++     const m=new HeroWeightedLimb(kind,o,l.lower,detail);l.upper.add(m.mesh);limbs.push(m);
++     if(kind==='arm'){const hand=new HeroArticulatedHand(o.skin,l.upper.position.x<0?-1:1,detail);l.lower.add(hand.mesh);hands.push(hand);}
++   }
++ }
++ for(const f of a.feet??[]){hide(f.pivot,f.old);add(f.pivot,anatomicalMesh(heroBoot(a.shoeColor??'#4a3020',detail),.76));add(f.pivot,anatomicalMesh(heroBootSole(detail),.9));}
++ return {setOutfitVisible(on:boolean){tunic.visible=pelvis.visible=belt.visible=on;for(const l of limbs)l.mesh.visible=on;},
++ update(dt:number,speed:number,acceleration:number,turn:number,phase:number,grip:number|readonly [number,number]=0){for(const l of limbs)l.sync();for(let i=0;i<hands.length;i++)hands[i]!.update(dt,typeof grip==='number'?grip:grip[i]??0,speed);hem.update(dt,speed,acceleration,turn,phase);},
++ dispose(){for(const hand of hands)hand.dispose();for(const l of limbs)l.dispose();for(const p of parts){p.geometry.dispose();p.material.dispose();p.removeFromParent();}for(const [m,v] of hidden)m.visible=v;}};
++}
+diff --git a/client/src/actors/hero-art-live.ts b/client/src/actors/hero-art-live.ts
+--- a/client/src/actors/hero-art-live.ts
++++ b/client/src/actors/hero-art-live.ts
+@@ -1,120 +1,122 @@
+-/**
+- * LEAD (owner 2026-12-10: "integrate everything ChatGPT made"): ChatGPT's full-body hero pilot (render/gfx/hero-fullbody-binding
+- * mountHeroFullBody: clothed tunic + pelvis + neck, weighted arms and legs, articulated hands, boots with soles) on the live adult
+- * hero rig (hero-adult.ts), the same anchors the hero lab uses. The pilot draws the long-sleeve outfit; LEAD added tee (short
+- * sleeves), vest (bare arms) and shorts by painting the sculpted limb below a cut height with skin (hero-fullbody-model), so every
+- * look gets the body; boots are replaced only for the boots look. The sculpted face and hair are
+- * mounted for every look and follow the creator's hair style / colour, skin, gender and build (the beard stays the legacy one).
+- * Old meshes are hidden, not removed. Also used by the start-screen preview. Off with ?heroart=0.
+- */
+-import * as THREE from 'three';
+-import type { CharacterRig } from './character.ts';
+-import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
+-import { mountHeroFullBody, type HeroBodyAnchors } from '../render/gfx/hero-fullbody-binding.ts';
+-import type { HumanSculpt } from '../render/gfx/human-anatomy-model.ts';
+-import { artDetail, artLite } from './art-lite.ts';
+-import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
+-import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
+-
+-const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
+-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0 };
+-if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
+-
+-type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
+-
+-/** Supported look of the pilot. */
+-export function heroArtSupports(_look: HeroLook): boolean {
+-  return true; // tee / long / vest, jeans / cargo / shorts; boots are replaced only for the boots look (sneakers and sandals stay)
+-}
+-
+-const meshes = (x: THREE.Object3D) => x.children.filter((m) => m instanceof THREE.Mesh);
+-
+-/** The sculpted face and hair (anatomy-mesh sculptedFaceGroup) follow the creator's hair style and colour, skin, gender and build.
+- *  The legacy beard stays (the sculpt has none); a bun keeps the legacy hair. Old head meshes are hidden, not removed. */
+-function mountHead(root: THREE.Object3D, look: HeroLook): () => void {
+-  const head = root.getObjectByName('gear-hat')?.parent;
+-  if (!head) throw new Error('head');
+-  const o: HumanSculpt = { skin: SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, hair: look.hairColor, top: look.topColor, bottom: look.bottomColor, build: look.build, female: look.gender === 'female', age: 'young', hairStyle: look.hairStyle, beard: look.beard };
+-  const hidden: THREE.Object3D[] = [];
+-  for (const c of head.children) if (c instanceof THREE.Mesh && !c.name && c.visible) { c.visible = false; hidden.push(c); }
+-  const replaceHair = look.hairStyle !== 'bun';
+-  if (replaceHair) for (const c of head.children) if (c.name === 'hero-hair' && c.visible) { c.visible = false; hidden.push(c); }
+-  const face = sculptedFaceGroup(o, artDetail(), '#56463c', replaceHair);
+-  face.traverse((m) => { m.userData.noRigBatch = true; });
+-  head.add(face);
+-  return () => { disposeAnatomy(face); face.removeFromParent(); for (const h of hidden) h.visible = true; };
+-}
+-
+-/** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
+-export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
+-  if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
+-  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
+-  const bag = rig.root.getObjectByName('gear-bag'); // the worn backpack lags behind on starts, stops and turns (secondary-motion)
+-  if (bag) art.sec = new SecondaryArtMotion({ bag });
+-  try { art.head = mountHead(rig.root, look); heroArtStats.heads++; } catch (e) { heroArtStats.skipped = 'head ' + (e as Error).message; }
+-  if (heroArtSupports(look)) {
+-    try {
+-      const root = rig.root;
+-      const torso = root.getObjectByName('gear-vest')?.parent;
+-      if (!torso) throw new Error('torso');
+-      const limb = (name: string, leg: boolean) => {
+-        const socket = root.getObjectByName(name);
+-        const lower = leg ? socket?.parent?.parent : socket?.parent;
+-        const upper = lower?.parent;
+-        if (!upper || !lower) throw new Error('limb ' + name);
+-        return { upper, lower, oldUpper: meshes(upper), oldLower: meshes(lower) };
+-      };
+-      const feet = look.shoes !== 'boots' ? undefined : ['gear-boot-l', 'gear-boot-r'].map((n) => {
+-        const pivot = root.getObjectByName(n)?.parent;
+-        if (!pivot) throw new Error('foot ' + n);
+-        return { pivot, old: meshes(pivot) };
+-      });
+-      const anchors: HeroBodyAnchors = {
+-        torso, oldTorso: meshes(torso),
+-        arms: [limb('gear-glove-l', false), limb('gear-glove-r', false)],
+-        legs: [limb('gear-boot-l', true), limb('gear-boot-r', true)],
+-        ...(feet ? { feet } : {}), shoeColor: look.shoeColor,
+-      };
+-      const o: HumanSculpt = { skin: SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, hair: look.hairColor, top: look.topColor, bottom: look.bottomColor, build: look.build, female: look.gender === 'female', age: 'young' };
+-      o.sleeve = look.top === 'tee' ? 'short' : look.top === 'vest' ? 'none' : 'long';
+-      o.trousers = look.bottom === 'shorts' ? 'short' : 'long';
+-      art.body = mountHeroFullBody(anchors, o, artDetail());
+-      heroArtStats.mounted++;
+-    } catch (e) {
+-      heroArtStats.skipped = 'body ' + (e as Error).message;
+-    }
+-  } else heroArtStats.skipped = heroArtStats.skipped || 'look';
+-  if (art.head || art.body || art.sec) (rig.root.userData as { heroArt?: Art }).heroArt = art;
+-  return rig;
+-}
+-
+-/** Once per frame after rig.update: copies the joint rotations to the weighted limbs, moves hands and cloth, swings the bag. */
+-export function syncHeroArt(rig: CharacterRig, dt: number): void {
+-  const a = (rig.root.userData as { heroArt?: Art }).heroArt;
+-  if (!a || !(dt > 0)) return;
+-  if (a.look && a.lite !== artLite()) { releaseHeroArt(rig); attachHeroArt(rig, a.look); return; } // the tier changed: rebuild at the other detail
+-  const t0 = performance.now();
+-  const p = rig.root.position;
+-  const speed = Math.min(9, Math.hypot(p.x - a.px, p.z - a.pz) / dt);
+-  const accel = (speed - a.speed) / dt;
+-  let dyaw = rig.root.rotation.y - a.yaw;
+-  dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+-  a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
+-  const d = Math.min(0.1, dt);
+-  a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, 0);
+-  if (a.sec) {
+-    a.sec.update(speed, Math.max(-8, Math.min(8, accel)), Math.max(-4, Math.min(4, dyaw / d)), 0, d);
+-    const bag = a.bag ?? (a.bag = rig.root.getObjectByName('gear-bag') ?? undefined);
+-    if (bag) heroArtStats.bagSwing = Math.max(heroArtStats.bagSwing, Math.abs(bag.rotation.x), Math.abs(bag.rotation.z));
+-  }
+-  heroArtStats.ms += (performance.now() - t0 - heroArtStats.ms) * 0.05; // EMA of the cost per frame
+-}
+-
+-/** Before the rig is disposed (the mount's cleanup has to run first). */
+-export function releaseHeroArt(rig: CharacterRig): void {
+-  const ud = rig.root.userData as { heroArt?: Art };
+-  if (!ud.heroArt) return;
+-  ud.heroArt.body?.dispose();
+-  ud.heroArt.head?.();
+-  ud.heroArt = undefined;
+-}
++/**
++ * LEAD (owner 2026-12-10: "integrate everything ChatGPT made"): ChatGPT's full-body hero pilot (render/gfx/hero-fullbody-binding
++ * mountHeroFullBody: clothed tunic + pelvis + neck, weighted arms and legs, articulated hands, boots with soles) on the live adult
++ * hero rig (hero-adult.ts), the same anchors the hero lab uses. The pilot draws the long-sleeve outfit; LEAD added tee (short
++ * sleeves), vest (bare arms) and shorts by painting the sculpted limb below a cut height with skin (hero-fullbody-model), so every
++ * look gets the body; boots are replaced only for the boots look. The sculpted face and hair are
++ * mounted for every look and follow the creator's hair style / colour, skin, gender and build (the beard stays the legacy one).
++ * Old meshes are hidden, not removed. Also used by the start-screen preview. Off with ?heroart=0.
++ */
++import * as THREE from 'three';
++import type { CharacterRig } from './character.ts';
++import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
++import { mountHeroFullBody, type HeroBodyAnchors } from '../render/gfx/hero-fullbody-binding.ts';
++import type { HumanSculpt } from '../render/gfx/human-anatomy-model.ts';
++import { artDetail, artLite } from './art-lite.ts';
++import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
++import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
++
++const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
++export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0 };
++if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
++
++type Art = { gripL?: THREE.Object3D; gripR?: THREE.Object3D; body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
++
++/** Supported look of the pilot. */
++export function heroArtSupports(_look: HeroLook): boolean {
++  return true; // tee / long / vest, jeans / cargo / shorts; boots are replaced only for the boots look (sneakers and sandals stay)
++}
++
++const meshes = (x: THREE.Object3D) => x.children.filter((m) => m instanceof THREE.Mesh);
++
++/** The sculpted face and hair (anatomy-mesh sculptedFaceGroup) follow the creator's hair style and colour, skin, gender and build.
++ *  The legacy beard stays (the sculpt has none); a bun keeps the legacy hair. Old head meshes are hidden, not removed. */
++function mountHead(root: THREE.Object3D, look: HeroLook): () => void {
++  const head = root.getObjectByName('gear-hat')?.parent;
++  if (!head) throw new Error('head');
++  const o: HumanSculpt = { skin: SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, hair: look.hairColor, top: look.topColor, bottom: look.bottomColor, build: look.build, female: look.gender === 'female', age: 'young', hairStyle: look.hairStyle, beard: look.beard };
++  const hidden: THREE.Object3D[] = [];
++  for (const c of head.children) if (c instanceof THREE.Mesh && !c.name && c.visible) { c.visible = false; hidden.push(c); }
++  const replaceHair = look.hairStyle !== 'bun';
++  if (replaceHair) for (const c of head.children) if (c.name === 'hero-hair' && c.visible) { c.visible = false; hidden.push(c); }
++  const face = sculptedFaceGroup(o, artDetail(), '#56463c', replaceHair);
++  face.traverse((m) => { m.userData.noRigBatch = true; });
++  head.add(face);
++  return () => { disposeAnatomy(face); face.removeFromParent(); for (const h of hidden) h.visible = true; };
++}
++
++/** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
++export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
++  if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
++  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
++  const bag = rig.root.getObjectByName('gear-bag'); // the worn backpack lags behind on starts, stops and turns (secondary-motion)
++  if (bag) art.sec = new SecondaryArtMotion({ bag });
++  art.gripL = rig.root.getObjectByName('offhand');
++  art.gripR = rig.root.getObjectByName('hero-tool-right');
++  try { art.head = mountHead(rig.root, look); heroArtStats.heads++; } catch (e) { heroArtStats.skipped = 'head ' + (e as Error).message; }
++  if (heroArtSupports(look)) {
++    try {
++      const root = rig.root;
++      const torso = root.getObjectByName('gear-vest')?.parent;
++      if (!torso) throw new Error('torso');
++      const limb = (name: string, leg: boolean) => {
++        const socket = root.getObjectByName(name);
++        const lower = leg ? socket?.parent?.parent : socket?.parent;
++        const upper = lower?.parent;
++        if (!upper || !lower) throw new Error('limb ' + name);
++        return { upper, lower, oldUpper: meshes(upper), oldLower: meshes(lower) };
++      };
++      const feet = look.shoes !== 'boots' ? undefined : ['gear-boot-l', 'gear-boot-r'].map((n) => {
++        const pivot = root.getObjectByName(n)?.parent;
++        if (!pivot) throw new Error('foot ' + n);
++        return { pivot, old: meshes(pivot) };
++      });
++      const anchors: HeroBodyAnchors = {
++        torso, oldTorso: meshes(torso),
++        arms: [limb('gear-glove-l', false), limb('gear-glove-r', false)],
++        legs: [limb('gear-boot-l', true), limb('gear-boot-r', true)],
++        ...(feet ? { feet } : {}), shoeColor: look.shoeColor,
++      };
++      const o: HumanSculpt = { skin: SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, hair: look.hairColor, top: look.topColor, bottom: look.bottomColor, build: look.build, female: look.gender === 'female', age: 'young' };
++      o.sleeve = look.top === 'tee' ? 'short' : look.top === 'vest' ? 'none' : 'long';
++      o.trousers = look.bottom === 'shorts' ? 'short' : 'long';
++      art.body = mountHeroFullBody(anchors, o, artDetail());
++      heroArtStats.mounted++;
++    } catch (e) {
++      heroArtStats.skipped = 'body ' + (e as Error).message;
++    }
++  } else heroArtStats.skipped = heroArtStats.skipped || 'look';
++  if (art.head || art.body || art.sec) (rig.root.userData as { heroArt?: Art }).heroArt = art;
++  return rig;
++}
++
++/** Once per frame after rig.update: copies the joint rotations to the weighted limbs, moves hands and cloth, swings the bag. */
++export function syncHeroArt(rig: CharacterRig, dt: number): void {
++  const a = (rig.root.userData as { heroArt?: Art }).heroArt;
++  if (!a || !(dt > 0)) return;
++  if (a.look && a.lite !== artLite()) { releaseHeroArt(rig); attachHeroArt(rig, a.look); return; } // the tier changed: rebuild at the other detail
++  const t0 = performance.now();
++  const p = rig.root.position;
++  const speed = Math.min(9, Math.hypot(p.x - a.px, p.z - a.pz) / dt);
++  const accel = (speed - a.speed) / dt;
++  let dyaw = rig.root.rotation.y - a.yaw;
++  dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
++  a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
++  const d = Math.min(0.1, dt);
++  a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, [a.gripL?.children.length ? 1 : 0, a.gripR?.children.length ? 1 : 0]);
++  if (a.sec) {
++    a.sec.update(speed, Math.max(-8, Math.min(8, accel)), Math.max(-4, Math.min(4, dyaw / d)), 0, d);
++    const bag = a.bag ?? (a.bag = rig.root.getObjectByName('gear-bag') ?? undefined);
++    if (bag) heroArtStats.bagSwing = Math.max(heroArtStats.bagSwing, Math.abs(bag.rotation.x), Math.abs(bag.rotation.z));
++  }
++  heroArtStats.ms += (performance.now() - t0 - heroArtStats.ms) * 0.05; // EMA of the cost per frame
++}
++
++/** Before the rig is disposed (the mount's cleanup has to run first). */
++export function releaseHeroArt(rig: CharacterRig): void {
++  const ud = rig.root.userData as { heroArt?: Art };
++  if (!ud.heroArt) return;
++  ud.heroArt.body?.dispose();
++  ud.heroArt.head?.();
++  ud.heroArt = undefined;
++}
