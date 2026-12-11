@@ -4,6 +4,7 @@
  */
 import { AmberHint } from './aim-calm';
 import { QuiverBadge } from './quiver-badge'; // S-2ea8414
+import { PcRangedHint } from './pc-ranged-hint'; // S-1bf19c5
 import { StrawTargets, strawRenderStats, THUD_GAIN, THUD_PITCH, THUD_SOUND } from './straw-target-render'; // S-fbd6b06; S-ce732b8
 import { SquireRing } from './squire-ring';
 import { SquireChip } from './squire-chip';
@@ -146,6 +147,7 @@ export class BossRender {
   private readonly squire: SquireRing; // SQ1 the child's squire spot
   private readonly straw: StrawTargets; // S-fbd6b06 village straw targets
   private readonly quiver = new QuiverBadge(); // S-2ea8414 ammo count on the hotbar
+  private readonly pcHint = new PcRangedHint(); // S-1bf19c5 how to shoot on a PC, once per tool
   readonly squireChip = new SquireChip(); // SQ3 Hand over (main.ts binds the command)
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
@@ -410,6 +412,7 @@ export class BossRender {
     this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(0)); // S-3eb4dd5; S-1f4a94a waits for the controls card too
     this.straw.update(state, dt); // S-fbd6b06
     this.quiver.update(state); // S-2ea8414
+    { const kbm = typeof document !== 'undefined' && document.documentElement.dataset.input === 'kbm'; const l = kbm ? this.pcHint.next(state, true, getLocale() === 'ru') : (this.pcHint.next(state, false, false), null); if (l) this.banner.say(l, 7, 1); } // S-1bf19c5
     this.squire.update(state, dt, this.heightAt, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // SQ1
     this.squireChip.update(state); // SQ3
     this.poise.update(state, getLocale() === 'ru');
