@@ -2,7 +2,7 @@ diff --git a/server/world/node-server.ts b/server/world/node-server.ts
 index dfcb4a6..fdb9355 100644
 --- a/server/world/node-server.ts
 +++ b/server/world/node-server.ts
-@@ -22,6 +22,14 @@
+@@ -22,6 +22,15 @@
        return fs.readFileSync(file(k), 'utf8');
 -    } catch {
 -      return undefined;
