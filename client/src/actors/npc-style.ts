@@ -150,8 +150,9 @@ export function villagerClipIn(n: Pick<NpcState, 'id' | 'anim' | 'profession' | 
   if (c === 'idle' && !n.cargo && sc.deep && String(n.taskTargetId ?? '').startsWith('day:supper:') && n.anim === 'idle') return 'sleep';
   if (c === 'idle' && villagerAtMeal(n)) return 'sit'; // WQ2: meals and supper are eaten sitting round the hearth
   if (c === 'idle' && villagerResting(n)) return 'sit'; // W-C2c: sat down for a while round the hearth / the middle
-  // Eaves are a standing shelter; do not create a seat underneath the wall.
-  if (c === 'idle' && n.anim === 'idle' && String(n.taskTargetId ?? '').startsWith('day:eaves:')) return 'idle';
+  // Standing errands remain standing even during dawn/dusk lighting.
+  const target = n.taskTargetId ?? '';
+  if (c === 'idle' && n.anim === 'idle' && (target.startsWith('day:eaves:') || target.startsWith('day:water:'))) return 'idle';
   if (c === 'idle' && !villagerWork(n) && sc.night) return sc.deep ? 'sleep' : 'sit';
   return c;
 }
