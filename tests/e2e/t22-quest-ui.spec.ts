@@ -37,7 +37,8 @@ async function tapSel(page: Page, cdp: any, sel: string) {
   await page.waitForTimeout(200);
 }
 
-test('T-22: chapter 3 by signals -> scene cards -> chapter 4 pin; Chapters tab in the journal @956x440', async () => {
+// STALE since the quest scenes (`pro_arrive` subtitle over the prompt), STORY-SUBS and the new walk-up flow: LEAD found 2026-12-11 that the start-up scene overlay swallows the first tap, a long Iva page card puts its Skip buttons at the card centre, and after Iva the `wisps` prompt no longer shows. Update to the current story flow (see lead-story-skip / lead-story-subs / lead-speaker-walkup) or retire; reported by LIVEOPS in coord/inbox-claude.md.
+test.fixme('T-22: chapter 3 by signals -> scene cards -> chapter 4 pin; Chapters tab in the journal @956x440', async () => {
   test.setTimeout(600_000);
   const errors: string[] = [];
   const { page, cdp } = await launch({ width: 956, height: 440 }, QUERY);

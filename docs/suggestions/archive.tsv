@@ -4914,3 +4914,8 @@ S-9dcc55e	S-9dcc55e	2026-12-11	LIVEOPS	coord/HANDOFF.md:3218	Node server: mount 
 S-235cd70	S-235cd70	2026-12-11	COMBAT	coord/HANDOFF.md:3219	COMBAT: check other camera-projection users in boss-render for the same lag after a teleport
 S-2d96290	S-2d96290	2026-12-11	COMBAT	coord/HANDOFF.md:3219	the same pulse when a calmed boss's ring reaches 100 %
 S-d29fa42	S-d29fa42	2026-12-11	COMBAT	coord/HANDOFF.md:3219	PC key for the turn (S-5e7b26a)
+S-cd0de47	S-cd0de47	2026-12-11	LEAD	coord/HANDOFF.md:3219	L2: rewrite o1-story against the current story flow
+S-05e0bad	S-05e0bad	2026-12-11	LEAD	coord/HANDOFF.md:3219	LIVEOPS's weekly «all e2e specs» run would have caught this the day it broke
+S-235cd70	S-235cd70	2026-12-11	COMBAT	coord/HANDOFF.md:3220	COMBAT: check other camera-projection users in boss-render for the same lag after a teleport
+S-2d96290	S-2d96290	2026-12-11	COMBAT	coord/HANDOFF.md:3220	the same pulse when a calmed boss's ring reaches 100 %
+S-d29fa42	S-d29fa42	2026-12-11	COMBAT	coord/HANDOFF.md:3220	PC key for the turn (S-5e7b26a)

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4915** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3796** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 119
-- next (P0) 0 · open 3400 · claimed 1 · done 337 · rejected 32 · dup 2
+- **4920** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3798** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 62
+- next (P0) 0 · open 3402 · claimed 1 · done 337 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-11 14:00 | COMBAT claim S-53cbdc9 (#1352) |
+| COMBAT | 2026-12-11 14:18 | COMBAT S-53cbdc9: the boss ring pulses when the boss leaves the view (#1355) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
 | LIVEOPS | 2026-12-11 14:13 | LIVEOPS: RELEASE-CHECKLIST line 12 PASS — restore-world dry-run on the real worker code (# |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -84,8 +84,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-235cd70 | P1 | 8 | COMBAT | open | 3 | 2026-12-11 | COMBAT: check other camera-projection users in boss-render for the same lag after a teleport |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
-| S-235cd70 | P1 | 7 | COMBAT | open | 2 | 2026-12-11 | COMBAT: check other camera-projection users in boss-render for the same lag after a teleport |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 
 ### ITEMS (17)
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 170 | 1517 |
+| LEAD | 28 | 170 | 1518 |
 | WORLD | 5 | 14 | 366 |
-| COMBAT | 3 | 7 | 242 |
+| COMBAT | 3 | 8 | 241 |
 | ITEMS | 17 | 25 | 377 |
-| ART | 4 | 19 | 241 |
+| ART | 4 | 18 | 242 |
 | AUDIO | 0 | 2 | 41 |
-| LIVEOPS | 1 | 1 | 40 |
+| LIVEOPS | 1 | 1 | 41 |
 | Grok | 2 | 2 | 158 |

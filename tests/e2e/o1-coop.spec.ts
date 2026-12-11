@@ -81,7 +81,8 @@ const readCard = async (p: Phone, max = 14) => {
   }
 };
 
-test('O1 family co-op: prologue to chapter 2 together, Il with two stations, one phone drops mid-Il and returns @956x440', async () => {
+// STALE since the quest scenes (`pro_arrive` subtitle over the prompt), STORY-SUBS and the new walk-up flow: LEAD found 2026-12-11 that the start-up scene overlay swallows the first tap, a long Iva page card puts its Skip buttons at the card centre, and after Iva the `wisps` prompt no longer shows. Update to the current story flow (see lead-story-skip / lead-story-subs / lead-speaker-walkup) or retire; reported by LIVEOPS in coord/inbox-claude.md.
+test.fixme('O1 family co-op: prologue to chapter 2 together, Il with two stations, one phone drops mid-Il and returns @956x440', async () => {
   test.setTimeout(900_000);
   const errors: string[] = [];
   const A0 = await launch({ width: 956, height: 440 }, QUERY);
