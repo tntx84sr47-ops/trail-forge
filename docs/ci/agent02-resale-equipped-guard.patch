@@ -1,0 +1,8 @@
+diff --git a/shared/resale.ts b/shared/resale.ts
+--- a/shared/resale.ts
++++ b/shared/resale.ts
+@@ -65,3 +65,3 @@
+   const row = state.inventory[i];
+-  if (!canResell(row)) {
++  if (!canResell(row) || row.eq === 1) {
+     events.push({ type: 'toast', key: 'toast.need' });
