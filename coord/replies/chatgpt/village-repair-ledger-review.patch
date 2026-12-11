@@ -1,0 +1,29 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1276,11 +1276,14 @@
+-/** Repair damaged buildings from stock — never drain below soft wood floor. */
+-function repairTick(v: VillageState, dt: number) {
+-  for (const b of v.buildings) {
+-    if (b.hp >= b.maxHp) continue;
+-    if (v.stock.wood < SOFT_STOCK.wood * 0.35 && v.stock.stone < 2) continue;
+-    if (v.stock.wood > SOFT_STOCK.wood * 0.35) {
+-      v.stock.wood -= 0.03 * dt;
+-      b.hp = Math.min(b.maxHp, b.hp + 2 * dt);
+-    }
+-  }
+-}
++/** Repair completed buildings from surplus wood; staged work and landmarks have their own systems. */
++function repairTick(v: VillageState, dt: number) {
++  if (!Number.isFinite(dt) || dt <= 0) return;
++  const floor = SOFT_STOCK.wood * 0.35;
++  const woodPerHp = 0.03 / 2; // retain existing repair exchange rate
++  for (const b of v.buildings) {
++    if (b.stage !== 'done' || b.landmark || b.hp >= b.maxHp) continue;
++    const surplus = Math.max(0, v.stock.wood - floor);
++    const heal = Math.min(b.maxHp - b.hp, 2 * dt, surplus / woodPerHp);
++    if (heal <= 0) continue;
++    b.hp = Math.min(b.maxHp, b.hp + heal);
++    v.stock.wood = Math.max(floor, v.stock.wood - heal * woodPerHp);
++  }
++}
