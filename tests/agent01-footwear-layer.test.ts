@@ -30,3 +30,26 @@ describe.skipIf(!haveThree)('Agent01 footwear visual ownership on actual adult g
   });
  }
 });
+
+describe.skipIf(!haveThree)('Agent01 footwear diagnostic snapshot reuse',()=>{
+ it('retains identity across steady frames and refreshes only when displayed state changes',async()=>{
+  const T=await import('three');
+  const {syncFootwearLayer,footwearReceipt}=await import('../client/src/actors/hero-footwear-layer.ts');
+  const socket=new T.Group();socket.name='gear-boot-l';
+  const mesh=new T.Mesh(new T.BoxGeometry(.1,.1,.1),new T.MeshStandardMaterial());
+  const base=[new T.Group(),new T.Group()];
+  try{
+   syncFootwearLayer(socket,base);const empty=footwearReceipt(undefined,socket,base);
+   expect(empty).toEqual({socket:'gear-boot-l',worn:[],baseVisible:[true,true]});
+   for(let i=0;i<1000;i++){syncFootwearLayer(socket,base);expect(footwearReceipt(empty,socket,base)).toBe(empty);}
+   mesh.name='gear:trail_boots';socket.add(mesh);syncFootwearLayer(socket,base);
+   const equipped=footwearReceipt(empty,socket,base);
+   expect(equipped).not.toBe(empty);expect(equipped.baseVisible).toEqual([false,false]);
+   for(let i=0;i<1000;i++){syncFootwearLayer(socket,base);expect(footwearReceipt(equipped,socket,base)).toBe(equipped);}
+   mesh.name='gear:waxed_boots';const waxed=footwearReceipt(equipped,socket,base);
+   expect(waxed.worn).toEqual(['gear:waxed_boots']);expect(waxed).not.toBe(equipped);
+   mesh.removeFromParent();syncFootwearLayer(socket,base);
+   expect(footwearReceipt(waxed,socket,base)).toEqual(empty);
+  }finally{mesh.geometry.dispose();mesh.material.dispose();}
+ });
+});

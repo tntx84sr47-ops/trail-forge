@@ -1,7 +1,7 @@
 name: Agent01 live footwear visual ownership
 on:
   push:
-    branches: [review/agent01-garment-motion-joint-20261211]
+    branches: [review/agent01-footwear-ownership-20261211]
   workflow_dispatch:
 permissions:
   contents: read

@@ -4,7 +4,7 @@ import {mountHeroTrousers} from '../render/gfx/hero-trouser-binding.ts';
 import {heroLeatherBoot,heroLeatherSole,heroWaistBelt} from '../render/gfx/hero-fullbody-model.ts';
 import {anatomicalMesh} from '../render/gfx/anatomy-mesh.ts';
 import {SKIN_TONES} from '@shared/hero-look.ts';
-import {syncFootwearLayer} from './hero-footwear-layer.ts';
+import {syncFootwearLayer,footwearReceipt,type FootwearReceipt} from './hero-footwear-layer.ts';
 import {makeHeroBootFinish} from '../render/gfx/hero-boot-finish.ts';
 import type {HeroBodyAnchors,mountHeroFullBody} from '../render/gfx/hero-fullbody-binding.ts';
 
@@ -16,7 +16,11 @@ export function mountLiveLower(stage:THREE.Group,a:HeroBodyAnchors,segmented:Ret
  if(a.feet?.length!==2||old.length!==4)throw Error('missing original boot anchors');
  const replacements:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>[]=[],leather:typeof replacements=[];
  const footwear:{socket:THREE.Object3D|undefined;meshes:typeof replacements}[]=[];
- const syncFootwear=()=>{for(const layer of footwear)syncFootwearLayer(layer.socket,layer.meshes);};
+ const receipts:FootwearReceipt[]=[];
+ const syncFootwear=()=>{for(let i=0;i<footwear.length;i++){
+  const layer=footwear[i]!;syncFootwearLayer(layer.socket,layer.meshes);
+  receipts[i]=footwearReceipt(receipts[i],layer.socket,layer.meshes);
+ }};
  let fittedBelt:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>|undefined;
  let trousers:ReturnType<typeof mountHeroTrousers>|undefined,finish:ReturnType<typeof makeHeroBootFinish>|undefined;
  let disposed=false;
@@ -55,6 +59,6 @@ export function mountLiveLower(stage:THREE.Group,a:HeroBodyAnchors,segmented:Ret
   for(const x of old)x.mesh.visible=false;
   segmented.setLowerVisible(false);
   syncFootwear();
-  return {footwear:()=>footwear.map(({socket,meshes})=>({socket:socket?.name??'',worn:socket?.children.map(o=>o.name)??[],baseVisible:meshes.map(m=>m.visible)})),sync:()=>{syncFootwear();trousers!.sync();stage.traverse(o=>{if(o.name==='art-hero-trousers-dqs')o.userData.noRigBatch=true;});},deformation:()=>trousers!.deformationMetrics(),dispose,metrics:{...m,bones:d.bones,ankleFit:d.ankleFit,beltTriangles:(fittedBelt?.geometry.index?.count??0)/3,bootMeshes:replacements.length,bootTriangles:replacements.reduce((s,m)=>s+(m.geometry.index?.count??0)/3,0)}};
+  return {footwear:()=>receipts,sync:()=>{syncFootwear();trousers!.sync();stage.traverse(o=>{if(o.name==='art-hero-trousers-dqs')o.userData.noRigBatch=true;});},deformation:()=>trousers!.deformationMetrics(),dispose,metrics:{...m,bones:d.bones,ankleFit:d.ankleFit,beltTriangles:(fittedBelt?.geometry.index?.count??0)/3,bootMeshes:replacements.length,bootTriangles:replacements.reduce((s,m)=>s+(m.geometry.index?.count??0)/3,0)}};
  }catch(error){dispose();throw error;}
 }
