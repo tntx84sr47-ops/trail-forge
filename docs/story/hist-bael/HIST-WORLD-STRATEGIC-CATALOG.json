@@ -1,0 +1,348 @@
+{
+  "schema": "design-only-v1",
+  "period": [
+    117,
+    145
+  ],
+  "records": [
+    {
+      "id": "baelo.coastal_watch",
+      "hub": "baelo",
+      "type": "observation",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "baelo.training_yard",
+      "hub": "baelo",
+      "type": "training",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "gades.port_supply",
+      "hub": "gades",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "tingis.port_security",
+      "hub": "tingis",
+      "type": "civil_security",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "caesarea.provincial_supply",
+      "hub": "caesarea",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "hispalis.river_supply",
+      "hub": "hispalis",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "arelate.river_transfer",
+      "hub": "arelate",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "lugdunum.road_supply",
+      "hub": "lugdunum",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "ostia.port_supply",
+      "hub": "ostia",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "roma.training_candidate",
+      "hub": "roma",
+      "type": "training",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "florentia.road_security",
+      "hub": "florentia",
+      "type": "civil_security",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "mediolanum.transport_supply",
+      "hub": "mediolanum",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "altinum.lagoon_supply",
+      "hub": "altinum",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "halaesa.coastal_supply",
+      "hub": "halaesa",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "athenae.training_candidate",
+      "hub": "athenae",
+      "type": "training",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "sparta.training_candidate",
+      "hub": "sparta",
+      "type": "training",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "londinium.provincial_supply",
+      "hub": "londinium",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "No attested garrison or military installation claimed.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "vindolanda.fort_anchor",
+      "hub": "vindolanda",
+      "type": "frontier",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "Fort phases and wall construction chronology require dated evidence; no assumption fort is on wall.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "vindolanda.road_station",
+      "hub": "vindolanda",
+      "type": "logistics",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "Fort phases and wall construction chronology require dated evidence; no assumption fort is on wall.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    },
+    {
+      "id": "vindolanda.wall_context",
+      "hub": "vindolanda",
+      "type": "frontier",
+      "evidence": "H3",
+      "status": "unlocated gameplay candidate",
+      "historicalConstraint": "Fort phases and wall construction chronology require dated evidence; no assumption fort is on wall.",
+      "authority": "existing COMBAT/WORLD/STORY"
+    }
+  ],
+  "arcs": [
+    {
+      "id": "mil_arc_1",
+      "title": "training and qualification",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_2",
+      "title": "civilian freight escort",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_3",
+      "title": "supply shortage",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_4",
+      "title": "damaged equipment",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_5",
+      "title": "veteran mentorship",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_6",
+      "title": "frontier posting",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_7",
+      "title": "construction provisioning",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_8",
+      "title": "medical supply",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_9",
+      "title": "return to civilian trade",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_10",
+      "title": "regional reputation",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_11",
+      "title": "contract dispute",
+      "evidence": "H4",
+      "status": "concept_only"
+    },
+    {
+      "id": "mil_arc_12",
+      "title": "historical event witness",
+      "evidence": "H4",
+      "status": "concept_only"
+    }
+  ],
+  "tests": [
+    {
+      "id": "MIL-QA-1",
+      "name": "civilian route remains available",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-2",
+      "name": "combat opt-in respects existing rules",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-3",
+      "name": "training does not duplicate rewards",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-4",
+      "name": "equipment uses existing inventory",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-5",
+      "name": "supply transfer conserves goods",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-6",
+      "name": "historical phase gate respected",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-7",
+      "name": "no invented garrison presented as fact",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-8",
+      "name": "NPC duty schedule consistent",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-9",
+      "name": "travel and age clocks separate",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-10",
+      "name": "save/rejoin preserves quest state",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-11",
+      "name": "no forced military career",
+      "status": "not_run"
+    },
+    {
+      "id": "MIL-QA-12",
+      "name": "device combat and navigation proof",
+      "status": "not_run"
+    }
+  ],
+  "researchQueue": [
+    {
+      "topic": "Vindolanda occupation phases",
+      "source": "https://www.vindolanda.com/",
+      "status": "not_checked"
+    },
+    {
+      "topic": "Hadrian's Wall chronology",
+      "source": "https://www.english-heritage.org.uk/visit/places/hadrians-wall/",
+      "status": "not_checked"
+    },
+    {
+      "topic": "Antonine Wall chronology",
+      "source": "https://www.antoninewall.org/",
+      "status": "not_checked"
+    }
+  ],
+  "rules": [
+    "No new combat mechanics, AI, weapons, permissions or save fields",
+    "No exact historical troop counts or installation locations without dated evidence",
+    "Civilian and military careers remain optional",
+    "Existing combat authority owns implementation and balance"
+  ]
+}
