@@ -155,8 +155,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     vertexShader: `
       varying vec3 vWorld;
       void main() {
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vWorld = w.xyz;
+        vWorld = (modelMatrix * vec4(position, 0.0)).xyz;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
@@ -265,7 +264,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const sx = Math.cos(angle) * sunDist;
       const sy = Math.sin(angle) * sunDist;
       const sz = Math.sin(angle * 0.35) * 40;
-      sun.position.set(cameraPos.x + sx, Math.max(8, sy), cameraPos.z + sz);
+      sun.position.set(cameraPos.x + sx, cameraPos.y + Math.max(8, sy), cameraPos.z + sz);
       sunTarget.position.copy(cameraPos);
 
       const day = Math.max(0, Math.sin(angle));
@@ -274,11 +273,15 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const moonY = Math.max(40, -sy * 0.9 + 30);
       sun.position.x += (cameraPos.x - sx - sun.position.x) * nightK;
       sun.position.z += (cameraPos.z - sz - sun.position.z) * nightK;
-      sun.position.y += (moonY - sun.position.y) * nightK;
+      sun.position.y += (cameraPos.y + moonY - sun.position.y) * nightK;
       celestial.copy(sun.position);
       sunMesh.position.copy(sun.position).sub(cameraPos).setLength(180).add(cameraPos);
       sunMesh.scale.setScalar(1 - 0.35 * nightK);
       celestial.sub(cameraPos).setLength(180).add(cameraPos);
+      const shadowNear = Math.max(0.5, Math.floor((sun.position.distanceTo(sunTarget.position) - 44 + 1e-6) / 4) * 4);
+      if (sun.shadow.camera.near !== shadowNear || sun.shadow.camera.far !== shadowNear + 89.5) {
+        sun.shadow.camera.near = shadowNear; sun.shadow.camera.far = shadowNear + 89.5; sun.shadow.camera.updateProjectionMatrix();
+      }
       const sunset = day > 0.02 && day < 0.35;
       const fancy = quality !== 'low';
       const morning = timeOfDay < 0.5;
@@ -322,7 +325,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
         sun.color.lerp(OVERCAST_MID, k * 0.6);
       }
       (skyMat.uniforms.glow as { value: number }).value = fancy ? Math.min(1, dusk * (1 - noonK) * 1.3 + noonK * 0.25) : 0;
-      (skyMat.uniforms.sunDir.value as THREE.Vector3).set(sx, Math.max(8, sy), sz).normalize();
+      (skyMat.uniforms.sunDir.value as THREE.Vector3).copy(celestial).sub(cameraPos).normalize();
       if (day <= 0.15 && !fancy) sun.intensity = 0.18;
       else if (day <= 0.03) sun.intensity = 0.18;
       else if (fancy && day < 0.2) sun.intensity = Math.max(0.18, sun.intensity * smooth(0.03, 0.2, day));
