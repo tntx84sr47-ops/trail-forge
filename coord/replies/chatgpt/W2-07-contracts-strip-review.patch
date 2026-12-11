@@ -1,0 +1,12 @@
+diff --git a/shared/contracts.ts b/shared/contracts.ts
+--- a/shared/contracts.ts
++++ b/shared/contracts.ts
+@@ -157,7 +157,7 @@
+     const dst = ((w.ubox[o.by] ??= {})[o.v] ??= []);
+     for (const r of rows) {
+       const moved = takeUid(state.inventory, r.uid!);
+-      if (moved) dst.push({ ...moved, qty: 1 });
++      if (moved) { delete moved.eq; dst.push({ ...moved, qty: 1 }); }
+     }
+   } else {
+     // E11: across all plain rows (takeItem sees only the first; checking the sum and then takeItem duplicated goods)
