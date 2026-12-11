@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
 import { limbProfile } from './npc-limb-art';
+import { npcHandGeometry } from './npc-hand-art';
 import { residentShape, residentVisualIdentity } from './npc-proportion';
 import { createLimbDeformer, npcDeformEnabled } from './npc-limb-deform';
 import { midCandidate, midPose, easeMid } from './npc-mid-motion';
@@ -342,8 +343,8 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
     if (!deform) into(sp, mesh(lathe(limbProfile('sleeve'), 12), cloth, sx * (SH_X + 0.01), 0, 0));
     const cuff = mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.06, 9), clothDark, sx * (SH_X + 0.02), 1.08, 0.005);
     if (!deform) into(ep, mesh(lathe(limbProfile('forearm'), 12), skin, sx * (SH_X + 0.02), 0, 0.01));
-    const hand = mesh(new THREE.SphereGeometry(0.052, 9, 7), skin, sx * (SH_X + 0.02), 0.85, 0.02);
-    hand.scale.set(0.8, 1.1, 0.95);
+    const hand = mesh(npcHandGeometry(sx < 0 ? -1 : 1), skin, sx * (SH_X + 0.02), 0.85, 0.02);
+    hand.userData.npcHand = true;
     into(ep, cuff, hand);
     // Persistent center marker: mesh batching may remove the original hand mesh.
     const handCenter = new THREE.Object3D();
