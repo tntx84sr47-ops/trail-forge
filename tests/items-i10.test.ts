@@ -17,7 +17,9 @@ import type { GameState } from '../shared/types.ts';
 
 const blobOf = (code: string) => JSON.parse(decodeSaveCode(code));
 const load = (code: string, seed = 99) => {
-  const g = createGame({ seed });
+  // a save only loads into a game of its own world version (saveFitsWorld; the client boots the save's version, FIN-4)
+  const worldV = (blobOf(code) as { worldV?: number }).worldV === 2 ? 2 : 1;
+  const g = createGame({ seed, ...(worldV === 2 ? { worldV: 2 } : {}) } as never);
   g.command({ type: 'importSave', code, silent: true } as never);
   return g;
 };
