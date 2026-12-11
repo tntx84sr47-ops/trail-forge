@@ -1,0 +1,78 @@
+diff --git a/scripts/bench-eval.mjs b/scripts/bench-eval.mjs
+index 7e53290..b9caf9e 100644
+--- a/scripts/bench-eval.mjs
++++ b/scripts/bench-eval.mjs
+@@ -7,8 +7,64 @@ export const TARGETS = Object.freeze({ meanFps: 55, low1Fps: 40, slowFrac: 0.02,
+ 
+ const fpsOf = (p) => (p.meanMs > 0 ? Math.round((1000 / p.meanMs) * 10) / 10 : 0);
+ 
++/** Optional, externally supplied ordinary WD-1 plan. Legacy callers stay permissive.
++ * Checks reported coverage/configuration and availability of modern metrics, not
++ * actual elapsed capture duration, thermal equivalence or GPU provenance. The
++ * caller must supply an approved minimum sampled-ms floor, not a default. A/B
++ * and Golden plans need their own approved expectations, not this normal plan.
++ */
++function expectedPlanProblems(report, expected) {
++  const problems = [];
++  const names = (a) => Array.isArray(a) && a.length > 0 && a.every(x => typeof x === 'string' && x.trim() === x && x.length > 0) && new Set(a).size === a.length;
++  const offNames = a => Array.isArray(a) && (a.length === 0 || names(a));
++  if (!expected || typeof expected !== 'object' || typeof expected.build !== 'string' || !expected.build.trim() ||
++      !names(expected.tiers) || !expected.tiers.every(t => ['low', 'medium', 'high', 'ultra'].includes(t)) ||
++      !names(expected.spots) || !expected.spots.every(s => ['camp', 'forest', 'lake', 'village', 'hill'].includes(s)) ||
++      !Number.isFinite(expected.secs) || expected.secs <= 0 || expected.secs > 600 ||
++      !Number.isFinite(expected.minSampleMs) || expected.minSampleMs <= 0 || expected.minSampleMs > expected.secs * 1000 ||
++      typeof expected.orbit !== 'boolean' || !offNames(expected.off)) return ['invalid expected ordinary benchmark plan'];
++  if (report?.build !== expected.build) problems.push('unexpected build');
++  if (report?.setup?.secs !== expected.secs) problems.push('unexpected nominal duration');
++  if (report?.setup?.orbit !== expected.orbit) problems.push('unexpected orbit');
++  if (typeof report?.renderer !== 'string' || !report.renderer.trim() || typeof report?.viewport !== 'string' ||
++      !/^\d+x\d+$/.test(report.viewport) || !Number.isFinite(report?.dpr) || report.dpr <= 0) problems.push('missing render context');
++  if (report?.ab != null) problems.push('A/B report is not an ordinary plan');
++  const wanted = new Set(expected.tiers.flatMap(t => expected.spots.map(s => t + '/' + s)));
++  const seenTiers = new Set();
++  const seen = new Set();
++  const positive = x => Number.isFinite(x) && x > 0;
++  const nonnegative = x => Number.isFinite(x) && x >= 0;
++  for (const t of Array.isArray(report?.tiers) ? report.tiers : []) {
++    if (!t || typeof t.tier !== 'string' || !Array.isArray(t.points)) continue; // base evaluator reports malformed data
++    if (seenTiers.has(t.tier)) problems.push('duplicate tier ' + t.tier);
++    seenTiers.add(t.tier);
++    if (!expected.tiers.includes(t.tier) || t.label !== t.tier || t.warm === true ||
++        !offNames(t.off) || t.off.length !== expected.off.length || t.off.some(x => !expected.off.includes(x)))
++      problems.push('unexpected tier configuration ' + t.tier);
++    for (const p of t.points) {
++      if (!p || typeof p.name !== 'string') continue;
++      const key = t.tier + '/' + p.name;
++      if (seen.has(key)) problems.push('duplicate point ' + key);
++      if (!wanted.has(key)) problems.push('unexpected point ' + key);
++      seen.add(key);
++      // Three samples are required to have first/last thirds (frameStats).
++      // The rounded mean gives a conservative lower bound, not an elapsed clock.
++      if (!Number.isInteger(p.frames) || p.frames < 3 || !positive(p.meanMs) ||
++          !positive(p.p95Ms) || !positive(p.p99Ms) || !positive(p.worstMs) || p.p95Ms > p.p99Ms || p.p99Ms > p.worstMs ||
++          !nonnegative(p.low1Fps) || !positive(p.fpsFirst) || !nonnegative(p.fpsLast) ||
++          !Number.isInteger(p.slow33) || p.slow33 < 0 || p.slow33 > p.frames || !positive(p.pixelRatio) ||
++          !Number.isInteger(p.calls) || p.calls < 0 || !Number.isInteger(p.triangles) || p.triangles < 0)
++        problems.push(key + ': incomplete modern frame metrics');
++      else if (p.frames * Math.max(0, p.meanMs - 0.05) < expected.minSampleMs)
++        problems.push(key + ': insufficient sampled duration for expected plan');
++    }
++  }
++  for (const key of wanted) if (!seen.has(key)) problems.push('missing point ' + key);
++  return problems;
++}
++
+ /** One row per tier x scene with the verdict. */
+-export function evaluate(report, targets = TARGETS) {
++export function evaluate(report, targets = TARGETS, expected = undefined) {
+   const rows = [];
+   const incomplete = [];
+   const tiers = Array.isArray(report?.tiers) ? report.tiers : [];
+@@ -47,6 +103,7 @@ export function evaluate(report, targets = TARGETS) {
+       });
+     }
+   }
++  if (expected !== undefined) incomplete.push(...expectedPlanProblems(report, expected));
+   const invalid = report?.invalid != null && report.invalid !== false && report.invalid !== '';
+   const status = invalid ? 'INVALID' : incomplete.length || !rows.length ? 'INCOMPLETE' : rows.every(r => r.pass) ? 'PASS' : 'FAIL';
+   return { ok: status === 'PASS', empty: rows.length === 0, rows, status, incomplete, invalid: invalid ? report.invalid : null };
