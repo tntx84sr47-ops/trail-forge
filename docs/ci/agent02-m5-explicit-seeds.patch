@@ -1,0 +1,80 @@
+diff --git a/tests/m5-online-client.test.ts b/tests/m5-online-client.test.ts
+--- a/tests/m5-online-client.test.ts
++++ b/tests/m5-online-client.test.ts
+@@ -83,3 +83,21 @@
+-async function setup() {
+-  if (isolateFixture) clock = 5_000_000;
+-  const hub = new Hub(memStore(), { now: () => clock, random: isolateFixture ? makeRnd() : rnd });
++type ForcedRoom = { code: string; seed: number };
++const roomAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
++function roomRandom(code: string) {
++  if (code.length !== 6 || [...code].some((ch) => !roomAlphabet.includes(ch))) throw new Error('Invalid test room code');
++  const fallback = makeRnd();
++  let codeRequests = 0;
++  return {
++    random(n: number): Uint8Array {
++      const ordinary = fallback(n);
++      if (n !== 6) return ordinary;
++      if (++codeRequests !== 1) throw new Error('Unexpected second room-code request');
++      return Uint8Array.from(code, (ch) => roomAlphabet.indexOf(ch));
++    },
++    requests: () => codeRequests,
++  };
++}
++
++async function setup(forced?: ForcedRoom) {
++  if (isolateFixture || forced) clock = 5_000_000;
++  const pinned = forced ? roomRandom(forced.code) : undefined;
++  const hub = new Hub(memStore(), { now: () => clock, random: pinned?.random ?? (isolateFixture ? makeRnd() : rnd) });
+@@ -98,2 +116,10 @@
+-  const server = sims.get(netA.room!.code)!.game;
+-  return { hub, a, b, server };
++  const server = sims.get(netA.room!.code)!.game;
++  if (forced) {
++    expect(pinned?.requests()).toBe(1);
++    expect(netA.room!.code).toBe(forced.code);
++    expect(netB.room!.code).toBe(forced.code);
++    expect(server.state.seed).toBe(forced.seed);
++    expect(server.state.worldV ?? 1).toBe(1);
++    expect(server.state.mapId).toBe('moontrail');
++  }
++  return { hub, a, b, server };
+@@ -185,2 +211,5 @@
+-  it('a guest chops, crafts and gets hungry through the server; the host sees nothing of it', async () => {
+-    const { hub, a, b, server } = await setup();
++  async function gatherAndCraft(forced?: ForcedRoom) {
++    const oldClock = clock;
++    let fixture: Awaited<ReturnType<typeof setup>> | undefined;
++    try {
++    const { hub, a, b, server } = fixture = await setup(forced);
+@@ -224,2 +253,28 @@
+-    expect(ev.some((e) => e.type === 'gatherHit' || e.type === 'toast' || e.type === 'craft')).toBe(true);
+-  }, 60000);
++    expect(ev.some((e) => e.type === 'gatherHit' || e.type === 'toast' || e.type === 'craft')).toBe(true);
++    } finally {
++      if (forced) {
++        try {
++          if (fixture) {
++            fixture.b.sim.stop();
++            fixture.a.sim.stop();
++            fixture.b.net.disconnect();
++            fixture.a.net.disconnect();
++            await flush();
++          }
++        } finally { clock = oldClock; }
++      }
++    }
++  }
++
++  it('a guest chops, crafts and gets hungry through the server; the host sees nothing of it', async () => {
++    await gatherAndCraft();
++  }, 60000);
++
++  // Preserve the ordinary shared-stream regression; these independent cases must not consume it.
++  it.each([
++    { code: 'AV5ZVS', seed: 50267 },
++    { code: '8HKG88', seed: 56584 },
++    { code: '7CTMLC', seed: 55581 },
++  ])('explicit M5 room $code / seed $seed: guest harvest and craft remain isolated', async (forced) => {
++    await gatherAndCraft(forced);
++  }, 60000);
