@@ -1,0 +1,20 @@
+name: Agent01 articulated finger response review
+on:
+  push:
+    branches: [review/agent01-hand-motion-continuity-20261211]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: npx vitest run tests/agent01-real-hand-deformation.test.ts tests/agent01-hand-response.test.ts
+      - run: npx tsc --noEmit -p .
+      - run: npx tsc --noEmit -p client
