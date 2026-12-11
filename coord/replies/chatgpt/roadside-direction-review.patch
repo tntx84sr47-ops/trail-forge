@@ -1,0 +1,30 @@
+diff --git a/shared/world/model.ts b/shared/world/model.ts
+--- a/shared/world/model.ts
++++ b/shared/world/model.ts
+@@ -102,1 +102,1 @@
+-path(from: string, to: string, opts?: { openGates?: boolean }): PathResult | null;
++path(from: string, to: string, opts?: { openGates?: boolean; excludeRoadId?: string }): PathResult | null;
+@@ -283,1 +283,1 @@
+-function path(from: string, to: string, opts: { openGates?: boolean } = {}): PathResult | null {
++function path(from: string, to: string, opts: { openGates?: boolean; excludeRoadId?: string } = {}): PathResult | null {
+@@ -296,1 +296,1 @@
+-        if (!open && road.gate) continue;
++        if (road.id === opts.excludeRoadId || (!open && road.gate)) continue;
+diff --git a/shared/world/roadside.ts b/shared/world/roadside.ts
+--- a/shared/world/roadside.ts
++++ b/shared/world/roadside.ts
+@@ -65,2 +65,3 @@
+-    const nearestVillage = (node: string): { village: string; m: number } | null => {
+-      if (lenTo.has(node)) return lenTo.get(node)!;
++    const nearestVillage = (node: string, excludeRoadId: string): { village: string; m: number } | null => {
++      const key = `${node}|${excludeRoadId}`;
++      if (lenTo.has(key)) return lenTo.get(key)!;
+@@ -69,1 +70,1 @@
+-w.path(node, v, { openGates: true })
++w.path(node, v, { openGates: false, excludeRoadId })
+@@ -72,1 +73,1 @@
+-      lenTo.set(node, best);
++      lenTo.set(key, best);
+@@ -99,1 +100,1 @@
+-        const wa = nearestVillage(road.a), wb = nearestVillage(road.b);
++        const wa = road.gate ? null : nearestVillage(road.a, road.id), wb = road.gate ? null : nearestVillage(road.b, road.id);
