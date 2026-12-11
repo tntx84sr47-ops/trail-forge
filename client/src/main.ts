@@ -131,6 +131,7 @@ import { mountStableUi } from './ui/panels/stable-ui'; // ==== WORLD ==== WQ3 H1
 import { mountHorseTrustUi } from './ui/panels/horse-trust-ui'; // ==== WORLD ==== WQ3 H2a
 import { mountHorseLeadUi } from './ui/panels/horse-lead-ui'; // ==== WORLD ==== WQ3 H5a
 import { HorseRopes } from './render/world2/horse-rope'; // ==== WORLD ==== WQ3 H5a
+import { updateFamilyCameraFade } from './render/gfx/companion-camera-fade'; // ==== LEAD ==== ChatGPT W2-01 non-destructive family fade
 import { makeBoatView } from './render/world2/boats-art-live'; // ==== LEAD ==== ChatGPT marine art wraps the WORLD BoatView (WQ3 B1)
 import { mountBoatUi } from './ui/panels/boat-ui'; // ==== WORLD ==== WQ3 B1
 import { RoadsideView } from './render/world2/roadside-mesh'; import { mountRoadsideUi } from './ui/panels/roadside-ui'; // ==== WORLD ==== WQ4 A2
@@ -1122,28 +1123,6 @@ function fadeNearBodies(cam: THREE.Vector3) {
   });
 }
 
-function fadeIfOccluding(root: THREE.Object3D, cam: THREE.Vector3, hero: THREE.Vector3) {
-  const toHero = new THREE.Vector3().subVectors(hero, cam);
-  const len = toHero.length();
-  if (len < 0.2) return;
-  toHero.multiplyScalar(1 / len);
-  const toComp = new THREE.Vector3().subVectors(root.position, cam);
-  const along = toComp.dot(toHero);
-  const closest = new THREE.Vector3().copy(cam).addScaledVector(toHero, Math.max(0, Math.min(len, along)));
-  const lat = closest.distanceTo(root.position);
-  const occludes = along > 0.6 && along < len - 0.4 && lat < 0.85;
-  const opacity = occludes ? 0.28 : 1;
-  root.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
-    const mat = m.material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial;
-    if (!mat) return;
-    if (Array.isArray(mat)) return;
-    mat.transparent = opacity < 0.99;
-    mat.opacity = opacity;
-    mat.depthWrite = opacity > 0.9;
-  });
-}
 
 /**
  * Fit the game to the real visible screen (Claude fix — owner: "only part of the screen is visible").
@@ -1633,8 +1612,6 @@ function frame(now: number) {
   remotePlayers.sync(net, dt, camRig.camera, (x, z) => game.heightAt(x, z), (id) => remoteGearOf(game.state, id));
 
   // Fade companions that occlude the hero (between camera and player)
-  fadeIfOccluding(adam.root, camRig.camera.position, character.root.position);
-  if (jacq.root.visible) fadeIfOccluding(jacq.root, camRig.camera.position, character.root.position);
 
   // ==== WORLD begin ==== N3: who the player talks to, night (villagers gesture / sit / doze)
   setVillagerScene(game.state.panel === 'dialog' ? game.state.dialog?.npcId : questSpeaker(), game.state.timeOfDay); // ==== LEAD ==== D-2b the quest line's speaker gestures too
@@ -1744,20 +1721,15 @@ function frame(now: number) {
       camRig.camera.getWorldDirection(shotDir);
       const cam = camRig.camera.position;
       setAimTunnel(true, cam, shotDir);
-      const fadeOnRay = (root: THREE.Object3D, always: number) => {
-        if (!root.visible) return;
-        const dx = root.position.x - cam.x;
-        const dy = root.position.y + 1 - cam.y;
-        const dz = root.position.z - cam.z;
-        const along = dx * shotDir.x + dy * shotDir.y + dz * shotDir.z;
-        const lat = Math.hypot(dx - shotDir.x * along, dy - shotDir.y * along, dz - shotDir.z * along);
-        setBodyOpacity(root, along > 0 && along < 25 && lat < 1.1 ? 0.1 : always);
-      };
-      fadeOnRay(character.root, 0.45);
-      fadeOnRay(adam.root, 1);
-      fadeOnRay(jacq.root, 1);
     }
   }
+  // ==== LEAD begin: ChatGPT W2-01 family camera fade: one non-destructive fade per actor per frame (copies the materials of that actor only; the
+  // old code mutated shared materials, which also unbatched the rigs). aiming = the shot line, otherwise the companion corridor ====
+  {
+    const t = String(game.state.hotbar[game.state.hotbarIndex] ?? '');
+    updateFamilyCameraFade(character.root, adam.root, jacq.root, camRig.camera.position, p.aiming || t === 'dart_rifle' || t === 'net_gun' ? shotDir : null);
+  }
+  // ==== LEAD end ====
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, ADS_FOV, 0.14);
   else camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, 60, 0.1);
   camRig.camera.updateProjectionMatrix();

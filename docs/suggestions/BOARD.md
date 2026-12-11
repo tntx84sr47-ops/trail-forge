@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4777** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3696** distinct after merging repeats (`map.tsv`)
+- **4782** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3701** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3335 · claimed 2 · done 310 · rejected 23 · dup 2
+- next (P0) 0 · open 3340 · claimed 2 · done 310 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -19,7 +19,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 20:14 | COMBAT S-be6c420: the fraying line for the sling cord and lasso rope (#1262) |
-| ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
+| ITEMS | 2026-12-10 20:23 | ITEMS W2-07 stage 4: save/rejoin receipt + fix: villages no longer reset on every reload ( |
 | LIVEOPS | 2026-12-10 20:19 | LIVEOPS S-4fa11e9: village toasts name the villages in the phone's language (#1264) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 19:47 | ChatGPT MARINE-16 boat art on live boats (guarded) (#1257) |
@@ -57,6 +57,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-067a7b0 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | FIN-4: add a v2 autosave with a finished project to the old-save fixtures |
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
@@ -74,7 +75,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-99003f2 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | 1) first real run on Viktor's Mac |
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
-| S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -129,7 +129,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 111
+## Waiting for the owner (Viktor) — top 40 of 112
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -164,6 +164,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-eaa7a71 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: with resets gone, treasuries really never refill — option (a) village income matters now |
 | S-3d90151 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | owner brief: village income (a) vs bigger treasuries (b) |
 | S-84776a9 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | 1) owner: tell me WHERE it lags (riding? village? start?) so I can profile that exact case |
 | S-a1cbd0e | ASK | 6 | LEAD | open | 1 | 2026-12-10 | owner: option (a) village income so Meadow is not dry after one sale |
@@ -172,16 +173,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
 | S-36759df | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner P1 staged crafting of ten items with existing mastery XP and maker mark |
 | S-446a1c1 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | on-device overlay: calls per owner in the QA panel (same split, no headless guess) |
-| S-61580e9 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | owner P0 actual NPC equipment sockets and ground/shadow alignment |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 164 | 1480 |
+| LEAD | 31 | 164 | 1482 |
 | WORLD | 3 | 14 | 361 |
-| COMBAT | 3 | 8 | 238 |
+| COMBAT | 3 | 8 | 239 |
 | ITEMS | 16 | 26 | 370 |
-| ART | 4 | 24 | 235 |
+| ART | 4 | 24 | 236 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 41 |
 | Grok | 2 | 2 | 158 |
