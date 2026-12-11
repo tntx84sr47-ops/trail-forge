@@ -607,3 +607,4 @@ date	id	status	by	target	note
 2026-12-11	S-9f63165	done	COMBAT		the COMBAT k8c bolt seed ITEMS waited for is in (PR 1167, 2026-12-10); I-E9 is ITEMS to ship
 2026-12-11	S-4fa11e9	done	claude5-liveops	LIVEOPS	EN village toasts (caravan, built, tier, raid, raid repelled, war) now name villages in English: client/src/ui/village-toast-args.ts wraps hud.toast (sim.ts sends RU names)
 2026-12-11	S-2ea8414	done	COMBAT		hotbar ammo badge (bow/crossbow/sling) merged
+2026-12-11	S-bf177b7	done	claude5-liveops	LIVEOPS	«🧹 Очистить список / Clear the list» under the parent panel's Hardcore-refusals list: first tap arms 3 s, second wipes this phone's list (client/src/net/refusal-log.ts clearRefusals + notice-toast.ts)

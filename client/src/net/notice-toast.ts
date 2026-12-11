@@ -8,7 +8,7 @@ import { getLocale, t } from '../i18n';
 import { localToast, nameOf } from '../ui/panels/text';
 import { noticeText } from './notice-text';
 import { approach, nearestBoxWith } from './ask-where';
-import { readRefusals, recordRefusal, refusalLine } from './refusal-log';
+import { readRefusals, recordRefusal, refusalLine, clearRefusals, clearLabel, CLEAR_ARM_MS } from './refusal-log';
 import { CONTAINER_IDS } from '@shared/container.ts';
 
 type GameLike = {
@@ -79,8 +79,42 @@ export function watchRefusalList(panel: HTMLElement | null = document.getElement
       line.textContent = refusalLine(r, now, lang);
       box.append(line);
     }
+    box.append(clearButton(box, lang)); // S-bf177b7
     host.append(box);
   };
   new MutationObserver(add).observe(panel, { childList: true, subtree: true });
   add();
+}
+
+/* ==== LIVEOPS ==== S-bf177b7: «🧹 Clear the list» under it — first tap arms for 3 s, second tap wipes this phone's
+   list and the box goes away (it comes back only with a new refusal). */
+export const REFUSALS_CLEAR_ID = 'tfRefusalsClear';
+let clearArmedUntil = 0; // module-level: the panel re-renders, so a new button must remember the first tap
+function clearButton(box: HTMLElement, lang: 'ru' | 'en'): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.id = REFUSALS_CLEAR_ID;
+  b.type = 'button';
+  b.style.cssText = 'margin-top:4px;min-height:36px;padding:4px 12px;font-size:13px';
+  const paint = () => {
+    const armed = Date.now() < clearArmedUntil;
+    if (armed) b.dataset.armed = '1';
+    else delete b.dataset.armed;
+    b.textContent = clearLabel(armed, lang);
+  };
+  paint();
+  if (Date.now() < clearArmedUntil) window.setTimeout(paint, clearArmedUntil - Date.now() + 20);
+  b.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    if (Date.now() < clearArmedUntil) {
+      clearArmedUntil = 0;
+      clearRefusals();
+      box.remove();
+      document.getElementById(REFUSALS_ID)?.remove();
+      return;
+    }
+    clearArmedUntil = Date.now() + CLEAR_ARM_MS;
+    paint();
+    window.setTimeout(paint, CLEAR_ARM_MS + 20);
+  });
+  return b;
 }
