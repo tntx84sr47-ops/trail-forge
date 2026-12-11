@@ -1,0 +1,30 @@
+diff --git a/shared/production.ts b/shared/production.ts
+index a978d4f..9326b51 100644
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -421,7 +421,15 @@ export function tickJobs(state: GameState, env: Env): void {
+     if (!si) continue;
+     for (const j of jobs) if (j.state === 'starved' || j.state === 'stocked') restartJob(p, j, si.v, env, state.simTime);
+   }
+-  const activeCounts = new Map([...bySite].map(([site, jobs]) => [site, jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked').length] as const));
++  // A completed unit blocked by storage needs no worker until its entire output fits.
++  const ready = new Set(p.jobs.filter((j) => {
++    if (j.state === 'starved' || j.state === 'stocked') return false;
++    if (j.state !== 'blocked') return true;
++    const si = siteInfo(state, j.site);
++    const rec = recipeOf(j.recipe);
++    return !!si && !!rec && si.spec.outCap - siteStored(p, j.site) >= rec.qty;
++  }));
++  const activeCounts = new Map([...bySite].map(([site, jobs]) => [site, jobs.filter((j) => ready.has(j)).length] as const));
+   const crewOf = crews(state, [...activeCounts].filter(([, count]) => count > 0).map(([site]) => site), activeCounts);
+   const helpers = helpersBySite(state); // ==== LEAD ==== G-5c
+   for (const [site, jobs] of bySite) {
+@@ -430,7 +438,7 @@ export function tickJobs(state: GameState, env: Env): void {
+     const vil = state.villages.find((x) => x.id === si.v)!;
+     const crew = crewOf.get(site) ?? [];
+     const toolMul = siteSpeedMul(siteCond(p, site)) * fedMul(vil); // I-E7 worn tools, I-E8 a village out of food: slower, never stopped
+-    const live = jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked'); // a waiting repeat holds no worker slot
++    const live = jobs.filter((j) => ready.has(j)); // same readiness snapshot as crew allocation
+     for (const [i, j] of live.entries()) {
+       if (i >= si.spec.slots) {
+         j.state = 'queued';
