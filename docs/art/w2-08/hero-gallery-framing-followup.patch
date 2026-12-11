@@ -1,0 +1,272 @@
+diff --git a/tests/e2e/tools-hero-sheet.spec.ts b/tests/e2e/tools-hero-sheet.spec.ts
+--- a/tests/e2e/tools-hero-sheet.spec.ts
++++ b/tests/e2e/tools-hero-sheet.spec.ts
+@@ -1,113 +1,155 @@
+-import { test, expect } from '@playwright/test';
+-import { launch, bootSettled } from './helpers/touch';
+-
+-/* eslint-disable @typescript-eslint/no-explicit-any */
+-/** Existing FIN-3 owner sheet tool, replacing broad root guesses from #1254.
+- * These are staged real-client frames, not natural gameplay or hardware tests.
+- * The father switch does not change children's models. World-axis labels do
+- * not assert front/back until the actual frames are inspected. */
+-const CHARS = [
+-  { id: 'father', root: 'char-hero-adult', head: 1.76, body: .93 },
+-  { id: 'jacqueline', root: 'char-jacqueline-ai', head: 1.66, body: .95 },
+-  { id: 'adam', root: 'char-adam', head: 1.5, body: .88 },
+-] as const;
+-for (const vp of [{ width: 956, height: 440 }, { width: 844, height: 390 }]) {
+-  for (const [tag, q] of [['new', '?world=2&gpu=1&jac=1&heroart=1'], ['old', '?world=2&gpu=1&jac=1&heroart=0'], ['default', '?world=2&gpu=1&jac=1']] as const) {
+-    test('hero sheet ' + tag + ' ' + vp.width, async () => {
+-      test.setTimeout(300_000);
+-      const { browser, page } = await launch(vp, q);
+-      const errs: string[] = [];
+-      page.on('pageerror', e => errs.push(e.message));
+-      try {
+-        await page.evaluate(() => document.getElementById('tutSkip')?.click());
+-        await bootSettled(page);
+-        await page.evaluate(() => {
+-          const tf = (window as any).__tf, st = tf.state;
+-          if (st.player.id !== 'hero') throw new Error('wrong active player');
+-          tf.command({ type: 'move', x: 0, z: 0 });
+-          tf.command({ type: 'setCameraMode', mode: 'third' });
+-          tf.command({ type: 'openPanel', panel: null });
+-          tf.command({ type: 'setQuality', q: 'high' });
+-          const x = st.player.position.x, z = st.player.position.z;
+-          const pin = () => {
+-            st.quests.scenes.length = 0;
+-            st.timeOfDay = .5; st.weather = 'clear';
+-            st.player.aiming = false;
+-            st.player.yaw = 0;
+-            st.player.position.x = x; st.player.position.z = z;
+-            st.player.position.y = tf.game.heightAt(x, z) + 1;
+-            const j = st.companions.jacqueline;
+-            if (j.controller !== 'ai') throw new Error('wrong Jacqueline fixture');
+-            j.present = true; j.mode = 'wait';
+-            j.x = x + 9; j.z = z; j.y = tf.game.heightAt(j.x, j.z); j.yaw = 0; j.anim = 'idle';
+-            const a = st.companion;
+-            a.carried = false; a.helping = false; a.x = x - 9; a.z = z;
+-            a.y = tf.game.heightAt(a.x, a.z); a.yaw = 0; a.v = 0; a.anim = 'idle';
+-            for (const h of st.horses) { h.x = x + 25; h.z = z + 25; }
+-          };
+-          pin(); setInterval(pin, 80);
+-          const style = document.createElement('style');
+-          style.textContent = '#ui-root,#hud,.toast,[class*="banner"]{visibility:hidden!important}';
+-          document.head.append(style);
+-        });
+-        await expect.poll(() => page.evaluate((roots) => {
+-          const tf = (window as any).__tf;
+-          return roots.every(name => tf.scene.children.filter((o: any) => o.name === name && o.visible).length === 1);
+-        }, CHARS.map(c => c.root))).toBe(true);
+-        const mode = await page.evaluate(() => {
+-          const tf = (window as any).__tf;
+-          const root = tf.scene.children.find((o: any) => o.name === 'char-hero-adult');
+-          const a = root.userData.heroArt;
+-          return { head: !!a?.head, body: !!a?.body, bag: !!a?.sec };
+-        });
+-        expect(mode).toEqual({ head: tag === 'new', body: tag === 'new', bag: tag !== 'old' });
+-        for (const c of CHARS) for (const view of ['body', 'face'] as const) {
+-          for (const [axis, dx, dz] of [['z-plus', 0, 1], ['x-plus', 1, 0], ['z-minus', 0, -1]] as const) {
+-            const receipt = await page.evaluate(async ({ c, view, axis, dx, dz }) => {
+-              const tf = (window as any).__tf;
+-              const matches = tf.scene.children.filter((o: any) => o.name === c.root && o.visible);
+-              if (matches.length !== 1) throw new Error('ambiguous root ' + c.root);
+-              const o = matches[0];
+-              o.updateWorldMatrix(true, true);
+-              const p = o.getWorldPosition(o.position.clone()), scale = o.getWorldScale(o.scale.clone());
+-              const s = Math.abs(scale.y);
+-              const height = (view === 'body' ? c.body : c.head) * s;
+-              const d = (view === 'body' ? 3.5 : 1.1) * s;
+-              const at = [p.x, p.y + height, p.z], eye = [p.x + dx * d, p.y + height + .03, p.z + dz * d];
+-              tf.camAt(eye, at);
+-              await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+-              const point = tf.screenOf(at[0], at[1], at[2]);
+-              const rootPosition = o.getWorldPosition(o.position.clone());
+-              const other = tf.scene.children.filter((n: any) => n.visible && /^char-/.test(n.name) && n !== o)
+-                .map((n: any) => ({ name: n.name, distance: n.position.distanceTo(rootPosition) }));
+-              let meshes = 0, translucent = 0;
+-              o.traverse((m: any) => { if (!m.isMesh || !m.visible) return; meshes++; if (!Array.isArray(m.material) && m.material.opacity < .99) translucent++; });
+-              const canvas = document.querySelector('#game-canvas') as HTMLCanvasElement;
+-              return { actor: c.id, root: o.name, uuid: o.uuid, view, axis, eye, at, point, other, meshes, translucent,
+-                rootPosition: rootPosition.toArray(), scale: scale.toArray(), yaw: o.rotation.y,
+-                quality: tf.state.quality, adultArtLite: tf.scene.getObjectByName('char-hero-adult')?.userData.heroArt?.lite ?? null,
+-                time: tf.state.timeOfDay, weather: tf.state.weather, viewport: [innerWidth, innerHeight], backing: [canvas.width, canvas.height],
+-                activeId: tf.state.player.id, url: location.href };
+-            }, { c, view, axis, dx, dz });
+-            expect(receipt.activeId).toBe('hero');
+-            expect(receipt.meshes).toBeGreaterThan(0);
+-            expect(receipt.point.inFront).toBe(true);
+-            expect(receipt.point.left).toBeGreaterThan(0);
+-            expect(receipt.point.left).toBeLessThan(vp.width);
+-            expect(receipt.point.top).toBeGreaterThan(0);
+-            expect(receipt.point.top).toBeLessThan(vp.height);
+-            const name = [tag, vp.width, c.id, view, axis].join('-');
+-            // Actual world frame. A human must reject occlusion, wrong framing or unintended fade.
+-            const path = test.info().outputPath(name + '.png');
+-            await page.screenshot({ path });
+-            await test.info().attach(name, { path, contentType: 'image/png' });
+-            await test.info().attach(name + '-receipt', { body: JSON.stringify(receipt), contentType: 'application/json' });
+-          }
+-        }
+-        expect(errs).toEqual([]);
+-      } finally {
+-        await browser.close();
+-      }
+-    });
+-  }
+-}
++import { test, expect } from '@playwright/test';
++import { launch, bootSettled } from './helpers/touch';
++
++/* eslint-disable @typescript-eslint/no-explicit-any */
++/** Existing FIN-3 owner sheet tool, replacing broad root guesses from #1254.
++ * These are staged real-client frames, not natural gameplay or hardware tests.
++ * The father switch does not change children's models. World-axis labels do
++ * not assert front/back until the actual frames are inspected. */
++const CHARS = [
++  { id: 'father', root: 'char-hero-adult' },
++  { id: 'jacqueline', root: 'char-jacqueline-ai' },
++  { id: 'adam', root: 'char-adam' },
++] as const;
++for (const vp of [{ width: 956, height: 440 }, { width: 844, height: 390 }]) {
++  for (const [tag, q] of [['new', '?world=2&gpu=1&jac=1&heroart=1'], ['old', '?world=2&gpu=1&jac=1&heroart=0'], ['default', '?world=2&gpu=1&jac=1']] as const) {
++    test('hero sheet ' + tag + ' ' + vp.width, async () => {
++      test.setTimeout(300_000);
++      const { browser, page } = await launch(vp, q);
++      const errs: string[] = [];
++      page.on('pageerror', e => errs.push(e.message));
++      try {
++        await page.evaluate(() => document.getElementById('tutSkip')?.click());
++        await bootSettled(page);
++        await page.evaluate(() => {
++          const tf = (window as any).__tf, st = tf.state;
++          if (st.player.id !== 'hero') throw new Error('wrong active player');
++          tf.command({ type: 'move', x: 0, z: 0 });
++          tf.command({ type: 'setCameraMode', mode: 'third' });
++          tf.command({ type: 'openPanel', panel: null });
++          tf.command({ type: 'setQuality', q: 'high' });
++          const x = st.player.position.x, z = st.player.position.z;
++          const pin = () => {
++            st.quests.scenes.length = 0;
++            st.timeOfDay = .5; st.weather = 'clear';
++            st.player.aiming = false;
++            st.player.yaw = 0;
++            st.player.position.x = x; st.player.position.z = z;
++            st.player.position.y = tf.game.heightAt(x, z) + 1;
++            const j = st.companions.jacqueline;
++            if (j.controller !== 'ai') throw new Error('wrong Jacqueline fixture');
++            j.present = true; j.mode = 'wait';
++            j.x = x + 9; j.z = z; j.y = tf.game.heightAt(j.x, j.z); j.yaw = 0; j.anim = 'idle';
++            const a = st.companion;
++            a.carried = false; a.helping = false; a.x = x - 9; a.z = z;
++            a.y = tf.game.heightAt(a.x, a.z); a.yaw = 0; a.v = 0; a.anim = 'idle';
++            for (const h of st.horses) { h.x = x + 25; h.z = z + 25; }
++          };
++          pin(); setInterval(pin, 80);
++          const style = document.createElement('style');
++          style.textContent = '#ui-root,#hud,.toast,[class*="banner"]{visibility:hidden!important}';
++          document.head.append(style);
++        });
++        await expect.poll(() => page.evaluate((roots) => {
++          const tf = (window as any).__tf;
++          return roots.every(name => tf.scene.children.filter((o: any) => o.name === name && o.visible).length === 1);
++        }, CHARS.map(c => c.root))).toBe(true);
++        const mode = await page.evaluate(() => {
++          const tf = (window as any).__tf;
++          const root = tf.scene.children.find((o: any) => o.name === 'char-hero-adult');
++          const a = root.userData.heroArt;
++          return { head: !!a?.head, body: !!a?.body, bag: !!a?.sec };
++        });
++        expect(mode).toEqual({ head: tag === 'new', body: tag === 'new', bag: tag !== 'old' });
++        for (const c of CHARS) for (const view of ['body', 'face'] as const) {
++          for (const [axis, dx, dz] of [['z-plus', 0, 1], ['x-plus', 1, 0], ['z-minus', 0, -1]] as const) {
++            const receipt = await page.evaluate(async ({ c, view, axis, dx, dz }) => {
++              const tf = (window as any).__tf;
++              const matches = tf.scene.children.filter((o: any) => o.name === c.root && o.visible);
++              if (matches.length !== 1) throw new Error('ambiguous root ' + c.root);
++              const o = matches[0];
++              // Frame actual posed vertices, including skinned surfaces. The portrait is
++              // the upper quarter of the visible model, not a semantic head selection.
++              const framing = () => {
++                o.updateWorldMatrix(true, true);
++                const points: number[][] = [], v = o.position.clone();
++                o.traverseVisible((m: any) => {
++                  if (!m.isMesh || !m.geometry?.attributes.position) return;
++                  for (let i = 0; i < m.geometry.attributes.position.count; i++) {
++                    m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld);
++                    if (!Number.isFinite(v.x + v.y + v.z)) throw new Error('nonfinite vertex');
++                    points.push([v.x, v.y, v.z]);
++                  }
++                });
++                if (!points.length) throw new Error('empty visible mesh');
++                const bounds = (ps: number[][]) => {
++                  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
++                  for (const p of ps) for (let j = 0; j < 3; j++) { lo[j] = Math.min(lo[j]!, p[j]!); hi[j] = Math.max(hi[j]!, p[j]!); }
++                  return { lo, hi };
++                };
++                const bodyBounds = bounds(points), cut = bodyBounds.hi[1]! - (bodyBounds.hi[1]! - bodyBounds.lo[1]!) * .25;
++                const selected = view === 'face' ? points.filter(p => p[1]! >= cut) : points;
++                const regionBounds = bounds(selected), at = regionBounds.lo.map((v, j) => (v + regionBounds.hi[j]!) / 2);
++                const corners: number[][] = [];
++                for (const x of [regionBounds.lo[0]!, regionBounds.hi[0]!]) for (const y of [regionBounds.lo[1]!, regionBounds.hi[1]!]) for (const z of [regionBounds.lo[2]!, regionBounds.hi[2]!]) corners.push([x, y, z]);
++                const tan = Math.tan(Math.PI / 6), aspect = innerWidth / innerHeight, fill = .8;
++                let d = .15;
++                for (const p of corners) {
++                  const x = p[0]! - at[0]!, y = p[1]! - at[1]!, z = p[2]! - at[2]!;
++                  const depth = x * dx + z * dz, side = x * dz - z * dx;
++                  d = Math.max(d, depth + Math.max(.2, Math.abs(y) / (tan * fill), Math.abs(side) / (tan * aspect * fill)));
++                }
++                d += .02;
++                return { eye: [at[0]! + dx * d, at[1]!, at[2]! + dz * d], at, bodyBounds, regionBounds, corners, vertices: selected.length };
++              };
++              // Refit after camera-facing child planes and the idle pose have updated.
++              let fit = framing();
++              for (let pass = 0; pass < 3; pass++) {
++                tf.camAt(fit.eye, fit.at);
++                await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
++                if (pass < 2) fit = framing();
++              }
++              const { at, eye } = fit, finalFit = framing();
++              const point = tf.screenOf(at[0], at[1], at[2]);
++              const projected = finalFit.corners.map(p => tf.screenOf(p[0], p[1], p[2]));
++              const extent = Math.max(...projected.flatMap(p => [Math.abs(2 * p.left / innerWidth - 1), Math.abs(2 * p.top / innerHeight - 1)]));
++              const scale = o.getWorldScale(o.scale.clone());
++              const rootPosition = o.getWorldPosition(o.position.clone());
++              const other = tf.scene.children.filter((n: any) => n.visible && /^char-/.test(n.name) && n !== o)
++                .map((n: any) => ({ name: n.name, distance: n.position.distanceTo(rootPosition) }));
++              let meshes = 0, translucent = 0;
++              o.traverse((m: any) => { if (!m.isMesh || !m.visible) return; meshes++; if (!Array.isArray(m.material) && m.material.opacity < .99) translucent++; });
++              const canvas = document.querySelector('#game-canvas') as HTMLCanvasElement;
++              return { actor: c.id, root: o.name, uuid: o.uuid, view, axis, eye, at, point, other, meshes, translucent,
++                bodyBounds: finalFit.bodyBounds, regionBounds: finalFit.regionBounds, vertices: finalFit.vertices, extent,
++                cornersInFront: projected.every(p => p.inFront),
++                rootPosition: rootPosition.toArray(), scale: scale.toArray(), yaw: o.rotation.y,
++                quality: tf.state.quality, adultArtLite: tf.scene.getObjectByName('char-hero-adult')?.userData.heroArt?.lite ?? null,
++                time: tf.state.timeOfDay, weather: tf.state.weather, viewport: [innerWidth, innerHeight], backing: [canvas.width, canvas.height],
++                activeId: tf.state.player.id, url: location.href };
++            }, { c, view, axis, dx, dz });
++            expect(receipt.activeId).toBe('hero');
++            expect(receipt.meshes).toBeGreaterThan(0);
++            expect(receipt.vertices).toBeGreaterThan(0);
++            expect(receipt.cornersInFront).toBe(true);
++            expect(receipt.extent).toBeLessThanOrEqual(.95);
++            expect(receipt.point.inFront).toBe(true);
++            expect(receipt.point.left).toBeGreaterThan(0);
++            expect(receipt.point.left).toBeLessThan(vp.width);
++            expect(receipt.point.top).toBeGreaterThan(0);
++            expect(receipt.point.top).toBeLessThan(vp.height);
++            const name = [tag, vp.width, c.id, view, axis].join('-');
++            // Actual world frame. A human must reject occlusion, wrong framing or unintended fade.
++            const path = test.info().outputPath(name + '.png');
++            await page.screenshot({ path });
++            await test.info().attach(name, { path, contentType: 'image/png' });
++            await test.info().attach(name + '-receipt', { body: JSON.stringify(receipt), contentType: 'application/json' });
++          }
++        }
++        expect(errs).toEqual([]);
++      } finally {
++        await browser.close();
++      }
++    });
++  }
++}
