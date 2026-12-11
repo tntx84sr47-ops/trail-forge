@@ -325,5 +325,6 @@ export function npcLife(
       props.bowl.position.y += mealBowlOffset(props.scale, e[4]!, e[5]!, e[6]!);
     }
   }
+  (m.userData.limbDeform as { update(): void } | undefined)?.update();
   return { look: s.look, greetStarted };
 }
