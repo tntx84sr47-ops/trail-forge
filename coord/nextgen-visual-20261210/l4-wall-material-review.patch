@@ -1,0 +1,61 @@
+diff --git a/client/src/render/models.ts b/client/src/render/models.ts
+--- a/client/src/render/models.ts
++++ b/client/src/render/models.ts
+@@ -21,10 +21,12 @@
+ }
+ let mainMat: THREE.MeshStandardMaterial | null = null;
+ const glassMat = new THREE.MeshStandardMaterial({ color: 0x14181c, roughness: 0.25, emissive: new THREE.Color(0xffc060), emissiveIntensity: 0.55 });
+-const wallMats = new Map<number, THREE.MeshStandardMaterial>();
+-function wallMat(hex: number): THREE.MeshStandardMaterial {
+-  let m = wallMats.get(hex);
+-  if (!m) { m = paintedMaterial('plaster', hex, false); m.side = THREE.DoubleSide; wallMats.set(hex, m); }
++export type VillageWallSurface = 'plaster' | 'wood_planks' | 'stone_wall' | 'metal_sheet';
++const wallMats = new Map<string, THREE.MeshStandardMaterial>();
++function wallMat(hex: number, surface: VillageWallSurface): THREE.MeshStandardMaterial {
++  const key = `${surface}:${hex}`;
++  let m = wallMats.get(key);
++  if (!m) { m = paintedMaterial(surface, hex, false); m.side = THREE.DoubleSide; wallMats.set(key, m); }
+   return m;
+ }
+ let rockMatCache: THREE.MeshStandardMaterial | null = null;
+@@ -50,11 +52,11 @@
+   return loading;
+ }
+ export function modelKitReady(): boolean { return ready; }
+-export function buildingModel(name: BuildingModel, wallHex: number): THREE.Group | null {
++export function buildingModel(name: BuildingModel, wallHex: number, wallSurface: VillageWallSurface = 'plaster'): THREE.Group | null {
+   const p = parts.get(name); if (!p) return null;
+   const g = new THREE.Group(); g.name = 'glb-building'; g.userData.sharedGeometry = true; g.userData.g3Model = name;
+   if (p.main) g.add(new THREE.Mesh(p.main, villageMainMaterial()));
+-  if (p.wall) g.add(new THREE.Mesh(p.wall, wallMat(wallHex)));
++  if (p.wall) g.add(new THREE.Mesh(p.wall, wallMat(wallHex, wallSurface)));
+   if (p.glass) g.add(new THREE.Mesh(p.glass, glassMat));
+   return g;
+ }
+diff --git a/client/src/world/village-meshes.ts b/client/src/world/village-meshes.ts
+--- a/client/src/world/village-meshes.ts
++++ b/client/src/world/village-meshes.ts
+@@ -2,7 +2,7 @@
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import type { BuildStage, VillageBuildingType } from '@shared/villages/types.ts';
+ import type { BuildMat } from '../data/buildables';
+-import { buildingModel, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, villageNightFactor, type BuildingModel, type PaintedId } from '../render/models.ts';
++import { buildingModel, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, villageNightFactor, type BuildingModel, type PaintedId, type VillageWallSurface } from '../render/models.ts';
+ 
+ const WALL_HEX=[0xe2cfa8,0xd8b98a,0xe8d8b8,0xc9a273,0xdcc49c,0xcdb48c];
+ const mats=new Map<string,THREE.MeshStandardMaterial>();
+@@ -32,7 +32,13 @@
+ function glbForType(t:VillageBuildingType,uid:string):BuildingModel|null{switch(t){case 'house':return (['house_a','house_b','house_c'] as const)[uidHash(uid)%3]!;case 'warehouse':case 'market':return 'barn';case 'hall':return 'hall';case 'workshop':case 'forge':return 'workshop';case 'tower':return 'tower';default:return null;}}
+ export function createNativeBuildingMesh(villageType:VillageBuildingType|undefined,uid:string,stage:BuildStage|undefined,material:BuildMat):THREE.Object3D{
+  const t=villageType??'house',kind=glbForType(t,uid);
+- if(kind&&flags(stage).roof&&modelKitReady()){const g=buildingModel(kind,WALL_HEX[uidHash(uid)%WALL_HEX.length]!);if(g)return g;}
++ if(kind&&flags(stage).roof&&modelKitReady()){
++  // L4 review: keep detailed GLB geometry and its trim/roof/windows; vary only the separate wall primitive.
++  const preview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('wallmat')==='1';
++  const surface:VillageWallSurface=preview?(material==='stone'?'stone_wall':material==='metal'?'metal_sheet':material==='wood'?'wood_planks':'plaster'):'plaster';
++  const hex=surface==='plaster'||surface==='wood_planks'?WALL_HEX[uidHash(uid)%WALL_HEX.length]!:0xffffff;
++  const g=buildingModel(kind,hex,surface);if(g)return g;
++ }
+  let g:THREE.Group;switch(t){case 'house':g=cottage(uid,stage,3.8,3.2,2.5,1.55,material);break;case 'warehouse':case 'market':g=cottage(uid,stage,4.8,4,2.7,1.35,material);break;case 'hall':g=cottage(uid,stage,6,4.8,3,2,material);break;case 'workshop':case 'forge':g=cottage(uid,stage,4,3.4,2.2,1.1,material);break;case 'tower':g=tower(uid,stage);break;case 'hearth':g=hearth(uid);break;case 'field':g=field(uid);break;default:g=cottage(uid,stage,2.2,2.2,2,.85,material);}
+  g.userData.fallback=kind!==null&&flags(stage).roof;return g;
+ }
