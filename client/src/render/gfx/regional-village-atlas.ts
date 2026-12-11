@@ -7,7 +7,7 @@ import { regionalAtlasView } from './regional-village-atlas-raster.mjs';
 
 const TILE=64;
 type View=ReturnType<typeof regionalAtlasView>;
-type Entry={front:View['bounds'];side:View['bounds'];material:THREE.MeshBasicMaterial};
+type Entry={horizontal:boolean;front:View['bounds'];side:View['bounds'];material:THREE.MeshBasicMaterial};
 const cache=new Map<string,Entry>();
 /** Same bounded module lifetime as the existing far atlas; no texture disposal by a building holder.
  * Only the five currently mapped kinds use this seat (75 variants, 2.344 MiB RGBA max).
@@ -20,7 +20,8 @@ function entry(kind:VillageBuilding,region:RegionArt,wall:WallMaterial):Entry {
  const base=REGIONAL_ART[region];
  const palette=wall==='stone'?{...base,wood:base.stone}:wall==='metal'?{...base,wood:base.iron}:base;
  const [w,d]=BUILDING_FOOTPRINT[kind],parts=regionalLodRecipe(kind,region,'mid',w,d);
- const front=regionalAtlasView(parts,palette,'front',TILE),side=regionalAtlasView(parts,palette,'side',TILE);
+ const horizontal=kind==='dock';
+ const front=regionalAtlasView(parts,palette,horizontal?'top':'front',TILE),side=regionalAtlasView(parts,palette,'side',TILE);
  const pixels=new Uint8Array(2*TILE*TILE*4);
  for(let row=0;row<TILE;row++){
   pixels.set(front.rgba.subarray(row*TILE*4,(row+1)*TILE*4),row*TILE*8);
@@ -30,7 +31,7 @@ function entry(kind:VillageBuilding,region:RegionArt,wall:WallMaterial):Entry {
  map.colorSpace=THREE.SRGBColorSpace;map.flipY=false;map.generateMipmaps=false;
  map.minFilter=map.magFilter=THREE.LinearFilter;map.needsUpdate=true;
  const material=new THREE.MeshBasicMaterial({map,alphaTest:.5,transparent:false,side:THREE.DoubleSide,depthWrite:true});
- const next={front:front.bounds,side:side.bounds,material};cache.set(key,next);return next;
+ const next={horizontal,front:front.bounds,side:side.bounds,material};cache.set(key,next);return next;
 }
 /** One mesh, 4 triangles. Geometry is private; cached material/texture is shared. */
 export function regionalFarImpostor(kind:VillageBuilding,region:RegionArt,wall:WallMaterial):THREE.Group {
@@ -41,7 +42,7 @@ export function regionalFarImpostor(kind:VillageBuilding,region:RegionArt,wall:W
   const tex=[[offset,0],[offset+.5,0],[offset+.5,1],[offset,1]] as const;
   for(const i of [0,1,2,0,2,3]){
    const [u,y]=corners[i]!;
-   if(axis==='front')pos.push(u,y,0);else pos.push(0,y,-u);
+   if(axis==='front') { if(e.horizontal)pos.push(u,.55,-y);else pos.push(u,y,0); }else pos.push(0,y,-u);
    uv.push(...tex[i]!);
   }
  }
