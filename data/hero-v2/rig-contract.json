@@ -1,0 +1,304 @@
+{
+  "contract": "trail-frontier-hero-rig/1",
+  "source": "measured from the live game 2026-12-11 (default adult hero, look height .5 / build .5, ?heroart=0): the Object3D hierarchy under `char-hero-adult` that client/src/actors/pose.ts (Poser) and grounding.ts drive. A new character is a SKINNED mesh bound to bones with EXACTLY these names and rest positions; the game keeps driving its own joints and copies their rotations onto the bones (client/src/actors/hero-glb-live.ts), so Poser / Grounding / gear sockets / held tools keep working unchanged.",
+  "units": "metres, game axes: +y up, +z = the hero's front, +x = the hero's right-hand side when facing -z... (left bones sit at -x as in the game: armL shoulder x = -0.300)",
+  "blender": "Blender is Z-up and faces -Y: blender = (x, -z, y) of the game values below; the glTF exporter converts back",
+  "root_group": {
+    "name": "hero-body",
+    "position": [
+      0,
+      -0.018,
+      0
+    ],
+    "scale": [
+      1.02,
+      1.0,
+      1.02
+    ],
+    "note": "the GLB armature is mounted as a child of hero-body with an identity transform; bone positions below are relative to their parent exactly like the old Object3D tree"
+  },
+  "bones": [
+    {
+      "name": "H_torso",
+      "parent": null,
+      "position": [
+        0,
+        0.914,
+        0
+      ],
+      "tail_to": "H_head",
+      "old": "Group at hero-body+(0,0.914,0): upper body pivot at the hips (Poser torsoRX/RY/RZ)"
+    },
+    {
+      "name": "H_head",
+      "parent": "H_torso",
+      "position": [
+        0,
+        0.84,
+        0
+      ],
+      "tail_offset": [
+        0,
+        0.22,
+        0
+      ],
+      "old": "head pivot (Poser headRX/RY); sockets gear-hat, hero-hair"
+    },
+    {
+      "name": "H_armL_shoulder",
+      "parent": "H_torso",
+      "position": [
+        -0.3,
+        0.5,
+        0
+      ],
+      "tail_to": "H_armL_elbow",
+      "old": "left shoulder (Poser sLx/sLy/sLz)"
+    },
+    {
+      "name": "H_armL_elbow",
+      "parent": "H_armL_shoulder",
+      "position": [
+        0,
+        -0.3,
+        0
+      ],
+      "tail_offset": [
+        0,
+        -0.3,
+        0
+      ],
+      "old": "left elbow (Poser eLx); sockets offhand, gear-glove-l at the wrist"
+    },
+    {
+      "name": "H_armR_shoulder",
+      "parent": "H_torso",
+      "position": [
+        0.3,
+        0.5,
+        0
+      ],
+      "tail_to": "H_armR_elbow",
+      "old": "right shoulder (Poser sRx/sRy/sRz)"
+    },
+    {
+      "name": "H_armR_elbow",
+      "parent": "H_armR_shoulder",
+      "position": [
+        0,
+        -0.3,
+        0
+      ],
+      "tail_offset": [
+        0,
+        -0.3,
+        0
+      ],
+      "old": "right elbow (Poser eRx); sockets hero-held-tool, gear-glove-r at the wrist"
+    },
+    {
+      "name": "H_legL_hip",
+      "parent": null,
+      "position": [
+        -0.1,
+        0.9,
+        0
+      ],
+      "tail_to": "H_legL_knee",
+      "old": "left hip (child of hero-body, Poser hLx/hLz)"
+    },
+    {
+      "name": "H_legL_knee",
+      "parent": "H_legL_hip",
+      "position": [
+        0,
+        -0.4,
+        0
+      ],
+      "tail_to": "H_legL_foot",
+      "old": "left knee (Poser kLx)"
+    },
+    {
+      "name": "H_legL_foot",
+      "parent": "H_legL_knee",
+      "position": [
+        0,
+        -0.4,
+        0
+      ],
+      "tail_offset": [
+        0,
+        0,
+        0.2
+      ],
+      "old": "left ankle (Poser fLx, grounding IK); socket gear-boot-l; the foot pivot sits 0.082 m above the ground at rest (0.100 chain minus the hero-body offset)"
+    },
+    {
+      "name": "H_legR_hip",
+      "parent": null,
+      "position": [
+        0.1,
+        0.9,
+        0
+      ],
+      "tail_to": "H_legR_knee",
+      "old": "right hip"
+    },
+    {
+      "name": "H_legR_knee",
+      "parent": "H_legR_hip",
+      "position": [
+        0,
+        -0.4,
+        0
+      ],
+      "tail_to": "H_legR_foot",
+      "old": "right knee"
+    },
+    {
+      "name": "H_legR_foot",
+      "parent": "H_legR_knee",
+      "position": [
+        0,
+        -0.4,
+        0
+      ],
+      "tail_offset": [
+        0,
+        0,
+        0.2
+      ],
+      "old": "right ankle; socket gear-boot-r"
+    }
+  ],
+  "sockets": [
+    {
+      "name": "hero-hair",
+      "bone": "H_head",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gear-hat",
+      "bone": "H_head",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gear-vest",
+      "bone": "H_torso",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gear-bag",
+      "bone": "H_torso",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "offhand",
+      "bone": "H_armL_elbow",
+      "position": [
+        0,
+        -0.3,
+        0.04
+      ]
+    },
+    {
+      "name": "gear-glove-l",
+      "bone": "H_armL_elbow",
+      "position": [
+        0,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "name": "hero-held-tool",
+      "bone": "H_armR_elbow",
+      "position": [
+        0,
+        -0.3,
+        0.05
+      ]
+    },
+    {
+      "name": "gear-glove-r",
+      "bone": "H_armR_elbow",
+      "position": [
+        0,
+        -0.3,
+        0
+      ]
+    },
+    {
+      "name": "gear-boot-l",
+      "bone": "H_legL_foot",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gear-boot-r",
+      "bone": "H_legR_foot",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "world_dimensions_at_rest": {
+    "hip_y": 0.882,
+    "knee_y": 0.482,
+    "foot_pivot_y": 0.082,
+    "shoulder_y": 1.396,
+    "head_pivot_y": 1.736,
+    "note": "world y at rest = hero-body y (-0.018) + the joint chain; measured, not modelled. The old head is a ~0.17 m sphere-ish with hair on top; a new character of about 1.80-1.92 m total height fits."
+  },
+  "poser_keys_driving_the_bones": [
+    "torsoRX",
+    "torsoRY",
+    "torsoRZ",
+    "headRX",
+    "headRY",
+    "sLx",
+    "sLy",
+    "sLz",
+    "sRx",
+    "sRy",
+    "sRz",
+    "eLx",
+    "eRx",
+    "hLx",
+    "hLz",
+    "hRx",
+    "hRz",
+    "kLx",
+    "kRx",
+    "fLx",
+    "fRx",
+    "bodyY"
+  ],
+  "rules": [
+    "bone and socket names are the contract: renaming a bone is a contract change that LEAD (H10 owner) approves",
+    "no extra gameplay skeleton: extra deform bones (twist, fingers, face) are allowed as CHILDREN of these bones and are driven by the art module, never by Poser",
+    "the mesh is one SkinnedMesh per material, max 4 influences, weights normalised, unit scale 1, apply transforms, rest pose = the old rest pose (arms down along -y, legs straight, feet flat, facing +z)",
+    "Blender source, GLB and renders are versioned together under art-src/hero-v2, client/public/assets/hero-v2, docs/hero/renders"
+  ]
+}

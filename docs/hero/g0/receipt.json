@@ -1,0 +1,42 @@
+{
+  "status": "PASS_TOOL_SMOKE_ONLY",
+  "blender": "5.0.1",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "renderer": "Cycles CPU",
+  "mesh_count": 1,
+  "rig_count": 1,
+  "vertices": 24,
+  "polygons": 12,
+  "uv_layers": 1,
+  "bones": [
+    "G0_Root",
+    "G0_Tip"
+  ],
+  "actions": [
+    "G0_RigAction"
+  ],
+  "files": {
+    "proxy.blend": {
+      "bytes": 86558,
+      "sha256": "a27a1028ef50af8fdf460d25efefdddfc95c9ddffe6f1a0d0124a6ef00ddd1f9"
+    },
+    "proxy.glb": {
+      "bytes": 5360,
+      "sha256": "4bfe98282a374c62690e21ab7730b91c90a35b2120a00439ab1e9a99057b4d26"
+    },
+    "roundtrip.png": {
+      "bytes": 263630,
+      "sha256": "d99d99f64f83b2236eb4a896b419a2909e267a823d9ad9e1481b7818e53dbb9e"
+    }
+  },
+  "not_verified": [
+    "human art",
+    "Khronos validator",
+    "visual inspection",
+    "Godot",
+    "GPU",
+    "Metal",
+    "physical device",
+    "game integration"
+  ]
+}
