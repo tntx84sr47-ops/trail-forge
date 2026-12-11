@@ -4854,3 +4854,4 @@ S-3cab987	S-3cab987	2026-12-11	COMBAT	coord/HANDOFF.md:3178	the same once-hint f
 S-264efef	S-264efef	2026-12-11	COMBAT	coord/HANDOFF.md:3178	the gamepad wording (hold LT, RT to loose)
 S-e74bc56	S-e74bc56	2026-12-11	COMBAT	coord/HANDOFF.md:3178	a «show hints again» toggle in the keys screen
 S-5a9ce18	S-5a9ce18	2026-12-11	LIVEOPS	coord/HANDOFF.md:3180	1) the walk could check the player really moved (position from the snapshot deltas) once a lane needs it
+S-98d4169	S-98d4169	2026-12-11	LIVEOPS	coord/HANDOFF.md:3182	1) the downloaded .tfsave file name could carry the save version too (e.g. trail-frontier-v4-2026-12-11.tfsave)
