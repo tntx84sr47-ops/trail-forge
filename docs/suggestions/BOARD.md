@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4856** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3750** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 45
-- next (P0) 0 · open 3377 · claimed 1 · done 321 · rejected 25 · dup 2
+- **4871** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3762** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 118
+- next (P0) 0 · open 3388 · claimed 1 · done 322 · rejected 25 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,9 +18,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-11 00:13 | COMBAT S-1bf19c5: PC hint on how to shoot (bow/sling/crossbow) (#1313) |
+| COMBAT | 2026-12-11 01:52 | COMBAT claim S-c92eff7 (#1321) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
-| LIVEOPS | 2026-12-11 00:18 | LIVEOPS S-f1aee25 + S-031adc7: the physics soak walks; the health soak prints busy minutes |
+| LIVEOPS | 2026-12-11 00:39 | LIVEOPS S-1ae49a1: the menu's version line names the save format (#1317) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 22:29 | inventory: the other ChatGPT review branches and why they are parked (#1303) |
 
@@ -40,13 +40,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (29)
+### LEAD (28)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4a2359a | P1 | 11 | LEAD | open | 1 | 2026-12-10 | a tap anywhere should not skip (only the button) so kids do not lose the scene by accident |
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
@@ -60,6 +60,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-067a7b0 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | FIN-4: add a v2 autosave with a finished project to the old-save fixtures |
 | S-0b2ed22 | P1 | 7 | LEAD | open | 2 | 2026-12-11 | LEAD: the one-time 'Click the game to take the mouse' card overlaps the bow stats line at 956x440 — move it down 30 px |
 | S-3cab987 | P1 | 7 | LEAD | open | 2 | 2026-12-11 | the same once-hint for the lasso on PC |
+| S-4ce1eee | P1 | 7 | LEAD | open | 2 | 2026-12-11 | left-hand mode check of the ring at 844x390 |
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
@@ -70,26 +71,24 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
 | S-d1014a0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a small "⇄ Signpost" chip on Action when both a node and a post are in reach, so the child can pick |
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
-| S-e515559 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | 1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml |
-| S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
 
-### WORLD (5)
+### WORLD (6)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-88da906 | P1 | 8 | WORLD | open | 1 | 2026-12-10 | tap the 🎯 on the kid map to walk to the target (like the 🐴 stables) |
 | S-98d4169 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | 1) the downloaded .tfsave file name could carry the save version too (e.g. trail-frontier-v4-2026-12-11.tfsave) |
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (3)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
-| S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 
-### ITEMS (16)
+### ITEMS (17)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6a19286 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | 1) S-593d984 for adults: a long-press on a broken worn slot could open Repair without changing the tap |
@@ -104,6 +103,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
+| S-b04cd9e | P1 | 7 | ITEMS | open | 1 | 2026-12-11 | ITEMS next: unify bought vs crafted hammer rows (save migration) |
 | S-0dfaf74 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | conformance economy replays are red on main: ITEMS/LEAD to regenerate the pinned hashes on purpose and say so |
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-6e3d993 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | a bought hammer should arrive as a like-new unique row (save migration, ITEMS) |
@@ -128,7 +128,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 115
+## Waiting for the owner (Viktor) — top 40 of 116
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -164,6 +164,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-275dd5f | ASK | 6 | ITEMS | open | 1 | 2026-12-11 | owner: decide village income (a)/(b) and the raw-price collapse (cap / demand / keep) |
 | S-605d350 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: decide on village self-production (cap / more demand / keep) |
 | S-eaa7a71 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: with resets gone, treasuries really never refill — option (a) village income matters now |
 | S-3d90151 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | owner brief: village income (a) vs bigger treasuries (b) |
@@ -171,16 +172,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-a1cbd0e | ASK | 6 | LEAD | open | 1 | 2026-12-10 | owner: option (a) village income so Meadow is not dry after one sale |
 | S-ecbe598 | ASK | 6 | LEAD | open | 1 | 2026-12-09 | Viktor runs WD-2/3 main + golden runs |
 | S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
-| S-2a99656 | ASK | 6 | LEAD | open | 1 | 2026-12-08 | LEAD could ask the owner question 1 (real transfer vs pre-filled pouch) in the next batch |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 29 | 170 | 1503 |
-| WORLD | 5 | 14 | 363 |
-| COMBAT | 3 | 6 | 242 |
-| ITEMS | 16 | 25 | 373 |
-| ART | 4 | 21 | 239 |
+| LEAD | 28 | 171 | 1509 |
+| WORLD | 6 | 14 | 365 |
+| COMBAT | 2 | 7 | 241 |
+| ITEMS | 17 | 24 | 375 |
+| ART | 4 | 20 | 240 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 43 |
 | Grok | 2 | 2 | 158 |

@@ -4855,3 +4855,18 @@ S-264efef	S-264efef	2026-12-11	COMBAT	coord/HANDOFF.md:3178	the gamepad wording 
 S-e74bc56	S-e74bc56	2026-12-11	COMBAT	coord/HANDOFF.md:3178	a «show hints again» toggle in the keys screen
 S-5a9ce18	S-5a9ce18	2026-12-11	LIVEOPS	coord/HANDOFF.md:3180	1) the walk could check the player really moved (position from the snapshot deltas) once a lane needs it
 S-98d4169	S-98d4169	2026-12-11	LIVEOPS	coord/HANDOFF.md:3182	1) the downloaded .tfsave file name could carry the save version too (e.g. trail-frontier-v4-2026-12-11.tfsave)
+S-dd08345	S-dd08345	2026-12-11	ITEMS	coord/HANDOFF.md:3183	#06 HUD: «Ride» / «Trader 100%» bubbles cover the right quest chip and the minimap edge
+S-1867e9d	S-1867e9d	2026-12-11	ITEMS	coord/HANDOFF.md:3183	RU coin pill says «150 coins»
+S-1961317	S-1961317	2026-12-11	ITEMS	coord/HANDOFF.md:3183	first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old
+S-039f3a7	S-039f3a7	2026-12-11	ITEMS	coord/HANDOFF.md:3183	near-action column covers the woodcutter rank label in villages
+S-97c2b9e	S-97c2b9e	2026-12-11	ITEMS	coord/HANDOFF.md:3183	W2-07 step 7: handoff to #01
+S-4395675	S-4395675	2026-12-11	COMBAT	coord/HANDOFF.md:3187	the hotbar ammo badge (S-2ea8414) as a tiny count on the left Fire too
+S-4ce1eee	S-4ce1eee	2026-12-11	COMBAT	coord/HANDOFF.md:3187	left-hand mode check of the ring at 844x390
+S-a769713	S-a769713	2026-12-11	COMBAT	coord/HANDOFF.md:3187	dim fire2 with the same 0.6 while reloading — done here, confirm with LEAD that it matches their panel-open .35
+S-275dd5f	S-275dd5f	2026-12-11	ITEMS	coord/HANDOFF.md:3187	owner: decide village income (a)/(b) and the raw-price collapse (cap / demand / keep)
+S-bee2879	S-bee2879	2026-12-11	ITEMS	coord/HANDOFF.md:3187	LEAD: a «keep holding» cue on the gather ring (hud.ts hook) — first tree ~28 s
+S-b04cd9e	S-b04cd9e	2026-12-11	ITEMS	coord/HANDOFF.md:3187	ITEMS next: unify bought vs crafted hammer rows (save migration)
+S-0d7ab48	S-0d7ab48	2026-12-11	ITEMS	coord/HANDOFF.md:3187	WORLD: move spawn trees out of the camp signpost radius
+S-4395675	S-4395675	2026-12-11	COMBAT	coord/HANDOFF.md:3188	the hotbar ammo badge (S-2ea8414) as a tiny count on the left Fire too
+S-4ce1eee	S-4ce1eee	2026-12-11	COMBAT	coord/HANDOFF.md:3188	left-hand mode check of the ring at 844x390
+S-a769713	S-a769713	2026-12-11	COMBAT	coord/HANDOFF.md:3188	dim fire2 with the same 0.6 while reloading — done here, confirm with LEAD that it matches their panel-open .35
