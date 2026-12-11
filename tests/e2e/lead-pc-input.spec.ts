@@ -20,9 +20,11 @@ test('WASD walks, Shift sprints faster, the touch stick hides on the first key',
   await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: null }));
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => document.documentElement.dataset.input)).toBe('touch');
+  const w0 = await pos(page);
   await page.keyboard.down('KeyW');
   await page.waitForTimeout(1500);
   await page.keyboard.up('KeyW');
+  const w1 = await pos(page);
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => document.documentElement.dataset.input)).toBe('kbm');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.stick-zone')!).display)).toBe('none');
@@ -34,7 +36,10 @@ test('WASD walks, Shift sprints faster, the touch stick hides on the first key',
   await page.keyboard.up('Shift');
   const s1 = await pos(page);
   await page.screenshot({ path: 'docs/shots/lead-pc-input-kbm-956x440.png' });
-  expect(Math.hypot(s1.x - s0.x, s1.z - s0.z)).toBeGreaterThan(3);
+  // wall-clock distances depend on how fast the software-GL sim runs: compare sprint with walk over the same time, not with a fixed 3 m
+  const walked = Math.hypot(w1.x - w0.x, w1.z - w0.z), sprinted = Math.hypot(s1.x - s0.x, s1.z - s0.z);
+  expect(walked).toBeGreaterThan(0.5);
+  expect(sprinted).toBeGreaterThan(walked * 1.2);
   await browser.close();
 });
 
