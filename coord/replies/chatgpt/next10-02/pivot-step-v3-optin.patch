@@ -1,0 +1,138 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -13,6 +13,45 @@
+ let ground:GroundContext|undefined;
+ export function setAnimationGround(next:GroundContext|undefined):void {ground=next;}
+ export function animationGround():GroundContext|undefined{return ground;}
++/** Review-only alternating pivot contacts. World X/Z and heading targets, not balance physics. */
++export class PivotContacts {
++  readonly L={x:0,z:0,lift:0,yaw:0};readonly R={x:0,z:0,lift:0,yaw:0};
++  private have=false;private swing=0;private last=1;private t=0;private sx=0;private sz=0;private cx=0;private cz=0;private duration=.22;private syaw=0;
++  reset():void{this.have=false;this.swing=0;this.t=0;this.L.lift=this.R.lift=0;}
++  update(lx:number,lz:number,rx:number,rz:number,dt:number,scale:number,yaw=0):void{
++    if(!Number.isFinite(lx+lz+rx+rz+dt+scale+yaw)||dt<=0||dt>.15||scale<=0){this.reset();return;}
++    const L=this.L,R=this.R;
++    const dl=Math.hypot(lx-L.x,lz-L.z),dr=Math.hypot(rx-R.x,rz-R.z);
++    const cx=(lx+rx)*.5,cz=(lz+rz)*.5;
++    const relocated=Math.hypot(cx-this.cx,cz-this.cz)>.32*scale;
++    this.cx=cx;this.cz=cz;
++    if(!this.have||relocated){
++      L.x=lx;L.z=lz;R.x=rx;R.z=rz;L.lift=R.lift=0;L.yaw=R.yaw=yaw;this.have=true;this.swing=0;this.t=0;return;
++    }
++    const el=Math.max(dl/scale,.175*Math.abs(angleDelta(yaw,L.yaw))),er=Math.max(dr/scale,.175*Math.abs(angleDelta(yaw,R.yaw)));
++    if(!this.swing&&Math.max(el,er)>.035){
++      this.swing=el>.035&&er>.035?-this.last:el>er?-1:1;
++      const f=this.swing<0?L:R;this.sx=f.x;this.sz=f.z;this.syaw=f.yaw;this.t=0;
++      this.duration=.22-.10*smooth(Math.min(1,Math.max(0,(Math.max(el,er)-.07)/.20)));
++    }
++    if(!this.swing)return;
++    const urgent=Math.max(el,er);
++    this.duration=Math.min(this.duration,.22-.10*smooth(Math.min(1,Math.max(0,(urgent-.07)/.20))));
++    this.t=Math.min(1,this.t+dt/this.duration);
++    const f=this.swing<0?L:R,q=smooth(this.t),x=this.swing<0?lx:rx,z=this.swing<0?lz:rz;
++    f.x=this.sx+(x-this.sx)*q;f.z=this.sz+(z-this.sz)*q;f.yaw=this.syaw+angleDelta(yaw,this.syaw)*q;
++    f.lift=.055*scale*Math.sin(Math.PI*this.t)**2;
++    if(this.t>=1){f.yaw=yaw;f.lift=0;this.last=this.swing;this.swing=0;}
++  }
++}
++/** Invert the projected forward basis of the existing roll-only sole, then cap local ankle yaw. */
++export function pivotAnkleYaw(yaw:number,roll:number,m:ArrayLike<number>):number{
++  const c=Math.cos(roll),s=Math.sin(roll),ax=c*m[0]+s*m[4],az=c*m[2]+s*m[6],bx=m[8],bz=m[10];
++  const det=ax*bz-az*bx;
++  if(!Number.isFinite(det+yaw)||det<1e-6)return 0;
++  const x=Math.sin(yaw),z=Math.cos(yaw);
++  return clamp(Math.atan2((bz*x-bx*z)/det,(ax*z-az*x)/det),-Math.PI/4,Math.PI/4);
++}
+ const MOVING=new Set(['walk','run','sprint','carry','crouch']);
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+ interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; target:THREE.Vector3}
+@@ -28,6 +67,9 @@
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   private pelvis=0;
++  private readonly pivotMode=typeof location==='undefined'?null:new URLSearchParams(location.search).get('pivotstep');
++  private pivotOwnedL=false;private pivotOwnedR=false;
++  private readonly pivot=new PivotContacts();private pivotActive=false;
+   constructor(j:RigJoints,root:THREE.Object3D){this.j=j;this.root=root;}
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legL.foot?.position.y??.4);}
+   advance(phase:number,dt:number,speed:number,anim:string):number {
+@@ -36,6 +78,7 @@
+     const dist=Math.hypot(dx,dz);const teleport=dist>Math.max(1,dt*16);this.previous.copy(p);
+     if(teleport){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;}
+     this.L.age+=dt;this.R.age+=dt;
++    if(teleport||anim!=='idle'){this.pivot.reset();this.pivotActive=false;}
+     if(teleport||(!isGait(anim)&&anim!=='idle')){
+       this.L.age=this.R.age=Infinity;this.L.stopT=this.R.stopT=-1;
+     }
+@@ -74,8 +117,12 @@
+       const k=Math.sin(Math.PI*clamp(this.landT/.25,0,1));t.bodyY-=.12*k;t.kLx+=.35*k;t.kRx+=.35*k;t.torsoRX+=.12*k;
+     }
+   }
++  releasePivotYaw():void{
++    if(this.pivotOwnedL){this.j.legL.foot?.rotation.set(0,0,0);this.pivotOwnedL=false;}
++    if(this.pivotOwnedR){this.j.legR.foot?.rotation.set(0,0,0);this.pivotOwnedR=false;}
++  }
+   /** IK after FK. World contact anchors, actual ground height, reach clamp. */
+-  apply(phase:number,speed:number,anim:string,dt:number,stiffLeft=false):void {
++  apply(phase:number,speed:number,anim:string,dt:number,stiffLeft=false,pivotAllowed=false):void {
+     if(!ground||!isGait(anim)&&anim!=='idle'||this.j.body.parent===null)return;
+     const j=this.j; if(!j.legL.knee||!j.legL.foot||!j.legR.knee||!j.legR.foot)return;
+     // Root local +Z is forward; use actual world transform so scaled rigs work.
+@@ -84,6 +131,16 @@
+     // Strafe uses world displacement, not a fictitious forward speed.
+     const d=Math.hypot(this.dx,this.dz);
+     if(d>.0001){this.forward.set(this.dx/d,0,this.dz/d);}
++    const pivotOK=(this.pivotMode==='1'||this.pivotMode==='2')&&pivotAllowed&&!stiffLeft&&anim==='idle'&&speed<.15&&ground.focus&&
++      Math.hypot(this.root.position.x-ground.focus.x,this.root.position.z-ground.focus.z)<8;
++    if(pivotOK){
++      if(this.L.age>.15||this.R.age>.15)this.pivot.reset();
++      j.legL.hip.getWorldPosition(this.world);const lx=this.world.x,lz=this.world.z;
++      j.legR.hip.getWorldPosition(this.world);
++      const m=this.root.matrixWorld.elements;
++      this.pivot.update(lx,lz,this.world.x,this.world.z,dt,Math.abs(j.body.scale.y*this.root.scale.y),this.pivotMode==='2'?Math.atan2(m[8],m[10]):0);
++      this.pivotActive=true;
++    }else{this.pivot.reset();this.pivotActive=false;}
+     const a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
+     // prepare() returns a body-local deficit; body.position is parent-local.
+     // Root scaling cancels because the translation and limb share that parent.
+@@ -101,7 +158,10 @@
+     leg.hip.getWorldPosition(this.world);
+     const x=this.world.x+this.forward.x*s.forward,z=this.world.z+this.forward.z*s.forward;
+     const beat=Math.floor(phase/(2*Math.PI));
+-    if(settling){
++    if(this.pivotActive){
++      const v=f===this.L?this.pivot.L:this.pivot.R;
++      f.x=v.x;f.z=v.z;s.lift=v.lift;s.stance=v.lift===0;f.stopT=-1;f.planted=f.wasSwing=false;
++    }else if(settling){
+       // Blend only a recent displayed contact; never interpolate from a hidden or teleported rig.
+       if(f.stopT<0||f.age>.15){
+         const recent=f.age<=.15;
+@@ -147,6 +207,13 @@
+     const roll=clamp(Math.atan2(this.local.x,down),-.45,.45);
+     const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y));
+     leg.hip.quaternion.setFromEuler(this.hipEuler.set(ik.hip,0,roll,'ZXY'));leg.knee!.rotation.x=ik.knee;leg.foot!.rotation.x=ik.foot;
++    if(this.pivotActive&&this.pivotMode==='2'){
++      const v=f===this.L?this.pivot.L:this.pivot.R;
++      const yaw=pivotAnkleYaw(v.yaw,roll,leg.hip.parent!.matrixWorld.elements);
++      // hip*knee = Rz(roll)*Rx(sum); inverse times Rz(roll)*Ry(yaw).
++      leg.foot!.quaternion.setFromEuler(this.hipEuler.set(ik.foot,yaw,0,'XYZ'));
++      if(f===this.L)this.pivotOwnedL=true;else this.pivotOwnedR=true;
++    }
+   }
+ }
+ /** Uses the existing game terrain and simple visual foundation/stair dimensions.
+diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
+--- a/client/src/actors/pose.ts
++++ b/client/src/actors/pose.ts
+@@ -184,8 +184,9 @@
+     if (armBase || this.cinematicArm) {
+       (this.cinematicArm ??= new CinematicArmResidue()).step(this.cur, this.tgt, armBase, k, !!contact);
+     }
++    this.grounding.releasePivotYaw();
+     this.apply();
+-    if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
++    if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL, !contact && !this.meal && this.fellT < 0 && !this.flash && this.workT < 0 && !this.craftStyle && !armBase && !cinematicOwnsSpeech());
+   }
+ 
+   private compute(a: string) {
