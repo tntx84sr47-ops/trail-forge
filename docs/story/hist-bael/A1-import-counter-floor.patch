@@ -1,0 +1,23 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -3339,1 +3339,19 @@
+           applySaveBlob(state, blob);
++          // Review candidate: floor counters above surviving canonical IDs before catch-up.
++          const importedIds: [keyof VillageSeqs, string, string[]][] = [
++            ['npc', 'n', state.npcs.map(n => n.id)],
++            ['build', 'vb', [...state.villages.flatMap(v => v.buildings.map(b => b.id)), ...state.builds.map(b => b.uid)]],
++            ['caravan', 'cv', state.caravans.map(c => c.id)],
++            ['raid', 'rd', state.raids.map(r => r.id)],
++          ];
++          for (const [key, prefix, ids] of importedIds) {
++            for (const id of ids) {
++              if (typeof id !== 'string' || !id.startsWith(prefix)) continue;
++              const tail = id.slice(prefix.length);
++              if (!/^(0|[1-9][0-9]*)$/.test(tail)) continue;
++              const n = Number(tail);
++              if (Number.isSafeInteger(n) && n < Number.MAX_SAFE_INTEGER) {
++                villageSeqs[key] = Math.max(villageSeqs[key], n + 1);
++              }
++            }
++          }
