@@ -3,6 +3,7 @@
  * the A3 boss voices. View only: every rule lives in shared/combat/bosses.ts.
  */
 import { AmberHint } from './aim-calm';
+import { QuiverBadge } from './quiver-badge'; // S-2ea8414
 import { StrawTargets, strawRenderStats, THUD_GAIN, THUD_PITCH, THUD_SOUND } from './straw-target-render'; // S-fbd6b06; S-ce732b8
 import { SquireRing } from './squire-ring';
 import { SquireChip } from './squire-chip';
@@ -144,6 +145,7 @@ export class BossRender {
   private readonly amberHint = new AmberHint(); // S-3eb4dd5
   private readonly squire: SquireRing; // SQ1 the child's squire spot
   private readonly straw: StrawTargets; // S-fbd6b06 village straw targets
+  private readonly quiver = new QuiverBadge(); // S-2ea8414 ammo count on the hotbar
   readonly squireChip = new SquireChip(); // SQ3 Hand over (main.ts binds the command)
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
@@ -407,6 +409,7 @@ export class BossRender {
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
     this.amberHint.update(state, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(0)); // S-3eb4dd5; S-1f4a94a waits for the controls card too
     this.straw.update(state, dt); // S-fbd6b06
+    this.quiver.update(state); // S-2ea8414
     this.squire.update(state, dt, this.heightAt, getLocale() === 'ru', (t, sec) => this.banner.say(t, sec, 1), this.banner.blocks(1)); // SQ1
     this.squireChip.update(state); // SQ3
     this.poise.update(state, getLocale() === 'ru');
