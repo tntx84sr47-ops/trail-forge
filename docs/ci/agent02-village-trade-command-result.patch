@@ -1,0 +1,55 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -3682,26 +3682,25 @@
+-        case 'villageTrade': {
+-          const key = cmd.key as keyof typeof STOCK_ITEM;
+-          const item = STOCK_ITEM[key];
+-          if (!item) break;
+-          const cartHere = cartNearPlayer();
+-          const caravan = cartHere?.hitchedHorseId ? CARAVAN_BONUS : 0;
+-          marketVillageTrade(
+-            state,
+-            marketEnv(),
+-            cmd,
+-            {
+-              give: (_k, n) => giveTrade(state, state.inventory, item, n), // ==== ITEMS ==== I-H2 bought tools are instances
+-              take: (_k, n) => {
+-                const inBag = tradeQty(state.inventory, item); // ==== ITEMS ==== W2-07 s3: like-new tools count
+-                const inCart = cartHere?.cargo?.[item] ?? 0;
+-                if (inBag + inCart < n) return false;
+-                const fromBag = Math.min(inBag, n);
+-                if (fromBag > 0) takeTrade(state.inventory, item, fromBag, state.market); // ==== ITEMS ==== W2-07 s3
+-                if (n > fromBag) takeFromCart(cartHere!, item, n - fromBag);
+-                return true;
+-              },
+-            },
+-            caravan,
+-          );
+-          break;
+-        }
++        case 'villageTrade': {
++          const key = cmd.key as keyof typeof STOCK_ITEM;
++          const item = STOCK_ITEM[key];
++          if (!item) return false;
++          const cartHere = cartNearPlayer();
++          const caravan = cartHere?.hitchedHorseId ? CARAVAN_BONUS : 0;
++          return marketVillageTrade(
++            state,
++            marketEnv(),
++            cmd,
++            {
++              give: (_k, n) => giveTrade(state, state.inventory, item, n), // ==== ITEMS ==== I-H2 bought tools are instances
++              take: (_k, n) => {
++                const inBag = tradeQty(state.inventory, item); // ==== ITEMS ==== W2-07 s3: like-new tools count
++                const inCart = cartHere?.cargo?.[item] ?? 0;
++                if (inBag + inCart < n) return false;
++                const fromBag = Math.min(inBag, n);
++                if (fromBag > 0) takeTrade(state.inventory, item, fromBag, state.market); // ==== ITEMS ==== W2-07 s3
++                if (n > fromBag) takeFromCart(cartHere!, item, n - fromBag);
++                return true;
++              },
++            },
++            caravan,
++          ) === 'ok';
++        }
