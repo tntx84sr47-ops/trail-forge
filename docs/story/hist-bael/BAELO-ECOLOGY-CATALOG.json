@@ -1,0 +1,448 @@
+{
+  "schema": "design-only-v1",
+  "region": "baelo",
+  "period": [
+    117,
+    145
+  ],
+  "records": [
+    {
+      "id": "wheat",
+      "kind": "crops",
+      "zone": "fields",
+      "growth": "autumn",
+      "harvest": "summer",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "barley",
+      "kind": "crops",
+      "zone": "fields",
+      "growth": "autumn",
+      "harvest": "summer",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "olive",
+      "kind": "crops",
+      "zone": "fields",
+      "growth": "perennial",
+      "harvest": "autumn",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "grape",
+      "kind": "crops",
+      "zone": "fields",
+      "growth": "perennial",
+      "harvest": "autumn",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "fig",
+      "kind": "crops",
+      "zone": "gardens",
+      "growth": "perennial",
+      "harvest": "summer",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "lentil",
+      "kind": "crops",
+      "zone": "fields",
+      "growth": "winter",
+      "harvest": "spring",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "pea",
+      "kind": "crops",
+      "zone": "gardens",
+      "growth": "winter",
+      "harvest": "spring",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "cabbage",
+      "kind": "crops",
+      "zone": "gardens",
+      "growth": "autumn",
+      "harvest": "winter",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "onion",
+      "kind": "crops",
+      "zone": "gardens",
+      "growth": "winter",
+      "harvest": "summer",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "garlic",
+      "kind": "crops",
+      "zone": "gardens",
+      "growth": "autumn",
+      "harvest": "summer",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "flax",
+      "kind": "crops",
+      "zone": "fields",
+      "growth": "winter",
+      "harvest": "spring",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "cork_oak",
+      "kind": "wild",
+      "zone": "woodland",
+      "growth": "perennial",
+      "harvest": "multi_year",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "holm_oak",
+      "kind": "wild",
+      "zone": "woodland",
+      "growth": "perennial",
+      "harvest": "autumn",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "pine",
+      "kind": "wild",
+      "zone": "woodland",
+      "growth": "perennial",
+      "harvest": "multi_year",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "rosemary",
+      "kind": "wild",
+      "zone": "woodland",
+      "growth": "perennial",
+      "harvest": "spring",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "thyme",
+      "kind": "wild",
+      "zone": "woodland",
+      "growth": "perennial",
+      "harvest": "spring",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "reed",
+      "kind": "wild",
+      "zone": "water",
+      "growth": "perennial",
+      "harvest": "summer",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "rabbit",
+      "kind": "fauna",
+      "zone": "woodland",
+      "ownership": "wild",
+      "habitat": "burrow",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "wild_boar",
+      "kind": "fauna",
+      "zone": "woodland",
+      "ownership": "wild",
+      "habitat": "cover",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "red_deer",
+      "kind": "fauna",
+      "zone": "woodland",
+      "ownership": "wild",
+      "habitat": "cover",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "fox",
+      "kind": "fauna",
+      "zone": "woodland",
+      "ownership": "wild",
+      "habitat": "den",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "sheep",
+      "kind": "fauna",
+      "zone": "pasture",
+      "ownership": "domestic",
+      "habitat": "fold",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "goat",
+      "kind": "fauna",
+      "zone": "pasture",
+      "ownership": "domestic",
+      "habitat": "fold",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "cattle",
+      "kind": "fauna",
+      "zone": "pasture",
+      "ownership": "domestic",
+      "habitat": "shelter",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "donkey",
+      "kind": "fauna",
+      "zone": "homes",
+      "ownership": "domestic",
+      "habitat": "stable",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "horse",
+      "kind": "fauna",
+      "zone": "homes",
+      "ownership": "domestic",
+      "habitat": "stable",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "chicken",
+      "kind": "fauna",
+      "zone": "homes",
+      "ownership": "domestic",
+      "habitat": "coop",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "dog",
+      "kind": "fauna",
+      "zone": "homes",
+      "ownership": "domestic",
+      "habitat": "household",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "pig",
+      "kind": "fauna",
+      "zone": "homes",
+      "ownership": "domestic",
+      "habitat": "pen",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "tuna",
+      "kind": "fauna",
+      "zone": "shore",
+      "ownership": "wild",
+      "habitat": "seasonal_migration",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "sardine",
+      "kind": "fauna",
+      "zone": "shore",
+      "ownership": "wild",
+      "habitat": "school",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "mackerel",
+      "kind": "fauna",
+      "zone": "shore",
+      "ownership": "wild",
+      "habitat": "school",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "mullet",
+      "kind": "fauna",
+      "zone": "shore",
+      "ownership": "wild",
+      "habitat": "coastal",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "octopus",
+      "kind": "fauna",
+      "zone": "shore",
+      "ownership": "wild",
+      "habitat": "rocky_bottom",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "mussel",
+      "kind": "fauna",
+      "zone": "shore",
+      "ownership": "wild",
+      "habitat": "rocky_bottom",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "clay",
+      "kind": "materials",
+      "zone": "regional_gate",
+      "supply": "import_or_verified_deposit",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "salt",
+      "kind": "materials",
+      "zone": "regional_gate",
+      "supply": "import",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "iron_ore",
+      "kind": "materials",
+      "zone": "regional_gate",
+      "supply": "import",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "stone",
+      "kind": "materials",
+      "zone": "regional_gate",
+      "supply": "import_or_verified_quarry",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "fresh_water",
+      "kind": "materials",
+      "zone": "water",
+      "supply": "flow_limited",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "sand",
+      "kind": "materials",
+      "zone": "shore",
+      "supply": "restricted_extraction",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "wood",
+      "kind": "materials",
+      "zone": "woodland",
+      "supply": "slow_regrowth",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "wool",
+      "kind": "materials",
+      "zone": "pasture",
+      "supply": "animal_cycle",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    },
+    {
+      "id": "milk",
+      "kind": "materials",
+      "zone": "pasture",
+      "supply": "animal_cycle",
+      "evidence": "H3",
+      "verification": "pending period-specific local evidence",
+      "seasonNote": "illustrative gameplay window, not verified ancient calendar"
+    }
+  ],
+  "rules": {
+    "wildlife": "population budgets, habitat, water, food, reproduction; no instant respawn",
+    "domestic": "household ownership, feed, shelter, care; no wild loot",
+    "crops": "soil, moisture, seasonal planting, harvest, storage losses; no fixed yields until balance",
+    "imports": "no local saltworks, mine or quarry assumed",
+    "authority": "existing WORLD/ITEMS/FAUNA; no runtime IDs or save changes"
+  }
+}
