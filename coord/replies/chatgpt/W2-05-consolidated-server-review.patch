@@ -1,0 +1,892 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 6efa13f..04f9d18 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -7,13 +7,13 @@
+ import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
+ import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
+ import { fillPlayed, nextPlayed } from './world-usage.ts'; // ==== LEAD ==== ORPHAN-1
+-import { PreMigrate } from './room-premigrate.ts'; // ==== LEAD ==== SAVE-SAFE-1
++import { PreMigrate, preKey, preInfoKey, PRE_SLOTS } from './room-premigrate.ts'; // ==== LEAD ==== SAVE-SAFE-1
+ import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
+ import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
+ import { worldCapError, hostedList } from './world-cap.ts';
+ import { isOrphan } from './orphan-worlds.ts'; // ==== LEAD ==== S-0519d4d // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
+ import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
+-import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
++import { META_KEY, META_BAK, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
+ import { childRefusalNotice, askBring } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028, S-679472b
+ import { RoomDaily, restoreRoom, keepPreMigration, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
+ import { roomWorldV } from '../../shared/migrate/world-version.ts';
+@@ -51,6 +51,8 @@
+   room?: Pick<RoomSimOpts, 'phys' | 'mobPhys'>;
+   /** ==== LIVEOPS ==== S-b7e4cd5: how often a live room's invariants are checked (default 5 min). */
+   invEveryMs?: number;
++  /** Concurrent background room persistence jobs per Hub; not a global store limit. */
++  saveConcurrency?: number;
+ }
+ 
+ interface Player {
+@@ -83,6 +85,8 @@
+   jacBy?: string;
+   /** Guest / test room: expires EMPTY_ROOM_TTL_MS after the last visit. Family worlds are persistent. */
+   temp?: boolean;
++  /** Authorized deletion is durable in both roster copies before destructive writes. */
++  deleting?: true;
+   map?: 'moontrail' | 'florida';
+   /** 4-digit adult PIN (salted hash): guards deleting the world, the word filter and Hardcore creation. */
+   pin?: { salt: string; hash: string };
+@@ -122,11 +126,18 @@
+   private rooms: Record<string, Room> = {};
+   private sims = new Map<string, RoomSim>();
+   private conns = new Set<Conn>();
++  private entryEpoch = new WeakMap<Conn, number>();
+   private refusals = new Map<string, number>(); // ==== LIVEOPS ==== S-279a028 (room:child) → last notice time
+   private asks = new Map<string, number>(); // ==== LIVEOPS ==== S-679472b sender → last «ask to bring it»
+   private probeEvery = 0; private frameNo = 0; // ==== LIVEOPS ==== S-2388d1c K2 desync probe (0 = off; never on the Cloudflare hub)
+   /** ==== LIVEOPS ==== S-2388d1c: dev / test hubs only — after every `n`th frame each viewer also gets `{t:'probe', tick, hash, cmds}`. */
+   setProbe(n: number) { this.probeEvery = Math.max(0, n | 0); }
++  private writeTails = new Map<string, Promise<void>>();
++  private readonly saveConcurrency: number;
++  private saveActive = 0;
++  private saveWaiters: (() => void)[] = [];
++  private pendingRoomSaves = new Map<string, Promise<void>>();
++  private pendingMetaSave: Promise<void> | undefined;
+   private dirty = new Set<string>();
+   private metaDirty = false;
+   private lastPump = 0;
+@@ -147,6 +158,8 @@
+   private readonly phraseOk: (k: string) => boolean;
+ 
+   constructor(private store: Store, opts: HubOpts = {}) {
++    const requested = opts.saveConcurrency ?? 4;
++    this.saveConcurrency = Number.isFinite(requested) ? Math.max(1, Math.min(8, Math.trunc(requested))) : 4;
+     this.now = opts.now ?? (() => Date.now());
+     this.rnd = opts.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
+     this.phraseOk = opts.phraseOk ?? ((k) => /^[a-z0-9_.-]{1,40}$/.test(k));
+@@ -166,56 +179,87 @@
+       this.players = meta.players;
+       this.rooms = meta.rooms;
+     }
++    // Primary roster is authoritative when valid. A crash between the final two
++    // roster writes may leave a completed deletion marked only in the fallback.
++    if (rawMeta !== undefined && parseMeta<Player, Room>(rawMeta)) {
++      const copy = parseMeta<Player, Room>(await this.store.get(META_BAK));
++      if (copy && Object.entries(copy.rooms).some(([code, r]) => r?.deleting === true && !this.rooms[code])) {
++        this.metaDirty = true;
++        await this.flushMeta();
++      }
++    }
+     await this.gc();
+     if (await fillPlayed(this.rooms, (c) => this.store.get('sim:' + c))) this.metaDirty = true; // ==== LEAD ==== ORPHAN-1 (read only: rooms without a measure get one from their snapshot)
+   }
+ 
+-  /** Delete rooms that have had nobody online for EMPTY_ROOM_TTL_MS (their world, members' links included). Returns removed codes. */
++  private expiredRoom(r: Room): boolean {
++    if (!r.temp || this.roomConns(r.code).length) return false;
++    const last = Math.max(r.created, ...r.members.map(id => this.players[id]?.lastSeen ?? 0));
++    return this.now() - last >= EMPTY_ROOM_TTL_MS;
++  }
++
++  /** Delete expired temporary rooms, rechecking eligibility after waiting for the room queue. */
+   async gc(): Promise<string[]> {
+-    const t = this.now();
+     const gone: string[] = [];
+     for (const r of Object.values(this.rooms)) {
+-      if (!r.temp) continue; // family worlds live until their host deletes them
+-      if (this.roomConns(r.code).length) continue;
+-      const last = Math.max(r.created, ...r.members.map((id) => this.players[id]?.lastSeen ?? 0));
+-      if (t - last < EMPTY_ROOM_TTL_MS) continue;
+-      gone.push(r.code);
+-    }
+-    for (const code of gone) await this.dropRoom(code);
+-    if (gone.length) {
+-      this.metaDirty = true;
+-      await this.save();
++      if (!r.deleting && !this.expiredRoom(r)) continue;
++      if (await this.dropRoom(r.code, r, () => this.expiredRoom(r))) gone.push(r.code);
+     }
++    if (gone.length) await this.save();
+     return gone;
+   }
+ 
+-  /** Remove a room and its world: members are unlinked, open sockets are told and moved out. */
+-  private async dropRoom(code: string) {
+-    const r = this.rooms[code];
+-    if (!r) return;
++  /** Same-room storage exclusion; expected object prevents a stale request deleting a replacement. */
++  private async dropRoom(code: string, expected: Room, eligible: () => boolean | Promise<boolean> = () => true): Promise<boolean> {
++    return this.serial('room:' + code, async () => {
++      if (this.rooms[code] !== expected || (!expected.deleting && !await eligible()) || this.rooms[code] !== expected) return false;
++      await this.dropRoomLocked(code, expected);
++      return true;
++    });
++  }
++
++  private async dropRoomLocked(code: string, r: Room): Promise<void> {
++    if (!this.store.del) throw new Error('Room deletion requires a deleting store');
++    r.deleting = true;
++    this.metaDirty = true;
++    // No destructive operation before the deletion intent is present in BOTH roster copies.
++    await this.flushMeta();
+     for (const c of this.roomConns(code)) {
+       this.send(c, { t: 'roomDeleted', code });
+       c.room = null;
+     }
+     for (const id of r.members) if (this.players[id]?.room === code) this.players[id]!.room = null;
+-    delete this.rooms[code];
+     this.sims.get(code)?.dispose(); // ==== COMBAT ==== C-A4 frees the room's physics worlds
+     this.sims.delete(code);
+     this.watch.forget(code); // ==== LIVEOPS ==== S-b7e4cd5
+     this.vitals.forget(code); // ==== LIVEOPS ==== S-159782a
+     this.dirty.delete(code);
+-    await this.store.del?.('sim:' + code);
++    await this.store.del('sim:' + code);
+     await this.backups.drop(code); // COMBAT: backups go with the room
+     await this.premig.drop(code); // ==== LEAD ==== SAVE-SAFE-1
++    // If cleanup throws, keep the marked roster entry and retry from the same intent.
++    delete this.rooms[code];
++    this.metaDirty = true;
++    await this.flushMeta();
+   }
+ 
++  /** Recheck disk AND current live progress: never clean an unsaved played world. */
++  private async orphanEligible(r: Room, pid: string, pin: unknown): Promise<boolean> {
++    if (this.rooms[r.code] !== r || !await this.pinOk(r, pin)) return false;
++    const saved = await this.store.get('sim:' + r.code);
++    const online = this.roomConns(r.code).length;
++    if (!isOrphan(r, pid, saved, online, this.now())) return false;
++    const sim = this.sims.get(r.code);
++    return !sim || (!sim.loadFailed && isOrphan(r, pid, sim.save(), online, this.now()));
++  }
++
+   private hex(n: number) {
+     return Array.from(this.rnd(n), (b) => b.toString(16).padStart(2, '0')).join('');
+   }
+   private newCode() {
+     let c: string;
+     do c = Array.from(this.rnd(6), (b) => CODE_ABC[b % CODE_ABC.length]).join('');
+-    while (this.rooms[c]);
++    while (this.rooms[c] || this.writeTails.has('room:' + c));
+     return c;
+   }
+   private send(c: Conn, m: unknown) {
+@@ -317,7 +361,8 @@
+   }
+ 
+   private onClose(c: Conn) {
+-    this.conns.delete(c);
++    if (!this.conns.delete(c)) return;
++    this.bumpEntry(c);
+     this.vitals.bye(c); // ==== LIVEOPS ==== S-94906cd
+     if (!c.pid) return;
+     const p = this.players[c.pid];
+@@ -335,26 +380,42 @@
+     }
+   }
+ 
++  private bumpEntry(c: Conn): number {
++    const epoch = (this.entryEpoch.get(c) ?? 0) + 1;
++    this.entryEpoch.set(c, epoch);
++    return epoch;
++  }
++
++  private entryCurrent(c: Conn, pid: string | null, epoch: number): boolean {
++    return this.conns.has(c) && c.pid === pid && this.entryEpoch.get(c) === epoch;
++  }
++
+   private async enter(c: Conn, code: string) {
+-    await this.gc();
++    const pid = c.pid;
++    const epoch = this.bumpEntry(c);
++    await this.gc(); // GC can call save(); never acquire a room tail before GC.
++    return this.serial('room:' + code, () => this.enterLocked(c, code, pid, epoch));
++  }
++
++  private async enterLocked(c: Conn, code: string, pid: string | null, epoch: number) {
++    if (!pid || !this.entryCurrent(c, pid, epoch)) return;
+     const r = this.rooms[code];
+     const p = this.players[c.pid!]!;
+-    if (!r) return this.send(c, { t: 'error', k: 'no_room' });
++    if (!r || r.deleting) return this.send(c, { t: 'error', k: 'no_room' });
+     { const n = childRefusalNotice(r, p, this.now(), this.refusals); if (n) for (const o of this.conns) if (o.room === r.code && o.pid !== p.id && this.players[o.pid!]?.profile === 'adult') this.send(o, n); } // ==== LIVEOPS ==== S-279a028 tell the adults
+     if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
+     if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
+-    if (p.room && p.room !== code) this.leave(c, p);
++    if (p.room && p.room !== code) this.leave(c, p, false);
+     // G176: only keep a roster seat after sim.join succeeds (no ghost members on join_failed)
+     const added = !r.members.includes(p.id);
+-    if (added) {
+-      if (r.members.length >= MAX_MEMBERS) return this.send(c, { t: 'error', k: 'room_full' });
+-      r.members.push(p.id);
+-    }
++    if (added && r.members.length >= MAX_MEMBERS) return this.send(c, { t: 'error', k: 'room_full' });
+     const sim = await this.sim(code);
++    if (!this.entryCurrent(c, pid, epoch)) return;
++    if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
+     if (!sim.join(p.id, { profile: p.profile, char: p.char, tier: p.tier, kind: p.kind })) { // ==== COMBAT ==== C-A2 tier; K13 hello kind (toddler safety)
+-      if (added) r.members = r.members.filter((id) => id !== p.id);
+       return this.send(c, { t: 'error', k: 'join_failed' });
+     }
++    if (added) r.members.push(p.id);
+     c.room = code;
+     p.room = code;
+     this.metaDirty = true;
+@@ -367,7 +428,8 @@
+     this.pushRoom(code);
+   }
+ 
+-  private leave(c: Conn, p: Player) {
++  private leave(c: Conn, p: Player, cancelEntry = true) {
++    if (cancelEntry) this.bumpEntry(c);
+     const code = c.room ?? p.room;
+     const r = code ? this.rooms[code] : null;
+     if (!code || !r) return;
+@@ -384,7 +446,9 @@
+   }
+ 
+   private async handle(c: Conn, m: { t?: string; [k: string]: unknown }) {
++    if (!this.conns.has(c)) return;
+     if (m.t === 'hello') {
++      this.bumpEntry(c);
+       if (((m.v as number) | 0) !== PROTOCOL) return this.send(c, { t: 'error', k: 'protocol', need: PROTOCOL });
+       let p = m.token ? Object.values(this.players).find((x) => x.token === String(m.token)) : undefined;
+       if (!p) {
+@@ -408,7 +472,10 @@
+       p.lastSeen = this.now();
+       c.pid = p.id;
+       this.metaDirty = true;
+-      for (const o of this.conns) if (o !== c && o.pid === p.id) try { o.sock.close(4000, 'replaced'); } catch { /* closed */ }
++      for (const o of [...this.conns]) if (o !== c && o.pid === p.id) {
++        this.onClose(o); // invalidate synchronously, even if transport close callback is delayed
++        try { o.sock.close(4000, 'replaced'); } catch { /* closed */ }
++      }
+       this.send(c, { t: 'welcome', token: p.token, playerId: p.id, protocol: PROTOCOL, hosted: hostedList(this.rooms, p.id, roomSeed) }); // ==== LIVEOPS ==== S-017ac69: the worlds this player hosts
+       if (p.room && this.rooms[p.room] && m.resume !== false) await this.enter(c, p.room); // ==== LIVEOPS ==== S-225f37e: a create/join connection does not land in the last room first
+       return;
+@@ -455,9 +522,13 @@
+           found.push({ code: r.code, name: r.name, created: r.created });
+         }
+         if (!asked) return this.send(c, { t: 'orphans', list: found.sort((a, b) => a.created - b.created) });
+-        for (const f of found) await this.dropRoom(f.code);
+-        if (found.length) { this.metaDirty = true; await this.save(); }
+-        return this.send(c, { t: 'orphansCleaned', removed: found.map((f) => f.code) });
++        const removed: string[] = [];
++        for (const f of found) {
++          const r = this.rooms[f.code];
++          if (r && r.created === f.created && await this.dropRoom(f.code, r, () => this.orphanEligible(r, p.id, m.pin))) removed.push(f.code);
++        }
++        if (removed.length) await this.save();
++        return this.send(c, { t: 'orphansCleaned', removed });
+       }
+       // ==== LEAD ==== S-0519d4d end
+       case 'deleteRoom': {
+@@ -467,9 +538,15 @@
+         if (!room) return this.send(c, { t: 'error', k: 'no_room' });
+         if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+         if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
+-        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+-        await this.dropRoom(code);
+-        this.metaDirty = true;
++        const epoch = this.entryEpoch.get(c) ?? 0;
++        if (!await this.dropRoom(code, room, async () => {
++          if (!this.hostCurrent(c, p, room, epoch, false)) return false;
++          const previous = room.pin;
++          const valid = await this.pinOk(room, m.pin);
++          return valid && room.pin === previous && this.hostCurrent(c, p, room, epoch, false);
++        })) {
++          return this.send(c, { t: 'error', k: 'delete_refused' });
++        }
+         await this.save();
+         return this.send(c, { t: 'roomDeleted', code });
+       }
+@@ -479,7 +556,7 @@
+       case 'leaveRoom':
+         return this.leave(c, p);
+       case 'cmd': {
+-        const sim = c.room ? this.sims.get(c.room) : null;
++        const sim = c.room && !this.rooms[c.room]?.deleting ? this.sims.get(c.room) : null;
+         if (!sim || !m.c || typeof m.c !== 'object') return;
+         const res = sim.command(p.id, m.c as GameCommand);
+         if (!res.ok) this.send(c, { t: 'reject', seq: m.seq ?? null, reason: res.reason });
+@@ -558,68 +635,27 @@
+       }
+       // ==== LEAD ==== SAVE-SAFE-1 stage 2: the host sees the copies made before updates and can put one back
+       case 'worldCopies': {
+-        const room = c.room ? this.rooms[c.room] : null;
+-        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+-        return this.send(c, { t: 'worldCopies', code: room.code, copies: await this.premig.info(room.code) });
++        const code = c.room;
++        if (!code) return this.send(c, { t: 'error', k: 'host_only' });
++        return this.serial('room:' + code, async () => {
++          const room = this.rooms[code];
++          if (!room || room.deleting || room.host !== p.id || c.room !== code || !this.conns.has(c) || c.pid !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
++          if (await this.store.get(preInfoKey(code) + ':pending')) return this.send(c, { t: 'error', k: 'no_copy' });
++          return this.send(c, { t: 'worldCopies', code, copies: await this.premig.info(code) });
++        });
+       }
+       case 'restoreWorld': {
+         const code = String(m.code ?? '').toUpperCase().trim();
+-        const room = this.rooms[code];
+-        if (!room) return this.send(c, { t: 'error', k: 'no_room' });
+-        if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+-        if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
+-        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+-        const live = this.sims.get(code);
+-        this.sims.delete(code); // nothing may autosave the old world over the copy
+-        this.dirty.delete(code);
+-        if (!(await this.premig.restore(code, Number(m.slot)))) {
+-          if (live) this.sims.set(code, live);
+-          return this.send(c, { t: 'error', k: 'no_copy' });
+-        }
+-        live?.dispose();
+-        this.watch.forget(code);
+-        this.vitals.forget(code);
+-        for (const k of this.roomConns(code)) {
+-          this.send(k, { t: 'worldRestored', code });
+-          k.room = null;
+-        }
+-        return;
++        return this.serial('room:' + code, () => this.restorePreLocked(c, p, code, m));
+       }
+       // ==== end LEAD ====
+-      case 'setPin': {
+-        const room = c.room ? this.rooms[c.room] : null;
+-        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+-        const pin = String(m.pin ?? '');
+-        if (!PIN_RE.test(pin)) return this.send(c, { t: 'error', k: 'pin_format' });
+-        if (!(await this.pinOk(room, m.old))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+-        const salt = this.hex(8);
+-        room.pin = { salt, hash: await pinHash(salt, pin) };
+-        this.metaDirty = true;
+-        this.pushRoom(room.code);
+-        return;
+-      }
+-      case 'setFilter': {
+-        const room = c.room ? this.rooms[c.room] : null;
+-        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+-        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+-        room.filter = m.on !== false;
+-        this.metaDirty = true;
+-        this.pushRoom(room.code);
+-        return;
+-      }
++      case 'setPin':
++      case 'setFilter':
+       case 'kick': {
+-        const room = c.room ? this.rooms[c.room] : null;
+-        const id = String(m.id ?? '');
+-        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+-        if (id === p.id || !room.members.includes(id)) return this.send(c, { t: 'error', k: 'no_such_player' });
+-        const target = this.players[id]!;
+-        const theirs = this.roomConns(room.code).filter((o) => o.pid === id);
+-        for (const o of theirs) this.send(o, { t: 'kicked', code: room.code });
+-        this.leave(theirs[0] ?? { sock: { send() {}, close() {} }, pid: id, room: room.code, win: 0, cnt: 0 }, target);
+-        for (const o of theirs) o.room = null;
+-        (room.kicked ??= []).push(id);
+-        this.metaDirty = true;
+-        return;
++        const room = c.room ? this.rooms[c.room] : undefined;
++        if (!room) return this.send(c, { t: 'error', k: 'host_only' });
++        const epoch = this.entryEpoch.get(c) ?? 0;
++        return this.serial('room:' + room.code, () => this.hostAdminLocked(c, p, room, epoch, m));
+       }
+       case 'ask': { // ==== LIVEOPS ==== S-679472b «ask to bring it»: relay to one online member of the same room
+         const room = c.room ? this.rooms[c.room] : null, to = this.players[String(m.to ?? '')];
+@@ -654,7 +690,7 @@
+     if (doPose) this.lastPose = t;
+     this.vitals.begin(); // ==== LIVEOPS ==== S-06d3063
+     for (const [code, sim] of this.sims) {
+-      if (!this.roomConns(code).length) continue;
++      if (this.rooms[code]?.deleting || !this.roomConns(code).length) continue;
+       sim.advance(dt);
+       const ev = sim.takeEvents();
+       if (ev.world.length) this.bcast(code, { t: 'ev', list: ev.world });
+@@ -685,28 +721,223 @@
+     if (t - this.lastSave >= SAVE_EVERY_MS) await this.save();
+   }
+ 
++  /** Review foundation: serialize writes to one storage identity. All restore/open/drop callers
++   * must adopt the same room boundary before this is safe as a full persistence integration. */
++  private async serial<T>(key: string, work: () => Promise<T>): Promise<T> {
++    const previous = this.writeTails.get(key) ?? Promise.resolve();
++    const result = previous.then(work);
++    const tail = result.then(() => {}, () => {});
++    this.writeTails.set(key, tail);
++    try { return await result; }
++    finally { if (this.writeTails.get(key) === tail) this.writeTails.delete(key); }
++  }
++
++  /** FIFO admission shared by overlapping save() calls. Acquire inside the room tail,
++   * so a queued same-room operation cannot consume another room's permit.
++   * Metadata and foreground operations do not acquire this background permit. */
++  private async withSavePermit<T>(work: () => Promise<T>): Promise<T> {
++    if (this.saveActive < this.saveConcurrency && !this.saveWaiters.length) this.saveActive++;
++    else await new Promise<void>(resolve => this.saveWaiters.push(resolve));
++    try { return await work(); }
++    finally {
++      const next = this.saveWaiters.shift();
++      if (next) next(); // transfer the occupied permit, never expose a free slot to a newcomer
++      else this.saveActive--;
++    }
++  }
++
++  private async saveRoomLocked(code: string): Promise<void> {
++    if (this.rooms[code]?.deleting || !this.dirty.delete(code)) return;
++    const sim = this.sims.get(code);
++    if (!sim) return;
++    try {
++      await this.store.put('sim:' + code, this.vitals.snap(code, sim.save())); // ==== LIVEOPS ==== S-159782a snapshot size (value unchanged)
++      const pm = nextPlayed(this.rooms[code]?.played, sim.game.state.simTime); if (pm !== undefined && this.rooms[code]) { this.rooms[code]!.played = pm; this.metaDirty = true; } // ==== LEAD ==== ORPHAN-1
++      this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family'); // ==== LIVEOPS ==== S-b7e4cd5 read-only check, never throws
++      if (this.watch.allowBackup(code)) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts); LIVEOPS: paused while the world is worse than at load
++      await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)
++    } catch (e) {
++      if (this.sims.get(code) === sim) this.dirty.add(code);
++      throw e;
++    }
++  }
++
++  private flushMeta(): Promise<void> {
++    if (this.pendingMetaSave) return this.pendingMetaSave;
++    const pending = this.serial('meta', async () => {
++      this.pendingMetaSave = undefined;
++      if (!this.metaDirty) return;
++      this.metaDirty = false;
++      try { await saveMeta(this.store, JSON.stringify({ players: this.players, rooms: this.rooms })); }
++      catch (e) { this.metaDirty = true; throw e; }
++    });
++    this.pendingMetaSave = pending;
++    return pending;
++  }
++
++  /** Share an admitted-but-not-started job. Once work starts, a later request may
++   * queue one successor, preserving mutations made during the active write. */
++  private scheduleRoomSave(code: string): Promise<void> {
++    const existing = this.pendingRoomSaves.get(code);
++    if (existing) return existing;
++    const pending = this.serial('room:' + code, () => this.withSavePermit(async () => {
++      this.pendingRoomSaves.delete(code);
++      const r = this.rooms[code];
++      if (r?.deleting) await this.dropRoomLocked(code, r);
++      else await this.saveRoomLocked(code);
++    }));
++    this.pendingRoomSaves.set(code, pending);
++    return pending;
++  }
++
+   async save() {
+     this.lastSave = this.now();
+-    if (this.metaDirty) {
+-      this.metaDirty = false;
+-      await saveMeta(this.store, JSON.stringify({ players: this.players, rooms: this.rooms })); // ==== COMBAT ==== VQ2-b roster + copy
++    await this.flushMeta();
++    const codes = new Set([...this.dirty, ...Object.values(this.rooms).filter(r => r.deleting).map(r => r.code)]);
++    const results = await Promise.allSettled([...codes].map(code => this.scheduleRoomSave(code)));
++    const failed = results.find(r => r.status === 'rejected');
++    if (failed) throw failed.reason;
++  }
++
++  private hostCurrent(c: Conn, p: Player, room: Room, epoch: number, inRoom: boolean): boolean {
++    return this.conns.has(c) && c.pid === p.id && (this.entryEpoch.get(c) ?? 0) === epoch &&
++      this.rooms[room.code] === room && !room.deleting && room.host === p.id &&
++      (!inRoom || c.room === room.code);
++  }
++
++  private async hostAdminLocked(c: Conn, p: Player, room: Room, epoch: number, m: { t?: string; [k: string]: unknown }): Promise<void> {
++    const current = () => this.hostCurrent(c, p, room, epoch, true);
++    if (!current()) return this.send(c, { t: 'error', k: 'host_only' });
++    const previous = room.pin;
++    if (m.t === 'setPin') {
++      const pin = String(m.pin ?? '');
++      if (!PIN_RE.test(pin)) return this.send(c, { t: 'error', k: 'pin_format' });
++      if (!await this.pinOk(room, m.old)) return this.send(c, { t: 'error', k: 'pin_wrong' });
++      if (!current() || room.pin !== previous) return this.send(c, { t: 'error', k: 'host_only' });
++      const salt = this.hex(8);
++      const hash = await pinHash(salt, pin);
++      if (!current() || room.pin !== previous) return this.send(c, { t: 'error', k: 'host_only' });
++      room.pin = { salt, hash };
++      this.metaDirty = true;
++      this.pushRoom(room.code);
++      return;
+     }
+-    for (const code of [...this.dirty]) {
++    if (m.t === 'setFilter') {
++      if (!await this.pinOk(room, m.pin)) return this.send(c, { t: 'error', k: 'pin_wrong' });
++      if (!current() || room.pin !== previous) return this.send(c, { t: 'error', k: 'host_only' });
++      room.filter = m.on !== false;
++      this.metaDirty = true;
++      this.pushRoom(room.code);
++      return;
++    }
++    if (m.t !== 'kick') return;
++    const id = String(m.id ?? '');
++    if (id === p.id || !room.members.includes(id)) return this.send(c, { t: 'error', k: 'no_such_player' });
++    const target = this.players[id];
++    if (!target) return this.send(c, { t: 'error', k: 'no_such_player' });
++    const theirs = this.roomConns(room.code).filter(o => o.pid === id);
++    for (const o of theirs) { this.bumpEntry(o); this.send(o, { t: 'kicked', code: room.code }); }
++    // A stale roster seat must not clear the player's link to a different room.
++    const sim = this.sims.get(room.code);
++    sim?.leave(id);
++    sim?.removeViewer(id);
++    room.members = room.members.filter(x => x !== id);
++    if (target.room === room.code) target.room = null;
++    for (const o of theirs) o.room = null;
++    (room.kicked ??= []).push(id);
++    this.metaDirty = true;
++    this.dirty.add(room.code);
++    this.bcast(room.code, { t: 'presence', id, online: false, left: true });
++    this.pushRoom(room.code);
++  }
++
++  /** Pre-copy restore shares the room queue. Requires the I3 collision-safe undo patch.
++   * Do not replace disk with live bytes: archive those independently before attempting restore. */
++  private async restorePreLocked(c: Conn, p: Player, code: string, m: { [k: string]: unknown }): Promise<void> {
++    const room = this.rooms[code];
++    if (!room || room.deleting) return this.send(c, { t: 'error', k: 'no_room' });
++    if (room.host !== p.id || !this.conns.has(c) || c.pid !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
++    if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
++    const pin = room.pin;
++    if (!await this.pinOk(room, m.pin) || room.pin !== pin) return this.send(c, { t: 'error', k: 'pin_wrong' });
++    const slot = Number(m.slot);
++    if (!Number.isInteger(slot) || slot < 0 || slot >= PRE_SLOTS || await this.store.get(preInfoKey(code) + ':pending')) return this.send(c, { t: 'error', k: 'no_copy' });
++    const copy = await this.store.get(preKey(code, slot));
++    if (copy === undefined) return this.send(c, { t: 'error', k: 'no_copy' });
++    const trial = new RoomSim({ seed: roomSeed(code), mapId: room.map ?? 'moontrail', hardcore: room.mode === 'hardcore', save: copy, worldV: room.worldV ?? 1 });
++    const valid = !trial.loadFailed;
++    trial.dispose();
++    if (!valid) return this.send(c, { t: 'error', k: 'no_copy' });
++    const disk = await this.store.get('sim:' + code);
++    if (!this.conns.has(c) || c.pid !== p.id || room.pin !== pin) return this.send(c, { t: 'error', k: 'host_only' });
++
++    const live = this.sims.get(code);
++    const liveBytes = live && !live.loadFailed ? live.save() : undefined;
++    const wasDirty = this.dirty.has(code);
++    const previousMembers = [...room.members];
++    this.sims.delete(code); // synchronous detach: commands/pump cannot reach this generation during awaits
++    this.dirty.delete(code);
++    const resume = () => {
++      if (live) {
++        this.sims.set(code, live);
++        if (wasDirty || liveBytes !== disk || this.roomConns(code).length === 0) this.dirty.add(code);
++        // A socket may have closed while the sim was detached.
++        for (const id of new Set([...previousMembers, ...room.members])) if (!this.isOnline(code, id)) { live.leave(id); live.removeViewer(id); this.dirty.add(code); }
++      }
++    };
++    const invalidate = (confirmed = true) => {
++      live?.dispose();
+       this.dirty.delete(code);
+-      const sim = this.sims.get(code);
+-      if (sim) await this.store.put('sim:' + code, this.vitals.snap(code, sim.save())); // ==== LIVEOPS ==== S-159782a snapshot size (value unchanged)
+-      if (sim) { const pm = nextPlayed(this.rooms[code]?.played, sim.game.state.simTime); if (pm !== undefined && this.rooms[code]) { this.rooms[code]!.played = pm; this.metaDirty = true; } } // ==== LEAD ==== ORPHAN-1
+-      if (sim) this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family'); // ==== LIVEOPS ==== S-b7e4cd5 read-only check, never throws
+-      if (sim && this.watch.allowBackup(code)) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts); LIVEOPS: paused while the world is worse than at load
+-      if (sim) await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)
++      this.watch.forget(code);
++      this.vitals.forget(code);
++      for (const k of this.roomConns(code)) {
++        k.room = null;
++        if (confirmed) this.send(k, { t: 'worldRestored', code });
++        else try { k.sock.close(1011, 'restore uncertain'); } catch { /* closed */ }
++      }
++    };
++
++    let attempted = false;
++    try {
++      if (liveBytes !== undefined && liveBytes !== disk) {
++        let at = this.now();
++        let key = `simbad:${code}:${at}`;
++        let previous = await this.store.get(key);
++        while (previous !== undefined && previous !== liveBytes) { key = `simbad:${code}:${++at}`; previous = await this.store.get(key); }
++        if (previous === undefined) await this.store.put(key, liveBytes);
++      }
++      attempted = true;
++      if (!await this.premig.restore(code, slot)) {
++        resume();
++        return this.send(c, { t: 'error', k: 'no_copy' });
++      }
++    } catch (e) {
++      if (!attempted) { resume(); throw e; }
++      // A store can throw AFTER the write committed. Never reattach a stale generation
++      // unless the old primary is observed unchanged. Both old versions are archived first.
++      let observed: string | undefined;
++      try { observed = await this.store.get('sim:' + code); }
++      catch { invalidate(false); throw e; }
++      if (observed === copy) { invalidate(); return; }
++      if (observed === disk) resume();
++      else invalidate(false);
++      throw e;
+     }
++    invalidate();
+   }
+ 
+   // ==== LEAD begin ==== owner Q9: list a room's copies / put it back to one (room-daily.ts); only while nobody is in it
+-  async roomCopies(code: string) { return this.rooms[code] ? { ok: true, code, copies: await this.daily.list(code) } : { ok: false, err: 'no_room' }; }
++  async roomCopies(code: string) {
++    return this.serial('room:' + code, async () => this.rooms[code] && !this.rooms[code]!.deleting ? { ok: true, code, copies: await this.daily.list(code) } : { ok: false, err: 'no_room' });
++  }
+   async restoreRoom(code: string, from: string): Promise<RestoreResult> {
++    return this.serial('room:' + code, () => this.restoreRoomLocked(code, from));
++  }
++
++  private async restoreRoomLocked(code: string, from: string): Promise<RestoreResult> {
+     const r = this.rooms[code];
+-    if (r && this.roomConns(code).length === 0) await this.save(); // the live world is stored first, so restore keeps it as simprev
++    if (r?.deleting) return { ok: false, err: 'no_room' };
++    if (r && this.roomConns(code).length === 0) await this.saveRoomLocked(code); // already inside the same room tail; do not call save()
+     return restoreRoom(this.store, this.now, code, from, {
+       exists: !!r, busy: this.roomConns(code).length > 0,
+       closeLive: () => { this.sims.get(code)?.dispose(); this.sims.delete(code); this.dirty.delete(code); this.watch.forget(code); /* ==== LIVEOPS ==== S-b7e4cd5 */ },
+diff --git a/server/world/room-backup.ts b/server/world/room-backup.ts
+index d53d281..02e07a0 100644
+--- a/server/world/room-backup.ts
++++ b/server/world/room-backup.ts
+@@ -16,6 +16,27 @@
+ 
+ export const backupKey = (code: string, i: number): string => `simbak:${code}:${i}`;
+ const timeKey = (code: string): string => `simbak:${code}:t`;
++const pendingKey = (code: string): string => `simbak:${code}:pending`;
++interface PendingBackup { at: number; slots: (string | null)[] }
++/** Read the staged intended ring if a rotation was interrupted. No writes or cache mutation.
++ * Like recovery itself, the caller must serialize same-room readers and writers. */
++async function readPending(store: Store, code: string): Promise<PendingBackup | null> {
++  const raw = await store.get(pendingKey(code));
++  if (!raw) return null;
++  const p = JSON.parse(raw) as PendingBackup;
++  if (!p || !Number.isFinite(p.at) || !Array.isArray(p.slots) || p.slots.length !== BACKUP_SLOTS ||
++      typeof p.slots[0] !== 'string' || !p.slots.every(x => x === null || typeof x === 'string')) {
++    throw new Error('Invalid hourly backup pending record');
++  }
++  return p;
++}
++
++export async function hourlyCopyView(store: Store, code: string): Promise<{ at: number | null; slots: (string | undefined)[] }> {
++  const p = await readPending(store, code);
++  const slots: (string | undefined)[] = [];
++  for (let i = 0; i < BACKUP_SLOTS; i++) slots.push(p?.slots[i] ?? await store.get(backupKey(code, i)));
++  return { at: p?.at ?? (Number(await store.get(timeKey(code))) || null), slots };
++}
+ export const damagedKey = (code: string, now: number): string => `simbad:${code}:${now}`;
+ 
+ export class RoomBackups {
+@@ -26,8 +47,29 @@
+     private readonly now: () => number,
+   ) {}
+ 
++  /** Replay the exact staged rotation, never rotate the partially written ring a second time.
++   * As with the existing I3 pre-migration ring, the caller must serialize operations for this room. */
++  private async finish(code: string, pending: PendingBackup): Promise<void> {
++    for (let i = BACKUP_SLOTS - 1; i >= 0; i--) {
++      const bytes = pending.slots[i];
++      if (bytes !== null && bytes !== undefined) await this.store.put(backupKey(code, i), bytes);
++    }
++    await this.store.put(timeKey(code), String(pending.at));
++    if (this.store.del) await this.store.del(pendingKey(code));
++    else await this.store.put(pendingKey(code), '');
++    this.last.set(code, pending.at);
++  }
++
++  private async recover(code: string): Promise<boolean> {
++    const p = await readPending(this.store, code);
++    if (!p) return false;
++    await this.finish(code, p);
++    return true;
++  }
++
+   /** After an autosave: copy the room into the backup ring when the last copy is old enough. True when it did. */
+   async maybeBackup(code: string, sim: RoomSim): Promise<boolean> {
++    if (await this.recover(code)) return true;
+     if (sim.loadFailed) return false;
+     const now = this.now();
+     let t = this.last.get(code);
+@@ -37,13 +79,13 @@
+       this.last.set(code, t);
+     }
+     if (now - t < BACKUP_EVERY_MS) return false;
+-    for (let i = BACKUP_SLOTS - 1; i > 0; i--) {
+-      const older = await this.store.get(backupKey(code, i - 1));
+-      if (older !== undefined) await this.store.put(backupKey(code, i), older);
+-    }
+-    await this.store.put(backupKey(code, 0), sim.save());
+-    await this.store.put(timeKey(code), String(now));
+-    this.last.set(code, now);
++    // Stage all intended writes before mutating any slot. Null means leave an existing
++    // destination unchanged, matching the old sparse-ring behaviour.
++    const slots: (string | null)[] = [sim.save()];
++    for (let i = 1; i < BACKUP_SLOTS; i++) slots.push((await this.store.get(backupKey(code, i - 1))) ?? null);
++    const pending = { at: now, slots };
++    await this.store.put(pendingKey(code), JSON.stringify(pending));
++    await this.finish(code, pending);
+     return true;
+   }
+ 
+@@ -52,6 +94,7 @@
+    * kept under `simbad:`). `make` builds a RoomSim from a snapshot with the room's settings.
+    */
+   async open(code: string, saved: string | undefined, make: (save: string | undefined) => RoomSim): Promise<RoomSim> {
++    await this.recover(code);
+     const sim = make(saved);
+     if (!sim.loadFailed || saved === undefined) return sim;
+     for (let i = 0; i < BACKUP_SLOTS; i++) {
+@@ -73,6 +116,8 @@
+   /** A deleted room takes its backups with it (damaged copies stay for support). */
+   async drop(code: string): Promise<void> {
+     this.last.delete(code);
++    if (this.store.del) await this.store.del(pendingKey(code));
++    else await this.store.put(pendingKey(code), '');
+     for (let i = 0; i < BACKUP_SLOTS; i++) await this.store.del?.(backupKey(code, i));
+     await this.store.del?.(timeKey(code));
+   }
+diff --git a/server/world/room-daily.ts b/server/world/room-daily.ts
+index aec5f2a..2a00e55 100644
+--- a/server/world/room-daily.ts
++++ b/server/world/room-daily.ts
+@@ -10,12 +10,11 @@
+  * any difference at open time means the engine rewrote the world, and the original bytes are kept (ring of 2, newest first). */
+ import type { Store } from './hub.ts';
+ import type { RoomSim } from './room-sim.ts';
+-import { BACKUP_SLOTS, backupKey } from './room-backup.ts';
++import { BACKUP_SLOTS, backupKey, hourlyCopyView } from './room-backup.ts';
+ 
+ export const DAILY_EVERY_MS = 24 * 60 * 60 * 1000;
+ export const dailyKey = (code: string): string => `simday:${code}`;
+ const dailyTimeKey = (code: string): string => `simday:${code}:t`;
+-const hourTimeKey = (code: string): string => `simbak:${code}:t`;
+ export const prevKey = (code: string, now: number): string => `simprev:${code}:${now}`;
+ 
+ export const PRE_SLOTS = 2;
+@@ -77,12 +76,13 @@
+   /** Which copies exist for a room (and when the newest hourly / the daily one were taken). */
+   async list(code: string): Promise<{ id: CopyId; bytes: number; at: number | null }[]> {
+     const out: { id: CopyId; bytes: number; at: number | null }[] = [];
+-    const ht = Number(await this.store.get(hourTimeKey(code))) || null;
++    const hourly = await hourlyCopyView(this.store, code);
++    const ht = hourly.at;
+     const dt = Number(await this.store.get(dailyTimeKey(code))) || null;
+     const pt = Number(await this.store.get(preTimeKey(code))) || null;
+     for (const id of COPY_IDS) {
+       if (id.startsWith('h') && Number(id.slice(1)) >= BACKUP_SLOTS) continue;
+-      const v = await this.store.get(copyKey(code, id));
++      const v = id.startsWith('h') ? hourly.slots[Number(id.slice(1))] : await this.store.get(copyKey(code, id));
+       if (v === undefined) continue;
+       out.push({ id, bytes: v.length, at: id === 'day' ? dt : id === 'h0' ? ht : id === 'pre0' ? pt : null });
+     }
+@@ -104,13 +104,22 @@
+   if (!(COPY_IDS as string[]).includes(from)) return { ok: false, err: 'bad_copy' };
+   if (hub.busy) return { ok: false, err: 'room_busy' };
+   const id = from as CopyId;
+-  const copy = await store.get(copyKey(code, id));
++  const copy = id.startsWith('h') ? (await hourlyCopyView(store, code)).slots[Number(id.slice(1))] : await store.get(copyKey(code, id));
+   if (copy === undefined) return { ok: false, err: 'no_copy' };
+   if (!hub.loadsCleanly(copy)) return { ok: false, err: 'copy_unreadable' };
+   hub.closeLive(); // the live sim is saved by the caller before this call; it is dropped so the next join opens the copy
+   const cur = await store.get('sim:' + code);
+   let keptAs: string | null = null;
+-  if (cur !== undefined && cur !== copy) { keptAs = prevKey(code, now()); await store.put(keptAs, cur); }
++  if (cur !== undefined && cur !== copy) {
++    let at = now();
++    keptAs = prevKey(code, at);
++    let previous = await store.get(keptAs);
++    while (previous !== undefined && previous !== cur) {
++      keptAs = prevKey(code, ++at);
++      previous = await store.get(keptAs);
++    }
++    if (previous === undefined) await store.put(keptAs, cur);
++  }
+   await store.put('sim:' + code, copy);
+   return { ok: true, from: id, keptAs };
+ }
+diff --git a/server/world/room-premigrate.ts b/server/world/room-premigrate.ts
+index 94112c5..cc9c614 100644
+--- a/server/world/room-premigrate.ts
++++ b/server/world/room-premigrate.ts
+@@ -40,24 +40,44 @@
+     private readonly build: string = serverBuildId(),
+   ) {}
+ 
+-  /** Call before a room is built from `saved`. Copies it when this build is not the one that last opened the room. True when it did. */
++  /** Complete an interrupted rotation before opening any new version. Sequential caller required. */
+   async beforeOpen(code: string, saved: string | undefined): Promise<boolean> {
+-    const last = await this.store.get(verKey(code));
+-    if (last === this.build) return false;
+-    let copied = false;
+-    if (saved !== undefined) {
+-      for (let i = PRE_SLOTS - 1; i > 0; i--) {
+-        const older = await this.store.get(preKey(code, i - 1));
+-        if (older !== undefined) await this.store.put(preKey(code, i), older);
++    const key = preInfoKey(code) + ':pending';
++    const finish = async (p: { saved: string; infos: PreInfo[]; build: string }) => {
++      await this.store.put(preKey(code, 0), p.saved);
++      await this.store.put(preInfoKey(code), JSON.stringify(p.infos));
++      await this.store.put(verKey(code), p.build);
++      if (this.store.del) await this.store.del(key);
++      else await this.store.put(key, '');
++    };
++    const raw = await this.store.get(key);
++    if (raw) {
++      const p = JSON.parse(raw) as { saved: string; infos: PreInfo[]; build: string };
++      if (!p || typeof p.saved !== 'string' || typeof p.build !== 'string' || !Array.isArray(p.infos)) {
++        throw new Error('Invalid pre-migration pending record');
+       }
+-      await this.store.put(preKey(code, 0), saved);
+-      const infos = (await this.info(code)).filter((x) => x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 }));
+-      infos.unshift({ slot: 0, from: last ?? 'unknown', to: this.build, at: this.now() });
+-      await this.store.put(preInfoKey(code), JSON.stringify(infos));
+-      copied = true;
++      await finish(p);
+     }
+-    await this.store.put(verKey(code), this.build);
+-    return copied;
++    const last = await this.store.get(verKey(code));
++    if (last === this.build) return !!raw;
++    if (saved === undefined) {
++      await this.store.put(verKey(code), this.build);
++      return !!raw;
++    }
++    const infos = (await this.info(code)).filter((x) => x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 }));
++    infos.unshift({ slot: 0, from: last ?? 'unknown', to: this.build, at: this.now() });
++    // Slot 1 is written before the pending record. If that write fails, slot 0 remains
++    // untouched, so repeating the rotation before staging is harmless.
++    for (let i = PRE_SLOTS - 1; i > 0; i--) {
++      const older = await this.store.get(preKey(code, i - 1));
++      if (older !== undefined) await this.store.put(preKey(code, i), older);
++    }
++    // The pending record pins the exact input bytes and metadata. Replaying finish()
++    // never rotates the ring again, even after a crash following the version stamp.
++    const pending = { saved, infos, build: this.build };
++    await this.store.put(key, JSON.stringify(pending));
++    await finish(pending);
++    return true;
+   }
+ 
+   /** The kept copies, newest first. */
+@@ -77,7 +97,19 @@
+     const copy = await this.store.get(preKey(code, slot));
+     if (copy === undefined) return false;
+     const current = await this.store.get('sim:' + code);
+-    if (current !== undefined) await this.store.put(`simbad:${code}:${this.now()}`, current);
++    if (current === copy) return true; // repeated restore is a no-op
++    if (current !== undefined) {
++      let at = this.now();
++      let key = `simbad:${code}:${at}`;
++      // Sequential restore: never overwrite a distinct earlier undo at the same clock tick.
++      // Concurrent callers still require the Hub's per-room serialization.
++      let previous = await this.store.get(key);
++      while (previous !== undefined && previous !== current) {
++        key = `simbad:${code}:${++at}`;
++        previous = await this.store.get(key);
++      }
++      if (previous === undefined) await this.store.put(key, current);
++    }
+     await this.store.put('sim:' + code, copy);
+     return true;
+   }
+@@ -85,6 +117,7 @@
+   async drop(code: string): Promise<void> {
+     for (let i = 0; i < PRE_SLOTS; i++) await this.store.del?.(preKey(code, i));
+     await this.store.del?.(preInfoKey(code));
++    await this.store.del?.(preInfoKey(code) + ':pending');
+     await this.store.del?.(verKey(code));
+   }
+ }
