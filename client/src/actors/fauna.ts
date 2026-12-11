@@ -5,7 +5,7 @@ import { Poser } from './pose';
 import { dynamicPart, faunaMotion, legPivot, quadParts, finishQuadHead } from './animal-rig';
 import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
-import { createVillager, syncFarVillagers, syncVillagerProps } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
+import { createVillager, syncFarVillagers, syncVillagerProps, disposeVillager, villagerNeedsRebuild } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
 import { npcLife } from './npc-life'; // ==== WORLD ==== N1
 import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
 import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
@@ -667,6 +667,7 @@ export class FaunaView {
     const alive = new Set(npcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {
       if (!alive.has(id)) {
+        disposeVillager(m);
         this.group.remove(m);
         this.npcs.delete(id);
       }
@@ -676,22 +677,26 @@ export class FaunaView {
     syncFarVillagers(this.group, npcs, nearNpcIds, fx, fz, dt, this.pressure); // ==== WORLD ==== WQ1: 1-mesh villagers beyond the 3 full rigs
     for (const [id, m] of this.npcs) {
       if (!nearNpcIds.has(id)) {
+        disposeVillager(m);
         this.group.remove(m);
         this.npcs.delete(id);
       }
     }
     for (const n of nearNpcs) {
       let m = this.npcs.get(n.id);
-      if (!m) {
+      // Rebuild only when immutable visual identity changes. Never reset the
+      // authored stature each frame; that would also misalign the props.
+      if (!m || villagerNeedsRebuild(m,n)) {
+        const previous=m;
         m = createNpcMesh(n);
-        m.visible = false; // ==== WORLD ==== N6: the first frame takes the sim yaw as is
-        this.npcs.set(n.id, m);
+        m.visible = previous?.visible ?? false;
+        if(previous){
+          m.rotation.y=previous.rotation.y;
+          disposeVillager(previous);
+          this.group.remove(previous);
+        }
+        this.npcs.set(n.id,m);
         this.group.add(m);
-      }
-      // Children may mature — refresh scale via hips
-      if (m.userData.hips) {
-        const scale = n.role === 'child' ? 0.62 : n.role === 'elder' ? 0.92 : 1;
-        (m.userData.hips as THREE.Group).scale.setScalar(scale);
       }
       m.position.set(n.x, n.y, n.z);
       m.rotation.y = m.visible ? turnToward(m.rotation.y, questSpeaker() === n.id && focus ? Math.atan2(focus.x - n.x, focus.z - n.z) : n.yaw, dt) : n.yaw; // ==== WORLD ==== N6 no instant spins; ==== LEAD ==== D-2b the speaker faces the hero
