@@ -845,6 +845,7 @@ S-264efef	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	the gamepad wordin
 S-3425a64	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	a banner 'priority + queue' in the banner itself so every caller gets it		player x2 recent		coord/HANDOFF.md:3203 coord/HANDOFF.md:3204
 S-4395675	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	the hotbar ammo badge (S-2ea8414) as a tiny count on the left Fire too		player x2 recent		coord/HANDOFF.md:3187 coord/HANDOFF.md:3188
 S-4500746	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	Jacqueline's line as a speech bubble over her head instead of the banner		player x2 recent		coord/HANDOFF.md:3195 coord/HANDOFF.md:3198
+S-6db00c6	ASK	5	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	LEAD	owner answers the two questions in coord/HERO-NEXTGEN-LEAD.md §5 (style canon, base mesh source), nothing else blocks production		process bug/save owner recent		coord/HANDOFF.md:3229
 S-6f24a91	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	LIVEOPS	1) the village event log (pushEvent ru/en pairs) is already bilingual — sim.ts toasts could use the same pattern		player x2 recent		coord/HANDOFF.md:3141 coord/HANDOFF.md:3142
 S-a769713	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	dim fire2 with the same 0.6 while reloading — done here, confirm with LEAD that it matches their panel-open .35		player x2 recent		coord/HANDOFF.md:3187 coord/HANDOFF.md:3188
 S-e3ef560	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	a different cheer for the first calmed gator / artel thug		player x2 recent		coord/HANDOFF.md:3195 coord/HANDOFF.md:3198
@@ -1227,6 +1228,7 @@ S-5e7b26a	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	COMBAT	PC: a key (e.g. B)
 S-647f828	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	villagers now sleep for 1 h in 4: watch the 'whole day' behaviour in a long real session		player recent		coord/HANDOFF.md:3136
 S-66e4d63	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	PRs #1028 #1029 #1033 #1041 can be closed as integrated		player recent		coord/HANDOFF.md:3146
 S-6dc69ce	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	FIN-3: aim with the blowpipe with Adam on the line		player recent		coord/HANDOFF.md:3144
+S-7e0bfbd	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	H02/H03/H05/H07/H08/H10/H11/H12/H14 sessions start from the paste messages in §6		player recent		coord/HANDOFF.md:3229
 S-8402e94	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	do not auto-play `ch1_night` during combat (ChatGPT's own warning)		player recent		coord/HANDOFF.md:3155
 S-8adf94e	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LIVEOPS	1) teams could agree on one prefix for checklists/release PRs (e.g. «LEAD release: …») so the alarm can name them too		player recent		coord/HANDOFF.md:3203
 S-917e89e	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	COMBAT	pitch a little down toward a big boss too		player recent		coord/HANDOFF.md:3211

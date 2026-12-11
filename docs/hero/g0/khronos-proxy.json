@@ -1,0 +1,16 @@
+{
+ "errors": 0,
+ "warnings": 1,
+ "infos": 1,
+ "hints": 0,
+ "generator": "Khronos glTF Blender I/O v5.0.21",
+ "version": "2.0",
+ "drawCalls": 1,
+ "tris": 12,
+ "vertices": 24,
+ "animations": 1,
+ "messages": [
+  "UNUSED_OBJECT: This object may be unused.",
+  "NODE_SKINNED_MESH_NON_ROOT: Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh."
+ ]
+}

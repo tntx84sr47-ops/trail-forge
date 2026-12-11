@@ -62,6 +62,7 @@ import {
 import { createHeroAdult, disposeRig } from './actors/hero-adult';
 import { setArtLite } from './actors/art-lite.ts'; // ==== LEAD ====
 import { attachHeroArt, syncHeroArt, releaseHeroArt } from './actors/hero-art-live.ts'; // ==== LEAD ==== ChatGPT hero body pilot
+import { syncHeroV2 } from './actors/hero-glb-live.ts'; // ==== LEAD ==== HERO v2: Blender GLB driven by the game's own joints (?herov2=name)
 import { OFFHAND_LANTERN, shouldHoldOffhandLantern } from './actors/offhand-lantern';
 import { FaunaView, npcClip } from './actors/fauna';
 import { BuildView } from './world/builds';
@@ -1533,6 +1534,7 @@ function frame(now: number) {
   character.update(dt, camRig.camera);
   setArtLite(isSoftware || game.state.quality === 'low' || !!game.state.batterySaver); // ==== LEAD ==== LITE tier: mid-detail ChatGPT art
   syncHeroArt(character, dt); // ==== LEAD ====
+  syncHeroV2(character); // ==== LEAD ==== HERO v2 (opt-in)
   character.setVisibleBody(game.state.cameraMode !== 'first');
   character.root.updateMatrixWorld(true);
 

@@ -1,0 +1,63 @@
+{
+  "status": "BUILT_CONTRACT_DUMMY",
+  "contract": "trail-frontier-hero-rig/1",
+  "blender": "5.0.1",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "renderer": "Cycles CPU",
+  "bones": [
+    "H_torso",
+    "H_head",
+    "H_armL_shoulder",
+    "H_armL_elbow",
+    "H_armR_shoulder",
+    "H_armR_elbow",
+    "H_legL_hip",
+    "H_legL_knee",
+    "H_legL_foot",
+    "H_legR_hip",
+    "H_legR_knee",
+    "H_legR_foot"
+  ],
+  "sockets": [
+    "hero-hair",
+    "gear-hat",
+    "gear-vest",
+    "gear-bag",
+    "offhand",
+    "gear-glove-l",
+    "hero-held-tool",
+    "gear-glove-r",
+    "gear-boot-l",
+    "gear-boot-r"
+  ],
+  "vertices": 280,
+  "polygons": 172,
+  "files": {
+    "hero-contract-dummy.blend": {
+      "bytes": 102605,
+      "sha256": "20d90bb4777557d20565b9ad5a869c88ec4eb5ba3fdde9a23f305e80230809d0"
+    },
+    "hero-contract-dummy.glb": {
+      "bytes": 44508,
+      "sha256": "294aef20864b42c94854f4496f8c05ae6eabf617f449c0ba3ed586f5571cbdf3"
+    },
+    "contract-dummy-back.png": {
+      "bytes": 577798,
+      "sha256": "cf7553166c2a6408dd58be6cadc6281ec06093cdd423fa312739cd5f237cecff"
+    },
+    "contract-dummy-front.png": {
+      "bytes": 574714,
+      "sha256": "1d9695435ac2fa13870556abe1e92173d1c9e207d98422b5b225f89b63618deb"
+    },
+    "contract-dummy-side.png": {
+      "bytes": 562660,
+      "sha256": "fbbac5162d1befaf2aa3570edab7593bfb206503982c3ccc5e0523ec966fe3bb"
+    },
+    "contract-dummy-three-quarter.png": {
+      "bytes": 577217,
+      "sha256": "44b1280e480d868dea3ab8a7676ace706d3efbf5983e4e083e11f79448c9741a"
+    }
+  },
+  "is_art": false,
+  "note": "contract dummy for the production line, not character art"
+}
