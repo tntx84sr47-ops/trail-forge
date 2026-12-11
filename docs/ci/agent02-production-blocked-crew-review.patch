@@ -1,0 +1,44 @@
+diff --git a/shared/production.ts b/shared/production.ts
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -383,5 +383,5 @@
+  * survives save / load). One person works at one site at a time (no double shift); a site gets at most `slots` people.
+  */
+-export function crews(state: GameState, sites: Iterable<string>): Map<string, CrewMember[]> {
++export function crews(state: GameState, sites: Iterable<string>, limits?: ReadonlyMap<string, number>): Map<string, CrewMember[]> {
+   const taken = new Set<string>();
+   const out = new Map<string, CrewMember[]>();
+@@ -394,5 +394,5 @@
+       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+     for (const n of pool) {
+-      if (list.length >= si.spec.slots) break;
++      if (list.length >= Math.min(si.spec.slots, limits?.get(site) ?? Infinity)) break;
+       taken.add(n.id);
+       list.push({ id: n.id, profession: n.profession, speed: si.spec.skill?.[n.profession] ?? 1 });
+@@ -416,5 +416,17 @@
+   for (const j of p.jobs) bySite.set(j.site, [...(bySite.get(j.site) ?? []), j]);
+   const finished: Job[] = [];
+-  const crewOf = crews(state, bySite.keys());
++  // Do not allocate workers to waiting orders or fully storage-blocked sites.
++  const parked = new Set<string>();
++  const liveCounts = new Map<string, number>();
++  for (const [site, jobs] of bySite) {
++    const si = siteInfo(state, site);
++    const live = jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked');
++    if (si && live.length > 0 && live.every((j) => {
++      const rec = recipeOf(j.recipe);
++      return j.state === 'blocked' && rec && si.spec.outCap - siteStored(p, site) < rec.qty;
++    })) parked.add(site);
++    liveCounts.set(site, parked.has(site) ? 0 : live.length);
++  }
++  const crewOf = crews(state, bySite.keys(), liveCounts);
+   const helpers = helpersBySite(state); // ==== LEAD ==== G-5c
+   for (const [site, jobs] of bySite) {
+@@ -425,5 +437,6 @@
+     const toolMul = siteSpeedMul(siteCond(p, site)) * fedMul(vil); // I-E7 worn tools, I-E8 a village out of food: slower, never stopped
+     for (const j of jobs) if (j.state === 'starved' || j.state === 'stocked') restartJob(p, j, si.v, env, state.simTime); // I-F5 goods arrived? I-G3 stock dropped?
+-    const live = jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked'); // a waiting repeat holds no worker slot
++    if (parked.has(site)) continue; // preserve blocked state and completed work until room exists
++    const live = jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked'); // a waiting repeat holds no worker slot
+     for (const [i, j] of live.entries()) {
+       if (i >= si.spec.slots) {
