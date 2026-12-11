@@ -1,0 +1,7 @@
+diff --git a/shared/shops.ts b/shared/shops.ts
+--- a/shared/shops.ts
++++ b/shared/shops.ts
+@@ -389,1 +389,2 @@
+-  const pool = state.npcs.filter((n) => n.villageId === vid && freeAdult(n) && !(n as KeeperNpc).shopKeep);
++  const pool = state.npcs.filter((n) => n.villageId === vid && freeAdult(n) && !(n as KeeperNpc).shopKeep &&
++    !n.cargo && n.hold === undefined && !((n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0));
