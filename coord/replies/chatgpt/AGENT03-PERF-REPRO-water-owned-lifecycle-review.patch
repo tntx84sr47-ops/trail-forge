@@ -1,0 +1,61 @@
+diff --git a/client/src/render/terrain.ts b/client/src/render/terrain.ts
+--- a/client/src/render/terrain.ts
++++ b/client/src/render/terrain.ts
+@@ -617,6 +617,30 @@
+ `;
+ 
+ /** Lake: depth-coloured water with foam from depth, two drifting wave layers, fresnel, glint and the R9 sky reflected. */
++/** Per-lake resources only; sky and asset-loader textures remain shared. */
++interface WaterOwned {
++  depth: THREE.DataTexture;
++  surfaceGeo: THREE.BufferGeometry;
++  surfaceMat: THREE.Material;
++  lilies: THREE.InstancedMesh;
++  lilyGeo: THREE.BufferGeometry;
++  lilyMat: THREE.Material;
++}
++const waterOwned = new WeakMap<THREE.Group, WaterOwned>();
++
++/** Release after permanent detachment, not when visibility is toggled. */
++export function disposeWater(group: THREE.Group): void {
++  const own = waterOwned.get(group);
++  if (!own) return;
++  waterOwned.delete(group);
++  own.lilies.dispose();
++  own.lilyGeo.dispose();
++  own.lilyMat.dispose();
++  own.surfaceGeo.dispose();
++  own.surfaceMat.dispose();
++  own.depth.dispose();
++}
++
+ export function createWater(game: Game, sky?: SkyRig): THREE.Group {
+   const lake = game.state.lake;
+   const group = new THREE.Group();
+@@ -727,6 +751,7 @@
+   lilies.frustumCulled = false;
+ 
+   group.add(mesh, lilies);
++  waterOwned.set(group, { depth: depthTex, surfaceGeo: geo, surfaceMat: mat, lilies, lilyGeo, lilyMat });
+   return group;
+ }
+ 
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -33,6 +33,7 @@
+ import {
+   createTerrain,
+   createWater,
++  disposeWater,
+   createGrass,
+   setGrassDensity,
+   createTrees,
+@@ -1057,6 +1058,7 @@
+ 
+ function rebuildWorld() {
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
++  disposeWater(water);
+   terrain.geometry.dispose();
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);
