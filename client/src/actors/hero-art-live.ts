@@ -23,7 +23,7 @@ import { installLiveSkinMaterials } from './hero-live-surface.ts';
 import { clearActorCameraFade } from '../render/gfx/companion-camera-fade.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, motionRebases: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, motionRebases: 0, motionLastRebase: null as {speed:number;accel:number;turn:number;distance:number;dt:number}|null, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
@@ -289,7 +289,11 @@ export function syncHeroArt(rig: CharacterRig, dt: number): void {
     const motion = sampleHeroMotion(a,p.x,p.z,rig.root.rotation.y,dt);
     if (!motion.valid) { a.px = NaN; a.sec?.reset(); return; }
     speed=motion.speed;accel=motion.accel;turn=motion.turn;
-    if (motion.rebase) { heroArtStats.motionRebases++; a.sec?.reset(); }
+    if (motion.rebase) {
+      heroArtStats.motionRebases++;
+      heroArtStats.motionLastRebase={speed,accel,turn,distance:Math.hypot(p.x-a.px,p.z-a.pz),dt};
+      a.sec?.reset();
+    }
   }
   a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
   const action = a.action ? heroLiveAction(rig.poser?.anim ?? 'idle', rig.poser?.speed ?? speed,
