@@ -1,0 +1,537 @@
+{
+  "schema": "W2-03 historical arsenal review v1",
+  "state": "design-only; never load in runtime",
+  "sourceMain": "8ac005b94ca5c30fdf75b1d41b9a546e2ca21d1f",
+  "era": {
+    "start": 117,
+    "end": 145,
+    "region": "Baelo Claudia / connected Roman world",
+    "canonIssue": 1056
+  },
+  "units": "hit = fictional game points, pace = candidate gameplay seconds; ranks 1–5 abstract game balance; no real-world performance/physical measurements. Reuse values are existing hit/pace; other ranks are authored proposals. Ranged hit/pace is nominal, not comparable DPS; actual draw, projectile, accuracy and stamina are existing separate rules. New IDs provisional.",
+  "checks": {
+    "rows": 18,
+    "new": 11,
+    "reuse": 7,
+    "unique": true,
+    "existingReuse": true,
+    "newCollisionFree": true,
+    "rankBounds": true,
+    "meleeDpsCap": true,
+    "tradeoffs": true,
+    "allNewAdult": true
+  },
+  "items": [
+    {
+      "id": "axe",
+      "ru": "Топор",
+      "en": "Axe",
+      "status": "reuse",
+      "context": "civilian",
+      "kind": "melee",
+      "role": "cleave",
+      "hit": 18,
+      "pace": 0.6,
+      "reachRank": 3,
+      "handlingRank": 3,
+      "burdenRank": 3,
+      "costRank": 2,
+      "pros": "Вторичная цель, полезен в хозяйстве",
+      "cons": "Тяжелее быстрых клинков; расход выносливости",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "workshop",
+      "tranche": "T0",
+      "availability": "existing rules unchanged",
+      "historicalEvidence": "H3 generic tool/use; local date unverified"
+    },
+    {
+      "id": "pick",
+      "ru": "Кирка",
+      "en": "Pickaxe",
+      "status": "reuse",
+      "context": "civilian",
+      "kind": "melee",
+      "role": "pierce",
+      "hit": 18,
+      "pace": 0.6,
+      "reachRank": 4,
+      "handlingRank": 2,
+      "burdenRank": 3,
+      "costRank": 2,
+      "pros": "Бонус по каменным игровым существам",
+      "cons": "Узкая зона попадания",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "workshop",
+      "tranche": "T0",
+      "availability": "existing rules unchanged",
+      "historicalEvidence": "H3 generic tool/use; local date unverified"
+    },
+    {
+      "id": "hammer",
+      "ru": "Молот",
+      "en": "Hammer",
+      "status": "reuse",
+      "context": "civilian",
+      "kind": "melee",
+      "role": "stun",
+      "hit": 16.38,
+      "pace": 0.7,
+      "reachRank": 2,
+      "handlingRank": 2,
+      "burdenRank": 3,
+      "costRank": 2,
+      "pros": "Прерывание и шкала стойки босса",
+      "cons": "Медленный темп и короткая зона",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "workshop",
+      "tranche": "T0",
+      "availability": "existing rules unchanged",
+      "historicalEvidence": "H3 generic tool/use; local date unverified"
+    },
+    {
+      "id": "sickle",
+      "ru": "Серп",
+      "en": "Sickle",
+      "status": "reuse",
+      "context": "civilian",
+      "kind": "melee",
+      "role": "quick",
+      "hit": 8,
+      "pace": 0.4,
+      "reachRank": 2,
+      "handlingRank": 4,
+      "burdenRank": 2,
+      "costRank": 2,
+      "pros": "Быстрый и широкий удар; рабочий инструмент",
+      "cons": "Низкий урон за удар",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "workshop",
+      "tranche": "T0",
+      "availability": "existing rules unchanged",
+      "historicalEvidence": "H3 generic tool/use; local date unverified"
+    },
+    {
+      "id": "sling",
+      "ru": "Праща",
+      "en": "Sling",
+      "status": "reuse",
+      "context": "civilian",
+      "kind": "ranged",
+      "role": "timed_release",
+      "hit": 20,
+      "pace": 1,
+      "reachRank": 4,
+      "handlingRank": 3,
+      "burdenRank": 1,
+      "costRank": 1,
+      "pros": "Доступная практика; навык выпуска",
+      "cons": "Зависит от ритма и боеприпаса",
+      "materialTags": [
+        "fiber",
+        "leather"
+      ],
+      "acquisition": "market",
+      "tranche": "T0",
+      "availability": "existing rules unchanged",
+      "historicalEvidence": "H3 generic tool/use; local date unverified"
+    },
+    {
+      "id": "bow",
+      "ru": "Простой лук",
+      "en": "Self bow",
+      "status": "reuse",
+      "context": "regional",
+      "kind": "ranged",
+      "role": "draw",
+      "hit": 32,
+      "pace": 0.9,
+      "reachRank": 4,
+      "handlingRank": 3,
+      "burdenRank": 2,
+      "costRank": 3,
+      "pros": "Предсказуемая роль дальнего боя",
+      "cons": "Натяжение, стрелы и состояние тетивы",
+      "materialTags": [
+        "wood",
+        "fiber"
+      ],
+      "acquisition": "archer",
+      "tranche": "T0",
+      "availability": "existing rules unchanged",
+      "historicalEvidence": "H2/H3 comparative evidence; local availability pending"
+    },
+    {
+      "id": "net_gun",
+      "ru": "Бросковая сеть",
+      "en": "Throwing net",
+      "status": "reuse",
+      "context": "civilian",
+      "kind": "control",
+      "role": "capture",
+      "hit": 45,
+      "pace": 2.4,
+      "reachRank": 2,
+      "handlingRank": 1,
+      "burdenRank": 3,
+      "costRank": 2,
+      "pros": "Успокоение и захват в Family",
+      "cons": "Долгая пауза; короткая зона",
+      "materialTags": [
+        "fiber"
+      ],
+      "acquisition": "fisher",
+      "tranche": "T0",
+      "availability": "existing rules unchanged",
+      "historicalEvidence": "H3 generic tool/use; local date unverified"
+    },
+    {
+      "id": "hist_staff",
+      "ru": "Посох",
+      "en": "Staff",
+      "status": "new",
+      "context": "plausible",
+      "kind": "melee",
+      "role": "spacing",
+      "hit": 12,
+      "pace": 0.6,
+      "reachRank": 4,
+      "handlingRank": 3,
+      "burdenRank": 1,
+      "costRank": 1,
+      "pros": "Доступный контроль дистанции",
+      "cons": "Низкий урон, ограниченная защита",
+      "materialTags": [
+        "wood"
+      ],
+      "acquisition": "carpenter",
+      "tranche": "T1",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H3 plausible reconstruction"
+    },
+    {
+      "id": "hist_club",
+      "ru": "Дубина",
+      "en": "Club",
+      "status": "new",
+      "context": "plausible",
+      "kind": "melee",
+      "role": "stun_light",
+      "hit": 14,
+      "pace": 0.7,
+      "reachRank": 2,
+      "handlingRank": 2,
+      "burdenRank": 2,
+      "costRank": 1,
+      "pros": "Дешёвый вариант контроля стойки",
+      "cons": "Медленный, малая зона действия",
+      "materialTags": [
+        "wood"
+      ],
+      "acquisition": "carpenter",
+      "tranche": "T1",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H3 plausible reconstruction"
+    },
+    {
+      "id": "hist_knife",
+      "ru": "Хозяйственный нож",
+      "en": "Utility knife",
+      "status": "new",
+      "context": "civilian",
+      "kind": "melee",
+      "role": "quick",
+      "hit": 8,
+      "pace": 0.4,
+      "reachRank": 1,
+      "handlingRank": 5,
+      "burdenRank": 1,
+      "costRank": 2,
+      "pros": "Малый вес, ремесленное применение",
+      "cons": "Короткая зона, слабый удар",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "workshop",
+      "tranche": "T1",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H3 generic tool/use; local date unverified"
+    },
+    {
+      "id": "hist_pugio",
+      "ru": "Пугио",
+      "en": "Pugio",
+      "status": "new",
+      "context": "military",
+      "kind": "melee",
+      "role": "quick_guard",
+      "hit": 10,
+      "pace": 0.45,
+      "reachRank": 1,
+      "handlingRank": 5,
+      "burdenRank": 1,
+      "costRank": 3,
+      "pros": "Быстрый резервный вариант",
+      "cons": "Малый охват, недоступен в раннем старте",
+      "materialTags": [
+        "iron",
+        "leather"
+      ],
+      "acquisition": "military_supplier",
+      "tranche": "T2",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H2 comparative Roman military evidence; local availability pending"
+    },
+    {
+      "id": "hist_gladius",
+      "ru": "Гладиус",
+      "en": "Gladius",
+      "status": "new",
+      "context": "military",
+      "kind": "melee",
+      "role": "guard",
+      "hit": 16,
+      "pace": 0.6,
+      "reachRank": 2,
+      "handlingRank": 4,
+      "burdenRank": 2,
+      "costRank": 3,
+      "pros": "Универсальный вариант со щитом",
+      "cons": "Уступает длинному оружию по зоне",
+      "materialTags": [
+        "iron",
+        "wood",
+        "leather"
+      ],
+      "acquisition": "military_supplier",
+      "tranche": "T1",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H2 comparative Roman military evidence; local availability pending"
+    },
+    {
+      "id": "hist_spatha",
+      "ru": "Спата",
+      "en": "Spatha",
+      "status": "new",
+      "context": "military",
+      "kind": "melee",
+      "role": "mounted_reach",
+      "hit": 21,
+      "pace": 0.85,
+      "reachRank": 3,
+      "handlingRank": 2,
+      "burdenRank": 3,
+      "costRank": 4,
+      "pros": "Длиннее клинок; роль в конной ветке",
+      "cons": "Дороже, медленнее; конный бонус требует отдельной приёмки",
+      "materialTags": [
+        "iron",
+        "wood",
+        "leather"
+      ],
+      "acquisition": "military_supplier",
+      "tranche": "T2",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H2 comparative Roman military evidence; local availability pending"
+    },
+    {
+      "id": "hist_hasta",
+      "ru": "Гаста (копьё)",
+      "en": "Hasta",
+      "status": "new",
+      "context": "military",
+      "kind": "melee",
+      "role": "spacing",
+      "hit": 18,
+      "pace": 0.75,
+      "reachRank": 5,
+      "handlingRank": 2,
+      "burdenRank": 3,
+      "costRank": 3,
+      "pros": "Большая игровая зона; удержание дистанции",
+      "cons": "Неудобно в тесных сценах; малая ширина атаки",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "military_supplier",
+      "tranche": "T1",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H2 comparative Roman military evidence; local availability pending"
+    },
+    {
+      "id": "hist_lancea",
+      "ru": "Ланцея",
+      "en": "Lancea",
+      "status": "new",
+      "context": "regional",
+      "kind": "melee",
+      "role": "mounted_control",
+      "hit": 20,
+      "pace": 0.9,
+      "reachRank": 5,
+      "handlingRank": 2,
+      "burdenRank": 4,
+      "costRank": 4,
+      "pros": "Отдельная конная роль и контроль",
+      "cons": "Нельзя давать постоянный бонус пешему игроку",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "regional_supplier",
+      "tranche": "T2",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H2/H3 comparative evidence; local availability pending"
+    },
+    {
+      "id": "hist_javelin",
+      "ru": "Лёгкий дротик",
+      "en": "Light javelin",
+      "status": "new",
+      "context": "regional",
+      "kind": "ranged",
+      "role": "throw",
+      "hit": 24,
+      "pace": 1.5,
+      "reachRank": 3,
+      "handlingRank": 3,
+      "burdenRank": 2,
+      "costRank": 2,
+      "pros": "Мобильная роль в игровом бою",
+      "cons": "Расходуемый предмет, ограниченный запас",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "regional_supplier",
+      "tranche": "T1",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H2/H3 comparative evidence; local availability pending"
+    },
+    {
+      "id": "hist_pilum",
+      "ru": "Пилум",
+      "en": "Pilum",
+      "status": "new",
+      "context": "military",
+      "kind": "ranged",
+      "role": "shield_pressure",
+      "hit": 36,
+      "pace": 2.2,
+      "reachRank": 3,
+      "handlingRank": 1,
+      "burdenRank": 4,
+      "costRank": 4,
+      "pros": "Специализация против игровой шкалы защиты",
+      "cons": "Высокая стоимость, ограниченный запас",
+      "materialTags": [
+        "iron",
+        "wood"
+      ],
+      "acquisition": "military_supplier",
+      "tranche": "T2",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H2 comparative Roman military evidence; local availability pending"
+    },
+    {
+      "id": "hist_composite_bow",
+      "ru": "Составной лук",
+      "en": "Composite bow",
+      "status": "new",
+      "context": "regional",
+      "kind": "ranged",
+      "role": "draw_mobile",
+      "hit": 30,
+      "pace": 1.1,
+      "reachRank": 5,
+      "handlingRank": 3,
+      "burdenRank": 2,
+      "costRank": 5,
+      "pros": "Дальняя специализированная ветка; конный вариант позже",
+      "cons": "Дорогой ремонт и зависимость от мастера",
+      "materialTags": [
+        "wood",
+        "horn",
+        "sinew"
+      ],
+      "acquisition": "regional_supplier",
+      "tranche": "T2",
+      "availability": "Hardcore adult profile; historical access pending",
+      "historicalEvidence": "H2/H3 comparative evidence; local availability pending"
+    }
+  ],
+  "defensive": [
+    {
+      "id": "hist_scutum",
+      "ru": "Скутум",
+      "role": "high guard coverage; high burden",
+      "gate": "T2"
+    },
+    {
+      "id": "hist_oval_shield",
+      "ru": "Овальный щит",
+      "role": "balanced guard/mobility",
+      "gate": "T2"
+    },
+    {
+      "id": "hist_small_round_shield",
+      "ru": "Малый круглый щит",
+      "role": "low burden; low coverage",
+      "gate": "T2/H3 regional evidence"
+    }
+  ],
+  "hold": [
+    "crossbow: preserve legacy saves; Roman historical admission needs specific dated/regional evidence, not generic medieval model",
+    "dart_rifle and lasso: preserve legacy rules/IDs; no assertion of common Baetican arms in 117 CE",
+    "falcata: earlier Iberian evidence; antique/heritage only pending 117–145 evidence",
+    "artillery/ship combat: later existing COMBAT/HIST owners, no new system",
+    "no firearms, medieval equipment or fantasy metals in historical mode"
+  ],
+  "sources": [
+    {
+      "url": "https://github.com/tntx84sr47-ops/trail-forge/issues/1056",
+      "note": "project chronology and existing combat authority"
+    },
+    {
+      "url": "https://museum.wales/collections/online/object/848dacb6-c60f-353b-a4a9-f2252f8831eb/Roman-iron-pilum-head/",
+      "note": "Roman pilum comparative artifact"
+    },
+    {
+      "url": "https://museum.wales/collections/online/object/1b5cfb04-a97e-3898-aa89-d0ec9742d490/",
+      "note": "Roman spearhead comparative artifact"
+    },
+    {
+      "url": "https://museum.wales/collections/online/object/cdb92b99-8b78-3f50-a22c-29cf011a2200/Roman-iron-javelin-head/",
+      "note": "Roman javelin comparative artifact"
+    },
+    {
+      "url": "https://museum.wales/collections/online/object/e1275aed-517d-32ff-9581-edee4149434a/Iron-Age--Roman-stone-sling-shot/",
+      "note": "Iron Age/Roman sling shot; broad date, no Baelo claim"
+    },
+    {
+      "url": "https://www.metmuseum.org/art/collection/search/248365",
+      "note": "1st–2nd c. gladiator figurine, shield and short sword; not army uniform evidence"
+    },
+    {
+      "url": "https://www.metmuseum.org/art/collection/search/32256",
+      "note": "falcata 5th–1st c. BCE; no ordinary 117 CE availability assumed"
+    },
+    {
+      "url": "https://www.worldhistory.org/article/1692/roman-armor--weapons/",
+      "note": "secondary general Roman equipment context; needs per-asset dates"
+    }
+  ]
+}
