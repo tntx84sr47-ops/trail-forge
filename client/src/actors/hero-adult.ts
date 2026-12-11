@@ -281,6 +281,7 @@ export function createHeroAdult(look: HeroLook, appearance?: Appearance): Charac
 
   // Tool in right hand
   const tool = new THREE.Group();
+  tool.name = 'hero-held-tool'; // stable visual-only prop anchor for live art
   tool.position.set(0, -0.04, 0.05);
   armR.elbow.add(tool);
   tool.position.y = -foreLen - 0.02;

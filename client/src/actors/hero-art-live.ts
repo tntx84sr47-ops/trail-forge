@@ -16,14 +16,17 @@ import { artDetail, artLite } from './art-lite.ts';
 import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
 import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
 import { wantsAuthoredLiveHead, wantsTailoredLiveOutfit } from './hero-live-head-policy.mjs';
+import { hasVisibleHeldMesh, heroLiveAction, wantsLiveAction, type HeroLiveAction } from './hero-live-action.mjs';
+import { wantsHeroSurface } from './hero-live-surface-policy.mjs';
+import { installLiveSkinMaterials } from './hero-live-surface.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
-type AuthoredHead = { update: (dt: number, speed: number) => void; dispose: () => void };
+type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
 type TailoredOutfit = { sync: () => void; dispose: () => void };
-type Art = { active: boolean; authored?: AuthoredHead; tailored?: TailoredOutfit; body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
+type Art = { active: boolean; surface?: ReturnType<typeof installLiveSkinMaterials>; action?: { right?: THREE.Object3D; left?: THREE.Object3D }; authored?: AuthoredHead; tailored?: TailoredOutfit; body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
 
 /** Supported look of the pilot. */
 export function heroArtSupports(_look: HeroLook): boolean {
@@ -58,9 +61,25 @@ function mountHead(root: THREE.Object3D, look: HeroLook) {
  * The asynchronous request is owned by the exact rig mount, not the global hero. */
 function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, look: HeroLook): void {
   if (typeof location === 'undefined' || !wantsAuthoredLiveHead(location.search, look, artLite())) return;
-  void import('../render/gfx/hero-authored-head.ts').then((mod) => {
+  const flags = new URLSearchParams(location.search);
+  const neckRequested = flags.get('heroneck') === 'bridge';
+  const regionalRequested = flags.get('herohair') === 'regional';
+  void Promise.all([import('../render/gfx/hero-authored-head.ts'), neckRequested
+    ? import('./hero-live-neck-bridge.ts').catch((error: unknown) => {
+      if (art.active) heroArtStats.neckError = String(error);
+      return null;
+    }) : Promise.resolve(null), regionalRequested
+    ? import('./hero-live-regional-hair.ts').catch((error: unknown) => {
+      if (art.active) heroArtStats.regionalHairError = String(error);
+      return null;
+    }) : Promise.resolve(null)]).then(([mod, neckModule, regional]) => {
     if (!art.active || artLite()) return;
     const face = mod.createAuthoredHeroHead(SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, look.hairColor, 25);
+    let hairFit: {capTriangles:number;groomTriangles:number}|undefined;
+    if (regional) {
+      try { hairFit = regional.installRegionalLiveHair(face, look.hairColor, 25); }
+      catch (error) { heroArtStats.regionalHairError = String(error); }
+    }
     try {
       face.traverse((m) => { m.userData.noRigBatch = true; });
       mounted.head.add(face);
@@ -68,16 +87,40 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
       mod.disposeAuthoredHeroHead(face);
       throw error;
     }
+    let bridge: ReturnType<NonNullable<typeof neckModule>['installLiveNeckBridge']>|undefined;
+    let wasActive=false,updates=0,fallbacks=0;
+    if(neckModule&&art.body){
+      try{bridge=neckModule.installLiveNeckBridge(face,art.body.neck);}
+      catch(error){heroArtStats.neckError=String(error);}
+    }
+    const syncNeck=()=>{
+      if(!bridge)return;
+      bridge.sync();const m=bridge.metrics;
+      if(m.active!==wasActive){heroArtStats.neckActive+=m.active?1:-1;wasActive=m.active;}
+      heroArtStats.neckUpdates+=m.updates-updates;updates=m.updates;
+      heroArtStats.neckFallbacks+=m.fallbacks-fallbacks;fallbacks=m.fallbacks;
+      heroArtStats.neckTriangles=m.triangles;heroArtStats.neckEdgeError=m.edgeError;heroArtStats.neckMs=m.ms;
+      if(m.error)heroArtStats.neckError=m.error;
+    };
+    syncNeck();
     mounted.face.visible = false;
     art.authored = {
-      update: (dt, speed) => mod.updateAuthoredHeroFace(face, dt, 'quiet', speed),
+      update: (dt, speed, mode) => {mod.updateAuthoredHeroFace(face, dt, mode, speed);syncNeck();},
       dispose: () => {
-        try { mod.disposeAuthoredHeroHead(face); }
-        finally { mounted.face.visible = true; heroArtStats.authoredActive--; }
+        try { bridge?.dispose(); }
+        finally {
+          if(wasActive)heroArtStats.neckActive--;
+          try {mod.disposeAuthoredHeroHead(face);}
+          finally { mounted.face.visible = true; heroArtStats.authoredActive--; if (hairFit) heroArtStats.regionalHairActive--; }
+        }
       },
     };
     heroArtStats.authoredHeads++;
     heroArtStats.authoredActive++;
+    if (hairFit) {
+      heroArtStats.regionalHairMounts++; heroArtStats.regionalHairActive++;
+      heroArtStats.regionalCapTriangles = hairFit.capTriangles; heroArtStats.regionalGroomTriangles = hairFit.groomTriangles;
+    }
   }).catch((error: unknown) => {
     if (art.active) heroArtStats.authoredError = String(error);
   });
@@ -127,6 +170,9 @@ function requestTailoredOutfit(art: Art, root: THREE.Object3D, anchors: HeroBody
 export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
   if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
   const art: Art = { active: true, px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
+  if (typeof location !== 'undefined' && wantsLiveAction(location.search)) {
+    art.action = { right: rig.root.getObjectByName('hero-held-tool'), left: rig.root.getObjectByName('offhand') };
+  }
   const bag = rig.root.getObjectByName('gear-bag'); // the worn backpack lags behind on starts, stops and turns (secondary-motion)
   if (bag) art.sec = new SecondaryArtMotion({ bag });
   try {
@@ -163,6 +209,14 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
       o.trousers = look.bottom === 'shorts' ? 'short' : 'long';
       art.body = mountHeroFullBody(anchors, o, artDetail());
       heroArtStats.mounted++;
+      if (typeof location !== 'undefined' && wantsHeroSurface(location.search, artLite())) {
+        try {
+          art.surface = installLiveSkinMaterials(root, look);
+          if (art.surface.meshes) heroArtStats.surfaceMounts++;
+          heroArtStats.surfaceMeshes += art.surface.meshes;
+          heroArtStats.surfaceSkinTriangles += art.surface.skinTriangles;
+        } catch (error) { heroArtStats.surfaceError = String(error); }
+      }
       requestTailoredOutfit(art, root, anchors, look);
     } catch (e) {
       heroArtStats.skipped = 'body ' + (e as Error).message;
@@ -185,8 +239,16 @@ export function syncHeroArt(rig: CharacterRig, dt: number): void {
   dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
   a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
   const d = Math.min(0.1, dt);
-  a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, 0);
-  a.authored?.update(d, speed);
+  const action = a.action ? heroLiveAction(rig.poser?.anim ?? 'idle', rig.poser?.speed ?? speed,
+    hasVisibleHeldMesh(a.action.right), hasVisibleHeldMesh(a.action.left)) : undefined;
+  a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, action?.grip ?? 0);
+  a.authored?.update(d, action?.speed ?? speed, action?.mode ?? 'quiet');
+  if (action) {
+    heroArtStats.actionMode = action.mode;
+    heroArtStats.gripLeft = action.grip.left;
+    heroArtStats.gripRight = action.grip.right;
+    heroArtStats.actionFrames++;
+  }
   if (a.tailored) {
     try { a.tailored.sync(); }
     catch (error) {
@@ -216,7 +278,15 @@ export function releaseHeroArt(rig: CharacterRig): void {
     try { art.tailored?.dispose(); }
     finally {
       try { art.authored?.dispose(); }
-      finally { try { art.body?.dispose(); } finally { art.head?.(); } }
+      finally {
+        try {
+          if (art.surface) {
+            heroArtStats.surfaceMeshes -= art.surface.meshes;
+            heroArtStats.surfaceSkinTriangles -= art.surface.skinTriangles;
+            art.surface.dispose();
+          }
+        } finally { try { art.body?.dispose(); } finally { art.head?.(); } }
+      }
     }
   }
 }
