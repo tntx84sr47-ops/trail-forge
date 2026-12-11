@@ -1,0 +1,114 @@
+--- a/client/src/actors/hero-art-live.ts
++++ b/client/src/actors/hero-art-live.ts
+@@ -5,7 +5,8 @@
+  * sleeves), vest (bare arms) and shorts by painting the sculpted limb below a cut height with skin (hero-fullbody-model), so every
+  * look gets the body; boots are replaced only for the boots look. The sculpted face and hair are
+  * mounted for every look and follow the creator's hair style / colour, skin, gender and build (the beard stays the legacy one).
+- * Old meshes are hidden, not removed. Also used by the start-screen preview. Off with ?heroart=0.
++ * Old meshes are hidden, not removed. Also used by the start-screen preview. Preview only with ?heroart=1.
++ * No query: legacy look plus accessory motion. Explicit ?heroart=0: complete adapter rollback.
+  */
+ import * as THREE from 'three';
+ import type { CharacterRig } from './character.ts';
+@@ -16,7 +17,12 @@
+ import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
+ import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
+ 
+-const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
++const heroArtMode = () => {
++  if (typeof location === 'undefined') return 'off';
++  const values = new URLSearchParams(location.search).getAll('heroart');
++  if (values.length === 0) return 'legacy';
++  return values.length === 1 && values[0] === '1' ? 'preview' : 'off';
++};
+ export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0 };
+ if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
+ 
+@@ -48,9 +54,17 @@
+-/** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
+-export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
+-  if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
+-  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
+-  const bag = rig.root.getObjectByName('gear-bag'); // the worn backpack lags behind on starts, stops and turns (secondary-motion)
+-  if (bag) art.sec = new SecondaryArtMotion({ bag });
+-  try { art.head = mountHead(rig.root, look); heroArtStats.heads++; } catch (e) { heroArtStats.skipped = 'head ' + (e as Error).message; }
+-  if (heroArtSupports(look)) {
+-    try {
++/** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
++export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
++  const mode = heroArtMode();
++  if (mode === 'off') { heroArtStats.skipped = 'flag'; return rig; }
++  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, ...(mode === 'preview' ? { look, lite: artLite() } : {}) };
++  const bag = rig.root.getObjectByName('gear-bag'); // the worn backpack lags behind on starts, stops and turns (secondary-motion)
++  if (bag) art.sec = new SecondaryArtMotion({ bag });
++  // The default legacy look keeps the independently useful accessory motion.
++  // No look/lite fields: a quality change must not remount the preview.
++  if (mode === 'legacy') {
++    heroArtStats.skipped = 'owner-review';
++    if (art.sec) (rig.root.userData as { heroArt?: Art }).heroArt = art;
++    return rig;
++  }
++  try { art.head = mountHead(rig.root, look); heroArtStats.heads++; } catch (e) { heroArtStats.skipped = 'head ' + (e as Error).message; }
++  if (heroArtSupports(look)) {
++    try {
+--- a/tests/e2e/lead-hero-art.spec.ts
++++ b/tests/e2e/lead-hero-art.spec.ts
+@@ -2,8 +2,8 @@
+ import { launch } from './helpers/touch';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+-/** ChatGPT's full-body hero pilot on the live hero for the long-sleeve + jeans + boots look; ?heroart=0 keeps the old body. */
+-for (const [name, q] of [['art', '?jac=0'], ['legacy', '?jac=0&heroart=0']] as const) {
++/** Preview opt-in; legacy default keeps bag motion; explicit rollback disables the adapter. */
++for (const [name, q] of [['art', '?jac=0&heroart=1'], ['legacy', '?jac=0&heroart=0'], ['default', '?jac=0']] as const) {
+   test(`hero body ${name}`, async () => {
+     test.setTimeout(240_000);
+     const { browser, page } = await launch({ width: 956, height: 440 }, q);
+@@ -28,7 +28,7 @@
+     }
+     const st = await page.evaluate(() => (window as any).__tfHeroArt);
+     console.log(name, JSON.stringify(st));
+-    if (name === 'art') { expect(st.mounted).toBeGreaterThan(0); expect(st.bagSwing).toBeGreaterThan(0); /* the bag socket moved while the hero walked */ } else expect(st.mounted).toBe(0);
++    if (name === 'art') { expect(st.mounted).toBeGreaterThan(0); expect(st.bagSwing).toBeGreaterThan(0); /* the bag socket moved while the hero walked */ } else { expect(st.mounted).toBe(0); expect(st.heads).toBe(0); if (name === 'default') expect(st.bagSwing).toBeGreaterThan(0); else expect(st.bagSwing).toBe(0); }
+     expect(errs).toEqual([]);
+     await browser.close();
+   });
+--- a/tests/e2e/lead-hero-head.spec.ts
++++ b/tests/e2e/lead-hero-head.spec.ts
+@@ -2,7 +2,7 @@
+ import { launch } from './helpers/touch';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+-/** The sculpted face + hair follow the creator's look (hair style, colour, skin, gender); beard stays legacy; ?heroart=0 keeps the old head. */
++/** The sculpted face + hair follow the creator's look (hair style, colour, skin, gender); beard stays legacy; ?heroart=1 enables the preview; default and ?heroart=0 keep the old head. */
+ const LOOKS: [string, any][] = [
+   ['default', {}],
+   ['long-outfit', { top: 'long', bottom: 'jeans', shoes: 'boots', topColor: '#c4553a' }],
+@@ -13,7 +13,7 @@
+ ];
+ test('hero head follows the look', async () => {
+   test.setTimeout(300_000);
+-  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
++  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&heroart=1');
+   const errs: string[] = [];
+   page.on('pageerror', (e) => errs.push(e.message));
+   await page.evaluate(() => {
+--- a/tests/e2e/lead-hero-face.spec.ts
++++ b/tests/e2e/lead-hero-face.spec.ts
+@@ -6,7 +6,7 @@
+ const BEARDS = ['none', 'stubble', 'short', 'full'] as const;
+ test('hero face close-ups with beards', async () => {
+   test.setTimeout(240_000);
+-  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
++  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&heroart=1');
+   const errs: string[] = [];
+   page.on('pageerror', (e) => errs.push(e.message));
+   await page.evaluate(() => {
+@@ -25,6 +25,7 @@
+     await page.screenshot({ path: ['none', 'full'].includes(beard) ? `docs/shots/lead-hero-face-${beard}-956x440.png` : `test-results/lead-hero-face-${beard}.png` });
+     await page.evaluate(() => (window as any).__tf.camAt(null));
+   }
++  expect(await page.evaluate(() => (window as any).__tfHeroArt.heads)).toBeGreaterThan(0);
+   expect(errs).toEqual([]);
+   await browser.close();
+ });

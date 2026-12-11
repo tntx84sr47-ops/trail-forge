@@ -1,0 +1,86 @@
+--- a/tests/e2e/k1-pwa.spec.ts
++++ b/tests/e2e/k1-pwa.spec.ts
+@@ -46,3 +46,83 @@
+     await browser.close();
+   });
++
++  // Explicit loopback opt-in: exercise the real worker's outgoing navigation
++  // request, not a page-level route that bypasses the worker.
++  test('K1 retains the last good shell after HTTP 503 and restarts offline', async () => {
++    test.skip(process.env.TF_PWA_FAULT !== '1', 'requires explicit local fault-test opt-in');
++    test.setTimeout(240_000);
++    const url = new URL(PROD!);
++    expect(['127.0.0.1', 'localhost', '[::1]']).toContain(url.hostname);
++    expect(url.protocol).toBe('http:');
++    expect(url.search + url.hash).toBe('');
++    expect(url.pathname.endsWith('/')).toBe(true);
++    const browser = await chromium.launch({ headless: true, args: SWIFT });
++    const context = await browser.newContext({
++      viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true,
++    });
++    const page = await context.newPage();
++    const marker = 'TF_K1_SYNTHETIC_503';
++    const storageKey = 'tf.k1.synthetic-storage-control';
++    const ready = () => page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
++    let workerRequests = 0;
++    let routed = false;
++    try {
++      await page.goto(url.href, { waitUntil: 'load' });
++      await ready();
++      await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30_000 });
++      await page.reload({ waitUntil: 'load' });
++      await ready();
++      const before = await page.evaluate(async ({ key, value }) => {
++        const controller = navigator.serviceWorker.controller!;
++        const label = new URL(controller.scriptURL).searchParams.get('v');
++        if (!label || label === 'dev') throw new Error('Expected versioned production worker');
++        const build = (window as any).__tf.buildSha();
++        const cache = await caches.open('tf-' + label);
++        const shell = await cache.match(new URL('./', controller.scriptURL).href);
++        if (!shell || shell.status !== 200) throw new Error('Missing good cached shell');
++        localStorage.setItem(key, value); // fresh test context only; not a real save
++        return { label, build, shell: await shell.text() };
++      }, { key: storageKey, value: marker });
++      expect(before.label).toBe(before.build);
++      expect(before.shell).not.toContain(marker);
++      await context.route(url.href, async route => {
++        if (!route.request().serviceWorker()) {
++          await route.continue();
++          return;
++        }
++        workerRequests++;
++        await route.fulfill({
++          status: 503, contentType: 'text/html; charset=utf-8',
++          body: '<!doctype html><title>Unavailable</title><p>' + marker + '</p>',
++        });
++      });
++      routed = true;
++      const failed = await page.reload({ waitUntil: 'load' });
++      expect(failed?.status(), 'actual HTTP failure must reach the controlled page').toBe(503);
++      expect(workerRequests, 'fault must originate in service worker network fetch').toBe(1);
++      await expect(page.locator('body')).toContainText(marker);
++      // Give the original asynchronous Cache.put a chance to finish.
++      // The actual offline restart below is the stronger acceptance gate.
++      await page.waitForTimeout(1000);
++      const after = await page.evaluate(async ({ label, href }) => {
++        const cache = await caches.open('tf-' + label);
++        const shell = await cache.match(href);
++        return shell ? { status: shell.status, text: await shell.text() } : null;
++      }, { label: before.label, href: url.href });
++      await context.unroute(url.href);
++      routed = false;
++      await context.setOffline(true);
++      await page.reload({ waitUntil: 'load' });
++      await ready();
++      expect(after?.status).toBe(200);
++      expect(after?.text).toBe(before.shell);
++      expect(await page.evaluate(() => (window as any).__tf.buildSha())).toBe(before.build);
++      expect(await page.evaluate(key => localStorage.getItem(key), storageKey)).toBe(marker);
++      expect(await page.evaluate(() => (window as any).__tf.game.state.mapId.length > 0)).toBe(true);
++    } finally {
++      if (routed) await context.unroute(url.href);
++      await context.setOffline(false);
++      await browser.close();
++    }
++  });
+ });

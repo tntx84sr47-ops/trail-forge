@@ -1,0 +1,24 @@
+# Golden Scene / REAL-1 — execution and acceptance contract
+Date 2026-12-09 ET. Proposed integration of existing VISUAL-01 #375 / #367, not new geography approval or new backlog. Owner direction #181 comment 7572560351 supersedes optimizing obsolete village as final art. Keep old route and save compatibility. LEAD/WORLD approve layout and file ownership before production edits.
+
+## Scene production sequence
+A. Existing camp/lakeside/forest baseline (#375) is retained as control, including current save coordinates and regression tests. Inventory actual assets/PRs (not screenshots alone): M3.4 architecture, M3.5 flora, M3.7 light, M3.8 terrain/water, MARINE, NPC costumes, hero/horse/tack, workpieces/audio. For each record source SHA, license, current live hook, technical status and gaps.
+B. WORLD #09 proposes a coherent route on existing terrain system: starter camp → forest trail → natural rocky vista/river or lake crossing → working settlement/market → stable/workshop. Gorge/waterfall/terraced town only if approved and geographically compatible. Keep camp seed/origin and quest sites; no arbitrary relocation of existing player builds. Use art-direction references for composition, not as in-game evidence. Design hero-scale detail, credible geology and shoreline transitions, native biome clusters, material continuity, sightlines, visual landmarks and quieter areas.
+C. Agent 01 coordinates selective reviewed assets; ART/WORLD own authored content, not agent 09 duplicating models. Prioritize actual ground/plant/stone variation, aged masonry and wood, believable bridge and interior, coherent day/night light, NPC walking/working, hero movement and mount. Existing systems only. Audio owner handles spatial water, footsteps, wind and work sounds with license checks.
+D. Agent 04 runs a continuous first-life route: start per REAL-1 canon, forage, cross, find market/stable, gather/craft/sell first coin (#07), save/rejoin (#05), touch (#06), hero/horse contacts (#08). No mandatory Jacqueline, no new story canon, no dev teleport for acceptance. Camera and traversal fixtures may be used separately for matched comparison.
+E. Agent 03 measures old baseline solely for transferable regression and new scene for product quality. Keep fixes to invalid/incomplete benchmark, hitch phases, LOD, startup resource loading, shadow policy and save/input. Existing flags habitat=0, horseart=0, crossart=0, trees=glb, npccostume=0 and lanterns=0 only after verifying actual current source, one variable at a time. No sweeping density downgrade to make obsolete benchmark pass. Same build/seed/camera/time/weather, resolution & actual effective quality; paired A-B-A and real device heat conditions recorded. Record 60 FPS target, earlier accepted hot phone floor separately, 150 draw-call governor until LEAD changes it with evidence. Agent 10 prepares native runner; no claim of equivalent web/native quality or performance.
+
+## Review gates (existing REAL-1 gates remain authoritative)
+| Gate | Required evidence | Producer / receiver |
+|---|---|---|
+| G0 scope | Layout and asset inventory, original save/coordinate plan, named owners and exclusive path claims | 09 → WORLD/LEAD |
+| G1 build | exact review SHA, tsc root/client, focused/full Vitest and existing e2e, actual workflow status; release pause verified separately | 02/01 → LEAD |
+| G2 playable | continuous walk/ride + economy, touch, save/rejoin; fixed camera screenshots at 956x440 and Mac; dawn/noon/dusk/night | 04/05/06/07/08/09 → QA-F |
+| G3 measured | raw Mac/iPhone receipts, invalid reasons, p50/p95/p99, 1% low, worst hitch and event phase, draws/tris, requested/effective quality and resource metrics | 03 → PERF/LEAD |
+| G4 decision | no open crash/import/input/save blockers; artifact and served SHA identical; matched scene and rollback; native evidence separate; owner approves visual quality | LEAD/QA-F/owner |
+Missing actual visual/device evidence = BLOCKED or PASS_LIMITED, not DONE. No public release until owner approval.
+
+## Ownership boundaries
+Canonical coord/OWNERSHIP.md, coord/TASKS.md, coord/HANDOFF.md, coord/QA.md and CLAUDE.md apply except latest REAL-1 overrides outdated merge/deploy/ArcheAge guidance. Shared hot files, registry and merge are LEAD-only for this P0. Agent-specific exact paths and claim must be checked against current owners before changes. No parallel systems. If independent tasks overlap, one writer and one reviewer/tester; document actual agreement.
+## Handoff fields (use in existing issue/PR, not second registry)
+Agent number; canonical issue; scope/owner/peer; base/head; exact candidate blobs; changed files; rollback; build SHA/served SHA; actual commands/exit codes/logs; device/runtime and visual artifact links; PASS/BLOCKED/PASS_LIMITED; known defects; next action; Suggestions. Recheck #181 latest at every transition.
