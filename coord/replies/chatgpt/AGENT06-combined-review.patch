@@ -1,0 +1,558 @@
+diff --git a/client/src/input/dispatch.ts b/client/src/input/dispatch.ts
+--- a/client/src/input/dispatch.ts
++++ b/client/src/input/dispatch.ts
+@@ -12,6 +12,8 @@
+ export interface RouterDeps {
+   command(c: GameCommand): void;
+   panel(): PanelId | null;
++  /** Local overlay owns input without mutating the simulation panel. */
++  inputBlocked?(): boolean;
+   hotbarIndex(): number;
+   hotbarCount(): number;
+   mounted(): boolean;
+@@ -34,6 +36,8 @@
+ 
+ export class ActionRouter {
+   readonly held = new Set<ActionId>();
++  private readonly padHeld = new Set<ActionId>();
++  private readonly otherHeld = new Set<ActionId>();
+   private analogX = 0;
+   private analogZ = 0;
+   private fireOnAimRelease = false;
+@@ -53,7 +57,8 @@
+     this.analogZ = z;
+   }
+ 
+-  press(a: ActionId, opts: { fireOnRelease?: boolean } = {}): void {
++  press(a: ActionId, opts: { fireOnRelease?: boolean; source?: 'pad' } = {}): void {
++    if (this.deps.inputBlocked?.()) return;
+     const panel = this.deps.panel();
+     const toggle = PANEL_TOGGLE[a];
+     if (toggle) {
+@@ -96,7 +101,14 @@
+         this.deps.command({ type: this.deps.mounted() ? 'dismount' : 'mount' });
+         return;
+       case 'aim':
+-        if (this.held.has('aim')) return; // key repeat
++        const owner = opts.source === 'pad' ? this.padHeld : this.otherHeld;
++        if (owner.has('aim')) return; // repeat from the same device class
++        owner.add('aim');
++        if (this.held.has('aim')) {
++          // Mixed-device aim must never implicitly fire on release; explicit primary still works.
++          this.fireOnAimRelease = false;
++          return;
++        }
+         this.held.add('aim');
+         this.fireOnAimRelease = !!opts.fireOnRelease;
+         this.firedThisAim = false;
+@@ -106,14 +118,21 @@
+         if (this.deps.aiming()) {
+           this.firedThisAim = true;
+           this.deps.command({ type: 'fire' });
+-        } else this.held.add('primary');
++        } else {
++          (opts.source === 'pad' ? this.padHeld : this.otherHeld).add('primary');
++          this.held.add('primary');
++        }
+         return;
+       default:
++        (opts.source === 'pad' ? this.padHeld : this.otherHeld).add(a);
+         this.held.add(a); // movement, sprint, crouch
+     }
+   }
+ 
+-  release(a: ActionId): void {
++  release(a: ActionId, source?: 'pad'): void {
++    const owner = source === 'pad' ? this.padHeld : this.otherHeld;
++    if (!owner.delete(a)) return;
++    if (this.padHeld.has(a) || this.otherHeld.has(a)) return;
+     const was = this.held.delete(a);
+     if (a === 'aim' && was) {
+       this.deps.command({ type: 'aim', on: false });
+@@ -123,15 +142,25 @@
+   }
+ 
+   releaseAll(): void {
+-    for (const a of [...this.held]) this.release(a);
++    // Cancellation (blur, lock loss, rebinding) is not an intentional KeyF release.
++    this.fireOnAimRelease = false;
++    for (const a of [...this.otherHeld]) this.release(a);
++    for (const a of [...this.padHeld]) this.release(a, 'pad');
+     this.analogX = this.analogZ = 0;
+   }
+ 
++  /** Cancel pad-owned holds without cancelling a keyboard/mouse-owned action. */
++  cancelPad(): void {
++    if (this.padHeld.has('aim')) this.fireOnAimRelease = false;
++    for (const a of [...this.padHeld]) this.release(a, 'pad');
++    this.analogX = this.analogZ = 0;
++  }
++
+   /** Once per frame, before main.ts reads ControlState. */
+   update(): void {
+-    if (this.deps.panel()) {
++    if (this.deps.inputBlocked?.() || this.deps.panel()) {
+       // a window opened: let go of everything that moves or acts
+-      for (const a of [...this.held]) if (a !== 'aim') this.held.delete(a);
++      this.releaseAll();
+       this.state.moveX = this.state.moveZ = 0;
+       return;
+     }
+diff --git a/client/src/input/controls.ts b/client/src/input/controls.ts
+--- a/client/src/input/controls.ts
++++ b/client/src/input/controls.ts
+@@ -104,7 +104,15 @@
+       true,
+     );
+     window.addEventListener('pointerup', (e) => this.onPointerUp(e));
+-    window.addEventListener('pointercancel', (e) => this.onPointerUp(e));
++    window.addEventListener('pointercancel', (e) => {
++      if (e.pointerType !== 'mouse') return;
++      // A cancelled fallback drag must not become a click on pointerup.
++      if (this.dragging) {
++        this.dragging = false;
++        return; // fallback drag never pressed a router action
++      }
++      this.onPointerUp(e); // existing non-fallback behavior; ownership review still required
++    });
+     window.addEventListener('pointermove', (e) => this.onPointerMove(e));
+     canvas.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
+     document.addEventListener('pointerlockchange', () => this.onLockChange());
+@@ -114,6 +122,14 @@
+     });
+   }
+ 
++  /** Cancel local input, not the simulation. Called synchronously at overlay open. */
++  cancelInput(): void {
++    this.dragging = false;
++    this.router.releaseAll();
++    Object.assign(this.state, createControlState());
++    if (this.locked()) document.exitPointerLock();
++  }
++
+   /** Bindings changed in the settings screen. */
+   setBindings(b: Bindings): void {
+     this.router.releaseAll();
+@@ -154,7 +170,7 @@
+   }
+ 
+   private onKeyDown(e: KeyboardEvent): void {
+-    if (typing(e.target)) return;
++    if (this.deps.inputBlocked?.() || typing(e.target)) return;
+     if (e.code === 'Escape') {
+       // Chrome swallows Esc while the mouse is locked and only reports the lock loss; guard against a double toggle
+       if (performance.now() - this.lastLockLoss < 150) return;
+@@ -171,6 +187,7 @@
+   }
+ 
+   private onKeyUp(e: KeyboardEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     for (const a of this.actionsFor(e.code)) this.router.release(a);
+   }
+ 
+@@ -179,6 +196,7 @@
+   }
+ 
+   private onPointerDown(e: PointerEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     if (e.pointerType !== 'mouse') {
+       if (this.mode !== 'touch') this.setMode('touch');
+       return;
+@@ -208,6 +226,7 @@
+   }
+ 
+   private onPointerMove(e: PointerEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     if (e.pointerType !== 'mouse') return;
+     if (this.locked()) {
+       this.state.lookDx += e.movementX * 0.0022;
+@@ -225,6 +244,7 @@
+   }
+ 
+   private onPointerUp(e: PointerEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     if (e.pointerType !== 'mouse') return;
+     if (this.dragging) {
+       this.dragging = false;
+@@ -241,6 +261,7 @@
+   }
+ 
+   private onWheel(e: WheelEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     if (this.deps.panel()) return;
+     e.preventDefault();
+     const now = performance.now();
+@@ -254,7 +275,7 @@
+     this.lastLockLoss = performance.now();
+     this.router.releaseAll();
+     // Esc (or alt-tab) while playing: show the pause menu so the cursor has something to click
+-    if (!this.deps.panel() && this.mode === 'kbm') this.deps.command({ type: 'openPanel', panel: 'pause' });
++    if (!this.deps.inputBlocked?.() && !this.deps.panel() && this.mode === 'kbm') this.deps.command({ type: 'openPanel', panel: 'pause' });
+   }
+ 
+   private pollPad(): void {
+@@ -263,19 +284,25 @@
+     this.lastPoll = now;
+     const pad = typeof navigator !== 'undefined' && navigator.getGamepads ? pickPad(navigator.getGamepads()) : null;
+     if (!pad) {
+-      this.router.setAnalogMove(0, 0);
++      this.router.cancelPad();
++      this.padPrev = [];
++      this.padStick.dir = null;
+       return;
+     }
+-    if (padCapture.on) {
+-      this.router.setAnalogMove(0, 0);
++    const f = readPad(pad, this.padPrev, dt, this.padStick, this.padTable);
++    if (this.deps.inputBlocked?.() || padCapture.on) {
++      this.router.cancelPad();
+       return;
+     }
+-    const f = readPad(pad, this.padPrev, dt, this.padStick, this.padTable);
+     if (f.active && this.mode !== 'pad') this.setMode('pad');
+-    if (this.mode !== 'pad') return;
++    if (this.mode !== 'pad') {
++      this.router.cancelPad();
++      return;
++    }
+     if (f.pausePressed) this.deps.command({ type: 'openPanel', panel: this.deps.panel() ? null : 'pause' });
+     const panel = this.deps.panel();
+     if (panel) {
++      this.router.cancelPad();
+       // a window is open: the pad drives its buttons instead of the hero
+       if (panel !== this.navPanel) {
+         this.navPanel = panel;
+@@ -296,8 +323,8 @@
+       return;
+     }
+     this.navPanel = null;
+-    for (const a of f.pressed) this.router.press(a);
+-    for (const a of f.released) this.router.release(a);
++    for (const a of f.pressed) this.router.press(a, { source: 'pad' });
++    for (const a of f.released) this.router.release(a, 'pad');
+     this.router.setAnalogMove(f.moveX, f.moveZ);
+     this.state.lookDx += f.lookDx;
+     this.state.lookDy += f.lookDy;
+@@ -305,6 +332,10 @@
+ 
+   sample(): void {
+     this.pollPad();
++    if (this.deps.inputBlocked?.()) {
++      this.cancelInput();
++      return;
++    }
+     // a window opened while the mouse is locked: hand the cursor back so it can be clicked
+     if (this.deps.panel() && this.locked()) document.exitPointerLock();
+     this.router.update();
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -1138,6 +1138,7 @@
+   });
+ 
+   // Floating left stick — appears on touch in left 40%; deadzone 12%; radius 60px; quadratic response
++  const qaOwnsInput = () => { const overlay = document.getElementById('qaOverlay'); return !!overlay && !overlay.hidden; };
+   const stickZone = root.querySelector('#stickZone') as HTMLElement;
+   const stick = root.querySelector('#stick') as HTMLElement;
+   const knob = root.querySelector('#knob') as HTMLElement;
+@@ -1149,7 +1150,7 @@
+   const DEAD = 0.12;
+   const setStick = (dx: number, dy: number, dtMs = 16) => {
+     // ==== GROK:panelLock begin ====
+-    if (game.state.panel) {
++    if (game.state.panel || qaOwnsInput()) {
+       controls.stickX = 0;
+       controls.stickZ = 0;
+       controls.sprint = false;
+@@ -1199,7 +1200,7 @@
+   };
+   stickZone.addEventListener('pointerdown', (e) => {
+     // ==== GROK:panelLock begin ====
+-    if (game.state.panel) return;
++    if (game.state.panel || qaOwnsInput()) return;
+     // ==== GROK:panelLock end ====
+     if (e.pointerType === 'mouse' && e.button !== 0) return;
+     if (stickId != null) return;
+@@ -1229,7 +1230,29 @@
+     hideStick();
+   };
+   stickZone.addEventListener('pointerup', endStick);
+-  stickZone.addEventListener('pointercancel', endStick);
++  const cancelStick = (e: PointerEvent) => {
++    if (e.pointerId !== stickId) return;
++    controls.autoRun = false;
++    endStick(e);
++  };
++  stickZone.addEventListener('pointercancel', cancelStick);
++  stickZone.addEventListener('lostpointercapture', cancelStick);
++  const cancelStickOnInterruption = () => {
++    const captured = stickId;
++    controls.autoRun = false;
++    stickId = null;
++    hideStick();
++    if (captured != null) {
++      try {
++        if (stickZone.hasPointerCapture(captured)) stickZone.releasePointerCapture(captured);
++      } catch { /* capture may already have been revoked */ }
++    }
++  };
++  window.addEventListener('blur', cancelStickOnInterruption);
++  window.addEventListener('pagehide', cancelStickOnInterruption);
++  document.addEventListener('visibilitychange', () => {
++    if (document.hidden) cancelStickOnInterruption();
++  });
+ 
+   // Right half = look (except buttons — combat has higher z-index + pointer-events)
+   const lookPad = root.querySelector('#lookPad') as HTMLElement;
+@@ -1257,7 +1280,7 @@
+   }
+   lookPad.addEventListener('pointerdown', (e) => {
+     // ==== GROK:panelLock begin ====
+-    if (game.state.panel) return;
++    if (game.state.panel || qaOwnsInput()) return;
+     // ==== GROK:panelLock end ====
+     if (!inLookZone(e.clientX)) return;
+     if (lookId != null) return;
+@@ -1284,7 +1307,7 @@
+   const tapEnd = (x: number, y: number) => {
+     const st = tapStart;
+     tapStart = null;
+-    if (!st || game.state.panel) return;
++    if (!st || game.state.panel || qaOwnsInput()) return;
+     if (Math.hypot(x - st.x, y - st.y) >= 14) return;
+     // ==== GROK:buildAim begin ====
+     if (isBuildAiming(game) && aimBuildAt(x, y)) return;
+@@ -1295,17 +1318,19 @@
+   const endLook = (e: PointerEvent) => {
+     if (e.pointerId === lookId) {
+       lookId = null;
+-      if (e.pointerType !== 'touch') tapEnd(e.clientX, e.clientY);
++      if (e.type !== 'pointerup') tapStart = null;
++      else if (e.pointerType !== 'touch') tapEnd(e.clientX, e.clientY);
+     }
+   };
+   lookPad.addEventListener('pointerup', endLook);
+   lookPad.addEventListener('pointercancel', endLook);
++  lookPad.addEventListener('lostpointercapture', endLook);
+   // CDP / iOS touch path (PointerEvent may not fire from Input.dispatchTouchEvent)
+   lookPad.addEventListener(
+     'touchstart',
+     (e) => {
+       // ==== GROK:panelLock begin ====
+-      if (game.state.panel) return;
++      if (game.state.panel || qaOwnsInput()) return;
+       // ==== GROK:panelLock end ====
+       if (lookTouchId != null) return;
+       const t = e.changedTouches[0];
+@@ -1355,6 +1380,9 @@
+ 
+   let aimingHeld = false;
+   let crouchOn = false;
++  const orbPointers = new Map<HTMLElement, number>();
++  let firePointer: number | null = null;
++  const cancelCharge = () => window.dispatchEvent(new Event('tf-touch-charge-cancel'));
+   const partyMenu = root.querySelector('#partyMenu') as HTMLElement;
+   root.querySelectorAll('[data-btn]').forEach((btn) => {
+     const el = btn as HTMLButtonElement;
+@@ -1363,10 +1391,13 @@
+       e.preventDefault();
+       e.stopPropagation();
+       // ==== GROK:panelLock begin ====
+-      if (game.state.panel) return;
++      if (game.state.panel || qaOwnsInput()) return;
+       // ==== GROK:panelLock end ====
+-      if ((kind === 'fire' || kind === 'aim') && game.state.panel) return;
++      const fire = kind === 'fire' || kind === 'fire2';
++      if (orbPointers.has(el) || (fire && firePointer != null)) return;
+       el.setPointerCapture(e.pointerId);
++      orbPointers.set(el, e.pointerId);
++      if (fire) firePointer = e.pointerId;
+       el.classList.add('on');
+       if (kind === 'jump') controls.jump = true;
+       if (kind === 'action') {
+@@ -1391,20 +1422,62 @@
+         game.command({ type: 'fire' });
+       }
+     });
+-    const endBtn = () => {
++    const endBtn = (e: PointerEvent) => {
++      // pointerup normally precedes lostpointercapture; ignore the stale second event.
++      if (orbPointers.get(el) !== e.pointerId) return;
++      orbPointers.delete(el);
+       el.classList.remove('on');
+       if (kind === 'aim') {
+         aimingHeld = false;
+         controls.aim = false;
+       }
+       if (kind === 'action') controls.actionHold = false;
+-      if (kind === 'fire' || kind === 'fire2') controls.fireHeld = false; // ==== LEAD ====
++      if ((kind === 'fire' || kind === 'fire2') && firePointer === e.pointerId) {
++        firePointer = null;
++        controls.fireHeld = false;
++        if (e.type !== 'pointerup') cancelCharge();
++      }
+     };
+     el.addEventListener('pointerup', endBtn);
+     el.addEventListener('pointercancel', endBtn);
+     el.addEventListener('lostpointercapture', endBtn);
+   });
++  const cancelTouchInput = () => {
++    cancelStickOnInterruption();
++    const capturedLook = lookId;
++    lookId = lookTouchId = null;
++    tapStart = null;
++    if (capturedLook != null) {
++      try { if (lookPad.hasPointerCapture(capturedLook)) lookPad.releasePointerCapture(capturedLook); } catch { /* already lost */ }
++    }
++    const capturedOrbs = [...orbPointers];
++    orbPointers.clear();
++    firePointer = null;
++    for (const [el, id] of capturedOrbs) {
++      el.classList.remove('on');
++      try { if (el.hasPointerCapture(id)) el.releasePointerCapture(id); } catch { /* already lost */ }
++    }
++    if (aimingHeld || controls.aim) game.command({ type: 'aim', on: false });
++    aimingHeld = false;
++    controls.stickX = controls.stickZ = controls.lookDx = controls.lookDy = 0;
++    controls.sprint = controls.autoRun = controls.aim = controls.fireHeld = false;
++    controls.action = controls.actionHold = controls.jump = controls.toggleView = controls.swapChar = controls.mount = false;
++    // Also discard a pending release when QA opens and closes between frames.
++    cancelCharge();
++  };
++  window.addEventListener('tf-qa-input-open', cancelTouchInput);
++  window.addEventListener('blur', cancelTouchInput);
++  window.addEventListener('pagehide', cancelTouchInput);
++  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelTouchInput(); });
++  document.addEventListener('click', (e) => {
++    const el = e.target as HTMLElement | null;
++    if (qaOwnsInput() && el && root.contains(el) && !el.closest('#qaOverlay, #qaBtn')) {
++      e.preventDefault();
++      e.stopImmediatePropagation();
++    }
++  }, true);
+   partyMenu.addEventListener('pointerdown', (e) => {
++    if (qaOwnsInput()) return;
+     e.preventDefault();
+     e.stopPropagation();
+     const t = (e.target as HTMLElement).closest('[data-party]') as HTMLElement | null;
+@@ -4060,6 +4133,8 @@
+       // ==== GROK:panelLock begin ====
+       // G26 leftover: CDP can keep setPointerCapture on stick/Fire after Aim+stick; pe:none alone will not stop those events.
+       if (g.state.panel) {
++        // Clear actual held pointer IDs before releasing capture and cancel any charge edge.
++        cancelTouchInput();
+         if (stickId != null) {
+           try {
+             stickZone.releasePointerCapture(stickId);
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -326,11 +326,16 @@
+ const desktop = new DesktopInput(canvas, deskState, {
+   command: (c) => game.command(c),
+   panel: () => game.state.panel,
++  inputBlocked: () => { const overlay = document.getElementById('qaOverlay'); return !!overlay && !overlay.hidden; },
+   hotbarIndex: () => game.state.hotbarIndex,
+   hotbarCount: () => game.state.hotbar.length,
+   mounted: () => !!game.state.player.mounted,
+   aiming: () => !!game.state.player.aiming,
+ });
++window.addEventListener('tf-qa-input-open', () => {
++  desktop.cancelInput();
++  touchLook.reset();
++});
+ // ==== LEAD end ====
+ 
+ /** Expose early so headless evidence shots can open panels even if GL init retries. */
+@@ -824,7 +829,9 @@
+ bossRender.bindShake((amp, dur) => camRig.shake(amp, dur));
+ bossRender.bindDust((kind, x, y, z, n, k) => actionFx.burst(kind, x, y, z, n, k));
+ bossRender.bindSteps((name, pos) => sfx.play(name as Parameters<Sfx['play']>[0], pos), () => game.waterLevel);
+-bossRender.sling.bind((c) => game.command(c), () => hud.controls.fireHeld); // RANGED-1 R1 hold Fire = spin
++bossRender.sling.bind((c) => game.command(c), () => hud.controls.fireHeld,
++  () => { const overlay = document.getElementById('qaOverlay'); return !!overlay && !overlay.hidden; }); // RANGED-1 R1 hold Fire = spin
++window.addEventListener('tf-touch-charge-cancel', () => bossRender.sling.cancelInput());
+ bossRender.bindBody(() => (net.room ? null : startProfile?.kind)); // J1 audit #6 child safety by the chosen player, not by Jacqueline
+ setPileNames((id) => net.room?.members.find((m) => m.id === id)?.name ?? null); // S-03cb5b1 owner tag on another member's boss pile
+ // ==== COMBAT end ====
+diff --git a/client/src/ui/qa-tester.ts b/client/src/ui/qa-tester.ts
+--- a/client/src/ui/qa-tester.ts
++++ b/client/src/ui/qa-tester.ts
+@@ -125,6 +125,8 @@
+       </div></div>`;
+     ov.hidden = false;
+     ov.style.display = 'flex';
++    // Synchronous cancellation also covers open/close within a single render frame.
++    window.dispatchEvent(new Event('tf-qa-input-open'));
+   };
+   ov.addEventListener('click', async (e) => {
+     const el = (e.target as HTMLElement).closest('button') as HTMLElement | null;
+diff --git a/client/src/combat/sling-charge.ts b/client/src/combat/sling-charge.ts
+--- a/client/src/combat/sling-charge.ts
++++ b/client/src/combat/sling-charge.ts
+@@ -29,6 +29,7 @@
+ export class SlingCharge {
+   private command: ((c: Cmd) => void) | null = null;
+   private held: () => boolean = () => false;
++  private inputBlocked: () => boolean = () => false;
+   private prev = false;
+   private prevRaw = false;
+   private autoCd = 0;
+@@ -74,11 +75,20 @@
+   }
+ 
+   /** main.ts hook: how to send commands and whether a Fire button is held. */
+-  bind(command: (c: Cmd) => void, held: () => boolean): void {
++  bind(command: (c: Cmd) => void, held: () => boolean, blocked: () => boolean = () => false): void {
+     this.command = command;
+     this.held = held;
++    this.inputBlocked = blocked;
+   }
+ 
++  /** Involuntary interruption is not a Fire release. Clear both edge histories immediately. */
++  cancelInput(): void {
++    const charging = this.prev;
++    this.prev = this.prevRaw = false;
++    this.onFor = this.autoCd = 0;
++    if (charging) this.command?.({ type: 'aim', on: false });
++  }
++
+   /** R3 (a): touch look multiplier this frame (main.ts scales the eased finger delta by it). */
+   friction(state: GameState): number {
+     const f = slingStats.assistOff ? 1 : aimFriction(state, 'touch');
+@@ -91,13 +101,15 @@
+   update(state: GameState, cam?: THREE.Camera, dt = 1 / 60): void {
+     const tool = state.hotbar[state.hotbarIndex];
+     const sling = tool === 'sling' || isBow(tool); // RANGED-1: both charge on hold
+-    const held = this.held();
++    const blocked = !!state.panel || this.inputBlocked();
++    if (blocked) this.cancelInput();
++    const held = !blocked && this.held();
+     slingStats.held = held;
+     // K2: how long the dot has sat on a target (auto release waits SETTLE_S), and touch releases ask for the lead
+     this.onFor = state.aimTargetId ? this.onFor + dt : 0;
+     const touchNow = typeof document !== 'undefined' && document.documentElement.dataset.input === 'touch';
+     const lead = (c: Cmd): Cmd => (c.type === 'fire' && touchNow ? { type: 'fire', lead: 1 } : c);
+-    const cmds = slingInput(this.prev, held, sling, state.player.aiming, !!state.panel).map(lead);
++    const cmds = slingInput(this.prev, held, sling, state.player.aiming, blocked).map(lead);
+     for (const c of cmds) {
+       if (c.type === 'aim' && c.on) slingStats.spins++;
+       if (c.type === 'fire') { if (isBow(tool)) slingStats.looses++; else slingStats.throws++; }
+@@ -106,7 +118,7 @@
+     // R3 (b) run-and-shoot: Fire kept held — let a charge go at its best moment and start the next one, or refire a
+     // blowpipe / net at its cadence, while the dot is on a target (the server checks every shot as usual)
+     this.autoCd = Math.max(0, this.autoCd - dt);
+-    if (held && this.prevRaw && !cmds.length && this.autoCd <= 0 && !state.panel && !slingStats.assistOff) {
++    if (held && this.prevRaw && !cmds.length && this.autoCd <= 0 && !blocked && !slingStats.assistOff) {
+       const auto: Cmd[] = sling && state.player.aiming && autoRelease(state, this.onFor) ? [lead({ type: 'fire' }), { type: 'aim', on: false }]
+         : sling && canRecharge(state) ? [{ type: 'aim', on: true }]
+         : !sling && autoRefire(state) ? [{ type: 'fire' }] : [];
+@@ -117,7 +129,7 @@
+       if (auto.length) this.autoCd = 0.15;
+     }
+     // S-90dc1cf: a kept aim with nothing happening for 20 s is let go (battery)
+-    if (this.aimIdle.tick(state.player.aiming, state.player.yaw, state.player.pitch, slingStats.throws + slingStats.looses + slingStats.auto + state.projectiles.length, held, !!state.panel, performance.now() / 1000)) this.command?.({ type: 'aim', on: false });
++    if (this.aimIdle.tick(state.player.aiming, state.player.yaw, state.player.pitch, slingStats.throws + slingStats.looses + slingStats.auto + state.projectiles.length, held, blocked, performance.now() / 1000)) this.command?.({ type: 'aim', on: false });
+     this.prev = held && sling;
+     this.prevRaw = held;
+     const held2 = sling && state.player.aiming ? rangedHeld(state) : -1;

@@ -1,0 +1,131 @@
+diff --git a/client/src/input/dispatch.ts b/client/src/input/dispatch.ts
+--- a/client/src/input/dispatch.ts
++++ b/client/src/input/dispatch.ts
+@@ -34,6 +34,8 @@
+ 
+ export class ActionRouter {
+   readonly held = new Set<ActionId>();
++  private readonly padHeld = new Set<ActionId>();
++  private readonly otherHeld = new Set<ActionId>();
+   private analogX = 0;
+   private analogZ = 0;
+   private fireOnAimRelease = false;
+@@ -53,7 +55,7 @@
+     this.analogZ = z;
+   }
+ 
+-  press(a: ActionId, opts: { fireOnRelease?: boolean } = {}): void {
++  press(a: ActionId, opts: { fireOnRelease?: boolean; source?: 'pad' } = {}): void {
+     const panel = this.deps.panel();
+     const toggle = PANEL_TOGGLE[a];
+     if (toggle) {
+@@ -96,7 +98,14 @@
+         this.deps.command({ type: this.deps.mounted() ? 'dismount' : 'mount' });
+         return;
+       case 'aim':
+-        if (this.held.has('aim')) return; // key repeat
++        const owner = opts.source === 'pad' ? this.padHeld : this.otherHeld;
++        if (owner.has('aim')) return; // repeat from the same device class
++        owner.add('aim');
++        if (this.held.has('aim')) {
++          // Mixed-device aim must never implicitly fire on release; explicit primary still works.
++          this.fireOnAimRelease = false;
++          return;
++        }
+         this.held.add('aim');
+         this.fireOnAimRelease = !!opts.fireOnRelease;
+         this.firedThisAim = false;
+@@ -106,14 +115,21 @@
+         if (this.deps.aiming()) {
+           this.firedThisAim = true;
+           this.deps.command({ type: 'fire' });
+-        } else this.held.add('primary');
++        } else {
++          (opts.source === 'pad' ? this.padHeld : this.otherHeld).add('primary');
++          this.held.add('primary');
++        }
+         return;
+       default:
++        (opts.source === 'pad' ? this.padHeld : this.otherHeld).add(a);
+         this.held.add(a); // movement, sprint, crouch
+     }
+   }
+ 
+-  release(a: ActionId): void {
++  release(a: ActionId, source?: 'pad'): void {
++    const owner = source === 'pad' ? this.padHeld : this.otherHeld;
++    if (!owner.delete(a)) return;
++    if (this.padHeld.has(a) || this.otherHeld.has(a)) return;
+     const was = this.held.delete(a);
+     if (a === 'aim' && was) {
+       this.deps.command({ type: 'aim', on: false });
+@@ -125,15 +141,23 @@
+   releaseAll(): void {
+     // Cancellation (blur, lock loss, rebinding) is not an intentional KeyF release.
+     this.fireOnAimRelease = false;
+-    for (const a of [...this.held]) this.release(a);
++    for (const a of [...this.otherHeld]) this.release(a);
++    for (const a of [...this.padHeld]) this.release(a, 'pad');
+     this.analogX = this.analogZ = 0;
+   }
+ 
++  /** Cancel pad-owned holds without cancelling a keyboard/mouse-owned action. */
++  cancelPad(): void {
++    if (this.padHeld.has('aim')) this.fireOnAimRelease = false;
++    for (const a of [...this.padHeld]) this.release(a, 'pad');
++    this.analogX = this.analogZ = 0;
++  }
++
+   /** Once per frame, before main.ts reads ControlState. */
+   update(): void {
+     if (this.deps.panel()) {
+       // a window opened: let go of everything that moves or acts
+-      for (const a of [...this.held]) if (a !== 'aim') this.held.delete(a);
++      this.releaseAll();
+       this.state.moveX = this.state.moveZ = 0;
+       return;
+     }
+diff --git a/client/src/input/controls.ts b/client/src/input/controls.ts
+--- a/client/src/input/controls.ts
++++ b/client/src/input/controls.ts
+@@ -271,19 +271,25 @@
+     this.lastPoll = now;
+     const pad = typeof navigator !== 'undefined' && navigator.getGamepads ? pickPad(navigator.getGamepads()) : null;
+     if (!pad) {
+-      this.router.setAnalogMove(0, 0);
++      this.router.cancelPad();
++      this.padPrev = [];
++      this.padStick.dir = null;
+       return;
+     }
++    const f = readPad(pad, this.padPrev, dt, this.padStick, this.padTable);
+     if (padCapture.on) {
+-      this.router.setAnalogMove(0, 0);
++      this.router.cancelPad();
+       return;
+     }
+-    const f = readPad(pad, this.padPrev, dt, this.padStick, this.padTable);
+     if (f.active && this.mode !== 'pad') this.setMode('pad');
+-    if (this.mode !== 'pad') return;
++    if (this.mode !== 'pad') {
++      this.router.cancelPad();
++      return;
++    }
+     if (f.pausePressed) this.deps.command({ type: 'openPanel', panel: this.deps.panel() ? null : 'pause' });
+     const panel = this.deps.panel();
+     if (panel) {
++      this.router.cancelPad();
+       // a window is open: the pad drives its buttons instead of the hero
+       if (panel !== this.navPanel) {
+         this.navPanel = panel;
+@@ -304,8 +310,8 @@
+       return;
+     }
+     this.navPanel = null;
+-    for (const a of f.pressed) this.router.press(a);
+-    for (const a of f.released) this.router.release(a);
++    for (const a of f.pressed) this.router.press(a, { source: 'pad' });
++    for (const a of f.released) this.router.release(a, 'pad');
+     this.router.setAnalogMove(f.moveX, f.moveZ);
+     this.state.lookDx += f.lookDx;
+     this.state.lookDy += f.lookDy;

@@ -1,0 +1,252 @@
+diff --git a/client/src/combat/sling-charge.ts b/client/src/combat/sling-charge.ts
+--- a/client/src/combat/sling-charge.ts
++++ b/client/src/combat/sling-charge.ts
+@@ -29,6 +29,7 @@
+ export class SlingCharge {
+   private command: ((c: Cmd) => void) | null = null;
+   private held: () => boolean = () => false;
++  private inputBlocked: () => boolean = () => false;
+   private prev = false;
+   private prevRaw = false;
+   private autoCd = 0;
+@@ -74,11 +75,20 @@
+   }
+ 
+   /** main.ts hook: how to send commands and whether a Fire button is held. */
+-  bind(command: (c: Cmd) => void, held: () => boolean): void {
++  bind(command: (c: Cmd) => void, held: () => boolean, blocked: () => boolean = () => false): void {
+     this.command = command;
+     this.held = held;
++    this.inputBlocked = blocked;
+   }
+ 
++  /** Involuntary interruption is not a Fire release. Clear both edge histories immediately. */
++  cancelInput(): void {
++    const charging = this.prev;
++    this.prev = this.prevRaw = false;
++    this.onFor = this.autoCd = 0;
++    if (charging) this.command?.({ type: 'aim', on: false });
++  }
++
+   /** R3 (a): touch look multiplier this frame (main.ts scales the eased finger delta by it). */
+   friction(state: GameState): number {
+     const f = slingStats.assistOff ? 1 : aimFriction(state, 'touch');
+@@ -91,13 +101,15 @@
+   update(state: GameState, cam?: THREE.Camera, dt = 1 / 60): void {
+     const tool = state.hotbar[state.hotbarIndex];
+     const sling = tool === 'sling' || isBow(tool); // RANGED-1: both charge on hold
+-    const held = this.held();
++    const blocked = !!state.panel || this.inputBlocked();
++    if (blocked) this.cancelInput();
++    const held = !blocked && this.held();
+     slingStats.held = held;
+     // K2: how long the dot has sat on a target (auto release waits SETTLE_S), and touch releases ask for the lead
+     this.onFor = state.aimTargetId ? this.onFor + dt : 0;
+     const touchNow = typeof document !== 'undefined' && document.documentElement.dataset.input === 'touch';
+     const lead = (c: Cmd): Cmd => (c.type === 'fire' && touchNow ? { type: 'fire', lead: 1 } : c);
+-    const cmds = slingInput(this.prev, held, sling, state.player.aiming, !!state.panel).map(lead);
++    const cmds = slingInput(this.prev, held, sling, state.player.aiming, blocked).map(lead);
+     for (const c of cmds) {
+       if (c.type === 'aim' && c.on) slingStats.spins++;
+       if (c.type === 'fire') { if (isBow(tool)) slingStats.looses++; else slingStats.throws++; }
+@@ -106,7 +118,7 @@
+     // R3 (b) run-and-shoot: Fire kept held — let a charge go at its best moment and start the next one, or refire a
+     // blowpipe / net at its cadence, while the dot is on a target (the server checks every shot as usual)
+     this.autoCd = Math.max(0, this.autoCd - dt);
+-    if (held && this.prevRaw && !cmds.length && this.autoCd <= 0 && !state.panel && !slingStats.assistOff) {
++    if (held && this.prevRaw && !cmds.length && this.autoCd <= 0 && !blocked && !slingStats.assistOff) {
+       const auto: Cmd[] = sling && state.player.aiming && autoRelease(state, this.onFor) ? [lead({ type: 'fire' }), { type: 'aim', on: false }]
+         : sling && canRecharge(state) ? [{ type: 'aim', on: true }]
+         : !sling && autoRefire(state) ? [{ type: 'fire' }] : [];
+@@ -117,7 +129,7 @@
+       if (auto.length) this.autoCd = 0.15;
+     }
+     // S-90dc1cf: a kept aim with nothing happening for 20 s is let go (battery)
+-    if (this.aimIdle.tick(state.player.aiming, state.player.yaw, state.player.pitch, slingStats.throws + slingStats.looses + slingStats.auto + state.projectiles.length, held, !!state.panel, performance.now() / 1000)) this.command?.({ type: 'aim', on: false });
++    if (this.aimIdle.tick(state.player.aiming, state.player.yaw, state.player.pitch, slingStats.throws + slingStats.looses + slingStats.auto + state.projectiles.length, held, blocked, performance.now() / 1000)) this.command?.({ type: 'aim', on: false });
+     this.prev = held && sling;
+     this.prevRaw = held;
+     const held2 = sling && state.player.aiming ? rangedHeld(state) : -1;
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -829,7 +829,9 @@
+ bossRender.bindShake((amp, dur) => camRig.shake(amp, dur));
+ bossRender.bindDust((kind, x, y, z, n, k) => actionFx.burst(kind, x, y, z, n, k));
+ bossRender.bindSteps((name, pos) => sfx.play(name as Parameters<Sfx['play']>[0], pos), () => game.waterLevel);
+-bossRender.sling.bind((c) => game.command(c), () => hud.controls.fireHeld); // RANGED-1 R1 hold Fire = spin
++bossRender.sling.bind((c) => game.command(c), () => hud.controls.fireHeld,
++  () => { const overlay = document.getElementById('qaOverlay'); return !!overlay && !overlay.hidden; }); // RANGED-1 R1 hold Fire = spin
++window.addEventListener('tf-touch-charge-cancel', () => bossRender.sling.cancelInput());
+ bossRender.bindBody(() => (net.room ? null : startProfile?.kind)); // J1 audit #6 child safety by the chosen player, not by Jacqueline
+ setPileNames((id) => net.room?.members.find((m) => m.id === id)?.name ?? null); // S-03cb5b1 owner tag on another member's boss pile
+ // ==== COMBAT end ====
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -1138,6 +1138,7 @@
+   });
+ 
+   // Floating left stick — appears on touch in left 40%; deadzone 12%; radius 60px; quadratic response
++  const qaOwnsInput = () => { const overlay = document.getElementById('qaOverlay'); return !!overlay && !overlay.hidden; };
+   const stickZone = root.querySelector('#stickZone') as HTMLElement;
+   const stick = root.querySelector('#stick') as HTMLElement;
+   const knob = root.querySelector('#knob') as HTMLElement;
+@@ -1149,7 +1150,7 @@
+   const DEAD = 0.12;
+   const setStick = (dx: number, dy: number, dtMs = 16) => {
+     // ==== GROK:panelLock begin ====
+-    if (game.state.panel) {
++    if (game.state.panel || qaOwnsInput()) {
+       controls.stickX = 0;
+       controls.stickZ = 0;
+       controls.sprint = false;
+@@ -1199,7 +1200,7 @@
+   };
+   stickZone.addEventListener('pointerdown', (e) => {
+     // ==== GROK:panelLock begin ====
+-    if (game.state.panel) return;
++    if (game.state.panel || qaOwnsInput()) return;
+     // ==== GROK:panelLock end ====
+     if (e.pointerType === 'mouse' && e.button !== 0) return;
+     if (stickId != null) return;
+@@ -1279,7 +1280,7 @@
+   }
+   lookPad.addEventListener('pointerdown', (e) => {
+     // ==== GROK:panelLock begin ====
+-    if (game.state.panel) return;
++    if (game.state.panel || qaOwnsInput()) return;
+     // ==== GROK:panelLock end ====
+     if (!inLookZone(e.clientX)) return;
+     if (lookId != null) return;
+@@ -1306,7 +1307,7 @@
+   const tapEnd = (x: number, y: number) => {
+     const st = tapStart;
+     tapStart = null;
+-    if (!st || game.state.panel) return;
++    if (!st || game.state.panel || qaOwnsInput()) return;
+     if (Math.hypot(x - st.x, y - st.y) >= 14) return;
+     // ==== GROK:buildAim begin ====
+     if (isBuildAiming(game) && aimBuildAt(x, y)) return;
+@@ -1317,17 +1318,19 @@
+   const endLook = (e: PointerEvent) => {
+     if (e.pointerId === lookId) {
+       lookId = null;
+-      if (e.pointerType !== 'touch') tapEnd(e.clientX, e.clientY);
++      if (e.type !== 'pointerup') tapStart = null;
++      else if (e.pointerType !== 'touch') tapEnd(e.clientX, e.clientY);
+     }
+   };
+   lookPad.addEventListener('pointerup', endLook);
+   lookPad.addEventListener('pointercancel', endLook);
++  lookPad.addEventListener('lostpointercapture', endLook);
+   // CDP / iOS touch path (PointerEvent may not fire from Input.dispatchTouchEvent)
+   lookPad.addEventListener(
+     'touchstart',
+     (e) => {
+       // ==== GROK:panelLock begin ====
+-      if (game.state.panel) return;
++      if (game.state.panel || qaOwnsInput()) return;
+       // ==== GROK:panelLock end ====
+       if (lookTouchId != null) return;
+       const t = e.changedTouches[0];
+@@ -1377,6 +1380,9 @@
+ 
+   let aimingHeld = false;
+   let crouchOn = false;
++  const orbPointers = new Map<HTMLElement, number>();
++  let firePointer: number | null = null;
++  const cancelCharge = () => window.dispatchEvent(new Event('tf-touch-charge-cancel'));
+   const partyMenu = root.querySelector('#partyMenu') as HTMLElement;
+   root.querySelectorAll('[data-btn]').forEach((btn) => {
+     const el = btn as HTMLButtonElement;
+@@ -1385,10 +1391,13 @@
+       e.preventDefault();
+       e.stopPropagation();
+       // ==== GROK:panelLock begin ====
+-      if (game.state.panel) return;
++      if (game.state.panel || qaOwnsInput()) return;
+       // ==== GROK:panelLock end ====
+-      if ((kind === 'fire' || kind === 'aim') && game.state.panel) return;
++      const fire = kind === 'fire' || kind === 'fire2';
++      if (orbPointers.has(el) || (fire && firePointer != null)) return;
+       el.setPointerCapture(e.pointerId);
++      orbPointers.set(el, e.pointerId);
++      if (fire) firePointer = e.pointerId;
+       el.classList.add('on');
+       if (kind === 'jump') controls.jump = true;
+       if (kind === 'action') {
+@@ -1413,20 +1422,62 @@
+         game.command({ type: 'fire' });
+       }
+     });
+-    const endBtn = () => {
++    const endBtn = (e: PointerEvent) => {
++      // pointerup normally precedes lostpointercapture; ignore the stale second event.
++      if (orbPointers.get(el) !== e.pointerId) return;
++      orbPointers.delete(el);
+       el.classList.remove('on');
+       if (kind === 'aim') {
+         aimingHeld = false;
+         controls.aim = false;
+       }
+       if (kind === 'action') controls.actionHold = false;
+-      if (kind === 'fire' || kind === 'fire2') controls.fireHeld = false; // ==== LEAD ====
++      if ((kind === 'fire' || kind === 'fire2') && firePointer === e.pointerId) {
++        firePointer = null;
++        controls.fireHeld = false;
++        if (e.type !== 'pointerup') cancelCharge();
++      }
+     };
+     el.addEventListener('pointerup', endBtn);
+     el.addEventListener('pointercancel', endBtn);
+     el.addEventListener('lostpointercapture', endBtn);
+   });
++  const cancelTouchInput = () => {
++    cancelStickOnInterruption();
++    const capturedLook = lookId;
++    lookId = lookTouchId = null;
++    tapStart = null;
++    if (capturedLook != null) {
++      try { if (lookPad.hasPointerCapture(capturedLook)) lookPad.releasePointerCapture(capturedLook); } catch { /* already lost */ }
++    }
++    const capturedOrbs = [...orbPointers];
++    orbPointers.clear();
++    firePointer = null;
++    for (const [el, id] of capturedOrbs) {
++      el.classList.remove('on');
++      try { if (el.hasPointerCapture(id)) el.releasePointerCapture(id); } catch { /* already lost */ }
++    }
++    if (aimingHeld || controls.aim) game.command({ type: 'aim', on: false });
++    aimingHeld = false;
++    controls.stickX = controls.stickZ = controls.lookDx = controls.lookDy = 0;
++    controls.sprint = controls.autoRun = controls.aim = controls.fireHeld = false;
++    controls.action = controls.actionHold = controls.jump = controls.toggleView = controls.swapChar = controls.mount = false;
++    // Also discard a pending release when QA opens and closes between frames.
++    cancelCharge();
++  };
++  window.addEventListener('tf-qa-input-open', cancelTouchInput);
++  window.addEventListener('blur', cancelTouchInput);
++  window.addEventListener('pagehide', cancelTouchInput);
++  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelTouchInput(); });
++  document.addEventListener('click', (e) => {
++    const el = e.target as HTMLElement | null;
++    if (qaOwnsInput() && el && root.contains(el) && !el.closest('#qaOverlay, #qaBtn')) {
++      e.preventDefault();
++      e.stopImmediatePropagation();
++    }
++  }, true);
+   partyMenu.addEventListener('pointerdown', (e) => {
++    if (qaOwnsInput()) return;
+     e.preventDefault();
+     e.stopPropagation();
+     const t = (e.target as HTMLElement).closest('[data-party]') as HTMLElement | null;
+@@ -4082,6 +4133,8 @@
+       // ==== GROK:panelLock begin ====
+       // G26 leftover: CDP can keep setPointerCapture on stick/Fire after Aim+stick; pe:none alone will not stop those events.
+       if (g.state.panel) {
++        // Clear actual held pointer IDs before releasing capture and cancel any charge edge.
++        cancelTouchInput();
+         if (stickId != null) {
+           try {
+             stickZone.releasePointerCapture(stickId);

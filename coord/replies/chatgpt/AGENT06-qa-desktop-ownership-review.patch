@@ -1,0 +1,157 @@
+diff --git a/client/src/input/dispatch.ts b/client/src/input/dispatch.ts
+--- a/client/src/input/dispatch.ts
++++ b/client/src/input/dispatch.ts
+@@ -12,6 +12,8 @@
+ export interface RouterDeps {
+   command(c: GameCommand): void;
+   panel(): PanelId | null;
++  /** Local overlay owns input without mutating the simulation panel. */
++  inputBlocked?(): boolean;
+   hotbarIndex(): number;
+   hotbarCount(): number;
+   mounted(): boolean;
+@@ -56,6 +58,7 @@
+   }
+ 
+   press(a: ActionId, opts: { fireOnRelease?: boolean; source?: 'pad' } = {}): void {
++    if (this.deps.inputBlocked?.()) return;
+     const panel = this.deps.panel();
+     const toggle = PANEL_TOGGLE[a];
+     if (toggle) {
+@@ -155,7 +158,7 @@
+ 
+   /** Once per frame, before main.ts reads ControlState. */
+   update(): void {
+-    if (this.deps.panel()) {
++    if (this.deps.inputBlocked?.() || this.deps.panel()) {
+       // a window opened: let go of everything that moves or acts
+       this.releaseAll();
+       this.state.moveX = this.state.moveZ = 0;
+diff --git a/client/src/input/controls.ts b/client/src/input/controls.ts
+--- a/client/src/input/controls.ts
++++ b/client/src/input/controls.ts
+@@ -122,6 +122,14 @@
+     });
+   }
+ 
++  /** Cancel local input, not the simulation. Called synchronously at overlay open. */
++  cancelInput(): void {
++    this.dragging = false;
++    this.router.releaseAll();
++    Object.assign(this.state, createControlState());
++    if (this.locked()) document.exitPointerLock();
++  }
++
+   /** Bindings changed in the settings screen. */
+   setBindings(b: Bindings): void {
+     this.router.releaseAll();
+@@ -162,7 +170,7 @@
+   }
+ 
+   private onKeyDown(e: KeyboardEvent): void {
+-    if (typing(e.target)) return;
++    if (this.deps.inputBlocked?.() || typing(e.target)) return;
+     if (e.code === 'Escape') {
+       // Chrome swallows Esc while the mouse is locked and only reports the lock loss; guard against a double toggle
+       if (performance.now() - this.lastLockLoss < 150) return;
+@@ -179,6 +187,7 @@
+   }
+ 
+   private onKeyUp(e: KeyboardEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     for (const a of this.actionsFor(e.code)) this.router.release(a);
+   }
+ 
+@@ -187,6 +196,7 @@
+   }
+ 
+   private onPointerDown(e: PointerEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     if (e.pointerType !== 'mouse') {
+       if (this.mode !== 'touch') this.setMode('touch');
+       return;
+@@ -216,6 +226,7 @@
+   }
+ 
+   private onPointerMove(e: PointerEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     if (e.pointerType !== 'mouse') return;
+     if (this.locked()) {
+       this.state.lookDx += e.movementX * 0.0022;
+@@ -233,6 +244,7 @@
+   }
+ 
+   private onPointerUp(e: PointerEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     if (e.pointerType !== 'mouse') return;
+     if (this.dragging) {
+       this.dragging = false;
+@@ -249,6 +261,7 @@
+   }
+ 
+   private onWheel(e: WheelEvent): void {
++    if (this.deps.inputBlocked?.()) return;
+     if (this.deps.panel()) return;
+     e.preventDefault();
+     const now = performance.now();
+@@ -262,7 +275,7 @@
+     this.lastLockLoss = performance.now();
+     this.router.releaseAll();
+     // Esc (or alt-tab) while playing: show the pause menu so the cursor has something to click
+-    if (!this.deps.panel() && this.mode === 'kbm') this.deps.command({ type: 'openPanel', panel: 'pause' });
++    if (!this.deps.inputBlocked?.() && !this.deps.panel() && this.mode === 'kbm') this.deps.command({ type: 'openPanel', panel: 'pause' });
+   }
+ 
+   private pollPad(): void {
+@@ -277,7 +290,7 @@
+       return;
+     }
+     const f = readPad(pad, this.padPrev, dt, this.padStick, this.padTable);
+-    if (padCapture.on) {
++    if (this.deps.inputBlocked?.() || padCapture.on) {
+       this.router.cancelPad();
+       return;
+     }
+@@ -319,6 +332,10 @@
+ 
+   sample(): void {
+     this.pollPad();
++    if (this.deps.inputBlocked?.()) {
++      this.cancelInput();
++      return;
++    }
+     // a window opened while the mouse is locked: hand the cursor back so it can be clicked
+     if (this.deps.panel() && this.locked()) document.exitPointerLock();
+     this.router.update();
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -326,11 +326,16 @@
+ const desktop = new DesktopInput(canvas, deskState, {
+   command: (c) => game.command(c),
+   panel: () => game.state.panel,
++  inputBlocked: () => { const overlay = document.getElementById('qaOverlay'); return !!overlay && !overlay.hidden; },
+   hotbarIndex: () => game.state.hotbarIndex,
+   hotbarCount: () => game.state.hotbar.length,
+   mounted: () => !!game.state.player.mounted,
+   aiming: () => !!game.state.player.aiming,
+ });
++window.addEventListener('tf-qa-input-open', () => {
++  desktop.cancelInput();
++  touchLook.reset();
++});
+ // ==== LEAD end ====
+ 
+ /** Expose early so headless evidence shots can open panels even if GL init retries. */
+diff --git a/client/src/ui/qa-tester.ts b/client/src/ui/qa-tester.ts
+--- a/client/src/ui/qa-tester.ts
++++ b/client/src/ui/qa-tester.ts
+@@ -125,6 +125,8 @@
+       </div></div>`;
+     ov.hidden = false;
+     ov.style.display = 'flex';
++    // Synchronous cancellation also covers open/close within a single render frame.
++    window.dispatchEvent(new Event('tf-qa-input-open'));
+   };
+   ov.addEventListener('click', async (e) => {
+     const el = (e.target as HTMLElement).closest('button') as HTMLElement | null;
