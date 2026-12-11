@@ -1,0 +1,542 @@
+{
+  "schema": "design-only-v1",
+  "region": "baelo",
+  "period": [
+    117,
+    145
+  ],
+  "records": [
+    {
+      "id": "fishery",
+      "zone": "shore",
+      "job": "fisher",
+      "inputs": [
+        "net",
+        "boat_access"
+      ],
+      "outputs": [
+        "fresh_fish"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "netmaking",
+      "zone": "homes",
+      "job": "net_maker",
+      "inputs": [
+        "fiber",
+        "wood"
+      ],
+      "outputs": [
+        "net"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "salting",
+      "zone": "processing",
+      "job": "salter",
+      "inputs": [
+        "fresh_fish",
+        "salt",
+        "amphora"
+      ],
+      "outputs": [
+        "salted_fish"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "garum",
+      "zone": "processing",
+      "job": "processor",
+      "inputs": [
+        "fresh_fish",
+        "salt",
+        "amphora"
+      ],
+      "outputs": [
+        "fish_sauce"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "pottery",
+      "zone": "processing",
+      "job": "potter",
+      "inputs": [
+        "clay",
+        "fuel",
+        "water"
+      ],
+      "outputs": [
+        "amphora",
+        "pottery"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "grain_farm",
+      "zone": "fields",
+      "job": "farmer",
+      "inputs": [
+        "seed_grain",
+        "water",
+        "tool_access"
+      ],
+      "outputs": [
+        "grain",
+        "straw"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "mill",
+      "zone": "processing",
+      "job": "miller",
+      "inputs": [
+        "grain",
+        "mill_access"
+      ],
+      "outputs": [
+        "flour"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "bakery",
+      "zone": "processing",
+      "job": "baker",
+      "inputs": [
+        "flour",
+        "water",
+        "fuel"
+      ],
+      "outputs": [
+        "bread"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "olive_farm",
+      "zone": "fields",
+      "job": "orchard_worker",
+      "inputs": [
+        "water",
+        "tool_access"
+      ],
+      "outputs": [
+        "olives"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "oil_press",
+      "zone": "processing",
+      "job": "press_worker",
+      "inputs": [
+        "olives",
+        "press_access",
+        "amphora"
+      ],
+      "outputs": [
+        "olive_oil"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "vineyard",
+      "zone": "fields",
+      "job": "vinegrower",
+      "inputs": [
+        "water",
+        "tool_access"
+      ],
+      "outputs": [
+        "grapes"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "winery",
+      "zone": "processing",
+      "job": "wine_worker",
+      "inputs": [
+        "grapes",
+        "amphora"
+      ],
+      "outputs": [
+        "wine"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "shepherding",
+      "zone": "pasture",
+      "job": "shepherd",
+      "inputs": [
+        "feed",
+        "water",
+        "flock_access"
+      ],
+      "outputs": [
+        "wool",
+        "milk"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "dairy",
+      "zone": "homes",
+      "job": "dairy_worker",
+      "inputs": [
+        "milk",
+        "salt"
+      ],
+      "outputs": [
+        "cheese"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "spinning",
+      "zone": "homes",
+      "job": "spinner",
+      "inputs": [
+        "wool"
+      ],
+      "outputs": [
+        "yarn"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "weaving",
+      "zone": "homes",
+      "job": "weaver",
+      "inputs": [
+        "yarn",
+        "loom_access"
+      ],
+      "outputs": [
+        "cloth"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "tailoring",
+      "zone": "homes",
+      "job": "tailor",
+      "inputs": [
+        "cloth",
+        "thread"
+      ],
+      "outputs": [
+        "clothing"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "woodcutting",
+      "zone": "woodland",
+      "job": "woodcutter",
+      "inputs": [
+        "tool_access",
+        "woodland_access"
+      ],
+      "outputs": [
+        "wood"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "charcoal",
+      "zone": "woodland",
+      "job": "charcoal_worker",
+      "inputs": [
+        "wood",
+        "kiln_access"
+      ],
+      "outputs": [
+        "fuel"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "carpentry",
+      "zone": "homes",
+      "job": "carpenter",
+      "inputs": [
+        "wood",
+        "tool_access"
+      ],
+      "outputs": [
+        "planks",
+        "handles"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "smithing",
+      "zone": "processing",
+      "job": "smith",
+      "inputs": [
+        "iron_stock",
+        "fuel",
+        "handles"
+      ],
+      "outputs": [
+        "tools"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "cartwright",
+      "zone": "processing",
+      "job": "cartwright",
+      "inputs": [
+        "planks",
+        "iron_stock",
+        "tool_access"
+      ],
+      "outputs": [
+        "cart_parts"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "boat_repair",
+      "zone": "shore",
+      "job": "boatwright",
+      "inputs": [
+        "planks",
+        "rope",
+        "iron_stock"
+      ],
+      "outputs": [
+        "boat_repair_service"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "garden",
+      "zone": "gardens",
+      "job": "gardener",
+      "inputs": [
+        "water",
+        "seed_vegetable",
+        "tool_access"
+      ],
+      "outputs": [
+        "vegetables",
+        "herbs"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "warehouse",
+      "zone": "storage",
+      "job": "warehouse_worker",
+      "inputs": [
+        "storage_access"
+      ],
+      "outputs": [
+        "storage_service"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "carriage",
+      "zone": "road",
+      "job": "carter",
+      "inputs": [
+        "cart_access",
+        "animal_access",
+        "feed"
+      ],
+      "outputs": [
+        "freight_service"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "merchant",
+      "zone": "market",
+      "job": "merchant",
+      "inputs": [
+        "market_access"
+      ],
+      "outputs": [
+        "brokerage_service"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "escort",
+      "zone": "road",
+      "job": "escort",
+      "inputs": [
+        "equipment_access",
+        "contract_access"
+      ],
+      "outputs": [
+        "escort_service"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "waterworks",
+      "zone": "water",
+      "job": "maintenance_worker",
+      "inputs": [
+        "tool_access"
+      ],
+      "outputs": [
+        "water_service"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    },
+    {
+      "id": "construction",
+      "zone": "homes",
+      "job": "builder",
+      "inputs": [
+        "stone",
+        "wood",
+        "lime",
+        "tool_access"
+      ],
+      "outputs": [
+        "building_service"
+      ],
+      "evidence": "H3",
+      "status": "design_candidate",
+      "authority": "existing ITEMS/ECON/WORLD",
+      "notes": "No recipe quantities, prices, runtime IDs or historical local workshop claim."
+    }
+  ],
+  "externalInputs": [
+    "boat_access",
+    "fiber",
+    "salt",
+    "clay",
+    "water",
+    "seed_grain",
+    "tool_access",
+    "mill_access",
+    "press_access",
+    "feed",
+    "flock_access",
+    "loom_access",
+    "thread",
+    "woodland_access",
+    "kiln_access",
+    "iron_stock",
+    "rope",
+    "seed_vegetable",
+    "storage_access",
+    "cart_access",
+    "animal_access",
+    "market_access",
+    "equipment_access",
+    "contract_access",
+    "stone",
+    "lime"
+  ],
+  "externalPolicy": "Imported or existing authorized supply/access; not free resources. Salt, iron and clay local extraction unverified.",
+  "rules": [
+    "Server-authoritative existing transactions only",
+    "No free output from service access tokens",
+    "Separate ownership, labor, stock, transport and sale",
+    "Conserve goods and money across transfers; production conversion explicit",
+    "No new economy or recipe implementation",
+    "Verify archaeology and existing item IDs before promotion"
+  ]
+}
