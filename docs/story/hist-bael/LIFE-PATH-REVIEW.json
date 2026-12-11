@@ -1,0 +1,400 @@
+{
+  "schema": "hist-life-path-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceMain": "01b4a3edae5226a379a4b374b44d2b82a8779835",
+  "sourcePins": {
+    "shared/craft-journal.ts": "b4ac564d8ef0b2ab1dce342027a4076903090eac",
+    "shared/professions.ts": "db459fbfcd58f713f818472cab9eea578aa01fb4",
+    "shared/progression.ts": "39132e92db6f9de249246996b215ede365261842",
+    "shared/courier.ts": "6bd0de23ba8dd56f668a1e29e3391a7761cedf97",
+    "shared/story.ts": "f8772aa9197728458cb168590b7e97d75245aedc",
+    "shared/types.ts": "95275023cd4d3c805ed6738f000bf26da7ea42da",
+    "shared/create-game.ts": "3afa35b42d825b4d216e518b8d3f46e56134cd8e",
+    "shared/market.ts": "202d19663a477432504058b7e5d42fa1d4b0e3ee"
+  },
+  "ageCanon": {
+    "source": "https://github.com/tntx84sr47-ops/trail-forge/blob/chatgpt/real1-new-life/docs/story/REAL-1-NEW-LIFE.md",
+    "blob": "586f5c76bafd34f1421a01ac6ef6bbee8fe504bf",
+    "rules": [
+      "Teen origin proposed age14, fixed/adult alternative; full selected adult stature exactly integer level42, only displayed label 42.0. Numeric level unchanged.",
+      "Later owner requirement final100 levels return visual stature to0.89 adult height; endpoint E not selected, candidate E>=142, not level cap. Until approved maintain adult height after42. Elderly appearance not child.",
+      "Historical 117–145 calendar and level-based age mapping conflict unresolved. Do not activate either or invent endpoint. Existing safety, identity, ownership, progression and old saves preserved; no forced death/reset/succession.",
+      "Existing candidate maturation source in separate story branch; guessed shared/maturation.ts path absent in audited main, not proof no other maturation code. No visual or runtime integration in this package."
+    ]
+  },
+  "axes": [
+    "numeric level and XP",
+    "earned craft profession and courier experience",
+    "fictional visual age/stature",
+    "existing physical stats and actual readiness",
+    "public village reputation",
+    "optional personal relationships",
+    "owned property and lawful receipts"
+  ],
+  "milestones": [
+    {
+      "id": "HLP-01",
+      "name": {
+        "ru": "Первые заработанные деньги",
+        "en": "First earned coin"
+      },
+      "scope": "personal",
+      "evidence": "existing funded work or sale receipt",
+      "boundary": "first-coin-review.mjs; exclude gift/refund/start balance",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-02",
+      "name": {
+        "ru": "Первый собственный инструмент",
+        "en": "First owned tool"
+      },
+      "scope": "personal",
+      "evidence": "actual lawful acquisition and item identity",
+      "boundary": "inventory receipt or craft journal where sufficient; crafted != still owned",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-03",
+      "name": {
+        "ru": "Первое ремесленное изделие",
+        "en": "First craft"
+      },
+      "scope": "personal",
+      "evidence": "existing first-craft record by member",
+      "boundary": "craftJournal; no duplicate award",
+      "status": "existing-record",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-04",
+      "name": {
+        "ru": "Первое легендарное изделие",
+        "en": "First legendary craft"
+      },
+      "scope": "personal",
+      "evidence": "existing first legendary record by member",
+      "boundary": "verify grade attribution before trust",
+      "status": "existing-record",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-05",
+      "name": {
+        "ru": "Первое освоенное ремесло",
+        "en": "First mastered craft"
+      },
+      "scope": "personal",
+      "evidence": "existing profession rank 5",
+      "boundary": "300 XP per existing profession; no extra XP",
+      "status": "existing-record",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-06",
+      "name": {
+        "ru": "Первое открытое место",
+        "en": "First discovery"
+      },
+      "scope": "world-first attribution",
+      "evidence": "actual discovery delta and member",
+      "boundary": "courier aggregate counter does not preserve first site identity",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-07",
+      "name": {
+        "ru": "Первая доставка",
+        "en": "First delivery"
+      },
+      "scope": "personal",
+      "evidence": "actual courier record and delivered contract",
+      "boundary": "counter proves count, not first exact date/route",
+      "status": "existing-record",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-08",
+      "name": {
+        "ru": "Первый отремонтированный дом",
+        "en": "First repaired shelter"
+      },
+      "scope": "personal",
+      "evidence": "actual authorized repair and owner/actor",
+      "boundary": "repair receipt; no title from repair",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-09",
+      "name": {
+        "ru": "Первый собственный дом",
+        "en": "First home"
+      },
+      "scope": "personal",
+      "evidence": "actual approved ownership and completed building",
+      "boundary": "existing rights; no title invented",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-10",
+      "name": {
+        "ru": "Первый урожай",
+        "en": "First harvest"
+      },
+      "scope": "personal",
+      "evidence": "actual completed harvest and actor",
+      "boundary": "existing farm path; historical crop approval pending",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-11",
+      "name": {
+        "ru": "Первая лошадь",
+        "en": "First horse"
+      },
+      "scope": "personal",
+      "evidence": "actual stable/horse ownership identity transfer",
+      "boundary": "existing horse rules; no free horse",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-12",
+      "name": {
+        "ru": "Первая мастерская",
+        "en": "First workshop"
+      },
+      "scope": "personal",
+      "evidence": "approved actual site ownership and activity",
+      "boundary": "existing production does not alone prove site ownership",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-13",
+      "name": {
+        "ru": "Первая торговая точка",
+        "en": "First shop"
+      },
+      "scope": "personal",
+      "evidence": "actual shop creation/ownership",
+      "boundary": "existing shops; no new rent or automatic title",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-14",
+      "name": {
+        "ru": "Первое морское путешествие",
+        "en": "First sea passage"
+      },
+      "scope": "personal",
+      "evidence": "actual approved maritime arrival",
+      "boundary": "historical ship/route pending; legacy ferry distinct",
+      "status": "deferred",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-15",
+      "name": {
+        "ru": "Важная дружба",
+        "en": "A lasting friendship"
+      },
+      "scope": "personal",
+      "evidence": "explicit approved relationship choices and mutual agency",
+      "boundary": "no individual relationship authority verified",
+      "status": "deferred",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-16",
+      "name": {
+        "ru": "Собственная семья",
+        "en": "A family of one's own"
+      },
+      "scope": "personal",
+      "evidence": "optional approved adult narrative and consent",
+      "boundary": "room family access != in-world marriage or kinship",
+      "status": "deferred",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-17",
+      "name": {
+        "ru": "Общественное признание",
+        "en": "Civic recognition"
+      },
+      "scope": "world/shared",
+      "evidence": "actual authorized contribution or approved civic record",
+      "boundary": "shared village reputation != personal office",
+      "status": "receipt-gated",
+      "runtimeKey": null,
+      "reward": null
+    },
+    {
+      "id": "HLP-18",
+      "name": {
+        "ru": "Наследие героя",
+        "en": "A life remembered"
+      },
+      "scope": "personal",
+      "evidence": "read-only summary of verified achievements",
+      "boundary": "no forced death, succession, inheritance or reset",
+      "status": "deferred",
+      "runtimeKey": null,
+      "reward": null
+    }
+  ],
+  "checks": {
+    "unique18": true,
+    "bilingual": true,
+    "noNewRewards": true,
+    "scope": true,
+    "deferredRelationships": true,
+    "existingFour": true,
+    "axesSeven": true,
+    "noInventedDate": true
+  },
+  "acceptance": [
+    {
+      "id": "L01",
+      "case": "Existing craft first timestamp and repeat",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L02",
+      "case": "Same item two actors with different grades in actual pending queue",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L03",
+      "case": "Cancelled placement vs completed construction journal wording",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L04",
+      "case": "Malformed historical record and finite time under actual save validation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L05",
+      "case": "Existing 400 item cap and first legendary independent",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L06",
+      "case": "Read-only journal never changes coins, XP or inventory",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L07",
+      "case": "Current family shared museum vs personal crafting scope",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L08",
+      "case": "Actual personal first payment, exclude gift/refund",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L09",
+      "case": "Courier count vs exact first route/date unknown",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L10",
+      "case": "Authoritative ownership and transfers, no automatic land grant",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L11",
+      "case": "Numeric level and literal 42.0 label separate",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L12",
+      "case": "Fixed/legacy profiles unaffected",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L13",
+      "case": "Endpoint E unresolved; no late-life activation without owner",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L14",
+      "case": "Historical calendar vs level age explicit decision",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L15",
+      "case": "Child safety independent of all visual ages",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L16",
+      "case": "Local/remote same appearance with approved rigs",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L17",
+      "case": "Consent and optional adult-only fictional relationships, no account family conflation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L18",
+      "case": "No forced succession or death",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L19",
+      "case": "Save/rejoin, late join, privacy and replay",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "L20",
+      "case": "Real device matched capture, existing QA",
+      "status": "NOT_RUN"
+    }
+  ],
+  "findings": [
+    "Personal craft journal stored market.cj[pid], first item timestamp rounded simTime, cap400, first legendary separately; market rebuild preserves cj. Story diary world-level, museum first slot records member/day; room roles not fictional kinship.",
+    "journalCrafted reads last6 events and matches item but not pid or unique craft receipt. Isolated foreign grade, nonfinite time and unregistered item accepted; actual call queue/validation reachability unknown. completeRecipe also records after opening placeable ghost; craft record must not be interpreted as confirmed construction. No new defect asserted.",
+    "Current profession five categories + separate courier; levelPower separate; no second XP or body-driven gameplay. Journal has no gameplay reward; use current read models and actual verified receipts; unknown historical times stay unknown."
+  ],
+  "policy": [
+    "All milestone IDs review only, not quest flags, new journal schema, commands, XP or rewards. Current data cannot reconstruct past events that were not stored. Do not infer dates or fabricate biographies on migration.",
+    "Personal receipt and actual actor identity distinguish shared world achievements. Names optional existing display preference does not change identity. Respect authorized visibility; no private biography leak.",
+    "Relationships and family are future optional adult fictional narrative, not compulsory, no forced aging, no transfer of real account permissions, no child marriage or forced labor. No personal NPC relationship engine proposed until approved.",
+    "First real proof existing private craft journal A/B same-item grades and save/rejoin; then first earned coin receipt using existing transaction and journal authority. Only after owner approval one historic scene and maturation rig test. Existing LEAD/ITEMS/ART/QA lanes preserved."
+  ],
+  "isolatedTest": {
+    "commit": "8d54dc56af1a9cbf4ab23a1dc9f6bfae5c27286b",
+    "sourceChecks": 5,
+    "cases": 17,
+    "diagnostics": 3,
+    "scope": "V8 normalized source copies, synthetic events, not actual craft or save"
+  }
+}
