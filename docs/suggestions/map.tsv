@@ -366,6 +366,7 @@ S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key sc
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-434d2f3	P2	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	show lasso rope wear the same way		player x3 recent		coord/HANDOFF.md:3141 coord/HANDOFF.md:3146 coord/HANDOFF.md:3147
+S-6c82b25	P2	6	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	world-part/forest lifetime (dispose on rebuild) only with a phone renderer.info before/after		player phone recent		coord/HANDOFF.md:3152
 S-8bacfd1	P2	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	short pulse when the count drops to 3		player x3 recent		coord/HANDOFF.md:3141 coord/HANDOFF.md:3146 coord/HANDOFF.md:3147
 S-e583f92	P2	6	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	NOT looked at: the actual 3 h sunrise/sunset look and night readability on a phone (the sky code is unchanged, only the rate)		player phone recent		coord/HANDOFF.md:3136
 S-eaa7a71	ASK	6	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	owner: with resets gone, treasuries really never refill — option (a) village income matters now		player owner recent		coord/HANDOFF.md:3143
@@ -562,7 +563,7 @@ S-a93a92b	P2	6	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	WORLD next: rest-s
 S-a98038a	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	show the ferry wait on the map pier labels in big text for kids (W38 has it small)		player family recent	W48 claude3 elegant-bell: big ferry wait pill («⛴ in N s» / «now!») at the child's own pier on the child map	coord/HANDOFF.md:2596
 S-a98c54e	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	WORLD	room-level: tick far zones at 1/4 rate instead of 0		player x3 recent		coord/HANDOFF.md:2528 coord/HANDOFF.md:2530 coord/HANDOFF.md:2531
 S-b3bd3fe	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	ChatGPT	LEAD verify sustained frame time on the physical M2 8 GB machine with the production quality governor before adopting lab settings		player phone recent		coord/HANDOFF.md:2701
-S-b43970c	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a small splash/sparkle fx where the pile lands so kids notice		player family recent		coord/HANDOFF.md:2590
+S-b43970c	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	WORLD	a small splash/sparkle fx where the pile lands so kids notice		player family recent		coord/HANDOFF.md:2590
 S-b538deb	P3	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LIVEOPS	toddler: show only the item icon big, no text		player family recent		coord/HANDOFF.md:2659
 S-b65212b	-	6	work	WORLD	done	claude3	1	2026-12-08	2026-12-08	WORLD	the child's 🗺️ button could get a tiny 🐴 badge when the horse is far	8b99bac0 WORLD W55: tiny 🐴 badge on the child map button when the horse is far (S-b65212	player family recent	W55 claude3 elegant-bell: tiny 🐴 badge on the child 🗺️ map button when the tamed horse is beyond 180 m	coord/HANDOFF.md:2661
 S-b9b3b18	P3	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	Jacqueline says it aloud when she is the one who netted it		player x3 recent		coord/HANDOFF.md:2556 coord/HANDOFF.md:2558 coord/HANDOFF.md:2559
@@ -1161,6 +1162,7 @@ S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor paste
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
 S-15f11e8	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	the legacy escape hatch can be deleted once nobody replays old logs		player recent		coord/HANDOFF.md:3136
+S-556f4d7	ASK	4	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	LEAD	a "boot ms" line in `?perf` so the owner sees cold-start gains without a benchmark request		process phone owner recent		coord/HANDOFF.md:3152
 S-647f828	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	villagers now sleep for 1 h in 4: watch the 'whole day' behaviour in a long real session		player recent		coord/HANDOFF.md:3136
 S-66e4d63	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	PRs #1028 #1029 #1033 #1041 can be closed as integrated		player recent		coord/HANDOFF.md:3146
 S-6dc69ce	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	FIN-3: aim with the blowpipe with Adam on the line		player recent		coord/HANDOFF.md:3144
