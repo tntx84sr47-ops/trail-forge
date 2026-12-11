@@ -50,3 +50,21 @@ export function domesticProp(n: DomesticInput, clip: string, work: string | null
   if (!work && domesticActivity(n, clip, false) === 'meal') return 'bowl';
   return null;
 }
+
+/** Existing hand mesh is a sphere with nominal upper radius .052*1.1;
+ * bowl bottom begins at .014. This is a cosmetic support approximation in
+ * the root-up frame, not finger grip, inverse kinematics or collision. */
+export function mealBowlOffset(scale: number): number {
+  return (.052 * 1.1 - .014) * scale;
+}
+export function mealSupportPose(t: number, seed: number): { shoulderX: number; shoulderY: number; shoulderZ: number; elbowX: number } {
+  const phase = (Number.isFinite(t) ? t : 0) * 1.15 + (Number.isFinite(seed) ? seed : 0);
+  return { shoulderX: -.70 + Math.sin(phase) * .035, shoulderY: .04, shoulderZ: .18, elbowX: -.86 - Math.sin(phase) * .025 };
+}
+/** Bilateral draw gesture using the existing harvest phase. Pail stays on the
+ * ground until a real grip/reach solution has been accepted. */
+export function waterDrawPose(phase: number): { torsoX: number; headX: number; shoulderX: number; elbowX: number; shoulderZ: number } {
+  const w = .5 - .5 * Math.cos(Number.isFinite(phase) ? phase : 0);
+  const lift = w*w*(3-2*w);
+  return { torsoX: .48 - .20*lift, headX: .12 + .08*(1-lift), shoulderX: -.64 - .42*lift, elbowX: -.35 - .76*lift, shoulderZ: .12 };
+}
