@@ -1,0 +1,208 @@
+diff --git a/shared/combat/mobs.ts b/shared/combat/mobs.ts
+index 8a56e9f..a95994d 100644
+--- a/shared/combat/mobs.ts
++++ b/shared/combat/mobs.ts
+@@ -28,6 +28,7 @@ import { trackMotion } from './aim-lead.ts';
+ import { prowlStep } from './prowl.ts';
+ import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
+ import { gentle } from './rules.ts';
++import { armorDamage } from '../repair.ts';
+ import rangedJson from '../../data/ranged.json';
+ import { brainStep, BT_DEFAULT } from './mob-brain.ts';
+ import { wildSpawnId } from './grounded.ts';
+@@ -329,7 +330,9 @@ export function strikePlayer(
+     }
+   } else {
+     if (shielded(state, p.id)) return; // K7: 5 s respawn shield after a knock-out
+-    p.vitals.hp = Math.max(0, p.vitals.hp - dmg);
++    const member = p.id === state.activeId ? state : state.slices?.[p.id];
++    const damage = member ? armorDamage(member, dmg, env.events) : dmg;
++    p.vitals.hp = Math.max(0, p.vitals.hp - damage);
+     env.events.push({ type: 'fx', name: 'hurt', x: p.pos.x, y: p.pos.y, z: p.pos.z, pid: p.id });
+     // K7: one knock-out rule (shared/combat/hardcore.ts): camp, 30 % health, every item kept, spot remembered.
+     if (p.vitals.hp <= 0) knockOut(state, p.id, p.pos, p.vitals, 'mob', env.heightAt, env.events);
+diff --git a/shared/combat/strike.ts b/shared/combat/strike.ts
+index a36e2b6..8efff42 100644
+--- a/shared/combat/strike.ts
++++ b/shared/combat/strike.ts
+@@ -89,6 +89,7 @@ export function meleeStrike(
+     }
+   };
+   const winding = !('phase' in best) && best.mode === 'telegraph';
++  const primaryStart = env.events.length;
+   hit(best, amount * pierced(best));
+   // stun: a hammer blow knocks a creature's wind-up out (bosses shrug it off)
+   if (role.role === 'stun' && winding && !('phase' in best) && best.mode === 'telegraph') {
+@@ -97,7 +98,9 @@ export function meleeStrike(
+     env.events.push({ type: 'mob', name: 'interrupt', uid: best.uid, mob: best.id, x: best.x, z: best.z, yaw: best.yaw, pid } as never);
+   }
+   // CQ3-4 poise: hammer blows in a row knock a fighting boss into its stagger, then it steadies itself for POISE_CD
+-  if (role.role === 'stun' && 'phase' in best && best.mode !== 'stagger') {
++  if (role.role === 'stun' && tool === 'hammer' && 'phase' in best &&
++      !['stagger', 'phase', 'defeated', 'calmed'].includes(best.mode) &&
++      env.events.slice(primaryStart).some((e) => e.type === 'boss' && e.name === 'hit' && 'pid' in e && e.pid === pid)) {
+     const p = (best.poise ??= { n: 0, at: -1e9, cd: -1e9 });
+     if (now >= p.cd) {
+       p.n = now - p.at <= POISE_GAP ? p.n + 1 : 1;
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+index 9effcf4..51eea00 100644
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -1013,6 +1013,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+     },
+   });
+   const equipped = () => state.hotbar[state.hotbarIndex];
++  // Review scope: non-starter ranged weapons only. Allow selection of a plain legacy row; firing requires the equipped UID.
++  const canUseOwnedRanged = (tool: string | null | undefined, firing = false): boolean =>
++    !tool || !['bow', 'crossbow', 'sling'].includes(tool) || state.inventory.some((r) => r.id === tool && r.qty > 0 &&
++      ((r.uid !== undefined && r.eq === 1) || (!firing && r.uid === undefined)));
+ 
+   function angerVillage(villageId: string, exceptId?: string) {
+     for (const n of state.npcs) {
+@@ -1022,9 +1026,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+     }
+   }
+ 
+-  function playerMeleeDamage(): number {
++  function playerMeleeDamage(commit = true): number {
+     const tool = equipped();
+-    if (!weaponHit(state, tool, pending)) return 6; // ==== ITEMS ==== T-18 a hit wears the tool; broken = bare hands
++    if (!weaponHit(state, tool, pending, commit)) return 6; // ==== ITEMS ==== T-18 a hit wears the tool; broken = bare hands
+     if (tool === 'axe' || tool === 'pick') return 18;
+     if (tool === 'hammer') return 14;
+     if (tool === 'sickle') return 10;
+@@ -2538,9 +2542,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+           break;
+         }
+         // ==== COMBAT begin ====
+-        case 'strike':
+-          meleeStrike(state, state.activeId, state.player.position, state.player.yaw, playerMeleeDamage(), state.vitals.level, { events: pending, heightAt });
++        case 'strike': {
++          // Inspect first: refused swings never wear the tool; the last usable point still gives its grade.
++          const tool = equipped();
++          const i0 = pending.length;
++          meleeStrike(state, state.activeId, state.player.position, state.player.yaw, playerMeleeDamage(false), state.vitals.level, { events: pending, heightAt });
++          // The strike may select a phase-immune boss or cleave two targets. Charge only once for a real hit.
++          if (pending.slice(i0).some((e) => (e.type === 'mob' || e.type === 'boss') && e.name === 'hit' && 'pid' in e && e.pid === state.activeId)) {
++            weaponHit(state, tool, pending);
++          }
+           break;
++        }
+         case 'squireGive':
+           squireGive(state, cmd, pending);
+           break;
+@@ -2615,7 +2627,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+         case 'setHotbarItem': {
+           const slot = ((cmd.slot % 6) + 6) % 6;
+           if (cmd.itemId && !offeredHere(state, cmd.itemId)) { pending.push({ type: 'toast', key: 'toast.family_safe' }); break; } // ==== COMBAT ==== K15 no crossbow in a gentle world's hotbar
+-          if (cmd.itemId === null || ITEMS[cmd.itemId]) {
++          if (cmd.itemId === null || (ITEMS[cmd.itemId] && canUseOwnedRanged(cmd.itemId))) {
+             state.hotbar[slot] = cmd.itemId;
+             state.hotbarIndex = slot;
+             state.activeSlot = slot;
+@@ -2634,6 +2646,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+         }
+         case 'fire': {
+           const tool = equipped();
++          if (!canUseOwnedRanged(tool, true)) { state.player.aiming = false; rangedAim(state, false); break; }
+           if (state.familyMode && tool && !FAMILY_CAPTURE_TOOLS.includes(tool) && tool !== 'sling' && !isBow(tool)) { // ==== COMBAT ==== RANGED-1 sling / blunt arrows = scare / stagger / calm
+             pending.push({ type: 'toast', key: 'toast.family_safe' });
+             break;
+diff --git a/shared/repair.ts b/shared/repair.ts
+index e107114..efdfd19 100644
+--- a/shared/repair.ts
++++ b/shared/repair.ts
+@@ -52,6 +52,7 @@ import {
+   QUALITY_GEAR,
+   qualitySpec,
+   sgSpec,
++  statMult,
+   type Grade,
+   type Sidegrade,
+ } from './quality.ts';
+@@ -135,7 +136,7 @@ export function sliceWorn(state: GameState): void {
+ export const INSTANCE_CAP = 24;
+ 
+ /** Turn durable plain rows into unique rows (Standard, full), up to INSTANCE_CAP per item id; the rest stays one plain row. */
+-function explode(state: GameState, inv: InvStack[]): void {
++function explode(state: GameState, inv: InvStack[], hotbar = inv === state.inventory ? state.hotbar : []): void {
+   const have = new Map<string, number>();
+   for (const r of inv) if (r.uid !== undefined) have.set(r.id, (have.get(r.id) ?? 0) + 1);
+   const rest = new Map<string, number>();
+@@ -144,15 +145,19 @@ function explode(state: GameState, inv: InvStack[]): void {
+     if (!isDurable(r.id) || r.uid !== undefined) continue;
+     const g = (r.g ?? 0) as Grade;
+     let n = Number.isFinite(r.qty) ? Math.max(0, Math.floor(r.qty)) : 0;
++    // Preserve one selected plain ranged row when it becomes a UID; never replace an existing equipped instance.
++    let select = ['bow', 'crossbow', 'sling'].includes(r.id) && hotbar?.includes(r.id) &&
++      !inv.some((x) => x.id === r.id && x.uid !== undefined && x.eq === 1);
+     if (r.dur !== undefined && n > 0) {
+       // A row that knew its condition always keeps it as one instance (never repaired for free); extra units stay plain
+       // (full condition) — before I3 they were lost.
+-      inv.push({ id: r.id, qty: 1, g, dur: Math.max(0, Math.min(itemMax(r.id, g), Number.isFinite(r.dur) ? r.dur : itemMax(r.id, g))), uid: mintUid(state), ...(r.by ? { by: r.by } : {}) });
++      inv.push({ id: r.id, qty: 1, g, dur: Math.max(0, Math.min(itemMax(r.id, g), Number.isFinite(r.dur) ? r.dur : itemMax(r.id, g))), uid: mintUid(state), ...(select ? { eq: 1 as const } : {}), ...(r.by ? { by: r.by } : {}) });
+       have.set(r.id, (have.get(r.id) ?? 0) + 1);
+       n--;
++      select = false;
+     }
+     const k = Math.min(n, Math.max(0, INSTANCE_CAP - (have.get(r.id) ?? 0)));
+-    for (let j = 0; j < k; j++) inv.push({ id: r.id, qty: 1, g, dur: itemMax(r.id, g), uid: mintUid(state) });
++    for (let j = 0; j < k; j++) inv.push({ id: r.id, qty: 1, g, dur: itemMax(r.id, g), uid: mintUid(state), ...(select && j === 0 ? { eq: 1 as const } : {}) });
+     have.set(r.id, (have.get(r.id) ?? 0) + k);
+     n -= k;
+     if (n > 0) rest.set(r.id, (rest.get(r.id) ?? 0) + n);
+@@ -185,7 +190,7 @@ export function migrateItems(state: GameState): void {
+   for (const r of allRows(state)) max = Math.max(max, uidNum(r.uid));
+   state.itemSeq = max;
+   explode(state, state.inventory);
+-  for (const sl of Object.values(state.slices ?? {})) if (sl.inventory) explode(state, sl.inventory);
++  for (const sl of Object.values(state.slices ?? {})) if (sl.inventory) explode(state, sl.inventory, sl.hotbar);
+   sliceWorn(state);
+   for (const sl of Object.values(state.slices ?? {})) wornInstances(state, sl);
+   wornInstances(state, state);
+@@ -264,19 +269,21 @@ export function toolCycle(state: GameState, tool: string | null | undefined, eve
+   return { speed: GRADE_EFFECT[t.g]! * (t.fx ?? 1), yield: 1 };
+ }
+ 
+-/** A melee hit with the held tool. Returns 0 when the tool is broken (caller then uses bare-hands damage), else 1. */
+-export function weaponHit(state: GameState, tool: string | null | undefined, events: GameEvent[]): number {
++/** A melee hit with the held tool. Returns 0 when broken, else 1. With commit=false only inspect usability. */
++export function weaponHit(state: GameState, tool: string | null | undefined, events: GameEvent[], commit = true): number {
+   if (!tool) return 1;
+   const t = toolHolder(state, tool);
+   if (!t) return 1;
+   if (t.h.dur <= 0) return 0;
+-  wear(t.h, t.max, 1, tool, events);
+-  t.commit();
++  if (commit) {
++    wear(t.h, t.max, 1, tool, events);
++    t.commit();
++  }
+   return 1;
+ }
+ 
+ /** Damage taken: every worn piece wears by 1 (worn-out pieces stop protecting; nothing is removed). */
+-export function armorHit(state: GameState, events: GameEvent[]): void {
++export function armorHit(state: Pick<GameState, 'equipment' | 'equipQ'>, events: GameEvent[]): void {
+   for (const [slot, q] of Object.entries(state.equipQ ?? {})) {
+     const id = state.equipment[slot as GearSlot];
+     if (!q || !id || slot === 'bag') continue;
+@@ -284,6 +291,18 @@ export function armorHit(state: GameState, events: GameEvent[]): void {
+   }
+ }
+ 
++/** Existing armour rule, applied to the actual hit member before spending the last condition point. */
++export function armorDamage(state: Pick<GameState, 'equipment' | 'equipQ'>, damage: number, events: GameEvent[]): number {
++  let armor = 0;
++  for (const [slot, id] of Object.entries(state.equipment ?? {})) {
++    if (!id) continue;
++    const q = state.equipQ?.[slot as GearSlot];
++    armor += (GEAR[id]?.armor ?? 0) * (q ? statMult(q.g, 1, q.dur) * sgSpec(id, q.sg).effect : 1);
++  }
++  armorHit(state, events);
++  return damage * (1 - Math.min(60, armor) / 100);
++}
++
+ /** Station wear: one point per finished craft job at the nearest working station of that kind. */
+ export function nearStationBuild(state: GameState, station: string | undefined, working = true): PlacedBuild | undefined {
+   if (!station || station === 'none') return undefined;
