@@ -1,0 +1,57 @@
+diff --git a/shared/production.ts b/shared/production.ts
+index 9326b51..e146d71 100644
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -383,6 +383,52 @@ export interface CrewMember {
+  * survives save / load). One person works at one site at a time (no double shift); a site gets at most `slots` people.
+  */
+ export function crews(state: GameState, sites: Iterable<string>, limits?: ReadonlyMap<string, number>): Map<string, CrewMember[]> {
++  // For executable orders, retain greedy choices when possible, then reassign an eligible worker
++  // along an augmenting path if that is needed to fill another slot. Never count a worker twice.
++  if (limits) {
++    const out = new Map<string, CrewMember[]>();
++    type Slot = { site: string; si: NonNullable<ReturnType<typeof siteInfo>> };
++    const slots: Slot[] = [];
++    const pools = new Map<string, NpcState[]>();
++    const assigned = new Map<Slot, NpcState>();
++    const owners = new Map<string, Slot>();
++    for (const site of [...new Set(sites)].sort()) {
++      const si = siteInfo(state, site);
++      if (!si) continue;
++      out.set(site, []);
++      pools.set(site, state.npcs
++        .filter((n) => n.villageId === si.v && si.spec.crew.includes(n.profession) && canWork(n))
++        .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
++      for (let i = 0; i < Math.min(si.spec.slots, limits.get(site) ?? si.spec.slots); i++) slots.push({ site, si });
++    }
++    function place(slot: Slot, seen: Set<string>): boolean {
++      const pool = pools.get(slot.site)!;
++      for (const n of pool) {
++        if (seen.has(n.id) || owners.has(n.id)) continue;
++        seen.add(n.id);
++        owners.set(n.id, slot);
++        assigned.set(slot, n);
++        return true;
++      }
++      for (const n of pool) {
++        if (seen.has(n.id)) continue;
++        seen.add(n.id);
++        const prior = owners.get(n.id);
++        if (prior && place(prior, seen)) {
++          owners.set(n.id, slot);
++          assigned.set(slot, n);
++          return true;
++        }
++      }
++      return false;
++    }
++    for (const slot of slots) place(slot, new Set());
++    for (const slot of slots) {
++      const n = assigned.get(slot);
++      if (n) out.get(slot.site)!.push({ id: n.id, profession: n.profession, speed: slot.si.spec.skill?.[n.profession] ?? 1 });
++    }
++    return out;
++  }
+   const taken = new Set<string>();
+   const out = new Map<string, CrewMember[]>();
+   for (const site of [...new Set(sites)].sort()) {
