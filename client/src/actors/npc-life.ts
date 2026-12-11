@@ -3,6 +3,7 @@ import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
 import { npcManner, mannerWalkAllowed, type NpcManner } from './npc-manner';
 import { marketDuty, marketPose } from './npc-market-art';
+import { socialPartner, socialNod, type SocialResident } from './npc-social';
 import { domesticActivity, domesticPose, domesticProp, mealBowlOffset, mealSupportPose, waterDrawPose } from './npc-domestic';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
 import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, villagerScene, type Fidget, type GreetState } from './npc-style';
@@ -68,6 +69,7 @@ export function npcLife(
   anim: string,
   dt: number,
   viewer?: { x: number; y?: number; z: number } | null,
+  socialPeers?: readonly SocialResident[],
 ): NpcLifeResult {
   const j = m.userData.joints as Joints | undefined;
   const look = m.userData.look as Look | undefined;
@@ -89,6 +91,11 @@ export function npcLife(
   let wantYaw = 0;
   let wantPitch = 0;
   const calm = !work && (anim === 'idle' || anim === 'talk' || anim === 'walk' || anim === 'carry' || anim === 'sit');
+  // Only full visible rigs are eligible. Existing player dialogue and close gaze win.
+  const self = socialPeers?.find(p => p.id === n.id);
+  const peer = self && socialPeers && calm && !speaking && !trading
+    ? socialPartner(self, socialPeers, villagerScene()) : null;
+  let viewerClose = false;
   if (viewer && calm) {
     const dx = viewer.x - n.x;
     const dz = viewer.z - n.z;
@@ -96,17 +103,25 @@ export function npcLife(
     if (d < 7 && d > 0.3) {
       const rel = wrap(Math.atan2(dx, dz) - n.yaw);
       if (Math.abs(rel) < 2.0) {
+        viewerClose = d < 2.4 || speaking;
         wantYaw = clamp(rel, -1.1, 1.1) * (anim === 'walk' || anim === 'carry' ? 0.6 : 1);
         wantPitch = look.child ? -0.18 : 0.04;
       }
     }
+  }
+  const socialActive = !!peer && !viewerClose;
+  if (peer && socialActive) {
+    const rel = wrap(Math.atan2(peer.x - n.x, peer.z - n.z) - m.rotation.y);
+    wantYaw = clamp(rel, -.85, .85);
+    wantPitch = n.profession === 'child' && peer.profession !== 'child' ? -.13
+      : n.profession !== 'child' && peer.profession === 'child' ? .10 : .015;
   }
   s.look += (wantYaw - s.look) * k;
   s.lookP += (wantPitch - s.lookP) * k;
 
   // ---- idle fidgets (only while really idle and not looking at someone)
   const forced = m.userData.forceFidget as Fidget | undefined; // lab / tests
-  const f = anim !== 'idle' || work || domestic ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
+  const f = anim !== 'idle' || work || domestic || socialActive ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
   const fw = f.kind && Math.abs(s.look) < 0.25 ? f.w : 0;
   s.fid += (fw - s.fid) * k;
   const w = s.fid;
@@ -183,6 +198,10 @@ export function npcLife(
     sRx = p.shoulderX; sRy = p.shoulderY; sRz = p.shoulderZ; eRx = p.elbowX;
     sLx = -.12; sLy = 0; sLz = .09; eLx = -.25;
     headX += p.headX; headY += p.headY;
+  } else if (anim === 'talk' && !work && !speaking && n.taskKind === 'care') {
+    // Care task is not proof of spoken dialogue. A quiet listening stance.
+    sLx = -.18; sLy = 0; sLz = .10; eLx = -.42;
+    sRx = -.22; sRy = 0; sRz = -.10; eRx = -.46;
   } else if (anim === 'talk' && !work) {
     // both hands speak: palms open toward the listener in turns, now and then a point toward the village
     const manner = s.manner;
@@ -270,6 +289,8 @@ export function npcLife(
     headX += d.headX; headY += d.headY;
     sLx += d.armL; sRx += d.armR; eLx += d.elbowL; eRx += d.elbowR;
   }
+
+  if (socialActive && wave <= .001 && !work) headX += socialNod(s.t, look.seed);
 
   // ==== LEAD begin ==== ART-INT-7 idle breath/sway + slope lean (render only)
   const vis = npcVisualDelta(m as never, look, anim, dt, !!work);
