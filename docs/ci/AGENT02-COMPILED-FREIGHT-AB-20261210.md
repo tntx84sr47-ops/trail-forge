@@ -1,0 +1,17 @@
+# Agent02 actual compiled transport and freight economy A/B (2026-12-10 ET)
+Artifact16472310479, run48679141480, exact b138a2c98e92843b44c204a3ea1627e14a136618; local ZIP SHA256 07504f517f86bd0938ad6b23b1204fb6a18f049239cab53d769e046b57b88c44 rechecked. Node22.16.0 actual original compiled create-game SHA256 a04f7acfc39427cba0ea599a6701348639b54540cc083cf74a0f100503d5e6f0 and local tree-rescue SHA256 37647182a085a5e3ab66d4a7bed0e9ce309e5bf7c98743f7446e9415a727cba7 validated before execution. Actual source map content git blob hashes match inspected current main e71aa251ccb1a69ea8531361dd73fcdfbf0cea47: market.ts 202d19663a477432504058b7e5d42fa1d4b0e3ee, freight.ts 38a3d6809fad8ad90c700bd31577716938eb7bf3, contracts.ts 3bc5af3c8f63fd28b3393a0b971247d29190039e, courier.ts 6bd0de23ba8dd56f668a1e29e3391a7761cedf97. This is not whole-build identity.
+## Actual execution
+8 independent scenarios × 3 seeds50267/56584/55581 × original and rescue; create V1 Moontrail with guest, Date.now fixed, funded village stock and player positions set as fixtures. Actual game.command with player ID and transaction IDs, verify state changes, actual serialize/deserialize into matching factory. First run 36/36; extended run 48/48, zero failures, process exit0.
+| scenario | original | rescue | checks |
+|---|---:|---:|---|
+| pack delivery |3/3|3/3|buy 10 wood once, wrong destination refuses, restore and deliver with same unused tx, repeated delivery no additional coins; player+village coin conservation|
+| unfunded destination/retry |3/3|3/3|buy refuses broke destination, retry same tx after funding succeeds; broke delivery retains pack, same tx after funding settles|
+| pack cancel |3/3|3/3|return all 10 wood; refund only source's remaining 3 coins; repeat unchanged, coin conservation|
+| parcel |3/3|3/3|send 2 wood once, postage2 transferred, wrong receiver and wrong village denied, restore then claim once, coin conservation|
+| freight deliver |3/3|3/3|poster reserves 3 wood/12 coins once, hauler deposits5 once, escrow17, wrong village denied, restore then deliver and receive17, poster claims3 wood once, aggregate player coins conserved|
+| freight cancel |3/3|3/3|non-poster denied, cancel/refund12 once, poster claims3 wood once|
+| open expiry |3/3|3/3|restore, advance simTime past expiration then step, pay12 returned, 3 wood claim once|
+| carry expiry |3/3|3/3|restore, advance simTime past due then step, poster gets pay back+5 collateral, hauler retains3 wood, late deliver denied, balances unchanged|
+Local harness SHA256 08cf51d356707e68a36658d8bbc28bb2799b09ce8d5d59561f286168cd026f51, JSONL SHA256 20793054ca77c4cdb3821732f561bb11ef359f14e6671d4e8ed28fca58344bb3 (local files, not uploaded). No new defect in these 48 scenarios.
+## Scope
+Positions and funding deliberately set in fixture; elapsed expiry tested by setting simTime and real step, not waiting actual 600/300 seconds. Does not prove natural route availability, pathfinding, UI, cart capacity, network retry, Hub persistence, real devices or full rebuilt source. Existing lead-courier E2E "No good routes" is not closed by funded fixture. No production edits, merge, dispatch or deploy. Suggestions: preserve existing transaction and escrow mechanisms; ITEMS/LEAD/FIN-2 verify natural funded route discovery and cart split on actual current private build, then test two-player freight + UID parcel with real network. Avoid duplicate systems/tests already in existing suites. Existing M5 and partial-cancel review candidates remain pending independent actual source acceptance.
