@@ -1,0 +1,21 @@
+import {readFileSync,writeFileSync,unlinkSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const dir=new URL('.',import.meta.url),src=new URL('create-game-DiBP3iiC.js',dir),raw=readFileSync(src,'utf8'),sha=s=>createHash('sha256').update(s).digest('hex');
+if(sha(raw)!=='169374fe430875b383160dc64c48856420129b33781e7b6908ddded136459de3')throw Error('wrong build');
+const a='let f=[...c],p=[];for(let e of i){let t=f.indexOf(e.profession);t>=0?f.splice(t,1):p.push(e)}',b='let f=[...c],p=[],busy=e=>(e.taskKind===`harvest`||e.taskKind===`yard`)&&(e.workT??0)>0;for(let e of [...i.filter(busy),...i.filter(e=>!busy(e))]){let t=f.indexOf(e.profession);t>=0?f.splice(t,1):busy(e)||p.push(e)}';
+if(raw.split(a).length!==2)throw Error('preimage');const cand=raw.replace(a,b);if(cand.replace(b,a)!==raw)throw Error('reverse');
+const files=['hist-continuity-base.mjs','hist-continuity-candidate.mjs'].map(n=>new URL(n,dir));for(let i=0;i<2;i++)writeFileSync(files[i],[raw,cand][i]+'\nexport {Xv as allocate,Zv as produce};\n');
+let checks=0,fail=0,rows=[];const check=(ok,msg)=>{checks++;if(!ok){fail++;console.error(msg)}};
+try{const [old,neu]=await Promise.all(files.map(f=>import(f.href)));const world=old.t({seed:7,mapId:'moontrail',worldV:1});
+const professions=['lumberjack','mason','forager','farmer','hunter','trader','porter','builder'];
+for(const base of world.state.villages)for(const pop of [4,8,16,32])for(const scenario of ['steady','alternate','food-crisis'])for(const busyMode of ['none','quarter','all'])for(const seed of [7,42,77,123])for(const shore of [false,true]){
+ const initial=Array.from({length:pop},(_,i)=>({id:'p'+i,villageId:base.id,profession:professions[i%professions.length],hiredT:0,knockedOutT:0,cargo:null,workT:0,taskKind:'idle'}));
+ const make=()=>({people:structuredClone(initial),state:seed,draws:0,busyChanges:0,idleChanges:0,food:0,rounds:[]});const x=make(),y=make();
+ const step=(mod,s,t)=>{let v=structuredClone(base);v.project=null;v.threat=0;v.stockCap=1000;v.buildings=scenario==='food-crisis'?[]:[{id:'field',type:'field',stage:'done',level:1}];v.foodDays=scenario==='food-crisis'?1:8;v.stock={wood:10,stone:10,fiber:10,hide:10,food:10,tools:0,goods:0,coins:0};if(scenario==='alternate'){v.stock.wood=t%2?0:60;v.stock.stone=t%2?60:0;v.stock.food=40;}if(scenario==='food-crisis')v.stock.food=0;
+  for(let i=0;i<pop;i++){const active=t<5&&(busyMode==='all'||busyMode==='quarter'&&i%4===0);s.people[i].taskKind=active?(i%2?'yard':'harvest'):'idle';s.people[i].workT=active?2:0;}
+  const before=s.people.map(p=>p.profession),active=s.people.map(p=>p.workT>0);mod.allocate(v,s.people,{next:()=>{s.draws++;return ((s.state=(Math.imul(s.state,1664525)+1013904223)>>>0)/4294967296)}},shore);let busy=0,idle=0;for(let i=0;i<pop;i++)if(before[i]!==s.people[i].profession){if(active[i])busy++;else idle++;}s.busyChanges+=busy;s.idleChanges+=idle;const food0=v.stock.food;mod.produce(v,s.people,120);const food=v.stock.food-food0;s.food+=food;s.rounds.push({busy,idle,food,roles:s.people.map(p=>p.profession)});return {busy,idle,food};};
+ for(let t=0;t<6;t++){const aa=step(old,x,t),bb=step(neu,y,t);check(bb.busy===0,'busy changed');check(x.draws===y.draws,'rng count');check(Number.isFinite(aa.food)&&Number.isFinite(bb.food)&&aa.food>=-1e-9&&bb.food>=-1e-9,'food finite');if(busyMode==='none')check(JSON.stringify(x.rounds[t])===JSON.stringify(y.rounds[t]),'idle control');}
+ rows.push({village:base.id,pop,scenario,busyMode,seed,shore,old:{busy:x.busyChanges,idle:x.idleChanges,food:x.food,draws:x.draws},candidate:{busy:y.busyChanges,idle:y.idleChanges,food:y.food,draws:y.draws}});
+}
+}finally{for(const f of files)unlinkSync(f)}
+const sums=rows.reduce((a,r)=>{a.oldBusy+=r.old.busy;a.newBusy+=r.candidate.busy;a.oldIdle+=r.old.idle;a.newIdle+=r.candidate.idle;a.foodLower+=Number(r.candidate.food<r.old.food-1e-8);a.foodHigher+=Number(r.candidate.food>r.old.food+1e-8);a.foodEqual+=Number(Math.abs(r.candidate.food-r.old.food)<1e-8);return a},{oldBusy:0,newBusy:0,oldIdle:0,newIdle:0,foodLower:0,foodHigher:0,foodEqual:0});console.log(JSON.stringify({cases:rows.length,rounds:rows.length*6,checks,fail,candidateSha:sha(cand),sums,rows},null,2));if(fail)process.exitCode=1;
