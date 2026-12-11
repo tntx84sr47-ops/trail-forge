@@ -1,0 +1,96 @@
+{
+  "id": "ch1_night",
+  "duration": 20,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        2.2,
+        4.95,
+        6.5
+      ],
+      "target": [
+        0,
+        1.2,
+        -1.2
+      ]
+    },
+    {
+      "t": 5,
+      "position": [
+        1.6,
+        4.05,
+        5.4
+      ],
+      "target": [
+        0,
+        1.3,
+        -0.6
+      ]
+    },
+    {
+      "t": 10,
+      "position": [
+        -0.6,
+        3.55,
+        5
+      ],
+      "target": [
+        0,
+        1.1,
+        -1
+      ]
+    },
+    {
+      "t": 15,
+      "position": [
+        -1.5,
+        3.75,
+        5.6
+      ],
+      "target": [
+        0,
+        1.4,
+        -0.3
+      ]
+    },
+    {
+      "t": 20,
+      "position": [
+        -2,
+        4.45,
+        6.2
+      ],
+      "target": [
+        0,
+        1.1,
+        -0.8
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 1,
+      "end": 8.2,
+      "speaker": "Марта",
+      "ru": "Туман у реки! Факелы в руки. Кто дрожит, становись рядом со мной. Я тоже дрожу, ничего.",
+      "en": "Mist at the river! Torches up. If you're shaking, stand with me. I'm shaking too, and that's all right.",
+      "portrait": "painted/set9/portraits/elder_lakeside.webp"
+    },
+    {
+      "at": 8.5,
+      "end": 15.5,
+      "speaker": "Жаклин",
+      "ru": "Ставь фонарь сюда, к забору! Видишь — они к свету не подходят.",
+      "en": "Put a lantern here, by the fence! See — they won't come near the light."
+    },
+    {
+      "at": 15.8,
+      "end": 19,
+      "speaker": "Адам",
+      "ru": "Огонёк!",
+      "en": "Little light!"
+    }
+  ],
+  "cues": []
+}

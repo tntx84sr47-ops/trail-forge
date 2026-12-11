@@ -1,0 +1,1790 @@
+{
+  "face": "1a9d522e457fdaf9ef8c055c6a9a6e040ee94c9f",
+  "eyes": "b2cc2fce9cfeb09647ff5e068f561b09e0ffa9ab",
+  "rows": [
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 261,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 244,
+      "faceTriangles": 159
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 233,
+      "faceTriangles": 158
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 285,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 269,
+      "faceTriangles": 176
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 240,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 298,
+      "faceTriangles": 205
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 263,
+      "faceTriangles": 180
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 234,
+      "faceTriangles": 159
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 286,
+      "faceTriangles": 199
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 275,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 242,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 270,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 272,
+      "faceTriangles": 185
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 246,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 271,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 269,
+      "faceTriangles": 176
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 235,
+      "faceTriangles": 164
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 284,
+      "faceTriangles": 193
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 257,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 241,
+      "faceTriangles": 174
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 284,
+      "faceTriangles": 193
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 257,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 241,
+      "faceTriangles": 174
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 271,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 269,
+      "faceTriangles": 176
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 235,
+      "faceTriangles": 164
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 270,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 272,
+      "faceTriangles": 185
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 246,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 286,
+      "faceTriangles": 199
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 275,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 242,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 298,
+      "faceTriangles": 205
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 263,
+      "faceTriangles": 180
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 234,
+      "faceTriangles": 159
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 285,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 269,
+      "faceTriangles": 176
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 240,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 261,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 244,
+      "faceTriangles": 159
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 233,
+      "faceTriangles": 158
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 259,
+      "faceTriangles": 176
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 244,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 234,
+      "faceTriangles": 158
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 281,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 267,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 241,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 296,
+      "faceTriangles": 205
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 260,
+      "faceTriangles": 179
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 235,
+      "faceTriangles": 159
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 281,
+      "faceTriangles": 198
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 273,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 243,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 265,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 268,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 248,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 270,
+      "faceTriangles": 190
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 265,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 239,
+      "faceTriangles": 166
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 282,
+      "faceTriangles": 192
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 253,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 240,
+      "faceTriangles": 172
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 282,
+      "faceTriangles": 192
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 253,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 240,
+      "faceTriangles": 172
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 273,
+      "faceTriangles": 190
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 265,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 239,
+      "faceTriangles": 166
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 265,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 268,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 248,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 281,
+      "faceTriangles": 198
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 273,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 243,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 296,
+      "faceTriangles": 205
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 260,
+      "faceTriangles": 179
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 233,
+      "faceTriangles": 159
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 281,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 267,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 241,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 259,
+      "faceTriangles": 176
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 244,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 234,
+      "faceTriangles": 158
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 262,
+      "faceTriangles": 176
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 246,
+      "faceTriangles": 162
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 237,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 283,
+      "faceTriangles": 190
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 267,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 242,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 301,
+      "faceTriangles": 207
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 257,
+      "faceTriangles": 179
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 236,
+      "faceTriangles": 159
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 286,
+      "faceTriangles": 200
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 272,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 244,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 267,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 267,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 247,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 273,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 265,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 236,
+      "faceTriangles": 165
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 284,
+      "faceTriangles": 192
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 251,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 239,
+      "faceTriangles": 172
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 284,
+      "faceTriangles": 192
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 251,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 239,
+      "faceTriangles": 172
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 273,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 265,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 236,
+      "faceTriangles": 165
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 267,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 267,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 247,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 286,
+      "faceTriangles": 200
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 272,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 244,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 301,
+      "faceTriangles": 207
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 257,
+      "faceTriangles": 179
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 234,
+      "faceTriangles": 159
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 285,
+      "faceTriangles": 191
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 267,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 242,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 262,
+      "faceTriangles": 176
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 244,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 237,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 266,
+      "faceTriangles": 179
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 248,
+      "faceTriangles": 163
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 242,
+      "faceTriangles": 163
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 287,
+      "faceTriangles": 192
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 270,
+      "faceTriangles": 177
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 245,
+      "faceTriangles": 161
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 300,
+      "faceTriangles": 208
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 263,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 238,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 295,
+      "faceTriangles": 202
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 274,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 243,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 271,
+      "faceTriangles": 185
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 269,
+      "faceTriangles": 184
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 247,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 274,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 267,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 236,
+      "faceTriangles": 165
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 286,
+      "faceTriangles": 192
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 251,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 239,
+      "faceTriangles": 172
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 288,
+      "faceTriangles": 193
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 251,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 239,
+      "faceTriangles": 172
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 274,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 267,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 236,
+      "faceTriangles": 165
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 271,
+      "faceTriangles": 185
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 269,
+      "faceTriangles": 184
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 247,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 295,
+      "faceTriangles": 202
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 274,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 243,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 300,
+      "faceTriangles": 208
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 263,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 236,
+      "faceTriangles": 160
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 285,
+      "faceTriangles": 191
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 270,
+      "faceTriangles": 177
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 245,
+      "faceTriangles": 161
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 266,
+      "faceTriangles": 179
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 248,
+      "faceTriangles": 163
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 240,
+      "faceTriangles": 161
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 263,
+      "faceTriangles": 178
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 246,
+      "faceTriangles": 162
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 240,
+      "faceTriangles": 162
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 285,
+      "faceTriangles": 191
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 270,
+      "faceTriangles": 177
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 245,
+      "faceTriangles": 162
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 305,
+      "faceTriangles": 207
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 261,
+      "faceTriangles": 181
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 242,
+      "faceTriangles": 164
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 293,
+      "faceTriangles": 200
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 274,
+      "faceTriangles": 190
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 243,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 273,
+      "faceTriangles": 184
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 265,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 247,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 276,
+      "faceTriangles": 191
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 265,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 236,
+      "faceTriangles": 165
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 284,
+      "faceTriangles": 192
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 251,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 239,
+      "faceTriangles": 172
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -15,
+      "pitchDeg": -8,
+      "pairs": 284,
+      "faceTriangles": 192
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -15,
+      "pitchDeg": 0,
+      "pairs": 251,
+      "faceTriangles": 182
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -15,
+      "pitchDeg": 8,
+      "pairs": 241,
+      "faceTriangles": 172
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -10,
+      "pitchDeg": -8,
+      "pairs": 276,
+      "faceTriangles": 191
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -10,
+      "pitchDeg": 0,
+      "pairs": 263,
+      "faceTriangles": 175
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -10,
+      "pitchDeg": 8,
+      "pairs": 236,
+      "faceTriangles": 165
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -5,
+      "pitchDeg": -8,
+      "pairs": 273,
+      "faceTriangles": 184
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -5,
+      "pitchDeg": 0,
+      "pairs": 265,
+      "faceTriangles": 183
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": -5,
+      "pitchDeg": 8,
+      "pairs": 247,
+      "faceTriangles": 173
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 0,
+      "pitchDeg": -8,
+      "pairs": 293,
+      "faceTriangles": 200
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 274,
+      "faceTriangles": 190
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 0,
+      "pitchDeg": 8,
+      "pairs": 243,
+      "faceTriangles": 171
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 5,
+      "pitchDeg": -8,
+      "pairs": 305,
+      "faceTriangles": 207
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 5,
+      "pitchDeg": 0,
+      "pairs": 261,
+      "faceTriangles": 181
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 5,
+      "pitchDeg": 8,
+      "pairs": 238,
+      "faceTriangles": 162
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 10,
+      "pitchDeg": -8,
+      "pairs": 285,
+      "faceTriangles": 191
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 10,
+      "pitchDeg": 0,
+      "pairs": 270,
+      "faceTriangles": 177
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 10,
+      "pitchDeg": 8,
+      "pairs": 245,
+      "faceTriangles": 162
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 15,
+      "pitchDeg": -8,
+      "pairs": 263,
+      "faceTriangles": 178
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 15,
+      "pitchDeg": 0,
+      "pairs": 246,
+      "faceTriangles": 162
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 15,
+      "pitchDeg": 8,
+      "pairs": 242,
+      "faceTriangles": 164
+    }
+  ],
+  "baseline": [
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 275,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 275,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 273,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 273,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 272,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 272,
+      "faceTriangles": 188
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 274,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 274,
+      "faceTriangles": 189
+    },
+    {
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 274,
+      "faceTriangles": 190
+    },
+    {
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "yawDeg": 0,
+      "pitchDeg": 0,
+      "pairs": 274,
+      "faceTriangles": 190
+    }
+  ],
+  "summary": {
+    "poses": 210,
+    "baselineCrossings": [
+      275,
+      275,
+      273,
+      273,
+      272,
+      272,
+      274,
+      274,
+      274,
+      274
+    ],
+    "rotatedCases": 200,
+    "moreCrossings": 44,
+    "equalCrossings": 3,
+    "fewerCrossings": 153,
+    "maxIncrease": 31,
+    "minPairs": 233,
+    "maxPairs": 305
+  }
+}
