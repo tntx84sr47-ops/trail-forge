@@ -633,3 +633,4 @@ date	id	status	by	target	note
 2026-12-11	S-920fdcf	rejected	claude5-liveops	LIVEOPS	the hotbar broken frame does not pulse — it marks a real broken tool until repaired (owner rule: broken gear is always repairable); hiding it after one look would hide the state
 2026-12-11	S-a4e5b26	done	claude5-liveops	LIVEOPS	the red-main alarm issue/comment names the FIRST red commit of the streak (oldest red run of that workflow on main after its last green: sha, PR title, link; «or older» when no green in the last 50 runs) — scripts/red-alarm.mjs firstRed
 2026-12-11	S-cefbbfb	done	COMBAT		Jacqueline cheers on a person's first big calm merged
+2026-12-11	S-4dcd58c	claimed	claude5	COMBAT	batch 29: a big-calm «Calmed» line that meets a busy banner waits (short queue, stale after a few s) instead of being dropped — COMBAT code (boss-render / mob-finish)
