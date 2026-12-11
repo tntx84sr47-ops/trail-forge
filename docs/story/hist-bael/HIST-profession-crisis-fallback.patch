@@ -1,0 +1,16 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -437,3 +437,9 @@
+-    if (spare) spare.profession = 'fisher';
+-  }
+-}
++    if (spare) spare.profession = 'fisher';
++  }
++  // Review candidate: a fieldless food-crisis settlement needs a food producer.
++  if (v.foodDays < 3 && !v.buildings.some((b) => b.type === 'field' && b.stage === 'done') &&
++      !flexible.some((n) => n.profession === 'hunter' || n.profession === 'fisher')) {
++    const spare = flexible.find((n) => n.profession === 'farmer' && !((n.workT ?? 0) > 0));
++    if (spare) spare.profession = 'hunter';
++  }
++}
