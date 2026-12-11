@@ -45,7 +45,8 @@ export function limestoneTile({size=128,seed=913,wet=0}={}){
   const at=(x,y)=>height[mod(y,size)*size+mod(x,size)],spacing=2/size;
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const dx=(at(x+1,y)-at(x-1,y))/(2*spacing),dy=(at(x,y+1)-at(x,y-1))/(2*spacing);
-    const n=[-dx,dy,1],l=Math.hypot(...n);
+    // glTF V grows down the image; tangent-space green is -dH/dV.
+    const n=[-dx,-dy,1],l=Math.hypot(...n);
     normal.set(n.map(v=>byte(v/l*.5+.5)),3*(y*size+x));
   }
   return {size,seed,wet,meters:2,color,normal,orm,height,mortar,sample};
@@ -67,6 +68,7 @@ export function shadedPreview(tile,light=[-.42,.62,.66]){
   const rgb=new Uint8Array(tile.color.length),l=Math.hypot(...light),L=light.map(x=>x/l);
   for(let i=0;i<rgb.length;i+=3){
     const n=Array.from(tile.normal.slice(i,i+3),v=>v/255*2-1);
+    n[1]=-n[1]; // CPU light is expressed in world-up coordinates.
     const d=Math.max(0,n.reduce((s,x,k)=>s+x*L[k],0)/Math.hypot(...n));
     const ao=tile.orm[i]/255,r=tile.orm[i+1]/255;
     const H=[L[0],L[1],L[2]+1],hl=Math.hypot(...H);
