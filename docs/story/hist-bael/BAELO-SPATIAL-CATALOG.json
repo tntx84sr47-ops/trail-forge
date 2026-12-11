@@ -1,0 +1,219 @@
+{
+  "schema": "design-only-v1",
+  "period": [
+    117,
+    145
+  ],
+  "region": "baelo",
+  "status": "proposed_not_georeferenced",
+  "zones": [
+    {
+      "id": "shore",
+      "resources": [
+        "fish",
+        "shells"
+      ],
+      "jobs": [
+        "fisher",
+        "net maker"
+      ],
+      "links": [
+        "processing",
+        "regional_gate"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "processing",
+      "resources": [
+        "imported salt",
+        "fish",
+        "amphorae"
+      ],
+      "jobs": [
+        "salter",
+        "porter"
+      ],
+      "links": [
+        "shore",
+        "market",
+        "storage"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "market",
+      "resources": [
+        "food",
+        "tools",
+        "cloth"
+      ],
+      "jobs": [
+        "merchant",
+        "porter"
+      ],
+      "links": [
+        "processing",
+        "homes",
+        "fields",
+        "pasture",
+        "road"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "homes",
+      "resources": [
+        "household goods"
+      ],
+      "jobs": [
+        "artisan",
+        "caretaker"
+      ],
+      "links": [
+        "market",
+        "water"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "water",
+      "resources": [
+        "fresh water"
+      ],
+      "jobs": [
+        "maintenance worker"
+      ],
+      "links": [
+        "homes",
+        "gardens"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "gardens",
+      "resources": [
+        "vegetables",
+        "herbs"
+      ],
+      "jobs": [
+        "gardener"
+      ],
+      "links": [
+        "water",
+        "market"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "fields",
+      "resources": [
+        "barley",
+        "wheat",
+        "olives"
+      ],
+      "jobs": [
+        "farmer"
+      ],
+      "links": [
+        "market",
+        "storage",
+        "pasture"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "pasture",
+      "resources": [
+        "wool",
+        "milk"
+      ],
+      "jobs": [
+        "shepherd"
+      ],
+      "links": [
+        "fields",
+        "market"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "woodland",
+      "resources": [
+        "wood",
+        "acorns"
+      ],
+      "jobs": [
+        "woodworker"
+      ],
+      "links": [
+        "road"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "road",
+      "resources": [
+        "transport services"
+      ],
+      "jobs": [
+        "carter",
+        "escort"
+      ],
+      "links": [
+        "market",
+        "regional_gate",
+        "woodland"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "storage",
+      "resources": [
+        "stored grain",
+        "amphorae"
+      ],
+      "jobs": [
+        "warehouse worker"
+      ],
+      "links": [
+        "market",
+        "road"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    },
+    {
+      "id": "regional_gate",
+      "resources": [
+        "imported goods"
+      ],
+      "jobs": [
+        "carrier"
+      ],
+      "links": [
+        "road",
+        "shore"
+      ],
+      "evidence": "H3",
+      "sourceStatus": "pending site-specific verification"
+    }
+  ],
+  "constraints": [
+    "No new runtime IDs until owner lane mapping",
+    "No exact historical placement asserted",
+    "Salt imported until local evidence",
+    "No local ore deposit without evidence",
+    "Preserve existing saves and mode rules"
+  ]
+}
