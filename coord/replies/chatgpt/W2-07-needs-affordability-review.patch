@@ -1,0 +1,20 @@
+diff --git a/client/src/ui/panels/needs-ui.ts b/client/src/ui/panels/needs-ui.ts
+index d122338..f7a7d30 100644
+--- a/client/src/ui/panels/needs-ui.ts
++++ b/client/src/ui/panels/needs-ui.ts
+@@ -45,12 +45,13 @@ export function needsBody(g: Game, villageId: string): { scroll: string; foot: s
+   const cards = v.needs
+     .map((w) => {
+       const left = w.qty - w.got;
+-      const can = Math.min(left, w.have);
++      const affordable = Math.max(0, Math.min(left, Math.floor(v.treasury / w.pay)));
++      const can = Math.min(w.have, affordable);
+       const pct = Math.round((w.got / w.qty) * 100);
+       const act = w.done
+         ? `<span class="nd-act"><small>✅ ${L('Готово', 'Done')}</small></span>`
+         : `<span class="nd-act"><button type="button" data-nd="give" data-item="${esc(w.item)}" data-n="1" ${can >= 1 ? '' : 'disabled'}>${L('Сдать', 'Give')} 1</button>${can > 1 ? `<button type="button" data-nd="give" data-item="${esc(w.item)}" data-n="${can}">${L('Сдать', 'Give')} ${can}</button>` : ''}</span>`;
+-      return `<div class="tf-need${w.done ? ' done' : ''}" data-need="${esc(w.item)}">${gi(w.item)}<b>${esc(nameOf(w.item))} · ${w.got}/${w.qty}</b><small>${L('Платят', 'Pays')} <b>${w.pay} 🪙</b> ${L('(обычно', '(usually')} ${w.fair}) · ${L('у вас', 'you have')} ${w.have}</small><div class="nd-bar"><i style="width:${pct}%"></i></div>${act}</div>`;
++      return `<div class="tf-need${w.done ? ' done' : ''}" data-need="${esc(w.item)}">${gi(w.item)}<b>${esc(nameOf(w.item))} · ${w.got}/${w.qty}</b><small>${L('Платят', 'Pays')} <b>${w.pay} 🪙</b> ${L('(обычно', '(usually')} ${w.fair}) · ${L('у вас', 'you have')} ${w.have}${!w.done && affordable < left ? ` · ${L('Казна оплатит до', 'Treasury can pay for')} ${affordable}` : ''}</small><div class="nd-bar"><i style="width:${pct}%"></i></div>${act}</div>`;
+     })
+     .join('');
+   const st = v.standing;
