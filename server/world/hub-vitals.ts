@@ -82,6 +82,8 @@ export class HubVitals {
   private slowRoomMs = 0;
   private slowRoomAt = 0;
   private slowLogged = new Map<string, number>();
+  /** S-0d4f95d: the latest slow step of each room (code → when, ms) — only for the owner's /admin/vitals, never /health. */
+  private slowLast = new Map<string, { at: number; ms: number }>();
   private steps = new Map<string, number>();
   private snaps = new Map<string, number>();
   private bigLogged = new Set<string>();
@@ -128,6 +130,11 @@ export class HubVitals {
     if (ms >= this.slowRoomMs || w - this.slowRoomAt > MAX_WINDOW_MS) {
       this.slowRoomMs = ms;
       this.slowRoomAt = w;
+    }
+    if (ms >= SLOW_ROOM_MS) { // S-0d4f95d
+      this.slowLast.delete(code); // re-insert: the Map keeps the newest last
+      this.slowLast.set(code, { at: w, ms: r1(ms) });
+      if (this.slowLast.size > 200) this.slowLast.delete(this.slowLast.keys().next().value as string);
     }
     if (ms >= SLOW_ROOM_MS && w - (this.slowLogged.get(code) ?? -Infinity) >= SLOW_LOG_EVERY_MS) {
       this.slowLogged.set(code, w);
@@ -209,6 +216,18 @@ export class HubVitals {
     return this.busyMins.length;
   }
 
+  /** S-0d4f95d: rooms with a slow step in the last 24 h, newest first (at most 50): code, ms of that step, ISO time. */
+  slowRoomsList(): { code: string; ms: number; at: string }[] {
+    const from = this.wall() - BUSY_WINDOW_MIN * 60_000;
+    const out: { code: string; ms: number; at: string }[] = [];
+    for (const [code, v] of [...this.slowLast].reverse()) {
+      if (v.at <= from) continue;
+      out.push({ code, ms: v.ms, at: new Date(v.at).toISOString() });
+      if (out.length >= 50) break;
+    }
+    return out;
+  }
+
   /** S-c9aa539: the real time between pumps right now (ms, 0.1 ms steps); the phone hears it in every pong. */
   gapMs(): number {
     return r1(this.gap);
@@ -277,4 +296,15 @@ export function hubShape(sims: Iterable<ShapeSim>, rooms: Record<string, { world
   let roomsV2 = 0;
   for (const code in rooms) if (rooms[code]!.worldV === 2) roomsV2++;
   return { physWorlds, physCap: MAX_PHYS_WORLDS, physErrorRooms, physSlowSteps, physStepUsMax, tiers: ['full', 'lite'], worldVs: [1, 2], worldVDefault: ROOM_WORLD_V, roomsV2 };
+}
+
+/* ---- S-0d4f95d: the owner's /admin/vitals (token only): WHICH rooms, for support. /health keeps numbers only. ---- */
+export function physRoomsList(sims: Iterable<[string, ShapeSim]>): { code: string; stepUs: number; slow: boolean; error: string | null }[] {
+  const out: { code: string; stepUs: number; slow: boolean; error: string | null }[] = [];
+  for (const [code, s] of sims) {
+    if (!s.phys) continue;
+    const us = s.phys.stats.stepUs ?? 0;
+    out.push({ code, stepUs: us, slow: us > PHYS_SLOW_STEP_US, error: s.phys.stats.error ?? null });
+  }
+  return out.sort((a, b) => Number(!!b.error) - Number(!!a.error) || b.stepUs - a.stepUs);
 }
