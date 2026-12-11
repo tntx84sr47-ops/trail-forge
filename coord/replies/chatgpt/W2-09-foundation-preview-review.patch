@@ -1,0 +1,30 @@
+diff --git a/client/src/render/world2/lantern-art-live.ts b/client/src/render/world2/lantern-art-live.ts
+--- a/client/src/render/world2/lantern-art-live.ts
++++ b/client/src/render/world2/lantern-art-live.ts
+@@ -4,6 +4,7 @@
+ import { createLantern, type LanternView } from '../../mobs/dungeon-view';
+ import { createRidgeArtLantern } from '../gfx/ridge-shrine-view';
+ import { createLakeArtLantern, createForestArtLantern, createMeadowArtLantern } from '../gfx/regional-lantern-view';
++import { seatLanternFoundation } from '../gfx/lantern-foundation';
+ import { LANTERN_MODEL, isLit } from '@shared/lantern-art.ts';
+ import worldMap from '../../../../data/world-map.json';
+ 
+@@ -18,6 +19,8 @@
+ export const lanternsOn = (): boolean => typeof location === 'undefined' || new URLSearchParams(location.search).get('lanterns') !== '0';
+ 
+ const MODEL = LANTERN_MODEL;
++// Private visual comparison only; default and V1 remain unchanged.
++const FOUNDATION_PREVIEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lanternfoundation') === '1';
+ 
+ interface MapLantern { id: string; signal?: string; mapId: string }
+ const LANTERNS = ((worldMap as unknown as { lanterns: MapLantern[] }).lanterns).filter((l) => !!l.signal && !!MODEL[l.id]);
+@@ -61,6 +64,9 @@
+         const view = model === 'ridge' ? createRidgeArtLantern() : model === 'lake' ? createLakeArtLantern()
+           : model === 'forest' ? createForestArtLantern() : model === 'meadow' ? createMeadowArtLantern() : createLantern(model!);
+         view.group.position.set(site.x, game.heightAt(site.x, site.z), site.z);
++        if (FOUNDATION_PREVIEW && st.worldV === 2 && (model === 'forest' || model === 'ridge')) {
++          seatLanternFoundation(view.group, model, (x, z) => game.heightAt(x, z), game.waterLevel);
++        }
+         view.group.traverse((o) => { o.raycast = () => undefined; (o as THREE.Mesh).castShadow = false; });
+         view.setState(lit ? 'lit' : 'off');
+         this.group.add(view.group);
