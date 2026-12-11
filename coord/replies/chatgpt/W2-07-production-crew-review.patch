@@ -1,0 +1,31 @@
+diff --git a/shared/production.ts b/shared/production.ts
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -382,7 +382,7 @@
+  * E09: the crew of every site with work to do, recomputed each tick (stable order by NPC id, so it is deterministic and
+  * survives save / load). One person works at one site at a time (no double shift); a site gets at most `slots` people.
+  */
+-export function crews(state: GameState, sites: Iterable<string>): Map<string, CrewMember[]> {
++export function crews(state: GameState, sites: Iterable<string>, limits?: ReadonlyMap<string, number>): Map<string, CrewMember[]> {
+   const taken = new Set<string>();
+   const out = new Map<string, CrewMember[]>();
+   for (const site of [...new Set(sites)].sort()) {
+@@ -393,7 +393,7 @@
+       .filter((n) => n.villageId === si.v && si.spec.crew.includes(n.profession) && canWork(n) && !taken.has(n.id))
+       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+     for (const n of pool) {
+-      if (list.length >= si.spec.slots) break;
++      if (list.length >= Math.min(si.spec.slots, limits?.get(site) ?? si.spec.slots)) break;
+       taken.add(n.id);
+       list.push({ id: n.id, profession: n.profession, speed: si.spec.skill?.[n.profession] ?? 1 });
+     }
+@@ -421,7 +421,8 @@
+     if (!si) continue;
+     for (const j of jobs) if (j.state === 'starved' || j.state === 'stocked') restartJob(p, j, si.v, env, state.simTime);
+   }
+-  const crewOf = crews(state, [...bySite].filter(([, jobs]) => jobs.some((j) => j.state !== 'starved' && j.state !== 'stocked')).map(([site]) => site));
++  const activeCounts = new Map([...bySite].map(([site, jobs]) => [site, jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked').length] as const));
++  const crewOf = crews(state, [...activeCounts].filter(([, count]) => count > 0).map(([site]) => site), activeCounts);
+   const helpers = helpersBySite(state); // ==== LEAD ==== G-5c
+   for (const [site, jobs] of bySite) {
+     const si = siteInfo(state, site);
