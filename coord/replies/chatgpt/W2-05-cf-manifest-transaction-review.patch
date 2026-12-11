@@ -1,0 +1,125 @@
+diff --git a/server/cf/worker.ts b/server/cf/worker.ts
+index df7c516..f844712 100644
+--- a/server/cf/worker.ts
++++ b/server/cf/worker.ts
+@@ -18,7 +18,7 @@
+ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': '*' };
+ const SWEEP_MS = 6 * 3600 * 1000;
+ 
+-const CHUNK = 100_000; // keep each stored value far below the per-key limit
++const CHUNK = 100_000; // UTF-16 units; TFHub uses the SQLite-backed Durable Object store
+ const MAX_CHUNKS = 127; // 128 keys per multi-put, including the count
+ 
+ function checkedChunkCount(n: unknown): number {
+@@ -28,34 +28,93 @@
+   return n;
+ }
+ 
++interface ChunkManifest { v: 1; length: number; hashes: string[] }
++function checkedManifest(raw: unknown, n: number): ChunkManifest | undefined {
++  if (raw === undefined) return undefined; // existing pre-manifest snapshots
++  const m = raw as Partial<ChunkManifest> | null;
++  if (!m || m.v !== 1 || !Number.isInteger(m.length) || m.length! < 0 ||
++      m.length! > MAX_CHUNKS * CHUNK || Math.max(1, Math.ceil(m.length! / CHUNK)) !== n ||
++      !Array.isArray(m.hashes) || m.hashes.length !== n ||
++      m.hashes.some(h => typeof h !== 'string' || !/^[0-9a-f]{64}$/.test(h))) {
++    throw new Error('Invalid snapshot integrity manifest');
++  }
++  return m as ChunkManifest;
++}
++
++// JSON string encoding preserves even a surrogate pair split between chunks.
++async function chunkHash(part: string): Promise<string> {
++  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(part)));
++  return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
++}
++
+ function chunkedStore(storage: DurableObjectStorage): Store {
++  async function readHeader(tx: DurableObjectTransaction, key: string) {
++    const header = await tx.get<unknown>([key + '#n', key + '#m']);
++    const count = header.get(key + '#n');
++    const raw = header.get(key + '#m');
++    if (count === undefined) {
++      if (raw !== undefined || (await tx.list({ prefix: key + '#', limit: 1 })).size) {
++        throw new Error('Snapshot chunks exist without a count');
++      }
++      return undefined;
++    }
++    const n = checkedChunkCount(count);
++    return { n, manifest: checkedManifest(raw, n) };
++  }
+   return {
+     async get(key) {
+-      const count = await storage.get<number>(key + '#n');
+-      if (count === undefined) return undefined;
+-      const n = checkedChunkCount(count);
+-      const keys = Array.from({ length: n }, (_, i) => `${key}#${i}`);
+-      const parts = await storage.get<string>(keys);
+-      return keys.map((k, i) => {
+-        const part = parts.get(k);
+-        if (typeof part !== 'string' || part.length > CHUNK ||
+-            (i < n - 1 && part.length !== CHUNK) || (n > 1 && part.length === 0)) {
+-          throw new Error('Invalid or missing snapshot chunk');
++      const snapshot = await storage.transaction(async tx => {
++        const h = await readHeader(tx, key);
++        if (!h) return undefined;
++        const keys = Array.from({ length: h.n }, (_, i) => `${key}#${i}`);
++        const parts = await tx.get<string>(keys);
++        const chunks = keys.map((k, i) => {
++          const part = parts.get(k);
++          if (typeof part !== 'string' || part.length > CHUNK ||
++              (i < h.n - 1 && part.length !== CHUNK) || (h.n > 1 && part.length === 0)) {
++            throw new Error('Invalid or missing snapshot chunk');
++          }
++          return part;
++        });
++        return { chunks, manifest: h.manifest };
++      });
++      if (!snapshot) return undefined;
++      const { chunks, manifest } = snapshot;
++      const value = chunks.join('');
++      if (manifest) {
++        if (value.length !== manifest.length) throw new Error('Snapshot length mismatch');
++        for (let i = 0; i < chunks.length; i++) {
++          if (await chunkHash(chunks[i]!) !== manifest.hashes[i]) throw new Error('Snapshot checksum mismatch');
+         }
+-        return part;
+-      }).join('');
++      }
++      return value;
+     },
+     async put(key, value) {
+       const n = checkedChunkCount(Math.max(1, Math.ceil(value.length / CHUNK)));
+       const entries: Record<string, string | number> = { [key + '#n']: n };
+-      for (let i = 0; i < n; i++) entries[`${key}#${i}`] = value.slice(i * CHUNK, (i + 1) * CHUNK);
+-      await storage.put(entries);
++      const manifest: ChunkManifest = { v: 1, length: value.length, hashes: [] };
++      for (let i = 0; i < n; i++) {
++        const part = value.slice(i * CHUNK, (i + 1) * CHUNK);
++        entries[`${key}#${i}`] = part;
++        manifest.hashes.push(await chunkHash(part));
++      }
++      await storage.transaction(async tx => {
++        const old = await readHeader(tx, key);
++        await tx.put(entries);
++        await tx.put(key + '#m', manifest);
++        // A pre-manifest record may contain historical stale tails; sweep once on upgrade.
++        const end = old ? (old.manifest ? old.n : MAX_CHUNKS) : n;
++        if (end > n) await tx.delete(Array.from({ length: end - n }, (_, i) => `${key}#${i + n}`));
++      });
+     },
+     async del(key) {
+-      const count = await storage.get<number>(key + '#n');
+-      if (count === undefined) return;
+-      const n = checkedChunkCount(count);
+-      await storage.delete([key + '#n', ...Array.from({ length: n }, (_, i) => `${key}#${i}`)]);
++      await storage.transaction(async tx => {
++        const old = await readHeader(tx, key);
++        if (!old) return;
++        const end = old.manifest ? old.n : MAX_CHUNKS;
++        await tx.delete([key + '#n', ...Array.from({ length: end }, (_, i) => `${key}#${i}`)]);
++        await tx.delete(key + '#m');
++      });
+     },
+   };
+ }
