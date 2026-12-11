@@ -2,7 +2,7 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4816** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4817** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3725** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 44
 - next (P0) 0 · open 3359 · claimed 2 · done 315 · rejected 23 · dup 2

@@ -808,6 +808,7 @@ S-fba0f03	P3	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	G02 compare with 
 S-fa63de1	P3	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0) for save compat		player bug/save		coord/HANDOFF.md:24
 S-031adc7	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	LIVEOPS	1) the nightly soak could print busyMax24h next to busyMin24h in its summary		player x2 recent		coord/HANDOFF.md:3155 coord/HANDOFF.md:3156
 S-6f24a91	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	LIVEOPS	1) the village event log (pushEvent ru/en pairs) is already bilingual — sim.ts toasts could use the same pattern		player x2 recent		coord/HANDOFF.md:3141 coord/HANDOFF.md:3142
+S-f1aee25	P3	5	work	LEAD	open		2	2026-12-11	2026-12-11	LIVEOPS	1) the soak could walk the soak player a few metres (a move command) so the character controller really sweeps, not only stands		player x2 recent		coord/HANDOFF.md:3163 coord/HANDOFF.md:3164
 S-0116a5b	P3	5	work	WORLD	open		2	2026-12-10	2026-12-10	ITEMS	village food days on the map pin of each village		player x2 recent		coord/HANDOFF.md:3034 coord/HANDOFF.md:3035
 S-03a2186	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	the white-line legend once per rule set too		player x2 recent		coord/HANDOFF.md:2966 coord/HANDOFF.md:2968
 S-0e760a9	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	COMBAT: the dialog could offer «Say sorry» (a gift) to calm one on the spot		player x2 recent	already in the game: the dialog Gift tab calms an angry villager (shared/dialog.ts applyGift sets hostile=false, mood care); and since S-0c499a1 walking away calms one too	coord/HANDOFF.md:3029 coord/HANDOFF.md:3031
@@ -1176,7 +1177,6 @@ S-6dc69ce	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	FIN-3: aim with th
 S-8402e94	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	do not auto-play `ch1_night` during combat (ChatGPT's own warning)		player recent		coord/HANDOFF.md:3155
 S-98b89cf	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	offer the authored head in the creator only for the matching looks so nobody sees it silently drop back		player recent		coord/HANDOFF.md:3154
 S-bca00b2	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	a `?lang=` line in the in-game settings help so testers know the switch		player recent		coord/HANDOFF.md:3150
-S-f1aee25	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LIVEOPS	1) the soak could walk the soak player a few metres (a move command) so the character controller really sweeps, not only stands		player recent		coord/HANDOFF.md:3163
 S-0203210	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the Profile fold could show a one-line «what changes» list (reports, Hardcore, chat) under the switch (LEAD panel)		player recent		coord/HANDOFF.md:3009
 S-0417acc	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	a short haptic tick when the ring turns white		player recent		coord/HANDOFF.md:2965
 S-05f1cb9	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	blink/gaze: the sculpt is static, the legacy face did not blink either		player recent		coord/HANDOFF.md:2955
