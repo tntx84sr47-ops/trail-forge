@@ -15,8 +15,8 @@ for (const [name, q] of [['on', '?jac=0'], ['off', '?jac=0&perf=0']] as const) {
     if (name === 'on') { await page.evaluate(() => (window as any).__tfWho.set('hero')); await page.waitForTimeout(800); }
     const st = await page.evaluate(() => (window as any).__tfPersona);
     console.log(name, JSON.stringify(st));
-    // the hero and the villagers around the village centre carry the layer (software GL: Adam/Jacqueline are compact rigs without it)
-    if (name === 'on') { expect(st.rigs).toBeGreaterThanOrEqual(3); expect(st.frames).toBeGreaterThan(5); expect(st.speaking).toBeGreaterThan(0); /* the rig whose key is the on-screen speaker is flagged as speaking */ } else expect(st.rigs).toBe(0);
+    // the Poser layer is on the adult hero (villagers get theirs from npc-visual-live; software GL: Adam/Jacqueline are compact rigs without it)
+    if (name === 'on') { expect(st.rigs).toBeGreaterThanOrEqual(1); expect(st.frames).toBeGreaterThan(5); expect(st.speaking).toBeGreaterThan(0); /* the rig whose key is the on-screen speaker is flagged as speaking */ } else expect(st.rigs).toBe(0);
     expect(errs).toEqual([]);
     await browser.close();
   });

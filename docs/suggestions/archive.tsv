@@ -4741,3 +4741,5 @@ S-668f335	S-668f335	2026-12-10	LIVEOPS	coord/HANDOFF.md:3122	1) also look in the
 S-bf177b7	S-bf177b7	2026-12-10	LIVEOPS	coord/HANDOFF.md:3124	1) a «Clear» button under the list
 S-195fd39	S-195fd39	2026-12-10	LEAD	coord/HANDOFF.md:3125	~100 g-series specs use the same reload+sleep pattern and pass today by luck: use bootSettled
 S-dbbb800	S-dbbb800	2026-12-10	LEAD	coord/HANDOFF.md:3125	STILL RED (for FIN-2): g150 (stale: 'old orb hidden'), lead-coin-gift, lead-courier en+ru, lead-craft-lean, lead-g3-perf-budget, lead-item-chain ru, lead-pc-input WASD, lead-stable x2, lead-story-skip, lead-worlds-cap
+S-90a12fb	S-90a12fb	2026-12-10	LEAD	coord/HANDOFF.md:3126	1) still red alone (not mine, FIN-2): lead-courier en+ru ('No good routes from here' with the spec's setup: check packRoutes after W2-07), lead-coin-gift, lead-craft-lean (129.9 vs 151.7), lead-item-chain ru, lead-pc-input WASD, lead-stable x2
+S-357571b	S-357571b	2026-12-10	LEAD	coord/HANDOFF.md:3126	story-skip and worlds-cap pass alone (flaky under load)
