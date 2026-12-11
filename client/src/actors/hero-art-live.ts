@@ -23,7 +23,7 @@ import { installLiveSkinMaterials } from './hero-live-surface.ts';
 import { clearActorCameraFade } from '../render/gfx/companion-camera-fade.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, motionRebases: 0, motionLastRebase: null as {speed:number;accel:number;turn:number;distance:number;dt:number}|null, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', upperActive: 0, upperMounts: 0, upperVertices: 0, upperTriangles: 0, upperBones: 0, upperCuffTriangles: 0, upperPatternVertices: 0, upperCollarVertices: 0, upperError: '', lowerActive: 0, lowerFootwear: [] as {socket:string;worn:string[];baseVisible:boolean[]}[], lowerMounts: 0, lowerVertices: 0, lowerTriangles: 0, lowerBones: 0, lowerWaist: 0, lowerAnkleFit: false, lowerBootMeshes: 0, lowerBootTriangles: 0, lowerError: '', lowerBeltTriangles: 0, lowerDqs: false, lowerDqsRigid: false, lowerDqsUpdates: 0, lowerDqsMs: 0, atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, motionRebases: 0, motionLastRebase: null as {speed:number;accel:number;turn:number;distance:number;dt:number}|null, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', neckRootActive: 0, neckRootWidth: 0, neckRootOriginalWidth: 0, neckRootMoved: 0, neckRootError: '', neckAnatomyStrength: 0, upperActive: 0, upperMounts: 0, upperVertices: 0, upperTriangles: 0, upperBones: 0, upperCuffTriangles: 0, upperPatternVertices: 0, upperCollarVertices: 0, upperError: '', lowerActive: 0, lowerFootwear: [] as {socket:string;worn:string[];baseVisible:boolean[]}[], lowerMounts: 0, lowerVertices: 0, lowerTriangles: 0, lowerBones: 0, lowerWaist: 0, lowerAnkleFit: false, lowerBootMeshes: 0, lowerBootTriangles: 0, lowerError: '', lowerBeltTriangles: 0, lowerDqs: false, lowerDqsRigid: false, lowerDqsUpdates: 0, lowerDqsMs: 0, atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
@@ -65,6 +65,8 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
   if (typeof location === 'undefined' || !wantsAuthoredLiveHead(location.search, look, artLite())) return;
   const flags = new URLSearchParams(location.search);
   const neckRequested = flags.get('heroneck') === 'bridge';
+  const rootRequested=neckRequested&&flags.get('heroneckroot')==='fit';
+  const anatomyRequested=neckRequested&&flags.get('heronecktaper')==='1';
   const regionalRequested = flags.get('herohair') === 'regional';
   // Single adult reference atlas is not a palette-aware texture. Never override other creator skin choices.
   const atlasRequested = flags.get('heroskin') === 'atlas' && neckRequested && look.skin === 1;
@@ -80,7 +82,9 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
     ? import('../render/gfx/hero-skin-atlas.ts').catch((error: unknown) => {
       if (art.active) heroArtStats.atlasError = String(error);
       return null;
-    }) : Promise.resolve(null)]).then(([mod, neckModule, regional, atlasModule]) => {
+    }) : Promise.resolve(null), rootRequested
+    ? import('../render/gfx/hero-neck-root-binding.ts').catch((error:unknown)=>{if(art.active)heroArtStats.neckRootError=String(error);return null;})
+    : Promise.resolve(null)]).then(([mod, neckModule, regional, atlasModule, rootMod]) => {
     if (!art.active || artLite()) return;
     clearActorCameraFade(art.root);
     const eyeRequested=flags.get('heroeyes')==='optics';
@@ -103,10 +107,23 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
       throw error;
     }
     let bridge: ReturnType<NonNullable<typeof neckModule>['installLiveNeckBridge']>|undefined;
-    let wasActive=false,updates=0,fallbacks=0;
+    let wasActive=false,updates=0,fallbacks=0,rootFit=false;
     if(neckModule&&art.body){
-      try{bridge=neckModule.installLiveNeckBridge(face,art.body.neck);}
-      catch(error){heroArtStats.neckError=String(error);}
+      try{
+        if(rootMod){
+          const f=rootMod.setNeckRootFit(face,true);
+          if(!f||!f.enabled||!Number.isFinite(f.width)||f.originalWidth<=0||Math.abs(f.width/f.originalWidth-.76)>1e-5)throw Error('invalid root fit');
+          rootFit=true;heroArtStats.neckRootWidth=f.width;heroArtStats.neckRootOriginalWidth=f.originalWidth;heroArtStats.neckRootMoved=f.changed;
+        }
+        bridge=neckModule.installLiveNeckBridge(face,art.body.neck,anatomyRequested);
+        bridge.sync();
+        if(!bridge.metrics.active)throw Error('initial neck bridge fit failed');
+      }catch(error){
+        bridge?.dispose();bridge=undefined;rootMod?.setNeckRootFit(face,false);rootFit=false;
+        heroArtStats.neckRootError=String(error);
+        try{bridge=neckModule.installLiveNeckBridge(face,art.body.neck);}
+        catch(error){heroArtStats.neckError=String(error);}
+      }
     }
     let atlas:InstanceType<NonNullable<typeof atlasModule>['HeroSkinAtlas']>|undefined;
     let atlasActive=false,atlasRejected=false;
@@ -134,7 +151,12 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
           }
         }else if(status==='failed'){heroArtStats.atlasError='atlas decode failed';}
       }
-      bridge.sync(edge);const m=bridge.metrics;
+      bridge.sync(edge);let m=bridge.metrics;
+      if(rootFit&&!m.active&&neckModule&&art.body){
+        clearActorCameraFade(art.root);bridge.dispose();rootMod?.setNeckRootFit(face,false);rootFit=false;heroArtStats.neckRootActive--;heroArtStats.neckRootError='dynamic fit rejected';
+        bridge=neckModule.installLiveNeckBridge(face,art.body.neck);bridge.sync(edge);m=bridge.metrics;updates=0;fallbacks=0;
+      }
+      heroArtStats.neckAnatomyStrength=m.anatomyStrength;
       heroArtStats.atlasColorEdgeError=m.colorEdgeError;
       if(m.active!==wasActive){heroArtStats.neckActive+=m.active?1:-1;wasActive=m.active;}
       heroArtStats.neckUpdates+=m.updates-updates;updates=m.updates;
@@ -142,6 +164,7 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
       heroArtStats.neckTriangles=m.triangles;heroArtStats.neckEdgeError=m.edgeError;heroArtStats.neckMs=m.ms;
       if(m.error)heroArtStats.neckError=m.error;
     };
+    if(rootFit)heroArtStats.neckRootActive++;
     syncNeck();syncEyes();
     mounted.face.visible = false;
     art.authored = {
@@ -150,7 +173,7 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
         try {
           clearActorCameraFade(art.root);
           try { if(atlas){atlas.setEnabled(false);atlas.dispose();} }
-          finally { if(atlasActive)heroArtStats.atlasActive--; heroArtStats.atlasStatus='off'; bridge?.dispose(); }
+          finally { if(atlasActive)heroArtStats.atlasActive--; heroArtStats.atlasStatus='off'; bridge?.dispose(); if(rootFit){rootMod?.setNeckRootFit(face,false);heroArtStats.neckRootActive--;} }
         }
         finally {
           if(wasActive)heroArtStats.neckActive--;
