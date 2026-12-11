@@ -1,0 +1,30 @@
+{
+  "base": "cf5d787df4ac4c660d45e0caf8fec358aece7eee",
+  "candidate": "7b68fc3e4dd18c68ba656192d57c27173ac3c36a",
+  "three": "0.187.0",
+  "coreBlob": "0ee9b6d588348c3177b91d6093cfe8b167778db8",
+  "utilsBlob": "cc9b14d3f2b1619ef617810a3d36e4e43b69211f",
+  "oldBakeBlob": "23de50ee384df9924283dae291a1ec38f86da5ef",
+  "newBakeBlob": "4740f56d03dd2517d211ecf3251d851dacb52f02",
+  "baseline": {
+    "checks": 2304,
+    "fixtures": 36,
+    "breathingSteps": 2160,
+    "maxGap": 0.2015999984755119,
+    "maxScaleError": 0.33999999999999997,
+    "maxHeightError": 0.44199999603629114,
+    "scaleFailures": 27,
+    "contactFailures": 36
+  },
+  "candidateResult": {
+    "checks": 2304,
+    "fixtures": 36,
+    "breathingSteps": 2160,
+    "maxGap": 0,
+    "maxScaleError": 0,
+    "maxHeightError": 5.2616000445482314e-8,
+    "scaleFailures": 0,
+    "contactFailures": 0
+  },
+  "method": "real Three core CPU fixture matrix, no browser/GPU/actual actor"
+}
