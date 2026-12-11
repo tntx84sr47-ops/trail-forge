@@ -18,7 +18,7 @@ import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts
 import { wantsAuthoredLiveHead, wantsTailoredLiveOutfit } from './hero-live-head-policy.mjs';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number) => void; dispose: () => void };
@@ -58,7 +58,12 @@ function mountHead(root: THREE.Object3D, look: HeroLook) {
  * The asynchronous request is owned by the exact rig mount, not the global hero. */
 function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, look: HeroLook): void {
   if (typeof location === 'undefined' || !wantsAuthoredLiveHead(location.search, look, artLite())) return;
-  void import('../render/gfx/hero-authored-head.ts').then((mod) => {
+  const neckRequested = new URLSearchParams(location.search).get('heroneck') === 'bridge';
+  void Promise.all([import('../render/gfx/hero-authored-head.ts'), neckRequested
+    ? import('./hero-live-neck-bridge.ts').catch((error: unknown) => {
+      if (art.active) heroArtStats.neckError = String(error);
+      return null;
+    }) : Promise.resolve(null)]).then(([mod, neckModule]) => {
     if (!art.active || artLite()) return;
     const face = mod.createAuthoredHeroHead(SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, look.hairColor, 25);
     try {
@@ -68,12 +73,32 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
       mod.disposeAuthoredHeroHead(face);
       throw error;
     }
+    let bridge: ReturnType<NonNullable<typeof neckModule>['installLiveNeckBridge']>|undefined;
+    let wasActive=false,updates=0,fallbacks=0;
+    if(neckModule&&art.body){
+      try{bridge=neckModule.installLiveNeckBridge(face,art.body.neck);}
+      catch(error){heroArtStats.neckError=String(error);}
+    }
+    const syncNeck=()=>{
+      if(!bridge)return;
+      bridge.sync();const m=bridge.metrics;
+      if(m.active!==wasActive){heroArtStats.neckActive+=m.active?1:-1;wasActive=m.active;}
+      heroArtStats.neckUpdates+=m.updates-updates;updates=m.updates;
+      heroArtStats.neckFallbacks+=m.fallbacks-fallbacks;fallbacks=m.fallbacks;
+      heroArtStats.neckTriangles=m.triangles;heroArtStats.neckEdgeError=m.edgeError;heroArtStats.neckMs=m.ms;
+      if(m.error)heroArtStats.neckError=m.error;
+    };
+    syncNeck();
     mounted.face.visible = false;
     art.authored = {
-      update: (dt, speed) => mod.updateAuthoredHeroFace(face, dt, 'quiet', speed),
+      update: (dt, speed) => {mod.updateAuthoredHeroFace(face, dt, 'quiet', speed);syncNeck();},
       dispose: () => {
-        try { mod.disposeAuthoredHeroHead(face); }
-        finally { mounted.face.visible = true; heroArtStats.authoredActive--; }
+        try { bridge?.dispose(); }
+        finally {
+          if(wasActive)heroArtStats.neckActive--;
+          try {mod.disposeAuthoredHeroHead(face);}
+          finally { mounted.face.visible = true; heroArtStats.authoredActive--; }
+        }
       },
     };
     heroArtStats.authoredHeads++;
