@@ -1,0 +1,274 @@
+{
+  "schema": "hist-immersion-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceMain": "8ac005b94ca5c30fdf75b1d41b9a546e2ca21d1f",
+  "quarterBlob": "635299d4eda3a38769f39bff41fc64dc8d7bf045",
+  "livingBlob": "f676e2a0104f040173b5a0b9cb03af20b05e343b",
+  "sourcePins": {
+    "shared/audio-plan.ts": "2281b0c197f8bfdf3bfb2a8bb26b606120e7c8f8",
+    "client/src/audio/engine.ts": "1129c340f5482ffaad5adcf3de6d8651bdd2e4a5",
+    "client/src/audio/ambience.ts": "901de4519acc7440bdd21e7455f6bd1b80289450",
+    "client/src/audio/sfx.ts": "3bc9e7871b708655cbcc535ce600cc53e7d100c5",
+    "client/src/audio/voices.ts": "bbefdbaf1c6d7dba2afd04b559b73db0ee1c0ef6",
+    "client/src/audio/space.ts": "2056fffed8a6adbc5be2eed6d03e53ee883de1c5",
+    "client/src/audio/env.ts": "0b0193b03de7293afdc84aae22b1702a5d4efe97",
+    "client/src/audio/steps.ts": "5cd0c387fa9b3efde933b4c4ab049f88c1ea7700",
+    "client/src/audio/dialogue-duck.ts": "85320c78783f7e76d981359223175ed7053f5bf4",
+    "client/src/audio/quiet-cap.ts": "e12e574c2412928a89d9aa099533142711ba0745"
+  },
+  "findings": [
+    "Seven ambient layers; spot ranges fire12m, village40m, shore20m; quadratic falloff. No new sound ID or file approved.",
+    "Nominal VoicePool budget8 normal/4 battery minus reserved continuous voices up to3; at least one pooled voice. Fixed ambience loops and actual WebAudio nodes are not bounded by this count alone. Battery reverb disconnected; quiet soft-cap0.58; dialogue duck effects0.22/ambience0.28/music0.35.",
+    "Global same-name90ms gate can suppress second source. Intentional protection; audible impact unverified. Quiet helper NaN diagnostic only; configure uses clampVolume upstream.",
+    "Sfx.sync uses camera listener; verify approved BIRD-EYE listening policy, no new listener. Existing normal-rig phase steps, horse distance proxy; no actual foot contact proof. Simple environmental roof probe is not complete acoustics."
+  ],
+  "zones": [
+    {
+      "buildingId": "Q-WELL",
+      "contact": "water",
+      "gate": "actual arrived water task, valid well",
+      "design": "water draw and container contact",
+      "legacyAnim": "work",
+      "fallback": "silent during pause or missing target",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-WORK",
+      "contact": "craft",
+      "gate": "actual workshop task and correct contact",
+      "design": "woodworking and tool handling",
+      "legacyAnim": "work",
+      "fallback": "no impact when inactive",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-STORE",
+      "contact": "carry",
+      "gate": "actual cargo and authorized task",
+      "design": "footsteps and crate contact",
+      "legacyAnim": "walk",
+      "fallback": "no receipt cue from decorative motion",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-MARKET",
+      "contact": "talk",
+      "gate": "actual dialogue or public crowd context",
+      "design": "quiet market presence",
+      "legacyAnim": "idle",
+      "fallback": "no invented spoken quest facts",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-FORGE",
+      "contact": "craft",
+      "gate": "actual smith work and valid target",
+      "design": "metal impact candidate",
+      "legacyAnim": "work",
+      "fallback": "no continuous hammer when inactive",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-FISH",
+      "contact": "craft",
+      "gate": "approved fish task and station",
+      "design": "water and vessel handling",
+      "legacyAnim": "work",
+      "fallback": "no unapproved recipe",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-H1",
+      "contact": "sleep",
+      "gate": "known household and actual authorized state",
+      "design": "subtle domestic presence",
+      "legacyAnim": "idle",
+      "fallback": "no private conversations through walls",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-H2",
+      "contact": "sleep",
+      "gate": "known household and actual authorized state",
+      "design": "subtle domestic presence",
+      "legacyAnim": "idle",
+      "fallback": "no private conversations through walls",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-H3",
+      "contact": "sleep",
+      "gate": "known household and actual authorized state",
+      "design": "subtle domestic presence",
+      "legacyAnim": "idle",
+      "fallback": "no private conversations through walls",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-H4",
+      "contact": "sleep",
+      "gate": "known household and actual authorized state",
+      "design": "subtle domestic presence",
+      "legacyAnim": "idle",
+      "fallback": "no private conversations through walls",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-H5",
+      "contact": "sleep",
+      "gate": "known household and actual authorized state",
+      "design": "subtle domestic presence",
+      "legacyAnim": "idle",
+      "fallback": "no private conversations through walls",
+      "status": "candidate-no-audio-asset"
+    },
+    {
+      "buildingId": "Q-H6",
+      "contact": "sleep",
+      "gate": "known household and actual authorized state",
+      "design": "subtle domestic presence",
+      "legacyAnim": "idle",
+      "fallback": "no private conversations through walls",
+      "status": "candidate-no-audio-asset"
+    }
+  ],
+  "design": [
+    "Start one well, workshop and market route; use existing wind/water, no duplicate bed. Existing audio owner chooses actual bank IDs, no unlicensed downloads.",
+    "Quiet nature and sparse public activity, not constant music or random shouting. New music/voices original or licensed; no historical melody assertion.",
+    "Only supported contacts with actual target, phase and arrival. No sound-driven stock, skills, receipt or AI changes. Keep dialogue, quiet/profile/battery rules and visibility.",
+    "Reuse existing audio lab (?audiolab=1) in approved private build; no new test runner or public deployment. Actual capture and device proof needed."
+  ],
+  "checks": {
+    "twelveZones": true,
+    "unique": true,
+    "allBuildings": true,
+    "contacts": true,
+    "allReview": true,
+    "sixHouseholds": true,
+    "acceptance18": true,
+    "noFakeClips": true
+  },
+  "acceptance": [
+    {
+      "id": "S01",
+      "priority": "P0",
+      "case": "Master mute, quiet-hours cap, profile policy",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S02",
+      "priority": "P0",
+      "case": "Actual normal/battery voice budget and priority eviction",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S03",
+      "priority": "P0",
+      "case": "One source at varying distance and camera orientation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S04",
+      "priority": "P0",
+      "case": "Two same-type actual contacts, global cooldown impact",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S05",
+      "priority": "P0",
+      "case": "Existing dialogue duck and actual voice clarity",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S06",
+      "priority": "P0",
+      "case": "Task invalidation, cargo absent, pause and sleep silence",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S07",
+      "priority": "P0",
+      "case": "Visibility suspension and return without duplicate loop",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S08",
+      "priority": "P0",
+      "case": "Camera switch listener policy and private location protection",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S09",
+      "priority": "P1",
+      "case": "Well draw/pause contact and correct prop",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S10",
+      "priority": "P1",
+      "case": "Workshop contact synchronized to animation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S11",
+      "priority": "P1",
+      "case": "Ground material, foot phase and fallback",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S12",
+      "priority": "P1",
+      "case": "Indoor/outdoor transition and battery reverb off",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S13",
+      "priority": "P1",
+      "case": "Weather and regional nature",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S14",
+      "priority": "P1",
+      "case": "Market and household presence without private leaks",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S15",
+      "priority": "P1",
+      "case": "Actual iPhone/M2 speaker/headphone and CPU/audio evidence",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S16",
+      "priority": "P2",
+      "case": "Licensed/original historical-inspired music",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S17",
+      "priority": "P2",
+      "case": "Approved bilingual NPC voice pipeline and rights",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "S18",
+      "priority": "P2",
+      "case": "Second region only after first quarter proof",
+      "status": "NOT_RUN"
+    }
+  ],
+  "proofOrder": [
+    "Current private audio lab or Golden Scene: actual two same-name contacts, mute/quiet/voice limits and visibility resume.",
+    "One valid well draw and pause, actual workshop contact, actual market dialogue. Test stale target and weather.",
+    "After historic quarter approval, map real entities to existing spatial events and verify both views and device budget."
+  ],
+  "isolatedTest": {
+    "commit": "b1104467f9e28129fd1e8ff48aa2dc36d91214fb",
+    "sourceComparisons": 12,
+    "cases": 16,
+    "distanceSamples": 3003,
+    "gainSamples": 564,
+    "scope": "V8 copied bodies and mocked stop callbacks; no WebAudio/game or Node replay"
+  }
+}
