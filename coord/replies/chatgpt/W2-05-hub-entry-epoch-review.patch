@@ -1,0 +1,107 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index bb10e65..fefbfe7 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -124,6 +124,7 @@
+   private rooms: Record<string, Room> = {};
+   private sims = new Map<string, RoomSim>();
+   private conns = new Set<Conn>();
++  private entryEpoch = new WeakMap<Conn, number>();
+   private refusals = new Map<string, number>(); // ==== LIVEOPS ==== S-279a028 (room:child) → last notice time
+   private asks = new Map<string, number>(); // ==== LIVEOPS ==== S-679472b sender → last «ask to bring it»
+   private probeEvery = 0; private frameNo = 0; // ==== LIVEOPS ==== S-2388d1c K2 desync probe (0 = off; never on the Cloudflare hub)
+@@ -351,7 +352,8 @@
+   }
+ 
+   private onClose(c: Conn) {
+-    this.conns.delete(c);
++    if (!this.conns.delete(c)) return;
++    this.bumpEntry(c);
+     this.vitals.bye(c); // ==== LIVEOPS ==== S-94906cd
+     if (!c.pid) return;
+     const p = this.players[c.pid];
+@@ -369,25 +371,38 @@
+     }
+   }
+ 
++  private bumpEntry(c: Conn): number {
++    const epoch = (this.entryEpoch.get(c) ?? 0) + 1;
++    this.entryEpoch.set(c, epoch);
++    return epoch;
++  }
++
++  private entryCurrent(c: Conn, pid: string | null, epoch: number): boolean {
++    return this.conns.has(c) && c.pid === pid && this.entryEpoch.get(c) === epoch;
++  }
++
+   private async enter(c: Conn, code: string) {
++    const pid = c.pid;
++    const epoch = this.bumpEntry(c);
+     await this.gc(); // GC can call save(); never acquire a room tail before GC.
+-    return this.serial('room:' + code, () => this.enterLocked(c, code));
++    return this.serial('room:' + code, () => this.enterLocked(c, code, pid, epoch));
+   }
+ 
+-  private async enterLocked(c: Conn, code: string) {
+-    if (!this.conns.has(c)) return;
++  private async enterLocked(c: Conn, code: string, pid: string | null, epoch: number) {
++    if (!pid || !this.entryCurrent(c, pid, epoch)) return;
+     const r = this.rooms[code];
+     const p = this.players[c.pid!]!;
+     if (!r || r.deleting) return this.send(c, { t: 'error', k: 'no_room' });
+     { const n = childRefusalNotice(r, p, this.now(), this.refusals); if (n) for (const o of this.conns) if (o.room === r.code && o.pid !== p.id && this.players[o.pid!]?.profile === 'adult') this.send(o, n); } // ==== LIVEOPS ==== S-279a028 tell the adults
+     if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
+     if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
+-    if (p.room && p.room !== code) this.leave(c, p);
++    if (p.room && p.room !== code) this.leave(c, p, false);
+     // G176: only keep a roster seat after sim.join succeeds (no ghost members on join_failed)
+     const added = !r.members.includes(p.id);
+     if (added && r.members.length >= MAX_MEMBERS) return this.send(c, { t: 'error', k: 'room_full' });
+     const sim = await this.sim(code);
+-    if (!this.conns.has(c) || c.pid !== p.id) return;
++    if (!this.entryCurrent(c, pid, epoch)) return;
++    if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
+     if (!sim.join(p.id, { profile: p.profile, char: p.char, tier: p.tier, kind: p.kind })) { // ==== COMBAT ==== C-A2 tier; K13 hello kind (toddler safety)
+       return this.send(c, { t: 'error', k: 'join_failed' });
+     }
+@@ -404,7 +419,8 @@
+     this.pushRoom(code);
+   }
+ 
+-  private leave(c: Conn, p: Player) {
++  private leave(c: Conn, p: Player, cancelEntry = true) {
++    if (cancelEntry) this.bumpEntry(c);
+     const code = c.room ?? p.room;
+     const r = code ? this.rooms[code] : null;
+     if (!code || !r) return;
+@@ -421,7 +437,9 @@
+   }
+ 
+   private async handle(c: Conn, m: { t?: string; [k: string]: unknown }) {
++    if (!this.conns.has(c)) return;
+     if (m.t === 'hello') {
++      this.bumpEntry(c);
+       if (((m.v as number) | 0) !== PROTOCOL) return this.send(c, { t: 'error', k: 'protocol', need: PROTOCOL });
+       let p = m.token ? Object.values(this.players).find((x) => x.token === String(m.token)) : undefined;
+       if (!p) {
+@@ -445,7 +463,10 @@
+       p.lastSeen = this.now();
+       c.pid = p.id;
+       this.metaDirty = true;
+-      for (const o of this.conns) if (o !== c && o.pid === p.id) try { o.sock.close(4000, 'replaced'); } catch { /* closed */ }
++      for (const o of [...this.conns]) if (o !== c && o.pid === p.id) {
++        this.onClose(o); // invalidate synchronously, even if transport close callback is delayed
++        try { o.sock.close(4000, 'replaced'); } catch { /* closed */ }
++      }
+       this.send(c, { t: 'welcome', token: p.token, playerId: p.id, protocol: PROTOCOL, hosted: hostedList(this.rooms, p.id, roomSeed) }); // ==== LIVEOPS ==== S-017ac69: the worlds this player hosts
+       if (p.room && this.rooms[p.room] && m.resume !== false) await this.enter(c, p.room); // ==== LIVEOPS ==== S-225f37e: a create/join connection does not land in the last room first
+       return;
+@@ -642,7 +663,7 @@
+         if (id === p.id || !room.members.includes(id)) return this.send(c, { t: 'error', k: 'no_such_player' });
+         const target = this.players[id]!;
+         const theirs = this.roomConns(room.code).filter((o) => o.pid === id);
+-        for (const o of theirs) this.send(o, { t: 'kicked', code: room.code });
++        for (const o of theirs) { this.bumpEntry(o); this.send(o, { t: 'kicked', code: room.code }); }
+         this.leave(theirs[0] ?? { sock: { send() {}, close() {} }, pid: id, room: room.code, win: 0, cnt: 0 }, target);
+         for (const o of theirs) o.room = null;
+         (room.kicked ??= []).push(id);
