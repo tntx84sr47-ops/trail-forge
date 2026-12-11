@@ -1,0 +1,55 @@
+diff --git a/client/src/actors/npc-style.ts b/client/src/actors/npc-style.ts
+--- a/client/src/actors/npc-style.ts
++++ b/client/src/actors/npc-style.ts
+@@ -156,2 +156,3 @@
+-  if (dist > GREET_OUT) g.armed = true;
+-  if (g.armed && dist < GREET_IN && (clip === 'idle' || clip === 'sit')) {
++  if (dist > GREET_OUT) { g.armed = true; g.t = 0; }
++  if (clip !== 'idle' && clip !== 'sit') { g.t = 0; return 0; }
++  if (g.armed && dist < GREET_IN) {
+diff --git a/client/src/actors/npc-life.ts b/client/src/actors/npc-life.ts
+--- a/client/src/actors/npc-life.ts
++++ b/client/src/actors/npc-life.ts
+@@ -66,2 +66,3 @@
+-  viewer?: { x: number; y?: number; z: number } | null,
+-): NpcLifeResult {
++  viewer?: { x: number; y?: number; z: number } | null,
++  greeting?: GreetState,
++): NpcLifeResult {
+@@ -157,2 +158,3 @@
+-  const wave = greetStep(s.greet, vd, anim, dt);
+-  const greetStarted = takeGreetStarted(s.greet);
++  const g = greeting ?? s.greet;
++  const wave = greetStep(g, vd, work ? 'busy' : anim, dt);
++  const greetStarted = takeGreetStarted(g);
+diff --git a/client/src/actors/fauna.ts b/client/src/actors/fauna.ts
+--- a/client/src/actors/fauna.ts
++++ b/client/src/actors/fauna.ts
+@@ -11,1 +11,1 @@
+-import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style';
++import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward, greetStep, type GreetState } from './npc-style';
+@@ -538,1 +538,2 @@
+-  private npcs = new Map<string, THREE.Group>();
++  private npcs = new Map<string, THREE.Group>();
++  private greetings = new Map<string, GreetState>();
+@@ -573,1 +574,2 @@
+-    npcs = npcs.filter((n) => !isAbed(n));
++    const roster = npcs;
++    npcs = npcs.filter((n) => !isAbed(n));
+@@ -675,1 +677,10 @@
+-    const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
++    const nearNpcIds = new Set(nearNpcs.map((n) => n.id));
++    // Greeting lifetime follows the resident, not the transient mesh.
++    const rosterIds = new Set(roster.map(n => n.id));
++    for (const id of this.greetings.keys()) if (!rosterIds.has(id)) this.greetings.delete(id);
++    for (const n of roster) {
++      const g = this.greetings.get(n.id);
++      if (g && !nearNpcIds.has(n.id) && focus) {
++        greetStep(g, Math.hypot(n.x - focus.x, n.z - focus.z), 'hidden', Math.min(dt, .1));
++      }
++    }
+@@ -714,1 +725,3 @@
+-        const life = npcLife(m, n, anim, dt, focus);
++        let greeting = this.greetings.get(n.id);
++        if (!greeting) { greeting = { armed: true, t: 0 }; this.greetings.set(n.id, greeting); }
++        const life = npcLife(m, n, anim, dt, focus, greeting);
