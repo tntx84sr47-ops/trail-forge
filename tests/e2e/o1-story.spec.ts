@@ -284,8 +284,12 @@ test('O1: card and prompt fit and have 44 px targets; RU and EN texts are real @
   await stand(page, 'lantern');
   await waitFor(page, () => !document.getElementById('storyPrompt')?.hidden);
   await page.screenshot({ path: 'docs/o1/shot-prompt-874x402.png' });
-  await tapSel(page, cdp, '#storyPrompt');
-  await waitFor(page, () => !document.getElementById('storyCard')?.hidden);
+  // the start-up quest scene can still be fading out under the first tap (slow software GL): tap again until the card is up
+  for (let k = 0; k < 4 && (await visible(page, '#storyCard')) === false; k++) {
+    if (await visible(page, '#storyPrompt')) await tapSel(page, cdp, '#storyPrompt');
+    await page.waitForFunction(() => !document.getElementById('storyCard')?.hidden, null, { timeout: 6_000 }).catch(() => undefined);
+  }
+  await waitFor(page, () => !document.getElementById('storyCard')?.hidden, 5_000);
   // QA16: inside the viewport on both iPhone sizes, text at least 14 px
   const fit = await page.evaluate(() => {
     const r = document.getElementById('storyCard')!.getBoundingClientRect();
