@@ -1,0 +1,126 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 9b8144c..04f9d18 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -538,8 +538,13 @@
+         if (!room) return this.send(c, { t: 'error', k: 'no_room' });
+         if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+         if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
+-        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+-        if (!await this.dropRoom(code, room, async () => this.conns.has(c) && room.host === p.id && await this.pinOk(room, m.pin))) {
++        const epoch = this.entryEpoch.get(c) ?? 0;
++        if (!await this.dropRoom(code, room, async () => {
++          if (!this.hostCurrent(c, p, room, epoch, false)) return false;
++          const previous = room.pin;
++          const valid = await this.pinOk(room, m.pin);
++          return valid && room.pin === previous && this.hostCurrent(c, p, room, epoch, false);
++        })) {
+           return this.send(c, { t: 'error', k: 'delete_refused' });
+         }
+         await this.save();
+@@ -644,40 +649,13 @@
+         return this.serial('room:' + code, () => this.restorePreLocked(c, p, code, m));
+       }
+       // ==== end LEAD ====
+-      case 'setPin': {
+-        const room = c.room ? this.rooms[c.room] : null;
+-        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+-        const pin = String(m.pin ?? '');
+-        if (!PIN_RE.test(pin)) return this.send(c, { t: 'error', k: 'pin_format' });
+-        if (!(await this.pinOk(room, m.old))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+-        const salt = this.hex(8);
+-        room.pin = { salt, hash: await pinHash(salt, pin) };
+-        this.metaDirty = true;
+-        this.pushRoom(room.code);
+-        return;
+-      }
+-      case 'setFilter': {
+-        const room = c.room ? this.rooms[c.room] : null;
+-        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+-        if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+-        room.filter = m.on !== false;
+-        this.metaDirty = true;
+-        this.pushRoom(room.code);
+-        return;
+-      }
++      case 'setPin':
++      case 'setFilter':
+       case 'kick': {
+-        const room = c.room ? this.rooms[c.room] : null;
+-        const id = String(m.id ?? '');
+-        if (!room || room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+-        if (id === p.id || !room.members.includes(id)) return this.send(c, { t: 'error', k: 'no_such_player' });
+-        const target = this.players[id]!;
+-        const theirs = this.roomConns(room.code).filter((o) => o.pid === id);
+-        for (const o of theirs) { this.bumpEntry(o); this.send(o, { t: 'kicked', code: room.code }); }
+-        this.leave(theirs[0] ?? { sock: { send() {}, close() {} }, pid: id, room: room.code, win: 0, cnt: 0 }, target);
+-        for (const o of theirs) o.room = null;
+-        (room.kicked ??= []).push(id);
+-        this.metaDirty = true;
+-        return;
++        const room = c.room ? this.rooms[c.room] : undefined;
++        if (!room) return this.send(c, { t: 'error', k: 'host_only' });
++        const epoch = this.entryEpoch.get(c) ?? 0;
++        return this.serial('room:' + room.code, () => this.hostAdminLocked(c, p, room, epoch, m));
+       }
+       case 'ask': { // ==== LIVEOPS ==== S-679472b «ask to bring it»: relay to one online member of the same room
+         const room = c.room ? this.rooms[c.room] : null, to = this.players[String(m.to ?? '')];
+@@ -821,6 +799,58 @@
+     if (failed) throw failed.reason;
+   }
+ 
++  private hostCurrent(c: Conn, p: Player, room: Room, epoch: number, inRoom: boolean): boolean {
++    return this.conns.has(c) && c.pid === p.id && (this.entryEpoch.get(c) ?? 0) === epoch &&
++      this.rooms[room.code] === room && !room.deleting && room.host === p.id &&
++      (!inRoom || c.room === room.code);
++  }
++
++  private async hostAdminLocked(c: Conn, p: Player, room: Room, epoch: number, m: { t?: string; [k: string]: unknown }): Promise<void> {
++    const current = () => this.hostCurrent(c, p, room, epoch, true);
++    if (!current()) return this.send(c, { t: 'error', k: 'host_only' });
++    const previous = room.pin;
++    if (m.t === 'setPin') {
++      const pin = String(m.pin ?? '');
++      if (!PIN_RE.test(pin)) return this.send(c, { t: 'error', k: 'pin_format' });
++      if (!await this.pinOk(room, m.old)) return this.send(c, { t: 'error', k: 'pin_wrong' });
++      if (!current() || room.pin !== previous) return this.send(c, { t: 'error', k: 'host_only' });
++      const salt = this.hex(8);
++      const hash = await pinHash(salt, pin);
++      if (!current() || room.pin !== previous) return this.send(c, { t: 'error', k: 'host_only' });
++      room.pin = { salt, hash };
++      this.metaDirty = true;
++      this.pushRoom(room.code);
++      return;
++    }
++    if (m.t === 'setFilter') {
++      if (!await this.pinOk(room, m.pin)) return this.send(c, { t: 'error', k: 'pin_wrong' });
++      if (!current() || room.pin !== previous) return this.send(c, { t: 'error', k: 'host_only' });
++      room.filter = m.on !== false;
++      this.metaDirty = true;
++      this.pushRoom(room.code);
++      return;
++    }
++    if (m.t !== 'kick') return;
++    const id = String(m.id ?? '');
++    if (id === p.id || !room.members.includes(id)) return this.send(c, { t: 'error', k: 'no_such_player' });
++    const target = this.players[id];
++    if (!target) return this.send(c, { t: 'error', k: 'no_such_player' });
++    const theirs = this.roomConns(room.code).filter(o => o.pid === id);
++    for (const o of theirs) { this.bumpEntry(o); this.send(o, { t: 'kicked', code: room.code }); }
++    // A stale roster seat must not clear the player's link to a different room.
++    const sim = this.sims.get(room.code);
++    sim?.leave(id);
++    sim?.removeViewer(id);
++    room.members = room.members.filter(x => x !== id);
++    if (target.room === room.code) target.room = null;
++    for (const o of theirs) o.room = null;
++    (room.kicked ??= []).push(id);
++    this.metaDirty = true;
++    this.dirty.add(room.code);
++    this.bcast(room.code, { t: 'presence', id, online: false, left: true });
++    this.pushRoom(room.code);
++  }
++
+   /** Pre-copy restore shares the room queue. Requires the I3 collision-safe undo patch.
+    * Do not replace disk with live bytes: archive those independently before attempting restore. */
+   private async restorePreLocked(c: Conn, p: Player, code: string, m: { [k: string]: unknown }): Promise<void> {
