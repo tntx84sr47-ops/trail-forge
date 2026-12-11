@@ -1,0 +1,56 @@
+diff --git a/shared/production.ts b/shared/production.ts
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -424,5 +424,5 @@
+     const crew = crewOf.get(site) ?? [];
+     const toolMul = siteSpeedMul(siteCond(p, site)) * fedMul(vil); // I-E7 worn tools, I-E8 a village out of food: slower, never stopped
+-    for (const j of jobs) if (j.state === 'starved' || j.state === 'stocked') restartJob(p, j, si.v, env, state.simTime); // I-F5 goods arrived? I-G3 stock dropped?
++    for (const j of jobs) if (j.state === 'starved' || j.state === 'stocked') restartJob(p, j, si.v, env, state.simTime, deliveredBox(state, j.pid, si.v)); // I-F5 goods arrived? I-G3 stock dropped?
+     const live = jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked'); // a waiting repeat holds no worker slot
+     for (const [i, j] of live.entries()) {
+@@ -469,5 +469,5 @@
+           toast(env, 'toast.job_done', { n: j.units * rec.qty, item: rec.output }, j.pid);
+           logProd(p, j.pid, { t: state.simTime, k: 'done', site, item: rec.output, n: j.units * rec.qty, w: wageFor(si.spec, j.units) }); // I-G1
+-          restartJob(p, j, si.v, env, state.simTime);
++          restartJob(p, j, si.v, env, state.simTime, deliveredBox(state, j.pid, si.v));
+           continue;
+         }
+@@ -498,5 +498,30 @@
+  * the job waits as 'starved' (toast once). Its next wage is already in `esc`.
+  */
+-function restartJob(p: Prod, j: Job, v: string, env: Env, now: number): boolean {
++function deliveredBox(state: GameState, pid: string, v: string): Record<string, number> | undefined {
++  return (state.market as { wo?: { box?: Record<string, Record<string, Record<string, number>>> } } | undefined)?.wo?.box?.[pid]?.[v];
++}
++
++// REVIEW ONLY: allow a chain order to consume its owner's local delivery box.
++// Check the entire batch before debiting either inventory. Prefer workshop boxes.
++function takeChainInputs(p: Prod, j: Job, v: string, need: Record<string, number>, delivered?: Record<string, number>): boolean {
++  if (!j.chain || !delivered) return takeVillageBoxes(p, j.pid, v, need);
++  const local: Record<string, number> = {};
++  const incoming: Record<string, number> = {};
++  for (const [item, n] of Object.entries(need)) {
++    const fromLocal = Math.min(n, villageBoxTotal(p, j.pid, v, item));
++    const fromDelivery = n - fromLocal;
++    if (fromDelivery > (delivered[item] ?? 0)) return false;
++    if (fromLocal > 0) local[item] = fromLocal;
++    if (fromDelivery > 0) incoming[item] = fromDelivery;
++  }
++  if (Object.keys(local).length && !takeVillageBoxes(p, j.pid, v, local)) return false;
++  for (const [item, n] of Object.entries(incoming)) {
++    delivered[item]! -= n;
++    if (delivered[item] === 0) delete delivered[item];
++  }
++  return true;
++}
++
++function restartJob(p: Prod, j: Job, v: string, env: Env, now: number, delivered?: Record<string, number>): boolean {
+   const rec = recipeOf(j.recipe);
+   if (!rec || !((j.rep ?? 0) > 0)) return false;
+@@ -514,5 +539,5 @@
+     else need[k] = (n ?? 0) * j.units;
+   }
+-  if (Object.keys(need).length && !takeVillageBoxes(p, j.pid, v, need)) {
++  if (Object.keys(need).length && !takeChainInputs(p, j, v, need, delivered)) {
+     if (j.state !== 'starved') toast(env, 'toast.job_starved', { item: rec.output }, j.pid);
+     if (j.state !== 'starved') logProd(p, j.pid, { t: now, k: 'starved', site: j.site, item: rec.output }); // I-G1
