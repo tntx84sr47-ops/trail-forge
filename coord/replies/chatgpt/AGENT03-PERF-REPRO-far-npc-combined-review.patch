@@ -1,0 +1,108 @@
+diff --git a/client/src/actors/npc-look.ts b/client/src/actors/npc-look.ts
+--- a/client/src/actors/npc-look.ts
++++ b/client/src/actors/npc-look.ts
+@@ -124,7 +124,7 @@
+  * Build a villager: returns the same contract FaunaView expects from createNpcMesh —
+  * userData.{torsoMat, baseCloth, role, mood, hips, tool, cargoMeshes, poser} — plus userData.joints and userData.look for npc-life.
+  */
+-export function createVillager(n: NpcState): THREE.Group {
++export function createVillager(n: NpcState, opts: { batch?: boolean } = {}): THREE.Group {
+   const g = new THREE.Group();
+   const pal = NPC_PALETTES[((n.palette % NPC_PALETTES.length) + NPC_PALETTES.length) % NPC_PALETTES.length]!;
+   const child = n.role === 'child' || n.profession === 'child';
+@@ -411,7 +411,7 @@
+     g,
+     { stride: child ? 3.6 : 2.8 }, // villagers get the ChatGPT idle/lean layers from actors/npc-visual-live.ts (ART-INT-7a, ?npcvisual=0); no persona here, or they would be applied twice
+   );
+-  batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
++  if (opts.batch !== false) batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
+   return g;
+ }
+ 
+@@ -431,22 +431,51 @@
+ // ---- WQ1 stage 2: far villagers. The frame budget allows only 3 full rigs (~10 calls each); beyond them, up to 3 more
+ // villagers are drawn as ONE static mesh each (same look, rest pose, a small walking bob), so a village reads as
+ // inhabited and nobody pops into existence at 15 m. Geometry is shared per look (role, gender, palette, profession).
+-const farGeo = new Map<string, THREE.BufferGeometry>();
++const FAR_GEO_LIMIT = 64;
++interface FarGeoEntry { geo: THREE.BufferGeometry; refs: number }
++const farGeo = new Map<string, FarGeoEntry>();
++const farOwners = new WeakMap<THREE.Mesh, FarGeoEntry>();
++
++/** LRU eviction only for unused geometry; active meshes may temporarily exceed the limit. */
++function trimFarGeo(): void {
++  if (farGeo.size <= FAR_GEO_LIMIT) return;
++  for (const [key, entry] of farGeo) {
++    if (entry.refs !== 0) continue;
++    farGeo.delete(key);
++    entry.geo.dispose();
++    if (farGeo.size <= FAR_GEO_LIMIT) break;
++  }
++}
++
++function releaseFarMesh(mesh: THREE.Mesh): void {
++  const entry = farOwners.get(mesh);
++  if (!entry) return;
++  farOwners.delete(mesh);
++  entry.refs--;
++  trimFarGeo();
++}
+ function farLookKey(n: NpcState): string {
+   return `${n.role}|${n.gender}|${n.palette}|${n.profession}|${String(n.id ?? '').length % 4}`;
+ }
+ function farMeshFor(n: NpcState): THREE.Mesh {
+   const key = farLookKey(n);
+-  let geo = farGeo.get(key);
+-  if (!geo) {
++  let entry = farGeo.get(key);
++  if (!entry) {
+-    const full = createVillager(n);
++    // flattenProp reads original visible meshes and ignores the skinned copy.
++    // This temporary source never renders, so skip its redundant rig bake.
++    const full = createVillager(n, { batch: false });
+     const flat = flattenProp(full) as THREE.Mesh;
+-    geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
++    const geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
+     full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
+-    if (farGeo.size > 64) farGeo.clear();
+-    farGeo.set(key, geo);
++    entry = { geo, refs: 0 };
+   }
+-  const m = new THREE.Mesh(geo, propMat);
++  // Refresh recency on acquire; increment before eviction so this mesh is protected.
++  farGeo.delete(key);
++  farGeo.set(key, entry);
++  const m = new THREE.Mesh(entry.geo, propMat);
++  entry.refs++;
++  farOwners.set(m, entry);
++  trimFarGeo();
+   m.name = 'npc-far';
+   return m;
+ }
+@@ -457,6 +486,18 @@
+ }
+ 
+ const farSets = new WeakMap<THREE.Object3D, { shown: Map<string, THREE.Mesh>; t: number }>();
++
++/** Explicit teardown of this group's far NPCs only. Safe to call twice or before first sync. */
++export function releaseFarVillagers(group: THREE.Object3D): void {
++  const st = farSets.get(group);
++  if (!st) return;
++  farSets.delete(group);
++  for (const m of st.shown.values()) {
++    group.remove(m);
++    releaseFarMesh(m);
++  }
++  st.shown.clear();
++}
+ /**
+  * Draws the next nearest villagers (after the full rigs in `fullIds`) as one-mesh figures, with the same hysteresis
+  * as the full set. Call once per frame from the fauna sync.
+@@ -471,6 +512,7 @@
+   for (const [id, m] of st.shown) {
+     if (keep.has(id)) continue;
+     group.remove(m);
++    releaseFarMesh(m);
+     st.shown.delete(id);
+   }
+   for (const { n } of pick) {
