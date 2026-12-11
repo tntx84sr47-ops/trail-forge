@@ -163,7 +163,13 @@ export interface GreetState {
 /** Advance the greeting; returns the wave weight 0..1 for this frame. Only idle or sitting villagers wave. */
 export function greetStep(g: GreetState, dist: number, clip: string, dt: number): number {
   if (dist > GREET_OUT) g.armed = true;
-  if (g.armed && dist < GREET_IN && (clip === 'idle' || clip === 'sit')) {
+  // A wave cannot own the arms once the resident talks, walks or works.
+  if (clip !== 'idle' && clip !== 'sit') {
+    g.t = 0;
+    g.started = false;
+    return 0;
+  }
+  if (g.armed && dist < GREET_IN) {
     g.armed = false;
     g.t = GREET_S;
     g.started = true;
