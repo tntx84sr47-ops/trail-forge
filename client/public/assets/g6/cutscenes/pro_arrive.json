@@ -1,0 +1,102 @@
+{
+  "id": "pro_arrive",
+  "duration": 19,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        8,
+        4.8,
+        8
+      ],
+      "target": [
+        1.4,
+        1,
+        1.6
+      ]
+    },
+    {
+      "t": 4,
+      "position": [
+        7,
+        3.7,
+        7
+      ],
+      "target": [
+        2,
+        1.1,
+        2.1
+      ]
+    },
+    {
+      "t": 9,
+      "position": [
+        6,
+        2.8,
+        6.5
+      ],
+      "target": [
+        2.4,
+        1.05,
+        3.5
+      ]
+    },
+    {
+      "t": 13.5,
+      "position": [
+        5.5,
+        2.5,
+        6.2
+      ],
+      "target": [
+        2,
+        0.9,
+        3.4
+      ]
+    },
+    {
+      "t": 19,
+      "position": [
+        6.4,
+        3.2,
+        5.5
+      ],
+      "target": [
+        1.8,
+        0.8,
+        1.2
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 1.2,
+      "end": 6,
+      "speaker": "Папа",
+      "ru": "Вот и приехали. Лагерь будет здесь. Колышек, правда, уже решил жить набок.",
+      "en": "Here we are. Camp goes here. Though that tent peg seems to have chosen a life at an angle."
+    },
+    {
+      "at": 6.4,
+      "end": 10.9,
+      "speaker": "Жаклин",
+      "ru": "Пап, тут так тихо… Даже птиц не слышно.",
+      "en": "Dad, it's so quiet… I can't even hear birds."
+    },
+    {
+      "at": 11.2,
+      "end": 12.8,
+      "speaker": "Адам",
+      "ru": "Ого!",
+      "en": "Wow!"
+    },
+    {
+      "at": 13.1,
+      "end": 18.1,
+      "speaker": "Папа",
+      "ru": "Сначала костёр и палатка. Остальное — завтра.",
+      "en": "Campfire and tent first. Everything else tomorrow."
+    }
+  ],
+  "cues": []
+}
