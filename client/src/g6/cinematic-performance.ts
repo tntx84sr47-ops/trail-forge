@@ -46,16 +46,45 @@ export function setCinematicCast(actors: readonly CinematicActor[]): void {
 type Accent = { key: Family; mood: Mood; partner: Family | null; envelope: number; pulse: number; headRX: number; torsoRX: number; torsoRZ: number };
 let owner: object | null = null;
 let accent: Accent | null = null;
+type DialogueLine = { at: number; end: number; speaker: string };
+type Focus = { key: Family; partner: Family; envelope: number };
+let focus: Focus | null = null;
+/** Bridge only reciprocal, explicitly authored partner handoffs in short subtitle gaps.
+ * Head yaw only; never extend an emotional or arm accent into silence. */
+function conversationFocus(id: string, lines: readonly DialogueLine[], t: number): Focus | null {
+  const beats = track[id], pairs = partners[id];
+  if (!beats || !pairs || lines.length !== beats.length || !Number.isFinite(t) || t < 0) return null;
+  const valid = (i: number) => {
+    const l = lines[i], b = beats[i], partner = pairs[i];
+    return l && b && partner && l.speaker === labels[b[0]] && Number.isFinite(l.at) && Number.isFinite(l.end) && l.end > l.at;
+  };
+  const linked = (i: number) => {
+    if (!valid(i) || !valid(i+1)) return false;
+    const a = beats[i]!, b = beats[i+1]!, gap = lines[i+1]!.at-lines[i]!.end;
+    return a[0] === pairs[i+1] && b[0] === pairs[i] && gap >= 0 && gap <= .5;
+  };
+  for (let i=0;i<lines.length;i++) {
+    if (!linked(i) || (i>0 && linked(i-1))) continue;
+    let j=i+1; while (linked(j)) j++;
+    const start=lines[i]!.at, end=lines[j]!.end;
+    if (t<start || t>=end) continue;
+    const rise=Math.min(.45,(lines[i]!.end-start)*.22);
+    const fall=Math.min(.45,(end-lines[j]!.at)*.22);
+    return {key:beats[i]![0],partner:pairs[i]!,envelope:smooth((t-start)/rise)*smooth((end-t)/fall)};
+  }
+  return null;
+}
 export const cinematicOwnsSpeech = () => owner !== null;
 const smooth = (v: number) => {const t = Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
 export function beginCinematicPerformance(id: string, reduced = false, enabled = true) {
   const beats = Object.hasOwn(track,id) ? track[id] : undefined;
   if (!enabled || !beats) return null;
-  const token = {}; owner = token; accent = null; cast = [];
+  const token = {}; owner = token; accent = null; focus = null; cast = [];
   return {
-    frame(index: number, speaker: string | undefined, elapsed: number, duration: number) {
+    frame(index: number, speaker: string | undefined, elapsed: number, duration: number, context?: {lines: readonly DialogueLine[]; time: number}) {
       if (owner !== token) return;
-      accent = null;
+      accent = null; focus = null;
+      if (!reduced && context) focus = conversationFocus(id, context.lines, context.time);
       if (reduced || !Number.isInteger(index) || !Number.isFinite(elapsed) || !Number.isFinite(duration) || duration <= 0 || elapsed < 0 || elapsed >= duration) return;
       const beat = beats[index];
       if (!beat || labels[beat[0]] !== speaker) return; // named NPCs are not guessed from proximity
@@ -68,21 +97,22 @@ export function beginCinematicPerformance(id: string, reduced = false, enabled =
       const size = key==='adam' ? .8 : 1;
       accent = {key,mood,partner:partners[id]?.[index] ?? null,envelope,pulse,headRX:head*envelope*pulse*size,torsoRX:lean*envelope*size,torsoRZ:roll*envelope*pulse*size};
     },
-    finish() { if (owner===token) {owner=null;accent=null;cast=[];} },
+    finish() { if (owner===token) {owner=null;accent=null;focus=null;cast=[];} },
   };
 }
 export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:number;torsoRY:number;torsoRZ:number;sRx?:number;sRy?:number;sRz?:number;eRx?:number}, key: string | undefined, anim: string, blocked: boolean, root: object, yaw: number): boolean {
   const a=accent;
-  if (!a || blocked || (anim!=='idle' && anim!=='talk')) return false;
+  if ((!a && !focus) || blocked || (anim!=='idle' && anim!=='talk')) return false;
   const self=cast.find(c=>c.root===root && c.key===key);
   if (!self) return false;
-  const speaking=a.key===self.key;
-  if (!speaking && a.partner!==self.key) return false;
-  if (speaking) {pose.headRX+=a.headRX;pose.torsoRX+=a.torsoRX;pose.torsoRZ+=a.torsoRZ;}
+  const speaking=!!a && a.key===self.key;
+  const attentive=focus && (focus.key===self.key || focus.partner===self.key) ? focus : null;
+  if (!speaking && a?.partner!==self.key && !attentive) return false;
+  if (speaking && a) {pose.headRX+=a.headRX;pose.torsoRX+=a.torsoRX;pose.torsoRZ+=a.torsoRZ;}
   // No arm changes for listeners, held tools, reduced motion, existing talk poses,
   // or uncertain hand ownership. Preserve the prior gaze/torso behavior.
-  const g=gestures[a.mood];
-  if (speaking && self.handsFree===true && anim==='idle' && g) {
+  const g=a ? gestures[a.mood] : undefined;
+  if (speaking && a && self.handsFree===true && anim==='idle' && g) {
     const weight=a.envelope*a.pulse*(a.key==='adam'?.6:a.key==='jacqueline'?.45:.7);
     const fields=['sRx','sRy','sRz','eRx'] as const;
     for (const [i,k] of fields.entries()) {
@@ -90,7 +120,8 @@ export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:
       if (typeof value==='number' && Number.isFinite(value)) pose[k]=value+(g[i]!-value)*weight;
     }
   }
-  const target=cast.find(c=>c.key===(speaking?a.partner:a.key));
+  const targetKey=attentive ? (attentive.key===self.key ? attentive.partner : attentive.key) : (speaking?a?.partner:a?.key);
+  const target=cast.find(c=>c.key===targetKey);
   if (!target || !Number.isFinite(yaw)) return speaking;
   const dx=target.x-self.x,dz=target.z-self.z,dist=Math.hypot(dx,dz);
   if (dist<.8 || dist>7) return speaking;
@@ -98,9 +129,10 @@ export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:
   const bearing=Math.atan2(Math.sin(raw),Math.cos(raw));
   if (Math.abs(bearing)>1.05) return speaking; // no over-the-shoulder head snap
   const desired=Math.max(-.36,Math.min(.36,bearing));
-  const weight=a.envelope*.8*smooth((1.05-Math.abs(bearing))/.25);
+  const admission=smooth((1.05-Math.abs(bearing))/.25);
+  const weight=(attentive?.envelope ?? a?.envelope ?? 0)*.8*admission;
   pose.headRY+=(desired-pose.headRY)*weight;
-  if (!speaking) pose.headRX+=.04*a.envelope*a.pulse*weight;
+  if (!speaking && a && a.partner===self.key) pose.headRX+=.04*a.envelope*a.pulse*(a.envelope*.8*admission);
   return true;
 }
 
