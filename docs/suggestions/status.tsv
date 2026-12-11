@@ -616,3 +616,5 @@ date	id	status	by	target	note
 2026-12-11	S-6dd1a16	done	claude5-liveops	LIVEOPS	the ?health card stops its 10 s /health refresh while the page is hidden (visibilitychange), reads at once when shown (unless ⏸ paused); listener removed with the card
 2026-12-11	S-1bf19c5	claimed	claude5	COMBAT	batch 25: one-time PC banner on first bow / sling / crossbow in hand: hold F to draw, let go to loose, or hold RMB + LMB (keys from the current bindings)
 2026-12-11	S-1bf19c5	done	COMBAT		PC how-to-shoot banner for bow/sling/crossbow merged
+2026-12-11	S-f1aee25	done	claude5-liveops	LIVEOPS	nightly phys soak walks its player a slow square (a move every 250 ms, 4 s a side) for the whole soak; every move must be acked; locally physStepUsMax 118 → 344 µs while walking
+2026-12-11	S-031adc7	done	claude5-liveops	LIVEOPS	health soak read lines print busyMin24h / busyMax24h next to pumpGapMs (deploy job + nightly)

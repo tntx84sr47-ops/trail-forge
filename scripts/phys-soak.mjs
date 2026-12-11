@@ -1,7 +1,8 @@
 /* ==== LIVEOPS ==== S-45b0bb6: nightly physics soak.
    For a room server started with TF_PHYS=1 (every room on Jolt). Opens ONE WebSocket, says hello and creates a
-   TEMPORARY room (temp: true — the hub deletes it on its own), holds it for a while so the room's physics steps,
-   then reads /health twice:
+   TEMPORARY room (temp: true — the hub deletes it on its own), holds it for a while so the room's physics steps —
+   walking its player in a slow square the whole time (S-f1aee25: the character controller really sweeps, not only
+   stands; every move must be acked, a rejected move is red) — then reads /health twice:
    - physErrorRooms > 0 on any read → Jolt failed in the room → exit 1;
    - physSlowSteps > 0 on BOTH reads (the room's character step averages > 2 ms) → too slow → exit 1;
    - physWorlds 0 on both → the server has no physics (TF_PHYS=1 missing, or Jolt did not load) → exit 1: the soak
@@ -24,6 +25,32 @@ export function judgePhys(reads) {
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** S-f1aee25: the move direction at time t (ms): a square, 4 s per side, so the player turns and keeps sweeping. */
+export function squareDir(t) {
+  const side = Math.floor(t / 4000) % 4;
+  return [{ x: 1, z: 0 }, { x: 0, z: 1 }, { x: -1, z: 0 }, { x: 0, z: -1 }][side];
+}
+
+/** Walks for `ms`, a move every 250 ms (as a phone does while the stick is held), then stops. */
+async function walk(ws, inbox, ms) {
+  let seq = 1000;
+  const sent = [];
+  for (let t = 0; t < ms; t += 250) {
+    const d = squareDir(t);
+    sent.push(++seq);
+    ws.send(JSON.stringify({ t: 'cmd', c: { type: 'move', x: d.x, z: d.z }, seq }));
+    await wait(250);
+  }
+  ws.send(JSON.stringify({ t: 'cmd', c: { type: 'move', x: 0, z: 0 } }));
+  await wait(500);
+  const mine = new Set(sent);
+  return {
+    sent: sent.length,
+    acked: inbox.filter((m) => m.t === 'ack' && mine.has(m.seq)).length,
+    rejected: inbox.filter((m) => m.t === 'reject' && mine.has(m.seq)).length,
+  };
+}
 
 export async function physSoak(base, soakS = SOAK_S, log = console.log) {
   const WS = globalThis.WebSocket ?? (await import('ws')).default;
@@ -51,7 +78,9 @@ export async function physSoak(base, soakS = SOAK_S, log = console.log) {
     ws.send(JSON.stringify({ t: 'createRoom', name: 'phys-soak', mode: 'family', temp: true }));
     const got = await until((m) => m.t === 'snap' || m.t === 'error', 30_000); // in the room once its first snapshot comes
     if (got?.t !== 'snap') throw new Error(`createRoom: ${got ? got.k : 'no room within 30 s'}`);
-    await wait(soakS * 1000);
+    const walked = await walk(ws, inbox, soakS * 1000);
+    log(`phys soak walk: ${walked.sent} moves, ${walked.acked} acked, ${walked.rejected} rejected`);
+    if (walked.rejected > 0 || walked.acked === 0) throw new Error(`moves not accepted (${walked.acked} acked, ${walked.rejected} rejected)`);
     for (let i = 0; i < 2; i++) {
       if (i) await wait(5000);
       const h = await (await fetch(new URL('/health', base), { headers: { 'cache-control': 'no-store' } })).json();

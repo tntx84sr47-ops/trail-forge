@@ -43,7 +43,7 @@ export async function soak(base, soakS = SOAK_S, max = MAX_GAP_MS, log = console
     for (let i = 0; i < 2; i++) {
       if (i) await wait(5000);
       const h = await (await fetch(new URL('/health', base), { headers: { 'cache-control': 'no-store' } })).json();
-      log(`health soak read ${i + 1}: pumpGapMs ${h.pumpGapMs}, pumpAvgMs ${h.pumpAvgMs}, pumps ${h.pumps}`);
+      log(`health soak read ${i + 1}: pumpGapMs ${h.pumpGapMs}, pumpAvgMs ${h.pumpAvgMs}, pumps ${h.pumps}, busyMin24h ${h.busyMin24h ?? '—'}, busyMax24h ${h.busyMax24h ?? '—'}`); // S-031adc7
       gaps.push(h.pumpGapMs);
     }
   } finally {
