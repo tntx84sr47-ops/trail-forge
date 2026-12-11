@@ -59,6 +59,7 @@ describe('agent07 live limb shells',()=>{
             seamMisses++;
             for(const delta of [-.0001,.0001]){
               const shifted=dir.clone().applyAxisAngle(new THREE.Vector3(0,1,0),delta);
+              shifted.y=delta;shifted.normalize();
               ray.set(origin,shifted);
               const nearby=ray.intersectObject(mesh,false);
               expect(nearby.length,JSON.stringify({angle:a,dir:dir.toArray(),delta,profile:mesh.geometry.parameters?.points?.length})).toBeGreaterThan(0);
