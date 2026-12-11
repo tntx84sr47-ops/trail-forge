@@ -55,6 +55,6 @@ export function mountLiveLower(stage:THREE.Group,a:HeroBodyAnchors,segmented:Ret
   for(const x of old)x.mesh.visible=false;
   segmented.setLowerVisible(false);
   syncFootwear();
-  return {sync:()=>{syncFootwear();trousers!.sync();stage.traverse(o=>{if(o.name==='art-hero-trousers-dqs')o.userData.noRigBatch=true;});},deformation:()=>trousers!.deformationMetrics(),dispose,metrics:{...m,bones:d.bones,ankleFit:d.ankleFit,beltTriangles:(fittedBelt?.geometry.index?.count??0)/3,bootMeshes:replacements.length,bootTriangles:replacements.reduce((s,m)=>s+(m.geometry.index?.count??0)/3,0)}};
+  return {footwear:()=>footwear.map(({socket,meshes})=>({socket:socket?.name??'',worn:socket?.children.map(o=>o.name)??[],baseVisible:meshes.map(m=>m.visible)})),sync:()=>{syncFootwear();trousers!.sync();stage.traverse(o=>{if(o.name==='art-hero-trousers-dqs')o.userData.noRigBatch=true;});},deformation:()=>trousers!.deformationMetrics(),dispose,metrics:{...m,bones:d.bones,ankleFit:d.ankleFit,beltTriangles:(fittedBelt?.geometry.index?.count??0)/3,bootMeshes:replacements.length,bootTriangles:replacements.reduce((s,m)=>s+(m.geometry.index?.count??0)/3,0)}};
  }catch(error){dispose();throw error;}
 }
