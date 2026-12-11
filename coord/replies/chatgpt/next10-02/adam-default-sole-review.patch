@@ -15,7 +15,7 @@ diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
      const rest=leg.hip.position.y+knee.position.y+ankle.position.y;
 -    const sole=clamp(rest,0,.14)*Math.abs(this.j.body.scale.y*this.root.scale.y);
 +    // Explicit authored default-shoe offset; only Adam's unmodified shoe has been measured.
-+    const boot=leg.foot!.getObjectByName(leg===this.j.legL?'gear-boot-l':'gear-boot-r');
++    const boot=this.adamSoleReview&&leg.soleLocal!==undefined?leg.foot!.getObjectByName(leg===this.j.legL?'gear-boot-l':'gear-boot-r'):undefined;
 +    const localSole=this.adamSoleReview&&leg.soleLocal!==undefined&&boot&&boot.children.length===0?leg.soleLocal:clamp(rest,0,.14);
 +    const sole=localSole*Math.abs(this.j.body.scale.y*this.root.scale.y);
      f.target.set(f.x,ground!.heightAt(f.x,f.z)+sole+s.lift,f.z);
