@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
 import { yardArt, type YardKind } from './npc-yard-art';
+import { marketSample, type MarketSample } from './npc-market-art';
 import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
@@ -108,6 +109,39 @@ function domesticGroundProp(kind: 'bowl' | 'pail'): THREE.Object3D {
   const flat=flattenProp(g);
   if(flat!==g)g.traverse(o=>{if((o as THREE.Mesh).isMesh)(o as THREE.Mesh).geometry.dispose();});
   flat.name='npc-domestic-'+kind;
+  flat.visible=false;
+  return flat;
+}
+
+/** A trader's portable sample tray, not an inventory or a new market building.
+ * One merged mesh; display only at the actual arrived trade task. */
+function marketTray(kind: MarketSample): THREE.Object3D {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(.38,.045,.28),'#805c3b',0,.027,0));
+  for (const x of [-.18,.18]) g.add(mesh(new THREE.BoxGeometry(.025,.06,.28),'#a17a4f',x,.058,0));
+  for (const z of [-.13,.13]) g.add(mesh(new THREE.BoxGeometry(.35,.06,.025),'#a17a4f',0,.058,z));
+  if (kind === 'produce') {
+    for(let i=0;i<7;i++){
+      const x=(i%3-1)*.10,z=(Math.floor(i/3)-1)*.075;
+      const fruit=mesh(new THREE.SphereGeometry(.043,8,6),i%3===0?'#9f613a':i%3===1?'#a6a05b':'#ba874d',x,.102,z);
+      fruit.scale.set(.96,1.04,.91);g.add(fruit);
+      g.add(mesh(new THREE.CylinderGeometry(.003,.005,.018,5),'#6c5634',x,.15,z));
+    }
+  } else if (kind === 'vessels') {
+    for(const x of [-.10,.09]){
+      g.add(mesh(lathe([[0,.05],[.045,.05],[.066,.09],[.065,.15],[.041,.20],[.046,.21],[.036,.215],[.031,.20],[.033,.13],[0,.09]],12),x<0?'#9c654d':'#b68158',x,0,0));
+      const rim=mesh(new THREE.TorusGeometry(.041,.004,4,12),'#d0a47c',x,.21,0);rim.rotation.x=Math.PI/2;g.add(rim);
+    }
+  } else {
+    for(let i=0;i<3;i++){
+      const x=(i-1)*.10;
+      g.add(mesh(new THREE.BoxGeometry(.09,.065,.20),['#817e63','#a28568','#766456'][i]!,x,.083,0));
+      g.add(mesh(new THREE.BoxGeometry(.092,.009,.022),'#c6b49a',x,.119,0));
+    }
+  }
+  const flat=flattenProp(g);
+  if(flat!==g)g.traverse(o=>{if((o as THREE.Mesh).isMesh)(o as THREE.Mesh).geometry.dispose();});
+  flat.name='npc-market-sample';
   flat.visible=false;
   return flat;
 }
@@ -421,6 +455,13 @@ export function createVillager(n: NpcState): THREE.Group {
   bowl.scale.setScalar(scale); pail.scale.setScalar(scale);
   g.add(bowl, pail);
   g.userData.domesticProps = { bowl, pail, mealHand: armL.handCenter, scratch: new THREE.Vector3(), handInverse: new THREE.Matrix4(), scale };
+  if (prof === 'trader') {
+    const tray = marketTray(marketSample(npcHash(key, 11)));
+    tray.position.set(.46*scale, 0, .24*scale);
+    tray.scale.setScalar(scale);
+    g.add(tray);
+    g.userData.marketTray = tray;
+  }
   hips.add(body);
   g.add(hips);
   const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
