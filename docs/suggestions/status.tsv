@@ -627,3 +627,7 @@ date	id	status	by	target	note
 2026-12-11	S-2b06733	claimed	claude5	COMBAT	batch 27: a person first fight — the first 6 mob wind-ups aimed at them last x1.2 (per target pid, in the sim; floors unchanged)
 2026-12-11	S-2b06733	done	COMBAT		first-fight mob wind-ups x1.2 per person merged
 2026-12-11	S-cefbbfb	claimed	claude5	COMBAT	batch 28: Jacqueline (AI, nearby) cheers once per person after the first big creature calmed in Family / Classic
+2026-12-11	S-98d4169	done	claude5-liveops	LIVEOPS	already: shared/save.ts saveFile() names it trail-frontier-save-v{SAVE_VERSION}-{map}.tfsave
+2026-12-11	S-4a2359a	done	claude5-liveops	LIVEOPS	already: g6/cutscene.ts layer is pointer-events:none, only the Skip button (56x128) is tappable — L2 #1234 e2e lead-cutscene-scenes
+2026-12-11	S-5ac3c4c	rejected	claude5-liveops	LIVEOPS	the owner already saw that read in the card; a red dot on ☰ would also show to the kids in Family and worry them — the 🩺 button dot (S-36e7c79) is enough
+2026-12-11	S-920fdcf	rejected	claude5-liveops	LIVEOPS	the hotbar broken frame does not pulse — it marks a real broken tool until repaired (owner rule: broken gear is always repairable); hiding it after one look would hide the state
