@@ -268,7 +268,7 @@ export function npcLife(
   // ==== LEAD end ====
   const props = m.userData.domesticProps as {
     bowl: THREE.Object3D; pail: THREE.Object3D; mealHand: THREE.Object3D;
-    scratch: THREE.Vector3; scale: number;
+    scratch: THREE.Vector3; handInverse: THREE.Matrix4; scale: number;
   } | undefined;
   if (prop === 'bowl' && props?.mealHand) {
     const p = mealSupportPose(s.t, look.seed);
@@ -289,7 +289,8 @@ export function npcLife(
       // Resolve after all joint writes, in the root frame; keep the bowl upright.
       m.worldToLocal(props.mealHand.getWorldPosition(props.scratch));
       props.bowl.position.copy(props.scratch);
-      props.bowl.position.y += mealBowlOffset(props.scale);
+      const e = props.handInverse.copy(props.mealHand.matrixWorld).invert().multiply(m.matrixWorld).elements;
+      props.bowl.position.y += mealBowlOffset(props.scale, e[4]!, e[5]!, e[6]!);
     }
   }
   return { look: s.look, greetStarted };
