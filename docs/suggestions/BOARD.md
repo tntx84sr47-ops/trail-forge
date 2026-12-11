@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4769** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3692** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 117
-- next (P0) 0 · open 3332 · claimed 2 · done 309 · rejected 23 · dup 2
+- **4770** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3693** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 44
+- next (P0) 0 · open 3332 · claimed 2 · done 310 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -47,7 +47,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4a2359a | P1 | 11 | LEAD | open | 1 | 2026-12-10 | a tap anywhere should not skip (only the button) so kids do not lose the scene by accident |
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -177,10 +177,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 165 | 1476 |
+| LEAD | 31 | 165 | 1477 |
 | WORLD | 3 | 13 | 361 |
 | COMBAT | 3 | 8 | 238 |
-| ITEMS | 16 | 26 | 371 |
+| ITEMS | 16 | 26 | 370 |
 | ART | 4 | 24 | 235 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 41 |

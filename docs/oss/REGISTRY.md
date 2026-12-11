@@ -343,3 +343,4 @@
 | 2026-12-10 | LIVEOPS | ask-to-bring «where is it?» (S-920c501) | (none: the game's own walkTo + crate contents) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | LIVEOPS | parent refusal history (S-ff90c36) | (none: 10 rows in localStorage) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-10 | Lead | property tests for shared logic (courier, craft journal; next: market, save migrate) | fast-check 4.11.0 (github.com/dubzzz/fast-check) | MIT | 1.5 MB dev only, not shipped | ADOPT | was PILOT since 2026-12-07 and never imported; tests/lead-properties.test.ts, seed is printed on failure; first run corrected one wrong assumption of mine, no game bug |
+| 2026-12-11 | LIVEOPS | village names in toasts (S-4fa11e9) | (none: a lookup in state.villages) | — | 0 | REJECT | nothing to adopt |
