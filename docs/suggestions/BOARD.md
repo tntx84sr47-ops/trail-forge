@@ -21,7 +21,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | COMBAT | 2026-12-11 14:18 | COMBAT S-53cbdc9: the boss ring pulses when the boss leaves the view (#1355) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
 | LIVEOPS | 2026-12-11 14:13 | LIVEOPS: RELEASE-CHECKLIST line 12 PASS — restore-world dry-run on the real worker code (# |
-| Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
+| Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-10 22:29 | inventory: the other ChatGPT review branches and why they are parked (#1303) |
 
 ## How an AI lane takes work
