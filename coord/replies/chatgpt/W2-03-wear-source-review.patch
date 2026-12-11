@@ -1,0 +1,61 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+index 3afa35b..ab9f1cf 100644
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -1020,9 +1020,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+     }
+   }
+ 
+-  function playerMeleeDamage(): number {
++  function playerMeleeDamage(commit = true): number {
+     const tool = equipped();
+-    if (!weaponHit(state, tool, pending)) return 6; // ==== ITEMS ==== T-18 a hit wears the tool; broken = bare hands
++    if (!weaponHit(state, tool, pending, commit)) return 6; // ==== ITEMS ==== T-18 a hit wears the tool; broken = bare hands
+     if (tool === 'axe' || tool === 'pick') return 18;
+     if (tool === 'hammer') return 14;
+     if (tool === 'sickle') return 10;
+@@ -2527,9 +2527,17 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+           break;
+         }
+         // ==== COMBAT begin ====
+-        case 'strike':
+-          meleeStrike(state, state.activeId, state.player.position, state.player.yaw, playerMeleeDamage(), state.vitals.level, { events: pending, heightAt });
++        case 'strike': {
++          // Inspect first: refused swings never wear the tool; the last usable point still gives its grade.
++          const tool = equipped();
++          const i0 = pending.length;
++          meleeStrike(state, state.activeId, state.player.position, state.player.yaw, playerMeleeDamage(false), state.vitals.level, { events: pending, heightAt });
++          // The strike may select a phase-immune boss or cleave two targets. Charge only once for a real hit.
++          if (pending.slice(i0).some((e) => (e.type === 'mob' || e.type === 'boss') && e.name === 'hit' && 'pid' in e && e.pid === state.activeId)) {
++            weaponHit(state, tool, pending);
++          }
+           break;
++        }
+         case 'squireGive':
+           squireGive(state, cmd, pending);
+           break;
+diff --git a/shared/repair.ts b/shared/repair.ts
+index e107114..3ecebdf 100644
+--- a/shared/repair.ts
++++ b/shared/repair.ts
+@@ -264,14 +264,16 @@ export function toolCycle(state: GameState, tool: string | null | undefined, eve
+   return { speed: GRADE_EFFECT[t.g]! * (t.fx ?? 1), yield: 1 };
+ }
+ 
+-/** A melee hit with the held tool. Returns 0 when the tool is broken (caller then uses bare-hands damage), else 1. */
+-export function weaponHit(state: GameState, tool: string | null | undefined, events: GameEvent[]): number {
++/** A melee hit with the held tool. Returns 0 when broken, else 1. With commit=false only inspect usability. */
++export function weaponHit(state: GameState, tool: string | null | undefined, events: GameEvent[], commit = true): number {
+   if (!tool) return 1;
+   const t = toolHolder(state, tool);
+   if (!t) return 1;
+   if (t.h.dur <= 0) return 0;
+-  wear(t.h, t.max, 1, tool, events);
+-  t.commit();
++  if (commit) {
++    wear(t.h, t.max, 1, tool, events);
++    t.commit();
++  }
+   return 1;
+ }
+ 
