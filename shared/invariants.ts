@@ -9,7 +9,7 @@
  *    move is empty. Exchanges are not escrow (offered goods stay in the bag until both confirm), so they need no line.
  */
 import type { GameState, GearSlot, InvStack } from './types.ts';
-import { itemMax } from './repair.ts';
+import { itemMax, isDurable, INSTANCE_CAP } from './repair.ts';
 import { STOCK_ITEM, TRADE_KEYS, type TradeKey } from './market.ts';
 import type { Grade } from './quality.ts';
 import { RECIPES } from './data.ts';
@@ -237,6 +237,21 @@ export function checkInvariants(state: GameState): Issue[] {
     issues,
   );
   return issues;
+}
+
+/**
+ * ITEMS I-H3: plain (no uid, no condition) durable rows in a member's bag while that item still has room for instances.
+ * A path may add one (a room member's starting hammer, a plain stack moved past another bag's INSTANCE_CAP); the per-second
+ * items tick turns it into an instance, so after ≥ 1 s of play this must be empty.
+ */
+export function plainDurables(state: GameState): string[] {
+  const out: string[] = [];
+  for (const m of members(state)) {
+    const inst = new Map<string, number>();
+    for (const r of m.inv) if (r.uid !== undefined) inst.set(r.id, (inst.get(r.id) ?? 0) + 1);
+    for (const r of m.inv) if (r.uid === undefined && isDurable(r.id) && (inst.get(r.id) ?? 0) < INSTANCE_CAP) out.push(`${m.id}: ${r.id} ×${r.qty}`);
+  }
+  return out;
 }
 
 /** Fingerprint of what member `pid` owns (bag, worn gear, coins). A command by someone else must not change it,
