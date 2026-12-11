@@ -1,0 +1,76 @@
+diff --git a/client/src/world/build-lod-cache.ts b/client/src/world/build-lod-cache.ts
+--- a/client/src/world/build-lod-cache.ts
++++ b/client/src/world/build-lod-cache.ts
+@@ -30,6 +30,7 @@
+ export function showLod(holder: THREE.Object3D, lod: 0 | 1 | 2, make: () => THREE.Object3D): boolean {
+   const levels = holder.userData.levels as Levels;
+   let level = levels[lod];
++  const created = !level;
+   if (!level) {
+     level = make();
+     level.position.set(0, 0, 0); // the holder carries the building's place
+@@ -43,7 +44,7 @@
+   holder.userData.lod = lod;
+   holder.userData.g3Model = level.userData.g3Model;
+   holder.userData.fallback = level.userData.fallback;
+-  return changed;
++  return changed || created;
+ }
+ 
+ /**
+@@ -59,6 +60,30 @@
+   });
+ }
+ 
++/** Refresh only a near fallback when the model kit first becomes available. */
++export function needsNearKitRefresh(holder: THREE.Object3D, lod: 0 | 1 | 2, ready: boolean): boolean {
++  if (!ready || lod !== 0) return false;
++  const near = (holder.userData.levels as Levels)[0];
++  return !!near?.userData.fallback && !near.userData.kitRetryDone;
++}
++
++/** Release workshop attachments before this call. Keep the other levels cached. */
++export function retireNearLod(holder: THREE.Object3D): void {
++  const levels = holder.userData.levels as Levels;
++  const near = levels[0];
++  if (!near) return;
++  levels[0] = undefined;
++  holder.remove(near);
++  if (!near.userData.sharedGeometry) {
++    const geos = new Set<THREE.BufferGeometry>();
++    near.traverse(o => {
++      const m = o as THREE.Mesh;
++      if (m.isMesh && m.geometry) geos.add(m.geometry);
++    });
++    for (const geo of geos) geo.dispose();
++  }
++}
++
+ /** Free every built level (geometry unless a level shares it). */
+ export function disposeLodHolder(holder: THREE.Object3D): void {
+   for (const level of holder.userData.levels as Levels) {
+diff --git a/client/src/world/builds.ts b/client/src/world/builds.ts
+--- a/client/src/world/builds.ts
++++ b/client/src/world/builds.ts
+@@ -6,7 +6,7 @@
+ import { BUILDABLES } from '../data/buildables';
+ import { BUILD_DRAW_DIST, BUILD_DRAW_MAX } from './lod.ts';
+ import { createFarImpostor, createMidBuilding, type BuildLod } from './build-lod.ts';
+-import { disposeLodHolder, isLodHolder, lodHolder, showLod } from './build-lod-cache.ts'; // ==== WORLD ==== W20 keep built LOD levels // WORLD W-A1: buildLodLevel → bandLevel
++import { disposeLodHolder, isLodHolder, lodHolder, showLod, needsNearKitRefresh, retireNearLod } from './build-lod-cache.ts'; // ==== WORLD ==== W20 keep built LOD levels // WORLD W-A1: buildLodLevel → bandLevel
+ import { bandKeep, bandLevel } from './lod-band.ts'; // ==== WORLD ==== W-A1
+ import { BUILD_LOD_MID, BUILD_LOD_NEAR } from './build-lod-budget.ts'; // ==== WORLD ==== W-A1
+ import { WorkshopArtLive } from './workshop-art-live.ts'; // ==== LEAD ==== workshop art in the game
+@@ -149,9 +149,10 @@
+       let m=this.meshes.get(b.uid);
+       // G166: rebuild when stage/mat/kit OR LOD band changes (full ↔ mid ↔ far)
+       // ==== WORLD ==== W20 (P0 S-d4892d5): rebuild only when the building changes; a LOD band switch shows a kept level
+-      if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||(m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
++      if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat)){this.drop(b.uid,m);m=undefined;}
+       if(!m){m=lodHolder();m.userData.stage=b.stage;m.userData.mat=b.mat;if(changed){m.userData.g3Born=now;this.puff(b);}this.meshes.set(b.uid,m);this.group.add(m);}
+-      if(showLod(m,lod,()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?createFarImpostor(b):lod===1?createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):(regionalVillageMesh(b)??createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)))/* ==== L4 ==== ?regionart=1 */:playerMesh(b);o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;}))m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
++      if(needsNearKitRefresh(m,lod,modelKitReady())){this.workshopArt.release(b.uid);retireNearLod(m);}
++      if(showLod(m,lod,()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?createFarImpostor(b):lod===1?createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):(regionalVillageMesh(b)??createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)))/* ==== L4 ==== ?regionart=1 */:playerMesh(b);if(lod===0)o.userData.kitRetryDone=modelKitReady();o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;}))m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
+       const shadows=lod===0&&d<24;if(m.userData.g3NearShadow!==shadows){m.userData.g3NearShadow=shadows;m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.castShadow=shadows;});}
+       const def=BUILDABLES.find(x=>x.id===b.id)!;const lift=(lod>0||(b.native&&b.villageBuildingType))?0:def.size[1]/2;
+       const born=m.userData.g3Born as number|undefined;const q=born===undefined?1:Math.min(1,(now-born)/.28);const bounce=q<1?Math.sin(q*Math.PI)*.10:0;
