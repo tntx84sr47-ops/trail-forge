@@ -1,0 +1,143 @@
+{
+  "schema": "design-audit-v1",
+  "sourceCommit": "b5fae307c4498c7a6dce47b7000991bc0b77cf09",
+  "sources": [
+    {
+      "name": "BAELO-SPATIAL-CATALOG",
+      "sha": "8fcad5e436ed8b088fcbe1cf2854a4b7f27b10a3"
+    },
+    {
+      "name": "BAELO-ECOLOGY-CATALOG",
+      "sha": "0e8c58ed11292963c3ed9e330f33ccb28788c7ab"
+    },
+    {
+      "name": "BAELO-PRODUCTION-CATALOG",
+      "sha": "80fd14f7da63546d5dde32739235badab0d87b48"
+    },
+    {
+      "name": "HIST-WORLD-HINTERLAND-CATALOG",
+      "sha": "ed819a96fe6200d866c5f294ecbd1c775728b538"
+    },
+    {
+      "name": "HIST-WORLD-QUEST-CATALOG",
+      "sha": "465a4312d81a3a405ad0761984bf5973eb520eac"
+    },
+    {
+      "name": "HIST-WORLD-TRANSPORT-CATALOG",
+      "sha": "c1bc34ff1d33b037167f057cc6f1471acf13e9ac"
+    },
+    {
+      "name": "HIST-STRAIT-LANDSCAPE-CATALOG",
+      "sha": "db3817894a5944fdbe51eb3f00702f21a3202b76"
+    },
+    {
+      "name": "HIST-LAND-ESTATE-CATALOG",
+      "sha": "b0114d55210757bbdceef82da217c48139dc6729"
+    },
+    {
+      "name": "HIST-WORLD-POPULATION-CATALOG",
+      "sha": "96d581a14793d8d9c749dba013b2e917d5da2366"
+    },
+    {
+      "name": "HIST-WORLD-STRATEGIC-CATALOG",
+      "sha": "18c4cc677e236d9e47cc3d2286383fdf991a1d1a"
+    },
+    {
+      "name": "HIST-WORLD-DISCOVERY-CATALOG",
+      "sha": "2b099dbc5f3f1003f95a0de3c6adfbbf894dee64"
+    }
+  ],
+  "checks": {
+    "periodMismatch": [],
+    "duplicateIds": [],
+    "zoneMissing": [],
+    "zoneLinkMissing": [],
+    "hubMissing": [
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "barbate_valley",
+        "hub": "baesippo"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "barbate_marsh",
+        "hub": "baesippo"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "tarifa_coast",
+        "hub": "mellaria"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "algeciras_bay",
+        "hub": "carteia"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "guadarranque_valley",
+        "hub": "carteia"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "guadiaro_valley",
+        "hub": "barbesula"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "calpe_rock",
+        "hub": "calpe"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "los_alcornocales_area",
+        "hub": "carteia"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "zilil_plain",
+        "hub": "zilil"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "loukkos_estuary",
+        "hub": "lixus"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "loukkos_plain",
+        "hub": "lixus"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "septem_peninsula",
+        "hub": "septem"
+      },
+      {
+        "catalog": "HIST-STRAIT-LANDSCAPE-CATALOG",
+        "id": "rif_foothills",
+        "hub": "septem"
+      }
+    ],
+    "jobMissing": [],
+    "spatialJobMissing": [
+      "net maker",
+      "porter",
+      "artisan",
+      "caretaker",
+      "maintenance worker",
+      "woodworker",
+      "warehouse worker",
+      "carrier"
+    ],
+    "productionInputsMissing": []
+  },
+  "policy": "No automatic aliases or runtime mapping. Missing hubs may be intentional Strait extension; resolve with WORLD. Job names require NPC mapping. No historical or runtime acceptance.",
+  "priority": [
+    "P0 resolve hub scope and transport extension",
+    "P0 map job vocabulary to NPC authority",
+    "P0 map resource and goods vocabulary to ITEMS/ECON",
+    "P0 dated Baelo placement evidence",
+    "P1 cross-mode traversal and save tests"
+  ]
+}
