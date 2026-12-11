@@ -18,13 +18,17 @@ import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts
 import { wantsAuthoredLiveHead, wantsTailoredLiveOutfit } from './hero-live-head-policy.mjs';
 import { hasVisibleHeldMesh, heroLiveAction, wantsLiveAction, type HeroLiveAction } from './hero-live-action.mjs';
 
+import { wantsHeroSurface } from './hero-live-surface-policy.mjs';
+import { installLiveSkinMaterials } from './hero-live-surface.ts';
+import { clearActorCameraFade } from '../render/gfx/companion-camera-fade.ts';
+
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0 };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
 type TailoredOutfit = { sync: () => void; dispose: () => void };
-type Art = { active: boolean; action?: { right?: THREE.Object3D; left?: THREE.Object3D }; authored?: AuthoredHead; tailored?: TailoredOutfit; body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
+type Art = { active: boolean; root: THREE.Object3D; surface?: ReturnType<typeof installLiveSkinMaterials>; action?: { right?: THREE.Object3D; left?: THREE.Object3D }; authored?: AuthoredHead; tailored?: TailoredOutfit; body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
 
 /** Supported look of the pilot. */
 export function heroArtSupports(_look: HeroLook): boolean {
@@ -59,9 +63,20 @@ function mountHead(root: THREE.Object3D, look: HeroLook) {
  * The asynchronous request is owned by the exact rig mount, not the global hero. */
 function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, look: HeroLook): void {
   if (typeof location === 'undefined' || !wantsAuthoredLiveHead(location.search, look, artLite())) return;
-  void import('../render/gfx/hero-authored-head.ts').then((mod) => {
+  const regionalRequested = new URLSearchParams(location.search).get('herohair') === 'regional';
+  void Promise.all([import('../render/gfx/hero-authored-head.ts'), regionalRequested
+    ? import('./hero-live-regional-hair.ts').catch((error: unknown) => {
+      if (art.active) heroArtStats.regionalHairError = String(error);
+      return null;
+    }) : Promise.resolve(null)]).then(([mod, regional]) => {
     if (!art.active || artLite()) return;
+    clearActorCameraFade(art.root);
     const face = mod.createAuthoredHeroHead(SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, look.hairColor, 25);
+    let hairFit: {capTriangles:number;groomTriangles:number}|undefined;
+    if (regional) {
+      try { hairFit = regional.installRegionalLiveHair(face, look.hairColor, 25); }
+      catch (error) { heroArtStats.regionalHairError = String(error); }
+    }
     try {
       face.traverse((m) => { m.userData.noRigBatch = true; });
       mounted.head.add(face);
@@ -74,11 +89,15 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
       update: (dt, speed, mode) => mod.updateAuthoredHeroFace(face, dt, mode, speed),
       dispose: () => {
         try { mod.disposeAuthoredHeroHead(face); }
-        finally { mounted.face.visible = true; heroArtStats.authoredActive--; }
+        finally { mounted.face.visible = true; heroArtStats.authoredActive--; if (hairFit) heroArtStats.regionalHairActive--; }
       },
     };
     heroArtStats.authoredHeads++;
     heroArtStats.authoredActive++;
+    if (hairFit) {
+      heroArtStats.regionalHairMounts++; heroArtStats.regionalHairActive++;
+      heroArtStats.regionalCapTriangles = hairFit.capTriangles; heroArtStats.regionalGroomTriangles = hairFit.groomTriangles;
+    }
   }).catch((error: unknown) => {
     if (art.active) heroArtStats.authoredError = String(error);
   });
@@ -94,6 +113,7 @@ function requestTailoredOutfit(art: Art, root: THREE.Object3D, anchors: HeroBody
   if (!body || !segmented) return;
   void import('../render/gfx/hero-connected-outfit.ts').then((mod) => {
     if (!art.active || artLite()) return;
+    clearActorCameraFade(art.root);
     const stage = new THREE.Group();
     stage.name = 'art-live-tailored-review';
     body.add(stage);
@@ -127,7 +147,7 @@ function requestTailoredOutfit(art: Art, root: THREE.Object3D, anchors: HeroBody
 /** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
 export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
   if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
-  const art: Art = { active: true, px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
+  const art: Art = { active: true, root: rig.root, px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
   if (typeof location !== 'undefined' && wantsLiveAction(location.search)) {
     art.action = { right: rig.root.getObjectByName('hero-held-tool'), left: rig.root.getObjectByName('offhand') };
   }
@@ -167,6 +187,14 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
       o.trousers = look.bottom === 'shorts' ? 'short' : 'long';
       art.body = mountHeroFullBody(anchors, o, artDetail());
       heroArtStats.mounted++;
+      if (typeof location !== 'undefined' && wantsHeroSurface(location.search, artLite())) {
+        try {
+          art.surface = installLiveSkinMaterials(root, look);
+          if (art.surface.meshes) heroArtStats.surfaceMounts++;
+          heroArtStats.surfaceMeshes += art.surface.meshes;
+          heroArtStats.surfaceSkinTriangles += art.surface.skinTriangles;
+        } catch (error) { heroArtStats.surfaceError = String(error); }
+      }
       requestTailoredOutfit(art, root, anchors, look);
     } catch (e) {
       heroArtStats.skipped = 'body ' + (e as Error).message;
@@ -205,6 +233,7 @@ export function syncHeroArt(rig: CharacterRig, dt: number): void {
       const failed = a.tailored;
       a.tailored = undefined;
       heroArtStats.tailoredError = String(error);
+      clearActorCameraFade(a.root);
       failed.dispose(); // revert to the segmented body on a failed optional sync
     }
   }
@@ -221,6 +250,7 @@ export function releaseHeroArt(rig: CharacterRig): void {
   const ud = rig.root.userData as { heroArt?: Art };
   if (!ud.heroArt) return;
   const art = ud.heroArt;
+  clearActorCameraFade(rig.root); // restore owner materials before surface/mesh disposal
   art.active = false; // cancel a still-pending authored module before disposing the mount
   ud.heroArt = undefined;
   try { art.sec?.reset(); }
@@ -228,7 +258,15 @@ export function releaseHeroArt(rig: CharacterRig): void {
     try { art.tailored?.dispose(); }
     finally {
       try { art.authored?.dispose(); }
-      finally { try { art.body?.dispose(); } finally { art.head?.(); } }
+      finally {
+        try {
+          if (art.surface) {
+            heroArtStats.surfaceMeshes -= art.surface.meshes;
+            heroArtStats.surfaceSkinTriangles -= art.surface.skinTriangles;
+            art.surface.dispose();
+          }
+        } finally { try { art.body?.dispose(); } finally { art.head?.(); } }
+      }
     }
   }
 }
