@@ -31,14 +31,19 @@ export function installLiveSkinMaterials(root:THREE.Object3D,look:HeroLook){
       skin.roughness=.86;
       // The original loft's center cap has the cloth color even below the cut.
       // Correct only fully exposed vertices; keep the existing mixed edge tint.
+      // Retain the existing BufferAttribute identity so the renderer can update
+      // the same GPU index buffer rather than losing the temporary one on restore.
+      const oldIndices=oldIndex.array.slice();
       const oldColors=color.array.slice();
       cleanup.push(()=>{
         o.material=oldMaterial;
-        g.setIndex(oldIndex);g.clearGroups();
+        oldIndex.array.set(oldIndices);oldIndex.needsUpdate=true;
+        g.clearGroups();
         color.array.set(oldColors);color.needsUpdate=true;
         skin.dispose(); // shared textures remain owned by actorSurfaceMaterial
       });
-      g.setIndex(plan.indices);g.clearGroups();
+      oldIndex.array.set(plan.indices);oldIndex.needsUpdate=true;
+      g.clearGroups();
       if(plan.clothCount)g.addGroup(0,plan.clothCount,0);
       g.addGroup(plan.clothCount,plan.skinCount,1);
       o.material=[oldMaterial,skin];

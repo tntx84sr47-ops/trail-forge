@@ -25,6 +25,8 @@ jobs:
       - run: npm --prefix client ci
       - name: Exact material partition regression
         run: node tests/agent01-hero-live-surface.mjs
+      - name: Actual Three weighted-limb material lifecycle
+        run: npx vitest run tests/agent01-hero-surface-lifecycle.test.ts
       - name: Typecheck root and client
         run: |
           npx tsc --noEmit -p .
