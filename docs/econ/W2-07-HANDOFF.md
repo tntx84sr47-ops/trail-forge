@@ -27,7 +27,7 @@ The same steps with real taps at 956x440: e2e `items-w207-first-sale`, `items-w2
 | fix | #1305 | `items-i10` historic fixtures load into a game with the fixture's world version (main was red after FIN-4 #1294). | test |
 | s6 | #1312 | Processing chains: no counter → craft → trader loop in a new world. The two bounded ones (flooded arrows +2 per 10; mastery waxed boots +30 per 10) are held as test ceilings. | proof, no code |
 | s7 | #1318 | The village market was a dead end: only reachable via ☰ Menu → Trade → Market, with a wrong hint. It is now «🪙 Market» in the village near-action column, and the hint names it. | first-hour dead end |
-| s8 | this | The route replay above, plus this handoff. | proof |
+| s8 | #1322 | The route replay above, plus this handoff. | proof |
 
 ## Balance decisions waiting for the owner (nothing was rebalanced)
 1. **Village treasuries never earn.**
