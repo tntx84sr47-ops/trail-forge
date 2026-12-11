@@ -1,0 +1,21 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -65,7 +65,7 @@
+   type BuildId,
+   type ResourceKind,
+ } from './data.ts';
+-import { addItem, takeItem, itemQty } from './inventory.ts';
++import { addItem, takeItem, itemQty, takePlain } from './inventory.ts';
+ import { tradeQty, takeTrade } from './market-take.ts'; // ==== ITEMS ==== W2-07 s3
+ import { courierExplored } from './courier.ts'; // ==== LEAD ==== G-8c
+ import { journalCrafted } from './craft-journal.ts'; // ==== LEAD ==== CRAFT-2 §6.2
+@@ -3910,7 +3910,7 @@
+           }
+           executeTrade(
+             v,
+-            (id, q) => takeItem(state.inventory, id as ItemId, q),
++            (id, q) => takePlain(state.inventory, id, q),
+             (id, q) => addItem(state.inventory, id as ItemId, q),
+             state.dialog.offer,
+           );
