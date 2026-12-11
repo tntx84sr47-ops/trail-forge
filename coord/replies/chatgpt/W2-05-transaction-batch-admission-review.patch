@@ -1,0 +1,119 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 6091b94..d6600a3 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -102,6 +102,8 @@
+   /** J1: the room was created without the AI companion (applied once, when its world is first built). */
+   companion?: false;
+ }
++interface TxJob { c: Conn; p: Player; code: string; sim: RoomSim; epoch: number; cmd: GameCommand; seq: unknown }
++interface TxBatch { jobs: TxJob[]; done: Promise<void> }
+ interface Conn {
+   sock: Sock;
+   pid: string | null;
+@@ -134,6 +136,10 @@
+   setProbe(n: number) { this.probeEvery = Math.max(0, n | 0); }
+   private writeTails = new Map<string, Promise<void>>();
+   private reservingCodes = new Set<string>();
++  private pendingTx = new Map<string, TxBatch>();
++  private txRoomCounts = new Map<string, number>();
++  private txPlayerCounts = new Map<string, number>();
++  private txOutstanding = 0;
+   private readonly saveConcurrency: number;
+   private saveActive = 0;
+   private saveWaiters: (() => void)[] = [];
+@@ -594,7 +600,7 @@
+         const txId = (cmd as { txId?: unknown }).txId;
+         if (typeof txId === 'string' && txId.length > 0) {
+           const epoch = this.entryEpoch.get(c) ?? 0;
+-          return this.serial('room:' + code, () => this.transactionCommandLocked(c, p, code, sim, epoch, cmd, m.seq));
++          return this.enqueueTransaction({ c, p, code, sim, epoch, cmd, seq: m.seq });
+         }
+         const res = sim.command(p.id, cmd);
+         if (!res.ok) this.send(c, { t: 'reject', seq: m.seq ?? null, reason: res.reason });
+@@ -843,24 +849,68 @@
+     if (failed) throw failed.reason;
+   }
+ 
+-  /** Transaction-bearing commands must not acknowledge success before the snapshot
+-   * containing their effects/replay guard is persisted. No success on storage error.
+-   * A duplicate is still a reject under the existing protocol, not a second mutation. */
+-  private async transactionCommandLocked(c: Conn, p: Player, code: string, sim: RoomSim, epoch: number, cmd: GameCommand, seq: unknown): Promise<void> {
+-    const current = () => this.entryCurrent(c, p.id, epoch) && c.room === code && p.room === code &&
+-      this.sims.get(code) === sim && !!this.rooms[code] && !this.rooms[code]?.deleting && !this.rooms[code]?.kicked?.includes(p.id);
+-    if (!current() || sim.loadFailed) return;
+-    // Persist membership/identity before the world; a failed metadata write must not apply the command.
++  /** One waiting batch per room, with bounded admission including active work.
++   * Shared save permits bound snapshot I/O across foreground and background. */
++  private enqueueTransaction(job: TxJob): Promise<void> {
++    const { code, p, c, seq } = job;
++    const playerCount = this.txPlayerCounts.get(p.id) ?? 0;
++    const roomCount = this.txRoomCounts.get(code) ?? 0;
++    if (this.txOutstanding >= 256 || roomCount >= 32 || playerCount >= 8) {
++      this.send(c, { t: 'reject', seq: seq ?? null, reason: 'server_busy' });
++      return Promise.resolve();
++    }
++    this.txOutstanding++;
++    this.txRoomCounts.set(code, roomCount + 1);
++    this.txPlayerCounts.set(p.id, playerCount + 1);
++    const pending = this.pendingTx.get(code);
++    if (pending) {
++      pending.jobs.push(job);
++      return pending.done;
++    }
++    const batch: TxBatch = { jobs: [job], done: Promise.resolve() };
++    this.pendingTx.set(code, batch);
++    batch.done = this.serial('room:' + code, () => this.withSavePermit(async () => {
++      if (this.pendingTx.get(code) === batch) this.pendingTx.delete(code);
++      await this.transactionBatchLocked(batch.jobs);
++    })).finally(() => {
++      if (this.pendingTx.get(code) === batch) this.pendingTx.delete(code);
++      for (const j of batch.jobs) {
++        this.txOutstanding--;
++        const nr = (this.txRoomCounts.get(j.code) ?? 1) - 1;
++        const np = (this.txPlayerCounts.get(j.p.id) ?? 1) - 1;
++        if (nr) this.txRoomCounts.set(j.code, nr); else this.txRoomCounts.delete(j.code);
++        if (np) this.txPlayerCounts.set(j.p.id, np); else this.txPlayerCounts.delete(j.p.id);
++      }
++    });
++    return batch.done;
++  }
++
++  private transactionCurrent(j: TxJob): boolean {
++    const { c, p, code, sim, epoch } = j;
++    return this.entryCurrent(c, p.id, epoch) && c.room === code && p.room === code &&
++      this.players[p.id] === p && this.sims.get(code) === sim && !!this.rooms[code] &&
++      !this.rooms[code]?.deleting && !this.rooms[code]?.kicked?.includes(p.id) && !sim.loadFailed;
++  }
++
++  private async transactionBatchLocked(jobs: TxJob[]): Promise<void> {
++    if (!jobs.some(j => this.transactionCurrent(j))) return;
+     await this.flushMeta();
+-    if (!current()) return;
+-    this.dirty.add(code);
+-    const res = sim.command(p.id, cmd);
+-    // Even a refused retry can follow a previously applied but unconfirmed command.
+-    // Save the pending state before reporting the result; never promise rollback.
+-    await this.saveRoomLocked(code);
+-    if (!current()) return;
+-    if (!res.ok) this.send(c, { t: 'reject', seq: seq ?? null, reason: res.reason });
+-    else if (seq !== undefined) this.send(c, { t: 'ack', seq });
++    const completed: { job: TxJob; res: ReturnType<RoomSim['command']> }[] = [];
++    // Synchronous apply phase: no other callback interleaves these commands.
++    for (const job of jobs) {
++      if (!this.transactionCurrent(job)) continue;
++      this.dirty.add(job.code);
++      completed.push({ job, res: job.sim.command(job.p.id, job.cmd) });
++    }
++    if (!completed.length) return;
++    // A refused retry may follow an earlier applied but unconfirmed command.
++    // Persist all applied effects and replay guards once before any response.
++    await this.saveRoomLocked(completed[0]!.job.code);
++    for (const { job, res } of completed) {
++      if (!this.transactionCurrent(job)) continue;
++      if (!res.ok) this.send(job.c, { t: 'reject', seq: job.seq ?? null, reason: res.reason });
++      else if (job.seq !== undefined) this.send(job.c, { t: 'ack', seq: job.seq });
++    }
+   }
+ 
+   private hostCurrent(c: Conn, p: Player, room: Room, epoch: number, inRoom: boolean): boolean {
