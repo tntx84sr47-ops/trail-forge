@@ -1,0 +1,21 @@
+diff --git a/shared/site-upkeep.ts b/shared/site-upkeep.ts
+index 3c1b459..b3674bd 100644
+--- a/shared/site-upkeep.ts
++++ b/shared/site-upkeep.ts
+@@ -35,12 +35,14 @@ export const siteSpeedMul = (cond: number): number => {
+ export function wearSite(p: WearStore, site: string, workSec: number): void {
+   if (!(workSec > 0)) return;
+   const next = siteCond(p, site) - (workSec / SITE_LIFE) * 100;
+-  (p.wear ??= {})[site] = Math.max(0, Math.round(next * 100) / 100);
++  // Preserve fractional wear across differently sized batches; the view rounds for display.
++  (p.wear ??= {})[site] = Math.max(0, next);
+ }
+ 
+ /** What a repair to 100 costs now (empty when there is nothing to repair). */
+ export function siteRepairCost(p: WearStore | undefined, site: string): Record<string, number> {
+-  const missing = 100 - siteCond(p, site);
++  // Ignore floating-point noise at whole-material tariff boundaries.
++  const missing = Math.round((100 - siteCond(p, site)) * 1e9) / 1e9;
+   if (missing < 1) return {};
+   const out: Record<string, number> = {};
+   for (const [k, n] of Object.entries(SITE_REPAIR_FULL)) out[k] = Math.max(1, Math.ceil((n * missing) / 100));
