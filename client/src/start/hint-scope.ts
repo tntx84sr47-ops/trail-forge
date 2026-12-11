@@ -24,6 +24,7 @@ export const HINT_KEYS: readonly string[] = [
   'tf.b1.firstFightAid.hc', // ==== COMBAT ==== S-f4b6f34 the first Hardcore fight is bold again
   'tf.b1.firstFightHint.hc', // ==== COMBAT ==== S-1f4a94a the Hardcore controls card once per person
   'tf.b1.jacCheer', // ==== COMBAT ==== S-cefbbfb Jacqueline cheers on a person's first big calm
+  'tf.b1.ringTapped', // ==== COMBAT ==== S-53cbdc9 the boss ring stops pulsing once a person has tapped it
   'tf.cutscenes.seen',
   'tf.b1.lastTry', // S-fb5ceb8: «vs your last try» compares with THIS person's time, and the parent reset clears it for a new child
 ];

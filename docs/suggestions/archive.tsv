@@ -4905,3 +4905,12 @@ S-53cbdc9	S-53cbdc9	2026-12-11	COMBAT	coord/HANDOFF.md:3211	a short pulse on the
 S-5e7b26a	S-5e7b26a	2026-12-11	COMBAT	coord/HANDOFF.md:3211	PC: a key (e.g. B) for the same turn
 S-0b88c9e	S-0b88c9e	2026-12-11	LIVEOPS	coord/HANDOFF.md:3212	1) a weekly «all e2e specs» run (not only the nightly set) would surface stale specs like these the day they break
 S-7eb08a0	S-7eb08a0	2026-12-11	LIVEOPS	coord/HANDOFF.md:3215	1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most)
+S-235cd70	S-235cd70	2026-12-11	COMBAT	coord/HANDOFF.md:3217	COMBAT: check other camera-projection users in boss-render for the same lag after a teleport
+S-2d96290	S-2d96290	2026-12-11	COMBAT	coord/HANDOFF.md:3217	the same pulse when a calmed boss's ring reaches 100 %
+S-d29fa42	S-d29fa42	2026-12-11	COMBAT	coord/HANDOFF.md:3217	PC key for the turn (S-5e7b26a)
+S-8c5b854	S-8c5b854	2026-12-11	LIVEOPS	coord/HANDOFF.md:3218	LIVEOPS nightly-live owner (claude5 s2): add `npm run restore:dry-run` as a step (wrangler dev is already there, +45 s) so a change to the restore path is caught the same night
+S-0ac1191	S-0ac1191	2026-12-11	LIVEOPS	coord/HANDOFF.md:3218	LEAD: the restore workflow could read a long-lived TF_ADMIN_TOKEN repo secret (deploy already sets it) instead of uploading a fresh secret each run — no live restart for a plain «list»
+S-9dcc55e	S-9dcc55e	2026-12-11	LIVEOPS	coord/HANDOFF.md:3218	Node server: mount the same /admin/copies|restore so self-hosted families have the button too
+S-235cd70	S-235cd70	2026-12-11	COMBAT	coord/HANDOFF.md:3219	COMBAT: check other camera-projection users in boss-render for the same lag after a teleport
+S-2d96290	S-2d96290	2026-12-11	COMBAT	coord/HANDOFF.md:3219	the same pulse when a calmed boss's ring reaches 100 %
+S-d29fa42	S-d29fa42	2026-12-11	COMBAT	coord/HANDOFF.md:3219	PC key for the turn (S-5e7b26a)
