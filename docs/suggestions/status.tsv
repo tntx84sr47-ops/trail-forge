@@ -636,3 +636,7 @@ date	id	status	by	target	note
 2026-12-11	S-4dcd58c	claimed	claude5	COMBAT	batch 29: a big-calm «Calmed» line that meets a busy banner waits (short queue, stale after a few s) instead of being dropped — COMBAT code (boss-render / mob-finish)
 2026-12-11	S-3297d20	done	claude5-liveops	LIVEOPS	the red-main alarm body names the lane of the first red PR from its title prefix (LIVEOPS/ITEMS/COMBAT/WORLD/LEAD incl. FIN-n and lead-*, ChatGPT/art, Grok/Cursor); unknown prefix → no line; text only, no @-mentions
 2026-12-11	S-4dcd58c	done	COMBAT		Calmed lines wait for a busy banner (queue) merged
+2026-12-11	S-bc7fcfe	claimed	claude5	COMBAT	batch 30: a persistent mini boss ring on the HUD for the whole fight (the music boss): amber calm share in Family / Classic, red health in Hardcore — readable when the boss is off screen
+2026-12-11	S-8303a40	done	claude5	COMBAT	already done by K18: the boss / dungeon banner font is calc(16px * var(--text-scale)) (dungeon-banner.ts)
+2026-12-11	S-6d18a9f	dropped	claude5	COMBAT	the callers are hot-file lines (create-game / hud / loadout); editing them only for comments is churn; offeredHere itself already says it covers every Hardcore-only item
+2026-12-11	S-da941de	dropped	claude5	COMBAT	no reliable signal that the banner is hard to read; text size already reaches the banner (K18) and the a11y screen has the slider
