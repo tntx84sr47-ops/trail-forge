@@ -3,6 +3,7 @@ import type { NpcState } from '@shared/index.ts';
 import { attachNpcCostume } from '../render/gfx/npc-profession-costume';
 import type { NpcWardrobe } from '../render/gfx/npc-art-recipes';
 import { npcHash } from './npc-style';
+import { fitVillagerCostume } from './npc-costume-fit';
 
 /** LEAD ART-INT-1 (owner 2026-12-09: "I do not see most of what ChatGPT made in the game"): the profession costume candidate
  *  (npc-profession-costume.ts: shawl / apron / vest / sash / collar / tunic) drawn on the live villagers. It is cosmetic base clothing only:
@@ -33,11 +34,6 @@ export function wardrobeFor(n: Pick<NpcState, 'profession' | 'role'>, h: number)
   return l ? l[Math.floor(h * l.length) % l.length]! : null;
 }
 
-/** The costume was drawn for the deeper hero chest (front surface z about +0.21, back about -0.15); the villager tunic is 0.74 as deep as it is wide
- *  (front +0.152, back -0.152 at the chest). Measured with three on every wardrobe: this map puts the front at +0.155 and the back at -0.17 (flush with the chest, a little proud at the back). */
-const Z_SCALE = 0.807;
-const Z_SHIFT = -0.0276;
-
 /** The costume mesh for this villager in the torso frame (origin at the hip pivot, shoulders at y = 0.5), or null when off / none. */
 export function villagerCostume(n: NpcState, key: string, look: { female: boolean }): THREE.Mesh | null {
   if (!npcCostumeOn()) return null;
@@ -55,7 +51,14 @@ export function villagerCostume(n: NpcState, key: string, look: { female: boolea
   mesh.removeFromParent();
   costumeStats.made++;
   costumeStats.by[style] = (costumeStats.by[style] ?? 0) + 1;
-  mesh.scale.z = Z_SCALE;
-  mesh.position.z = Z_SHIFT;
+  const p = mesh.geometry.getAttribute('position');
+  for(let i=0;i<p.count;i++){
+    const [x,y,z]=fitVillagerCostume(p.getX(i),p.getY(i),p.getZ(i),look.female);
+    p.setXYZ(i,x,y,z);
+  }
+  p.needsUpdate=true;
+  mesh.geometry.computeVertexNormals();
+  mesh.geometry.computeBoundingBox();
+  mesh.geometry.computeBoundingSphere();
   return mesh;
 }
