@@ -1,0 +1,382 @@
+{
+  "schema": "hist-house-layout-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "main": "a48e1d31b2ab5c5a9eca9057f8cd6f4a1dc086ae",
+  "units": "metres, local x/z, not surveyed archaeological coordinates",
+  "design": {
+    "id": "BAEL-HOUSE-PILOT-01",
+    "footprint": {
+      "width": 8,
+      "depth": 6
+    },
+    "wallThickness": 0.3,
+    "bodyRadius": 0.35,
+    "proposedWallHeight": 2.5,
+    "proposedRoof": "simple pitched clay tile, art review; roof visibility cosmetic only",
+    "doorOpening": 1.4,
+    "notes": "Fictional modest 48m² single-storey household/work room prototype. Dimensions chosen for gameplay accessibility, not an excavated house or approved building kit. Body radius from current player-solids.ts; test geometry uses rectangles and open gaps, not current circle collision, 2m placement grid, physics or accessibility certification."
+  },
+  "walls": [
+    {
+      "id": "S-left",
+      "x0": 0,
+      "z0": 0,
+      "x1": 3.3,
+      "z1": 0.3,
+      "kind": "wall"
+    },
+    {
+      "id": "S-right",
+      "x0": 4.7,
+      "z0": 0,
+      "x1": 8,
+      "z1": 0.3,
+      "kind": "wall"
+    },
+    {
+      "id": "W",
+      "x0": 0,
+      "z0": 0.3,
+      "x1": 0.3,
+      "z1": 5.7,
+      "kind": "wall"
+    },
+    {
+      "id": "E",
+      "x0": 7.7,
+      "z0": 0.3,
+      "x1": 8,
+      "z1": 5.7,
+      "kind": "wall"
+    },
+    {
+      "id": "N",
+      "x0": 0,
+      "z0": 5.7,
+      "x1": 8,
+      "z1": 6,
+      "kind": "wall"
+    },
+    {
+      "id": "partition-s",
+      "x0": 4.6,
+      "z0": 0.3,
+      "x1": 4.9,
+      "z1": 2.2,
+      "kind": "wall"
+    },
+    {
+      "id": "partition-n",
+      "x0": 4.6,
+      "z0": 3.6,
+      "x1": 4.9,
+      "z1": 5.7,
+      "kind": "wall"
+    }
+  ],
+  "doors": [
+    {
+      "id": "entry",
+      "opening": {
+        "x0": 3.3,
+        "z0": 0,
+        "x1": 4.7,
+        "z1": 0.3
+      },
+      "closed": {
+        "id": "entry",
+        "x0": 3.3,
+        "z0": 0,
+        "x1": 4.7,
+        "z1": 0.3,
+        "kind": "door"
+      }
+    },
+    {
+      "id": "inner",
+      "opening": {
+        "x0": 4.6,
+        "z0": 2.2,
+        "x1": 4.9,
+        "z1": 3.6
+      },
+      "closed": {
+        "id": "inner",
+        "x0": 4.6,
+        "z0": 2.2,
+        "x1": 4.9,
+        "z1": 3.6,
+        "kind": "door"
+      }
+    }
+  ],
+  "furniture": [
+    {
+      "id": "bed",
+      "x0": 0.7,
+      "z0": 4.4,
+      "x1": 2.4,
+      "z1": 5.3,
+      "kind": "bed"
+    },
+    {
+      "id": "table",
+      "x0": 1,
+      "z0": 1.2,
+      "x1": 2.5,
+      "z1": 2.2,
+      "kind": "decor-candidate"
+    },
+    {
+      "id": "crate",
+      "x0": 6.6,
+      "z0": 4.4,
+      "x1": 7.4,
+      "z1": 5.3,
+      "kind": "crate"
+    },
+    {
+      "id": "workbench",
+      "x0": 6,
+      "z0": 0.8,
+      "x1": 7.4,
+      "z1": 1.5,
+      "kind": "workbench"
+    }
+  ],
+  "routes": [
+    {
+      "id": "entry-to-bed",
+      "points": [
+        [
+          4,
+          -1
+        ],
+        [
+          4,
+          2.9
+        ],
+        [
+          3.4,
+          3.8
+        ],
+        [
+          2,
+          3.8
+        ]
+      ],
+      "open": [
+        "entry"
+      ],
+      "expected": true
+    },
+    {
+      "id": "entry-to-storage",
+      "points": [
+        [
+          4,
+          -1
+        ],
+        [
+          4,
+          2.9
+        ],
+        [
+          5.6,
+          2.9
+        ],
+        [
+          5.6,
+          4.8
+        ],
+        [
+          6,
+          4.8
+        ]
+      ],
+      "open": [
+        "entry",
+        "inner"
+      ],
+      "expected": true
+    },
+    {
+      "id": "entry-to-workbench",
+      "points": [
+        [
+          4,
+          -1
+        ],
+        [
+          4,
+          2.9
+        ],
+        [
+          5.6,
+          2.9
+        ],
+        [
+          6.6,
+          2.1
+        ]
+      ],
+      "open": [
+        "entry",
+        "inner"
+      ],
+      "expected": true
+    },
+    {
+      "id": "closed-entry",
+      "points": [
+        [
+          4,
+          -1
+        ],
+        [
+          4,
+          2.9
+        ]
+      ],
+      "open": [],
+      "expected": false
+    },
+    {
+      "id": "closed-inner",
+      "points": [
+        [
+          4,
+          2.9
+        ],
+        [
+          5.6,
+          2.9
+        ]
+      ],
+      "open": [
+        "entry"
+      ],
+      "expected": false
+    },
+    {
+      "id": "bed-obstacle",
+      "points": [
+        [
+          2,
+          3.8
+        ],
+        [
+          2,
+          4.9
+        ]
+      ],
+      "open": [
+        "entry"
+      ],
+      "expected": false
+    },
+    {
+      "id": "outer-wall-obstacle",
+      "points": [
+        [
+          -1,
+          3
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "open": [
+        "entry"
+      ],
+      "expected": false
+    }
+  ],
+  "checks": {
+    "uniqueIDs": true,
+    "insideFootprint": true,
+    "doorWidths": true,
+    "routesPassed": true,
+    "noFurnitureOverlap": true,
+    "routeResults": [
+      {
+        "id": "entry-to-bed",
+        "samples": 259,
+        "minClearance": 0.6,
+        "clear": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "entry-to-storage",
+        "samples": 317,
+        "minClearance": 0.6,
+        "clear": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "entry-to-workbench",
+        "samples": 275,
+        "minClearance": 0.6,
+        "clear": true,
+        "expected": true,
+        "pass": true
+      },
+      {
+        "id": "closed-entry",
+        "samples": 157,
+        "minClearance": 0,
+        "clear": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "closed-inner",
+        "samples": 65,
+        "minClearance": 0,
+        "clear": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "bed-obstacle",
+        "samples": 46,
+        "minClearance": 0,
+        "clear": false,
+        "expected": false,
+        "pass": true
+      },
+      {
+        "id": "outer-wall-obstacle",
+        "samples": 81,
+        "minClearance": 0,
+        "clear": false,
+        "expected": false,
+        "pass": true
+      }
+    ],
+    "scope": "2D circle-vs-AABB sampled centreline paths at <=0.025m, no runtime geometry, door rotation, interactions, height, animation or continuous collision proof"
+  },
+  "integration": [
+    "Existing village footprint is solid circle; interior cannot be enabled by visual roof cutaway alone. WORLD/LEAD must approve replacing or refining collision only for selected entry-capable building; keep existing authority and legacy footprint for others.",
+    "Use actual bed/crate/workbench IDs only after approved placement/rights. Table decorative candidate no new item or action. Doors reuse buildToggle and can; no cutaway through locked/private areas or interaction at distance.",
+    "Keep existing mesh footprint, material and rights after approval; confirm hero age/rig/shoulder clearance and door opening/closing, mobile touch and same scene BIRD-EYE. Never spawn duplicate furniture or free items.",
+    "No change to starter house, roof support, decay, land title, current building IDs or costs."
+  ],
+  "evidence": [
+    {
+      "url": "https://www.museosdeandalucia.es/web/conjuntoarqueologicobaeloclaudia/espacios-singulares/-/asset_publisher/GRnu6ntjtLfp/content/vivienda-domus-del-oeste?inheritRedirect=true",
+      "scope": "documented West House; not plan of this pilot"
+    },
+    {
+      "url": "https://www.museosdeandalucia.es/web/conjuntoarqueologicobaeloclaudia/-/viviendas-domus-del-cuadrante-solar-y-domus-del-oeste?inheritRedirect=true",
+      "scope": "documented courtyard, drainage/well and decoration for wealthier future house; no pilot measurements"
+    },
+    {
+      "url": "https://idus.us.es/items/e1743f86-cb95-4ada-bf03-3fc592a11aaf",
+      "scope": "urban property changes, not exact local 117 ownership"
+    }
+  ]
+}
