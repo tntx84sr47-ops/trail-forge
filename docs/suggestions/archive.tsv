@@ -4897,3 +4897,6 @@ S-0af6735	S-0af6735	2026-12-11	COMBAT	coord/HANDOFF.md:3204	the same wait-queue 
 S-3425a64	S-3425a64	2026-12-11	COMBAT	coord/HANDOFF.md:3204	a banner 'priority + queue' in the banner itself so every caller gets it
 S-4e18529	S-4e18529	2026-12-11	COMBAT	coord/HANDOFF.md:3204	note: in headless e2e the frame clock runs ~5× slower than the wall clock — timers that pair with the banner must use dt, not performance.now()
 S-c9edb30	S-c9edb30	2026-12-11	LIVEOPS	coord/HANDOFF.md:3207	1) the ?health card could take the admin token once (kept on the phone) and list the slow room codes under the numbers
+S-425f99b	S-425f99b	2026-12-11	COMBAT	coord/HANDOFF.md:3208	tap the ring = the camera turns to the boss
+S-1ae5ce9	S-1ae5ce9	2026-12-11	COMBAT	coord/HANDOFF.md:3208	a dot on the ring edge when the boss winds up (out of sight warning)
+S-c77c84d	S-c77c84d	2026-12-11	COMBAT	coord/HANDOFF.md:3208	the rematch tier pips in the ring too. Also: #1340 wrote a non-allowed status word ('dropped') and turned main red for one run — fixed by #1342 ('rejected'); I will use only next/claimed/done/rejected/dup/open/decided
