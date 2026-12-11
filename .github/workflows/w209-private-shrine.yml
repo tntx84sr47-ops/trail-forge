@@ -61,6 +61,7 @@ jobs:
           cp "$glb" client/public/assets/review/w209-shrine-seed42.glb
           base64 -d "$src/lead-shrine-pilot.spec.ts.gz.b64" | gzip -d > tests/e2e/lead-shrine-pilot.spec.ts
           echo '065c4e4b50e4be09da444c9f5cf96ff4733f71282cfe55e46be7664ad0fc53f4  tests/e2e/lead-shrine-pilot.spec.ts' | sha256sum -c
+          python3 coord/replies/chatgpt/w2-09-host-ci/clean-frame-variant.py tests/e2e/lead-shrine-pilot.spec.ts
           git diff --check
       - run: npm ci
       - run: npm --prefix client ci
@@ -90,7 +91,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: w209-private-shrine-evidence
+          name: w209-clean-art-evidence
           path: test-results/
           if-no-files-found: warn
           retention-days: 14
