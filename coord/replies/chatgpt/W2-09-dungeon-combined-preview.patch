@@ -1,0 +1,40 @@
+diff --git a/client/src/render/world2/dungeon-art-live.ts b/client/src/render/world2/dungeon-art-live.ts
+--- a/client/src/render/world2/dungeon-art-live.ts
++++ b/client/src/render/world2/dungeon-art-live.ts
+@@ -6,6 +6,8 @@
+ import { dungeonArtLayout, type ArtModule } from '@shared/dungeon-art-layout.ts';
+ import { DungeonRoom, type PlacedModule } from '../../mobs/dungeon-view';
+ import { DUNGEON_IDS, type DungeonId } from '../../mobs/dungeon-recipes';
++import { dungeonEntryArt } from '../../mobs/dungeon-entry-art';
++import { dungeonFloorSeat } from '../gfx/dungeon-floor-seat';
+ import { installDungeonFinish } from '../gfx/dungeon-finish';
+ import { buildDungeonRelief, disposeDungeonRelief, showDungeonRelief } from '../gfx/dungeon-relief';
+ 
+@@ -17,6 +19,10 @@
+ export const BUILD_M = 130;
+ export const DROP_M = 200;
+ export const dungeonArtOn = (): boolean => typeof location === 'undefined' || new URLSearchParams(location.search).get('dungeonart') !== '0';
++
++// Private visual comparison; original geometry/placement remains default.
++const floorSeatPreview = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dungeonfloorseat') === '1';
++const entryArtPreview = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dungeonentryart') === '1';
+ 
+ const isId = (s: string): s is DungeonId => (DUNGEON_IDS as readonly string[]).includes(s);
+ 
+@@ -40,6 +46,7 @@
+     if (m.id === 'floor') y = Math.min(h(m.x, m.z), h(m.x - 1, m.z - 1), h(m.x + 1, m.z - 1), h(m.x - 1, m.z + 1), h(m.x + 1, m.z + 1)) - 0.2; // top just above the lowest corner
+     else if (m.id === 'wall') y = h(m.x, m.z) - 1.2; // a 1 m stub: the old walls are broken
+     else y = h(m.x, m.z) - 0.1;
++    if (floorSeatPreview && game.state.worldV === 2 && m.id === 'floor') y = dungeonFloorSeat(m.x, m.z, y, h, game.waterLevel);
+     return { id: m.id, x: m.x, y, z: m.z, yaw: m.yaw };
+   }
+ 
+@@ -48,7 +55,7 @@
+     if (!def || !isId(d.id)) return;
+     const mods = dungeonArtLayout(d, def);
+     const placed = mods.map((m) => this.place(game, m));
+-    const room = new DungeonRoom(d.id, placed);
++    const room = new DungeonRoom(d.id, placed, entryArtPreview && game.state.worldV === 2 ? [dungeonEntryArt(d.id)] : []);
+     installDungeonFinish(room.group, d.id);
+     room.group.traverse((o) => { o.raycast = () => undefined; (o as THREE.Mesh).castShadow = false; });
+     const rel = buildDungeonRelief(d.id, placed);
