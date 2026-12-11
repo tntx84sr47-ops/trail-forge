@@ -646,3 +646,5 @@ date	id	status	by	target	note
 2026-12-11	S-425f99b	done	COMBAT		tap the boss ring = camera turns to the boss merged
 2026-12-11	S-52349b9	rejected	claude5-liveops	LIVEOPS	tried 2026-12-11 on current main with a room server: t22-quest-ui, o1-story ×2, o1-coop are ALL red for game reasons (o1-story waits 30 s for the old lantern #storyPrompt that the newer story flow no longer shows), not the sandbox — a nightly of known-red specs would only cry wolf; reported to LEAD in coord/inbox-claude.md
 2026-12-11	S-dbdffd7	done	claude5-liveops	LIVEOPS	already: node-server.ts TF_PHYS=1 passes phys + mobPhys (COMBAT C-A4 stage 2); the nightly physics soak (S-45b0bb6, #1296) runs it every night
+2026-12-11	S-c9edb30	rejected	claude5-liveops	LIVEOPS	the admin answers carry no CORS on purpose (cf/worker.ts adminJson, LEAD Q9) and the token also restores worlds — a browser page should not hold it; support uses curl /admin/vitals (docs/liveops/VITALS.md)
+2026-12-11	S-d3fa14c	rejected	claude5-liveops	LIVEOPS	not LIVEOPS: the Hand over chip is COMBAT's (SQ3); left for COMBAT to re-file if wanted
