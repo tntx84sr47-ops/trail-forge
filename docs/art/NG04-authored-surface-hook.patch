@@ -1,0 +1,27 @@
+diff --git a/client/src/render/models.ts b/client/src/render/models.ts
+--- a/client/src/render/models.ts
++++ b/client/src/render/models.ts
+@@ -1,5 +1,6 @@
+ import * as THREE from 'three';
+ import { TextureLoaderAdapter } from '../assets/loader';
+-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
++import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
++import { authoredSurfaceLabels } from './gfx/village-authored-surfaces.mjs';
+ 
+ /** Generated GLB kit (scripts/gen-models.mjs): village buildings and textured boulders. */
+@@ -112,6 +113,13 @@
+  * This is a heuristic because the original kit does not label individual faces. */
+ function classifyVillageSurfaces(g:THREE.BufferGeometry,name:string):void {
+-  const p=g.getAttribute('position'), n=g.getAttribute('normal'), c=g.getAttribute('color');
+-  const kind=new Float32Array(p.count);
++  const p=g.getAttribute('position'), n=g.getAttribute('normal'), c=g.getAttribute('color');
++  // NG04 opt-in: exact authored labels, only on the pinned original nonindexed GLB.
++  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('archsurface') === '1' &&
++      g.index === null && [p,n,c].every(a=>a instanceof THREE.BufferAttribute && a.itemSize===3 && !a.normalized) &&
++      p instanceof THREE.BufferAttribute && n instanceof THREE.BufferAttribute && c instanceof THREE.BufferAttribute) {
++    const labels=authoredSurfaceLabels(name,p.array,n.array,c.array);
++    if(labels){g.setAttribute('g3Surface',new THREE.BufferAttribute(labels,1));return;}
++  }
++  const kind=new Float32Array(p.count);
+   const roofStart:Record<string,number>={house_a:2.55,house_b:2.65,house_c:2.50,hall:3.32,barn:2.80,workshop:2.50,tower:5.35};
+   for(let i=0;i<p.count;i++){
