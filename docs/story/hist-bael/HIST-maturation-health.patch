@@ -1,0 +1,21 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1035,6 +1035,11 @@
+-      n.role = 'migrant';
+-    }
+-  }
+-}
+-
+-function tickCaravans
++      n.role = 'migrant';
++      // Canonical child capacity becomes adult capacity; preserve health fraction and KO.
++      if (n.maxHp === 28 && Number.isFinite(n.hp)) {
++        n.hp = Math.max(0, Math.min(55, n.hp * 55 / 28));
++        n.maxHp = 55;
++      }
++    }
++  }
++}
++
++function tickCaravans
