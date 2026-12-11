@@ -1,0 +1,9 @@
+# Agent 01 — live authored hero head review
+
+Base main e552b75cd3696c30fa0ef5df8f9db0795d77f064; earlier INT-01 checkpoint 08859ed270ad9e508d4c51bf593fa58baea5a4a0 preserved separately.
+Parent #181 / #375 / #935. No changes to #890 / #910, face assets, body art, progression, sockets, or main. Lead owns promotion.
+Actual live adapter previously mounted sculptedFaceGroup for every appearance; authored topology, age deltas and face performance were lab-only. This review optionally loads the existing authored head lazily on the adult live rig via ?herohead=authored, only for male short hair, no beard and non-LITE. The current face remains until successful attachment. Pending requests cannot attach to a released rig. Uses age 25 as review-only, never progression or save state. Default unchanged; no claim of historical costume, mature age fidelity, final materials or visual acceptance.
+
+Executed isolated pure compatibility matrix: 480/480; exact policy and matrix retained. Full tsc, browser, physical Apple and image-quality checks NOT executed (local GitHub DNS inaccessible; Three.js not installed). The optional module and actual mount lifecycle still require real browser verification. No screenshot or FPS claim.
+
+Next test: fixed seed, same look/lighting/camera, old vs authored live head, first-person and third-person, 956x440 and 1470x956; inspect neck/shoulder seam, gaze, hairline, skin specular, blink, frame-time P95, resource counts and repeated editor/quality switches. Verify default and unsupported looks remain sculpted, ?heroart=0 disables both. Repeat with ART #890 integrated only by Lead. Suggestions: make capability matrix explicit for face assets; replace fixed age with authoritative visual-age input only after REAL-1 agreement; capture actual in-game face before changing default. No public deployment.

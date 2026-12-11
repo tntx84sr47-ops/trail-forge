@@ -59,3 +59,8 @@ Newest `origin/art/*` and `origin/review/*` branches carry the hero lane (ART-11
 | terrain-stream-serialize.patch (terrain-stream.ts + worker) | WIRED | the worker acknowledges every delta (`unchanged`), one request in flight, next grid waits for the running morph; e2e world2-we10c-earthwork + world2-w6-terrain green |
 | world-part-lifetime / forest-epoch-lifetime patches | NEEDS-SEAT | dispose on world rebuild (0.9–5.6 MiB per rebuild, ChatGPT estimate); risk of disposing a shared cache → wants a real renderer.info before/after on a phone first |
 | cold-start prewarm experiment | SKIPPED | ChatGPT itself says "do not stack"; superseded by the work-removal patches above |
+
+## Agent01 live hero combined (review/agent01-live-hero-combined-20261210) — LEAD pass 2026-12-11
+| Item | Status | Note |
+|---|---|---|
+| authored head (`?herohead=authored`), tailored outfit (`?herooutfit=tailored`), action-aware face + finger curl (`?heromotion=1`), skin/linen split (`?herosurface=1`), regional hair (`?herohair=regional`), neck bridge (`?heroneck=bridge`) | WIRED, OPT-IN | merged clean onto main, default path unchanged (`__tfHeroArt.authoredHeads=0` without flags; lead-hero-art/-face/-head green); only for male short hair, no beard, NON-LITE (so never on the phone's LITE tier); review URL: `?gpu=1&herohead=authored&herooutfit=tailored&heromotion=1&herosurface=1&herohair=regional&heroneck=bridge`. Shots: docs/shots/lead-agent01-{baseline,combined}-full-front-956x440.png. The four `agent01-*` GitHub workflows were NOT taken (branch-only CI of ChatGPT's) |
