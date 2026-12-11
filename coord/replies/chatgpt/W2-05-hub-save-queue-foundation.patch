@@ -1,0 +1,67 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -127,6 +127,7 @@
+   private probeEvery = 0; private frameNo = 0; // ==== LIVEOPS ==== S-2388d1c K2 desync probe (0 = off; never on the Cloudflare hub)
+   /** ==== LIVEOPS ==== S-2388d1c: dev / test hubs only — after every `n`th frame each viewer also gets `{t:'probe', tick, hash, cmds}`. */
+   setProbe(n: number) { this.probeEvery = Math.max(0, n | 0); }
++  private writeTails = new Map<string, Promise<void>>();
+   private dirty = new Set<string>();
+   private metaDirty = false;
+   private lastPump = 0;
+@@ -688,16 +689,39 @@
+-  async save() {
+-    this.lastSave = this.now();
+-    if (this.metaDirty) {
+-      this.metaDirty = false;
+-      await saveMeta(this.store, JSON.stringify({ players: this.players, rooms: this.rooms })); // ==== COMBAT ==== VQ2-b roster + copy
+-    }
+-    for (const code of [...this.dirty]) {
+-      this.dirty.delete(code);
+-      const sim = this.sims.get(code);
+-      if (sim) await this.store.put('sim:' + code, this.vitals.snap(code, sim.save())); // ==== LIVEOPS ==== S-159782a snapshot size (value unchanged)
+-      if (sim) { const pm = nextPlayed(this.rooms[code]?.played, sim.game.state.simTime); if (pm !== undefined && this.rooms[code]) { this.rooms[code]!.played = pm; this.metaDirty = true; } } // ==== LEAD ==== ORPHAN-1
+-      if (sim) this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family'); // ==== LIVEOPS ==== S-b7e4cd5 read-only check, never throws
+-      if (sim && this.watch.allowBackup(code)) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts); LIVEOPS: paused while the world is worse than at load
+-      if (sim) await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)
+-    }
+-  }
++  /** Review foundation: serialize writes to one storage identity. All restore/open/drop callers
++   * must adopt the same room boundary before this is safe as a full persistence integration. */
++  private async serial<T>(key: string, work: () => Promise<T>): Promise<T> {
++    const previous = this.writeTails.get(key) ?? Promise.resolve();
++    const result = previous.then(work);
++    const tail = result.then(() => {}, () => {});
++    this.writeTails.set(key, tail);
++    try { return await result; }
++    finally { if (this.writeTails.get(key) === tail) this.writeTails.delete(key); }
++  }
++
++  private async saveRoomLocked(code: string): Promise<void> {
++    if (!this.dirty.delete(code)) return;
++    const sim = this.sims.get(code);
++    if (!sim) return;
++    try {
++      await this.store.put('sim:' + code, this.vitals.snap(code, sim.save())); // ==== LIVEOPS ==== S-159782a snapshot size (value unchanged)
++      const pm = nextPlayed(this.rooms[code]?.played, sim.game.state.simTime); if (pm !== undefined && this.rooms[code]) { this.rooms[code]!.played = pm; this.metaDirty = true; } // ==== LEAD ==== ORPHAN-1
++      this.watch.maybe(code, sim.game.state, this.rooms[code]?.mode ?? 'family'); // ==== LIVEOPS ==== S-b7e4cd5 read-only check, never throws
++      if (this.watch.allowBackup(code)) await this.backups.maybeBackup(code, sim); // COMBAT: hourly backup ring (room-backup.ts); LIVEOPS: paused while the world is worse than at load
++      await this.daily.maybeDaily(code, sim); // ==== LEAD ==== Q9 daily copy (room-daily.ts)
++    } catch (e) {
++      if (this.sims.get(code) === sim) this.dirty.add(code);
++      throw e;
++    }
++  }
++
++  async save() {
++    this.lastSave = this.now();
++    await this.serial('meta', async () => {
++      if (!this.metaDirty) return;
++      this.metaDirty = false;
++      try { await saveMeta(this.store, JSON.stringify({ players: this.players, rooms: this.rooms })); }
++      catch (e) { this.metaDirty = true; throw e; }
++    });
++    const results = await Promise.allSettled([...this.dirty].map(code => this.serial('room:' + code, () => this.saveRoomLocked(code))));
++    const failed = results.find(r => r.status === 'rejected');
++    if (failed) throw failed.reason;
++  }
