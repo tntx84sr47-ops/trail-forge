@@ -28,14 +28,22 @@ const partners: Readonly<Record<string, readonly (Family | null)[]>> = {
   ch2_lantern_bottom: [null,'jacqueline','hero','jacqueline'],
   lake_lantern_framed: [null,null,null,null],
 };
-export type CinematicActor = { key: string; root: object; x: number; z: number };
+// A missing or uncertain hand state is deliberately treated as occupied.
+export type CinematicActor = { key: string; root: object; x: number; z: number; handsFree?: boolean };
+// Right-arm targets (shoulder pitch, yaw, roll, elbow pitch). Small, one-handed
+// accents; no pointing finger, prop contact, IK or new clock. The crossed-arm
+// Jacqueline rest pose blends toward an open arm instead of adding more flexion.
+const gestures: Partial<Record<Mood, readonly [number,number,number,number]>> = {
+  welcome:[-.48,0,.24,-.65],wonder:[-.36,0,.22,-.48],joy:[-.55,0,.26,-.60],
+  reassure:[-.42,0,.20,-.58],resolve:[-.40,0,.18,-.60],curious:[-.30,0,.22,-.46],
+};
 let cast: CinematicActor[] = [];
 /** The current local render frame supplies exact rig identities, never a nearest actor. */
 export function setCinematicCast(actors: readonly CinematicActor[]): void {
   cast = owner ? actors.filter(a => Object.hasOwn(labels,a.key) && Number.isFinite(a.x) && Number.isFinite(a.z) &&
     actors.filter(b => b.key === a.key || b.root === a.root).length === 1) : [];
 }
-type Accent = { key: Family; partner: Family | null; envelope: number; pulse: number; headRX: number; torsoRX: number; torsoRZ: number };
+type Accent = { key: Family; mood: Mood; partner: Family | null; envelope: number; pulse: number; headRX: number; torsoRX: number; torsoRZ: number };
 let owner: object | null = null;
 let accent: Accent | null = null;
 export const cinematicOwnsSpeech = () => owner !== null;
@@ -58,12 +66,12 @@ export function beginCinematicPerformance(id: string, reduced = false, enabled =
       const envelope = smooth(elapsed/edge)*smooth((duration-elapsed)/edge);
       const pulse = .40+.60*Math.sin(Math.PI*phase)**2;
       const size = key==='adam' ? .8 : 1;
-      accent = {key,partner:partners[id]?.[index] ?? null,envelope,pulse,headRX:head*envelope*pulse*size,torsoRX:lean*envelope*size,torsoRZ:roll*envelope*pulse*size};
+      accent = {key,mood,partner:partners[id]?.[index] ?? null,envelope,pulse,headRX:head*envelope*pulse*size,torsoRX:lean*envelope*size,torsoRZ:roll*envelope*pulse*size};
     },
     finish() { if (owner===token) {owner=null;accent=null;cast=[];} },
   };
 }
-export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:number;torsoRY:number;torsoRZ:number}, key: string | undefined, anim: string, blocked: boolean, root: object, yaw: number): boolean {
+export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:number;torsoRY:number;torsoRZ:number;sRx?:number;sRy?:number;sRz?:number;eRx?:number}, key: string | undefined, anim: string, blocked: boolean, root: object, yaw: number): boolean {
   const a=accent;
   if (!a || blocked || (anim!=='idle' && anim!=='talk')) return false;
   const self=cast.find(c=>c.root===root && c.key===key);
@@ -71,6 +79,17 @@ export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:
   const speaking=a.key===self.key;
   if (!speaking && a.partner!==self.key) return false;
   if (speaking) {pose.headRX+=a.headRX;pose.torsoRX+=a.torsoRX;pose.torsoRZ+=a.torsoRZ;}
+  // No arm changes for listeners, held tools, reduced motion, existing talk poses,
+  // or uncertain hand ownership. Preserve the prior gaze/torso behavior.
+  const g=gestures[a.mood];
+  if (speaking && self.handsFree===true && anim==='idle' && g) {
+    const weight=a.envelope*a.pulse*(a.key==='adam'?.6:a.key==='jacqueline'?.45:.7);
+    const fields=['sRx','sRy','sRz','eRx'] as const;
+    for (const [i,k] of fields.entries()) {
+      const value=pose[k];
+      if (typeof value==='number' && Number.isFinite(value)) pose[k]=value+(g[i]!-value)*weight;
+    }
+  }
   const target=cast.find(c=>c.key===(speaking?a.partner:a.key));
   if (!target || !Number.isFinite(yaw)) return speaking;
   const dx=target.x-self.x,dz=target.z-self.z,dist=Math.hypot(dx,dz);
