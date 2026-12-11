@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {launch} from './helpers/touch';
+import {launch,touch} from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 test('Agent01 live action: independent prop curl and exertion signal',async()=>{
@@ -70,6 +70,76 @@ test('Agent01 live action: independent prop curl and exertion signal',async()=>{
   }
   await expect.poll(async()=>(await motion()).anim,{timeout:30000}).toBe('idle');
   await expect.poll(async()=>(await stats()).mode,{timeout:30000}).toBe('quiet');
+  expect(errors).toEqual([]);
+ }finally{await browser.close();}
+});
+
+test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/face aligned',async()=>{
+ test.setTimeout(240000);
+ const {browser,page,cdp}=await launch({width:956,height:440},'?jac=0&gpu=1&herohead=authored&herooutfit=tailored&heromotion=1');
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.evaluate(()=>{
+   const tf=(window as any).__tf;
+   document.getElementById('tutSkip')?.click();
+   tf.command({type:'openPanel',panel:null});
+   tf.command({type:'setQuality',q:'high'});
+   tf.state.batterySaver=false;
+   tf.state.heroLook={...tf.state.heroLook,gender:'male',hairStyle:'short',beard:'none',height:.5,build:.5,top:'long',bottom:'jeans',shoes:'boots'};
+   tf.state.cameraMode='third';
+   tf.state.hotbar[tf.state.hotbarIndex]=null;
+   tf.goCamp();
+   setInterval(()=>{tf.state.quests.scenes.length=0;tf.state.timeOfDay=.5;},100);
+  });
+  const sample=()=>page.evaluate(()=>{
+   const tf=(window as any).__tf,p=tf.state.player,j=tf.joints('hero'),a=(window as any).__tfHeroArt;
+   return {x:p.position.x,z:p.position.z,anim:p.anim,pose:j.anim,speed:j.speed,mode:a.actionMode,frames:a.actionFrames,
+     panel:tf.state.panel,input:document.documentElement.dataset.input,sprint:p.sprinting,
+     left:a.gripLeft,right:a.gripRight,grounded:p.grounded,water:p.inWater};
+  });
+  await expect.poll(async()=>(await sample()).frames,{timeout:45000}).toBeGreaterThan(0);
+  await expect.poll(async()=>(await sample()).panel,{timeout:15000}).toBeNull();
+  // Same real floating-stick target and finger coordinate convention as finger-walk.
+  const origin=await page.evaluate(()=>{
+   const z=document.getElementById('stickZone')!,r=z.getBoundingClientRect();
+   const x=r.left+r.width*.35,y=r.top+r.height*.6,hit=document.elementFromPoint(x,y);
+   return {x,y,hit:hit===z||z.contains(hit)};
+  });
+  expect(origin.hit,'unobstructed movement zone').toBe(true);
+  const finger={x:origin.x,y:origin.y,id:7};
+  const align=(anim:string,mode:string)=>expect.poll(async()=>{
+   const s=await sample();return {anim:s.anim,pose:s.pose,mode:s.mode};
+  },{timeout:30000}).toEqual({anim,pose:anim,mode});
+  const before=await sample();
+  try{
+   await touch(cdp,'touchStart',[finger]);
+   // 38 / 60 radius: quadratic response below the sprint threshold.
+   await touch(cdp,'touchMove',[{...finger,y:finger.y-38}]);
+   await expect.poll(async()=>{const p=await sample();return Math.hypot(p.x-before.x,p.z-before.z);},{timeout:30000}).toBeGreaterThan(.25);
+   await align('walk','quiet');
+   await page.screenshot({path:'test-results/agent01-touch-walk.png'});
+   // One full deflection: sprint through the real HUD, not an injected command.
+   await touch(cdp,'touchMove',[{...finger,y:finger.y-65}]);
+   await expect.poll(async()=>{
+    const s=await sample();return {running:['run','sprint'].includes(s.anim),same:s.pose===s.anim,effort:s.mode==='effort',sprint:s.sprint};
+   },{timeout:30000}).toEqual({running:true,same:true,effort:true,sprint:true});
+   await page.screenshot({path:'test-results/agent01-touch-sprint.png'});
+  }catch(error){console.error('AGENT01_TOUCH_FAILURE',JSON.stringify({before,last:await sample()}));throw error;}
+  finally{await touch(cdp,'touchEnd',[]);}
+  await align('idle','quiet');
+  // A new real finger, then OS-style cancellation, must clear movement as well.
+  try{
+   await touch(cdp,'touchStart',[finger]);
+   await touch(cdp,'touchMove',[{...finger,y:finger.y-38}]);
+   await align('walk','quiet');
+  }finally{await touch(cdp,'touchCancel',[]);}
+  await align('idle','quiet');
+  const stopped=await sample();
+  await page.waitForTimeout(500);
+  const end=await sample();
+  expect(Math.hypot(end.x-stopped.x,end.z-stopped.z)).toBeLessThan(.1);
+  expect(end.input).toBe('touch');
+  expect([end.left,end.right]).toEqual([0,0]);
   expect(errors).toEqual([]);
  }finally{await browser.close();}
 });
