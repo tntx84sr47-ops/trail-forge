@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
 | LIVEOPS | 2026-12-11 14:13 | LIVEOPS: RELEASE-CHECKLIST line 12 PASS — restore-world dry-run on the real worker code (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-11 15:48 | ChatGPT Agent07 NPC individuality (proportions, manner, drape, domestic poses) (#1381) |
+| ChatGPT/art | 2026-12-11 16:09 | ChatGPT Agent07 snapshot 2 (yard props, trader trays, social attention, far LOD) + Ride bu |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
