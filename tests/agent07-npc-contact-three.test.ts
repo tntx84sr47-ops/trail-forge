@@ -11,11 +11,14 @@ describe('agent07 actual full-rig domestic contact',()=>{
     const {mealBowlOffset}=await import('../client/src/actors/npc-domestic');
     const parent=new THREE.Group();
     try {
-      for(const [role,profession,scale] of [['migrant','farmer',1],['elder','elder',.92],['child','child',.62]] as const){
+      for(const [role,profession,baseScale] of [['migrant','farmer',1],['elder','elder',.92],['child','child',.62]] as const){
         const n={id:'meal-'+role,role,profession,gender:'f',palette:1,mood:'idle',anim:'idle',taskKind:'idle',taskTargetId:'day:meal:hearth',cargo:null,x:4,y:0,z:3,yaw:.7} as NpcState;
         const rig=createVillager(n);
         parent.add(rig);rig.position.set(n.x,n.y,n.z);rig.rotation.y=n.yaw;
         const props=rig.userData.domesticProps;
+        const scale=props.scale as number;
+        expect(scale/baseScale).toBeGreaterThanOrEqual(.915);
+        expect(scale/baseScale).toBeLessThanOrEqual(1.085);
         const poser=rig.userData.poser;
         setVillagerScene(null,.4);
         for(let i=0;i<60;i++){
