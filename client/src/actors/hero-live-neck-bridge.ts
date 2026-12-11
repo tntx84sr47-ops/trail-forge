@@ -5,7 +5,7 @@ import {bridgeEdgeColors} from '../render/gfx/hero-neck-calibration.mjs';
 
 /** Live-only adapter for ART #935's existing neck bridge. Existing body and
  * animated head own the attachment transforms. No bone or pose edits. */
-export function installLiveNeckBridge(root:THREE.Group,neck:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>){
+export function installLiveNeckBridge(root:THREE.Group,neck:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>,anatomy=false){
  const head=root.getObjectByName('authored-head'),torso=neck.parent;
  const ids=neckBoundary(asset.head.positions,asset.head.indices,asset.head.sourceMap) as number[]|null;
  if(!(head instanceof THREE.Mesh)||!torso||!ids||ids.length!==46)throw Error('neck boundary anchors');
@@ -20,7 +20,7 @@ export function installLiveNeckBridge(root:THREE.Group,neck:THREE.Mesh<THREE.Buf
  const originallyVisible=neck.visible;
  const v=new THREE.Vector3(),delta=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3();
  let previous:number[]|undefined;
- const metrics={active:false,updates:0,fallbacks:0,triangles:0,edgeError:0,ms:0,error:'',calibrated:false,colorEdgeError:0};
+ const metrics={active:false,updates:0,fallbacks:0,triangles:0,edgeError:0,ms:0,error:'',calibrated:false,colorEdgeError:0,anatomyStrength:0};
  const originalColor=neck.geometry.getAttribute('color');
  const baseColor=originalColor?[originalColor.getX(0),originalColor.getY(0),originalColor.getZ(0)]:[1,1,1];
  function fallback(){if(metrics.active||metrics.fallbacks===0)metrics.fallbacks++;metrics.active=false;previous=undefined;bridge.visible=false;neck.visible=originallyVisible;}
@@ -41,7 +41,7 @@ export function installLiveNeckBridge(root:THREE.Group,neck:THREE.Mesh<THREE.Buf
    if(previous&&key.length===previous.length&&key.every((x,i)=>Math.abs(x-previous![i]!)<1e-7))return;
    // Start with ART's unrefined bridge: dynamic exact edge attachment, no
    // additional anatomical taper calculation until live cost is measured.
-   const data=neckBridge(reference,top,8,false);
+   const data=neckBridge(reference,top,8,anatomy);
    if(!data){fallback();return;}
    const old=g.getAttribute('position');
    if(!old){
@@ -52,9 +52,9 @@ export function installLiveNeckBridge(root:THREE.Group,neck:THREE.Mesh<THREE.Buf
     g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
    }else{(old.array as Float32Array).set(data.positions);old.needsUpdate=true;}
    const colors=g.getAttribute('color');
-   const edgeRgb=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null; // LEAD: renamed from `edge` (redeclared below, tsc TS2451)
-   const useEdge=!!edgeRgb&&edgeRgb.length===colors.array.length;
-   if(useEdge){(colors.array as Float32Array).set(edgeRgb);}
+   const pigment=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
+   const useEdge=!!pigment&&pigment.length===colors.array.length;
+   if(useEdge){(colors.array as Float32Array).set(pigment);}
    else{for(let i=0;i<colors.count;i++)colors.setXYZ(i,baseColor[0]!,baseColor[1]!,baseColor[2]!);}
    colors.needsUpdate=true;
    if(useEdge!==metrics.calibrated){
@@ -79,7 +79,7 @@ export function installLiveNeckBridge(root:THREE.Group,neck:THREE.Mesh<THREE.Buf
    const p=g.getAttribute('position'),offset=data.steps*(data.count+1);
    let edge=0;for(let i=0;i<data.count;i++){const q=top[i]!;edge=Math.max(edge,Math.hypot(p.getX(offset+i)-q[0]!,p.getY(offset+i)-q[1]!,p.getZ(offset+i)-q[2]!));}
    if(!Number.isFinite(edge)||edge>1e-5){fallback();return;}
-   metrics.edgeError=edge;metrics.triangles=data.indices.length/3;metrics.updates++;
+   metrics.anatomyStrength=data.anatomyStrength??0;metrics.edgeError=edge;metrics.triangles=data.indices.length/3;metrics.updates++;
    previous=key;metrics.active=true;neck.visible=false;bridge.visible=true;
   }catch(error){metrics.error=String(error);fallback();}
   finally{metrics.ms+=(performance.now()-t0-metrics.ms)*.05;}

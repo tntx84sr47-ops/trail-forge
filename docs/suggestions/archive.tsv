@@ -4921,3 +4921,5 @@ S-2d96290	S-2d96290	2026-12-11	COMBAT	coord/HANDOFF.md:3220	the same pulse when 
 S-d29fa42	S-d29fa42	2026-12-11	COMBAT	coord/HANDOFF.md:3220	PC key for the turn (S-5e7b26a)
 S-0c2f536	S-0c2f536	2026-12-11	LEAD	coord/HANDOFF.md:3222	ITEMS' other note (left near-action column covers the woodcutter rank label in villages) still open: same method — a spec at 956x440 first, then the CSS
 S-33cc52c	S-33cc52c	2026-12-11	LEAD	coord/HANDOFF.md:3222	add 956x440 to h3-overlap's viewport list (the owner's phone; it only tests 844 and 932)
+S-92fc237	S-92fc237	2026-12-11	LEAD	coord/HANDOFF.md:3224	one `?herolook=review` alias for the 12 flags
+S-0bd842f	S-0bd842f	2026-12-11	LEAD	coord/HANDOFF.md:3224	iPhone `?gpu=1` run before anyone considers a default

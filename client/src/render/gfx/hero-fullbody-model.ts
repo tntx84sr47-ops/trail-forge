@@ -1,5 +1,7 @@
 import {loft,ring,hexRGB,blendRGB,gauss,type Surface,type Vec3} from './anatomy-surface.ts';
 import type {HumanSculpt} from './human-anatomy-model.ts';
+import {waistRings} from './hero-waist-fit.mjs';
+import {bootProfile,soleProfile,leatherDetails,soleDetail,BOOT_LIMITS,recessBootCollar} from './hero-boot-study.mjs';
 export type HeroLimb='arm'|'leg';
 export const HERO_JOINT_Y={arm:-.30,leg:-.40} as const;
 export function heroJointWeight(y:number,kind:HeroLimb):number{
@@ -74,4 +76,26 @@ export function heroBoot(color:string,detail:'near'|'mid'='near'):Surface{
 }
 export function heroBootSole(detail:'near'|'mid'='near'):Surface{
  return loft([ring(0,-.009,.065,.054,.130),ring(0,-.003,.065,.060,.138),ring(0,.014,.065,.061,.140),ring(0,.021,.065,.058,.137)],detail==='near'?32:16,2,'human',hexRGB('#29221c'));
+}
+
+/** Replacement boot on the original foot anchor. Tread relief stays above floor. */
+export function heroLeatherBoot(color:string,detail:'near'|'mid'='near'):Surface{
+ const c=hexRGB(color),segments=detail==='near'?48:24;
+ return recessBootCollar(loft(bootProfile().map(([y,z,rx,rz]:number[])=>ring(0,y,z,rx,rz)),segments,4,'human',c,(p,_t,a)=>{
+  const d=leatherDetails(p[0],p[1],p[2],a).d;
+  return [p[0]+Math.cos(a)*d,p[1],Math.max(BOOT_LIMITS.heel,Math.min(BOOT_LIMITS.toe,p[2]+Math.sin(a)*d))];
+ },(p,_t,a)=>{const t=leatherDetails(p[0],p[1],p[2],a).tone;return [c[0]*t,c[1]*t,c[2]*t];}),segments);
+}
+export function heroLeatherSole(detail:'near'|'mid'='near'):Surface{
+ const c=hexRGB('#29221c');
+ return loft(soleProfile().map(([y,z,rx,rz]:number[])=>ring(0,y,z,rx,rz)),detail==='near'?56:28,3,'human',c,(p,_t,a)=>{
+  const d=soleDetail(p[1],a).d;return [p[0]+Math.cos(a)*d,Math.max(BOOT_LIMITS.floor,p[1]),Math.max(BOOT_LIMITS.heel,Math.min(BOOT_LIMITS.toe,p[2]+Math.sin(a)*d))];
+ },(p,_t,a)=>{const t=soleDetail(p[1],a).tone;return [c[0]*t,c[1]*t,c[2]*t];});
+}
+
+export function heroWaistBelt(o:HumanSculpt,detail:'near'|'mid'='near'):Surface{
+ const keys=waistRings(o.build).belt.map(([y,x,z]:number[])=>ring(0,y,0,x,z));
+ // Closed internal cap faces are omitted: this is an external band, not a solid disk.
+ const segments=detail==='near'?48:24,s=loft(keys,segments,2,'human',hexRGB('#473023'));
+ const count=s.positions.length/3-2;s.positions.length=count*3;s.colors.length=count*3;s.uv.length=count*2;s.indices=s.indices.filter((_,i)=>i<s.indices.length-segments*6);return s;
 }
