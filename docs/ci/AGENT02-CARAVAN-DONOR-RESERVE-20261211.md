@@ -1,0 +1,28 @@
+# Agent02 donor food reserve and triple-shortage checks (2026-12-11)
+Review only. Current inspected main a34c5461ad03992463c057b7cd5e502d228c12ec, shared/villages/sim.ts blob a38ec95e0a4cc34269b83cce7a45ad1287820e4d. Node22.16.0 local actual archived Pages artifact16472310479/run48679141480 b138a2c98e92843b44c204a3ea1627e14a136618. Existing local assets verified; no latest whole-build claim.
+## Actual controlled checks
+Previous net candidate SHA256 9e53fca9aeecd13e2eadf069c4827f7afc35af101dc377e823a781dbe2af0dd1. Derived reserve variant 8e0c2297c3e52e435a35edaa70cd2f1ff5a3d6ec899cdab7577763f08d42ea97. Change only cy dispatch: food donor must have foodDays>=3 and >=3 whole units above conservative reserve 3*max(1,population.length*.35); cap food shipment by floor(stock.food-reserve). Preserve existing soft floor, capacity, urgency and ETA gates. This uses the foodDays coverage denominator, not actual simulated daily consumption rate (.22*pop/DAY_SEC); intentionally ignores forecast production and is conservative. Nonfood unchanged.
+Actual cy invocation via test-only export, 2 maps x3 seeds17/42/56584 x5 fixtures x2 variants =60 checks, all exit0. Four villages fixture population20 each, target stock0 and foodDays0, cap40, nearest donor100m, far donor500m; all hamlet tier, clear relations, no projects, other stocks at soft floors, RNG0. Donor reserve21. Scope village food + food cargo conserved. 
+| fixture | net | reserve |
+|---|---|---|
+| near20, foodDays20/7, far100 | near8, leaves12 | far20, leaves80 |
+| near26, days26/7 | near14, leaves12 | near5, leaves21 |
+| near60 | near20, leaves40 | near20, leaves40 |
+| all donors20 and foodDays20/7 | near8 | none |
+| three empty villages, sole donor60 | near20 | near20 |
+Synthetic high-population fixture, not natural famine evidence. Donor above 3 days can be pushed below by old rule; candidate explicitly avoids this for food only. No donor case protects source but may delay rescue for empty targets; requires policy review.
+## Actual triple depletion soak
+Four fresh runs net/reserve x Moontrail17/Florida42 V2, each6000 actual game.step at fixed 50ms, 24000 steps total. Initial Ridge, Meadow and Forest stock.food=0, thereafter no stock, funds or position edits. All four exit0; actual dispatch/arrival assertions checked. Both variants identical within each matched map on these metrics:
+| map | launches/units | arrivals/units | overbooked / overflow arrivals | Meadow low-coverage sec | Ridge | Forest |
+|---|---|---|---|---:|---:|---:|
+| Moontrail17 |4/41|1/9|0/0|28.7|99.5|119.05|
+| Florida42 |5/59|2/17|0/0|28.7|163.9|143.75|
+Lakeside 0 seconds low coverage both maps; all actual food dispatches from Lakeside. No demonstrated improvement in natural crisis, no observed regression in these two matched five-minute runs. Most cargo still in transit. Zero loss at arrivals because both variants include previous lossless arrival. No proven mixed construction/food priority fix or universal fairness. 
+## Combined review candidate
+Commit f1d6d96aae874af311b02df4f5b02c9ee89201d6 docs/ci/agent02-caravan-combined-reserve-review.patch: combined lossless arrival, room with inbound, urgent ETA, net rank and conservative donor food reserve against exact original sim.ts blob. Supersedes applying four separate overlapping patches together; do not apply both combined and individual patches. Compiled equivalent tested, source patch not rebuilt or Vitest verified. Owner/WORLD/ITEMS review conservative reserve semantics and whether an opt-in emergency sharing rule is needed. HOLD until source tests, mixed priorities, larger sample/longer soak and actual low donor coverage naturally triggered. No new currency, rates, main, CI, deploy or other agents' files changed.
+## Existing specialization (source audit only)
+data/villages.json blob1668f6457592ae51910f292dd0c6d224be5974ce: Lakeside food/fiber, weak stone; Ridge stone/tools, weak food; Meadow food/hide, weak wood/tools; Forest wood/goods, weak food; Florida Coast food/goods, weak tools. Catalog profileMul2.5 weakMul0.5; notes do not prove finished production chains or Coast spawned on current V2. Need test actual passive/profession production and seed topology before adding any region. 
+## Reproduction 
+Build script local /tmp/agent02-donor-build.py hash 0e6616ba58da00b8fc4c1f9873cfd4ac3de41db0c4cf3a5047898e9ccc129abc: in cy of verified net module add reserve(v)=>i.key===food?3*Math.max(1,v.population.length*.35):0 before supplier declaration; extend supplier filter with foodDays>=3 and floor(food-reserve)>=3; add food-specific floor(food-reserve) cap to existing Math.min. Actual direct harness /tmp/agent02-donor-direct.mjs hash88e9a5e0c0973d65cbc4c7a0ff33c43b858b10e57ce0bf569b31506eed361663 log033de631d4e9173402c6f1807bf5fd3e7184e4e25073da239aa166e0e3904dfb. Triple harness derived from prior dual soak by additionally setting Forest stock.food=0 and asserting overbooked=0 for reserve. Hash71e40e82405d9ce8d797a873d4959260e86382568777c015c2911ab078c6ec2d. Logs net17 0b98d152e9f5283f5fa858afd3b867dfa145960926fbb791e2322a74bba9e846, net42 9875e5ebea6c5be4325261423f965c06edb08a7bf6396cc94306b130c7dc3785, reserve17 8d1bfe14c2b3efb48ee1ae1c75bac1ef453d6ec2b15f7808751b84b4130256b3, reserve42 a7723689db9b677a703784178892b21c09eb0d3da9c02302ac11afc17a294056. First streaming terminal request failed before execution, normal calls succeeded. Local logs not uploaded here.
+## Next
+Actual mixed-priority dispatch direct tests, donor reserve under natural high population / low production, and audit production specialization using measured pre/post production events rather than whole stock net change. Keep candidate independent of owner economy balancing decision.
