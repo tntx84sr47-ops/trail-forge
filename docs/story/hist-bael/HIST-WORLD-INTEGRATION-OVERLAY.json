@@ -1,0 +1,178 @@
+{
+  "schema": "design-integration-overlay-v1",
+  "base": "b26bbc99640e8740ee48729e06f1651751058ba3",
+  "status": "proposal_only",
+  "transport": {
+    "edges": [
+      {
+        "from": "gades",
+        "to": "baesippo",
+        "mode": "land_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      },
+      {
+        "from": "baesippo",
+        "to": "baelo",
+        "mode": "land_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      },
+      {
+        "from": "baelo",
+        "to": "mellaria",
+        "mode": "land_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      },
+      {
+        "from": "mellaria",
+        "to": "iulia_traducta",
+        "mode": "land_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      },
+      {
+        "from": "iulia_traducta",
+        "to": "carteia",
+        "mode": "land_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      },
+      {
+        "from": "carteia",
+        "to": "barbesula",
+        "mode": "land_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      },
+      {
+        "from": "tingis",
+        "to": "zilil",
+        "mode": "land_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      },
+      {
+        "from": "zilil",
+        "to": "lixus",
+        "mode": "land_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      },
+      {
+        "from": "iulia_traducta",
+        "to": "septem",
+        "mode": "sea_candidate",
+        "status": "unverified design corridor",
+        "bidirectional": true
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "calpe",
+        "accessVia": "carteia",
+        "status": "landmark association only; no route geometry"
+      }
+    ],
+    "nodes": [
+      "baelo",
+      "tingis",
+      "gades",
+      "hispalis",
+      "arelate",
+      "caesarea",
+      "ostia",
+      "lugdunum",
+      "londinium",
+      "mediolanum",
+      "roma",
+      "florentia",
+      "altinum",
+      "halaesa",
+      "athenae",
+      "sparta",
+      "vindolanda",
+      "baesippo",
+      "mellaria",
+      "iulia_traducta",
+      "carteia",
+      "barbesula",
+      "zilil",
+      "lixus",
+      "septem"
+    ],
+    "reachablePairs": 625,
+    "unresolvedLandscape": []
+  },
+  "jobs": {
+    "aliases": {
+      "net maker": "net_maker",
+      "maintenance worker": "maintenance_worker",
+      "warehouse worker": "warehouse_worker"
+    },
+    "ambiguous": {
+      "porter": [
+        "dock_worker",
+        "warehouse_worker"
+      ],
+      "artisan": [
+        "potter",
+        "smith",
+        "carpenter"
+      ],
+      "caretaker": [
+        "maintenance_worker"
+      ],
+      "woodworker": [
+        "carpenter",
+        "woodcutter"
+      ],
+      "carrier": [
+        "carter",
+        "dock_worker"
+      ]
+    },
+    "invalidTargets": [],
+    "unresolved": []
+  },
+  "goods": {
+    "exactMatches": [
+      "sand",
+      "wood",
+      "herbs",
+      "water",
+      "grain",
+      "tools",
+      "cloth",
+      "vegetables",
+      "barley",
+      "wheat",
+      "olives",
+      "wool",
+      "milk"
+    ],
+    "reviewRequired": [
+      "fish",
+      "reeds",
+      "salt_candidate",
+      "cork_candidate",
+      "shells",
+      "imported salt",
+      "amphorae",
+      "food",
+      "household goods",
+      "fresh water",
+      "acorns",
+      "transport services",
+      "stored grain",
+      "imported goods"
+    ]
+  },
+  "rules": [
+    "Overlay is not runtime data; no automatic alias for ambiguous roles",
+    "Existing transport routes retained; no historical distance or route validation",
+    "ITEMS/ECON must approve goods mappings; categories are not inventory IDs",
+    "WORLD must approve placement"
+  ]
+}
