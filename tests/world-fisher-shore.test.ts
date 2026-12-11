@@ -4,6 +4,7 @@
  * (before, the profession was seeded and rebalanced away on the first tick); a village with no water near has none.
  * Shore spots are dry, next to water, cached.
  */
+import { LEGACY_SKY_CLOCK } from '../shared/world-climate.ts'; // whole days in a few hundred sim seconds: the legacy 4.8-minute sky clock
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { createHeightContext } from '../shared/terrain.ts';
@@ -16,7 +17,7 @@ describe.each([1, 2] as const)('fishers at the shore (world v%i)', (V) => {
   const wet = villagerWet(c);
 
   it('shore spots: dry, water within 2.5 m in the facing direction, cached per centre', () => {
-    const g = createGame({ seed: SEED, worldV: V });
+    const g = createGame({ seed: SEED, worldV: V, skyClock: LEGACY_SKY_CLOCK });
     let villagesWithShore = 0;
     for (const v of g.state.villages) {
       const s = shoreSpots(wet, v.center.x, v.center.z);
@@ -33,7 +34,7 @@ describe.each([1, 2] as const)('fishers at the shore (world v%i)', (V) => {
   });
 
   it('the village by the water has a fisher who walks to the shore and fishes facing the water, dry', () => {
-    const g = createGame({ seed: SEED, worldV: V });
+    const g = createGame({ seed: SEED, worldV: V, skyClock: LEGACY_SKY_CLOCK });
     const v = g.state.villages.find((x) => shoreSpots(wet, x.center.x, x.center.z).length)!;
     const far = g.state.villages.filter((x) => !shoreSpots(wet, x.center.x, x.center.z).length);
     g.state.player.position.x = v.center.x + 6;

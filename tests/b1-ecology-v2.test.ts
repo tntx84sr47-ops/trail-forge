@@ -1,6 +1,7 @@
 // B1 K8 on the v2 world (COMBAT, claude5): the same 30-minute headless soak as tests/b1-ecology.test.ts, but on the
 // live v2 map (WORLD regions, v2 spawn zones and terrain). Family room: the mob cap holds, the Murk shows up at night,
 // animals stay, no position goes NaN, and nobody's health ever reaches zero.
+import { LEGACY_SKY_CLOCK } from '../shared/world-climate.ts'; // whole days in a few hundred sim seconds: the legacy 4.8-minute sky clock
 import { describe, it, expect } from 'vitest';
 import { MAX_MOBS } from '../shared/combat/mobs.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
@@ -11,7 +12,7 @@ type P = { position: { x: number; y: number; z: number } };
 
 describe('B1 K8 on the v2 world', () => {
   it('30-minute Family soak, v2 room (3 players walking, ~6 day/night cycles)', async () => {
-    const r = new RoomSim({ seed: 17, worldV: 2 });
+    const r = new RoomSim({ seed: 17, worldV: 2, skyClock: LEGACY_SKY_CLOCK });
     const ids = ['ann', 'kid', 'max'];
     ids.forEach((id, i) => r.join(id, { profile: i === 1 ? 'child' : 'adult', char: i === 1 ? 'jacqueline' : 'hero' }));
     const st = r.game.state;
@@ -61,7 +62,7 @@ describe('B1 K8 on the v2 world', () => {
   }, 600_000);
 
   it('30-minute Hardcore soak, v2 room: the night Murk finds members in the dark (K8b prowl); knock-outs keep every item; an offline member is never touched', async () => {
-    const r = new RoomSim({ seed: 17, worldV: 2, hardcore: true });
+    const r = new RoomSim({ seed: 17, worldV: 2, hardcore: true, skyClock: LEGACY_SKY_CLOCK });
     const ids = ['ann', 'bob', 'max'];
     ids.forEach((id) => r.join(id, { profile: 'adult', char: 'hero' }));
     const st = r.game.state;

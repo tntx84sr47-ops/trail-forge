@@ -1,5 +1,6 @@
 /* B1 K8 — mob behaviour depth: packs notice together and regroup when broken, territory leash, predators scare prey;
    tick-cost benchmark (60 active mobs) and a headless 30-minute ecosystem soak. */
+import { LEGACY_SKY_CLOCK } from '../shared/world-climate.ts'; // whole days in a few hundred sim seconds: the legacy 4.8-minute sky clock
 import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/index.ts';
 import type { AnimalState, Game, GameEvent } from '../shared/types.ts';
@@ -9,7 +10,7 @@ import { RoomSim } from '../server/world/room-sim.ts';
 
 const env = (g: Game): CombatEnv => ({ events: [] as GameEvent[], heightAt: g.heightAt });
 function world(seed = 21): Game {
-  const g = createGame({ seed });
+  const g = createGame({ seed, skyClock: LEGACY_SKY_CLOCK });
   g.state.familyMode = true;
   g.state.timeOfDay = 0.5; // midday: the Murk is not involved unless a test wants it
   return g;
@@ -146,7 +147,7 @@ describe('B1 K8: cost and soak', () => {
   });
 
   it('30-minute headless soak (3 players walking, ~6 day/night cycles): never above the cap, never empty all night, animals stay', async () => {
-    const r = new RoomSim({ seed: 17 });
+    const r = new RoomSim({ seed: 17, skyClock: LEGACY_SKY_CLOCK });
     const ids = ['ann', 'kid', 'max'];
     ids.forEach((id, i) => r.join(id, { profile: i === 1 ? 'child' : 'adult', char: i === 1 ? 'jacqueline' : 'hero' }));
     const st = r.game.state;

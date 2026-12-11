@@ -2,6 +2,7 @@
  * T-36 WQ2 stage 1 — the villagers' day: water at the well at dawn, meals by the hearth around noon (in turns),
  * supper at dusk, then everyone but the guards sleeps indoors (not drawn, not talkable) and comes out in the morning.
  */
+import { LEGACY_SKY_CLOCK } from '../shared/world-climate.ts'; // whole days in a few hundred sim seconds: the legacy 4.8-minute sky clock
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { dayErrand, dayPhase, eavesSpot, hearthSeat, homeOf, isAbed } from '../shared/world/village-day.ts';
@@ -81,7 +82,7 @@ describe('village day', () => {
   });
 
   it.each([1, 2] as const)('world v%i: a whole day in a village — they sleep indoors at night, gather by the fire, work by day', (V) => {
-    const g = createGame({ seed: 42, worldV: V });
+    const g = createGame({ seed: 42, worldV: V, skyClock: LEGACY_SKY_CLOCK });
     const v = g.state.villages[0]!;
     g.state.player.position.x = v.center.x + 6;
     g.state.player.position.z = v.center.z + 6;
@@ -159,7 +160,7 @@ describe('village day', () => {
   });
 
   it.each([1, 2] as const)('world v%i: a storm empties the yards to the eaves, clear weather sends them back to work', (V) => {
-    const g = createGame({ seed: 42, worldV: V });
+    const g = createGame({ seed: 42, worldV: V, skyClock: LEGACY_SKY_CLOCK });
     const v = g.state.villages[0]!;
     g.state.player.position.x = v.center.x + 6;
     g.state.player.position.z = v.center.z + 6;

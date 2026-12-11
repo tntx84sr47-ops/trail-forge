@@ -1,6 +1,7 @@
 /* Trail Frontier — authoritative room simulation (protocol v2). Owner: Claude.
    Transport-agnostic: the Node WebSocket server and the Cloudflare Durable Object both drive this class.
    The server runs shared/ at a fixed 20 Hz; clients only send commands and receive state diffs + events. */
+import { LEGACY_SKY_CLOCK, DAYLIGHT_SECONDS, NIGHT_SECONDS } from '../../shared/world-climate.ts'; // ==== LEAD ====
 import { createGame, TICK_DT, type CharId, type Game, type GameCommand, type GameEvent, type Json } from '../../shared/index.ts';
 
 export const SEED_HOST = 'p1';
@@ -42,6 +43,8 @@ const DENIED = new Set<GameCommand['type']>([
 export type CmdResult = { ok: true } | { ok: false; reason: string };
 
 export interface RoomSimOpts {
+  /** LEAD: deployment sky timing (shared/world-climate.ts); a log without it was recorded under the legacy 4.8-minute clock. */
+  skyClock?: Partial<import('../../shared/world-climate.ts').SkyClockSettings>;
   seed?: number;
   mapId?: 'moontrail' | 'florida';
   hardcore?: boolean;
@@ -153,11 +156,11 @@ export class RoomSim {
     // be replaced by a fresh v1 world and then autosaved over — family worlds must never be lost).
     const worldV: 1 | 2 = opts.save ? snapshotWorldV(opts.save) : (opts.worldV ?? 1);
     this.v2 = worldV === 2;
-    this.log = opts.record ? { v: 1, opts: { ...opts, record: false, clock0: this.clock0! }, entries: [], hashes: {} } : null;
-    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV }));
+    this.log = opts.record ? { v: 1, opts: { ...opts, record: false, clock0: this.clock0!, skyClock: opts.skyClock ?? { daylightSeconds: DAYLIGHT_SECONDS, nightSeconds: NIGHT_SECONDS } /* ==== LEAD ==== new logs name their clock */ }, entries: [], hashes: {} } : null;
+    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV, ...(opts.skyClock ? { skyClock: opts.skyClock } : {}) })); // ==== LEAD ==== sky clock
     this.timed(() => {
       // A save that does not load keeps its bytes: save() hands them back instead of the fresh world (never overwrite).
-      if (opts.save) this.load(opts.save, () => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV }));
+      if (opts.save) this.load(opts.save, () => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV, ...(opts.skyClock ? { skyClock: opts.skyClock } : {}) }));
       // B1 K7: the room mode sets the rules every time the room loads. A Family room is always Family (it used to stay on
       // the createGame default `familyMode: false`); a Hardcore room (adults + PIN, server/world/hub.ts) is Hardcore.
       this.game.state.familyMode = !opts.hardcore;
@@ -341,7 +344,7 @@ export class RoomSim {
    * `tamper` runs before each step batch (tests inject non-determinism with it).
    */
   static replay(log: RoomLog, tamper?: (sim: RoomSim) => void): ReplayResult {
-    const sim = new RoomSim({ ...log.opts, record: false }); // C-A4: a mob-physics room replays bit-identically when Jolt is preloaded (live from tick 0)
+    const sim = new RoomSim({ ...log.opts, record: false, skyClock: log.opts.skyClock ?? LEGACY_SKY_CLOCK }); // ==== LEAD ==== logs from before the 3 h clock replay under the old one // C-A4: a mob-physics room replays bit-identically when Jolt is preloaded (live from tick 0)
     let firstBad: number | null = null;
     let checked = 0;
     for (const e of log.entries) {

@@ -5,6 +5,7 @@
  * v2 s7 fe67baecce9f4e356f4160b1). New behaviour is added as branches, and each branch that changes behaviour
  * re-records the digests in its own PR: W-C2c 'Rest' (idle villagers sit down for a while).
  */
+import { LEGACY_SKY_CLOCK } from '../shared/world-climate.ts'; // whole days in a few hundred sim seconds: the legacy 4.8-minute sky clock
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
@@ -13,7 +14,7 @@ import { JOB_LEAVES, REST, restCentre } from '../shared/villages/sim.ts';
 import { villageSolids } from '../shared/world/village-solids.ts';
 
 function digest(seed: number, V: 1 | 2): string {
-  const g = createGame({ seed, mapId: 'moontrail', worldV: V } as never);
+  const g = createGame({ seed, mapId: 'moontrail', worldV: V, skyClock: LEGACY_SKY_CLOCK } as never);
   const st = g.state;
   const h = createHash('sha256');
   for (const tod of [0.42, 0.2, 0.84]) {
@@ -67,7 +68,7 @@ describe('W-C2b villager decisions on a behaviour tree', () => {
       [42, 1],
       [7, 2],
     ] as const) {
-      const g = createGame({ seed, mapId: 'moontrail', worldV: V } as never);
+      const g = createGame({ seed, mapId: 'moontrail', worldV: V, skyClock: LEGACY_SKY_CLOCK } as never);
       const st = g.state;
       for (const v of st.villages) {
         st.timeOfDay = 0.42;
