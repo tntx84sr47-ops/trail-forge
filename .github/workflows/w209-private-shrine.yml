@@ -1,0 +1,90 @@
+name: W2-09 private shrine evidence
+on:
+  push:
+    branches: [review/w2-09-shrine-host-ci-20261211]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: w209-private-shrine
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ca48a1fb8c05f7009c91683ec7e5cf16aeb63df9
+          path: _w209_source
+          sparse-checkout: coord/replies/chatgpt/w2-09-shrine-pilot
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Verify exact private asset (fail closed)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p test-results/w209-preflight
+          python -m pip install numpy==2.3.5 scipy==1.17.0 Pillow==12.3.0 trimesh==4.11.1
+          python -c 'from PIL import features; features.pilinfo()' > test-results/w209-preflight/codec.txt
+          curl --fail --location --retry 2 --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16559919542/zip" -o "$RUNNER_TEMP/w209-official.zip"
+          src="$GITHUB_WORKSPACE/_w209_source/coord/replies/chatgpt/w2-09-shrine-pilot"
+          python coord/replies/chatgpt/w2-09-host-ci/rebuild-newer.py "$src" "$RUNNER_TEMP/w209-official.zip" "$RUNNER_TEMP/w209-rebuild" | tee test-results/w209-preflight/rebuild.log
+          glb="$RUNNER_TEMP/w209-rebuild/build/out/w209-shrine-seed42.glb"
+          echo "6d315354045bdd08cd6a117a46e39374b4d62c5b34cb17482474ef635a74a1be  $glb" | sha256sum -c
+          cp "$glb" test-results/w209-preflight/w209-shrine-seed42.glb
+          base64 -d "$src/shrine-pilot-review.patch.gz.b64" | gzip -d > "$RUNNER_TEMP/shrine.patch"
+          echo "5035af57015a3fc6a7d9b54f6ebacd445014d486e5175e0e0067fe6f3cb84b23  $RUNNER_TEMP/shrine.patch" | sha256sum -c
+          git apply --check "$RUNNER_TEMP/shrine.patch"
+          git apply "$RUNNER_TEMP/shrine.patch"
+          git apply --check "$src/name-root.patch"
+          git apply "$src/name-root.patch"
+          mkdir -p client/public/assets/review
+          cp "$glb" client/public/assets/review/w209-shrine-seed42.glb
+          base64 -d "$src/lead-shrine-pilot.spec.ts.gz.b64" | gzip -d > tests/e2e/lead-shrine-pilot.spec.ts
+          echo '065c4e4b50e4be09da444c9f5cf96ff4733f71282cfe55e46be7664ad0fc53f4  tests/e2e/lead-shrine-pilot.spec.ts' | sha256sum -c
+          git diff --check
+      - run: npm ci
+      - run: npm --prefix client ci
+      - name: Actual TypeScript and private client build
+        shell: bash
+        run: |
+          npx tsc --noEmit
+          (cd client && npx tsc --noEmit && npx vite build)
+      - run: npx playwright install --with-deps chromium
+      - name: Existing loopback host, matched actual WebGL frames
+        shell: bash
+        env:
+          TF_W209_SHRINE: '1'
+          TF_APP: http://127.0.0.1:4851/
+        run: |
+          set -euo pipefail
+          npm --prefix client run dev -- --host 127.0.0.1 > "$RUNNER_TEMP/w209-vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; mkdir -p test-results; cp "$RUNNER_TEMP/w209-vite.log" test-results/w209-vite.log' EXIT
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:4851/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4851/ >/dev/null
+          npx playwright test tests/e2e/lead-shrine-pilot.spec.ts --workers=1 --reporter=line --output=test-results/w209-browser
+      - name: Retain private review evidence, including failure logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w209-private-shrine-evidence
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
