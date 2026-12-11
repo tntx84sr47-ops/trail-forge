@@ -270,3 +270,10 @@ export function villagerAtMeal(n: Pick<NpcState, 'anim'> & { taskTargetId?: stri
   const t = String(n.taskTargetId ?? '');
   return t.startsWith('day:meal:') || t.startsWith('day:supper:');
 }
+
+/** Far geometry bakes identity-dependent head, hair, wardrobe and colors.
+ * Do not share it between distinct residents based on the length of their IDs.
+ * Build-task apron is the only task-dependent part of the rest mesh. */
+export function villagerFarLookKey(n: Pick<NpcState, 'id' | 'role' | 'gender' | 'palette' | 'profession' | 'taskKind'>): string {
+  return JSON.stringify([n.id, n.role, n.gender, n.palette, n.profession, n.taskKind === 'build']);
+}
