@@ -1,0 +1,16 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1094,3 +1094,10 @@
+       .filter((v) => v.stock[need.key] > keep + 6)
+-      .sort((a, b) => b.stock[need.key] - a.stock[need.key])[0];
++      .sort((a, b) => {
++        if (need.urgent) {
++          const eta = (v: VillageState) =>
++            Math.hypot(v.center.x - need.to.center.x, v.center.z - need.to.center.z) /
++            (v.tier === 'camp' ? 2.2 : 3.2);
++          return eta(a) - eta(b) || b.stock[need.key] - a.stock[need.key];
++        }
++        return b.stock[need.key] - a.stock[need.key];
++      })[0];
+     if (!from) continue;
