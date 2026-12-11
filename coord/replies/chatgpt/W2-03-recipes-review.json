@@ -1,0 +1,87 @@
+[
+  {
+    "id": "craft_hist_staff",
+    "output": "hist_staff",
+    "qty": 1,
+    "cost": {
+      "wood": 4,
+      "fiber": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 4,
+      "tier": "goods",
+      "unlock": "start",
+      "cat": "weapons",
+      "mode": "hardcore"
+    }
+  },
+  {
+    "id": "craft_hist_club",
+    "output": "hist_club",
+    "qty": 1,
+    "cost": {
+      "wood": 5,
+      "scrap": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 5,
+      "tier": "goods",
+      "unlock": "start",
+      "cat": "weapons",
+      "mode": "hardcore"
+    }
+  },
+  {
+    "id": "craft_hist_knife",
+    "output": "hist_knife",
+    "qty": 1,
+    "cost": {
+      "ingot": 1,
+      "leather": 1
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 6,
+      "tier": "goods",
+      "unlock": "furnace",
+      "cat": "weapons",
+      "mode": "hardcore"
+    }
+  },
+  {
+    "id": "craft_hist_gladius",
+    "output": "hist_gladius",
+    "qty": 1,
+    "cost": {
+      "ingot": 3,
+      "leather": 2
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 10,
+      "tier": "goods",
+      "unlock": "furnace",
+      "cat": "weapons",
+      "mode": "hardcore"
+    }
+  },
+  {
+    "id": "craft_hist_hasta",
+    "output": "hist_hasta",
+    "qty": 1,
+    "cost": {
+      "ingot": 2,
+      "wood": 5
+    },
+    "meta": {
+      "station": "workbench",
+      "time": 8,
+      "tier": "goods",
+      "unlock": "furnace",
+      "cat": "weapons",
+      "mode": "hardcore"
+    }
+  }
+]
