@@ -1,0 +1,106 @@
+diff --git a/shared/invariants.ts b/shared/invariants.ts
+index 4f21273..bf7d4c9 100644
+--- a/shared/invariants.ts
++++ b/shared/invariants.ts
+@@ -50,7 +50,7 @@
+   const push = (id: string, src: Src) => {
+     if (seen.has(id)) return;
+     seen.add(id);
+-    out.push({ id, inv: src.inventory ?? [], coins: src.coins ?? 0, worn: src, queue: src.craftQueue ?? [] });
++    out.push({ id, inv: src.inventory ?? [], coins: src.coins === undefined ? 0 : src.coins, worn: src, queue: src.craftQueue ?? [] });
+   };
+   push(state.activeId, state as unknown as Src);
+   for (const [id, sl] of Object.entries(state.slices ?? {})) push(id, sl as unknown as Src);
+@@ -86,7 +86,7 @@
+     }
+   }
+   for (const b of state.builds ?? []) for (const r of b.store?.slots ?? []) visit(`crate:${b.uid}`, r);
+-  for (const b of state.builds ?? []) { const till = (b as { shop?: { till?: number } }).shop?.till; if (till) coin(`shop:${b.uid}`, till); } // ==== LEAD ==== G-3 stall till
++  for (const b of state.builds ?? []) { const till = (b as { shop?: { till?: number } }).shop?.till; if (till !== undefined) coin(`shop:${b.uid}`, till); } // ==== LEAD ==== G-3 stall till
+   // I-C6: the horse saddlebag and worn tack (pack saddle, blanket) hold items too — before, putting wood in the saddlebag
+   // looked like wood vanishing, and a broken saddle on the horse was outside the uid / durability checks.
+   for (const h of (state.horses ?? []) as { id: string; bag?: InvStack[]; tack?: Record<string, InvStack | string | undefined> }[]) {
+@@ -94,14 +94,14 @@
+     for (const [slot, r] of Object.entries(h.tack ?? {})) if (r) visit(`tack:${h.id}:${slot}`, typeof r === 'string' ? { id: r as never, qty: 1 } : r);
+   }
+   // E11b: goods on the cart (cartLoad, freight on the cart) — before, loading the cart looked like goods vanishing
+-  for (const [id, n] of Object.entries(state.cart?.cargo ?? {})) if (n) visit('cart', { id: id as never, qty: n });
++  for (const [id, n] of Object.entries(state.cart?.cargo ?? {})) if (n !== 0) visit('cart', { id: id as never, qty: n });
+   const mk = state.market;
+   if (mk) {
+     for (const p of mk.parcels ?? []) visit(`parcel:${p.id}`, p.row ?? { id: p.item as never, qty: p.qty });
+     for (const [id, n] of Object.entries(mk.family?.items ?? {})) visit('family', { id: id as never, qty: n });
+     for (const r of mk.family?.uniq ?? []) visit('family', r);
+     for (const r of mk.family?.graded ?? []) visit('family', r);
+-    coin('family', mk.family?.coins ?? 0);
++    coin('family', mk.family?.coins === undefined ? 0 : mk.family.coins);
+     for (const [pid, pk] of Object.entries(mk.packs ?? {})) visit(`pack:${pid}`, { id: STOCK_ITEM[pk.key as TradeKey] ?? pk.key, qty: pk.qty } as InvStack);
+   }
+   // E05 exchange: buy escrow (coins), sell escrow (goods), goods owned at a hub, fees taken out (explicit sink).
+@@ -120,7 +120,7 @@
+     for (const [pid, hubs] of Object.entries(lb.lotBox ?? {})) for (const [v, rows] of Object.entries(hubs)) for (const r of rows) visit(`lotbox:${pid}:${v}`, r);
+     // I-A1 caravans: goods and coins in their pools (what they brought in is subtracted in ledger(), see carMint).
+     for (const [v, c] of Object.entries(book.car ?? {})) {
+-      for (const [id, n] of Object.entries(c.goods)) if (n) visit(`caravan:${v}`, { id: id as never, qty: n });
++      for (const [id, n] of Object.entries(c.goods)) if (n !== 0) visit(`caravan:${v}`, { id: id as never, qty: n });
+       coin(`caravan:${v}`, c.coins);
+     }
+   }
+@@ -128,8 +128,8 @@
+   const prod = (mk as { prod?: Prod } | undefined)?.prod;
+   if (prod) {
+     for (const j of prod.jobs) {
+-      for (const [id, n] of Object.entries(j.res)) if (n > 0) visit(`job:${j.id}`, { id: id as never, qty: n });
+-      for (const [id, n] of Object.entries(j.side ?? {})) if (n > 0) visit(`job:${j.id}:side`, { id: id as never, qty: n }); // I-G5 held side inputs
++      for (const [id, n] of Object.entries(j.res)) if (n !== 0) visit(`job:${j.id}`, { id: id as never, qty: n });
++      for (const [id, n] of Object.entries(j.side ?? {})) if (n !== 0) visit(`job:${j.id}:side`, { id: id as never, qty: n }); // I-G5 held side inputs
+       coin(`job:${j.id}`, j.esc);
+     }
+     for (const [pid, sites] of Object.entries(prod.box)) for (const [site, items] of Object.entries(sites)) for (const [id, n] of Object.entries(items)) visit(`site:${pid}:${site}`, { id: id as never, qty: n });
+@@ -149,17 +149,17 @@
+   if (fr) {
+     for (const j of fr.jobs) {
+       coin(`fr:${j.id}`, j.esc);
+-      if (j.goods > 0) visit(`fr:${j.id}`, { id: j.item as never, qty: j.goods });
++      if (j.goods !== 0) visit(`fr:${j.id}`, { id: j.item as never, qty: j.goods });
+     }
+   }
+   for (const d of state.drops ?? []) visit(`drop:${d.id}`, d.row ?? { id: d.item as never, qty: d.qty });
+   // WORLD W-C1 felled logs hold their wood until picked up (or turned into a wood pile at the cap): count it where it lies.
+-  for (const l of (state as { logs?: { id: string; qty: number }[] }).logs ?? []) if (l.qty > 0) visit(`log:${l.id}`, { id: 'wood' as never, qty: l.qty });
++  for (const l of (state as { logs?: { id: string; qty: number }[] }).logs ?? []) if (l.qty !== 0) visit(`log:${l.id}`, { id: 'wood' as never, qty: l.qty });
+   for (const v of state.villages ?? []) {
+-    for (const k of TRADE_KEYS) if (v.stock[k]) visit(`village:${v.id}`, { id: STOCK_ITEM[k], qty: v.stock[k] });
++    for (const k of TRADE_KEYS) if (v.stock[k] !== undefined && v.stock[k] !== 0) visit(`village:${v.id}`, { id: STOCK_ITEM[k], qty: v.stock[k] });
+     // I-B2g: materials paid into the current building project are held until a stage is built (that build is the sink).
+     const paid = v.project?.delivered as Partial<Record<TradeKey, number>> | undefined;
+-    if (paid) for (const k of TRADE_KEYS) if ((paid[k] ?? 0) > 0) visit(`project:${v.id}`, { id: STOCK_ITEM[k], qty: paid[k]! });
++    if (paid) for (const k of TRADE_KEYS) if (paid[k] !== undefined && paid[k] !== 0) visit(`project:${v.id}`, { id: STOCK_ITEM[k], qty: paid[k]! });
+     coin(`village:${v.id}`, v.stock.coins);
+   }
+ }
+@@ -185,7 +185,7 @@
+   const mint = (state.market as { book?: Book } | undefined)?.book?.carMint;
+   if (mint) {
+     out.coins -= mint.coins;
+-    for (const [id, n] of Object.entries(mint.goods)) if (n) out.units[id] = (out.units[id] ?? 0) - n;
++    for (const [id, n] of Object.entries(mint.goods)) if (n !== 0) out.units[id] = (out.units[id] ?? 0) - n;
+   }
+   return out;
+ }
+@@ -246,6 +246,15 @@
+     },
+     issues,
+   );
++  // Mint counters are sources, not additional holdings. Validate separately so the
++  // ledger does not count them twice; zero is legitimate for cumulative counters.
++  const mint = (state.market as { book?: Book } | undefined)?.book?.carMint;
++  if (mint) {
++    if (!Number.isFinite(mint.coins) || mint.coins < -EPS) issues.push({ kind: 'bad_coins', where: 'source:caravan', detail: String(mint.coins) });
++    for (const [id, n] of Object.entries(mint.goods)) {
++      if (!Number.isFinite(n) || n < 0) issues.push({ kind: 'bad_qty', where: 'source:caravan', detail: `${id} qty ${n}` });
++    }
++  }
+   return issues;
+ }
+ 
