@@ -1,0 +1,395 @@
+{
+  "schema": "design-only-v1",
+  "period": [
+    117,
+    145
+  ],
+  "records": [
+    {
+      "id": "baelo_tingis",
+      "from": "baelo",
+      "to": "tingis",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 35,
+      "illustrativeDays": [
+        1,
+        1
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "baelo_gades",
+      "from": "baelo",
+      "to": "gades",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 90,
+      "illustrativeDays": [
+        1,
+        2
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "gades_hispalis",
+      "from": "gades",
+      "to": "hispalis",
+      "mode": "river_sea",
+      "bidirectional": true,
+      "illustrativeKm": 150,
+      "illustrativeDays": [
+        2,
+        6
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "hispalis_arelate",
+      "from": "hispalis",
+      "to": "arelate",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 1600,
+      "illustrativeDays": [
+        11,
+        27
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "tingis_caesarea",
+      "from": "tingis",
+      "to": "caesarea",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 950,
+      "illustrativeDays": [
+        7,
+        16
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "caesarea_ostia",
+      "from": "caesarea",
+      "to": "ostia",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 1100,
+      "illustrativeDays": [
+        8,
+        19
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "arelate_ostia",
+      "from": "arelate",
+      "to": "ostia",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 850,
+      "illustrativeDays": [
+        6,
+        15
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "arelate_lugdunum",
+      "from": "arelate",
+      "to": "lugdunum",
+      "mode": "river_road",
+      "bidirectional": true,
+      "illustrativeKm": 300,
+      "illustrativeDays": [
+        6,
+        15
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "lugdunum_londinium",
+      "from": "lugdunum",
+      "to": "londinium",
+      "mode": "road_sea",
+      "bidirectional": true,
+      "illustrativeKm": 1000,
+      "illustrativeDays": [
+        16,
+        50
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "lugdunum_mediolanum",
+      "from": "lugdunum",
+      "to": "mediolanum",
+      "mode": "road",
+      "bidirectional": true,
+      "illustrativeKm": 650,
+      "illustrativeDays": [
+        19,
+        44
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "ostia_roma",
+      "from": "ostia",
+      "to": "roma",
+      "mode": "river_road",
+      "bidirectional": true,
+      "illustrativeKm": 30,
+      "illustrativeDays": [
+        1,
+        2
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "roma_florentia",
+      "from": "roma",
+      "to": "florentia",
+      "mode": "road",
+      "bidirectional": true,
+      "illustrativeKm": 290,
+      "illustrativeDays": [
+        9,
+        20
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "florentia_mediolanum",
+      "from": "florentia",
+      "to": "mediolanum",
+      "mode": "road",
+      "bidirectional": true,
+      "illustrativeKm": 320,
+      "illustrativeDays": [
+        10,
+        22
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "mediolanum_altinum",
+      "from": "mediolanum",
+      "to": "altinum",
+      "mode": "road",
+      "bidirectional": true,
+      "illustrativeKm": 300,
+      "illustrativeDays": [
+        9,
+        20
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "ostia_halaesa",
+      "from": "ostia",
+      "to": "halaesa",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 600,
+      "illustrativeDays": [
+        4,
+        10
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "ostia_athenae",
+      "from": "ostia",
+      "to": "athenae",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 1600,
+      "illustrativeDays": [
+        11,
+        27
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "halaesa_athenae",
+      "from": "halaesa",
+      "to": "athenae",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 1000,
+      "illustrativeDays": [
+        7,
+        17
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "altinum_athenae",
+      "from": "altinum",
+      "to": "athenae",
+      "mode": "sea",
+      "bidirectional": true,
+      "illustrativeKm": 1600,
+      "illustrativeDays": [
+        11,
+        27
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "athenae_sparta",
+      "from": "athenae",
+      "to": "sparta",
+      "mode": "road",
+      "bidirectional": true,
+      "illustrativeKm": 250,
+      "illustrativeDays": [
+        8,
+        17
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    },
+    {
+      "id": "londinium_vindolanda",
+      "from": "londinium",
+      "to": "vindolanda",
+      "mode": "road",
+      "bidirectional": true,
+      "illustrativeKm": 500,
+      "illustrativeDays": [
+        15,
+        34
+      ],
+      "evidence": "H3",
+      "status": "unverified planning corridor",
+      "intermediateStops": "pending dated itinerary research",
+      "costPolicy": "existing transport authority; no prices approved"
+    }
+  ],
+  "modes": {
+    "sea": {
+      "speedKmDay": [
+        60,
+        150
+      ],
+      "risks": [
+        "weather",
+        "port delay"
+      ],
+      "cargo": "bulk"
+    },
+    "river_sea": {
+      "speedKmDay": [
+        25,
+        90
+      ],
+      "risks": [
+        "water level",
+        "transfer delay"
+      ],
+      "cargo": "bulk"
+    },
+    "river_road": {
+      "speedKmDay": [
+        20,
+        55
+      ],
+      "risks": [
+        "water level",
+        "road condition"
+      ],
+      "cargo": "mixed"
+    },
+    "road_sea": {
+      "speedKmDay": [
+        20,
+        65
+      ],
+      "risks": [
+        "transfer delay",
+        "weather"
+      ],
+      "cargo": "mixed"
+    },
+    "road": {
+      "speedKmDay": [
+        15,
+        35
+      ],
+      "risks": [
+        "road condition",
+        "animal fatigue"
+      ],
+      "cargo": "limited"
+    }
+  },
+  "disclaimer": "All distances and speeds are illustrative planning estimates, not measured ancient routes or historical travel times. ORBIS model around 200 CE requires explicit adaptation. Mixed corridors require intermediate ports and roads.",
+  "rules": [
+    "No instant teleport or new travel engine",
+    "Existing ferry, boat, caravan and inventory authorities",
+    "Separate travel duration, game time compression and hero aging",
+    "Cargo conservation at transfers; no duplicated goods",
+    "No route geometry before historical and terrain validation",
+    "Private device and save/rejoin proof before promotion"
+  ]
+}
