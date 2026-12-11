@@ -1,0 +1,8 @@
+diff --git a/shared/dialog.ts b/shared/dialog.ts
+--- a/shared/dialog.ts
++++ b/shared/dialog.ts
+@@ -249,3 +249,3 @@
+-  if (!takeItem(state.inventory, k as never, remain)) return { ok: false };
+   const v = state.villages.find((x) => x.id === d.villageId);
+   if (!v?.project) return { ok: false };
++  if (!takeItem(state.inventory, k as never, remain)) return { ok: false };
