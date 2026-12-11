@@ -9,7 +9,7 @@ import type { NpcState } from '@shared/index.ts';
 import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, farWalkCue, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
-import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
+import { batchRig, batchableMaterial, batchKey } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
 
 /**
  * WORLD N1 — village people that read as people. Same joint skeleton and draw-call budget as the old capsule villager
@@ -191,6 +191,8 @@ function makeTool(kind: NpcTool, handY: number): THREE.Group {
  */
 export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const g = new THREE.Group();
+  const ownedMaterials = new Set<THREE.Material>();
+  g.userData.npcOwnedMaterials = ownedMaterials;
   const pal = NPC_PALETTES[((n.palette % NPC_PALETTES.length) + NPC_PALETTES.length) % NPC_PALETTES.length]!;
   const child = n.role === 'child' || n.profession === 'child';
   const elder = n.role === 'elder' || n.profession === 'elder';
@@ -239,7 +241,10 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   into(torsoP, tunic, belt, buckle, pouch, collar, hem);
   // ==== LEAD begin ==== profession costume (one vertex-coloured mesh, hip-local frame), ART-INT-1
   const costume = villagerCostume(n, key, { female });
-  if (costume) torsoP.add(costume);
+  if (costume) {
+    torsoP.add(costume);
+    if (!Array.isArray(costume.material)) ownedMaterials.add(costume.material);
+  }
   // ==== LEAD end ====
 
   // ---- head: neck, egg-shaped head, face, ears, hair
@@ -288,7 +293,10 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   }
   // ==== LEAD begin ==== art face (one batchable mesh) instead of the primitive head parts; headwear below stays
   const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder });
-  if (artFace) { headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace); }
+  if (artFace) {
+    headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace);
+    if (!Array.isArray(artFace.material)) ownedMaterials.add(artFace.material);
+  }
   // ==== LEAD end ====
   // headwear by profession / role
   const prof = n.profession;
@@ -475,6 +483,7 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   hips.add(body);
   g.add(hips);
   const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
+  ownedMaterials.add(tint);
   tint.color.set('#ffffff');
   g.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
@@ -530,7 +539,7 @@ function farMeshFor(n: NpcState): THREE.Mesh {
     const full = createVillager(n, true);
     const flat = flattenProp(full) as THREE.Mesh;
     geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
-    full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
+    releaseFarRepresentation(full);
     if (farGeo.size >= 64) {
       const oldest = farGeo.keys().next().value;
       if (oldest !== undefined) {
@@ -567,11 +576,45 @@ function releaseFarRepresentation(m: THREE.Object3D): void {
     if (part.isMesh && part.geometry) owned.add(part.geometry);
   });
   for (const geo of owned) geo.dispose();
+  const mats = m.userData.npcOwnedMaterials as Set<THREE.Material> | undefined;
+  if (mats) { for (const mat of mats) mat.dispose(); mats.clear(); }
+}
+/** One compatible material class for the experimental rest rig. Preserve each
+ * original color/vertex-color flag; do not modify cached or near-rig materials.
+ * Double-sided is intentional for open garment surfaces. Unsupported maps or
+ * hooks are not silently discarded: the mid slot falls back to static. */
+function prepareMidMaterials(root: THREE.Object3D): boolean {
+  const parts: THREE.Mesh[] = [];
+  let compatible = true;
+  root.traverseVisible(o => {
+    const p = o as THREE.Mesh;
+    if (!p.isMesh || !o.layers.isEnabled(0)) return;
+    if (!batchableMaterial(p.material) || p.material.map
+      || (p.material.side !== THREE.FrontSide && p.material.side !== THREE.DoubleSide)
+      || p.material.flatShading || !p.material.fog) { compatible = false; return; }
+    parts.push(p);
+  });
+  if (!compatible || !parts.length) return false;
+  const owned = root.userData.npcOwnedMaterials as Set<THREE.Material>;
+  const replacements = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+  for (const part of parts) {
+    const source = part.material as THREE.MeshStandardMaterial;
+    let mat = replacements.get(source);
+    if (!mat) {
+      mat = source.clone();
+      mat.side = THREE.DoubleSide;
+      mat.roughness = .85; mat.metalness = .03;
+      replacements.set(source, mat);
+      owned.add(mat);
+    }
+    part.material = mat;
+  }
+  return new Set(parts.map(p => batchKey(p.material as THREE.MeshStandardMaterial))).size === 1;
 }
 function farRepresentationFor(n: NpcState, mid: boolean): THREE.Object3D {
   if (mid) {
     const rig = createVillager(n, true);
-    const batch = batchRig(rig);
+    const batch = prepareMidMaterials(rig) ? batchRig(rig) : null;
     let visibleMeshes = 0;
     rig.traverseVisible(o => { if ((o as THREE.Mesh).isMesh && o.layers.isEnabled(0)) visibleMeshes++; });
     // Same layer-0 mesh count as a static far slot. Fail closed, no extra draws promised.
