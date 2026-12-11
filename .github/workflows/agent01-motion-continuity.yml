@@ -1,0 +1,55 @@
+name: Agent01 live motion continuity proof
+on:
+  push:
+    branches: [review/agent01-motion-continuity-20261211]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: agent01-motion-live-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+      - run: npm ci
+      - run: npm --prefix client ci
+      - name: Motion continuity and action contracts
+        run: |
+          node tests/agent01-hero-motion-continuity.mjs
+          node tests/agent01-hero-live-action.mjs
+      - name: Typecheck root and client
+        run: |
+          npx tsc --noEmit -p .
+          npx tsc --noEmit -p client
+      - run: npx playwright install --with-deps chromium
+      - name: Live camp return (software WebGL)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          npm --prefix client run dev -- --host 127.0.0.1 > /tmp/agent01-atlas-eye-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; mkdir -p test-results; cp /tmp/agent01-atlas-eye-vite.log test-results/agent01-atlas-eye-vite.log' EXIT
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:4851/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4851/ >/dev/null
+          npx playwright test tests/e2e/agent01-motion-continuity-live.spec.ts --workers=1 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent01-motion-continuity-live
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
