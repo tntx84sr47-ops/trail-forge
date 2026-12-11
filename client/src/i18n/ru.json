@@ -1339,7 +1339,7 @@
   "market.none": "Подойдите к деревне, чтобы открыть её рынок.",
   "market.empty_near": "Ближайшая деревня: {name}, {m} м",
   "market.show_map": "Показать на карте",
-  "market.hint": "Рынок деревни: Меню → Рынок",
+  "market.hint": "Рынок деревни: нажми 🪙 Рынок слева",
   "market.tab_goods": "Товары",
   "market.tab_packs": "Торговые вьюки",
   "market.tab_parcels": "Посылки",

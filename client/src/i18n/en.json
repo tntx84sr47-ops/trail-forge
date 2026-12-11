@@ -1339,7 +1339,7 @@
   "market.none": "Walk up to a village to open its market.",
   "market.empty_near": "Nearest village: {name}, {m} m",
   "market.show_map": "Show on the map",
-  "market.hint": "Village market: Menu → Market",
+  "market.hint": "Village market: tap 🪙 Market on the left",
   "market.tab_goods": "Goods",
   "market.tab_packs": "Trade packs",
   "market.tab_parcels": "Parcels",
