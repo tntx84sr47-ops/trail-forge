@@ -1,5 +1,5 @@
 diff --git a/client/src/wire-model.ts b/client/src/wire-model.ts
-index 55c4a20..41c4a58 100644
+index 55c4a20..768dca5 100644
 --- a/client/src/wire-model.ts
 +++ b/client/src/wire-model.ts
 @@ -60,7 +60,8 @@ export const CUTSCENE_FOR_SCENE: Readonly<Record<string, string>> = {
@@ -8,12 +8,12 @@ index 55c4a20..41c4a58 100644
  
 -export const CUTSCENE_IDS = ['prologue', 'crossroads_lantern', 'lake_lantern', 'soot_gives_cargo', 'moon_deer_heal', 'lantern_festival'] as const;
 +// L2 review assets are explicit previews only; the story mapping above is unchanged.
-+export const CUTSCENE_IDS = ['prologue', 'crossroads_lantern', 'lake_lantern', 'soot_gives_cargo', 'moon_deer_heal', 'lantern_festival', 'pro_arrive', 'pro_mist', 'lake_lantern_framed'] as const;
++export const CUTSCENE_IDS = ['prologue', 'crossroads_lantern', 'lake_lantern', 'soot_gives_cargo', 'moon_deer_heal', 'lantern_festival', 'pro_arrive', 'pro_mist', 'lake_lantern_framed', 'crossroads_lantern_framed', 'ch1_marta_meet', 'ch1_night', 'ch2_lantern_bottom'] as const;
  
  export function cutsceneForScene(sceneId: string | undefined, seen: ReadonlySet<string>): string | null {
    const id = sceneId ? CUTSCENE_FOR_SCENE[sceneId] : undefined;
 diff --git a/client/src/wire.ts b/client/src/wire.ts
-index 04f6318..4943a7c 100644
+index 04f6318..4fca72c 100644
 --- a/client/src/wire.ts
 +++ b/client/src/wire.ts
 @@ -9,6 +9,8 @@ import { setWeather, weatherModel, type WeatherKind } from './g6/weather-model';
@@ -25,16 +25,17 @@ index 04f6318..4943a7c 100644
  
  /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
   * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
-@@ -19,6 +21,8 @@ export interface WireCtx {
+@@ -19,6 +21,9 @@ export interface WireCtx {
        quality: string;
        batterySaver?: boolean;
        mapId: string;
 +      seed?: number;
 +      worldV?: 1 | 2;
++      story?: { sites?: { lantern?: { x: number; z: number }; marta?: { x: number; z: number }; bridge?: { x: number; z: number }; shore?: { x: number; z: number } } };
        timeOfDay: number;
        activeId: string;
        player: { position: { x: number; z: number } };
-@@ -230,10 +234,36 @@ export function wireWorld(ctx: WireCtx): WorldWire {
+@@ -230,10 +235,36 @@ export function wireWorld(ctx: WireCtx): WorldWire {
      csPlaying = true;
      try {
        const m = await import('./g6/cutscene');
@@ -44,7 +45,7 @@ index 04f6318..4943a7c 100644
        const ax = st.player.position.x;
        const az = st.player.position.z;
        const ay = ctx.game.heightAt(ax, az);
-+      const authored = id === 'pro_arrive' || id === 'pro_mist' || id === 'lake_lantern_framed';
++      const authored = ['pro_arrive', 'pro_mist', 'lake_lantern_framed', 'crossroads_lantern_framed', 'ch1_marta_meet', 'ch1_night', 'ch2_lantern_bottom'].includes(id);
 +      let toWorld = (v: Vec): Vec => [ax + v[0], ay + v[1], az + v[2]];
 +      if (authored) {
 +        const worldV = st.worldV ?? 1;
@@ -65,14 +66,14 @@ index 04f6318..4943a7c 100644
 +        }
 +        if (ctx.game !== sceneGame || sceneGame.state !== st || st.seed !== seed || st.mapId !== mapId || (st.worldV ?? 1) !== worldV) return;
 +        const frame = resolveSceneAnchor(id, { player: st.player.position, camp: st.camp, mapId,
-+          worldV, lakeSite, lakeForward, heightAt: (x, z) => sceneGame.heightAt(x, z) });
++          worldV, lakeSite, lakeForward, storySites: st.story?.sites, heightAt: (x, z) => sceneGame.heightAt(x, z) });
 +        if (!frame) return; // explicit preview is off-site; no overlay or seen flag
 +        toWorld = frame.toWorld;
 +      }
        m.bindCutscenes({
          root: document.body,
          asset: (p) => `${import.meta.env.BASE_URL ?? './'}assets/${p}`,
-@@ -243,7 +273,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
+@@ -243,7 +274,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
          restore: () => {
            csCam = null;
          },
@@ -81,7 +82,7 @@ index 04f6318..4943a7c 100644
          camera: (p, t) => {
            const floor = ctx.game.heightAt(p[0], p[2]) + 0.8;
            csCam = { p: [p[0], Math.max(p[1], floor), p[2]], t: [t[0], t[1], t[2]] };
-@@ -258,11 +288,13 @@ export function wireWorld(ctx: WireCtx): WorldWire {
+@@ -258,11 +289,13 @@ export function wireWorld(ctx: WireCtx): WorldWire {
        Object.assign(csBlock.style, { position: 'fixed', inset: '0', zIndex: '899', touchAction: 'none' });
        document.body.append(csBlock);
        for (const ev of ['keydown', 'keyup']) window.addEventListener(ev, stopKeys, true);
