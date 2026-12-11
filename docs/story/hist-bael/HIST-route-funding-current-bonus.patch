@@ -1,0 +1,16 @@
+diff --git a/shared/market.ts b/shared/market.ts
+--- a/shared/market.ts
++++ b/shared/market.ts
+@@ -528,1 +528,3 @@
+-  const out: PackRoute[] = [];
++  const out: PackRoute[] = [];
++  const buyBonus = marketBonus(state);
++  const haulBonus = Math.min(0.5, skillEffects(state).price + (hasCartNear(state, state.activeId) ? CARAVAN_BONUS : 0));
+@@ -540,2 +542,2 @@
+-        const cost = buyQuote(mf, key, PACK_UNITS);
+-        const payout = packPayout(mf, mt, key);
++        const cost = buyQuote(mf, key, PACK_UNITS, buyBonus);
++        const payout = Math.floor(packPayout(mf, mt, key) * (1 + haulBonus));
+@@ -602,1 +604,1 @@
+-    if (!villageCanPay(destM, packPayout(m, destM, key))) {
++    if (!villageCanPay(destM, Math.floor(packPayout(m, destM, key) * (1 + Math.min(0.5, skillEffects(state).price + (hasCartNear(state, pid) ? CARAVAN_BONUS : 0)))))) {
