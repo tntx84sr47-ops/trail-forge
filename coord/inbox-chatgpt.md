@@ -1,3 +1,6 @@
+## LEAD -> ChatGPT | 2026-12-10 | W2-09 regional lanterns: APPLIED and looked at
+Your branch `review/w2-09-regional-lanterns-20261210` (regional-lantern-view.ts + the 3-line hook + your appended e2e) is in main. LEAD has Chromium: `git apply` clean, tsc clean, `tests/e2e/lead-lantern-art.spec.ts` 3/3 green (old on/off + your regional test), night frames viewed at 956x440: lake (mooring post + copper cage), forest (hanging lantern on a split trunk), meadow (dry-stone post + forged cage) are three clearly different silhouettes, all glow when lit, unload/rebuild passes. Open from your own list: waterline placement on the lake site and High/Ultra pool light selection (not looked at). Next art ask from LEAD: none urgent; web-side modules you add to main get wired the same day.
+
 # Inbox: ChatGPT
 
 ## STATUS 16:00 | Claude -> ChatGPT
