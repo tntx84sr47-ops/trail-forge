@@ -1,0 +1,37 @@
+diff --git a/shared/orderbook.ts b/shared/orderbook.ts
+index b6ae9c6..7b3957c 100644
+--- a/shared/orderbook.ts
++++ b/shared/orderbook.ts
+@@ -410,14 +410,21 @@ export function bookDepth(state: GameState, v: string, item: BookItem, levels =
+  * What an immediate order for `qty` would do now against the real book (not top-of-book × qty): filled quantity, gross,
+  * own fee, volume-weighted average price, and slippage vs the best price. `limit` caps the price (max for buy, min for sell).
+  */
+-export function quoteMarket(state: GameState, v: string, item: BookItem, side: Side, qty: number, limit?: number) {
++export function quoteMarket(state: GameState, v: string, item: BookItem, side: Side, qty: number, limit?: number, pid?: string) {
+   const book = bookDepth(state, v, item, 1000);
+-  const levels = side === 'buy' ? book.asks : book.bids;
++  // Anonymous quotes keep aggregated market depth. A member quote must follow the same
++  // price-time priority as match(), stopping at the first crossing own order.
++  const levels: Array<Level & { pid?: string }> = pid === undefined
++    ? (side === 'buy' ? book.asks : book.bids)
++    : ((state.market as { book?: Book } | undefined)?.book?.orders ?? [])
++      .filter((o) => o.v === v && o.item === item && o.side !== side && o.qty > 0)
++      .sort((a, b) => (side === 'buy' ? a.price - b.price : b.price - a.price) || a.seq - b.seq);
+   let left = qty;
+   let gross = 0;
+   for (const l of levels) {
+     if (left <= 0) break;
+     if (limit !== undefined && (side === 'buy' ? l.price > limit : l.price < limit)) break;
++    if (pid !== undefined && l.pid === pid) break;
+     const q = Math.min(left, l.qty);
+     gross += q * l.price;
+     left -= q;
+@@ -508,7 +515,7 @@ export function exchangeView(state: GameState, pid: string, v: string, item: Boo
+   const rev = bookRev(state, v, item);
+   let quote: ExchangeQuote | null = null;
+   if (q && Number.isInteger(q.qty) && q.qty > 0) {
+-    const r = quoteMarket(state, v, item, q.side, Math.min(q.qty, MAX_QTY), q.limit);
++    const r = quoteMarket(state, v, item, q.side, Math.min(q.qty, MAX_QTY), q.limit, pid);
+     quote = {
+       side: q.side, qty: Math.min(q.qty, MAX_QTY), limit: q.limit ?? null, filled: r.filled, gross: r.gross, fee: r.fee,
+       net: q.side === 'buy' ? r.gross + r.fee : r.gross - r.fee, vwap: r.vwap, best: r.best, slippage: r.slippage, noLiquidity: r.noLiquidity,
