@@ -601,3 +601,4 @@ date	id	status	by	target	note
 2026-12-10	S-d7ccfc4	rejected	claude5-liveops	LIVEOPS	Safari on iPhone (the target device) has no navigator.vibrate (Vibration API): the hotbar flash cannot buzz there
 2026-12-10	S-ff90c36	done	claude5-liveops	LIVEOPS	parent panel → Playing together lists the last 10 «child tried to enter Hardcore» refusals of this phone (name + time) — client/src/net/refusal-log.ts + notice-toast.ts
 2026-12-11	S-be6c420	claimed	claude5	COMBAT	batch 22: the 10 % wear line for the sling cord and the lasso rope too
+2026-12-11	S-be6c420	done	COMBAT		the 10 % wear line also for the sling cord and the lasso rope

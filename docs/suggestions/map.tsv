@@ -825,7 +825,7 @@ S-a7c2db2	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	ITEMS	fish smokehouse →
 S-aaa8d83	P3	5	work	ITEMS	open		2	2026-12-10	2026-12-10	ITEMS	a «💰 treasury low» mark on the market row before the player walks there (board / map)		player x2 recent		coord/HANDOFF.md:3078 coord/HANDOFF.md:3079
 S-ae14d6d	P3	5	work	WORLD	open		2	2026-12-10	2026-12-10	WORLD	the same rule for NPC talk vs a gather node (a villager beside a tree)		player x2 recent		coord/HANDOFF.md:3101 coord/HANDOFF.md:3102
 S-b659e32	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	L4	answer the 4 questions in the brief		player x2 recent		coord/HANDOFF.md:3100 coord/HANDOFF.md:3101
-S-be6c420	P0	5	work	COMBAT	claimed	claude5	2	2026-12-10	2026-12-10	COMBAT	1) COMBAT: the same 10 % line for the sling cord and the lasso rope	7e549318 coord: COMBAT claims S-be6c420 (sling / lasso fraying line)	player x2 recent	batch 22: the 10 % wear line for the sling cord and the lasso rope too	coord/HANDOFF.md:3092 coord/HANDOFF.md:3093
+S-be6c420	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	1) COMBAT: the same 10 % line for the sling cord and the lasso rope	76c644c3 COMBAT S-be6c420: the fraying line for the sling cord and lasso rope	player x2 recent	the 10 % wear line also for the sling cord and the lasso rope	coord/HANDOFF.md:3092 coord/HANDOFF.md:3093
 S-c92eff7	P3	5	work	COMBAT	open		2	2026-12-10	2026-12-10	COMBAT	the left-thumb Fire (fire2) ring for the crossbow		player x2 recent		coord/HANDOFF.md:2995 coord/HANDOFF.md:3000
 S-ce732b8	-	5	work	COMBAT	done	COMBAT	2	2026-12-10	2026-12-10	COMBAT	COMBAT: a short wooden thunk (existing hit-wood sample, quiet) on a straw hit		player x2 recent	a straw-target hit makes a soft thud at the target (existing hit-wood, gain 0.28, pitch 0.6; no new sound)	coord/HANDOFF.md:3068 coord/HANDOFF.md:3069
 S-d39d72a	P3	5	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	SlingWhere and AmberHint read their key only at boot — the same re-read while unseen		player x2 recent		coord/HANDOFF.md:2987 coord/HANDOFF.md:2994
@@ -1195,6 +1195,7 @@ S-506fd4f	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	WORLD	a tiny 🐴 trail 
 S-509fcb1	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	instanced anatomy horse parts to cut ~7 draws per horse		player recent		coord/HANDOFF.md:2927
 S-51d746b	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a village «food days» bar on the chain card	b7c2be44 ITEMS I-G8: food-chain polish (food days on the chain card, run keeps the villag	player recent		coord/HANDOFF.md:3019
 S-531db06	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pastureArt/hitchingRail/ferryBell at stables and ferries		player recent		coord/HANDOFF.md:2917
+S-55a2492	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	L4	LOD 1/2 impostors do not know the art		player recent		coord/HANDOFF.md:3138
 S-5715edd	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	walkers on art-bridge rails collision check		player recent		coord/HANDOFF.md:2917
 S-5be4c47	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a «keep the village fed» option on a bakery chain order (deliver each batch while food < N)		player recent		coord/HANDOFF.md:2995
 S-5cefa44	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	LEAD: the room server could push the «while you were away» card as the first thing a returning member sees (one hook on rejoin)		player recent		coord/HANDOFF.md:2971
@@ -1206,6 +1207,7 @@ S-6105157	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	mud on the legs by w
 S-61b927a	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	ferryBellArt needs a ferry landing seat (no ferry building in v2 yet)		player recent		coord/HANDOFF.md:2918
 S-676a314	-	4	work	WORLD	done	WORLD	1	2026-12-10	2026-12-10	WORLD	the same pop when a found-count rises on the reader map (Finds 3 → 4)	bcb1ab4a WORLD W80: reader map finds pop when the count rises; ring on the «Go drink» spr	player recent	claude3 W80: reader map «Finds n / N» pops once when n rose since the last look (per device, keyed by seed + region + count) (map-v2.ts)	coord/HANDOFF.md:3007
 S-6918d3d	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	the same click for the net reload end		player recent		coord/HANDOFF.md:3001
+S-69c975f	P3	4	work	ART	open		1	2026-12-10	2026-12-10	L4	the live GLB house is richer than the flat-colour art: ask ChatGPT for shutters/frames/plinth before default-on		player recent		coord/HANDOFF.md:3138
 S-6b71568	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if village still drops, A/B &habitat=0 then &landmarks=0 there		player recent		coord/HANDOFF.md:2933
 S-6d97ba9	P3	4	work	WORLD	open		1	2026-12-10	2026-12-10	ITEMS	a «stocked» order could show on the map as a ✅ pin in that village		player recent		coord/HANDOFF.md:2972
 S-71545d3	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	ITEMS	the market row could say «Fine+ hammers → exchange» when the bag has only graded ones		player recent		coord/HANDOFF.md:3110
@@ -1217,6 +1219,7 @@ S-82ce984	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	star/blaze markings 
 S-83c9b27	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	I-F6: the smelter can also feed itself from the kiln (charcoal) — a 3-step chain view «kiln → smelter → forge» on the board		player recent		coord/HANDOFF.md:2966
 S-86940e1	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	forge-station-art bellows/coals need furnace sockets (workshop layer already draws a furnace)		player recent		coord/HANDOFF.md:2919
 S-88176a9	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	the away card could say «2 orders paused: stock reached»		player recent		coord/HANDOFF.md:2972
+S-8978673	P3	4	work	ART	open		1	2026-12-10	2026-12-10	L4	regional palette could tint the GLB kit instead		player recent		coord/HANDOFF.md:3138
 S-8b940fe	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	L1	hide the QA chip when a header sits under it		player recent		coord/HANDOFF.md:3104
 S-8dfee56	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	the camera for lake_lantern should look at the lantern site, not the camp fence (keys are relative to the hero)		player recent		coord/HANDOFF.md:3114
 S-9249b63	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	the face looks 3/4 turned in the shot because the hero idles with a head turn		player recent		coord/HANDOFF.md:3098
