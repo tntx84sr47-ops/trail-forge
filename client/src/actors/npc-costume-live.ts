@@ -34,6 +34,38 @@ export function wardrobeFor(n: Pick<NpcState, 'profession' | 'role'>, h: number)
   return l ? l[Math.floor(h * l.length) % l.length]! : null;
 }
 
+/** Split long edges before nonlinear projection; otherwise a face can chord
+ * through the torso even when every corner clears it. Preserve per-vertex color
+ * and UV, with a fixed edge budget. Only the live NPC adapter is affected. */
+function fitLiveGeometry(source: THREE.BufferGeometry, female: boolean): THREE.BufferGeometry {
+  const src=source.index?source.toNonIndexed():source;
+  const p=src.getAttribute('position'), colors=src.getAttribute('color'), uv=src.getAttribute('uv');
+  type V=[number,number,number,number,number,number,number,number];
+  const get=(i:number):V=>[p.getX(i),p.getY(i),p.getZ(i),colors.getX(i),colors.getY(i),colors.getZ(i),uv?.getX(i)??0,uv?.getY(i)??0];
+  const positions:number[]=[],rgb:number[]=[],tex:number[]=[];
+  const edge=(a:V,b:V)=>((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2);
+  const midpoint=(a:V,b:V):V=>a.map((x,i)=>(x+b[i]!)*.5) as V;
+  const write=(v:V)=>{
+    positions.push(...fitVillagerCostume(v[0],v[1],v[2],female));
+    rgb.push(v[3],v[4],v[5]);tex.push(v[6],v[7]);
+  };
+  const split=(a:V,b:V,c:V,level:number):void=>{
+    const ab=edge(a,b),bc=edge(b,c),ca=edge(c,a),max=Math.max(ab,bc,ca);
+    if(max<=.035**2||level>=9){write(a);write(b);write(c);return;}
+    if(max===ab){const m=midpoint(a,b);split(a,m,c,level+1);split(m,b,c,level+1);}
+    else if(max===bc){const m=midpoint(b,c);split(a,b,m,level+1);split(a,m,c,level+1);}
+    else {const m=midpoint(c,a);split(a,b,m,level+1);split(m,b,c,level+1);}
+  };
+  for(let i=0;i<p.count;i+=3)split(get(i),get(i+1),get(i+2),0);
+  const out=new THREE.BufferGeometry();
+  out.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  out.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));
+  out.setAttribute('uv',new THREE.Float32BufferAttribute(tex,2));
+  out.computeVertexNormals();out.computeBoundingBox();out.computeBoundingSphere();
+  if(src!==source)src.dispose();
+  return out;
+}
+
 /** The costume mesh for this villager in the torso frame (origin at the hip pivot, shoulders at y = 0.5), or null when off / none. */
 export function villagerCostume(n: NpcState, key: string, look: { female: boolean }): THREE.Mesh | null {
   if (!npcCostumeOn()) return null;
@@ -51,14 +83,8 @@ export function villagerCostume(n: NpcState, key: string, look: { female: boolea
   mesh.removeFromParent();
   costumeStats.made++;
   costumeStats.by[style] = (costumeStats.by[style] ?? 0) + 1;
-  const p = mesh.geometry.getAttribute('position');
-  for(let i=0;i<p.count;i++){
-    const [x,y,z]=fitVillagerCostume(p.getX(i),p.getY(i),p.getZ(i),look.female);
-    p.setXYZ(i,x,y,z);
-  }
-  p.needsUpdate=true;
-  mesh.geometry.computeVertexNormals();
-  mesh.geometry.computeBoundingBox();
-  mesh.geometry.computeBoundingSphere();
+  const original=mesh.geometry;
+  mesh.geometry=fitLiveGeometry(original,look.female);
+  original.dispose();
   return mesh;
 }
