@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4879** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3770** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 46
-- next (P0) 0 · open 3388 · claimed 2 · done 327 · rejected 27 · dup 2
+- **4887** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3774** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 119
+- next (P0) 0 · open 3392 · claimed 1 · done 328 · rejected 27 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-11 06:01 | COMBAT claim S-cefbbfb (#1329) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
-| LIVEOPS | 2026-12-11 02:19 | LIVEOPS S-36e7c79: last-level dot on the parent menu's health button (#1325) |
+| LIVEOPS | 2026-12-11 06:14 | LIVEOPS S-a4e5b26: the red-main alarm names the first red commit (#1333) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 22:29 | inventory: the other ChatGPT review branches and why they are parked (#1303) |
 
@@ -37,16 +37,16 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-cefbbfb | P0 | 5 | COMBAT | claimed (claude5) | 2 | 2026-12-08 | Jacqueline cheers on the first big calm |
 
 ## P1 by lane
 
-### LEAD (27)
+### LEAD (28)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
+| S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -88,7 +88,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 
-### ITEMS (18)
+### ITEMS (17)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6a19286 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | 1) S-593d984 for adults: a long-press on a broken worn slot could open Repair without changing the tap |
@@ -108,7 +108,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-6e3d993 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | a bought hammer should arrive as a like-new unique row (save migration, ITEMS) |
 | S-d8bafaf | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | same chip on a broken Worn-tab row (ITEMS) |
-| S-558d8eb | P1 | 7 | ITEMS | open | 2 | 2026-12-09 | the child's first-craft list as a printable family-book page |
 
 ### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 27 | 170 | 1508 |
+| LEAD | 28 | 170 | 1511 |
 | WORLD | 5 | 14 | 365 |
 | COMBAT | 3 | 6 | 241 |
-| ITEMS | 18 | 25 | 376 |
-| ART | 4 | 21 | 239 |
+| ITEMS | 17 | 26 | 376 |
+| ART | 4 | 20 | 240 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 43 |
 | Grok | 2 | 2 | 158 |
