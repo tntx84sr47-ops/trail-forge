@@ -692,6 +692,11 @@ function refreshTfApi() {
     villageHash() {
       return game.villageHash();
     },
+    /** distance from the camera to the hero's head (CRAFT-2 lean spec) */ // ==== LEAD begin ====
+    cameraHeroDist() {
+      const p = game.state.player.position;
+      return camRig.camera.position.distanceTo(new THREE.Vector3(p.x, p.y + 1.5, p.z));
+    }, // ==== LEAD end ====
     cameraMinCharDist() {
       const cam = camRig.camera.position;
       let best = Infinity;

@@ -11,26 +11,31 @@ test('camera leans in while crafting and back out after @956x440', async () => {
     const tf = (window as any).__tf; document.getElementById('tutSkip')?.click();
     setInterval(() => { tf.state.quests.scenes.length = 0; }, 100);
   });
-  const heroPx = () => page.evaluate(() => {
-    const tf = (window as any).__tf; const p = tf.state.player.position;
-    const a = tf.screenOf(p.x, p.y, p.z), b = tf.screenOf(p.x, p.y + 1.7, p.z);
-    return Math.abs(a.top - b.top);
-  });
-  await page.waitForTimeout(2500);
-  const idle = await heroPx();
+  // the boom distance itself (screen height of the hero also moves with the boot-time camera settle and the FOV, and the
+  // software-GL frame rate makes the 15 % ease take seconds: poll instead of sleeping a fixed time)
+  const dist = () => page.evaluate(() => (window as any).__tf.cameraHeroDist() as number);
+  const stable = async () => {
+    let prev = await dist();
+    for (let i = 0; i < 40; i++) {
+      await page.waitForTimeout(500);
+      const d = await dist();
+      if (Math.abs(d - prev) < 0.02) return d;
+      prev = d;
+    }
+    return prev;
+  };
+  const idle = await stable();
   await page.evaluate(() => {
     const tf = (window as any).__tf;
     tf.state.inventory.push({ id: 'fiber', qty: 40 });
     tf.command({ type: 'craftQueue', recipeId: 'craft_cloth_hat', qty: 5 });
   });
   await page.waitForFunction(() => (window as any).__tf.state.player.anim === 'craft', null, { timeout: 30_000 });
-  await page.waitForTimeout(3500);
-  const crafting = await heroPx();
-  expect(crafting).toBeGreaterThan(idle * 1.05);
+  await expect.poll(dist, { timeout: 40_000, intervals: [500] }).toBeLessThan(idle * 0.95);
+  const crafting = await stable();
   await page.evaluate(() => { (window as any).__tf.state.craftQueue.length = 0; });
-  await page.waitForTimeout(4000);
-  const after = await heroPx();
-  expect(after).toBeLessThan(crafting * 0.98);
-  console.log('LEAN px idle/craft/after', Math.round(idle), Math.round(crafting), Math.round(after));
+  await expect.poll(dist, { timeout: 40_000, intervals: [500] }).toBeGreaterThan(crafting * 1.03);
+  const after = await stable();
+  console.log('LEAN boom idle/craft/after', idle.toFixed(2), crafting.toFixed(2), after.toFixed(2));
   await browser.close();
 });
