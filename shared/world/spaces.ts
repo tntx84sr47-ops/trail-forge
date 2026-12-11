@@ -64,8 +64,8 @@ const strHash = (s: string): number => {
 const spaceSeed = (seed: number, id: string): number => Math.floor(hash((seed % 100003) * 31 + (strHash(id) % 1000003)) * 2 ** 31);
 
 /** Ground a space may stand on: dry, not in a river, not inside a village circle. */
-export function spaceGroundOk(c: HeightContext, x: number, z: number): boolean {
-  if (c.heightAt(x, z) < c.waterLevel + DRY_MARGIN) return false;
+export function spaceGroundOk(c: HeightContext, x: number, z: number, ground = c.heightAt(x, z)): boolean {
+  if (ground < c.waterLevel + DRY_MARGIN) return false;
   const rv = c.world2?.riverAt(x, z);
   if (rv && rv.depth > 0) return false;
   for (const v of WORLD_MAP.villages) if (Math.hypot(x - v.centre[0], z - v.centre[1]) < v.radius) return false;
@@ -80,12 +80,13 @@ function corridorScore(c: HeightContext, x: number, z: number, fx: number, fz: n
   let prev = c.heightAt(x, z);
   const step = coarse ? 10 : 5;
   for (let a = 0; a <= DOOR_AT; a += step) {
+    // The central sample serves both the dry-ground check and the slope calculation.
+    const h = a === 0 ? prev : c.heightAt(x + fx * a, z + fz * a);
     for (const s of coarse ? [0] : [-3, 0, 3]) {
       n++;
-      if (spaceGroundOk(c, x + fx * a + fz * s, z + fz * a - fx * s)) ok++;
+      if (spaceGroundOk(c, x + fx * a + fz * s, z + fz * a - fx * s, s === 0 ? h : undefined)) ok++;
     }
     if (a > 0) {
-      const h = c.heightAt(x + fx * a, z + fz * a);
       slope = Math.max(slope, Math.abs(h - prev) / step);
       prev = h;
     }

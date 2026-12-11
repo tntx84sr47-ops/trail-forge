@@ -87,7 +87,10 @@ export function createGradedTerrainGeometry(
   let reqId = 0;
   // one grid applied per tick, in order (each `from` is the grid before it, so none may be skipped)
   const inbox: Built[] = [];
-  if (worker) worker.onmessage = (e: MessageEvent<Built>) => void inbox.push(e.data);
+  if (worker) worker.onmessage = (e: MessageEvent<Built | { type: 'unchanged'; id: number }>) => {
+    if (e.data.type === 'unchanged') terrainLodStats.pending = false;
+    else inbox.push(e.data);
+  };
   /** WE10b: newest earthworks delta not yet sent (sent when no build or morph is in flight, so the morph starts from what is shown). */
   let deltaOut: TerrainDelta | null = null;
   let seenRev = 0; // WE10c: the last earthworks revision handed to the worker
@@ -109,7 +112,7 @@ export function createGradedTerrainGeometry(
       deltaOut = ed;
     }
     const t1 = performance.now();
-    if (inbox.length) {
+    if (inbox.length && !morphFrom) {
       const b: Built = inbox.shift()!;
       terrainLodStats.pending = inbox.length > 0;
       const m = b.mesh;
@@ -146,7 +149,8 @@ export function createGradedTerrainGeometry(
     terrainLodStats.maxApplyMs = Math.max(terrainLodStats.maxApplyMs, performance.now() - t1);
     if (!worker || terrainLodStats.pending || morphFrom) return;
     if (deltaOut) {
-      // the worker rebuilds at the current centre only if tiles changed; no reply otherwise, so do not wait for one
+      // The worker acknowledges every delta, even when no mesh changed. Keep one request in flight.
+      terrainLodStats.pending = true;
       worker.postMessage({ type: 'delta', id: ++reqId, delta: deltaOut });
       deltaOut = null;
       return;
