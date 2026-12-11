@@ -1,0 +1,54 @@
+diff --git a/server/cf/worker.ts b/server/cf/worker.ts
+index b9d5305..df7c516 100644
+--- a/server/cf/worker.ts
++++ b/server/cf/worker.ts
+@@ -19,24 +19,42 @@
+ const SWEEP_MS = 6 * 3600 * 1000;
+ 
+ const CHUNK = 100_000; // keep each stored value far below the per-key limit
++const MAX_CHUNKS = 127; // 128 keys per multi-put, including the count
+ 
++function checkedChunkCount(n: unknown): number {
++  if (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > MAX_CHUNKS) {
++    throw new Error('Invalid snapshot chunk count');
++  }
++  return n;
++}
++
+ function chunkedStore(storage: DurableObjectStorage): Store {
+   return {
+     async get(key) {
+-      const n = await storage.get<number>(key + '#n');
+-      if (n === undefined) return undefined;
+-      const parts = await storage.get<string>(Array.from({ length: n }, (_, i) => `${key}#${i}`));
+-      return Array.from({ length: n }, (_, i) => parts.get(`${key}#${i}`) ?? '').join('');
++      const count = await storage.get<number>(key + '#n');
++      if (count === undefined) return undefined;
++      const n = checkedChunkCount(count);
++      const keys = Array.from({ length: n }, (_, i) => `${key}#${i}`);
++      const parts = await storage.get<string>(keys);
++      return keys.map((k, i) => {
++        const part = parts.get(k);
++        if (typeof part !== 'string' || part.length > CHUNK ||
++            (i < n - 1 && part.length !== CHUNK) || (n > 1 && part.length === 0)) {
++          throw new Error('Invalid or missing snapshot chunk');
++        }
++        return part;
++      }).join('');
+     },
+     async put(key, value) {
+-      const n = Math.max(1, Math.ceil(value.length / CHUNK));
++      const n = checkedChunkCount(Math.max(1, Math.ceil(value.length / CHUNK)));
+       const entries: Record<string, string | number> = { [key + '#n']: n };
+       for (let i = 0; i < n; i++) entries[`${key}#${i}`] = value.slice(i * CHUNK, (i + 1) * CHUNK);
+       await storage.put(entries);
+     },
+     async del(key) {
+-      const n = await storage.get<number>(key + '#n');
+-      if (n === undefined) return;
++      const count = await storage.get<number>(key + '#n');
++      if (count === undefined) return;
++      const n = checkedChunkCount(count);
+       await storage.delete([key + '#n', ...Array.from({ length: n }, (_, i) => `${key}#${i}`)]);
+     },
+   };
