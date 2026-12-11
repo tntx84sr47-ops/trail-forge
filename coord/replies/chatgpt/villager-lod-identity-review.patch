@@ -1,0 +1,28 @@
+diff --git a/client/src/actors/npc-look.ts b/client/src/actors/npc-look.ts
+--- a/client/src/actors/npc-look.ts
++++ b/client/src/actors/npc-look.ts
+@@ -478,8 +478,16 @@
+-    if (!m) {
+-      m = farMeshFor(n);
+-      if (n.role === 'child') m.scale.setScalar(0.62);
+-      else if (n.role === 'elder') m.scale.setScalar(0.92);
+-      st.shown.set(n.id, m);
+-      group.add(m);
+-      m.rotation.y = n.yaw;
+-    }
++    const key = farLookKey(n);
++    if (!m) {
++      m = farMeshFor(n);
++      // flattenProp has already baked the hips' age scale into the vertices.
++      m.scale.setScalar(1);
++      m.userData.lookKey = key;
++      st.shown.set(n.id, m);
++      group.add(m);
++      m.rotation.y = n.yaw;
++    } else if (m.userData.lookKey !== key) {
++      // Geometry belongs to farGeo; retain the existing object and its yaw.
++      // Do not dispose shared geometry here.
++      m.geometry = farMeshFor(n).geometry;
++      m.scale.setScalar(1);
++      m.userData.lookKey = key;
++    }
