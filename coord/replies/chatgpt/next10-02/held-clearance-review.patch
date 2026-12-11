@@ -28,8 +28,8 @@ index a4cfc17..59f8697 100644
    function makeOffhandMesh(kind: string | null) {
 +    offhand.userData.ng06HeldKind = kind;
      while (offhand.children.length) offhand.remove(offhand.children[0]!);
+     if (!kind) return;
      const shaped = shapedToolMesh(kind);
-     if (shaped) offhand.add(shaped);
 diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
 index 27ec975..c1b8ea6 100644
 --- a/client/src/actors/pose.ts
