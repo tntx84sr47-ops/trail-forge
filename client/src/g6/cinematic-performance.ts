@@ -12,13 +12,30 @@ const track: Readonly<Record<string, readonly Beat[]>> = {
   lake_lantern_framed: [['jacqueline','wonder'],null,['hero','humble'],null],
 };
 const labels: Record<Family,string> = {hero:'Папа',jacqueline:'Жаклин',adam:'Адам'};
-// Radians: head pitch, torso pitch, torso roll. No head yaw, limbs, root or feet.
+// Radians: head pitch, torso pitch, torso roll. Gaze separately uses bounded head yaw.
 const moods: Record<Mood,readonly [number,number,number]> = {
   welcome:[.095,.025,.022],wonder:[-.11,-.025,.035],joy:[-.10,-.035,.045],
   reassure:[.12,.035,-.018],alert:[-.065,.045,-.035],resolve:[.095,.055,.012],
   curious:[-.085,.035,.04],humble:[.13,.025,-.02],
 };
-type Accent = { key: Family; headRX: number; torsoRX: number; torsoRZ: number };
+// Explicit partner per line; null keeps attention on the authored object or environment.
+const partners: Readonly<Record<string, readonly (Family | null)[]>> = {
+  pro_arrive: ['jacqueline','hero','hero',null],
+  pro_mist: [null,'jacqueline',null,'hero'],
+  crossroads_lantern_framed: [null,'jacqueline',null,'hero','jacqueline'],
+  ch1_marta_meet: [null,null,null],
+  ch1_night: [null,null,'jacqueline'],
+  ch2_lantern_bottom: [null,'jacqueline','hero','jacqueline'],
+  lake_lantern_framed: [null,null,null,null],
+};
+export type CinematicActor = { key: string; root: object; x: number; z: number };
+let cast: CinematicActor[] = [];
+/** The current local render frame supplies exact rig identities, never a nearest actor. */
+export function setCinematicCast(actors: readonly CinematicActor[]): void {
+  cast = owner ? actors.filter(a => Object.hasOwn(labels,a.key) && Number.isFinite(a.x) && Number.isFinite(a.z) &&
+    actors.filter(b => b.key === a.key || b.root === a.root).length === 1) : [];
+}
+type Accent = { key: Family; partner: Family | null; envelope: number; pulse: number; headRX: number; torsoRX: number; torsoRZ: number };
 let owner: object | null = null;
 let accent: Accent | null = null;
 export const cinematicOwnsSpeech = () => owner !== null;
@@ -26,7 +43,7 @@ const smooth = (v: number) => {const t = Math.max(0,Math.min(1,v));return t*t*(3
 export function beginCinematicPerformance(id: string, reduced = false, enabled = true) {
   const beats = Object.hasOwn(track,id) ? track[id] : undefined;
   if (!enabled || !beats) return null;
-  const token = {}; owner = token; accent = null;
+  const token = {}; owner = token; accent = null; cast = [];
   return {
     frame(index: number, speaker: string | undefined, elapsed: number, duration: number) {
       if (owner !== token) return;
@@ -41,14 +58,29 @@ export function beginCinematicPerformance(id: string, reduced = false, enabled =
       const envelope = smooth(elapsed/edge)*smooth((duration-elapsed)/edge);
       const pulse = .40+.60*Math.sin(Math.PI*phase)**2;
       const size = key==='adam' ? .8 : 1;
-      accent = {key,headRX:head*envelope*pulse*size,torsoRX:lean*envelope*size,torsoRZ:roll*envelope*pulse*size};
+      accent = {key,partner:partners[id]?.[index] ?? null,envelope,pulse,headRX:head*envelope*pulse*size,torsoRX:lean*envelope*size,torsoRZ:roll*envelope*pulse*size};
     },
-    finish() { if (owner===token) {owner=null;accent=null;} },
+    finish() { if (owner===token) {owner=null;accent=null;cast=[];} },
   };
 }
-export function applyCinematicAccent(pose: {headRX:number;torsoRX:number;torsoRZ:number}, key: string | undefined, anim: string, blocked: boolean): boolean {
+export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:number;torsoRY:number;torsoRZ:number}, key: string | undefined, anim: string, blocked: boolean, root: object, yaw: number): boolean {
   const a=accent;
-  if (!a || a.key!==key || blocked || (anim!=='idle' && anim!=='talk')) return false;
-  pose.headRX+=a.headRX;pose.torsoRX+=a.torsoRX;pose.torsoRZ+=a.torsoRZ;
+  if (!a || blocked || (anim!=='idle' && anim!=='talk')) return false;
+  const self=cast.find(c=>c.root===root && c.key===key);
+  if (!self) return false;
+  const speaking=a.key===self.key;
+  if (!speaking && a.partner!==self.key) return false;
+  if (speaking) {pose.headRX+=a.headRX;pose.torsoRX+=a.torsoRX;pose.torsoRZ+=a.torsoRZ;}
+  const target=cast.find(c=>c.key===(speaking?a.partner:a.key));
+  if (!target || !Number.isFinite(yaw)) return speaking;
+  const dx=target.x-self.x,dz=target.z-self.z,dist=Math.hypot(dx,dz);
+  if (dist<.8 || dist>7) return speaking;
+  const raw=Math.atan2(dx,dz)-yaw-pose.torsoRY;
+  const bearing=Math.atan2(Math.sin(raw),Math.cos(raw));
+  if (Math.abs(bearing)>1.05) return speaking; // no over-the-shoulder head snap
+  const desired=Math.max(-.36,Math.min(.36,bearing));
+  const weight=a.envelope*.8*smooth((1.05-Math.abs(bearing))/.25);
+  pose.headRY+=(desired-pose.headRY)*weight;
+  if (!speaking) pose.headRX+=.04*a.envelope*a.pulse*weight;
   return true;
 }
