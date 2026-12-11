@@ -4878,3 +4878,11 @@ S-5bf68d2	S-5bf68d2	2026-12-11	COMBAT	coord/HANDOFF.md:3193	the same for boss wi
 S-0bec9cb	S-0bec9cb	2026-12-11	COMBAT	coord/HANDOFF.md:3193	the parent panel could show 'first fight: 4/6 slower swings left'
 S-dfd1c7f	S-dfd1c7f	2026-12-11	COMBAT	coord/HANDOFF.md:3193	a hint line when the slowdown ends («they get quicker now»)
 S-3297d20	S-3297d20	2026-12-11	LIVEOPS	coord/HANDOFF.md:3197	1) the alarm could @-mention nobody but add the PR's lane label (LIVEOPS/ITEMS/…) from the PR title prefix so the right lane sees it first
+S-4dcd58c	S-4dcd58c	2026-12-11	COMBAT	coord/HANDOFF.md:3195	a 'Calmed' line dropped while the banner is busy could queue instead (seen in e2e: a second boar's line is skipped while Jacqueline speaks)
+S-4500746	S-4500746	2026-12-11	COMBAT	coord/HANDOFF.md:3195	Jacqueline's line as a speech bubble over her head instead of the banner
+S-e3ef560	S-e3ef560	2026-12-11	COMBAT	coord/HANDOFF.md:3195	a different cheer for the first calmed gator / artel thug
+S-222746a	S-222746a	2026-12-11	COMBAT	coord/HANDOFF.md:3195	the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8)
+S-4dcd58c	S-4dcd58c	2026-12-11	COMBAT	coord/HANDOFF.md:3198	a 'Calmed' line dropped while the banner is busy could queue instead (seen in e2e: a second boar's line is skipped while Jacqueline speaks)
+S-4500746	S-4500746	2026-12-11	COMBAT	coord/HANDOFF.md:3198	Jacqueline's line as a speech bubble over her head instead of the banner
+S-e3ef560	S-e3ef560	2026-12-11	COMBAT	coord/HANDOFF.md:3198	a different cheer for the first calmed gator / artel thug
+S-222746a	S-222746a	2026-12-11	COMBAT	coord/HANDOFF.md:3198	the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8)
