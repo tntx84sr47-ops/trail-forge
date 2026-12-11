@@ -1,0 +1,136 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index cc20803..9d41df0 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -174,39 +174,54 @@
+-  /** Delete rooms that have had nobody online for EMPTY_ROOM_TTL_MS (their world, members' links included). Returns removed codes. */
+-  async gc(): Promise<string[]> {
+-    const t = this.now();
+-    const gone: string[] = [];
+-    for (const r of Object.values(this.rooms)) {
+-      if (!r.temp) continue; // family worlds live until their host deletes them
+-      if (this.roomConns(r.code).length) continue;
+-      const last = Math.max(r.created, ...r.members.map((id) => this.players[id]?.lastSeen ?? 0));
+-      if (t - last < EMPTY_ROOM_TTL_MS) continue;
+-      gone.push(r.code);
+-    }
+-    for (const code of gone) await this.dropRoom(code);
+-    if (gone.length) {
+-      this.metaDirty = true;
+-      await this.save();
+-    }
+-    return gone;
+-  }
+-
+-  /** Remove a room and its world: members are unlinked, open sockets are told and moved out. */
+-  private async dropRoom(code: string) {
+-    const r = this.rooms[code];
+-    if (!r) return;
+-    for (const c of this.roomConns(code)) {
+-      this.send(c, { t: 'roomDeleted', code });
+-      c.room = null;
+-    }
+-    for (const id of r.members) if (this.players[id]?.room === code) this.players[id]!.room = null;
+-    delete this.rooms[code];
+-    this.sims.get(code)?.dispose(); // ==== COMBAT ==== C-A4 frees the room's physics worlds
+-    this.sims.delete(code);
+-    this.watch.forget(code); // ==== LIVEOPS ==== S-b7e4cd5
+-    this.vitals.forget(code); // ==== LIVEOPS ==== S-159782a
+-    this.dirty.delete(code);
+-    await this.store.del?.('sim:' + code);
+-    await this.backups.drop(code); // COMBAT: backups go with the room
+-    await this.premig.drop(code); // ==== LEAD ==== SAVE-SAFE-1
+-  }
+-
++  private expiredRoom(r: Room): boolean {
++    if (!r.temp || this.roomConns(r.code).length) return false;
++    const last = Math.max(r.created, ...r.members.map(id => this.players[id]?.lastSeen ?? 0));
++    return this.now() - last >= EMPTY_ROOM_TTL_MS;
++  }
++
++  /** Delete expired temporary rooms, rechecking eligibility after waiting for the room queue. */
++  async gc(): Promise<string[]> {
++    const gone: string[] = [];
++    for (const r of Object.values(this.rooms)) {
++      if (!this.expiredRoom(r)) continue;
++      if (await this.dropRoom(r.code, r, () => this.expiredRoom(r))) gone.push(r.code);
++    }
++    if (gone.length) await this.save();
++    return gone;
++  }
++
++  /** Same-room storage exclusion; expected object prevents a stale request deleting a replacement. */
++  private async dropRoom(code: string, expected: Room, eligible: () => boolean | Promise<boolean> = () => true): Promise<boolean> {
++    return this.serial('room:' + code, async () => {
++      if (this.rooms[code] !== expected || !await eligible() || this.rooms[code] !== expected) return false;
++      await this.dropRoomLocked(code, expected);
++      return true;
++    });
++  }
++
++  private async dropRoomLocked(code: string, r: Room): Promise<void> {
++    for (const c of this.roomConns(code)) {
++      this.send(c, { t: 'roomDeleted', code });
++      c.room = null;
++    }
++    for (const id of r.members) if (this.players[id]?.room === code) this.players[id]!.room = null;
++    delete this.rooms[code];
++    this.metaDirty = true;
++    this.sims.get(code)?.dispose(); // ==== COMBAT ==== C-A4 frees the room's physics worlds
++    this.sims.delete(code);
++    this.watch.forget(code); // ==== LIVEOPS ==== S-b7e4cd5
++    this.vitals.forget(code); // ==== LIVEOPS ==== S-159782a
++    this.dirty.delete(code);
++    await this.store.del?.('sim:' + code);
++    await this.backups.drop(code); // COMBAT: backups go with the room
++    await this.premig.drop(code); // ==== LEAD ==== SAVE-SAFE-1
++  }
++
++  /** Recheck disk AND current live progress: never clean an unsaved played world. */
++  private async orphanEligible(r: Room, pid: string, pin: unknown): Promise<boolean> {
++    if (this.rooms[r.code] !== r || !await this.pinOk(r, pin)) return false;
++    const saved = await this.store.get('sim:' + r.code);
++    const online = this.roomConns(r.code).length;
++    if (!isOrphan(r, pid, saved, online, this.now())) return false;
++    const sim = this.sims.get(r.code);
++    return !sim || (!sim.loadFailed && isOrphan(r, pid, sim.save(), online, this.now()));
++  }
++
+@@ -216,6 +231,6 @@
+-  private newCode() {
+-    let c: string;
+-    do c = Array.from(this.rnd(6), (b) => CODE_ABC[b % CODE_ABC.length]).join('');
+-    while (this.rooms[c]);
+-    return c;
+-  }
++  private newCode() {
++    let c: string;
++    do c = Array.from(this.rnd(6), (b) => CODE_ABC[b % CODE_ABC.length]).join('');
++    while (this.rooms[c] || this.writeTails.has('room:' + c));
++    return c;
++  }
+@@ -462,4 +477,8 @@
+-        for (const f of found) await this.dropRoom(f.code);
+-        if (found.length) { this.metaDirty = true; await this.save(); }
+-        return this.send(c, { t: 'orphansCleaned', removed: found.map((f) => f.code) });
+-      }
++        const removed: string[] = [];
++        for (const f of found) {
++          const r = this.rooms[f.code];
++          if (r && r.created === f.created && await this.dropRoom(f.code, r, () => this.orphanEligible(r, p.id, m.pin))) removed.push(f.code);
++        }
++        if (removed.length) await this.save();
++        return this.send(c, { t: 'orphansCleaned', removed });
++      }
+@@ -475,5 +494,6 @@
+-        await this.dropRoom(code);
+-        this.metaDirty = true;
+-        await this.save();
+-        return this.send(c, { t: 'roomDeleted', code });
+-      }
++        if (!await this.dropRoom(code, room, async () => this.conns.has(c) && room.host === p.id && await this.pinOk(room, m.pin))) {
++          return this.send(c, { t: 'error', k: 'delete_refused' });
++        }
++        await this.save();
++        return this.send(c, { t: 'roomDeleted', code });
++      }
