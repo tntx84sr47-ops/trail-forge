@@ -17,8 +17,8 @@ export const costumeStats: { made: number; by: Record<string, number> } = { made
 if (typeof window !== 'undefined') (window as unknown as { __tfNpcCostume?: unknown }).__tfNpcCostume = costumeStats;
 
 const BY_JOB: Record<string, NpcWardrobe[]> = {
-  lumberjack: ['woodcutter'], forager: ['herbalist'], hunter: ['horsekeeper'], fisher: ['fisher'], farmer: ['farmer'],
-  porter: ['sailor'], trader: ['merchant', 'market'],
+  lumberjack: ['woodcutter'], forager: ['herbalist'], hunter: ['woodcutter'], fisher: ['fisher'], farmer: ['farmer'],
+  trader: ['merchant', 'market'],
 };
 const ELDERS: NpcWardrobe[] = ['lake_elder', 'wood_elder', 'horse_elder', 'mine_elder', 'coast_elder'];
 /** Professions whose villager mesh already has its own chest garment (npc-look.ts gear block). */
@@ -28,6 +28,7 @@ export function wardrobeFor(n: Pick<NpcState, 'profession' | 'role'>, h: number)
   if (n.role === 'child' || n.profession === 'child') return 'child';
   if (n.role === 'elder' || n.profession === 'elder') return ELDERS[Math.floor(h * ELDERS.length) % ELDERS.length]!;
   if (OWN_GARMENT.has(n.profession)) return null;
+  if (n.role === 'rancher') return 'horsekeeper';
   const l = BY_JOB[n.profession];
   return l ? l[Math.floor(h * l.length) % l.length]! : null;
 }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcWardrobe } from './npc-art-recipes.ts';
+import { costumeDrape, costumeShade } from './npc-costume-surface';
 
 /** Costume is cosmetic base clothing, not inventory. Suppressed when real chest
  * equipment is worn. No invented carried tools, bags or combat items. */
@@ -31,7 +32,12 @@ function makeCostume(style:NpcWardrobe,width:number):THREE.Mesh|undefined {
  const r=W[style], pieces:Piece[]=[];
  const w=THREE.MathUtils.clamp(width,.75,1.3);
  const panel=(x:number,y:number,z:number,sx:number,sy:number,sz:number,c:string,rot=0)=>{
-   const g=new THREE.BoxGeometry(sx*w,sy,sz);g.rotateZ(rot);g.translate(x*w,y,z*w);pieces.push({geo:g,color:c});
+   // Subdivide the broad cloth, not tiny trim, to give the same silhouette more readable curvature.
+   const broad=sx>=.10&&sy>=.10;
+   const g=new THREE.BoxGeometry(sx*w,sy,sz,broad?3:1,broad?4:1,1);g.rotateZ(rot);g.translate(x*w,y,z*w);
+   const p=g.attributes.position;
+   for(let i=0;i<p.count;i++)p.setZ(i,costumeDrape(p.getX(i)/w,p.getZ(i)/w)*w);
+   p.needsUpdate=true;g.computeVertexNormals();pieces.push({geo:g,color:c});
  };
  const arc=(y:number,rx:number,rz:number,h:number,c:string)=>{
    const g=new THREE.CylinderGeometry(rx*w,rx*w,h,16,1,true);g.scale(1,1,rz);g.translate(0,y,0);pieces.push({geo:g,color:c});
@@ -95,7 +101,11 @@ function makeCostume(style:NpcWardrobe,width:number):THREE.Mesh|undefined {
  const geos=pieces.map(({geo,color})=>{
    const g=geo.index?geo.toNonIndexed():geo; if(g!==geo)geo.dispose();
    const c=new THREE.Color(color),n=g.attributes.position.count,arr=new Float32Array(n*3);
-   for(let i=0;i<n;i++){arr[i*3]=c.r;arr[i*3+1]=c.g;arr[i*3+2]=c.b;}
+   const p=g.attributes.position;
+   for(let i=0;i<n;i++){
+     const shade=costumeShade(p.getX(i)/w,p.getY(i),p.getZ(i)/w,r.patch);
+     arr[i*3]=Math.min(1,c.r*shade);arr[i*3+1]=Math.min(1,c.g*shade);arr[i*3+2]=Math.min(1,c.b*shade);
+   }
    g.setAttribute('color',new THREE.BufferAttribute(arr,3));return g;
  });
  const merged=mergeGeometries(geos,false);
