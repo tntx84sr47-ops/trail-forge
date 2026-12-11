@@ -347,3 +347,4 @@
 | 2026-12-11 | ITEMS | save guard nullable fields (W2-07 s4) | zod / valibot (MIT) | ~12–60 kB | READ | declarative nullable schemas; not adopted: our guard checks against a live game template, a schema per type would duplicate shared/types.ts; a dependency needs its own PR |
 | 2026-12-11 | LIVEOPS | clear button with tap-again confirm (S-bf177b7) | (none: 20 lines, localStorage.removeItem) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-11 | LIVEOPS | pause toggle for the health card (S-4a9494b) | (none: clearInterval) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-11 | LIVEOPS | longest busy run in /health (S-e974f0b) | (none: a 10-line loop over the minute list already kept) | — | 0 | REJECT | nothing to adopt |

@@ -26,6 +26,17 @@ export const BUSY_WINDOW_MIN = 24 * 60;
 /** Pumps with live rooms and exactly 0 ms measured before we call the clock frozen. */
 const FROZEN_AFTER = 50;
 
+/** S-e974f0b: the longest run of consecutive numbers in an ascending list of minute numbers (0 for none). */
+export function longestRun(mins: readonly number[]): number {
+  let best = 0;
+  let run = 0;
+  for (let i = 0; i < mins.length; i++) {
+    run = i > 0 && mins[i] === mins[i - 1]! + 1 ? run + 1 : 1;
+    if (run > best) best = run;
+  }
+  return best;
+}
+
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const defaultClock = (): number => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
 
@@ -41,6 +52,9 @@ export interface VitalsStats {
   slowRooms: number;
   /** S-2e1101b: minutes of the last 24 h (of this hub's life) in which a live room ran with a step gap > BUSY_GAP_MS. */
   busyMin24h: number;
+  /** S-e974f0b: the longest run of back-to-back busy minutes among them — one long stall (busyMax24h ≈ busyMin24h) or
+   *  many short blips (busyMax24h small). */
+  busyMax24h: number;
   /** S-1271376: new worlds refused in the last 24 h because the player already hosts MAX_HOSTED_WORLDS (world-cap.ts). */
   worldCapRefusals24h: number;
   rosterRestored: boolean;
@@ -213,6 +227,7 @@ export class HubVitals {
       slowRoomMs: r1(this.slowRoomMs),
       slowRooms: this.slowLogged.size,
       busyMin24h: this.busyMinutes(),
+      busyMax24h: longestRun(this.busyMins), // S-e974f0b (busyMinutes() above already dropped the old minutes)
       worldCapRefusals24h: this.capRefusals24h(),
       rosterRestored: this.rosterRestored,
       ...this.storage(),
