@@ -1,0 +1,89 @@
+diff --git a/server/world/room-backup.ts b/server/world/room-backup.ts
+index 70aee35..02e07a0 100644
+--- a/server/world/room-backup.ts
++++ b/server/world/room-backup.ts
+@@ -18,6 +18,25 @@ export const backupKey = (code: string, i: number): string => `simbak:${code}:${
+ const timeKey = (code: string): string => `simbak:${code}:t`;
+ const pendingKey = (code: string): string => `simbak:${code}:pending`;
+ interface PendingBackup { at: number; slots: (string | null)[] }
++/** Read the staged intended ring if a rotation was interrupted. No writes or cache mutation.
++ * Like recovery itself, the caller must serialize same-room readers and writers. */
++async function readPending(store: Store, code: string): Promise<PendingBackup | null> {
++  const raw = await store.get(pendingKey(code));
++  if (!raw) return null;
++  const p = JSON.parse(raw) as PendingBackup;
++  if (!p || !Number.isFinite(p.at) || !Array.isArray(p.slots) || p.slots.length !== BACKUP_SLOTS ||
++      typeof p.slots[0] !== 'string' || !p.slots.every(x => x === null || typeof x === 'string')) {
++    throw new Error('Invalid hourly backup pending record');
++  }
++  return p;
++}
++
++export async function hourlyCopyView(store: Store, code: string): Promise<{ at: number | null; slots: (string | undefined)[] }> {
++  const p = await readPending(store, code);
++  const slots: (string | undefined)[] = [];
++  for (let i = 0; i < BACKUP_SLOTS; i++) slots.push(p?.slots[i] ?? await store.get(backupKey(code, i)));
++  return { at: p?.at ?? (Number(await store.get(timeKey(code))) || null), slots };
++}
+ export const damagedKey = (code: string, now: number): string => `simbad:${code}:${now}`;
+ 
+ export class RoomBackups {
+@@ -42,13 +61,8 @@ export class RoomBackups {
+   }
+ 
+   private async recover(code: string): Promise<boolean> {
+-    const raw = await this.store.get(pendingKey(code));
+-    if (!raw) return false;
+-    const p = JSON.parse(raw) as PendingBackup;
+-    if (!p || !Number.isFinite(p.at) || !Array.isArray(p.slots) || p.slots.length !== BACKUP_SLOTS ||
+-        typeof p.slots[0] !== 'string' || !p.slots.every(x => x === null || typeof x === 'string')) {
+-      throw new Error('Invalid hourly backup pending record');
+-    }
++    const p = await readPending(this.store, code);
++    if (!p) return false;
+     await this.finish(code, p);
+     return true;
+   }
+diff --git a/server/world/room-daily.ts b/server/world/room-daily.ts
+index f236f49..2a00e55 100644
+--- a/server/world/room-daily.ts
++++ b/server/world/room-daily.ts
+@@ -10,12 +10,11 @@
+  * any difference at open time means the engine rewrote the world, and the original bytes are kept (ring of 2, newest first). */
+ import type { Store } from './hub.ts';
+ import type { RoomSim } from './room-sim.ts';
+-import { BACKUP_SLOTS, backupKey } from './room-backup.ts';
++import { BACKUP_SLOTS, backupKey, hourlyCopyView } from './room-backup.ts';
+ 
+ export const DAILY_EVERY_MS = 24 * 60 * 60 * 1000;
+ export const dailyKey = (code: string): string => `simday:${code}`;
+ const dailyTimeKey = (code: string): string => `simday:${code}:t`;
+-const hourTimeKey = (code: string): string => `simbak:${code}:t`;
+ export const prevKey = (code: string, now: number): string => `simprev:${code}:${now}`;
+ 
+ export const PRE_SLOTS = 2;
+@@ -77,12 +76,13 @@ export class RoomDaily {
+   /** Which copies exist for a room (and when the newest hourly / the daily one were taken). */
+   async list(code: string): Promise<{ id: CopyId; bytes: number; at: number | null }[]> {
+     const out: { id: CopyId; bytes: number; at: number | null }[] = [];
+-    const ht = Number(await this.store.get(hourTimeKey(code))) || null;
++    const hourly = await hourlyCopyView(this.store, code);
++    const ht = hourly.at;
+     const dt = Number(await this.store.get(dailyTimeKey(code))) || null;
+     const pt = Number(await this.store.get(preTimeKey(code))) || null;
+     for (const id of COPY_IDS) {
+       if (id.startsWith('h') && Number(id.slice(1)) >= BACKUP_SLOTS) continue;
+-      const v = await this.store.get(copyKey(code, id));
++      const v = id.startsWith('h') ? hourly.slots[Number(id.slice(1))] : await this.store.get(copyKey(code, id));
+       if (v === undefined) continue;
+       out.push({ id, bytes: v.length, at: id === 'day' ? dt : id === 'h0' ? ht : id === 'pre0' ? pt : null });
+     }
+@@ -104,7 +104,7 @@ export async function restoreRoom(
+   if (!(COPY_IDS as string[]).includes(from)) return { ok: false, err: 'bad_copy' };
+   if (hub.busy) return { ok: false, err: 'room_busy' };
+   const id = from as CopyId;
+-  const copy = await store.get(copyKey(code, id));
++  const copy = id.startsWith('h') ? (await hourlyCopyView(store, code)).slots[Number(id.slice(1))] : await store.get(copyKey(code, id));
+   if (copy === undefined) return { ok: false, err: 'no_copy' };
+   if (!hub.loadsCleanly(copy)) return { ok: false, err: 'copy_unreadable' };
+   hub.closeLive(); // the live sim is saved by the caller before this call; it is dropped so the next join opens the copy
