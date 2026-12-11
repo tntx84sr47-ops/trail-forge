@@ -1,0 +1,68 @@
+diff --git a/client/src/render/models.ts b/client/src/render/models.ts
+--- a/client/src/render/models.ts
++++ b/client/src/render/models.ts
+@@ -1,5 +1,8 @@
+ import * as THREE from 'three';
+ import { TextureLoaderAdapter } from '../assets/loader';
+-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
++import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
++import { authoredSurfaceLabels } from './gfx/village-authored-surfaces.mjs';
++import { roofMetricUV } from './gfx/village-roof-metric-uv.mjs';
++import { INTERIOR_GLSL } from './gfx/village-interior-detail.mjs';
+ 
+ /** Generated GLB kit (scripts/gen-models.mjs): village buildings and textured boulders. */
+@@ -112,6 +115,24 @@
+  * This is a heuristic because the original kit does not label individual faces. */
+ function classifyVillageSurfaces(g:THREE.BufferGeometry,name:string):void {
+-  const p=g.getAttribute('position'), n=g.getAttribute('normal'), c=g.getAttribute('color');
+-  const kind=new Float32Array(p.count);
++  const p=g.getAttribute('position'), n=g.getAttribute('normal'), c=g.getAttribute('color');
++  // NG04 opt-in: known original or rake-corrected nonindexed GLB.
++  const flags=typeof location==='undefined'?null:new URLSearchParams(location.search);
++  if(flags?.get('archsurface')==='1' && g.index===null &&
++     p instanceof THREE.BufferAttribute && n instanceof THREE.BufferAttribute && c instanceof THREE.BufferAttribute &&
++     [p,n,c].every(a=>a.itemSize===3&&!a.normalized)){
++    const labels=authoredSurfaceLabels(name,p.array,n.array,c.array);
++    if(labels&&(flags.get('archinterior')==='1'||!labels.some(v=>v>4))){
++      g.setAttribute('g3Surface',new THREE.BufferAttribute(labels,1));
++      if(flags.get('archuv')==='1'){
++        const uv=g.getAttribute('uv');
++        if(uv instanceof THREE.BufferAttribute && uv.itemSize===2 && !uv.normalized){
++          const next=roofMetricUV(name,p.array,n.array,labels,uv.array,1.7);
++          if(next)g.setAttribute('uv',new THREE.BufferAttribute(next,2));
++        }
++      }
++      return;
++    }
++  }
++  const kind=new Float32Array(p.count);
+   const roofStart:Record<string,number>={house_a:2.55,house_b:2.65,house_c:2.50,hall:3.32,barn:2.80,workshop:2.50,tower:5.35};
+   for(let i=0;i<p.count;i++){
+@@ -136,7 +157,11 @@
+       shader.uniforms.g3Stone={value:stone};shader.uniforms.g3Roof={value:roof};shader.uniforms.g3Thatch={value:thatch};shader.uniforms.g3Metal={value:metal};
+       shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute float g3Surface; varying float vG3Surface;').replace('#include <begin_vertex>','#include <begin_vertex>\nvG3Surface=g3Surface;');
+-      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG3Surface; uniform sampler2D g3Stone; uniform sampler2D g3Roof; uniform sampler2D g3Thatch; uniform sampler2D g3Metal;').replace('#include <map_fragment>',`#ifdef USE_MAP
++      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float vG3Surface; uniform sampler2D g3Stone; uniform sampler2D g3Roof; uniform sampler2D g3Thatch; uniform sampler2D g3Metal;'+INTERIOR_GLSL).replace('#include <map_fragment>',`#ifdef USE_MAP
+-      vec3 g3Tex;
+-      if(vG3Surface<0.5)g3Tex=texture2D(map,vMapUv).rgb;
++      vec2 ng04Fw=fwidth(vMapUv);
++      if(vG3Surface>4.5){
++        diffuseColor.rgb*=ng04InteriorTone(vG3Surface,vMapUv,ng04Fw);
++      }else{
++      vec3 g3Tex;
++      if(vG3Surface<0.5)g3Tex=texture2D(map,vMapUv).rgb;
+       else if(vG3Surface<1.5)g3Tex=texture2D(g3Stone,vMapUv).rgb;
+       else if(vG3Surface<2.5)g3Tex=texture2D(g3Roof,vMapUv).rgb;
+@@ -144,8 +169,9 @@
+       else g3Tex=texture2D(g3Metal,vMapUv).rgb;
+       float g3Luma=dot(g3Tex,vec3(.2126,.7152,.0722));
+-      diffuseColor.rgb*=mix(vec3(.76),vec3(1.45),clamp(g3Luma*2.5,0.,1.));
+-      #endif`);
++      diffuseColor.rgb*=mix(vec3(.76),vec3(1.45),clamp(g3Luma*2.5,0.,1.));
++      }
++      #endif`);
+     };
+-    m.customProgramCacheKey=()=> 'tf-g3-village-main-v1';
++    m.customProgramCacheKey=()=> 'tf-g3-village-main-v2-ng04';
+   }
+   return m;
