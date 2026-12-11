@@ -1,0 +1,113 @@
+diff --git a/client/src/actors/npc-face-live.ts b/client/src/actors/npc-face-live.ts
+--- a/client/src/actors/npc-face-live.ts
++++ b/client/src/actors/npc-face-live.ts
+@@ -1,6 +1,7 @@
+ import * as THREE from 'three';
+ import type { NpcState } from '@shared/index.ts';
+-import { FACE_ART, npcFaceArt, type FaceArt } from '../render/gfx/npc-face-art';
+-import { npcHash } from './npc-style';
++import { FACE_ART, npcFaceArt, npcFaceParts, type FaceArt } from '../render/gfx/npc-face-art';
++import { ActorPerformance } from '../render/gfx/actor-performance';
++import { npcHash, villagerScene } from './npc-style';
+ 
+ /** LEAD (owner 2026-12-09: "I do not see most of what ChatGPT made in the game"): the NPC face art candidate (npc-face-art.ts, only in ?npclab=1 until now)
+@@ -12,5 +13,24 @@
+ }
+ 
+-const BY_JOB: Record<string, string[]> = {
++// Review only: merged face remains the default; no feature switch for far/static figures.
++export function npcFaceAnimationOn(): boolean {
++  return typeof location !== 'undefined' && new URLSearchParams(location.search).get('npcfaceanim') === '1';
++}
++const expressions = new WeakMap<THREE.Object3D, { id: string; head: THREE.Object3D; perf: ActorPerformance }>();
++
++/** Called after npcLife's base pose; existing scene speaker is the only talk signal.
++ * The existing head joint continues to own gaze/nods; do not add a second head pose.
++ */
++export function stepVillagerFace(root: THREE.Object3D | null | undefined, anim: string, dt: number): void {
++  if (!root) return;
++  const e = expressions.get(root);
++  if (!e) return;
++  if (anim === 'sleep') { e.perf.reset(); return; }
++  const mode = anim === 'talk' && villagerScene().talkId === e.id ? 'talk' : anim === 'walk' || anim === 'run' || anim === 'carry' ? 'walk' : 'idle';
++  e.perf.step(dt, mode, 'neutral');
++  e.head.rotation.set(0, 0, 0);
++}
++
++const BY_JOB: Record<string, string[]> = {
+   lumberjack: ['resident_lumberjack'], mason: ['resident_miner'], forager: ['resident_herbalist'], hunter: ['resident_horsekeeper'],
+   fisher: ['resident_fisher'], farmer: ['resident_farmer'], porter: ['resident_sailor'], builder: ['resident_smith'],
+@@ -29,5 +49,5 @@
+ 
+ /** The art head for this villager, chin at local y = 0 (place at the chin height of the rig), or null when the art is off / unknown. */
+-export function villagerFaceArt(n: NpcState, key: string, look: { skin: string; hair: string; cloth: string; female: boolean; child: boolean; elder: boolean }): THREE.Mesh | null {
++export function villagerFaceArt(n: NpcState, key: string, look: { skin: string; hair: string; cloth: string; female: boolean; child: boolean; elder: boolean }, animated = true): THREE.Object3D | null {
+   if (!npcFacesOn()) return null;
+   const base = FACE_ART.find((f) => f.id === faceIdFor(n, npcHash(key, 5)));
+@@ -37,5 +57,10 @@
+   else if (f.style === 'long' || f.style === 'bun') f.style = 'short';
+   if (look.elder && !look.female && npcHash(key, 7) < 0.5 && f.beard === 'none') f.beard = 'short';
+-  const mesh = npcFaceArt(f, 'near') as THREE.Mesh;
++  if (animated && npcFaceAnimationOn()) {
++    const parts = npcFaceParts(f, 'near');
++    expressions.set(parts.root, { id: n.id, head: parts.head, perf: new ActorPerformance(n.id, n.role, parts) });
++    return parts.root;
++  }
++  const mesh = npcFaceArt(f, 'near') as THREE.Mesh;
+   // a NAMED part is skipped by mergeStatic, which would otherwise re-colour it flat (a face merged with a hat lost its vertex colours); batchRig keeps vertex colours
+   mesh.name = 'npc-face-art';
+diff --git a/client/src/actors/npc-look.ts b/client/src/actors/npc-look.ts
+--- a/client/src/actors/npc-look.ts
++++ b/client/src/actors/npc-look.ts
+@@ -125,5 +125,5 @@
+  * userData.{torsoMat, baseCloth, role, mood, hips, tool, cargoMeshes, poser} — plus userData.joints and userData.look for npc-life.
+  */
+-export function createVillager(n: NpcState): THREE.Group {
++export function createVillager(n: NpcState, animatedFace = true): THREE.Group {
+   const g = new THREE.Group();
+   const pal = NPC_PALETTES[((n.palette % NPC_PALETTES.length) + NPC_PALETTES.length) % NPC_PALETTES.length]!;
+@@ -223,5 +223,5 @@
+   }
+   // ==== LEAD begin ==== art face (one batchable mesh) instead of the primitive head parts; headwear below stays
+-  const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder });
++  const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder }, animatedFace);
+   if (artFace) { headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace); }
+   // ==== LEAD end ====
+@@ -394,5 +394,8 @@
+     }
+   });
+-  g.userData.torsoMat = tint;
++  // Match the legacy merged face shadow policy for split descendants.
++  artFace?.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = false; } });
++  g.userData.npcFaceExpression = artFace;
++  g.userData.torsoMat = tint;
+   g.userData.baseCloth = '#ffffff';
+   g.userData.role = n.role;
+@@ -440,5 +443,5 @@
+   let geo = farGeo.get(key);
+   if (!geo) {
+-    const full = createVillager(n);
++    const full = createVillager(n, false);
+     const flat = flattenProp(full) as THREE.Mesh;
+     geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
+diff --git a/client/src/actors/npc-life.ts b/client/src/actors/npc-life.ts
+--- a/client/src/actors/npc-life.ts
++++ b/client/src/actors/npc-life.ts
+@@ -2,5 +2,6 @@
+ import type { NpcState } from '@shared/index.ts';
+ import type { Poser } from './pose';
+-import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
++import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
++import { stepVillagerFace } from './npc-face-live';
+ import { fidgetAt, greetStep, takeGreetStarted, villagerWork, type Fidget, type GreetState } from './npc-style';
+ 
+@@ -248,6 +249,7 @@
+   j.armR.shoulder.rotation.set(sRx, sRy, sRz);
+   j.armL.elbow.rotation.x = eLx;
+-  j.armR.elbow.rotation.x = eRx;
+-  return { look: s.look, greetStarted };
++  j.armR.elbow.rotation.x = eRx;
++  stepVillagerFace(m.userData.npcFaceExpression, anim, dt);
++  return { look: s.look, greetStarted };
+ }
+ 
