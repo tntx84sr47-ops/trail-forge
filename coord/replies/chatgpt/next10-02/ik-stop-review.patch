@@ -1,0 +1,76 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -15,8 +15,8 @@
+ export function animationGround():GroundContext|undefined{return ground;}
+ const MOVING=new Set(['walk','run','sprint','carry','crouch']);
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+-interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingX:number;swingZ:number;wasSwing:boolean; target:THREE.Vector3}
+-function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingX:0,swingZ:0,wasSwing:false,target:new THREE.Vector3()};}
++interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; target:THREE.Vector3}
++function footState():FootState{return {sample:{forward:0,lift:0,stance:false},ik:{hip:0,knee:0,foot:0,reach:0,clamped:false},planted:false,x:0,z:0,lastBeat:-1,swingX:0,swingZ:0,wasSwing:false,age:Infinity,stopT:-1,stopX:0,stopZ:0,stopLift:0,lastLift:0,target:new THREE.Vector3()};}
+ /** A driver for existing hierarchical Poser rigs; does not allocate vectors per frame. */
+ export class Grounding {
+   private readonly j:RigJoints;private readonly root:THREE.Object3D;
+@@ -34,6 +34,10 @@
+     const dx=this.have?p.x-this.previous.x:0,dz=this.have?p.z-this.previous.z:0;
+     const dist=Math.hypot(dx,dz);const teleport=dist>Math.max(1,dt*16);this.previous.copy(p);
+     if(teleport){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;}
++    this.L.age+=dt;this.R.age+=dt;
++    if(teleport||(!isGait(anim)&&anim!=='idle')){
++      this.L.age=this.R.age=Infinity;this.L.stopT=this.R.stopT=-1;
++    }
+     this.accel+=(clamp((speed-this.speed0)/Math.max(dt,.001),-8,8)-this.accel)*Math.min(1,dt*8);
+     this.turn+=(clamp(angleDelta(yaw,this.prevYaw)/Math.max(dt,.001),-4,4)-this.turn)*Math.min(1,dt*8);
+     this.speed0=speed;this.prevYaw=yaw;this.have=true;
+@@ -79,24 +83,38 @@
+     // Strafe uses world displacement, not a fictitious forward speed.
+     const d=Math.hypot(this.dx,this.dz);
+     if(d>.0001){this.forward.set(this.dx/d,0,this.dz/d);}
+-    const a=this.prepare(this.L,j.legL,phase,speed,anim),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim);
++    const a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
+     const want=clamp(Math.max(a,b),0,.23);
+     this.pelvis+=(want-this.pelvis)*Math.min(1,dt*14);
+     j.body.position.y-=this.pelvis;
+     j.body.updateWorldMatrix(true,true);
+     if(!stiffLeft)this.solve(this.L,j.legL);this.solve(this.R,j.legR);
+   }
+-  private prepare(f:FootState,leg:RigJoints['legL'],phase:number,speed:number,anim:string):number {
++  private prepare(f:FootState,leg:RigJoints['legL'],phase:number,speed:number,anim:string,dt:number):number {
+     const knee=leg.knee!,ankle=leg.foot!;
+     const s=footAt(f.sample,phase,this.length,speed,anim==='crouch');
+-    if(anim==='idle'||this.moving<.12){s.forward=0;s.lift=0;s.stance=true;f.planted=false;}
++    const settling=anim==='idle'||speed<=.20||this.moving<.12;
++    if(settling){s.forward=0;s.lift=0;s.stance=true;}
+     leg.hip.getWorldPosition(this.world);
+     const x=this.world.x+this.forward.x*s.forward,z=this.world.z+this.forward.z*s.forward;
+     const beat=Math.floor(phase/(2*Math.PI));
+-    if(s.stance){
++    if(settling){
++      // Blend only a recent displayed contact; never interpolate from a hidden or teleported rig.
++      if(f.stopT<0||f.age>.15){
++        const recent=f.age<=.15;
++        f.stopT=recent?0:.18;
++        f.stopX=recent?f.x:x;f.stopZ=recent?f.z:z;f.stopLift=recent?f.lastLift:0;
++      }
++      f.stopT=Math.min(.18,f.stopT+Math.max(0,dt));
++      const q=smooth(f.stopT/.18);
++      f.x=f.stopX+(x-f.stopX)*q;f.z=f.stopZ+(z-f.stopZ)*q;s.lift=f.stopLift*(1-q);
++      f.planted=f.wasSwing=false;
++    }else if(s.stance){
++      f.stopT=-1;
+       if(!f.planted||f.lastBeat!==beat){f.x=x;f.z=z;f.planted=true;f.lastBeat=beat;}
+       f.wasSwing=false;
+     }else{
++      f.stopT=-1;
+       // Lift from the actual last planted anchor, not an independently moving FK foot.
+       const u=((phase/(2*Math.PI))%1+1)%1,q=smooth((u-.5)*2);
+       if(!f.wasSwing){f.swingX=f.planted?f.x:x;f.swingZ=f.planted?f.z:z;f.wasSwing=true;}
+@@ -109,6 +127,7 @@
+     const rest=leg.hip.position.y+knee.position.y+ankle.position.y;
+     const sole=clamp(rest,0,.14)*Math.abs(this.j.body.scale.y*this.root.scale.y);
+     f.target.set(f.x,ground!.heightAt(f.x,f.z)+sole+s.lift,f.z);
++    f.lastLift=s.lift;f.age=0;
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+     const max=Math.abs(knee.position.y)+Math.abs(ankle.position.y)-.018;
+     const horizontal=Math.hypot(this.local.x,this.local.z);
