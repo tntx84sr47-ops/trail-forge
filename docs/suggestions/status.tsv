@@ -615,3 +615,4 @@ date	id	status	by	target	note
 2026-12-11	S-9c30e9f	done	COMBAT		PC hold/release + reticle under windows fixed (3 bugs)
 2026-12-11	S-6dd1a16	done	claude5-liveops	LIVEOPS	the ?health card stops its 10 s /health refresh while the page is hidden (visibilitychange), reads at once when shown (unless ⏸ paused); listener removed with the card
 2026-12-11	S-1bf19c5	claimed	claude5	COMBAT	batch 25: one-time PC banner on first bow / sling / crossbow in hand: hold F to draw, let go to loose, or hold RMB + LMB (keys from the current bindings)
+2026-12-11	S-1bf19c5	done	COMBAT		PC how-to-shoot banner for bow/sling/crossbow merged

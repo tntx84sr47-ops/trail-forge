@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4843** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3741** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3374 · claimed 1 · done 317 · rejected 23 · dup 2
+- **4847** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3745** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 117
+- next (P0) 0 · open 3377 · claimed 1 · done 318 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-10 22:15 | COMBAT S-9c30e9f: PC bow/sling hold-release + reticle under windows (#1299) |
+| COMBAT | 2026-12-10 23:57 | COMBAT claim S-1bf19c5 (#1311) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
 | LIVEOPS | 2026-12-10 22:30 | LIVEOPS S-6dd1a16: the health card sleeps while the page is hidden (#1304) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (28)
+### LEAD (29)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4a2359a | P1 | 11 | LEAD | open | 1 | 2026-12-10 | a tap anywhere should not skip (only the button) so kids do not lose the scene by accident |
@@ -71,6 +71,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 | S-e515559 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | 1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml |
 | S-4fdda45 | P1 | 7 | LEAD | open | 1 | 2026-12-09 | sim hold: freeze the speaker's task while talking |
+| S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
 
 ### WORLD (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -80,10 +81,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (4)
+### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-1bf19c5 | P1 | 8 | COMBAT | open | 3 | 2026-12-11 | show the F/RMB hint next to the bow on PC |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 171 | 1502 |
+| LEAD | 29 | 172 | 1504 |
 | WORLD | 4 | 14 | 363 |
-| COMBAT | 4 | 6 | 242 |
+| COMBAT | 3 | 6 | 242 |
 | ITEMS | 17 | 24 | 372 |
-| ART | 4 | 21 | 239 |
+| ART | 4 | 20 | 240 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 43 |
 | Grok | 2 | 2 | 158 |

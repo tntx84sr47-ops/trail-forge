@@ -4842,3 +4842,7 @@ S-2240afb	S-2240afb	2026-12-11	ITEMS	coord/HANDOFF.md:3171	1) FIN-4 fixtures cou
 S-8dec3a4	S-8dec3a4	2026-12-11	LEAD	coord/HANDOFF.md:3172	1) the sweep takes 47 min: shard it in CI nightly with `--shard` so a red is found within the hour
 S-b8fe868	S-b8fe868	2026-12-11	LEAD	coord/HANDOFF.md:3173	WORLD: put the boat beside the jetty, not under its deck
 S-9b155ba	S-9b155ba	2026-12-11	LEAD	coord/HANDOFF.md:3173	decide whether Woman gets its own body (post-release)
+S-0b2ed22	S-0b2ed22	2026-12-11	COMBAT	coord/HANDOFF.md:3177	LEAD: the one-time 'Click the game to take the mouse' card overlaps the bow stats line at 956x440 — move it down 30 px
+S-3cab987	S-3cab987	2026-12-11	COMBAT	coord/HANDOFF.md:3177	the same once-hint for the lasso on PC
+S-264efef	S-264efef	2026-12-11	COMBAT	coord/HANDOFF.md:3177	the gamepad wording (hold LT, RT to loose)
+S-e74bc56	S-e74bc56	2026-12-11	COMBAT	coord/HANDOFF.md:3177	a «show hints again» toggle in the keys screen
