@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4817** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3725** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 44
-- next (P0) 0 · open 3359 · claimed 2 · done 315 · rejected 23 · dup 2
+- **4820** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3727** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 60
+- next (P0) 0 · open 3361 · claimed 2 · done 315 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 21:59 | COMBAT claim S-9c30e9f (#1291) |
 | ITEMS | 2026-12-10 20:23 | ITEMS W2-07 stage 4: save/rejoin receipt + fix: villages no longer reset on every reload ( |
-| LIVEOPS | 2026-12-10 21:46 | LIVEOPS S-e974f0b: /health busyMax24h (longest busy stretch) + card row (#1287) |
+| LIVEOPS | 2026-12-10 22:09 | LIVEOPS S-45b0bb6: nightly physics soak on a TF_PHYS=1 server (#1296) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 22:00 | ChatGPT Agent01 skin atlas (opt-in heroskin=atlas) + TS2451 fix (#1293) |
 
@@ -49,7 +49,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6dd1a16 | P1 | 10 | LEAD | open | 2 | 2026-12-11 | 1) the card could stop refreshing by itself when the tab is hidden (visibilitychange) to save the phone's battery |
 | S-1ae49a1 | P1 | 9 | LEAD | open | 1 | 2026-12-11 | a "save version / build sha" line in Settings → About so a family can tell which build wrote their file |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 29 | 169 | 1494 |
+| LEAD | 29 | 170 | 1494 |
 | WORLD | 4 | 14 | 362 |
-| COMBAT | 3 | 7 | 240 |
+| COMBAT | 3 | 6 | 241 |
 | ITEMS | 17 | 24 | 372 |
 | ART | 4 | 22 | 238 |
 | AUDIO | 0 | 2 | 41 |
-| LIVEOPS | 1 | 0 | 41 |
+| LIVEOPS | 1 | 0 | 42 |
 | Grok | 2 | 2 | 158 |
