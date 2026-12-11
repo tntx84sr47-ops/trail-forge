@@ -82,3 +82,10 @@ Newest `origin/art/*` and `origin/review/*` branches carry the hero lane (ART-11
 | review/hist-discovery-continuity-20261210 (docs/story/hist-bael review scripts) | PARK | story review scripts for L2 (docs only) |
 | review/next10-02-ik-lateral: slope-pitch, slope-normal, travel-lean opt-ins | SKIPPED | do not apply on the current `grounding.ts` (the combined patch was taken instead) |
 | review/w2-04: world-part-lifetime, forest-epoch-lifetime, cold-start prewarm | see the W2-04 table above | |
+
+## Agent01 main intake (review/agent01-main-intake-20261211) — LEAD pass 2026-12-11 evening
+| Item | Status | Note |
+|---|---|---|
+| 65 exact blobs: upper garment (shirt with placket, cuffs, finish), lower garment (trousers, waist belt, boots with soles), neck root fit + taper, eye optics + lashes, hand response, motion continuity, footwear layer | WIRED, OPT-IN | taken as ChatGPT's single pinned intake (the `.github` workflow not taken). Default hero unchanged (`lead-hero-art/-head/-face`, `lead-g3-perf-budget`, `lead-ride-art`, `lead-acceptance` green). Review URL: `?jac=0&gpu=1&herohead=authored&herohair=regional&heroneck=bridge&heroneckroot=fit&heronecktaper=1&heroskin=atlas&heroeyes=optics&heromotion=1&herooutfit=upper&herouppermotion=1`. Frames: docs/shots/lead-agent01-intake-{front,whole}-956x440.png (blue shirt with placket, khaki trousers, boots, authored face). LEAD fix in ChatGPT's spec: `agent01-full-upper-motion` expected a LEFT grip that exists only while the off-hand lantern shows (date-dependent seasonal lantern week) → it checks the right grip only |
+| review/agent07-npc-individuality-20261211 | NEXT | villager look / life / manner changes in `client/src/actors/npc-*.ts` (default path, 16 files) |
+| review/agent08-fish-yard-composition-20261211 | PARK | glTF review assets with embedded PBR textures (owner: no PBR for now) |
