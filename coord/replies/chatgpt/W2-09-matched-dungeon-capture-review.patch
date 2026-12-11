@@ -1,0 +1,94 @@
+diff --git a/tests/e2e/lead-dungeon-art.spec.ts b/tests/e2e/lead-dungeon-art.spec.ts
+--- a/tests/e2e/lead-dungeon-art.spec.ts
++++ b/tests/e2e/lead-dungeon-art.spec.ts
+@@ -28,3 +28,90 @@
+     await browser.close();
+   });
+ }
++
++/** W2-09: private matched art capture, not walking/quest/physics or device acceptance.
++ * Run on the single admitted candidate only, with both preview hooks installed.
++ * "base" means flags off on that same candidate; the lifecycle fixes stay active. */
++test('W2-09 private matched dungeon entrances and floors', async ({}, testInfo) => {
++  test.skip(process.env.TF_W209_PREVIEW !== '1', 'Private visual acceptance only');
++  test.setTimeout(600_000);
++  type Spot = {x:number;z:number};
++  type Seat = {seed:number; map:string; worldV:number; sha:string};
++  type Receipt = {seat:Seat; door:Spot; boss:Spot; room:Spot; instances:number; matrix:number[]; batches:number; eye:number[]; at:number[]; time:number; quality:string};
++  const base = new Map<string,Receipt>();
++  const rows: {key:string; mode:string; result:Receipt}[] = [];
++  for (const [mode, query] of [['base','?world=2'],['preview','?world=2&dungeonfloorseat=1&dungeonentryart=1']] as const) {
++    const {browser,page} = await launch({width:956,height:440},query);
++    try {
++      await page.evaluate(() => {
++        const tf=(window as any).__tf, st=tf.state;
++        document.getElementById('tutSkip')?.click();
++        if(st.quests?.scenes) st.quests.scenes.length=0;
++        if(st.story) st.story.card=null;
++        tf.command({type:'move',x:0,z:0});
++        st.timeScale=0;
++      });
++      const seat:Seat=await page.evaluate(() => {
++        const tf=(window as any).__tf,s=tf.state;
++        return {seed:s.seed,map:s.mapId,worldV:s.worldV,sha:tf.buildSha()};
++      });
++      expect(seat.worldV).toBe(2);expect(seat.map).toBe('moontrail');
++      for(const id of ['flooded_shrine','root_caves'] as const) {
++        const sites=await page.evaluate(id => {
++          const tf=(window as any).__tf,d=(window as any).__tfB1.dg(id,tf.state);
++          const p=(v:any)=>({x:v.x,z:v.z});
++          return d&&d.rooms?.length?{door:p(d.door),boss:p(d.boss),room:p(d.rooms[0])}:null;
++        },id);
++        expect(sites).not.toBeNull();
++        for(const view of ['entrance','floor'] as const)for(const time of [.5,.78]) {
++          const camera=await page.evaluate(({sites,view,time})=>{
++            const tf=(window as any).__tf,s=tf.state;
++            const {door,boss,room}=sites!;
++            const dx=door.x-boss.x,dz=door.z-boss.z,len=Math.hypot(dx,dz)||1;
++            const ux=dx/len,uz=dz/len, target=view==='entrance'?door:room;
++            const distance=view==='entrance'?8:6;
++            const x=target.x+ux*distance,z=target.z+uz*distance;
++            const gy=tf.game.heightAt(target.x,target.z),py=tf.game.heightAt(x,z);
++            tf.command({type:'move',x:0,z:0});s.timeScale=0;s.timeOfDay=time;
++            Object.assign(s.player.position,{x,y:py,z});s.player.yaw=Math.atan2(-ux,-uz);
++            const eye=[x,Math.max(py+1.75,gy+1.55),z],at=[target.x,gy+(view==='entrance'?1.45:.35),target.z];
++            tf.camAt(eye,at);
++            return {eye,at};
++          },{sites,view,time});
++          await page.waitForFunction(id=>!!(window as any).__tf.scene.getObjectByName('g5-room:'+id)?.children.some((o:any)=>o.isInstancedMesh),id,{timeout:90_000});
++          // Require the real painted atlas request and let rendered frames settle.
++          await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('dungeon-surfaces.jpg')),undefined,{timeout:90_000});
++          await page.waitForTimeout(2500);
++          const actual=await page.evaluate(id=>{
++            const tf=(window as any).__tf,root=tf.scene.getObjectByName('g5-room:'+id),meshes=root.children.filter((o:any)=>o.isInstancedMesh);
++            return {instances:meshes[0].count,matrix:Array.from(meshes[0].instanceMatrix.array) as number[],batches:meshes.length,time:tf.state.timeOfDay,quality:tf.state.quality};
++          },id);
++          expect(actual.time).toBeCloseTo(time,2);
++          expect(actual.matrix.every(Number.isFinite)).toBe(true);
++          const receipt:Receipt={seat,...sites!,...camera,...actual};
++          const key=id+'-'+view+'-'+time;
++          if(mode==='base')base.set(key,receipt);
++          else {
++            const original=base.get(key)!;
++            expect(receipt.seat).toEqual(original.seat);
++            expect(receipt.eye).toEqual(original.eye);expect(receipt.at).toEqual(original.at);
++            expect(receipt.quality).toEqual(original.quality);expect(receipt.batches).toEqual(original.batches);
++            const extra=id==='flooded_shrine'?17:18;
++            expect(receipt.instances-original.instances).toBe(extra);
++            // Doorway is first in the existing box batch. All later matrices keep
++            // X/Z, rotation, scale; floor correction may increase Y only.
++            for(let i=3;i<original.instances;i++)for(let k=0;k<16;k++){
++              const a=original.matrix[i*16+k]!,b=receipt.matrix[(i+extra)*16+k]!;
++              if(k===13){expect(b-a).toBeGreaterThanOrEqual(-.0002);expect(b-a).toBeLessThanOrEqual(.1502);}
++              else expect(Math.abs(b-a)).toBeLessThan(.0002);
++            }
++          }
++          await page.screenshot({path:testInfo.outputPath(mode+'-'+key+'.png')});
++          rows.push({key,mode,result:receipt});
++        }
++      }
++    } finally {await browser.close();}
++  }
++  expect(rows).toHaveLength(16);
++  await testInfo.attach('w209-matched-dungeon-receipt',{body:JSON.stringify(rows.map(r=>({...r,result:{...r.result,matrix:undefined}})),null,2),contentType:'application/json'});
++});
