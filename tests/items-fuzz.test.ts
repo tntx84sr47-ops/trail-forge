@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { fairPrice, rowPrice } from '../shared/shops.ts';
 import { villageNeeds } from '../shared/village-needs.ts';
 import { RoomSim } from '../server/world/room-sim.ts';
-import { checkInvariants, holdings, ledger, ledgerDiff } from '../shared/invariants.ts';
+import { checkInvariants, holdings, ledger, ledgerDiff, plainDurables } from '../shared/invariants.ts';
 import { exchangeOf, TRADE_KEYS } from '../shared/market.ts';
 import { ensureProd } from '../shared/production.ts';
 import type { GameCommand, GameState, InvStack } from '../shared/types.ts';
@@ -428,6 +428,9 @@ function runSeed(seed: number, steps: number): string[] {
     const t = (cmd as { txId?: string }).txId;
     if (t && st.market.seen.includes(t)) pool.push(Object.assign({ _by: me }, cmd) as GameCommand); // applied (claimed) commands only: RoomSim answers ok for handled-but-refused ones
   }
+  // I-H3: whatever path added a durable item, one second of play later it is a real instance in every bag
+  r.advance(1.2);
+  for (const x of plainDurables(r.game.state)) fail(steps, `plain durable row after 1 s: ${x}`);
   return errs;
 }
 
