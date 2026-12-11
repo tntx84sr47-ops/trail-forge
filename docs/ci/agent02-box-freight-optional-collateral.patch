@@ -1,0 +1,31 @@
+diff --git a/shared/box-freight.ts b/shared/box-freight.ts
+--- a/shared/box-freight.ts
++++ b/shared/box-freight.ts
+@@ -27,6 +27,8 @@
+   qty: number;
+   /** Coins offered; default = the freight quote. */
+-  pay?: number;
+-  txId?: string;
++  pay?: number;
++  /** Optional collateral escrowed by the courier; zero preserves existing offers. */
++  col?: number;
++  txId?: string;
+ }
+ export type FrBoxResult = 'ok' | 'dup' | 'bad' | 'need' | 'limit';
+@@ -64,6 +66,7 @@
+   const q = frQuote(state, cmd.from, cmd.dest, cmd.item, cmd.qty);
+   if (!q) return 'bad';
+-  const pay = cmd.pay ?? q.pay;
+-  if (!isInt(pay, 1, FR_MAX_PAY)) return 'bad';
++  const pay = cmd.pay ?? q.pay;
++  const col = cmd.col ?? 0;
++  if (!isInt(pay, 1, FR_MAX_PAY) || !isInt(col, 0, FR_MAX_PAY)) return 'bad';
+   if (txSeen(state, cmd.txId)) return 'dup';
+   const f = ensureFr(state);
+@@ -89,5 +92,5 @@
+   f.seq += 1;
+   const dur = Math.max(FR_DUR, q.dur);
+-  const j: FreightJob = { id: `F${f.seq}`, by: pid, from: cmd.from, dest: cmd.dest, item: cmd.item, qty: cmd.qty, pay, col: 0, esc: pay, goods: cmd.qty, t: state.simTime, exp: state.simTime + FR_TTL, dur };
++  const j: FreightJob = { id: `F${f.seq}`, by: pid, from: cmd.from, dest: cmd.dest, item: cmd.item, qty: cmd.qty, pay, col, esc: pay, goods: cmd.qty, t: state.simTime, exp: state.simTime + FR_TTL, dur };
+   f.jobs.push(j);
+   toast('toast.fr_posted', { n: cmd.qty, item: cmd.item, coins: pay });
