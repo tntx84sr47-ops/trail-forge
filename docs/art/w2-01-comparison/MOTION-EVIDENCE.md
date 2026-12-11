@@ -1,0 +1,10 @@
+# Motion evidence — existing comparison only
+
+Owner reported the previous two image links would not open. Re-encoded both checked PNG originals as JPEG, reopened/verified each and packaged both in a CRC-clean ZIP. Added actual motion footage generated from the same existing two comparison factory versions, not a newly authored character or live gameplay footage. Existing loader patches unchanged. Geometry candidate 9a2e6005 vs arm-basis d28fa2cf. Same original Three/GLTFLoader chunks as ARM-BASIS-INTAKE.md, actual Node22.16 update loop at 60 Hz, 480 updates per rig (960 total), 96 sampled frames per variant, 16 visible skinned meshes each. Four 2s segments idle, walk, run, axe; actual finite posed geometry, identical camera and scale. Offline CPU diffuse rendering, no GPU or game scene. H264 960x640 yuv420p, 12 fps, 8s, 96 encoded frames; ffprobe and full ffmpeg decode exit0. Video SHA256 170f7713e23c15f4f38d5ee298c5866b84c9b18973173941cca36e14cc923b21; JPEGs df723f1e7c4fd728fee0f2d6a47ac0968781e773fffc2d973ad963b4b4755532 and 618de2646090f9ad3d2569c75e6fbcd6ed6589a754e247f53ffe83436cd3b81e. Actual frame checked at 5s, arm orientation visibly better but model still rigid and low-poly. No art approval, no tool contact or natural gait certification. User receives portable MP4/JPEG, binaries not committed.
+
+Reproduce from existing isolated loader replay directory with pinned assets and both candidate sources as documented:
+```sh
+node --experimental-strip-types export-motion-video.mjs ABSOLUTE_PREPARED_DIR /tmp/hero-motion-frames.ndjson
+python render-motion-video.py /tmp/hero-motion-frames.ndjson /tmp/hero-motion-review.mp4
+```
+Requires local Node22, Python NumPy/Pillow/Numba, ffmpeg and existing DejaVu fonts. Temporary NDJSON ~173 MiB; do not commit it. Scripts exact local/remote blobs d2a4374c and 28c2f26e. Next actual game gallery and new authored family remain LEAD/W2-08/ART-11/NG05; no more competing comparison pose variants unless actual integration requests a blocker fix. No new runtime changes, main, CI, merge, or deploy.
