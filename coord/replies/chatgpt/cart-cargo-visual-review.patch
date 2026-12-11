@@ -1,0 +1,68 @@
+diff --git a/client/src/world/builds.ts b/client/src/world/builds.ts
+--- a/client/src/world/builds.ts
++++ b/client/src/world/builds.ts
+@@ -103,1 +103,59 @@
+-export class BuildView {
++// Review candidate: visual quantization of existing family-cart cargo only.
++const CART_CARGO_GROUPS: readonly [string, readonly string[]][] = [
++  ['wood',['wood','plank','sawdust']], ['stone',['stone','brick','slag']],
++  ['sack',['meat','food','feed','flour','vegetables','bread','jerky','seed_fiber','hay']],
++  ['bale',['fiber','hide','leather','cloth','canvas','rope','thread']],
++  ['metal',['scrap','ingot','iron_rod','iron_sheet','rivet','horseshoe']],
++];
++const CART_CARGO_MAT = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94});
++function cartCargoSlots(cargo: Record<string,number|undefined>|undefined): string[] {
++  const counts=[0,0,0,0,0,0];let total=0;
++  for(const [id,q] of Object.entries(cargo??{})){
++    if(typeof q!=='number'||!Number.isFinite(q)||q<=0)continue;
++    const i=CART_CARGO_GROUPS.findIndex(g=>g[1].includes(id));
++    counts[i<0?5:i]=(counts[i<0?5:i]??0)+q;total+=q;
++  }
++  const n=Math.min(8,Math.ceil(total/10)),out:string[]=[];
++  for(let j=0;j<n;j++){
++    let v=(j+.5)*total/n,i=0;
++    while(i<counts.length-1&&v>=counts[i]!){v-=counts[i]!;i++;}
++    out.push(CART_CARGO_GROUPS[i]?.[0]??'crate');
++  }
++  return out;
++}
++function syncCartCargo(holder:THREE.Object3D,b:PlacedBuild,state:GameState|undefined,lod:BuildLod){
++  if(b.id!=='cart'||lod!==0)return;
++  const level=(holder.userData.levels as (THREE.Object3D|undefined)[])[0];
++  if(!level)return;
++  const slots=cartCargoSlots(state?.cart?.id===b.uid?state.cart.cargo:undefined);
++  const sig=slots.join('|');
++  if(level.userData.cartCargoKey===sig)return;
++  level.userData.cartCargoKey=sig;
++  const prev=level.getObjectByName('cart-cargo-visual') as THREE.Mesh|undefined;
++  if(prev){prev.removeFromParent();prev.geometry.dispose();}
++  if(!slots.length)return;
++  // Cart geometry is centered at the holder; floor top is .042m in local Y.
++  // Leave space inside the side rails and the rear/front of the bed.
++  const geos:THREE.BufferGeometry[]=[];
++  slots.forEach((kind,i)=>{
++    const x=(i%4-1.5)*.42,z=(Math.floor(i/4)-.5)*.34;
++    let g:THREE.BufferGeometry,color:number;
++    if(kind==='wood'){g=new THREE.CylinderGeometry(.105,.105,.38,7).rotateZ(Math.PI/2);color=0x99704a;}
++    else if(kind==='stone'){g=new THREE.BoxGeometry(.35,.22,.28);color=0x898780;}
++    else if(kind==='sack'){g=new THREE.SphereGeometry(.18,8,6).scale(1,.78,.75);color=0xb6a078;}
++    else if(kind==='bale'){g=new THREE.BoxGeometry(.36,.23,.28);color=0x7f8759;}
++    else if(kind==='metal'){g=new THREE.BoxGeometry(.32,.15,.24);color=0x666c71;}
++    else{g=new THREE.BoxGeometry(.34,.25,.28);color=0x775a3e;}
++    g.computeBoundingBox();g.translate(x,.042-(g.boundingBox?.min.y??0),z);
++    const c=new THREE.Color(color),cols=new Float32Array(g.attributes.position!.count*3);
++    for(let k=0;k<cols.length;k+=3){cols[k]=c.r;cols[k+1]=c.g;cols[k+2]=c.b;}
++    g.setAttribute('color',new THREE.BufferAttribute(cols,3));geos.push(g);
++  });
++  const geo=mergeGeometries(geos,false);geos.forEach(g=>g.dispose());
++  if(!geo)return;
++  const mesh=new THREE.Mesh(geo,CART_CARGO_MAT);
++  mesh.name='cart-cargo-visual';mesh.receiveShadow=true;mesh.raycast=()=>{};
++  // Parent to existing cached near level: follows tow/ferry rotation and holder disposal.
++  level.add(mesh);
++}
++export class BuildView {
+@@ -155,1 +213,2 @@
+-      const shadows=lod===0&&d<24;
++      syncCartCargo(m,b,state,lod);
++      const shadows=lod===0&&d<24;
