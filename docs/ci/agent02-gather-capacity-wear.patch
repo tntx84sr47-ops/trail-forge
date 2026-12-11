@@ -1,0 +1,141 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+index 3afa35b..4639073 100644
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -65,7 +65,7 @@ import {
+   type BuildId,
+   type ResourceKind,
+ } from './data.ts';
+-import { addItem, takeItem, itemQty } from './inventory.ts';
++import { addItem, takeItem, itemQty, hasPlainStack } from './inventory.ts';
+ import { tradeQty, takeTrade } from './market-take.ts'; // ==== ITEMS ==== W2-07 s3
+ import { courierExplored } from './courier.ts'; // ==== LEAD ==== G-8c
+ import { journalCrafted } from './craft-journal.ts'; // ==== LEAD ==== CRAFT-2 §6.2
+@@ -2042,20 +2042,32 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+               );
+               const helpers = (state.companion.helping && !state.companion.carried ? 1 : 0) + (hiredNear ? 1 : 0);
+               const out = cycleOutput(w.kind, state.vitals.level, state.toolLevels[tool] ?? 1, helpers);
+-              { const tu = toolCycle(state, tool, pending); out.units *= tu.speed; out.yieldMul *= tu.yield; if (!tu.speed) finishWork(false); } // ==== ITEMS ====
++              let commitWear: (() => void) | undefined;
++              { const tu = toolCycle(state, tool, pending, (commit) => { commitWear = commit; }); out.units *= tu.speed; out.yieldMul *= tu.yield; if (!tu.speed) finishWork(false); } // ==== ITEMS ====
+               if (out.units > 0) { const nb = nodeCycle(state, node, tool, pending); out.units *= nb.speed; out.yieldMul *= nb.yield; if (!nb.speed) finishWork(false); } // ==== ITEMS ==== B3 tiers/weak spot
+               w.carryUnits += out.units;
+               const units = Math.min(Math.floor(w.carryUnits + 1e-9), node.hp);
+               w.carryUnits = Math.max(0, w.carryUnits - Math.floor(w.carryUnits + 1e-9));
+               const drop = DROP_FOR[w.kind];
++              // Secondary carcass outputs go directly to the bag; preflight all missing rows.
++              const secondary = new Set<string>();
++              if (w.kind === 'carcass' && units > 0) {
++                for (let u = node.hp; u > node.hp - units; u--) {
++                  const idx = node.maxHp - u + 1;
++                  if (idx % 2 === 0) secondary.add('bone');
++                  if (idx % 3 === 0) secondary.add('hide');
++                }
++              }
++              const needed = [...secondary].filter((id) => !hasPlainStack(state.inventory, id)).length;
+               if (
+                 units > 0 &&
+-                !state.inventory.some((r) => r.id === drop.id) &&
+-                state.inventory.length >= bagCap()
++                ((!hasPlainStack(state.inventory, drop.id) && state.inventory.length >= bagCap()) ||
++                  (needed > 0 && state.inventory.length + needed > bagCap()))
+               ) {
+                 pending.push({ type: 'toast', key: 'toast.bag_full' });
+                 finishWork(true);
+               } else if (units > 0) {
++                commitWear?.();
+                 const before = node.hp;
+                 node.hp -= units;
+                 if (w.kind === 'carcass') {
+@@ -2103,6 +2115,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+                   finishWork(true);
+                 }
+               }
++              // Fractional progress is real use; a rejected tier/capacity cycle is not.
++              if (units === 0 && out.units > 0) commitWear?.();
+               if (p.work && p.work.sinceHold > G.keepAliveSec) finishWork(true);
+             }
+           }
+@@ -2311,7 +2325,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+             state.panel = 'travel';
+             break;
+           }
+-          if (!state.dialog && pickLog(state, (q) => (state.inventory.some((r) => r.id === 'wood') || state.inventory.length < bagCap() ? (addItem(state.inventory, 'wood', q), true) : false), pending)) break; // ==== WORLD ==== W-C1
++          if (!state.dialog && pickLog(state, (q) => (hasPlainStack(state.inventory, 'wood') || state.inventory.length < bagCap() ? (addItem(state.inventory, 'wood', q), true) : false), pending)) break; // ==== WORLD ==== W-C1
+           if (!state.dialog && stableAction(state, pending, heightAt)) break; // ==== WORLD ==== WQ3 H1b: lead your horse in / out at a stable gate
+           if (!state.dialog && horseTreat(state, pending)) break; // ==== WORLD ==== WQ3 H2a: hay / feed from the hand to a wild horse
+           const hiredNear = state.npcs.some(
+@@ -2434,7 +2448,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+             }
+             const drop = DROP_FOR[best.kind];
+             if (
+-              !state.inventory.some((r) => r.id === drop.id) &&
++              !hasPlainStack(state.inventory, drop.id) &&
+               state.inventory.length >= bagCap()
+             ) {
+               pending.push({ type: 'toast', key: 'toast.bag_full' });
+diff --git a/shared/drop-pickup.ts b/shared/drop-pickup.ts
+index 391a6b1..b467e68 100644
+--- a/shared/drop-pickup.ts
++++ b/shared/drop-pickup.ts
+@@ -5,7 +5,7 @@
+  * A drop is taken once: it is removed from state.drops by whoever reaches it first in the tick.
+  */
+ import type { GameEvent, GameState } from './types.ts';
+-import { addItem } from './inventory.ts';
++import { addItem, hasPlainStack } from './inventory.ts';
+ import { mayPick } from './combat/boss-pile.ts'; // ==== COMBAT ==== CQ4-4 owned boss piles
+ 
+ export const PICK_R = 1.3;
+@@ -19,9 +19,9 @@ export function pickupDrops(state: GameState, env: { events: GameEvent[]; bagCap
+     const d = drops[i]!;
+     if (d.t < PICK_AFTER || Math.hypot(d.x - p.x, d.z - p.z) > PICK_R) continue;
+     if (!mayPick(state, d)) continue; // ==== COMBAT ==== CQ4-4 a boss pile is its owner's
+-    // a plain drop can only merge into a PLAIN row of its kind (no grade, no unique id); a graded or unique row of the same item does not
++    // a plain drop can only merge into a PLAIN row of its kind (no grade, durability or unique id); a graded or unique row of the same item does not
+     // count, or a full bag grew a row beyond its capacity (Agent04 regression, tests/agent04-pickup-capacity.test.ts)
+-    if ((d.row || !state.inventory.some((r) => r.id === d.item && r.g === undefined && r.uid === undefined)) && state.inventory.length >= env.bagCap()) {
++    if ((d.row || !hasPlainStack(state.inventory, d.item)) && state.inventory.length >= env.bagCap()) {
+       if (d.t < 0.8) env.events.push({ type: 'toast', key: 'toast.bag_full' });
+       continue;
+     }
+diff --git a/shared/inventory.ts b/shared/inventory.ts
+index 197a6b1..8d0d5bd 100644
+--- a/shared/inventory.ts
++++ b/shared/inventory.ts
+@@ -4,6 +4,9 @@ import type { InvStack } from './types.ts';
+ /** A plain stack row: no grade, no durability, no uid. Only these rows merge by id. */
+ const plain = (r: InvStack) => r.g === undefined && r.dur === undefined && r.uid === undefined;
+ 
++/** Exactly the rows addItem can merge into. A graded, durable or unique row does not count. */
++export const hasPlainStack = (inv: readonly InvStack[], id: string): boolean => inv.some((r) => r.id === id && plain(r));
++
+ export function addItem(inv: InvStack[], id: ItemId, qty: number) {
+   const row = inv.find((r) => r.id === id && plain(r));
+   if (row) row.qty += qty;
+diff --git a/shared/repair.ts b/shared/repair.ts
+index e107114..9eef9a1 100644
+--- a/shared/repair.ts
++++ b/shared/repair.ts
+@@ -247,7 +247,7 @@ const brokeToastAt = new WeakMap<GameState, number>();
+  * One gather cycle with a tool. Returns speed / yield multipliers for this cycle:
+  * broken → {0,0} (Classic/Hardcore: the tool does not work) or {1,1} in Family (basic by-hand fallback: no grade bonus, no wear).
+  */
+-export function toolCycle(state: GameState, tool: string | null | undefined, events: GameEvent[]): { speed: number; yield: number } {
++export function toolCycle(state: GameState, tool: string | null | undefined, events: GameEvent[], deferWear?: (commit: () => void) => void): { speed: number; yield: number } {
+   if (!tool) return { speed: 1, yield: 1 };
+   const t = toolHolder(state, tool);
+   if (!t) return { speed: 1, yield: 1 };
+@@ -259,8 +259,10 @@ export function toolCycle(state: GameState, tool: string | null | undefined, even
+     }
+     return state.familyMode ? { speed: 1, yield: 1 } : { speed: 0, yield: 0 };
+   }
+-  wear(t.h, t.max, 1, tool, events);
+-  t.commit();
++  const commit = () => { wear(t.h, t.max, 1, tool, events); t.commit(); };
++  // A caller may synchronously defer the wear until its node/capacity gates accept the cycle.
++  if (deferWear) deferWear(commit);
++  else commit();
+   return { speed: GRADE_EFFECT[t.g]! * (t.fx ?? 1), yield: 1 };
+ }
+ 
