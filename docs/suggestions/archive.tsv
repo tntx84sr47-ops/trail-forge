@@ -4769,3 +4769,10 @@ S-69c975f	S-69c975f	2026-12-10	L4	coord/HANDOFF.md:3138	the live GLB house is ri
 S-8978673	S-8978673	2026-12-10	L4	coord/HANDOFF.md:3138	regional palette could tint the GLB kit instead
 S-55a2492	S-55a2492	2026-12-10	L4	coord/HANDOFF.md:3138	LOD 1/2 impostors do not know the art
 S-6f24a91	S-6f24a91	2026-12-11	LIVEOPS	coord/HANDOFF.md:3141	1) the village event log (pushEvent ru/en pairs) is already bilingual — sim.ts toasts could use the same pattern
+S-e583f92	S-e583f92	2026-12-11	LEAD	coord/HANDOFF.md:3136	NOT looked at: the actual 3 h sunrise/sunset look and night readability on a phone (the sky code is unchanged, only the rate)
+S-647f828	S-647f828	2026-12-11	LEAD	coord/HANDOFF.md:3136	villagers now sleep for 1 h in 4: watch the 'whole day' behaviour in a long real session
+S-15f11e8	S-15f11e8	2026-12-11	LEAD	coord/HANDOFF.md:3136	the legacy escape hatch can be deleted once nobody replays old logs
+S-69c975f	S-69c975f	2026-12-10	L4	coord/HANDOFF.md:3139	the live GLB house is richer than the flat-colour art: ask ChatGPT for shutters/frames/plinth before default-on
+S-8978673	S-8978673	2026-12-10	L4	coord/HANDOFF.md:3139	regional palette could tint the GLB kit instead
+S-55a2492	S-55a2492	2026-12-10	L4	coord/HANDOFF.md:3139	LOD 1/2 impostors do not know the art
+S-6f24a91	S-6f24a91	2026-12-11	LIVEOPS	coord/HANDOFF.md:3142	1) the village event log (pushEvent ru/en pairs) is already bilingual — sim.ts toasts could use the same pattern

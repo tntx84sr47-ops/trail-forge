@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4770** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3693** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 44
-- next (P0) 0 · open 3332 · claimed 2 · done 310 · rejected 23 · dup 2
+- **4777** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3696** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 60
+- next (P0) 0 · open 3335 · claimed 2 · done 310 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 20:14 | COMBAT S-be6c420: the fraying line for the sling cord and lasso rope (#1262) |
 | ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
-| LIVEOPS | 2026-12-10 18:27 | LIVEOPS S-ff90c36: the parent panel lists a child's Hardcore refusals (#1245) |
+| LIVEOPS | 2026-12-10 20:19 | LIVEOPS S-4fa11e9: village toasts name the villages in the phone's language (#1264) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 19:47 | ChatGPT MARINE-16 boat art on live boats (guarded) (#1257) |
 
@@ -47,7 +47,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4a2359a | P1 | 11 | LEAD | open | 1 | 2026-12-10 | a tap anywhere should not skip (only the button) so kids do not lose the scene by accident |
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -177,8 +177,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 165 | 1477 |
-| WORLD | 3 | 13 | 361 |
+| LEAD | 31 | 164 | 1480 |
+| WORLD | 3 | 14 | 361 |
 | COMBAT | 3 | 8 | 238 |
 | ITEMS | 16 | 26 | 370 |
 | ART | 4 | 24 | 235 |
