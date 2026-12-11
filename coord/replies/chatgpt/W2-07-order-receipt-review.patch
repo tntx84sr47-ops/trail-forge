@@ -1,0 +1,40 @@
+diff --git a/shared/orderbook.ts b/shared/orderbook.ts
+--- a/shared/orderbook.ts
++++ b/shared/orderbook.ts
+@@ -328,11 +328,15 @@
+     toast(env, 'toast.order_self', undefined, pid);
+   }
+   const sideCount = b.orders.filter((x) => x.v === o.v && x.item === o.item && x.side === o.side).length;
++  let cancelled = 0;
+   if (o.qty <= 0 || cmd.ioc || res === 'self' || sideCount > MAX_SIDE) {
++    cancelled = o.qty; // close() zeroes qty; retain the unfilled amount for the receipt
+     if (o.qty > 0 && sideCount > MAX_SIDE && res === 'ok') res = 'full';
+     close(state, b, o, true); // the unfilled rest of a just-placed order returns to the bag it came from
+   }
+-  toast(env, filled ? 'toast.order_filled' : o.qty > 0 ? 'toast.order_placed' : 'toast.order_closed', { n: filled, left: o.qty }, pid);
++  const cash = o.side === 'buy' ? 0 - (o.gross + o.fee + o.esc) : o.gross - o.fee;
++  toast(env, filled ? 'toast.order_filled' : o.qty > 0 ? 'toast.order_placed' : 'toast.order_closed',
++    { n: filled, left: o.qty, cancelled, gross: o.gross, fee: o.fee, esc: o.esc, cash }, pid);
+   return res;
+ }
+ 
+diff --git a/client/src/i18n/en.json b/client/src/i18n/en.json
+--- a/client/src/i18n/en.json
++++ b/client/src/i18n/en.json
+@@ -1642,3 +1642,3 @@
+-  "toast.order_placed": "Order on the board: {left} left to fill",
+-  "toast.order_filled": "Traded {n}. {left} still on the board",
+-  "toast.order_closed": "Order closed, nothing traded",
++  "toast.order_placed": "Order: {left} open. Wallet change {cash}; reserved {esc} coins",
++  "toast.order_filled": "Traded {n} for {gross}; fee {fee}. Open {left}, cancelled {cancelled}. Wallet change {cash}; reserved {esc}",
++  "toast.order_closed": "No trade: cancelled {cancelled}. Wallet unchanged",
+diff --git a/client/src/i18n/ru.json b/client/src/i18n/ru.json
+--- a/client/src/i18n/ru.json
++++ b/client/src/i18n/ru.json
+@@ -1642,3 +1642,3 @@
+-  "toast.order_placed": "Заявка на бирже: осталось исполнить {left}",
+-  "toast.order_filled": "Сделка: {n}. На бирже ещё {left}",
+-  "toast.order_closed": "Заявка закрыта, сделок не было",
++  "toast.order_placed": "Заявка: на бирже {left}. Изменение кошелька {cash}; резерв {esc} монет",
++  "toast.order_filled": "Сделка: {n} на {gross}; комиссия {fee}. На бирже {left}, отменено {cancelled}. Кошелёк {cash}; резерв {esc}",
++  "toast.order_closed": "Без сделки: отменено {cancelled}. Кошелёк без изменений",
