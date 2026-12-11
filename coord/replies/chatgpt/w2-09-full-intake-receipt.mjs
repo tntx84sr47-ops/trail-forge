@@ -1,0 +1,31 @@
+import * as THREE from 'three';
+import assert from 'node:assert/strict';
+import {createGame,questSitesV2} from './quest-sites-compiled.js';
+import {mr as spaceProvider,hr as toWorld} from '../current/game/assets/create-game-DiBP3iiC.js';
+THREE.TextureLoader.prototype.load=function(){return new THREE.Texture()};
+const rows=[];let frames=0;
+for(const preview of [false,true])for(const seed of [42,43])for(const [region,did] of [['lake','flooded_shrine'],['forest','root_caves']]){
+ const label=[preview,seed,region].join('-');globalThis.location={search:preview?'?lanternfoundation=1&dungeonfloorseat=1&dungeonentryart=1':''};globalThis.window={};
+ const {LanternArtView}=await import('./full-lantern.js?'+label);const {DungeonArtView}=await import('./full-dungeon.js?'+label);const {installLanternLights}=await import('./full-light.js?'+label);
+ let now=0,raf;Object.defineProperty(globalThis,'performance',{value:{now:()=>now},configurable:true});globalThis.requestAnimationFrame=f=>{raf=f;return 1;};
+ const game=createGame({seed,mapId:'moontrail',worldV:2});game.state.quality='high';game.state.timeOfDay=.04;game.state.batterySaver=false;game.state.quests??={flags:{}};game.state.quests.flags??={};const flags=game.state.quests.flags;
+ const site=questSitesV2(seed,'moontrail').find(s=>s.signal==='lantern:'+region);const d=spaceProvider().dungeons(game.state).find(d=>d.id===did);assert(site&&d);const door=toWorld(d,70);
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(),lanterns=new LanternArtView(),dungeons=new DungeonArtView();scene.add(lanterns.group,dungeons.group);
+ const place=(s)=>{Object.assign(game.state.player.position,{x:s.x,y:game.heightAt(s.x,s.z),z:s.z});camera.position.set(s.x+3,game.heightAt(s.x,s.z)+2,s.z+4);};
+ const step=(n)=>{for(let i=0;i<n;i++){now+=100;lanterns.update(game);dungeons.update(game);scene.updateMatrixWorld(true);raf();frames++;}};
+ const shell=()=>scene.getObjectByName('art-'+region+'-lantern-shell');const crystal=()=>shell()?.parent?.getObjectByName('regional-lantern-glass');const room=()=>scene.getObjectByName('g5-room:'+did);const pool=()=>scene.children.filter(o=>o.userData.leadLantern);
+ const atGlass=()=>crystal().getWorldPosition(new THREE.Vector3());const litAt=(p)=>Math.max(0,...pool().filter(l=>l.position.distanceTo(p)<.5).map(l=>l.intensity));
+ place(site);installLanternLights(scene,camera,()=>game.state);step(32);assert(shell()&&room(),label+' missing art');assert.equal(pool().length,2);assert.equal(litAt(atGlass()),0);const oldRoot=shell().parent, oldRoom=room(),pos=oldRoot.position.clone();
+ const initialCount=oldRoom.children.find(o=>o.isInstancedMesh).count;const body=oldRoot.getObjectByName('body');const bounds=body?.geometry.boundingBox;const baseY=bounds?.min.y??null;
+ flags['unlock:'+region+'_lantern']=true;step(75);assert(crystal().material.emissiveIntensity>=.89);assert(litAt(atGlass())>2,label+' no real point light');const high=litAt(atGlass());
+ game.state.quality='ultra';step(12);assert.equal(pool().length,4);assert(litAt(atGlass())>2);const ultra=litAt(atGlass());
+ flags['unlock:'+region+'_lantern']=false;step(16);const cold16=litAt(atGlass());assert(crystal().material.emissiveIntensity<=.01);step(32);assert.equal(litAt(atGlass()),0);assert.equal(shell().parent,oldRoot);assert.equal(room(),oldRoom);
+ flags['unlock:'+region+'_lantern']=true;step(75);assert(litAt(atGlass())>2);const relit=litAt(atGlass());
+ game.state.timeOfDay=.5;step(45);assert.equal(litAt(atGlass()),0);game.state.timeOfDay=.04;step(45);assert(litAt(atGlass())>2);
+ game.state.batterySaver=true;step(1);assert.equal(pool().length,0);game.state.batterySaver=false;game.state.quality='high';step(45);assert.equal(pool().length,2);assert(litAt(atGlass())>2);
+ const lightPos=atGlass();const events={lanternGeo:0,lanternMat:0,dungeonGeo:0,dungeonMat:0};oldRoot.traverseVisible(o=>{if(o.isMesh){o.geometry.addEventListener('dispose',()=>events.lanternGeo++);o.material.addEventListener('dispose',()=>events.lanternMat++);}});oldRoom.traverse(o=>{if(o.isMesh){o.geometry.addEventListener('dispose',()=>events.dungeonGeo++);o.material.addEventListener('dispose',()=>events.dungeonMat++);}});
+ game.state.player.position.x=10000;game.state.player.position.z=10000;camera.position.set(10000,10,10000);step(64);assert(!shell()&&!room());assert.equal(oldRoot.parent,null);assert.equal(oldRoom.parent,null);assert.equal(litAt(lightPos),0);assert.equal(events.lanternGeo,3);assert.equal(events.lanternMat,3);assert.equal(events.dungeonGeo,2);assert.equal(events.dungeonMat,2);
+ place(site);step(64);assert(shell()&&room()&&shell().parent!==oldRoot&&room()!==oldRoom);assert(shell().parent.position.equals(pos));assert(litAt(atGlass())>2);assert.equal(room().children.find(o=>o.isInstancedMesh).count,initialCount);
+ rows.push({preview,seed,region,did,site:{x:site.x,z:site.z},door,initialCount,baseY,high,cold16,ultra,relit,events,rebuild:true});
+}
+console.log(JSON.stringify({three:THREE.REVISION,cases:rows.length,frames,rows},null,2));
