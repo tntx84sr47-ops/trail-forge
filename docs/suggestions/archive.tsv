@@ -4900,3 +4900,6 @@ S-c9edb30	S-c9edb30	2026-12-11	LIVEOPS	coord/HANDOFF.md:3207	1) the ?health card
 S-425f99b	S-425f99b	2026-12-11	COMBAT	coord/HANDOFF.md:3208	tap the ring = the camera turns to the boss
 S-1ae5ce9	S-1ae5ce9	2026-12-11	COMBAT	coord/HANDOFF.md:3208	a dot on the ring edge when the boss winds up (out of sight warning)
 S-c77c84d	S-c77c84d	2026-12-11	COMBAT	coord/HANDOFF.md:3208	the rematch tier pips in the ring too. Also: #1340 wrote a non-allowed status word ('dropped') and turned main red for one run — fixed by #1342 ('rejected'); I will use only next/claimed/done/rejected/dup/open/decided
+S-917e89e	S-917e89e	2026-12-11	COMBAT	coord/HANDOFF.md:3211	pitch a little down toward a big boss too
+S-53cbdc9	S-53cbdc9	2026-12-11	COMBAT	coord/HANDOFF.md:3211	a short pulse on the ring the first time the boss is out of view, so the child learns the tap
+S-5e7b26a	S-5e7b26a	2026-12-11	COMBAT	coord/HANDOFF.md:3211	PC: a key (e.g. B) for the same turn
