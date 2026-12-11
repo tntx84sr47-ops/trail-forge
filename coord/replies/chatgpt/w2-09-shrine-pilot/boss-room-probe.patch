@@ -1,0 +1,26 @@
+diff --git a/docs/art/w2-09-shrine-passage.mjs b/docs/art/w2-09-shrine-passage.mjs
+--- a/docs/art/w2-09-shrine-passage.mjs
++++ b/docs/art/w2-09-shrine-passage.mjs
+@@ -3,14 +3,20 @@
+ // This is not physics, a general GLB validator, or navigation approval.
+ export function inspectShrinePassage({rootName, halfWidth=0.65, bottom=0.15, top=2.15, halfDepth=2.5, maxTriangles=150000}) {
+   const tf=globalThis.window?.__tf, dg=globalThis.window?.__tfB1?.dg('flooded_shrine',tf?.state);
+-  if(!tf?.scene || !dg?.door || !dg?.boss) throw Error('Missing live QA scene / shrine');
++  if(!tf?.scene || !dg?.door) throw Error('Missing live QA scene / shrine');
+   if(typeof rootName!=='string'||!rootName||![halfWidth,bottom,top,halfDepth,maxTriangles].every(Number.isFinite)||
+      halfWidth<=0||halfDepth<=0||top<=bottom||!Number.isInteger(maxTriangles)||maxTriangles<1)throw Error('Invalid clearance contract');
+   const roots=[]; tf.scene.traverse(o=>{if(o.name===rootName)roots.push(o);});
+   if(roots.length!==1)throw Error('Expected exactly one candidate root, got '+roots.length);
+   const root=roots[0]; for(let o=root;o;o=o.parent)if(!o.visible)throw Error('Candidate root hidden');
+   root.updateWorldMatrix(true,true);
+-  const d=dg.door,b=dg.boss,L=Math.hypot(d.x-b.x,d.z-b.z),h=tf.game.heightAt(d.x,d.z);
++  const d=dg.door;
++  // V2 dg.boss is a boss ID string; the existing boss room carries world coordinates.
++  const finitePoint=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z);
++  const bossRooms=Array.isArray(dg.rooms)?dg.rooms.filter(r=>r.kind==='boss'):[];
++  const b=finitePoint(dg.boss)?dg.boss:bossRooms.length===1?bossRooms[0]:null;
++  if(!finitePoint(d)||!finitePoint(b))throw Error('Missing unique finite boss-room coordinates');
++  const L=Math.hypot(d.x-b.x,d.z-b.z),h=tf.game.heightAt(d.x,d.z);
+   if(!Number.isFinite(L)||L<1||!Number.isFinite(h))throw Error('Invalid door frame');
+   const fx=(d.x-b.x)/L,fz=(d.z-b.z)/L, cy=h+(bottom+top)/2;
+   const ext=[halfWidth,(top-bottom)/2,halfDepth],eps=1e-7;
