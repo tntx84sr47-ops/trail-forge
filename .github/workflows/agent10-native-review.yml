@@ -688,7 +688,7 @@ jobs:
   m38-prop-native-intake:
     if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     permissions:
       contents: read
     steps:
@@ -713,11 +713,12 @@ jobs:
       - name: Checkout exact native review fixture
         uses: actions/checkout@v4
         with:
-          ref: b5d50ee532c90e42beb21957f367b6e6dbfd4402
+          ref: 4868a75b81992230ed5093b762b8b0e9a7bc4826
           path: prop-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-prop-review.gd
             coord/replies/chatgpt/AGENT10-m38-combined-prop-layer.gd
+            coord/replies/chatgpt/AGENT10-m38-rock-material-probe.gd
             coord/replies/chatgpt/AGENT10-m38-matched-capture.gd
             coord/replies/chatgpt/AGENT10-m38-reader-candidate.gd.txt
           sparse-checkout-cone-mode: false
@@ -1114,6 +1115,85 @@ jobs:
           const result={cases:rows.length,images:54,checks:rows.reduce((n,r)=>n+r.m38Checks+r.propChecks,0),visualAccepted:false,deviceAccepted:false,scope:'actual combined llvmpipe software review, not hardware or artistic acceptance',rows};
           writeFileSync(join(root,'combined-review.json'),JSON.stringify(result,null,2)+'\n');
           console.log('M38_COMBINED_PROPS_RESULT '+JSON.stringify(result));
+          JS
+      - name: Checkout exact existing web rock textures and material recipe
+        uses: actions/checkout@v4
+        with:
+          ref: b138a2c98e92843b44c204a3ea1627e14a136618
+          path: rock-material-source
+          sparse-checkout: |
+            client/src/render/models.ts
+            client/public/assets/ground/rock_diff.jpg
+            client/public/assets/ground/rock_nor.jpg
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Test existing rock maps and tint on actual corrected native geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          SRC="$GITHUB_WORKSPACE/rock-material-source"
+          FIX="$GITHUB_WORKSPACE/prop-fixture/coord/replies/chatgpt"
+          PROJECT="$RUNNER_TEMP/rock-material-project"
+          GODOT="$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          test "$(git hash-object "$SRC/client/src/render/models.ts")" = a91f20780d019b32fe944c555e93ffee771be2ce
+          test "$(git hash-object "$SRC/client/public/assets/ground/rock_diff.jpg")" = 21f7d1fab43f5c0930caf09a7b4d373d3645d0cc
+          test "$(git hash-object "$SRC/client/public/assets/ground/rock_nor.jpg")" = e5bade4de50dc9f664254c810352092ec91b0ae1
+          cp -a "$RUNNER_TEMP/rock-prop-project" "$PROJECT"
+          rm -rf "$PROJECT/.godot"
+          cp "$SRC/client/public/assets/ground/rock_diff.jpg" "$SRC/client/public/assets/ground/rock_nor.jpg" "$PROJECT/prop-review/"
+          cp "$FIX/AGENT10-m38-rock-material-probe.gd" "$PROJECT/prop-review/rock_material_probe.gd"
+          cmp "$PROJECT/prop-review/golden-props-review.gltf" "$OUT/rock-corrected-export/golden-props-review.gltf"
+          # Only extend the existing passing prop fixture in a disposable copy.
+          python3 - "$PROJECT/prop-review/test_native_props.gd" <<'PY'
+          import sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);s=p.read_text()
+          a="var rows: Array[Dictionary] = []\n"
+          b='\t\tvar b: Image = await shot(label + "-props")\n'
+          c='"anchor_max_error":anchor_max,"rows":rows'
+          for x in [a,b,c]:assert s.count(x)==1,x
+          s=s.replace(a,a+"var material_probe_rows: Array[Dictionary] = []\n")
+          s=s.replace(b,b+'\t\tvar probe = preload("res://prop-review/rock_material_probe.gd").new()\n\t\tvar material_result: Dictionary = await probe.run(imported,label,b,Callable(self,"shot"))\n\t\tmaterial_result["spot"] = label\n\t\tmaterial_probe_rows.append(material_result)\n\t\tcheck(material_result.get("failures",["missing"]).is_empty(),"rock material probe")\n')
+          s=s.replace(c,c+',"material_probe":material_probe_rows')
+          p.write_text(s)
+          PY
+          git hash-object "$PROJECT/prop-review/test_native_props.gd" "$PROJECT/prop-review/rock_material_probe.gd" | tee "$OUT/rock-material-fixture-blobs.log"
+          "$GODOT" --headless --path "$PROJECT" --import 2>&1 | tee "$OUT/rock-material-import.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/rock-material-import.log"; then exit 1; fi
+          mkdir "$OUT/rock-material-frames"
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$PROJECT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --script res://prop-review/test_native_props.gd -- "$OUT/rock-corrected-export/golden-prop-roster.json" "$OUT/rock-material-frames" 2>&1 | tee "$OUT/rock-material-native.log"
+          grep '^M38_PROP_NATIVE_RESULT ' "$OUT/rock-material-native.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/rock-material-native.log"; then exit 1; fi
+          test "$(find "$OUT/rock-material-frames" -name '*.png' | wc -l)" = 18
+          sha256sum "$OUT/rock-material-frames/"*.png | tee "$OUT/rock-material-frame-hashes.log"
+          node --input-type=module - "$GITHUB_WORKSPACE/prop-pixels/data/art/native/m37-pixel-review.mjs" "$OUT" <<'JS' | tee "$OUT/rock-material-summary.log"
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import assert from 'node:assert/strict';
+          const [mod,out]=process.argv.slice(2);
+          const {decodePng,comparePixels}=await import(pathToFileURL(mod).href);
+          const r=JSON.parse(readFileSync(join(out,'rock-material-native.log'),'utf8').split('\n').find(x=>x.startsWith('M38_PROP_NATIVE_RESULT ')).slice('M38_PROP_NATIVE_RESULT '.length));
+          assert.equal(r.failures,0);assert.equal(r.material_probe.length,3);
+          const rows=[];
+          for(const p of r.material_probe){
+            assert.deepEqual(p.failures,[]);assert.equal(p.rock_count,228);
+            const decode=(dir,role)=>decodePng(readFileSync(join(out,dir,p.spot+'-'+role+'.png')));
+            const base=decode('rock-material-frames','props');
+            const baselineDiff=comparePixels(base,decode('rock-corrected-frames','props')).changedPixels;
+            assert.equal(baselineDiff,0);
+            const maps=comparePixels(base,decode('rock-material-frames','rock-maps'));
+            const recipe=comparePixels(base,decode('rock-material-frames','rock-recipe'));
+            const restored=comparePixels(base,decode('rock-material-frames','rock-material-restored'));
+            assert.equal(maps.changedPixels,p.maps_changed);assert.equal(recipe.changedPixels,p.recipe_changed);
+            assert.equal(restored.changedPixels,0);assert.equal(p.restore_changed,0);
+            rows.push({spot:p.spot,checks:p.checks,baselineDiff,maps,recipe,restoredPixels:0});
+          }
+          assert.ok(rows.some(r=>r.maps.changedPixels>0),'maps must affect at least one camera');
+          const result={rows,scope:'existing texture recipe, approximate Godot mapping, software only',visualAccepted:false,deviceAccepted:false};
+          writeFileSync(join(out,'rock-material-summary.json'),JSON.stringify(result,null,2)+'\n');
+          console.log('M38_ROCK_MATERIAL_PROBE_PASS '+JSON.stringify(result));
           JS
       - name: Retain full actual prop export and native evidence
         if: always()
