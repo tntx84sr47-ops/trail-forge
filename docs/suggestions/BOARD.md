@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4749** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3672** distinct after merging repeats (`map.tsv`)
+- **4753** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3676** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3316 · claimed 1 · done 306 · rejected 23 · dup 2
+- next (P0) 0 · open 3320 · claimed 1 · done 306 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,13 +16,13 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-10 17:38 | LEAD: restore the CI-verified conformance pack (local regeneration did not replay in CI) ( |
+| LEAD | 2026-12-10 19:24 | LEAD: fast-check property tests (ADOPT), honest OSS status, owner questions, note to ChatG |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
 | LIVEOPS | 2026-12-10 18:27 | LIVEOPS S-ff90c36: the parent panel lists a child's Hardcore refusals (#1245) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-10 19:19 | LITE tier mid-detail ChatGPT art (budget fix), no double villager layer (#1248) |
+| ChatGPT/art | 2026-12-10 19:24 | LEAD: fast-check property tests (ADOPT), honest OSS status, owner questions, note to ChatG |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -128,7 +128,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 110
+## Waiting for the owner (Viktor) — top 40 of 111
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 31 | 166 | 1468 |
+| LEAD | 31 | 167 | 1468 |
 | WORLD | 3 | 13 | 358 |
 | COMBAT | 3 | 9 | 241 |
-| ITEMS | 16 | 26 | 368 |
+| ITEMS | 16 | 26 | 370 |
 | ART | 4 | 21 | 232 |
 | AUDIO | 0 | 2 | 41 |
-| LIVEOPS | 1 | 1 | 40 |
+| LIVEOPS | 1 | 0 | 41 |
 | Grok | 2 | 2 | 158 |

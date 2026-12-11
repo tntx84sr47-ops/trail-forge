@@ -122,7 +122,10 @@ export class ActionRouter {
     }
   }
 
+  /** Involuntary cancel (window blur, lost mouse lock, pad disconnect): let go of everything WITHOUT the fire-on-release shot
+   *  (INPUT-06: a cancelled aim is not the player letting go of F). */
   releaseAll(): void {
+    this.fireOnAimRelease = false;
     for (const a of [...this.held]) this.release(a);
     this.analogX = this.analogZ = 0;
   }
