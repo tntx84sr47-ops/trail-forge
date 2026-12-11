@@ -711,7 +711,7 @@ export class FaunaView {
         poser.setAnim(anim);
         const before = poser.phase;
         poser.update(Math.min(dt, 0.1));
-        const life = npcLife(m, n, anim, dt, focus); // ==== WORLD ==== N1 look at player, idle fidgets, age
+        const life = npcLife(m, n, anim, dt, focus, nearNpcs); // ==== WORLD ==== N1 look at player, idle fidgets, age
         // G207: soft greet SFX when a villager starts waving
         // G260: soft liveops haptic with the wave hello (pairs with npc-greet SFX)
         if (life.greetStarted) {

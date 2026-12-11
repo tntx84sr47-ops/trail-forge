@@ -19,6 +19,9 @@ for (const [w, h] of [[956, 440], [932, 430], [844, 390]] as const) {
       }, tool);
       await page.waitForFunction(() => { const b = document.getElementById('tf-mount'); return !!b && !b.hidden && b.getBoundingClientRect().width > 4; }, null, { timeout: 60_000 });
       await page.waitForTimeout(1200);
+      // the horse bar unfolds on a tap on its toggle: its buttons (Stable, Feed, ...) must not sit under the Ride button either
+      const tg = await page.evaluate(() => { const b = document.querySelector('#tf-horse-aa [data-ha="toggle"]') as HTMLElement | null; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      if (tg) { await page.evaluate((t) => (document.elementFromPoint(t.x, t.y) as HTMLElement | null)?.click(), tg); await page.waitForTimeout(1200); }
       const bad = await page.evaluate(() => {
         const m = document.getElementById('tf-mount')!.getBoundingClientRect();
         const out: string[] = [];
