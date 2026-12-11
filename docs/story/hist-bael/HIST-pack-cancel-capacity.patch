@@ -1,0 +1,10 @@
+diff --git a/shared/market.ts b/shared/market.ts
+--- a/shared/market.ts
++++ b/shared/market.ts
+@@ -692,2 +692,6 @@
+   const from = villageMarket(state, pack.from);
++  if (from && from.stock[pack.key] + pack.qty > from.cap) {
++    toast(env, 'toast.market_full', undefined, pid);
++    return 'full';
++  }
+   claimTx(state, cmd.txId);
