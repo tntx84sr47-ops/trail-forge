@@ -1,0 +1,116 @@
+{
+  "purpose": "Exact CC0 input escrow for H02/H14 Blender executor; candidate only, not art approval, not a runtime asset.",
+  "source_repository": "makehumancommunity/makehuman",
+  "source_commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "license": "CC0 1.0 per LICENSE.md section C and LICENSE.ASSETS.md. No upstream application code copied.",
+  "base_game_commit": "34e293b1fd2f7c201d6062f28abe50e18a5b58a6",
+  "files": [
+    {
+      "path": "LICENSE.md",
+      "git_blob": "5d1a49d31ebdaa46b06c52eae2c005c678a63ffa",
+      "bytes": 3598
+    },
+    {
+      "path": "LICENSE.ASSETS.md",
+      "git_blob": "f3ede1fc3318f8d794e2cb51924186c62f02f71a",
+      "bytes": 6962
+    },
+    {
+      "path": "makehuman/data/3dobjs/base.obj",
+      "git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+      "bytes": 1749303
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/african-male-young.target",
+      "git_blob": "dd5743e48700267d76596f575bf17b4b5cc3b3e0",
+      "bytes": 406170
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/asian-male-young.target",
+      "git_blob": "8cd3ef3e9ddb06ee2d166f75f9ac10871251f938",
+      "bytes": 421040
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/caucasian-male-young.target",
+      "git_blob": "c3b82f92c5ced85599199cd184b0faf3b3fc6881",
+      "bytes": 396479
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/african-male-child.target",
+      "git_blob": "dd02a4f63d29097e0589b3b7d2436545f1db87d3",
+      "bytes": 439005
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/asian-male-child.target",
+      "git_blob": "7d56f395d9133e226e8be25d88b1cd64e991bdbb",
+      "bytes": 442344
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/caucasian-male-child.target",
+      "git_blob": "027c36a1fdb0e47efb33700c29ef012f8c6ccfe3",
+      "bytes": 441028
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/african-male-baby.target",
+      "git_blob": "f533e5325452aa62b7a0e944f54dbb3fc932a871",
+      "bytes": 463002
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/asian-male-baby.target",
+      "git_blob": "385d888efa256564c68785153cd7baecfa2ff1c0",
+      "bytes": 463045
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/caucasian-male-baby.target",
+      "git_blob": "9e60e823ce7137601a20ffbb743905981e60c2ec",
+      "bytes": 463026
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/african-female-young.target",
+      "git_blob": "a7d2b130667cc81ecd1ca0598da9be27bec1864a",
+      "bytes": 411735
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/asian-female-young.target",
+      "git_blob": "f862c96add11c31ab1ca75c69e1c67ae5e0e3d5f",
+      "bytes": 435553
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/caucasian-female-young.target",
+      "git_blob": "9d1f0cbeedc9a6a51abe33f1ebb5fa7c5a7edbf1",
+      "bytes": 420559
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/african-female-child.target",
+      "git_blob": "3c4860cc0c91875a231dceb0b2a5a324ad2460f0",
+      "bytes": 442183
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/asian-female-child.target",
+      "git_blob": "260bf0ccffd331a597e2abd761ebc552fdc9b249",
+      "bytes": 447393
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/caucasian-female-child.target",
+      "git_blob": "ff74bbad4e2b3cfb68faff34f25b06d6017202a1",
+      "bytes": 446405
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/african-female-baby.target",
+      "git_blob": "3acfecdfa7af0b09467da53519a31ea4a5863668",
+      "bytes": 463097
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/asian-female-baby.target",
+      "git_blob": "91fa4366037582ab9af31d945b70654dece1ff27",
+      "bytes": 463063
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/caucasian-female-baby.target",
+      "git_blob": "8812b2774f0424d1b9de3fd4269456da779b2fff",
+      "bytes": 463014
+    }
+  ],
+  "owner_gate": "H01 style and H02 source choice still require approval. H02 joined source/H10 rig first. H14 variants consume the same source. No naked character rendering or runtime asset promotion.",
+  "integration": "Isolated source escrow branch; no main merge without Lead. Use as Blender build inputs only; no AGPL code included."
+}
