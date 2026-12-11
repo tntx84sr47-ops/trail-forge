@@ -1,0 +1,101 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -971,40 +971,57 @@
+-    const id = `n${idSeq.n++}`;
+-    const isChild = ctx.rng.next() < 0.55;
+-    const prof: VillageProfession = isChild
+-      ? 'child'
+-      : (['farmer', 'lumberjack', 'porter', 'builder'] as VillageProfession[])[Math.floor(ctx.rng.next() * 4)]!;
+-    const ang = ctx.rng.next() * Math.PI * 2;
+-    const x = v.center.x + Math.cos(ang) * 4;
+-    const z = v.center.z + Math.sin(ang) * 4;
+-    npcs.push({
+-      id,
+-      role: isChild ? 'child' : 'migrant',
+-      mood: 'idle',
+-      gender: ctx.rng.next() < 0.5 ? 'f' : 'm',
+-      palette: Math.floor(ctx.rng.next() * 4),
+-      x,
+-      y: ctx.heightAt(x, z),
+-      z,
+-      yaw: ang,
+-      homeX: v.center.x,
+-      homeZ: v.center.z,
+-      villageId: v.id,
+-      job: 'wander',
+-      jobT: 2,
+-      tx: x,
+-      tz: z,
+-      anim: 'idle',
+-      age: isChild ? 0 : 70,
+-      cool: 20,
+-      hp: isChild ? 28 : 55,
+-      maxHp: isChild ? 28 : 55,
+-      hostile: false,
+-      hiredT: 0,
+-      profession: prof,
+-      cargo: null,
+-      taskKind: 'idle',
+-      taskTargetId: null,
+-      knockedOutT: 0,
+-    });
+-    v.population.push(id);
+-    pushEvent(v, ctx.simTime, 'birth', `${v.name.ru}: +1 житель`, `${v.name.en}: +1 resident`);
++    const id = `n${idSeq.n++}`;
++    const isChild = ctx.rng.next() < 0.55;
++    const prof: VillageProfession = isChild
++      ? 'child'
++      : (['farmer', 'lumberjack', 'porter', 'builder'] as VillageProfession[])[Math.floor(ctx.rng.next() * 4)]!;
++    const ang = ctx.rng.next() * Math.PI * 2;
++    const gender = ctx.rng.next() < 0.5 ? 'f' : 'm';
++    const palette = Math.floor(ctx.rng.next() * 4);
++    const solids = villageSolids(v).list;
++    let spot: { x: number; z: number } | null = null;
++    // Retain the original spawn when clear; deterministic alternatives cost no RNG draws.
++    outer: for (const r of [4, 5.5, 7]) {
++      for (let k = 0; k < 16; k++) {
++        const a = ang + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 8;
++        const x = v.center.x + Math.cos(a) * r;
++        const z = v.center.z + Math.sin(a) * r;
++        if (ctx.wet?.(x, z) || solids.some(b => Math.hypot(x - b.x, z - b.z) < b.r + 0.35)) continue;
++        spot = { x, z };
++        break outer;
++      }
++    }
++    // No safe position: defer this birth/migration, without skipping other growth logic.
++    if (spot) {
++      const { x, z } = spot;
++      npcs.push({
++        id,
++        role: isChild ? 'child' : 'migrant',
++        mood: 'idle',
++        gender,
++        palette,
++        x,
++        y: ctx.heightAt(x, z),
++        z,
++        yaw: ang,
++        homeX: v.center.x,
++        homeZ: v.center.z,
++        villageId: v.id,
++        job: 'wander',
++        jobT: 2,
++        tx: x,
++        tz: z,
++        anim: 'idle',
++        age: isChild ? 0 : 70,
++        cool: 20,
++        hp: isChild ? 28 : 55,
++        maxHp: isChild ? 28 : 55,
++        hostile: false,
++        hiredT: 0,
++        profession: prof,
++        cargo: null,
++        taskKind: 'idle',
++        taskTargetId: null,
++        knockedOutT: 0,
++      });
++      v.population.push(id);
++      pushEvent(v, ctx.simTime, 'birth', `${v.name.ru}: +1 житель`, `${v.name.en}: +1 resident`);
++    }
