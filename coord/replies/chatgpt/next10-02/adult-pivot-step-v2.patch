@@ -1,0 +1,85 @@
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -27,6 +27,10 @@
+   private readonly previous=new THREE.Vector3();private have=false;
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
++  private readonly pivotPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultpivot')==='1';
++  private pivotActive=false;private pivotSide=-1;private pivotT=0;private pivotNext=0;private pivotTurn=0;private pivotRootX=0;private pivotRootZ=0;
++  private readonly pivotFeet=[{x:0,z:0,yaw:0,startX:0,startZ:0,startYaw:0},{x:0,z:0,yaw:0,startX:0,startZ:0,startYaw:0}];
++  private readonly pivotQ=new THREE.Quaternion();private readonly yAxis=new THREE.Vector3(0,1,0);
+   private pelvis=0;private appliedOnce=false;private firstAdvance=false;
+   private readonly reachPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultreach')==='1';
+   private readonly turnPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultturn')==='1';
+@@ -44,10 +48,12 @@
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legR.knee?.position.y??.4);}
+   advance(phase:number,dt:number,speed:number,anim:string):number {
+     this.firstAdvance=!this.have;
++    if(anim!=='idle'){this.pivotActive=false;this.pivotSide=-1;}
+     const p=this.root.position;const yaw=this.root.rotation.y;
+     const dx=this.have?p.x-this.previous.x:0,dz=this.have?p.z-this.previous.z:0;
+     const dist=Math.hypot(dx,dz);const teleport=dist>Math.max(1,dt*16);this.previous.copy(p);
+-    if(teleport){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;}
++    this.pivotTurn=this.have&&!teleport?angleDelta(yaw,this.prevYaw)/Math.max(dt,.001):0;
++    if(teleport){this.pivotActive=false;this.pivotSide=-1;this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;}
+     this.L.age+=dt;this.R.age+=dt;
+     if(teleport||(!isGait(anim)&&anim!=='idle')){
+       this.L.age=this.R.age=Infinity;this.L.stopT=this.R.stopT=-1;
+@@ -101,6 +107,7 @@
+     // Strafe uses world displacement, not a fictitious forward speed.
+     const d=Math.hypot(this.dx,this.dz);
+     if(d>.0001){this.forward.set(this.dx/d,0,this.dz/d);}
++    this.updatePivot(anim,speed,dt,stiffLeft);
+     const a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
+     // prepare() returns a body-local deficit; body.position is parent-local.
+     // Root scaling cancels because the translation and limb share that parent.
+@@ -112,6 +119,27 @@
+     j.body.updateWorldMatrix(true,true);
+     if(!stiffLeft){this.solve(this.L,j.legL);this.adultContact(this.L,j.legL);this.lockAdultContact(this.L,j.legL);}this.solve(this.R,j.legR);this.adultContact(this.R,j.legR);this.lockAdultContact(this.R,j.legR);
+   }
++  /** Idle-only alternating angular steps. No root or gameplay state writes. */
++  private updatePivot(anim:string,speed:number,dt:number,stiff:boolean):void{
++    if(!this.pivotPilot)return;
++    const legs=[this.j.legL,this.j.legR],g=ground,root=this.root;
++    const safe=this.adultRoll&&anim==='idle'&&speed<=.20&&Math.hypot(this.dx,this.dz)<.004&&!stiff&&root.name==='char-hero-adult'&&!!g?.focus&&Math.hypot(root.position.x-g.focus.x,root.position.z-g.focus.z)<8&&dt>0&&dt<=.1&&legs.every((l,i)=>{const b=l.foot?.getObjectByName(i?'gear-boot-r':'gear-boot-l');return !!l.soleBox&&!!b&&!b.children.length;});
++    if(!safe||this.pivotActive&&(this.L.age>.15||this.R.age>.15||Math.hypot(root.position.x-this.pivotRootX,root.position.z-this.pivotRootZ)>.08)){this.pivotActive=false;this.pivotSide=-1;return;}
++    // Admit locally planar terrain before changing either target.
++    for(const l of legs){l.hip.getWorldPosition(this.world);const x=this.world.x,z=this.world.z,r=.35,c=g!.heightAt(x,z),a=g!.heightAt(x-r,z),b=g!.heightAt(x+r,z),d=g!.heightAt(x,z-r),e=g!.heightAt(x,z+r);if(!Number.isFinite(c+a+b+d+e)||Math.abs(a+b-2*c)>.025||Math.abs(d+e-2*c)>.025||Math.hypot(b-a,e-d)/(2*r)>.8){this.pivotActive=false;this.pivotSide=-1;return;}}
++    const yaw=root.rotation.y;
++    if(!this.pivotActive){
++      if(Math.abs(this.pivotTurn)<.25)return;
++      this.pivotActive=true;this.pivotSide=-1;this.pivotNext=0;this.pivotRootX=root.position.x;this.pivotRootZ=root.position.z;
++      for(let i=0;i<2;i++){legs[i].hip.getWorldPosition(this.world);const p=this.pivotFeet[i],f=i?this.R:this.L;p.x=f.age<=.15?f.x:this.world.x;p.z=f.age<=.15?f.z:this.world.z;p.yaw=yaw;}
++    }
++    if(this.pivotSide<0){
++      let side=this.pivotNext;
++      if(Math.abs(angleDelta(yaw,this.pivotFeet[side].yaw))<.16)side=1-side;
++      if(Math.abs(angleDelta(yaw,this.pivotFeet[side].yaw))>=.16){const p=this.pivotFeet[side];p.startX=p.x;p.startZ=p.z;p.startYaw=p.yaw;this.pivotT=0;this.pivotSide=side;}
++    }
++    if(this.pivotSide>=0){const i=this.pivotSide,p=this.pivotFeet[i];this.pivotT=Math.min(1,this.pivotT+dt/.24);const q=smooth(this.pivotT);legs[i].hip.getWorldPosition(this.world);p.x=p.startX+(this.world.x-p.startX)*q;p.z=p.startZ+(this.world.z-p.startZ)*q;p.yaw=p.startYaw+angleDelta(yaw,p.startYaw)*q;if(this.pivotT>=1){this.pivotNext=1-i;this.pivotSide=-1;}}
++  }
+   private prepare(f:FootState,leg:RigJoints['legL'],phase:number,speed:number,anim:string,dt:number):number {
+     const knee=leg.knee!,ankle=leg.foot!;
+     const s=footAt(f.sample,phase,this.length,speed,anim==='crouch');
+@@ -148,6 +176,7 @@
+       f.planted=false;const endX=this.world.x+this.forward.x*this.length*.5,endZ=this.world.z+this.forward.z*this.length*.5;
+       f.x=f.swingX+(endX-f.swingX)*q;f.z=f.swingZ+(endZ-f.swingZ)*q;
+     }
++    if(this.pivotActive){const i=leg===this.j.legL?0:1,p=this.pivotFeet[i],swing=this.pivotSide===i;f.x=p.x;f.z=p.z;s.stance=!swing;s.lift=swing?.065*Math.sin(Math.PI*this.pivotT)**2:0;f.planted=!swing;if(swing)f.lastBeat=-1;else if(f.lastBeat===-1)f.lastBeat=beat;}
+     // Prevent stale anchors after teleports or very sharp turns.
+     if(Math.hypot(f.x-this.world.x,f.z-this.world.z)>this.length*.85+.15){f.x=x;f.z=z;}
+     // Adult shoe ankle is near sole; stylized rigs use ankle at .1 above root.
+@@ -231,10 +260,11 @@
+     }
+     const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y));
+     leg.hip.quaternion.setFromEuler(this.hipEuler.set(ik.hip,0,roll,'ZXY'));leg.knee!.rotation.x=ik.knee;leg.foot!.rotation.x=ik.foot;
+-    if(normalAngle>0||Math.abs(f.adultPitch)>1e-8){
++    const pivotYaw=this.pivotActive&&f.adultSole?clamp(angleDelta(this.pivotFeet[leg===this.j.legL?0:1].yaw,this.root.rotation.y),-.65,.65):0;
++    if(normalAngle>0||Math.abs(f.adultPitch)>1e-8||this.pivotActive&&f.adultSole){
+       f.adultBase.copy(leg.foot!.quaternion);
+       if(normalAngle>0)this.deltaQ.setFromAxisAngle(this.normalAxis,normalAngle);else this.deltaQ.identity();this.baseQ.setFromAxisAngle(this.zAxis,roll);this.rollQ.setFromAxisAngle(this.xAxis,f.adultPitch);
+-      leg.foot!.quaternion.setFromEuler(this.hipEuler.set(-ik.hip-ik.knee,0,-roll,'XZY')).multiply(this.deltaQ).multiply(this.baseQ).multiply(this.rollQ);f.adultOwned=true;
++      leg.foot!.quaternion.setFromEuler(this.hipEuler.set(-ik.hip-ik.knee,0,-roll,'XZY')).multiply(this.deltaQ).multiply(this.baseQ).multiply(this.pivotQ.setFromAxisAngle(this.yAxis,pivotYaw)).multiply(this.rollQ);f.adultOwned=true;
+     }
+   }
+ }
