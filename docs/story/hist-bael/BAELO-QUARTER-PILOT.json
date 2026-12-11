@@ -1,0 +1,829 @@
+{
+  "schema": "hist-city-quarter-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceMain": "51d173745130c42940a974d854f64e86194be6f5",
+  "sourceCatalogBlob": "b009238106d41311cb18f0a9be844c4105f5eab6",
+  "footprint": {
+    "width": 80,
+    "depth": 64,
+    "units": "m",
+    "area": 5120,
+    "coordinateSystem": "fictional local x/z; no geographic location approved"
+  },
+  "bodyRadius": 0.35,
+  "buildings": [
+    {
+      "id": "Q-H1",
+      "type": "house",
+      "household": "BAEL-H01",
+      "members": [
+        "BAEL-N001",
+        "BAEL-N002",
+        "BAEL-N003",
+        "BAEL-N004"
+      ],
+      "rect": [
+        4,
+        5,
+        12,
+        11
+      ],
+      "access": [
+        8,
+        12
+      ]
+    },
+    {
+      "id": "Q-H2",
+      "type": "house",
+      "household": "BAEL-H02",
+      "members": [
+        "BAEL-N005",
+        "BAEL-N006",
+        "BAEL-N007"
+      ],
+      "rect": [
+        16,
+        5,
+        24,
+        11
+      ],
+      "access": [
+        20,
+        12
+      ]
+    },
+    {
+      "id": "Q-H3",
+      "type": "house",
+      "household": "BAEL-H03",
+      "members": [
+        "BAEL-N008",
+        "BAEL-N009",
+        "BAEL-N010"
+      ],
+      "rect": [
+        28,
+        5,
+        36,
+        11
+      ],
+      "access": [
+        32,
+        12
+      ]
+    },
+    {
+      "id": "Q-H4",
+      "type": "house",
+      "household": "BAEL-H04",
+      "members": [
+        "BAEL-N011"
+      ],
+      "rect": [
+        4,
+        53,
+        12,
+        59
+      ],
+      "access": [
+        8,
+        52
+      ]
+    },
+    {
+      "id": "Q-H5",
+      "type": "house",
+      "household": "BAEL-H05",
+      "members": [
+        "BAEL-N012"
+      ],
+      "rect": [
+        16,
+        53,
+        24,
+        59
+      ],
+      "access": [
+        20,
+        52
+      ]
+    },
+    {
+      "id": "Q-H6",
+      "type": "house",
+      "household": "BAEL-H06",
+      "members": [
+        "BAEL-N013"
+      ],
+      "rect": [
+        28,
+        53,
+        36,
+        59
+      ],
+      "access": [
+        32,
+        52
+      ]
+    },
+    {
+      "id": "Q-WORK",
+      "type": "workshop",
+      "rect": [
+        48,
+        5,
+        56,
+        11
+      ],
+      "access": [
+        52,
+        12
+      ]
+    },
+    {
+      "id": "Q-STORE",
+      "type": "warehouse",
+      "rect": [
+        62,
+        5,
+        72,
+        11
+      ],
+      "access": [
+        67,
+        12
+      ]
+    },
+    {
+      "id": "Q-MARKET",
+      "type": "market",
+      "rect": [
+        64,
+        25,
+        74,
+        39
+      ],
+      "access": [
+        63,
+        32
+      ]
+    },
+    {
+      "id": "Q-WELL",
+      "type": "well",
+      "rect": [
+        44,
+        20,
+        46,
+        22
+      ],
+      "access": [
+        45,
+        18
+      ]
+    },
+    {
+      "id": "Q-FORGE",
+      "type": "forge",
+      "rect": [
+        48,
+        53,
+        56,
+        59
+      ],
+      "access": [
+        52,
+        52
+      ]
+    },
+    {
+      "id": "Q-FISH",
+      "type": "fish-processing-candidate",
+      "rect": [
+        62,
+        53,
+        72,
+        59
+      ],
+      "access": [
+        67,
+        52
+      ]
+    }
+  ],
+  "publicSpace": {
+    "id": "Q-SQUARE",
+    "rect": [
+      44,
+      26,
+      60,
+      38
+    ],
+    "walkable": true,
+    "status": "candidate"
+  },
+  "nodes": {
+    "spine0": [
+      40,
+      0
+    ],
+    "spine16": [
+      40,
+      16
+    ],
+    "spine32": [
+      40,
+      32
+    ],
+    "spine48": [
+      40,
+      48
+    ],
+    "spine64": [
+      40,
+      64
+    ],
+    "Q-H1-door": [
+      8,
+      12
+    ],
+    "Q-H1-junction": [
+      8,
+      16
+    ],
+    "Q-H2-door": [
+      20,
+      12
+    ],
+    "Q-H2-junction": [
+      20,
+      16
+    ],
+    "Q-H3-door": [
+      32,
+      12
+    ],
+    "Q-H3-junction": [
+      32,
+      16
+    ],
+    "Q-WORK-door": [
+      52,
+      12
+    ],
+    "Q-WORK-junction": [
+      52,
+      16
+    ],
+    "Q-STORE-door": [
+      67,
+      12
+    ],
+    "Q-STORE-junction": [
+      67,
+      16
+    ],
+    "Q-WELL-door": [
+      45,
+      18
+    ],
+    "Q-WELL-junction": [
+      45,
+      16
+    ],
+    "Q-H4-door": [
+      8,
+      52
+    ],
+    "Q-H4-junction": [
+      8,
+      48
+    ],
+    "Q-H5-door": [
+      20,
+      52
+    ],
+    "Q-H5-junction": [
+      20,
+      48
+    ],
+    "Q-H6-door": [
+      32,
+      52
+    ],
+    "Q-H6-junction": [
+      32,
+      48
+    ],
+    "Q-FORGE-door": [
+      52,
+      52
+    ],
+    "Q-FORGE-junction": [
+      52,
+      48
+    ],
+    "Q-FISH-door": [
+      67,
+      52
+    ],
+    "Q-FISH-junction": [
+      67,
+      48
+    ],
+    "Q-MARKET-door": [
+      63,
+      32
+    ]
+  },
+  "edges": [
+    [
+      "spine0",
+      "spine16"
+    ],
+    [
+      "spine16",
+      "spine32"
+    ],
+    [
+      "spine32",
+      "spine48"
+    ],
+    [
+      "spine48",
+      "spine64"
+    ],
+    [
+      "Q-H1-door",
+      "Q-H1-junction"
+    ],
+    [
+      "Q-H2-door",
+      "Q-H2-junction"
+    ],
+    [
+      "Q-H3-door",
+      "Q-H3-junction"
+    ],
+    [
+      "Q-WORK-door",
+      "Q-WORK-junction"
+    ],
+    [
+      "Q-STORE-door",
+      "Q-STORE-junction"
+    ],
+    [
+      "Q-WELL-door",
+      "Q-WELL-junction"
+    ],
+    [
+      "Q-H1-junction",
+      "Q-H2-junction"
+    ],
+    [
+      "Q-H2-junction",
+      "Q-H3-junction"
+    ],
+    [
+      "Q-H3-junction",
+      "spine16"
+    ],
+    [
+      "spine16",
+      "Q-WELL-junction"
+    ],
+    [
+      "Q-WELL-junction",
+      "Q-WORK-junction"
+    ],
+    [
+      "Q-WORK-junction",
+      "Q-STORE-junction"
+    ],
+    [
+      "Q-H4-door",
+      "Q-H4-junction"
+    ],
+    [
+      "Q-H5-door",
+      "Q-H5-junction"
+    ],
+    [
+      "Q-H6-door",
+      "Q-H6-junction"
+    ],
+    [
+      "Q-FORGE-door",
+      "Q-FORGE-junction"
+    ],
+    [
+      "Q-FISH-door",
+      "Q-FISH-junction"
+    ],
+    [
+      "Q-H4-junction",
+      "Q-H5-junction"
+    ],
+    [
+      "Q-H5-junction",
+      "Q-H6-junction"
+    ],
+    [
+      "Q-H6-junction",
+      "spine48"
+    ],
+    [
+      "spine48",
+      "Q-FORGE-junction"
+    ],
+    [
+      "Q-FORGE-junction",
+      "Q-FISH-junction"
+    ],
+    [
+      "spine32",
+      "Q-MARKET-door"
+    ]
+  ],
+  "residents": [
+    {
+      "id": "BAEL-N001",
+      "household": "BAEL-H01",
+      "homeBuilding": "Q-H1"
+    },
+    {
+      "id": "BAEL-N002",
+      "household": "BAEL-H01",
+      "homeBuilding": "Q-H1"
+    },
+    {
+      "id": "BAEL-N003",
+      "household": "BAEL-H01",
+      "homeBuilding": "Q-H1"
+    },
+    {
+      "id": "BAEL-N004",
+      "household": "BAEL-H01",
+      "homeBuilding": "Q-H1"
+    },
+    {
+      "id": "BAEL-N005",
+      "household": "BAEL-H02",
+      "homeBuilding": "Q-H2"
+    },
+    {
+      "id": "BAEL-N006",
+      "household": "BAEL-H02",
+      "homeBuilding": "Q-H2"
+    },
+    {
+      "id": "BAEL-N007",
+      "household": "BAEL-H02",
+      "homeBuilding": "Q-H2"
+    },
+    {
+      "id": "BAEL-N008",
+      "household": "BAEL-H03",
+      "homeBuilding": "Q-H3"
+    },
+    {
+      "id": "BAEL-N009",
+      "household": "BAEL-H03",
+      "homeBuilding": "Q-H3"
+    },
+    {
+      "id": "BAEL-N010",
+      "household": "BAEL-H03",
+      "homeBuilding": "Q-H3"
+    },
+    {
+      "id": "BAEL-N011",
+      "household": "BAEL-H04",
+      "homeBuilding": "Q-H4"
+    },
+    {
+      "id": "BAEL-N012",
+      "household": "BAEL-H05",
+      "homeBuilding": "Q-H5"
+    },
+    {
+      "id": "BAEL-N013",
+      "household": "BAEL-H06",
+      "homeBuilding": "Q-H6"
+    },
+    {
+      "id": "BAEL-N014",
+      "household": null,
+      "homeBuilding": null
+    },
+    {
+      "id": "BAEL-N015",
+      "household": null,
+      "homeBuilding": null
+    },
+    {
+      "id": "BAEL-N016",
+      "household": null,
+      "homeBuilding": null
+    },
+    {
+      "id": "BAEL-N017",
+      "household": null,
+      "homeBuilding": null
+    },
+    {
+      "id": "BAEL-N018",
+      "household": null,
+      "homeBuilding": null
+    },
+    {
+      "id": "BAEL-N019",
+      "household": null,
+      "homeBuilding": null
+    },
+    {
+      "id": "BAEL-N020",
+      "household": null,
+      "homeBuilding": null
+    }
+  ],
+  "routeTargets": [
+    "Q-WELL-door",
+    "Q-MARKET-door",
+    "Q-WORK-door",
+    "Q-STORE-door",
+    "Q-FORGE-door",
+    "Q-FISH-door",
+    "spine0",
+    "spine64"
+  ],
+  "policy": [
+    "Six house slots preserve existing household membership for 13 named characters; seven residents intentionally unassigned, no new family or title assumed.",
+    "Use previous house pilot footprint as design reference; south-facing versus north-facing openings require actual ART rotation and authority. Rectangles are obstacles only for outdoor route test; interior not part of this model.",
+    "No archaeological site, terrain slope, water, protected sites, roads, land rights or actual building location proven. No map load or real pathfinding integration; no new city navigation authority.",
+    "Public square, streets, well, work and storage are candidate locations, not existing game entities or commands; no actual fishing facility recipe or ownership inferred.",
+    "Existing village navigation/council/house/rights rules remain sole authority; historical named home mapping needs explicit stable existing-world binding, not replace legacy hash for all saves."
+  ],
+  "validation": {
+    "scope": "Static outdoor rect obstacles, sampled path centerlines <=0.05m, graph connectivity only. No actual pathfinding, traffic, collision or terrain proof.",
+    "checks": {
+      "buildingsUnique": true,
+      "buildingBounds": true,
+      "noOverlap": true,
+      "nodesWithin": true,
+      "householdsSix": true,
+      "assigned13": true,
+      "unassigned7": true,
+      "stableResidents": true,
+      "edgeClear": true,
+      "routesConnected": true
+    },
+    "samples": 4967,
+    "minClearance": 1,
+    "badEdges": [],
+    "routes": [
+      {
+        "from": "Q-H1-door",
+        "to": "Q-WELL-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H1-door",
+        "to": "Q-MARKET-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H1-door",
+        "to": "Q-WORK-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H1-door",
+        "to": "Q-STORE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H1-door",
+        "to": "Q-FORGE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H1-door",
+        "to": "Q-FISH-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H1-door",
+        "to": "spine0",
+        "pass": true
+      },
+      {
+        "from": "Q-H1-door",
+        "to": "spine64",
+        "pass": true
+      },
+      {
+        "from": "Q-H2-door",
+        "to": "Q-WELL-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H2-door",
+        "to": "Q-MARKET-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H2-door",
+        "to": "Q-WORK-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H2-door",
+        "to": "Q-STORE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H2-door",
+        "to": "Q-FORGE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H2-door",
+        "to": "Q-FISH-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H2-door",
+        "to": "spine0",
+        "pass": true
+      },
+      {
+        "from": "Q-H2-door",
+        "to": "spine64",
+        "pass": true
+      },
+      {
+        "from": "Q-H3-door",
+        "to": "Q-WELL-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H3-door",
+        "to": "Q-MARKET-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H3-door",
+        "to": "Q-WORK-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H3-door",
+        "to": "Q-STORE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H3-door",
+        "to": "Q-FORGE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H3-door",
+        "to": "Q-FISH-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H3-door",
+        "to": "spine0",
+        "pass": true
+      },
+      {
+        "from": "Q-H3-door",
+        "to": "spine64",
+        "pass": true
+      },
+      {
+        "from": "Q-H4-door",
+        "to": "Q-WELL-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H4-door",
+        "to": "Q-MARKET-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H4-door",
+        "to": "Q-WORK-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H4-door",
+        "to": "Q-STORE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H4-door",
+        "to": "Q-FORGE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H4-door",
+        "to": "Q-FISH-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H4-door",
+        "to": "spine0",
+        "pass": true
+      },
+      {
+        "from": "Q-H4-door",
+        "to": "spine64",
+        "pass": true
+      },
+      {
+        "from": "Q-H5-door",
+        "to": "Q-WELL-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H5-door",
+        "to": "Q-MARKET-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H5-door",
+        "to": "Q-WORK-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H5-door",
+        "to": "Q-STORE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H5-door",
+        "to": "Q-FORGE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H5-door",
+        "to": "Q-FISH-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H5-door",
+        "to": "spine0",
+        "pass": true
+      },
+      {
+        "from": "Q-H5-door",
+        "to": "spine64",
+        "pass": true
+      },
+      {
+        "from": "Q-H6-door",
+        "to": "Q-WELL-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H6-door",
+        "to": "Q-MARKET-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H6-door",
+        "to": "Q-WORK-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H6-door",
+        "to": "Q-STORE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H6-door",
+        "to": "Q-FORGE-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H6-door",
+        "to": "Q-FISH-door",
+        "pass": true
+      },
+      {
+        "from": "Q-H6-door",
+        "to": "spine0",
+        "pass": true
+      },
+      {
+        "from": "Q-H6-door",
+        "to": "spine64",
+        "pass": true
+      }
+    ]
+  }
+}
