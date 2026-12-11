@@ -1,0 +1,30 @@
+--- a/client/src/render/gpu-mem.ts
++++ b/client/src/render/gpu-mem.ts
+@@ -211,6 +211,17 @@
+   const bufBound = new Map<number, WebGLBuffer | null>();
+   let rbBound: WebGLRenderbuffer | null = null;
+ 
++  // Context loss invalidates every GL object, without individual delete calls.
++  gl.canvas?.addEventListener('webglcontextlost', () => {
++    t.tex.clear();
++    t.buf.clear();
++    t.rb.clear();
++    bound.clear();
++    bufBound.clear();
++    rbBound = null;
++    unit = 0;
++  });
++
+   const texTarget = (target: number): number => (target >= 0x8515 && target <= 0x851a ? 0x8513 : target); // cube faces → CUBE_MAP
+   const cur = (target: number): WebGLTexture | null => bound.get(`${unit}:${texTarget(target)}`) ?? null;
+   const put = (target: number, level: number, bytes: number) => {
+@@ -227,7 +238,8 @@
+     (gl as unknown as Record<string, unknown>)[name] = function (this: unknown, ...args: unknown[]) {
+       const r = orig.apply(gl, args);
+       try {
+-        (after as (...a: unknown[]) => void)(...args);
++        // Calls on a lost context are ignored by GL, so do not count them.
++        if (!gl.isContextLost?.()) (after as (...a: unknown[]) => void)(...args);
+       } catch {
+         /* accounting must never break rendering */
+       }
