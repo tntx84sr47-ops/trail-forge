@@ -1,0 +1,99 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index e9d3d7d..cc20803 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -339,32 +339,35 @@
+-  private async enter(c: Conn, code: string) {
+-    await this.gc();
+-    const r = this.rooms[code];
+-    const p = this.players[c.pid!]!;
+-    if (!r) return this.send(c, { t: 'error', k: 'no_room' });
+-    { const n = childRefusalNotice(r, p, this.now(), this.refusals); if (n) for (const o of this.conns) if (o.room === r.code && o.pid !== p.id && this.players[o.pid!]?.profile === 'adult') this.send(o, n); } // ==== LIVEOPS ==== S-279a028 tell the adults
+-    if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
+-    if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
+-    if (p.room && p.room !== code) this.leave(c, p);
+-    // G176: only keep a roster seat after sim.join succeeds (no ghost members on join_failed)
+-    const added = !r.members.includes(p.id);
+-    if (added) {
+-      if (r.members.length >= MAX_MEMBERS) return this.send(c, { t: 'error', k: 'room_full' });
+-      r.members.push(p.id);
+-    }
+-    const sim = await this.sim(code);
+-    if (!sim.join(p.id, { profile: p.profile, char: p.char, tier: p.tier, kind: p.kind })) { // ==== COMBAT ==== C-A2 tier; K13 hello kind (toddler safety)
+-      if (added) r.members = r.members.filter((id) => id !== p.id);
+-      return this.send(c, { t: 'error', k: 'join_failed' });
+-    }
+-    c.room = code;
+-    p.room = code;
+-    this.metaDirty = true;
+-    this.dirty.add(code);
+-    this.send(c, { t: 'room', room: this.roomView(r) });
+-    this.send(c, { t: 'chatHistory', list: this.visibleChat(r, p) });
+-    const snap = sim.addViewer(p.id);
+-    this.send(c, { t: 'snap', tick: snap.tick, state: snap.state });
+-    this.bcast(code, { t: 'presence', id: p.id, online: true }, c);
+-    this.pushRoom(code);
+-  }
+-
++  private async enter(c: Conn, code: string) {
++    await this.gc(); // GC can call save(); never acquire a room tail before GC.
++    return this.serial('room:' + code, () => this.enterLocked(c, code));
++  }
++
++  private async enterLocked(c: Conn, code: string) {
++    if (!this.conns.has(c)) return;
++    const r = this.rooms[code];
++    const p = this.players[c.pid!]!;
++    if (!r) return this.send(c, { t: 'error', k: 'no_room' });
++    { const n = childRefusalNotice(r, p, this.now(), this.refusals); if (n) for (const o of this.conns) if (o.room === r.code && o.pid !== p.id && this.players[o.pid!]?.profile === 'adult') this.send(o, n); } // ==== LIVEOPS ==== S-279a028 tell the adults
++    if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
++    if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
++    if (p.room && p.room !== code) this.leave(c, p);
++    // G176: only keep a roster seat after sim.join succeeds (no ghost members on join_failed)
++    const added = !r.members.includes(p.id);
++    if (added && r.members.length >= MAX_MEMBERS) return this.send(c, { t: 'error', k: 'room_full' });
++    const sim = await this.sim(code);
++    if (!this.conns.has(c) || c.pid !== p.id) return;
++    if (!sim.join(p.id, { profile: p.profile, char: p.char, tier: p.tier, kind: p.kind })) { // ==== COMBAT ==== C-A2 tier; K13 hello kind (toddler safety)
++      return this.send(c, { t: 'error', k: 'join_failed' });
++    }
++    if (added) r.members.push(p.id);
++    c.room = code;
++    p.room = code;
++    this.metaDirty = true;
++    this.dirty.add(code);
++    this.send(c, { t: 'room', room: this.roomView(r) });
++    this.send(c, { t: 'chatHistory', list: this.visibleChat(r, p) });
++    const snap = sim.addViewer(p.id);
++    this.send(c, { t: 'snap', tick: snap.tick, state: snap.state });
++    this.bcast(code, { t: 'presence', id: p.id, online: true }, c);
++    this.pushRoom(code);
++  }
++
+@@ -730,10 +733,16 @@
+-  async roomCopies(code: string) { return this.rooms[code] ? { ok: true, code, copies: await this.daily.list(code) } : { ok: false, err: 'no_room' }; }
+-  async restoreRoom(code: string, from: string): Promise<RestoreResult> {
+-    const r = this.rooms[code];
+-    if (r && this.roomConns(code).length === 0) await this.save(); // the live world is stored first, so restore keeps it as simprev
+-    return restoreRoom(this.store, this.now, code, from, {
+-      exists: !!r, busy: this.roomConns(code).length > 0,
+-      closeLive: () => { this.sims.get(code)?.dispose(); this.sims.delete(code); this.dirty.delete(code); this.watch.forget(code); /* ==== LIVEOPS ==== S-b7e4cd5 */ },
+-      loadsCleanly: (save) => { const t = new RoomSim({ seed: roomSeed(code), mapId: r?.map ?? 'moontrail', hardcore: r?.mode === 'hardcore', save, worldV: r?.worldV ?? 1 }); const ok = !t.loadFailed; t.dispose(); return ok; },
+-    });
+-  }
++  async roomCopies(code: string) {
++    return this.serial('room:' + code, async () => this.rooms[code] ? { ok: true, code, copies: await this.daily.list(code) } : { ok: false, err: 'no_room' });
++  }
++  async restoreRoom(code: string, from: string): Promise<RestoreResult> {
++    return this.serial('room:' + code, () => this.restoreRoomLocked(code, from));
++  }
++
++  private async restoreRoomLocked(code: string, from: string): Promise<RestoreResult> {
++    const r = this.rooms[code];
++    if (r && this.roomConns(code).length === 0) await this.saveRoomLocked(code); // already inside the same room tail; do not call save()
++    return restoreRoom(this.store, this.now, code, from, {
++      exists: !!r, busy: this.roomConns(code).length > 0,
++      closeLive: () => { this.sims.get(code)?.dispose(); this.sims.delete(code); this.dirty.delete(code); this.watch.forget(code); /* ==== LIVEOPS ==== S-b7e4cd5 */ },
++      loadsCleanly: (save) => { const t = new RoomSim({ seed: roomSeed(code), mapId: r?.map ?? 'moontrail', hardcore: r?.mode === 'hardcore', save, worldV: r?.worldV ?? 1 }); const ok = !t.loadFailed; t.dispose(); return ok; },
++    });
++  }
