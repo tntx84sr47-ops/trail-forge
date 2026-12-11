@@ -1,6 +1,6 @@
 /** NG04 offline/CPU depth raster of existing regional mid LOD recipe. No browser/Three dependency. Rows bottom-up for DataTexture. */
 export function regionalAtlasView(parts, palette, axis, tile=64) {
- if(!Number.isInteger(tile)||tile<16||tile>256||!['front','side'].includes(axis)||!parts.length)throw new Error('bad atlas view');
+ if(!Number.isInteger(tile)||tile<16||tile>256||!['front','side','top'].includes(axis)||!parts.length)throw new Error('bad atlas view');
  const triangles=[];
  for(const part of parts){
   const [w,h,d]=part.size,[x,y,z]=part.p, a=w/2,b=d/2;
@@ -12,7 +12,7 @@ export function regionalAtlasView(parts, palette, axis, tile=64) {
    const c=h/2;verts=[[-a,-c,b],[a,-c,b],[a,c,b],[-a,c,b],[-a,-c,-b],[a,-c,-b],[a,c,-b],[-a,c,-b]];
    faces=[[0,1,2],[0,2,3],[4,7,6],[4,6,5],[0,3,7],[0,7,4],[1,5,6],[1,6,2],[3,2,6],[3,6,7],[0,4,5],[0,5,1]];
   }else throw new Error('unknown shape');
-  const projected=verts.map(v=>axis==='front'?[v[0]+x,v[1]+y,v[2]+z]:[-v[2]-z,v[1]+y,v[0]+x]);
+  const projected=verts.map(v=>axis==='front'?[v[0]+x,v[1]+y,v[2]+z]:axis==='side'?[-v[2]-z,v[1]+y,v[0]+x]:[v[0]+x,-v[2]-z,v[1]+y]);
   const hex=palette[part.key];if(!Number.isInteger(hex)||hex<0||hex>0xffffff)throw new Error('bad palette');
   const rgb=[hex>>16&255,hex>>8&255,hex&255];
   for(const f of faces)triangles.push({v:f.map(i=>projected[i]),rgb});
