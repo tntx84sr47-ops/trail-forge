@@ -4810,3 +4810,5 @@ S-8402e94	S-8402e94	2026-12-11	LEAD	coord/HANDOFF.md:3155	do not auto-play `ch1_
 S-031adc7	S-031adc7	2026-12-11	LIVEOPS	coord/HANDOFF.md:3156	1) the nightly soak could print busyMax24h next to busyMin24h in its summary
 S-a21cd3d	S-a21cd3d	2026-12-11	LEAD	coord/HANDOFF.md:3157	re-derive the slope/travel-lean opt-ins on the new grounding.ts only if the owner notices slope stepping
 S-1fb2307	S-1fb2307	2026-12-11	LEAD	coord/HANDOFF.md:3157	a `?perf` foot-slide counter so this can be measured in-game
+S-0f0bd95	S-0f0bd95	2026-12-11	LEAD	coord/HANDOFF.md:3159	one canonical `?herolook=review` alias for the 7 flags so testers do not paste a long query
+S-6b94603	S-6b94603	2026-12-11	LEAD	coord/HANDOFF.md:3159	tell ChatGPT to run `tsc` on its branches (two of its patches this week did not compile)

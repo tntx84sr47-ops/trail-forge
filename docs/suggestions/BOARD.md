@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4811** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3720** distinct after merging repeats (`map.tsv`)
+- **4813** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3722** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3356 · claimed 1 · done 314 · rejected 23 · dup 2
+- next (P0) 0 · open 3357 · claimed 2 · done 314 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,11 +18,11 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-10 20:34 | COMBAT S-2ea8414: ammo count on the hotbar (#1269) |
+| COMBAT | 2026-12-10 21:59 | COMBAT claim S-9c30e9f (#1291) |
 | ITEMS | 2026-12-10 20:23 | ITEMS W2-07 stage 4: save/rejoin receipt + fix: villages no longer reset on every reload ( |
 | LIVEOPS | 2026-12-10 21:46 | LIVEOPS S-e974f0b: /health busyMax24h (longest busy stretch) + card row (#1287) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-10 21:50 | ChatGPT W2-06 cinematic: 7 authored cutscene previews + family performance accents (#1288) |
+| ChatGPT/art | 2026-12-10 21:54 | ChatGPT NG06 foot-IK combined patch (stop settle, swing start, scale, hip roll) (#1290) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -37,6 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-9c30e9f | P0 | 6 | COMBAT | claimed (claude5) | 1 | 2026-12-08 | COMBAT verify existing hold/release controls and reticle visibility on both keyboard/mouse and touch, including blocked panels |
 
 ## P1 by lane
 
@@ -176,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 29 | 168 | 1491 |
+| LEAD | 29 | 168 | 1493 |
 | WORLD | 4 | 14 | 362 |
-| COMBAT | 3 | 8 | 240 |
+| COMBAT | 3 | 7 | 240 |
 | ITEMS | 17 | 24 | 372 |
-| ART | 4 | 22 | 238 |
+| ART | 4 | 23 | 237 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 41 |
 | Grok | 2 | 2 | 158 |
