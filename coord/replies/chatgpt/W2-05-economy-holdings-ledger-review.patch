@@ -1,0 +1,61 @@
+diff --git a/shared/invariants.ts b/shared/invariants.ts
+index 416b4d1..4f21273 100644
+--- a/shared/invariants.ts
++++ b/shared/invariants.ts
+@@ -198,7 +198,13 @@
+   const ids = new Set([...Object.keys(a.units), ...Object.keys(b.units)]);
+   for (const id of ids) {
+     if (opts.allow?.includes(id)) continue;
+-    const d = (b.units[id] ?? 0) - (a.units[id] ?? 0);
++    const before = a.units[id] === undefined ? 0 : a.units[id]!;
++    const after = b.units[id] === undefined ? 0 : b.units[id]!;
++    if (!Number.isFinite(before) || !Number.isFinite(after)) {
++      out.push(`${id}: non-finite ledger total`);
++      continue;
++    }
++    const d = after - before;
+     if (Math.abs(d) > EPS) out.push(`${id} ${d > 0 ? '+' : ''}${d}`);
+   }
+   // A uid may appear (a plain durable stack became instances: the unit count above proves nothing was minted),
+@@ -208,8 +214,12 @@
+     if (b.uniq[u] === undefined && b.sold?.includes(u) && !a.sold?.includes(u)) continue; // W2-07 s3: sold to a village
+     if (a.uniq[u] !== b.uniq[u]) out.push(`uid ${u}: ${a.uniq[u]} → ${b.uniq[u] ?? '∅'}`);
+   }
+-  const dc = b.coins - a.coins - (opts.coins ?? 0);
+-  if (Math.abs(dc) > EPS) out.push(`coins ${dc > 0 ? '+' : ''}${dc}`);
++  const expected = opts.coins === undefined ? 0 : opts.coins;
++  if (![a.coins, b.coins, expected].every(Number.isFinite)) out.push('coins: non-finite ledger total');
++  else {
++    const dc = b.coins - a.coins - expected;
++    if (Math.abs(dc) > EPS) out.push(`coins ${dc > 0 ? '+' : ''}${dc}`);
++  }
+   return out;
+ }
+ 
+@@ -245,17 +255,20 @@
+   const m = members(state).find((x) => x.id === pid);
+   if (!m) return '';
+   const rows: string[] = [];
+-  const add = (w: string, r: InvStack) => rows.push(r.uid !== undefined ? `${w}:${r.id}#${r.uid}:${r.g ?? 0}:${r.dur}` : `${w}:${r.id}`);
+-  const plain: Record<string, number> = {};
++  const add = (w: string, r: InvStack) => rows.push(JSON.stringify([w, r.id, r.uid ?? null, r.g ?? null, r.dur ?? null, r.by ?? null, r.sg ?? null, r.eq ?? null, r.qty]));
++  const plain = new Map<string, number>();
+   for (const r of m.inv) {
+-    if (r.uid !== undefined) add('b', r);
+-    else plain[r.id] = (plain[r.id] ?? 0) + r.qty;
++    if (r.uid !== undefined || r.dur !== undefined || r.by !== undefined || r.sg !== undefined || r.eq !== undefined) add('b', r);
++    else {
++      const key = JSON.stringify([r.id, r.g ?? null]);
++      plain.set(key, (plain.get(key) ?? 0) + r.qty);
++    }
+   }
+   for (const [slot, id] of Object.entries(m.worn.equipment ?? {})) {
+     if (!id) continue;
+     const q = m.worn.equipQ?.[slot as GearSlot];
+-    add(`w${slot}`, { id: id as never, qty: 1, uid: q?.uid ?? '-', g: q?.g as Grade, dur: q?.dur });
++    add(`w${slot}`, { id: id as never, qty: 1, uid: q?.uid, g: q?.g as Grade, dur: q?.dur, by: q?.by, sg: q?.sg });
+   }
+   rows.sort();
+-  return JSON.stringify({ rows, plain: Object.entries(plain).sort(), coins: m.coins });
++  return JSON.stringify({ rows, plain: [...plain].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0), coins: m.coins });
+ }
