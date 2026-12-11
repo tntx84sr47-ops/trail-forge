@@ -1,7 +1,8 @@
 /* S-bc7fcfe — the HUD boss ring model: gentle = amber calm share, Hardcore = red health; none for a window, a calmed /
    defeated boss, no boss; the middle letter from the RU / EN name. */
 import { describe, expect, it } from 'vitest';
-import { BossTurn, CALM_COLOR, HP_COLOR, TURN_SEC, ringModel, yawToward } from '../client/src/combat/boss-ring-chip.ts';
+import { BossTurn, bossInView, PULSE_GAP_S, RING_TAPPED_KEY, RingPulse, CALM_COLOR, HP_COLOR, TURN_SEC, ringModel, yawToward } from '../client/src/combat/boss-ring-chip.ts';
+import { HINT_KEYS } from '../client/src/start/hint-scope.ts';
 
 const b = (over: Partial<{ bar: number; barMax: number; mode: string; id: string }> = {}) => ({ uid: 'b1', id: 'boss_tinnik', bar: 30, barMax: 100, mode: 'idle', ...over });
 
@@ -40,5 +41,26 @@ describe('S-bc7fcfe boss ring', () => {
     let y = 0;
     while (wrap.active) y = wrap.step(0.05)!;
     expect(Math.abs(y - (Math.PI + 0.1))).toBeLessThan(1e-9);
+  });
+  it('S-53cbdc9: pulse when the boss leaves the view, at most once per gap, never after a tap; a new fight resets', () => {
+    const p = new RingPulse();
+    const no = () => false;
+    expect(p.tick(true, true, no, 0)).toBe(false); // in view
+    expect(p.tick(true, false, no, 1)).toBe(true); // left the view
+    expect(p.tick(true, false, no, 2)).toBe(false); // still out: no repeat
+    expect(p.tick(true, true, no, 3)).toBe(false);
+    expect(p.tick(true, false, no, 4)).toBe(false); // left again inside the gap
+    expect(p.tick(true, true, no, 5)).toBe(false);
+    expect(p.tick(true, false, no, 1 + PULSE_GAP_S)).toBe(true); // after the gap
+    expect(p.tick(true, true, () => true, 50)).toBe(false);
+    expect(p.tick(true, false, () => true, 51)).toBe(false); // tapped before: never
+    const q = new RingPulse();
+    expect(q.tick(true, false, no, 0)).toBe(true); // a fight that starts with the boss out of view
+    expect(q.tick(false, false, no, 1)).toBe(false);
+    expect(bossInView({ x: 0, z: 0 }, Math.PI / 2, { x: 10, z: 0 })).toBe(true); // facing +x, boss at +x
+    expect(bossInView({ x: 0, z: 0 }, -Math.PI / 2, { x: 10, z: 0 })).toBe(false); // behind
+    expect(bossInView({ x: 0, z: 0 }, 0, { x: 10, z: 10 })).toBe(true); // 45° off
+    expect(bossInView({ x: 0, z: 0 }, 0, { x: 10, z: 1 })).toBe(false); // ~84° off
+    expect(HINT_KEYS).toContain(RING_TAPPED_KEY); // per person, back with the parent's hint reset
   });
 });

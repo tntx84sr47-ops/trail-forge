@@ -21,6 +21,7 @@ test('S-bc7fcfe: the boss ring on the HUD for the whole fight', async () => {
     if (st.story) st.story.card = null;
     Object.assign(st.companions.jacqueline, { controller: 'ai', mode: 'wait' });
     (st.combat.arenas ??= {}).boss_tinnik = { wins: 1, doneAt: -1e9 };
+    localStorage.removeItem('tf.b1.ringTapped');
     const p = st.player.position;
     p.x = x - 12; p.z = z; p.y = tf.heightAt(p.x, p.z) + 0.1;
   }, [T.x, T.z]);
@@ -50,6 +51,8 @@ test('S-bc7fcfe: the boss ring on the HUD for the whole fight', async () => {
   expect(r.box![0] + r.box![2]).toBeLessThanOrEqual(map[0]); // beside the minimap, not on it
   expect(Math.abs(r.box![1] - map[1])).toBeLessThan(12);
   await page.screenshot({ path: 'docs/shots/boss-ring-956x440.png' });
+  // S-53cbdc9: he is behind the camera → the ring pulsed to teach the tap
+  expect(r.pulses).toBeGreaterThanOrEqual(1);
   // S-425f99b: a real tap on the ring turns the camera to him
   const yaw0 = await page.evaluate(() => (window as any).__tf.state.player.yaw as number);
   await tap(cdp, await centerOf(page, '#tfBossRing'));
@@ -65,6 +68,12 @@ test('S-bc7fcfe: the boss ring on the HUD for the whole fight', async () => {
   expect(Math.cos(face.yaw - face.to)).toBeGreaterThan(0.97); // within ~14°: facing him now
   expect(Math.cos(yaw0 - face.to)).toBeLessThan(0); // it was a real turn (he was behind)
   await page.screenshot({ path: 'docs/shots/boss-ring-turned-956x440.png' });
+  expect(await page.evaluate(() => localStorage.getItem('tf.b1.ringTapped'))).toBe('1');
+  // S-53cbdc9: turning away again after the tap (and after the 20 s gap would not matter) — no more pulses for this person
+  const p1 = await page.evaluate(() => (window as any).__tfB1.bossRing.pulses as number);
+  await page.evaluate(() => (window as any).__tf.command({ type: 'look', yaw: -Math.PI / 2, pitch: -0.2 }));
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => (window as any).__tfB1.bossRing.pulses as number)).toBe(p1);
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
   await expect.poll(async () => (await ring()).vis, { timeout: 5_000 }).toBe(false);
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));

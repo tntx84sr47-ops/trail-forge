@@ -650,3 +650,4 @@ date	id	status	by	target	note
 2026-12-11	S-d3fa14c	rejected	claude5-liveops	LIVEOPS	not LIVEOPS: the Hand over chip is COMBAT's (SQ3); left for COMBAT to re-file if wanted
 2026-12-11	S-7c0911d	done	claude5-liveops	LIVEOPS	the install hint is checked every frame (requestAnimationFrame) instead of a 300 ms poll: a panel / story dialog opening hides it the next frame; client/src/pwa.ts
 2026-12-11	S-53cbdc9	claimed	claude5	COMBAT	batch 32: the HUD boss ring pulses when the boss leaves the view (at most once per 20 s, stops after the first tap per person) — teaches the tap-to-turn
+2026-12-11	S-53cbdc9	done	COMBAT		boss ring pulses when the boss leaves the view merged

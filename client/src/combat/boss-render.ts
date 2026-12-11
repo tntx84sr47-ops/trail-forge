@@ -51,7 +51,7 @@ import { getLocale } from '../i18n';
 import { Finishes, finishLine, finishStats, type FinishBurst } from './boss-finish';
 import { CalmLineQueue, mobFinishes, mobFinishStats } from './mob-finish'; // S-c95c690; S-4dcd58c
 import { JacCheer } from './jac-cheer'; // S-cefbbfb
-import { BossRingChip, BossTurn, bossRingStats, ringModel, yawToward } from './boss-ring-chip'; // S-bc7fcfe; S-425f99b
+import { BossRingChip, BossTurn, bossInView, bossRingStats, ringModel, RingPulse, yawToward } from './boss-ring-chip'; // S-bc7fcfe; S-425f99b; S-53cbdc9
 import { BoldZonesTip } from './bold-zones-tip'; // S-be00b74
 import { AimRankTip } from './aim-rank'; // S-3f80030
 import { BrokenThrowCue, brokenThrowStats, CLACK_GAIN, CLACK_PITCH, frayLine } from './broken-throw.ts'; // S-d002f2c + S-6b586dc; S-1bc7580
@@ -137,6 +137,8 @@ export class BossRender {
   private readonly bossRing = new BossRingChip(); // S-bc7fcfe the fight's boss ring on the HUD
   private readonly bossTurn = new BossTurn(); // S-425f99b tap the ring = turn to the boss
   private turnAsk = false;
+  private readonly ringPulse = new RingPulse(); // S-53cbdc9
+  private pulseClock = 0; // S-53cbdc9
   private readonly cues = new BehaviourCues(); // CQ2/CQ3 cues (interrupt / startle / deep / break)
   private readonly poise = new PoiseChip(); // CQ3-4 hammer poise count
   /** B1 K11: name card, entrance roar and boss music by phase (existing A3 tracks through a3-music BossMusic). */
@@ -391,6 +393,7 @@ export class BossRender {
     const pick = pickMusic(bosses, state.player.position, this.musicUid);
     const key = pick ? `${pick.id}:${pick.phase}` : '';
     { const rb = pick ? bosses.find((x) => x.uid === pick.uid) : null; this.bossRing.onTap ??= () => { this.turnAsk = true; }; if (this.turnAsk && rb) { const p = state.player.position; this.bossTurn.start(state.player.yaw, yawToward(p.x, p.z, rb.x, rb.z)); bossRingStats.turns++; } this.turnAsk = false; const ty = this.bossTurn.step(dt); if (ty !== null) state.player.yaw = ty; this.bossRing.update(ringModel(rb as never, gentle(state), getLocale() === 'ru', !!state.panel || !!state.dialog), pick?.uid ?? ''); } // S-bc7fcfe
+    { const rb = pick ? bosses.find((x) => x.uid === pick.uid) : null; this.pulseClock += dt; const inView = !rb || bossInView(state.player.position, state.player.yaw, rb); bossRingStats.inView = inView; if (this.ringPulse.tick(bossRingStats.shown, inView, () => this.bossRing.tapped(), this.pulseClock)) this.bossRing.pulse(); } // S-53cbdc9 teach the tap
     // BossMusic remembers the boss/phase even when nothing could play: wait until audio is unlocked (first tap)
     const audible = audioEngine.ctx?.state === 'running';
     if (key !== this.musicKey && (audible || !pick)) {

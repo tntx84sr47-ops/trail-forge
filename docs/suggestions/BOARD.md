@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4906** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3790** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 46
-- next (P0) 0 · open 3395 · claimed 1 · done 336 · rejected 32 · dup 2
+- **4915** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3796** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 119
+- next (P0) 0 · open 3400 · claimed 1 · done 337 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,9 +18,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-11 12:06 | COMBAT S-425f99b: tap the boss ring to turn to the boss (#1347) |
+| COMBAT | 2026-12-11 14:00 | COMBAT claim S-53cbdc9 (#1352) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
-| LIVEOPS | 2026-12-11 10:05 | LIVEOPS S-0d4f95d: /admin/vitals names the slow and physics rooms (owner token) (#1341) |
+| LIVEOPS | 2026-12-11 14:13 | LIVEOPS: RELEASE-CHECKLIST line 12 PASS — restore-world dry-run on the real worker code (# |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 22:29 | inventory: the other ChatGPT review branches and why they are parked (#1303) |
 
@@ -46,7 +46,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
@@ -84,8 +84,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-53cbdc9 | P1 | 8 | COMBAT | open | 1 | 2026-12-11 | a short pulse on the ring the first time the boss is out of view, so the child learns the tap |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
+| S-235cd70 | P1 | 7 | COMBAT | open | 2 | 2026-12-11 | COMBAT: check other camera-projection users in boss-render for the same lag after a teleport |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 
 ### ITEMS (17)
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 170 | 1515 |
-| WORLD | 5 | 14 | 365 |
-| COMBAT | 3 | 7 | 241 |
+| LEAD | 28 | 170 | 1517 |
+| WORLD | 5 | 14 | 366 |
+| COMBAT | 3 | 7 | 242 |
 | ITEMS | 17 | 25 | 377 |
-| ART | 4 | 20 | 240 |
+| ART | 4 | 19 | 241 |
 | AUDIO | 0 | 2 | 41 |
-| LIVEOPS | 1 | 0 | 40 |
+| LIVEOPS | 1 | 1 | 40 |
 | Grok | 2 | 2 | 158 |
