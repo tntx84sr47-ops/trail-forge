@@ -1,0 +1,80 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 38ba979..23387d1 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -133,6 +133,7 @@
+   /** ==== LIVEOPS ==== S-2388d1c: dev / test hubs only — after every `n`th frame each viewer also gets `{t:'probe', tick, hash, cmds}`. */
+   setProbe(n: number) { this.probeEvery = Math.max(0, n | 0); }
+   private writeTails = new Map<string, Promise<void>>();
++  private reservingCodes = new Set<string>();
+   private readonly saveConcurrency: number;
+   private saveActive = 0;
+   private saveWaiters: (() => void)[] = [];
+@@ -228,6 +229,8 @@
+     this.metaDirty = true;
+     // No destructive operation before the deletion intent is present in BOTH roster copies.
+     await this.flushMeta();
++    // Permanent code reservation must survive the removal of the roster and live keys.
++    await this.store.put('roomused:' + code, '1');
+     for (const c of this.roomConns(code)) {
+       this.send(c, { t: 'roomDeleted', code });
+       c.room = null;
+@@ -260,11 +263,27 @@
+   private hex(n: number) {
+     return Array.from(this.rnd(n), (b) => b.toString(16).padStart(2, '0')).join('');
+   }
+-  private newCode() {
+-    let c: string;
+-    do c = Array.from(this.rnd(6), (b) => CODE_ABC[b % CODE_ABC.length]).join('');
+-    while (this.rooms[c] || this.writeTails.has('room:' + c));
+-    return c;
++  /** Never reuse a new or retired code, including across Hub restart.
++   * Known legacy archives are also reserved; historical timestamp-only undo
++   * keys cannot be enumerated by Store and require an offline inventory. */
++  private async newCode(): Promise<string | null> {
++    for (let attempt = 0; attempt < 64; attempt++) {
++      const c = Array.from(this.rnd(6), b => CODE_ABC[b % CODE_ABC.length]).join('');
++      if (this.rooms[c] || this.writeTails.has('room:' + c) || this.reservingCodes.has(c)) continue;
++      this.reservingCodes.add(c);
++      try {
++        const keys = ['roomused:' + c, 'sim:' + c, 'simday:' + c, 'simday:' + c + ':t',
++          'simver:' + c, 'simpre:' + c + ':info', 'simpre:' + c + ':t', 'simpre:' + c + ':info:pending',
++          'simpre:' + c + ':0', 'simpre:' + c + ':1', 'simbak:' + c + ':t', 'simbak:' + c + ':pending',
++          'simbak:' + c + ':0', 'simbak:' + c + ':1', 'simbak:' + c + ':2'];
++        let used = false;
++        for (const key of keys) if (await this.store.get(key) !== undefined) { used = true; break; }
++        if (used || this.rooms[c] || this.writeTails.has('room:' + c)) continue;
++        await this.store.put('roomused:' + c, '1');
++        return c;
++      } finally { this.reservingCodes.delete(c); }
++    }
++    return null;
+   }
+   private send(c: Conn, m: unknown) {
+     try {
+@@ -496,8 +515,15 @@
+         if (mode === 'hardcore' && !pin) return this.send(c, { t: 'error', k: 'pin_needed' });
+         const capErr = worldCapError(this.rooms, p.id, m.temp === true); // ==== LIVEOPS ==== S-225f37e: a 6th hosted world is refused, nothing is deleted
+         if (capErr) return this.vitals.capRefused(), this.send(c, { t: 'error', k: capErr }); // ==== LIVEOPS ==== S-1271376 counted for /health
+-        const code = this.newCode();
++        const epoch = this.bumpEntry(c);
+         const salt = this.hex(8);
++        const hashedPin = pin ? { salt, hash: await pinHash(salt, pin) } : undefined;
++        if (!this.entryCurrent(c, p.id, epoch)) return;
++        const code = await this.newCode();
++        if (!this.entryCurrent(c, p.id, epoch)) return;
++        if (!code) return this.send(c, { t: 'error', k: 'join_failed' });
++        const capAfter = worldCapError(this.rooms, p.id, m.temp === true);
++        if (capAfter) return this.vitals.capRefused(), this.send(c, { t: 'error', k: capAfter });
+         this.rooms[code] = {
+           code,
+           name: clean(m.name || 'Family'),
+@@ -506,7 +532,7 @@
+           members: [],
+           created: this.now(),
+           map: m.map === 'florida' ? 'florida' : 'moontrail',
+-          ...(pin ? { pin: { salt, hash: await pinHash(salt, pin) } } : {}),
++          ...(hashedPin ? { pin: hashedPin } : {}),
+           ...(m.temp === true ? { temp: true } : {}),
+           ...(roomWorldV(m.worldV) === 2 ? { worldV: 2 as const } : {}), // v1 room records stay as before
+           ...(m.companion === false ? { companion: false as const } : {}), // J1
