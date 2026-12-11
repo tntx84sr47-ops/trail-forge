@@ -50,3 +50,12 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 
 ## Unmerged ChatGPT branches (checked 2026-12-10)
 Newest `origin/art/*` and `origin/review/*` branches carry the hero lane (ART-11, ChatGPT's own) and native/Godot/lighting studies (m33–m38): no live seat in the web client, nothing integrable by LEAD without the owner of those lanes.
+
+## W2-04 DEVICE-PERF (review/w2-04-device-perf-20261210) — LEAD pass 2026-12-11
+| Item | Status | Note |
+|---|---|---|
+| water-lazy-height.patch (shared/world/water.ts) | WIRED | `waterAt` reads the ground only inside the lake radius; bit-identical results (ChatGPT: 133344/133344 queries; ours: conformance pack + 25 world/water/dungeon files green); v2 first sim tick 166→73 ms median in ChatGPT's Node run |
+| corridor-height.patch (shared/world/spaces.ts) | WIRED | one centreline height reused for the dry check and the slope; dungeon/arena layout tests unchanged |
+| terrain-stream-serialize.patch (terrain-stream.ts + worker) | WIRED | the worker acknowledges every delta (`unchanged`), one request in flight, next grid waits for the running morph; e2e world2-we10c-earthwork + world2-w6-terrain green |
+| world-part-lifetime / forest-epoch-lifetime patches | NEEDS-SEAT | dispose on world rebuild (0.9–5.6 MiB per rebuild, ChatGPT estimate); risk of disposing a shared cache → wants a real renderer.info before/after on a phone first |
+| cold-start prewarm experiment | SKIPPED | ChatGPT itself says "do not stack"; superseded by the work-removal patches above |

@@ -104,7 +104,7 @@ export class StableView {
       if (hr) parts.push(hr);
     }
     // ==== LEAD end ====
-    const g = mergeGeometries(parts.map((p) => { const n = p.toNonIndexed(); n.deleteAttribute('uv'); return n; }), false)!;
+    const g = mergeGeometries(parts.map((p) => { const n = p.index ? p.toNonIndexed() : p.clone(); n.deleteAttribute('uv'); return n; }), false)!;
     for (const p of parts) p.dispose();
     g.computeVertexNormals();
     return g;

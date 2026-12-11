@@ -67,6 +67,8 @@ test('v2 earthwork: command → drawn ground rises at the project', async () => 
     return q.ok || `${q.reason} ` + JSON.stringify(bill.earthCircles(g.state).filter((c: any) => Math.hypot(c.x - p.x, c.z - p.z) < 30).map((c: any) => [c.why, Math.round(c.x - p.x), Math.round(c.z - p.z), c.r]));
   }, { p: plan!.p, m: MODS });
   expect(ok).toBe(true);
+  // the command is applied on the next sim tick (slow software GL): wait for it instead of reading at once
+  await expect.poll(async () => page.evaluate(() => (window as any).__TF.game.state.terrainDelta?.rev ?? 0), { timeout: 30_000 }).toBe(1);
   const after = await page.evaluate((p) => ({ rev: (window as any).__TF.game.state.terrainDelta?.rev ?? 0, h: (window as any).__TF.game.heightAt(p.x, p.z) }), plan!.p);
   expect(after.rev).toBe(1);
   expect(after.h - plan!.h0).toBeGreaterThan(0.8);
