@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { NpcState } from '@shared/index.ts';
 import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, farWalkCue, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
+import { villagerTunicProfile, TUNIC_DEPTH } from './npc-costume-fit';
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
 import { batchRig, batchableMaterial, batchKey } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
 
@@ -222,12 +223,10 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
 
   // ---- torso: tunic (waist → chest → shoulders), skirt flare over the hips, belt with pouch, collar
   const tunic = mesh(
-    lathe(female
-      ? [[0.0, 0.66], [0.25, 0.66], [0.22, 0.8], [0.17, 0.95], [0.165, 1.02], [0.19, 1.2], [0.2, 1.3], [0.18, 1.41], [0.09, 1.48], [0.0, 1.49]]
-      : [[0.0, 0.7], [0.23, 0.7], [0.205, 0.82], [0.18, 0.95], [0.185, 1.05], [0.205, 1.22], [0.215, 1.33], [0.19, 1.42], [0.09, 1.48], [0.0, 1.49]]),
+    lathe(villagerTunicProfile(female)),
     cloth,
   );
-  tunic.scale.set(1, 1, 0.74);
+  tunic.scale.set(1, 1, TUNIC_DEPTH);
   const belt = mesh(new THREE.TorusGeometry(0.172, 0.022, 6, 18), '#4a3220', 0, 0.97, 0);
   belt.rotation.x = Math.PI / 2;
   belt.scale.set(1, 0.74, 1);
