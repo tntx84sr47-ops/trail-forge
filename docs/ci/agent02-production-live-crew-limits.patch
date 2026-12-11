@@ -1,0 +1,29 @@
+diff --git a/shared/production.ts b/shared/production.ts
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -383,5 +383,5 @@
+  * survives save / load). One person works at one site at a time (no double shift); a site gets at most `slots` people.
+  */
+-export function crews(state: GameState, sites: Iterable<string>): Map<string, CrewMember[]> {
++export function crews(state: GameState, sites: Iterable<string>, limits?: ReadonlyMap<string, number>): Map<string, CrewMember[]> {
+   const taken = new Set<string>();
+   const out = new Map<string, CrewMember[]>();
+@@ -394,5 +394,5 @@
+       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+     for (const n of pool) {
+-      if (list.length >= si.spec.slots) break;
++      if (list.length >= Math.min(si.spec.slots, limits?.get(site) ?? Infinity)) break;
+       taken.add(n.id);
+       list.push({ id: n.id, profession: n.profession, speed: si.spec.skill?.[n.profession] ?? 1 });
+@@ -416,5 +416,10 @@
+   for (const j of p.jobs) bySite.set(j.site, [...(bySite.get(j.site) ?? []), j]);
+   const finished: Job[] = [];
+-  const crewOf = crews(state, bySite.keys());
++  // Waiting orders and unused slots must not reserve workers needed upstream.
++  const liveCounts = new Map<string, number>();
++  for (const [site, jobs] of bySite) {
++    liveCounts.set(site, jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked').length);
++  }
++  const crewOf = crews(state, bySite.keys(), liveCounts);
+   const helpers = helpersBySite(state); // ==== LEAD ==== G-5c
+   for (const [site, jobs] of bySite) {
