@@ -24,6 +24,7 @@ listed under their parent. Source of truth for what is wired: `grep` of imports 
 | human-gait-performance (trunk counter-rotation, head stabilisation, slope/accel lean while walking/running) | same Poser hook, after Grounding.targets (grade, turn rate and acceleration measured from the rig root) | ?perf=0 |
 | secondary-motion (+data) | hero only (hero-art-live): the worn backpack socket lags behind on starts, stops and turns (spring, up to ~4 degrees); hair/cloth channels have no dedicated pivots, so not bound | ?heroart=0 |
 | ui-art-icons (shield, take, freight, better, different, locked, broken, main, side, done, recap, hero) | loadout-ui.ts: paper-doll hero silhouette, lock, better/different/broken marks on the item card; chapters.ts: main/side/done and recap; adults-only shield via adults-only-art | none |
+| regional-lantern-view (lake mooring-post lantern, forest hanging trunk lantern, meadow dry-stone lantern; ChatGPT W2-09) | render/world2/lantern-art-live.ts: 3-line factory dispatch (ridge and lighthouse unchanged, createLantern fallback) | none (art replaces the plain post) |
 | regional-crossings: bridgeArt | render/world2/bridge-mesh.ts | ?bridgeart=0 |
 | regional-crossings: pastureArt, hitchingRailArt | world2/pasture-mesh.ts, stables-mesh.ts, crossings-live.ts | ?crossart=0 |
 
