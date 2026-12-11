@@ -1,0 +1,78 @@
+diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
+--- a/client/src/render/bench.ts
++++ b/client/src/render/bench.ts
+@@ -211,6 +211,7 @@
+   private rec0 = 0;
+   private openingGapMs: number | null = null;
+   private observedMs = 0;
++  private closePending = false;
+   private tierIx = 0;
+   private spots: Spot[] = [];
+   private spotIx = -1;
+@@ -315,6 +316,12 @@
+   /** Before render: pin the world (noon, clear sky), put the hero and the camera on the current spot. */
+   update(now: number, cam: THREE.PerspectiveCamera): void {
+     if (!this.active) return;
++    // End frame snapshotted after render; transition at next pre-render update.
++    if (this.closePending) {
++      this.closePending = false;
++      this.next(now, true);
++      if (!this.active) return;
++    }
+     const st = this.game.state;
+     st.timeOfDay = 0.38;
+     st.weather = 'clear';
+@@ -342,7 +349,7 @@
+       this.cpu = [];
+       this.calls = 0;
+       this.live = { triangles: 0, geometries: 0, textures: 0, programs: 0 };
+-    } // close ordinary recording after sample(), so the last interval is retained
++    } // sample() snapshots the end frame; next update changes tier/scene
+     const s0 = this.spots[Math.max(0, this.spotIx)];
+     if (!s0 || this.phase === 'done') return;
+     // WD-1: a slow full turn while recording, so the view (and the streaming) changes like in play (WD_CONTRACT.orbitTurns)
+@@ -379,7 +386,7 @@
+     if (!this.active) return;
+     const dt = this.lastNow ? now - this.lastNow : 0;
+     this.lastNow = now;
+-    if (this.phase !== 'record') return;
++    if (this.phase !== 'record' || this.closePending) return;
+     this.observedMs = now - this.rec0;
+     if (dt > 250 && this.hitchList.length < 8) this.hitchList.push({ at: Math.round((now - this.rec0) / 100) / 10, ms: Math.round(dt) });
+     if (dt > 0) {
+@@ -393,7 +400,10 @@
+       textures: info.memory.textures,
+       programs: info.programs?.length ?? 0,
+     };
+-    if (!this.micro && this.observedMs >= this.pointMs) this.next(now);
++    if (!this.micro && this.observedMs >= this.pointMs) {
++      this.finishPoint();
++      this.closePending = true;
++    }
+   }
+ 
+   private finishPoint(): void {
+@@ -479,8 +489,8 @@
+     this.report.tiers.push(this.cur);
+   }
+ 
+-  private next(now: number): void {
+-    if (this.phase === 'record') this.finishPoint();
++  private next(now: number, pointFinished = false): void {
++    if (this.phase === 'record' && !pointFinished) this.finishPoint();
+     this.spotIx++;
+     if (!this.spots.length) {
+       this.spots = (this.golden && goldenSpots()) || pickSpots(this.game);
+diff --git a/godot/scripts/bench.gd b/godot/scripts/bench.gd
+--- a/godot/scripts/bench.gd
++++ b/godot/scripts/bench.gd
+@@ -136,7 +136,8 @@
+ 		if since_ms >= secs * 1000.0:
+ 			_next(now)
+ 	if _phase != "done":
+-		_place(clampf(since_ms / (secs * 1000.0), 0.0, 1.0) if _phase == "record" else 0.0)
++		# _phase_us may have changed in this callback: do not use stale settle elapsed time.
++		_place(clampf((now - _phase_us) / (secs * 1000000.0), 0.0, 1.0) if _phase == "record" else 0.0)
+ 
+ 
+ func _place(phase: float) -> void:
