@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm --prefix client ci
+      - run: node tests/agent01-hero-live-action.mjs
       - run: npx vitest run tests/agent01-real-hand-deformation.test.ts
       - run: npx tsc --noEmit -p .
       - run: npx tsc --noEmit -p client

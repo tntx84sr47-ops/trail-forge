@@ -1,7 +1,7 @@
 import {existsSync} from 'node:fs';
 import {describe,it,expect} from 'vitest';
 import {defaultHeroLook,SKIN_TONES} from '../shared/hero-look.ts';
-import {heroLiveAction} from '../client/src/actors/hero-live-action.mjs';
+import {hasVisibleHeldMesh,heroLiveAction} from '../client/src/actors/hero-live-action.mjs';
 const haveThree=existsSync(new URL('../client/node_modules/three/package.json',import.meta.url));
 describe.skipIf(!haveThree)('Agent01 real hand deformation through existing body binding',()=>{
  for(const detail of ['near','mid'] as const) for(const hz of [15,30,60,120]){
@@ -55,4 +55,29 @@ describe.skipIf(!haveThree)('Agent01 real hand deformation through existing body
    }finally{body.dispose();disposeRig(rig);}
   });
  }
+});
+
+describe.skipIf(!haveThree)('Agent01 held mesh availability on actual tool socket',()=>{
+ it('ignores empty or hidden groups and invisible materials, independent of body visibility',async()=>{
+  const T=await import('three');
+  const {createHeroAdult,disposeRig}=await import('../client/src/actors/hero-adult.ts');
+  const rig=createHeroAdult(defaultHeroLook());
+  const right=rig.root.getObjectByName('hero-held-tool')!,left=rig.root.getObjectByName('offhand')!;
+  const nested=new T.Group(),mesh=new T.Mesh(new T.BoxGeometry(.1,.1,.1),new T.MeshStandardMaterial());
+  try{
+   expect(hasVisibleHeldMesh(right)).toBe(false);expect(hasVisibleHeldMesh(left)).toBe(false);
+   right.add(nested);expect(hasVisibleHeldMesh(right)).toBe(false);
+   nested.add(mesh);expect(hasVisibleHeldMesh(right)).toBe(true);
+   nested.visible=false;expect(hasVisibleHeldMesh(right)).toBe(false);
+   nested.visible=true;mesh.visible=false;expect(hasVisibleHeldMesh(right)).toBe(false);
+   mesh.visible=true;mesh.material.visible=false;expect(hasVisibleHeldMesh(right)).toBe(false);
+   mesh.material.visible=true;right.visible=false;expect(hasVisibleHeldMesh(right)).toBe(false);
+   right.visible=true;rig.root.visible=false;expect(hasVisibleHeldMesh(right)).toBe(true);
+   rig.root.visible=true;nested.removeFromParent();
+   rig.holdTool('axe');expect(hasVisibleHeldMesh(right)).toBe(true);
+   expect(heroLiveAction('idle',0,hasVisibleHeldMesh(right),hasVisibleHeldMesh(left)).grip).toEqual({left:0,right:.34});
+   rig.holdTool(null);expect(hasVisibleHeldMesh(right)).toBe(false);
+   expect(heroLiveAction('idle',0,hasVisibleHeldMesh(right),hasVisibleHeldMesh(left)).grip).toEqual({left:0,right:0});
+  }finally{rig.holdTool(null);nested.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();disposeRig(rig);}
+ });
 });

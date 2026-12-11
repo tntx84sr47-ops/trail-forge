@@ -16,7 +16,7 @@ import { artDetail, artLite } from './art-lite.ts';
 import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
 import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
 import { wantsAuthoredLiveHead, wantsTailoredLiveOutfit } from './hero-live-head-policy.mjs';
-import { heroLiveAction, wantsLiveAction, type HeroLiveAction } from './hero-live-action.mjs';
+import { hasVisibleHeldMesh, heroLiveAction, wantsLiveAction, type HeroLiveAction } from './hero-live-action.mjs';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
 export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0 };
@@ -189,9 +189,8 @@ export function syncHeroArt(rig: CharacterRig, dt: number): void {
   dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
   a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
   const d = Math.min(0.1, dt);
-  const visibleProp = (node?: THREE.Object3D) => !!node?.children.some(c => c.visible);
   const action = a.action ? heroLiveAction(rig.poser?.anim ?? 'idle', rig.poser?.speed ?? speed,
-    visibleProp(a.action.right), visibleProp(a.action.left)) : undefined;
+    hasVisibleHeldMesh(a.action.right), hasVisibleHeldMesh(a.action.left)) : undefined;
   a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, action?.grip ?? 0);
   a.authored?.update(d, action?.speed ?? speed, action?.mode ?? 'quiet');
   if (action) {
