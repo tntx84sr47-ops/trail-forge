@@ -1,0 +1,48 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -13,6 +13,20 @@
+ let ground:GroundContext|undefined;
+ export function setAnimationGround(next:GroundContext|undefined):void {ground=next;}
+ export function animationGround():GroundContext|undefined{return ground;}
++/** Experimental sagittal sole tangent: bounded, rejects sampled stair/edge discontinuity.
++ * Matrix is the leg parent world matrix (includes non-uniform body scale).
++ * This is pitch only; no ankle roll, toe clearance or collision authority. */
++export function solePitch(center:number,x0:number,x1:number,z0:number,z1:number,r:number,
++  m:ArrayLike<number>,roll:number,lift:number):number {
++  if(!Number.isFinite(center+x0+x1+z0+z1+r+roll+lift)||r<=0)return 0;
++  if(Math.abs(x0+x1-2*center)>.025||Math.abs(z0+z1-2*center)>.025)return 0;
++  const gx=(x1-x0)/(2*r),gz=(z1-z0)/(2*r);
++  if(Math.hypot(gx,gz)>.8)return 0;
++  const a=-gx*m[8]+m[9]-gz*m[10];
++  const b=-Math.sin(roll)*(-gx*m[0]+m[1]-gz*m[2])+Math.cos(roll)*(-gx*m[4]+m[5]-gz*m[6]);
++  if(!Number.isFinite(a)||!Number.isFinite(b)||b<.001)return 0;
++  return clamp(Math.atan2(a,b),-.436332313,.436332313)*smooth(1-Math.max(0,lift)/.08);
++}
+ const MOVING=new Set(['walk','run','sprint','carry','crouch']);
+ export function isGait(a:string):boolean{return MOVING.has(a);}
+ interface FootState {sample:FootSample;ik:IKResult; planted:boolean; x:number;z:number; lastBeat:number; swingBeat:number; swingX:number;swingZ:number;wasSwing:boolean; age:number; stopT:number; stopX:number; stopZ:number; stopLift:number; lastLift:number; target:THREE.Vector3}
+@@ -24,6 +38,7 @@
+   private readonly world=new THREE.Vector3();private readonly local=new THREE.Vector3();
+   private readonly forward=new THREE.Vector3();
+   private readonly hipEuler=new THREE.Euler(0,0,0,'ZXY');
++  private readonly slopePilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('solepitch')==='1';
+   private readonly previous=new THREE.Vector3();private have=false;
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+@@ -145,7 +160,14 @@
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+     const down=Math.max(.015,-this.local.y);
+     const roll=clamp(Math.atan2(this.local.x,down),-.45,.45);
+-    const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y));
++    let pitch=0;
++    // Explicit review opt-in, near focus only; no additional height queries at rest of LODs.
++    if(this.slopePilot&&ground?.focus&&Math.hypot(f.x-ground.focus.x,f.z-ground.focus.z)<=8&&f.sample.lift<.08){
++      const r=.10, x=f.x,z=f.z;
++      pitch=solePitch(ground.heightAt(x,z),ground.heightAt(x-r,z),ground.heightAt(x+r,z),
++        ground.heightAt(x,z-r),ground.heightAt(x,z+r),r,leg.hip.parent!.matrixWorld.elements,roll,f.sample.lift);
++    }
++    const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y),pitch);
+     leg.hip.quaternion.setFromEuler(this.hipEuler.set(ik.hip,0,roll,'ZXY'));leg.knee!.rotation.x=ik.knee;leg.foot!.rotation.x=ik.foot;
+   }
+ }
