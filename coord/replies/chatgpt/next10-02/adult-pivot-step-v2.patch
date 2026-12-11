@@ -12,7 +12,7 @@
    private readonly reachPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultreach')==='1';
    private readonly turnPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultturn')==='1';
 @@ -44,10 +48,12 @@
-   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legR.knee?.position.y??.4);}
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legL.foot?.position.y??.4);}
    advance(phase:number,dt:number,speed:number,anim:string):number {
      this.firstAdvance=!this.have;
 +    if(anim!=='idle'){this.pivotActive=false;this.pivotSide=-1;}
