@@ -49,6 +49,32 @@ let accent: Accent | null = null;
 type DialogueLine = { at: number; end: number; speaker: string };
 type Focus = { key: Family; partner: Family; envelope: number };
 let focus: Focus | null = null;
+// Authored, line-local listening beats. Values: role, delay (s), duration (s),
+// head pitch, torso pitch, torso roll (radians). No face, yaw, arm or root motion.
+type ReactionBeat = readonly [Family, number, number, number, number, number];
+const reactions: Readonly<Record<string, Readonly<Partial<Record<number, readonly ReactionBeat[]>>>>> = {
+  pro_mist: {
+    0: [['hero',.18,1.65,-.055,.035,-.016],['adam',.42,1.35,-.075,.022,.026]],
+    2: [['hero',.35,1.85,.065,-.025,.012],['adam',.62,1.40,-.090,-.020,.030]],
+  },
+  crossroads_lantern_framed: {0: [['hero',.22,1.7,-.048,-.020,.012],['adam',.50,1.5,-.086,-.022,.028]]},
+  ch2_lantern_bottom: {0: [['hero',.25,1.85,.065,.028,-.018],['adam',.58,1.55,.052,.020,.021]]},
+  lake_lantern_framed: {0: [['hero',.30,1.95,-.062,-.025,.014],['adam',.55,1.65,-.080,-.018,.026]]},
+};
+type Reaction = {key: Family; speaker: Family; headRX: number; torsoRX: number; torsoRZ: number};
+let activeReactions: Reaction[] = [];
+function sampleReactions(id: string, index: number, speaker: Family, elapsed: number, duration: number): Reaction[] {
+  const beats=reactions[id]?.[index] ?? [];
+  const out: Reaction[]=[];
+  for (const [key,delay,length,head,lean,roll] of beats) {
+    const end=Math.min(delay+length,duration-.15), span=end-delay;
+    if (span<.25 || elapsed<=delay || elapsed>=end || key===speaker) continue;
+    const phase=(elapsed-delay)/span;
+    const weight=smooth(phase/.28)*smooth((1-phase)/.48);
+    out.push({key,speaker,headRX:head*weight,torsoRX:lean*weight,torsoRZ:roll*weight});
+  }
+  return out;
+}
 /** Bridge only reciprocal, explicitly authored partner handoffs in short subtitle gaps.
  * Head yaw only; never extend an emotional or arm accent into silence. */
 function conversationFocus(id: string, lines: readonly DialogueLine[], t: number): Focus | null {
@@ -79,16 +105,17 @@ const smooth = (v: number) => {const t = Math.max(0,Math.min(1,v));return t*t*(3
 export function beginCinematicPerformance(id: string, reduced = false, enabled = true) {
   const beats = Object.hasOwn(track,id) ? track[id] : undefined;
   if (!enabled || !beats) return null;
-  const token = {}; owner = token; accent = null; focus = null; cast = [];
+  const token = {}; owner = token; accent = null; focus = null; activeReactions = []; cast = [];
   return {
     frame(index: number, speaker: string | undefined, elapsed: number, duration: number, context?: {lines: readonly DialogueLine[]; time: number}) {
       if (owner !== token) return;
-      accent = null; focus = null;
+      accent = null; focus = null; activeReactions = [];
       if (!reduced && context) focus = conversationFocus(id, context.lines, context.time);
       if (reduced || !Number.isInteger(index) || !Number.isFinite(elapsed) || !Number.isFinite(duration) || duration <= 0 || elapsed < 0 || elapsed >= duration) return;
       const beat = beats[index];
       if (!beat || labels[beat[0]] !== speaker) return; // named NPCs are not guessed from proximity
       const [key,mood] = beat;
+      activeReactions = sampleReactions(id,index,key,elapsed,duration);
       const [head,lean,roll] = moods[mood];
       const phase = elapsed/duration;
       const edge = Math.min(.45,duration*.22);
@@ -97,7 +124,7 @@ export function beginCinematicPerformance(id: string, reduced = false, enabled =
       const size = key==='adam' ? .8 : 1;
       accent = {key,mood,partner:partners[id]?.[index] ?? null,envelope,pulse,headRX:head*envelope*pulse*size,torsoRX:lean*envelope*size,torsoRZ:roll*envelope*pulse*size};
     },
-    finish() { if (owner===token) {owner=null;accent=null;focus=null;cast=[];} },
+    finish() { if (owner===token) {owner=null;accent=null;focus=null;activeReactions=[];cast=[];} },
   };
 }
 export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:number;torsoRY:number;torsoRZ:number;sRx?:number;sRy?:number;sRz?:number;eRx?:number}, key: string | undefined, anim: string, blocked: boolean, root: object, yaw: number): boolean {
@@ -107,7 +134,17 @@ export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:
   if (!self) return false;
   const speaking=!!a && a.key===self.key;
   const attentive=focus && (focus.key===self.key || focus.partner===self.key) ? focus : null;
-  if (!speaking && a?.partner!==self.key && !attentive) return false;
+  if (!speaking && a?.partner!==self.key && !attentive) {
+    // Never layer over an existing speaker/partner animation. Require exact local
+    // speaker identity and proximity; no inferred NPC, object or world position.
+    const reaction = anim==='idle' ? activeReactions.find(r=>r.key===self.key) : undefined;
+    const source = reaction ? cast.find(c=>c.key===reaction.speaker) : undefined;
+    if (!reaction || !source) return false;
+    const distance=Math.hypot(source.x-self.x,source.z-self.z);
+    if (distance<.8 || distance>7) return false;
+    pose.headRX+=reaction.headRX;pose.torsoRX+=reaction.torsoRX;pose.torsoRZ+=reaction.torsoRZ;
+    return true;
+  }
   if (speaking && a) {pose.headRX+=a.headRX;pose.torsoRX+=a.torsoRX;pose.torsoRZ+=a.torsoRZ;}
   // No arm changes for listeners, held tools, reduced motion, existing talk poses,
   // or uncertain hand ownership. Preserve the prior gaze/torso behavior.
