@@ -1,0 +1,157 @@
+diff --git a/shared/market.ts b/shared/market.ts
+--- a/shared/market.ts
++++ b/shared/market.ts
+@@ -316,6 +316,34 @@
+   return Math.floor(sum * (1 - SPREAD) * (1 + bonus));
+ }
+ 
++/** Final counter quote, shared by board and village trade. Harvest prices are additive
++ * integer marginal prices: splitting a batch cannot change its bill. Regular prices and packs stay unchanged.
++ */
++export function villageQuoteAt(
++  m: VillageMarket, key: TradeKey, n: number, bonus: number,
++  nowMs: number, mapId: 'moontrail' | 'florida', side: 'buy' | 'sell',
++): number {
++  const buyMul = seasonalQuoteMulAt(nowMs, mapId, key, 'buy');
++  const sellMul = seasonalQuoteMulAt(nowMs, mapId, key, 'sell');
++  if (buyMul === 1 && sellMul === 1) {
++    return side === 'buy' ? buyQuote(m, key, n, bonus) : sellQuote(m, key, n, bonus);
++  }
++  const id = STOCK_ITEM[key];
++  const floor = Math.max(traderPay(id, 1, 1), resalePayAt({ id, g: 0 }, 0)) + 1;
++  const buyOne = (at: VillageMarket, b: number) => Math.max(floor, applySeasonalQuote(buyQuote(at, key, 1, b), buyMul));
++  let total = 0;
++  for (let i = 0; i < n; i++) {
++    const stock = m.stock[key] + (side === 'buy' ? -i : i);
++    const at = { ...m, stock: { ...m.stock, [key]: stock } };
++    if (side === 'buy') total += buyOne(at, bonus);
++    else {
++      const reverse = { ...at, stock: { ...at.stock, [key]: stock + 1 } };
++      total += Math.min(applySeasonalQuote(sellQuote(at, key, 1, bonus), sellMul), buyOne(reverse, MAX_MARKET_BONUS));
++    }
++  }
++  return total;
++}
++
+ export interface QuoteRow {
+   key: TradeKey;
+   item: ItemId;
+@@ -337,8 +365,8 @@
+     const base = priceFor({ ...m.stock, [key]: 40 }, key) * regionalMul(m.id, key as StockKey);
+     const mid = midAt(m, key, m.stock[key]);
+     // G192: harvest festival soft-adjusts food/fiber board prices
+-    const buy = applySeasonalQuote(buyQuote(m, key, 1, b), seasonalQuoteMulAt(nowMs, mapId, key, 'buy'));
+-    const sell = applySeasonalQuote(sellQuote(m, key, 1, b), seasonalQuoteMulAt(nowMs, mapId, key, 'sell'));
++    const buy = villageQuoteAt(m, key, 1, b, nowMs, mapId, 'buy');
++    const sell = villageQuoteAt(m, key, 1, b, nowMs, mapId, 'sell');
+     return {
+       key,
+       item: STOCK_ITEM[key],
+@@ -389,10 +417,7 @@
+       toast(env, 'toast.market_stock', undefined, state.activeId);
+       return 'stock';
+     }
+-    const cost = applySeasonalQuote(
+-      buyQuote(m, key, n, marketBonus(state)),
+-      seasonalQuoteMulAt(nowMs, mapId, key, 'buy'),
+-    );
++    const cost = villageQuoteAt(m, key, n, marketBonus(state), nowMs, mapId, 'buy');
+     if (state.coins < cost) {
+       toast(env, 'toast.need', undefined, state.activeId);
+       return 'need';
+@@ -414,10 +439,7 @@
+   n = Math.min(n, room);
+   // ITEMS E0/I2: the village pays from its own treasury. Quote and check BEFORE taking goods or claiming the tx: a village that
+   // cannot pay changes nothing (no goods, coins, relations or tx), and the same txId can be retried after it earns money.
+-  const gain = applySeasonalQuote(
+-    sellQuote(m, key, n, marketBonus(state, caravan)),
+-    seasonalQuoteMulAt(nowMs, mapId, key, 'sell'),
+-  );
++  const gain = villageQuoteAt(m, key, n, marketBonus(state, caravan), nowMs, mapId, 'sell');
+   if (!villageCanPay(m, gain)) {
+     toast(env, 'toast.market_no_coins', { coins: Math.floor(m.stock.coins) }, state.activeId);
+     return 'need';
+diff --git a/tests/g192-seasonal-market.test.ts b/tests/g192-seasonal-market.test.ts
+--- a/tests/g192-seasonal-market.test.ts
++++ b/tests/g192-seasonal-market.test.ts
+@@ -1,4 +1,4 @@
+-import { describe, it, expect } from 'vitest';
++import { describe, it, expect, vi } from 'vitest';
+ import {
+   applySeasonalQuote,
+   isHarvestTradeKey,
+@@ -6,7 +6,9 @@
+   seasonalQuoteMulAt,
+ } from '../shared/liveops/seasonal-market.ts';
+ import { createGame } from '../shared/create-game.ts';
+-import { marketRows, SPREAD } from '../shared/market.ts';
++import { marketRows, SPREAD, STOCK_ITEM, marketBonus, MAX_MARKET_BONUS } from '../shared/market.ts';
++import { plainTotal } from '../shared/inventory.ts';
++import { traderPay } from '../shared/economy.ts';
+ 
+ describe('G192 harvest seasonal market hooks', () => {
+   it('only touches food/fiber and keeps buy above sell', () => {
+@@ -41,3 +43,63 @@
+     expect(applySeasonalQuote(10, 1.08)).toBe(11);
+   });
+ });
++
++describe('Agent07 harvest transaction partition invariance', () => {
++  it('funded harvest buys and sales preserve purse, stock and board prices across partitions', () => {
++    const g = createGame({ seed: 192, mapId: 'moontrail' });
++    const s = g.state;
++    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 8, 20));
++    let seq = 0, checked = 0;
++    try {
++      s.skills.hero!.trader = 3;
++      s.vitals.level = 4;
++      expect(marketBonus(s)).toBe(MAX_MARKET_BONUS);
++      for (const v of s.villages) for (const key of ['food', 'fiber'] as const) {
++        for (const stock of [40, 80, 120]) {
++          if (stock > v.stockCap) continue;
++          v.stock[key] = stock;
++          if (marketRows(s, v.id).find(r => r.key === key)!.buyable < 5) continue;
++          s.player.position.x = v.center.x;
++          s.player.position.z = v.center.z;
++          const item = STOCK_ITEM[key];
++          const run = (buys: number[], sells: number[]) => {
++            v.stock[key] = stock;
++            v.stock.coins = 100_000;
++            s.coins = 100_000;
++            s.inventory = [];
++            const initial = s.coins + v.stock.coins;
++            let cost = 0, gain = 0;
++            for (const amount of buys) {
++              const quote = marketRows(s, v.id).find(r => r.key === key)!.buy;
++              const before = s.coins, q = v.stock[key];
++              g.command({ type: 'villageTrade', villageId: v.id, side: 'buy', key, amount, txId: `a07-b-${seq++}` });
++              expect(v.stock[key]).toBe(q - amount);
++              if (amount === 1) expect(before - s.coins).toBe(quote);
++              cost += before - s.coins;
++            }
++            expect(plainTotal(s.inventory, item)).toBe(5);
++            for (const amount of sells) {
++              const quote = marketRows(s, v.id).find(r => r.key === key)!.sell;
++              const before = s.coins, q = v.stock[key];
++              g.command({ type: 'villageTrade', villageId: v.id, side: 'sell', key, amount, txId: `a07-s-${seq++}` });
++              expect(v.stock[key]).toBe(q + amount);
++              if (amount === 1) expect(s.coins - before).toBe(quote);
++              gain += s.coins - before;
++            }
++            expect(v.stock[key]).toBe(stock);
++            expect(plainTotal(s.inventory, item)).toBe(0);
++            expect(s.coins + v.stock.coins).toBe(initial);
++            expect(gain).toBeLessThanOrEqual(cost);
++            return { cost, gain };
++          };
++          const bulk = run([5], [5]);
++          expect(run([1, 1, 1, 1, 1], [1, 1, 1, 1, 1])).toEqual(bulk);
++          expect(run([2, 3], [3, 2])).toEqual(bulk);
++          expect(bulk.cost).toBeGreaterThan(traderPay(item, 5, 5));
++          checked++;
++        }
++      }
++      expect(checked).toBeGreaterThan(0);
++    } finally { clock.mockRestore(); }
++  });
++});
