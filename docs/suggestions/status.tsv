@@ -643,3 +643,4 @@ date	id	status	by	target	note
 2026-12-11	S-0d4f95d	done	claude5-liveops	LIVEOPS	GET /admin/vitals (owner token, Node + Cloudflare object): slowRooms (code, ms, ISO time, 24 h, newest first, ≤50) and physRooms (code, stepUs, slow, Jolt error); /health still has no room codes; docs/liveops/VITALS.md
 2026-12-11	S-bc7fcfe	done	COMBAT		HUD boss ring for the whole fight merged
 2026-12-11	S-425f99b	claimed	claude5	COMBAT	batch 31: tap the HUD boss ring = the camera turns to the boss (smooth, ~0.35 s)
+2026-12-11	S-425f99b	done	COMBAT		tap the boss ring = camera turns to the boss merged

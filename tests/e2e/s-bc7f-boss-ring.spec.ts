@@ -2,14 +2,14 @@
    minimap), amber with the calm share — also with the camera turned away from him; a window hides it;
    walking away (the fight music ends) removes it. Shot: docs/shots/boss-ring-956x440.png */
 import { test, expect } from '@playwright/test';
-import { launch } from './helpers/touch';
+import { centerOf, launch, tap } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const T = { x: 255, z: -195 }; // Tinnik's arena (data/arenas.json)
 
 test('S-bc7fcfe: the boss ring on the HUD for the whole fight', async () => {
   test.setTimeout(180_000);
-  const { browser, page } = await launch({ width: 956, height: 440 });
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 });
   await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
   await page.evaluate(([x, z]) => {
     document.getElementById('tutSkip')?.click();
@@ -50,6 +50,21 @@ test('S-bc7fcfe: the boss ring on the HUD for the whole fight', async () => {
   expect(r.box![0] + r.box![2]).toBeLessThanOrEqual(map[0]); // beside the minimap, not on it
   expect(Math.abs(r.box![1] - map[1])).toBeLessThan(12);
   await page.screenshot({ path: 'docs/shots/boss-ring-956x440.png' });
+  // S-425f99b: a real tap on the ring turns the camera to him
+  const yaw0 = await page.evaluate(() => (window as any).__tf.state.player.yaw as number);
+  await tap(cdp, await centerOf(page, '#tfBossRing'));
+  await expect.poll(() => page.evaluate(() => (window as any).__tfB1.bossRing.turns as number), { timeout: 5_000 }).toBeGreaterThanOrEqual(1);
+  await page.waitForTimeout(1200);
+  const face = await page.evaluate(() => {
+    const st = (window as any).__tf.state;
+    const b = st.combat.bosses.find((x: any) => x.id === 'boss_tinnik');
+    const p = st.player.position;
+    return { yaw: st.player.yaw as number, to: Math.atan2(b.x - p.x, b.z - p.z), panel: st.panel ?? null };
+  });
+  console.log('turn', JSON.stringify({ yaw0, ...face }));
+  expect(Math.cos(face.yaw - face.to)).toBeGreaterThan(0.97); // within ~14°: facing him now
+  expect(Math.cos(yaw0 - face.to)).toBeLessThan(0); // it was a real turn (he was behind)
+  await page.screenshot({ path: 'docs/shots/boss-ring-turned-956x440.png' });
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'inventory' }));
   await expect.poll(async () => (await ring()).vis, { timeout: 5_000 }).toBe(false);
   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: null }));

@@ -5,15 +5,51 @@
  * filling as it calms (the same calmShare as the card arc); Hardcore: its health in red, emptying. The first letter of
  * its RU / EN name sits in the middle. Readable when the boss is behind the camera, where
  * the 3D meter over its head is not. Hidden with a window open, after the fight, and for a calmed / defeated boss.
- * Pure model (ringModel) + a tiny DOM element.
+ * S-425f99b: a tap on the ring turns the camera to that boss, smoothly (TURN_SEC, the shortest way round; BossTurn).
+ * Pure model (ringModel, BossTurn) + a tiny DOM element.
  */
 import { BOSS_TITLES, calmShare } from './boss-encounter';
 
 export const RING_CHIP_PX = 34;
 export const RING_GAP_PX = 10;
+export const TURN_SEC = 0.35;
+
+/** Yaw facing from (x, z) toward (tx, tz) — the game's convention: forward = (sin yaw, cos yaw). */
+export const yawToward = (x: number, z: number, tx: number, tz: number): number => Math.atan2(tx - x, tz - z);
+
+/** S-425f99b: an eased camera turn the shortest way round. Pure. */
+export class BossTurn {
+  private from = 0;
+  private delta = 0;
+  private t = -1;
+
+  start(fromYaw: number, toYaw: number): void {
+    let d = (toYaw - fromYaw) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    this.from = fromYaw;
+    this.delta = d;
+    this.t = 0;
+  }
+
+  get active(): boolean {
+    return this.t >= 0;
+  }
+
+  /** The yaw for this frame, or null when no turn runs. */
+  step(dt: number): number | null {
+    if (this.t < 0) return null;
+    this.t = Math.min(TURN_SEC, this.t + dt);
+    const k = this.t / TURN_SEC;
+    const e = k * k * (3 - 2 * k); // smoothstep
+    const y = this.from + this.delta * e;
+    if (this.t >= TURN_SEC) this.t = -1;
+    return y;
+  }
+}
 export const CALM_COLOR = '#ffc35a';
 export const HP_COLOR = '#ff5a4a';
-export const bossRingStats = { shown: false, f: -1, color: '', uid: '', frames: 0 };
+export const bossRingStats = { shown: false, f: -1, color: '', uid: '', frames: 0, taps: 0, turns: 0 };
 
 export interface RingBoss { uid: string; id: string; bar: number; barMax: number; mode: string }
 
@@ -32,6 +68,8 @@ export class BossRingChip {
   private el: HTMLDivElement | null = null;
   private last = '';
   private placed = 0;
+  /** S-425f99b: called on a tap (boss-render starts the turn). */
+  onTap: (() => void) | null = null;
 
   update(m: { f: number; color: string; letter: string } | null, uid: string): void {
     if (typeof document === 'undefined') return;
@@ -44,10 +82,17 @@ export class BossRingChip {
       el.id = 'tfBossRing';
       el.setAttribute('aria-hidden', 'true');
       Object.assign(el.style, {
-        position: 'fixed', left: 'calc(12px + env(safe-area-inset-left))', top: '112px', zIndex: '60', pointerEvents: 'none',
-        width: `${RING_CHIP_PX}px`, height: `${RING_CHIP_PX}px`, borderRadius: '50%', display: 'none',
+        position: 'fixed', left: 'calc(12px + env(safe-area-inset-left))', top: '112px', zIndex: '60', pointerEvents: 'auto', touchAction: 'none',
+        width: `${RING_CHIP_PX}px`, height: `${RING_CHIP_PX}px`, borderRadius: '50%', display: 'none', cursor: 'pointer',
         font: `700 calc(14px * var(--text-scale, 1)) system-ui, sans-serif`, color: '#fff7e0', textAlign: 'center',
         lineHeight: `${RING_CHIP_PX}px`, textShadow: '0 1px 2px rgba(0,0,0,.7)',
+      });
+      // S-425f99b: a tap turns the camera to the boss; the finger never reaches the look pad underneath
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        bossRingStats.taps++;
+        this.onTap?.();
       });
       document.body.appendChild(el);
       this.el = el;

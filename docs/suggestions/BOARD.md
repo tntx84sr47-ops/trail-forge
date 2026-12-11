@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4901** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3785** distinct after merging repeats (`map.tsv`)
+- **4904** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3788** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 119
-- next (P0) 0 · open 3396 · claimed 1 · done 333 · rejected 29 · dup 2
+- next (P0) 0 · open 3398 · claimed 1 · done 334 · rejected 29 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-11 09:54 | COMBAT claim S-bc7fcfe; close 3 stale items (#1340) |
+| COMBAT | 2026-12-11 11:54 | COMBAT claim S-425f99b (#1346) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
 | LIVEOPS | 2026-12-11 10:05 | LIVEOPS S-0d4f95d: /admin/vitals names the slow and physics rooms (owner token) (#1341) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -84,9 +84,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-53cbdc9 | P1 | 8 | COMBAT | open | 1 | 2026-12-11 | a short pulse on the ring the first time the boss is out of view, so the child learns the tap |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
-| S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 
 ### ITEMS (17)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 170 | 1513 |
+| LEAD | 28 | 170 | 1514 |
 | WORLD | 5 | 14 | 365 |
-| COMBAT | 3 | 7 | 240 |
+| COMBAT | 3 | 7 | 241 |
 | ITEMS | 17 | 25 | 377 |
 | ART | 4 | 19 | 241 |
 | AUDIO | 0 | 2 | 41 |
