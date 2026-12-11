@@ -349,3 +349,4 @@
 | 2026-12-11 | LIVEOPS | pause toggle for the health card (S-4a9494b) | (none: clearInterval) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-11 | LIVEOPS | longest busy run in /health (S-e974f0b) | (none: a 10-line loop over the minute list already kept) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-11 | LIVEOPS | nightly physics soak (S-45b0bb6) | (none: reuses health-soak.mjs + /health fields) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-11 | ITEMS | harvest festival vs skill bonus (W2-07 s5) | #1054 stage10 / stage11 patches (in-repo review, not OSS) | — | REJECT | larger price moves (+78 / −99 on its grid); a non-stacking bonus keeps the existing spread proof |

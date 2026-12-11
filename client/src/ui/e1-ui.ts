@@ -22,7 +22,7 @@ import {
   SPREAD,
   STEAL_R,
   STOCK_ITEM,
-  buyQuote,
+  buyNow,
   canUseFamilyStore,
   exchangeCandidates,
   exchangeOf,
@@ -36,7 +36,8 @@ import {
   sellFit,
   parcelsFor,
   partnerOf,
-  sellQuote,
+  sellNow,
+  quoteAt,
   villageMarket,
   type TradeKey,
   type Offer,
@@ -185,17 +186,21 @@ function goodsHtml(game: GameApi, villageId: string): string {
   const liveopsNote = liveops
       ? `<p class="mk-liveops ${liveops.kind}" data-liveops="${liveops.kind}">${esc(liveopsChipText(liveops, locChip))}</p>`
       : '';
-  const rows = marketRows(s, villageId)
+  const at = quoteAt(s);
+  const rows = marketRows(s, villageId, at.nowMs)
     .map((r) => {
-      const buyCost = buyQuote(m, r.key, n, bonus);
+      const buyCost = buyNow(m, r.key, n, bonus, at); // W2-07 s5: the button shows what the trade charges (harvest included)
       const have = carried(s, r.key);
-      const full = sellQuote(m, r.key, n, bonus);
+      // W2-07 s5: the stall takes what still fits (its stock is fractional: the village produces), as the trade does
+      const room = Math.max(0, Math.floor(m.cap - m.stock[r.key]));
+      const want = Math.min(n, room);
+      const full = want > 0 ? sellNow(m, r.key, want, bonus, at) : 0;
       const canBuy = r.buyable >= n && s.coins >= buyCost;
-      const funded = villageCanPay(m, full); // ITEMS E0: the village pays from its treasury
+      const funded = want > 0 && villageCanPay(m, full); // ITEMS E0: the village pays from its treasury
       // W2-07: a treasury too small for the whole batch buys what it can pay for (the button says how many)
-      const sellN = funded || have < n ? n : sellFit(m, r.key, n, bonus);
-      const sellGain = sellN > 0 ? sellQuote(m, r.key, sellN, bonus) : full;
-      const canSell = have >= n && sellN >= 1 && m.stock[r.key] + sellN <= m.cap;
+      const sellN = want === 0 ? 0 : funded || have < n ? want : sellFit(m, r.key, want, bonus, at);
+      const sellGain = sellN > 0 ? sellNow(m, r.key, sellN, bonus, at) : full;
+      const canSell = have >= n && sellN >= 1;
       const pct = Math.round(r.trend * 100);
       const trend =
         pct >= 8
@@ -208,7 +213,7 @@ function goodsHtml(game: GameApi, villageId: string): string {
         <span class="mk-ic">${itemIcon(r.item)}</span>
         <span class="mk-nm"><b>${esc(nm(r.item))}</b><small>${esc(t('market.stock'))} ${r.stock} · ${esc(t('market.have'))} ${have}</small>${trend}</span>
         <button type="button" class="mk-b buy" data-mb="${r.key}"${canBuy ? '' : ' disabled'}>${esc(t('market.buy'))} ×${n}<br><small>${buyCost}</small></button>
-        <button type="button" class="mk-b sell" data-ms="${r.key}" data-n="${sellN || n}"${sellN > 0 && sellN < n ? ' data-part="1"' : ''}${canSell ? '' : ' disabled'}>${esc(t('market.sell'))} ×${sellN || n}<br><small>${sellN > 0 ? sellGain : esc(t('market.no_coins_short'))}</small></button>
+        <button type="button" class="mk-b sell" data-ms="${r.key}" data-n="${sellN || n}"${sellN > 0 && sellN < n ? ' data-part="1"' : ''}${canSell ? '' : ' disabled'}>${esc(t('market.sell'))} ×${sellN || n}<br><small>${sellN > 0 ? sellGain : room === 0 ? '—' : esc(t('market.no_coins_short'))}</small></button>
       </div>`;
     })
     .join('');

@@ -119,3 +119,40 @@ Baseline: main after #1196. New world as the client creates it for a new player:
   - Replays by either after the restart pay nothing.
   - The I2 invariants are clean.
 - Not here: grants (W2-05/FIN-4 own saves of older builds and the two-phone path).
+
+## Stage 5 (2026-12-11): the harvest festival market, real trades (packet step 4) — and a money loop
+- **Finding 6 (BUG, fixed): a buy→sell loop at the harvest festival.**
+  - G192 put the harvest multipliers (food / fiber: buy ×0.9, sell ×1.08) on top of the trader skill bonus.
+  - That broke the rule the market rests on: skill bonuses stay under the spread, so a buy→sell loop never profits.
+  - In play (real `villageTrade` commands, 20 September, v2):
+    - trader rank 1 bought 10 food at Ridge and sold them straight back for **+3**;
+    - rank 3 did it for **+17**;
+    - the cycle repeats as long as the treasury lasts.
+  - Off-season and without the skill, every cycle loses.
+  - #1054 (Agent07) had found the same loop on a synthetic grid. It proposed two mutually exclusive fixes: stage10 «unit» and stage11 «aggregate fixed-point».
+- **ITEMS decision: neither.** A narrower rule instead.
+  - The festival is a free trader bonus that does not stack with the skill. A trade gets the better of the two:
+    - selling: max(skill, +8 %);
+    - buying: max(skill, −10 %).
+  - Both stay ≤ `MAX_MARKET_BONUS` (10.8 %) < spread. So the old proof holds in harvest too, for any partition, any skill, and a respec between the buy and the sale.
+  - Code: `festivalBonus` / `buyNow` / `sellNow` in shared/market.ts.
+  - The trade, the market rows and the ×n buttons all use them now. Before, the ×n buttons showed the plain price while the trade charged the festival price.
+- **What it changes (no hidden rebalancing).**
+  - Off-season, and wood / stone / hide / tools / goods all year: nothing.
+  - A member without the trader skill keeps the festival prices: 99.9 % of the old sum over 108 sales, at most ±1 coin of rounding a trade.
+  - A skilled trader in harvest gets their normal skilled prices, never less than off-season. Before, they also got the festival bonus on top. The old rank-3 harvest sale paid 8 % more than now: that 8 % is exactly the loop.
+  - Why not stage10 / stage11: their own grid shows bigger price moves.
+    - stage10: up to +78 on a buy and −77 on a sale;
+    - stage11: up to −99 on a sale.
+    - stage11 also needs a fixed-point reference.
+    - A reference-cap variant tried here first also had a problem: it would have paid skilled harvest sellers **less than off-season** (−7 %). The festival must not punish the skill.
+- **Also fixed: the Sell button near a full stall.**
+  - The stall's stock is fractional (the village produces), and the button checked `stock + n ≤ cap`, so it went dead.
+  - The trade itself already took what fits. The button now offers that part («Sell ×4»), or «—» when the stall is full.
+- **Acceptance** (`tests/items-w207-seasonal.test.ts`, 6 tests):
+  - Over 1000 real buy→sell cycles: 4 villages × food / fiber × stock 5–40 × 1–20 units × bulk / singles / halves on both sides × rank 0 / 1 / 3 and a 3→0 respec. Best net ≤ 0.
+  - With the old formula the same test fails at once: +17, Forest, rank 3.
+  - Off-season prices are equal to before.
+  - The calendar edge works: the minute before harvest has plain prices, the first harvest minute has festival prices.
+  - A guard: the LIVEOPS multipliers must stay ≤ MAX_MARKET_BONUS.
+  - e2e `items-w207-harvest`: real taps, Ridge, rank 3, buy ×5 → sell ×5. Each button showed exactly what was charged or paid, and the round trip lost coins. Shot `docs/shots/items-w207-harvest-en-956x440.png`.
