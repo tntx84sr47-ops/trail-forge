@@ -4,8 +4,8 @@
    busyMin24h and worldCapRefusals24h sit side by side (how often it was slow / how often a world was refused).
    Numbers only, like /health itself: no room codes, no players. RU / EN. */
 import { getLocale } from '../i18n';
-import { healthRows, worst, pauseButton, LEVEL_COLOR } from './server-health-rows';
-export { countLevel, gapLevel, healthRows, worst, pauseButton, LEVEL_COLOR } from './server-health-rows';
+import { healthRows, worst, pauseButton, healthDot, parseHealthLast, HEALTH_LAST_KEY, LEVEL_COLOR, type Level } from './server-health-rows';
+export { countLevel, gapLevel, healthRows, worst, pauseButton, healthDot, parseHealthLast, HEALTH_LAST_KEY, LEVEL_COLOR } from './server-health-rows';
 
 export const REFRESH_MS = 10_000;
 
@@ -17,6 +17,39 @@ const T = {
   none: { ru: 'Адрес сервера не задан в этой сборке', en: 'This build has no server address' },
   at: { ru: 'обновлено', en: 'updated' },
 };
+
+/** S-36e7c79: keep the level of the card's last read on this phone and repaint the 🩺 button's dot. */
+function remember(level: Level): void {
+  try {
+    localStorage.setItem(HEALTH_LAST_KEY, JSON.stringify({ level, at: Date.now() }));
+  } catch {
+    /* private mode: the card still shows it */
+  }
+  paintDot();
+}
+export const HEALTH_DOT_ATTR = 'data-health-dot';
+function paintDot(): void {
+  const b = document.getElementById(HEALTH_BTN_ID);
+  if (!b) return;
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(HEALTH_LAST_KEY);
+  } catch {
+    /* no storage */
+  }
+  const lang = getLocale() === 'ru' ? 'ru' : 'en';
+  const d = healthDot(parseHealthLast(raw), Date.now(), lang);
+  const old = b.querySelector<HTMLElement>(`[${HEALTH_DOT_ATTR}]`);
+  if (old && d && old.getAttribute(HEALTH_DOT_ATTR) === d.level && old.title === d.title) return; // unchanged: no mutation (the panel observer calls this)
+  old?.remove();
+  if (!d) return;
+  const dot = document.createElement('span');
+  dot.setAttribute(HEALTH_DOT_ATTR, d.level);
+  dot.setAttribute('aria-label', d.title);
+  dot.title = d.title;
+  dot.style.cssText = `display:inline-block;width:12px;height:12px;margin-left:8px;border-radius:50%;vertical-align:middle;background:${d.color};box-shadow:0 0 0 2px rgba(0,0,0,.35)`;
+  b.append(dot);
+}
 
 /** ?health → the card. `base` is the server's http(s) address (qaHttpBase). Returns a remover. */
 export function installServerHealth(base: string, search = location.search, fetchFn: typeof fetch = (...a) => fetch(...a)): () => void {
@@ -48,6 +81,7 @@ export function installServerHealth(base: string, search = location.search, fetc
       const now = new Date();
       card.style.borderColor = LEVEL_COLOR[worst(rows)];
       card.dataset.level = worst(rows);
+      remember(worst(rows)); // S-36e7c79
       card.innerHTML =
         head(`${T.at[L]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`) +
         rows
@@ -59,6 +93,7 @@ export function installServerHealth(base: string, search = location.search, fetc
     } catch {
       card.style.borderColor = LEVEL_COLOR.bad;
       card.dataset.level = 'bad';
+      remember('bad'); // S-36e7c79: «does not answer» is trouble too
       card.innerHTML = head('') + `<div style="color:${LEVEL_COLOR.bad}">${T.down[L]}</div>`;
     }
   };
@@ -113,7 +148,8 @@ export function watchHealthButton(base: () => string, panel: HTMLElement | null 
   let off: (() => void) | null = null;
   const add = () => {
     const prof = panel.querySelector('#prof');
-    if (!prof || panel.querySelector(`#${HEALTH_BTN_ID}`)) return;
+    if (prof && panel.querySelector(`#${HEALTH_BTN_ID}`)) return paintDot(); // S-36e7c79: the panel re-rendered → fresh dot
+    if (!prof) return;
     const host = prof.closest('details') ?? prof.parentElement;
     if (!host) return;
     const row = document.createElement('div');
@@ -128,6 +164,7 @@ export function watchHealthButton(base: () => string, panel: HTMLElement | null 
     });
     row.append(b);
     host.append(row);
+    paintDot(); // S-36e7c79
   };
   const mo = new MutationObserver(add);
   mo.observe(panel, { childList: true, subtree: true });

@@ -112,17 +112,29 @@ for (const lang of ['ru', 'en'] as const) {
       const btn = page.locator('#panel #tfHealthBtn');
       await expect(btn).toBeVisible({ timeout: 10_000 });
       expect(await btn.textContent()).toBe(lang === 'ru' ? '🩺 Сервер: состояние' : '🩺 Server health');
+      expect(await page.locator('#tfHealthBtn [data-health-dot]').count()).toBe(0); // S-36e7c79: never read on this phone → no dot
       await btn.scrollIntoViewIfNeeded();
       expect(await page.$('#tfServerHealth')).toBeNull();
       await tapExactly(page, cdp, '#panel #tfHealthBtn');
       await page.waitForSelector('#tfServerHealth [data-row="busyMin24h"]', { timeout: 20_000 });
       expect(await page.textContent('#tfServerHealth [data-row="busyMin24h"] b')).toBe('0'); // the real server's number
       expect(page.url()).toBe(url0); // in place, no reload
+      // S-36e7c79: the read is remembered → a green dot on the button (the real quiet server), with its age
+      await expect(page.locator('#tfHealthBtn [data-health-dot]')).toHaveAttribute('data-health-dot', 'ok');
+      expect(await page.getAttribute('#tfHealthBtn [data-health-dot]', 'title')).toBe(lang === 'ru' ? 'Последняя проверка: всё хорошо, только что' : 'Last check: all fine, just now');
       // a second tap does not stack a second card
       await tapExactly(page, cdp, '#panel #tfHealthBtn').catch(() => {});
       expect(await page.locator('#tfServerHealth').count()).toBe(1);
       await page.waitForTimeout(500);
       await page.screenshot({ path: `docs/shots/liveops-health-parent-${lang}-956x440.png` });
+      // S-36e7c79: an old bad read (card closed, so nothing newer) shows grey when the panel opens again
+      await tapExactly(page, cdp, '#tfServerHealth [data-sh="close"]');
+      await page.evaluate(() => localStorage.setItem('tf_health_last', JSON.stringify({ level: 'bad', at: Date.now() - 2 * 86400_000 })));
+      const cmd = (panel: string | null) => page.evaluate((pn) => (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'openPanel', panel: pn }), panel);
+      await cmd(null); // the parent closes the menu…
+      await page.waitForTimeout(400);
+      await cmd('parental'); // …and opens it again
+      await expect(page.locator('#tfHealthBtn [data-health-dot]')).toHaveAttribute('data-health-dot', 'stale');
     } finally {
       await browser.close();
     }

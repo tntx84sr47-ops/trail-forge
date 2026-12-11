@@ -60,3 +60,33 @@ export function pauseButton(paused: boolean, lang: 'ru' | 'en'): { icon: string;
   if (paused) return { icon: '▶', label: lang === 'ru' ? 'Обновлять снова' : 'Resume updates', note: lang === 'ru' ? '⏸ пауза' : '⏸ paused' };
   return { icon: '⏸', label: lang === 'ru' ? 'Пауза обновления' : 'Pause updates', note: '' };
 }
+
+/* S-36e7c79: the last level the card read, kept on this phone, shown as a dot on the parent menu's 🩺 button. */
+export const HEALTH_LAST_KEY = 'tf_health_last';
+export const HEALTH_DOT_STALE_MS = 24 * 60 * 60 * 1000;
+export type HealthLast = { level: Level; at: number };
+
+export function parseHealthLast(raw: string | null): HealthLast | null {
+  try {
+    const v = JSON.parse(raw ?? 'null') as Partial<HealthLast> | null;
+    if (!v || !['ok', 'warn', 'bad'].includes(String(v.level)) || typeof v.at !== 'number' || !Number.isFinite(v.at)) return null;
+    return { level: v.level as Level, at: v.at };
+  } catch {
+    return null;
+  }
+}
+
+/** The dot for the button: colour + a tooltip «last check 5 min ago». Older than a day → grey (it may have changed). */
+export function healthDot(last: HealthLast | null, now: number, lang: 'ru' | 'en'): { level: Level | 'stale'; color: string; title: string } | null {
+  if (!last) return null;
+  const min = Math.max(0, Math.round((now - last.at) / 60_000));
+  const ago =
+    min < 1 ? (lang === 'ru' ? 'только что' : 'just now')
+    : min < 60 ? (lang === 'ru' ? `${min} мин назад` : `${min} min ago`)
+    : min < 1440 ? (lang === 'ru' ? `${Math.floor(min / 60)} ч назад` : `${Math.floor(min / 60)} h ago`)
+    : lang === 'ru' ? 'больше суток назад' : 'over a day ago';
+  const word = { ok: { ru: 'всё хорошо', en: 'all fine' }, warn: { ru: 'стоит взглянуть', en: 'worth a look' }, bad: { ru: 'проблема', en: 'trouble' }, info: { ru: '', en: '' } }[last.level][lang];
+  const title = lang === 'ru' ? `Последняя проверка: ${word}, ${ago}` : `Last check: ${word}, ${ago}`;
+  if (now - last.at > HEALTH_DOT_STALE_MS) return { level: 'stale', color: '#8a948f', title };
+  return { level: last.level, color: LEVEL_COLOR[last.level], title };
+}

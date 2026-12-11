@@ -623,3 +623,4 @@ date	id	status	by	target	note
 2026-12-11	S-e3ad830	rejected	claude5-liveops	LIVEOPS	same as S-ff5109b: no world mode on the phone's list; the start screen's «My worlds» is one tap away from the pause menu
 2026-12-11	S-c92eff7	claimed	claude5	COMBAT	batch 26: the reload / draw / span ring also on the left-thumb Fire (fire2), same colours and flash
 2026-12-11	S-c92eff7	done	COMBAT		Fire ring on the left-thumb Fire (fire2) merged
+2026-12-11	S-36e7c79	done	claude5-liveops	LIVEOPS	the parent menu's «🩺 Сервер: состояние» button shows a dot with the last level the card read on this phone (green/amber/red, grey after 24 h; tooltip «Последняя проверка: всё хорошо, 5 мин назад»); localStorage tf_health_last
