@@ -1,0 +1,10 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1256,4 +1256,4 @@
+-      const builders = state.npcs.filter((n) => n.villageId === v.id && n.profession === 'builder' && n.knockedOutT <= 0).length;
++      const builders = state.npcs.filter((n) => n.villageId === v.id && n.profession === 'builder' && n.knockedOutT <= 0 && n.hiredT <= 0 && !isKeeper(n) && !n.cargo).length;
+       const dummy = { x: b.x, z: b.z, anim: 'build', taskKind: 'build', tx: b.x, tz: b.z } as NpcState;
+       // Offscreen labour: each builder contributes ~35% of the elapsed time; one stage per 5 s of labour
+-      const swings = Math.min(6, Math.floor((dt * 0.35 * Math.max(1, builders)) / 5));
++      const swings = Math.min(6, Math.floor((dt * 0.35 * builders) / 5));
