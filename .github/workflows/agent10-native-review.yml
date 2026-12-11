@@ -402,6 +402,57 @@ jobs:
               assert len({(x["camera"],x["basis"]) for x in same}) == 1
           print("M38_MATCHED_SOFTWARE_RESULT "+json.dumps({"cases":len(rows),"images":len(rows)*len(names),"checks":sum(x["checks"] for x in rows),"visualAccepted":False,"deviceAccepted":False,"rows":rows}))
           PY
+      - name: Enforce observed deterministic software restoration and verify all capture hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEW="$RUNNER_TEMP/m38-evidence"
+          ART="$GITHUB_WORKSPACE/m37-capture-art"
+          # Reuse the existing ART PNG decoder. This gate is only for the fixed
+          # software fixture whose nine repeat and restore frames were identical.
+          # It is not a general Metal threshold or a visual quality judgment.
+          node --input-type=module - "$ART" "$NEW/matched-golden" <<'JS' | tee "$NEW/matched-pixel-regression.log"
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import {createHash} from 'node:crypto';
+          const [art,root]=process.argv.slice(2);
+          const {decodePng,comparePixels,reviewCapturePixels}=await import(pathToFileURL(join(art,'data/art/native/m37-pixel-review.mjs')).href);
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const rows=[];
+          for(const spot of ['camp','river','market'])for(const hour of [12,17,23]){
+            const dir=join(root,spot+'-'+hour),r=JSON.parse(readFileSync(join(dir,'report.json')));
+            const m=r.m38;
+            assert.equal(r.method,'gl_compatibility');assert.equal(r.driver,'opengl3');assert.match(r.adapter,/llvmpipe/i);
+            const m37=reviewCapturePixels(dir,r.hashes);
+            assert.equal(m37.flags.restorePixelIdentical,true,spot+' '+hour+' M37 restore');
+            assert.equal(m37.flags.effectPixelIdentical,false,spot+' '+hour+' M37 effect');
+            const frames={};
+            for(const [name,expected] of Object.entries(m.hashes)){
+              const b=readFileSync(join(dir,name));assert.equal(hash(b),expected,name);
+              frames[name]=decodePng(b);
+              assert.equal(frames[name].width,640);assert.equal(frames[name].height,360);
+            }
+            assert.equal(Object.keys(frames).length,5);
+            const pairs={repeat:['after.png','m38-repeat.png'],static:['m38-repeat.png','m38-static.png'],dynamic:['m38-static.png','m38-dynamic.png'],restored:['m38-repeat.png','m38-restored.png']};
+            const results={};
+            for(const [key,[a,b]] of Object.entries(pairs)){
+              const d=comparePixels(frames[a],frames[b]);
+              assert.equal(d.changedPixels,m.comparisons[key].changed_pixels,key);
+              assert.equal(d.maxChannelDelta,m.comparisons[key].max_channel_delta,key);
+              results[key]=d.changedPixels;
+            }
+            assert.equal(results.repeat,0,spot+' '+hour+' repeat');
+            assert.equal(results.restored,0,spot+' '+hour+' restore');
+            assert.ok(results.static>0,spot+' '+hour+' static geometry actually visible');
+            if(spot==='river')assert.ok(results.dynamic>0,spot+' '+hour+' water actually visible');
+            rows.push({spot,hour,m37_restore:m37.restore.changedPixels,...results});
+          }
+          const report={cases:rows.length,unique_images:63,all_hashes_verified:true,scope:'fixed llvmpipe deterministic regression only',visualAccepted:false,deviceAccepted:false,rows};
+          writeFileSync(join(root,'pixel-regression.json'),JSON.stringify(report,null,2)+'\n');
+          console.log('M38_MATCHED_PIXEL_REGRESSION_PASS '+JSON.stringify(report));
+          JS
       - name: Retain M38 logs and package manifests
         if: always()
         uses: actions/upload-artifact@v4
