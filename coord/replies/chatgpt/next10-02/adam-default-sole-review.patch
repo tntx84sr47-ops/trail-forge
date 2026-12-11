@@ -1,0 +1,48 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -28,6 +28,7 @@
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   private pelvis=0;
++  private readonly adamSoleReview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adamsole')==='1';
+   constructor(j:RigJoints,root:THREE.Object3D){this.j=j;this.root=root;}
+   private legLength():number {return Math.abs(this.j.legL.knee?.position.y??.4)+Math.abs(this.j.legL.foot?.position.y??.4);}
+   advance(phase:number,dt:number,speed:number,anim:string):number {
+@@ -133,7 +134,10 @@
+     if(Math.hypot(f.x-this.world.x,f.z-this.world.z)>this.length*.85+.15){f.x=x;f.z=z;}
+     // Adult shoe ankle is near sole; stylized rigs use ankle at .1 above root.
+     const rest=leg.hip.position.y+knee.position.y+ankle.position.y;
+-    const sole=clamp(rest,0,.14)*Math.abs(this.j.body.scale.y*this.root.scale.y);
++    // Explicit authored default-shoe offset; only Adam's unmodified shoe has been measured.
++    const boot=leg.foot!.getObjectByName(leg===this.j.legL?'gear-boot-l':'gear-boot-r');
++    const localSole=this.adamSoleReview&&leg.soleLocal!==undefined&&boot&&boot.children.length===0?leg.soleLocal:clamp(rest,0,.14);
++    const sole=localSole*Math.abs(this.j.body.scale.y*this.root.scale.y);
+     f.target.set(f.x,ground!.heightAt(f.x,f.z)+sole+s.lift,f.z);
+     f.lastLift=s.lift;f.age=0;
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
+--- a/client/src/actors/pose.ts
++++ b/client/src/actors/pose.ts
+@@ -27,6 +27,8 @@
+   hip: THREE.Object3D;
+   knee?: THREE.Object3D;
+   foot?: THREE.Object3D;
++  /** Measured ankle-local outsole depth for the default authored shoe, if calibrated. */
++  soleLocal?: number;
+ }
+ export interface RigJoints {
+   /** Whole-body offset (crouch, riding) */
+diff --git a/client/src/actors/character.ts b/client/src/actors/character.ts
+--- a/client/src/actors/character.ts
++++ b/client/src/actors/character.ts
+@@ -751,7 +751,8 @@
+     into(hp, thigh);
+     into(kp, shin);
+     into(fp, sock, shoe);
+-    return { hip: hp, knee: kp, foot: fp };
++    // Default shoe capsule center .03, radius .06, ankle .10: lowest local y = -.13.
++    return { hip: hp, knee: kp, foot: fp, soleLocal: .13 };
+   };
+   const legLJ = mkLeg(-0.1, thighL, legL, sockL, shoeL);
+   const legRJ = mkLeg(0.1, thighR, legR, sockR, shoeR);
