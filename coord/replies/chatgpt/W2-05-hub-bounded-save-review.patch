@@ -1,0 +1,67 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index fefbfe7..9b209a2 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -51,6 +51,8 @@
+   room?: Pick<RoomSimOpts, 'phys' | 'mobPhys'>;
+   /** ==== LIVEOPS ==== S-b7e4cd5: how often a live room's invariants are checked (default 5 min). */
+   invEveryMs?: number;
++  /** Concurrent background room persistence jobs per Hub; not a global store limit. */
++  saveConcurrency?: number;
+ }
+ 
+ interface Player {
+@@ -131,6 +133,9 @@
+   /** ==== LIVEOPS ==== S-2388d1c: dev / test hubs only — after every `n`th frame each viewer also gets `{t:'probe', tick, hash, cmds}`. */
+   setProbe(n: number) { this.probeEvery = Math.max(0, n | 0); }
+   private writeTails = new Map<string, Promise<void>>();
++  private readonly saveConcurrency: number;
++  private saveActive = 0;
++  private saveWaiters: (() => void)[] = [];
+   private dirty = new Set<string>();
+   private metaDirty = false;
+   private lastPump = 0;
+@@ -151,6 +156,8 @@
+   private readonly phraseOk: (k: string) => boolean;
+ 
+   constructor(private store: Store, opts: HubOpts = {}) {
++    const requested = opts.saveConcurrency ?? 4;
++    this.saveConcurrency = Number.isFinite(requested) ? Math.max(1, Math.min(8, Math.trunc(requested))) : 4;
+     this.now = opts.now ?? (() => Date.now());
+     this.rnd = opts.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
+     this.phraseOk = opts.phraseOk ?? ((k) => /^[a-z0-9_.-]{1,40}$/.test(k));
+@@ -745,6 +752,20 @@
+     finally { if (this.writeTails.get(key) === tail) this.writeTails.delete(key); }
+   }
+ 
++  /** FIFO admission shared by overlapping save() calls. Acquire inside the room tail,
++   * so a queued same-room operation cannot consume another room's permit.
++   * Metadata and foreground operations do not acquire this background permit. */
++  private async withSavePermit<T>(work: () => Promise<T>): Promise<T> {
++    if (this.saveActive < this.saveConcurrency && !this.saveWaiters.length) this.saveActive++;
++    else await new Promise<void>(resolve => this.saveWaiters.push(resolve));
++    try { return await work(); }
++    finally {
++      const next = this.saveWaiters.shift();
++      if (next) next(); // transfer the occupied permit, never expose a free slot to a newcomer
++      else this.saveActive--;
++    }
++  }
++
+   private async saveRoomLocked(code: string): Promise<void> {
+     if (this.rooms[code]?.deleting || !this.dirty.delete(code)) return;
+     const sim = this.sims.get(code);
+@@ -774,11 +795,11 @@
+     this.lastSave = this.now();
+     await this.flushMeta();
+     const codes = new Set([...this.dirty, ...Object.values(this.rooms).filter(r => r.deleting).map(r => r.code)]);
+-    const results = await Promise.allSettled([...codes].map(code => this.serial('room:' + code, async () => {
++    const results = await Promise.allSettled([...codes].map(code => this.serial('room:' + code, () => this.withSavePermit(async () => {
+       const r = this.rooms[code];
+       if (r?.deleting) await this.dropRoomLocked(code, r);
+       else await this.saveRoomLocked(code);
+-    })));
++    }))));
+     const failed = results.find(r => r.status === 'rejected');
+     if (failed) throw failed.reason;
+   }
