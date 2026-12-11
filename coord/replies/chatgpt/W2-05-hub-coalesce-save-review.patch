@@ -1,0 +1,60 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 9b209a2..9b8144c 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -136,6 +136,8 @@
+   private readonly saveConcurrency: number;
+   private saveActive = 0;
+   private saveWaiters: (() => void)[] = [];
++  private pendingRoomSaves = new Map<string, Promise<void>>();
++  private pendingMetaSave: Promise<void> | undefined;
+   private dirty = new Set<string>();
+   private metaDirty = false;
+   private lastPump = 0;
+@@ -782,24 +784,39 @@
+     }
+   }
+ 
+-  private async flushMeta(): Promise<void> {
+-    await this.serial('meta', async () => {
++  private flushMeta(): Promise<void> {
++    if (this.pendingMetaSave) return this.pendingMetaSave;
++    const pending = this.serial('meta', async () => {
++      this.pendingMetaSave = undefined;
+       if (!this.metaDirty) return;
+       this.metaDirty = false;
+       try { await saveMeta(this.store, JSON.stringify({ players: this.players, rooms: this.rooms })); }
+       catch (e) { this.metaDirty = true; throw e; }
+     });
++    this.pendingMetaSave = pending;
++    return pending;
+   }
+ 
++  /** Share an admitted-but-not-started job. Once work starts, a later request may
++   * queue one successor, preserving mutations made during the active write. */
++  private scheduleRoomSave(code: string): Promise<void> {
++    const existing = this.pendingRoomSaves.get(code);
++    if (existing) return existing;
++    const pending = this.serial('room:' + code, () => this.withSavePermit(async () => {
++      this.pendingRoomSaves.delete(code);
++      const r = this.rooms[code];
++      if (r?.deleting) await this.dropRoomLocked(code, r);
++      else await this.saveRoomLocked(code);
++    }));
++    this.pendingRoomSaves.set(code, pending);
++    return pending;
++  }
++
+   async save() {
+     this.lastSave = this.now();
+     await this.flushMeta();
+     const codes = new Set([...this.dirty, ...Object.values(this.rooms).filter(r => r.deleting).map(r => r.code)]);
+-    const results = await Promise.allSettled([...codes].map(code => this.serial('room:' + code, () => this.withSavePermit(async () => {
+-      const r = this.rooms[code];
+-      if (r?.deleting) await this.dropRoomLocked(code, r);
+-      else await this.saveRoomLocked(code);
+-    }))));
++    const results = await Promise.allSettled([...codes].map(code => this.scheduleRoomSave(code)));
+     const failed = results.find(r => r.status === 'rejected');
+     if (failed) throw failed.reason;
+   }
