@@ -1,0 +1,43 @@
+diff --git a/shared/world/village-day.ts b/shared/world/village-day.ts
+--- a/shared/world/village-day.ts
++++ b/shared/world/village-day.ts
+@@ -87,1 +87,17 @@
+-export type Weather = 'clear' | 'rain' | 'storm' | 'fog';
++/** Candidate for daily errands; keep public hearthSeat API for existing callers. */
++function safeHearthSeat(n: Pick<NpcState, 'id'>, v: VillageState, wet?: ((x: number, z: number) => boolean) | null): { x: number; z: number } | null {
++  const h = hearthOf(v);
++  const a0 = idHash(n.id, 23) * Math.PI * 2;
++  const r = h.r + 1.1 + idHash(n.id, 29) * 0.9;
++  const solids = villageSolids(v).list;
++  for (let k = 0; k < 16; k++) {
++    const a = a0 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * Math.PI / 8;
++    const x = h.x + Math.sin(a) * r;
++    const z = h.z + Math.cos(a) * r;
++    if (wet?.(x, z) || solids.some(b => Math.hypot(x - b.x, z - b.z) < b.r + 0.95)) continue;
++    return { x, z };
++  }
++  return null;
++}
++
++export type Weather = 'clear' | 'rain' | 'storm' | 'fog';
+@@ -148,2 +164,2 @@
+-    const s = hearthSeat(n, v); // no roof yet: they sleep by the fire (the client's night 'sleep' clip)
+-    return { kind: 'supper', target: 'day:supper:hearth', x: s.x, z: s.z };
++    const s = safeHearthSeat(n, v, wet);
++    return s ? { kind: 'supper', target: 'day:supper:hearth', x: s.x, z: s.z } : null;
+@@ -165,2 +181,2 @@
+-    const s = hearthSeat(n, v);
+-    return { kind: 'supper', target: 'day:supper:hearth', x: s.x, z: s.z };
++    const s = safeHearthSeat(n, v, wet);
++    return s ? { kind: 'supper', target: 'day:supper:hearth', x: s.x, z: s.z } : null;
+@@ -193,2 +209,2 @@
+-      const s = hearthSeat(n, v);
+-      return { kind: 'meal', target: 'day:meal:hearth', x: s.x, z: s.z };
++      const s = safeHearthSeat(n, v, wet);
++      return s ? { kind: 'meal', target: 'day:meal:hearth', x: s.x, z: s.z } : null;
+diff --git a/client/src/actors/npc-style.ts b/client/src/actors/npc-style.ts
+--- a/client/src/actors/npc-style.ts
++++ b/client/src/actors/npc-style.ts
+@@ -140,1 +140,1 @@
+-  if (c === 'idle' && !villagerWork(n) && sc.night) return sc.deep ? 'sleep' : 'sit';
++  if (c === 'idle' && !villagerWork(n) && sc.night && n.profession !== 'guard' && !n.cargo) return sc.deep ? 'sleep' : 'sit';
