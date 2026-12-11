@@ -1,0 +1,114 @@
+diff --git a/client/src/ui/panels/items-board.ts b/client/src/ui/panels/items-board.ts
+index f87b552..bb81ae0 100644
+--- a/client/src/ui/panels/items-board.ts
++++ b/client/src/ui/panels/items-board.ts
+@@ -130,3 +130,3 @@ function jobHtml(j: BoardJob, near: boolean): string {
+   const order = `${j.src === 'box' ? ' 📦' : ''}${j.rep ? ` <span data-bd-rep="${j.rep}">🔁 ${j.rep}</span>` : ''}${j.until ? ` <span data-bd-until="${j.until}">🎯 ${j.until}</span>` : ''}${j.feed ? ` <span data-bd-feed="${j.feed}">🏘 ${j.feed}</span>` : ''}`; // I-F5, I-G3, I-G7
+-  const eta = j.why === 'inputs' || j.why === 'stocked' || j.why === 'feeding' ? '' : ` · ~${dur(j.eta)}`;
++  const eta = j.eta === null ? ` · ${L('срок неизвестен', 'time unknown')}` : ` · ~${dur(j.eta)}`;
+   return `<div class="bd-row${j.why === 'full' || j.why === 'nocrew' || j.why === 'inputs' ? ' bad' : ''}" data-bd-job="${esc(j.id)}" data-why="${j.why ?? ''}">${gi(j.output)} <span class="bd-bar"><span style="width:${pct}%"></span></span> <b>${j.done}/${j.units}</b> ${esc(nameOf(j.output))}${order}${eta}${why}${cancel}</div>`;
+@@ -192,3 +192,3 @@ function blockersHtml(g: Game, s: BoardSite): string {
+     } else if (b.blocker === 'queue' && s.mine.some((j) => j.why === 'queue')) {
+-      out.push(`<div class="bd-row" data-bd-block="queue">⏳ ${L('Место освободится через', 'A slot frees in')} ~${dur(b.wait ?? 0)}</div>`);
++      out.push(`<div class="bd-row" data-bd-block="queue">⏳ ${b.wait === undefined ? L('Ожидание места — срок неизвестен', 'Waiting for slot — time unknown') : `${L('Место освободится через', 'A slot frees in')} ~${dur(b.wait)}`}</div>`);
+     }
+diff --git a/client/src/ui/panels/items-storage.ts b/client/src/ui/panels/items-storage.ts
+index c786089..8614f9c 100644
+--- a/client/src/ui/panels/items-storage.ts
++++ b/client/src/ui/panels/items-storage.ts
+@@ -116,3 +116,3 @@ function villageHtml(g: Game, r: StoreVillage): string {
+   for (const j of r.jobs)
+-    out.push(`<p class="st-l" data-st-job="1">⚙️ <i>${L('В работе', 'Working')}:</i> ${j.done}/${j.units} · ~${dur(j.eta)}</p>`);
++    out.push(`<p class="st-l" data-st-job="1">⚙️ <i>${L('В работе', 'Working')}:</i> ${j.done}/${j.units} · ${j.eta === null ? L('срок неизвестен', 'time unknown') : `~${dur(j.eta)}`}</p>`);
+   if (r.onSale.length)
+diff --git a/client/src/ui/panels/items-workshops.ts b/client/src/ui/panels/items-workshops.ts
+index 65765d6..92210d0 100644
+--- a/client/src/ui/panels/items-workshops.ts
++++ b/client/src/ui/panels/items-workshops.ts
+@@ -251,3 +251,3 @@ export function mountWorkshops(
+             return `<div class="tf-site-job" data-job="${esc(j.id)}"><b>${j.done}/${j.units}</b> <span>${st}${j.rep ? ` · 🔁 ${j.rep}` : ''}${j.feed ? ` · 🏘 ${j.feed}` : ''}${j.src === 'box' ? ' · 📦' : ''}${j.mine ? '' : ` · ${L('чужой', 'other')}`}</span>
+-              <em>~${j.eta} ${L('с', 's')}</em>${j.mine ? `<button type="button" data-ws="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : ''}</div>`;
++              <em>${j.eta === null ? L('срок неизвестен', 'time unknown') : `~${j.eta} ${L('с', 's')}`}</em>${j.mine ? `<button type="button" data-ws="cancel" data-id="${esc(j.id)}">${L('Отмена', 'Cancel')}</button>` : ''}</div>`;
+           })
+diff --git a/client/src/ui/panels/sawmill-ui.ts b/client/src/ui/panels/sawmill-ui.ts
+index 0a9d365..5372fcc 100644
+--- a/client/src/ui/panels/sawmill-ui.ts
++++ b/client/src/ui/panels/sawmill-ui.ts
+@@ -228,3 +228,3 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
+                 <b>${j.done}/${j.units}</b> <span>${st}${mine}</span>
+-                <em>ETA ${j.eta}s</em>${cancel}
++                <em>${j.eta === null ? L('срок неизвестен', 'time unknown') : `ETA ~${j.eta}s`}</em>${cancel}
+               </div>`;
+diff --git a/shared/production-board.ts b/shared/production-board.ts
+index f84833f..9ab690d 100644
+--- a/shared/production-board.ts
++++ b/shared/production-board.ts
+@@ -66,3 +66,3 @@ export interface BoardJob {
+   state: string;
+-  eta: number;
++  eta: number | null;
+   /** Why it is not producing at full speed (none = running at full speed). */
+@@ -225,4 +225,4 @@ export function productionBoard(state: GameState, pid: string): ProductionBoard
+     if (jobs.length >= si.spec.slots) {
+-      const firstFree = Math.min(...view.jobs.slice(0, si.spec.slots).map((r) => r.eta));
+-      blockers.push({ blocker: 'queue', fix: 'wait', wait: Number.isFinite(firstFree) ? firstFree : 0 });
++      const firstFree = Math.min(...view.jobs.map((r) => r.eta).filter((eta): eta is number => eta !== null));
++      blockers.push({ blocker: 'queue', fix: 'wait', wait: Number.isFinite(firstFree) ? firstFree : undefined });
+     }
+diff --git a/shared/production.ts b/shared/production.ts
+index e146d71..2de6d56 100644
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -602,9 +602,31 @@ export function jobView(state: GameState, pid: string, site: string) {
+   const jobs = (p?.jobs ?? []).filter((j) => j.site === site);
+-  let ahead = 0; // seconds of work before a queued job gets a slot (rough: slot-less FIFO)
+-  const rows = jobs.map((j, i) => {
+-    const T = unitTime(j.recipe); // I-D3a: each job its own recipe
+-    const rest = j.state === 'starved' || j.state === 'stocked' ? 0 : ((j.units - j.done) * T - (j.state === 'running' ? j.prog : 0)) / (siteSpeedMul(siteCond(p, site)) * fedMul(vil)); // I-E7 / I-E8; I-F5 a starved repeat waits for goods, not time
+-    const eta = si && i >= si.spec.slots ? ahead / si.spec.slots + rest : rest;
+-    ahead += rest;
+-    return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta: Math.max(0, Math.ceil(eta)), recipe: j.recipe, rep: j.rep ?? 0, src: j.src ?? null, until: j.until ?? 0, chain: !!j.chain, feed: j.feed ?? 0 }; // I-F5 rep / src, I-G3 until, I-G5 chain
++  // Current-batch estimate only. Use the same ready-slot counts and eligible crew as tickJobs,
++  // without restarting waiting jobs or changing helper shifts while reading replicated state.
++  const rates = new Map<Job, number>();
++  if (p && si && jobs.some((j) => j.state === 'running')) {
++    const runnable = p.jobs.filter((j) => {
++      if (j.state === 'starved' || j.state === 'stocked') return false;
++      if (j.state !== 'blocked') return true;
++      const info = siteInfo(state, j.site);
++      const rec = recipeOf(j.recipe);
++      return !!info && !!rec && info.spec.outCap - siteStored(p, j.site) >= rec.qty;
++    });
++    const counts = new Map<string, number>();
++    for (const j of runnable) counts.set(j.site, (counts.get(j.site) ?? 0) + 1);
++    const assigned = crews(state, counts.keys(), counts).get(site) ?? [];
++    // Do not promise a rate for a helper-only/assisted job or a batch that needs future storage.
++    const assisted = Object.values(p.shift ?? {}).includes(site);
++    const output = jobs.reduce((sum, j) => sum + Math.max(0, j.units - j.done) * (recipeOf(j.recipe)?.qty ?? Infinity), 0);
++    if (!assisted && output <= si.spec.outCap - siteStored(p, site)) {
++      const mul = siteSpeedMul(siteCond(p, site)) * fedMul(vil);
++      runnable.filter((j) => j.site === site).forEach((j, i) => {
++        if (assigned[i]) rates.set(j, assigned[i]!.speed * mul);
++      });
++    }
++  }
++  const rows = jobs.map((j) => {
++    const rate = rates.get(j) ?? 0;
++    const rest = Math.max(0, (j.units - j.done) * unitTime(j.recipe) - j.prog);
++    const eta = j.state === 'running' && rate > 0 ? Math.max(0, Math.ceil(rest / rate)) : null;
++    return { id: j.id, mine: j.pid === pid, units: j.units, done: j.done, state: j.state, eta, recipe: j.recipe, rep: j.rep ?? 0, src: j.src ?? null, until: j.until ?? 0, chain: !!j.chain, feed: j.feed ?? 0 }; // I-F5 rep / src, I-G3 until, I-G5 chain
+   });
+diff --git a/shared/storage-view.ts b/shared/storage-view.ts
+index a237147..ec69319 100644
+--- a/shared/storage-view.ts
++++ b/shared/storage-view.ts
+@@ -43,3 +43,3 @@ export interface StoreVillage {
+   /** Production running here for the member. */
+-  jobs: Array<{ id: string; site: string; done: number; units: number; state: string; eta: number }>;
++  jobs: Array<{ id: string; site: string; done: number; units: number; state: string; eta: number | null }>;
+   /** Escrow resting here: goods on sale / coins held for buys and requests. */
+@@ -95,3 +95,3 @@ export function storageView(state: GameState, pid: string): StorageView {
+     if (!v) continue;
+-    const eta = jobView(state, pid, j.site).jobs.find((x) => x.id === j.id)?.eta ?? 0;
++    const eta = jobView(state, pid, j.site).jobs.find((x) => x.id === j.id)?.eta ?? null;
+     row(v).jobs.push({ id: j.id, site: j.site, done: j.done, units: j.units, state: j.state, eta });
