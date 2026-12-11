@@ -19,7 +19,9 @@ export function pickupDrops(state: GameState, env: { events: GameEvent[]; bagCap
     const d = drops[i]!;
     if (d.t < PICK_AFTER || Math.hypot(d.x - p.x, d.z - p.z) > PICK_R) continue;
     if (!mayPick(state, d)) continue; // ==== COMBAT ==== CQ4-4 a boss pile is its owner's
-    if ((d.row || !state.inventory.some((r) => r.id === d.item)) && state.inventory.length >= env.bagCap()) {
+    // a plain drop can only merge into a PLAIN row of its kind (no grade, no unique id); a graded or unique row of the same item does not
+    // count, or a full bag grew a row beyond its capacity (Agent04 regression, tests/agent04-pickup-capacity.test.ts)
+    if ((d.row || !state.inventory.some((r) => r.id === d.item && r.g === undefined && r.uid === undefined)) && state.inventory.length >= env.bagCap()) {
       if (d.t < 0.8) env.events.push({ type: 'toast', key: 'toast.bag_full' });
       continue;
     }

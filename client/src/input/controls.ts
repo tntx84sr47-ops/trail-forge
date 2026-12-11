@@ -62,6 +62,8 @@ export class DesktopInput {
   private deps: RouterDeps;
   private mode: InputMode = 'touch';
   private padPrev: boolean[] = [];
+  /** Actions the PAD pressed and has not released yet: a disconnect or a window opening must let them go (INPUT-06). */
+  private readonly padHeld = new Set<ActionId>();
   private padStick: { dir: string | null } = { dir: null };
   private nav = new PadNav();
   private padTable: PadTable = loadPad();
@@ -104,7 +106,7 @@ export class DesktopInput {
       true,
     );
     window.addEventListener('pointerup', (e) => this.onPointerUp(e));
-    window.addEventListener('pointercancel', (e) => this.onPointerUp(e));
+    window.addEventListener('pointercancel', (e) => this.onPointerUp(e, true)); // a cancelled touch/pen/mouse is never a click (INPUT-06)
     window.addEventListener('pointermove', (e) => this.onPointerMove(e));
     canvas.addEventListener('wheel', (e) => this.onWheel(e), { passive: false });
     document.addEventListener('pointerlockchange', () => this.onLockChange());
@@ -224,12 +226,12 @@ export class DesktopInput {
     this.lastY = e.clientY;
   }
 
-  private onPointerUp(e: PointerEvent): void {
+  private onPointerUp(e: PointerEvent, cancelled = false): void {
     if (e.pointerType !== 'mouse') return;
     if (this.dragging) {
       this.dragging = false;
-      // a click without a drag still acts when the lock could not be taken
-      if (!this.locked() && this.dragMoved < 6 && performance.now() - this.dragStart < 350 && !this.deps.panel()) {
+      // a click without a drag still acts when the lock could not be taken (not when the pointer was cancelled)
+      if (!cancelled && !this.locked() && this.dragMoved < 6 && performance.now() - this.dragStart < 350 && !this.deps.panel()) {
         for (const a of this.mouseActions(e.button)) {
           this.router.press(a);
           this.router.release(a);
@@ -264,6 +266,11 @@ export class DesktopInput {
     const pad = typeof navigator !== 'undefined' && navigator.getGamepads ? pickPad(navigator.getGamepads()) : null;
     if (!pad) {
       this.router.setAnalogMove(0, 0);
+      if (this.padHeld.size) { // disconnected while holding something: cancel it, a fresh controller starts clean
+        for (const a of [...this.padHeld]) this.router.release(a);
+        this.padHeld.clear();
+        this.padPrev = [];
+      }
       return;
     }
     if (padCapture.on) {
@@ -292,12 +299,13 @@ export class DesktopInput {
         }
       }
       if (f.stickDir) this.nav.move(f.stickDir);
+      for (const a of f.released) if (this.padHeld.delete(a)) this.router.release(a); // let go of LT/RT etc. even while a window owns the pad
       this.router.setAnalogMove(0, 0);
       return;
     }
     this.navPanel = null;
-    for (const a of f.pressed) this.router.press(a);
-    for (const a of f.released) this.router.release(a);
+    for (const a of f.pressed) { this.padHeld.add(a); this.router.press(a); }
+    for (const a of f.released) { this.padHeld.delete(a); this.router.release(a); }
     this.router.setAnalogMove(f.moveX, f.moveZ);
     this.state.lookDx += f.lookDx;
     this.state.lookDy += f.lookDy;
