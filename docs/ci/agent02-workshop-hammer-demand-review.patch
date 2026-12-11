@@ -1,0 +1,25 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -457,4 +457,21 @@
+     (fields * 3.5 + Math.min(count('farmer'), fields * 3) * 2.8) * productionMul(v.id, 'food') * dayFrac,
+   );
++  // REVIEW PROTOTYPE: aggregate tools map to hammer (market STOCK_ITEM).
++  // craft_plank gives 2 planks per wood; craft_hammer costs 2 planks + 2 stone.
++  // The base rate of 1/day is provisional and requires owner balance approval.
++  if (!v.project && dayFrac > 0) {
++    const workshops = v.buildings.filter((b) => b.type === 'workshop' && b.stage === 'done').length;
++    const qty = Math.min(
++      Math.min(workshops, count('builder')) * productionMul(v.id, 'tools') * dayFrac,
++      Math.max(0, v.stock.wood - BUILD_FLOOR.wood),
++      Math.max(0, v.stock.stone - BUILD_FLOOR.stone) / 2,
++      Math.max(0, Math.min(SOFT_STOCK.tools, v.stockCap) - v.stock.tools),
++    );
++    if (qty > 0) {
++      v.stock.wood -= qty;
++      v.stock.stone -= qty * 2;
++      v.stock.tools += qty;
++    }
++  }
+ }
+ 
