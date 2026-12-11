@@ -41,7 +41,8 @@ describe('agent07 live limb shells',()=>{
     const shin=sample(j.legL.knee,j.legL.knee,'shin');
     const testMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
     const ray=new THREE.Raycaster();
-    const dirs=[new THREE.Vector3(1,0,0),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,-1)];
+    const dirs=Array.from({length:16},(_,i)=>new THREE.Vector3(Math.cos(i*Math.PI/8),0,Math.sin(i*Math.PI/8)));
+    let seamMisses=0;
     let min=Infinity,checks=0;
     for(const a of [0,.4,.8,1.2,1.6]){
       j.armL.elbow.rotation.x=-a;j.legL.knee.rotation.x=a;
@@ -50,12 +51,25 @@ describe('agent07 live limb shells',()=>{
         const origin=hinge.getWorldPosition(new THREE.Vector3());
         for(const mesh of meshes){
           const mat=mesh.material;mesh.material=testMat;
-          try{for(const dir of dirs){ray.set(origin,dir);const hits=ray.intersectObject(mesh,false);expect(hits.length).toBeGreaterThan(0);min=Math.min(min,hits[0]!.distance);checks++;}}
+          try{for(const dir of dirs){
+            ray.set(origin,dir);const hits=ray.intersectObject(mesh,false);
+            if(hits.length){min=Math.min(min,hits[0]!.distance);checks++;continue;}
+            // Exact ray/triangle-edge ties can be unstable after matrix scaling.
+            // Require hits on BOTH sides of the same ray, not a skipped direction.
+            seamMisses++;
+            for(const delta of [-.0001,.0001]){
+              const shifted=dir.clone().applyAxisAngle(new THREE.Vector3(0,1,0),delta);
+              ray.set(origin,shifted);
+              const nearby=ray.intersectObject(mesh,false);
+              expect(nearby.length,JSON.stringify({angle:a,dir:dir.toArray(),delta,profile:mesh.geometry.parameters?.points?.length})).toBeGreaterThan(0);
+              min=Math.min(min,nearby[0]!.distance);checks++;
+            }
+          }}
           finally{mesh.material=mat;}
         }
       }
     }
-    console.log('AGENT07_LIMB_HINGES',JSON.stringify({checks,minRayDistance:min}));
+    console.log('AGENT07_LIMB_HINGES',JSON.stringify({checks,seamMisses,minRayDistance:min}));
     expect(min).toBeGreaterThan(.015);
     testMat.dispose();root.traverse((o:any)=>o.geometry?.dispose());
   });
