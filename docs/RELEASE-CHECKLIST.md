@@ -19,11 +19,11 @@ Candidate commit: whatever `main` is when the last line is filled (today: see `g
 | 12 | Saves — restore workflow dry-run | PENDING | `.github/workflows/restore-world.yml` on a throwaway room, `action=list` |
 | 13 | Rules audit (L3, PR #1183) | OWNER | PR #1183 is READY (tsc clean, 9 files / 78 tests) but my API merge was refused: Viktor taps "Merge" |
 | 14 | Public release gate (PR #337) | OWNER | decision 2026-12-06 "no public deploy before approval" is not implemented: `pages.yml` still deploys on every push; fix = PR #337 (2 lines) — Viktor taps "Merge" or lets LEAD edit `pages.yml` |
-| 15 | Acceptance sheet (FIN-3) | PENDING | `docs/shots/acceptance/README.md` not written; open known: stirrups, short-sleeve hem, blink |
+| 15 | Acceptance sheet (FIN-3) | PASS (2 defects filed) | `docs/shots/acceptance/README.md`, 9 frames from `tests/e2e/lead-acceptance.spec.ts`, every frame viewed: 7 OK; fixed: rider held an axe out in front of the horse; filed: Woman option changes face/hair only (no own body), ferry boat moored through the jetty deck (legacy too, WORLD). Emulation only |
 | 16 | PR tap list (FIN-1) | OWNER | #337, #1179 (rider legs), #1183, #1185 (horse trails) verified READY by LEAD; `coord/PR-TRIAGE.md` has the rest; #1082 needs a rebase (100 commits behind) |
 | 17 | Owner 15-minute phone check | OWNER | `coord/OWNER-GUIDE.md` → "Релиз-кандидат: 15 минут на двух телефонах" |
 | 18 | Release notes RU + EN | DRAFT | `docs/RELEASE-NOTES-1.4.0.md` |
 
 ## GO / NO-GO
-**NO-GO today.** Reasons: lines 12 and 15 are not run; lines 10, 13, 14, 16, 17 need Viktor. Nothing found so far is a blocker in the game itself.
-Becomes **GO** when: line 12 PASS, acceptance sheet written, Viktor merged #337 (so "release" is one deliberate tap), Viktor's 15-minute check says "ок", and every PASS above is re-run on the final commit.
+**NO-GO today.** Reasons: line 12 (restore-world dry-run) is not run; lines 10, 13, 14, 16, 17 need Viktor. Nothing found so far is a blocker in the game itself.
+Becomes **GO** when: line 12 PASS, Viktor merged #337 (so "release" is one deliberate tap), Viktor's 15-minute check says "ок", and every PASS above is re-run on the final commit.
