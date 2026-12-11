@@ -1,0 +1,588 @@
+{
+  "schema": "design-only-v1",
+  "period": [
+    117,
+    145
+  ],
+  "roles": [
+    {
+      "id": "fisher",
+      "sector": "maritime",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "net_maker",
+      "sector": "maritime",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "salter",
+      "sector": "maritime",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "processor",
+      "sector": "maritime",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "boatwright",
+      "sector": "maritime",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "dock_worker",
+      "sector": "maritime",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "ship_master",
+      "sector": "maritime",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "farmer",
+      "sector": "agriculture",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "gardener",
+      "sector": "agriculture",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "orchard_worker",
+      "sector": "agriculture",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "vinegrower",
+      "sector": "agriculture",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "shepherd",
+      "sector": "agriculture",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "dairy_worker",
+      "sector": "agriculture",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "estate_manager",
+      "sector": "agriculture",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "potter",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "miller",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "baker",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "press_worker",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "wine_worker",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "spinner",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "weaver",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "tailor",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "woodcutter",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "charcoal_worker",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "carpenter",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "smith",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "cartwright",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "builder",
+      "sector": "craft",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "warehouse_worker",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "carter",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "merchant",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "escort",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "maintenance_worker",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "innkeeper",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "scribe",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "teacher",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "physician",
+      "sector": "services",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "municipal_official",
+      "sector": "civic",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "market_inspector",
+      "sector": "civic",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "temple_attendant",
+      "sector": "civic",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "public_works_supervisor",
+      "sector": "civic",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "soldier",
+      "sector": "military",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "supply_clerk",
+      "sector": "military",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    },
+    {
+      "id": "veteran",
+      "sector": "military",
+      "evidence": "H3",
+      "status": "candidate",
+      "schedule": "existing NPC scheduler; local role-specific work and rest windows pending",
+      "authority": "NPC/STORY/ECON"
+    }
+  ],
+  "households": [
+    {
+      "id": "single_adult",
+      "status": "fictional template",
+      "members": "existing NPC authority; no automatic creation"
+    },
+    {
+      "id": "couple",
+      "status": "fictional template",
+      "members": "existing NPC authority; no automatic creation"
+    },
+    {
+      "id": "family_with_children",
+      "status": "fictional template",
+      "members": "existing NPC authority; no automatic creation"
+    },
+    {
+      "id": "extended_family",
+      "status": "fictional template",
+      "members": "existing NPC authority; no automatic creation"
+    },
+    {
+      "id": "shared_workers_lodging",
+      "status": "fictional template",
+      "members": "existing NPC authority; no automatic creation"
+    },
+    {
+      "id": "elder_household",
+      "status": "fictional template",
+      "members": "existing NPC authority; no automatic creation"
+    },
+    {
+      "id": "merchant_household",
+      "status": "fictional template",
+      "members": "existing NPC authority; no automatic creation"
+    },
+    {
+      "id": "farm_household",
+      "status": "fictional template",
+      "members": "existing NPC authority; no automatic creation"
+    }
+  ],
+  "needs": [
+    {
+      "id": "food",
+      "policy": "bounded demand; no automatic inventory or currency creation"
+    },
+    {
+      "id": "water",
+      "policy": "bounded demand; no automatic inventory or currency creation"
+    },
+    {
+      "id": "shelter",
+      "policy": "bounded demand; no automatic inventory or currency creation"
+    },
+    {
+      "id": "clothing",
+      "policy": "bounded demand; no automatic inventory or currency creation"
+    },
+    {
+      "id": "rest",
+      "policy": "bounded demand; no automatic inventory or currency creation"
+    },
+    {
+      "id": "health",
+      "policy": "bounded demand; no automatic inventory or currency creation"
+    },
+    {
+      "id": "work_access",
+      "policy": "bounded demand; no automatic inventory or currency creation"
+    },
+    {
+      "id": "social_contact",
+      "policy": "bounded demand; no automatic inventory or currency creation"
+    }
+  ],
+  "scheduleTemplates": [
+    {
+      "id": "shore",
+      "phases": [
+        "rest",
+        "prepare",
+        "work_weather_permitting",
+        "market",
+        "home"
+      ]
+    },
+    {
+      "id": "farm",
+      "phases": [
+        "rest",
+        "animal_care",
+        "seasonal_work",
+        "meal",
+        "home"
+      ]
+    },
+    {
+      "id": "craft",
+      "phases": [
+        "rest",
+        "open_workshop",
+        "production",
+        "trade",
+        "close"
+      ]
+    },
+    {
+      "id": "market",
+      "phases": [
+        "rest",
+        "stock_check",
+        "trade",
+        "accounting",
+        "home"
+      ]
+    },
+    {
+      "id": "civic",
+      "phases": [
+        "rest",
+        "public_duties",
+        "meal",
+        "records",
+        "home"
+      ]
+    },
+    {
+      "id": "military",
+      "phases": [
+        "rest",
+        "assigned_duty",
+        "meal",
+        "relief"
+      ]
+    }
+  ],
+  "rules": [
+    "No new NPC AI, demographic engine, save fields or permissions",
+    "No exact population estimates without dated evidence",
+    "Historical status and slavery context require separate review; people are not player inventory",
+    "No automatic births, deaths or migration until existing authority approves",
+    "All consumption and wages use existing transactions",
+    "Children have age-appropriate activities only"
+  ],
+  "acceptanceTests": [
+    {
+      "id": "POP-QA-1",
+      "name": "worker absence reduces output",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-2",
+      "name": "grain shortage affects bakery supply",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-3",
+      "name": "storm delays dock labor",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-4",
+      "name": "household relocation preserves ownership",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-5",
+      "name": "seasonal labor changes demand",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-6",
+      "name": "illness uses existing health authority",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-7",
+      "name": "family relation persists on rejoin",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-8",
+      "name": "NPC schedule respects travel time",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-9",
+      "name": "no duplicate wage payment",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-10",
+      "name": "no goods created by unmet need",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-11",
+      "name": "no child assigned hazardous labor",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-12",
+      "name": "public access remains available",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-13",
+      "name": "migration does not duplicate NPC",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-14",
+      "name": "offline simulation bounded and deterministic",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-15",
+      "name": "combat and civilian authority remain separate",
+      "status": "not_run"
+    },
+    {
+      "id": "POP-QA-16",
+      "name": "population cap enforced by existing performance authority",
+      "status": "not_run"
+    }
+  ]
+}
