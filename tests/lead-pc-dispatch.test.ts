@@ -87,7 +87,7 @@ describe('ActionRouter', () => {
     k.r.press('aim', { fireOnRelease: true });
     k.r.press('aim', { fireOnRelease: true }); // key repeat ignored
     k.r.release('aim');
-    expect(k.cmds).toEqual([{ type: 'aim', on: true }, { type: 'aim', on: false }, { type: 'fire' }]);
+    expect(k.cmds).toEqual([{ type: 'aim', on: true }, { type: 'fire' }, { type: 'aim', on: false }]); // ==== COMBAT ==== S-9c30e9f the loose goes while still aiming (bow / sling)
 
     const m = rig();
     m.r.press('aim');
