@@ -33,7 +33,7 @@ export function buildEntrance(){
   record(g,name,start,rings.flat());
  }
  for(const side of [-1,1]){
-  const x=side*2.55,z=.92,s=side<0?'L':'R';
+  const x=side*2.75,z=.92,s=side<0?'L':'R';
   block('guardian_foundation_'+s,x-.69,-.23,z-.70,x+.69,0,z+.70,dark);
   lathe('base_'+s,x,z,[[.57,0],[.64,.07],[.64,.17],[.53,.24],[.48,.31]],8,gray);
   lathe('plinth_'+s,x,z,[[.46,.31],[.46,.64],[.52,.69],[.52,.77],[.40,.83]],8,trim);
@@ -65,7 +65,7 @@ export function buildEntrance(){
    block('moss_'+s+'_'+k,xx-.075,.01,zz-.055,xx+.075,.055,zz+.055,moss,.018);
   }
  }
- const g={asset:{version:'2.0',generator:'Trail Frontier W2-09 entrance study'},scene:0,scenes:[{nodes:[0,1]}],nodes:[],meshes:[],buffers:[],bufferViews:[],accessors:[],images:ref.images,samplers:ref.samplers,textures:ref.textures,materials:[ref.materials[0],{name:'still_basin_water_review',pbrMetallicRoughness:{baseColorFactor:[.19,.38,.34,1],metallicFactor:0,roughnessFactor:.15},doubleSided:false}],extras:{purpose:'offline entrance overlay at identity; opaque still water proxy only; no reflection or simulation',pieces:groups.map(g=>g.pieces)}};
+ const g={asset:{version:'2.0',generator:'Trail Frontier W2-09 entrance study'},scene:0,scenes:[{nodes:[0,1]}],nodes:[],meshes:[],buffers:[],bufferViews:[],accessors:[],images:ref.images,samplers:ref.samplers,textures:ref.textures,materials:[ref.materials[0],{name:'still_basin_water_review',pbrMetallicRoughness:{baseColorFactor:[.55,.80,.75,1],metallicFactor:0,roughnessFactor:.15},doubleSided:false}],extras:{purpose:'offline entrance overlay at identity; opaque still water proxy only; no reflection or simulation',pieces:groups.map(g=>g.pieces)}};
  for(const [mi,m] of groups.entries()){
   const vb=m.rows.length*60,ib=m.indices.length*2,bytes=new Uint8Array(vb+ib),dv=new DataView(bytes.buffer);
   if(m.rows.length>65535)throw Error('index overflow');
