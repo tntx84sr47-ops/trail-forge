@@ -22,7 +22,7 @@ import { installLiveSkinMaterials } from './hero-live-surface.ts';
 import { clearActorCameraFade } from '../render/gfx/companion-camera-fade.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
@@ -82,7 +82,13 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
     }) : Promise.resolve(null)]).then(([mod, neckModule, regional, atlasModule]) => {
     if (!art.active || artLite()) return;
     clearActorCameraFade(art.root);
-    const face = mod.createAuthoredHeroHead(SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, look.hairColor, 25);
+    const eyeRequested=flags.get('heroeyes')==='optics';
+    // Preserve the original head for every other request.
+    let face:THREE.Group;
+    try {face=mod.createAuthoredHeroHead(SKIN_TONES[look.skin] ?? SKIN_TONES[1]!,look.hairColor,25,eyeRequested);}
+    catch(error){if(!eyeRequested)throw error;heroArtStats.eyeError=String(error);face=mod.createAuthoredHeroHead(SKIN_TONES[look.skin] ?? SKIN_TONES[1]!,look.hairColor,25);}
+    const optics=mod.heroLiveEyeMetrics(face);
+    const syncEyes=()=>{const m=mod.heroLiveEyeMetrics(face);if(m){heroArtStats.eyeVertices=m.vertices;heroArtStats.eyeTriangles=m.triangles;heroArtStats.eyeLashTriangles=m.lashTriangles;heroArtStats.eyeFrames=m.frames;heroArtStats.eyeTargetError=m.targetError;}};
     let hairFit: {capTriangles:number;groomTriangles:number}|undefined;
     if (regional) {
       try { hairFit = regional.installRegionalLiveHair(face, look.hairColor, 25); }
@@ -135,10 +141,10 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
       heroArtStats.neckTriangles=m.triangles;heroArtStats.neckEdgeError=m.edgeError;heroArtStats.neckMs=m.ms;
       if(m.error)heroArtStats.neckError=m.error;
     };
-    syncNeck();
+    syncNeck();syncEyes();
     mounted.face.visible = false;
     art.authored = {
-      update: (dt, speed, mode) => {mod.updateAuthoredHeroFace(face, dt, mode, speed);syncNeck();},
+      update: (dt, speed, mode) => {mod.updateAuthoredHeroFace(face, dt, mode, speed);syncEyes();syncNeck();},
       dispose: () => {
         try {
           clearActorCameraFade(art.root);
@@ -148,12 +154,13 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
         finally {
           if(wasActive)heroArtStats.neckActive--;
           try {mod.disposeAuthoredHeroHead(face);}
-          finally { mounted.face.visible = true; heroArtStats.authoredActive--; if (hairFit) heroArtStats.regionalHairActive--; }
+          finally { mounted.face.visible = true; heroArtStats.authoredActive--; if (hairFit) heroArtStats.regionalHairActive--; if(optics)heroArtStats.eyeOpticsActive--; }
         }
       },
     };
     heroArtStats.authoredHeads++;
     heroArtStats.authoredActive++;
+    if(optics)heroArtStats.eyeOpticsActive++;
     if (hairFit) {
       heroArtStats.regionalHairMounts++; heroArtStats.regionalHairActive++;
       heroArtStats.regionalCapTriangles = hairFit.capTriangles; heroArtStats.regionalGroomTriangles = hairFit.groomTriangles;
