@@ -11,6 +11,7 @@ import { bandKeep, bandLevel } from './lod-band.ts'; // ==== WORLD ==== W-A1
 import { BUILD_LOD_MID, BUILD_LOD_NEAR } from './build-lod-budget.ts'; // ==== WORLD ==== W-A1
 import { WorkshopArtLive } from './workshop-art-live.ts'; // ==== LEAD ==== workshop art in the game
 import { createNativeBuildingMesh, setFallbackVillageNight } from './village-meshes.ts';
+import { regionalVillageMesh } from './regional-village-live.ts'; // ==== L4 ==== regional village art preview (?regionart=1)
 import { loadModelKit, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, setVillageNight, VILLAGE_MODEL_META, type BuildingModel, type PaintedId } from '../render/models.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -150,7 +151,7 @@ export class BuildView {
       // ==== WORLD ==== W20 (P0 S-d4892d5): rebuild only when the building changes; a LOD band switch shows a kept level
       if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||(m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
       if(!m){m=lodHolder();m.userData.stage=b.stage;m.userData.mat=b.mat;if(changed){m.userData.g3Born=now;this.puff(b);}this.meshes.set(b.uid,m);this.group.add(m);}
-      if(showLod(m,lod,()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?createFarImpostor(b):lod===1?createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)):playerMesh(b);o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;}))m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
+      if(showLod(m,lod,()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?createFarImpostor(b):lod===1?createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):(regionalVillageMesh(b)??createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)))/* ==== L4 ==== ?regionart=1 */:playerMesh(b);o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;}))m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
       const shadows=lod===0&&d<24;if(m.userData.g3NearShadow!==shadows){m.userData.g3NearShadow=shadows;m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.castShadow=shadows;});}
       const def=BUILDABLES.find(x=>x.id===b.id)!;const lift=(lod>0||(b.native&&b.villageBuildingType))?0:def.size[1]/2;
       const born=m.userData.g3Born as number|undefined;const q=born===undefined?1:Math.min(1,(now-born)/.28);const bounce=q<1?Math.sin(q*Math.PI)*.10:0;

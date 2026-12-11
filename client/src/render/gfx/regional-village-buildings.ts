@@ -2,10 +2,13 @@
  * No colliders or simulation; place on authored anchors with an existing footprint.
  */
 import {RegionalMeshBuilder,REGIONAL_ART,variation,type RegionArt,type V3} from './regional-art-builder';
+type Pal={[K in keyof typeof REGIONAL_ART.meadow]:number};
+/** Real wall material of the building (PlacedBuild.mat): stone / metal walls replace the regional timber. */
+export type WallMaterial='wood'|'stone'|'metal';
 export type VillageBuilding='house'|'barn'|'forge'|'mill'|'dock'|'watchtower';
 export const VILLAGE_BUILDINGS:VillageBuilding[]=['house','barn','forge','mill','dock','watchtower'];
 export const BUILDING_FOOTPRINT:Record<VillageBuilding,[number,number]>={house:[4.6,5.4],barn:[6,7],forge:[5,5.6],mill:[4.4,4.4],dock:[4,7.5],watchtower:[3.6,3.6]};
-function roof(b:RegionalMeshBuilder,p:typeof REGIONAL_ART[RegionArt],w:number,d:number,y:number,rise:number,near:boolean){
+function roof(b:RegionalMeshBuilder,p:Pal,w:number,d:number,y:number,rise:number,near:boolean){
  const r=Math.atan2(rise,w/2),len=Math.hypot(rise,w/2)+.27;
  for(const side of [-1,1]){
   b.box([side*w/4,y+rise/2,0],[len,.13,d+.55],p.roof,[0,0,-side*r]);
@@ -24,7 +27,7 @@ function roof(b:RegionalMeshBuilder,p:typeof REGIONAL_ART[RegionArt],w:number,d:
   }
  }
 }
-function wall(b:RegionalMeshBuilder,p:typeof REGIONAL_ART[RegionArt],w:number,d:number,y:number,h:number,near:boolean,door=true){
+function wall(b:RegionalMeshBuilder,p:Pal,w:number,d:number,y:number,h:number,near:boolean,door=true){
  // Door is an inset dark entrance; no separate collision is implied.
  b.box([0,y+h/2,-d/2],[w,h,.18],p.wood);
  for(const side of [-1,1]){
@@ -54,8 +57,9 @@ function wall(b:RegionalMeshBuilder,p:typeof REGIONAL_ART[RegionArt],w:number,d:
   b.box([0,yy,-d/2-.09],[w,.018,.018],p.edge);
  }
 }
-export function villageBuildingArt(kind:VillageBuilding,region:RegionArt,detail:'near'|'far'='near'){
- const b=new RegionalMeshBuilder(),p=REGIONAL_ART[region],near=detail==='near';
+export function villageBuildingArt(kind:VillageBuilding,region:RegionArt,detail:'near'|'far'='near',material:WallMaterial='wood'){
+ const base:Pal=REGIONAL_ART[region],p:Pal=material==='stone'?{...base,wood:base.stone}:material==='metal'?{...base,wood:base.iron}:base;
+ const b=new RegionalMeshBuilder(),near=detail==='near';
  const [w,d]=BUILDING_FOOTPRINT[kind],coast=region==='lake'||region==='lighthouse';
  if(kind==='dock'){
   const y=.55,n=Math.ceil(d/.35);
