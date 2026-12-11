@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
+import { yardArt, type YardKind } from './npc-yard-art';
 import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
@@ -65,6 +66,7 @@ function flattenProp(g: THREE.Object3D): THREE.Object3D {
     geos.push(geo);
   });
   const merged = geos.length ? mergeGeometries(geos, false) : null;
+  for (const geo of geos) geo.dispose();
   return merged ? new THREE.Mesh(merged, propMat) : g;
 }
 
@@ -391,29 +393,26 @@ export function createVillager(n: NpcState): THREE.Group {
   seat.name = 'npc-seat';
   g.add(seat);
   // N6: the yard pile in front of a yard worker (outside the rig, hidden unless working the yard: no draw call)
-  const yardProps: Record<'tree' | 'stone' | 'fiber', THREE.Object3D> = {
-    tree: new THREE.Group(),
-    stone: new THREE.Group(),
-    fiber: new THREE.Group(),
-  };
-  yardProps.tree.add(mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.42, 10), '#6b4a2e', 0, 0.21, 0));
-  const split = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.34, 8), '#a07a4a', 0, 0.59, 0);
-  yardProps.tree.add(split);
-  const pile = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 7), '#7a5230', 0.45, 0.08, 0.1);
-  pile.rotation.z = Math.PI / 2;
-  pile.rotation.y = 0.5;
-  yardProps.tree.add(pile);
-  const boulder = mesh(new THREE.DodecahedronGeometry(0.32, 0), '#8d8f94', 0, 0.26, 0);
-  boulder.scale.set(1.2, 0.8, 1);
-  yardProps.stone.add(boulder, mesh(new THREE.BoxGeometry(0.26, 0.16, 0.2), '#a3a5aa', 0.42, 0.08, 0.12));
-  const sheaf = mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.5, 8), '#c2a868', 0, 0.25, 0);
-  yardProps.fiber.add(sheaf, mesh(new THREE.TorusGeometry(0.17, 0.025, 5, 12), '#7a5a30', 0, 0.3, 0));
-  (yardProps.fiber.children[1] as THREE.Mesh).rotation.x = Math.PI / 2;
-  for (const k of Object.keys(yardProps) as (keyof typeof yardProps)[]) yardProps[k] = flattenProp(yardProps[k]); // 1 draw call each
-  for (const pr of Object.values(yardProps)) {
-    pr.position.set(0, 0, 0.82 * scale); // in front, at tool reach
+  const yardProps = {} as Record<YardKind, THREE.Object3D>;
+  for (const kind of ['tree', 'stone', 'fiber'] as const) {
+    const group = new THREE.Group();
+    for (const part of yardArt(kind)) {
+      const geo = part.shape === 'box' ? new THREE.BoxGeometry(...part.size)
+        : part.shape === 'cylinder' ? new THREE.CylinderGeometry(part.top, part.bottom, part.height, part.segments)
+        : part.shape === 'ring' ? new THREE.TorusGeometry(part.radius, part.tube, 5, 16)
+        : new THREE.DodecahedronGeometry(part.radius, 0);
+      const object = mesh(geo, part.color, ...part.at);
+      if (part.rotation) object.rotation.set(...part.rotation);
+      if (part.shape === 'stone') object.scale.set(...part.scale);
+      group.add(object);
+    }
+    const pr = flattenProp(group);
+    if (pr !== group) group.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    pr.position.set(0, 0, .82 * scale);
+    pr.scale.setScalar(scale);
     pr.visible = false;
-    pr.name = 'npc-yard';
+    pr.name = 'npc-yard-' + kind;
+    yardProps[kind] = pr;
     g.add(pr);
   }
   const bowl = domesticGroundProp('bowl'), pail = domesticGroundProp('pail');
