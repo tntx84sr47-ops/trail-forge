@@ -10,8 +10,8 @@ Candidate commit: whatever `main` is when the last line is filled (today: see `g
 | 3 | full `npx vitest run` | PASS | CI Tests success on `86567f5` (the full run is CI's; locally I run `check:fast` subsets) |
 | 4 | `npm run check:photos` | PASS | inside `check:fast` |
 | 5 | `npm run check:i18n` (RU sweep gate) | PASS | "i18n audit OK" 2026-12-11; L1 stage 3 made it a CI step |
-| 6 | T29 smoke | PENDING | included in the e2e sweep below |
-| 7 | all `lead-*` e2e + `g150` | PENDING | sweep 3 on main `9385d76` started 2026-12-11 03:10 UTC (log `/tmp/sweep3.log` of the LEAD session). Sweep 2 (e1dca4bf): 203/220; since fixed: 5 RU shop/village specs, g150, lead-g3-perf-budget, lead-stable, lead-item-chain, lead-pc-input WASD, lead-courier, lead-cutscene-scenes. `lead-craft-lean` still red alone (hero px 145→130, camera lean does not grow) — assigned FIN-2, not fixed |
+| 6 | T29 smoke | PASS | all 6 T29 tests green in sweep 3 (main `9385d76`, emulated 956x440) |
+| 7 | all `lead-*` e2e + `g150` + T29 | PASS | sweep 3 on main `9385d76`, 239 tests: 238 passed, 1 failed = `lead-craft-lean`, which was a spec problem and is fixed on main since (#1301: it measures the real boom distance 5.15 → 4.40 → 5.11 m; passes alone). Emulation only (SwiftShader, 956x440), not a phone |
 | 8 | Nightly live (two-phone, real room server) | PASS | Nightly live success on `83bd00b` (run 48701975991); `d1-live` 3/3 and `lead-coin-gift` 1/1 locally against a freshly built `server/dist/tf2.mjs` (a stale dist from 12-07 made `lead-coin-gift` red — rebuild with `npm run build:server` before the 2-phone specs) |
 | 9 | Pages deploy | PASS (but see 14) | Deploy success on `86567f5`; every push to main publishes publicly |
 | 10 | Server deploy (`deploy-server.yml`, `TF_BUILD_SHA`) | OWNER / PENDING | Viktor adds the `TF_BUILD_SHA` secret; nobody has run the deploy; health card `?health` exists (LIVEOPS) |
@@ -25,5 +25,5 @@ Candidate commit: whatever `main` is when the last line is filled (today: see `g
 | 18 | Release notes RU + EN | DRAFT | `docs/RELEASE-NOTES-1.4.0.md` |
 
 ## GO / NO-GO
-**NO-GO today.** Reasons: lines 7 (sweep still running), 12, 15 are not run; lines 10, 13, 14, 16, 17 need Viktor. Nothing found so far is a blocker in the game itself.
-Becomes **GO** when: sweep green (or each red filed with an owner), line 12 PASS, acceptance sheet written, Viktor merged #337 (so "release" is one deliberate tap), Viktor's 15-minute check says "ок", and every PASS above is re-run on the final commit.
+**NO-GO today.** Reasons: lines 12 and 15 are not run; lines 10, 13, 14, 16, 17 need Viktor. Nothing found so far is a blocker in the game itself.
+Becomes **GO** when: line 12 PASS, acceptance sheet written, Viktor merged #337 (so "release" is one deliberate tap), Viktor's 15-minute check says "ок", and every PASS above is re-run on the final commit.
