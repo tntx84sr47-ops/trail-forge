@@ -1,0 +1,14 @@
+diff --git a/shared/village-needs.ts b/shared/village-needs.ts
+--- a/shared/village-needs.ts
++++ b/shared/village-needs.ts
+@@ -48,1 +48,1 @@
+-export type NeedsCommand = { type: 'needDeliver'; villageId: string; item: string; qty: number; txId?: string } | { type: 'needCouncil'; villageId: string; item: string; txId?: string };
++export type NeedsCommand = { type: 'needDeliver'; villageId: string; item: string; qty: number; txId?: string; expectedPeriod?: number; expectedPay?: number } | { type: 'needCouncil'; villageId: string; item: string; txId?: string };
+@@ -155,2 +155,5 @@
+-  if (!w) return 'done';
+-  if (n > w.qty - w.got) return 'bad';
++  if (!w) return 'done';
++  // A supplied quote is conditional on both the displayed period and unit price.
++  if ((cmd.expectedPeriod !== undefined || cmd.expectedPay !== undefined) &&
++      (cmd.expectedPeriod !== needPeriod(state.simTime) || cmd.expectedPay !== w.pay)) return 'bad';
++  if (n > w.qty - w.got) return 'bad';
