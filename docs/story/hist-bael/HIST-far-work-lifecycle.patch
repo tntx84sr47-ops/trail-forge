@@ -1,0 +1,20 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1245,2 +1245,14 @@
+-  // Fast abstract tick for far villages (food/passive already applied each frame in tickVillages)
+-  rebalanceProfessions(
++  // Fast abstract tick for far villages (food/passive already applied each frame in tickVillages)
++  // Review-only: retire local unfinished work at an abstract boundary; passive yields already accrue.
++  for (const n of state.npcs) {
++    if (n.villageId !== v.id || !(n.knockedOutT <= 0) || !(n.hiredT <= 0) || isKeeper(n) || n.hold !== undefined) continue;
++    if ((n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0) {
++      n.workT = 0;
++      n.taskKind = 'idle';
++      n.taskTargetId = null;
++      n.anim = 'idle';
++      n.tx = n.x;
++      n.tz = n.z;
++    }
++  }
++  rebalanceProfessions(
