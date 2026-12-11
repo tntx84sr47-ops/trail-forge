@@ -188,7 +188,7 @@ function makeTool(kind: NpcTool, handY: number): THREE.Group {
  * Build a villager: returns the same contract FaunaView expects from createNpcMesh —
  * userData.{torsoMat, baseCloth, role, mood, hips, tool, cargoMeshes, poser} — plus userData.joints and userData.look for npc-life.
  */
-export function createVillager(n: NpcState): THREE.Group {
+export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const g = new THREE.Group();
   const pal = NPC_PALETTES[((n.palette % NPC_PALETTES.length) + NPC_PALETTES.length) % NPC_PALETTES.length]!;
   const child = n.role === 'child' || n.profession === 'child';
@@ -395,6 +395,14 @@ export function createVillager(n: NpcState): THREE.Group {
     into(armR.elbow, spear, tip);
   }
 
+  // Far representation needs the exact rest silhouette, not hidden tools,
+  // ground props, pose controller or skinning batch. Flatten directly afterwards.
+  if (restOnly) {
+    hips.add(body);
+    g.add(hips);
+    return g;
+  }
+
   // ---- work props shown only when relevant (hidden meshes cost no draw call)
   const toolKind = npcTool(n);
   const tool = makeTool(toolKind ?? 'axe', -(1.12 - armR.handAbsY));
@@ -517,8 +525,7 @@ function farMeshFor(n: NpcState): THREE.Mesh {
   const key = villagerFarLookKey(n);
   let geo = farGeo.get(key);
   if (!geo) {
-    const full = createVillager(n);
-    (full.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
+    const full = createVillager(n, true);
     const flat = flattenProp(full) as THREE.Mesh;
     geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
     full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
@@ -533,6 +540,7 @@ function farMeshFor(n: NpcState): THREE.Mesh {
   farGeo.set(key, geo);
   const m = new THREE.Mesh(geo.clone(), propMat);
   m.name = 'npc-far';
+  m.userData.farLookKey = key;
   return m;
 }
 
@@ -561,6 +569,17 @@ export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[
   }
   for (const { n } of pick) {
     let m = st.shown.get(n.id);
+    const key = villagerFarLookKey(n);
+    if (m && m.userData.farLookKey !== key) {
+      // The same resident may mature or change profession while already visible.
+      const yaw = m.rotation.y;
+      group.remove(m);
+      m.geometry.dispose();
+      m = farMeshFor(n);
+      m.rotation.y = yaw;
+      st.shown.set(n.id, m);
+      group.add(m);
+    }
     if (!m) {
       m = farMeshFor(n);
       // flattenProp already bakes the full rig's child/elder scale into geometry.
