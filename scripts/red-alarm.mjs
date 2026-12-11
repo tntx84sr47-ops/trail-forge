@@ -39,6 +39,19 @@ export function firstRed(runs, run) {
   return first ? { run: first, sure } : null;
 }
 
+/** S-3297d20: the lane of a PR from its title prefix (the team's own convention: «LIVEOPS S-…», «ITEMS W2-07 …», «COMBAT …»,
+ *  «FIN-4: …» = LEAD's FINISH packages, «ChatGPT …»). Unknown prefix → null (no guess). */
+export function laneOf(title) {
+  const t = String(title || '').trim();
+  const m = /^(LIVEOPS|ITEMS|COMBAT|WORLD|LEAD|ChatGPT|Grok|Cursor)\b/i.exec(t);
+  if (m) {
+    const w = m[1].toUpperCase();
+    return w === 'CHATGPT' ? 'ChatGPT/art' : w === 'GROK' || w === 'CURSOR' ? 'Grok/Cursor' : w;
+  }
+  if (/^(FIN-\d|lead[-\s])/i.test(t)) return 'LEAD';
+  return null;
+}
+
 export function bodyFor(run, first = null) {
   const sha = String(run.head_sha || '').slice(0, 7);
   const f = first?.run;
@@ -48,6 +61,7 @@ export function bodyFor(run, first = null) {
   return [
     `**${run.name}** finished **${run.conclusion}** on \`main\` at \`${sha}\`: ${run.html_url}`,
     ...(firstLine ? ['', firstLine] : []),
+    ...(f && laneOf(f.display_title) ? [`**Lane (from the PR title):** ${laneOf(f.display_title)} — please look first.`] : []),
     '',
     'RU: пока это красное, новая версия игры не доходит до телефона (или сервер не обновился). Чинится в первую очередь (CLAUDE.md, правило 3).',
     'EN: while this is red, the new game build does not reach the phone (or the server did not update). Fix it before anything else (CLAUDE.md rule 3).',

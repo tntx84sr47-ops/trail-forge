@@ -4886,3 +4886,7 @@ S-4dcd58c	S-4dcd58c	2026-12-11	COMBAT	coord/HANDOFF.md:3198	a 'Calmed' line drop
 S-4500746	S-4500746	2026-12-11	COMBAT	coord/HANDOFF.md:3198	Jacqueline's line as a speech bubble over her head instead of the banner
 S-e3ef560	S-e3ef560	2026-12-11	COMBAT	coord/HANDOFF.md:3198	a different cheer for the first calmed gator / artel thug
 S-222746a	S-222746a	2026-12-11	COMBAT	coord/HANDOFF.md:3198	the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8)
+S-27033a6	S-27033a6	2026-12-11	ITEMS	coord/HANDOFF.md:3200	room join could give the starting hammer as an instance at once (same as solo) — one LEAD/COMBAT hook in room-sim if wanted
+S-899f767	S-899f767	2026-12-11	ITEMS	coord/HANDOFF.md:3200	next ITEMS: owner decisions from docs/econ/W2-07-HANDOFF.md
+S-442e433	S-442e433	2026-12-11	ITEMS	coord/HANDOFF.md:3200	item rows in a crate (builds' store) could show condition for plain durable stacks
+S-8adf94e	S-8adf94e	2026-12-11	LIVEOPS	coord/HANDOFF.md:3203	1) teams could agree on one prefix for checklists/release PRs (e.g. «LEAD release: …») so the alarm can name them too
