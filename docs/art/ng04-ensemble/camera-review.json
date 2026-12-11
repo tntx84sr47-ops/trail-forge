@@ -1,0 +1,115 @@
+{
+  "schema": "ng04-review-camera-local-v1",
+  "scene": "docs/art/ng04-ensemble/ensemble.gltf",
+  "assetCommit": "06ac7e9d0a2d12c0b40c3ef2bb14ec17afc3b7a0",
+  "coordinateSystem": "local +Y up, metres, lookAt target; proposed positions not existing world camera IDs",
+  "poses": [
+    {
+      "id": "overview",
+      "eye": [
+        -13,
+        10,
+        15
+      ],
+      "target": [
+        0,
+        1.2,
+        0
+      ],
+      "fov": 48
+    },
+    {
+      "id": "street_west",
+      "eye": [
+        -8,
+        1.72,
+        0
+      ],
+      "target": [
+        3,
+        1.35,
+        0
+      ],
+      "fov": 65
+    },
+    {
+      "id": "street_east",
+      "eye": [
+        8,
+        1.72,
+        0
+      ],
+      "target": [
+        -3,
+        1.35,
+        0
+      ],
+      "fov": 65
+    },
+    {
+      "id": "house_entry",
+      "eye": [
+        -5.55,
+        1.72,
+        -1.45
+      ],
+      "target": [
+        -5.55,
+        1.25,
+        -4.6
+      ],
+      "fov": 58
+    },
+    {
+      "id": "workshop_entry",
+      "eye": [
+        2.95,
+        1.72,
+        -0.9
+      ],
+      "target": [
+        3.25,
+        1.25,
+        -4.7
+      ],
+      "fov": 58
+    },
+    {
+      "id": "warehouse_entry",
+      "eye": [
+        -4.5,
+        1.72,
+        0.9
+      ],
+      "target": [
+        -4.5,
+        1.25,
+        4.5
+      ],
+      "fov": 58
+    },
+    {
+      "id": "forge_entry",
+      "eye": [
+        6.05,
+        1.72,
+        0.9
+      ],
+      "target": [
+        5.75,
+        1.25,
+        4.7
+      ],
+      "fov": 58
+    }
+  ],
+  "captureContract": {
+    "sameCameraBeforeAfter": true,
+    "existingTimeOfDayAndExposure": true,
+    "baseline": "existing role-specific production asset in same transform, if permitted",
+    "candidate": "four exact pinned review GLBs in private existing scene",
+    "noNewLighting": true,
+    "phone": "only per existing owner release/batch rule",
+    "limitations": "No actual camera fit, capture, terrain, light or device test; private owner must map these poses to current world and camera."
+  }
+}
