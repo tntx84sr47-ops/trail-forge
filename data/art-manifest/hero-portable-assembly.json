@@ -1,0 +1,170 @@
+{
+  "schema": 2,
+  "units": "metres",
+  "up": "+Y",
+  "forward": "+Z",
+  "rest": "neutral adult only",
+  "assets": {
+    "body": {
+      "file": "hero-portable-complete-body.gltf",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "legacy": "hero-portable-outfit.gltf",
+      "skinJoints": 44,
+      "animations": [
+        {
+          "name": "Idle",
+          "duration": 3,
+          "referenceSpeed": 0
+        },
+        {
+          "name": "Walk",
+          "duration": 0.92,
+          "referenceSpeed": 1.2
+        },
+        {
+          "name": "Run",
+          "duration": 0.68,
+          "referenceSpeed": 2.6
+        },
+        {
+          "name": "Grip",
+          "duration": 1.6,
+          "referenceSpeed": 0
+        }
+      ],
+      "motion": "In-place procedural study. Do not drive gameplay movement, action events, or contact authority from these clips. Reference speeds differ from current gameplay; retime or regenerate with native integration."
+    },
+    "head": {
+      "file": "hero-portable-head.gltf",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "hideNodes": [
+        "eyes"
+      ],
+      "note": "Attach to HeadAttachment child of neck bone; avoid adding world Y offset twice.",
+      "parent": "body.HeadAttachment"
+    },
+    "eyes": {
+      "file": "hero-portable-eyes.gltf",
+      "parent": "head",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "pivots": [
+        "EyeNegativeX",
+        "EyePositiveX"
+      ]
+    },
+    "hair": {
+      "near": "hero-portable-hair-near.gltf",
+      "mid": "hero-portable-hair-mid.gltf",
+      "parent": "head",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "exclusive": true
+    }
+  },
+  "qa": {
+    "eyeMaxRestAlignmentM": 7.873954783692776e-9,
+    "hairMidExactPrefix": true,
+    "eyeTexture": {
+      "width": 1024,
+      "height": 1024,
+      "bytes": 610817
+    },
+    "componentAudits": {
+      "head": {
+        "vertices": 4531,
+        "triangles": 8612,
+        "weightError": 0,
+        "normalError": 3.991648545031978e-8,
+        "bindError": 0,
+        "bytes": 356324,
+        "skinJoints": 0,
+        "morphTargets": 3
+      },
+      "eyes": {
+        "vertices": 96,
+        "triangles": 172,
+        "weightError": 0,
+        "normalError": 3.482346278005366e-8,
+        "bindError": 0,
+        "bytes": 4104,
+        "skinJoints": 0,
+        "morphTargets": 0
+      },
+      "near": {
+        "vertices": 5131,
+        "triangles": 3994,
+        "weightError": 0,
+        "normalError": 4.142126197592688e-8,
+        "bindError": 0,
+        "bytes": 207996,
+        "skinJoints": 0,
+        "morphTargets": 0
+      },
+      "mid": {
+        "vertices": 1611,
+        "triangles": 1354,
+        "weightError": 0,
+        "normalError": 4.142126197592688e-8,
+        "bindError": 0,
+        "bytes": 65436,
+        "skinJoints": 0,
+        "morphTargets": 0
+      },
+      "outfit": {
+        "vertices": 2732,
+        "triangles": 4840,
+        "weightError": 2.9802322387695312e-8,
+        "normalError": 4.180058521541241e-8,
+        "bindError": 4.2915344167226976e-8,
+        "bytes": 215392,
+        "skinJoints": 9,
+        "morphTargets": 0
+      }
+    },
+    "completeBody": {
+      "vertices": 4678,
+      "triangles": 8404,
+      "skinJoints": 44,
+      "weightError": 2.9802322387695312e-8,
+      "normalError": 4.180058521541241e-8,
+      "bindError": 4.2915344167226976e-8,
+      "bytes": 371344,
+      "neckSeamMaxM": 5.424022675448725e-8,
+      "neckWeightError": 0,
+      "degenerateTriangles": 0
+    },
+    "motion": {
+      "clips": 4,
+      "channels": 176,
+      "channelKeyframes": 8404,
+      "binaryBytes": 505808,
+      "maxFloat32QuaternionError": 3.755685495931971e-8,
+      "maxFloat32LoopError": 7.10295151172227e-17,
+      "sourceSampleMaxIKErrorM": 8.551465370822905e-16,
+      "sourceSampleMaxStanceDriftM": 1.1158466332997326e-15
+    }
+  },
+  "limitations": [
+    "No engine scene or native import verified",
+    "Neutral adult only; procedural intersecting fingers/palm and garment/boot overlap, clearance unverified",
+    "Head seam exact in neutral pose; independent head must follow neck attachment",
+    "Original head glTF retains untextured placeholder eyes; hide them when attaching textured eyes",
+    "Hair and eye palette fixed",
+    "Four procedural clips, no authored mocap, transitions, terrain contacts, authoritative action timing or age-specific motion; not visual acceptance."
+  ]
+}

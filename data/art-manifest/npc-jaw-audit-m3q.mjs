@@ -1,0 +1,20 @@
+// node data/art-manifest/npc-jaw-audit-m3q.mjs [--strict]
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {readMesh,prepareEye,compareEye} from './npc-eye-surface-m3l.mjs';
+import {repairFaceMorph,certifyFaceMorphs} from './npc-facial-repair.mjs';
+import {jawTopology,fitJaw,jawError,jawCandidate,boundaryError} from './npc-jaw-hinge-m3q.mjs';
+import {restoreJawArea} from './npc-jaw-area-m3q.mjs';
+import {jawEdges,jawStrain,protectedJawDelta} from './npc-jaw-strain-m3q.mjs';
+const read=f=>JSON.parse(readFileSync(new URL(f,import.meta.url),'utf8'));
+const original=readMesh(read('./hero-portable-head.gltf'),0),base=readMesh(read('./hero-portable-head-repaired.gltf'),0),e=read('./hero-portable-eyes.gltf'),eyes=e.nodes.map(n=>prepareEye(readMesh(e,n.mesh,n.translation))),top=jawTopology(original),fit=fitJaw(top),edges=jawEdges(top);
+const raw=jawCandidate(base,top,fit,{strength:1,rings:6,neckRings:6}),candidate=restoreJawArea(original,raw,top,repairFaceMorph,{lockAnchors:true});
+assert.equal(top.boundary.size,46);assert.equal(top.anchors.length,158);assert.equal(edges.anchor.length,401);assert.equal(edges.all.length,12683);
+assert.deepEqual(base.p,candidate.p);assert.deepEqual(base.ix,candidate.ix);assert.deepEqual(base.d.slice(0,2),candidate.d.slice(0,2));
+const cert=certifyFaceMorphs(original.p,original.ix,candidate.d),protectedRegions=protectedJawDelta(base,candidate,top),contact=compareEye(base,candidate,eyes),added=contact.reduce((s,x)=>s+x.newPairs,0),removed=contact.reduce((s,x)=>s+x.removedPairs,0);
+assert.ok(cert.certified&&protectedRegions.neck===0&&protectedRegions.eye===0&&protectedRegions.upper===0&&added===0&&removed===0);
+const metrics=[['M3k',base],['M3q',candidate]].map(([id,h])=>({id,fit:jawError(h,top,fit),neck:boundaryError(h,top),strain:[.25,.5,.75,1].map(w=>({w,all:jawStrain(h,top,edges.all,w),anchor:jawStrain(h,top,edges.anchor,w)}))}));
+const before=metrics[0].strain.at(-1).all,after=metrics[1].strain.at(-1).all;
+const strictPass=cert.certified&&added===0&&after.max<=before.max&&after.gt50<=before.gt50;
+console.log(JSON.stringify({fit,anchors:top.anchors.length,cert,protectedRegions,contact:{cases:contact.length,added,removed},metrics,strictPass,limitations:'Fitted anchors are not independent ground truth. Edge strain does not certify self-intersection, mouth opening or anatomy.'},null,2));
+if(process.argv.includes('--strict')&&!strictPass)process.exitCode=1;
