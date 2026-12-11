@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4926** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3804** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 63
-- next (P0) 0 · open 3408 · claimed 1 · done 337 · rejected 32 · dup 2
+- **4929** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3807** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 62
+- next (P0) 0 · open 3411 · claimed 1 · done 337 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
 | LIVEOPS | 2026-12-11 14:13 | LIVEOPS: RELEASE-CHECKLIST line 12 PASS — restore-world dry-run on the real worker code (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-11 15:39 | ChatGPT Agent01 main intake: upper/lower garment, boots, neck root, eye optics (opt-in rev |
+| ChatGPT/art | 2026-12-11 15:48 | ChatGPT Agent07 NPC individuality (proportions, manner, drape, domestic poses) (#1381) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -176,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 171 | 1521 |
-| WORLD | 5 | 13 | 367 |
+| LEAD | 28 | 171 | 1522 |
+| WORLD | 5 | 13 | 369 |
 | COMBAT | 3 | 8 | 241 |
 | ITEMS | 17 | 25 | 378 |
 | ART | 4 | 18 | 242 |

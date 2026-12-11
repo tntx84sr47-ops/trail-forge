@@ -4925,3 +4925,6 @@ S-92fc237	S-92fc237	2026-12-11	LEAD	coord/HANDOFF.md:3224	one `?herolook=review`
 S-0bd842f	S-0bd842f	2026-12-11	LEAD	coord/HANDOFF.md:3224	iPhone `?gpu=1` run before anyone considers a default
 S-74ce344	S-74ce344	2026-12-11	LEAD	coord/HANDOFF.md:3225	next phone bench should be a village at dawn (the new props)
 S-e1b7d22	S-e1b7d22	2026-12-11	LEAD	coord/HANDOFF.md:3225	if a villager looks odd, tell which village and time of day — there is no off-switch yet, add `?npcindiv=0` if the owner wants one
+S-e62d201	S-e62d201	2026-12-11	LEAD	coord/HANDOFF.md:3226	ask ChatGPT for a `?npcindiv=0` kill switch and to run root tsc without three
+S-a8acb97	S-a8acb97	2026-12-11	LEAD	coord/HANDOFF.md:3227	a HUD change must run the horse/stable/AA specs too — my batch for #1376 missed lead-stable
+S-fcd1c83	S-fcd1c83	2026-12-11	LEAD	coord/HANDOFF.md:3227	add the unfolded horse bar to h3-overlap's state list
