@@ -1,0 +1,90 @@
+diff --git a/client/src/actors/character-motion.ts b/client/src/actors/character-motion.ts
+index c2b0ef6..19ebafb 100644
+--- a/client/src/actors/character-motion.ts
++++ b/client/src/actors/character-motion.ts
+@@ -18,6 +18,7 @@ export class CharacterMotion {
+     this.hair=root.getObjectByName('ponytail');this.hairRest=this.hair?.rotation.x??0;
+     this.bag=root.getObjectByName('backpack');this.bagRest=this.bag?.rotation.x??0;
+   }
++  get actionActive():boolean{return this.kind!==null;}
+   work(t:number,cycle:number,craftProgress:number):void {this.workT=t;this.workCycle=Math.max(.1,cycle);this.craftT=craftProgress;}
+   event(ev:MotionEvent,tool?:string|null):void {
+     const k=actionForEvent(ev,tool);if(!k)return;this.start(k,k==='eat'||k==='drink'||k==='capture'||k==='clap'||k==='lasso'||k==='net'?0:.58);
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+index da4f7d6..dbe5352 100644
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -74,6 +74,11 @@ export class Grounding {
+       const k=Math.sin(Math.PI*clamp(this.landT/.25,0,1));t.bodyY-=.12*k;t.kLx+=.35*k;t.kRx+=.35*k;t.torsoRX+=.12*k;
+     }
+   }
++  /** Signed visual stance bias; +1 toward left, -1 toward right. */
++  supportBias():number{
++    const L=this.L.sample,R=this.R.sample;
++    return L.stance&&!R.stance?smooth(R.lift/.06):R.stance&&!L.stance?-smooth(L.lift/.06):0;
++  }
+   /** IK after FK. World contact anchors, actual ground height, reach clamp. */
+   apply(phase:number,speed:number,anim:string,dt:number,stiffLeft=false):void {
+     if(!ground||!isGait(anim)&&anim!=='idle'||this.j.body.parent===null)return;
+diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
+index 27ec975..b0e8235 100644
+--- a/client/src/actors/pose.ts
++++ b/client/src/actors/pose.ts
+@@ -53,6 +53,36 @@ const blank = (): PoseVec => Object.fromEntries(KEYS.map((k) => [k, 0])) as Pose
+ 
+ export const WORK_ANIMS = ['work', 'build', 'chop', 'mine', 'swing_axe', 'swing_pick', 'use_tool', 'help', 'fight', 'carry', 'talk', 'harvest', 'craft'];
+ 
++/** Small post-IK upper-body coordination layer for the existing single-torso rig.
++ * Uses actual solved thigh directions; never writes root/body/leg transforms. */
++export class GaitChainReview {
++  private yaw=0;private roll=0;private arm=0;private weight=0;
++  private readonly left=new THREE.Vector3();private readonly right=new THREE.Vector3();
++  private readonly oldTorso=new THREE.Quaternion();private readonly correction=new THREE.Quaternion();
++  private readonly identity=new THREE.Quaternion();
++  reset():void{this.yaw=this.roll=this.arm=this.weight=0;}
++  apply(j:RigJoints,dt:number,speed:number,support:number,active:boolean):void{
++    if(!active||!Number.isFinite(dt+speed+support)||dt<=0||dt>.15||speed<.25||
++      j.torso.parent!==j.body||j.head?.parent!==j.torso||j.armL.shoulder.parent!==j.torso||j.armR.shoulder.parent!==j.torso){this.reset();return;}
++    const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
++    this.left.set(0,-1,0).applyQuaternion(j.legL.hip.quaternion);
++    this.right.set(0,-1,0).applyQuaternion(j.legR.hip.quaternion);
++    const diff=clamp(this.left.z-this.right.z,-1.5,1.5),k=1-Math.exp(-dt*14);
++    const run=clamp((speed-1.5)/4,0,1),amplitude=.10+.04*run;
++    this.weight+=(1-this.weight)*(1-Math.exp(-dt*8));
++    const yaw=clamp(-amplitude*diff-j.torso.rotation.y,-.085,.085);
++    const roll=clamp(.035*support-j.torso.rotation.z,-.055,.055);
++    const arm=clamp((1.15*diff-(j.armL.shoulder.rotation.x-j.armR.shoulder.rotation.x))*.22,-.11,.11);
++    this.yaw+=(yaw-this.yaw)*k;this.roll+=(roll-this.roll)*k;this.arm+=(arm-this.arm)*k;
++    this.oldTorso.copy(j.torso.quaternion);
++    j.torso.rotation.y+=this.yaw*this.weight;j.torso.rotation.z+=this.roll*this.weight;
++    // Keep existing head/gaze authority: compensate only the new torso delta.
++    this.correction.copy(j.torso.quaternion).invert().multiply(this.oldTorso).slerp(this.identity,.25);
++    j.head!.quaternion.premultiply(this.correction);
++    j.armL.shoulder.rotation.x+=this.arm*this.weight;j.armR.shoulder.rotation.x-=this.arm*this.weight;
++  }
++}
++
+ export class Poser {
+   anim = 'idle';
+   phase = 0;
+@@ -60,6 +90,7 @@ export class Poser {
+   /** Seconds the current pose has been playing */
+   t = 0;
+   private readonly grounding: Grounding;
++  private readonly gaitChain=typeof location!=='undefined'&&new URLSearchParams(location.search).get('gaitchain')==='1'?new GaitChainReview():undefined;
+   private readonly poseGate = new PoseGate();
+   private readonly motion: CharacterMotion;
+   private cur = blank();
+@@ -186,6 +217,12 @@ export class Poser {
+     }
+     this.apply();
+     if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
++    if(this.gaitChain){
++      const active=this.root.name==='char-hero-adult'&&!this.opts.stiffKneeL&&
++        (a==='walk'||a==='run'||a==='sprint')&&!!focus&&Math.hypot(p.x-focus.x,p.z-focus.z)<8&&
++        !contact&&!this.motion.actionActive&&!this.carry&&!this.motion.freeFeet&&!this.meal&&this.fellT<0&&!this.flash&&this.workT<0&&!this.craftStyle&&!armBase&&!cinematicOwnsSpeech();
++      this.gaitChain.apply(this.j,dt,this.speed,this.grounding.supportBias(),active);
++    }
+   }
+ 
+   private compute(a: string) {
