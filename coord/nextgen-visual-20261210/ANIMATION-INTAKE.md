@@ -73,3 +73,35 @@ The derivative actual 65-joint hierarchy contains root/pelvis/spine_01–03/neck
 Next actual deliverable: authorized host downloads one free original, verifies origin/license/hash, extracts in-place allowlisted clips and runs existing glTF admission. Retarget one walking adult and one real worker job to approved rig, compare exact same in-game camera/role and actual feet/tool contact; then extend to other roles and child-specific motion. Existing LEAD/NG06/NG05 owners do this, coordinator does not create competing rig or runner. No source import into main, no purchase, no release.
 
 Suggestions: source pack archive hash pin, positive allowlist, preserve server authority, no new renderer/clock, actual character and work-cycle review rather than numerical acceptance only.
+
+
+## Actual binary channel audit follow-up (not playback or retarget acceptance)
+Fetched exact same 2,714,756-byte CC0 derivative GLB blob 4fccf561b9b2ef73f611efe21981ef8739080065 on frozen external commit aa02a4e6d8337a0604d2da131bcbbeb1f01badf0. Decoded complete base64, GLB JSON and little-endian BIN float accessors in connector V8. No compressed bufferViews, no extension required, float32 SCALAR/VEC3/VEC4 animation data, no sparse accessors. Each channel had matching nonempty input/output counts, finite values, strictly increasing per-channel time, LINEAR interpolation, unique node/path. Bounds checked for each stored accessor; implicit missing bufferView correctly means all-zero accessor rather than missing bytes.
+
+Actual results: 21 allowlisted clips, 4,095 distinct per-clip node/path channels, 30,478 channel output key tuples (NOT distinct timeline frames), 3,454 unique referenced accessors, 21 implicit zero outputs. Zero detected shape/time/duplicate/nonfinite issues. Maximum absolute rotation quaternion norm error 1.3444179902677433e-7. Every scale sample exactly unit. All 21 root translation channels constant zero on every axis. These are limited animation-data checks, not full Khronos/glTF conformance, CPU/GPU playback, semantic foot contact, retarget, original publisher ZIP verification or visual acceptance.
+
+### Production implications, measured not guessed
+Source root rest quaternion = [-0.7071067691,0,0,0.7071067691] (rotation about X -90°); pelvis local rest translation [0,0.0501000285,0.9167000055]. Source skeleton uses Z for local pelvis height under that root. Do NOT map source local coordinates directly to current game's Y-up joints. Parent basis, rest rotation and inverse bind verification required. Zero root travel does not mean zero pelvis travel; retain local body motion while never applying it to authoritative position/collider. The following measurements use source-local axes and Euclidean endpoint translation, sign-invariant quaternion chord distance (not degrees).
+
+| Clip | Duration s | Pelvis local range X/Y/Z m | Endpoint pelvis delta m | Maximum rotation endpoint chord |
+|---|---:|---|---:|---:|
+| Walk_Loop | 1.3333 | .0708/.0003/.0526 | 0 | 0 |
+| Jog_Fwd_Loop | .9333 | .0359/.0001/.2448 | 0 | .00568 |
+| Sprint_Loop | .6667 | .0359/.0003/.1382 | 0 | .00568 |
+| Idle_Loop | 2.5000 | .0078/.0020/.0085 | .000118 | .00342 |
+| Idle_Talking_Loop | 2.9333 | .0051/.0012/.0057 | 0 | 0 |
+| Fixing_Kneeling | 5.2000 | .0506/.1703/.4976 | 0 | .00797 |
+| Sitting_Enter | 1.3000 | .0029/.2490/.3361 | .415544 | .83157 |
+| Sitting_Idle_Loop | 1.6667 | 0/0/0 | 0 | 0 |
+| Sitting_Exit | 1.0333 | .0029/.2627/.3358 | .415544 | .83157 |
+| Jump_Start | 1.3333 | .0395/.1252/.3542 | .355557 | .81026 |
+| Jump_Loop | 2.5000 | .0220/.0036/.0007 | 0 | 0 |
+| Jump_Land | 1.2667 | .0330/.0896/.4960 | .057850 | .81026 |
+
+LEAD/NG06: preserve existing animator authority and action timings; sitting enter/exit and jump start/land are one-shot transitions, never unconditional loops. Exact endpoints alone don't certify smooth velocities, stance contacts or blend quality. Repair/kneeling has ~.50m local height range, so check knee/hand/tool/ground against actual station and body age. Walk/Jog/Sprint have distinct natural cadence; synchronize to actual displacement and foot locks rather than fixed playback speed. Do not transfer adult gait wholesale to toddler. Retarget only after approved skeleton and actual client review. Existing positive allowlist remains; no excluded clips in runtime.
+
+Repro algorithm: GLB header -> JSON chunk size at byte12 -> BIN data at byte28+JSON length. For each allowlisted animation/channel resolve sampler input/output accessor; width SCALAR=1,VEC3=3,VEC4=4; componentType=5126; stride bufferView.byteStride or 4*width; offset view.byteOffset+accessor.byteOffset; absent bufferView yields zeros; check count and view/file bounds, read float32 little-endian, compare ordered times, finite data, norm/scale, first/last and ranges. Count distinct accessors across clips. Compare quaternions with min(norm(a-b),norm(a+b)). Existing QA owner can reproduce these checks; no new admission validator or runner created.
+
+Status at main51d173745130c42940a974d854f64e86194be6f5: #1255 and #1247 open ready, not merged. LEAD admitted regional lanterns (W2-09 reports actual source + LEAD E2E3/3 at #375/7605643745); do not redo. W2-08 consolidated owner reset/gallery intake at #935/7605596180 and W2-01 fade solution at #375/7605615567; reconcile with W2-08 existing material patch, pick one, no double application. Owner's realistic family redesign still outstanding, no new approved assets or actual family render acceptance. Original UAL archives not acquired by this audit. No main or publication changes.
+
+Suggestions: source-coordinate conversion and explicit one-shot transitions are part of retarget intake, keep root authority and source/target bind tests, actual foot/tool contact/age-specific movement on existing host.
