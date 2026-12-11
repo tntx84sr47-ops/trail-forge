@@ -1,0 +1,10 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1054,3 +1054,5 @@
+         const amt = c.cargo[k] ?? 0;
+-        if (amt) addStock(to, k, amt);
++        // The cargo was already removed at departure; preserve it on arrival.
++        // Like a returned trade pack, a delivery may temporarily exceed the nominal cap.
++        if (amt > 0) to.stock[k] += amt;
+       }
