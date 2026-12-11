@@ -90,6 +90,15 @@ export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind
   }
 }
 
+/** The actual presentation clip takes precedence over background work during conversation.
+ * The authoritative simulation task is deliberately not changed. */
+export function villagerWorkForClip(
+  n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null },
+  clip: string,
+): VillagerWork | null {
+  return clip === 'talk' ? null : villagerWork(n);
+}
+
 /** Shared-Poser clip for a villager. Fishing and guard duty stand (the alive layer moves the arms); the rest swing. */
 export function villagerClip(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind' | 'cargo'> & { taskTargetId?: string | null }): string {
   if (n.anim === 'fight') return 'fight';
@@ -189,6 +198,15 @@ export function villagerToolNow(n: Pick<NpcState, 'anim' | 'profession' | 'taskK
   const w = villagerWork(n);
   if (!w) return null;
   return w === 'axe' ? 'axe' : w === 'pick' ? 'pick' : w === 'hammer' ? 'hammer' : w === 'sickle' ? 'sickle' : w === 'fish' ? 'rod' : w === 'guard' ? 'staff' : w === 'draw' ? null : 'knife';
+}
+
+/** Presentation-only hand prop rule, using the same speaker scene as villagerClipIn.
+ * Keep villagerToolNow pure for non-dialogue callers and tests. */
+export function villagerToolIn(
+  n: Parameters<typeof villagerToolNow>[0] & { id?: string },
+  sc: Readonly<VillagerScene> = scene,
+): NpcTool {
+  return sc.talkId && n.id === sc.talkId ? null : villagerToolNow(n);
 }
 
 /**
