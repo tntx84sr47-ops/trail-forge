@@ -1,0 +1,9 @@
+diff --git a/shared/horse-tack.ts b/shared/horse-tack.ts
+--- a/shared/horse-tack.ts
++++ b/shared/horse-tack.ts
+@@ -86,3 +86,5 @@
+   let i = typeof uid === 'string' && uid ? inv.findIndex((r) => r.id === item && r.uid === uid) : -1;
++  // An explicitly selected instance may have left the bag since the UI was rendered.
++  if (typeof uid === 'string' && uid && i < 0) return toast(events, 'toast.need'), false;
+   if (i < 0) {
+     let best = -1;
