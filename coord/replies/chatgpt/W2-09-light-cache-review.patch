@@ -1,0 +1,48 @@
+diff --git a/client/src/render/lantern-lights.ts b/client/src/render/lantern-lights.ts
+index 6c38518..09d7747 100644
+--- a/client/src/render/lantern-lights.ts
++++ b/client/src/render/lantern-lights.ts
+@@ -64,6 +64,23 @@ export function installLanternLights(scene: THREE.Scene, camera: THREE.Camera, g
+     });
+   };
+ 
++  // A scan is deliberately infrequent. Cached sources may have gone cold,
++  // been hidden/detached, or lost an instance before the next scan.
++  const liveSource = (s: Src): boolean => {
++    const m = s.mesh;
++    if (!(m.layers.mask & 1)) return false;
++    const im = m as THREE.InstancedMesh;
++    if (s.inst >= 0 && (!im.isInstancedMesh || s.inst >= im.count)) return false;
++    const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.MeshStandardMaterial | undefined;
++    const e = mat?.emissive;
++    if (!mat?.visible || !e || !isLanternGlow(e.r, e.g, e.b, mat.emissiveIntensity ?? 1)) return false;
++    for (let o: THREE.Object3D | null = m; o; o = o.parent) {
++      if (!o.visible) return false;
++      if (o === scene) return true;
++    }
++    return false;
++  };
++
+   const posOf = (s: Src, out: THREE.Vector3): THREE.Vector3 => {
+     const m = s.mesh;
+     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+@@ -92,7 +109,7 @@ export function installLanternLights(scene: THREE.Scene, camera: THREE.Camera, g
+       lastPick = now;
+       camera.getWorldPosition(camPos);
+       const fires = otherLights();
+-      const live = srcs.filter((s) => s.mesh.visible && s.mesh.parent).map((s) => ({ s, p: posOf(s, new THREE.Vector3()) }));
++      const live = srcs.filter(liveSource).map((s) => ({ s, p: posOf(s, new THREE.Vector3()) }));
+       const free = live.filter((x) => !fires.some((f) => f.distanceTo(x.p) < 2.5));
+       const pick = pickNearest(free.map((x) => x.p), camPos, pool.length);
+       const chosen = pick.map((k) => free[k]!.s);
+@@ -104,7 +121,9 @@ export function installLanternLights(scene: THREE.Scene, camera: THREE.Camera, g
+     // held lanterns move every frame: follow the target when it is the same lantern, fade in / out otherwise
+     for (let i = 0; i < pool.length; i++) {
+       const l = pool[i]!;
+-      const src = night ? targets[i] : null;
++      const held = night ? targets[i] : null;
++      const src = held && liveSource(held) ? held : null;
++      if (held && !src) targets[i] = null;
+       const t = src ? posOf(src, tgtPos) : null;
+       const goal = t ? NIGHT_INTENSITY * (0.94 + 0.06 * Math.sin(now * 0.011 + i * 1.7)) : 0;
+       if (t) l.position.copy(t);
