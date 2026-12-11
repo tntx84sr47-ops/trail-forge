@@ -1,7 +1,7 @@
 diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
 --- a/shared/villages/sim.ts
 +++ b/shared/villages/sim.ts
-@@ -1094,3 +1094,10 @@
+@@ -1094,3 +1094,11 @@
        .filter((v) => v.stock[need.key] > keep + 6)
 -      .sort((a, b) => b.stock[need.key] - a.stock[need.key])[0];
 +      .sort((a, b) => {
