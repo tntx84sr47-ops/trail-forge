@@ -356,3 +356,4 @@
 | 2026-12-11 | LIVEOPS | save version on the menu line (S-1ae49a1) | (none: one span) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-11 | ITEMS | village market entry point (W2-07 s7) | (none: one button in the existing near-action dock) | — | — | REJECT | nothing to adopt |
 | 2026-12-11 | ITEMS | first-hour route replay + handoff (W2-07 s8) | (none: vitest over our own commands and ledger) | — | — | REJECT | nothing to adopt |
+| 2026-12-11 | LIVEOPS | last-level dot on the health button (S-36e7c79) | (none: localStorage + a span) | — | 0 | REJECT | nothing to adopt |

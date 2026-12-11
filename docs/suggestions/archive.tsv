@@ -4870,3 +4870,4 @@ S-0d7ab48	S-0d7ab48	2026-12-11	ITEMS	coord/HANDOFF.md:3187	WORLD: move spawn tre
 S-4395675	S-4395675	2026-12-11	COMBAT	coord/HANDOFF.md:3188	the hotbar ammo badge (S-2ea8414) as a tiny count on the left Fire too
 S-4ce1eee	S-4ce1eee	2026-12-11	COMBAT	coord/HANDOFF.md:3188	left-hand mode check of the ring at 844x390
 S-a769713	S-a769713	2026-12-11	COMBAT	coord/HANDOFF.md:3188	dim fire2 with the same 0.6 while reloading — done here, confirm with LEAD that it matches their panel-open .35
+S-5ac3c4c	S-5ac3c4c	2026-12-11	LIVEOPS	coord/HANDOFF.md:3190	1) the dot could also appear on the ☰ menu button when the last read was red, so the owner notices without opening the parent menu

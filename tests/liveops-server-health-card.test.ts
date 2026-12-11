@@ -2,7 +2,7 @@
    24-hour counts side by side. Pure parts here; the card itself in tests/e2e/liveops-server-health.spec.ts. */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { countLevel, gapLevel, healthRows, worst, pauseButton, busyRunLevel } from '../client/src/ui/server-health-rows';
+import { countLevel, gapLevel, healthRows, worst, pauseButton, busyRunLevel, healthDot, parseHealthLast, HEALTH_DOT_STALE_MS } from '../client/src/ui/server-health-rows';
 
 describe('S-74384f6 + S-740b41b: server health card', () => {
   it('counts: 0 green, 1–10 amber, more red', () => {
@@ -64,5 +64,26 @@ describe('S-e974f0b: the card shows the longest busy stretch', () => {
     expect(rows[2]).toMatchObject({ value: '12', level: 'bad', ru: 'Самый долгий перегруз подряд, мин', en: 'Longest busy stretch, min' });
     expect(healthRows({ busyMin24h: 12, busyMax24h: 1 })[2]!.level).toBe('ok'); // many blips: the count row already warns
     expect(healthRows({})[2]!.value).toBe('0'); // an old server without the field
+  });
+});
+
+describe('S-36e7c79: the 🩺 button dot (last level read on this phone)', () => {
+  const now = 1_800_000_000_000;
+  it('parses only a sane stored value', () => {
+    expect(parseHealthLast(null)).toBeNull();
+    expect(parseHealthLast('garbage')).toBeNull();
+    expect(parseHealthLast(JSON.stringify({ level: 'info', at: 1 }))).toBeNull();
+    expect(parseHealthLast(JSON.stringify({ level: 'warn', at: 5 }))).toEqual({ level: 'warn', at: 5 });
+  });
+  it('colour of the level and its age, RU / EN; nothing read → no dot', () => {
+    expect(healthDot(null, now, 'ru')).toBeNull();
+    expect(healthDot({ level: 'ok', at: now - 5 * 60_000 }, now, 'ru')).toEqual({ level: 'ok', color: '#5fd07a', title: 'Последняя проверка: всё хорошо, 5 мин назад' });
+    expect(healthDot({ level: 'bad', at: now - 3 * 3600_000 }, now, 'en')).toEqual({ level: 'bad', color: '#ff5c5c', title: 'Last check: trouble, 3 h ago' });
+    expect(healthDot({ level: 'warn', at: now }, now, 'en')!.title).toBe('Last check: worth a look, just now');
+  });
+  it('older than a day → grey (it may have changed since)', () => {
+    const d = healthDot({ level: 'bad', at: now - HEALTH_DOT_STALE_MS - 1 }, now, 'ru')!;
+    expect(d.level).toBe('stale');
+    expect(d.title).toContain('больше суток назад');
   });
 });
