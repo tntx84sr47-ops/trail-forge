@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
 import { npcManner, mannerWalkAllowed, type NpcManner } from './npc-manner';
+import { domesticActivity, domesticPose } from './npc-domestic';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
 import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, type Fidget, type GreetState } from './npc-style';
 
@@ -62,7 +63,7 @@ export type NpcLifeResult = { look: number; greetStarted: boolean };
  */
 export function npcLife(
   m: THREE.Object3D,
-  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind' | 'taskTargetId'>>,
+  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind' | 'taskTargetId' | 'cargo'>>,
   anim: string,
   dt: number,
   viewer?: { x: number; y?: number; z: number } | null,
@@ -77,6 +78,8 @@ export function npcLife(
   const P = poser.snapshot();
   const k = 1 - Math.exp(-dt / 0.25);
   const work = n.anim ? villagerWorkForClip({ anim: n.anim, profession: n.profession, taskKind: n.taskKind ?? 'idle', taskTargetId: n.taskTargetId ?? null }, anim) : null;
+
+  const domestic = domesticActivity(n, anim, !!work);
 
   // ---- look at the viewer
   let wantYaw = 0;
@@ -99,7 +102,7 @@ export function npcLife(
 
   // ---- idle fidgets (only while really idle and not looking at someone)
   const forced = m.userData.forceFidget as Fidget | undefined; // lab / tests
-  const f = anim !== 'idle' || work ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
+  const f = anim !== 'idle' || work || domestic ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
   const fw = f.kind && Math.abs(s.look) < 0.25 ? f.w : 0;
   s.fid += (fw - s.fid) * k;
   const w = s.fid;
@@ -242,6 +245,14 @@ export function npcLife(
       torsoZ += Math.sin(ph * 0.5) * 0.05;
       headX = 0.1 + strike * 0.12;
     }
+  }
+
+  // Domestic activity is visual only. A greeting owns the arms first; no conflict with a work or dialogue clip.
+  if (domestic && wave <= 0.001) {
+    const d = domesticPose(domestic, s.t, look.seed);
+    torsoX += d.torsoX; torsoZ += d.torsoZ;
+    headX += d.headX; headY += d.headY;
+    sLx += d.armL; sRx += d.armR; eLx += d.elbowL; eRx += d.elbowR;
   }
 
   // ==== LEAD begin ==== ART-INT-7 idle breath/sway + slope lean (render only)
