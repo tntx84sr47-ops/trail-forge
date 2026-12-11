@@ -1,0 +1,154 @@
+diff --git a/server/world/room-backup.ts b/server/world/room-backup.ts
+index 648c1bf..1c93a57 100644
+--- a/server/world/room-backup.ts
++++ b/server/world/room-backup.ts
+@@ -18,12 +18,52 @@
+ const timeKey = (code: string): string => `simbak:${code}:t`;
+ const pendingKey = (code: string): string => `simbak:${code}:pending`;
+ interface PendingBackup { at: number; slots: (string | null)[] }
++
++// Fixed staging keys are safe only under the existing same-room writer exclusion.
++// A committed manifest must be recovered before any part can be replaced.
++export const journalPartKey = (key: string, i: number): string => key + ':part:' + i;
++export async function stageJournalParts(store: Store, key: string, parts: (string | null)[]): Promise<(number | null)[]> {
++  if (await store.get(key)) throw new Error('Pending journal must be recovered first');
++  const lengths = parts.map(p => p === null ? null : p.length);
++  for (let i = 0; i < parts.length; i++) {
++    const part = parts[i];
++    if (typeof part === 'string') await store.put(journalPartKey(key, i), part);
++  }
++  return lengths;
++}
++export async function readJournalParts(store: Store, key: string, lengths: unknown, count: number): Promise<(string | null)[]> {
++  if (!Array.isArray(lengths) || lengths.length !== count ||
++      !lengths.every(n => n === null || (Number.isSafeInteger(n) && n >= 0))) {
++    throw new Error('Invalid staged journal lengths');
++  }
++  const parts: (string | null)[] = [];
++  for (let i = 0; i < count; i++) {
++    const n = lengths[i];
++    if (n === null) { parts.push(null); continue; }
++    const part = await store.get(journalPartKey(key, i));
++    if (typeof part !== 'string' || part.length !== n) throw new Error('Missing or truncated staged journal part');
++    parts.push(part);
++  }
++  return parts;
++}
++export async function clearJournalParts(store: Store, key: string, count: number): Promise<void> {
++  // Called ONLY after manifest removal, or when deleting a room.
++  if (await store.get(key)) throw new Error('Cannot clear committed journal parts');
++  for (let i = 0; i < count; i++) {
++    if (store.del) await store.del(journalPartKey(key, i));
++    else await store.put(journalPartKey(key, i), '');
++  }
++}
+ /** Read the staged intended ring if a rotation was interrupted. No writes or cache mutation.
+  * Like recovery itself, the caller must serialize same-room readers and writers. */
+ async function readPending(store: Store, code: string): Promise<PendingBackup | null> {
+   const raw = await store.get(pendingKey(code));
+   if (!raw) return null;
+-  const p = JSON.parse(raw) as PendingBackup;
++  const parsed = JSON.parse(raw) as PendingBackup & { v?: number; lengths?: unknown };
++  if (!parsed || (parsed.v !== undefined && parsed.v !== 2)) throw new Error('Invalid hourly backup pending version');
++  const p: PendingBackup = parsed.v === 2
++    ? { at: parsed.at, slots: await readJournalParts(store, pendingKey(code), parsed.lengths, BACKUP_SLOTS) }
++    : parsed;
+   if (!p || !Number.isFinite(p.at) || !Array.isArray(p.slots) || p.slots.length !== BACKUP_SLOTS ||
+       typeof p.slots[0] !== 'string' || !p.slots.every(x => x === null || typeof x === 'string')) {
+     throw new Error('Invalid hourly backup pending record');
+@@ -58,6 +98,7 @@
+     if (this.store.del) await this.store.del(pendingKey(code));
+     else await this.store.put(pendingKey(code), '');
+     this.last.set(code, pending.at);
++    await clearJournalParts(this.store, pendingKey(code), BACKUP_SLOTS);
+   }
+ 
+   private async recover(code: string): Promise<boolean> {
+@@ -84,7 +125,8 @@
+     const slots: (string | null)[] = [sim.save()];
+     for (let i = 1; i < BACKUP_SLOTS; i++) slots.push((await this.store.get(backupKey(code, i - 1))) ?? null);
+     const pending = { at: now, slots };
+-    await this.store.put(pendingKey(code), JSON.stringify(pending));
++    const lengths = await stageJournalParts(this.store, pendingKey(code), slots);
++    await this.store.put(pendingKey(code), JSON.stringify({ v: 2, at: now, lengths }));
+     await this.finish(code, pending);
+     return true;
+   }
+@@ -125,6 +167,7 @@
+     this.last.delete(code);
+     if (this.store.del) await this.store.del(pendingKey(code));
+     else await this.store.put(pendingKey(code), '');
++    await clearJournalParts(this.store, pendingKey(code), BACKUP_SLOTS);
+     for (let i = 0; i < BACKUP_SLOTS; i++) await this.store.del?.(backupKey(code, i));
+     await this.store.del?.(timeKey(code));
+   }
+diff --git a/server/world/room-premigrate.ts b/server/world/room-premigrate.ts
+index e8fb744..4a7fd00 100644
+--- a/server/world/room-premigrate.ts
++++ b/server/world/room-premigrate.ts
+@@ -10,6 +10,7 @@
+  * is written back to `sim:`. Nothing is ever deleted except by dropping the room. */
+ import type { Store } from './hub.ts';
+ import { SAVE_VERSION } from '../../shared/save.ts';
++import { stageJournalParts, readJournalParts, clearJournalParts } from './room-backup.ts';
+ 
+ export const PRE_SLOTS = 2;
+ export const preKey = (code: string, i: number): string => `simpre:${code}:${i}`;
+@@ -55,12 +56,20 @@
+     else await this.store.put(verKey(code), p.build);
+     if (this.store.del) await this.store.del(pendingKey(code));
+     else await this.store.put(pendingKey(code), '');
++    await clearJournalParts(this.store, pendingKey(code), PRE_SLOTS);
+   }
+ 
+   private async recover(code: string): Promise<boolean> {
+     const raw = await this.store.get(pendingKey(code));
+     if (!raw) return false;
+-    const p = JSON.parse(raw) as PendingPre;
++    const parsed = JSON.parse(raw) as PendingPre & { v?: number; lengths?: unknown };
++    if (!parsed || (parsed.v !== undefined && parsed.v !== 2)) throw new Error('Invalid pre-migration pending version');
++    let p: PendingPre = parsed;
++    if (parsed.v === 2) {
++      const parts = await readJournalParts(this.store, pendingKey(code), parsed.lengths, PRE_SLOTS);
++      if (typeof parts[0] !== 'string') throw new Error('Missing staged pre-migration snapshot');
++      p = { saved: parts[0], older: parts[1] ?? null, infos: parsed.infos, build: parsed.build, ...(parsed.normalized ? { normalized: true } : {}) };
++    }
+     if (!p || typeof p.saved !== 'string' || typeof p.build !== 'string' || !Array.isArray(p.infos) ||
+         (p.older !== undefined && p.older !== null && typeof p.older !== 'string') ||
+         (p.normalized && (!p.infos[0] || !Number.isFinite(p.infos[0].at)))) {
+@@ -76,7 +85,8 @@
+     infos.unshift({ slot: 0, from, to, at: this.now() });
+     const older = (await this.store.get(preKey(code, 0))) ?? null;
+     const p: PendingPre = { saved, infos, build: to, older, ...(normalized ? { normalized: true } : {}) };
+-    await this.store.put(pendingKey(code), JSON.stringify(p));
++    const lengths = await stageJournalParts(this.store, pendingKey(code), [saved, older]);
++    await this.store.put(pendingKey(code), JSON.stringify({ v: 2, lengths, infos, build: to, ...(normalized ? { normalized: true } : {}) }));
+     await this.finish(code, p);
+   }
+ 
+@@ -141,7 +151,9 @@
+   async drop(code: string): Promise<void> {
+     for (let i = 0; i < PRE_SLOTS; i++) await this.store.del?.(preKey(code, i));
+     await this.store.del?.(preInfoKey(code));
+-    await this.store.del?.(preInfoKey(code) + ':pending');
++    if (this.store.del) await this.store.del(pendingKey(code));
++    else await this.store.put(pendingKey(code), '');
++    await clearJournalParts(this.store, pendingKey(code), PRE_SLOTS);
+     await this.store.del?.(verKey(code));
+     await this.store.del?.(preTimeKey(code));
+   }
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index b12ba09..a3893b7 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -275,7 +275,9 @@
+         const keys = ['roomused:' + c, 'sim:' + c, 'simday:' + c, 'simday:' + c + ':t',
+           'simver:' + c, 'simpre:' + c + ':info', 'simpre:' + c + ':t', 'simpre:' + c + ':info:pending',
+           'simpre:' + c + ':0', 'simpre:' + c + ':1', 'simbak:' + c + ':t', 'simbak:' + c + ':pending',
+-          'simbak:' + c + ':0', 'simbak:' + c + ':1', 'simbak:' + c + ':2'];
++          'simbak:' + c + ':0', 'simbak:' + c + ':1', 'simbak:' + c + ':2',
++          'simbak:' + c + ':pending:part:0', 'simbak:' + c + ':pending:part:1', 'simbak:' + c + ':pending:part:2',
++          'simpre:' + c + ':info:pending:part:0', 'simpre:' + c + ':info:pending:part:1'];
+         let used = false;
+         for (const key of keys) if (await this.store.get(key) !== undefined) { used = true; break; }
+         if (used || this.rooms[c] || this.writeTails.has('room:' + c)) continue;
