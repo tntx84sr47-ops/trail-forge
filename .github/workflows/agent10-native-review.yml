@@ -688,7 +688,7 @@ jobs:
   m38-prop-native-intake:
     if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -713,12 +713,13 @@ jobs:
       - name: Checkout exact native review fixture
         uses: actions/checkout@v4
         with:
-          ref: 4868a75b81992230ed5093b762b8b0e9a7bc4826
+          ref: 48d48286f486a7b7a75352891251bb3f20147e9c
           path: prop-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-prop-review.gd
             coord/replies/chatgpt/AGENT10-m38-combined-prop-layer.gd
             coord/replies/chatgpt/AGENT10-m38-rock-material-probe.gd
+            coord/replies/chatgpt/AGENT10-m38-tree-recipe-probe.py
             coord/replies/chatgpt/AGENT10-m38-matched-capture.gd
             coord/replies/chatgpt/AGENT10-m38-reader-candidate.gd.txt
           sparse-checkout-cone-mode: false
@@ -1123,6 +1124,7 @@ jobs:
           path: rock-material-source
           sparse-checkout: |
             client/src/render/models.ts
+            client/src/render/glb-forest.ts
             client/public/assets/ground/rock_diff.jpg
             client/public/assets/ground/rock_nor.jpg
           sparse-checkout-cone-mode: false
@@ -1194,6 +1196,58 @@ jobs:
           const result={rows,scope:'existing texture recipe, approximate Godot mapping, software only',visualAccepted:false,deviceAccepted:false};
           writeFileSync(join(out,'rock-material-summary.json'),JSON.stringify(result,null,2)+'\n');
           console.log('M38_ROCK_MATERIAL_PROBE_PASS '+JSON.stringify(result));
+          JS
+      - name: Exercise existing forest static material recipe without changing geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          SRC="$GITHUB_WORKSPACE/rock-material-source"
+          FIX="$GITHUB_WORKSPACE/prop-fixture/coord/replies/chatgpt"
+          GODOT="$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          test "$(git hash-object "$SRC/client/src/render/glb-forest.ts")" = f4421a9fe59a2899020c21be55cc9aa73a294a5e
+          python3 "$FIX/AGENT10-m38-tree-recipe-probe.py" "$OUT/rock-corrected-export/golden-props-review.gltf" "$OUT/tree-variants" | tee "$OUT/tree-fixture.log"
+          for variant in pbr baked; do
+            PROJECT="$RUNNER_TEMP/tree-$variant-project"
+            cp -a "$RUNNER_TEMP/rock-prop-project" "$PROJECT"
+            rm -rf "$PROJECT/.godot"
+            cp "$OUT/tree-variants/$variant.gltf" "$PROJECT/prop-review/golden-props-review.gltf"
+            "$GODOT" --headless --path "$PROJECT" --import 2>&1 | tee "$OUT/tree-$variant-import.log"
+            if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/tree-$variant-import.log"; then exit 1; fi
+            mkdir "$OUT/tree-$variant-frames"
+            LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$PROJECT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --script res://prop-review/test_native_props.gd -- "$OUT/rock-corrected-export/golden-prop-roster.json" "$OUT/tree-$variant-frames" 2>&1 | tee "$OUT/tree-$variant-native.log"
+            grep '^M38_PROP_NATIVE_RESULT ' "$OUT/tree-$variant-native.log"
+            if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/tree-$variant-native.log"; then exit 1; fi
+            test "$(find "$OUT/tree-$variant-frames" -name '*.png' | wc -l)" = 9
+            sha256sum "$OUT/tree-$variant-frames/"*.png | tee "$OUT/tree-$variant-frame-hashes.log"
+          done
+          node --input-type=module - "$GITHUB_WORKSPACE/prop-pixels/data/art/native/m37-pixel-review.mjs" "$OUT" <<'JS' | tee "$OUT/tree-material-summary.log"
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import assert from 'node:assert/strict';
+          const [mod,out]=process.argv.slice(2);
+          const {decodePng,comparePixels}=await import(pathToFileURL(mod).href);
+          for(const v of ['pbr','baked']){
+            const r=JSON.parse(readFileSync(join(out,'tree-'+v+'-native.log'),'utf8').split('\n').find(x=>x.startsWith('M38_PROP_NATIVE_RESULT ')).slice('M38_PROP_NATIVE_RESULT '.length));
+            assert.equal(r.failures,0);assert.equal(r.triangles,358607);assert.equal(r.surfaces,487);
+            assert.deepEqual(r.anchor_counts,{building:12,rock:228,tree:87});
+          }
+          const rows=[];
+          for(const spot of ['golden-camp','golden-river','golden-market']){
+            const decode=(dir,role)=>decodePng(readFileSync(join(out,dir,spot+'-'+role+'.png')));
+            const base=decode('rock-corrected-frames','props');
+            for(const variant of ['pbr','baked']){
+              for(const role of ['pilot','restored'])assert.equal(comparePixels(decode('rock-corrected-frames',role),decode('tree-'+variant+'-frames',role)).changedPixels,0);
+            }
+            const pbr=decode('tree-pbr-frames','props'),baked=decode('tree-baked-frames','props');
+            rows.push({spot,pbr:comparePixels(base,pbr),baked:comparePixels(base,baked),colorEffect:comparePixels(pbr,baked),restoredPixels:0});
+          }
+          assert.ok(rows.some(r=>r.pbr.changedPixels>0));
+          assert.ok(rows.some(r=>r.colorEffect.changedPixels>0));
+          const result={rows,scope:'static approximation of existing forest source recipe; no wind, LOD, artTreeParts or exact renderer parity',visualAccepted:false,deviceAccepted:false};
+          writeFileSync(join(out,'tree-material-summary.json'),JSON.stringify(result,null,2)+'\n');
+          console.log('M38_TREE_MATERIAL_PROBE_PASS '+JSON.stringify(result));
           JS
       - name: Retain full actual prop export and native evidence
         if: always()
