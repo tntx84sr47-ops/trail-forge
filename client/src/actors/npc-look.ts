@@ -82,6 +82,34 @@ function lathe(profile: [number, number][], seg = 14): THREE.LatheGeometry {
   );
 }
 
+/** Build a single merged ground prop with existing vertex-color material.
+ * Local ground plane y=0, no collision or inventory. */
+function domesticGroundProp(kind: 'bowl' | 'pail'): THREE.Object3D {
+  const g = new THREE.Group();
+  if (kind === 'bowl') {
+    const clay = lathe([[0,.014],[.063,.014],[.082,.025],[.113,.075],[.116,.084],[.109,.089],[.102,.082],[.073,.036],[.041,.03],[0,.03]], 16);
+    g.add(mesh(clay, '#a16a49'));
+    const rim = mesh(new THREE.TorusGeometry(.109,.005,5,16), '#c28a60',0,.084,0);
+    rim.rotation.x=Math.PI/2;g.add(rim);
+  } else {
+    // Open tapered wooden vessel, dark interior floor, two hoops and an upright bail.
+    const vessel = lathe([[0,.018],[.082,.018],[.087,.027],[.103,.205],[.104,.214],[.095,.214],[.078,.04],[0,.04]], 14);
+    g.add(mesh(vessel,'#99724a'));
+    for (const [y,r] of [[.045,.09],[.17,.102]] as const) {
+      const hoop=mesh(new THREE.TorusGeometry(r,.006,5,14),'#564838',0,y,0);
+      hoop.rotation.x=Math.PI/2;g.add(hoop);
+    }
+    const bail=mesh(new THREE.TorusGeometry(.105,.005,5,14,Math.PI),'#645b4a',0,.20,0);
+    g.add(bail);
+    for(const x of [-.103,.103])g.add(mesh(new THREE.SphereGeometry(.012,6,5),'#665744',x,.20,0));
+  }
+  const flat=flattenProp(g);
+  if(flat!==g)g.traverse(o=>{if((o as THREE.Mesh).isMesh)(o as THREE.Mesh).geometry.dispose();});
+  flat.name='npc-domestic-'+kind;
+  flat.visible=false;
+  return flat;
+}
+
 /** Tool group in the right forearm's local frame (elbow pivot): the grip sits in the hand, the head points forward/up. */
 function makeTool(kind: NpcTool, handY: number): THREE.Group {
   const g = new THREE.Group();
@@ -334,7 +362,7 @@ export function createVillager(n: NpcState): THREE.Group {
   armR.elbow.add(tool);
   // N6: the other work tools, hidden until the work needs them (a porter splitting logs holds an axe, not a sack)
   const tools: Partial<Record<Exclude<NpcTool, null>, THREE.Group>> = { [toolKind ?? 'axe']: tool };
-  for (const k of ['axe', 'pick', 'sickle', 'hammer'] as const) {
+  for (const k of ['axe', 'pick', 'sickle', 'hammer', 'rod', 'staff', 'knife'] as const) {
     if (tools[k]) continue;
     const t = makeTool(k, -(1.12 - armR.handAbsY));
     t.position.x = 0;
@@ -383,6 +411,12 @@ export function createVillager(n: NpcState): THREE.Group {
     pr.name = 'npc-yard';
     g.add(pr);
   }
+  const bowl = domesticGroundProp('bowl'), pail = domesticGroundProp('pail');
+  bowl.position.set(.32 * scale, 0, .36 * scale); // beside the seated knees
+  pail.position.set(.38 * scale, 0, .12 * scale); // lateral to the well-facing feet
+  bowl.scale.setScalar(scale); pail.scale.setScalar(scale);
+  g.add(bowl, pail);
+  g.userData.domesticProps = { bowl, pail };
   hips.add(body);
   g.add(hips);
   const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
@@ -422,7 +456,9 @@ export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villag
   const own = m.userData.tool as THREE.Object3D;
   if (tools) for (const t of Object.values(tools)) if (t) t.visible = false;
   own.visible = false;
-  if (want) (tools?.[want] ?? own).visible = true;
+  // Missing tools must never become the resident's unrelated default tool.
+  const selected = want ? tools?.[want] : undefined;
+  if (selected) selected.visible = true;
   const props = m.userData.yardProps as Record<string, THREE.Object3D> | undefined;
   const yp = villagerYardProp(n);
   if (props) for (const k of Object.keys(props)) props[k]!.visible = k === yp;
