@@ -1,0 +1,27 @@
+# Agent02 urgent supplier ETA — crisis regression recovery (2026-12-11)
+Review-only, not production acceptance. Main inspected a34c5461ad03992463c057b7cd5e502d228c12ec, shared/villages/sim.ts a38ec95e0a4cc34269b83cce7a45ad1287820e4d unchanged. Node22.16.0 on actual archived official Pages artifact16472310479/run48679141480 main b138a2c98e92843b44c204a3ea1627e14a136618. Each soak harness asserts ZIP07504f517f86bd0938ad6b23b1204fb6a18f049239cab53d769e046b57b88c44 and compiled create-game a04f7acfc39427cba0ea599a6701348639b54540cc083cf74a0f100503d5e6f0. No current whole-build identity.
+## Candidate
+Derive from prior capacity variant SHA256 cbf7cbde035aad471a1b1f0231ecc85694ad23bbadb2a1c39d48e2d3be4da5c0 (already includes lossless arrival). Within unique actual compiled function cy, replace donor sort:
+```js
+.sort((e,t)=>t.stock[i.key]-e.stock[i.key])[0]
+```
+with
+```js
+.sort((e,t)=>(i.urgent?Math.hypot(e.center.x-i.to.center.x,e.center.z-i.to.center.z)/(e.tier===`camp`?2.2:3.2)-Math.hypot(t.center.x-i.to.center.x,t.center.z-i.to.center.z)/(t.tier===`camp`?2.2:3.2):0)||t.stock[i.key]-e.stock[i.key])[0]
+```
+Reverse exactly restores capacity module. Candidate SHA256 854bcee64b07683341341cf5ab58ef5e3b6214bef0df7bc96d4fd90ceeadc73a. ETA proxy matches current caravan straight movement speeds2.2/3.2; NOT road/pathfinding time or consumption prediction. Nonurgent stock ranking unchanged; reserve, war/relation, slots and capacity gates unchanged. Source review patch corrected hunk length in commit2cb602ff321cc043c944189b75ae073194752347 (docs/ci/agent02-caravan-urgent-eta.patch). Apply alongside previously proposed lossless arrival eb0f9a0 and capacity2f958648, pending owner/source tests; no standalone proof of ETA on unpatched original. 
+## Actual crisis soaks
+Same harness as previous crisis gate, initial Ridge food0, otherwise natural simulation, fixed Date.now +50ms each actual g.step. Mode eta extends assertion of zero dispatch overbooking; exact arrival credit asserted each run. 4 candidate runs and 2 new control runs, 12000 actual steps each =72000 new steps. Reuse previous verified control17/42 receipts (24000 steps), 96000 paired comparison steps total. Both initial eta runs exit0; all four extra JSON outputs completed and parsed. No stock/funding/position overrides after initial depletion.
+| map seed | control low-coverage sec | eta low-coverage sec | control/eta dispatches | control/eta overbooked | control/eta arrivals | control/eta overflow arrivals |
+|---|---:|---:|---|---|---|---|
+| Moontrail17 |150.75|150.65|11/11|6/0|7/7|4/1|
+| Florida42 |99.50|99.50|11/9|5/0|7/6|2/2|
+| Moontrail56584 |150.75|150.65|12/11|3/0|8/7|3/2|
+| Florida55581 |150.75|150.65|11/11|4/0|7/8|2/3|
+In all candidate worlds first supplier Forest (20 food), second Meadow(19). Prior capacity-only Moontrail17 had229.30s low coverage. All four ETA candidates no worse than matched control; 18->0 overbooked sends, 11->8 overflow arrivals; received399 control vs342 candidate, so not a throughput win. Low coverage foodDays<3, not famine deaths. Both baseline and candidate lossless arrival, not original production behavior. RNG trajectories differ, 4 worlds limited. Existing arrival overflow persists; no guarantee of future space.
+## Actual isolated donor tests
+Append export {cy as dispatch} to private copies of control and eta. Two maps x seeds17/42/56584 x seven fixtures x2 variants=84 final actual dispatch checks, exit0, scoped food + in-transit conservation, zero overbooking in those fixtures. Target food0/cap40, donor100 and competitor60, synthetic positions and tier. Tests: nearest ETA, slightly farther horse beating walking donor, unchanged nonurgent richest donor, insufficient reserve, relation<=-40, atWar, exact ETA tie picks richest. All 84 passed. First attempt48 records then assertion failed on mathematically equal but floating-point unequal 220/2.2 vs320/3.2; corrected fixture to exactly equal distance and tier, reran84. Near-equal ETA tie tolerance is not implemented; potential future deterministic rounding only if required.
+## Receipts / reproducibility
+Actual direct harness SHA256 c0b1da14515a61da86829ded775ca27e5eeb8e2abbe97aca06b83aaf5a9b5547, JSONL b71c115bb61970c1a99195ae3d46913a124b463f5e94f7ae219b52d1e7d29b91. Soak harness c4c3d7f54dd1702e2f6e701544dfe364843f91f32dbca45f1422e73e960862e9 (prior crisis harness with mode eta included in capacity assertion). ETA17 log7ec6c4ce7cac5354cc5c2120dfab6ce82545e47b0f52414aba8c0cd106d576ed, ETA42 1cfb6b0a4dcfa887a739e826aa5ce0c41c743f141bb55208154a79b1b4e2f5ee, extra control55581 5db96c296537f7caa861f74c99dbef2f2bdf5c81ce02bbb9bdf4028c6de44f08, control56584 8ca6681876da253f2b40b10f8a5bf9774f18bc749dbfee9d86ce22815dcb4fcf, eta55581 ed904050c8f125864e8f6e00c8560942f9c314fac41613fa7499133445d92044, eta56584 4b016d4d0f1163d89dcf720c093bc996337a261eacce3ea8e5867510bcfc712a. Local files, not uploaded with report. Prior control17/42 receipt4d7d292.
+## Decision
+Remove the specific Moontrail17 crisis-regression objection only for combined candidate; capacity alone remains HOLD. WORLD/ITEMS/LEAD review source tests, larger seed sample, simultaneous crisis destinations, near-tie ranking, low donor stock, actual production and consumption over longer time. No global optimum or guaranteed food coverage claim. No main, other branch, workflow, deploy, source rebuild, wire/device changes.
