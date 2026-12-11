@@ -1,0 +1,14 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -785,7 +785,9 @@
+       if (!id) continue;
+       const q = state.equipQ?.[slot as GearSlot];
+-      n += (GEAR[id]?.[key] ?? 0) * (q ? statMult(q.g, 1, q.dur) * sgEffect(id, q.sg) : 1); // ==== ITEMS ==== I5b variant
++      const value = GEAR[id]?.[key] ?? 0;
++      // Proposed chest burden: negative mobility is physical load, not a quality/condition bonus.
++      n += key === 'mobility' && value < 0 ? value : value * (q ? statMult(q.g, 1, q.dur) * sgEffect(id, q.sg) : 1); // ==== ITEMS ==== I5b variant
+     }
+     return n;
+   }
+   /** Seconds between hammer strokes while crafting (one craftHit event each). */
