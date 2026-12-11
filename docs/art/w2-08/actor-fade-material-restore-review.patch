@@ -1,0 +1,39 @@
+diff --git a/client/src/camera/rig.ts b/client/src/camera/rig.ts
+--- a/client/src/camera/rig.ts
++++ b/client/src/camera/rig.ts
+@@ -162,9 +162,11 @@
+-    if (opacity >= 0.99 && !m.userData.fadeClone) return;
+-    if (!m.userData.fadeClone) {
+-      mat = mat.clone() as typeof mat;
+-      m.material = mat;
+-      m.userData.fadeClone = true;
+-    }
+-    mat.transparent = opacity < 0.99;
+-    mat.opacity = opacity;
+-    mat.depthWrite = opacity > 0.9;
++    if (opacity >= 0.99 && !m.userData.fadeClone) return;
++    if (!m.userData.fadeClone) {
++      mat = mat.clone() as typeof mat;
++      m.material = mat;
++      m.userData.fadeClone = true;
++      m.userData.fadeBase = { transparent: mat.transparent, opacity: mat.opacity, depthWrite: mat.depthWrite };
++    }
++    const base = m.userData.fadeBase;
++    mat.transparent = base.transparent || opacity < 0.99;
++    mat.opacity = base.opacity * opacity;
++    mat.depthWrite = base.depthWrite && opacity > 0.9;
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -1134,10 +1134,1 @@
+-  root.traverse((o) => {
+-    const m = o as THREE.Mesh;
+-    if (!m.isMesh) return;
+-    const mat = m.material as THREE.MeshStandardMaterial | THREE.MeshBasicMaterial;
+-    if (!mat) return;
+-    if (Array.isArray(mat)) return;
+-    mat.transparent = opacity < 0.99;
+-    mat.opacity = opacity;
+-    mat.depthWrite = opacity > 0.9;
+-  });
++  setBodyOpacity(root, opacity);
