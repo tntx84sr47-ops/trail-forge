@@ -1,0 +1,46 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -424,5 +424,7 @@
+-  for (const n of flexible) {
+-    const idx = pool.indexOf(n.profession);
+-    if (idx >= 0) pool.splice(idx, 1);
+-    else unassigned.push(n);
+-  }
++  const busy = (n: NpcState) => (n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0;
++  // Active workers keep their role until their current work ends, and count toward any matching quota first.
++  for (const n of [...flexible.filter(busy), ...flexible.filter((n) => !busy(n))]) {
++    const idx = pool.indexOf(n.profession);
++    if (idx >= 0) pool.splice(idx, 1);
++    else if (!busy(n)) unassigned.push(n);
++  }
+@@ -437,3 +439,9 @@
+-    if (spare) spare.profession = 'fisher';
+-  }
+-}
++    if (spare) spare.profession = 'fisher';
++  }
++  // Review candidate: a fieldless food-crisis settlement needs a food producer.
++  if (v.foodDays < 3 && !v.buildings.some((b) => b.type === 'field' && b.stage === 'done') &&
++      !flexible.some((n) => n.profession === 'hunter' || n.profession === 'fisher')) {
++    const spare = flexible.find((n) => n.profession === 'farmer' && !((n.workT ?? 0) > 0));
++    if (spare) spare.profession = 'hunter';
++  }
++}
+@@ -1245,2 +1253,14 @@
+-  // Fast abstract tick for far villages (food/passive already applied each frame in tickVillages)
+-  rebalanceProfessions(
++  // Fast abstract tick for far villages (food/passive already applied each frame in tickVillages)
++  // Review-only: retire local unfinished work at an abstract boundary; passive yields already accrue.
++  for (const n of state.npcs) {
++    if (n.villageId !== v.id || !(n.knockedOutT <= 0) || !(n.hiredT <= 0) || isKeeper(n) || n.hold !== undefined) continue;
++    if ((n.taskKind === 'harvest' || n.taskKind === 'yard') && (n.workT ?? 0) > 0) {
++      n.workT = 0;
++      n.taskKind = 'idle';
++      n.taskTargetId = null;
++      n.anim = 'idle';
++      n.tx = n.x;
++      n.tz = n.z;
++    }
++  }
++  rebalanceProfessions(
