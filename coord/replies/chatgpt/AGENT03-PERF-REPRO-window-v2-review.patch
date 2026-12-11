@@ -1,0 +1,93 @@
+diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
+--- a/client/src/render/bench.ts
++++ b/client/src/render/bench.ts
+@@ -29,1 +29,3 @@
+-  hitches?: { at: number; ms: number }[];
++  hitches?: { at: number; ms: number }[];
++  /** Opt-in review contract: full elapsed window from record entry to first callback at/after deadline. */
++  windowTiming?: { version: 2; nominalMs: number; observedMs: number; sampledMs: number; openingGapMs: number | null; overshootMs: number };
+@@ -209,1 +211,3 @@
+-  private rec0 = 0;
++  private rec0 = 0;
++  private openingGapMs: number | null = null;
++  private observedMs = 0;
+@@ -332,2 +336,5 @@
+-      this.rec0 = now;
+-      this.ms = [];
++      this.rec0 = now;
++      this.openingGapMs = this.lastNow > 0 ? now - this.lastNow : null;
++      this.observedMs = 0;
++      this.lastNow = now; // entry establishes the first timestamp, not a sample
++      this.ms = [];
+@@ -338,3 +345,1 @@
+-    } else if (this.phase === 'record' && now - this.phaseAt > this.pointMs) {
+-      this.next(now);
+-    }
++    } // close ordinary recording after sample(), so the last interval is retained
+@@ -377,2 +382,3 @@
+-    if (this.phase !== 'record') return;
+-    if (dt > 250 && this.hitchList.length < 8) this.hitchList.push({ at: Math.round((now - this.rec0) / 100) / 10, ms: Math.round(dt) });
++    if (this.phase !== 'record') return;
++    this.observedMs = now - this.rec0;
++    if (dt > 250 && this.hitchList.length < 8) this.hitchList.push({ at: Math.round((now - this.rec0) / 100) / 10, ms: Math.round(dt) });
+@@ -388,5 +394,6 @@
+-      programs: info.programs?.length ?? 0,
+-    };
+-  }
+-
+-  private finishPoint(): void {
++      programs: info.programs?.length ?? 0,
++    };
++    if (!this.micro && this.observedMs >= this.pointMs) this.next(now);
++  }
++
++  private finishPoint(): void {
+@@ -412,2 +419,3 @@
+-      hitches: this.hitchList,
+-      slow33: fs.slow33,
++      hitches: this.hitchList,
++      ...(!this.micro ? { windowTiming: { version: 2 as const, nominalMs: this.pointMs, observedMs: this.observedMs, sampledMs: this.ms.reduce((a, b) => a + b, 0), openingGapMs: this.openingGapMs, overshootMs: Math.max(0, this.observedMs - this.pointMs) } } : {}),
++      slow33: fs.slow33,
+diff --git a/godot/scripts/bench.gd b/godot/scripts/bench.gd
+--- a/godot/scripts/bench.gd
++++ b/godot/scripts/bench.gd
+@@ -30,2 +30,5 @@
+-var _last_us := 0
+-var _draws := 0
++var _last_us := 0
++var _prev_callback_us := 0
++var _opening_gap_ms: Variant = null
++var _observed_ms := 0.0
++var _draws := 0
+@@ -108,2 +111,4 @@
+-	var now := Time.get_ticks_usec()
+-	var since_ms := (now - _phase_us) / 1000.0
++	var now := Time.get_ticks_usec()
++	var previous := _prev_callback_us
++	_prev_callback_us = now
++	var since_ms := (now - _phase_us) / 1000.0
+@@ -118,2 +123,4 @@
+-			_last_us = 0
+-			_draws = 0
++			_last_us = now # same start timestamp as the web recorder
++			_opening_gap_ms = (now - previous) / 1000.0 if previous > 0 else null
++			_observed_ms = 0.0
++			_draws = 0
+@@ -125,2 +132,3 @@
+-		_last_us = now
+-		_draws = maxi(_draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
++		_last_us = now
++		_observed_ms = since_ms
++		_draws = maxi(_draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+@@ -128,1 +136,1 @@
+-		if since_ms > secs * 1000.0:
++		if since_ms >= secs * 1000.0:
+@@ -227,2 +235,6 @@
+-	_points.append(point)
+-	var note := ("stress loop %d" % _loop) if _loop > 0 else ""
++	var sampled_ms := 0.0
++	for interval in _ms:
++		sampled_ms += interval
++	point["windowTiming"] = {"version": 2, "nominalMs": secs * 1000.0, "observedMs": _observed_ms, "sampledMs": sampled_ms, "openingGapMs": _opening_gap_ms, "overshootMs": maxf(0.0, _observed_ms - secs * 1000.0)}
++	_points.append(point)
++	var note := ("stress loop %d" % _loop) if _loop > 0 else ""
