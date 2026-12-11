@@ -16,3 +16,15 @@ function run(recipe,view,dims,palettes,iron) {
  return {cases,checks,minOpaque,maxOpaque};
 }
 console.log(JSON.stringify(run(regionalLodRecipe,regionalAtlasView,dims,palettes,iron)));
+
+let depthChecks=0;
+const p={wood:0xaabbcc,stone:0x112233,roof:0x778899,edge:0x010203};
+const ok=(x)=>{depthChecks++;if(!x)throw Error('depth test failed')};
+for(const axis of ['front','side','top']){
+ const d=axis==='front'?[0,0,1]:axis==='side'?[1,0,0]:[0,1,0];
+ const parts=[{shape:'box',key:'wood',p:[0,0,0],size:[1,1,1]},{shape:'box',key:'stone',p:d,size:[1,1,1]}];
+ const a=regionalAtlasView(parts,p,axis),b=regionalAtlasView(parts.slice().reverse(),p,axis);
+ ok(a.rgba.every((v,i)=>v===b.rgba[i]));
+ const k=(32*64+32)*4;ok(a.rgba[k]===17&&a.rgba[k+1]===34&&a.rgba[k+2]===51&&a.rgba[k+3]===255);
+}
+console.log(JSON.stringify({depthChecks}));
