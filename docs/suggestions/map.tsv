@@ -1241,6 +1241,7 @@ S-bee2879	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	LEAD: a «keep hold
 S-cd0de47	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	L2: rewrite o1-story against the current story flow		player recent		coord/HANDOFF.md:3219
 S-dd08345	P3	4	work	WORLD	open		1	2026-12-11	2026-12-11	ITEMS	#06 HUD: «Ride» / «Trader 100%» bubbles cover the right quest chip and the minimap edge		player recent		coord/HANDOFF.md:3183
 S-f4462da	P3	4	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	show the village stall fill in the market row so players see why wood pays less		player recent		coord/HANDOFF.md:3177
+S-fcd1c83	P3	4	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	add the unfolded horse bar to h3-overlap's state list		player recent		coord/HANDOFF.md:3227
 S-0203210	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	the Profile fold could show a one-line «what changes» list (reports, Hardcore, chat) under the switch (LEAD panel)		player recent		coord/HANDOFF.md:3009
 S-0417acc	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	a short haptic tick when the ring turns white		player recent		coord/HANDOFF.md:2965
 S-05f1cb9	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	blink/gaze: the sculpt is static, the legacy face did not blink either		player recent		coord/HANDOFF.md:2955
@@ -1830,7 +1831,7 @@ S-debbe7a	P3	4	work	ITEMS	open		1	2026-12-08	2026-12-08	OWNER	protect economy an
 S-dfb98d7	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	reduce distant animation tracks only after measuring performance		player recent		coord/HANDOFF.md:2795
 S-e07cc00	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ART	bake static bellows pieces per material after silhouette approval		player recent		coord/HANDOFF.md:2725
 S-e44983c	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	WORLD	the badge opens the map centred on the horse		player recent		coord/HANDOFF.md:2665
-S-e4e5f7b	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add hand-object contact anchors for meaningful silent actions	403b21e1 art(npc): add persistent hand center anchors for domestic prop contact	player recent		coord/HANDOFF.md:2703
+S-e4e5f7b	P3	4	work	ART	open		1	2026-12-08	2026-12-08	ChatGPT	ART add hand-object contact anchors for meaningful silent actions		player recent		coord/HANDOFF.md:2703
 S-e52d8fb	P3	4	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	mark rows the village currently wishes for (G-4 board)		player recent		coord/HANDOFF.md:2849
 S-e71051a	P3	4	work	ART	open		1	2026-12-08	2026-12-08	CHATGPT	P0 ART solve root continuity with explicit velocity/acceleration constraints, include fallback transitions		player recent		coord/HANDOFF.md:2810
 S-e72f39e	P3	4	work	WORLD	open		1	2026-12-08	2026-12-08	ChatGPT	WORLD add terrain-sampled hoof contact and rider pelvis compensation on slopes before enabling the new rig		player recent		coord/HANDOFF.md:2689
@@ -3137,7 +3138,9 @@ S-6b94603	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	tell ChatGPT to run 
 S-8f621b6	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	a `docs/RELEASE-CHECKLIST.md` row generator from CI so PASS lines fill themselves		process recent		coord/HANDOFF.md:3163
 S-97c2b9e	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	W2-07 step 7: handoff to #01		process recent		coord/HANDOFF.md:3183
 S-9e1d2ad	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	after the release candidate, add one more fixture from the RC commit so the NEXT update is checked against it		process recent		coord/HANDOFF.md:3161
+S-a8acb97	P3	0	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	a HUD change must run the horse/stable/AA specs too — my batch for #1376 missed lead-stable		process recent		coord/HANDOFF.md:3227
 S-dea5edf	P3	0	work	LIVEOPS	open		1	2026-12-11	2026-12-11	ITEMS	LIVEOPS: any new festival multiplier must keep 1−buyMul and sellMul−1 ≤ MAX_MARKET_BONUS (the guard test fails otherwise)		process recent		coord/HANDOFF.md:3168
+S-e62d201	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	ask ChatGPT for a `?npcindiv=0` kill switch and to run root tsc without three		process recent		coord/HANDOFF.md:3226
 S-0c3b095	P3	0	work	COMBAT	open		1	2026-12-10	2026-12-10	LIVEOPS	add the WORLD/COMBAT room specs (g46 real-hub, room-sim e2e) to the same job		process recent		coord/HANDOFF.md:3043
 S-0e9717f	P3	0	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) release gate (W2-01/02): the remaining reds are browser e2e only (see the 14 listed in my sweep line) and Nightly live		process recent		coord/HANDOFF.md:3052
 S-1326a8a	P3	0	work	LEAD	open		3	2026-12-10	2026-12-10	COMBAT	a kid-profile thicker ring		player family terse x3 recent		coord/HANDOFF.md:2965 coord/HANDOFF.md:2979 coord/HANDOFF.md:2980

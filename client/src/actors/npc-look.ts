@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
+import { midCandidate, midPose, easeMid } from './npc-mid-motion';
+import { yardArt, type YardKind } from './npc-yard-art';
+import { marketSample, type MarketSample } from './npc-market-art';
 import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
-import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, type NpcTool } from './npc-style';
+import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, farWalkCue, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
-import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
+import { batchRig, batchableMaterial, batchKey } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
 
 /**
  * WORLD N1 — village people that read as people. Same joint skeleton and draw-call budget as the old capsule villager
@@ -65,6 +68,7 @@ function flattenProp(g: THREE.Object3D): THREE.Object3D {
     geos.push(geo);
   });
   const merged = geos.length ? mergeGeometries(geos, false) : null;
+  for (const geo of geos) geo.dispose();
   return merged ? new THREE.Mesh(merged, propMat) : g;
 }
 
@@ -106,6 +110,39 @@ function domesticGroundProp(kind: 'bowl' | 'pail'): THREE.Object3D {
   const flat=flattenProp(g);
   if(flat!==g)g.traverse(o=>{if((o as THREE.Mesh).isMesh)(o as THREE.Mesh).geometry.dispose();});
   flat.name='npc-domestic-'+kind;
+  flat.visible=false;
+  return flat;
+}
+
+/** A trader's portable sample tray, not an inventory or a new market building.
+ * One merged mesh; display only at the actual arrived trade task. */
+function marketTray(kind: MarketSample): THREE.Object3D {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(.38,.045,.28),'#805c3b',0,.027,0));
+  for (const x of [-.18,.18]) g.add(mesh(new THREE.BoxGeometry(.025,.06,.28),'#a17a4f',x,.058,0));
+  for (const z of [-.13,.13]) g.add(mesh(new THREE.BoxGeometry(.35,.06,.025),'#a17a4f',0,.058,z));
+  if (kind === 'produce') {
+    for(let i=0;i<7;i++){
+      const x=(i%3-1)*.10,z=(Math.floor(i/3)-1)*.075;
+      const fruit=mesh(new THREE.SphereGeometry(.043,8,6),i%3===0?'#9f613a':i%3===1?'#a6a05b':'#ba874d',x,.102,z);
+      fruit.scale.set(.96,1.04,.91);g.add(fruit);
+      g.add(mesh(new THREE.CylinderGeometry(.003,.005,.018,5),'#6c5634',x,.15,z));
+    }
+  } else if (kind === 'vessels') {
+    for(const x of [-.10,.09]){
+      g.add(mesh(lathe([[0,.05],[.045,.05],[.066,.09],[.065,.15],[.041,.20],[.046,.21],[.036,.215],[.031,.20],[.033,.13],[0,.09]],12),x<0?'#9c654d':'#b68158',x,0,0));
+      const rim=mesh(new THREE.TorusGeometry(.041,.004,4,12),'#d0a47c',x,.21,0);rim.rotation.x=Math.PI/2;g.add(rim);
+    }
+  } else {
+    for(let i=0;i<3;i++){
+      const x=(i-1)*.10;
+      g.add(mesh(new THREE.BoxGeometry(.09,.065,.20),['#817e63','#a28568','#766456'][i]!,x,.083,0));
+      g.add(mesh(new THREE.BoxGeometry(.092,.009,.022),'#c6b49a',x,.119,0));
+    }
+  }
+  const flat=flattenProp(g);
+  if(flat!==g)g.traverse(o=>{if((o as THREE.Mesh).isMesh)(o as THREE.Mesh).geometry.dispose();});
+  flat.name='npc-market-sample';
   flat.visible=false;
   return flat;
 }
@@ -152,8 +189,10 @@ function makeTool(kind: NpcTool, handY: number): THREE.Group {
  * Build a villager: returns the same contract FaunaView expects from createNpcMesh —
  * userData.{torsoMat, baseCloth, role, mood, hips, tool, cargoMeshes, poser} — plus userData.joints and userData.look for npc-life.
  */
-export function createVillager(n: NpcState): THREE.Group {
+export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const g = new THREE.Group();
+  const ownedMaterials = new Set<THREE.Material>();
+  g.userData.npcOwnedMaterials = ownedMaterials;
   const pal = NPC_PALETTES[((n.palette % NPC_PALETTES.length) + NPC_PALETTES.length) % NPC_PALETTES.length]!;
   const child = n.role === 'child' || n.profession === 'child';
   const elder = n.role === 'elder' || n.profession === 'elder';
@@ -202,7 +241,10 @@ export function createVillager(n: NpcState): THREE.Group {
   into(torsoP, tunic, belt, buckle, pouch, collar, hem);
   // ==== LEAD begin ==== profession costume (one vertex-coloured mesh, hip-local frame), ART-INT-1
   const costume = villagerCostume(n, key, { female });
-  if (costume) torsoP.add(costume);
+  if (costume) {
+    torsoP.add(costume);
+    if (!Array.isArray(costume.material)) ownedMaterials.add(costume.material);
+  }
   // ==== LEAD end ====
 
   // ---- head: neck, egg-shaped head, face, ears, hair
@@ -251,7 +293,10 @@ export function createVillager(n: NpcState): THREE.Group {
   }
   // ==== LEAD begin ==== art face (one batchable mesh) instead of the primitive head parts; headwear below stays
   const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder });
-  if (artFace) { headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace); }
+  if (artFace) {
+    headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace);
+    if (!Array.isArray(artFace.material)) ownedMaterials.add(artFace.material);
+  }
   // ==== LEAD end ====
   // headwear by profession / role
   const prof = n.profession;
@@ -359,6 +404,15 @@ export function createVillager(n: NpcState): THREE.Group {
     into(armR.elbow, spear, tip);
   }
 
+  // Far representation needs the exact rest silhouette, not hidden tools,
+  // ground props, pose controller or skinning batch. Flatten directly afterwards.
+  if (restOnly) {
+    hips.add(body);
+    g.add(hips);
+    g.userData.midJoints = { torso: torsoP, head: headP, armL, armR, legL, legR };
+    return g;
+  }
+
   // ---- work props shown only when relevant (hidden meshes cost no draw call)
   const toolKind = npcTool(n);
   const tool = makeTool(toolKind ?? 'axe', -(1.12 - armR.handAbsY));
@@ -391,29 +445,26 @@ export function createVillager(n: NpcState): THREE.Group {
   seat.name = 'npc-seat';
   g.add(seat);
   // N6: the yard pile in front of a yard worker (outside the rig, hidden unless working the yard: no draw call)
-  const yardProps: Record<'tree' | 'stone' | 'fiber', THREE.Object3D> = {
-    tree: new THREE.Group(),
-    stone: new THREE.Group(),
-    fiber: new THREE.Group(),
-  };
-  yardProps.tree.add(mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.42, 10), '#6b4a2e', 0, 0.21, 0));
-  const split = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.34, 8), '#a07a4a', 0, 0.59, 0);
-  yardProps.tree.add(split);
-  const pile = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.7, 7), '#7a5230', 0.45, 0.08, 0.1);
-  pile.rotation.z = Math.PI / 2;
-  pile.rotation.y = 0.5;
-  yardProps.tree.add(pile);
-  const boulder = mesh(new THREE.DodecahedronGeometry(0.32, 0), '#8d8f94', 0, 0.26, 0);
-  boulder.scale.set(1.2, 0.8, 1);
-  yardProps.stone.add(boulder, mesh(new THREE.BoxGeometry(0.26, 0.16, 0.2), '#a3a5aa', 0.42, 0.08, 0.12));
-  const sheaf = mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.5, 8), '#c2a868', 0, 0.25, 0);
-  yardProps.fiber.add(sheaf, mesh(new THREE.TorusGeometry(0.17, 0.025, 5, 12), '#7a5a30', 0, 0.3, 0));
-  (yardProps.fiber.children[1] as THREE.Mesh).rotation.x = Math.PI / 2;
-  for (const k of Object.keys(yardProps) as (keyof typeof yardProps)[]) yardProps[k] = flattenProp(yardProps[k]); // 1 draw call each
-  for (const pr of Object.values(yardProps)) {
-    pr.position.set(0, 0, 0.82 * scale); // in front, at tool reach
+  const yardProps = {} as Record<YardKind, THREE.Object3D>;
+  for (const kind of ['tree', 'stone', 'fiber'] as const) {
+    const group = new THREE.Group();
+    for (const part of yardArt(kind)) {
+      const geo = part.shape === 'box' ? new THREE.BoxGeometry(...part.size)
+        : part.shape === 'cylinder' ? new THREE.CylinderGeometry(part.top, part.bottom, part.height, part.segments)
+        : part.shape === 'ring' ? new THREE.TorusGeometry(part.radius, part.tube, 5, 16)
+        : new THREE.DodecahedronGeometry(part.radius, 0);
+      const object = mesh(geo, part.color, ...part.at);
+      if (part.rotation) object.rotation.set(...part.rotation);
+      if (part.shape === 'stone') object.scale.set(...part.scale);
+      group.add(object);
+    }
+    const pr = flattenProp(group);
+    if (pr !== group) group.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); });
+    pr.position.set(0, 0, .82 * scale);
+    pr.scale.setScalar(scale);
     pr.visible = false;
-    pr.name = 'npc-yard';
+    pr.name = 'npc-yard-' + kind;
+    yardProps[kind] = pr;
     g.add(pr);
   }
   const bowl = domesticGroundProp('bowl'), pail = domesticGroundProp('pail');
@@ -422,9 +473,17 @@ export function createVillager(n: NpcState): THREE.Group {
   bowl.scale.setScalar(scale); pail.scale.setScalar(scale);
   g.add(bowl, pail);
   g.userData.domesticProps = { bowl, pail, mealHand: armL.handCenter, scratch: new THREE.Vector3(), handInverse: new THREE.Matrix4(), scale };
+  if (prof === 'trader') {
+    const tray = marketTray(marketSample(npcHash(key, 11)));
+    tray.position.set(.46*scale, 0, .24*scale);
+    tray.scale.setScalar(scale);
+    g.add(tray);
+    g.userData.marketTray = tray;
+  }
   hips.add(body);
   g.add(hips);
   const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
+  ownedMaterials.add(tint);
   tint.color.set('#ffffff');
   g.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) {
@@ -477,11 +536,10 @@ function farMeshFor(n: NpcState): THREE.Mesh {
   const key = villagerFarLookKey(n);
   let geo = farGeo.get(key);
   if (!geo) {
-    const full = createVillager(n);
-    (full.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
+    const full = createVillager(n, true);
     const flat = flattenProp(full) as THREE.Mesh;
     geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
-    full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
+    releaseFarRepresentation(full);
     if (farGeo.size >= 64) {
       const oldest = farGeo.keys().next().value;
       if (oldest !== undefined) {
@@ -493,7 +551,103 @@ function farMeshFor(n: NpcState): THREE.Mesh {
   farGeo.set(key, geo);
   const m = new THREE.Mesh(geo.clone(), propMat);
   m.name = 'npc-far';
+  m.userData.farLookKey = key;
+  m.userData.walkSeed = npcHash(n.id, 17);
+  m.userData.walkBob = 0;
   return m;
+}
+
+/** Opt-in until real Three / device acceptance. Keep the ordinary far path default. */
+function npcMidEnabled(): boolean {
+  return typeof location !== 'undefined' && new URLSearchParams(location.search).get('npcmid') === '1';
+}
+type MidJoints = {
+  torso: THREE.Object3D; head: THREE.Object3D;
+  armL: { shoulder: THREE.Object3D; elbow: THREE.Object3D };
+  armR: { shoulder: THREE.Object3D; elbow: THREE.Object3D };
+  legL: { hip: THREE.Object3D; knee: THREE.Object3D };
+  legR: { hip: THREE.Object3D; knee: THREE.Object3D };
+};
+function releaseFarRepresentation(m: THREE.Object3D): void {
+  (m.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
+  const owned = new Set<THREE.BufferGeometry>();
+  m.traverse(o => {
+    const part = o as THREE.Mesh;
+    if (part.isMesh && part.geometry) owned.add(part.geometry);
+  });
+  for (const geo of owned) geo.dispose();
+  const mats = m.userData.npcOwnedMaterials as Set<THREE.Material> | undefined;
+  if (mats) { for (const mat of mats) mat.dispose(); mats.clear(); }
+}
+/** One compatible material class for the experimental rest rig. Preserve each
+ * original color/vertex-color flag; do not modify cached or near-rig materials.
+ * Double-sided is intentional for open garment surfaces. Unsupported maps or
+ * hooks are not silently discarded: the mid slot falls back to static. */
+function prepareMidMaterials(root: THREE.Object3D): boolean {
+  const parts: THREE.Mesh[] = [];
+  let compatible = true;
+  root.traverseVisible(o => {
+    const p = o as THREE.Mesh;
+    if (!p.isMesh || !o.layers.isEnabled(0)) return;
+    if (!batchableMaterial(p.material) || p.material.map
+      || (p.material.side !== THREE.FrontSide && p.material.side !== THREE.DoubleSide)
+      || p.material.flatShading || !p.material.fog) { compatible = false; return; }
+    parts.push(p);
+  });
+  if (!compatible || !parts.length) return false;
+  const owned = root.userData.npcOwnedMaterials as Set<THREE.Material>;
+  const replacements = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+  for (const part of parts) {
+    const source = part.material as THREE.MeshStandardMaterial;
+    let mat = replacements.get(source);
+    if (!mat) {
+      mat = source.clone();
+      mat.side = THREE.DoubleSide;
+      mat.roughness = .85; mat.metalness = .03;
+      replacements.set(source, mat);
+      owned.add(mat);
+    }
+    part.material = mat;
+  }
+  return new Set(parts.map(p => batchKey(p.material as THREE.MeshStandardMaterial))).size === 1;
+}
+function farRepresentationFor(n: NpcState, mid: boolean): THREE.Object3D {
+  if (mid) {
+    const rig = createVillager(n, true);
+    const batch = prepareMidMaterials(rig) ? batchRig(rig) : null;
+    let visibleMeshes = 0;
+    rig.traverseVisible(o => { if ((o as THREE.Mesh).isMesh && o.layers.isEnabled(0)) visibleMeshes++; });
+    // Same layer-0 mesh count as a static far slot. Fail closed, no extra draws promised.
+    if (batch && visibleMeshes === 1) {
+      rig.name = 'npc-mid';
+      rig.userData.midAttempt = true;
+      rig.userData.midActive = true;
+      rig.userData.farLookKey = villagerFarLookKey(n);
+      rig.userData.walkSeed = npcHash(n.id, 17);
+      rig.userData.walkBob = 0;
+      return rig;
+    }
+    releaseFarRepresentation(rig);
+  }
+  const mesh = farMeshFor(n);
+  mesh.userData.midAttempt = mid; // do not retry a rejected batch every frame
+  return mesh;
+}
+function updateMidRig(m: THREE.Object3D, n: NpcState, t: number, dt: number, scale: number): void {
+  const j = m.userData.midJoints as MidJoints;
+  const p = midPose(n.anim, !!n.cargo, t, m.userData.walkSeed, scale);
+  const ease = (cur: number, goal: number) => easeMid(cur, goal, dt);
+  j.torso.rotation.x = ease(j.torso.rotation.x, p.torsoX);
+  j.torso.rotation.y = ease(j.torso.rotation.y, p.torsoY);
+  j.head.rotation.y = ease(j.head.rotation.y, p.headY);
+  j.legL.hip.rotation.x = ease(j.legL.hip.rotation.x, p.hipL);
+  j.legR.hip.rotation.x = ease(j.legR.hip.rotation.x, p.hipR);
+  j.legL.knee.rotation.x = ease(j.legL.knee.rotation.x, p.kneeL);
+  j.legR.knee.rotation.x = ease(j.legR.knee.rotation.x, p.kneeR);
+  j.armL.shoulder.rotation.x = ease(j.armL.shoulder.rotation.x, p.armL);
+  j.armR.shoulder.rotation.x = ease(j.armR.shoulder.rotation.x, p.armR);
+  j.armL.elbow.rotation.x = ease(j.armL.elbow.rotation.x, p.elbowL);
+  j.armR.elbow.rotation.x = ease(j.armR.elbow.rotation.x, p.elbowR);
 }
 
 /** Far villager cap at a render pressure level. */
@@ -501,35 +655,51 @@ export function villagerFarCap(pressure: number): number {
   return pressure <= 0 ? 3 : pressure === 1 ? 1 : 0;
 }
 
-const farSets = new WeakMap<THREE.Object3D, { shown: Map<string, THREE.Mesh>; t: number }>();
+const farSets = new WeakMap<THREE.Object3D, { shown: Map<string, THREE.Object3D>; t: number; midId: string | null }>();
 /**
  * Draws the next nearest villagers (after the full rigs in `fullIds`) as one-mesh figures, with the same hysteresis
  * as the full set. Call once per frame from the fauna sync.
  */
 export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[], fullIds: ReadonlySet<string>, fx: number, fz: number, dt: number, pressure: number): void {
   let st = farSets.get(group);
-  if (!st) farSets.set(group, (st = { shown: new Map(), t: 0 }));
+  if (!st) farSets.set(group, (st = { shown: new Map(), t: 0, midId: null }));
   st.t += dt;
   const cand = npcs.filter((n) => !fullIds.has(n.id)).map((n) => ({ id: n.id, n, d: Math.hypot(n.x - fx, n.z - fz) }));
   const pick = pickShownVillagers(cand, new Set(st.shown.keys()), villagerFarCap(pressure));
   const keep = new Set(pick.map((x) => x.id));
+  st.midId = midCandidate(pick, st.midId, npcMidEnabled(), pressure);
   for (const [id, m] of st.shown) {
     if (keep.has(id)) continue;
+    releaseFarRepresentation(m);
     group.remove(m);
-    m.geometry.dispose();
     st.shown.delete(id);
   }
   for (const { n } of pick) {
     let m = st.shown.get(n.id);
+    const key = villagerFarLookKey(n);
+    const wantMid = st.midId === n.id;
+    if (m && (m.userData.farLookKey !== key || m.userData.midAttempt !== wantMid)) {
+      // The same resident may mature or change profession while already visible.
+      const yaw = m.rotation.y;
+      releaseFarRepresentation(m);
+      group.remove(m);
+      m = farRepresentationFor(n, wantMid);
+      m.rotation.y = yaw;
+      st.shown.set(n.id, m);
+      group.add(m);
+    }
     if (!m) {
-      m = farMeshFor(n);
+      m = farRepresentationFor(n, wantMid);
       // flattenProp already bakes the full rig's child/elder scale into geometry.
       st.shown.set(n.id, m);
       group.add(m);
       m.rotation.y = n.yaw;
     }
-    const bob = n.anim === 'walk' ? Math.abs(Math.sin(st.t * 8 + n.x)) * 0.05 : 0;
-    m.position.set(n.x, n.y + bob, n.z);
+    const scale = n.role === 'child' || n.profession === 'child' ? .62 : n.role === 'elder' || n.profession === 'elder' ? .92 : 1;
+    const bob = farWalkCue(m.userData.walkBob, n.anim === 'walk', st.t, m.userData.walkSeed, dt, scale);
+    m.userData.walkBob = bob;
+    if (m.userData.midActive) updateMidRig(m, n, st.t, dt, scale);
+    m.position.set(n.x, n.y + bob * (m.userData.midActive ? .4 : 1), n.z);
     m.rotation.y = turnToward(m.rotation.y, n.yaw, dt);
   }
 }

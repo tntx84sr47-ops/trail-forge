@@ -1562,9 +1562,9 @@ body:has(#gatherBar:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, env(sa
 .tf-mount {
   pointer-events: auto;
   position: fixed;
-  /* LEAD: was right 88 / bottom 168 = on top of the goal chip under the minimap; now left of the Fire / Aim stack (its left edge is 196 px from the right edge at every phone size) */
-  right: calc(208px + env(safe-area-inset-right));
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 100px);
+  /* LEAD: was right 88 / bottom 168 = on top of the goal chip under the minimap. Now above the unfolded horse bar (y >= 238 at 956x440) and left of the goal chip / village line (x >= 773): the bar's Stable button sat under the first attempt (left of the Fire stack) and swallowed the tap */
+  right: calc(177px + env(safe-area-inset-right));
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 218px);
   z-index: 120;
   min-width: 64px;
   min-height: 58px;
