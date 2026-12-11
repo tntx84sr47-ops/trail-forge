@@ -165,7 +165,7 @@ export class MobRender {
       const def = MOB_DEFS[m.id];
       // S-a135b8e: in a gentle world a staggered creature is dizzy (slow circling wobble + stars), not shaken
       const dz = this.dizzy.tick(m.uid, m.mode === 'stagger' && gentle(state), dt);
-      const body = this.motion.step(m.uid, 'mob', dz >= 0 ? 'idle' : m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? teleSeconds(state, def) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '', !!m.wt);
+      const body = this.motion.step(m.uid, 'mob', dz >= 0 ? 'idle' : m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? (m.tl ?? teleSeconds(state, def)) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '', !!m.wt);
       body.yawOff += this.glances.get(m.uid);
       if (body.foot) heavySteps.foot(m.id, sp.x, sp.z, state.player.position); // S-5260b51 big beasts are heard walking
       if (dz >= 0) {
