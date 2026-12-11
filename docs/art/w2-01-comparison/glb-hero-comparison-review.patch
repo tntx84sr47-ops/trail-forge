@@ -1,0 +1,89 @@
+diff --git a/client/src/actors/glb-hero.ts b/client/src/actors/glb-hero.ts
+index 15cd293..9a2e600 100644
+--- a/client/src/actors/glb-hero.ts
++++ b/client/src/actors/glb-hero.ts
+@@ -12,25 +12,23 @@ function findBone(root: THREE.Object3D, names: string[]) {
+   return null;
+ }
+ 
+-/** Quaternius packs ship every outfit/head/leg variant visible — keep one of each slot. */
+-function pickDefaultMeshes(root: THREE.Object3D) {
+-  const groups = new Map<string, THREE.Object3D[]>();
++/** Exact Adventurer material semantics, not material-primitive suffix variants. */
++function comparisonPalette(root: THREE.Object3D) {
++  const slots: { slot: 'hair' | 'shirt' | 'pants'; material: THREE.MeshStandardMaterial }[] = [];
+   root.traverse((o) => {
+     const mesh = o as THREE.Mesh;
+-    if (!mesh.isMesh && !(mesh as THREE.SkinnedMesh).isSkinnedMesh) return;
+-    const m = /^Adventurer_([A-Za-z]+)_(\d+)$/.exec(mesh.name);
+-    if (!m) return;
+-    const key = m[1];
+-    const list = groups.get(key) || [];
+-    list.push(mesh);
+-    groups.set(key, list);
++    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
++    const source = mesh.material as THREE.MeshStandardMaterial;
++    if (!source.color) return;
++    const slot = source.name === 'Hair_Brown' && /^Adventurer_Head_/.test(mesh.name) ? 'hair'
++      : /^(Green|LightGreen)$/.test(source.name) && /^Adventurer_Body_/.test(mesh.name) ? 'shirt'
++      : source.name === 'LightGreen' && /^Adventurer_Legs_/.test(mesh.name) ? 'pants' : null;
++    if (!slot) return;
++    const material = source.clone();
++    mesh.material = material;
++    slots.push({ slot, material });
+   });
+-  for (const [, list] of groups) {
+-    list.sort((a, b) => a.name.localeCompare(b.name));
+-    list.forEach((mesh, i) => {
+-      mesh.visible = i === 0;
+-    });
+-  }
++  return slots;
+ }
+ 
+ function plantAndScale(root: THREE.Object3D, fallbackScale: number) {
+@@ -81,13 +79,21 @@ function apply(b: BoneBind | null, dx = 0, dy = 0, dz = 0, dpy = 0) {
+  * Always animate as deltas on top of captured bind, never absolute zeros.
+  */
+ export async function createHeroFromGlb(
+-  url = './assets/characters/glb/Adventurer.glb',
++  url: string,
+ ): Promise<CharacterRig> {
+   const gltf = await loader.loadAsync(url);
+-  const root = gltf.scene;
++  const model = gltf.scene;
++  model.updateMatrixWorld(true);
++  const hipsScale = model.getObjectByName('Hips')?.getWorldScale(new THREE.Vector3());
++  if (!hipsScale || hipsScale.toArray().some(v => Math.abs(v - 1) > 1e-4)) {
++    throw new Error('Comparison requires prepared metre-unit Adventurer GLB');
++  }
++  // Keep visual offset on the model: the game owns the outer root position.
++  plantAndScale(model, 1.15);
++  const root = new THREE.Group();
+   root.name = 'char-hero-glb';
+-  pickDefaultMeshes(root);
+-  plantAndScale(root, 1.15);
++  root.add(model);
++  const palette = comparisonPalette(model);
+ 
+   const skinned: THREE.SkinnedMesh[] = [];
+   root.traverse((o) => {
+@@ -176,16 +182,8 @@ export async function createHeroFromGlb(
+     id: 'hero',
+     facingOffset: Math.PI,
+     setSlots(slots) {
+-      root.traverse((o) => {
+-        const mesh = o as THREE.Mesh;
+-        if (!mesh.isMesh) return;
+-        const mat = mesh.material as THREE.MeshStandardMaterial;
+-        if (!mat?.color || !slots) return;
+-        const n = (mesh.name || '').toLowerCase();
+-        if (n.includes('hair')) mat.color.set(slots.hair);
+-        else if (n.includes('shirt') || n.includes('torso') || n.includes('body')) mat.color.set(slots.shirt);
+-        else if (n.includes('pant') || n.includes('leg')) mat.color.set(slots.pants);
+-      });
++      if (!slots) return;
++      for (const { slot, material } of palette) material.color.set(slots[slot]);
+     },
+     setAnim(name) {
+       anim = name;
