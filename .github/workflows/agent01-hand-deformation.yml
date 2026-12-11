@@ -1,0 +1,21 @@
+name: Agent01 real hand deformation CPU review
+on:
+  push:
+    branches: [review/agent01-hand-deformation-20261210]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm --prefix client ci
+      - run: npx vitest run tests/agent01-real-hand-deformation.test.ts
+      - run: npx tsc --noEmit -p .
+      - run: npx tsc --noEmit -p client
