@@ -1,0 +1,1273 @@
+{
+  "schema": "design-seasonality-v1",
+  "source": "b7ec597ad532c314483ee2f3b6e724a159479633",
+  "seasons": [
+    "spring",
+    "summer",
+    "autumn",
+    "winter"
+  ],
+  "ecology": [
+    {
+      "id": "wheat",
+      "zone": "fields",
+      "kind": "crops",
+      "policy": {
+        "growth": "autumn",
+        "harvest": "summer"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "barley",
+      "zone": "fields",
+      "kind": "crops",
+      "policy": {
+        "growth": "autumn",
+        "harvest": "summer"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "olive",
+      "zone": "fields",
+      "kind": "crops",
+      "policy": {
+        "growth": "perennial",
+        "harvest": "autumn"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "grape",
+      "zone": "fields",
+      "kind": "crops",
+      "policy": {
+        "growth": "perennial",
+        "harvest": "autumn"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "fig",
+      "zone": "gardens",
+      "kind": "crops",
+      "policy": {
+        "growth": "perennial",
+        "harvest": "summer"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "lentil",
+      "zone": "fields",
+      "kind": "crops",
+      "policy": {
+        "growth": "winter",
+        "harvest": "spring"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "pea",
+      "zone": "gardens",
+      "kind": "crops",
+      "policy": {
+        "growth": "winter",
+        "harvest": "spring"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "cabbage",
+      "zone": "gardens",
+      "kind": "crops",
+      "policy": {
+        "growth": "autumn",
+        "harvest": "winter"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "onion",
+      "zone": "gardens",
+      "kind": "crops",
+      "policy": {
+        "growth": "winter",
+        "harvest": "summer"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "garlic",
+      "zone": "gardens",
+      "kind": "crops",
+      "policy": {
+        "growth": "autumn",
+        "harvest": "summer"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "flax",
+      "zone": "fields",
+      "kind": "crops",
+      "policy": {
+        "growth": "winter",
+        "harvest": "spring"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "cork_oak",
+      "zone": "woodland",
+      "kind": "wild",
+      "policy": {
+        "harvest": "multi_year",
+        "regrowth": "bounded; no instant reset"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "holm_oak",
+      "zone": "woodland",
+      "kind": "wild",
+      "policy": {
+        "harvest": "autumn",
+        "regrowth": "bounded; no instant reset"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "pine",
+      "zone": "woodland",
+      "kind": "wild",
+      "policy": {
+        "harvest": "multi_year",
+        "regrowth": "bounded; no instant reset"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "rosemary",
+      "zone": "woodland",
+      "kind": "wild",
+      "policy": {
+        "harvest": "spring",
+        "regrowth": "bounded; no instant reset"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "thyme",
+      "zone": "woodland",
+      "kind": "wild",
+      "policy": {
+        "harvest": "spring",
+        "regrowth": "bounded; no instant reset"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "reed",
+      "zone": "water",
+      "kind": "wild",
+      "policy": {
+        "harvest": "summer",
+        "regrowth": "bounded; no instant reset"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "rabbit",
+      "zone": "woodland",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "burrow",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "wild_boar",
+      "zone": "woodland",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "cover",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "red_deer",
+      "zone": "woodland",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "cover",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "fox",
+      "zone": "woodland",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "den",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "sheep",
+      "zone": "pasture",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "domestic",
+        "habitat": "fold",
+        "availability": "feed/water/ownership dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "goat",
+      "zone": "pasture",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "domestic",
+        "habitat": "fold",
+        "availability": "feed/water/ownership dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "cattle",
+      "zone": "pasture",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "domestic",
+        "habitat": "shelter",
+        "availability": "feed/water/ownership dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "donkey",
+      "zone": "homes",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "domestic",
+        "habitat": "stable",
+        "availability": "feed/water/ownership dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "horse",
+      "zone": "homes",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "domestic",
+        "habitat": "stable",
+        "availability": "feed/water/ownership dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "chicken",
+      "zone": "homes",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "domestic",
+        "habitat": "coop",
+        "availability": "feed/water/ownership dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "dog",
+      "zone": "homes",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "domestic",
+        "habitat": "household",
+        "availability": "feed/water/ownership dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "pig",
+      "zone": "homes",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "domestic",
+        "habitat": "pen",
+        "availability": "feed/water/ownership dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "tuna",
+      "zone": "shore",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "seasonal_migration",
+        "availability": "migration candidate; dates unverified"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "sardine",
+      "zone": "shore",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "school",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "mackerel",
+      "zone": "shore",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "school",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "mullet",
+      "zone": "shore",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "coastal",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "octopus",
+      "zone": "shore",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "rocky_bottom",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "mussel",
+      "zone": "shore",
+      "kind": "fauna",
+      "policy": {
+        "ownership": "wild",
+        "habitat": "rocky_bottom",
+        "availability": "habitat and population dependent"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "clay",
+      "zone": "regional_gate",
+      "kind": "materials",
+      "policy": {
+        "supply": "import_or_verified_deposit"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "salt",
+      "zone": "regional_gate",
+      "kind": "materials",
+      "policy": {
+        "supply": "import"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "iron_ore",
+      "zone": "regional_gate",
+      "kind": "materials",
+      "policy": {
+        "supply": "import"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "stone",
+      "zone": "regional_gate",
+      "kind": "materials",
+      "policy": {
+        "supply": "import_or_verified_quarry"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "fresh_water",
+      "zone": "water",
+      "kind": "materials",
+      "policy": {
+        "supply": "flow_limited"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "sand",
+      "zone": "shore",
+      "kind": "materials",
+      "policy": {
+        "supply": "restricted_extraction"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "wood",
+      "zone": "woodland",
+      "kind": "materials",
+      "policy": {
+        "supply": "slow_regrowth"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "wool",
+      "zone": "pasture",
+      "kind": "materials",
+      "policy": {
+        "supply": "animal_cycle"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    },
+    {
+      "id": "milk",
+      "zone": "pasture",
+      "kind": "materials",
+      "policy": {
+        "supply": "animal_cycle"
+      },
+      "evidence": "H3",
+      "status": "design_only"
+    }
+  ],
+  "production": [
+    {
+      "id": "fishery",
+      "inputs": [
+        "net",
+        "boat_access"
+      ],
+      "outputs": [
+        "fresh_fish"
+      ],
+      "alternatives": [
+        "netmaking",
+        "boat_repair"
+      ],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "netmaking",
+      "inputs": [
+        "fiber",
+        "wood"
+      ],
+      "outputs": [
+        "net"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "salting",
+      "inputs": [
+        "fresh_fish",
+        "salt",
+        "amphora"
+      ],
+      "outputs": [
+        "salted_fish"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "garum",
+      "inputs": [
+        "fresh_fish",
+        "salt",
+        "amphora"
+      ],
+      "outputs": [
+        "fish_sauce"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "pottery",
+      "inputs": [
+        "clay",
+        "fuel",
+        "water"
+      ],
+      "outputs": [
+        "amphora",
+        "pottery"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "grain_farm",
+      "inputs": [
+        "seed_grain",
+        "water",
+        "tool_access"
+      ],
+      "outputs": [
+        "grain",
+        "straw"
+      ],
+      "alternatives": [
+        "mill",
+        "bakery"
+      ],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "mill",
+      "inputs": [
+        "grain",
+        "mill_access"
+      ],
+      "outputs": [
+        "flour"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "bakery",
+      "inputs": [
+        "flour",
+        "water",
+        "fuel"
+      ],
+      "outputs": [
+        "bread"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "olive_farm",
+      "inputs": [
+        "water",
+        "tool_access"
+      ],
+      "outputs": [
+        "olives"
+      ],
+      "alternatives": [
+        "oil_press",
+        "carpentry"
+      ],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "oil_press",
+      "inputs": [
+        "olives",
+        "press_access",
+        "amphora"
+      ],
+      "outputs": [
+        "olive_oil"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "vineyard",
+      "inputs": [
+        "water",
+        "tool_access"
+      ],
+      "outputs": [
+        "grapes"
+      ],
+      "alternatives": [
+        "winery",
+        "carpentry"
+      ],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "winery",
+      "inputs": [
+        "grapes",
+        "amphora"
+      ],
+      "outputs": [
+        "wine"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "shepherding",
+      "inputs": [
+        "feed",
+        "water",
+        "flock_access"
+      ],
+      "outputs": [
+        "wool",
+        "milk"
+      ],
+      "alternatives": [
+        "dairy",
+        "spinning"
+      ],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "dairy",
+      "inputs": [
+        "milk",
+        "salt"
+      ],
+      "outputs": [
+        "cheese"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "spinning",
+      "inputs": [
+        "wool"
+      ],
+      "outputs": [
+        "yarn"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "weaving",
+      "inputs": [
+        "yarn",
+        "loom_access"
+      ],
+      "outputs": [
+        "cloth"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "tailoring",
+      "inputs": [
+        "cloth",
+        "thread"
+      ],
+      "outputs": [
+        "clothing"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "woodcutting",
+      "inputs": [
+        "tool_access",
+        "woodland_access"
+      ],
+      "outputs": [
+        "wood"
+      ],
+      "alternatives": [
+        "carpentry",
+        "cartwright"
+      ],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "charcoal",
+      "inputs": [
+        "wood",
+        "kiln_access"
+      ],
+      "outputs": [
+        "fuel"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "carpentry",
+      "inputs": [
+        "wood",
+        "tool_access"
+      ],
+      "outputs": [
+        "planks",
+        "handles"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "smithing",
+      "inputs": [
+        "iron_stock",
+        "fuel",
+        "handles"
+      ],
+      "outputs": [
+        "tools"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "cartwright",
+      "inputs": [
+        "planks",
+        "iron_stock",
+        "tool_access"
+      ],
+      "outputs": [
+        "cart_parts"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "boat_repair",
+      "inputs": [
+        "planks",
+        "rope",
+        "iron_stock"
+      ],
+      "outputs": [
+        "boat_repair_service"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "garden",
+      "inputs": [
+        "water",
+        "seed_vegetable",
+        "tool_access"
+      ],
+      "outputs": [
+        "vegetables",
+        "herbs"
+      ],
+      "alternatives": [
+        "pottery",
+        "warehouse"
+      ],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "warehouse",
+      "inputs": [
+        "storage_access"
+      ],
+      "outputs": [
+        "storage_service"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "carriage",
+      "inputs": [
+        "cart_access",
+        "animal_access",
+        "feed"
+      ],
+      "outputs": [
+        "freight_service"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "merchant",
+      "inputs": [
+        "market_access"
+      ],
+      "outputs": [
+        "brokerage_service"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "escort",
+      "inputs": [
+        "equipment_access",
+        "contract_access"
+      ],
+      "outputs": [
+        "escort_service"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "waterworks",
+      "inputs": [
+        "tool_access"
+      ],
+      "outputs": [
+        "water_service"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    },
+    {
+      "id": "construction",
+      "inputs": [
+        "stone",
+        "wood",
+        "lime",
+        "tool_access"
+      ],
+      "outputs": [
+        "building_service"
+      ],
+      "alternatives": [],
+      "availability": "existing input stocks and authorized access; no seasonal multiplier approved"
+    }
+  ],
+  "years": [
+    {
+      "year": 117,
+      "ageAtAnniversary": 14,
+      "events": [
+        "hadrian_accession"
+      ],
+      "phase": "opening",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 118,
+      "ageAtAnniversary": 15,
+      "events": [],
+      "phase": "opening",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 119,
+      "ageAtAnniversary": 16,
+      "events": [],
+      "phase": "opening",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 120,
+      "ageAtAnniversary": 17,
+      "events": [],
+      "phase": "opening",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 121,
+      "ageAtAnniversary": 18,
+      "events": [],
+      "phase": "opening",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 122,
+      "ageAtAnniversary": 19,
+      "events": [
+        "hadrian_wall_start"
+      ],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 123,
+      "ageAtAnniversary": 20,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 124,
+      "ageAtAnniversary": 21,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 125,
+      "ageAtAnniversary": 22,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 126,
+      "ageAtAnniversary": 23,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 127,
+      "ageAtAnniversary": 24,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 128,
+      "ageAtAnniversary": 25,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 129,
+      "ageAtAnniversary": 26,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 130,
+      "ageAtAnniversary": 27,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 131,
+      "ageAtAnniversary": 28,
+      "events": [],
+      "phase": "early_adult",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 132,
+      "ageAtAnniversary": 29,
+      "events": [
+        "athens_dedication_context"
+      ],
+      "phase": "established",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 133,
+      "ageAtAnniversary": 30,
+      "events": [],
+      "phase": "established",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 134,
+      "ageAtAnniversary": 31,
+      "events": [],
+      "phase": "established",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 135,
+      "ageAtAnniversary": 32,
+      "events": [],
+      "phase": "established",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 136,
+      "ageAtAnniversary": 33,
+      "events": [],
+      "phase": "established",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 137,
+      "ageAtAnniversary": 34,
+      "events": [],
+      "phase": "established",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 138,
+      "ageAtAnniversary": 35,
+      "events": [
+        "antoninus_accession"
+      ],
+      "phase": "later_arc",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 139,
+      "ageAtAnniversary": 36,
+      "events": [],
+      "phase": "later_arc",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 140,
+      "ageAtAnniversary": 37,
+      "events": [],
+      "phase": "later_arc",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 141,
+      "ageAtAnniversary": 38,
+      "events": [],
+      "phase": "later_arc",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 142,
+      "ageAtAnniversary": 39,
+      "events": [
+        "antonine_wall_start_approx"
+      ],
+      "phase": "later_arc",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 143,
+      "ageAtAnniversary": 40,
+      "events": [],
+      "phase": "later_arc",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 144,
+      "ageAtAnniversary": 41,
+      "events": [],
+      "phase": "later_arc",
+      "status": "design index; age anniversary not calendar year boundary"
+    },
+    {
+      "year": 145,
+      "ageAtAnniversary": 42,
+      "events": [],
+      "phase": "endpoint",
+      "status": "design index; age anniversary not calendar year boundary"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "season_event_1",
+      "name": "drought",
+      "evidence": "H4",
+      "status": "fictional scenario not dated historical event",
+      "recovery": "existing economy and world authority; alternative work and route required"
+    },
+    {
+      "id": "season_event_2",
+      "name": "storm",
+      "evidence": "H4",
+      "status": "fictional scenario not dated historical event",
+      "recovery": "existing economy and world authority; alternative work and route required"
+    },
+    {
+      "id": "season_event_3",
+      "name": "poor harvest",
+      "evidence": "H4",
+      "status": "fictional scenario not dated historical event",
+      "recovery": "existing economy and world authority; alternative work and route required"
+    },
+    {
+      "id": "season_event_4",
+      "name": "delayed import",
+      "evidence": "H4",
+      "status": "fictional scenario not dated historical event",
+      "recovery": "existing economy and world authority; alternative work and route required"
+    },
+    {
+      "id": "season_event_5",
+      "name": "animal feed shortage",
+      "evidence": "H4",
+      "status": "fictional scenario not dated historical event",
+      "recovery": "existing economy and world authority; alternative work and route required"
+    },
+    {
+      "id": "season_event_6",
+      "name": "seasonal migration",
+      "evidence": "H4",
+      "status": "fictional scenario not dated historical event",
+      "recovery": "existing economy and world authority; alternative work and route required"
+    },
+    {
+      "id": "season_event_7",
+      "name": "storage spoilage",
+      "evidence": "H4",
+      "status": "fictional scenario not dated historical event",
+      "recovery": "existing economy and world authority; alternative work and route required"
+    },
+    {
+      "id": "season_event_8",
+      "name": "road interruption",
+      "evidence": "H4",
+      "status": "fictional scenario not dated historical event",
+      "recovery": "existing economy and world authority; alternative work and route required"
+    }
+  ],
+  "checks": {
+    "ecologyCount": 44,
+    "productionCount": 30,
+    "yearMarkers": 29,
+    "elapsedYears": 28,
+    "missingAlternatives": [],
+    "eventCount": 5
+  },
+  "tests": [
+    {
+      "id": "SEASON-QA-1",
+      "name": "all ecology IDs mapped",
+      "status": "design_structure_checked"
+    },
+    {
+      "id": "SEASON-QA-2",
+      "name": "all production IDs mapped",
+      "status": "design_structure_checked"
+    },
+    {
+      "id": "SEASON-QA-3",
+      "name": "alternative IDs resolve",
+      "status": "design_structure_checked"
+    },
+    {
+      "id": "SEASON-QA-4",
+      "name": "year endpoints 117/145",
+      "status": "design_structure_checked"
+    },
+    {
+      "id": "SEASON-QA-5",
+      "name": "age endpoints 14/42",
+      "status": "design_structure_checked"
+    },
+    {
+      "id": "SEASON-QA-6",
+      "name": "event IDs resolve",
+      "status": "design_structure_checked"
+    },
+    {
+      "id": "SEASON-QA-7",
+      "name": "no instant regeneration",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-8",
+      "name": "no negative inventory",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-9",
+      "name": "no double reward on reload",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-10",
+      "name": "no price override",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-11",
+      "name": "no forced waiting",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-12",
+      "name": "no calendar skip exploit",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-13",
+      "name": "NPC and player share season",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-14",
+      "name": "regional seasons differ",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-15",
+      "name": "historical events independent of player",
+      "status": "not_run"
+    },
+    {
+      "id": "SEASON-QA-16",
+      "name": "save/rejoin season continuity",
+      "status": "not_run"
+    }
+  ],
+  "rules": [
+    "No runtime calendar, price, growth, spawn, inventory or save changes",
+    "No exact ancient season or weather claim",
+    "Regional calendars require local evidence; Britain not copied from Baelo",
+    "Alternatives are career options not automatic production substitutions",
+    "Existing XP, age and time clocks remain separate"
+  ]
+}
