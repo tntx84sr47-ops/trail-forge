@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {clipHairCap,hairlineDistance,hairlineTaper,hairLODCount} from '../src/render/gfx/hero-hairline.mjs';
+const p=[0,.04,0,.02,.09,0,-.02,.09,0],n=[0,0,1,0,0,1,0,0,1],uv=[0,0,1,1,0,1];
+const o=clipHairCap(p,n,uv,[0,1,2]);
+assert.equal(o.indices.length,6);
+assert.equal(o.positions.length,12);
+assert.equal(o.distance.filter(x=>x===0).length,2);
+assert.ok(o.distance.every(x=>x>=0));
+assert.ok([...o.positions,...o.normals,...o.uv].every(Number.isFinite));
+assert.ok(hairlineDistance(0,.04,0)<0);
+assert.deepEqual(hairlineTaper(0),{length:.28,width:.34,lift:.48});
+assert.deepEqual(hairlineTaper(.018),{length:1,width:1,lift:1});
+assert.deepEqual(['near','mid','far'].map(x=>hairLODCount(x)*6),[3720,1920,0]);
+console.log('9 hairline contract assertions passed');

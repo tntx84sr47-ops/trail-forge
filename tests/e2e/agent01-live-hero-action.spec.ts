@@ -99,6 +99,28 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
   });
   await expect.poll(async()=>(await sample()).frames,{timeout:45000}).toBeGreaterThan(0);
   await expect.poll(async()=>(await sample()).panel,{timeout:15000}).toBeNull();
+  // Wait for stable post-creator state and the optional head, not just the first rendered frame.
+  await expect.poll(async()=>page.evaluate(()=> (window as any).__tfHeroArt.authoredActive),{timeout:60000}).toBe(1);
+  await page.evaluate(()=>{
+   const zone=document.getElementById('stickZone')!;
+   const events:unknown[]=[];
+   (window as any).__agent01PointerTrace=events;
+   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','gotpointercapture','lostpointercapture']){
+    zone.addEventListener(type,e=>{
+     const p=e as PointerEvent;
+     events.push({type,x:p.clientX,y:p.clientY,id:p.pointerId,pointer:p.pointerType,captured:zone.hasPointerCapture(p.pointerId),
+      panel:(window as any).__tf.state.panel});
+     if(events.length>80)events.shift();
+    });
+   }
+  });
+  const trace=()=>page.evaluate(()=>({events:(window as any).__agent01PointerTrace,stickHidden:document.getElementById('stick')?.hidden,
+   knob:document.getElementById('knob')?.style.transform,viewport:[innerWidth,innerHeight]}));
+  const stickOpen=()=>expect.poll(async()=> (await trace()).stickHidden,{timeout:30000}).toBe(false);
+  const deflect=async(distance:number)=>{
+   // Multiple incremental native touch moves, as the existing fingerWalk helper uses.
+   for(let i=1;i<=5;i++)await touch(cdp,'touchMove',[{...finger,y:finger.y-distance*i/5}]);
+  };
   // Same real floating-stick target and finger coordinate convention as finger-walk.
   const origin=await page.evaluate(()=>{
    const z=document.getElementById('stickZone')!,r=z.getBoundingClientRect();
@@ -113,18 +135,19 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
   const before=await sample();
   try{
    await touch(cdp,'touchStart',[finger]);
+   await stickOpen();
    // 38 / 60 radius: quadratic response below the sprint threshold.
-   await touch(cdp,'touchMove',[{...finger,y:finger.y-38}]);
+   await deflect(38);
    await expect.poll(async()=>{const p=await sample();return Math.hypot(p.x-before.x,p.z-before.z);},{timeout:30000}).toBeGreaterThan(.25);
    await align('walk','quiet');
    await page.screenshot({path:'test-results/agent01-touch-walk.png'});
    // One full deflection: sprint through the real HUD, not an injected command.
-   await touch(cdp,'touchMove',[{...finger,y:finger.y-65}]);
+   await deflect(65);
    await expect.poll(async()=>{
     const s=await sample();return {running:['run','sprint'].includes(s.anim),same:s.pose===s.anim,effort:s.mode==='effort',sprint:s.sprint};
    },{timeout:30000}).toEqual({running:true,same:true,effort:true,sprint:true});
    await page.screenshot({path:'test-results/agent01-touch-sprint.png'});
-  }catch(error){console.error('AGENT01_TOUCH_FAILURE',JSON.stringify({before,last:await sample()}));throw error;}
+  }catch(error){console.error('AGENT01_TOUCH_FAILURE',JSON.stringify({before,last:await sample(),trace:await trace()}));throw error;}
   finally{await touch(cdp,'touchEnd',[]);}
   await align('idle','quiet');
   // A new real finger, then OS-style cancellation, must clear movement as well.

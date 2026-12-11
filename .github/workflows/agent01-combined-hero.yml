@@ -1,0 +1,49 @@
+name: Agent01 combined hero review
+on:
+  push:
+    branches: [review/agent01-combined-hero-20261210]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm --prefix client ci
+      - name: Exact candidate component contracts
+        run: |
+          node tests/agent01-hero-live-head-policy.mjs
+          node tests/agent01-hero-live-action.mjs
+          node tests/agent01-hero-live-surface.mjs
+          node client/scripts/hero-hair-profile-test.mjs
+          node client/scripts/hero-hairline-test.mjs
+          npx vitest run tests/agent01-real-hand-deformation.test.ts tests/agent01-hero-surface-lifecycle.test.ts
+      - run: npx tsc --noEmit -p .
+      - run: npx tsc --noEmit -p client
+      - run: npx playwright install --with-deps chromium
+      - name: Actual combined hero live browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          npm --prefix client run dev -- --host 127.0.0.1 > test-results/agent01-combined-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:4851/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4851/ >/dev/null
+          npx playwright test tests/e2e/agent01-combined-hero.spec.ts --workers=1 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent01-combined-review
+          path: test-results/
+          retention-days: 7
