@@ -1,0 +1,117 @@
+diff --git a/client/src/actors/glb-hero.ts b/client/src/actors/glb-hero.ts
+index 9a2e600..d28fa2c 100644
+--- a/client/src/actors/glb-hero.ts
++++ b/client/src/actors/glb-hero.ts
+@@ -54,7 +54,7 @@ function plantAndScale(root: THREE.Object3D, fallbackScale: number) {
+   root.position.y = 0;
+ }
+ 
+-type BoneBind = { bone: THREE.Object3D; rx: number; ry: number; rz: number; py: number };
++type BoneBind = { bone: THREE.Object3D; rx: number; ry: number; rz: number; py: number; rest: THREE.Quaternion };
+ 
+ function capture(bone: THREE.Object3D | null): BoneBind | null {
+   if (!bone) return null;
+@@ -64,6 +64,7 @@ function capture(bone: THREE.Object3D | null): BoneBind | null {
+     ry: bone.rotation.y,
+     rz: bone.rotation.z,
+     py: bone.position.y,
++    rest: bone.quaternion.clone(),
+   };
+ }
+ 
+@@ -141,11 +142,35 @@ export async function createHeroFromGlb(
+     for (const sm of skinned) sm.skeleton?.update();
+   }
+ 
++  // The imported arm joints have a non-canonical local basis. Map the existing
++  // comparison angles into model axes; do not treat their Euler Z as arm lowering.
++  const aimDirection = new THREE.Vector3();
++  const bindDirection = new THREE.Vector3();
++  const modelBasis = root.quaternion.clone();
++  const parentBasis = root.quaternion.clone();
++  const delta = root.quaternion.clone();
++  function applyArm(b: BoneBind | null, side: number, swing: number, spread: number, drop: number) {
++    if (!b?.bone.parent) return;
++    const child = b.bone.children.find(o => (o as THREE.Bone).isBone);
++    if (!child) return;
++    const lower = Math.abs(drop);
++    // +Z is front on the prepared Adventurer asset. Negative swing raises forward.
++    aimDirection.set(side * Math.cos(lower), -Math.sin(lower) * Math.cos(swing),
++      -Math.sin(lower) * Math.sin(swing) + spread).normalize();
++    model.getWorldQuaternion(modelBasis);
++    b.bone.parent.getWorldQuaternion(parentBasis).invert();
++    aimDirection.applyQuaternion(modelBasis).applyQuaternion(parentBasis);
++    bindDirection.copy(child.position).normalize().applyQuaternion(b.rest);
++    delta.setFromUnitVectors(bindDirection, aimDirection);
++    b.bone.quaternion.copy(delta).multiply(b.rest);
++    b.bone.position.y = b.py;
++  }
++
+   function poseIdle(breath: number) {
+     apply(shoulders.L, 0, 0, 0.04);
+     apply(shoulders.R, 0, 0, -0.04);
+-    apply(arms.L, breath * 0.02, 0, ARM_DOWN);
+-    apply(arms.R, breath * 0.02, 0, -ARM_DOWN);
++    applyArm(arms.L, 1, breath * 0.02, 0, ARM_DOWN);
++    applyArm(arms.R, -1, breath * 0.02, 0, -ARM_DOWN);
+     apply(fore.L, 0.1, 0, 0);
+     apply(fore.R, 0.1, 0, 0);
+     apply(thighs.L, 0.03, 0, 0.02);
+@@ -168,8 +193,8 @@ export async function createHeroFromGlb(
+     apply(calves.R, Math.max(0, s) * (run ? 0.8 : 0.55) + 0.05, 0, 0);
+     apply(feet.L, -0.06 + s * 0.1, 0, 0);
+     apply(feet.R, -0.06 - s * 0.1, 0, 0);
+-    apply(arms.L, -s * armAmp, 0, ARM_DOWN - 0.05);
+-    apply(arms.R, s * armAmp, 0, -(ARM_DOWN - 0.05));
++    applyArm(arms.L, 1, -s * armAmp, 0, ARM_DOWN - 0.05);
++    applyArm(arms.R, -1, s * armAmp, 0, -(ARM_DOWN - 0.05));
+     apply(fore.L, 0.2 + Math.max(0, s) * 0.15, 0, 0);
+     apply(fore.R, 0.2 + Math.max(0, -s) * 0.15, 0, 0);
+     apply(spine, run ? 0.08 : 0.02, s * 0.04, 0);
+@@ -216,8 +241,8 @@ export async function createHeroFromGlb(
+         const s = Math.sin(t * 7);
+         apply(thighs.L, s * 0.5, 0, 0);
+         apply(thighs.R, -s * 0.5, 0, 0);
+-        apply(arms.L, s * 0.6, 0, ARM_DOWN * 0.7);
+-        apply(arms.R, -s * 0.6, 0, -ARM_DOWN * 0.7);
++        applyArm(arms.L, 1, s * 0.6, 0, ARM_DOWN * 0.7);
++        applyArm(arms.R, -1, -s * 0.6, 0, -ARM_DOWN * 0.7);
+         apply(spine, 0.35, 0, 0);
+         flushSkeleton();
+       } else if (jump) {
+@@ -226,27 +251,27 @@ export async function createHeroFromGlb(
+         apply(thighs.R, fall ? 0.35 : -0.25, 0, 0);
+         apply(calves.L, 0.45, 0, 0);
+         apply(calves.R, 0.45, 0, 0);
+-        apply(arms.L, -0.5, 0, ARM_DOWN * 0.85);
+-        apply(arms.R, -0.4, 0, -ARM_DOWN * 0.85);
++        applyArm(arms.L, 1, -0.5, 0, ARM_DOWN * 0.85);
++        applyArm(arms.R, -1, -0.4, 0, -ARM_DOWN * 0.85);
+         flushSkeleton();
+       } else if (swing) {
+         const s = Math.sin(t * 9);
+-        apply(arms.R, -0.9 + s * 0.85, -0.15, -0.45);
++        applyArm(arms.R, -1, -0.9 + s * 0.85, -0.15, -0.45);
+         apply(fore.R, 0.35, 0, 0);
+-        apply(arms.L, 0.15, 0.08, ARM_DOWN);
++        applyArm(arms.L, 1, 0.15, 0.08, ARM_DOWN);
+         apply(spine, 0, s * 0.18, 0);
+         flushSkeleton();
+       } else if (aim) {
+-        apply(arms.R, -1.05, -0.12, -0.3);
+-        apply(arms.L, -0.75, 0.15, 0.4);
++        applyArm(arms.R, -1, -1.05, -0.12, -0.3);
++        applyArm(arms.L, 1, -0.75, 0.15, 0.4);
+         apply(fore.L, 0.45, 0, 0);
+         apply(spine, -0.06, 0, 0);
+         flushSkeleton();
+       } else if (ride) {
+         apply(thighs.L, 0.75, 0.12, 0.15);
+         apply(thighs.R, 0.75, -0.12, -0.15);
+-        apply(arms.L, -0.35, 0, ARM_DOWN * 0.55);
+-        apply(arms.R, -0.35, 0, -ARM_DOWN * 0.55);
++        applyArm(arms.L, 1, -0.35, 0, ARM_DOWN * 0.55);
++        applyArm(arms.R, -1, -0.35, 0, -ARM_DOWN * 0.55);
+         flushSkeleton();
+       }
+     },
