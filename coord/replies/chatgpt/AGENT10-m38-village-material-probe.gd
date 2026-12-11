@@ -20,8 +20,13 @@ uniform sampler2D stone : source_color, repeat_enable, filter_linear_mipmap_anis
 uniform sampler2D roof : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D thatch : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D metal : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+varying float surface_class;
+void vertex() {
+	// Restore discrete class at vertices before interpolation, not per fragment.
+	surface_class=round(UV2.x);
+}
 void fragment() {
-	float k=UV2.x;
+	float k=surface_class;
 	vec3 t;
 	if(k<0.5) { t=texture(wood,UV).rgb; }
 	else if(k<1.5) { t=texture(stone,UV).rgb; }
@@ -46,6 +51,9 @@ void fragment() {
 	var night: float=1.0-smoothstep(0.18,0.30,minf(t,1.0-t))
 	var rows: Array[Dictionary]=[]
 	var hist: Dictionary={}
+	var uv2_max_error: float=0.0
+	var uv2_max_y: float=0.0
+	var compressed_main_surfaces: int=0
 	var buildings: int=0
 	for node in layer.find_children("*","MeshInstance3D",true,false):
 		var m: Mesh=node.mesh
@@ -68,10 +76,17 @@ void fragment() {
 			if role=="main":
 				var a: Array=m.surface_get_arrays(i)
 				check(a[Mesh.ARRAY_TEX_UV] is PackedVector2Array and a[Mesh.ARRAY_TEX_UV2] is PackedVector2Array and a[Mesh.ARRAY_TEX_UV].size()==a[Mesh.ARRAY_VERTEX].size() and a[Mesh.ARRAY_TEX_UV2].size()==a[Mesh.ARRAY_VERTEX].size(),"imported main UV and class channels")
+				if (m.surface_get_format(i) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)!=0:
+					compressed_main_surfaces+=1
 				if a[Mesh.ARRAY_TEX_UV2] is PackedVector2Array:
 					for uv in a[Mesh.ARRAY_TEX_UV2]:
 						var k: int=roundi(uv.x)
-						check(k>=0 and k<=4 and absf(uv.x-float(k))<0.00001,"exact class value")
+						var error: float=absf(uv.x-float(k))
+						uv2_max_error=maxf(uv2_max_error,error)
+						uv2_max_y=maxf(uv2_max_y,absf(uv.y))
+						# Class is categorical at vertices; the shader exactly rounds it
+						# before smooth interpolation. Reject even a small ambiguous drift.
+						check(is_finite(uv.x) and is_finite(uv.y) and k>=0 and k<=4 and error<=0.001 and absf(uv.y)<=0.001,"bounded source class encoding")
 						hist[str(k)]=int(hist.get(str(k),0))+1
 				replacement=main
 			elif role=="wall":
@@ -94,6 +109,7 @@ void fragment() {
 				replacement=glass
 			rows.append({"node":node,"mesh":m,"pose":node.global_transform,"surface":i,"role":role,"original":original,"override":node.get_surface_override_material(i),"candidate":replacement})
 	check(buildings==12 and rows.size()==36,"12 buildings / 36 existing surfaces")
+	check(hist=={"0":12612,"1":31662,"2":10548,"3":11952,"4":2334},"exact decoded source class inventory")
 	if failures.is_empty():
 		for row in rows:
 			if row.role!="glass":
@@ -112,5 +128,5 @@ void fragment() {
 		var h: String=FileAccess.get_sha256(folder.path_join(file))
 		check(h.length()==64,"image digest "+file)
 		hashes[file]=h
-	result.merge({"checks":checks,"failures":failures.slice(0,40),"failure_count":failures.size(),"buildings":buildings,"surfaces":rows.size(),"class_histogram":hist,"night_factor":night,"hashes":hashes})
+	result.merge({"checks":checks,"failures":failures.slice(0,40),"failure_count":failures.size(),"buildings":buildings,"surfaces":rows.size(),"class_histogram":hist,"uv2_max_class_error":uv2_max_error,"uv2_max_unused_y":uv2_max_y,"compressed_main_surfaces":compressed_main_surfaces,"night_factor":night,"hashes":hashes})
 	return result
