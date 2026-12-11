@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "pins": {
+    "metadata": {
+      "path": "godot/data/golden-v2-s42.json",
+      "sha": "0659471ca212b8e6591256c16b3b90a55fca01d4"
+    },
+    "height": {
+      "path": "godot/data/golden-height-v2-s42.bin",
+      "sha": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+    }
+  },
+  "source": "WORLD actual v2 seed42 export",
+  "counts": {
+    "heightSamples": 63001,
+    "trees": 87,
+    "rocks": 228,
+    "buildings": 14,
+    "rivers": 3
+  },
+  "lod": [
+    {
+      "step": 1,
+      "triangles": 125000,
+      "maxHeightErrorM": 0,
+      "rmsHeightErrorM": 0,
+      "maxErrorAt": null,
+      "sourceSamples": 63001
+    },
+    {
+      "step": 2,
+      "triangles": 31250,
+      "maxHeightErrorM": 1.2717443219166302,
+      "rmsHeightErrorM": 0.08470525879422452,
+      "maxErrorAt": [
+        92,
+        -264
+      ],
+      "sourceSamples": 63001
+    },
+    {
+      "step": 5,
+      "triangles": 5000,
+      "maxHeightErrorM": 3.1391786552065897,
+      "rmsHeightErrorM": 0.2493836133841682,
+      "maxErrorAt": [
+        102,
+        -238
+      ],
+      "sourceSamples": 63001
+    },
+    {
+      "step": 10,
+      "triangles": 1250,
+      "maxHeightErrorM": 4.9208634527842525,
+      "rmsHeightErrorM": 0.41760676160694227,
+      "maxErrorAt": [
+        108,
+        -212
+      ],
+      "sourceSamples": 63001
+    },
+    {
+      "step": 25,
+      "triangles": 200,
+      "maxHeightErrorM": 4.928982732494208,
+      "rmsHeightErrorM": 0.6788081715261248,
+      "maxErrorAt": [
+        102,
+        -238
+      ],
+      "sourceSamples": 63001
+    }
+  ],
+  "patches": [
+    {
+      "id": "camp",
+      "anchor": {
+        "id": "camp",
+        "x": 0,
+        "z": 0,
+        "heading": 2.1588,
+        "note": "start camp, looking to the lake",
+        "y": 11.20165154555403
+      },
+      "triangles": 800,
+      "bounds": {
+        "x0": 31,
+        "z0": 141,
+        "x1": 51,
+        "z1": 161
+      }
+    },
+    {
+      "id": "river",
+      "anchor": {
+        "id": "river",
+        "x": 248.34,
+        "z": -43.78,
+        "heading": 1.8546,
+        "note": "lake_outflow ford, wade + splash spot, looking across",
+        "y": 3.2089212489512744
+      },
+      "triangles": 800,
+      "bounds": {
+        "x0": 155,
+        "z0": 119,
+        "x1": 175,
+        "z1": 139
+      }
+    },
+    {
+      "id": "market",
+      "anchor": {
+        "id": "market",
+        "x": 323.99,
+        "z": -104,
+        "heading": -1.2105,
+        "note": "Lakeside market, workshop behind, looking to the stable",
+        "y": 5.632968991666811
+      },
+      "triangles": 800,
+      "bounds": {
+        "x0": 193,
+        "z0": 89,
+        "x1": 213,
+        "z1": 109
+      }
+    }
+  ],
+  "checkpointHeights": [
+    {
+      "id": "camp",
+      "x": 0,
+      "z": 0,
+      "y": 11.20165154555403,
+      "heading": 2.1588
+    },
+    {
+      "id": "river",
+      "x": 248.34,
+      "z": -43.78,
+      "y": 3.2089212489512744,
+      "heading": 1.8546
+    },
+    {
+      "id": "market",
+      "x": 323.99,
+      "z": -104,
+      "y": 5.632968991666811,
+      "heading": -1.2105
+    }
+  ],
+  "stable": {
+    "id": "stable",
+    "x": 306.12,
+    "z": -97.26,
+    "y": 5.713091369441347,
+    "yaw": 1.8326,
+    "w": 9,
+    "d": 6.5
+  }
+}

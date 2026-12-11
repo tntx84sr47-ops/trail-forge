@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "sourceCommit": "1a11acb71a652a7eb4ab0617a48154b31ed7efc7",
+  "sourceBlob": "727a4604c7dce0ab90af19a05b72d7106088c402",
+  "sourcePath": "data/art-manifest/npcs.json",
+  "status": "STAGING_CONTRACT_ONLY",
+  "owner": "NPC-01 ART; WORLD assigns canonical anchors",
+  "rules": [
+    "Do not clone hero face or silently substitute portrait for mesh",
+    "No new IDs, gameplay gear or authority",
+    "Same actor count and staging on matched captures",
+    "Actual independently authored portable meshes, clothes, occupation gestures and importer acceptance required"
+  ],
+  "roster": [
+    {
+      "id": "resident_smith",
+      "role": "smith",
+      "zone": "workshop",
+      "clip": "work",
+      "visual": "distinct face and broad working posture; visible work-tool contact",
+      "canonicalLook": {
+        "gender": "male",
+        "hairStyle": "short",
+        "hairColor": "#a89c90",
+        "beard": "full",
+        "top": "long",
+        "topColor": "#766451",
+        "bottom": "cargo",
+        "bottomColor": "#53463d",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "sourcePortrait": "assets/painted/set9/portraits/resident_smith.webp",
+      "portableAsset": null,
+      "status": "BLOCKED_NPC01"
+    },
+    {
+      "id": "resident_trader",
+      "role": "trader",
+      "zone": "market",
+      "clip": "talk",
+      "visual": "distinct face and silhouette; conversational gesture and visible approved outfit",
+      "canonicalLook": {
+        "gender": "female",
+        "hairStyle": "long",
+        "hairColor": "#593c2b",
+        "beard": "none",
+        "top": "long",
+        "topColor": "#a95b4f",
+        "bottom": "cargo",
+        "bottomColor": "#6c4939",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 3,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "sourcePortrait": "assets/painted/set9/portraits/resident_trader.webp",
+      "portableAsset": null,
+      "status": "BLOCKED_NPC01"
+    },
+    {
+      "id": "resident_horsekeeper",
+      "role": "horsekeeper",
+      "zone": "stable",
+      "clip": "work",
+      "visual": "distinct face; grooming or tack adjustment with contact",
+      "canonicalLook": {
+        "gender": "male",
+        "hairStyle": "long",
+        "hairColor": "#513b2c",
+        "beard": "stubble",
+        "top": "long",
+        "topColor": "#a77a4c",
+        "bottom": "cargo",
+        "bottomColor": "#594732",
+        "shoes": "boots",
+        "shoeColor": "#483a2e",
+        "skin": 2,
+        "height": 0.5,
+        "build": 0.45
+      },
+      "sourcePortrait": "assets/painted/set9/portraits/resident_horsekeeper.webp",
+      "portableAsset": null,
+      "status": "BLOCKED_NPC01"
+    }
+  ]
+}

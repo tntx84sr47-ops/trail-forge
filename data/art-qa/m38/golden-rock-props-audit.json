@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "category": "rocks",
+  "source": {
+    "metadata": "0659471ca212b8e6591256c16b3b90a55fca01d4",
+    "height": "3cb0be5ad53dcec208b1960348be7dab486a920e"
+  },
+  "pins": {
+    "rocks/rock_a": {
+      "path": "client/public/assets/rocks/rock_a.glb",
+      "sha": "7c65790c051f469d70df2857251572e36ee1a6ee",
+      "bytes": 43380
+    },
+    "rocks/rock_b": {
+      "path": "client/public/assets/rocks/rock_b.glb",
+      "sha": "09282508be76228485c62f428ae1bbaa4616ae6e",
+      "bytes": 43384
+    },
+    "rocks/rock_c": {
+      "path": "client/public/assets/rocks/rock_c.glb",
+      "sha": "486f5c937e21df6f136478da04312aaa556ea7ca",
+      "bytes": 43380
+    }
+  },
+  "instances": 228,
+  "propTriangles": 72960,
+  "propPrimitives": 228,
+  "rawBufferBytes": 126720,
+  "byTemplate": {
+    "rocks/rock_a": {
+      "instances": 76,
+      "triangles": 320,
+      "primitives": 1
+    },
+    "rocks/rock_b": {
+      "instances": 76,
+      "triangles": 320,
+      "primitives": 1
+    },
+    "rocks/rock_c": {
+      "instances": 76,
+      "triangles": 320,
+      "primitives": 1
+    }
+  }
+}

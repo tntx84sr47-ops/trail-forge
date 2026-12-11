@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "sourceStreamBlob": "e7b283262b95c66adcdf8c966ae434aef1de7db0",
+  "sourceRiderCommit": "41cf567e890f1a325c38c13ad6af32954c080dad",
+  "sourceActorCommit": "e561c3cc60964216b10bf9fda85230e5ef1f0b98",
+  "detailHorse": "mid for both tack tiers",
+  "results": {
+    "mid": {
+      "samples": 1210,
+      "transitions": 726,
+      "triangles": 960,
+      "maxFootM": 1.3884031407833908e-15,
+      "maxHandM": 8.345155887641791e-16,
+      "maxReinM": 0,
+      "maxLoopVertexM": 0,
+      "maxConsecutiveVertexM": 0.01521297748483297,
+      "maxNormalError": 4.1976119913300636e-8,
+      "maxTriangleAspect": 24.527114570578632,
+      "minTriangleArea2": 0.00004660083527935338,
+      "retainedBuffers": true,
+      "positionBytes": 12960,
+      "indexBytes": 5760
+    },
+    "near": {
+      "samples": 1210,
+      "transitions": 726,
+      "triangles": 2264,
+      "maxFootM": 1.3884031407833908e-15,
+      "maxHandM": 8.345155887641791e-16,
+      "maxReinM": 0,
+      "maxLoopVertexM": 0,
+      "maxConsecutiveVertexM": 0.015213215662962864,
+      "maxNormalError": 4.3035574326388826e-8,
+      "maxTriangleAspect": 27.833909107571053,
+      "minTriangleArea2": 0.000034647392728671864,
+      "retainedBuffers": true,
+      "positionBytes": 29184,
+      "indexBytes": 13584
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "scope": "offline review only, no Godot render",
+  "results": [
+    {
+      "gait": "Walk",
+      "duration": 0.8928571343421936,
+      "steps": 16,
+      "channels": 141,
+      "tackMorphTargetsPerBatch": 15,
+      "maxTackMidpointErrorM": 0.0013899487652150404,
+      "maxLoopM": 0,
+      "bufferBytes": 1380828,
+      "triangles": 22242
+    },
+    {
+      "gait": "Walk",
+      "duration": 0.8928571343421936,
+      "steps": 32,
+      "channels": 141,
+      "tackMorphTargetsPerBatch": 31,
+      "maxTackMidpointErrorM": 0.00038046055631228324,
+      "maxLoopM": 0,
+      "bufferBytes": 1634076,
+      "triangles": 22242
+    },
+    {
+      "gait": "Trot",
+      "duration": 0.6172839403152466,
+      "steps": 16,
+      "channels": 141,
+      "tackMorphTargetsPerBatch": 15,
+      "maxTackMidpointErrorM": 0.004333690572658761,
+      "maxLoopM": 0,
+      "bufferBytes": 1380828,
+      "triangles": 22242
+    },
+    {
+      "gait": "Trot",
+      "duration": 0.6172839403152466,
+      "steps": 32,
+      "channels": 141,
+      "tackMorphTargetsPerBatch": 31,
+      "maxTackMidpointErrorM": 0.0025640240558784527,
+      "maxLoopM": 0,
+      "bufferBytes": 1634076,
+      "triangles": 22242
+    },
+    {
+      "gait": "Canter",
+      "duration": 0.5714285969734192,
+      "steps": 16,
+      "channels": 141,
+      "tackMorphTargetsPerBatch": 15,
+      "maxTackMidpointErrorM": 0.021612290098655583,
+      "maxLoopM": 0,
+      "bufferBytes": 1380828,
+      "triangles": 22242
+    },
+    {
+      "gait": "Canter",
+      "duration": 0.5714285969734192,
+      "steps": 32,
+      "channels": 141,
+      "tackMorphTargetsPerBatch": 31,
+      "maxTackMidpointErrorM": 0.0073061236101537985,
+      "maxLoopM": 0,
+      "bufferBytes": 1634076,
+      "triangles": 22242
+    },
+    {
+      "gait": "Gallop",
+      "duration": 0.4878048896789551,
+      "steps": 16,
+      "channels": 141,
+      "tackMorphTargetsPerBatch": 15,
+      "maxTackMidpointErrorM": 0.03401821857898983,
+      "maxLoopM": 0,
+      "bufferBytes": 1380828,
+      "triangles": 22242
+    },
+    {
+      "gait": "Gallop",
+      "duration": 0.4878048896789551,
+      "steps": 32,
+      "channels": 141,
+      "tackMorphTargetsPerBatch": 31,
+      "maxTackMidpointErrorM": 0.0140399938309331,
+      "maxLoopM": 0,
+      "bufferBytes": 1634076,
+      "triangles": 22242
+    }
+  ]
+}
