@@ -1,0 +1,5 @@
+import {createHash} from 'node:crypto';
+const {t:createBase}=await import('./game/assets/create-game-DiBP3iiC.js');const {t:createTest}=await import('./game/assets/create-game-DiBP3iiC.w204.mjs');
+const hash=s=>createHash('sha256').update(s).digest('hex');const now=Date.now,random=Math.random;
+function run(make,seed,prewarm){let x=seed;Date.now=()=>1700000000000;Math.random=()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296};try{const g=make({seed,worldV:2,mapId:'moontrail'});if(prewarm)for(const v of g.state.villages)g.__w204PrewarmShore(v.id);const rows=[];for(let i=1;i<=100;i++){g.step();const events=g.drainEvents();if(i===1||i===100)rows.push({tick:i,hash:g.stateHash(),village:g.villageHash(),snapshot:hash(g.serialize()),events:hash(JSON.stringify(events))});}return rows;}finally{Date.now=now;Math.random=random;}}
+let fail=0;for(const seed of [42,43,44,2026]){const a=run(createBase,seed,false),b=run(createTest,seed,true);const same=JSON.stringify(a)===JSON.stringify(b);if(!same)fail++;console.log(JSON.stringify({seed,same,a,b}));}process.exitCode=fail?1:0;

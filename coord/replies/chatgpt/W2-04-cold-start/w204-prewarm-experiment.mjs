@@ -1,0 +1,4 @@
+import {performance} from 'node:perf_hooks';
+const [mode,seedArg]=process.argv.slice(2);const seed=Number(seedArg);const {t:createGame}=await import(mode==='prewarm'?'./game/assets/create-game-DiBP3iiC.w204.mjs':'./game/assets/create-game-DiBP3iiC.js');const g=createGame({seed,worldV:2,mapId:'moontrail'});const pre=[];
+if(mode==='prewarm')for(const v of g.state.villages){const t=performance.now();const points=g.__w204PrewarmShore(v.id);pre.push({id:v.id,ms:performance.now()-t,n:points.length});}
+const t=performance.now();g.step();const firstMs=performance.now()-t;g.drainEvents();const hash1=g.stateHash(),vh1=g.villageHash();for(let i=0;i<99;i++){g.step();g.drainEvents();}console.log(JSON.stringify({mode,seed,pre,firstMs,totalMs:firstMs+pre.reduce((s,v)=>s+v.ms,0),hash1,vh1,hash100:g.stateHash(),vh100:g.villageHash(),tick:g.state.tickNo}));
