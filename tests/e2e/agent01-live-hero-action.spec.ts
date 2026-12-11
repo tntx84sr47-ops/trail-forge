@@ -33,10 +33,22 @@ test('Agent01 live action: independent prop curl and exertion signal',async()=>{
   await page.screenshot({path:'test-results/agent01-action-left-prop.png'});
   await props('axe',.95);await expect.poll(grips,{timeout:30000}).toEqual([true,true]);
   await props(null,.5);await expect.poll(grips,{timeout:30000}).toEqual([false,false]);
-  await page.evaluate(()=> (window as any).__tf.command({type:'move',x:1,z:0,sprint:true}));
-  await expect.poll(async()=>(await stats()).mode,{timeout:30000}).toBe('effort');
+  // main.ts consumes desk movement and resets it each frame, so hold the input.
+  await page.evaluate(()=>{
+   const tf=(window as any).__tf;
+   tf.command({type:'openPanel',panel:null});
+   (window as any).__agent01Run=setInterval(()=>tf.command({type:'move',x:1,z:0,sprint:true}),25);
+  });
+  const motion=()=>page.evaluate(()=>{
+   const tf=(window as any).__tf;
+   return {anim:tf.state.player.anim,mode:(window as any).__tfHeroArt.actionMode};
+  });
+  await expect.poll(async()=>{const s=await motion();return ['run','sprint'].includes(s.anim)&&s.mode==='effort';},{timeout:30000}).toBe(true);
   await page.screenshot({path:'test-results/agent01-action-run.png'});
-  await page.evaluate(()=> (window as any).__tf.command({type:'move',x:0,z:0,sprint:false}));
+  await page.evaluate(()=>{
+   clearInterval((window as any).__agent01Run);
+   (window as any).__tf.command({type:'move',x:0,z:0,sprint:false});
+  });
   await expect.poll(async()=>(await stats()).mode,{timeout:30000}).toBe('quiet');
   expect(errors).toEqual([]);
  }finally{await browser.close();}
