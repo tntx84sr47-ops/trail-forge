@@ -688,7 +688,7 @@ jobs:
   m38-prop-native-intake:
     if: github.ref == 'refs/heads/review/agent10-native-host-intake-20261209'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 70
     permissions:
       contents: read
     steps:
@@ -713,13 +713,15 @@ jobs:
       - name: Checkout exact native review fixture
         uses: actions/checkout@v4
         with:
-          ref: 48d48286f486a7b7a75352891251bb3f20147e9c
+          ref: 00c52ee1a42e3dadc13fed5533ed8a41a3a714b2
           path: prop-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-prop-review.gd
             coord/replies/chatgpt/AGENT10-m38-combined-prop-layer.gd
             coord/replies/chatgpt/AGENT10-m38-rock-material-probe.gd
             coord/replies/chatgpt/AGENT10-m38-tree-recipe-probe.py
+            coord/replies/chatgpt/AGENT10-m38-village-channels.py
+            coord/replies/chatgpt/AGENT10-m38-village-material-probe.gd
             coord/replies/chatgpt/AGENT10-m38-matched-capture.gd
             coord/replies/chatgpt/AGENT10-m38-reader-candidate.gd.txt
           sparse-checkout-cone-mode: false
@@ -1125,6 +1127,12 @@ jobs:
           sparse-checkout: |
             client/src/render/models.ts
             client/src/render/glb-forest.ts
+            client/public/assets/painted/materials/plaster.jpg
+            client/public/assets/painted/materials/wood_planks.jpg
+            client/public/assets/painted/materials/stone_wall.jpg
+            client/public/assets/painted/materials/wood_shingles.jpg
+            client/public/assets/painted/materials/thatch.jpg
+            client/public/assets/painted/materials/metal_sheet.jpg
             client/public/assets/ground/rock_diff.jpg
             client/public/assets/ground/rock_nor.jpg
           sparse-checkout-cone-mode: false
@@ -1248,6 +1256,88 @@ jobs:
           const result={rows,scope:'static approximation of existing forest source recipe; no wind, LOD, artTreeParts or exact renderer parity',visualAccepted:false,deviceAccepted:false};
           writeFileSync(join(out,'tree-material-summary.json'),JSON.stringify(result,null,2)+'\n');
           console.log('M38_TREE_MATERIAL_PROBE_PASS '+JSON.stringify(result));
+          JS
+      - name: Test existing village textures and day-night windows in actual combined world
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          SRC="$GITHUB_WORKSPACE/rock-material-source"
+          FIX="$GITHUB_WORKSPACE/prop-fixture/coord/replies/chatgpt"
+          PROJECT="$RUNNER_TEMP/village-material-project"
+          NEW="$OUT/combined-m38"
+          GODOT="$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          test "$(git hash-object "$SRC/client/src/render/models.ts")" = a91f20780d019b32fe944c555e93ffee771be2ce
+          cp -a "$RUNNER_TEMP/combined-prop-project" "$PROJECT"
+          rm -rf "$PROJECT/.godot"
+          mkdir "$OUT/village-material"
+          for row in "plaster 9b3538b416bf08fc777fb641f0d82c3f09c2e484" "wood_planks 5b4b1ace22dabf64bda27c2200a2cf9b2cb7d990" "stone_wall 233e97051c4fc065edc6c6a79f4c494247a0e0ea" "wood_shingles 83a01802eba5e7b20ba26877342f0803a486073b" "thatch f87235dd1486a68d6523f2cf7e293e36175509f8" "metal_sheet 04345365dc70de6c33e18ffe8547a0ca52f165d0"; do
+            read -r name hash <<< "$row"
+            file="$SRC/client/public/assets/painted/materials/$name.jpg"
+            test "$(git hash-object "$file")" = "$hash"
+            cp "$file" "$PROJECT/prop-review/"
+          done
+          python3 "$FIX/AGENT10-m38-village-channels.py" "$OUT/rock-corrected-export/golden-props-review.gltf" "$PROJECT/prop-review/golden-props-review.gltf" "$OUT/village-material/channels.json" | tee "$OUT/village-channels.log"
+          cp "$FIX/AGENT10-m38-village-material-probe.gd" "$PROJECT/m38-review/village_material_probe.gd"
+          python3 - "$PROJECT" <<'PY'
+          import sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          f=p/"m38-review/matched_capture.gd";s=f.read_text()
+          a="await layer.run(world, cam, adapter, s, folder, settle_frames, shot)"
+          assert s.count(a)==1
+          f.write_text(s.replace(a,"await layer.run(world, cam, adapter, s, folder, settle_frames, shot, float(args.get(\"hour\",12)))"))
+          f=p/"m38-review/combined_prop_layer.gd";s=f.read_text()
+          a="frames: int, shot: Callable) -> Dictionary:"
+          b='\tcheck(await shot.call(folder.path_join("combined-props.png"),frames), "combined M37 M38 props capture")\n'
+          assert s.count(a)==1 and s.count(b)==1
+          s=s.replace(a,"frames: int, shot: Callable, hour: float) -> Dictionary:")
+          s=s.replace(b,b+'\tvar probe = preload("res://m38-review/village_material_probe.gd").new()\n\tvar material: Dictionary = await probe.run(layer,hour,folder,frames,shot)\n\tresult["village"] = material\n\tcheck(material.get("failure_count",1)==0,"village material probe")\n')
+          f.write_text(s)
+          PY
+          "$GODOT" --headless --path "$PROJECT" --import 2>&1 | tee "$OUT/village-import.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/village-import.log"; then exit 1; fi
+          failure=0
+          for hour in 12 23; do
+            DIR="$OUT/village-material/market-$hour"
+            if ! LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$PROJECT" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --script res://tests/m37_capture.gd -- --world=res://data/golden-v2-s42 --spot=golden-market --zone=market --hour="$hour" --weather=clear --tier=medium --static_sky=1 --settle_frames=12 --expect_method=gl_compatibility --expect_driver=opengl3 --source_commit=17d8477fd86116f8893cb24236464ac346365624 --world_commit=1e449e8cfa3331e3c3b6a49879b027c9d19e00d8 --m38_expanded="$NEW/expanded.json" --m38_compact="$NEW/compact" --out="$DIR" 2>&1 | tee "$OUT/village-market-$hour.log"; then failure=1; fi
+            if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/village-market-$hour.log"; then failure=1; fi
+            if ! test -f "$DIR/report.json"; then failure=1; fi
+          done
+          test "$failure" = 0
+          node --input-type=module - "$GITHUB_WORKSPACE/prop-pixels/data/art/native/m37-pixel-review.mjs" "$OUT" <<'JS' | tee "$OUT/village-material-summary.log"
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const [mod,out]=process.argv.slice(2);
+          const {decodePng,comparePixels,reviewCapturePixels}=await import(pathToFileURL(mod).href);
+          const rows=[];
+          for(const hour of [12,23]){
+            const dir=join(out,'village-material','market-'+hour);
+            const r=JSON.parse(readFileSync(join(dir,'report.json'))),p=r.m38.props,v=p.village;
+            assert.equal(r.saved,true);assert.equal(r.hour,hour);assert.match(r.adapter,/llvmpipe/i);
+            assert.deepEqual(r.m38.failures,[]);assert.deepEqual(p.failures,[]);assert.equal(v.failure_count,0);
+            assert.equal(v.buildings,12);assert.equal(v.surfaces,36);assert.equal(v.night_factor,hour===12?0:1);
+            assert.equal(p.original_colliders,330);
+            assert.equal(reviewCapturePixels(dir,r.hashes).flags.restorePixelIdentical,true);
+            for(const [n,h] of Object.entries(v.hashes))assert.equal(createHash('sha256').update(readFileSync(join(dir,n))).digest('hex'),h);
+            const decode=n=>decodePng(readFileSync(join(dir,n)));
+            const base=decode('combined-props.png');
+            const reference=decodePng(readFileSync(join(out,'combined-golden','market-'+hour,'combined-props.png')));
+            assert.equal(comparePixels(base,reference).changedPixels,0,'UV-only baseline');
+            const maps=comparePixels(base,decode('village-textures.png'));
+            const windows=comparePixels(decode('village-textures.png'),decode('village-windows.png'));
+            assert.equal(comparePixels(base,decode('village-material-restored.png')).changedPixels,0);
+            assert.equal(comparePixels(decode('m38-dynamic.png'),decode('combined-props-restored.png')).changedPixels,0);
+            assert.equal(comparePixels(decode('m38-repeat.png'),decode('m38-restored.png')).changedPixels,0);
+            rows.push({hour,checks:v.checks,nightFactor:v.night_factor,classHistogram:v.class_histogram,maps,windows,restored:0});
+          }
+          assert.ok(rows.some(x=>x.maps.changedPixels>0),'visible texture effect');
+          const result={rows,visualAccepted:false,deviceAccepted:false,scope:'existing village recipe approximate software mapping, no local light or exact renderer parity'};
+          writeFileSync(join(out,'village-material','summary.json'),JSON.stringify(result,null,2)+'\n');
+          console.log('M38_VILLAGE_MATERIAL_PROBE_PASS '+JSON.stringify(result));
           JS
       - name: Retain full actual prop export and native evidence
         if: always()
