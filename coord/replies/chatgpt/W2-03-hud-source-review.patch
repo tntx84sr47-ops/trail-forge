@@ -1,0 +1,162 @@
+diff --git a/client/src/combat/weapon-chip.ts b/client/src/combat/weapon-chip.ts
+index e8cd308..0328e11 100644
+--- a/client/src/combat/weapon-chip.ts
++++ b/client/src/combat/weapon-chip.ts
+@@ -12,6 +12,7 @@ import type { GameState } from '../../../shared/types.ts';
+ import { gentle } from '../../../shared/combat/rules.ts';
+ import { firstFightHint, weaponInfo, weaponLine } from '../../../shared/combat/weapon-info.ts';
+ import { heldGradeMul } from '../../../shared/combat/gear-grade.ts';
++import { weaponUsable } from '../../../shared/repair.ts';
+ import { isBow } from '../../../shared/combat/bow-draw.ts';
+ import { crossbowLive } from '../../../shared/combat/crossbow.ts';
+ import { getLocale, t } from '../i18n';
+@@ -59,13 +60,14 @@ export class WeaponChip {
+     if (this.gate.seen(state) && foe <= FIRST_FIGHT_R && !state.panel && !bannerBusy && now() - this.hintAt > 7500) this.slingWhere.maybe(state, ru, t, say);
+     const tool = state.hotbar[state.hotbarIndex] ?? null;
+     const canShoot = tool === 'dart_rifle' || tool === 'net_gun' || tool === 'lasso' || tool === 'sling' || isBow(tool) || crossbowLive(state, tool); // RANGED-1: sling + bow in every mode; K8c crossbow Hardcore
+-    const info = weaponInfo(tool, !isGentle, heldGradeMul(state, tool)); // CQ3: grade-scaled hit
++    const usable = weaponUsable(state, tool);
++    const info = weaponInfo(tool, !isGentle, heldGradeMul(state, tool), usable); // CQ3: grade-scaled hit
+     const show = !!info && !state.panel && (info.kind === 'ranged' ? canShoot : foe <= FOE_NEAR_R);
+     let line = '';
+     if (show && info) {
+       const key = tool ? `item.${tool}` : '';
+       const nm = tool ? t(key) : '';
+-      const name = !tool ? (ru ? 'Руки' : 'Bare hands') : nm !== key ? nm : tool;
++      const name = !tool || (info.kind === 'melee' && !usable) ? (ru ? 'Руки' : 'Bare hands') : nm !== key ? nm : tool;
+       line = weaponLine(name, info, ru, !isGentle);
+     }
+     if (!this.el) {
+diff --git a/shared/combat/weapon-info.ts b/shared/combat/weapon-info.ts
+index 00df06c..a4dc414 100644
+--- a/shared/combat/weapon-info.ts
++++ b/shared/combat/weapon-info.ts
+@@ -2,15 +2,13 @@
+  * LEAD P0-3 — weapon identity (pure; for the HUD chip and, later, the ITEMS tooltips).
+  * One answer to "what does my equipped thing do in a fight": ranged tools from data/ranged.json (calm or damage per hit,
+  * reach of the aim dot, launch speed, reload, draw); in Hardcore any held tool also swings in melee (create-game
+- * playerMeleeDamage values, mirrored here and checked against the source by a test; reach and pace from the tool's role, weapon-roles.ts).
++ * base damage, reach and pace all come from weapon-roles.ts).
+  */
+ import { RANGED } from './ranged.ts';
+-import { meleeRoleOf } from './weapon-roles.ts';
++import { meleeBaseDamage, meleeRoleOf } from './weapon-roles.ts';
++export { MELEE_TOOL, MELEE_BARE } from './weapon-roles.ts';
+ import { maxReach } from './ballistics.ts';
+ 
+-/** create-game.ts playerMeleeDamage, by tool (others: 6, bare hands). */
+-export const MELEE_TOOL: Readonly<Record<string, number>> = { axe: 18, pick: 18, hammer: 14, sickle: 10, lasso: 8, sling: 8 };
+-export const MELEE_BARE = 6;
+ /** The aim dot's reach (create-game shotFrom: first hit on the camera ray, else 35 m). */
+ export const AIM_REACH = 35;
+ 
+@@ -29,7 +27,7 @@ export interface WeaponInfo {
+ }
+ 
+ /** What the held tool does in a fight; null = nothing (gentle worlds without a ranged tool). */
+-export function weaponInfo(tool: string | null | undefined, hardcore: boolean, gradeMul = 1): WeaponInfo | null {
++export function weaponInfo(tool: string | null | undefined, hardcore: boolean, gradeMul = 1, usable = true): WeaponInfo | null {
+   const r = tool ? RANGED[tool] : undefined;
+   // CQ3: the held weapon's grade (gear-grade.ts heldGradeMul) scales melee, sling and bow hits — shown here too
+   const graded = (v: number) => Math.round(v * gradeMul);
+@@ -40,8 +38,9 @@ export function weaponInfo(tool: string | null | undefined, hardcore: boolean, g
+   }
+   if (!hardcore) return null;
+   // CQ3-3: the tool's role sets reach, pace and the per-hit factor (weapon-roles.ts)
+-  const role = meleeRoleOf(tool);
+-  return { kind: 'melee', hit: graded(((tool && MELEE_TOOL[tool]) || MELEE_BARE) * role.mul), reach: role.reach, pace: role.pace, draw: 0, speed: 0 };
++  const effective = usable ? tool : null;
++  const role = meleeRoleOf(effective);
++  return { kind: 'melee', hit: Math.round(meleeBaseDamage(effective) * role.mul * (usable ? gradeMul : 1)), reach: role.reach, pace: role.pace, draw: 0, speed: 0 };
+ }
+ 
+ /** One RU / EN line for the HUD chip: "Духовая трубка · успокоение 30 · 35 м · 26 м/с · перезарядка 1,2 с". */
+diff --git a/shared/combat/weapon-roles.ts b/shared/combat/weapon-roles.ts
+index de18fd3..d5cf924 100644
+--- a/shared/combat/weapon-roles.ts
++++ b/shared/combat/weapon-roles.ts
+@@ -9,7 +9,7 @@
+  *                  (everyone hits ×staggerMul for staggerSec), then POISE_CD s before poise builds again.
+  * - sickle quick:  0.4 s, wide 150°, short 2.4 m, a lighter hit (×0.8).
+  * Anything else (lasso, sling, bare hands, a broken tool): the plain swing.
+- * Damage per tool stays in create-game playerMeleeDamage (mirrored in weapon-info MELEE_TOOL).
++ * Canonical base melee tuning for simulation and read model. New historical entries require separate item admission.
+  */
+ export type MeleeRoleId = 'plain' | 'cleave' | 'pierce' | 'stun' | 'quick';
+ export interface MeleeRole {
+@@ -24,12 +24,25 @@ export interface MeleeRole {
+   mul: number;
+ }
+ 
++export const MELEE_BARE = 6;
++export const MELEE_TOOL: Readonly<Record<string, number>> = {
++  axe: 18, pick: 18, hammer: 14, sickle: 10, lasso: 8, sling: 8,
++  hist_staff: 12, hist_club: 14, hist_knife: 8, hist_gladius: 16, hist_hasta: 18,
++};
++export const meleeBaseDamage = (tool: string | null | undefined): number =>
++  tool && Object.prototype.hasOwnProperty.call(MELEE_TOOL, tool) ? MELEE_TOOL[tool]! : MELEE_BARE;
++
+ export const PLAIN_ROLE: MeleeRole = { role: 'plain', pace: 0.6, reach: 2.6, arc: 120, mul: 1 };
+ export const MELEE_ROLES: Readonly<Record<string, MeleeRole>> = {
+   axe: { role: 'cleave', pace: 0.6, reach: 2.6, arc: 120, mul: 1 },
+   pick: { role: 'pierce', pace: 0.6, reach: 3.0, arc: 60, mul: 1 },
+   hammer: { role: 'stun', pace: 0.7, reach: 2.4, arc: 120, mul: 1.17 },
+   sickle: { role: 'quick', pace: 0.4, reach: 2.4, arc: 150, mul: 0.8 },
++  hist_staff: { role: 'plain', pace: 0.6, reach: 3.1, arc: 105, mul: 1 },
++  hist_club: { role: 'stun', pace: 0.7, reach: 2.4, arc: 100, mul: 1 },
++  hist_knife: { role: 'quick', pace: 0.4, reach: 1.8, arc: 95, mul: 1 },
++  hist_gladius: { role: 'plain', pace: 0.6, reach: 2.5, arc: 110, mul: 1 },
++  hist_hasta: { role: 'plain', pace: 0.75, reach: 3.4, arc: 60, mul: 1 },
+ };
+ /** Cleave: the second creature in the arc takes this share of the hit. */
+ export const CLEAVE_SHARE = 0.5;
+@@ -46,4 +59,4 @@ export const POISE_CD = 6;
+ export const STUN_SEC = 0.8;
+ 
+ /** The role of the held tool (null / unknown = plain). */
+-export const meleeRoleOf = (tool: string | null | undefined): MeleeRole => (tool && MELEE_ROLES[tool]) || PLAIN_ROLE;
++export const meleeRoleOf = (tool: string | null | undefined): MeleeRole => tool && Object.prototype.hasOwnProperty.call(MELEE_ROLES, tool) ? MELEE_ROLES[tool]! : PLAIN_ROLE;
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+index f217bf8..a424815 100644
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -30,6 +30,7 @@ import { tickBosses } from './combat/bosses.ts';
+ import { tickArenas } from './combat/arenas.ts';
+ // ==== COMBAT begin ====
+ import { meleeStrike } from './combat/strike.ts';
++import { meleeBaseDamage, MELEE_BARE } from './combat/weapon-roles.ts';
+ import { tickDungeons } from './combat/dungeons.ts';
+ import { captureHit, tickCapture } from './combat/capture.ts';
+ import { hardcoreGate, noteKnockOut, shielded, tickHardcore } from './combat/hardcore.ts';
+@@ -1026,12 +1027,8 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+ 
+   function playerMeleeDamage(commit = true): number {
+     const tool = equipped();
+-    if (!weaponHit(state, tool, pending, commit)) return 6; // ==== ITEMS ==== T-18 a hit wears the tool; broken = bare hands
+-    if (tool === 'axe' || tool === 'pick') return 18;
+-    if (tool === 'hammer') return 14;
+-    if (tool === 'sickle') return 10;
+-    if (tool === 'lasso' || tool === 'sling') return 8;
+-    return 6;
++    if (!weaponHit(state, tool, pending, commit)) return MELEE_BARE; // T-18: broken = bare hands
++    return meleeBaseDamage(tool);
+   }
+ 
+   function lootNative(n: NpcState) {
+diff --git a/shared/repair.ts b/shared/repair.ts
+index a952214..4cdc897 100644
+--- a/shared/repair.ts
++++ b/shared/repair.ts
+@@ -269,6 +269,12 @@ export function toolCycle(state: GameState, tool: string | null | undefined, eve
+ }
+ 
+ /** A melee hit with the held tool. Returns 0 when broken, else 1. With commit=false only inspect usability. */
++export function weaponUsable(state: GameState, tool: string | null | undefined): boolean {
++  if (!tool) return true;
++  const t = toolHolder(state, tool);
++  return !t || t.h.dur > 0;
++}
++
+ export function weaponHit(state: GameState, tool: string | null | undefined, events: GameEvent[], commit = true): number {
+   if (!tool) return 1;
+   const t = toolHolder(state, tool);
