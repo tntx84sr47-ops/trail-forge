@@ -245,3 +245,40 @@ describe('S-2e1101b: /health counts busy minutes of the last 24 h', () => {
     expect(JSON.stringify(v.stats())).toContain('"busyMin24h":0');
   });
 });
+
+import { longestRun } from '../server/world/hub-vitals.ts';
+describe('S-e974f0b: /health busyMax24h — the longest run of busy minutes', () => {
+  it('longestRun: consecutive minute numbers', () => {
+    expect(longestRun([])).toBe(0);
+    expect(longestRun([7])).toBe(1);
+    expect(longestRun([1, 3, 5, 7])).toBe(1); // many short blips
+    expect(longestRun([1, 2, 3, 4, 9, 10])).toBe(4); // one long stall
+    expect(longestRun([1, 2, 5, 6, 7, 20])).toBe(3);
+  });
+  it('one long stall vs the same number of blips, through the hub', () => {
+    const mk = () => {
+      let t = 0;
+      let wall = 1_000 * 60_000;
+      const v = new HubVitals(() => t, () => {}, () => wall);
+      const pump = (gapMs: number) => { v.begin(); t += 1; v.room('X'); v.end(); t += gapMs - 1; };
+      return { v, pump, tick: (ms: number) => (wall += ms) };
+    };
+    const a = mk(); // 3 busy minutes back to back
+    for (let m = 0; m < 3; m++) { for (let i = 0; i < 40; i++) a.pump(400); a.tick(60_000); }
+    expect(a.v.stats().busyMin24h).toBe(3);
+    expect(a.v.stats().busyMax24h).toBe(3);
+    const b = mk(); // 3 busy minutes with calm minutes between
+    for (let m = 0; m < 3; m++) {
+      for (let i = 0; i < 40; i++) b.pump(400);
+      for (let i = 0; i < 80; i++) b.pump(50); // recovers within the same minute (the gap is smoothed)
+      b.tick(60_000);
+      for (let i = 0; i < 40; i++) b.pump(50); // a calm minute
+      b.tick(60_000);
+    }
+    expect(b.v.stats().busyMin24h).toBe(3);
+    expect(b.v.stats().busyMax24h).toBe(1);
+    expect(JSON.stringify(b.v.stats())).toContain('"busyMax24h":1');
+    b.tick((BUSY_WINDOW_MIN + 10) * 60_000); // a day later: nothing left
+    expect(b.v.stats().busyMax24h).toBe(0);
+  });
+});

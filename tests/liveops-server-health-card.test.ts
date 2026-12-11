@@ -2,7 +2,7 @@
    24-hour counts side by side. Pure parts here; the card itself in tests/e2e/liveops-server-health.spec.ts. */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { countLevel, gapLevel, healthRows, worst, pauseButton } from '../client/src/ui/server-health-rows';
+import { countLevel, gapLevel, healthRows, worst, pauseButton, busyRunLevel } from '../client/src/ui/server-health-rows';
 
 describe('S-74384f6 + S-740b41b: server health card', () => {
   it('counts: 0 green, 1–10 amber, more red', () => {
@@ -51,5 +51,18 @@ describe('S-4a9494b: pause the health card refresh', () => {
     expect(pauseButton(false, 'en').label).toBe('Pause updates');
     expect(pauseButton(true, 'ru')).toEqual({ icon: '▶', label: 'Обновлять снова', note: '⏸ пауза' });
     expect(pauseButton(true, 'en')).toEqual({ icon: '▶', label: 'Resume updates', note: '⏸ paused' });
+  });
+});
+
+describe('S-e974f0b: the card shows the longest busy stretch', () => {
+  it('third row, right after the two 24 h counts; 1 green, 2–5 amber, longer red', () => {
+    expect([0, 1].map(busyRunLevel)).toEqual(['ok', 'ok']);
+    expect([2, 5].map(busyRunLevel)).toEqual(['warn', 'warn']);
+    expect(busyRunLevel(6)).toBe('bad');
+    const rows = healthRows({ busyMin24h: 12, busyMax24h: 12 });
+    expect(rows.slice(0, 3).map((r) => r.key)).toEqual(['busyMin24h', 'worldCapRefusals24h', 'busyMax24h']);
+    expect(rows[2]).toMatchObject({ value: '12', level: 'bad', ru: 'Самый долгий перегруз подряд, мин', en: 'Longest busy stretch, min' });
+    expect(healthRows({ busyMin24h: 12, busyMax24h: 1 })[2]!.level).toBe('ok'); // many blips: the count row already warns
+    expect(healthRows({})[2]!.value).toBe('0'); // an old server without the field
   });
 });
