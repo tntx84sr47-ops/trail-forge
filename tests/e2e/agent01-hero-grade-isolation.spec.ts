@@ -32,17 +32,25 @@ test('Agent01 same-scene day and dusk screen grade separation',async()=>{
   for(const [label,hour] of [['day',.5],['gold',.72],['dusk',.76],['night',.85]] as const){
    await page.evaluate(h=>{(window as any).__gradeHour=h;},hour);
    await expect.poll(async()=>Math.abs((await read()).time-hour),{timeout:30000}).toBeLessThan(.001);
-   let baseline:number|undefined;
+   let baseline:Awaited<ReturnType<typeof read>>|undefined;
    for(const mode of ['original','no-grade','no-grade-glow'] as const){
     const style=await page.addStyleTag({content:mode==='original'?'/* original control: no CSS override */':mode==='no-grade'?'#tf-grade{visibility:hidden!important}':'#tf-grade,#sun-glow{visibility:hidden!important}'});
     try{
      await page.waitForTimeout(400);const before=await read();
-     if(baseline===undefined)baseline=before.exposure;
-     expect(before.exposure).toBeCloseTo(baseline,5);expect(before.active).toEqual([1,1,1,1,1]);
+     if(baseline===undefined)baseline=before;
+     // The simulation advances a tiny fraction of the day between interval resets.
+     // Bound this physical difference explicitly, rather than demanding bit equality.
+     expect(Math.abs(before.exposure-baseline.exposure)).toBeLessThan(.0001);
+     expect(Math.abs(before.time-hour)).toBeLessThan(.0001);
+     expect(before.position).toEqual(baseline.position);expect(before.yaw).toBe(baseline.yaw);
+     expect(before.gear).toEqual(baseline.gear);expect(before.weather).toBe(baseline.weather);
+     expect(before.active).toEqual([1,1,1,1,1]);
      if(mode!=='original')expect(before.overlay?.visibility).toBe('hidden');
      if(mode==='no-grade-glow'&&before.sunGlow)expect(before.sunGlow.visibility).toBe('hidden');
      await page.screenshot({path:dir+'/'+label+'-'+mode+'.png',scale:'css',timeout:60000});
-     samples.push({label,mode,before,after:await read()});
+     const after=await read();samples.push({label,mode,before,after});
+     expect(Math.abs(after.exposure-before.exposure)).toBeLessThan(.0001);
+     expect(Math.abs(after.time-hour)).toBeLessThan(.0001);expect(after.position).toEqual(before.position);
     }finally{await style.evaluate(e=>e.remove());}
    }
   }
