@@ -1,0 +1,26 @@
+diff --git a/shared/production.ts b/shared/production.ts
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -415,7 +415,13 @@
+   const bySite = new Map<string, Job[]>();
+   for (const j of p.jobs) bySite.set(j.site, [...(bySite.get(j.site) ?? []), j]);
+   const finished: Job[] = [];
+-  const crewOf = crews(state, bySite.keys());
++  // Waiting jobs must not reserve a village worker before their inputs/stock condition is ready.
++  for (const [site, jobs] of bySite) {
++    const si = siteInfo(state, site);
++    if (!si) continue;
++    for (const j of jobs) if (j.state === 'starved' || j.state === 'stocked') restartJob(p, j, si.v, env, state.simTime);
++  }
++  const crewOf = crews(state, [...bySite].filter(([, jobs]) => jobs.some((j) => j.state !== 'starved' && j.state !== 'stocked')).map(([site]) => site));
+   const helpers = helpersBySite(state); // ==== LEAD ==== G-5c
+   for (const [site, jobs] of bySite) {
+     const si = siteInfo(state, site);
+@@ -423,7 +429,6 @@
+     const vil = state.villages.find((x) => x.id === si.v)!;
+     const crew = crewOf.get(site) ?? [];
+     const toolMul = siteSpeedMul(siteCond(p, site)) * fedMul(vil); // I-E7 worn tools, I-E8 a village out of food: slower, never stopped
+-    for (const j of jobs) if (j.state === 'starved' || j.state === 'stocked') restartJob(p, j, si.v, env, state.simTime); // I-F5 goods arrived? I-G3 stock dropped?
+     const live = jobs.filter((j) => j.state !== 'starved' && j.state !== 'stocked'); // a waiting repeat holds no worker slot
+     for (const [i, j] of live.entries()) {
+       if (i >= si.spec.slots) {
