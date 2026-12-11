@@ -1,0 +1,576 @@
+{
+  "schema": "hist-dynamic-events-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceMain": "eb7f5c1149c57f01d252fda420f2c4a0b332918d",
+  "sourceBlobs": {
+    "quarter": "635299d4eda3a38769f39bff41fc64dc8d7bf045",
+    "catalog": "b009238106d41311cb18f0a9be844c4105f5eab6",
+    "living": "f676e2a0104f040173b5a0b9cb03af20b05e343b"
+  },
+  "sourcePins": {
+    "shared/seasons.ts": "3c5157d8dac028bd8fec91c228129fde8eb3b6e5",
+    "shared/building.ts": "70a8488c2ded48c618571aadf9537c4bf26c6b9e",
+    "shared/create-game.ts": "3afa35b42d825b4d216e518b8d3f46e56134cd8e",
+    "shared/story.ts": "f8772aa9197728458cb168590b7e97d75245aedc",
+    "shared/quests.ts": "66406076bcaf5b90536d1c69c625ad17d8a02baf",
+    "shared/liveops/seasonal-market.ts": "a615fb9a79c3c612e755f1c3301be3d153ab9ba2"
+  },
+  "clockBoundary": {
+    "legacyEconomicDaySeconds": 120,
+    "legacyVisualDaySeconds": 285.7142857142857,
+    "legacyFloridaSeasonSeconds": 720,
+    "weatherThresholdSeconds": 45,
+    "policy": "Existing distinct time scales preserved; historic calendar and aging mapping pending LEAD. Seasonal market uses wall-clock calendar separately; no automatic historical mapping."
+  },
+  "events": [
+    {
+      "id": "HDE-01",
+      "category": "weather",
+      "name": {
+        "ru": "Дождь над кварталом",
+        "en": "Rain over the quarter"
+      },
+      "buildingId": "Q-WELL",
+      "npcIds": [],
+      "trigger": "existing weather changes to rain/storm",
+      "authority": "existing weather and day errand",
+      "response": "Show actual shelter choices; water task may pause",
+      "restriction": "No extra weather timer, no guaranteed shelter or teleport",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-02",
+      "category": "weather",
+      "name": {
+        "ru": "После дождя",
+        "en": "After the rain"
+      },
+      "buildingId": "Q-MARKET",
+      "npcIds": [],
+      "trigger": "existing rain/storm -> clear and rainbowT if present",
+      "authority": "existing weather",
+      "response": "Observe reopened routes and existing rainbow",
+      "restriction": "No invented reopening or quest",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-03",
+      "category": "nature",
+      "name": {
+        "ru": "Птицы на берегу",
+        "en": "Birds by the shore"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "actual approved fauna visible from safe access",
+      "authority": "existing fauna/observation",
+      "response": "Observe or use approved photo action",
+      "restriction": "Historical shore/geography pending",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-04",
+      "category": "nature",
+      "name": {
+        "ru": "Тихое утро",
+        "en": "A quiet morning"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "actual dawn and permitted nature state",
+      "authority": "existing clock/audio",
+      "response": "Optional observation",
+      "restriction": "No species spawn or reward",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-05",
+      "category": "work",
+      "name": {
+        "ru": "Плотнику нужны материалы",
+        "en": "The carpenter needs supplies"
+      },
+      "buildingId": "Q-WORK",
+      "npcIds": [
+        "BAEL-N012"
+      ],
+      "trigger": "actual existing funded order or approved project shortage",
+      "authority": "existing production/contracts",
+      "response": "Accept existing order or decline",
+      "restriction": "No free items or scripted wage",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-06",
+      "category": "work",
+      "name": {
+        "ru": "Кузница ждёт сырьё",
+        "en": "The forge needs stock"
+      },
+      "buildingId": "Q-FORGE",
+      "npcIds": [
+        "BAEL-N019"
+      ],
+      "trigger": "actual missing approved input and available task",
+      "authority": "existing production",
+      "response": "Inspect or supply actual order",
+      "restriction": "No invented scarcity",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-07",
+      "category": "work",
+      "name": {
+        "ru": "На складе нет места",
+        "en": "The warehouse is full"
+      },
+      "buildingId": "Q-STORE",
+      "npcIds": [],
+      "trigger": "actual authorized capacity reached",
+      "authority": "existing storage",
+      "response": "Decline or manage own entitled stock",
+      "restriction": "No stock deletion or private inventory exposure",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-08",
+      "category": "market",
+      "name": {
+        "ru": "Утренний рынок",
+        "en": "Morning market"
+      },
+      "buildingId": "Q-MARKET",
+      "npcIds": [
+        "BAEL-N002"
+      ],
+      "trigger": "actual open stall and available speaker",
+      "authority": "existing shops/dialogue",
+      "response": "Talk or trade under actual rules",
+      "restriction": "No automatic purchase",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-09",
+      "category": "market",
+      "name": {
+        "ru": "Подорожание товара",
+        "en": "A change in price"
+      },
+      "buildingId": "Q-MARKET",
+      "npcIds": [
+        "BAEL-N015"
+      ],
+      "trigger": "actual comparable authorized quote changed",
+      "authority": "existing market",
+      "response": "Inspect new quote; choose whether to buy",
+      "restriction": "No invented inflation or price override",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-10",
+      "category": "market",
+      "name": {
+        "ru": "Поступление груза",
+        "en": "A shipment arrives"
+      },
+      "buildingId": "Q-STORE",
+      "npcIds": [],
+      "trigger": "existing freight delivery or caravan arrival receipt",
+      "authority": "existing freight/village caravan",
+      "response": "Observe receipt if authorized",
+      "restriction": "No duplicate goods/payment",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-11",
+      "category": "community",
+      "name": {
+        "ru": "Работа над общим проектом",
+        "en": "A public project"
+      },
+      "buildingId": "Q-MARKET",
+      "npcIds": [],
+      "trigger": "actual existing project and shortage",
+      "authority": "existing council/project",
+      "response": "Voluntary contribution if supported",
+      "restriction": "No automatic authority or title",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-12",
+      "category": "community",
+      "name": {
+        "ru": "Новый дом готов",
+        "en": "A new house is ready"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "actual project completion",
+      "authority": "existing village sim",
+      "response": "Observe construction completion",
+      "restriction": "No automatic reassignment of named homes",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-13",
+      "category": "community",
+      "name": {
+        "ru": "Встреча с наставником",
+        "en": "Meeting the mentor"
+      },
+      "buildingId": null,
+      "npcIds": [
+        "BAEL-N005",
+        "BAEL-N020"
+      ],
+      "trigger": "actual available speakers and approved QD03",
+      "authority": "existing dialogue/training gates",
+      "response": "Optional dialogue or leave",
+      "restriction": "No automatic skill or combat",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-14",
+      "category": "community",
+      "name": {
+        "ru": "Семейный вечер",
+        "en": "Family evening"
+      },
+      "buildingId": "Q-H1",
+      "npcIds": [
+        "BAEL-N001",
+        "BAEL-N002",
+        "BAEL-N003",
+        "BAEL-N004"
+      ],
+      "trigger": "approved public household context and available actors",
+      "authority": "existing household/task authority",
+      "response": "Observe public everyday life",
+      "restriction": "No private information, forced relationship or scripted absence",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-15",
+      "category": "travel",
+      "name": {
+        "ru": "Перевозчик уходит в путь",
+        "en": "A carrier departs"
+      },
+      "buildingId": "Q-STORE",
+      "npcIds": [],
+      "trigger": "actual accepted existing freight or caravan departure",
+      "authority": "existing transport",
+      "response": "Observe or accept authorized contract",
+      "restriction": "No duplicate vehicle",
+      "status": "REVIEW_ONLY",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-16",
+      "category": "travel",
+      "name": {
+        "ru": "Дорога временно недоступна",
+        "en": "The road is blocked"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "actual existing route obstruction if supported",
+      "authority": "existing navigation",
+      "response": "Use valid route or return",
+      "restriction": "No manufactured obstruction or forced risk",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-17",
+      "category": "travel",
+      "name": {
+        "ru": "Переправа прибыла",
+        "en": "The crossing arrives"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "existing ferry arrival at approved pier",
+      "authority": "existing ferry",
+      "response": "Board via normal paid action if allowed",
+      "restriction": "No maritime ferry placement until approval",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-18",
+      "category": "travel",
+      "name": {
+        "ru": "Путник просит совета",
+        "en": "A traveler asks for advice"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "approved existing NPC dialogue with available actor",
+      "authority": "existing dialogue",
+      "response": "Provide optional directions or decline",
+      "restriction": "No invented NPC or payment",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-19",
+      "category": "history",
+      "name": {
+        "ru": "Новости из другого города",
+        "en": "News from another town"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "approved dated historical event and actual delivery of news",
+      "authority": "historical calendar gate + existing dialogue",
+      "response": "Read or hear verified report",
+      "restriction": "No real date/chronology or news mechanism asserted",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-20",
+      "category": "history",
+      "name": {
+        "ru": "Общественный праздник",
+        "en": "A public festival"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "approved historical date and public access",
+      "authority": "existing liveops distinct; historical gate",
+      "response": "Observe approved civic event",
+      "restriction": "No transplant of modern calendar or invented ritual",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-21",
+      "category": "history",
+      "name": {
+        "ru": "Ремонт городской дороги",
+        "en": "Repairs to the road"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "approved local project and actual receipts",
+      "authority": "existing project/rights",
+      "response": "Participate voluntarily",
+      "restriction": "No actual historical event asserted",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-22",
+      "category": "history",
+      "name": {
+        "ru": "Прибытие морского судна",
+        "en": "A ship arrives"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "approved dated port/ship and actual voyage arrival",
+      "authority": "existing transport authority after approval",
+      "response": "Observe unloading if authorized",
+      "restriction": "No new ocean cargo simulation",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-23",
+      "category": "nature",
+      "name": {
+        "ru": "Смена сезона",
+        "en": "A change of season"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "approved historical calendar and ecology",
+      "authority": "existing season authority after approval",
+      "response": "Observe changing landscape",
+      "restriction": "No Florida season mapping to Iberia",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    },
+    {
+      "id": "HDE-24",
+      "category": "community",
+      "name": {
+        "ru": "Неожиданная встреча",
+        "en": "An unexpected meeting"
+      },
+      "buildingId": null,
+      "npcIds": [],
+      "trigger": "actual approved NPC encounter and current availability",
+      "authority": "existing dialogue",
+      "response": "Talk or decline",
+      "restriction": "No random fabricated character or forced quest",
+      "status": "DEFERRED_APPROVAL",
+      "runtimeTrigger": null,
+      "reward": null,
+      "probability": null
+    }
+  ],
+  "checks": {
+    "unique24": true,
+    "allBuildingRefs": true,
+    "allNpcRefs": true,
+    "bilingual": true,
+    "noRuntime": true,
+    "allAuthority": true,
+    "historyDeferred": true,
+    "categories": true
+  },
+  "acceptance": [
+    {
+      "id": "D01",
+      "case": "Actual weather transition, one shared tick",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D02",
+      "case": "Current season and visual clock boundaries",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D03",
+      "case": "Actual allowed dt and save/catchup behavior",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D04",
+      "case": "No historical schedule until clock approved",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D05",
+      "case": "Event identity stable across views and rejoin",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D06",
+      "case": "No repeated quest reward from observation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D07",
+      "case": "Existing receipt only for work and delivery",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D08",
+      "case": "Stale or unavailable NPC/target causes fallback",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D09",
+      "case": "Existing private/public access and profile rules",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D10",
+      "case": "Named household identity unaffected by project",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D11",
+      "case": "Actual two-client state agrees",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D12",
+      "case": "No extra resource or coin source",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D13",
+      "case": "Existing liveops distinct from historic chronology",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D14",
+      "case": "Actual one weather-to-shelter-to-market path",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "D15",
+      "case": "Real device capture and no duplicate audio",
+      "status": "NOT_RUN"
+    }
+  ],
+  "rules": [
+    "No new event engine, scheduler, random rolls, rewards, asset IDs, state flags or chronology. Event rows describe candidate observations of actual state changes; no guaranteed occurrence.",
+    "Historical chronology independent of player actions; exact events/dates require verified evidence and approval. No forced historical outcome or unapproved time acceleration.",
+    "Use existing quest claim and transaction authority for any effect. A view, animation, audio, repeated observation or notification is not proof of gameplay action; no second reward. Actual event identity/retention policy must come from owner, not this catalog.",
+    "Prioritize voluntary participation and ordinary life; no compulsory combat, forced family decisions or fabricated NPCs. Missing target falls back to no event or existing state.",
+    "First proof existing private scene: rain onset -> actual NPC shelter -> actual cleared weather -> actual market or workshop action. Capture build SHA, shared state, timer and receipt where applicable, both views, rejoin; then historical quarter if approved."
+  ],
+  "isolatedTest": {
+    "commit": "a7fd4ad19329394a2fa688d2a0f6fee72d5e4182",
+    "sourceChecks": 7,
+    "cases": 16,
+    "periodSamples": 7200,
+    "scope": "V8 exact copied blocks; synthetic RNG, not actual tick/clock or runtime. Large dt partition and NaN season input diagnostic; reachability unknown."
+  }
+}
