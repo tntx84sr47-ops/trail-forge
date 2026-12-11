@@ -1,0 +1,13 @@
+diff --git a/client/src/assets/loader.ts b/client/src/assets/loader.ts
+index 3dbf2b1..a7a0976 100644
+--- a/client/src/assets/loader.ts
++++ b/client/src/assets/loader.ts
+@@ -224,6 +224,8 @@ function load(url: string, pri: number): Promise<Loaded> {
+     }
+   });
+   inflight.set(key, p);
++  // A failed attempt must not poison subsequent requests for the same asset.
++  void p.catch(() => { if (inflight.get(key) === p) inflight.delete(key); });
+   return p;
+ }
+ 

@@ -1,0 +1,31 @@
+diff --git a/client/src/assets/loader.ts b/client/src/assets/loader.ts
+index a7a0976..72ebb2e 100644
+--- a/client/src/assets/loader.ts
++++ b/client/src/assets/loader.ts
+@@ -36,7 +36,7 @@ export interface TexOpts {
+ 
+ type Loaded =
+   | { kind: 'ktx'; tex: THREE.CompressedTexture; bytes: number }
+-  | { kind: 'img'; image: HTMLImageElement | ImageBitmap; bytes: number };
++  | { kind: 'img'; image: HTMLImageElement | ImageBitmap; source: THREE.TextureSource; bytes: number };
+ 
+ interface Pending {
+   pri: number;
+@@ -230,7 +230,7 @@ function load(url: string, pri: number): Promise<Loaded> {
+ }
+ 
+ function img(image: HTMLImageElement): Loaded {
+-  return { kind: 'img', image, bytes: image.width * image.height * 4 };
++  return { kind: 'img', image, source: new THREE.TextureSource(image), bytes: image.width * image.height * 4 };
+ }
+ 
+ function placeholderImage(rgba: [number, number, number, number]): ImageData | null {
+@@ -268,7 +268,7 @@ function fill(dst: THREE.Texture, got: Loaded, o: TexOpts): void {
+     dst.minFilter = mips && dst.mipmaps.length > 1 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+     dst.premultiplyAlpha = false;
+   } else {
+-    dst.source = new THREE.TextureSource(got.image);
++    dst.source = got.source;
+     dst.flipY = true;
+     dst.colorSpace = o.normal || o.color === false ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+     dst.generateMipmaps = mips;
