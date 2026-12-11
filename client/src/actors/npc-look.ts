@@ -11,7 +11,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { NpcState } from '@shared/index.ts';
 import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, farWalkCue, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
-import { villagerTunicProfile, TUNIC_DEPTH } from './npc-costume-fit';
+import { TUNIC_DEPTH } from './npc-costume-fit';
+import { residentTorsoShape, shapedTunicProfile, shapeTorsoMesh } from './npc-torso-shape';
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
 import { batchRig, batchableMaterial, batchKey } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
 
@@ -207,6 +208,7 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const h2 = npcHash(key, 2);
   const h3 = npcHash(key, 3);
   const shape = residentShape(n);
+  const torsoShape = residentTorsoShape(n.id,child);
   const scale = shape.scale;
   const hips = new THREE.Group();
   hips.scale.set(scale*shape.width,scale,scale*shape.depth);
@@ -229,7 +231,7 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
 
   // ---- torso: tunic (waist → chest → shoulders), skirt flare over the hips, belt with pouch, collar
   const tunic = mesh(
-    lathe(villagerTunicProfile(female)),
+    lathe(shapedTunicProfile(female,torsoShape)),
     cloth,
   );
   tunic.scale.set(1, 1, TUNIC_DEPTH);
@@ -244,10 +246,13 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   hem.rotation.x = Math.PI / 2;
   hem.scale.set(1, 0.74, 1);
   into(torsoP, tunic, belt, buckle, pouch, collar, hem);
+  for(const part of [belt,buckle,pouch,collar,hem])shapeTorsoMesh(part,torsoShape);
+  tunic.userData.npcTunic=true;
   // ==== LEAD begin ==== profession costume (one vertex-coloured mesh, hip-local frame), ART-INT-1
   const costume = villagerCostume(n, key, { female });
   if (costume) {
     torsoP.add(costume);
+    shapeTorsoMesh(costume,torsoShape);
     if (!Array.isArray(costume.material)) ownedMaterials.add(costume.material);
   }
   // ==== LEAD end ====
@@ -401,7 +406,10 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
     gear.push(vest);
   }
   if (elder) gear.push(mesh(new THREE.BoxGeometry(0.42, 0.18, 0.04), shade(accent, 0.8), 0, 1.36, -0.13)); // shawl
-  if (gear.length) into(torsoP, ...gear);
+  if (gear.length) {
+    into(torsoP, ...gear);
+    for(const part of gear)if((part as THREE.Mesh).isMesh)shapeTorsoMesh(part as THREE.Mesh,torsoShape);
+  }
   if (n.role === 'hunter') {
     const spear = mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5, 7), '#8a6a40', armR.x, 0.95, 0.06);
     const tip = mesh(new THREE.ConeGeometry(0.035, 0.13, 6), '#a8acb0', armR.x, 1.75, 0.06); // hunting spear, held upright
