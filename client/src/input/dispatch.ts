@@ -116,8 +116,8 @@ export class ActionRouter {
   release(a: ActionId): void {
     const was = this.held.delete(a);
     if (a === 'aim' && was) {
+      if (this.fireOnAimRelease && !this.firedThisAim && !this.deps.panel()) this.deps.command({ type: 'fire' }); // ==== COMBAT ==== S-9c30e9f loose while still aiming (bow / sling need it); never behind a window
       this.deps.command({ type: 'aim', on: false });
-      if (this.fireOnAimRelease && !this.firedThisAim) this.deps.command({ type: 'fire' });
       this.fireOnAimRelease = false;
     }
   }

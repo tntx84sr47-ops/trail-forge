@@ -201,6 +201,16 @@ export class DesktopInput {
     for (const a of this.mouseActions(e.button)) this.router.press(a);
   }
 
+  // ==== COMBAT begin ==== S-9c30e9f — Pointer Events send no pointerdown / pointerup for a button pressed or let go while
+  // another is held (RMB held to aim + LMB to loose): only a pointermove with `button` set. Treat it as that button.
+  private onChord(e: PointerEvent): void {
+    const bit = e.button === 0 ? 1 : e.button === 1 ? 4 : e.button === 2 ? 2 : 1 << e.button;
+    const acts = this.mouseActions(e.button);
+    if (e.buttons & bit) { if (!this.deps.panel()) for (const a of acts) this.router.press(a); }
+    else for (const a of acts) this.router.release(a);
+  }
+  // ==== COMBAT end ====
+
   private beginDrag(e: PointerEvent): void {
     this.dragging = true;
     this.dragMoved = 0;
@@ -211,6 +221,7 @@ export class DesktopInput {
 
   private onPointerMove(e: PointerEvent): void {
     if (e.pointerType !== 'mouse') return;
+    if (e.button >= 0 && this.locked()) this.onChord(e); // ==== COMBAT ==== S-9c30e9f a 2nd button while one is held comes as a move
     if (this.locked()) {
       this.state.lookDx += e.movementX * 0.0022;
       this.state.lookDy += e.movementY * 0.0022;
