@@ -1,0 +1,210 @@
+{
+  "results": [
+    {
+      "variant": "open",
+      "lod": 0,
+      "triangles": 240,
+      "vertices": 480,
+      "meshBytes": 22560,
+      "boundsMeters": [
+        [
+          -1.1799999475479126,
+          0,
+          -0.5590000152587891
+        ],
+        [
+          1.1799999475479126,
+          1.1425000429153442,
+          0.5590000152587891
+        ]
+      ],
+      "minArea": 0.0009000013381239569,
+      "minUVArea": 0.18463134765625,
+      "atlas": [
+        {
+          "name": "baseColor",
+          "pixels": 8192,
+          "min": 201,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "normal",
+          "pixels": 8192,
+          "min": 98,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "orm",
+          "pixels": 8192,
+          "min": 0,
+          "max": 255,
+          "pngBytes": 24708
+        }
+      ],
+      "materialPrimitives": 1,
+      "tableHeight": 0.9,
+      "braces": 4,
+      "lashingTurns": 0,
+      "hemStrips": 0
+    },
+    {
+      "variant": "open",
+      "lod": 1,
+      "triangles": 240,
+      "vertices": 480,
+      "meshBytes": 22560,
+      "boundsMeters": [
+        [
+          -1.1799999475479126,
+          0,
+          -0.5590000152587891
+        ],
+        [
+          1.1799999475479126,
+          1.1425000429153442,
+          0.5590000152587891
+        ]
+      ],
+      "minArea": 0.0009000013381239569,
+      "minUVArea": 0.18463134765625,
+      "atlas": [
+        {
+          "name": "baseColor",
+          "pixels": 8192,
+          "min": 201,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "normal",
+          "pixels": 8192,
+          "min": 98,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "orm",
+          "pixels": 8192,
+          "min": 0,
+          "max": 255,
+          "pngBytes": 24708
+        }
+      ],
+      "materialPrimitives": 1,
+      "tableHeight": 0.9,
+      "braces": 4,
+      "lashingTurns": 0,
+      "hemStrips": 0
+    },
+    {
+      "variant": "lean",
+      "lod": 0,
+      "triangles": 1464,
+      "vertices": 1422,
+      "meshBytes": 71352,
+      "boundsMeters": [
+        [
+          -1.3899999856948853,
+          0,
+          -0.7724999785423279
+        ],
+        [
+          1.3899999856948853,
+          2.6414999961853027,
+          0.7724999785423279
+        ]
+      ],
+      "minArea": 0.0010038894609607496,
+      "minUVArea": 0.0008547728605297067,
+      "atlas": [
+        {
+          "name": "baseColor",
+          "pixels": 8192,
+          "min": 201,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "normal",
+          "pixels": 8192,
+          "min": 98,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "orm",
+          "pixels": 8192,
+          "min": 0,
+          "max": 255,
+          "pngBytes": 24708
+        }
+      ],
+      "materialPrimitives": 1,
+      "tableHeight": 0.9,
+      "braces": 7,
+      "lashingTurns": 0,
+      "hemStrips": 4
+    },
+    {
+      "variant": "lean",
+      "lod": 1,
+      "triangles": 632,
+      "vertices": 894,
+      "meshBytes": 43128,
+      "boundsMeters": [
+        [
+          -1.3899999856948853,
+          0,
+          -0.7724999785423279
+        ],
+        [
+          1.3899999856948853,
+          2.6414999961853027,
+          0.7724999785423279
+        ]
+      ],
+      "minArea": 0.0014299980362413203,
+      "minUVArea": 0.0034618377685546875,
+      "atlas": [
+        {
+          "name": "baseColor",
+          "pixels": 8192,
+          "min": 201,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "normal",
+          "pixels": 8192,
+          "min": 98,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "orm",
+          "pixels": 8192,
+          "min": 0,
+          "max": 255,
+          "pngBytes": 24708
+        }
+      ],
+      "materialPrimitives": 1,
+      "tableHeight": 0.9,
+      "braces": 7,
+      "lashingTurns": 0,
+      "hemStrips": 4
+    }
+  ],
+  "checks": [
+    "gable baseline byte identical both LODs",
+    "four deterministic builds",
+    "positive Float32 face and UV areas",
+    "triangle budgets"
+  ],
+  "limitations": [
+    "static visual prototypes",
+    "no structural simulation or native import"
+  ]
+}

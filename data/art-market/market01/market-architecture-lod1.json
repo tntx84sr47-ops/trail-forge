@@ -1,0 +1,413 @@
+[
+  {
+    "id": "closing-gable",
+    "lod": 1,
+    "name": "Closing time",
+    "placed": [
+      {
+        "id": "prop0",
+        "asset": "market-stall-lod1.gltf",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.3899999856948853,
+            0,
+            -0.7724999785423279
+          ],
+          "max": [
+            1.3899999856948853,
+            2.6514999866485596,
+            0.7724999785423279
+          ]
+        },
+        "triangles": 992,
+        "primitives": 1
+      },
+      {
+        "id": "prop1",
+        "asset": "pear-crate-lod1.gltf",
+        "position": [
+          -0.72,
+          0.9,
+          0.24
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.0399999928474426,
+            0.9,
+            -0.010999987125396737
+          ],
+          "max": [
+            -0.40000000715255735,
+            1.295761489868164,
+            0.4909999871253967
+          ]
+        },
+        "triangles": 1300,
+        "primitives": 2
+      },
+      {
+        "id": "prop2",
+        "asset": "wicker-basket-lod1.gltf",
+        "position": [
+          0.02,
+          0.9,
+          0.23
+        ],
+        "yawRadians": -0.11,
+        "bounds": {
+          "min": [
+            -0.2587787940866966,
+            0.9,
+            -0.006230979772207851
+          ],
+          "max": [
+            0.29877879408669655,
+            1.20094975233078,
+            0.46623097977220784
+          ]
+        },
+        "triangles": 1072,
+        "primitives": 2
+      },
+      {
+        "id": "prop3",
+        "asset": "grain-sack-half-lod1.gltf",
+        "position": [
+          0.72,
+          0.9,
+          -0.23
+        ],
+        "yawRadians": 0.12,
+        "bounds": {
+          "min": [
+            0.443670101330315,
+            0.9,
+            -0.46614365830424587
+          ],
+          "max": [
+            0.9990089613588755,
+            1.3300000071525573,
+            -0.0009198016961207145
+          ]
+        },
+        "triangles": 626,
+        "primitives": 2
+      },
+      {
+        "id": "prop4",
+        "asset": "grain-sack-full-lod1.gltf",
+        "position": [
+          0.4,
+          0,
+          0.12
+        ],
+        "yawRadians": -0.12,
+        "bounds": {
+          "min": [
+            0.13631026670063798,
+            0,
+            -0.08291012834570118
+          ],
+          "max": [
+            0.6560570371986684,
+            0.6299999952316284,
+            0.3338112629571782
+          ]
+        },
+        "triangles": 626,
+        "primitives": 2
+      }
+    ],
+    "triangles": 4616,
+    "primitives": 9,
+    "pairChecks": 3,
+    "minProjectedGapMeters": 0.14122121306586077,
+    "architecture": "gable",
+    "variantAudit": {
+      "minimumRearRailGapMeters": null,
+      "existingPropTransformsUnchanged": true,
+      "visualOnly": true
+    }
+  },
+  {
+    "id": "closing-open",
+    "lod": 1,
+    "name": "Closing time",
+    "placed": [
+      {
+        "id": "prop0",
+        "asset": "market-stall-open-lod1.gltf",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.1799999475479126,
+            0,
+            -0.5590000152587891
+          ],
+          "max": [
+            1.1799999475479126,
+            1.1425000429153442,
+            0.5590000152587891
+          ]
+        },
+        "triangles": 240,
+        "primitives": 1
+      },
+      {
+        "id": "prop1",
+        "asset": "pear-crate-lod1.gltf",
+        "position": [
+          -0.72,
+          0.9,
+          0.24
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.0399999928474426,
+            0.9,
+            -0.010999987125396737
+          ],
+          "max": [
+            -0.40000000715255735,
+            1.295761489868164,
+            0.4909999871253967
+          ]
+        },
+        "triangles": 1300,
+        "primitives": 2
+      },
+      {
+        "id": "prop2",
+        "asset": "wicker-basket-lod1.gltf",
+        "position": [
+          0.02,
+          0.9,
+          0.23
+        ],
+        "yawRadians": -0.11,
+        "bounds": {
+          "min": [
+            -0.2587787940866966,
+            0.9,
+            -0.006230979772207851
+          ],
+          "max": [
+            0.29877879408669655,
+            1.20094975233078,
+            0.46623097977220784
+          ]
+        },
+        "triangles": 1072,
+        "primitives": 2
+      },
+      {
+        "id": "prop3",
+        "asset": "grain-sack-half-lod1.gltf",
+        "position": [
+          0.72,
+          0.9,
+          -0.23
+        ],
+        "yawRadians": 0.12,
+        "bounds": {
+          "min": [
+            0.443670101330315,
+            0.9,
+            -0.46614365830424587
+          ],
+          "max": [
+            0.9990089613588755,
+            1.3300000071525573,
+            -0.0009198016961207145
+          ]
+        },
+        "triangles": 626,
+        "primitives": 2
+      },
+      {
+        "id": "prop4",
+        "asset": "grain-sack-full-lod1.gltf",
+        "position": [
+          0.4,
+          0,
+          0.12
+        ],
+        "yawRadians": -0.12,
+        "bounds": {
+          "min": [
+            0.13631026670063798,
+            0,
+            -0.08291012834570118
+          ],
+          "max": [
+            0.6560570371986684,
+            0.6299999952316284,
+            0.3338112629571782
+          ]
+        },
+        "triangles": 626,
+        "primitives": 2
+      }
+    ],
+    "triangles": 3864,
+    "primitives": 9,
+    "pairChecks": 3,
+    "minProjectedGapMeters": 0.14122121306586077,
+    "architecture": "open",
+    "variantAudit": {
+      "minimumRearRailGapMeters": 0.0038563416957541063,
+      "existingPropTransformsUnchanged": true,
+      "visualOnly": true
+    }
+  },
+  {
+    "id": "closing-lean",
+    "lod": 1,
+    "name": "Closing time",
+    "placed": [
+      {
+        "id": "prop0",
+        "asset": "market-stall-lean-lod1.gltf",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.3899999856948853,
+            0,
+            -0.7724999785423279
+          ],
+          "max": [
+            1.3899999856948853,
+            2.6414999961853027,
+            0.7724999785423279
+          ]
+        },
+        "triangles": 632,
+        "primitives": 1
+      },
+      {
+        "id": "prop1",
+        "asset": "pear-crate-lod1.gltf",
+        "position": [
+          -0.72,
+          0.9,
+          0.24
+        ],
+        "yawRadians": 0,
+        "bounds": {
+          "min": [
+            -1.0399999928474426,
+            0.9,
+            -0.010999987125396737
+          ],
+          "max": [
+            -0.40000000715255735,
+            1.295761489868164,
+            0.4909999871253967
+          ]
+        },
+        "triangles": 1300,
+        "primitives": 2
+      },
+      {
+        "id": "prop2",
+        "asset": "wicker-basket-lod1.gltf",
+        "position": [
+          0.02,
+          0.9,
+          0.23
+        ],
+        "yawRadians": -0.11,
+        "bounds": {
+          "min": [
+            -0.2587787940866966,
+            0.9,
+            -0.006230979772207851
+          ],
+          "max": [
+            0.29877879408669655,
+            1.20094975233078,
+            0.46623097977220784
+          ]
+        },
+        "triangles": 1072,
+        "primitives": 2
+      },
+      {
+        "id": "prop3",
+        "asset": "grain-sack-half-lod1.gltf",
+        "position": [
+          0.72,
+          0.9,
+          -0.23
+        ],
+        "yawRadians": 0.12,
+        "bounds": {
+          "min": [
+            0.443670101330315,
+            0.9,
+            -0.46614365830424587
+          ],
+          "max": [
+            0.9990089613588755,
+            1.3300000071525573,
+            -0.0009198016961207145
+          ]
+        },
+        "triangles": 626,
+        "primitives": 2
+      },
+      {
+        "id": "prop4",
+        "asset": "grain-sack-full-lod1.gltf",
+        "position": [
+          0.4,
+          0,
+          0.12
+        ],
+        "yawRadians": -0.12,
+        "bounds": {
+          "min": [
+            0.13631026670063798,
+            0,
+            -0.08291012834570118
+          ],
+          "max": [
+            0.6560570371986684,
+            0.6299999952316284,
+            0.3338112629571782
+          ]
+        },
+        "triangles": 626,
+        "primitives": 2
+      }
+    ],
+    "triangles": 4256,
+    "primitives": 9,
+    "pairChecks": 3,
+    "minProjectedGapMeters": 0.14122121306586077,
+    "architecture": "lean",
+    "variantAudit": {
+      "minimumRearRailGapMeters": null,
+      "existingPropTransformsUnchanged": true,
+      "visualOnly": true
+    }
+  }
+]

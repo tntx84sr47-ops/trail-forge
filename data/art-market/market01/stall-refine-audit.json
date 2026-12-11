@@ -1,0 +1,105 @@
+{
+  "results": [
+    {
+      "lod": 0,
+      "triangles": 1392,
+      "vertices": 1414,
+      "meshBytes": 70568,
+      "boundsMeters": [
+        [
+          -1.3899999856948853,
+          0,
+          -0.7714999914169312
+        ],
+        [
+          1.3899999856948853,
+          2.6514999866485596,
+          0.7714999914169312
+        ]
+      ],
+      "minArea": 0.0008329974455847378,
+      "minUVArea": 0.0008547728605297067,
+      "atlas": [
+        {
+          "name": "baseColor",
+          "pixels": 8192,
+          "min": 201,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "normal",
+          "pixels": 8192,
+          "min": 98,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "orm",
+          "pixels": 8192,
+          "min": 0,
+          "max": 255,
+          "pngBytes": 24708
+        }
+      ],
+      "materialPrimitives": 1,
+      "tableHeight": 0.9
+    },
+    {
+      "lod": 1,
+      "triangles": 592,
+      "vertices": 870,
+      "meshBytes": 41832,
+      "boundsMeters": [
+        [
+          -1.3899999856948853,
+          0,
+          -0.7714999914169312
+        ],
+        [
+          1.3899999856948853,
+          2.6514999866485596,
+          0.7714999914169312
+        ]
+      ],
+      "minArea": 0.0008329974455847378,
+      "minUVArea": 0.0038464853423647583,
+      "atlas": [
+        {
+          "name": "baseColor",
+          "pixels": 8192,
+          "min": 201,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "normal",
+          "pixels": 8192,
+          "min": 98,
+          "max": 255,
+          "pngBytes": 24708
+        },
+        {
+          "name": "orm",
+          "pixels": 8192,
+          "min": 0,
+          "max": 255,
+          "pngBytes": 24708
+        }
+      ],
+      "materialPrimitives": 1,
+      "tableHeight": 0.9
+    }
+  ],
+  "checks": [
+    "deterministic source builds",
+    "finite normals and positions",
+    "positive Float32 triangle and UV areas",
+    "triangle budgets"
+  ],
+  "limitations": [
+    "binding bands approximate rope",
+    "not structural simulation",
+    "native PBR and performance not checked"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "results": [
+    {
+      "fill": "full",
+      "lod": 0,
+      "triangles": 2530,
+      "vertices": 1463,
+      "meshBytes": 67848,
+      "boundsMeters": [
+        [
+          -0.24312551319599152,
+          0,
+          -0.17507010698318481
+        ],
+        [
+          0.23680193722248077,
+          0.6299999952316284,
+          0.1868065744638443
+        ]
+      ],
+      "minTriangleArea": 6.765704352962844e-7,
+      "materialPrimitives": 1,
+      "stitches": 12
+    },
+    {
+      "fill": "full",
+      "lod": 1,
+      "triangles": 594,
+      "vertices": 355,
+      "meshBytes": 16344,
+      "boundsMeters": [
+        [
+          -0.24307474493980408,
+          0,
+          -0.17507010698318481
+        ],
+        [
+          0.23680193722248077,
+          0.6299999952316284,
+          0.1868065744638443
+        ]
+      ],
+      "minTriangleArea": 0.000003156650162795914,
+      "materialPrimitives": 1,
+      "stitches": 0
+    },
+    {
+      "fill": "half",
+      "lod": 0,
+      "triangles": 2530,
+      "vertices": 1463,
+      "meshBytes": 67848,
+      "boundsMeters": [
+        [
+          -0.25700971484184265,
+          0,
+          -0.20687833428382874
+        ],
+        [
+          0.2600497305393219,
+          0.4300000071525574,
+          0.20018638670444489
+        ]
+      ],
+      "minTriangleArea": 6.765622162636951e-7,
+      "materialPrimitives": 1,
+      "stitches": 12
+    },
+    {
+      "fill": "half",
+      "lod": 1,
+      "triangles": 594,
+      "vertices": 355,
+      "meshBytes": 16344,
+      "boundsMeters": [
+        [
+          -0.2533862292766571,
+          0,
+          -0.20687833428382874
+        ],
+        [
+          0.2568916082382202,
+          0.4300000071525574,
+          0.20018638670444489
+        ]
+      ],
+      "minTriangleArea": 0.0000031566599324928606,
+      "materialPrimitives": 1,
+      "stitches": 0
+    }
+  ],
+  "maxLODBoundsDeltaMeters": [
+    0.000050768256187438965,
+    0.003623485565185547
+  ],
+  "checks": [
+    "deterministic source repeat",
+    "Float32 finite vertices and unit normals",
+    "valid indices",
+    "positive triangle area and outward winding",
+    "ground origin",
+    "triangle budget",
+    "LOD bound delta below 8mm"
+  ],
+  "limitations": [
+    "procedural static folded cloth, not cloth simulation",
+    "no UV/PBR cloth textures yet",
+    "no full self-intersection/contact audit",
+    "no Khronos/Godot/device test"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "results": [
+    {
+      "lod": 0,
+      "triangles": 6392,
+      "vertices": 3506,
+      "rawBytes": 164568,
+      "materialPrimitives": 1,
+      "texturedTriangles": 0,
+      "minUVArea": null,
+      "texture": null,
+      "boundsMeters": [
+        [
+          -0.2569126784801483,
+          0,
+          -0.210999995470047
+        ],
+        [
+          0.25677692890167236,
+          0.30206218361854553,
+          0.210999995470047
+        ]
+      ],
+      "minTriangleArea": 0.000010119957215338706,
+      "stakes": 20,
+      "rows": 12,
+      "nominalWeaveCrossings": 240
+    },
+    {
+      "lod": 1,
+      "triangles": 1072,
+      "vertices": 716,
+      "rawBytes": 37936,
+      "materialPrimitives": 2,
+      "texturedTriangles": 576,
+      "minUVArea": 0.003546410893839891,
+      "texture": {
+        "width": 256,
+        "height": 128,
+        "maps": [
+          {
+            "name": "baseColor",
+            "bytes": 98515,
+            "crc32": 4191232336
+          },
+          {
+            "name": "normal",
+            "bytes": 98515,
+            "crc32": 892247281
+          },
+          {
+            "name": "roughness",
+            "bytes": 98515,
+            "crc32": 1010678771
+          }
+        ]
+      },
+      "boundsMeters": [
+        [
+          -0.2573639750480652,
+          0,
+          -0.20924264192581177
+        ],
+        [
+          0.2573639750480652,
+          0.30094975233078003,
+          0.20924264192581177
+        ]
+      ],
+      "minTriangleArea": 0.000021000003640175396,
+      "stakes": 0,
+      "rows": 6,
+      "nominalWeaveCrossings": 0
+    }
+  ],
+  "checks": [
+    "triangle count unchanged",
+    "UV seam split",
+    "positive UV area",
+    "deterministic regeneration",
+    "geometry audit"
+  ],
+  "limitations": [
+    "opaque shell, no real gaps",
+    "analytic relief approximation, not high-poly bake",
+    "normal map rendering not checked",
+    "native device profiling not run"
+  ]
+}
