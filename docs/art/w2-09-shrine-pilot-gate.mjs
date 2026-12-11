@@ -4,6 +4,7 @@ import { chromium, webkit } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { inspectShrinePassage } from './w2-09-shrine-passage.mjs';
 
 const app = new URL(process.env.TF_APP ?? 'http://127.0.0.1:4851/');
 assert(['localhost','127.0.0.1','[::1]'].includes(app.hostname), 'Local private preview only; do not run on public deployments.');
@@ -132,7 +133,8 @@ async function scenario({name,pilot,quality,blocked=false,baseline}) {
        : s.roots===0&&(!baseline||s.legacyInstances===baseline.legacyInstances)),name+' near');
     if(positive)assert(requests>0,'Candidate shown without observed GLB request');
     if(!positive&&!blocked)assert.equal(requests,0,name+' should not request GLB');
-    await capture(page,name+'-near',n,{position:near,requests,failed,errors:[...errors]});
+    const passage=positive ? await page.evaluate(inspectShrinePassage,{rootName:root}) : null;
+    await capture(page,name+'-near',n,{position:near,requests,failed,errors:[...errors],passage});
     if(positive){
       const cycle=[];
       for(let i=0;i<3;i++){
@@ -162,6 +164,7 @@ try{
   await scenario({name:'pilot-low',pilot:true,quality:'low',baseline});
   await scenario({name:'pilot-high',pilot:true,quality:'high',baseline});
   await scenario({name:'pilot-failed-glb',pilot:true,quality:'high',blocked:true,baseline});
+  assert(rows.some(r=>r.passage?.status==='CLEAR_SURFACES'), 'No clear candidate passage result; inspect receipt passage examples before promotion');
   console.log('PASS browser integration gate (not device/GPU/visual approval)');
 }catch(e){console.error(e);process.exitCode=1;}
 finally{
