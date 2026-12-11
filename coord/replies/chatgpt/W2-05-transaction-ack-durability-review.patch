@@ -1,0 +1,55 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 9c25263..6091b94 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -587,12 +587,19 @@
+       case 'leaveRoom':
+         return this.leave(c, p);
+       case 'cmd': {
+-        const sim = c.room && !this.rooms[c.room]?.deleting ? this.sims.get(c.room) : null;
+-        if (!sim || !m.c || typeof m.c !== 'object') return;
+-        const res = sim.command(p.id, m.c as GameCommand);
++        const code = c.room;
++        const sim = code && !this.rooms[code]?.deleting ? this.sims.get(code) : null;
++        if (!code || !sim || !m.c || typeof m.c !== 'object') return;
++        const cmd = m.c as GameCommand;
++        const txId = (cmd as { txId?: unknown }).txId;
++        if (typeof txId === 'string' && txId.length > 0) {
++          const epoch = this.entryEpoch.get(c) ?? 0;
++          return this.serial('room:' + code, () => this.transactionCommandLocked(c, p, code, sim, epoch, cmd, m.seq));
++        }
++        const res = sim.command(p.id, cmd);
+         if (!res.ok) this.send(c, { t: 'reject', seq: m.seq ?? null, reason: res.reason });
+         else if (m.seq !== undefined) this.send(c, { t: 'ack', seq: m.seq });
+-        this.dirty.add(c.room!);
++        this.dirty.add(code);
+         return;
+       }
+       case 'say': {
+@@ -836,6 +843,26 @@
+     if (failed) throw failed.reason;
+   }
+ 
++  /** Transaction-bearing commands must not acknowledge success before the snapshot
++   * containing their effects/replay guard is persisted. No success on storage error.
++   * A duplicate is still a reject under the existing protocol, not a second mutation. */
++  private async transactionCommandLocked(c: Conn, p: Player, code: string, sim: RoomSim, epoch: number, cmd: GameCommand, seq: unknown): Promise<void> {
++    const current = () => this.entryCurrent(c, p.id, epoch) && c.room === code && p.room === code &&
++      this.sims.get(code) === sim && !!this.rooms[code] && !this.rooms[code]?.deleting && !this.rooms[code]?.kicked?.includes(p.id);
++    if (!current() || sim.loadFailed) return;
++    // Persist membership/identity before the world; a failed metadata write must not apply the command.
++    await this.flushMeta();
++    if (!current()) return;
++    this.dirty.add(code);
++    const res = sim.command(p.id, cmd);
++    // Even a refused retry can follow a previously applied but unconfirmed command.
++    // Save the pending state before reporting the result; never promise rollback.
++    await this.saveRoomLocked(code);
++    if (!current()) return;
++    if (!res.ok) this.send(c, { t: 'reject', seq: seq ?? null, reason: res.reason });
++    else if (seq !== undefined) this.send(c, { t: 'ack', seq });
++  }
++
+   private hostCurrent(c: Conn, p: Player, room: Room, epoch: number, inRoom: boolean): boolean {
+     return this.conns.has(c) && c.pid === p.id && (this.entryEpoch.get(c) ?? 0) === epoch &&
+       this.rooms[room.code] === room && !room.deleting && room.host === p.id &&
