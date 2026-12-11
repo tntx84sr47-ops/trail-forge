@@ -1,0 +1,79 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "Trail Frontier W2-09 private light layout"
+  },
+  "extensionsUsed": [
+    "KHR_lights_punctual"
+  ],
+  "extensions": {
+    "KHR_lights_punctual": {
+      "lights": [
+        {
+          "name": "left_sconce",
+          "type": "point",
+          "color": [
+            1,
+            0.67,
+            0.36
+          ],
+          "intensity": 25,
+          "range": 4.1
+        },
+        {
+          "name": "altar_lamp",
+          "type": "point",
+          "color": [
+            1,
+            0.72,
+            0.43
+          ],
+          "intensity": 25,
+          "range": 4.5
+        }
+      ]
+    }
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Review only",
+      "nodes": [
+        0,
+        1
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "left_sconce",
+      "translation": [
+        -1.48,
+        1.78,
+        -2.05
+      ],
+      "extensions": {
+        "KHR_lights_punctual": {
+          "light": 0
+        }
+      }
+    },
+    {
+      "name": "altar_lamp",
+      "translation": [
+        1.03,
+        1.3,
+        -8.75
+      ],
+      "extensions": {
+        "KHR_lights_punctual": {
+          "light": 1
+        }
+      }
+    }
+  ],
+  "extras": {
+    "purpose": "private lighting layout only; 25 candela provisional, not calibrated to CPU power; shadows depend on runtime; do not auto-import in live dungeon",
+    "referenceReceipt": "w2-09-shrine-interior-light-receipt.json"
+  }
+}
