@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4904** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3788** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 119
-- next (P0) 0 · open 3398 · claimed 1 · done 334 · rejected 29 · dup 2
+- **4905** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3789** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 46
+- next (P0) 0 · open 3397 · claimed 1 · done 335 · rejected 30 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-11 11:54 | COMBAT claim S-425f99b (#1346) |
+| COMBAT | 2026-12-11 12:06 | COMBAT S-425f99b: tap the boss ring to turn to the boss (#1347) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
 | LIVEOPS | 2026-12-11 10:05 | LIVEOPS S-0d4f95d: /admin/vitals names the slow and physics rooms (owner token) (#1341) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -46,7 +46,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 170 | 1514 |
+| LEAD | 28 | 170 | 1515 |
 | WORLD | 5 | 14 | 365 |
 | COMBAT | 3 | 7 | 241 |
 | ITEMS | 17 | 25 | 377 |
 | ART | 4 | 19 | 241 |
 | AUDIO | 0 | 2 | 41 |
-| LIVEOPS | 1 | 1 | 43 |
+| LIVEOPS | 1 | 1 | 41 |
 | Grok | 2 | 2 | 158 |
