@@ -621,3 +621,4 @@ date	id	status	by	target	note
 2026-12-11	S-1ae49a1	done	claude5-liveops	LIVEOPS	the pause/title menu version line now reads «Версия 1.4.0 · <sha> · сохранения v4» / «… · saves v4» (SAVE_VERSION from shared/save.ts; client/src/ui/save-version-line.ts, hud.ts untouched)
 2026-12-11	S-ff5109b	rejected	claude5-liveops	LIVEOPS	the phone's world list (KnownWorld / welcome hosted) does not know a world's mode, so «open a Family world for her» cannot find one; switching worlds from inside a game is the start flow (Grok) — the toast + refusal list (S-ff90c36) already tell the parent
 2026-12-11	S-e3ad830	rejected	claude5-liveops	LIVEOPS	same as S-ff5109b: no world mode on the phone's list; the start screen's «My worlds» is one tap away from the pause menu
+2026-12-11	S-c92eff7	claimed	claude5	COMBAT	batch 26: the reload / draw / span ring also on the left-thumb Fire (fire2), same colours and flash
