@@ -291,7 +291,12 @@ export function createVillager(n: NpcState): THREE.Group {
     const hand = mesh(new THREE.SphereGeometry(0.052, 9, 7), skin, sx * (SH_X + 0.02), 0.85, 0.02);
     hand.scale.set(0.8, 1.1, 0.95);
     into(ep, cuff, fore, hand);
-    return { shoulder: sp, elbow: ep, handAbsY: 0.85, x: sx * (SH_X + 0.02) };
+    // Persistent center marker: mesh batching may remove the original hand mesh.
+    const handCenter = new THREE.Object3D();
+    handCenter.name = 'npc-hand-center';
+    handCenter.position.copy(hand.position);
+    ep.add(handCenter);
+    return { shoulder: sp, elbow: ep, handCenter, handAbsY: 0.85, x: sx * (SH_X + 0.02) };
   };
   const armL = mkArm(-1);
   const armR = mkArm(1);
@@ -416,7 +421,7 @@ export function createVillager(n: NpcState): THREE.Group {
   pail.position.set(.38 * scale, 0, .12 * scale); // lateral to the well-facing feet
   bowl.scale.setScalar(scale); pail.scale.setScalar(scale);
   g.add(bowl, pail);
-  g.userData.domesticProps = { bowl, pail };
+  g.userData.domesticProps = { bowl, pail, mealHand: armL.handCenter, scratch: new THREE.Vector3(), scale };
   hips.add(body);
   g.add(hips);
   const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
