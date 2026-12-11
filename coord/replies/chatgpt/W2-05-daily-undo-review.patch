@@ -1,0 +1,20 @@
+--- a/server/world/room-daily.ts
++++ b/server/world/room-daily.ts
+@@ -110,7 +110,16 @@
+   hub.closeLive(); // the live sim is saved by the caller before this call; it is dropped so the next join opens the copy
+   const cur = await store.get('sim:' + code);
+   let keptAs: string | null = null;
+-  if (cur !== undefined && cur !== copy) { keptAs = prevKey(code, now()); await store.put(keptAs, cur); }
++  if (cur !== undefined && cur !== copy) {
++    let at = now();
++    keptAs = prevKey(code, at);
++    let previous = await store.get(keptAs);
++    while (previous !== undefined && previous !== cur) {
++      keptAs = prevKey(code, ++at);
++      previous = await store.get(keptAs);
++    }
++    if (previous === undefined) await store.put(keptAs, cur);
++  }
+   await store.put('sim:' + code, copy);
+   return { ok: true, from: id, keptAs };
+ }
