@@ -1,0 +1,63 @@
+diff --git a/shared/combat/mobs.ts b/shared/combat/mobs.ts
+index 8a56e9f..a95994d 100644
+--- a/shared/combat/mobs.ts
++++ b/shared/combat/mobs.ts
+@@ -28,6 +28,7 @@ import { trackMotion } from './aim-lead.ts';
+ import { prowlStep } from './prowl.ts';
+ import { alertPack, homeStep, overLeash, packLoss, regrouping, scarePrey, tagPack } from './ecology.ts';
+ import { gentle } from './rules.ts';
++import { armorDamage } from '../repair.ts';
+ import rangedJson from '../../data/ranged.json';
+ import { brainStep, BT_DEFAULT } from './mob-brain.ts';
+ import { wildSpawnId } from './grounded.ts';
+@@ -329,7 +330,9 @@ export function strikePlayer(
+     }
+   } else {
+     if (shielded(state, p.id)) return; // K7: 5 s respawn shield after a knock-out
+-    p.vitals.hp = Math.max(0, p.vitals.hp - dmg);
++    const member = p.id === state.activeId ? state : state.slices?.[p.id];
++    const damage = member ? armorDamage(member, dmg, env.events) : dmg;
++    p.vitals.hp = Math.max(0, p.vitals.hp - damage);
+     env.events.push({ type: 'fx', name: 'hurt', x: p.pos.x, y: p.pos.y, z: p.pos.z, pid: p.id });
+     // K7: one knock-out rule (shared/combat/hardcore.ts): camp, 30 % health, every item kept, spot remembered.
+     if (p.vitals.hp <= 0) knockOut(state, p.id, p.pos, p.vitals, 'mob', env.heightAt, env.events);
+diff --git a/shared/repair.ts b/shared/repair.ts
+index e107114..1fe77ff 100644
+--- a/shared/repair.ts
++++ b/shared/repair.ts
+@@ -52,6 +52,7 @@ import {
+   QUALITY_GEAR,
+   qualitySpec,
+   sgSpec,
++  statMult,
+   type Grade,
+   type Sidegrade,
+ } from './quality.ts';
+@@ -276,7 +277,7 @@ export function weaponHit(state: GameState, tool: string | null | undefined, even
+ }
+ 
+ /** Damage taken: every worn piece wears by 1 (worn-out pieces stop protecting; nothing is removed). */
+-export function armorHit(state: GameState, events: GameEvent[]): void {
++export function armorHit(state: Pick<GameState, 'equipment' | 'equipQ'>, events: GameEvent[]): void {
+   for (const [slot, q] of Object.entries(state.equipQ ?? {})) {
+     const id = state.equipment[slot as GearSlot];
+     if (!q || !id || slot === 'bag') continue;
+@@ -284,6 +285,18 @@ export function armorHit(state: GameState, events: GameEvent[]): void {
+   }
+ }
+ 
++/** Existing armour rule, applied to the actual hit member before spending the last condition point. */
++export function armorDamage(state: Pick<GameState, 'equipment' | 'equipQ'>, damage: number, events: GameEvent[]): number {
++  let armor = 0;
++  for (const [slot, id] of Object.entries(state.equipment ?? {})) {
++    if (!id) continue;
++    const q = state.equipQ?.[slot as GearSlot];
++    armor += (GEAR[id]?.armor ?? 0) * (q ? statMult(q.g, 1, q.dur) * sgSpec(id, q.sg).effect : 1);
++  }
++  armorHit(state, events);
++  return damage * (1 - Math.min(60, armor) / 100);
++}
++
+ /** Station wear: one point per finished craft job at the nearest working station of that kind. */
+ export function nearStationBuild(state: GameState, station: string | undefined, working = true): PlacedBuild | undefined {
+   if (!station || station === 'none') return undefined;
