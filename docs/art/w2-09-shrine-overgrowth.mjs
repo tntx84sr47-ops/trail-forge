@@ -1,6 +1,7 @@
 // W2-09 isolated ecological aging overlay, no world spawn or terrain claims.
 import {base64} from './w2-09-limestone-material.mjs';
-export function buildOvergrowth(){
+export function buildOvergrowth({lod=0}={}){
+ if(![0,1].includes(lod))throw Error('Unsupported foliage LOD');
  const groups=[{name:'woody_roots',rows:[],indices:[],pieces:[]},{name:'fern_leaves',rows:[],indices:[],pieces:[]}];
  const [wood,leaf]=groups;
  const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
@@ -59,8 +60,9 @@ export function buildOvergrowth(){
      const tip=[p[0]-dz*s*w+dx*len*.075,p[1]-.018*scale,p[2]+dx*s*w+dz*len*.075];
      const mid=[(p[0]+tip[0])*.5,(p[1]+tip[1])*.5+.025*scale,(p[2]+tip[2])*.5];
      const back=center(Math.max(0,t-.035));
-     tri(leaf,back,tip,mid,c);tri(leaf,mid,tip,next,c);tri(leaf,back,mid,next,c);
-     points.push(back,tip,mid,next);
+     if(lod===0){tri(leaf,back,tip,mid,c);tri(leaf,mid,tip,next,c);tri(leaf,back,mid,next,c);}
+     else tri(leaf,back,tip,next,c);
+     points.push(back,tip,next);if(lod===0)points.push(mid);
     }
    }
    const p=center(.88),q=center(1),w=.023*scale;
