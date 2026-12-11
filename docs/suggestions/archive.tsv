@@ -4739,3 +4739,5 @@ S-67c085b	S-67c085b	2026-12-10	LEAD	coord/HANDOFF.md:3121	regenerate the conform
 S-992fbfd	S-992fbfd	2026-12-10	LEAD	coord/HANDOFF.md:3121	local regen can disagree with CI
 S-668f335	S-668f335	2026-12-10	LIVEOPS	coord/HANDOFF.md:3122	1) also look in the family storage shelves of villages (npc-storage) once kids may take from them
 S-bf177b7	S-bf177b7	2026-12-10	LIVEOPS	coord/HANDOFF.md:3124	1) a «Clear» button under the list
+S-195fd39	S-195fd39	2026-12-10	LEAD	coord/HANDOFF.md:3125	~100 g-series specs use the same reload+sleep pattern and pass today by luck: use bootSettled
+S-dbbb800	S-dbbb800	2026-12-10	LEAD	coord/HANDOFF.md:3125	STILL RED (for FIN-2): g150 (stale: 'old orb hidden'), lead-coin-gift, lead-courier en+ru, lead-craft-lean, lead-g3-perf-budget, lead-item-chain ru, lead-pc-input WASD, lead-stable x2, lead-story-skip, lead-worlds-cap
