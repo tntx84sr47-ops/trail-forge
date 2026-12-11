@@ -56,3 +56,19 @@ export function audit(inputs){
  let minGap=Infinity;for(let i=0;i<bounds.length;i++)for(let j=i+1;j<bounds.length;j++){const a=bounds[i],b=bounds[j],dx=Math.max(0,a.lo[0]-b.hi[0],b.lo[0]-a.hi[0]),dz=Math.max(0,a.lo[1]-b.hi[1],b.lo[1]-a.hi[1]);minGap=Math.min(minGap,Math.hypot(dx,dz));checks++;}
  return {vertices,triangles,groups:inputs.reduce((n,x)=>n+x.j.meshes[0].primitives.length,0),bounds,minGap,routes,checks};
 }
+
+export function assemble(inputs){
+ const j={asset:{version:"2.0",generator:"Trail Frontier NG04 review ensemble"},scene:0,scenes:[{name:"Four-role architectural review",nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[]};
+ for(const {spec:s,j:a,bin} of inputs){
+  if(a.meshes.length!==1||a.nodes.length!==1||a.buffers.length!==1||a.buffers[0].byteLength!==bin.length)throw Error("unexpected source");
+  const ai=j.accessors.length,vi=j.bufferViews.length,mi=j.materials.length,bi=j.buffers.length;
+  j.buffers.push({uri:s.id+".bin",byteLength:bin.length});
+  for(const v of a.bufferViews)j.bufferViews.push({...v,buffer:bi});
+  for(const v of a.accessors)j.accessors.push({...v,bufferView:v.bufferView+vi});
+  j.materials.push(...a.materials.map(v=>({...v,name:s.id+"/"+v.name})));
+  const primitives=a.meshes[0].primitives.map(p=>({...p,material:p.material+mi,attributes:Object.fromEntries(Object.entries(p.attributes).map(([k,v])=>[k,v+ai]))}));
+  j.meshes.push({name:s.id,primitives});
+  j.scenes[0].nodes.push(j.nodes.length);j.nodes.push({name:s.id,mesh:j.meshes.length-1,translation:[s.x,0,s.z],rotation:[0,Math.sin(s.yaw/2),0,Math.cos(s.yaw/2)],extras:{reviewOnly:true,sourceBlob:s.sha}});
+ }
+ return j;
+}
