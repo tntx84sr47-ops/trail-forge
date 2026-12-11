@@ -61,18 +61,18 @@ export function buildShrineArch({seed=913,lod=0}={}){
       const a=k*Math.PI/n,b=(k+1)*Math.PI/n;
       const start=a+(k?gap:0),end=b-(k<n-1?gap:0);
       const at=(r,t)=>[r*Math.cos(t),spring+r*Math.sin(t)];
-      const o=r1+(lod===0?(hash(k,offset)-.5)*.026:0);
+      const o=r1+(hash(k,offset)-.5)*.026;
       const p=[at(r0,start),at(o,start),at(o,end),at(r0,end)];
       prism(name+'_'+String(k).padStart(2,'0'),p,z0,z1,lod===0?.045:0,tone*(.89+.10*hash(k,offset+5)));
     }
   }
   // Core ring, broad carved frontal ring and stepped outer archivolt.
   // Straight segments remain away from central clearance prism.
-  archBand('core',inner,outer,-.51,.51,lod===0?13:9,.007,.86,91);
+  archBand('core',inner,outer,-.51,.51,13,.007,.86,91);
   archBand('front_voussoir',1.155,1.45,.515,.66,lod===0?13:9,.009,.99,104);
-  if(lod===0){
+  {
     archBand('front_outer_roll',1.48,1.63,.52,.73,17,.006,.96,119);
-    archBand('rear_voussoir',1.16,1.47,-.65,-.515,13,.009,.93,135);
+    archBand('rear_voussoir',1.16,1.47,-.65,-.515,lod===0?13:9,.009,.93,135);
     // Discontinuous exterior shoulder fragments; deliberately do not span passage.
     for(const sign of [-1,1]){
       const a=sign<0?-1.99:1.67,b=sign<0?-1.67:1.99;
