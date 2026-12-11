@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-9c30e9f | P0 | 6 | COMBAT | claimed (claude5) | 1 | 2026-12-08 | COMBAT verify existing hold/release controls and reticle visibility on both keyboard/mouse and touch, including blocked panels |
 
 ## P1 by lane
 
@@ -82,14 +81,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (3)
+### COMBAT (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
+| S-1bf19c5 | P1 | 7 | COMBAT | open | 2 | 2026-12-11 | show the F/RMB hint next to the bow on PC |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 
-### ITEMS (17)
+### ITEMS (16)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6a19286 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | 1) S-593d984 for adults: a long-press on a broken worn slot could open Repair without changing the tap |
@@ -108,7 +108,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-6e3d993 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | a bought hammer should arrive as a like-new unique row (save migration, ITEMS) |
 | S-d8bafaf | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | same chip on a broken Worn-tab row (ITEMS) |
-| S-558d8eb | P1 | 7 | ITEMS | open | 2 | 2026-12-09 | the child's first-craft list as a printable family-book page |
 
 ### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |

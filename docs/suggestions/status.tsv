@@ -612,3 +612,4 @@ date	id	status	by	target	note
 2026-12-11	S-e974f0b	done	claude5-liveops	LIVEOPS	/health busyMax24h = longest run of back-to-back busy minutes in 24 h (hub-vitals.ts longestRun) + «Самый долгий перегруз подряд, мин» row on the ?health card (1 green, 2–5 amber, more red); docs/liveops/VITALS.md
 2026-12-11	S-9c30e9f	claimed	claude5	COMBAT	batch 24: real-client check of bow/sling hold-release + reticle on keyboard/mouse and touch, incl. an open panel mid-draw (fix what fails)
 2026-12-11	S-45b0bb6	done	claude5-liveops	LIVEOPS	nightly live: a TF_PHYS=1 Node server on :8793, scripts/phys-soak.mjs holds one temp room 20 s and fails on physErrorRooms > 0, physSlowSteps > 0 on both reads, or physWorlds 0 (no physics)
+2026-12-11	S-9c30e9f	done	COMBAT		PC hold/release + reticle under windows fixed (3 bugs)

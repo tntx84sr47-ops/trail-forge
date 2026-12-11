@@ -4256,6 +4256,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       const path = g.state.aimPath;
       const shooter = tool === 'dart_rifle' || tool === 'net_gun';
       reticle.hidden = !shooter;
+      if (g.state.panel || g.state.dialog) reticle.hidden = true; // ==== COMBAT ==== S-9c30e9f no net / dart ring over a window (as the centre dot)
       reticle.classList.toggle('aiming', g.state.player.aiming);
       reticle.classList.toggle('on-target', !!g.state.aimTargetId);
       // Owner: a small dot in the exact middle of the screen with every tool and weapon (that is where the tool points);
