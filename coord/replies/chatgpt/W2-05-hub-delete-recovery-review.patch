@@ -1,0 +1,176 @@
+diff --git a/server/world/hub.ts b/server/world/hub.ts
+index 9d41df0..d3e6cc9 100644
+--- a/server/world/hub.ts
++++ b/server/world/hub.ts
+@@ -13,7 +13,7 @@
+ import { worldCapError, hostedList } from './world-cap.ts';
+ import { isOrphan } from './orphan-worlds.ts'; // ==== LEAD ==== S-0519d4d // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
+ import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
+-import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
++import { META_KEY, META_BAK, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
+ import { childRefusalNotice, askBring } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028, S-679472b
+ import { RoomDaily, restoreRoom, keepPreMigration, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
+ import { roomWorldV } from '../../shared/migrate/world-version.ts';
+@@ -83,6 +83,8 @@
+   jacBy?: string;
+   /** Guest / test room: expires EMPTY_ROOM_TTL_MS after the last visit. Family worlds are persistent. */
+   temp?: boolean;
++  /** Authorized deletion is durable in both roster copies before destructive writes. */
++  deleting?: true;
+   map?: 'moontrail' | 'florida';
+   /** 4-digit adult PIN (salted hash): guards deleting the world, the word filter and Hardcore creation. */
+   pin?: { salt: string; hash: string };
+@@ -167,6 +169,15 @@
+       this.players = meta.players;
+       this.rooms = meta.rooms;
+     }
++    // Primary roster is authoritative when valid. A crash between the final two
++    // roster writes may leave a completed deletion marked only in the fallback.
++    if (rawMeta !== undefined && parseMeta<Player, Room>(rawMeta)) {
++      const copy = parseMeta<Player, Room>(await this.store.get(META_BAK));
++      if (copy && Object.entries(copy.rooms).some(([code, r]) => r?.deleting === true && !this.rooms[code])) {
++        this.metaDirty = true;
++        await this.flushMeta();
++      }
++    }
+     await this.gc();
+     if (await fillPlayed(this.rooms, (c) => this.store.get('sim:' + c))) this.metaDirty = true; // ==== LEAD ==== ORPHAN-1 (read only: rooms without a measure get one from their snapshot)
+   }
+@@ -181,7 +192,7 @@
+   async gc(): Promise<string[]> {
+     const gone: string[] = [];
+     for (const r of Object.values(this.rooms)) {
+-      if (!this.expiredRoom(r)) continue;
++      if (!r.deleting && !this.expiredRoom(r)) continue;
+       if (await this.dropRoom(r.code, r, () => this.expiredRoom(r))) gone.push(r.code);
+     }
+     if (gone.length) await this.save();
+@@ -191,28 +202,35 @@
+   /** Same-room storage exclusion; expected object prevents a stale request deleting a replacement. */
+   private async dropRoom(code: string, expected: Room, eligible: () => boolean | Promise<boolean> = () => true): Promise<boolean> {
+     return this.serial('room:' + code, async () => {
+-      if (this.rooms[code] !== expected || !await eligible() || this.rooms[code] !== expected) return false;
++      if (this.rooms[code] !== expected || (!expected.deleting && !await eligible()) || this.rooms[code] !== expected) return false;
+       await this.dropRoomLocked(code, expected);
+       return true;
+     });
+   }
+ 
+   private async dropRoomLocked(code: string, r: Room): Promise<void> {
++    if (!this.store.del) throw new Error('Room deletion requires a deleting store');
++    r.deleting = true;
++    this.metaDirty = true;
++    // No destructive operation before the deletion intent is present in BOTH roster copies.
++    await this.flushMeta();
+     for (const c of this.roomConns(code)) {
+       this.send(c, { t: 'roomDeleted', code });
+       c.room = null;
+     }
+     for (const id of r.members) if (this.players[id]?.room === code) this.players[id]!.room = null;
+-    delete this.rooms[code];
+-    this.metaDirty = true;
+     this.sims.get(code)?.dispose(); // ==== COMBAT ==== C-A4 frees the room's physics worlds
+     this.sims.delete(code);
+     this.watch.forget(code); // ==== LIVEOPS ==== S-b7e4cd5
+     this.vitals.forget(code); // ==== LIVEOPS ==== S-159782a
+     this.dirty.delete(code);
+-    await this.store.del?.('sim:' + code);
++    await this.store.del('sim:' + code);
+     await this.backups.drop(code); // COMBAT: backups go with the room
+     await this.premig.drop(code); // ==== LEAD ==== SAVE-SAFE-1
++    // If cleanup throws, keep the marked roster entry and retry from the same intent.
++    delete this.rooms[code];
++    this.metaDirty = true;
++    await this.flushMeta();
+   }
+ 
+   /** Recheck disk AND current live progress: never clean an unsaved played world. */
+@@ -360,7 +378,7 @@
+     if (!this.conns.has(c)) return;
+     const r = this.rooms[code];
+     const p = this.players[c.pid!]!;
+-    if (!r) return this.send(c, { t: 'error', k: 'no_room' });
++    if (!r || r.deleting) return this.send(c, { t: 'error', k: 'no_room' });
+     { const n = childRefusalNotice(r, p, this.now(), this.refusals); if (n) for (const o of this.conns) if (o.room === r.code && o.pid !== p.id && this.players[o.pid!]?.profile === 'adult') this.send(o, n); } // ==== LIVEOPS ==== S-279a028 tell the adults
+     if (r.mode === 'hardcore' && p.profile !== 'adult') return this.send(c, { t: 'error', k: 'hardcore_adults_only' });
+     if (r.kicked?.includes(p.id)) return this.send(c, { t: 'error', k: 'kicked' });
+@@ -503,7 +521,7 @@
+       case 'leaveRoom':
+         return this.leave(c, p);
+       case 'cmd': {
+-        const sim = c.room ? this.sims.get(c.room) : null;
++        const sim = c.room && !this.rooms[c.room]?.deleting ? this.sims.get(c.room) : null;
+         if (!sim || !m.c || typeof m.c !== 'object') return;
+         const res = sim.command(p.id, m.c as GameCommand);
+         if (!res.ok) this.send(c, { t: 'reject', seq: m.seq ?? null, reason: res.reason });
+@@ -589,7 +607,7 @@
+       case 'restoreWorld': {
+         const code = String(m.code ?? '').toUpperCase().trim();
+         const room = this.rooms[code];
+-        if (!room) return this.send(c, { t: 'error', k: 'no_room' });
++        if (!room || room.deleting) return this.send(c, { t: 'error', k: 'no_room' });
+         if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
+         if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
+         if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+@@ -678,7 +696,7 @@
+     if (doPose) this.lastPose = t;
+     this.vitals.begin(); // ==== LIVEOPS ==== S-06d3063
+     for (const [code, sim] of this.sims) {
+-      if (!this.roomConns(code).length) continue;
++      if (this.rooms[code]?.deleting || !this.roomConns(code).length) continue;
+       sim.advance(dt);
+       const ev = sim.takeEvents();
+       if (ev.world.length) this.bcast(code, { t: 'ev', list: ev.world });
+@@ -721,7 +739,7 @@
+   }
+ 
+   private async saveRoomLocked(code: string): Promise<void> {
+-    if (!this.dirty.delete(code)) return;
++    if (this.rooms[code]?.deleting || !this.dirty.delete(code)) return;
+     const sim = this.sims.get(code);
+     if (!sim) return;
+     try {
+@@ -736,22 +754,31 @@
+     }
+   }
+ 
+-  async save() {
+-    this.lastSave = this.now();
++  private async flushMeta(): Promise<void> {
+     await this.serial('meta', async () => {
+       if (!this.metaDirty) return;
+       this.metaDirty = false;
+       try { await saveMeta(this.store, JSON.stringify({ players: this.players, rooms: this.rooms })); }
+       catch (e) { this.metaDirty = true; throw e; }
+     });
+-    const results = await Promise.allSettled([...this.dirty].map(code => this.serial('room:' + code, () => this.saveRoomLocked(code))));
++  }
++
++  async save() {
++    this.lastSave = this.now();
++    await this.flushMeta();
++    const codes = new Set([...this.dirty, ...Object.values(this.rooms).filter(r => r.deleting).map(r => r.code)]);
++    const results = await Promise.allSettled([...codes].map(code => this.serial('room:' + code, async () => {
++      const r = this.rooms[code];
++      if (r?.deleting) await this.dropRoomLocked(code, r);
++      else await this.saveRoomLocked(code);
++    })));
+     const failed = results.find(r => r.status === 'rejected');
+     if (failed) throw failed.reason;
+   }
+ 
+   // ==== LEAD begin ==== owner Q9: list a room's copies / put it back to one (room-daily.ts); only while nobody is in it
+   async roomCopies(code: string) {
+-    return this.serial('room:' + code, async () => this.rooms[code] ? { ok: true, code, copies: await this.daily.list(code) } : { ok: false, err: 'no_room' });
++    return this.serial('room:' + code, async () => this.rooms[code] && !this.rooms[code]!.deleting ? { ok: true, code, copies: await this.daily.list(code) } : { ok: false, err: 'no_room' });
+   }
+   async restoreRoom(code: string, from: string): Promise<RestoreResult> {
+     return this.serial('room:' + code, () => this.restoreRoomLocked(code, from));
+@@ -759,6 +786,7 @@
+ 
+   private async restoreRoomLocked(code: string, from: string): Promise<RestoreResult> {
+     const r = this.rooms[code];
++    if (r?.deleting) return { ok: false, err: 'no_room' };
+     if (r && this.roomConns(code).length === 0) await this.saveRoomLocked(code); // already inside the same room tail; do not call save()
+     return restoreRoom(this.store, this.now, code, from, {
+       exists: !!r, busy: this.roomConns(code).length > 0,
