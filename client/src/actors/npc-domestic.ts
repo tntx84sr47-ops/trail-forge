@@ -51,11 +51,14 @@ export function domesticProp(n: DomesticInput, clip: string, work: string | null
   return null;
 }
 
-/** Existing hand mesh is a sphere with nominal upper radius .052*1.1;
- * bowl bottom begins at .014. This is a cosmetic support approximation in
- * the root-up frame, not finger grip, inverse kinematics or collision. */
-export function mealBowlOffset(scale: number): number {
-  return (.052 * 1.1 - .014) * scale;
+/** The hand mesh is an ellipsoid (.052 sphere, scaled .8/1.1/.95).
+ * vx/vy/vz = root-up direction expressed in the hand's unscaled local frame,
+ * including rig scale. Intersect the vertical center ray with the ellipsoid;
+ * the bowl underside begins at local y=.014. No finger or collision claim. */
+export function mealBowlOffset(scale: number, vx: number, vy: number, vz: number): number {
+  const d = Math.hypot(vx/.0416, vy/.0572, vz/.0494);
+  const radius = Number.isFinite(d) && d > 1e-6 ? 1/d : .0494*scale;
+  return Math.max(0, radius - .014*scale);
 }
 export function mealSupportPose(t: number, seed: number): { shoulderX: number; shoulderY: number; shoulderZ: number; elbowX: number } {
   const phase = (Number.isFinite(t) ? t : 0) * 1.15 + (Number.isFinite(seed) ? seed : 0);
