@@ -86,3 +86,66 @@ describe('craft journal properties', () => {
     );
   });
 });
+
+import { addItem, takePlain, plainTotal } from '../shared/inventory.ts';
+import { checkInvariants } from '../shared/invariants.ts';
+import { serializeState, deserializeSave, applySaveBlob } from '../shared/save.ts';
+import { createGame } from '../shared/index.ts';
+import type { InvStack } from '../shared/types.ts';
+
+describe('inventory properties', () => {
+  const op = fc.oneof(
+    fc.record({ k: fc.constant('add' as const), id: fc.constantFrom('wood', 'stone', 'fiber'), q: fc.integer({ min: 1, max: 40 }) }),
+    fc.record({ k: fc.constant('take' as const), id: fc.constantFrom('wood', 'stone', 'fiber'), q: fc.integer({ min: 1, max: 60 }) }),
+  );
+  it('any add/take sequence matches a plain model: totals equal, take is all-or-nothing, no row is ever <= 0', () => {
+    fc.assert(
+      fc.property(fc.array(op, { maxLength: 60 }), (ops) => {
+        const inv: InvStack[] = [];
+        const model: Record<string, number> = { wood: 0, stone: 0, fiber: 0 };
+        for (const o of ops) {
+          if (o.k === 'add') {
+            addItem(inv, o.id as never, o.q);
+            model[o.id]! += o.q;
+          } else {
+            const ok = takePlain(inv, o.id, o.q);
+            expect(ok).toBe(model[o.id]! >= o.q);
+            if (ok) model[o.id]! -= o.q;
+          }
+          for (const id of Object.keys(model)) expect(plainTotal(inv, id)).toBe(model[id]);
+          expect(inv.every((r) => r.qty > 0)).toBe(true);
+        }
+      }),
+      { numRuns: 80 },
+    );
+  });
+});
+
+describe('save round trip and invariants', () => {
+  // the wall clock is the only non-deterministic field; the first load migrates old tool rows (uid, grade, durability), so stability is checked from the second save on
+  const norm = (code: string): string => {
+    const o = JSON.parse(Buffer.from(code, 'base64').toString());
+    if (o.state?.labor) delete o.state.labor.lastWallMs;
+    return JSON.stringify(o);
+  };
+  const reload = (seed: number, code: string): string => {
+    const g = createGame({ seed });
+    applySaveBlob(g.state, deserializeSave(code)!);
+    return serializeState(g.state);
+  };
+  it('after any seed and number of ticks: no invariant issues, the save loads, and one more save -> load -> save changes nothing', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 5000 }), fc.integer({ min: 0, max: 120 }), (seed, ticks) => {
+        const a = createGame({ seed });
+        for (let i = 0; i < ticks; i++) a.tick(0.1);
+        expect(checkInvariants(a.state)).toEqual([]);
+        const code1 = serializeState(a.state);
+        expect(deserializeSave(code1)).not.toBeNull();
+        const code2 = reload(seed, code1); // first load = migration
+        const code3 = reload(seed, code2);
+        expect(norm(code3)).toBe(norm(code2));
+      }),
+      { numRuns: 8 },
+    );
+  });
+});
