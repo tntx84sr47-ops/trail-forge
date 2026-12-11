@@ -184,7 +184,21 @@ func run() -> void:
 	check(w.load_world("res://data/golden-v2-s42"), "current WORLD export")
 	w.build()
 	initial_children = w.get_child_count()
-	check(w.agent10_prop_visuals.size() == 18, "explicit 3 MultiMesh and 15 building groups")
+	# The source world deliberately skips field r=0, so exactly 14 building
+	# visual groups and 3 MultiMeshes exist. Do not count the metadata row as a mesh.
+	var buildings_built: int = 0
+	for building in w.meta.buildings:
+		if float(building.r) > 0.0:
+			buildings_built += 1
+	check(buildings_built == 14 and w.meta.buildings.size() == 15, "pinned WORLD zero-radius field contract")
+	var multimeshes: int = 0
+	var building_groups: int = 0
+	for visual in w.agent10_prop_visuals:
+		if visual is MultiMeshInstance3D:
+			multimeshes += 1
+		else:
+			building_groups += 1
+	check(multimeshes == 3 and building_groups == buildings_built and w.agent10_prop_visuals.size() == 17, "explicit 3 MultiMesh and 14 built visual groups")
 	legacy.assign(w.agent10_prop_visuals)
 	for node in legacy:
 		original.append(node.visible)
