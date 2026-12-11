@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4815** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3724** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3359 · claimed 2 · done 314 · rejected 23 · dup 2
+- **4817** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3725** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 44
+- next (P0) 0 · open 3359 · claimed 2 · done 315 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -49,7 +49,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6dd1a16 | P1 | 10 | LEAD | open | 2 | 2026-12-11 | 1) the card could stop refreshing by itself when the tab is hidden (visibilitychange) to save the phone's battery |
 | S-1ae49a1 | P1 | 9 | LEAD | open | 1 | 2026-12-11 | a "save version / build sha" line in Settings → About so a family can tell which build wrote their file |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |

@@ -54,6 +54,15 @@ jobs:
       - name: QA inbox (S-6db7044)
         if: ${{ !cancelled() }}
         run: npm run -s qa:smoke -- http://127.0.0.1:8791
+      # S-45b0bb6: a second Node server with TF_PHYS=1 (every room on Jolt); one temp room is held 20 s and /health must show
+      # physics running, no Jolt error and no slow physics step (> 2 ms on both reads). A throw-away server: it makes a room.
+      - name: physics soak on a TF_PHYS=1 server (S-45b0bb6)
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/tf2phys"
+          PORT=8793 TF_PHYS=1 TF_DATA="$RUNNER_TEMP/tf2phys" nohup node server/dist/tf2.mjs > "$RUNNER_TEMP/tf2phys.log" 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8793/health > /dev/null && break; sleep 1; done
+          node scripts/phys-soak.mjs http://127.0.0.1:8793 20
       # S-cf268a5: the same checks on the REAL Cloudflare worker code (server/cf/worker.ts + the Durable Object) run
       # locally by workerd — no Cloudflare account, nothing deployed.
       - name: Cloudflare worker on :8792 (wrangler dev)
@@ -81,7 +90,7 @@ jobs:
         run: npm run -s qa:smoke -- http://127.0.0.1:8792
       - name: server log
         if: failure()
-        run: tail -n 100 "$RUNNER_TEMP/tf2.log" "$RUNNER_TEMP/wrangler.log" || true
+        run: tail -n 100 "$RUNNER_TEMP/tf2.log" "$RUNNER_TEMP/tf2phys.log" "$RUNNER_TEMP/wrangler.log" || true
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
