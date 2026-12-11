@@ -1214,6 +1214,7 @@ S-15f11e8	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	the legacy escape ha
 S-1ae5ce9	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	COMBAT	a dot on the ring edge when the boss winds up (out of sight warning)		player recent		coord/HANDOFF.md:3208
 S-27033a6	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	ITEMS	room join could give the starting hammer as an instance at once (same as solo) — one LEAD/COMBAT hook in room-sim if wanted		player recent		coord/HANDOFF.md:3200
 S-3297d20	-	4	work	LIVEOPS	done	claude5-liveops	1	2026-12-11	2026-12-11	LIVEOPS	1) the alarm could @-mention nobody but add the PR's lane label (LIVEOPS/ITEMS/…) from the PR title prefix so the right lane sees it first		player recent	the red-main alarm body names the lane of the first red PR from its title prefix (LIVEOPS/ITEMS/COMBAT/WORLD/LEAD incl. FIN-n and lead-*, ChatGPT/art, Grok/Cursor); unknown prefix → no line; text only, no @-mentions	coord/HANDOFF.md:3197
+S-33cc52c	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	add 956x440 to h3-overlap's viewport list (the owner's phone; it only tests 844 and 932)		process phone owner recent		coord/HANDOFF.md:3222
 S-3561ff8	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	#1054 can be closed as superseded (both patches no longer needed)		player recent		coord/HANDOFF.md:3168
 S-442e433	P3	4	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	item rows in a crate (builds' store) could show condition for plain durable stacks		player recent		coord/HANDOFF.md:3200
 S-556f4d7	ASK	4	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	LEAD	a "boot ms" line in `?perf` so the owner sees cold-start gains without a benchmark request		process phone owner recent		coord/HANDOFF.md:3152
@@ -3019,6 +3020,7 @@ S-ff08d5f	P3	3	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT art-directi
 S-4d151fb	P3	3	work	COMBAT	open		1	?	?	?	Central capture manifest with fixed camera/weather/seed and comparison hashes		player		coord/visual-01-production.md:23
 S-a9a23c2	P3	3	work	ITEMS	open		1	?	?	?	Route climate overlay and regional economy should share authoritative server climate rather than diverging preview logic		player		coord/visual-01-production.md:23
 S-c90d6c2	P3	3	work	WORLD	open		1	?	?	?	Material atlas and world-aligned texel density for architecture/terrain		player		coord/visual-01-production.md:23
+S-0c2f536	P3	2	work	ITEMS	open		1	2026-12-11	2026-12-11	LEAD	ITEMS' other note (left near-action column covers the woodcutter rank label in villages) still open: same method — a spec at 956x440 first, then the CSS		process phone recent		coord/HANDOFF.md:3222
 S-4c01d3f	P3	2	work	ART	open		1	2026-12-11	2026-12-11	LEAD	ChatGPT's own checks (docs/art/hero-family-camera-fade-check.mjs) are in its branch, not copied		process family recent		coord/HANDOFF.md:3144
 S-4d4e3a5	ASK	2	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	owner decisions from docs/econ/W2-07-HANDOFF.md still open		process owner recent		coord/HANDOFF.md:3191
 S-899f767	ASK	2	owner-ask	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	next ITEMS: owner decisions from docs/econ/W2-07-HANDOFF.md		process owner recent		coord/HANDOFF.md:3200

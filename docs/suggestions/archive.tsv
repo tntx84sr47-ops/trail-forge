@@ -4919,3 +4919,5 @@ S-05e0bad	S-05e0bad	2026-12-11	LEAD	coord/HANDOFF.md:3219	LIVEOPS's weekly «all
 S-235cd70	S-235cd70	2026-12-11	COMBAT	coord/HANDOFF.md:3220	COMBAT: check other camera-projection users in boss-render for the same lag after a teleport
 S-2d96290	S-2d96290	2026-12-11	COMBAT	coord/HANDOFF.md:3220	the same pulse when a calmed boss's ring reaches 100 %
 S-d29fa42	S-d29fa42	2026-12-11	COMBAT	coord/HANDOFF.md:3220	PC key for the turn (S-5e7b26a)
+S-0c2f536	S-0c2f536	2026-12-11	LEAD	coord/HANDOFF.md:3222	ITEMS' other note (left near-action column covers the woodcutter rank label in villages) still open: same method — a spec at 956x440 first, then the CSS
+S-33cc52c	S-33cc52c	2026-12-11	LEAD	coord/HANDOFF.md:3222	add 956x440 to h3-overlap's viewport list (the owner's phone; it only tests 844 and 932)
