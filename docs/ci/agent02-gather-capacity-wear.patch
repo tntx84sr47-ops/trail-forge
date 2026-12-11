@@ -126,7 +126,7 @@ index e107114..9eef9a1 100644
    if (!tool) return { speed: 1, yield: 1 };
    const t = toolHolder(state, tool);
    if (!t) return { speed: 1, yield: 1 };
-@@ -259,8 +259,10 @@ export function toolCycle(state: GameState, tool: string | null | undefined, even
+@@ -259,8 +259,10 @@ export function toolCycle(state: GameState, tool: string | null | undefined, eve
      }
      return state.familyMode ? { speed: 1, yield: 1 } : { speed: 0, yield: 0 };
    }
