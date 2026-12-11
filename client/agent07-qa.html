@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Agent07 NPC QA</title><style>html,body{margin:0;background:#26312c;color:#eee;font:14px system-ui}canvas{display:block}</style></head><body><script type="module">
+import * as THREE from 'three';
+import {createVillager,syncVillagerProps,syncFarVillagers} from './src/actors/npc-look.ts';
+import {npcLife} from './src/actors/npc-life.ts';
+import {setVillagerScene,villagerClipIn} from './src/actors/npc-style.ts';
+const params=new URLSearchParams(location.search);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x5b6e69);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(1280,720);document.body.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(43,1280/720,.1,60);
+camera.position.set(0,2.55,6.5);camera.lookAt(0,.85,0);
+scene.add(new THREE.HemisphereLight(0xffebcd,0x657c90,2));
+const sun=new THREE.DirectionalLight(0xffe3b3,2.4);sun.position.set(-3,5,4);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x867967,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.01;scene.add(ground);
+const mk=(id,x,profession,taskKind,taskTargetId,anim='idle',role='migrant')=>({id,x,y:0,z:0,yaw:0,profession,taskKind,taskTargetId,anim,role,gender:'f',palette:id.length%5,mood:'idle',cargo:null,villageId:'fixture',hostile:false,hiredT:0,hp:100,knockedOutT:0});
+const dt=1/60;setVillagerScene(null,.42);
+let result={};
+if(params.get('scene')==='hands'){
+ const n=mk('hand-proof',0,'farmer','idle',null);
+ const rig=createVillager(n,true);
+ const hands=[rig.userData.midJoints.armL,rig.userData.midJoints.armR].map(a=>a.elbow.children.find(o=>o.userData.npcHand));
+ ground.visible=false;camera.position.set(0,.035,.43);camera.lookAt(0,-.025,0);
+ hands.forEach((hand,i)=>{const copy=hand.clone();copy.position.set((i-.5)*.15,0,0);copy.rotation.set(.16,i===0?-.28:.65,0);scene.add(copy)});
+ result={mode:'hands',hands:hands.length,vertices:hands.map(h=>h.geometry.getAttribute('position').count)};
+}else if(params.get('scene')==='crowd'){
+ const group=new THREE.Group();scene.add(group);
+ const npcs=[mk('far-a',-1.7,'farmer','idle',null,'walk'),mk('far-b',0,'trader','idle',null,'walk'),mk('far-c',1.7,'elder','idle',null,'idle','elder')];
+ for(let i=0;i<60;i++)syncFarVillagers(group,npcs,new Set(),0,0,dt,0);
+ result={mode:'crowd',mid:group.children.filter(o=>o.name==='npc-mid').length,far:group.children.filter(o=>o.name==='npc-far').length};
+}else{
+ const npcs=[mk('meal',-1.8,'farmer','idle','day:meal:hearth'),mk('wood',0,'lumberjack','yard','yard:tree','work'),mk('market',1.8,'trader','trade',null)];
+ const rigs=npcs.map(n=>{const rig=createVillager(n);rig.position.set(n.x,n.y,n.z);scene.add(rig);return rig});
+ for(let i=0;i<60;i++)for(let j=0;j<rigs.length;j++){
+  const rig=rigs[j],n=npcs[j],clip=villagerClipIn(n),poser=rig.userData.poser;
+  poser.setAnim(clip);poser.update(dt);npcLife(rig,n,clip,dt,null,npcs);syncVillagerProps(rig,n);
+ }
+ result={mode:'domestic',deformed:rigs.filter(r=>!!r.userData.limbDeform).length,bowl:rigs[0].userData.domesticProps.bowl.visible,wood:rigs[1].userData.yardProps.tree.visible,tray:rigs[2].userData.marketTray.visible};
+}
+renderer.render(scene,camera);
+const gl=renderer.getContext(), pixels=new Uint8Array(1280*720*4);
+gl.readPixels(0,0,1280,720,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+const colors=new Set();for(let i=0;i<pixels.length;i+=4*97)colors.add((pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2]);
+const ext=gl.getExtension('WEBGL_debug_renderer_info');
+window.__agent07qa={...result,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,colors:colors.size,glError:gl.getError(),renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)};
+console.log('AGENT07_WEBGL',JSON.stringify(window.__agent07qa));
+</script></body></html>
