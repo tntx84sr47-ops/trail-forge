@@ -1,0 +1,33 @@
+name: Agent07 NPC integration QA
+on:
+  push:
+    branches:
+      - review/agent07-npc-integration-qa-20261211
+permissions:
+  contents: read
+jobs:
+  integration:
+    if: github.ref == 'refs/heads/review/agent07-npc-integration-qa-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Assemble exact candidate and main locally
+        run: |
+          git checkout --detach 1a91d4a601c6c0ca2001813843c9a7863c558934
+          git -c user.name=qa -c user.email=qa@example.invalid merge --no-commit --no-ff 94b40ea85fca30c172da3f10d770bf18c876aae5
+          git write-tree
+          git status --short
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm --prefix client ci
+      - name: Candidate and adjacent established regression tests
+        run: npx vitest run tests/agent07-npc-*.test.ts tests/g207-npc-greet-audio.test.ts tests/g235-npc-greet-gain.test.ts tests/g250-npclife-result.test.ts tests/g260-npc-greet-haptic.test.ts tests/g489-npc-greet-gain.test.ts tests/g5-npcs.test.ts tests/h14-villager-work.test.ts
+      - name: Integrated client typecheck
+        if: always()
+        working-directory: client
+        run: npx tsc --noEmit
