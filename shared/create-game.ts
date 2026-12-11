@@ -66,7 +66,7 @@ import {
   type ResourceKind,
 } from './data.ts';
 import { addItem, takeItem, itemQty } from './inventory.ts';
-import { tradeQty, takeTrade } from './market-take.ts'; // ==== ITEMS ==== W2-07 s3
+import { tradeQty, takeTrade, giveTrade } from './market-take.ts'; // ==== ITEMS ==== W2-07 s3, I-H2
 import { courierExplored } from './courier.ts'; // ==== LEAD ==== G-8c
 import { journalCrafted } from './craft-journal.ts'; // ==== LEAD ==== CRAFT-2 §6.2
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS } from './travel.ts';
@@ -3690,7 +3690,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             marketEnv(),
             cmd,
             {
-              give: (_k, n) => addItem(state.inventory, item, n),
+              give: (_k, n) => giveTrade(state, state.inventory, item, n), // ==== ITEMS ==== I-H2 bought tools are instances
               take: (_k, n) => {
                 const inBag = tradeQty(state.inventory, item); // ==== ITEMS ==== W2-07 s3: like-new tools count
                 const inCart = cartHere?.cargo?.[item] ?? 0;
