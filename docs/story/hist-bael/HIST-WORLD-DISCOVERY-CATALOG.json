@@ -1,0 +1,1019 @@
+{
+  "schema": "design-only-v1",
+  "period": [
+    117,
+    145
+  ],
+  "records": [
+    {
+      "id": "baelo.forum",
+      "hub": "baelo",
+      "kind": "forum",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "baelo.fish_processing",
+      "hub": "baelo",
+      "kind": "fish_processing",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "baelo.aqueduct_context",
+      "hub": "baelo",
+      "kind": "aqueduct_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "baelo.coastal_view",
+      "hub": "baelo",
+      "kind": "coastal_view",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "baelo.upland_path",
+      "hub": "baelo",
+      "kind": "upland_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "baelo.inscription_story",
+      "hub": "baelo",
+      "kind": "inscription_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "tingis.harbor_context",
+      "hub": "tingis",
+      "kind": "harbor_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "tingis.market_story",
+      "hub": "tingis",
+      "kind": "market_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "tingis.headland_view",
+      "hub": "tingis",
+      "kind": "headland_view",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "tingis.coastal_path",
+      "hub": "tingis",
+      "kind": "coastal_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "gades.harbor_context",
+      "hub": "gades",
+      "kind": "harbor_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "gades.sanctuary_history",
+      "hub": "gades",
+      "kind": "sanctuary_history",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "gades.tidal_landscape",
+      "hub": "gades",
+      "kind": "tidal_landscape",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "gades.merchant_story",
+      "hub": "gades",
+      "kind": "merchant_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "hispalis.river_landscape",
+      "hub": "hispalis",
+      "kind": "river_landscape",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "hispalis.river_trade",
+      "hub": "hispalis",
+      "kind": "river_trade",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "hispalis.rural_path",
+      "hub": "hispalis",
+      "kind": "rural_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "arelate.river_crossing",
+      "hub": "arelate",
+      "kind": "river_crossing",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "arelate.urban_monument",
+      "hub": "arelate",
+      "kind": "urban_monument",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "arelate.wetland_path",
+      "hub": "arelate",
+      "kind": "wetland_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "lugdunum.river_confluence",
+      "hub": "lugdunum",
+      "kind": "river_confluence",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "lugdunum.urban_history",
+      "hub": "lugdunum",
+      "kind": "urban_history",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "lugdunum.hill_view",
+      "hub": "lugdunum",
+      "kind": "hill_view",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "ostia.warehouse_context",
+      "hub": "ostia",
+      "kind": "warehouse_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "ostia.harbor_history",
+      "hub": "ostia",
+      "kind": "harbor_history",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "ostia.river_path",
+      "hub": "ostia",
+      "kind": "river_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "ostia.merchant_story",
+      "hub": "ostia",
+      "kind": "merchant_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "roma.forum_context",
+      "hub": "roma",
+      "kind": "forum_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "roma.public_monument",
+      "hub": "roma",
+      "kind": "public_monument",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "roma.aqueduct_context",
+      "hub": "roma",
+      "kind": "aqueduct_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "roma.neighborhood_story",
+      "hub": "roma",
+      "kind": "neighborhood_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "florentia.river_path",
+      "hub": "florentia",
+      "kind": "river_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "florentia.market_story",
+      "hub": "florentia",
+      "kind": "market_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "florentia.rural_landscape",
+      "hub": "florentia",
+      "kind": "rural_landscape",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "mediolanum.road_context",
+      "hub": "mediolanum",
+      "kind": "road_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "mediolanum.market_story",
+      "hub": "mediolanum",
+      "kind": "market_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "mediolanum.rural_path",
+      "hub": "mediolanum",
+      "kind": "rural_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "altinum.lagoon_landscape",
+      "hub": "altinum",
+      "kind": "lagoon_landscape",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "altinum.water_transport",
+      "hub": "altinum",
+      "kind": "water_transport",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "altinum.merchant_story",
+      "hub": "altinum",
+      "kind": "merchant_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "halaesa.hill_view",
+      "hub": "halaesa",
+      "kind": "hill_view",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "halaesa.urban_history",
+      "hub": "halaesa",
+      "kind": "urban_history",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "halaesa.rural_path",
+      "hub": "halaesa",
+      "kind": "rural_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "athenae.sanctuary_context",
+      "hub": "athenae",
+      "kind": "sanctuary_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "athenae.public_monument",
+      "hub": "athenae",
+      "kind": "public_monument",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "athenae.hill_view",
+      "hub": "athenae",
+      "kind": "hill_view",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "athenae.inscription_story",
+      "hub": "athenae",
+      "kind": "inscription_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "sparta.urban_history",
+      "hub": "sparta",
+      "kind": "urban_history",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "sparta.river_landscape",
+      "hub": "sparta",
+      "kind": "river_landscape",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "sparta.rural_path",
+      "hub": "sparta",
+      "kind": "rural_path",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "londinium.river_crossing",
+      "hub": "londinium",
+      "kind": "river_crossing",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "londinium.market_story",
+      "hub": "londinium",
+      "kind": "market_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "londinium.urban_history",
+      "hub": "londinium",
+      "kind": "urban_history",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "vindolanda.fort_context",
+      "hub": "vindolanda",
+      "kind": "fort_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "vindolanda.frontier_landscape",
+      "hub": "vindolanda",
+      "kind": "frontier_landscape",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "vindolanda.writing_tablet_story",
+      "hub": "vindolanda",
+      "kind": "writing_tablet_story",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "vindolanda.road_context",
+      "hub": "vindolanda",
+      "kind": "road_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "caesarea.harbor_context",
+      "hub": "caesarea",
+      "kind": "harbor_context",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "caesarea.urban_history",
+      "hub": "caesarea",
+      "kind": "urban_history",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    },
+    {
+      "id": "caesarea.coastal_view",
+      "hub": "caesarea",
+      "kind": "coastal_view",
+      "evidence": "H3",
+      "status": "candidate; no coordinates or dated site assertion",
+      "discovery": [
+        "local testimony",
+        "visual observation",
+        "existing map reveal"
+      ],
+      "reward": "existing STORY/ECON authority; no automatic loot",
+      "access": "existing WORLD permissions"
+    }
+  ],
+  "templates": [
+    {
+      "id": "EXP-1",
+      "name": "landmark observation",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-2",
+      "name": "oral history",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-3",
+      "name": "inscription interpretation",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-4",
+      "name": "landscape survey",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-5",
+      "name": "trade route discovery",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-6",
+      "name": "water source survey",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-7",
+      "name": "craft observation",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-8",
+      "name": "weather-dependent viewpoint",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-9",
+      "name": "historical witness",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-10",
+      "name": "lost cargo report",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-11",
+      "name": "sanctuary etiquette",
+      "evidence": "H4",
+      "status": "concept"
+    },
+    {
+      "id": "EXP-12",
+      "name": "frontier correspondence",
+      "evidence": "H4",
+      "status": "concept"
+    }
+  ],
+  "tests": [
+    {
+      "id": "EXP-QA-1",
+      "name": "no duplicate discovery reward",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-2",
+      "name": "no reward for reload",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-3",
+      "name": "discovery survives save/rejoin",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-4",
+      "name": "map reveal respects visibility",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-5",
+      "name": "no forced trespass",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-6",
+      "name": "no loot from protected graves or sanctuaries",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-7",
+      "name": "historical dating gate",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-8",
+      "name": "no modern landmark in ancient scene",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-9",
+      "name": "route navigable in RPG mode",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-10",
+      "name": "same location in nadir and global map",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-11",
+      "name": "accessible alternative to difficult traversal",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-12",
+      "name": "performance budget respected",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-13",
+      "name": "no invented archaeological find labeled factual",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-14",
+      "name": "no mandatory combat",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-15",
+      "name": "no duplicate existing quest ID",
+      "status": "not_run"
+    },
+    {
+      "id": "EXP-QA-16",
+      "name": "no automatic inventory creation",
+      "status": "not_run"
+    }
+  ],
+  "rules": [
+    "Discovery is not synonymous with loot",
+    "No cave, wreck or artifact placement without site and period evidence; fictional alternatives clearly H4",
+    "No new map, save, quest or reward systems",
+    "Existing historical atlas and WORLD/STORY authority retained"
+  ],
+  "researchQueue": [
+    "Baelo dated public monuments and inscriptions",
+    "Vindolanda tablet dates and fort phases",
+    "Ostia harbor phases",
+    "Athens Hadrianic building chronology",
+    "regional geomorphology and dated cave occupation",
+    "dated maritime archaeology"
+  ]
+}
