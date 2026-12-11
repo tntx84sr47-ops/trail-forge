@@ -1,0 +1,24 @@
+import {buildBirdB2} from "./fauna04b2-mesh.mjs";
+import {birdPoseB2} from "./fauna04b2-motion.mjs";
+import {birdKindsB2,birdClipsB2} from "./fauna04b2-gltf.mjs";
+import {motionMath} from "./fauna03-motion-ik.mjs";
+import {skinFaunaReaction} from "./fauna02-reaction-pose.mjs";
+import {deerCrossings} from "./fauna02-deer-crossings.mjs";
+export function auditBirdMotionB2(d){
+ const M=d.motionMath(),rows=[];let checks=0,poses=0,crossingFrames=0,seatChecks=0;const ok=(v,msg)=>{checks++;if(!v)throw Error(msg);},pair=(a,b)=>[a,b].sort().join("/");
+ for(const kind of d.birdKindsB2)for(const tier of ["near","mid"]){const m=d.buildBirdB2(kind,tier),part=f=>m.parts.find(p=>f>=p.start&&f<p.start+p.count).name,allowed=new Set(["body/wing-1","body/wing1","body/tail","body/leg-1","body/leg1","body/neck","head/neck","bill/head","foot-1/leg-1","foot1/leg1","body/head"]),required=new Set(["body/wing-1","body/wing1","body/tail","body/leg-1","body/leg1","body/neck","head/neck","bill/head","foot-1/leg-1","foot1/leg1"]);
+ const feathers=m.parts.filter(p=>p.name.startsWith("primary")).map(p=>p.name);for(const f of feathers){const sign=f.startsWith("primary-1")?-1:1;required.add(pair(f,"wing"+sign));allowed.add(pair(f,"wing"+sign));allowed.add(pair(f,"body"));allowed.add(pair(f,"tail"));for(const g of feathers)if(f!==g&&g.startsWith("primary"+sign))allowed.add(pair(f,g));}
+ if(kind==="peacock"){allowed.add("crest/head");required.add("crest/head");for(const f of m.fan){allowed.add(pair(f.part,"body"));required.add(pair(f.part,"body"));for(const g of m.fan)if(f!==g)allowed.add(pair(f.part,g.part));}}
+ let maxPen=0,maxClearanceError=0,maxEndpoint=0,maxFoldRatio=0,maxUnexpected=0,maxSeating=0,maxAir=0,missing=0,failed=[];
+ ok(m.indices.length/3<=1500,"budget");for(let i=0;i<m.positions.length/3;i++){ok(Math.abs(M.len(m.normals.slice(i*3,i*3+3))-1)<1e-8,"normal");ok(Math.abs(m.weights.slice(i*4,i*4+4).reduce((s,x)=>s+x,0)-1)<1e-8,"weights");ok(m.joints.slice(i*4,i*4+4).every(j=>Number.isInteger(j)&&j>=0&&j<m.bones.length),"joint");}
+ for(const p of m.parts){const idx=m.indices.slice(p.start*3,(p.start+p.count)*3),V=new Set(idx),edges=new Map();for(let i=0;i<idx.length;i+=3)for(let j=0;j<3;j++){const a=idx[i+j],b=idx[i+(j+1)%3],k=pair(a,b),e=edges.get(k)??[0,0];e[0]++;e[1]+=a<b?1:-1;edges.set(k,e);}for(const e of edges.values())ok(e[0]===2&&e[1]===0,"manifold");ok(V.size-edges.size+p.count===2,"Euler");}
+ const width=s=>{const x=s.positions.filter((_,i)=>i%3===0);return Math.max(...x)-Math.min(...x);},span=width({positions:m.positions}),fold=width(d.skinFaunaReaction(m,d.birdPoseB2(m,"idle",0)));maxFoldRatio=fold/span;ok(maxFoldRatio<.75,"fold ratio");
+ for(const clip of d.birdClipsB2(kind)){for(let i=0;i<=96;i++){const p=d.birdPoseB2(m,clip,i/96),s=d.skinFaunaReaction(m,p);poses++;for(const q of p.rotations)ok(Math.abs(M.len(q)-1)<1e-10,"quaternion");const min=Math.min(...s.positions.filter((_,j)=>j%3===1));maxPen=Math.max(maxPen,-min);maxAir=Math.max(maxAir,min);maxClearanceError=Math.max(maxClearanceError,Math.abs(min-p.altitude));ok(min>=-1e-8&&Math.abs(min-p.altitude)<1e-8,"clearance");
+ if(["idle","walk","perch"].includes(clip)){const footMin=Math.min(...m.parts.filter(p=>p.name.startsWith("foot")).flatMap(p=>m.indices.slice(p.start*3,(p.start+p.count)*3)).map(j=>s.positions[j*3+1]));ok(Math.abs(footMin)<1e-8,"ground foot");}
+ if(i%6===0){crossingFrames++;const xs=d.deerCrossings(m,s.positions),counts=new Map();let unexpected=0;for(const [a,b] of xs){const key=pair(part(a),part(b));counts.set(key,(counts.get(key)??0)+1);if(!allowed.has(key))unexpected++;}maxUnexpected=Math.max(maxUnexpected,unexpected);maxSeating=Math.max(maxSeating,xs.length);for(const key of required){seatChecks++;if(!counts.has(key)){missing++;if(failed.length<6)failed.push({clip,i,key});}}ok(!unexpected,"unexpected crossing "+kind+" "+tier+" "+clip+" "+i);}
+ }}
+ const endpoints=[...(kind==="peacock"?[["idle",0,"display",0],["display",1,"idle",0]]:[]),["idle",0,"takeoff",0],["takeoff",1,"flap",0],["flap",1,"glide",0],["glide",1,"land",0],["land",1,"idle",0],...d.birdClipsB2(kind).filter(c=>d.birdPoseB2(m,c,0).loop).map(c=>[c,0,c,1])];for(const [a,t,b,u] of endpoints){const s=d.skinFaunaReaction(m,d.birdPoseB2(m,a,t)),v=d.skinFaunaReaction(m,d.birdPoseB2(m,b,u));for(let i=0;i<s.positions.length;i+=3)maxEndpoint=Math.max(maxEndpoint,M.len(M.sub(s.positions.slice(i,i+3),v.positions.slice(i,i+3))));ok(maxEndpoint<1e-8,"endpoint");}
+ rows.push({kind,tier,tri:m.indices.length/3,components:m.parts.length,span,fold,maxFoldRatio,maxPen,maxClearanceError,maxAir,maxEndpoint,maxUnexpected,maxSeating,missing,failed});
+ }return {checks,poses,crossingFrames,seatChecks,rows};
+}
+const result=auditBirdMotionB2({buildBirdB2,birdPoseB2,birdKindsB2,birdClipsB2,motionMath,skinFaunaReaction,deerCrossings});console.log(JSON.stringify(result,null,2));if(result.rows.some(r=>r.missing||r.maxUnexpected))throw Error('seating gate');

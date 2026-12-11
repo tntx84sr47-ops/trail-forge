@@ -1,0 +1,11 @@
+// Connected projected charts; deterministic seed growth, no positive-area chart self-overlap.
+export function faunaCharts(mesh,{maxFaces=32,normalDot=.60}={}){
+ const P=i=>mesh.positions.slice(i*3,i*3+3),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>a.map(x=>x/Math.hypot(...a)),area=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const faces=[],edges=new Map(),adj=[];for(let t=0;t<mesh.indices.length/3;t++){const ids=mesh.indices.slice(t*3,t*3+3),p=ids.map(P),n=unit(cross(sub(p[1],p[0]),sub(p[2],p[0])));faces.push({ids,p,n});adj.push([]);for(let i=0;i<3;i++){const a=ids[i],b=ids[(i+1)%3],k=Math.min(a,b)+":"+Math.max(a,b);if(edges.has(k)){const j=edges.get(k);adj[t].push(j);adj[j].push(t);}else edges.set(k,t);}}
+ // Intersection area via convex clipping. Touching edges/vertices are allowed.
+ function overlap(a,b){let p=a;for(let k=0;k<3;k++){const u=b[k],v=b[(k+1)%3],next=[];for(let j=0;j<p.length;j++){const x=p[j],y=p[(j+1)%p.length],dx=area(u,v,x),dy=area(u,v,y),inside=dx>=-1e-12,other=dy>=-1e-12;if(inside)next.push(x);if(inside!==other){const q=dx/(dx-dy);next.push(x.map((z,i)=>z+(y[i]-z)*q));}}p=next;if(p.length<3)return false;}let sum=0;for(let i=1;i<p.length-1;i++)sum+=area(p[0],p[i],p[i+1]);return sum>1e-11;}
+ const used=new Set(),charts=[];for(let t=0;t<faces.length;t++){if(used.has(t))continue;const n=faces[t].n,ref=Math.abs(n[1])<.85?[0,1,0]:[0,0,1],u=unit(cross(ref,n)),v=cross(n,u),project=p=>[dot(p,u),dot(p,v)],members=[],queue=[t],seen=new Set([t]),vertices=new Map();
+ for(let i=0;i<queue.length&&members.length<maxFaces;i++){const j=queue[i];if(used.has(j)||dot(n,faces[j].n)<normalDot)continue;const xy=faces[j].p.map(project);if(area(...xy)<1e-12||members.some(m=>overlap(xy,m.xy)))continue;used.add(j);members.push({face:j,ids:faces[j].ids,xy});for(let k=0;k<3;k++)vertices.set(faces[j].ids[k],xy[k]);for(const k of adj[j])if(!seen.has(k)){seen.add(k);queue.push(k);}}
+ if(!members.length)throw Error("empty chart");const pts=[...vertices.values()],lo=[0,1].map(q=>Math.min(...pts.map(p=>p[q]))),hi=[0,1].map(q=>Math.max(...pts.map(p=>p[q])));charts.push({u,v,n,lo,hi,members,vertices});}
+ return charts;
+}
