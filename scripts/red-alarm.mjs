@@ -19,10 +19,35 @@ export function decide({ conclusion, newerGreen, openIssue }) {
   return 'none';
 }
 
-export function bodyFor(run) {
+const RED = new Set(['failure', 'timed_out', 'startup_failure']);
+
+/** S-a4e5b26: the FIRST red run of this streak — the oldest red run on main after the last green one, up to `run`.
+ *  Cancelled / skipped / still running runs are ignored. `sure` false = no green run in the window (it is at least that old). */
+export function firstRed(runs, run) {
+  const done = runs
+    .filter((x) => x.run_number <= run.run_number && (RED.has(x.conclusion) || x.conclusion === 'success'))
+    .sort((a, b) => a.run_number - b.run_number);
+  let first = null;
+  let sure = false;
+  for (const x of done) {
+    if (x.conclusion === 'success') {
+      first = null;
+      sure = true;
+    } else if (!first) first = x;
+  }
+  if (!first && RED.has(run.conclusion)) first = run;
+  return first ? { run: first, sure } : null;
+}
+
+export function bodyFor(run, first = null) {
   const sha = String(run.head_sha || '').slice(0, 7);
+  const f = first?.run;
+  const firstLine = f
+    ? `**First red${first.sure ? '' : ' (or older — no green run in the last runs)'}:** \`${String(f.head_sha || '').slice(0, 7)}\` ${f.display_title ? `«${String(f.display_title).slice(0, 100)}» ` : ''}${f.html_url}${f.run_number === run.run_number ? ' (this run)' : ''}`
+    : null;
   return [
     `**${run.name}** finished **${run.conclusion}** on \`main\` at \`${sha}\`: ${run.html_url}`,
+    ...(firstLine ? ['', firstLine] : []),
     '',
     'RU: пока это красное, новая версия игры не доходит до телефона (или сервер не обновился). Чинится в первую очередь (CLAUDE.md, правило 3).',
     'EN: while this is red, the new game build does not reach the phone (or the server did not update). Fix it before anything else (CLAUDE.md rule 3).',
@@ -50,19 +75,21 @@ export async function alarm(env = process.env, fetchFn = fetch, log = console.lo
     log('not main, nothing to do');
     return 'none';
   }
-  const runs = await api(`/actions/workflows/${run.workflow_id}/runs?branch=main&per_page=20`);
+  const runs = await api(`/actions/workflows/${run.workflow_id}/runs?branch=main&per_page=50`);
   const newerGreen = runs.workflow_runs.some((x) => x.run_number > run.run_number && x.conclusion === 'success');
   const title = titleFor(run.name);
   const open = (await api(`/issues?state=open&per_page=100`)).filter((i) => !i.pull_request && i.title === title);
   const issue = open[0] ?? null;
   const act = decide({ conclusion: run.conclusion, newerGreen, openIssue: !!issue });
   log(`${run.name} #${run.run_number} ${run.conclusion} newerGreen=${newerGreen} issue=${issue?.number ?? '-'} → ${act}`);
+  const first = firstRed(runs.workflow_runs, run); // S-a4e5b26
+  if (first) log(`first red: ${String(first.run.head_sha).slice(0, 7)} #${first.run.run_number}${first.sure ? '' : ' (or older)'}`);
   if (env.DRY === '1') {
     log('DRY: no write');
     return act;
   }
-  if (act === 'open') await api('/issues', { method: 'POST', body: JSON.stringify({ title, body: bodyFor(run) }) });
-  if (act === 'comment') await api(`/issues/${issue.number}/comments`, { method: 'POST', body: JSON.stringify({ body: bodyFor(run) }) });
+  if (act === 'open') await api('/issues', { method: 'POST', body: JSON.stringify({ title, body: bodyFor(run, first) }) });
+  if (act === 'comment') await api(`/issues/${issue.number}/comments`, { method: 'POST', body: JSON.stringify({ body: bodyFor(run, first) }) });
   if (act === 'close') {
     await api(`/issues/${issue.number}/comments`, { method: 'POST', body: JSON.stringify({ body: `🟢 green again: ${run.html_url} (\`${String(run.head_sha).slice(0, 7)}\`)` }) });
     await api(`/issues/${issue.number}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed' }) });

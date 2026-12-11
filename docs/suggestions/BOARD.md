@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4878** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3769** distinct after merging repeats (`map.tsv`)
+- **4879** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3770** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 46
-- next (P0) 0 · open 3388 · claimed 2 · done 326 · rejected 27 · dup 2
+- next (P0) 0 · open 3388 · claimed 2 · done 327 · rejected 27 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -41,7 +41,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (28)
+### LEAD (27)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -64,7 +64,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
 | S-774b9fb | P1 | 7 | LEAD | open | 2 | 2026-12-10 | LEAD: show each family member's best round in the family sheet |
-| S-a4e5b26 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | red-main alarm should name the first bad commit (I bisected 58 commits in 6 min with a 10-line script) |
 | S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
 | S-c00b235 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | the Nightly live red is the likeliest release blocker |
 | S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
@@ -89,7 +88,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 
-### ITEMS (17)
+### ITEMS (18)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6a19286 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | 1) S-593d984 for adults: a long-press on a broken worn slot could open Repair without changing the tap |
@@ -109,6 +108,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-6e3d993 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | a bought hammer should arrive as a like-new unique row (save migration, ITEMS) |
 | S-d8bafaf | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | same chip on a broken Worn-tab row (ITEMS) |
+| S-558d8eb | P1 | 7 | ITEMS | open | 2 | 2026-12-09 | the child's first-craft list as a printable family-book page |
 
 ### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 170 | 1508 |
+| LEAD | 27 | 170 | 1508 |
 | WORLD | 5 | 14 | 365 |
 | COMBAT | 3 | 6 | 241 |
-| ITEMS | 17 | 26 | 375 |
-| ART | 4 | 20 | 240 |
+| ITEMS | 18 | 25 | 376 |
+| ART | 4 | 21 | 239 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 43 |
 | Grok | 2 | 2 | 158 |

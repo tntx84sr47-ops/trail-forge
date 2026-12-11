@@ -631,3 +631,4 @@ date	id	status	by	target	note
 2026-12-11	S-4a2359a	done	claude5-liveops	LIVEOPS	already: g6/cutscene.ts layer is pointer-events:none, only the Skip button (56x128) is tappable — L2 #1234 e2e lead-cutscene-scenes
 2026-12-11	S-5ac3c4c	rejected	claude5-liveops	LIVEOPS	the owner already saw that read in the card; a red dot on ☰ would also show to the kids in Family and worry them — the 🩺 button dot (S-36e7c79) is enough
 2026-12-11	S-920fdcf	rejected	claude5-liveops	LIVEOPS	the hotbar broken frame does not pulse — it marks a real broken tool until repaired (owner rule: broken gear is always repairable); hiding it after one look would hide the state
+2026-12-11	S-a4e5b26	done	claude5-liveops	LIVEOPS	the red-main alarm issue/comment names the FIRST red commit of the streak (oldest red run of that workflow on main after its last green: sha, PR title, link; «or older» when no green in the last 50 runs) — scripts/red-alarm.mjs firstRed
