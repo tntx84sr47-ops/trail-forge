@@ -13,7 +13,8 @@ const smooth=(n:number)=>{const t=clamp(n);return t*t*(3-2*t);};
 export class HeroArticulatedHand{
  readonly mesh:THREE.SkinnedMesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>;
  private readonly chains:THREE.Bone[][]=[];
- private grip=0;
+ private readonly curl=Array.from({length:5},()=>[0,0,0]);
+ private travel=0;
  constructor(skin:string,side:Side,detail:'near'|'mid'='near'){
   const c=hexRGB(skin),s:Surface={positions:[],indices:[],uv:[],colors:[]};
   const ids:number[]=[],weights:number[]=[],root=new THREE.Bone(),bones=[root];
@@ -61,13 +62,23 @@ export class HeroArticulatedHand{
  private readonly side:Side;
  /** grip 0..1 is an explicit visual pose; equipment logic remains upstream. */
  update(dt:number,grip:number,speed:number){
-  const target=clamp(grip),alpha=1-Math.exp(-Math.max(0,dt)*14);this.grip+=(target-this.grip)*alpha;
-  const walk=clamp(speed/3.4)*.09;
+  // Different digit/joint time constants, same rest and settled grip angles.
+  // Absolute-time exponential interpolation avoids frame-count dependence.
+  dt=Number.isFinite(dt)?Math.max(0,Math.min(.1,dt)):0;
+  const target=Number.isFinite(grip)?clamp(grip):0;
+  const walkTarget=Number.isFinite(speed)?clamp(speed/3.4)*.09:0;
+  this.travel+=(walkTarget-this.travel)*(-Math.expm1(-dt*12));
+  const digitRates=[18,20,17,15,16];
   for(let i=0;i<this.chains.length;i++){
-   const b=this.chains[i]!,thumb=i===4,g=this.grip;
-   b[0]!.rotation.set(-(thumb?.22:.12)-g*(thumb?.43:1.0)-walk,0,thumb?this.side*(.47-.28*g):this.side*(i-1.5)*.047*(1-g));
-   b[1]!.rotation.x=-(thumb?.15:.20)-g*(thumb?.48:1.13);
-   b[2]!.rotation.x=-.08-g*(thumb?.30:.72);
+   const b=this.chains[i]!,thumb=i===4,c=this.curl[i]!;
+   for(let j=0;j<3;j++){
+    const rate=digitRates[i]!*(j===0?1:j===1?.9:.8)*(target<c[j]!?1.25:1);
+    c[j]!+=(target-c[j]!)*(-Math.expm1(-dt*rate));
+   }
+   const [g0,g1,g2]=c as [number,number,number];
+   b[0]!.rotation.set(-(thumb?.22:.12)-g0*(thumb?.43:1.0)-this.travel,0,thumb?this.side*(.47-.28*g0):this.side*(i-1.5)*.047*(1-g0));
+   b[1]!.rotation.x=-(thumb?.15:.20)-g1*(thumb?.48:1.13);
+   b[2]!.rotation.x=-.08-g2*(thumb?.30:.72);
   }
  }
  dispose(){this.mesh.skeleton.dispose();this.mesh.geometry.dispose();this.mesh.material.dispose();this.mesh.removeFromParent();}
