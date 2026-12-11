@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {heroLiveAction,wantsLiveAction} from '../client/src/actors/hero-live-action.mjs';
+import {heroLiveAction,wantsLiveAction,hasVisibleHeldMesh} from '../client/src/actors/hero-live-action.mjs';
 const modes = {effort:['run','sprint','swim','work','build','swing_axe','chop','swing_pick','mine','hammer','harvest','use_tool','fight','help','carry'],focused:['craft','interact','aim_dart','throw_lasso','throw_net','crouch','ride_horse','talk'],quiet:['idle','walk','sleep','sit','jump','fall','wave','unknown','']};
 let n=0;
 for (const [mode,animations] of Object.entries(modes)) for (const anim of animations)
@@ -16,3 +16,13 @@ for (const [query,expected] of [['',false],['?heromotion=1',true],['?heromotion=
  assert.equal(wantsLiveAction(query),expected);n++;
 }
 console.log(n+' action signal cases passed');
+
+const group=(children=[],visible=true)=>({children,visible});
+const mesh=(visible=true,material={visible:true})=>({children:[],visible,isMesh:true,material});
+const cases=[[undefined,false],[group(),false],[group([group()]),false],
+ [group([group([mesh()])]),true],[group([group([mesh()],false)]),false],
+ [group([mesh(false)]),false],[group([mesh(true,{visible:false})]),false],
+ [group([mesh(true,[{visible:false},{visible:true}])]),true],
+ [group([mesh(true,[])]),false],[group([mesh()],false),false]];
+for(const [node,expected] of cases)assert.equal(hasVisibleHeldMesh(node),expected);
+console.log(cases.length+' held mesh visibility cases passed');

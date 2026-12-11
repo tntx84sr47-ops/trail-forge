@@ -33,10 +33,42 @@ test('Agent01 live action: independent prop curl and exertion signal',async()=>{
   await page.screenshot({path:'test-results/agent01-action-left-prop.png'});
   await props('axe',.95);await expect.poll(grips,{timeout:30000}).toEqual([true,true]);
   await props(null,.5);await expect.poll(grips,{timeout:30000}).toEqual([false,false]);
-  await page.evaluate(()=> (window as any).__tf.command({type:'move',x:1,z:0,sprint:true}));
-  await expect.poll(async()=>(await stats()).mode,{timeout:30000}).toBe('effort');
-  await page.screenshot({path:'test-results/agent01-action-run.png'});
-  await page.evaluate(()=> (window as any).__tf.command({type:'move',x:0,z:0,sprint:false}));
+  // DesktopInput.sample() -> ActionRouter.update() replaces deskState before
+  // simulation. Drive the same held-key path as lead-pc-input, not __tf.move.
+  await page.evaluate(()=>{
+   const tf=(window as any).__tf;
+   tf.command({type:'openPanel',panel:null});
+   tf.goCamp();
+   (document.activeElement as HTMLElement|null)?.blur();
+  });
+  const motion=()=>page.evaluate(()=>{
+   const tf=(window as any).__tf,p=tf.state.player,j=tf.joints('hero');
+   return {x:p.position.x,z:p.position.z,anim:p.anim,pose:j.anim,velocity:j.speed,
+     mode:(window as any).__tfHeroArt.actionMode,panel:tf.state.panel,
+     sprinting:p.sprinting,grounded:p.grounded,inWater:p.inWater,stamina:tf.state.vitals.stamina,
+     input:document.documentElement.dataset.input};
+  });
+  await expect.poll(async()=>(await motion()).panel,{timeout:15000}).toBeNull();
+  const origin=await motion();
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('KeyW');
+  try{
+   await expect.poll(async()=>(await motion()).input,{timeout:15000}).toBe('kbm');
+   await expect.poll(async()=>{const s=await motion();return Math.hypot(s.x-origin.x,s.z-origin.z);},{timeout:30000}).toBeGreaterThan(.5);
+   // Report sim, pose and art as independent stages in CI, with full failure state.
+   await expect.poll(async()=>{
+    const s=await motion();
+    return {sim:['run','sprint'].includes(s.anim),pose:s.pose===s.anim,art:s.mode==='effort'};
+   },{timeout:30000}).toEqual({sim:true,pose:true,art:true});
+   await page.screenshot({path:'test-results/agent01-action-run.png'});
+  }catch(error){
+   console.error('AGENT01_MOTION_FAILURE',JSON.stringify({origin,last:await motion()}));
+   throw error;
+  }finally{
+   await page.keyboard.up('KeyW');
+   await page.keyboard.up('Shift');
+  }
+  await expect.poll(async()=>(await motion()).anim,{timeout:30000}).toBe('idle');
   await expect.poll(async()=>(await stats()).mode,{timeout:30000}).toBe('quiet');
   expect(errors).toEqual([]);
  }finally{await browser.close();}

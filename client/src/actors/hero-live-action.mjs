@@ -13,3 +13,17 @@ export function heroLiveAction(anim, speed, rightProp, leftProp) {
 export function wantsLiveAction(search) {
   return new URLSearchParams(search).get('heromotion') === '1';
 }
+
+/** Is there a visible renderable mesh below the held-item socket?
+ * A visible empty Group or a hidden nested mesh is not a held prop.
+ * Deliberately socket-local: first-person body hiding or camera culling must
+ * not release a logically held item before the next third-person frame. */
+export function hasVisibleHeldMesh(node) {
+  if (!node || !node.visible) return false;
+  if (node.isMesh) {
+    const materials = node.material;
+    if (Array.isArray(materials) ? materials.some(m => m && m.visible !== false) : materials && materials.visible !== false) return true;
+  }
+  for (const child of node.children) if (hasVisibleHeldMesh(child)) return true;
+  return false;
+}
