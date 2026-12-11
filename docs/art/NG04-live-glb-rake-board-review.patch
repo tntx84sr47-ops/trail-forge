@@ -1,0 +1,38 @@
+diff --git a/scripts/gen-models.mjs b/scripts/gen-models.mjs
+--- a/scripts/gen-models.mjs
++++ b/scripts/gen-models.mjs
+@@ -205,9 +205,31 @@
+     const a = [x, y0, -d / 2], b = [x, y0, d / 2], c = [x, y0 + rise * (1 - 0.0) - 0.0, 0];
+     if (sx === 1) wall.tri(b, a, c, C.white);
+     else wall.tri(a, b, c, C.white);
+-    // Barge boards
+-    const bx = sx * (hx - 0.03);
+-    t.box(bx, y0 + rise / 2 - 0.1, 0, 0.06, 0.06, Math.hypot(ez, rise) * 2 + 0.1, C.timber, 'side');
++    // Rake boards follow each shingle slope instead of crossing the gable horizontally.
++    const bx = sx * (hx - 0.025);
++    for (const side of [1, -1]) {
++      const a = [y0 - 0.2 + 0.035, side * ez];
++      const b = [y0 + rise + 0.005, 0];
++      const dy = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dy, dz);
++      const ny = -dz / len * side, nz = dy / len * side;
++      const half = 0.065, thick = 0.035;
++      const v = [];
++      for (const x of [bx - thick, bx + thick]) {
++        for (const [y,z] of [a,b]) {
++          v.push([x,y-ny*half,z-nz*half], [x,y+ny*half,z+nz*half]);
++        }
++      }
++      // Choose winding from actual centroid: same orientation for both slopes.
++      const center = [bx,(a[0]+b[0])/2,(a[1]+b[1])/2];
++      for (const ids of [[0,2,3,1],[4,5,7,6],[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3]]) {
++        let [p,q,r,s] = ids.map(i=>v[i]);
++        const u=q.map((x,i)=>x-p[i]), w=r.map((x,i)=>x-p[i]);
++        const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
++        const mid=p.map((x,i)=>(x+q[i]+r[i]+s[i])/4-center[i]);
++        if(n.reduce((sum,x,i)=>sum+x*mid[i],0)<0) [q,s]=[s,q];
++        t.quad(p,q,r,s,C.timber);
++      }
++    }
+   }
+ }
+ 
