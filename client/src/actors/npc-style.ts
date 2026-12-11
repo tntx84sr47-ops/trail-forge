@@ -63,6 +63,8 @@ export type VillagerWork = 'axe' | 'pick' | 'hammer' | 'sickle' | 'fish' | 'guar
 /** N2: which work motion a working villager shows (null when not working). Tasks win over professions. */
 export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null }): VillagerWork | null {
   if (n.anim === 'build') return 'hammer';
+  // The simulation marks an arrived sentry idle, not work. Preserve duty at night.
+  if (n.anim === 'idle' && n.taskKind === 'guard') return 'guard';
   if (n.anim !== 'work') return null;
   if (n.taskKind === 'build') return 'hammer';
   if (n.taskKind === 'farm') return 'sickle';
@@ -88,6 +90,15 @@ export function villagerWork(n: Pick<NpcState, 'anim' | 'profession' | 'taskKind
     default:
       return 'axe';
   }
+}
+
+/** The actual presentation clip takes precedence over background work during conversation.
+ * The authoritative simulation task is deliberately not changed. */
+export function villagerWorkForClip(
+  n: Pick<NpcState, 'anim' | 'profession' | 'taskKind'> & { taskTargetId?: string | null },
+  clip: string,
+): VillagerWork | null {
+  return clip === 'talk' ? null : villagerWork(n);
 }
 
 /** Shared-Poser clip for a villager. Fishing and guard duty stand (the alive layer moves the arms); the rest swing. */
@@ -135,8 +146,13 @@ export function villagerScene(): Readonly<VillagerScene> {
 export function villagerClipIn(n: Pick<NpcState, 'id' | 'anim' | 'profession' | 'taskKind' | 'cargo'> & { taskTargetId?: string | null }, sc: Readonly<VillagerScene> = scene): string {
   if (sc.talkId && n.id === sc.talkId) return 'talk';
   const c = villagerClip(n);
+  // A roofless resident's bedtime uses the existing supper target at the hearth.
+  if (c === 'idle' && !n.cargo && sc.deep && String(n.taskTargetId ?? '').startsWith('day:supper:') && n.anim === 'idle') return 'sleep';
   if (c === 'idle' && villagerAtMeal(n)) return 'sit'; // WQ2: meals and supper are eaten sitting round the hearth
   if (c === 'idle' && villagerResting(n)) return 'sit'; // W-C2c: sat down for a while round the hearth / the middle
+  // Standing errands remain standing even during dawn/dusk lighting.
+  const target = n.taskTargetId ?? '';
+  if (c === 'idle' && n.anim === 'idle' && (target.startsWith('day:eaves:') || target.startsWith('day:water:'))) return 'idle';
   if (c === 'idle' && !villagerWork(n) && sc.night) return sc.deep ? 'sleep' : 'sit';
   return c;
 }
@@ -154,7 +170,13 @@ export interface GreetState {
 /** Advance the greeting; returns the wave weight 0..1 for this frame. Only idle or sitting villagers wave. */
 export function greetStep(g: GreetState, dist: number, clip: string, dt: number): number {
   if (dist > GREET_OUT) g.armed = true;
-  if (g.armed && dist < GREET_IN && (clip === 'idle' || clip === 'sit')) {
+  // A wave cannot own the arms once the resident talks, walks or works.
+  if (clip !== 'idle' && clip !== 'sit') {
+    g.t = 0;
+    g.started = false;
+    return 0;
+  }
+  if (g.armed && dist < GREET_IN) {
     g.armed = false;
     g.t = GREET_S;
     g.started = true;
@@ -189,6 +211,15 @@ export function villagerToolNow(n: Pick<NpcState, 'anim' | 'profession' | 'taskK
   const w = villagerWork(n);
   if (!w) return null;
   return w === 'axe' ? 'axe' : w === 'pick' ? 'pick' : w === 'hammer' ? 'hammer' : w === 'sickle' ? 'sickle' : w === 'fish' ? 'rod' : w === 'guard' ? 'staff' : w === 'draw' ? null : 'knife';
+}
+
+/** Presentation-only hand prop rule, using the same speaker scene as villagerClipIn.
+ * Keep villagerToolNow pure for non-dialogue callers and tests. */
+export function villagerToolIn(
+  n: Parameters<typeof villagerToolNow>[0] & { id?: string },
+  sc: Readonly<VillagerScene> = scene,
+): NpcTool {
+  return sc.talkId && n.id === sc.talkId ? null : villagerToolNow(n);
 }
 
 /**
@@ -245,4 +276,11 @@ export function villagerAtMeal(n: Pick<NpcState, 'anim'> & { taskTargetId?: stri
   if (n.anim !== 'idle') return false;
   const t = String(n.taskTargetId ?? '');
   return t.startsWith('day:meal:') || t.startsWith('day:supper:');
+}
+
+/** Far geometry bakes identity-dependent head, hair, wardrobe and colors.
+ * Do not share it between distinct residents based on the length of their IDs.
+ * Build-task apron is the only task-dependent part of the rest mesh. */
+export function villagerFarLookKey(n: Pick<NpcState, 'id' | 'role' | 'gender' | 'palette' | 'profession' | 'taskKind'>): string {
+  return JSON.stringify([n.id, n.role, n.gender, n.palette, n.profession, n.taskKind === 'build']);
 }

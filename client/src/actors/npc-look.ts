@@ -3,7 +3,7 @@ import { Poser } from './pose';
 import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
-import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolNow, villagerYardProp, type NpcTool } from './npc-style';
+import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
 import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
@@ -80,6 +80,34 @@ function lathe(profile: [number, number][], seg = 14): THREE.LatheGeometry {
     profile.map(([r, y]) => new THREE.Vector2(r, y)),
     seg,
   );
+}
+
+/** Build a single merged ground prop with existing vertex-color material.
+ * Local ground plane y=0, no collision or inventory. */
+function domesticGroundProp(kind: 'bowl' | 'pail'): THREE.Object3D {
+  const g = new THREE.Group();
+  if (kind === 'bowl') {
+    const clay = lathe([[0,.014],[.063,.014],[.082,.025],[.113,.075],[.116,.084],[.109,.089],[.102,.082],[.073,.036],[.041,.03],[0,.03]], 16);
+    g.add(mesh(clay, '#a16a49'));
+    const rim = mesh(new THREE.TorusGeometry(.109,.005,5,16), '#c28a60',0,.084,0);
+    rim.rotation.x=Math.PI/2;g.add(rim);
+  } else {
+    // Open tapered wooden vessel, dark interior floor, two hoops and an upright bail.
+    const vessel = lathe([[0,.018],[.082,.018],[.087,.027],[.103,.205],[.104,.214],[.095,.214],[.078,.04],[0,.04]], 14);
+    g.add(mesh(vessel,'#99724a'));
+    for (const [y,r] of [[.045,.09],[.17,.102]] as const) {
+      const hoop=mesh(new THREE.TorusGeometry(r,.006,5,14),'#564838',0,y,0);
+      hoop.rotation.x=Math.PI/2;g.add(hoop);
+    }
+    const bail=mesh(new THREE.TorusGeometry(.105,.005,5,14,Math.PI),'#645b4a',0,.20,0);
+    g.add(bail);
+    for(const x of [-.103,.103])g.add(mesh(new THREE.SphereGeometry(.012,6,5),'#665744',x,.20,0));
+  }
+  const flat=flattenProp(g);
+  if(flat!==g)g.traverse(o=>{if((o as THREE.Mesh).isMesh)(o as THREE.Mesh).geometry.dispose();});
+  flat.name='npc-domestic-'+kind;
+  flat.visible=false;
+  return flat;
 }
 
 /** Tool group in the right forearm's local frame (elbow pivot): the grip sits in the hand, the head points forward/up. */
@@ -263,7 +291,12 @@ export function createVillager(n: NpcState): THREE.Group {
     const hand = mesh(new THREE.SphereGeometry(0.052, 9, 7), skin, sx * (SH_X + 0.02), 0.85, 0.02);
     hand.scale.set(0.8, 1.1, 0.95);
     into(ep, cuff, fore, hand);
-    return { shoulder: sp, elbow: ep, handAbsY: 0.85, x: sx * (SH_X + 0.02) };
+    // Persistent center marker: mesh batching may remove the original hand mesh.
+    const handCenter = new THREE.Object3D();
+    handCenter.name = 'npc-hand-center';
+    handCenter.position.copy(hand.position);
+    ep.add(handCenter);
+    return { shoulder: sp, elbow: ep, handCenter, handAbsY: 0.85, x: sx * (SH_X + 0.02) };
   };
   const armL = mkArm(-1);
   const armR = mkArm(1);
@@ -334,7 +367,7 @@ export function createVillager(n: NpcState): THREE.Group {
   armR.elbow.add(tool);
   // N6: the other work tools, hidden until the work needs them (a porter splitting logs holds an axe, not a sack)
   const tools: Partial<Record<Exclude<NpcTool, null>, THREE.Group>> = { [toolKind ?? 'axe']: tool };
-  for (const k of ['axe', 'pick', 'sickle', 'hammer'] as const) {
+  for (const k of ['axe', 'pick', 'sickle', 'hammer', 'rod', 'staff', 'knife'] as const) {
     if (tools[k]) continue;
     const t = makeTool(k, -(1.12 - armR.handAbsY));
     t.position.x = 0;
@@ -383,6 +416,12 @@ export function createVillager(n: NpcState): THREE.Group {
     pr.name = 'npc-yard';
     g.add(pr);
   }
+  const bowl = domesticGroundProp('bowl'), pail = domesticGroundProp('pail');
+  bowl.position.set(.32 * scale, 0, .36 * scale); // beside the seated knees
+  pail.position.set(.38 * scale, 0, .12 * scale); // lateral to the well-facing feet
+  bowl.scale.setScalar(scale); pail.scale.setScalar(scale);
+  g.add(bowl, pail);
+  g.userData.domesticProps = { bowl, pail, mealHand: armL.handCenter, scratch: new THREE.Vector3(), handInverse: new THREE.Matrix4(), scale };
   hips.add(body);
   g.add(hips);
   const tint = mergeStatic(g, body, [...Object.values(tools), log, rock, sack]);
@@ -416,13 +455,15 @@ export function createVillager(n: NpcState): THREE.Group {
 }
 
 /** N6: show the tool the current work needs and the yard pile in front of a yard worker. Called once per frame. */
-export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villagerToolNow>[0]): void {
-  const want = villagerToolNow(n);
+export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villagerToolIn>[0]): void {
+  const want = villagerToolIn(n);
   const tools = m.userData.tools as Partial<Record<string, THREE.Object3D>> | undefined;
   const own = m.userData.tool as THREE.Object3D;
   if (tools) for (const t of Object.values(tools)) if (t) t.visible = false;
   own.visible = false;
-  if (want) (tools?.[want] ?? own).visible = true;
+  // Missing tools must never become the resident's unrelated default tool.
+  const selected = want ? tools?.[want] : undefined;
+  if (selected) selected.visible = true;
   const props = m.userData.yardProps as Record<string, THREE.Object3D> | undefined;
   const yp = villagerYardProp(n);
   if (props) for (const k of Object.keys(props)) props[k]!.visible = k === yp;
@@ -430,23 +471,27 @@ export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villag
 
 // ---- WQ1 stage 2: far villagers. The frame budget allows only 3 full rigs (~10 calls each); beyond them, up to 3 more
 // villagers are drawn as ONE static mesh each (same look, rest pose, a small walking bob), so a village reads as
-// inhabited and nobody pops into existence at 15 m. Geometry is shared per look (role, gender, palette, profession).
+// inhabited and nobody pops into existence at 15 m. Cache geometry per actual identity; each active mesh owns its clone.
 const farGeo = new Map<string, THREE.BufferGeometry>();
-function farLookKey(n: NpcState): string {
-  return `${n.role}|${n.gender}|${n.palette}|${n.profession}|${String(n.id ?? '').length % 4}`;
-}
 function farMeshFor(n: NpcState): THREE.Mesh {
-  const key = farLookKey(n);
+  const key = villagerFarLookKey(n);
   let geo = farGeo.get(key);
   if (!geo) {
     const full = createVillager(n);
+    (full.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
     const flat = flattenProp(full) as THREE.Mesh;
     geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
     full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
-    if (farGeo.size > 64) farGeo.clear();
-    farGeo.set(key, geo);
-  }
-  const m = new THREE.Mesh(geo, propMat);
+    if (farGeo.size >= 64) {
+      const oldest = farGeo.keys().next().value;
+      if (oldest !== undefined) {
+        farGeo.get(oldest)?.dispose();
+        farGeo.delete(oldest);
+      }
+    }
+  } else farGeo.delete(key);
+  farGeo.set(key, geo);
+  const m = new THREE.Mesh(geo.clone(), propMat);
   m.name = 'npc-far';
   return m;
 }
@@ -471,14 +516,14 @@ export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[
   for (const [id, m] of st.shown) {
     if (keep.has(id)) continue;
     group.remove(m);
+    m.geometry.dispose();
     st.shown.delete(id);
   }
   for (const { n } of pick) {
     let m = st.shown.get(n.id);
     if (!m) {
       m = farMeshFor(n);
-      if (n.role === 'child') m.scale.setScalar(0.62);
-      else if (n.role === 'elder') m.scale.setScalar(0.92);
+      // flattenProp already bakes the full rig's child/elder scale into geometry.
       st.shown.set(n.id, m);
       group.add(m);
       m.rotation.y = n.yaw;

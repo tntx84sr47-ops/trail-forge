@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4924** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3802** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 62
-- next (P0) 0 · open 3406 · claimed 1 · done 337 · rejected 32 · dup 2
+- **4926** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3804** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 63
+- next (P0) 0 · open 3408 · claimed 1 · done 337 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
 | LIVEOPS | 2026-12-11 14:13 | LIVEOPS: RELEASE-CHECKLIST line 12 PASS — restore-world dry-run on the real worker code (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-10 22:29 | inventory: the other ChatGPT review branches and why they are parked (#1303) |
+| ChatGPT/art | 2026-12-11 15:39 | ChatGPT Agent01 main intake: upper/lower garment, boots, neck root, eye optics (opt-in rev |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -128,7 +128,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 118
+## Waiting for the owner (Viktor) — top 40 of 119
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -166,17 +166,17 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-275dd5f | ASK | 6 | ITEMS | open | 1 | 2026-12-11 | owner: decide village income (a)/(b) and the raw-price collapse (cap / demand / keep) |
 | S-605d350 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: decide on village self-production (cap / more demand / keep) |
+| S-e1b7d22 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | if a villager looks odd, tell which village and time of day — there is no off-switch yet, add `?npcindiv=0` if the owner wants one |
 | S-eaa7a71 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: with resets gone, treasuries really never refill — option (a) village income matters now |
 | S-3d90151 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | owner brief: village income (a) vs bigger treasuries (b) |
 | S-84776a9 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | 1) owner: tell me WHERE it lags (riding? village? start?) so I can profile that exact case |
 | S-a1cbd0e | ASK | 6 | LEAD | open | 1 | 2026-12-10 | owner: option (a) village income so Meadow is not dry after one sale |
 | S-ecbe598 | ASK | 6 | LEAD | open | 1 | 2026-12-09 | Viktor runs WD-2/3 main + golden runs |
-| S-2057214 | ASK | 6 | ITEMS | open | 1 | 2026-12-08 | owner: do you want a little inertia + a spooking horse (courage / turn / accel then act)? Without it half of the gear stats stay decoration |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 171 | 1520 |
+| LEAD | 28 | 171 | 1521 |
 | WORLD | 5 | 13 | 367 |
 | COMBAT | 3 | 8 | 241 |
 | ITEMS | 17 | 25 | 378 |

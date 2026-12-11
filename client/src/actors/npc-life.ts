@@ -1,8 +1,10 @@
 import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
+import { npcManner, mannerWalkAllowed, type NpcManner } from './npc-manner';
+import { domesticActivity, domesticPose, domesticProp, mealBowlOffset, mealSupportPose, waterDrawPose } from './npc-domestic';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
-import { fidgetAt, greetStep, takeGreetStarted, villagerWork, type Fidget, type GreetState } from './npc-style';
+import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, type Fidget, type GreetState } from './npc-style';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -40,6 +42,7 @@ interface LifeState {
   bounce: number;
   lastY?: number;
   greet: GreetState;
+  manner: NpcManner;
 }
 
 export { FIDGETS, fidgetAt, type Fidget } from './npc-style';
@@ -60,7 +63,7 @@ export type NpcLifeResult = { look: number; greetStarted: boolean };
  */
 export function npcLife(
   m: THREE.Object3D,
-  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind'>>,
+  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind' | 'taskTargetId' | 'cargo'>>,
   anim: string,
   dt: number,
   viewer?: { x: number; y?: number; z: number } | null,
@@ -69,12 +72,15 @@ export function npcLife(
   const look = m.userData.look as Look | undefined;
   const poser = m.userData.poser as Poser | undefined;
   if (!j || !look || !poser) return { look: 0, greetStarted: false };
-  const s: LifeState = (m.userData.life ??= { t: look.seed, look: 0, lookP: 0, fid: 0, bounce: 0, greet: { armed: true, t: 0 } });
+  const s: LifeState = (m.userData.life ??= { t: look.seed, look: 0, lookP: 0, fid: 0, bounce: 0, greet: { armed: true, t: 0 }, manner: npcManner(look.seed) });
   dt = Math.min(dt, 0.1);
   s.t += dt;
   const P = poser.snapshot();
   const k = 1 - Math.exp(-dt / 0.25);
-  const work = n.anim ? villagerWork(n as Pick<NpcState, 'anim' | 'profession' | 'taskKind'>) : null;
+  const work = n.anim ? villagerWorkForClip({ anim: n.anim, profession: n.profession, taskKind: n.taskKind ?? 'idle', taskTargetId: n.taskTargetId ?? null }, anim) : null;
+
+  const domestic = domesticActivity(n, anim, !!work);
+  const prop = domesticProp(n, anim, work);
 
   // ---- look at the viewer
   let wantYaw = 0;
@@ -97,7 +103,7 @@ export function npcLife(
 
   // ---- idle fidgets (only while really idle and not looking at someone)
   const forced = m.userData.forceFidget as Fidget | undefined; // lab / tests
-  const f = anim !== 'idle' || work ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
+  const f = anim !== 'idle' || work || domestic ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
   const fw = f.kind && Math.abs(s.look) < 0.25 ? f.w : 0;
   s.fid += (fw - s.fid) * k;
   const w = s.fid;
@@ -154,7 +160,7 @@ export function npcLife(
 
   // ---- N3: greeting wave when the player walks up, dozing at deep night, open-handed talk in a dialog
   const vd = viewer ? Math.hypot(viewer.x - n.x, viewer.z - n.z) : Infinity;
-  const wave = greetStep(s.greet, vd, anim, dt);
+  const wave = greetStep(s.greet, vd, work || prop === 'bowl' ? 'work' : anim, dt);
   const greetStarted = takeGreetStarted(s.greet);
   if (wave > 0.001 && !work) {
     const to = (cur: number, v: number) => cur + (v - cur) * wave;
@@ -170,11 +176,12 @@ export function npcLife(
   }
   if (anim === 'talk' && !work) {
     // both hands speak: palms open toward the listener in turns, now and then a point toward the village
-    const beat = Math.sin(s.t * 2.2 + look.seed);
-    const point = Math.max(0, Math.sin(s.t * 0.37 + look.seed) - 0.75) * 4; // a short point every ~17 s
-    sLx = -0.75 + Math.max(0, -beat) * 0.35; sLy = 0.35; sLz = 0.25; eLx = -1.1 - Math.max(0, -beat) * 0.2;
-    sRx = -0.8 + Math.max(0, beat) * 0.35 - point * 0.6; sRy = -0.35 + point * 0.35; sRz = -0.25 - point * 0.2; eRx = -1.05 + point * 0.8;
-    headX += Math.sin(s.t * 3.1) * 0.04; // nods while speaking
+    const manner = s.manner;
+    const beat = Math.sin(s.t * 2.2 * manner.talkTempo + look.seed) * manner.talkAmplitude;
+    const point = Math.max(0, Math.sin(s.t * 0.37 * manner.talkTempo + look.seed) - 0.75) * 4 * manner.talkAmplitude; // a short point every ~17 s
+    sLx = -0.75 + Math.max(0, -beat) * 0.35; sLy = 0.35; sLz = 0.25 + manner.sideBias; eLx = -1.1 - Math.max(0, -beat) * 0.2;
+    sRx = -0.8 + Math.max(0, beat) * 0.35 - point * 0.6; sRy = -0.35 + point * 0.35; sRz = -0.25 - point * 0.2 + manner.sideBias; eRx = -1.05 + point * 0.8;
+    headX += Math.sin(s.t * 3.1 * manner.talkTempo + look.seed) * manner.nodAmplitude; // nods while speaking
   }
 
   // ---- walk variety: elders swing their arms less, children skip
@@ -185,6 +192,11 @@ export function npcLife(
       eLx = Math.min(eLx, -0.35);
       eRx = Math.min(eRx, -0.35);
     }
+  }
+
+  if (mannerWalkAllowed(anim, !!work, look.child, look.elder)) {
+    sLx *= s.manner.walkSwing;
+    sRx *= s.manner.walkSwing;
   }
 
   // ---- N2 work motions per tool (strike peaks where the Poser's sin(phase) = -1, so the chips stay in sync)
@@ -224,6 +236,12 @@ export function npcLife(
       sRx = -0.45 - back * 1.9 + bob; sRz = -0.1; eRx = -0.2 - back * 0.4;
       sLx = -0.55 - back * 1.3 + bob; sLy = 0.65; eLx = -0.7;
       torsoX = 0.05 - back * 0.12; headX = 0.12;
+    } else if (work === 'draw') {
+      const p = waterDrawPose(ph);
+      torsoX = p.torsoX; headX = p.headX;
+      sLx = sRx = p.shoulderX; sLy = sRy = 0;
+      sLz = p.shoulderZ; sRz = -p.shoulderZ;
+      eLx = eRx = p.elbowX;
     } else if (work === 'guard') {
       // staff planted upright in the right hand, slow look around the yard, weight shifting
       sRx = -0.3; sRz = -0.12; eRx = -1.27; sRy = 0;
@@ -236,10 +254,26 @@ export function npcLife(
     }
   }
 
+  // Domestic activity is visual only. A greeting owns the arms first; no conflict with a work or dialogue clip.
+  if (domestic && wave <= 0.001) {
+    const d = domesticPose(domestic, s.t, look.seed);
+    torsoX += d.torsoX; torsoZ += d.torsoZ;
+    headX += d.headX; headY += d.headY;
+    sLx += d.armL; sRx += d.armR; eLx += d.elbowL; eRx += d.elbowR;
+  }
+
   // ==== LEAD begin ==== ART-INT-7 idle breath/sway + slope lean (render only)
   const vis = npcVisualDelta(m as never, look, anim, dt, !!work);
   torsoX += vis.torsoX; torsoZ += vis.torsoZ; headX += vis.headX;
   // ==== LEAD end ====
+  const props = m.userData.domesticProps as {
+    bowl: THREE.Object3D; pail: THREE.Object3D; mealHand: THREE.Object3D;
+    scratch: THREE.Vector3; handInverse: THREE.Matrix4; scale: number;
+  } | undefined;
+  if (prop === 'bowl' && props?.mealHand) {
+    const p = mealSupportPose(s.t, look.seed);
+    sLx = p.shoulderX; sLy = p.shoulderY; sLz = p.shoulderZ; eLx = p.elbowX;
+  }
   const seat = m.userData.seat as THREE.Object3D | undefined;
   if (seat) seat.visible = anim === 'sit' || anim === 'sleep';
   j.head.rotation.set(headX, headY, 0);
@@ -248,5 +282,16 @@ export function npcLife(
   j.armR.shoulder.rotation.set(sRx, sRy, sRz);
   j.armL.elbow.rotation.x = eLx;
   j.armR.elbow.rotation.x = eRx;
+  if (props) {
+    props.bowl.visible = prop === 'bowl';
+    props.pail.visible = prop === 'pail';
+    if (props.bowl.visible && props.mealHand) {
+      // Resolve after all joint writes, in the root frame; keep the bowl upright.
+      m.worldToLocal(props.mealHand.getWorldPosition(props.scratch));
+      props.bowl.position.copy(props.scratch);
+      const e = props.handInverse.copy(props.mealHand.matrixWorld).invert().multiply(m.matrixWorld).elements;
+      props.bowl.position.y += mealBowlOffset(props.scale, e[4]!, e[5]!, e[6]!);
+    }
+  }
   return { look: s.look, greetStarted };
 }
