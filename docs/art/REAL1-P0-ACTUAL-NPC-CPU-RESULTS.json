@@ -1,0 +1,231 @@
+{
+  "source": "011a3dba13605bbda3f5ae8bcf1b5df8f2b9ba5c",
+  "mainInspected": "250d4b477f6bdb24abc606e9fdb530f300995dcc",
+  "typescript": "5.8.3",
+  "typescriptBlob": "c927ce990a58c626bc7cb7dea7cb9ee94b4784c5",
+  "three": "0.187.0",
+  "threeCoreBlob": "0ee9b6d588348c3177b91d6093cfe8b167778db8",
+  "mergeBlob": "cc9b14d3f2b1619ef617810a3d36e4e43b69211f",
+  "bakeBlob": "4740f56d03dd2517d211ecf3251d851dacb52f02",
+  "moduleCount": 17,
+  "checks": 7646,
+  "fixtures": 21,
+  "steps": 3780,
+  "queryCount": 0,
+  "unusedGuardCalls": 0,
+  "sourceMeshTotal": 283,
+  "bakedMeshTotal": 31,
+  "method": "actual procedural NPC and Poser source, real Three CPU, TS transpileModule, unequipped actors; horizontal reference plane, not game terrain or renderer",
+  "rows": [
+    {
+      "id": "elder_lakeside",
+      "scale": 1,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.831063,
+      "maxHeight": 1.860595,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "elder_forest",
+      "scale": 0.94,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.748645,
+      "maxHeight": 1.776847,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "elder_meadow",
+      "scale": 0.94,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.652609,
+      "maxHeight": 1.679263,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "elder_ridge",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.856001,
+      "maxHeight": 1.885935,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "elder_coast",
+      "scale": 0.94,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.73018,
+      "maxHeight": 1.758085,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "keeper_iva",
+      "scale": 1,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.758566,
+      "maxHeight": 1.78693,
+      "maxGap": 0,
+      "maxSpirit": 0.07769
+    },
+    {
+      "id": "captain_soot_npc",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.850676,
+      "maxHeight": 1.879436,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_fisher",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.860065,
+      "maxHeight": 1.890066,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_lumberjack",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.85482,
+      "maxHeight": 1.884735,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_farmer",
+      "scale": 1,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.758957,
+      "maxHeight": 1.787326,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_horsekeeper",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.857618,
+      "maxHeight": 1.887577,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_miner",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.856079,
+      "maxHeight": 1.886426,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_sailor",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.858433,
+      "maxHeight": 1.888406,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_trader",
+      "scale": 1,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.763126,
+      "maxHeight": 1.790541,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_marketman",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.85825,
+      "maxHeight": 1.887896,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_smith",
+      "scale": 1,
+      "sourceMeshes": 14,
+      "bakedMeshes": 2,
+      "minHeight": 1.852712,
+      "maxHeight": 1.882594,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_herbalist",
+      "scale": 1,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.837626,
+      "maxHeight": 1.867263,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_child_girl",
+      "scale": 0.66,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.164675,
+      "maxHeight": 1.18346,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "resident_child_boy",
+      "scale": 0.68,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.265115,
+      "maxHeight": 1.285519,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "story_marta",
+      "scale": 1,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.831995,
+      "maxHeight": 1.861542,
+      "maxGap": 0,
+      "maxSpirit": 0
+    },
+    {
+      "id": "story_iva_shore",
+      "scale": 1,
+      "sourceMeshes": 13,
+      "bakedMeshes": 1,
+      "minHeight": 1.763495,
+      "maxHeight": 1.791938,
+      "maxGap": 0,
+      "maxSpirit": 0
+    }
+  ]
+}
