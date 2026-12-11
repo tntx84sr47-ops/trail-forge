@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
 import { limbProfile } from './npc-limb-art';
-import { residentShape } from './npc-proportion';
+import { residentShape, residentVisualIdentity } from './npc-proportion';
 import { createLimbDeformer, npcDeformEnabled } from './npc-limb-deform';
 import { midCandidate, midPose, easeMid } from './npc-mid-motion';
 import { yardArt, type YardKind } from './npc-yard-art';
@@ -209,7 +209,9 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const shape = residentShape(n);
   const scale = shape.scale;
   const hips = new THREE.Group();
-  hips.scale.setScalar(scale);
+  hips.scale.set(scale*shape.width,scale,scale*shape.depth);
+  g.userData.visualIdentity = residentVisualIdentity(n);
+  g.userData.visualScale = scale;
 
   const skin = pal.skin;
   const cloth = shade(pal.cloth, 0.85 + h1 * 0.35);
@@ -564,6 +566,7 @@ function farMeshFor(n: NpcState): THREE.Mesh {
   const m = new THREE.Mesh(geo.clone(), propMat);
   m.name = 'npc-far';
   m.userData.farLookKey = key;
+  m.userData.visualScale = residentShape(n).scale;
   m.userData.walkSeed = npcHash(n.id, 17);
   m.userData.walkBob = 0;
   return m;
@@ -580,6 +583,13 @@ type MidJoints = {
   legL: { hip: THREE.Object3D; knee: THREE.Object3D };
   legR: { hip: THREE.Object3D; knee: THREE.Object3D };
 };
+export function disposeVillager(m: THREE.Object3D): void {
+  releaseFarRepresentation(m);
+}
+/** True only for immutable model inputs, not day-to-day task changes. */
+export function villagerNeedsRebuild(m: THREE.Object3D, n: NpcState): boolean {
+  return m.userData.visualIdentity !== residentVisualIdentity(n);
+}
 function releaseFarRepresentation(m: THREE.Object3D): void {
   (m.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
   const owned = new Set<THREE.BufferGeometry>();
@@ -707,7 +717,7 @@ export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[
       group.add(m);
       m.rotation.y = n.yaw;
     }
-    const scale = n.role === 'child' || n.profession === 'child' ? .62 : n.role === 'elder' || n.profession === 'elder' ? .92 : 1;
+    const scale = m.userData.visualScale as number;
     const bob = farWalkCue(m.userData.walkBob, n.anim === 'walk', st.t, m.userData.walkSeed, dt, scale);
     m.userData.walkBob = bob;
     if (m.userData.midActive) updateMidRig(m, n, st.t, dt, scale);
