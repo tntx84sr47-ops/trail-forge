@@ -92,3 +92,30 @@ Baseline: main after #1196. New world as the client creates it for a new player:
   - `tests/items-w207-market-take.test.ts`: rules, order, all-or-nothing, and a Fine hammer refused while a crafted one sells.
   - `tests/items-w207-first-hour.test.ts`: craft → sell at the next funded village.
   - e2e `items-w207-craft-sale`: real tap. Shot `docs/shots/items-w207-tools-en-956x440.png`.
+
+## Stage 4 (2026-12-11): save / load and rejoin — and a data-loss bug
+- **Finding 5 (BUG, fixed).** In a solo game, every reload reset ALL villages.
+  - What reset: treasury, stock, food, relations and project progress.
+  - Who was hit:
+    - Every phone loads its autosave through `importSave` at start (client/src/save/idb.ts).
+    - In world v2 it happened from the first minute: Forest starts with `project: null`.
+    - In v1 it started as soon as any village finished a project.
+  - Cause: the save guard (I10, `shared/migrate/items-save-guard.ts`) took a null `project` for a broken village, then regenerated every village from the seed. It also compared v2 saves against a v1 world.
+  - Side effect: the reset treasuries were free coins. Reload, and Meadow has its 80 again.
+  - Fix:
+    - Null is accepted exactly where the type allows it: `VillageState.project`, `NpcState.cargo`. A caravan's cargo stays strict.
+    - A v2 save is checked against a v2 world.
+    - Broken villages (stock not a record, a string for a project) still regenerate.
+  - Proof: the new e2e `items-w207-reload` fails without the fix (treasury 14 → 80 after the reload) and passes with it.
+- **Receipt (tests/items-w207-save-rejoin.test.ts), Family and Classic.** After the first hour's trades (partial wood sale, crafted hammer sold, food bought), the solo save code keeps the following:
+  - every coin, unit and uid (ledger equal);
+  - treasuries and village stock;
+  - the replay guard: the same three txIds after the load pay nothing;
+  - a plank craft queued before the save, which finishes once (1 wood, 2 planks);
+  - the item counter: a hammer crafted after the load gets a new uid, never a sold one.
+- **The room path (room snapshot → new room, the hub's restart).**
+  - Dad's and the kid's purses and bags are kept.
+  - The kid's purse is untouched while they are offline and dad trades.
+  - Replays by either after the restart pay nothing.
+  - The I2 invariants are clean.
+- Not here: grants (W2-05/FIN-4 own saves of older builds and the two-phone path).
