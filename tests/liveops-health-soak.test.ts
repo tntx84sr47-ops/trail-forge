@@ -39,7 +39,7 @@ describe('S-2ba4ab4: deploy health soak', () => {
     const deploy = readFileSync('.github/workflows/deploy-server.yml', 'utf8');
     expect(deploy.indexOf('scripts/health-soak.mjs')).toBeGreaterThan(deploy.indexOf('did not report commit'));
     expect(readFileSync('.github/workflows/nightly-live.yml', 'utf8')).toContain('scripts/health-soak.mjs http://127.0.0.1:8791');
-    // the nightly job runs Node 20 (no built-in WebSocket): the script falls back to the server's `ws` package
+    // a Node without a built-in WebSocket (the nightly ran Node 20 at first): the script falls back to the server's `ws` package
     expect(readFileSync('scripts/health-soak.mjs', 'utf8')).toContain("globalThis.WebSocket ?? (await import('ws')).default");
   });
 });

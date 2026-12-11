@@ -605,3 +605,4 @@ date	id	status	by	target	note
 2026-12-11	S-2ea8414	claimed	claude5	COMBAT	batch 23: an ammo count on the hotbar cell of the bow (arrows), crossbow (bolts) and sling (stones; none where stones are free) — a COMBAT badge, no hud.ts change
 2026-12-11	S-187c249	done	COMBAT		stale: the COMBAT part of WE10c was answered 2026-12-05 (no new frame field needed, terrainDelta already travels in room frames; tests/b1-room-terrain-delta.test.ts) and WORLD wired WE10c the same day
 2026-12-11	S-9f63165	done	COMBAT		the COMBAT k8c bolt seed ITEMS waited for is in (PR 1167, 2026-12-10); I-E9 is ITEMS to ship
+2026-12-11	S-4fa11e9	done	claude5-liveops	LIVEOPS	EN village toasts (caravan, built, tier, raid, raid repelled, war) now name villages in English: client/src/ui/village-toast-args.ts wraps hud.toast (sim.ts sends RU names)
