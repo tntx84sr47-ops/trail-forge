@@ -52,9 +52,9 @@ diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
      }
    }
 +  /** Undo only the prior frame's owned additive translation, before FK. */
-+  releaseSupportShift():void{
++  releaseSupportShift(reset=false):void{
 +    this.j.body.position.x-=this.support.x;this.j.body.position.z-=this.support.z;
-+    this.support.x=this.support.z=0;
++    this.support.x=this.support.z=0;if(reset)this.supportX=this.supportZ=0;
 +  }
 +  private reachDeficit(f:FootState,leg:RigJoints['legL']):number{
 +    this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
@@ -75,7 +75,7 @@ diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
 -    const a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
 +    let a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
 +    const supportOK=this.supportPilot&&supportAllowed&&!stiffLeft&&j.body.parent===this.root&&
-+      j.legL.hip.parent===j.body&&j.legR.hip.parent===j.body&&
++      j.legL.hip.parent===j.body&&j.legR.hip.parent===j.body&&Math.abs(j.body.quaternion.x)+Math.abs(j.body.quaternion.y)+Math.abs(j.body.quaternion.z)<1e-6&&
 +      (anim==='walk'||anim==='run'||anim==='sprint')&&speed>.25&&ground.focus&&
 +      Math.hypot(this.root.position.x-ground.focus.x,this.root.position.z-ground.focus.z)<8;
 +    if(supportOK){
@@ -110,7 +110,7 @@ diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
      if (armBase || this.cinematicArm) {
        (this.cinematicArm ??= new CinematicArmResidue()).step(this.cur, this.tgt, armBase, k, !!contact);
      }
-+    this.grounding.releaseSupportShift();
++    this.grounding.releaseSupportShift(this.carry||this.motion.freeFeet);
      this.apply();
 -    if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
 +    if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL, !contact && !this.meal && this.fellT < 0 && !this.flash && this.workT < 0 && !this.craftStyle && !armBase && !cinematicOwnsSpeech());
