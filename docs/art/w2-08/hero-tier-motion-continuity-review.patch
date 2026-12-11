@@ -1,0 +1,66 @@
+diff --git a/client/src/actors/hero-art-live.ts b/client/src/actors/hero-art-live.ts
+--- a/client/src/actors/hero-art-live.ts
++++ b/client/src/actors/hero-art-live.ts
+@@ -93,3 +93,13 @@
+-  const a = (rig.root.userData as { heroArt?: Art }).heroArt;
+-  if (!a || !(dt > 0)) return;
+-  if (a.look && a.lite !== artLite()) { releaseHeroArt(rig); attachHeroArt(rig, a.look); return; } // the tier changed: rebuild at the other detail
++  let a = (rig.root.userData as { heroArt?: Art }).heroArt;
++  if (!a || !(dt > 0)) return;
++  if (a.look && a.lite !== artLite()) {
++    const prev = a;
++    releaseHeroArt(rig);
++    attachHeroArt(rig, prev.look!);
++    a = (rig.root.userData as { heroArt?: Art }).heroArt;
++    if (!a) return;
++    // Tier changes replace the surfaces, not the persistent accessory pivots.
++    // Keep the original spring rest and velocity; update the new skin this frame.
++    a.sec = prev.sec ?? a.sec; a.bag = prev.bag;
++    a.px = prev.px; a.pz = prev.pz; a.speed = prev.speed; a.yaw = prev.yaw;
++  }
+diff --git a/tests/e2e/lead-hero-art.spec.ts b/tests/e2e/lead-hero-art.spec.ts
+--- a/tests/e2e/lead-hero-art.spec.ts
++++ b/tests/e2e/lead-hero-art.spec.ts
+@@ -34,2 +34,42 @@
+   });
+ }
++
++test('hero detail transitions preserve the mounted rig and bag motion state', async () => {
++  test.setTimeout(180_000);
++  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&gpu=1');
++  try {
++    await page.evaluate(() => {
++      document.getElementById('tutSkip')?.click();
++      const tf = (window as any).__tf;
++      tf.command({ type: 'setQuality', q: 'high' });
++    });
++    await expect.poll(() => page.evaluate(() => {
++      const root = (window as any).__tf.scene.getObjectByName('char-hero-adult');
++      return root?.userData.heroArt?.lite;
++    })).toBe(false);
++    await page.evaluate(() => {
++      const root = (window as any).__tf.scene.getObjectByName('char-hero-adult');
++      const a = root.userData.heroArt;
++      if (!a.sec) throw new Error('missing original accessory spring');
++      (window as any).__tierReceipt = { root, sec: a.sec, bag: root.getObjectByName('gear-bag') };
++    });
++    for (const [quality, lite] of [['low', true], ['high', false], ['low', true], ['high', false]] as const) {
++      await page.evaluate(q => (window as any).__tf.command({ type: 'setQuality', q }), quality);
++      await expect.poll(() => page.evaluate(() => {
++        const w = window as any;
++        const root = w.__tf.scene.getObjectByName('char-hero-adult'), a = root?.userData.heroArt;
++        let arms = 0, legs = 0, head = 0;
++        root?.traverse((o: any) => {
++          if (o.name === 'art-hero-weighted-arm') arms++;
++          if (o.name === 'art-hero-weighted-leg') legs++;
++          if (o.name === 'sculpted-face') head++;
++        });
++        return { lite: a?.lite, sameRoot: root === w.__tierReceipt.root,
++          sameSpring: a?.sec === w.__tierReceipt.sec, sameBag: root?.getObjectByName('gear-bag') === w.__tierReceipt.bag,
++          arms, legs, head };
++      })).toEqual({ lite, sameRoot: true, sameSpring: true, sameBag: true, arms: 2, legs: 2, head: 1 });
++    }
++  } finally {
++    await browser.close();
++  }
++});
