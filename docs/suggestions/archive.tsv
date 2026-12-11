@@ -4802,3 +4802,5 @@ S-bca00b2	S-bca00b2	2026-12-11	LEAD	coord/HANDOFF.md:3150	a `?lang=` line in the
 S-6dd1a16	S-6dd1a16	2026-12-11	LIVEOPS	coord/HANDOFF.md:3151	1) the card could stop refreshing by itself when the tab is hidden (visibilitychange) to save the phone's battery
 S-6c82b25	S-6c82b25	2026-12-11	LEAD	coord/HANDOFF.md:3152	world-part/forest lifetime (dispose on rebuild) only with a phone renderer.info before/after
 S-556f4d7	S-556f4d7	2026-12-11	LEAD	coord/HANDOFF.md:3152	a "boot ms" line in `?perf` so the owner sees cold-start gains without a benchmark request
+S-0fcc47e	S-0fcc47e	2026-12-11	LEAD	coord/HANDOFF.md:3154	only promote to default after an iPhone `?gpu=1` run shows ≤2 ms extra per frame
+S-98b89cf	S-98b89cf	2026-12-11	LEAD	coord/HANDOFF.md:3154	offer the authored head in the creator only for the matching looks so nobody sees it silently drop back

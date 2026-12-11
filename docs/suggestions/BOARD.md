@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4803** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3713** distinct after merging repeats (`map.tsv`)
+- **4805** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3715** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3350 · claimed 1 · done 313 · rejected 23 · dup 2
+- next (P0) 0 · open 3352 · claimed 1 · done 313 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-10 20:23 | ITEMS W2-07 stage 4: save/rejoin receipt + fix: villages no longer reset on every reload ( |
 | LIVEOPS | 2026-12-10 21:19 | LIVEOPS S-4a9494b: pause the server health card refresh (#1281) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-10 20:39 | ChatGPT M37 sky patches (dome, sun height, glow, shadow window) (#1270) |
+| ChatGPT/art | 2026-12-10 21:36 | ChatGPT W2-04 device-perf patches (water, corridor, terrain stream) + stables toNonIndexed |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -176,7 +176,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 30 | 166 | 1488 |
+| LEAD | 30 | 166 | 1490 |
 | WORLD | 3 | 15 | 361 |
 | COMBAT | 3 | 8 | 239 |
 | ITEMS | 17 | 24 | 372 |
