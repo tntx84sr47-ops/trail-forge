@@ -1,0 +1,69 @@
+{
+  "pins": {
+    "closed": "5269b5303a6146d0711d75fb312bdbde23c9791d",
+    "open": "4707af4578e2ae3465c2db2a2082baa3252dc2b7"
+  },
+  "anchors": {
+    "closed": {
+      "checks": 5,
+      "output": {
+        "entry": {
+          "clear": 0,
+          "glass": 0,
+          "blocked": 256
+        },
+        "bed": {
+          "clear": 0,
+          "glass": 0,
+          "blocked": 256
+        },
+        "table": {
+          "clear": 0,
+          "glass": 2,
+          "blocked": 254
+        },
+        "chest": {
+          "clear": 0,
+          "glass": 0,
+          "blocked": 256
+        },
+        "center": {
+          "clear": 0,
+          "glass": 1,
+          "blocked": 255
+        }
+      }
+    },
+    "open": {
+      "checks": 5,
+      "output": {
+        "entry": {
+          "clear": 25,
+          "glass": 0,
+          "blocked": 231
+        },
+        "bed": {
+          "clear": 4,
+          "glass": 0,
+          "blocked": 252
+        },
+        "table": {
+          "clear": 8,
+          "glass": 2,
+          "blocked": 246
+        },
+        "chest": {
+          "clear": 2,
+          "glass": 0,
+          "blocked": 254
+        },
+        "center": {
+          "clear": 4,
+          "glass": 1,
+          "blocked": 251
+        }
+      }
+    }
+  },
+  "comparisons": 512
+}
