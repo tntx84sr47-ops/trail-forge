@@ -1,0 +1,466 @@
+{
+  "schema": "design-only-v1",
+  "period": [
+    117,
+    145
+  ],
+  "records": [
+    {
+      "id": "bolonia_bay",
+      "hub": "baelo",
+      "terrain": "coast",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "fish",
+        "sand"
+      ],
+      "activities": [
+        "shore fishing",
+        "cargo"
+      ],
+      "suitability": {
+        "farming": 2,
+        "forestry": 1,
+        "fishing": 3,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "sierra_plata",
+      "hub": "baelo",
+      "terrain": "upland",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "wood",
+        "herbs"
+      ],
+      "activities": [
+        "survey",
+        "grazing"
+      ],
+      "suitability": {
+        "farming": 1,
+        "forestry": 2,
+        "fishing": 1,
+        "wildlife": 2
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "sierra_san_bartolome",
+      "hub": "baelo",
+      "terrain": "upland",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "wood",
+        "herbs"
+      ],
+      "activities": [
+        "survey"
+      ],
+      "suitability": {
+        "farming": 1,
+        "forestry": 2,
+        "fishing": 1,
+        "wildlife": 2
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "barbate_valley",
+      "hub": "baesippo",
+      "terrain": "floodplain",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "water",
+        "grain"
+      ],
+      "activities": [
+        "farming",
+        "transport"
+      ],
+      "suitability": {
+        "farming": 3,
+        "forestry": 2,
+        "fishing": 1,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "barbate_marsh",
+      "hub": "baesippo",
+      "terrain": "wetland",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "reeds",
+        "fish"
+      ],
+      "activities": [
+        "fishing",
+        "bird observation"
+      ],
+      "suitability": {
+        "farming": 1,
+        "forestry": 1,
+        "fishing": 3,
+        "wildlife": 2
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "cadiz_bay",
+      "hub": "gades",
+      "terrain": "estuary",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "fish",
+        "salt_candidate"
+      ],
+      "activities": [
+        "shipping",
+        "salt supply"
+      ],
+      "suitability": {
+        "farming": 1,
+        "forestry": 1,
+        "fishing": 3,
+        "wildlife": 2
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "guadalete_valley",
+      "hub": "gades",
+      "terrain": "floodplain",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "grain",
+        "water"
+      ],
+      "activities": [
+        "farming"
+      ],
+      "suitability": {
+        "farming": 3,
+        "forestry": 2,
+        "fishing": 1,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "tarifa_coast",
+      "hub": "mellaria",
+      "terrain": "coast",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "fish"
+      ],
+      "activities": [
+        "navigation"
+      ],
+      "suitability": {
+        "farming": 2,
+        "forestry": 1,
+        "fishing": 3,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "algeciras_bay",
+      "hub": "carteia",
+      "terrain": "estuary",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "fish"
+      ],
+      "activities": [
+        "processing",
+        "shipping"
+      ],
+      "suitability": {
+        "farming": 1,
+        "forestry": 1,
+        "fishing": 3,
+        "wildlife": 2
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "guadarranque_valley",
+      "hub": "carteia",
+      "terrain": "floodplain",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "water",
+        "grain"
+      ],
+      "activities": [
+        "farming"
+      ],
+      "suitability": {
+        "farming": 3,
+        "forestry": 2,
+        "fishing": 1,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "guadiaro_valley",
+      "hub": "barbesula",
+      "terrain": "floodplain",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "water",
+        "grain"
+      ],
+      "activities": [
+        "farming"
+      ],
+      "suitability": {
+        "farming": 3,
+        "forestry": 2,
+        "fishing": 1,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "calpe_rock",
+      "hub": "calpe",
+      "terrain": "limestone_upland",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [],
+      "activities": [
+        "navigation",
+        "survey"
+      ],
+      "suitability": {
+        "farming": 0,
+        "forestry": 1,
+        "fishing": 0,
+        "wildlife": 2
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "los_alcornocales_area",
+      "hub": "carteia",
+      "terrain": "woodland",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "wood",
+        "cork_candidate"
+      ],
+      "activities": [
+        "forestry",
+        "observation"
+      ],
+      "suitability": {
+        "farming": 0,
+        "forestry": 3,
+        "fishing": 0,
+        "wildlife": 3
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "tangier_bay",
+      "hub": "tingis",
+      "terrain": "coast",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "fish"
+      ],
+      "activities": [
+        "shipping"
+      ],
+      "suitability": {
+        "farming": 2,
+        "forestry": 1,
+        "fishing": 3,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "cape_spartel",
+      "hub": "tingis",
+      "terrain": "headland",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [],
+      "activities": [
+        "navigation"
+      ],
+      "suitability": {
+        "farming": 0,
+        "forestry": 0,
+        "fishing": 1,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "zilil_plain",
+      "hub": "zilil",
+      "terrain": "plain",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "grain",
+        "water"
+      ],
+      "activities": [
+        "farming"
+      ],
+      "suitability": {
+        "farming": 3,
+        "forestry": 1,
+        "fishing": 0,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "loukkos_estuary",
+      "hub": "lixus",
+      "terrain": "estuary",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "fish",
+        "reeds"
+      ],
+      "activities": [
+        "fishing",
+        "transport"
+      ],
+      "suitability": {
+        "farming": 1,
+        "forestry": 1,
+        "fishing": 3,
+        "wildlife": 2
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "loukkos_plain",
+      "hub": "lixus",
+      "terrain": "floodplain",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "grain",
+        "water"
+      ],
+      "activities": [
+        "farming"
+      ],
+      "suitability": {
+        "farming": 3,
+        "forestry": 2,
+        "fishing": 1,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "septem_peninsula",
+      "hub": "septem",
+      "terrain": "coast",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "fish"
+      ],
+      "activities": [
+        "navigation"
+      ],
+      "suitability": {
+        "farming": 2,
+        "forestry": 1,
+        "fishing": 3,
+        "wildlife": 1
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    },
+    {
+      "id": "rif_foothills",
+      "hub": "septem",
+      "terrain": "upland",
+      "modernGeographicAnchor": true,
+      "ancientExtent": "unverified",
+      "candidateGoods": [
+        "wood",
+        "herbs"
+      ],
+      "activities": [
+        "survey",
+        "grazing"
+      ],
+      "suitability": {
+        "farming": 1,
+        "forestry": 2,
+        "fishing": 1,
+        "wildlife": 2
+      },
+      "evidence": "H3 gameplay proposal",
+      "placement": "pending dated paleoenvironment and WORLD survey"
+    }
+  ],
+  "scale": "0 unsuitable, 1 low, 2 medium, 3 high; design ordinal, not historical measurement",
+  "rules": [
+    "Modern geographic names are locators, not evidence of ancient land cover",
+    "No mining or salt extraction without dated evidence and access",
+    "No spawning protected modern species based on modern distributions",
+    "Seasonal moisture, wind and flood effects are candidates, not measured ancient weather",
+    "No fixed coordinates or runtime IDs",
+    "WORLD/FAUNA/ECON retain authority"
+  ],
+  "researchQueue": [
+    "ancient shoreline and estuary sediment cores",
+    "dated pollen and charcoal assemblages",
+    "archaeobotanical and faunal assemblages",
+    "ancient agricultural land use",
+    "historical salt production and quarry evidence",
+    "water catchment and ancient infrastructure"
+  ]
+}
