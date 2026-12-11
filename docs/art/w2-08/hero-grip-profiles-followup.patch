@@ -1,0 +1,8 @@
+diff --git a/client/src/actors/hero-art-live.ts b/client/src/actors/hero-art-live.ts
+--- a/client/src/actors/hero-art-live.ts
++++ b/client/src/actors/hero-art-live.ts
+@@ -106,1 +106,3 @@
+-  a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, [a.gripL?.children.length ? 1 : 0, a.gripR?.children.length ? 1 : 0]);
++  const leftGrip = a.gripL?.children.some(x => x.name === 'tool:lantern') ? .6 : a.gripL?.children.length ? 1 : 0;
++  const rightGrip = a.gripR?.children.some(x => x.name === 'tool:hammer') ? .8 : a.gripR?.children.length ? 1 : 0;
++  a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, [leftGrip, rightGrip]);
