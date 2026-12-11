@@ -2,9 +2,10 @@ import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
 import { npcManner, mannerWalkAllowed, type NpcManner } from './npc-manner';
+import { marketDuty, marketPose } from './npc-market-art';
 import { domesticActivity, domesticPose, domesticProp, mealBowlOffset, mealSupportPose, waterDrawPose } from './npc-domestic';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
-import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, type Fidget, type GreetState } from './npc-style';
+import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, villagerScene, type Fidget, type GreetState } from './npc-style';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -63,7 +64,7 @@ export type NpcLifeResult = { look: number; greetStarted: boolean };
  */
 export function npcLife(
   m: THREE.Object3D,
-  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind' | 'taskTargetId' | 'cargo'>>,
+  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'id' | 'anim' | 'taskKind' | 'taskTargetId' | 'cargo'>>,
   anim: string,
   dt: number,
   viewer?: { x: number; y?: number; z: number } | null,
@@ -81,6 +82,8 @@ export function npcLife(
 
   const domestic = domesticActivity(n, anim, !!work);
   const prop = domesticProp(n, anim, work);
+  const speaking = n.id !== undefined && villagerScene().talkId === n.id;
+  const trading = marketDuty(n, anim, speaking, !!work);
 
   // ---- look at the viewer
   let wantYaw = 0;
@@ -174,7 +177,13 @@ export function npcLife(
     torsoX = 0.38 + br; headX = 0.55 + br; headY = 0.12;
     sLx = -0.55; sRx = -0.55; eLx = -1.25; eRx = -1.25; sLz = 0.12; sRz = -0.12;
   }
-  if (anim === 'talk' && !work) {
+  if (trading) {
+    // Quietly indicate the sample tray, not a conversation with an invented customer.
+    const p = marketPose(s.t, look.seed);
+    sRx = p.shoulderX; sRy = p.shoulderY; sRz = p.shoulderZ; eRx = p.elbowX;
+    sLx = -.12; sLy = 0; sLz = .09; eLx = -.25;
+    headX += p.headX; headY += p.headY;
+  } else if (anim === 'talk' && !work) {
     // both hands speak: palms open toward the listener in turns, now and then a point toward the village
     const manner = s.manner;
     const beat = Math.sin(s.t * 2.2 * manner.talkTempo + look.seed) * manner.talkAmplitude;
@@ -274,6 +283,8 @@ export function npcLife(
     const p = mealSupportPose(s.t, look.seed);
     sLx = p.shoulderX; sLy = p.shoulderY; sLz = p.shoulderZ; eLx = p.elbowX;
   }
+  const tray = m.userData.marketTray as THREE.Object3D | undefined;
+  if (tray) tray.visible = trading;
   const seat = m.userData.seat as THREE.Object3D | undefined;
   if (seat) seat.visible = anim === 'sit' || anim === 'sleep';
   j.head.rotation.set(headX, headY, 0);
