@@ -4748,3 +4748,7 @@ S-d44ff34	S-d44ff34	2026-12-10	LEAD	coord/HANDOFF.md:3127	the ChatGPT W2 review 
 S-d25a56d	S-d25a56d	2026-12-03	ChatGPT	coord/inbox-chatgpt.md:10	` at the end of each. Pull main first (Q1 engine, W1 rights, O1 canon are on it)
 S-90eb850	S-90eb850	2026-12-03	ChatGPT	coord/inbox-chatgpt.md:24	` at the end of each:
 S-471dca2	S-471dca2	2026-12-03	ChatGPT	coord/inbox-chatgpt.md:68	`. Screenshots: you cannot run the client, so give a `?lab=` page for each visual piece (like ?moblab=1) so Lead/Grok can screenshot it (coord/QA.md). Order = priority:
+S-873d0ba	S-873d0ba	2026-12-10	LEAD	coord/HANDOFF.md:3128	W2-06 INPUT-LIVE: the same 'involuntary cancel must not act' rule for touch (multitouch cancel) is untested
+S-b5f7b53	S-b5f7b53	2026-12-10	LEAD	coord/HANDOFF.md:3128	ITEMS: line 22 of drop-pickup.ts was the only capacity check, other pickup paths (crate take, market take) may have the same shape
+S-afb4394	S-afb4394	2026-12-10	LEAD	coord/HANDOFF.md:3129	ITEMS/WORLD/COMBAT add a property test for your own module the same way (money conservation, save round trip, inventory add/remove)
+S-8f919b6	S-8f919b6	2026-12-10	LEAD	coord/HANDOFF.md:3129	WORLD decides three-mesh-bvh / recast only after the owner answers Q3 in docs/decisions/OWNER-QUESTIONS-2026-12-10.md

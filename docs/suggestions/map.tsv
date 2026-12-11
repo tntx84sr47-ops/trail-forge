@@ -393,6 +393,7 @@ S-7bd4e38	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a kid-mode «🍞 G
 S-7db3437	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	fine-tune socket offsets once ChatGPT gives the furnace mesh frame		player phone recent		coord/HANDOFF.md:2948
 S-82a44d9	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone bench again (same link): expect draws about 130-140		player phone recent		coord/HANDOFF.md:2933
 S-84776a9	ASK	6	owner-ask	LEAD	open		1	2026-12-10	2026-12-10	LEAD	1) owner: tell me WHERE it lags (riding? village? start?) so I can profile that exact case		player owner recent		coord/HANDOFF.md:3058
+S-873d0ba	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	W2-06 INPUT-LIVE: the same 'involuntary cancel must not act' rule for touch (multitouch cancel) is untested		player phone recent		coord/HANDOFF.md:3128
 S-89e5e98	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	check phone cost: villagers x ~20 rigs run two extra additive calls per frame (math only)		player phone recent		coord/HANDOFF.md:3049
 S-8dcb799	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	COMBAT	a soft haptic tick on the same frame where the phone allows it		player phone recent		coord/HANDOFF.md:3001
 S-9d595da	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench: warm the phone first or randomise spot order to separate heat from scene cost		player phone recent		coord/HANDOFF.md:2935
@@ -564,7 +565,7 @@ S-ca771a6	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	ART	use actual grade/dura
 S-ccefe5d	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	ART	owner P0 diagnose root displacement vs foot drift on v1/v2 slopes, record videos		player owner recent		coord/HANDOFF.md:2713
 S-d1227c7	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	the gold stars could fly from the hit point to the ring		player x3 recent		coord/HANDOFF.md:2626 coord/HANDOFF.md:2631 coord/HANDOFF.md:2632
 S-d2dcea7	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	one table of world-shaping commands with their allowed roles		player x3 recent		coord/HANDOFF.md:2515 coord/HANDOFF.md:2516 coord/HANDOFF.md:2517
-S-d3fa14c	P2	6	work	LIVEOPS	open		1	2026-12-08	2026-12-08	COMBAT	let the chip offer the next need after a tap without waiting for the server echo		player phone recent		coord/HANDOFF.md:2479
+S-d3fa14c	P3	6	work	LIVEOPS	open		1	2026-12-08	2026-12-08	COMBAT	let the chip offer the next need after a tap without waiting for the server echo		player phone recent		coord/HANDOFF.md:2479
 S-d6775a8	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	keeper restocks from a second crate of the owner next to the shop		player owner recent		coord/HANDOFF.md:2675
 S-ddc6fc3	P3	6	work	COMBAT	open		1	2026-12-08	2026-12-08	ART	capture 7 canon profiles and at least 5 professions in paired 956x440 and 844x390 images		player phone recent		coord/HANDOFF.md:2721
 S-ded9124	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	ART	owner P1 starter T1–T5 and T2–T3 quest armour with coverage view and material-realistic grade differences		player owner recent		coord/HANDOFF.md:2713
@@ -1238,6 +1239,7 @@ S-b0e99b6	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	L1	RU-vs-EN length guard 
 S-b42a543	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	let a standing bakery order feed a different village of mine via the courier		player recent		coord/HANDOFF.md:3041
 S-b4f5e88	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	bench warm-up: skip first 3 s and call renderer.compile before the clock		player recent		coord/HANDOFF.md:2927
 S-b50f28f	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	L1	add a `?lang=ru` sweep for the 3 Settings sub-pages after scrolling		player recent		coord/HANDOFF.md:3104
+S-b5f7b53	P3	4	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	ITEMS: line 22 of drop-pickup.ts was the only capacity check, other pickup paths (crate take, market take) may have the same shape		player recent		coord/HANDOFF.md:3128
 S-b6f3a81	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	LEAD-3: a RU-locale pass (item chain card, courier, shop mentor/brand all show English under ?lang=ru)		player recent		coord/HANDOFF.md:2946
 S-b7a1ee9	P3	4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	show a thin progress bar under Skip		player recent		coord/HANDOFF.md:3114
 S-b9e2590	P3	4	work	ART	open		1	2026-12-10	2026-12-10	COMBAT	art lane: a band-width uniform in the meter shader would let Low thicken only the band without growing the ring		player recent		coord/HANDOFF.md:2983
@@ -2498,6 +2500,7 @@ S-98fc7af	ASK	4	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	Lead: decide 
 S-d25a56d	P3	4	work	LEAD	open		2	2026-12-03	2026-12-03	ChatGPT	` at the end of each. Pull main first (Q1 engine, W1 rights, O1 canon are on it)		player x2		coord/inbox-chatgpt.md:7 coord/inbox-chatgpt.md:10
 S-1339e2a	P3	3	work	LEAD	open		2	2026-12-10	2026-12-10	WORLD	a shared one-time-hint helper (hint-scope registerHint) so lanes stop writing their own flags (LEAD)		process ux x2 recent		coord/HANDOFF.md:2975 coord/HANDOFF.md:2977
 S-90a12fb	P3	3	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	1) still red alone (not mine, FIN-2): lead-courier en+ru ('No good routes from here' with the spec's setup: check packRoutes after W2-07), lead-coin-gift, lead-craft-lean (129.9 vs 151.7), lead-item-chain ru, lead-pc-input WASD, lead-stable x2		process bug/save recent		coord/HANDOFF.md:3126
+S-afb4394	P3	3	work	ITEMS	open		1	2026-12-10	2026-12-10	LEAD	ITEMS/WORLD/COMBAT add a property test for your own module the same way (money conservation, save round trip, inventory add/remove)		process bug/save recent		coord/HANDOFF.md:3129
 S-c89af74	P3	3	work	ITEMS	open		1	2026-12-10	2026-12-10	L1	conformance economy replays are still red on main (3 tests, lead-conformance-pack) — LEAD/ITEMS		process bug/save recent		coord/HANDOFF.md:3104
 S-f4aef46	P3	3	work	LIVEOPS	open		2	2026-12-10	2026-12-10	LIVEOPS	a 4-core runner (or the Cloudflare worker + one phone per job) to bring the two-phone tests back		process phone x2 recent		coord/HANDOFF.md:3059 coord/HANDOFF.md:3060
 S-1d8ff62	P3	3	work	LIVEOPS	open		2	2026-12-09	2026-12-09	PERF-AUTO	LIVEOPS: a CI job that runs qa:pull for new `WD BENCH` reports and appends the rows to docs/perf/DEVICE-2026-12.md		process phone x2 recent		coord/HANDOFF.md:2856 coord/HANDOFF.md:2857
@@ -2915,6 +2918,7 @@ S-ff08d5f	P3	3	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT art-directi
 S-4d151fb	P3	3	work	COMBAT	open		1	?	?	?	Central capture manifest with fixed camera/weather/seed and comparison hashes		player		coord/visual-01-production.md:23
 S-a9a23c2	P3	3	work	ITEMS	open		1	?	?	?	Route climate overlay and regional economy should share authoritative server climate rather than diverging preview logic		player		coord/visual-01-production.md:23
 S-c90d6c2	P3	3	work	WORLD	open		1	?	?	?	Material atlas and world-aligned texel density for architecture/terrain		player		coord/visual-01-production.md:23
+S-8f919b6	ASK	2	owner-ask	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD decides three-mesh-bvh / recast only after the owner answers Q3 in docs/decisions/OWNER-QUESTIONS-2026-12-10.md		process owner recent		coord/HANDOFF.md:3129
 S-0155492	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	add a thermal variant: a final 60 s baseline to measure the heat drop		process phone recent		coord/HANDOFF.md:2858
 S-06584f0	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	CI could skip Tests for coord/docs-only pushes (workflow edit, needs owner OK: .github/workflows is closed to lanes)		process owner recent		coord/HANDOFF.md:2859
 S-5fe813c	P3	2	work	WORLD	open		1	2026-12-09	2026-12-09	LEAD	a real phone smoke list in coord/QA.md for the controls (call, mount, dash, moves)		process phone recent		coord/HANDOFF.md:2909
