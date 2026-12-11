@@ -1,0 +1,98 @@
+diff --git a/client/src/net/remote-players.ts b/client/src/net/remote-players.ts
+--- a/client/src/net/remote-players.ts
++++ b/client/src/net/remote-players.ts
+@@ -13,14 +13,39 @@
+   app: string;
+   /** G194: last applied wearGear signature */
+   gearSig: string;
++  releaseBase?: () => void;
+ }
+ 
+ export interface RemoteDeps {
+   scene: THREE.Scene;
+   makeRig(char: 'hero' | 'jacqueline' | 'adam', app?: Appearance): CharacterRig;
+   makeBlob(): THREE.Object3D;
++  /** Opt-in: fresh private base geometry/materials and blob, empty gear sockets. */
++  ownBase?(rig: CharacterRig, blob: THREE.Object3D): () => void;
+ }
+ 
++/** Snapshot fresh production remote base meshes and blob before wardrobe changes.
++ * Shared texture maps and later equipment are not owned by this snapshot. */
++export function ownRemoteBase(rig: CharacterRig, blob: THREE.Object3D): () => void {
++  const geometries = new Set<THREE.BufferGeometry>();
++  const materials = new Set<THREE.Material>();
++  for (const root of [rig.root, blob]) root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) materials.add(mat);
++  });
++  let retired = false;
++  return () => {
++    if (retired) return;
++    retired = true;
++    for (const geo of geometries) geo.dispose();
++    for (const mat of materials) mat.dispose();
++    geometries.clear();
++    materials.clear();
++  };
++}
++
+ /** Other family members: interpolated while online, lying on their last spot while offline. */
+ export class RemotePlayers {
+   private slots = new Map<string, Slot>();
+@@ -76,8 +101,9 @@
+           rig.root.name = `remote-${m.id}`;
+           rig.root.rotation.order = 'YXZ';
+           const blob = this.deps.makeBlob();
++          const releaseBase = this.deps.ownBase?.(rig, blob);
+           this.deps.scene.add(rig.root, blob);
+-          slot = { rig, blob, char: m.char, app: appCode, gearSig: '' };
++          slot = { rig, blob, char: m.char, app: appCode, gearSig: '', releaseBase };
+           this.slots.set(m.id, slot);
+         }
+         const { rig, blob } = slot;
+@@ -98,8 +124,8 @@
+         if (gearOf && rig.wearGear) {
+           const gear = gearOf(m.id);
+           if (gear && gear.sig !== slot.gearSig) {
+-            slot.gearSig = gear.sig;
+             rig.wearGear(gear.equipment, gear.grades);
++            slot.gearSig = gear.sig;
+           }
+         }
+         // G188: peel fine gear beyond HERO_GEAR_FULL_DIST
+@@ -116,7 +142,12 @@
+   private drop(id: string): void {
+     const s = this.slots.get(id);
+     if (!s) return;
+-    this.deps.scene.remove(s.rig.root, s.blob);
+     this.slots.delete(id);
++    if (s.releaseBase) {
++      (s.rig.root.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
++      this.deps.scene.remove(s.rig.root, s.blob);
++      try { s.rig.wearGear?.({}, {}); }
++      finally { s.releaseBase(); }
++    } else this.deps.scene.remove(s.rig.root, s.blob);
+   }
+ }
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -78,7 +78,7 @@
+ import { mountShell, openCreator } from './start/start-ui';
+ import { mountS1Ui } from './ui/s1-ui';
+ import { BODY_SCALE, decodeAppearance, defaultAppearance, encodeAppearance, bodyKind, toHeroLook } from '@shared/appearance.ts';
+-import { RemotePlayers } from './net/remote-players';
++import { RemotePlayers, ownRemoteBase } from './net/remote-players';
+ import { applyGearLodRoot, gearLodLevel } from './actors/gear-lod.ts';
+ import { seasonalBias, seasonalHeadlineText } from '@shared/liveops/seasonal-bias.ts';
+ import { remoteGearOf } from '@shared/remote-gear.ts';
+@@ -957,6 +957,7 @@
+         ? makeAdam(adamTextures)
+         : createHeroAdult(app ? toHeroLook(app) : defaultHeroLook(), app ?? undefined),
+   makeBlob: createBlobShadow,
++  ownBase: ownRemoteBase,
+ });
+ let jacClaimSent = '';
+ let jacSyncT = 0;
