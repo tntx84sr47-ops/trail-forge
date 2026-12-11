@@ -1,0 +1,11 @@
+diff --git a/client/src/render/world2/dungeon-art-live.ts b/client/src/render/world2/dungeon-art-live.ts
+--- a/client/src/render/world2/dungeon-art-live.ts
++++ b/client/src/render/world2/dungeon-art-live.ts
+@@ -73,6 +73,7 @@
+       const door = toWorld(d, DOOR_AT);
+       if (pilot) {
+         const anchor = layout[0]!;
++        pilot.name = 'w209-shrine-pilot';
+         pilot.position.set(anchor.x, game.heightAt(anchor.x, anchor.z), anchor.z);
+         pilot.rotation.set(0, anchor.yaw, 0);
+         room.group.add(pilot);
