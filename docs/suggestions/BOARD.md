@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4809** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3718** distinct after merging repeats (`map.tsv`)
+- **4811** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3720** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3354 · claimed 1 · done 314 · rejected 23 · dup 2
+- next (P0) 0 · open 3356 · claimed 1 · done 314 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-10 20:23 | ITEMS W2-07 stage 4: save/rejoin receipt + fix: villages no longer reset on every reload ( |
 | LIVEOPS | 2026-12-10 21:46 | LIVEOPS S-e974f0b: /health busyMax24h (longest busy stretch) + card row (#1287) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
-| ChatGPT/art | 2026-12-10 21:42 | ChatGPT Agent01 live hero combined candidate (opt-in review flags) (#1286) |
+| ChatGPT/art | 2026-12-10 21:50 | ChatGPT W2-06 cinematic: 7 authored cutscene previews + family performance accents (#1288) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 29 | 166 | 1491 |
-| WORLD | 4 | 15 | 361 |
+| LEAD | 29 | 168 | 1491 |
+| WORLD | 4 | 14 | 362 |
 | COMBAT | 3 | 8 | 240 |
 | ITEMS | 17 | 24 | 372 |
-| ART | 4 | 23 | 237 |
+| ART | 4 | 22 | 238 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 41 |
 | Grok | 2 | 2 | 158 |
