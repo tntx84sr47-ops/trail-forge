@@ -1,0 +1,19 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {dirname,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const input=process.argv[2];if(!input)throw Error('pass original compiled chunk');
+const raw=readFileSync(input,'utf8');const sha=s=>createHash('sha256').update(s).digest('hex');if(sha(raw)!=='169374fe430875b383160dc64c48856420129b33781e7b6908ddded136459de3')throw Error('unexpected build');
+// Diagnostic shock, not a balance patch. Suppress only the three passive food credits.
+const edits=[['Pv(e,`food`,i(`fisher`)*1.6*vt(e.id,`food`)*a)','Pv(e,`food`,0)'],['Pv(e,`food`,i(`hunter`)*1.1*vt(e.id,`food`)*a)','Pv(e,`food`,0)'],['Pv(e,`food`,(o*3.5+Math.min(i(`farmer`),o*3)*2.8)*vt(e.id,`food`)*a)','Pv(e,`food`,0)']];let shock=raw;for(const [a,b] of edits){if(shock.split(a).length!==2)throw Error('preimage');shock=shock.replace(a,b);}
+// Repeated replacement text prevents unique reverse; verify exact original three spans via distinct markers.
+let candidate=raw;const unique=edits.map(([a],i)=>[a,`Pv(e,\`food\`,0/*hist-food-${i}*/)`]);for(const [a,b] of unique)candidate=candidate.replace(a,b);let reverse=candidate;for(const [a,b] of unique.slice().reverse())reverse=reverse.replace(b,a);if(reverse!==raw)throw Error('reverse');
+const file=join(dirname(input),'hist-food-outage.mjs');writeFileSync(file,candidate);
+const normal=(await import(pathToFileURL(input))).t,outage=(await import(pathToFileURL(file))).t;
+const profiles=[{name:'no-field',fields:0,farm:0,fish:0,hunt:0},{name:'unworked-field',fields:1,farm:0,fish:0,hunt:0},{name:'three-farmers',fields:1,farm:3,fish:0,hunt:0},{name:'two-fields',fields:2,farm:3,fish:0,hunt:0},{name:'fisher',fields:0,farm:0,fish:1,hunt:0},{name:'hunter',fields:0,farm:0,fish:0,hunt:1}];
+function run(create,seed,worldV,id,p){const g=create({seed,mapId:'moontrail',worldV}),s=g.state,v=s.villages.find(v=>v.id===id);if(!v)throw Error('missing '+id);const people=s.npcs.filter(n=>n.villageId===id).slice(0,6);if(people.length!==6)throw Error('population fixture');s.villages=[v];s.npcs=people;s.caravans=[];s.raids=[];s.player.position={x:100000,y:0,z:100000};v.population=people.map(n=>n.id);v.buildRestT=v.councilT=v.aggregateT=9999;v.project=null;v.threat=0;v.stock.food=10;
+ const template=v.buildings[0];v.buildings=v.buildings.filter(b=>b.type!=='field'&&b.type!=='pier'&&b.type!=='well');for(let i=0;i<p.fields;i++)v.buildings.push({...template,id:'review-field-'+i,type:'field',stage:'done',level:1,hp:100,maxHp:100});for(const b of v.buildings)b.hp=b.maxHp;
+ let roles=[...Array(p.farm).fill('farmer'),...Array(p.fish).fill('fisher'),...Array(p.hunt).fill('hunter')];for(let i=0;i<people.length;i++){const n=people[i];n.profession=roles[i]??'elder';n.role='migrant';n.knockedOutT=0;n.hiredT=0;n.shopKeep=undefined;n.cargo=null;n.age=0;}
+ const pts=[];for(let day=1;day<=3;day++){g.fastForward(1);pts.push({day,food:v.stock.food,foodDays:v.foodDays,pop:v.population.length,fields:v.buildings.filter(b=>b.type==='field'&&b.stage==='done').length,cap:v.stockCap});}return pts;}
+let rows=[],fail=0;for(const seed of [7,42])for(const worldV of [1,2])for(const id of ['lakeside','ridge'])for(const p of profiles){const a=run(normal,seed,worldV,id,p),b=run(outage,seed,worldV,id,p);const mul=id==='lakeside'?2.5:.5;const gross=(p.fields*3.5+Math.min(p.farm,p.fields*3)*2.8+p.fish*1.6+p.hunt*1.1)*mul;const consume=6*.22;for(const x of [...a,...b])if(x.pop!==6||x.fields!==p.fields||!Number.isFinite(x.food)||x.food<0)fail++;for(let i=0;i<3;i++){const exp=Math.min(a[i].cap,10+(i+1)*(gross-consume));if(Math.abs(a[i].food-exp)>1e-6||Math.abs(b[i].food-(10-(i+1)*consume))>1e-6)fail++;}rows.push({seed,worldV,id,profile:p.name,gross,consume,a,b});}
+console.log(JSON.stringify({cases:rows.length,engines:rows.length*2,simTicks:rows.length*2*360,fail,originalSha:sha(raw),outageSha:sha(candidate),rows},null,2));if(fail)process.exitCode=1;
