@@ -1,0 +1,17 @@
+# NG06 checkpoint16 — Adam stair ascent/descent stress and geometry envelope
+
+Main 4b19884819d889bf1856834a5c7cb56f0ac2794c, Grounding da4f7d6c/Pose27ec9759/Character d502f04ee unchanged. Historical artifact16559919542 actual compiled Adam/Poser and Three r187, exact reviewed Grounding injected as before, authored .13 metadata assigned to compiled rig. No full rebuilt client.
+48 routes: rises .12/.20/.24m, treads .30/.55m, yaw 0/45/135/180deg, 30/60Hz, 3s each, root follows synthetic stair height, no actual stair collision or world mesh. Each mode 6480 updates, 3264 stance and3216 swing per ascent/descent group. Five measured modes,32400 updates,16848000 vertex observations,6480 base/off comparisons exact0. All five modes compared in same replay. 
+
+|Mode|Ascent abs stance >10mm|Descent abs stance >10mm|Ascent swing penetration >10mm|Descent swing penetration >10mm|
+|---|---:|---:|---:|---:|
+|Original|3264|3216|1330|932|
+|Calibrated|882|445|825|360|
+|V1 rectangle|607|391|124|60|
+|V2 envelope only|99|314|64|79|
+|V2 hybrid|99|317|55|67|
+
+Hybrid uses analytic lower capsule envelope of actual default shoe for stance, full sampled maximum for swing; 27 extra height calls per eligible foot, cap .24m, spread>.06m. Stance penetration count ascent288→77, descent100→171 (REGRESSION); gap319→22 and291→146. Descent swing60→67 (REGRESSION), ankle target >10mm173→203 (REGRESSION). Maximum swing penetration remains .200686m ascent, .208374m descent (V1 descent .183222m). HOLD. Aggregate absolute stance error998→416, swing184→122, but do not hide descent regressions. No claims collision-free or human-looking. 
+
+Additional guard replay3240 base/off parity exact0,12960 fallback parity within1e-8 across disabled/missing metadata/occupied or missing boot socket. 22680 measured updates,7891520 vertex observations. Query counts across same guard routes: baseline/calibrated/fallback each6480, enabled181440, exactly27 additional per foot (28x total terrain requests within eligible update). Flat and slope stance >10mm unchanged zero for calibrated/hybrid (1088 each); query overhead remains even on flat, not production ready. Need early terrain discontinuity gate or terrain stair identity and measured CPU. No actual equipped boot. Candidate patch replaces V1, after guarded Adam sole patch only; same opt-in flags; never stack V1 and V2. Local actual git apply/check/reverse/check, exact candidate bfa89a684411b5d8691fe718e2c09703fa8b32b3, patch6cdd4bda407a28c3e106e83787f227e0f0544464, guarded preimage6261caa56805abfe0a19ab04b2b01742919a4c8f. No main/CI/deploy/tsc/render/device.
+Owner evidence archive CRC clean SHA256 25a7d51389b01b06d91a64eff7fb9a7ea4f2650c79fbac560cdde565d6f3bbcb. Actual executed stress script SHA256 7fca1d075b88621e80749e304b7f78369137c97694bc665f9bd2f33074230cfb, JSON247509128df4145b2d50da4dbdfb4ec0f704225cad807ec6073a037b3a2be46c. Guard script261ae8da1e1db886ecc5d8b30df76e88a65b17d586103f809412529d89f35f81, JSON20f9a447ac9e94f5ec30946e1b52623dcbc515f19790221f23cfd385eb01b02c. Archive includes exact three candidate TS fixtures and patch; run with prior ng06-artifact, ng06-checkout and ng06-adam-review guarded source. Next: isolate worst descending and ascending swing events, identify actual IK reach or timing failure before further tuning, reduce queries; LEAD/CHAR actual private scene capture and performance required. Suggestions: do not admit hybrid default or claim total stair success.
