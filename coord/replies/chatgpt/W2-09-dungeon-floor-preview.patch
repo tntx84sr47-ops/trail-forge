@@ -1,0 +1,30 @@
+diff --git a/client/src/render/world2/dungeon-art-live.ts b/client/src/render/world2/dungeon-art-live.ts
+index 29bdfae..b2a9f60 100644
+--- a/client/src/render/world2/dungeon-art-live.ts
++++ b/client/src/render/world2/dungeon-art-live.ts
+@@ -7,6 +7,7 @@ import { dungeonArtLayout, type ArtModule } from '@shared/dungeon-art-layout.ts'
+ import { DungeonRoom, type PlacedModule } from '../../mobs/dungeon-view';
+ import { DUNGEON_IDS, type DungeonId } from '../../mobs/dungeon-recipes';
+ import { installDungeonFinish } from '../gfx/dungeon-finish';
++import { dungeonFloorSeat } from '../gfx/dungeon-floor-seat';
+ import { buildDungeonRelief, disposeDungeonRelief, showDungeonRelief } from '../gfx/dungeon-relief';
+ 
+ /** LEAD ART-INT-2 (owner 2026-12-09: "I do not see most of what ChatGPT made in the game"): the dungeon kit of ChatGPT's mobs/dungeon-view.ts
+@@ -18,6 +19,9 @@ export const BUILD_M = 130;
+ export const DROP_M = 200;
+ export const dungeonArtOn = (): boolean => typeof location === 'undefined' || new URLSearchParams(location.search).get('dungeonart') !== '0';
+ 
++// Opt-in visual comparison; retain the legacy floor seat by default.
++const floorSeatPreview = typeof location !== 'undefined' && new URLSearchParams(location.search).get('dungeonfloorseat') === '1';
++
+ const isId = (s: string): s is DungeonId => (DUNGEON_IDS as readonly string[]).includes(s);
+ 
+ export class DungeonArtView {
+@@ -40,6 +44,7 @@ export class DungeonArtView {
+     if (m.id === 'floor') y = Math.min(h(m.x, m.z), h(m.x - 1, m.z - 1), h(m.x + 1, m.z - 1), h(m.x - 1, m.z + 1), h(m.x + 1, m.z + 1)) - 0.2; // top just above the lowest corner
+     else if (m.id === 'wall') y = h(m.x, m.z) - 1.2; // a 1 m stub: the old walls are broken
+     else y = h(m.x, m.z) - 0.1;
++    if (floorSeatPreview && game.state.worldV === 2 && m.id === 'floor') y = dungeonFloorSeat(m.x, m.z, y, h, game.waterLevel);
+     return { id: m.id, x: m.x, y, z: m.z, yaw: m.yaw };
+   }
+ 
