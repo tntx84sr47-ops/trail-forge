@@ -212,3 +212,7 @@ Baseline: main after #1196. New world as the client creates it for a new player:
   - The «Ride» / «Trader 100%» bubbles sit over the right quest chip («Lead Blizzard · 1/3») and the minimap edge (#06 HUD).
   - The coin pill says «150 coins» in RU.
   - The near-action column covers the woodcutter rank and the action-progress label on the left in villages. This was already so with Post / Board.
+
+## Stage 8 — the route replayed and handed over (W2-07 s8, packet step 7)
+- `tests/items-w207-route.test.ts`: the whole first-hour route in one run after every fix (gather → planks → partial sale at the shown price → food at the shown price → crafted hammer sold, start hammer kept → save/load → every trade replayed pays nothing → a third village). Family and Classic, off-season and harvest. One ledger: no coin made or lost, uids unique. 4 tests, green; no new defect.
+- Handoff for #01: `docs/econ/W2-07-HANDOFF.md`.
