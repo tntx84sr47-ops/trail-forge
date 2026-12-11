@@ -130,7 +130,7 @@ import { mountStableUi } from './ui/panels/stable-ui'; // ==== WORLD ==== WQ3 H1
 import { mountHorseTrustUi } from './ui/panels/horse-trust-ui'; // ==== WORLD ==== WQ3 H2a
 import { mountHorseLeadUi } from './ui/panels/horse-lead-ui'; // ==== WORLD ==== WQ3 H5a
 import { HorseRopes } from './render/world2/horse-rope'; // ==== WORLD ==== WQ3 H5a
-import { BoatView } from './render/world2/boats-mesh'; // ==== WORLD ==== WQ3 B1
+import { makeBoatView } from './render/world2/boats-art-live'; // ==== LEAD ==== ChatGPT marine art wraps the WORLD BoatView (WQ3 B1)
 import { mountBoatUi } from './ui/panels/boat-ui'; // ==== WORLD ==== WQ3 B1
 import { RoadsideView } from './render/world2/roadside-mesh'; import { mountRoadsideUi } from './ui/panels/roadside-ui'; // ==== WORLD ==== WQ4 A2
 import { FindsView } from './render/world2/finds-mesh'; import { mountFindsUi } from './ui/panels/finds-ui'; // ==== WORLD ==== T-33 T33a region finds
@@ -479,7 +479,7 @@ const stableUi = mountStableUi(uiRoot, () => game); // ==== WORLD ==== WQ3 H1c s
 const horseTrustUi = mountHorseTrustUi(uiRoot); // ==== WORLD ==== WQ3 H2a wild horse trust card
 const horseLeadUi = mountHorseLeadUi(uiRoot, () => game); // ==== WORLD ==== WQ3 H5a rope chips
 const horseRopes = new HorseRopes(); scene.add(horseRopes.group); (window as unknown as { __tfRopes?: unknown }).__tfRopes = horseRopes.stats; // ==== WORLD ==== WQ3 H5a
-const boatView = new BoatView(); scene.add(boatView.group); (window as unknown as { __tfBoats?: unknown }).__tfBoats = boatView.stats; // ==== WORLD ==== WQ3 B1
+const boatView = makeBoatView(() => camRig.camera.position); scene.add(boatView.group); /* ==== LEAD ==== ChatGPT marine art, ?marine16=0 off */ (window as unknown as { __tfBoats?: unknown }).__tfBoats = boatView.stats; // ==== WORLD ==== WQ3 B1
 const boatUi = mountBoatUi(uiRoot, () => game); // ==== WORLD ==== WQ3 B1 boat chips
 const roadsideView = new RoadsideView(); scene.add(roadsideView.group); (window as unknown as { __tfRoadside?: unknown }).__tfRoadside = roadsideView.stats; const roadsideUi = mountRoadsideUi(uiRoot, () => game); // ==== WORLD ==== WQ4 A2
 const findsView = new FindsView(); scene.add(findsView.group); (window as unknown as { __tfFinds?: unknown }).__tfFinds = findsView.stats; const findsUi = mountFindsUi(uiRoot, () => game); // ==== WORLD ==== T-33 T33a

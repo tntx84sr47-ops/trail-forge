@@ -4752,3 +4752,16 @@ S-873d0ba	S-873d0ba	2026-12-10	LEAD	coord/HANDOFF.md:3128	W2-06 INPUT-LIVE: the 
 S-b5f7b53	S-b5f7b53	2026-12-10	LEAD	coord/HANDOFF.md:3128	ITEMS: line 22 of drop-pickup.ts was the only capacity check, other pickup paths (crate take, market take) may have the same shape
 S-afb4394	S-afb4394	2026-12-10	LEAD	coord/HANDOFF.md:3129	ITEMS/WORLD/COMBAT add a property test for your own module the same way (money conservation, save round trip, inventory add/remove)
 S-8f919b6	S-8f919b6	2026-12-10	LEAD	coord/HANDOFF.md:3129	WORLD decides three-mesh-bvh / recast only after the owner answers Q3 in docs/decisions/OWNER-QUESTIONS-2026-12-10.md
+S-f988d85	S-f988d85	2026-12-10	LEAD-int	coord/HANDOFF.md:3131	real iPhone frame-time A/B for ?gfx=0 vs default before keeping it
+S-bd6a671	S-bd6a671	2026-12-10	LEAD-int	coord/HANDOFF.md:3131	per-material terrain (S-f7aa9d8) next
+S-f121e4d	S-f121e4d	2026-12-10	LEAD-int	coord/HANDOFF.md:3131	cone trees / box houses are the bigger visible gap (NG03/04)
+S-b207b31	S-b207b31	2026-12-10	LEAD	coord/HANDOFF.md:3132	heroart=0 as default until approved (one flag)
+S-1a6b543	S-1a6b543	2026-12-10	LEAD	coord/HANDOFF.md:3132	one reference sheet for father, Jacqueline, Adam in ONE style, approved by Viktor before any model work
+S-22fd274	S-22fd274	2026-12-10	LEAD	coord/HANDOFF.md:3132	fix Jacqueline's ring pattern and Adam's head spheres as separate bugs
+S-533e472	S-533e472	2026-12-10	LEAD	coord/HANDOFF.md:3132	ChatGPT ART-11: no default-on art without an owner-approved screenshot
+S-c0caa6b	S-c0caa6b	2026-12-10	LEAD	coord/HANDOFF.md:3133	FIN-3: look at the ferry and at a rowed boat in motion
+S-c4ca54b	S-c4ca54b	2026-12-10	LEAD	coord/HANDOFF.md:3133	marine19/20 materials (oak/iron wet shader) are the next ChatGPT step and need their data/art-manifest files
+S-737adc0	S-737adc0	2026-12-10	LEAD	coord/HANDOFF.md:3134	ITEMS: a property for market buy/sell conservation (coins + goods ledger) would be the next best one
+S-254d7ae	S-254d7ae	2026-12-10	LEAD-int	coord/HANDOFF.md:3135	one matched Lakeside replay on the iPhone before calling REAL-1 P0 accepted
+S-bede642	S-bede642	2026-12-10	LEAD-int	coord/HANDOFF.md:3135	fix o1-story setup so it runs in headless (LEAD e2e triage)
+S-bb3675f	S-bb3675f	2026-12-10	LEAD-int	coord/HANDOFF.md:3135	close #1016 as integrated
