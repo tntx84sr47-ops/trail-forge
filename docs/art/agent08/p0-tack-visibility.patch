@@ -1,0 +1,12 @@
+diff --git a/client/src/render/gfx/horse-tack-art-binding.ts b/client/src/render/gfx/horse-tack-art-binding.ts
+--- a/client/src/render/gfx/horse-tack-art-binding.ts
++++ b/client/src/render/gfx/horse-tack-art-binding.ts
+@@ -20,7 +20,7 @@
+    if(!state.proceduralVisible||!detail){this.clear();this.legacyVisible(state.tamed&&state.adult);return;}
+    const pieces=tackArtPieces(state.worn,state.tamed,state.adult);
+    const key=tackArtKey(pieces,detail);
+-   if(key===this.key)return;
++   if(key===this.key){this.legacyVisible(false);return;}
+    this.clear();
+    this.legacyVisible(false);
+    const meshes=buildTackArt(pieces,detail);

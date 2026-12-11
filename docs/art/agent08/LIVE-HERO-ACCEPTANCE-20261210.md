@@ -1,0 +1,15 @@
+# Agent08 — live hero acceptance, current scene lifecycle
+
+Main inspected c1fbc5683e9c73f052c95942e7bec143e261e57d (#1068 CI paths filtering, not a hero change). Live adapter f0e637506ed400d62dd84c05f100ca01537346af and main.ts 6910cfc70a705d600db988ed568d42bd96f70f00 unchanged. #890 still draft 57155776; no approved cumulative anatomy promotion. #1062 prior head 38f03072306e8526c7274989e1d462346ad19dea. No further isolated anatomical geometry or speculative diagnostics.
+
+Actual GitHub Tests run 48476573149 at #1064 hero main 6f9074d3319a8341f390755aada845f54ae3fe51 completed SUCCESS; job 148913477195 npm ci, photos, glTF, Playwright --list, Vitest all success. This run lists but does not execute Playwright cases; LEAD earlier separately reported actual lead-hero-art E2E and committed screenshots. Latest main Tests 48477726648 in progress at inspection. No new full game or device execution by this agent.
+
+## Existing live test extension (review-only)
+p0-hero-live-acceptance.patch fa40355ba85123e25e11df1adcdc62a09d47149c; exact preimage tests/e2e/lead-hero-art.spec.ts bd3ff3317381c2a3d455e7e83e58bdf55a8f58e3, 35→86 lines. Single hunk exact reconstructed and reversed via V8, no actual git CLI/typecheck/browser. Existing screenshot walk sequence and error checks retained.
+- Poll actual unique local char-hero-adult scene root, mounted handle, two arm/two leg/two hand skinned meshes with nonempty position attributes, ancestor visibility.
+- Change supported→unsupported→supported look through existing synthetic heroLook state used by current test, assert distinct scene root UUIDs and exact part counts; verify fallback has no pilot parts, normal mode remounts.
+- Use existing setCameraMode command to assert ancestor-hidden body in first person and restored third-person visibility on same root.
+- Run existing two modes (default and ?heroart=0) without new runner or production hooks. In legacy mode, initial fallback state could be observed before the tee rebuild completes: UUID assertions need actual run, owner may change poll to include uuid inequality. Direct state mutation is not a creator UX test. No claim GPU pixel visibility, actual disposal/resource release, anatomy quality, cast/backpack, dynamic grip or hardware. Current cumulative mounted counter alone is insufficient. If owner promotes new mesh naming/count contract, update expected counts intentionally.
+
+## Acceptance order
+ART-11 retains anatomy (owner feedback modest silhouette difference); prioritize latest approved existing same-rig waist/shoulder/connected trousers, then compatible head/neck and age, then posture/grip. Compare legacy/current/candidate actual matching cameras; avoid replacing creator head and hidden variants. Agent08/LEAD consume approved pin. Earlier optional profile guard remains separately gated, not an anatomy fix. All earlier four patches untouched. Agent01 owns single private batch; do not merge #1062 wholesale. No new runtime/main/merge/deploy/dispatch, no browser or device. Suggestions #363: actual current-scene acceptance instead of cumulative counters, preserve prior capture, execute existing suite before more cases.
