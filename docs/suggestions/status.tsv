@@ -640,3 +640,4 @@ date	id	status	by	target	note
 2026-12-11	S-8303a40	done	claude5	COMBAT	already done by K18: the boss / dungeon banner font is calc(16px * var(--text-scale)) (dungeon-banner.ts)
 2026-12-11	S-6d18a9f	dropped	claude5	COMBAT	the callers are hot-file lines (create-game / hud / loadout); editing them only for comments is churn; offeredHere itself already says it covers every Hardcore-only item
 2026-12-11	S-da941de	dropped	claude5	COMBAT	no reliable signal that the banner is hard to read; text size already reaches the banner (K18) and the a11y screen has the slider
+2026-12-11	S-0d4f95d	done	claude5-liveops	LIVEOPS	GET /admin/vitals (owner token, Node + Cloudflare object): slowRooms (code, ms, ISO time, 24 h, newest first, ≤50) and physRooms (code, stepUs, slow, Jolt error); /health still has no room codes; docs/liveops/VITALS.md

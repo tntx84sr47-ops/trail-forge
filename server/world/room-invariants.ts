@@ -135,6 +135,20 @@ function same(a: string, b: string): boolean {
  * same secret as the Q9 world copies / restore; without a configured token the route answers 403.
  * Returns null for any other path.
  */
+/** S-0d4f95d: GET /admin/vitals — which rooms were slow and each physics room's step (same token, same answers). */
+export const VITALS_ROUTE = '/admin/vitals';
+export function vitalsRoute(path: string, method: string, authorization: string | undefined, token: string | undefined, report: () => object): { status: number; body: string } | null {
+  if (path.split('?')[0] !== VITALS_ROUTE) return null;
+  return gate(method, authorization, token) ?? { status: 200, body: JSON.stringify({ ok: true, ...report() }) };
+}
+function gate(method: string, authorization: string | undefined, token: string | undefined): { status: number; body: string } | null {
+  if (method !== 'GET') return { status: 405, body: '{"ok":false,"err":"method"}' };
+  if (!token) return { status: 403, body: '{"ok":false,"err":"no_token_configured"}' };
+  const got = (authorization ?? '').startsWith('Bearer ') ? authorization!.slice(7).trim() : '';
+  if (!same(got, token)) return { status: 403, body: '{"ok":false,"err":"token"}' };
+  return null;
+}
+
 export function invariantsRoute(path: string, method: string, authorization: string | undefined, token: string | undefined, watch: RoomWatch): { status: number; body: string } | null {
   if (path.split('?')[0] !== INV_ROUTE) return null;
   if (method !== 'GET') return { status: 405, body: '{"ok":false,"err":"method"}' };

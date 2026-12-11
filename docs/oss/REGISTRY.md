@@ -361,3 +361,4 @@
 | 2026-12-11 | LIVEOPS | first red commit in the alarm (S-a4e5b26) | (none: the runs list the alarm already reads; no bisect needed — every main commit has its own Tests run) | — | 0 | REJECT | nothing to adopt |
 | 2026-12-11 | ITEMS | plain durable rows audit (I-H3) | (none: a check over our own invariants) | — | — | REJECT | nothing to adopt |
 | 2026-12-11 | LIVEOPS | lane from the PR title in the alarm (S-3297d20) | (none: one regex) | — | 0 | REJECT | nothing to adopt |
+| 2026-12-11 | LIVEOPS | /admin/vitals room list (S-0d4f95d) | (none: reuses the Q9 admin gate) | — | 0 | REJECT | nothing to adopt |

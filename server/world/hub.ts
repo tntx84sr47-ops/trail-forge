@@ -12,7 +12,7 @@ import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
 import { worldCapError, hostedList } from './world-cap.ts';
 import { isOrphan } from './orphan-worlds.ts'; // ==== LEAD ==== S-0519d4d // ==== LIVEOPS ==== S-225f37e server-side world cap; S-017ac69 hosted list
-import { HubVitals, hubShape } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape
+import { HubVitals, hubShape, physRoomsList } from './hub-vitals.ts'; // ==== LIVEOPS ==== S-06d3063 hub vitals in /health; S-9d2a22f shape; S-0d4f95d
 import { META_KEY, parseMeta } from './room-backup.ts'; // ==== LIVEOPS ==== S-893717a
 import { childRefusalNotice, askBring } from './hub-notice.ts'; // ==== LIVEOPS ==== S-279a028, S-679472b
 import { RoomDaily, restoreRoom, keepPreMigration, type RestoreResult } from './room-daily.ts'; // ==== LEAD ==== Q9 daily copy + restore // COMBAT: backup ring + automatic restore; VQ2-b roster guard
@@ -714,6 +714,7 @@ export class Hub {
     });
   }
   // ==== LEAD end ====
+  adminVitals() { return { slowRooms: this.vitals.slowRoomsList(), physRooms: physRoomsList(this.sims.entries()), at: new Date(this.now()).toISOString() }; } // ==== LIVEOPS ==== S-0d4f95d: /admin/vitals (owner token)
   stats() {
     return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats(), ...this.vitals.stats(), ...hubShape(this.sims.values(), this.rooms) }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*, S-06d3063 pump*, S-9d2a22f shape
   }
