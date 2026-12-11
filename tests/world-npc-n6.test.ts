@@ -6,6 +6,7 @@
  *   and the drawn yaw turns instead of snapping.
  * Pure rules only (npc-style has no three.js).
  */
+import { LEGACY_SKY_CLOCK } from '../shared/world-climate.ts'; // whole days in a few hundred sim seconds: the legacy 4.8-minute sky clock
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { createHeightContext } from '../shared/terrain.ts';
@@ -15,7 +16,7 @@ import { pickShownVillagers, turnToward, villagerDrawCap, villagerRankDist, vill
 
 describe('N6 yard spots (shared)', () => {
   it.each([1, 2] as const)('world v%i: one spot per kind, 6–9.5 m from the centre, clear of buildings, dry, stable', (V) => {
-    const g = createGame({ seed: 42, worldV: V });
+    const g = createGame({ seed: 42, worldV: V, skyClock: LEGACY_SKY_CLOCK });
     const wet = villagerWet(createHeightContext(42, 'moontrail', V));
     for (const v of g.state.villages) {
       for (const k of ['tree', 'stone', 'fiber'] as const) {
@@ -33,7 +34,7 @@ describe('N6 yard spots (shared)', () => {
   });
 
   it.each([1, 2] as const)('world v%i: nobody works on thin air — yard workers at their pile facing it, all work has a target', (V) => {
-    const g = createGame({ seed: 7, worldV: V });
+    const g = createGame({ seed: 7, worldV: V, skyClock: LEGACY_SKY_CLOCK });
     let yardWork = 0;
     let air = 0;
     for (let i = 0; i < 3000; i++) {
