@@ -1,0 +1,27 @@
+diff --git a/client/src/render/world2/terrain-graded.ts b/client/src/render/world2/terrain-graded.ts
+index c9377dc..41fcbbc 100644
+--- a/client/src/render/world2/terrain-graded.ts
++++ b/client/src/render/world2/terrain-graded.ts
+@@ -142,6 +142,14 @@ export class SampleCache {
+         if (this.map.delete((x + 4096) * 8192 + (z + 4096))) n++;
+     return n;
+   }
++  /** Reserve a whole mesh before collecting offsets, so a reset cannot invalidate an in-progress build. */
++  prepareBuild(maxNew: number): void {
++    this.max = Math.max(this.max, maxNew);
++    if (this.n + maxNew > this.max) {
++      this.map.clear();
++      this.n = 0;
++    }
++  }
+   /** Returns an offset into `data` holding the 7 values. */
+   get(x: number, z: number): number {
+     const key = (Math.round(x) + 4096) * 8192 + (Math.round(z) + 4096);
+@@ -220,6 +228,7 @@ export function buildGraded(bands: readonly Band[], cx: number, cz: number, half
+     zs[i] = Math.max(-half, Math.min(half, cz + off[i]!));
+   }
+   const N = n * n;
++  cache.prepareBuild(N);
+   const at = new Int32Array(N);
+   const ys = new Float32Array(N);
+   for (let j = 0; j < n; j++)

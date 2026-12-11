@@ -1,0 +1,29 @@
+# W2-04 checkpoint 19 — terrain cache capacity boundary corrupts an in-progress mesh
+
+Inspected main 4b19884819d889bf1856834a5c7cb56f0ac2794c. Current client/src/render/world2/terrain-graded.ts exact blob c9377dcfafebf8ec362ea532314b5e6fc7a168be matches source map from official retained build a34c5461, artifact16562525250. No new lifetime/loader/context adoption ACK observed. Existing terrain-stream serialization already integrated, not changed here.
+
+## Confirmed mechanism and narrow review patch
+SampleCache.get stores numeric offsets into a packed Float32Array. Once its default 300000 entry limit is reached during buildGraded's first pass collecting offsets, get clears the map and resets the write cursor; earlier offsets are overwritten before the second pass reads them. Therefore one mesh can contain unrelated sampled heights/paint. Proposed prepareBuild(N) reserves the maximum number of new offsets before collecting any; clears at a safe boundary if needed, and ensures a custom small cap can hold at least one mesh. Default 300000 cap unchanged for current grids, no geometry density/height formula/normal/paint/LOD change. Conservative reservation may clear a warm cache earlier than strictly needed; measure misses and latency under real walking/editing, no speed gain claim. Source patch 992b9da74fba2a11db0bd3760121ba7fc12e0f5a, candidate source blob41fcbbc0decb0616f41c67688afaa2a727d57ee5. Actual git diff-check, apply/reverse and exact source comparison passed in temporary tree. Full source/client typecheck and project build not executed.
+
+## Actual reproduction and controls
+Official compiled standalone terrain-worker-BkJULXgd.js SHA256 085cb940f12c54bea74cb96e8bd70aad88a245065bfb32065ef696112f36bebf; disposable candidate two exact reversible replacements SHA256 9eda5cc7d44cf4ceec6708719515d5b22d15badb4d7e4fe1c3d6e021a0881b54. Node22.16, actual worker code in controlled local self/message transport using structuredClone transfer, actual authored terrain functions, no browser, GPU or worker scheduling claim. Exploratory ordinary route 49 snapped centres, half1000 then corrected actual half1100 from createTerrain SIZE_V2=2200; misses175561/198025, no cap reached, two sampled control meshes each matched. Do not claim routine travel reproduced defect. Final stress uses actual half1100, 49 snake centres (-960..960, step320), then centre0,0, followed by18 synthetic large terrain revisions alternating interior height 1.2m/0.8m over 1600 tiles. These are intentionally artificial worker inputs, NOT actual permitted player earthworks actions or save-policy proof. No cap lowered or counter artificially advanced.
+
+Six fresh process runs (three paired scenarios, base and candidate). Each persistent worker returns68 grids; additionally 20 selected checkpoints per run independently rebuilt using fresh ORIGINAL worker with matching centre and current delta. Total408 persistent grids and120 reference grids, excluding exploratory runs. Exact SHA256 per channel xs,zs,pos,nor,uv,splat,tint, and per-vertex Y comparison. 
+| case | tier | original mismatched checkpoint grids | fixed mismatched | original wrong Y vertices | original max Y error m |
+|---|---|---:|---:|---:|---:|
+| seed42 moontrail | high |1/20|0/20|6191|129.7713108062744|
+| seed43 florida | high |1/20|0/20|6191|118.71303129196167|
+| seed42 moontrail | low |0/20|0/20|0|0|
+Both original High failures at grid60, revision10, cumulative misses306299 crossing300000. Four channels pos/nor/splat/tint mismatch; xs/zs/uv unchanged. Fixed High at crossing grid59 cumulative misses309562, and all selected checkpoints matched fresh output. Total cumulative misses end401371 High and96547 Low, equal within each pair in this fixture. Original Low never reaches cap (control only). 60/60 fixed checkpoint grids exact across all seven channels; 58/60 original. All scripts exit0; baseline records mismatch as evidence, not an acceptance pass. No full every-grid comparison, actual visuals, elapsed device time or real-player incidence measured. Need regression for smaller custom max, repeated capacity resets and real bounded legal terrain edits under actual browser; no claim of whole-world memory stability.
+
+## Reproduction
+Exact scripts build.py03f4544d0e174d096896679f481dec8fad8e009c, stress.mjs f696bd3341e6a4850a9a62fffda7c8b8e7bcee62 verified. Extract prior verified official JS/maps to sibling w204-adopt/game/assets. Put scripts here; python build.py; run node stress.mjs base high 42 moontrail and fixed same; base/fixed high43 florida; base/fixed low42 moontrail. Keep full JSONL. Raw local SHA256:
+base-stress 4dce5446c05df98892422c531320e749c88fbd3db1f9becdaba51b40fc952d91
+fixed-stress 2e74d255b0039935317602afde368d164fcc31d96f39ae0b8af6dd8d2b218de7
+base-florida 3aca473975bae60a7636a0274502e3850b8846f36e899231b8118a831b4ee22f
+fixed-florida 1e4976db945fce9fc7a13611963f2d603301d9194ab67b578d568d7d6ef90dd0
+base-low 1ee87a8cbc643b65c5904e7e83b4592338c1edee6695318978060260d3cf8ca6
+fixed-low dffc4a23b8a856b4e7615f1ef469df0fb358c113e5d7348698ba578bcbeb0174
+Exploratory base-full 721d1e34a94c51e528572feb891557e5c5210e4eb143a542da7e7097a9550a15 and base-high bcd73799e2c272cdf4086f32bfa57ff1887a8740458429227a5d072fdd20fdf3.
+
+WORLD/PERF/LEAD: review independent correctness patch on current exact source, add capacity-boundary regression to existing graded terrain tests, actual source build, then private browser traversal/earthworks and compare real render geometry and cache behavior. Avoid blanket cache deletion each frame, quality reduction or changes to terrain rules. Existing lifetime/loader/context work remains pending owner intake; no duplicate workflow. No main/source/CI/merge/deploy or new owner device request. Suggestions #363 preserve offset lifetime across a complete mesh build; record cache resets and legal edit soak independently of GPU timing.
