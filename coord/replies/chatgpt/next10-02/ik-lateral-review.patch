@@ -1,0 +1,23 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -23,5 +23,6 @@
+   private readonly L=footState();private readonly R=footState();
+   private readonly world=new THREE.Vector3();private readonly local=new THREE.Vector3();
+   private readonly forward=new THREE.Vector3();
++  private readonly hipEuler=new THREE.Euler(0,0,0,'ZXY');
+   private readonly previous=new THREE.Vector3();private have=false;
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+@@ -118,7 +119,9 @@
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+     const down=Math.max(.015,-this.local.y);
+-    const roll=clamp(Math.atan2(this.local.x,Math.hypot(down,this.local.z)),-.45,.45);
+-    const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y));
+-    leg.hip.rotation.set(ik.hip,0,roll);leg.knee!.rotation.x=ik.knee;leg.foot!.rotation.x=ik.foot;
++    const roll=clamp(Math.atan2(this.local.x,down),-.45,.45);
++    const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y));
++    // Compose sagittal bend first, then lateral tilt in the parent frame.
++    // Quaternion assignment retains the rig's existing Euler order for FK poses.
++    leg.hip.quaternion.setFromEuler(this.hipEuler.set(ik.hip,0,roll,'ZXY'));leg.knee!.rotation.x=ik.knee;leg.foot!.rotation.x=ik.foot;
+   }
+ }
