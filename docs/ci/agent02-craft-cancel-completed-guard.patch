@@ -1,0 +1,8 @@
+diff --git a/shared/craft-queue.ts b/shared/craft-queue.ts
+--- a/shared/craft-queue.ts
++++ b/shared/craft-queue.ts
+@@ -115,1 +115,3 @@
+-  if (!job) return false;
++  // A partly cancelled head is trimmed to completed units and settles next tick.
++  // Do not allow a second cancel to refund those finished units before settlement.
++  if (!job || (job.duration > 0 && job.progress >= job.duration)) return false;
