@@ -10,7 +10,7 @@ Draft by LEAD, 2026-12-11, from what is merged on `main`. Nothing here was seen 
 ### Что нового
 - **Лошади стали настоящими.** У лошади тело, шея, голова, гриву видно; ноги сгибаются в коленях; седло и сумки меняются от того, что надето на лошадь; белые «носки» на ногах; под дождём шерсть темнеет. Когда ты едешь верхом, папа сидит в седле (а не внутри лошади), а когда лошадь стоит — она стоит и не «бежит на месте».
 - **Герой выглядит как человек.** Тело целиком (футболка — короткие рукава, жилет — голые руки, шорты — голые ноги), настоящее лицо и причёска по тому, что выбрано в создании героя, рюкзак слегка покачивается при ходьбе. Когда ты останавливаешься, ноги мягко встают на место, а не «щёлкают».
-- **Деревни живее.** У жителей лица и своя манера двигаться (стоят, идут, говорят по-разному); деревни имеют нужды, лавки и склады; можно перевозить грузы между деревнями (ранги курьера), торговать своим прилавком, продавать сделанные инструменты.
+- **Деревни живее.** У жителей лица, своё телосложение и своя манера двигаться (стоят, идут, говорят и здороваются по-разному), соседи кивают друг другу; у очага и колодца видны миска и ведро, на дворах мастеров — заготовки, у торговцев — лотки с образцами; деревни имеют нужды, лавки и склады; можно перевозить грузы между деревнями (ранги курьера), торговать своим прилавком, продавать сделанные инструменты.
 - **Мастерские и кузница.** У верстака во время работы лежит заготовка (топор, лопата…), у горна раздувается огонь; в окне крафта видна полоска профессии (например «Tailor · rank 0/5»), можно искать рецепты по ингредиенту.
 - **Мосты, переправы, загоны, коновязь, лодки, фонари** — нарисованы заново: мосты с перилами и опорами, ограда загона и коновязь с поилкой, лодки с вёслами, фонари разных краёв.
 - **Время суток.** Теперь **3 часа светло и 1 час ночь** (раньше сутки проходили за 4,8 минуты). Погода меняется спокойнее — раз в 10 минут.
@@ -28,7 +28,7 @@ Draft by LEAD, 2026-12-11, from what is merged on `main`. Nothing here was seen 
 - На iPhone в людных местах (деревня с лошадью) около 40 кадров в секунду; это принято. Заметно медленнее — скажи, где именно.
 - Стремян у седла пока нет; подол короткого рукава слегка «ступенькой»; моргание у героя и жителей ещё не включено.
 - Новые «кинематографические» сцены (приезд в лагерь, туман, фонари) пока только для просмотра по ссылке `?cutscene=…`; сами по себе не запускаются.
-- Расширенный вид героя (новая голова, одежда, волосы, шея) — только для пробы на компьютере по длинной ссылке; на телефоне не включается.
+- Расширенный вид героя (новая голова, рубашка с планкой, брюки с поясом, сапоги, шея, глаза) — только для пробы на компьютере по длинной ссылке (`coord/OWNER-GUIDE.md`); на телефоне не включается.
 - Региональные постройки деревень и новые материалы (дуб/железо на лодках) — после релиза.
 
 ---
@@ -38,7 +38,7 @@ Draft by LEAD, 2026-12-11, from what is merged on `main`. Nothing here was seen 
 ### What's new
 - **Horses look like horses.** Body, neck, head and mane; legs bend at the knees; saddle and bags follow what is equipped; white "socks"; the coat darkens in the rain. When you ride, dad sits in the saddle (not inside the horse), and a standing horse stands still.
 - **The hero looks like a person.** Full body (tee = short sleeves, vest = bare arms, shorts = bare legs), a real face and hairstyle that follow the creator, the backpack sways as you walk, and when you stop your feet settle softly instead of snapping.
-- **Livelier villages.** Villagers have faces and their own way of moving; villages have needs, shops and storage; you can carry goods between villages (Courier), run your own stall and sell tools you made.
+- **Livelier villages.** Villagers have faces, their own build and their own way of moving, speaking and greeting; neighbours nod to each other; you may see a bowl and a pail at the hearth and the well, piles at craftsmen's yards and sample trays at traders; villages have needs, shops and storage; you can carry goods between villages (Courier), run your own stall and sell tools you made.
 - **Workshops and forge.** A workpiece lies on the bench while you craft, the bellows work at the furnace; the craft sheet shows your profession strip ("Tailor · rank 0/5") and recipes can be searched by ingredient.
 - **Bridges, crossings, pastures, hitching rails, boats and lanterns** were redrawn: railed bridges with posts, pasture fences, hitching rails with a trough, boats with oars, regional lanterns.
 - **Time of day.** **3 hours of daylight and 1 hour of night** (a whole day used to pass in 4.8 minutes). Weather changes more calmly — every 10 minutes.
@@ -56,5 +56,5 @@ Family and Classic modes are non-violent (calm / capture / defeat). Killing exis
 - About 40 FPS on iPhone in busy places (a village with a horse); accepted. If something is clearly slower, tell us where.
 - No stirrups yet; the short-sleeve hem is slightly stepped; blinking for the hero and villagers is not on yet.
 - The new cinematic scenes (arrival at camp, mist, lanterns) are preview-only via `?cutscene=…` and do not start by themselves.
-- The extended hero look (new head, clothes, hair, neck) is a desktop-only test via a long link; it does not turn on for phones.
+- The extended hero look (new head, shirt with placket, trousers with belt, boots, neck, eyes) is a desktop-only test via a long link; it does not turn on for phones.
 - Regional village buildings and new materials (oak/iron boats) come after the release.
