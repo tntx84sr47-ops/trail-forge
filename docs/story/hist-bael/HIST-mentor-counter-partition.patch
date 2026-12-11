@@ -1,0 +1,21 @@
+diff --git a/shared/shop-work.ts b/shared/shop-work.ts
+--- a/shared/shop-work.ts
++++ b/shared/shop-work.ts
+@@ -121,6 +121,11 @@
+-  if (st !== buyer) shiftXp(state, env, st, p, n);
+-  const app = apprenticeOf(state, b);
+-  if (app && app !== buyer) {
+-    const by = mentorOf(state, app, p, [st]);
+-    shiftXp(state, env, app, p, n * (by ? MENTOR_MUL : 1), by);
+-  }
++  const app = apprenticeOf(state, b);
++  if (!app || app === buyer) {
++    if (st !== buyer) shiftXp(state, env, st, p, n);
++    return;
++  }
++  // Match sequential one-unit counter training. The cap bounds the loop for valid nonnegative skill XP.
++  for (let i = 0; i < Math.min(Math.floor(n), PROF_RANK_XP[SHIFT_RANK_CAP]!); i++) {
++    if (st !== buyer) shiftXp(state, env, st, p, 1);
++    const by = mentorOf(state, app, p, [st]);
++    shiftXp(state, env, app, p, by ? MENTOR_MUL : 1, by);
++  }
