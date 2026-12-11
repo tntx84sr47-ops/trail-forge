@@ -46,3 +46,9 @@ export function worst(rows: HealthRow[]): Level {
 }
 
 export const LEVEL_COLOR: Record<Level, string> = { ok: '#5fd07a', warn: '#ffb35a', bad: '#ff5c5c', info: '#c8d4cc' };
+
+/** S-4a9494b: the card's ⏸ / ▶ button — stops the 10 s refresh while the owner reads, starts it again (reading at once). */
+export function pauseButton(paused: boolean, lang: 'ru' | 'en'): { icon: string; label: string; note: string } {
+  if (paused) return { icon: '▶', label: lang === 'ru' ? 'Обновлять снова' : 'Resume updates', note: lang === 'ru' ? '⏸ пауза' : '⏸ paused' };
+  return { icon: '⏸', label: lang === 'ru' ? 'Пауза обновления' : 'Pause updates', note: '' };
+}

@@ -4,8 +4,8 @@
    busyMin24h and worldCapRefusals24h sit side by side (how often it was slow / how often a world was refused).
    Numbers only, like /health itself: no room codes, no players. RU / EN. */
 import { getLocale } from '../i18n';
-import { healthRows, worst, LEVEL_COLOR } from './server-health-rows';
-export { countLevel, gapLevel, healthRows, worst, LEVEL_COLOR } from './server-health-rows';
+import { healthRows, worst, pauseButton, LEVEL_COLOR } from './server-health-rows';
+export { countLevel, gapLevel, healthRows, worst, pauseButton, LEVEL_COLOR } from './server-health-rows';
 
 export const REFRESH_MS = 10_000;
 
@@ -29,8 +29,14 @@ export function installServerHealth(base: string, search = location.search, fetc
     'position:fixed;right:max(10px,env(safe-area-inset-right));top:max(44px,env(safe-area-inset-top));z-index:69;width:min(360px,92vw);max-height:80vh;overflow:auto;padding:8px 10px;border-radius:12px;background:rgba(16,22,26,.94);border:2px solid #567;color:#e8f0e0;font:13px system-ui;pointer-events:auto';
   document.body.append(card);
   let timer = 0;
+  let paused = false; // S-4a9494b
+  const btnCss = 'min-width:36px;min-height:36px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;font:600 14px system-ui';
+  const pauseHtml = () => {
+    const p = pauseButton(paused, L);
+    return `<span data-sh="note" style="font-size:11px;color:#ffb35a">${p.note}</span><button type="button" data-sh="pause" aria-label="${p.label}" title="${p.label}" style="${btnCss}">${p.icon}</button>`;
+  };
   const head = (extra: string) =>
-    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:15px">🩺 ${T.title[L]}</b><span style="flex:1;opacity:.7;font-size:11px">${extra}</span><button type="button" data-sh="close" aria-label="✕" style="min-width:36px;min-height:36px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;font:600 14px system-ui">✕</button></div>`;
+    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><b style="font-size:15px">🩺 ${T.title[L]}</b><span style="flex:1;opacity:.7;font-size:11px">${extra}</span>${base ? pauseHtml() : ''}<button type="button" data-sh="close" aria-label="✕" style="min-width:36px;min-height:36px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;font:600 14px system-ui">✕</button></div>`;
   const read = async () => {
     if (!base) {
       card.innerHTML = head('') + `<div>${T.none[L]}</div>`;
@@ -64,7 +70,23 @@ export function installServerHealth(base: string, search = location.search, fetc
     card.remove();
   };
   card.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).closest('[data-sh="close"]')) off();
+    const el = e.target as HTMLElement;
+    if (el.closest('[data-sh="close"]')) return off();
+    if (!el.closest('[data-sh="pause"]')) return;
+    // S-4a9494b: ⏸ stops the refresh (the numbers stay as read); ▶ reads at once and refreshes every 10 s again
+    paused = !paused;
+    window.clearInterval(timer);
+    if (paused) card.dataset.paused = '1';
+    else delete card.dataset.paused;
+    const p = pauseButton(paused, L);
+    const b = card.querySelector<HTMLButtonElement>('[data-sh="pause"]');
+    if (b) Object.assign(b, { textContent: p.icon, title: p.label }).setAttribute('aria-label', p.label);
+    const note = card.querySelector('[data-sh="note"]');
+    if (note) note.textContent = p.note;
+    if (!paused) {
+      void read();
+      timer = window.setInterval(() => void read(), REFRESH_MS);
+    }
   });
   for (const ev of ['touchstart', 'pointerdown'] as const) card.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
   return off;
