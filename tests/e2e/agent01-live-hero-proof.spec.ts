@@ -13,8 +13,8 @@ const views=[
 ] as const;
 for(const [mode,flags,count] of [['baseline','',0],['combined','&herohead=authored&herooutfit=tailored',1]] as const){
  test('Agent01 clean live proof '+mode,async()=>{
-  test.setTimeout(300000);
-  const {browser,page}=await launch({width:1470,height:956},'?jac=0&gpu=1'+flags);
+  test.setTimeout(360000);
+  const {browser,page}=await launch({width:956,height:440},'?jac=0&gpu=1'+flags);
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   const dir='test-results/agent01-clean-proof';mkdirSync(dir,{recursive:true});
   const receipt:unknown[]=[];
@@ -43,9 +43,11 @@ for(const [mode,flags,count] of [['baseline','',0],['combined','&herohead=author
    }),{timeout:45000}).toEqual([count,count]);
    await expect.poll(()=>page.evaluate(()=> (window as any).__tfHeroArt.mounted),{timeout:45000}).toBeGreaterThan(0);
    await page.waitForTimeout(1800);
-   await page.screenshot({path:dir+'/'+mode+'-normal-hud.png'});
+   await page.screenshot({path:dir+'/'+mode+'-normal-hud.png',timeout:60000,scale:'css'});
    await page.addStyleTag({content:'#ui-root { visibility:hidden !important; }'});
    await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.getElementById('ui-root')!).visibility)).toBe('hidden');
+   // Full viewport is the canvas. Avoid locator stability waits on software GL.
+   expect(await page.locator('#game-canvas').count()).toBe(1);
    for(const [label,angle,h,dist] of views){
     const camera=await page.evaluate(([angle,h,dist])=>{
       const tf=(window as any).__tf,p=tf.state.player,theta=p.yaw+angle;
@@ -55,7 +57,7 @@ for(const [mode,flags,count] of [['baseline','',0],['combined','&herohead=author
       return {yaw:p.yaw,eye,at,look:tf.state.heroLook,quality:tf.state.quality,time:tf.state.timeOfDay,weather:tf.state.weather};
     },[angle,h,dist]);
     await page.waitForTimeout(650);
-    await page.locator('#game-canvas').screenshot({path:dir+'/'+mode+'-'+label+'.png',timeout:30000});
+    await page.screenshot({path:dir+'/'+mode+'-'+label+'.png',timeout:60000,scale:'css'});
     const observed=await page.evaluate(()=>{
       const tf=(window as any).__tf;const p=tf.state.player;
       return {yaw:p.yaw,position:{x:p.position.x,y:p.position.y,z:p.position.z},anim:p.anim,joints:tf.joints('hero'),quality:tf.state.quality,time:tf.state.timeOfDay};
