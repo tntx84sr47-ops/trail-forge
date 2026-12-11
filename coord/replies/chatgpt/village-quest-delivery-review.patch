@@ -1,0 +1,93 @@
+diff --git a/shared/dialog.ts b/shared/dialog.ts
+--- a/shared/dialog.ts
++++ b/shared/dialog.ts
+@@ -5,1 +5,2 @@
+-import { addItem, takeItem, itemQty } from './inventory.ts';
++import { addItem, takeItem, takePlain, itemQty } from './inventory.ts';
++import { costForStage } from './villages/catalog.ts';
+@@ -222,37 +223,42 @@
+-export function acceptQuest(state: GameState, villageId: string): { ok: boolean; text: string } {
+-  const v = state.villages.find((x) => x.id === villageId);
+-  if (!v?.project?.need) return { ok: false, text: 'no-quest' };
+-  const entries = Object.entries(v.project.need).filter(([, n]) => (n ?? 0) > 0);
+-  if (!entries.length) return { ok: false, text: 'no-quest' };
+-  const [key, need] = entries[0]!;
+-  const delivered = v.project.delivered?.[key as StockKey] ?? 0;
+-  const remain = Math.max(1, (need ?? 1) - delivered);
+-  state.dialog = state.dialog
+-    ? { ...state.dialog, questId: `${villageId}:${key}:${remain}` }
+-    : null;
+-  state.activeQuest = { villageId, key, remain };
+-  return {
+-    ok: true,
+-    text: `quest:${key}:${remain}`,
+-  };
+-}
+-
+-export function turnInQuest(state: GameState): { ok: boolean } {
+-  const d = state.dialog;
+-  if (!d) return { ok: false };
+-  const aq = state.activeQuest && state.activeQuest.villageId === d.villageId ? state.activeQuest : null;
+-  if (!d.questId && aq) d.questId = `${aq.villageId}:${aq.key}:${aq.remain}`;
+-  if (!d.questId) return { ok: false };
+-  const [, key, remainStr] = d.questId.split(':');
+-  const remain = Number(remainStr) || 1;
+-  const k = key as StockKey;
+-  if (!takeItem(state.inventory, k as never, remain)) return { ok: false };
+-  const v = state.villages.find((x) => x.id === d.villageId);
+-  if (!v?.project) return { ok: false };
+-  v.project.delivered = { ...v.project.delivered, [k]: (v.project.delivered?.[k] ?? 0) + remain };
+-  if (k in v.stock) v.stock[k] += remain;
+-  setRelation(state, d.villageId, relationOf(state, d.villageId) + 12);
+-  d.questId = null;
+-  state.activeQuest = null;
+-  return { ok: true };
+-}
++/** Construction delivery is bound to the actual building and stage, not a stale nominal need. */
++export function acceptQuest(state: GameState, villageId: string): { ok: boolean; text: string } {
++  const v = state.villages.find((x) => x.id === villageId);
++  const project = v?.project;
++  const building = v?.buildings.find(b => b.id === project?.buildingId);
++  if (!project || !building || building.stage === 'done') return { ok: false, text: 'no-quest' };
++  const cost = costForStage(building.stage);
++  const entry = Object.entries(cost).find(([key, qty]) =>
++    Math.floor((qty ?? 0) - (project.delivered[key as StockKey] ?? 0)) > 0);
++  if (!entry) return { ok: false, text: 'no-quest' };
++  const [key, need] = entry;
++  const remain = Math.floor((need ?? 0) - (project.delivered[key as StockKey] ?? 0));
++  state.dialog = state.dialog
++    ? { ...state.dialog, questId: `${villageId}:${key}:${remain}` }
++    : null;
++  state.activeQuest = { villageId, key, remain, buildingId: building.id, stage: building.stage };
++  return { ok: true, text: `quest:${key}:${remain}` };
++}
++
++export function turnInQuest(state: GameState): { ok: boolean } {
++  const d = state.dialog;
++  const aq = state.activeQuest;
++  if (!d || !aq || aq.villageId !== d.villageId) return { ok: false };
++  const v = state.villages.find(x => x.id === aq.villageId);
++  const project = v?.project;
++  const building = v?.buildings.find(b => b.id === project?.buildingId);
++  if (!v || !project || !building || building.stage === 'done' ||
++      aq.buildingId !== building.id || aq.stage !== building.stage) return { ok: false };
++  const key = aq.key as StockKey;
++  const qty = aq.remain;
++  const due = (costForStage(building.stage)[key] ?? 0) - (project.delivered[key] ?? 0);
++  if (!Number.isSafeInteger(qty) || qty <= 0 || qty > due ||
++      (d.questId && d.questId !== `${aq.villageId}:${aq.key}:${qty}`)) return { ok: false };
++  // Validate all current state before touching inventory; use the existing atomic plain-stack debit.
++  if (!takePlain(state.inventory, key, qty)) return { ok: false };
++  // advanceBuild consumes delivered at this stage. Do not also mint stock.
++  project.delivered[key] = (project.delivered[key] ?? 0) + qty;
++  setRelation(state, d.villageId, relationOf(state, d.villageId) + 12);
++  d.questId = null;
++  state.activeQuest = null;
++  return { ok: true };
++}
+diff --git a/shared/types.ts b/shared/types.ts
+--- a/shared/types.ts
++++ b/shared/types.ts
+@@ -701,1 +701,1 @@
+-  activeQuest: { villageId: string; key: string; remain: number } | null;
++  activeQuest: { villageId: string; key: string; remain: number; buildingId?: string; stage?: string } | null;
