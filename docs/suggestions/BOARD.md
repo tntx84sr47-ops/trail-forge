@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4790** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3705** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 117
-- next (P0) 0 · open 3344 · claimed 1 · done 311 · rejected 23 · dup 2
+- **4796** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3707** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 60
+- next (P0) 0 · open 3346 · claimed 1 · done 311 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-10 20:14 | COMBAT S-be6c420: the fraying line for the sling cord and lasso rope (#1262) |
+| COMBAT | 2026-12-10 20:34 | COMBAT S-2ea8414: ammo count on the hotbar (#1269) |
 | ITEMS | 2026-12-10 20:23 | ITEMS W2-07 stage 4: save/rejoin receipt + fix: villages no longer reset on every reload ( |
 | LIVEOPS | 2026-12-10 20:19 | LIVEOPS S-4fa11e9: village toasts name the villages in the phone's language (#1264) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
@@ -48,6 +48,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
 | S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
+| S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
@@ -72,7 +73,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-65656ac | P1 | 7 | LEAD | open | 2 | 2026-12-09 | after the first real run, one before/after pair (same link, same phone) to prove a GPU-load change really moved FPS |
 | S-84907c5 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | the squire could say it instead for kids |
 | S-99003f2 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | 1) first real run on Viktor's Mac |
-| S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -96,13 +96,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
+| S-ec28bc4 | P1 | 8 | ITEMS | open | 3 | 2026-12-11 | tap-and-hold the badge to craft more arrows |
 | S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
 | S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
-| S-ec28bc4 | P1 | 7 | ITEMS | open | 2 | 2026-12-11 | tap-and-hold the badge to craft more arrows |
 | S-0dfaf74 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | conformance economy replays are red on main: ITEMS/LEAD to regenerate the pinned hashes on purpose and say so |
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-6e3d993 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | a bought hammer should arrive as a like-new unique row (save migration, ITEMS) |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 30 | 165 | 1485 |
+| LEAD | 30 | 166 | 1486 |
 | WORLD | 3 | 14 | 361 |
 | COMBAT | 3 | 8 | 239 |
 | ITEMS | 17 | 25 | 371 |
-| ART | 4 | 24 | 236 |
+| ART | 4 | 23 | 237 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 41 |
 | Grok | 2 | 2 | 158 |
