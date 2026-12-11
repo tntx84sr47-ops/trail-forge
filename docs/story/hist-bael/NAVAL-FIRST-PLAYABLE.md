@@ -1,0 +1,43 @@
+# HIST-NAVAL — water transport, maritime commerce and first playable proof
+Review-only. Parent #1056/#181; original review base 645b1fc51886aafcce7d1d76aa44d45ae0c61a7d; audited main e75b91150c041b63a62f116a532a0cfe050bf615. Existing WORLD/LEAD/ART/ITEMS/QA ownership, no separate ship physics or transport economy. Reconcile before promotion.
+
+## Actual current transport
+boats.ts c3c49d8736ecac2acc3106208e5168d41284b1d9: owned rowboat costs 8 planks, max2/member, proposed speed4.2m/s, minDepth0.55, launch depth0.8/reach10m, board11m, bank8m, owner rower plus passenger. boatRide samples next depth and slides along bank; not validated continuous hull collision or ocean buoyancy. sanitizeBoats drops invalid/duplicate IDs and village boats, clears seats; actual safe reload placement must be verified elsewhere, no new save policy. docks.ts e16c08e2bd6f37a209c021d564b0a4ce2b0a2a9d: two lake piers (lakeside/landing), timetable3.5m/s, wait25s, seats3, horse places3, horse fare1 plus base fare1, cart takes2 horse places and fare2, existing cart/horse/led rider transport and village treasury credit. No assumption of ocean cargo hold or wind-driven ship. water.ts e92137f25f610efeccacb63318734f9a781ca7cd: WaterSource lake/river, bridge deck checks, river current, swim and gentle rescue; actual sea surface, waves, tides and ship buoyancy not established. create-game.ts 3afa35b42d825b4d216e518b8d3f46e56134cd8e boatCommand/boatRide dispatch. Terrain f1c902b8c9a27ec2808a8ae16ee3f2f4c4b584a8. Freight 38a3d6809fad8ad90c700bd31577716938eb7bf3 bag/cart authority. Do not use visual-only ship cargo as paid delivery.
+## Diagnostic proof
+naval-boarding-review.mjs 10fd70e8bd858a80185c0cbe4a7b552c0670ea12. Six normalized source checks on boardable, boatOf, extracted boatBoard branch, ferryAt, ferryEta, constants. Actual V8 execution 12/12 isolated expected outcomes, two diagnostics, 7007/7007 timetable samples (7 synthetic distances x1001 times, finite/bounded position, periodic position, nonnegative bounded ETA). Not game, UI, actual dispatch, authorization, or real crossing.
+1. boardable non-owner condition accepts boat with vacant rower but occupied passenger; actual copied board branch refuses it. View candidate/command mismatch.
+2. Automatic selector skips rower='npc' ferry, but explicit-ID branch does not repeat that exclusion; synthetic ferry with empty passenger accepts ordinary boarding without entering ticket rider list or charging. No live request sent; actual reachability and UI unknown. Existing owner should validate explicit and implicit command paths in private harness, then keep paid ferry and ordinary boarding permissions consistent. No broadened permissions. Also check existing safe-save and disembarkation for mounted riders, horse/cart custody and cargo ledger. No new runtime patch.
+## Historical context
+University of Cadiz Baelo Claudia, puerto pesquero, comercial y de viajeros https://produccioncientifica.uca.es/documentos/635b1ffa2a69e15fc7213f93?lang=ca : research on fishing, commercial and passenger port; geophysical/geoarchaeological campaigns. Jimenez/Grau regional landscape research https://onlinelibrary.wiley.com/doi/10.1111/ojoa.12166 : coastal settlement in Strait context. Oxford Roman Economy Project wreck database https://oxrep.site.ox.ac.uk/shipwrecks-database : dated wreck, cargo and hull evidence for further vessel selection, not exact local ship. Ses Fontanelles https://link.springer.com/article/10.1007/s11457-022-09331-6 : late Roman comparative cargo evidence only, not 117 reconstruction. No exact pier dimensions, ship length, sail rig, crew counts, capacity, current or crossing time inferred. Baelo–Tingis existing HIST-MAP proposal retains pending route/weather/geography approval.
+## Seven proposed vessel/port directions (not created assets)
+NAV-01 small local oared boat (reuse legacy mechanics before historical visual); NAV-02 passenger crossing (existing ferry comparator, not historic fare); NAV-03 fishing craft (existing production and catch authority pending); NAV-04 coastal trading vessel (approved dated hull and cargo shape); NAV-05 larger merchant ship (later interregional trade, actual cargo authority); NAV-06 port service/repair (actual job and production chain); NAV-07 fleet/shipyard (only after actual single-vessel proof). All H3/H4 design categories, not claims of exact Baelo boats. Visual target realistic wood structure, ropes, oar/sail contact and load-dependent appearance only after supported art evidence. No fabricated mesh, rig or ship physics. Navy participation later in existing COMBAT scope; no independent resolver.
+## First playable sequence
+A existing private lake scene, one ordinary boat: acquire actual planks, build, row, passenger board, stop near bank, leave and save/rejoin. B existing two-client ferry: actual paid boarding, full seats, horse and cart deck usage, two directions, departure/arrival and treasury; verify diagnostics and no duplicate cargo. C existing funded freight with actual cart on ferry if scene supports; origin/destination real objects, no fabricated location. D approved historical coastal cell with dated land/water interface and one vessel, actual sea depth/shore and render authority. E later one approved maritime route, departure/arrival and paid cargo receipt. Use existing #873/#881/#874 and WORLD/ITEMS/ART ownership, #1054 economy. No new maps or historical profile activation without owner/LEAD. World map and BIRD-EYE are views of same authority; no remote teleport, free goods or duplicate clock. Historical route time, seasonal conditions, ship capacities and legal rules pending; no forced danger or profile changes.
+## 24 proposed acceptance rows — ALL NOT RUN
+| ID | Priority | Case | Pass criterion |
+|---|---|---|---|
+| N01 | P0 | Legacy rowing build | Existing material, ownership limit, safe launch and failed build no mutation |
+| N02 | P0 | Seat selector | View agrees with accepted owner/passenger seat |
+| N03 | P0 | Ferry isolation | Explicit and implicit boarding use same approved ticket/seat authority |
+| N04 | P0 | Owner and passengers | Actual actor IDs, range, mounted state, duplicate membership |
+| N05 | P0 | Fare | One valid payment to village treasury; denied actions no debit |
+| N06 | P0 | Capacity | Actual riders, horses, led animals and cart room accounted once |
+| N07 | P0 | Crossing time | Both directions; phase boundaries and authoritative sim clock |
+| N08 | P0 | Water boundary | Existing depth and bridge checks; no unsupported land movement |
+| N09 | P0 | Disembarkation | Actual bank/water and profile safety, horse/cart custody |
+| N10 | P0 | Save/rejoin | Preserve boat owner and location, existing seat reset and safe wake policy verified |
+| N11 | P0 | Multiplayer | Actual private two clients, no extra seat or unapproved control |
+| N12 | P0 | Freight ledger | Loaded cart delivered once, goods and funds reconciled using current freight rules |
+| N13 | P1 | Visual seating | Matched hero/horse/cart placement, waterline, oar contact, no unsupported rigs |
+| N14 | P1 | Water rendering | One authoritative surface; no independent cosmetic physics affecting gameplay |
+| N15 | P1 | Camera transition | RPG and approved nadir view same ship and state |
+| N16 | P1 | Mobile budget | Actual device FPS/frame timing/memory, not estimated proof |
+| N17 | P1 | Baelo coastal port | Dated georeferenced coastline/landing evidence and terrain approval |
+| N18 | P1 | Historical local crossing | Existing transport adapter after actual sea depth/collision and policy approval |
+| N19 | P2 | Shipyard | Actual existing production, material and ownership rules after design approval |
+| N20 | P2 | Sea cargo | Existing inventory, freight and transaction authority; no duplicate manifests |
+| N21 | P2 | Weather | Approved localized weather and wind authority, no second simulation |
+| N22 | P2 | Interregional passage | Actual route and time mapping; no invented distances or teleport policy |
+| N23 | P2 | Port commerce | Authorized receipts, storage, settlement and goods conservation |
+| N24 | P2 | Fleet operations | Only after single-vessel proof and actual performance tests; no new combat resolver |
+Next exact step: WORLD/LEAD confirm actual current boarding authorization, fix selector/explicit-ID parity under existing owner, then private crossing and cart freight proof before maritime profile. No main edits, build/deploy/merge or actual game/device tests. Suggestions #363: existing ferry is a substantial foundation; do not make second sea engine, proof actual cargo and seats before scale.
