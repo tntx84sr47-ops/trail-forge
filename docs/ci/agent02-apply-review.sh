@@ -10,7 +10,7 @@ mode=$2
 scope=${3:-}
 [[ -z $scope || ( $mode == diagnostics && $scope == --full ) ]] || fail '--full is supported only in diagnostics mode.'
 [[ $mode == diagnostics || $mode == simulation || $mode == i10 ]] || fail 'Unknown mode.'
-pin=6937ba9e853044da770150515bbf985536e2e8ef # diagnostics/simulation: all seven existing target blobs verified identical to prior pin
+pin=b138a2c98e92843b44c204a3ea1627e14a136618 # diagnostics/simulation: exact source contexts revalidated on this pin
 if [[ $mode == i10 ]]; then pin=f18092646a494bc22bd25f2d892aa371f173e051; fi
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'Not a git checkout.'
 cd "$root" || fail 'Cannot enter checkout.'
@@ -27,7 +27,7 @@ if [[ $mode == i10 ]]; then
   hashes=(d186bdd7ec68cf57057dffc080afe165f8ab2bc4)
 elif [[ $mode == simulation ]]; then
   patches+=(agent02-recorded-clock-policy.patch agent02-v1-tree-rescue.patch agent02-adam-speed-bounds.patch agent02-world-clock-regression.patch)
-  hashes+=(3a86cd2170de3bc064dbc0d4132712af2598ded3 20451676f2414d3292f8ded4e9e3933db515e898 c362039df8a362df5d50bce4c7efd8386135d8df d37bf4323d95050ad7202b376695d8b567b97d78)
+  hashes+=(e0952c1212a9fd0e0c2ffe6f4acbb457da70671b 99a76cb221572a40f2903160b095e5a77e1b1a02 c362039df8a362df5d50bce4c7efd8386135d8df d37bf4323d95050ad7202b376695d8b567b97d78)
 fi
 for i in "${!patches[@]}"; do
   file="$patch_dir/${patches[i]}"
