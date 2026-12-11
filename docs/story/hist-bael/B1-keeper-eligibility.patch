@@ -1,0 +1,9 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -443,1 +443,1 @@
+-  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0);
++  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && !isKeeper(n));
+@@ -1248,1 +1248,1 @@
+-    state.npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0),
++    state.npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && !isKeeper(n)),
