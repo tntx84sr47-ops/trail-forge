@@ -63,6 +63,32 @@ const reactions: Readonly<Record<string, Readonly<Partial<Record<number, readonl
 };
 type Reaction = {key: Family; speaker: Family; headRX: number; torsoRX: number; torsoRZ: number};
 let activeReactions: Reaction[] = [];
+type Subject = {x:number;z:number};
+type ObjectFocus = {point:Subject; speaker:Family; elapsed:number; duration:number};
+let objectFocus: ObjectFocus | null = null;
+// Only the two actual lantern reveal lines have a verified canonical object anchor.
+function sampleObjectFocus(id:string,index:number,speaker:Family,elapsed:number,duration:number,point?:Subject): ObjectFocus|null {
+  if ((id!=='crossroads_lantern_framed' && id!=='lake_lantern_framed') || index!==0 || speaker!=='jacqueline' || !point || !Number.isFinite(point.x) || !Number.isFinite(point.z)) return null;
+  return {point:{x:point.x,z:point.z},speaker,elapsed,duration};
+}
+function applyObjectFocus(pose:{headRY:number;torsoRY:number},self:CinematicActor,yaw:number,anim:string):boolean {
+  const f=objectFocus;
+  if (!f || (anim!=='idle' && self.key!==f.speaker) || !Number.isFinite(yaw) || !Number.isFinite(pose.headRY) || !Number.isFinite(pose.torsoRY)) return false;
+  const source=cast.find(c=>c.key===f.speaker);
+  if (!source || Math.hypot(source.x-f.point.x,source.z-f.point.z)>7) return false;
+  if (self!==source && Math.hypot(source.x-self.x,source.z-self.z)>7) return false;
+  const dx=f.point.x-self.x,dz=f.point.z-self.z,dist=Math.hypot(dx,dz);
+  if (dist<.8 || dist>7) return false;
+  const raw=Math.atan2(dx,dz)-yaw-pose.torsoRY,bearing=Math.atan2(Math.sin(raw),Math.cos(raw));
+  if (Math.abs(bearing)>=1.05) return false;
+  const delay=self.key===f.speaker ? .12 : self.key==='adam'?.50:.28;
+  const end=f.duration-.15,span=end-delay;
+  if (span<.5 || f.elapsed<=delay || f.elapsed>=end) return false;
+  const weight=.8*smooth((f.elapsed-delay)/.45)*smooth((end-f.elapsed)/.45)*smooth((1.05-Math.abs(bearing))/.25);
+  const desired=Math.max(-.36,Math.min(.36,bearing));
+  pose.headRY+=(desired-pose.headRY)*weight;
+  return weight>0;
+}
 function sampleReactions(id: string, index: number, speaker: Family, elapsed: number, duration: number): Reaction[] {
   const beats=reactions[id]?.[index] ?? [];
   const out: Reaction[]=[];
@@ -105,17 +131,18 @@ const smooth = (v: number) => {const t = Math.max(0,Math.min(1,v));return t*t*(3
 export function beginCinematicPerformance(id: string, reduced = false, enabled = true) {
   const beats = Object.hasOwn(track,id) ? track[id] : undefined;
   if (!enabled || !beats) return null;
-  const token = {}; owner = token; accent = null; focus = null; activeReactions = []; cast = [];
+  const token = {}; owner = token; accent = null; focus = null; activeReactions = []; objectFocus = null; cast = [];
   return {
-    frame(index: number, speaker: string | undefined, elapsed: number, duration: number, context?: {lines: readonly DialogueLine[]; time: number}) {
+    frame(index: number, speaker: string | undefined, elapsed: number, duration: number, context?: {lines: readonly DialogueLine[]; time: number; subject?: Subject}) {
       if (owner !== token) return;
-      accent = null; focus = null; activeReactions = [];
+      accent = null; focus = null; activeReactions = []; objectFocus = null;
       if (!reduced && context) focus = conversationFocus(id, context.lines, context.time);
       if (reduced || !Number.isInteger(index) || !Number.isFinite(elapsed) || !Number.isFinite(duration) || duration <= 0 || elapsed < 0 || elapsed >= duration) return;
       const beat = beats[index];
       if (!beat || labels[beat[0]] !== speaker) return; // named NPCs are not guessed from proximity
       const [key,mood] = beat;
       activeReactions = sampleReactions(id,index,key,elapsed,duration);
+      objectFocus = sampleObjectFocus(id,index,key,elapsed,duration,context?.subject);
       const [head,lean,roll] = moods[mood];
       const phase = elapsed/duration;
       const edge = Math.min(.45,duration*.22);
@@ -124,7 +151,7 @@ export function beginCinematicPerformance(id: string, reduced = false, enabled =
       const size = key==='adam' ? .8 : 1;
       accent = {key,mood,partner:partners[id]?.[index] ?? null,envelope,pulse,headRX:head*envelope*pulse*size,torsoRX:lean*envelope*size,torsoRZ:roll*envelope*pulse*size};
     },
-    finish() { if (owner===token) {owner=null;accent=null;focus=null;activeReactions=[];cast=[];} },
+    finish() { if (owner===token) {owner=null;accent=null;focus=null;activeReactions=[];objectFocus=null;cast=[];} },
   };
 }
 export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:number;torsoRY:number;torsoRZ:number;sRx?:number;sRy?:number;sRz?:number;eRx?:number}, key: string | undefined, anim: string, blocked: boolean, root: object, yaw: number): boolean {
@@ -139,11 +166,14 @@ export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:
     // speaker identity and proximity; no inferred NPC, object or world position.
     const reaction = anim==='idle' ? activeReactions.find(r=>r.key===self.key) : undefined;
     const source = reaction ? cast.find(c=>c.key===reaction.speaker) : undefined;
-    if (!reaction || !source) return false;
-    const distance=Math.hypot(source.x-self.x,source.z-self.z);
-    if (distance<.8 || distance>7) return false;
-    pose.headRX+=reaction.headRX;pose.torsoRX+=reaction.torsoRX;pose.torsoRZ+=reaction.torsoRZ;
-    return true;
+    let applied=false;
+    if (reaction && source) {
+      const distance=Math.hypot(source.x-self.x,source.z-self.z);
+      if (distance>=.8 && distance<=7) {
+        pose.headRX+=reaction.headRX;pose.torsoRX+=reaction.torsoRX;pose.torsoRZ+=reaction.torsoRZ;applied=true;
+      }
+    }
+    return applyObjectFocus(pose,self,yaw,anim) || applied;
   }
   if (speaking && a) {pose.headRX+=a.headRX;pose.torsoRX+=a.torsoRX;pose.torsoRZ+=a.torsoRZ;}
   // No arm changes for listeners, held tools, reduced motion, existing talk poses,
@@ -157,6 +187,7 @@ export function applyCinematicAccent(pose: {headRX:number;headRY:number;torsoRX:
       if (typeof value==='number' && Number.isFinite(value)) pose[k]=value+(g[i]!-value)*weight;
     }
   }
+  if (!attentive && speaking && a?.partner===null && applyObjectFocus(pose,self,yaw,anim)) return true;
   const targetKey=attentive ? (attentive.key===self.key ? attentive.partner : attentive.key) : (speaking?a?.partner:a?.key);
   const target=cast.find(c=>c.key===targetKey);
   if (!target || !Number.isFinite(yaw)) return speaking;
