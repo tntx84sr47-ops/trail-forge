@@ -1,0 +1,3 @@
+import {performance} from 'node:perf_hooks';
+const [mode,seed,map,v]=process.argv.slice(2);const {t:createGame}=await import(mode==='new'?'./game/assets/create-game-DYeFn_qJ.js':'../w204-opt/game/assets/create-game-DiBP3iiC.js');
+let t=performance.now();const g=createGame({seed:+seed,worldV:+v,mapId:map});const createMs=performance.now()-t;t=performance.now();g.step();const firstMs=performance.now()-t;g.drainEvents();const next=[];for(let i=0;i<60;i++){t=performance.now();g.step();next.push(performance.now()-t);g.drainEvents();}if(g.state.tickNo!==61)throw Error('tick count');console.log(JSON.stringify({mode,seed:+seed,map,v:+v,createMs,firstMs,totalMs:createMs+firstMs,nextMean:next.reduce((a,b)=>a+b,0)/next.length,nextMax:Math.max(...next)}));
