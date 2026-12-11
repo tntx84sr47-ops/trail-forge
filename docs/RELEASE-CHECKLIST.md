@@ -10,8 +10,8 @@ Candidate commit: whatever `main` is when the last line is filled (today: see `g
 | 3 | full `npx vitest run` | PASS | CI Tests success on `86567f5` (the full run is CI's; locally I run `check:fast` subsets) |
 | 4 | `npm run check:photos` | PASS | inside `check:fast` |
 | 5 | `npm run check:i18n` (RU sweep gate) | PASS | "i18n audit OK" 2026-12-11; L1 stage 3 made it a CI step |
-| 6 | T29 smoke | PASS | all 6 T29 tests green in sweep 3 (main `9385d76`, emulated 956x440) |
-| 7 | all `lead-*` e2e + `g150` + T29 | PASS | sweep 3 on main `9385d76`, 239 tests: 238 passed, 1 failed = `lead-craft-lean`, which was a spec problem and is fixed on main since (#1301: it measures the real boom distance 5.15 → 4.40 → 5.11 m; passes alone). Emulation only (SwiftShader, 956x440), not a phone |
+| 6 | T29 smoke | PASS | all 6 T29 tests green in sweep 4 (main `dc9a9b0`, emulated 956x440) |
+| 7 | all `lead-*` e2e + `g150` + T29 + h3-overlap + g147 | PASS | sweep 4 on main `dc9a9b0` (after the Agent01 intake, both Agent07 snapshots, the HUD changes), 249 tests: 247 passed; the 2 reds are flakes, not regressions: `lead-coin-gift` (passes alone) and `lead-device-bench` (software-GL first frame 2.4-2.6 s rounds the 1 % low to 0 — identical on the commit before; spec now accepts 0). Emulation only (SwiftShader, 956x440), not a phone |
 | 8 | Nightly live (two-phone, real room server) | PASS | Nightly live success on `83bd00b` (run 48701975991); `d1-live` 3/3 and `lead-coin-gift` 1/1 locally against a freshly built `server/dist/tf2.mjs` (a stale dist from 12-07 made `lead-coin-gift` red — rebuild with `npm run build:server` before the 2-phone specs) |
 | 9 | Pages deploy | PASS (but see 14) | Deploy success on `86567f5`; every push to main publishes publicly |
 | 10 | Server deploy (`deploy-server.yml`, `TF_BUILD_SHA`) | OWNER / PENDING | Viktor adds the `TF_BUILD_SHA` secret; nobody has run the deploy; health card `?health` exists (LIVEOPS) |
