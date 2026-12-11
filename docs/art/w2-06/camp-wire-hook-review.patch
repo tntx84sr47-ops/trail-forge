@@ -1,0 +1,45 @@
+diff --git a/client/src/wire.ts b/client/src/wire.ts
+index 03d7482..0fa28d7 100644
+--- a/client/src/wire.ts
++++ b/client/src/wire.ts
+@@ -11,6 +11,7 @@ import { createSeasonUniforms, installSeasonCover, type SeasonMaterial } from '.
+ import type { LiteFactory } from './wire-village';
+ import { resolveSceneAnchor } from './g6/cutscene-anchor';
+ import type { Vec } from './g6/cutscene';
++import type { CampSnapshot } from './g6/camp-preview';
+ 
+ /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
+  * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
+@@ -40,6 +41,8 @@ export interface WireCtx {
+   ambience?: { setWorldMusic(on: boolean): void };
+   camera?: THREE.PerspectiveCamera;
+   drawCalls?: () => number;
++  /** Optional reviewed provider: canonical local forest matrices and visible cast, not packed draw buffers. */
++  campSnapshot?: () => CampSnapshot | null;
+ }
+ 
+ export interface WorldWire {
+@@ -290,6 +293,23 @@ export function wireWorld(ctx: WireCtx): WorldWire {
+         },
+         toWorld,
+         subject,
++        prepareCamera: async (data, cancelled) => {
++          if ((id !== 'pro_arrive' && id !== 'pro_mist') || new URLSearchParams(location.search).get('campframe') !== '1' || !ctx.campSnapshot) return undefined;
++          const sameWorld = () => ctx.game === sceneGame && sceneGame.state === st;
++          const { planCampPreviewAsync } = await import('./g6/camp-preview-async');
++          const { adjustCampCamera } = await import('./g6/camp-camera-clearance');
++          if (cancelled() || !sameWorld()) return null;
++          const captured = ctx.campSnapshot();
++          if (!captured) return undefined;
++          const snapshot = { ...captured, valid: () => sameWorld() && captured.valid() };
++          const plan = await planCampPreviewAsync(data, snapshot, (time) => {
++            const f = m.interpolate(data.camera, time);
++            return { position: [...toWorld(f.position)], target: [...toWorld(f.target)] };
++          }, (x,z) => sceneGame.heightAt(x,z), { cancelled });
++          if (cancelled() || !snapshot.valid()) return null;
++          if (!plan?.changed) return undefined;
++          return { position: (p,t) => adjustCampCamera([...p], [...t], plan.adjustment), valid: plan.valid };
++        },
+         camera: (p, t) => {
+           const floor = ctx.game.heightAt(p[0], p[2]) + 0.8;
+           csCam = { p: [p[0], Math.max(p[1], floor), p[2]], t: [t[0], t[1], t[2]] };
