@@ -54,7 +54,7 @@ diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
      }
    }
 +  /** Release only rotations written by the full sole pilot, before the existing FK writer.
-+   * Also invalidate contact history when an action bypasses grounding altogether. */
++   * Contact history is unchanged; this only restores rotation ownership. */
 +  releaseSolePilot():void {
 +    if(this.L.soleOwned){this.j.legL.foot?.rotation.set(0,0,0);this.L.soleOwned=false;}
 +    if(this.R.soleOwned){this.j.legR.foot?.rotation.set(0,0,0);this.R.soleOwned=false;}
