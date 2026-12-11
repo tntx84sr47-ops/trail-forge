@@ -1,0 +1,32 @@
+diff --git a/client/src/actors/npc-look.ts b/client/src/actors/npc-look.ts
+--- a/client/src/actors/npc-look.ts
++++ b/client/src/actors/npc-look.ts
+@@ -124,7 +124,7 @@
+  * Build a villager: returns the same contract FaunaView expects from createNpcMesh —
+  * userData.{torsoMat, baseCloth, role, mood, hips, tool, cargoMeshes, poser} — plus userData.joints and userData.look for npc-life.
+  */
+-export function createVillager(n: NpcState): THREE.Group {
++export function createVillager(n: NpcState, opts: { batch?: boolean } = {}): THREE.Group {
+   const g = new THREE.Group();
+   const pal = NPC_PALETTES[((n.palette % NPC_PALETTES.length) + NPC_PALETTES.length) % NPC_PALETTES.length]!;
+   const child = n.role === 'child' || n.profession === 'child';
+@@ -411,7 +411,7 @@
+     g,
+     { stride: child ? 3.6 : 2.8 }, // villagers get the ChatGPT idle/lean layers from actors/npc-visual-live.ts (ART-INT-7a, ?npcvisual=0); no persona here, or they would be applied twice
+   );
+-  batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
++  if (opts.batch !== false) batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
+   return g;
+ }
+ 
+@@ -439,7 +439,9 @@
+   const key = farLookKey(n);
+   let geo = farGeo.get(key);
+   if (!geo) {
+-    const full = createVillager(n);
++    // flattenProp reads original visible meshes and ignores the skinned copy.
++    // This temporary source never renders, so skip its redundant rig bake.
++    const full = createVillager(n, { batch: false });
+     const flat = flattenProp(full) as THREE.Mesh;
+     geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
+     full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
