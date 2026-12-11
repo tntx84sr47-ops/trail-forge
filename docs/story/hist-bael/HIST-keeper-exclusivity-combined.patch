@@ -1,0 +1,11 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -372,1 +372,1 @@
+-    (n) => n.profession !== 'child' && n.profession !== 'elder' && n.hiredT <= 0 && !n.cargo,
++    (n) => n.profession !== 'child' && n.profession !== 'elder' && n.hiredT <= 0 && !n.cargo && !isKeeper(n),
+@@ -443,2 +443,2 @@
+-  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0);
+-  const count = (p: VillageProfession) => members.filter((n) => n.profession === p).length;
++  const members = npcs.filter((n) => n.villageId === v.id && n.knockedOutT <= 0 && !isKeeper(n));
++  const count = (p: VillageProfession) => members.filter((n) => n.profession === p).length;
