@@ -1,0 +1,25 @@
+name: Agent07 NPC Three QA
+on:
+  push:
+    branches:
+      - review/agent07-npc-three-qa-20261211
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/review/agent07-npc-three-qa-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm --prefix client ci
+      - name: Candidate tests including installed Three
+        run: npx vitest run tests/agent07-npc-*.test.ts
+      - name: Client typecheck
+        if: always()
+        run: npm --prefix client exec -- tsc --project client/tsconfig.json --noEmit
