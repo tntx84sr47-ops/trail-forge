@@ -10,6 +10,10 @@ const pairs = [
   ['pro_arrive', 'pro_arrive'],
   ['pro_mist', 'pro_mist'],
   ['lake_lantern_framed', 'ch3_lantern_lit'],
+  ['crossroads_lantern_framed', 'pro_lantern_lit'],
+  ['ch1_marta_meet', 'ch1_marta_meet'],
+  ['ch1_night', 'ch1_night'],
+  ['ch2_lantern_bottom', 'ch2_lantern_bottom'],
 ] as const;
 const story = JSON.parse(readFileSync('data/story/act1-dialog.json', 'utf8')) as {
   speakers: Record<string, { ru: string; en: string }>;
@@ -36,7 +40,7 @@ describe('L2 review: authored camera paths, canonical dialogue and local anchori
       }
     }
   });
-  for (const seed of [42, 43]) for (const worldV of [1, 2] as const) {
+  for (const seed of [42, 43, 44, 2026]) for (const worldV of [1, 2] as const) {
     it('stays above real ground and keeps the subject in sight: ' + seed + '/v' + worldV, () => {
       const game = createGame({ seed, worldV, mapId: 'moontrail' });
       const site = (worldV === 2 ? questSitesV2(seed, 'moontrail') : questSites(1)).find(s => s.signal === 'lantern:lake')!;
@@ -45,9 +49,12 @@ describe('L2 review: authored camera paths, canonical dialogue and local anchori
       const forward = shrine ? { x: shrine.fx, z: shrine.fz } : undefined;
       for (const { scene } of scenes) {
         const lake = scene.id === 'lake_lantern_framed';
+        const ss = game.state.story.sites;
+        const player = lake ? site : scene.id === 'crossroads_lantern_framed' ? ss.lantern
+          : scene.id.startsWith('ch1_') ? ss.marta : scene.id === 'ch2_lantern_bottom' ? ss.shore
+          : game.state.player.position;
         const input = {
-          camp: game.state.camp,
-          player: lake ? site : game.state.player.position,
+          camp: game.state.camp, player, storySites: ss,
           mapId: 'moontrail', worldV, lakeSite: site,
           lakeForward: forward, heightAt: game.heightAt,
         };
@@ -84,6 +91,8 @@ describe('L2 review: authored camera paths, canonical dialogue and local anchori
     expect(resolveSceneAnchor('lake_lantern_framed', { ...input, mapId: 'florida', lakeForward: { x: 1, z: 0 } })).toBeNull();
     expect(resolveSceneAnchor('pro_arrive', { ...input, heightAt: () => NaN })).toBeNull();
     expect(resolveSceneAnchor('not-a-scene', input)).toBeNull();
+    expect(resolveSceneAnchor('ch1_marta_meet', input)).toBeNull();
+    expect(resolveSceneAnchor('ch2_lantern_bottom', { ...input, storySites: { shore: input.camp } })).toBeNull();
     const a = resolveSceneAnchor('lake_lantern_framed', { ...input, lakeForward: { x: 1, z: 0 } });
     expect(a?.toWorld([2, 3, 4])).toEqual([4, 4, -2]);
   });
