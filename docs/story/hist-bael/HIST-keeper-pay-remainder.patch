@@ -1,0 +1,28 @@
+diff --git a/shared/shops.ts b/shared/shops.ts
+--- a/shared/shops.ts
++++ b/shared/shops.ts
+@@ -48,1 +48,3 @@
+-  keeper?: string;
++  keeper?: string;
++  /** Gross coin remainder (0..9), for the current keeper's 10% share. */
++  keeperPayRemainder?: number;
+@@ -413,1 +415,2 @@
+-  b.shop.keeper = n.id;
++  b.shop.keeper = n.id;
++  delete b.shop.keeperPayRemainder;
+@@ -436,1 +439,4 @@
+-  if (b.shop) delete b.shop.keeper;
++  if (b.shop) {
++    delete b.shop.keeper;
++    delete b.shop.keeperPayRemainder;
++  }
+@@ -505,1 +511,8 @@
+-    const cutOf = (paid: number): number => (shop.keeper ? Math.floor(paid * KEEPER_CUT) : 0); // G-5b wage: stays with his village
++    const cutOf = (paid: number): number => {
++      if (!shop.keeper) return 0;
++      // Integer tenths: the current 10% rate, independent of sale partition.
++      const total = (shop.keeperPayRemainder ?? 0) + paid;
++      const cut = Math.floor(total / 10);
++      shop.keeperPayRemainder = total % 10;
++      return cut;
++    }; // G-5b wage: stays with his village
