@@ -33,7 +33,7 @@ index e107114..1fe77ff 100644
    type Grade,
    type Sidegrade,
  } from './quality.ts';
-@@ -276,7 +277,7 @@ export function weaponHit(state: GameState, tool: string | null | undefined, even
+@@ -276,7 +277,7 @@ export function weaponHit(state: GameState, tool: string | null | undefined, eve
  }
  
  /** Damage taken: every worn piece wears by 1 (worn-out pieces stop protecting; nothing is removed). */
