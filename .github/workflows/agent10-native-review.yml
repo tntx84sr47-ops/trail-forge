@@ -146,7 +146,7 @@ jobs:
       - name: Checkout exact Agent10 native fixture
         uses: actions/checkout@v4
         with:
-          ref: 89b3b05daaf6ea0c18a7807cbb2d260441023c34
+          ref: 8aca1c0d3305429ec25562f030aee2fafc20ad0f
           path: agent10-fixture
           sparse-checkout: |
             coord/replies/chatgpt/AGENT10-m38-native-channels.gd
@@ -155,6 +155,7 @@ jobs:
             coord/replies/chatgpt/AGENT10-m38-world-host.gd
             coord/replies/chatgpt/AGENT10-m38-software-render.gd
             coord/replies/chatgpt/AGENT10-m38-matched-capture.gd
+            coord/replies/chatgpt/AGENT10-m38-negative-admission.gd
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Exercise actual M38 compact reader and ArrayMesh channels
@@ -175,6 +176,70 @@ jobs:
           "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_channels.gd -- "$NEW/compact" "$NEW/expanded.json" 2>&1 | tee "$NEW/native-channels.log"
           grep '^M38_NATIVE_CHANNEL_RESULT ' "$NEW/native-channels.log"
           if grep -E 'SCRIPT ERROR|Parse Error|Compile Error|Failed to load script' "$NEW/native-channels.log"; then exit 1; fi
+      - name: Exercise native rejection of corrupted compact packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEW="$RUNNER_TEMP/m38-evidence"
+          PROJECT="$RUNNER_TEMP/m38-project"
+          GODOT="$RUNNER_TEMP/m38-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          FIX="$GITHUB_WORKSPACE/agent10-fixture/coord/replies/chatgpt"
+          cp "$FIX/AGENT10-m38-negative-admission.gd" "$PROJECT/m38-review/test_agent10_negative_admission.gd"
+          # Synthetic corrupt copies; rehashed fixture manifests are NOT production trust.
+          python3 - "$NEW/compact" "$RUNNER_TEMP/m38-negative" "$NEW/negative-fixtures.json" <<'PY'
+          import copy, hashlib, json, struct, sys
+          from pathlib import Path
+          src, out, receipt = map(Path, sys.argv[1:])
+          out.mkdir()
+          raw_m = (src/"manifest.json").read_bytes()
+          raw_d = (src/"combined-native.json").read_bytes()
+          raw_b = (src/"combined-native.bin").read_bytes()
+          m, d = json.loads(raw_m), json.loads(raw_d)
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          enc = lambda x: json.dumps(x,separators=(",",":"),allow_nan=False).encode()
+          assert sha(raw_m) == "4fde63d81db03e7395bedd43745dbc94b27596c4a34faa84c0dc386c90a6afa5"
+          rows = []
+          def fixture(label, expected, mb, db, bb, digest):
+              p = out/label
+              p.mkdir()
+              for name, raw in [("manifest.json",mb),("combined-native.json",db),("combined-native.bin",bb)]:
+                  (p/name).write_bytes(raw)
+              rows.append(dict(label=label,expected=expected,dir=str(p),digest=digest))
+          digest = sha(raw_m)
+          fixture("manifest-edited","open_reject",raw_m+b" ",raw_d,raw_b,digest)
+          fixture("descriptor-edited","open_reject",raw_m,raw_d+b" ",raw_b,digest)
+          b = bytearray(raw_b); b[0] ^= 1
+          fixture("binary-bitflip","open_reject",raw_m,raw_d,bytes(b),digest)
+          fixture("binary-truncated","open_reject",raw_m,raw_d,raw_b[:-4],digest)
+          def signed_fixture(label, expected, desc, binary, manifest):
+              db = enc(desc)
+              for row in manifest["outputs"]:
+                  raw = db if row["path"] == "combined-native.json" else binary
+                  row["bytes"],row["sha256"] = len(raw),sha(raw)
+              mb = enc(manifest)
+              fixture(label,expected,mb,db,binary,sha(mb))
+          dd, mm = copy.deepcopy(d), copy.deepcopy(m)
+          dd["stats"]["byKind"]["extra"] = 0
+          mm["stats"]["byKind"]["extra"] = 0
+          signed_fixture("fixture-extra-total","open_reject",dd,raw_b,mm)
+          dd = copy.deepcopy(d)
+          dd["blocks"][0]["attrs"]["positions"]["offset"] += 4
+          signed_fixture("fixture-wrong-stream-offset","stream_reject",dd,raw_b,copy.deepcopy(m))
+          b = bytearray(raw_b)
+          struct.pack_into("<I",b,d["blocks"][0]["attrs"]["positions"]["offset"],0x7fc00000)
+          signed_fixture("fixture-nonfinite-position","stream_reject",copy.deepcopy(d),bytes(b),copy.deepcopy(m))
+          b = bytearray(raw_b)
+          block = d["blocks"][0]
+          ix = block["attrs"]["indices"]
+          assert ix["format"] in ["u16","u32"]
+          struct.pack_into("<H" if ix["format"]=="u16" else "<I",b,ix["offset"],block["vertices"])
+          signed_fixture("fixture-out-of-range-index","mesh_reject",copy.deepcopy(d),bytes(b),copy.deepcopy(m))
+          assert len(rows)==8
+          receipt.write_text(json.dumps(rows,indent=2)+"\n")
+          PY
+          "$GODOT" --headless --path "$PROJECT" --script res://m38-review/test_agent10_negative_admission.gd -- "$NEW/compact" "$NEW/expanded.json" "$NEW/negative-fixtures.json" 2>&1 | tee "$NEW/negative-admission.log"
+          grep '^M38_NEGATIVE_ADMISSION_RESULT ' "$NEW/negative-admission.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|Parse Error|Compile Error|Failed to load script)' "$NEW/negative-admission.log"; then exit 1; fi
       - name: Exercise existing M38 static selection and rollback controller
         shell: bash
         run: |
@@ -352,6 +417,7 @@ jobs:
             ${{ runner.temp }}/m38-evidence/scene/golden-spatial-scene.gltf
             ${{ runner.temp }}/m38-evidence/software-frames/*.png
             ${{ runner.temp }}/m38-evidence/matched-golden/
+            ${{ runner.temp }}/m38-evidence/negative-fixtures.json
           if-no-files-found: warn
           retention-days: 14
 
