@@ -1,5 +1,5 @@
 diff --git a/client/src/actors/pose.ts b/client/src/actors/pose.ts
-index 4ee59f5..7c7a3b6 100644
+index 4ee59f5..cd8b7f0 100644
 --- a/client/src/actors/pose.ts
 +++ b/client/src/actors/pose.ts
 @@ -1,3 +1,4 @@
@@ -17,7 +17,7 @@ index 4ee59f5..7c7a3b6 100644
 +      const speaking = !cinematicOwnsSpeech() && !!this.opts.speakKey && questWho() === this.opts.speakKey;
 +      if (speaking) personaStats.speaking++;
 +      this.perf.apply(this.tgt, dt, a, speaking, !!(this.meal || this.fellT >= 0 || this.flash));
-+      if (applyCinematicAccent(this.tgt, this.opts.speakKey, a, !!(contact || this.carry || this.meal || this.fellT >= 0 || this.flash || this.workT >= 0 || this.craftStyle || this.motion.freeFeet || this.speed > .15))) personaStats.speaking++;
++      if (applyCinematicAccent(this.tgt, this.opts.speakKey, a, !!(contact || this.carry || this.meal || this.fellT >= 0 || this.flash || this.workT >= 0 || this.craftStyle || this.motion.freeFeet || this.speed > .15), this.root, this.root.rotation.y)) personaStats.speaking++;
 +    }
      const k = 1 - Math.exp(-dt / 0.06);
      for (const key of KEYS) this.cur[key] += (this.tgt[key] - this.cur[key]) * k;
@@ -37,3 +37,32 @@ index 529da90..5098f88 100644
 +export async function playCutscene(id:string):Promise<void>{const h=host;if(!h||!/^[a-z0-9_]+$/.test(id))return;active?.();const gen=++generation;const r=await fetch(h.asset(`g6/cutscenes/${id}.json`));if(!r.ok)throw Error('cutscene '+r.status);const s=await r.json() as SceneData;if(gen!==generation)return;if(!validate(s))throw Error('invalid cutscene');const previous=h.snapshot();return new Promise<void>((resolve,reject)=>{let frame=0,done=false,prevLine:Line|undefined;let performanceTrack:ReturnType<typeof beginCinematicPerformance>=null;const fired=new Set<number>();const layer=document.createElement('div'),top=document.createElement('div'),bottom=document.createElement('div'),portrait=document.createElement('img'),text=document.createElement('div'),skip=document.createElement('button'),fade=document.createElement('div');Object.assign(layer.style,{position:'fixed',inset:'0',zIndex:'900',pointerEvents:'none'});Object.assign(top.style,{position:'absolute',top:'0',height:'9%',left:'0',right:'0',background:'linear-gradient(180deg,#060a0e 0%,rgba(6,10,14,.85) 70%,transparent 100%)'});Object.assign(bottom.style,{position:'absolute',bottom:'0',height:'max(22%,96px)',left:'0',right:'0',background:'linear-gradient(0deg,#060a0e 0%,rgba(6,10,14,.92) 72%,transparent 100%)',color:'#f4f1ea',display:'flex',alignItems:'center',gap:'14px',padding:'10px 28px',boxSizing:'border-box',font:'500 clamp(15px,2.1vw,20px)/1.35 "Source Serif 4", Georgia, serif',borderTop:'1px solid rgba(255,255,255,.1)'});Object.assign(portrait.style,{width:'56px',height:'56px',objectFit:'cover',borderRadius:'6px',border:'1px solid rgba(255,255,255,.18)'});portrait.style.display='none';portrait.onerror=()=>{portrait.style.display='none';};Object.assign(skip.style,{position:'absolute',right:'max(8px,env(safe-area-inset-right))',top:'max(8px,env(safe-area-inset-top))',pointerEvents:'auto',minHeight:'56px',minWidth:'128px',padding:'10px 24px',borderRadius:'10px',border:'1px solid rgba(255,255,255,.4)',background:'rgba(6,10,14,.7)',color:'#f4f1ea',font:'700 17px Outfit, system-ui, sans-serif',cursor:'pointer'});skip.textContent=h.language==='ru'?'Пропустить':'Skip';Object.assign(fade.style,{position:'absolute',inset:'0',background:'#060a0e',pointerEvents:'none'});bottom.append(portrait,text);layer.append(top,bottom,fade,skip);h.root.append(layer);const finish=(error?:unknown)=>{if(done)return;done=true;performanceTrack?.finish();cancelAnimationFrame(frame);layer.remove();document.removeEventListener('visibilitychange',visibility);if(active===cancel)active=null;try{h.stopCues?.();}finally{try{h.restore(previous);}catch(e){reject(e);return;}}if(error)reject(error);else resolve();};const cancel=()=>finish();const visibility=()=>{if(document.hidden)finish();};active=cancel;skip.onclick=cancel;document.addEventListener('visibilitychange',visibility);performanceTrack=beginCinematicPerformance(id,!!h.reducedMotion,typeof location==='undefined'||new URLSearchParams(location.search).get('cinematicpose')!=='0');const start=performance.now();const tick=(n:number)=>{if(done)return;try{const t=(n-start)/1000;if(t>=s.duration){finish();return;}const k=interpolate(s.camera,t,h.reducedMotion);h.camera(h.toWorld(k.position),h.toWorld(k.target));fade.style.opacity=String(Math.max(0,1-t/.8,1-(s.duration-t)/.8));const line=s.lines.find(l=>t>=l.at&&t<l.end);performanceTrack?.frame(line?s.lines.indexOf(line):-1,line?.speaker,line?t-line.at:0,line?line.end-line.at:0);if(line!==prevLine){prevLine=line;text.textContent=line?line[h.language]:'';portrait.style.display=line?.portrait?'':'none';if(line?.portrait){portrait.src=h.asset(line.portrait);portrait.alt=line.speaker;}}s.cues.forEach((c,i)=>{if(t>=c.at&&!fired.has(i)){fired.add(i);h.cue?.(c.id);}});frame=requestAnimationFrame(tick);}catch(e){finish(e);}};frame=requestAnimationFrame(tick);});}
  export const SCENES=['prologue','crossroads_lantern','lake_lantern','soot_gives_cargo','moon_deer_heal','lantern_festival'] as const;
  export function mountCutsceneLab(root:HTMLElement,h:CutsceneHost){if(!new URLSearchParams(location.search).has('cutscenelab'))return()=>{};bindCutscenes(h);const p=document.createElement('div'),s=document.createElement('select'),b=document.createElement('button'),status=document.createElement('span');for(const id of SCENES){const o=document.createElement('option');o.value=o.textContent=id;s.append(o);}b.textContent='Play';b.onclick=()=>{void playCutscene(s.value).catch(e=>{status.textContent=String(e);});};p.append(s,b,status);root.append(p);return()=>{skipCutscene();p.remove();};}
+diff --git a/client/src/main.ts b/client/src/main.ts
+index 3bd63da..829ef41 100644
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -1,3 +1,4 @@
++import { cinematicOwnsSpeech, setCinematicCast, type CinematicActor } from './g6/cinematic-performance.ts'; // ==== L2 review ====
+ import { DynRes } from './render/dyn-res.ts'; // ==== LEAD ====
+ import { setCensus } from './debug/tri-census.ts'; // ==== LEAD ====
+ import { setCaptureRenderer } from './render/capture.ts'; // ==== LEAD ====
+@@ -1523,6 +1524,19 @@ function frame(now: number) {
+       adam.wearGear?.(eq, grades);
+     }
+   }
++  // ==== L2 review: local full-rig cast only, actual simulation positions, no root or gameplay changes ====
++  if (cinematicOwnsSpeech()) {
++    const cast: CinematicActor[] = [];
++    if (character.poser && !p.mounted && game.state.cameraMode !== 'first')
++      cast.push({ key: p.id, root: character.root, x: p.position.x, z: p.position.z });
++    const ac = game.state.companion;
++    if (adam.poser && !ac.carried)
++      cast.push({ key: 'adam', root: adam.root, x: ac.x, z: ac.z });
++    const jc = game.state.companions.jacqueline;
++    if (jacq.poser && p.id !== 'jacqueline' && jc.controller === 'ai' && jc.claimedBy !== 'server' && jc.present !== false)
++      cast.push({ key: 'jacqueline', root: jacq.root, x: jc.x, z: jc.z });
++    setCinematicCast(cast);
++  }
+   character.update(dt, camRig.camera);
+   setArtLite(isSoftware || game.state.quality === 'low' || !!game.state.batterySaver); // ==== LEAD ==== LITE tier: mid-detail ChatGPT art
+   syncHeroArt(character, dt); // ==== LEAD ====
