@@ -14,6 +14,12 @@ export function gapLevel(ms: number): Level {
   return ms <= 100 ? 'warn' : 'bad';
 }
 
+/** S-e974f0b: one busy minute in a row is a blip (green); 2–5 in a row worth a look; longer = a real stall. */
+export function busyRunLevel(n: number): Level {
+  if (!(n > 1)) return 'ok';
+  return n <= 5 ? 'warn' : 'bad';
+}
+
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 export function healthRows(h: Record<string, unknown>): HealthRow[] {
@@ -25,6 +31,8 @@ export function healthRows(h: Record<string, unknown>): HealthRow[] {
   return [
     { key: 'busyMin24h', ru: 'Минут «сервер перегружен» за сутки', en: 'Busy-server minutes, 24 h', value: String(busy), level: countLevel(busy) },
     { key: 'worldCapRefusals24h', ru: 'Отказов «уже 5 миров» за сутки', en: '“Already 5 worlds” refusals, 24 h', value: String(cap), level: countLevel(cap) },
+    // S-e974f0b (third: the two 24 h counts stay side by side): the longest stall among those minutes — one long stall reads «N of N», many blips «1 of N»
+    { key: 'busyMax24h', ru: 'Самый долгий перегруз подряд, мин', en: 'Longest busy stretch, min', value: String(num(h.busyMax24h)), level: busyRunLevel(num(h.busyMax24h)) },
     {
       key: 'pumpGapMs',
       ru: 'Шаг сервера сейчас, мс (норма ≈ 50)',

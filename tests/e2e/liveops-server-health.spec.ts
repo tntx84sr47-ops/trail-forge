@@ -29,7 +29,7 @@ test.beforeAll(async () => {
 test.afterAll(() => srv?.kill());
 
 const level = (page: Page, key: string) => page.getAttribute(`#tfServerHealth [data-row="${key}"]`, 'data-level');
-const BAD_DAY = { busyMin24h: 3, worldCapRefusals24h: 14, pumpGapMs: 120.4, physSlowSteps: 0, physErrorRooms: 0, players: 4, rooms: 2, conns: 5, commit: 'abc1234' };
+const BAD_DAY = { busyMin24h: 3, busyMax24h: 3, worldCapRefusals24h: 14, pumpGapMs: 120.4, physSlowSteps: 0, physErrorRooms: 0, players: 4, rooms: 2, conns: 5, commit: 'abc1234' };
 
 test('?health: the real server card, then a bad day coloured, RU + EN, ✕ closes @956x440', async () => {
   test.setTimeout(300_000);
@@ -41,6 +41,7 @@ test('?health: the real server card, then a bad day coloured, RU + EN, ✕ close
     expect(await page.textContent('#tfServerHealth [data-row="busyMin24h"] b')).toBe('0');
     expect(await level(page, 'busyMin24h')).toBe('ok');
     expect(await level(page, 'worldCapRefusals24h')).toBe('ok');
+    expect(await page.textContent('#tfServerHealth [data-row="busyMax24h"] b')).toBe('0'); // S-e974f0b: the real server sends it
     expect(await page.getAttribute('#tfServerHealth', 'data-level')).not.toBe('bad');
 
     // 2) a bad day, both languages
@@ -58,6 +59,7 @@ test('?health: the real server card, then a bad day coloured, RU + EN, ✕ close
       await expect.poll(() => level(page, 'worldCapRefusals24h'), { timeout: 30_000 }).toBe('bad');
       expect(await level(page, 'busyMin24h')).toBe('warn');
       expect(await level(page, 'pumpGapMs')).toBe('bad');
+      expect(await level(page, 'busyMax24h')).toBe('warn'); // S-e974f0b: 3 busy minutes in a row
       expect(await page.getAttribute('#tfServerHealth', 'data-level')).toBe('bad');
       // side by side: the two 24-hour counts are the first two rows
       const keys = await page.$$eval('#tfServerHealth [data-row]', (els) => els.map((e) => e.getAttribute('data-row')));
