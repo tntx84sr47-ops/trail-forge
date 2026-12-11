@@ -1,0 +1,373 @@
+{
+  "schema": "hero-narrative-capture-priority-v1",
+  "status": "planned-not-rendered",
+  "sourcePins": {
+    "data/art-manifest/hero-narrative-performance.mjs": "2d28e7cd7e75447051cea1a228c4cabd0537d346",
+    "data/art-manifest/hero-narrative-continuity.mjs": "04157d38400e867d765384d0ea8043f79e8d02ad",
+    "data/art-manifest/hero-narrative-social.mjs": "db728248f369adc1d457ab00409371f46ad29194",
+    "data/art-manifest/hero-narrative-effort.mjs": "9e4c29e91b87e9586b18d7eead27ead395fe4b7d",
+    "data/art-manifest/hero-narrative-profiles.mjs": "cfd5c735c476485cde2e22fac175b4a571af1620",
+    "data/art-manifest/hero-narrative-web-map.mjs": "3a6e9a68c5abd375dc072c4b6f5251d5431acc09",
+    "data/art-manifest/hero-narrative-head-composition.mjs": "6c019ed9b5beb8ffec793d0b7f0fc19483766439",
+    "data/art-manifest/hero-narrative-review-catalog.mjs": "afa77210a39a91943ef4e3b59eca79413828e86a"
+  },
+  "ownerReference": {
+    "webHead": "57155776cef6825831f523ba825ad0601dbb9cd6",
+    "browserRun": 48450826494,
+    "artifact": 16356133889,
+    "receipt": "PERF-15 only; no narrative integrated"
+  },
+  "selectionMethod": "240-step normalized sweep over exact reviewSnapshot; identity basis and source-derived idle target only, not actual measured graph",
+  "requiredPrecondition": "latest cumulative candidate explicitly mounts shirt/finish/cuffs and compatible neck root; owner verifies actual ready flags",
+  "requiredState": {
+    "review": true,
+    "standing": true,
+    "contact": false,
+    "heldTool": false,
+    "mounted": false,
+    "combat": false,
+    "locomotion": false,
+    "otherOverlay": false
+  },
+  "pairs": [
+    {
+      "id": "neck-listen-14",
+      "priority": "P0",
+      "bodyAge": 14,
+      "region": "neck/collar/face",
+      "angle": "side",
+      "progress": 0.38333333333333336,
+      "baselineTargetYawRad": 0.12,
+      "left": {
+        "selection": {
+          "beat": "listen",
+          "variant": "age",
+          "age": 14,
+          "headMode": "full"
+        },
+        "time": 1.6928000000000003
+      },
+      "right": {
+        "selection": {
+          "beat": "listen",
+          "variant": "age",
+          "age": 14,
+          "headMode": "limited"
+        },
+        "time": 1.6928000000000003
+      },
+      "expectedSourceOnly": {
+        "headFullDeg": 33.98700102125341,
+        "headLimitedDeg": 17.188733853924834,
+        "differenceDeg": 16.857648297332783
+      },
+      "reason": "Maximum head rotation contrast in source-derived reference sweep. Actual capture baseline/basis required."
+    },
+    {
+      "id": "neck-listen-25",
+      "priority": "P0",
+      "bodyAge": 25,
+      "region": "neck/collar/face",
+      "angle": "side",
+      "progress": 0.4166666666666667,
+      "baselineTargetYawRad": 0.12,
+      "left": {
+        "selection": {
+          "beat": "listen",
+          "variant": "age",
+          "age": 25,
+          "headMode": "full"
+        },
+        "time": 2
+      },
+      "right": {
+        "selection": {
+          "beat": "listen",
+          "variant": "age",
+          "age": 25,
+          "headMode": "limited"
+        },
+        "time": 2
+      },
+      "expectedSourceOnly": {
+        "headFullDeg": 32.93152606833803,
+        "headLimitedDeg": 17.188733853924827,
+        "differenceDeg": 15.80015228488157
+      },
+      "reason": "Maximum head rotation contrast in source-derived reference sweep. Actual capture baseline/basis required."
+    },
+    {
+      "id": "neck-listen-42",
+      "priority": "P0",
+      "bodyAge": 42,
+      "region": "neck/collar/face",
+      "angle": "side",
+      "progress": 0.4041666666666667,
+      "baselineTargetYawRad": 0.12,
+      "left": {
+        "selection": {
+          "beat": "listen",
+          "variant": "age",
+          "age": 42,
+          "headMode": "full"
+        },
+        "time": 2.0564
+      },
+      "right": {
+        "selection": {
+          "beat": "listen",
+          "variant": "age",
+          "age": 42,
+          "headMode": "limited"
+        },
+        "time": 2.0564
+      },
+      "expectedSourceOnly": {
+        "headFullDeg": 31.349327776903444,
+        "headLimitedDeg": 17.18873385392471,
+        "differenceDeg": 14.214660659655017
+      },
+      "reason": "Maximum head rotation contrast in source-derived reference sweep. Actual capture baseline/basis required."
+    },
+    {
+      "id": "resolve-A-B",
+      "priority": "P0",
+      "bodyAge": 25,
+      "region": "shoulders/elbows/cloth",
+      "angle": "quarter",
+      "progress": 0.7458333333333333,
+      "baselineTargetYawRad": 0,
+      "left": {
+        "selection": {
+          "beat": "resolve",
+          "variant": "A",
+          "headMode": "full"
+        },
+        "time": 4.325833333333334
+      },
+      "right": {
+        "selection": {
+          "beat": "resolve",
+          "variant": "B",
+          "headMode": "full"
+        },
+        "time": 4.325833333333334
+      },
+      "expectedSourceOnly": {
+        "largestArmDifferenceDeg": 2.844146168931906,
+        "joint": "elbowPositiveX"
+      },
+      "reason": "Diagnostic comparison, not automatic motion reduction or acceptance; inspect real skin and cuffs."
+    },
+    {
+      "id": "greeting-B-reduced",
+      "priority": "P0",
+      "bodyAge": 25,
+      "region": "raised arm/cuff",
+      "angle": "quarter",
+      "progress": 0.4166666666666667,
+      "baselineTargetYawRad": 0,
+      "left": {
+        "selection": {
+          "beat": "greeting",
+          "variant": "B",
+          "headMode": "full"
+        },
+        "time": 2.041666666666667
+      },
+      "right": {
+        "selection": {
+          "beat": "greeting",
+          "variant": "reduced",
+          "headMode": "full"
+        },
+        "time": 2.041666666666667
+      },
+      "expectedSourceOnly": {
+        "largestArmDifferenceDeg": 12.199984096990994,
+        "joint": "elbowPositiveX"
+      },
+      "reason": "Diagnostic comparison, not automatic motion reduction or acceptance; inspect real skin and cuffs."
+    },
+    {
+      "id": "resolve-B-reduced",
+      "priority": "P0",
+      "bodyAge": 25,
+      "region": "elbow/collar",
+      "angle": "quarter",
+      "progress": 0.475,
+      "baselineTargetYawRad": 0,
+      "left": {
+        "selection": {
+          "beat": "resolve",
+          "variant": "B",
+          "headMode": "full"
+        },
+        "time": 2.755
+      },
+      "right": {
+        "selection": {
+          "beat": "resolve",
+          "variant": "reduced",
+          "headMode": "full"
+        },
+        "time": 2.755
+      },
+      "expectedSourceOnly": {
+        "largestArmDifferenceDeg": 13.199987473254316,
+        "joint": "elbowNegativeX"
+      },
+      "reason": "Diagnostic comparison, not automatic motion reduction or acceptance; inspect real skin and cuffs."
+    }
+  ],
+  "captures": [
+    {
+      "id": "dawn-peak",
+      "priority": "P1",
+      "bodyAge": 25,
+      "angle": "quarter",
+      "selection": {
+        "beat": "dawn",
+        "variant": "B",
+        "headMode": "full"
+      },
+      "progress": 0.5916666666666667,
+      "time": 3.786666666666667,
+      "expectedSourceOnly": {
+        "joint": "head",
+        "deltaDeg": 23.60045602262884
+      },
+      "reason": "Secondary coverage only after P0 matched pairs pass."
+    },
+    {
+      "id": "relief-peak",
+      "priority": "P1",
+      "bodyAge": 25,
+      "angle": "quarter",
+      "selection": {
+        "beat": "relief",
+        "variant": "B",
+        "headMode": "full"
+      },
+      "progress": 0.37083333333333335,
+      "time": 2.0025000000000004,
+      "expectedSourceOnly": {
+        "joint": "elbowNegativeX",
+        "deltaDeg": 15.99999920606605
+      },
+      "reason": "Secondary coverage only after P0 matched pairs pass."
+    },
+    {
+      "id": "hesitation-peak",
+      "priority": "P1",
+      "bodyAge": 25,
+      "angle": "quarter",
+      "selection": {
+        "beat": "hesitation",
+        "variant": "B",
+        "headMode": "full"
+      },
+      "progress": 0.32916666666666666,
+      "time": 1.8433333333333333,
+      "expectedSourceOnly": {
+        "joint": "elbowNegativeX",
+        "deltaDeg": 33.9999214681157
+      },
+      "reason": "Secondary coverage only after P0 matched pairs pass."
+    },
+    {
+      "id": "recover-peak",
+      "priority": "P1",
+      "bodyAge": 25,
+      "angle": "quarter",
+      "selection": {
+        "beat": "recover",
+        "variant": "B",
+        "headMode": "full"
+      },
+      "progress": 0.25,
+      "time": 1.85,
+      "expectedSourceOnly": {
+        "joint": "elbowNegativeX",
+        "deltaDeg": 24.000000000000004
+      },
+      "reason": "Secondary coverage only after P0 matched pairs pass."
+    },
+    {
+      "id": "wind-peak",
+      "priority": "P1",
+      "bodyAge": 25,
+      "angle": "quarter",
+      "selection": {
+        "beat": "wind",
+        "variant": "B",
+        "headMode": "full"
+      },
+      "progress": 0.23333333333333334,
+      "time": 1.3533333333333333,
+      "expectedSourceOnly": {
+        "joint": "elbowPositiveX",
+        "deltaDeg": 27.999999352962146
+      },
+      "reason": "Secondary coverage only after P0 matched pairs pass."
+    },
+    {
+      "id": "prepare-peak",
+      "priority": "P1",
+      "bodyAge": 25,
+      "angle": "quarter",
+      "selection": {
+        "beat": "prepare",
+        "variant": "B",
+        "headMode": "full"
+      },
+      "progress": 0.4625,
+      "time": 2.4050000000000002,
+      "expectedSourceOnly": {
+        "joint": "elbowNegativeX",
+        "deltaDeg": 31.99995962031013
+      },
+      "reason": "Secondary coverage only after P0 matched pairs pass."
+    }
+  ],
+  "receiptFields": [
+    "actual owner commit",
+    "motion source commit",
+    "asset versions",
+    "actual baseline and basis quaternions",
+    "actual applied quaternions",
+    "actual selected time and progress",
+    "body age",
+    "camera and light",
+    "actual upper garment/cuffs/neckRoot metrics",
+    "wrist omission list",
+    "same-frame screenshot pair",
+    "observed defects",
+    "restore result"
+  ],
+  "sequenceChecks": [
+    {
+      "id": "P0-dawn-sequence",
+      "beat": "dawn",
+      "variant": "B",
+      "bodyAge": 14,
+      "headMode": "full",
+      "purpose": "actual playback through start/peak/end; inspect neck/collar and shoulders"
+    },
+    {
+      "id": "P0-greeting-interruption",
+      "beat": "greeting",
+      "variant": "B",
+      "bodyAge": 25,
+      "headMode": "full",
+      "cancelProgress": 0.42,
+      "purpose": "actual owner-controlled exit and full baseline restoration, no delayed input; gate excludes tool/contact etc."
+    }
+  ],
+  "noClaims": [
+    "not new renderer",
+    "not actual capture",
+    "not proof of garment fit",
+    "no native/device verification"
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "validator": "2.0.0-dev.3.10",
+  "validatorBlob": "fde3c816678a25c5f5bfdf73ecfde3b096f30c4a",
+  "inputBlob": "c343cb865887a248614cc2e1e235a1938fbd779b",
+  "sourceBlobs": {
+    "hero-narrative-performance.mjs": "2d28e7cd7e75447051cea1a228c4cabd0537d346",
+    "hero-narrative-continuity.mjs": "04157d38400e867d765384d0ea8043f79e8d02ad",
+    "hero-narrative-social.mjs": "db728248f369adc1d457ab00409371f46ad29194",
+    "hero-narrative-effort.mjs": "9e4c29e91b87e9586b18d7eead27ead395fe4b7d",
+    "hero-narrative-profiles.mjs": "cfd5c735c476485cde2e22fac175b4a571af1620",
+    "hero-narrative-export.mjs": "b1b8153bf2994efbb6dabe6891e2c7c747d3ecd0"
+  },
+  "options": {
+    "format": "gltf",
+    "maxIssues": 0,
+    "writeTimestamp": false
+  },
+  "results": [
+    {
+      "name": "baseline",
+      "errors": 0,
+      "warnings": 6391,
+      "infos": 5,
+      "truncated": false,
+      "counts": {
+        "UNUSED_OBJECT": 4,
+        "NODE_EMPTY": 1,
+        "ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 6391
+      },
+      "identicalIssueMessagesToBaseline": true,
+      "animationCount": 4
+    },
+    {
+      "name": "eleven",
+      "errors": 0,
+      "warnings": 6391,
+      "infos": 5,
+      "truncated": false,
+      "counts": {
+        "UNUSED_OBJECT": 4,
+        "NODE_EMPTY": 1,
+        "ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 6391
+      },
+      "identicalIssueMessagesToBaseline": true,
+      "animationCount": 15
+    },
+    {
+      "name": "age14",
+      "errors": 0,
+      "warnings": 6391,
+      "infos": 5,
+      "truncated": false,
+      "counts": {
+        "UNUSED_OBJECT": 4,
+        "NODE_EMPTY": 1,
+        "ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 6391
+      },
+      "identicalIssueMessagesToBaseline": true,
+      "animationCount": 10
+    },
+    {
+      "name": "age25",
+      "errors": 0,
+      "warnings": 6391,
+      "infos": 5,
+      "truncated": false,
+      "counts": {
+        "UNUSED_OBJECT": 4,
+        "NODE_EMPTY": 1,
+        "ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 6391
+      },
+      "identicalIssueMessagesToBaseline": true,
+      "animationCount": 10
+    },
+    {
+      "name": "age42",
+      "errors": 0,
+      "warnings": 6391,
+      "infos": 5,
+      "truncated": false,
+      "counts": {
+        "UNUSED_OBJECT": 4,
+        "NODE_EMPTY": 1,
+        "ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 6391
+      },
+      "identicalIssueMessagesToBaseline": true,
+      "animationCount": 10
+    },
+    {
+      "name": "age70",
+      "errors": 0,
+      "warnings": 6391,
+      "infos": 5,
+      "truncated": false,
+      "counts": {
+        "UNUSED_OBJECT": 4,
+        "NODE_EMPTY": 1,
+        "ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 6391
+      },
+      "identicalIssueMessagesToBaseline": true,
+      "animationCount": 10
+    }
+  ],
+  "baselineGroups": {
+    "/meshes/0/primitives/0/attributes/TEXCOORD_0|UNUSED_OBJECT": 1,
+    "/meshes/0/primitives/1/attributes/TEXCOORD_0|UNUSED_OBJECT": 1,
+    "/meshes/0/primitives/2/attributes/TEXCOORD_0|UNUSED_OBJECT": 1,
+    "/meshes/0/primitives/3/attributes/TEXCOORD_0|UNUSED_OBJECT": 1,
+    "/nodes/45|NODE_EMPTY": 1,
+    "/meshes/0/primitives/1/attributes/JOINTS_0|ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 625,
+    "/meshes/0/primitives/2/attributes/JOINTS_0|ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 334,
+    "/meshes/0/primitives/0/attributes/JOINTS_0|ACCESSOR_JOINTS_USED_ZERO_WEIGHT": 5432
+  },
+  "exampleWarning": {
+    "code": "ACCESSOR_JOINTS_USED_ZERO_WEIGHT",
+    "message": "Joints accessor element at index 1 (component index 1) is used with zero weight but has non-zero value (9).",
+    "severity": 1,
+    "pointer": "/meshes/0/primitives/1/attributes/JOINTS_0"
+  },
+  "scope": "Reconstructed append outputs; exact full message array comparison before compacting. Not full raw reports or locked npm gate."
+}

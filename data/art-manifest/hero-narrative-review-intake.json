@@ -1,0 +1,258 @@
+{
+  "schema": "hero-narrative-review-intake-v1",
+  "purpose": "owner read-only adapter integration; not runtime or visual acceptance",
+  "sourcePins": {
+    "data/art-manifest/hero-narrative-performance.mjs": "2d28e7cd7e75447051cea1a228c4cabd0537d346",
+    "data/art-manifest/hero-narrative-continuity.mjs": "04157d38400e867d765384d0ea8043f79e8d02ad",
+    "data/art-manifest/hero-narrative-social.mjs": "db728248f369adc1d457ab00409371f46ad29194",
+    "data/art-manifest/hero-narrative-effort.mjs": "9e4c29e91b87e9586b18d7eead27ead395fe4b7d",
+    "data/art-manifest/hero-narrative-profiles.mjs": "cfd5c735c476485cde2e22fac175b4a571af1620",
+    "data/art-manifest/hero-narrative-web-map.mjs": "3a6e9a68c5abd375dc072c4b6f5251d5431acc09",
+    "data/art-manifest/hero-narrative-head-composition.mjs": "6c019ed9b5beb8ffec793d0b7f0fc19483766439",
+    "data/art-manifest/hero-narrative-review-catalog.mjs": "afa77210a39a91943ef4e3b59eca79413828e86a",
+    "data/art-manifest/hero-narrative-review-catalog.test.mjs": "7ddd9cf641500e88b4930fa4dd7d7f31e6dcc8d1"
+  },
+  "catalog": [
+    {
+      "beat": "dawn",
+      "duration": 6.4,
+      "variants": [
+        "A",
+        "B",
+        "age"
+      ],
+      "inspectionProgress": [
+        0.22,
+        0.42,
+        0.65
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "shoulder.R",
+        "elbow.L",
+        "elbow.R"
+      ],
+      "webOmissions": []
+    },
+    {
+      "beat": "resolve",
+      "duration": 5.8,
+      "variants": [
+        "A",
+        "B",
+        "reduced",
+        "age"
+      ],
+      "inspectionProgress": [
+        0.28,
+        0.47,
+        0.62
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "shoulder.R",
+        "elbow.L",
+        "elbow.R",
+        "wrist.L",
+        "wrist.R"
+      ],
+      "webOmissions": [
+        "wrist.L",
+        "wrist.R"
+      ]
+    },
+    {
+      "beat": "relief",
+      "duration": 5.4,
+      "variants": [
+        "A",
+        "B",
+        "age"
+      ],
+      "inspectionProgress": [
+        0.25,
+        0.45,
+        0.7
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "shoulder.R",
+        "elbow.L",
+        "elbow.R"
+      ],
+      "webOmissions": []
+    },
+    {
+      "beat": "listen",
+      "duration": 4.8,
+      "variants": [
+        "B",
+        "age"
+      ],
+      "inspectionProgress": [
+        0.24,
+        0.43,
+        0.7
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "shoulder.R",
+        "elbow.L",
+        "elbow.R"
+      ],
+      "webOmissions": []
+    },
+    {
+      "beat": "greeting",
+      "duration": 4.9,
+      "variants": [
+        "B",
+        "reduced",
+        "age"
+      ],
+      "inspectionProgress": [
+        0.29,
+        0.42,
+        0.53
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "elbow.L",
+        "wrist.L",
+        "shoulder.R",
+        "elbow.R"
+      ],
+      "webOmissions": [
+        "wrist.L"
+      ]
+    },
+    {
+      "beat": "hesitation",
+      "duration": 5.6,
+      "variants": [
+        "B",
+        "age"
+      ],
+      "inspectionProgress": [
+        0.24,
+        0.33,
+        0.65
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "shoulder.R",
+        "elbow.L",
+        "elbow.R",
+        "wrist.R"
+      ],
+      "webOmissions": [
+        "wrist.R"
+      ]
+    },
+    {
+      "beat": "recover",
+      "duration": 7.4,
+      "variants": [
+        "B"
+      ],
+      "inspectionProgress": [
+        0.21,
+        0.5,
+        0.78
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "shoulder.R",
+        "elbow.L",
+        "elbow.R"
+      ],
+      "webOmissions": []
+    },
+    {
+      "beat": "wind",
+      "duration": 5.8,
+      "variants": [
+        "B"
+      ],
+      "inspectionProgress": [
+        0.19,
+        0.36,
+        0.67
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "shoulder.R",
+        "elbow.L",
+        "elbow.R"
+      ],
+      "webOmissions": []
+    },
+    {
+      "beat": "prepare",
+      "duration": 5.2,
+      "variants": [
+        "B"
+      ],
+      "inspectionProgress": [
+        0.23,
+        0.46,
+        0.69
+      ],
+      "sourceJoints": [
+        "neck",
+        "shoulder.L",
+        "shoulder.R",
+        "elbow.L",
+        "elbow.R"
+      ],
+      "webOmissions": []
+    }
+  ],
+  "verification": {
+    "checks": 120333,
+    "frames": 9196,
+    "blocked": 16,
+    "variants": 38
+  },
+  "variantPolicy": {
+    "A": "original stop-at-knots only dawn/resolve/relief",
+    "B": "current continuous original source",
+    "reduced": "rejected as automatic fix; comparison only",
+    "age": "reference age 14/25/42/70 only six earlier beats",
+    "headMode": [
+      "full",
+      "limited"
+    ]
+  },
+  "requiredState": {
+    "review": true,
+    "standing": true,
+    "contact": false,
+    "heldTool": false,
+    "mounted": false,
+    "combat": false,
+    "locomotion": false,
+    "otherOverlay": false
+  },
+  "unverified": [
+    "actual captured web baseline/basis",
+    "skinned playback",
+    "neck/garment visual acceptance",
+    "Godot import",
+    "Apple devices"
+  ],
+  "owners": {
+    "web": "#935",
+    "face": "#937",
+    "integration": "proposed next-agent 08 / LEAD",
+    "motion": "#1009"
+  }
+}
