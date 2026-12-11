@@ -3,7 +3,7 @@ import { Poser } from './pose';
 import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
-import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, type NpcTool } from './npc-style';
+import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, villagerFarLookKey, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
 import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
@@ -430,23 +430,27 @@ export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villag
 
 // ---- WQ1 stage 2: far villagers. The frame budget allows only 3 full rigs (~10 calls each); beyond them, up to 3 more
 // villagers are drawn as ONE static mesh each (same look, rest pose, a small walking bob), so a village reads as
-// inhabited and nobody pops into existence at 15 m. Geometry is shared per look (role, gender, palette, profession).
+// inhabited and nobody pops into existence at 15 m. Cache geometry per actual identity; each active mesh owns its clone.
 const farGeo = new Map<string, THREE.BufferGeometry>();
-function farLookKey(n: NpcState): string {
-  return `${n.role}|${n.gender}|${n.palette}|${n.profession}|${String(n.id ?? '').length % 4}`;
-}
 function farMeshFor(n: NpcState): THREE.Mesh {
-  const key = farLookKey(n);
+  const key = villagerFarLookKey(n);
   let geo = farGeo.get(key);
   if (!geo) {
     const full = createVillager(n);
+    (full.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
     const flat = flattenProp(full) as THREE.Mesh;
     geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
     full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
-    if (farGeo.size > 64) farGeo.clear();
-    farGeo.set(key, geo);
-  }
-  const m = new THREE.Mesh(geo, propMat);
+    if (farGeo.size >= 64) {
+      const oldest = farGeo.keys().next().value;
+      if (oldest !== undefined) {
+        farGeo.get(oldest)?.dispose();
+        farGeo.delete(oldest);
+      }
+    }
+  } else farGeo.delete(key);
+  farGeo.set(key, geo);
+  const m = new THREE.Mesh(geo.clone(), propMat);
   m.name = 'npc-far';
   return m;
 }
@@ -471,14 +475,14 @@ export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[
   for (const [id, m] of st.shown) {
     if (keep.has(id)) continue;
     group.remove(m);
+    m.geometry.dispose();
     st.shown.delete(id);
   }
   for (const { n } of pick) {
     let m = st.shown.get(n.id);
     if (!m) {
       m = farMeshFor(n);
-      if (n.role === 'child') m.scale.setScalar(0.62);
-      else if (n.role === 'elder') m.scale.setScalar(0.92);
+      // flattenProp already bakes the full rig's child/elder scale into geometry.
       st.shown.set(n.id, m);
       group.add(m);
       m.rotation.y = n.yaw;
