@@ -1,0 +1,102 @@
+diff --git a/client/src/ui/panels/items-workshops.ts b/client/src/ui/panels/items-workshops.ts
+index 92210d0..3181c54 100644
+--- a/client/src/ui/panels/items-workshops.ts
++++ b/client/src/ui/panels/items-workshops.ts
+@@ -260,7 +260,7 @@ export function mountWorkshops(
+       q.reason === 'need' ? L('не хватает сырья или монет', 'not enough materials or coins') : q.reason === 'limit' ? L('лимит заказов', 'job limit') : q.reason === 'far' ? L('далеко', 'too far') : '';
+     const quote = `${Object.entries(q.inputs)
+       .map(([k, n]) => `${gi(k)} −${n} (${L('есть', 'have')} ${q.have[k] ?? 0})`)
+-      .join(' · ')} · ${L('монеты', 'coins')} −${q.wage} · ${gi(q.out.item)} +${q.out.n} · ~${q.eta} ${L('с', 's')}${q.crew === 0 ? ` · ${L('ждёт бригаду', 'waits for crew')}` : ''}${why ? ` · ${why}` : ''}`;
++      .join(' · ')} · ${L('монеты', 'coins')} −${q.wage} · ${gi(q.out.item)} +${q.out.n} · ${q.eta === null ? L('срок первой партии неизвестен', 'first batch time unknown') : `${L('первая партия', 'first batch')} ~${q.eta} ${L('с', 's')}`}${q.crew === 0 ? ` · ${L('ждёт бригаду', 'waits for crew')}` : ''}${why ? ` · ${why}` : ''}`;
+     const vName = (v: string): string => {
+       const n = villageMarket(g.state, v)?.name as { ru: string; en: string } | undefined;
+       return n ? L(n.ru, n.en) : v;
+diff --git a/client/src/ui/panels/sawmill-ui.ts b/client/src/ui/panels/sawmill-ui.ts
+index 5372fcc..d65cf97 100644
+--- a/client/src/ui/panels/sawmill-ui.ts
++++ b/client/src/ui/panels/sawmill-ui.ts
+@@ -183,7 +183,7 @@ export function mountSawmillUi(root: HTMLElement, getGame: () => Game): SawmillU
+             : q.reason === 'bad'
+               ? L('нельзя', 'not allowed')
+               : '';
+-    const quoteLine = `${gi('wood')} −${q.inputs.wood ?? units} · ${L('монеты', 'coins')} −${q.wage} · ${gi(q.out.item || 'plank')} +${q.out.n} · ETA ~${q.eta}s${
++    const quoteLine = `${gi('wood')} −${q.inputs.wood ?? units} · ${L('монеты', 'coins')} −${q.wage} · ${gi(q.out.item || 'plank')} +${q.out.n} · ${q.eta === null ? L('срок неизвестен', 'time unknown') : `ETA ~${q.eta}s`}${
+       q.crew === 0 ? ` · ${L('ждёт бригаду', 'waits for crew')}` : ''
+     }${why ? ` · ${why}` : ''}`;
+     const crew =
+diff --git a/shared/production.ts b/shared/production.ts
+index 2de6d56..2371d48 100644
+--- a/shared/production.ts
++++ b/shared/production.ts
+@@ -168,8 +168,8 @@ export function siteStored(p: Prod, site: string): number {
+ /**
+  * E08 "only after quote": exactly what a job of `units` would take and give, before anything moves. Pure over state, so the
+  * panel can show it every frame and the server computes the same numbers. Inputs count every plain bag row (split stacks
+- * too; graded or durable rows are never used as inputs). `eta` is rough: the work of the job at the speed of the worker
+- * its slot would get, without the wait of a queued job (`queued`).
++ * too; graded or durable rows are never used as inputs). `eta` is a conditional first-batch estimate, null when
++ * work cannot be predicted from the current crew, storage or other orders.
+  */
+ export interface JobQuote {
+   ok: boolean;
+@@ -185,7 +185,7 @@ export interface JobQuote {
+   /** Adults available for this site now (0 = the job waits until someone is free). */
+   crew: number;
+   queued: boolean;
+-  eta: number;
++  eta: number | null;
+   /** I-G5 chain order: per batch, what comes from my boxes in this village (made by its workshops) … */
+   box?: Record<string, number>;
+   /** … and whether the first batch has to wait for it (the job starts waiting, its side inputs and wages held). */
+@@ -199,6 +199,19 @@ export function villageMakes(state: GameState, v: string): Set<string> {
+   return out;
+ }
+ 
++/** Conservative first-batch duration; no reservation or forecast of future staff/stock changes. */
++function quoteEta(state: GameState, site: string, units: number, recipe: string): number | null {
++  const si = siteInfo(state, site);
++  const rec = recipeOf(recipe);
++  const p = (state.market as { prod?: Prod } | undefined)?.prod;
++  if (!si || !rec || (p?.jobs ?? []).some((j) => siteInfo(state, j.site)?.v === si.v) ||
++      Object.values(p?.shift ?? {}).includes(site) || units * rec.qty > si.spec.outCap - (p ? siteStored(p, site) : 0)) return null;
++  const w = crews(state, [site]).get(site)?.[0];
++  const vil = state.villages.find((v) => v.id === si.v);
++  const rate = (w?.speed ?? 0) * siteSpeedMul(siteCond(p, site)) * fedMul(vil);
++  return rate > 0 ? Math.ceil(units * unitTime(recipe) / rate) : null;
++}
++
+ export function jobQuote(state: GameState, site: string, units: number, recipe?: string, opt: { src?: 'box'; repeat?: number; chain?: boolean } = {}): JobQuote {
+   const si = siteInfo(state, site);
+   const rid = si && recipe && siteRecipes(si.spec).includes(recipe) ? recipe : si?.spec.recipe;
+@@ -222,7 +235,8 @@ export function jobQuote(state: GameState, site: string, units: number, recipe?:
+     const wait = Object.entries(box).some(([k, n]) => villageBoxTotal(pp, state.activeId, si.v, k) < n);
+     const q = jobQuote(state, site, units, recipe, { repeat: opt.repeat });
+     if (q.reason === 'bad' || q.reason === 'far' || q.reason === 'limit') return { ...q, inputs, have, box, wait };
+-    return { ...q, inputs, have, box, wait, ...(state.coins < q.wage || Object.keys(inputs).some((k) => have[k]! < inputs[k]!) ? { ok: false, reason: 'need' as const } : { ok: true, reason: undefined }) };
++    const affordable = state.coins >= q.wage && !Object.keys(inputs).some((k) => have[k]! < inputs[k]!);
++    return { ...q, inputs, have, box, wait, eta: !wait && affordable && rec ? quoteEta(state, site, u, rec.id) : null, ...(affordable ? { ok: true, reason: undefined } : { ok: false, reason: 'need' as const }) };
+   }
+   for (const [k, n] of Object.entries(rec?.cost ?? {})) {
+     inputs[k] = (n ?? 0) * Math.max(0, u);
+@@ -232,19 +246,17 @@ export function jobQuote(state: GameState, site: string, units: number, recipe?:
+   const reps = repeatOf(opt.repeat) ?? 0;
+   const wage = si ? wageFor(si.spec, Math.max(0, u)) * (1 + reps) : 0; // I-F5: every repeat's wage is escrowed at start
+   const out = { item: rec?.output ?? '', n: (rec?.qty ?? 0) * Math.max(0, u) };
+-  const q: JobQuote = { ok: false, units: u, inputs, have, wage, out, crew: 0, queued: false, eta: 0 };
++  const q: JobQuote = { ok: false, units: u, inputs, have, wage, out, crew: 0, queued: false, eta: null };
+   if (!si || !rec || !(rec.qty > 0) || u < 1 || u > MAX_UNITS) return { ...q, reason: 'bad' };
+   const p = (state.market as { prod?: Prod } | undefined)?.prod;
+   const ahead = (p?.jobs ?? []).filter((j) => j.site === site).length;
+   const crew = crews(state, [site]).get(site) ?? [];
+-  const w = crew[Math.min(ahead, crew.length - 1)];
+   q.crew = crew.length;
+   q.queued = ahead >= si.spec.slots;
+-  q.eta = Math.ceil((u * unitTime(rec.id)) / (w?.speed ?? 1));
+   if (!nearSite(state, si.v)) return { ...q, reason: 'far' };
+   if ((p?.jobs ?? []).filter((j) => j.pid === state.activeId && j.site === site).length >= MAX_JOBS) return { ...q, reason: 'limit' };
+   if (state.coins < wage || Object.keys(inputs).some((k) => have[k]! < inputs[k]!)) return { ...q, reason: 'need' };
+-  return { ...q, ok: true };
++  return { ...q, ok: true, eta: quoteEta(state, site, u, rec.id) };
+ }
+ 
+ export function jobStart(state: GameState, env: Env, cmd: Extract<JobCommand, { type: 'jobStart' }>): JobResult {
