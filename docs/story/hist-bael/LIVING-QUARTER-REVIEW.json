@@ -1,0 +1,785 @@
+{
+  "schema": "hist-living-world-review-v1",
+  "status": "DESIGN_ONLY_NOT_LOADED_BY_GAME",
+  "sourceMain": "8ac005b94ca5c30fdf75b1d41b9a546e2ca21d1f",
+  "catalogBlob": "b009238106d41311cb18f0a9be844c4105f5eab6",
+  "quarterBlob": "635299d4eda3a38769f39bff41fc64dc8d7bf045",
+  "rows": [
+    {
+      "npcId": "BAEL-N001",
+      "name": "Mark",
+      "home": "Q-H1",
+      "household": "BAEL-H01",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "fishing-prep",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "fish-supply",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "net-repair",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N002",
+      "name": "Emilia",
+      "home": "Q-H1",
+      "household": "BAEL-H01",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "prepare-goods",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "market-service",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "close-stall",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N003",
+      "name": "Leo",
+      "home": "Q-H1",
+      "household": "BAEL-H01",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "household-help",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "training-or-repair",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "social-rest",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N004",
+      "name": "Flora",
+      "home": "Q-H1",
+      "household": "BAEL-H01",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "family-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "play-learning",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "family-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N005",
+      "name": "Max",
+      "home": "Q-H2",
+      "household": "BAEL-H02",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "equipment-check",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "mentor-session",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "social-rest",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N006",
+      "name": "Livia",
+      "home": "Q-H2",
+      "household": "BAEL-H02",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "household-care",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "household-tasks",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "family-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N007",
+      "name": "Felix",
+      "home": "Q-H2",
+      "household": "BAEL-H02",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "family-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "play-learning",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "family-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N008",
+      "name": "Anthony",
+      "home": "Q-H3",
+      "household": "BAEL-H03",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "check-orders",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "fish-processing-admin",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "account-review",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N009",
+      "name": "Claudia",
+      "home": "Q-H3",
+      "household": "BAEL-H03",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "account-review",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "market-service",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "family-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N010",
+      "name": "Julian",
+      "home": "Q-H3",
+      "household": "BAEL-H03",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "check-stock",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "warehouse-service",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "account-review",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N011",
+      "name": "Cora",
+      "home": "Q-H4",
+      "household": "BAEL-H04",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "household-tasks",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "social-visit",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "social-rest",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N012",
+      "name": "Paul",
+      "home": "Q-H5",
+      "household": "BAEL-H05",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "tool-check",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "wood-repair",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "tool-store",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N013",
+      "name": "Lucia",
+      "home": "Q-H6",
+      "household": "BAEL-H06",
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "tool-check",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "pottery",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "tool-store",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "rest-if-home-known",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N014",
+      "name": "Apollo",
+      "home": null,
+      "household": null,
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "personal-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "approved-voluntary-task",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "personal-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "offscreen-residence-unknown",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N015",
+      "name": "Rufus",
+      "home": null,
+      "household": null,
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "check-stock",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "market-service",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "account-review",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "offscreen-residence-unknown",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N016",
+      "name": "Diana",
+      "home": null,
+      "household": null,
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "prepare-goods",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "market-service",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "close-stall",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "offscreen-residence-unknown",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N017",
+      "name": "Val",
+      "home": null,
+      "household": null,
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "equipment-check",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "approved-guard-task",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "personal-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "offscreen-residence-unknown",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N018",
+      "name": "Helen",
+      "home": null,
+      "household": null,
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "personal-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "social-visit",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "personal-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "offscreen-residence-unknown",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N019",
+      "name": "Victor",
+      "home": null,
+      "household": null,
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "tool-check",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "smith-work",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "tool-store",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "offscreen-residence-unknown",
+          "status": "candidate-not-command"
+        }
+      ]
+    },
+    {
+      "npcId": "BAEL-N020",
+      "name": "Alex",
+      "home": null,
+      "household": null,
+      "phases": [
+        {
+          "phase": "dawn",
+          "activity": "personal-time",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "day",
+          "activity": "training-or-repair",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "noon",
+          "activity": "meal-or-pause",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "dusk",
+          "activity": "social-rest",
+          "status": "candidate-not-command"
+        },
+        {
+          "phase": "night",
+          "activity": "offscreen-residence-unknown",
+          "status": "candidate-not-command"
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "walk",
+      "legacyAnim": "walk",
+      "requires": "reachable actual target",
+      "contact": "feet/ground",
+      "fallback": "no step or route from cosmetic clip",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "carry",
+      "legacyAnim": "walk",
+      "requires": "actual cargo and permitted task",
+      "contact": "hands/real object",
+      "fallback": "no extra item; hide prop if none",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "water",
+      "legacyAnim": "work",
+      "requires": "valid well or authorized shore, actual arrival",
+      "contact": "hands/container/rope if available",
+      "fallback": "idle if target missing",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "eat",
+      "legacyAnim": "idle",
+      "requires": "actual meal/rest task",
+      "contact": "hands/food if supported",
+      "fallback": "no invented food consumption",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "talk",
+      "legacyAnim": "idle",
+      "requires": "existing dialogue hold, not moving or busy",
+      "contact": "gaze and mouth if supported",
+      "fallback": "no auto quest completion",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "sleep",
+      "legacyAnim": "idle",
+      "requires": "existing abed or approved interior state",
+      "contact": "bed/ground",
+      "fallback": "legacy hidden until approved interior",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "craft",
+      "legacyAnim": "work",
+      "requires": "actual profession task and correct target",
+      "contact": "tool/working surface",
+      "fallback": "no extra product/XP",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "build",
+      "legacyAnim": "build",
+      "requires": "existing project and work target",
+      "contact": "hands/tool/structure",
+      "fallback": "no clip-driven progress",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "play",
+      "legacyAnim": "idle",
+      "requires": "existing age-appropriate child_play",
+      "contact": "ground and approved props",
+      "fallback": "no work or combat from play",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "care",
+      "legacyAnim": "idle",
+      "requires": "existing care target if present",
+      "contact": "non-contact fallback",
+      "fallback": "no forced relationship or medical state",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "shelter",
+      "legacyAnim": "idle",
+      "requires": "existing eaves task and safe dry target",
+      "contact": "ground, roof edge",
+      "fallback": "no teleport",
+      "status": "review-only-no-clip-id"
+    },
+    {
+      "id": "mentor",
+      "legacyAnim": "idle",
+      "requires": "approved dialogue/training only",
+      "contact": "existing supported rig/contact",
+      "fallback": "no invented training hit or XP",
+      "status": "review-only-no-clip-id"
+    }
+  ],
+  "policy": [
+    "Authoring proposals only, no historical timetable claim. No fixed clock or new scheduling engine; legacy compressed day and approved #367 visual envelope are separate unresolved integration concerns.",
+    "Existing council and task authority decides availability; active cargo, work, guard, held dialogue, KO and hired/shopkeeper handling take precedence according to existing rules. Verify actual priority with owners, do not force a scripted phase.",
+    "No clip IDs established; fallback current supported idle/walk/work/build. No animation-driven stock, damage, skill, wages, task completion or forced movement. Actual contact and target validation by ART/WORLD/QA.",
+    "Named residents preserve approved household references, seven unknown homes stay unknown. No new slavery/coercive labor mechanic, minor labor or combat. Apollo voluntary-task candidate only after narrative approval. No implied fixed profession or title.",
+    "Existing passive production does not depend on errands. Do not connect visible meal/work animations to extra economy consumption or output. NPC overflow policy requires owner decision.",
+    "Actual camera/LOD must not alter simulation. No new renderer/AI manager, real clip or rig assets in this package."
+  ],
+  "checks": {
+    "cast20": true,
+    "phase100": true,
+    "knownHome13": true,
+    "unknownHome7": true,
+    "allowed": true,
+    "childrenNoWork": true,
+    "contact12": true,
+    "legacyAnim": true
+  }
+}
