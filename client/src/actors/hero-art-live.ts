@@ -15,12 +15,15 @@ import type { HumanSculpt } from '../render/gfx/human-anatomy-model.ts';
 import { artDetail, artLite } from './art-lite.ts';
 import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
 import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
+import { wantsAuthoredLiveHead, wantsTailoredLiveOutfit } from './hero-live-head-policy.mjs';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0 };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
-type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
+type AuthoredHead = { update: (dt: number, speed: number) => void; dispose: () => void };
+type TailoredOutfit = { sync: () => void; dispose: () => void };
+type Art = { active: boolean; authored?: AuthoredHead; tailored?: TailoredOutfit; body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
 
 /** Supported look of the pilot. */
 export function heroArtSupports(_look: HeroLook): boolean {
@@ -31,7 +34,7 @@ const meshes = (x: THREE.Object3D) => x.children.filter((m) => m instanceof THRE
 
 /** The sculpted face and hair (anatomy-mesh sculptedFaceGroup) follow the creator's hair style and colour, skin, gender and build.
  *  The legacy beard stays (the sculpt has none); a bun keeps the legacy hair. Old head meshes are hidden, not removed. */
-function mountHead(root: THREE.Object3D, look: HeroLook): () => void {
+function mountHead(root: THREE.Object3D, look: HeroLook) {
   const head = root.getObjectByName('gear-hat')?.parent;
   if (!head) throw new Error('head');
   const o: HumanSculpt = { skin: SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, hair: look.hairColor, top: look.topColor, bottom: look.bottomColor, build: look.build, female: look.gender === 'female', age: 'young', hairStyle: look.hairStyle, beard: look.beard };
@@ -39,19 +42,99 @@ function mountHead(root: THREE.Object3D, look: HeroLook): () => void {
   for (const c of head.children) if (c instanceof THREE.Mesh && !c.name && c.visible) { c.visible = false; hidden.push(c); }
   const replaceHair = look.hairStyle !== 'bun';
   if (replaceHair) for (const c of head.children) if (c.name === 'hero-hair' && c.visible) { c.visible = false; hidden.push(c); }
-  const face = sculptedFaceGroup(o, artDetail(), '#56463c', replaceHair);
-  face.traverse((m) => { m.userData.noRigBatch = true; });
-  head.add(face);
-  return () => { disposeAnatomy(face); face.removeFromParent(); for (const h of hidden) h.visible = true; };
+  try {
+    const face = sculptedFaceGroup(o, artDetail(), '#56463c', replaceHair);
+    face.traverse((m) => { m.userData.noRigBatch = true; });
+    head.add(face);
+    return { head, face, dispose: () => { disposeAnatomy(face); face.removeFromParent(); for (const h of hidden) h.visible = true; } };
+  } catch (error) {
+    for (const h of hidden) h.visible = true;
+    throw error;
+  }
+}
+
+/** Review-only: keep the existing face until the authored module and geometry are ready.
+ * Never replace a different creator hairstyle, beard, gender or low-detail head.
+ * The asynchronous request is owned by the exact rig mount, not the global hero. */
+function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, look: HeroLook): void {
+  if (typeof location === 'undefined' || !wantsAuthoredLiveHead(location.search, look, artLite())) return;
+  void import('../render/gfx/hero-authored-head.ts').then((mod) => {
+    if (!art.active || artLite()) return;
+    const face = mod.createAuthoredHeroHead(SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, look.hairColor, 25);
+    try {
+      face.traverse((m) => { m.userData.noRigBatch = true; });
+      mounted.head.add(face);
+    } catch (error) {
+      mod.disposeAuthoredHeroHead(face);
+      throw error;
+    }
+    mounted.face.visible = false;
+    art.authored = {
+      update: (dt, speed) => mod.updateAuthoredHeroFace(face, dt, 'quiet', speed),
+      dispose: () => {
+        try { mod.disposeAuthoredHeroHead(face); }
+        finally { mounted.face.visible = true; heroArtStats.authoredActive--; }
+      },
+    };
+    heroArtStats.authoredHeads++;
+    heroArtStats.authoredActive++;
+  }).catch((error: unknown) => {
+    if (art.active) heroArtStats.authoredError = String(error);
+  });
+}
+
+/** The continuous cloth pilot already exists in the art lab. Review it on the
+ * same playable rig, without changing the pose controller or equipping items.
+ * Do not present it as a fitted asset for unsupported creator variations. */
+function requestTailoredOutfit(art: Art, root: THREE.Object3D, anchors: HeroBodyAnchors, look: HeroLook): void {
+  if (typeof location === 'undefined' || !wantsTailoredLiveOutfit(location.search, look, artLite())) return;
+  const body = root.getObjectByName('hero-body');
+  const segmented = art.body;
+  if (!body || !segmented) return;
+  void import('../render/gfx/hero-connected-outfit.ts').then((mod) => {
+    if (!art.active || artLite()) return;
+    const stage = new THREE.Group();
+    stage.name = 'art-live-tailored-review';
+    body.add(stage);
+    let outfit: ReturnType<typeof mod.mountConnectedOutfit> | undefined;
+    try {
+      outfit = mod.mountConnectedOutfit(stage, anchors, look.topColor, look.bottomColor);
+      outfit.setTailoring(true);
+      outfit.sync();
+      const mounted = outfit;
+      stage.traverse((m) => { m.userData.noRigBatch = true; });
+      segmented.setOutfitVisible(false);
+      art.tailored = {
+        sync: () => mounted.sync(),
+        dispose: () => {
+          try { mounted.dispose(); }
+          finally { stage.removeFromParent(); segmented.setOutfitVisible(true); heroArtStats.tailoredActive--; }
+        },
+      };
+      heroArtStats.tailoredMounts++;
+      heroArtStats.tailoredActive++;
+    } catch (error) {
+      try { outfit?.dispose(); }
+      finally { stage.removeFromParent(); segmented.setOutfitVisible(true); }
+      throw error;
+    }
+  }).catch((error: unknown) => {
+    if (art.active) heroArtStats.tailoredError = String(error);
+  });
 }
 
 /** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
 export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
   if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
-  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
+  const art: Art = { active: true, px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
   const bag = rig.root.getObjectByName('gear-bag'); // the worn backpack lags behind on starts, stops and turns (secondary-motion)
   if (bag) art.sec = new SecondaryArtMotion({ bag });
-  try { art.head = mountHead(rig.root, look); heroArtStats.heads++; } catch (e) { heroArtStats.skipped = 'head ' + (e as Error).message; }
+  try {
+    const mounted = mountHead(rig.root, look);
+    art.head = mounted.dispose;
+    heroArtStats.heads++;
+    requestAuthoredHead(art, mounted, look);
+  } catch (e) { heroArtStats.skipped = 'head ' + (e as Error).message; }
   if (heroArtSupports(look)) {
     try {
       const root = rig.root;
@@ -80,6 +163,7 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
       o.trousers = look.bottom === 'shorts' ? 'short' : 'long';
       art.body = mountHeroFullBody(anchors, o, artDetail());
       heroArtStats.mounted++;
+      requestTailoredOutfit(art, root, anchors, look);
     } catch (e) {
       heroArtStats.skipped = 'body ' + (e as Error).message;
     }
@@ -102,6 +186,16 @@ export function syncHeroArt(rig: CharacterRig, dt: number): void {
   a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
   const d = Math.min(0.1, dt);
   a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, 0);
+  a.authored?.update(d, speed);
+  if (a.tailored) {
+    try { a.tailored.sync(); }
+    catch (error) {
+      const failed = a.tailored;
+      a.tailored = undefined;
+      heroArtStats.tailoredError = String(error);
+      failed.dispose(); // revert to the segmented body on a failed optional sync
+    }
+  }
   if (a.sec) {
     a.sec.update(speed, Math.max(-8, Math.min(8, accel)), Math.max(-4, Math.min(4, dyaw / d)), 0, d);
     const bag = a.bag ?? (a.bag = rig.root.getObjectByName('gear-bag') ?? undefined);
@@ -114,7 +208,15 @@ export function syncHeroArt(rig: CharacterRig, dt: number): void {
 export function releaseHeroArt(rig: CharacterRig): void {
   const ud = rig.root.userData as { heroArt?: Art };
   if (!ud.heroArt) return;
-  ud.heroArt.body?.dispose();
-  ud.heroArt.head?.();
+  const art = ud.heroArt;
+  art.active = false; // cancel a still-pending authored module before disposing the mount
   ud.heroArt = undefined;
+  try { art.sec?.reset(); }
+  finally {
+    try { art.tailored?.dispose(); }
+    finally {
+      try { art.authored?.dispose(); }
+      finally { try { art.body?.dispose(); } finally { art.head?.(); } }
+    }
+  }
 }
