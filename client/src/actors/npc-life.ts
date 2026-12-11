@@ -2,9 +2,11 @@ import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
 import { npcManner, mannerWalkAllowed, type NpcManner } from './npc-manner';
+import { marketDuty, marketPose } from './npc-market-art';
+import { socialPartner, socialNod, type SocialResident } from './npc-social';
 import { domesticActivity, domesticPose, domesticProp, mealBowlOffset, mealSupportPose, waterDrawPose } from './npc-domestic';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
-import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, type Fidget, type GreetState } from './npc-style';
+import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, villagerScene, type Fidget, type GreetState } from './npc-style';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -63,10 +65,11 @@ export type NpcLifeResult = { look: number; greetStarted: boolean };
  */
 export function npcLife(
   m: THREE.Object3D,
-  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind' | 'taskTargetId' | 'cargo'>>,
+  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'id' | 'anim' | 'taskKind' | 'taskTargetId' | 'cargo'>>,
   anim: string,
   dt: number,
   viewer?: { x: number; y?: number; z: number } | null,
+  socialPeers?: readonly SocialResident[],
 ): NpcLifeResult {
   const j = m.userData.joints as Joints | undefined;
   const look = m.userData.look as Look | undefined;
@@ -81,11 +84,18 @@ export function npcLife(
 
   const domestic = domesticActivity(n, anim, !!work);
   const prop = domesticProp(n, anim, work);
+  const speaking = n.id !== undefined && villagerScene().talkId === n.id;
+  const trading = marketDuty(n, anim, speaking, !!work);
 
   // ---- look at the viewer
   let wantYaw = 0;
   let wantPitch = 0;
   const calm = !work && (anim === 'idle' || anim === 'talk' || anim === 'walk' || anim === 'carry' || anim === 'sit');
+  // Only full visible rigs are eligible. Existing player dialogue and close gaze win.
+  const self = socialPeers?.find(p => p.id === n.id);
+  const peer = self && socialPeers && calm && !speaking && !trading
+    ? socialPartner(self, socialPeers, villagerScene()) : null;
+  let viewerClose = false;
   if (viewer && calm) {
     const dx = viewer.x - n.x;
     const dz = viewer.z - n.z;
@@ -93,17 +103,25 @@ export function npcLife(
     if (d < 7 && d > 0.3) {
       const rel = wrap(Math.atan2(dx, dz) - n.yaw);
       if (Math.abs(rel) < 2.0) {
+        viewerClose = d < 2.4 || speaking;
         wantYaw = clamp(rel, -1.1, 1.1) * (anim === 'walk' || anim === 'carry' ? 0.6 : 1);
         wantPitch = look.child ? -0.18 : 0.04;
       }
     }
+  }
+  const socialActive = !!peer && !viewerClose;
+  if (peer && socialActive) {
+    const rel = wrap(Math.atan2(peer.x - n.x, peer.z - n.z) - m.rotation.y);
+    wantYaw = clamp(rel, -.85, .85);
+    wantPitch = n.profession === 'child' && peer.profession !== 'child' ? -.13
+      : n.profession !== 'child' && peer.profession === 'child' ? .10 : .015;
   }
   s.look += (wantYaw - s.look) * k;
   s.lookP += (wantPitch - s.lookP) * k;
 
   // ---- idle fidgets (only while really idle and not looking at someone)
   const forced = m.userData.forceFidget as Fidget | undefined; // lab / tests
-  const f = anim !== 'idle' || work || domestic ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
+  const f = anim !== 'idle' || work || domestic || socialActive ? { kind: null, w: 0 } : forced ? { kind: forced, w: 1 } : fidgetAt(look.seed, s.t);
   const fw = f.kind && Math.abs(s.look) < 0.25 ? f.w : 0;
   s.fid += (fw - s.fid) * k;
   const w = s.fid;
@@ -174,7 +192,17 @@ export function npcLife(
     torsoX = 0.38 + br; headX = 0.55 + br; headY = 0.12;
     sLx = -0.55; sRx = -0.55; eLx = -1.25; eRx = -1.25; sLz = 0.12; sRz = -0.12;
   }
-  if (anim === 'talk' && !work) {
+  if (trading) {
+    // Quietly indicate the sample tray, not a conversation with an invented customer.
+    const p = marketPose(s.t, look.seed);
+    sRx = p.shoulderX; sRy = p.shoulderY; sRz = p.shoulderZ; eRx = p.elbowX;
+    sLx = -.12; sLy = 0; sLz = .09; eLx = -.25;
+    headX += p.headX; headY += p.headY;
+  } else if (anim === 'talk' && !work && !speaking && n.taskKind === 'care') {
+    // Care task is not proof of spoken dialogue. A quiet listening stance.
+    sLx = -.18; sLy = 0; sLz = .10; eLx = -.42;
+    sRx = -.22; sRy = 0; sRz = -.10; eRx = -.46;
+  } else if (anim === 'talk' && !work) {
     // both hands speak: palms open toward the listener in turns, now and then a point toward the village
     const manner = s.manner;
     const beat = Math.sin(s.t * 2.2 * manner.talkTempo + look.seed) * manner.talkAmplitude;
@@ -262,6 +290,8 @@ export function npcLife(
     sLx += d.armL; sRx += d.armR; eLx += d.elbowL; eRx += d.elbowR;
   }
 
+  if (socialActive && wave <= .001 && !work) headX += socialNod(s.t, look.seed);
+
   // ==== LEAD begin ==== ART-INT-7 idle breath/sway + slope lean (render only)
   const vis = npcVisualDelta(m as never, look, anim, dt, !!work);
   torsoX += vis.torsoX; torsoZ += vis.torsoZ; headX += vis.headX;
@@ -274,6 +304,8 @@ export function npcLife(
     const p = mealSupportPose(s.t, look.seed);
     sLx = p.shoulderX; sLy = p.shoulderY; sLz = p.shoulderZ; eLx = p.elbowX;
   }
+  const tray = m.userData.marketTray as THREE.Object3D | undefined;
+  if (tray) tray.visible = trading;
   const seat = m.userData.seat as THREE.Object3D | undefined;
   if (seat) seat.visible = anim === 'sit' || anim === 'sleep';
   j.head.rotation.set(headX, headY, 0);
@@ -293,5 +325,6 @@ export function npcLife(
       props.bowl.position.y += mealBowlOffset(props.scale, e[4]!, e[5]!, e[6]!);
     }
   }
+  (m.userData.limbDeform as { update(): void } | undefined)?.update();
   return { look: s.look, greetStarted };
 }
