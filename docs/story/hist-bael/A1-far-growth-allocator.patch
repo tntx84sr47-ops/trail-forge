@@ -1,0 +1,12 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1244,1 +1244,1 @@
+-function aggregateVillage(v: VillageState, state: GameState, ctx: VillageTickCtx, dt: number, idSeq: { n: number }) {
++function aggregateVillage(v: VillageState, state: GameState, ctx: VillageTickCtx, dt: number, idSeq: { n: number }, npcSeq: { n: number }) {
+@@ -1267,1 +1267,1 @@
+-  growthTick(v, state.npcs, ctx, idSeq, dt * 0.65);
++  growthTick(v, state.npcs, ctx, npcSeq, dt * 0.65);
+@@ -1346,1 +1346,1 @@
+-      aggregateVillage(v, state, ctx, AGG_EVERY, buildIdSeq);
++      aggregateVillage(v, state, ctx, AGG_EVERY, buildIdSeq, npcIdSeq);
