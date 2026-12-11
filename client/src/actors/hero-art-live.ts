@@ -22,7 +22,7 @@ import { installLiveSkinMaterials } from './hero-live-surface.ts';
 import { clearActorCameraFade } from '../render/gfx/companion-camera-fade.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', upperActive: 0, upperMounts: 0, upperVertices: 0, upperTriangles: 0, upperBones: 0, upperCuffTriangles: 0, upperPatternVertices: 0, upperCollarVertices: 0, upperError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
@@ -174,7 +174,10 @@ function requestAuthoredHead(art: Art, mounted: ReturnType<typeof mountHead>, lo
  * same playable rig, without changing the pose controller or equipping items.
  * Do not present it as a fitted asset for unsupported creator variations. */
 function requestTailoredOutfit(art: Art, root: THREE.Object3D, anchors: HeroBodyAnchors, look: HeroLook): void {
-  if (typeof location === 'undefined' || !wantsTailoredLiveOutfit(location.search, look, artLite())) return;
+  if (typeof location === 'undefined') return;
+  const upper=new URLSearchParams(location.search).get('herooutfit')==='upper';
+  if(upper){requestUpperGarment(art,root,anchors,look);return;}
+  if (!wantsTailoredLiveOutfit(location.search, look, artLite())) return;
   const body = root.getObjectByName('hero-body');
   const segmented = art.body;
   if (!body || !segmented) return;
@@ -209,6 +212,39 @@ function requestTailoredOutfit(art: Art, root: THREE.Object3D, anchors: HeroBody
   }).catch((error: unknown) => {
     if (art.active) heroArtStats.tailoredError = String(error);
   });
+}
+
+/** ART-12 upper-only pilot, distinct from the full connected outfit.
+ * Keep the original lower body, belt, neck, hands and sockets. */
+function requestUpperGarment(art:Art,root:THREE.Object3D,anchors:HeroBodyAnchors,look:HeroLook){
+  if(artLite()||look.gender!=='male'||look.build!==.5||look.height!==.5||look.top!=='long'||look.bottom!=='jeans'||look.shoes!=='boots')return;
+  const body=root.getObjectByName('hero-body'),segmented=art.body;
+  if(!body||!segmented)return;
+  void import('../render/gfx/hero-upper-garment-binding.ts').then(mod=>{
+    if(!art.active||artLite())return;
+    clearActorCameraFade(art.root);
+    const stage=new THREE.Group();stage.name='art-live-upper-review';body.add(stage);
+    let outfit:ReturnType<typeof mod.mountHeroUpperGarment>|undefined;
+    try{
+      outfit=mod.mountHeroUpperGarment(stage,anchors,look.topColor,look.build);
+      outfit.setFinish(true);outfit.setCuffs(true);outfit.setVisible(true);
+      const m=outfit.metrics();
+      if(!m.visible||m.bones!==5||!m.cuffTriangles||!m.patternVertices||!m.collarVertices)throw Error('upper garment incomplete');
+      stage.traverse(o=>{o.userData.noRigBatch=true;});
+      segmented.setUpperVisible(false);
+      const mounted=outfit;
+      art.tailored={sync:()=>mounted.sync(),dispose:()=>{
+        try{mounted.dispose();}
+        finally{stage.removeFromParent();segmented.setUpperVisible(true);heroArtStats.upperActive--;}
+      }};
+      heroArtStats.upperActive++;heroArtStats.upperMounts++;
+      heroArtStats.upperVertices=m.vertices;heroArtStats.upperTriangles=m.triangles;heroArtStats.upperBones=m.bones;
+      heroArtStats.upperCuffTriangles=m.cuffTriangles;heroArtStats.upperPatternVertices=m.patternVertices;heroArtStats.upperCollarVertices=m.collarVertices;
+    }catch(error){
+      try{outfit?.dispose();}finally{stage.removeFromParent();segmented.setUpperVisible(true);}
+      throw error;
+    }
+  }).catch(error=>{if(art.active)heroArtStats.upperError=String(error);});
 }
 
 /** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
