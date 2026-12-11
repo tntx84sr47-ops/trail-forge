@@ -32,5 +32,8 @@ function inspect(){
  const results=[...rows.values()].map(q=>{q.object.removeEventListener('dispose',q.handler);return {kind:q.kind,id:q.object.uuid,owners:[...q.owners].sort(),prior:q.prior,disposed:q.disposed};});
  return {before,mounted,after,activeBefore:current,activeAfter:active(),resources:results,stats:{authoredError:heroArtStats.authoredError,upperError:heroArtStats.upperError,lowerError:heroArtStats.lowerError,neckError:heroArtStats.neckError,atlasError:heroArtStats.atlasError}};
 }
-(window as any).__resourceProof={begin,step:()=>({memory:render(),active:active(),atlas:heroArtStats.atlasStatus}),inspect};
+function tier(lite:boolean){if(!rig)throw Error('no rig');setArtLite(lite);return render();}
+function gear(boots:boolean){if(!rig)throw Error('no rig');rig.wearGear?.(boots?{feet:'trail_boots'}:{});return render();}
+function snapshot(){if(!rig)throw Error('no rig');let meshes=0;rig.root.traverse(o=>{if(o instanceof THREE.Mesh)meshes++;});return {memory:render(),active:active(),meshes,atlas:heroArtStats.atlasStatus};}
+(window as any).__resourceProof={begin,tier,gear,snapshot,step:()=>({memory:render(),active:active(),atlas:heroArtStats.atlasStatus}),inspect};
 render();
