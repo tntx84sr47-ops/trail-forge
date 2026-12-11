@@ -1,0 +1,40 @@
+--- a/server/world/room-backup.ts
++++ b/server/world/room-backup.ts
+@@ -152,17 +152,30 @@
+     return null;
+   }
+ }
+-/** The roster to start from: `meta`, else (damaged, kept under metabad:) its last copy; null = a brand-new hub. */
++/** Preserve distinct damaged evidence even when several failures share one clock tick. */
++async function keepDamagedMeta(store: Store, now: () => number, raw: string): Promise<string> {
++  let at = now();
++  let key = metaDamagedKey(at);
++  let prior = await store.get(key);
++  while (prior !== undefined && prior !== raw) {
++    key = metaDamagedKey(++at);
++    prior = await store.get(key);
++  }
++  if (prior === undefined) await store.put(key, raw);
++  return key;
++}
++/** Only a completely absent roster is a new hub. Invalid persisted bytes require recovery. */
+ export async function loadMeta<P, R>(store: Store, now: () => number): Promise<MetaShape<P, R> | null> {
+   const raw = await store.get(META_KEY);
+-  if (raw === undefined) return parseMeta<P, R>(await store.get(META_BAK));
+   const ok = parseMeta<P, R>(raw);
+   if (ok) return ok;
+-  const bad = metaDamagedKey(now());
+-  await store.put(bad, raw);
+-  const copy = parseMeta<P, R>(await store.get(META_BAK));
+-  console.warn('[tf2] hub roster damaged, kept as', bad, copy ? '— opened its last copy' : '— no copy, starting empty');
+-  return copy;
++  const fallback = await store.get(META_BAK);
++  const copy = parseMeta<P, R>(fallback);
++  if (raw !== undefined) await keepDamagedMeta(store, now, raw);
++  if (copy) return copy;
++  if (fallback !== undefined) await keepDamagedMeta(store, now, fallback);
++  if (raw !== undefined || fallback !== undefined) throw new Error('No readable hub roster; recovery required');
++  return null;
+ }
+ /** Write the roster and its copy (a write cut short leaves the other one whole). */
+ export async function saveMeta(store: Store, json: string): Promise<void> {
