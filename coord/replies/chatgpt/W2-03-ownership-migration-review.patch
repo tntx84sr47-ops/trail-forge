@@ -1,0 +1,76 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+index ab9f1cf..f217bf8 100644
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -1011,6 +1011,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+     },
+   });
+   const equipped = () => state.hotbar[state.hotbarIndex];
++  // Review scope: non-starter ranged weapons only. Allow selection of a plain legacy row; firing requires the equipped UID.
++  const canUseOwnedRanged = (tool: string | null | undefined, firing = false): boolean =>
++    !tool || !['bow', 'crossbow', 'sling'].includes(tool) || state.inventory.some((r) => r.id === tool && r.qty > 0 &&
++      ((r.uid !== undefined && r.eq === 1) || (!firing && r.uid === undefined)));
+ 
+   function angerVillage(villageId: string, exceptId?: string) {
+     for (const n of state.npcs) {
+@@ -2612,7 +2616,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+         case 'setHotbarItem': {
+           const slot = ((cmd.slot % 6) + 6) % 6;
+           if (cmd.itemId && !offeredHere(state, cmd.itemId)) { pending.push({ type: 'toast', key: 'toast.family_safe' }); break; } // ==== COMBAT ==== K15 no crossbow in a gentle world's hotbar
+-          if (cmd.itemId === null || ITEMS[cmd.itemId]) {
++          if (cmd.itemId === null || (ITEMS[cmd.itemId] && canUseOwnedRanged(cmd.itemId))) {
+             state.hotbar[slot] = cmd.itemId;
+             state.hotbarIndex = slot;
+             state.activeSlot = slot;
+@@ -2631,6 +2635,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
+         }
+         case 'fire': {
+           const tool = equipped();
++          if (!canUseOwnedRanged(tool, true)) { state.player.aiming = false; rangedAim(state, false); break; }
+           if (state.familyMode && tool && !FAMILY_CAPTURE_TOOLS.includes(tool) && tool !== 'sling' && !isBow(tool)) { // ==== COMBAT ==== RANGED-1 sling / blunt arrows = scare / stagger / calm
+             pending.push({ type: 'toast', key: 'toast.family_safe' });
+             break;
+diff --git a/shared/repair.ts b/shared/repair.ts
+index 3ecebdf..a952214 100644
+--- a/shared/repair.ts
++++ b/shared/repair.ts
+@@ -135,7 +135,7 @@ export function sliceWorn(state: GameState): void {
+ export const INSTANCE_CAP = 24;
+ 
+ /** Turn durable plain rows into unique rows (Standard, full), up to INSTANCE_CAP per item id; the rest stays one plain row. */
+-function explode(state: GameState, inv: InvStack[]): void {
++function explode(state: GameState, inv: InvStack[], hotbar = inv === state.inventory ? state.hotbar : []): void {
+   const have = new Map<string, number>();
+   for (const r of inv) if (r.uid !== undefined) have.set(r.id, (have.get(r.id) ?? 0) + 1);
+   const rest = new Map<string, number>();
+@@ -144,15 +144,19 @@ function explode(state: GameState, inv: InvStack[]): void {
+     if (!isDurable(r.id) || r.uid !== undefined) continue;
+     const g = (r.g ?? 0) as Grade;
+     let n = Number.isFinite(r.qty) ? Math.max(0, Math.floor(r.qty)) : 0;
++    // Preserve one selected plain ranged row when it becomes a UID; never replace an existing equipped instance.
++    let select = ['bow', 'crossbow', 'sling'].includes(r.id) && hotbar?.includes(r.id) &&
++      !inv.some((x) => x.id === r.id && x.uid !== undefined && x.eq === 1);
+     if (r.dur !== undefined && n > 0) {
+       // A row that knew its condition always keeps it as one instance (never repaired for free); extra units stay plain
+       // (full condition) — before I3 they were lost.
+-      inv.push({ id: r.id, qty: 1, g, dur: Math.max(0, Math.min(itemMax(r.id, g), Number.isFinite(r.dur) ? r.dur : itemMax(r.id, g))), uid: mintUid(state), ...(r.by ? { by: r.by } : {}) });
++      inv.push({ id: r.id, qty: 1, g, dur: Math.max(0, Math.min(itemMax(r.id, g), Number.isFinite(r.dur) ? r.dur : itemMax(r.id, g))), uid: mintUid(state), ...(select ? { eq: 1 as const } : {}), ...(r.by ? { by: r.by } : {}) });
+       have.set(r.id, (have.get(r.id) ?? 0) + 1);
+       n--;
++      select = false;
+     }
+     const k = Math.min(n, Math.max(0, INSTANCE_CAP - (have.get(r.id) ?? 0)));
+-    for (let j = 0; j < k; j++) inv.push({ id: r.id, qty: 1, g, dur: itemMax(r.id, g), uid: mintUid(state) });
++    for (let j = 0; j < k; j++) inv.push({ id: r.id, qty: 1, g, dur: itemMax(r.id, g), uid: mintUid(state), ...(select && j === 0 ? { eq: 1 as const } : {}) });
+     have.set(r.id, (have.get(r.id) ?? 0) + k);
+     n -= k;
+     if (n > 0) rest.set(r.id, (rest.get(r.id) ?? 0) + n);
+@@ -185,7 +189,7 @@ export function migrateItems(state: GameState): void {
+   for (const r of allRows(state)) max = Math.max(max, uidNum(r.uid));
+   state.itemSeq = max;
+   explode(state, state.inventory);
+-  for (const sl of Object.values(state.slices ?? {})) if (sl.inventory) explode(state, sl.inventory);
++  for (const sl of Object.values(state.slices ?? {})) if (sl.inventory) explode(state, sl.inventory, sl.hotbar);
+   sliceWorn(state);
+   for (const sl of Object.values(state.slices ?? {})) wornInstances(state, sl);
+   wornInstances(state, state);
