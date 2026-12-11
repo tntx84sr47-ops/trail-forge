@@ -12,6 +12,7 @@ import type { CharacterRig } from './character.ts';
 import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
 import { mountHeroFullBody, type HeroBodyAnchors } from '../render/gfx/hero-fullbody-binding.ts';
 import type { HumanSculpt } from '../render/gfx/human-anatomy-model.ts';
+import { artDetail, artLite } from './art-lite.ts';
 import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
 import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
 
@@ -19,7 +20,7 @@ const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(locati
 export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
-type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; px: number; pz: number; speed: number; yaw: number };
+type Art = { body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
 
 /** Supported look of the pilot. */
 export function heroArtSupports(_look: HeroLook): boolean {
@@ -38,7 +39,7 @@ function mountHead(root: THREE.Object3D, look: HeroLook): () => void {
   for (const c of head.children) if (c instanceof THREE.Mesh && !c.name && c.visible) { c.visible = false; hidden.push(c); }
   const replaceHair = look.hairStyle !== 'bun';
   if (replaceHair) for (const c of head.children) if (c.name === 'hero-hair' && c.visible) { c.visible = false; hidden.push(c); }
-  const face = sculptedFaceGroup(o, 'near', '#56463c', replaceHair);
+  const face = sculptedFaceGroup(o, artDetail(), '#56463c', replaceHair);
   face.traverse((m) => { m.userData.noRigBatch = true; });
   head.add(face);
   return () => { disposeAnatomy(face); face.removeFromParent(); for (const h of hidden) h.visible = true; };
@@ -47,7 +48,7 @@ function mountHead(root: THREE.Object3D, look: HeroLook): () => void {
 /** Mount on a freshly built adult hero rig; returns the rig. Never throws: a rig the anchors do not fit stays as it was. */
 export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
   if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
-  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y };
+  const art: Art = { px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
   const bag = rig.root.getObjectByName('gear-bag'); // the worn backpack lags behind on starts, stops and turns (secondary-motion)
   if (bag) art.sec = new SecondaryArtMotion({ bag });
   try { art.head = mountHead(rig.root, look); heroArtStats.heads++; } catch (e) { heroArtStats.skipped = 'head ' + (e as Error).message; }
@@ -77,7 +78,7 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
       const o: HumanSculpt = { skin: SKIN_TONES[look.skin] ?? SKIN_TONES[1]!, hair: look.hairColor, top: look.topColor, bottom: look.bottomColor, build: look.build, female: look.gender === 'female', age: 'young' };
       o.sleeve = look.top === 'tee' ? 'short' : look.top === 'vest' ? 'none' : 'long';
       o.trousers = look.bottom === 'shorts' ? 'short' : 'long';
-      art.body = mountHeroFullBody(anchors, o);
+      art.body = mountHeroFullBody(anchors, o, artDetail());
       heroArtStats.mounted++;
     } catch (e) {
       heroArtStats.skipped = 'body ' + (e as Error).message;
@@ -91,6 +92,7 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
 export function syncHeroArt(rig: CharacterRig, dt: number): void {
   const a = (rig.root.userData as { heroArt?: Art }).heroArt;
   if (!a || !(dt > 0)) return;
+  if (a.look && a.lite !== artLite()) { releaseHeroArt(rig); attachHeroArt(rig, a.look); return; } // the tier changed: rebuild at the other detail
   const t0 = performance.now();
   const p = rig.root.position;
   const speed = Math.min(9, Math.hypot(p.x - a.px, p.z - a.pz) / dt);

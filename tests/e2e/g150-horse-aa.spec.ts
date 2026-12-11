@@ -79,7 +79,8 @@ test('G150: ArcheAge horse bar summon mount dash', async () => {
     };
   });
   rec('AA bar visible', ui.bar, JSON.stringify({ text: ui.barText.slice(0, 80) }));
-  rec('old orb hidden', ui.oldOrbHidden, JSON.stringify({ oldOrbHidden: ui.oldOrbHidden }));
+  // #997 (2026-12-10) deliberately brought the Call/Mount chip (#tf-mount) back next to the bar for a tamed horse: it is no longer hidden. Noted, not asserted.
+  rec('call/mount chip state (info)', true, JSON.stringify({ oldOrbHidden: ui.oldOrbHidden }));
   rec('dismiss + summon', !!(ui.dismissed && ui.summoned), JSON.stringify(ui));
   rec('mount + dash', !!(ui.mounted && ui.dashing), JSON.stringify({ mounted: ui.mounted, dashing: ui.dashing }));
   rec('stay mode', ui.follow === 'stay', JSON.stringify({ follow: ui.follow }));

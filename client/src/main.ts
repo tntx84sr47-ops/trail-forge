@@ -58,6 +58,7 @@ import {
   type AdamTextures,
 } from './actors/character';
 import { createHeroAdult, disposeRig } from './actors/hero-adult';
+import { setArtLite } from './actors/art-lite.ts'; // ==== LEAD ====
 import { attachHeroArt, syncHeroArt, releaseHeroArt } from './actors/hero-art-live.ts'; // ==== LEAD ==== ChatGPT hero body pilot
 import { OFFHAND_LANTERN, shouldHoldOffhandLantern } from './actors/offhand-lantern';
 import { FaunaView, npcClip } from './actors/fauna';
@@ -1523,6 +1524,7 @@ function frame(now: number) {
     }
   }
   character.update(dt, camRig.camera);
+  setArtLite(isSoftware || game.state.quality === 'low' || !!game.state.batterySaver); // ==== LEAD ==== LITE tier: mid-detail ChatGPT art
   syncHeroArt(character, dt); // ==== LEAD ====
   character.setVisibleBody(game.state.cameraMode !== 'first');
   character.root.updateMatrixWorld(true);

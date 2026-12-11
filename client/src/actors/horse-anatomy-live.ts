@@ -10,6 +10,7 @@ import type * as THREE from 'three';
 import type { HorseState } from '@shared/types.ts';
 import { mountHorseAnatomy, type HorseAnatomyAnchors } from '../render/gfx/anatomy-binding.ts';
 import type { HorseAnatomyPalette } from '../render/gfx/horse-anatomy-model.ts';
+import { artDetail } from './art-lite.ts';
 import { horseIdentityFor, horseWeatherNow } from '../render/world2/horse-coat.ts';
 import { batchRig } from '../render/world2/rig-batch.ts';
 import { rigHorseHair, unrigHorseHair } from './horse-mane-live.ts'; // ==== LEAD ==== L5c mane + tail
@@ -36,14 +37,14 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   if (!on()) return;
   const a = m.userData.anatomyAnchors as HorseAnatomyAnchors | undefined;
   if (!a) return;
-  const key = `${coat ?? 'bay'}${socks ? '|socks' : ''}`;
+  const key = `${coat ?? 'bay'}${socks ? '|socks' : ''}|${artDetail()}`;
   if (m.userData.anatomyKey === key) return;
   removeKnees(m);
   unrigHorseHair(m); // ==== LEAD ==== L5c: unwrap the mane before the anatomy cleanup disposes it
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();
   m.userData.anatomyCleanup = undefined;
   m.userData.anatomyKey = key;
-  m.userData.anatomyCleanup = mountHorseAnatomy(a, palette(coat ?? 'bay'), 'near');
+  m.userData.anatomyCleanup = mountHorseAnatomy(a, palette(coat ?? 'bay'), artDetail());
   m.userData.coatWetQ = undefined; // fresh materials: re-apply the wet level
   // The sculpt's surface-map material cannot join the rig batch (2 draws per part with the shadow pass, ~16 per horse
   // on the phone bench): plain vertex-coloured material instead, then the horse is batched again (W10).
