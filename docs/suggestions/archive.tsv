@@ -4832,3 +4832,7 @@ S-6a1c27c	S-6a1c27c	2026-12-11	COMBAT	coord/HANDOFF.md:3166	a gamepad pass of th
 S-1bf19c5	S-1bf19c5	2026-12-11	COMBAT	coord/HANDOFF.md:3166	show the F/RMB hint next to the bow on PC
 S-a45140a	S-a45140a	2026-12-11	COMBAT	coord/HANDOFF.md:3166	e2e for the crossbow on PC in Hardcore
 S-d98613b	S-d98613b	2026-12-11	COMBAT	coord/HANDOFF.md:3166	mouse-wheel to switch arrow type later
+S-dea5edf	S-dea5edf	2026-12-11	ITEMS	coord/HANDOFF.md:3168	LIVEOPS: any new festival multiplier must keep 1−buyMul and sellMul−1 ≤ MAX_MARKET_BONUS (the guard test fails otherwise)
+S-3561ff8	S-3561ff8	2026-12-11	ITEMS	coord/HANDOFF.md:3168	#1054 can be closed as superseded (both patches no longer needed)
+S-a447dd3	S-a447dd3	2026-12-11	ITEMS	coord/HANDOFF.md:3168	owner: the festival could favour the unskilled more (it now gives them +8 % / −10 %), a design choice, not a bug
+S-14d6b6e	S-14d6b6e	2026-12-11	ITEMS	coord/HANDOFF.md:3168	next W2-07: step 5 specialisations / regional sellers / work orders
