@@ -1,0 +1,23 @@
+diff --git a/shared/combat/strike.ts b/shared/combat/strike.ts
+index a36e2b6..8efff42 100644
+--- a/shared/combat/strike.ts
++++ b/shared/combat/strike.ts
+@@ -89,6 +89,7 @@ export function meleeStrike(
+     }
+   };
+   const winding = !('phase' in best) && best.mode === 'telegraph';
++  const primaryStart = env.events.length;
+   hit(best, amount * pierced(best));
+   // stun: a hammer blow knocks a creature's wind-up out (bosses shrug it off)
+   if (role.role === 'stun' && winding && !('phase' in best) && best.mode === 'telegraph') {
+@@ -97,7 +98,9 @@ export function meleeStrike(
+     env.events.push({ type: 'mob', name: 'interrupt', uid: best.uid, mob: best.id, x: best.x, z: best.z, yaw: best.yaw, pid } as never);
+   }
+   // CQ3-4 poise: hammer blows in a row knock a fighting boss into its stagger, then it steadies itself for POISE_CD
+-  if (role.role === 'stun' && 'phase' in best && best.mode !== 'stagger') {
++  if (role.role === 'stun' && tool === 'hammer' && 'phase' in best &&
++      !['stagger', 'phase', 'defeated', 'calmed'].includes(best.mode) &&
++      env.events.slice(primaryStart).some((e) => e.type === 'boss' && e.name === 'hit' && 'pid' in e && e.pid === pid)) {
+     const p = (best.poise ??= { n: 0, at: -1e9, cd: -1e9 });
+     if (now >= p.cd) {
+       p.n = now - p.at <= POISE_GAP ? p.n + 1 : 1;
