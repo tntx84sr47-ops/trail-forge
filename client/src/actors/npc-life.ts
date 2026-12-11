@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
 import { npcManner, mannerWalkAllowed, type NpcManner } from './npc-manner';
+import { residentPostureAllowed, type ResidentShape } from './npc-proportion';
 import { marketDuty, marketPose } from './npc-market-art';
 import { socialPartner, socialNod, type SocialResident } from './npc-social';
 import { domesticActivity, domesticPose, domesticProp, mealBowlOffset, mealSupportPose, waterDrawPose } from './npc-domestic';
@@ -35,6 +36,7 @@ interface Look {
   elder: boolean;
   female: boolean;
   seed: number;
+  shape?: ResidentShape;
 }
 interface LifeState {
   t: number;
@@ -291,6 +293,9 @@ export function npcLife(
   }
 
   if (socialActive && wave <= .001 && !work) headX += socialNod(s.t, look.seed);
+  if (look.shape && residentPostureAllowed(anim, !!work || !!domestic || !!prop || !!n.cargo || speaking || trading || socialActive || wave>.001 || w>.001)) {
+    torsoX += look.shape.pitch; torsoZ += look.shape.roll; headX += look.shape.headPitch;
+  }
 
   // ==== LEAD begin ==== ART-INT-7 idle breath/sway + slope lean (render only)
   const vis = npcVisualDelta(m as never, look, anim, dt, !!work);
