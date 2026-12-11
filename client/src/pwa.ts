@@ -3,6 +3,8 @@ import { shouldShowInstallHint, isIosSafari } from './pwa-logic';
 
 const HINT_KEY = 'tf.pwa.hintAt';
 const INSTALLED_KEY = 'tf.pwa.installed';
+/** How long the install hint stays (it also goes the moment a panel or dialog opens). */
+export const HINT_SHOW_MS = 14_000;
 function isStandalone(): boolean {
   return (
     window.matchMedia?.('(display-mode: standalone)').matches ||
@@ -58,14 +60,15 @@ export function mountInstallHint(opts: { force?: boolean; busy?: () => boolean }
       if (deferred) void deferred.prompt();
     });
     document.body.appendChild(el);
+    // ==== LIVEOPS ==== S-7c0911d: checked every frame (was a 300 ms poll) so a panel / story dialog opening hides the hint
+    // in the same frame — it never sits on the dialog's Skip buttons. busy() is a few property reads.
     const started = Date.now();
-    const watch = window.setInterval(() => {
-      if (!el.isConnected) return window.clearInterval(watch);
-      if (opts.busy?.() || Date.now() - started > 14_000) {
-        el.remove();
-        window.clearInterval(watch);
-      }
-    }, 300);
+    const watch = () => {
+      if (!el.isConnected) return;
+      if (opts.busy?.() || Date.now() - started > HINT_SHOW_MS) return void el.remove();
+      requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
   };
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
