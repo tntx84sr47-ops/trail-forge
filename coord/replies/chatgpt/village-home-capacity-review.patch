@@ -1,0 +1,36 @@
+diff --git a/shared/world/village-day.ts b/shared/world/village-day.ts
+--- a/shared/world/village-day.ts
++++ b/shared/world/village-day.ts
+@@ -10,1 +10,2 @@
+-import type { VillageBuilding, VillageState } from '../villages/types.ts';
++import type { VillageBuilding, VillageState } from '../villages/types.ts';
++import { BUILDING_META } from '../villages/catalog.ts';
+@@ -64,6 +65,22 @@
+-/** Where a villager sleeps: one of the finished houses (spread by id), else the hall, else none (they stay at the hearth). */
+-export function homeOf(n: Pick<NpcState, 'id'>, v: VillageState): VillageBuilding | null {
+-  const houses = done(v, 'house');
+-  if (houses.length) return houses[Math.floor(idHash(n.id, 11) * houses.length)]!;
+-  return done(v, 'hall')[0] ?? null;
+-}
++/** Review candidate: bounded deterministic housing, not a persisted family relationship. */
++export function homeOf(n: Pick<NpcState, 'id'>, v: VillageState): VillageBuilding | null {
++  const houses = done(v, 'house');
++  const halls = done(v, 'hall');
++  // Legacy partial fixtures / non-roster callers retain their former result.
++  if (!v.population?.includes(n.id)) {
++    return houses.length ? houses[Math.floor(idHash(n.id, 11) * houses.length)]! : halls[0] ?? null;
++  }
++  const rooms = [...houses, ...halls];
++  const left = new Map(rooms.map(b => [b.id, BUILDING_META[b.type].housing * b.level]));
++  const ranked = (id: string, buildings: VillageBuilding[]) => [...buildings].sort((a, b) =>
++    idHash(id + ':' + b.id, 71) - idHash(id + ':' + a.id, 71) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
++  // Population order is authoritative (birth/migration appends). New arrivals
++  // cannot displace earlier residents. No persisted lease is implied.
++  for (const id of new Set(v.population)) {
++    const best = ranked(id, houses).find(b => (left.get(b.id) ?? 0) > 0) ??
++      ranked(id, halls).find(b => (left.get(b.id) ?? 0) > 0) ?? null;
++    if (id === n.id) return best;
++    if (best) left.set(best.id, (left.get(best.id) ?? 0) - 1);
++  }
++  return null;
++}
