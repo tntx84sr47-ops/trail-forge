@@ -10,6 +10,11 @@ const tables: Record<Locale, Dict> = { en, ru };
 let locale: Locale = detectLocale();
 
 function detectLocale(): Locale {
+  // LEAD: `?lang=ru|en` wins for this page (QA, screenshots, links); it is not saved, the player's own choice stays in localStorage
+  try {
+    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('lang') : null;
+    if (q === 'ru' || q === 'en') return q;
+  } catch { /* no location */ }
   const saved = localStorage.getItem('tf.locale');
   if (saved === 'ru' || saved === 'en') return saved;
   return navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en';

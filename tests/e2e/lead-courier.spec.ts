@@ -50,12 +50,14 @@ for (const lang of ['en', 'ru'] as const) {
       st.player.position.y = tf.game.heightAt(from.center.x, from.center.z) + 1;
       st.coins = 5000;
       st.labor.points = Math.max(st.labor.points, 50);
-      from.stock.wood = Math.max(from.stock.wood ?? 0, Math.floor(from.stockCap * 0.9));
+      from.stock.wood = from.stockCap; // a full store: the village reserve (own needs, W2-07 production) leaves PACK_UNITS to sell only then
       to.stock.coins = Math.max(to.stock.coins ?? 0, 20000);
       to.stock.wood = Math.min(to.stock.wood ?? 0, Math.floor(to.stockCap * 0.2));
       return { from: from.id, to: to.id };
     });
     await page.waitForSelector('#tf-pack-chip', { state: 'visible', timeout: 30_000 });
+    // the village sim eats the stock while the chip is on its way (W2-07 production): top it up again right before the tap
+    await page.evaluate((ids) => { const st = (window as any).__tf.state; const f = st.villages.find((v: any) => v.id === ids.from); const t = st.villages.find((v: any) => v.id === ids.to); f.stock.wood = f.stockCap; t.stock.wood = Math.min(t.stock.wood ?? 0, Math.floor(t.stockCap * 0.2)); t.stock.coins = 20000; }, setup);
     await tap(cdp, await centerOf(page, '#tf-pack-chip'), 80);
     await page.waitForSelector('#tf-pack [data-courier]', { timeout: 15_000 });
     expect(await page.locator('#tf-pack [data-courier]').first().getAttribute('data-courier')).toBe('1'); // G-8c: the e2e teleports to an undiscovered far village = the first find = rank 1

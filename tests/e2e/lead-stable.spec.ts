@@ -25,8 +25,9 @@ for (const vp of [{ width: 956, height: 440 }, { width: 844, height: 390 }]) tes
   expect(await page.locator('#tf-horse-stable .st-sk').count()).toBe(8);
   expect(await page.locator('#tf-horse-stable .st-sk.on').count()).toBe(2); // bond 1: call and follow work, the bond skills are locked
   await page.evaluate(() => { const h = (window as any).__tf.state.horses.find((x: any) => x.tamed); h.bondXp = 2000; });
-  await page.waitForFunction(() => document.querySelectorAll('#tf-horse-stable .st-sk.on').length === 4, null, { timeout: 5000 });
-  expect(await page.locator('#tf-horse-stable .st-sk.soon').count()).toBe(4);
+  // every bond skill is implemented now (HORSE-2 4b/4c/5): at a high bond all 8 are on and none is marked "soon" (it used to be 4 on / 4 soon)
+  await page.waitForFunction(() => document.querySelectorAll('#tf-horse-stable .st-sk.on').length === 8, null, { timeout: 5000 });
+  expect(await page.locator('#tf-horse-stable .st-sk.soon').count()).toBe(0);
   if (vp.width === 956) await page.screenshot({ path: 'docs/shots/lead-horse/956x440-stable-bond.png' });
   await page.evaluate(() => { const h = (window as any).__tf.state.horses.find((x: any) => x.tamed); h.bondXp = 0; });
   await page.waitForFunction(() => document.querySelectorAll('#tf-horse-stable .st-sk.on').length === 2, null, { timeout: 5000 });
