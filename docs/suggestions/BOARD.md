@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4740** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3666** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 44
-- next (P0) 0 · open 3310 · claimed 1 · done 306 · rejected 23 · dup 2
+- **4742** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3668** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 60
+- next (P0) 0 · open 3312 · claimed 1 · done 306 · rejected 23 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
 | COMBAT | 2026-12-10 16:10 | COMBAT batch 21: bow fraying line, thicker ready flash, white landing ring (#1217) |
 | ITEMS | 2026-12-10 16:50 | ITEMS W2-07 stage 3: crafted hammer sells to a village (market takes like-new tools) (#123 |
-| LIVEOPS | 2026-12-10 18:04 | LIVEOPS S-920c501: «🧭 Где это?» on a child's ask-to-bring toast walks to the crate (#1243 |
+| LIVEOPS | 2026-12-10 18:27 | LIVEOPS S-ff90c36: the parent panel lists a child's Hardcore refusals (#1245) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 12:22 | Villagers carry ChatGPT idle/gait layers; rider on small and tall horses (#1176) |
 
@@ -40,13 +40,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (32)
+### LEAD (31)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-4a2359a | P1 | 11 | LEAD | open | 1 | 2026-12-10 | a tap anywhere should not skip (only the button) so kids do not lose the scene by accident |
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -74,7 +74,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-ba70d74 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a Brake tap that also stops the follow-me string |
 | S-d07986d | P1 | 7 | LEAD | open | 2 | 2026-12-09 | a recent-searches chip row for kids' parents |
 | S-de2ed61 | P1 | 7 | LEAD | open | 2 | 2026-12-09 | tap a result row to open that member's list (LEAD member-storage) |
-| S-094adce | P1 | 7 | LEAD | open | 2 | 2026-12-08 | the pile-owner tag (S-03cb5b1) could say 'free to take' once released _(maybe done: 1b6e797)_ |
 
 ### WORLD (3)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -90,10 +89,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 | S-353d8e6 | P1 | 7 | COMBAT | open | 2 | 2026-12-09 | phone check of draw calls near a dungeon |
 
-### ITEMS (15)
+### ITEMS (16)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6a19286 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | 1) S-593d984 for adults: a long-press on a broken worn slot could open Repair without changing the tap |
+| S-dbbb800 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | STILL RED (for FIN-2): g150 (stale: 'old orb hidden'), lead-coin-gift, lead-courier en+ru, lead-craft-lean, lead-g3-perf-budget, lead-item-chain ru, lead-pc-input WASD, l |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 32 | 166 | 1464 |
+| LEAD | 31 | 166 | 1466 |
 | WORLD | 3 | 13 | 357 |
 | COMBAT | 3 | 9 | 241 |
-| ITEMS | 15 | 26 | 367 |
+| ITEMS | 16 | 26 | 367 |
 | ART | 4 | 21 | 232 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 1 | 40 |

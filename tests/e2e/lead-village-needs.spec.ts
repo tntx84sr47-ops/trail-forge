@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { launch, tap, centerOf, settled } from './helpers/touch';
+import { launch, tap, centerOf, settled, bootSettled } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** G-4: the village board's Needs tab — a wish with its premium price, a real tap gives the goods, the village pays from its treasury. */
@@ -12,7 +12,7 @@ for (const loc of ['en', 'ru'] as const) {
       await page.evaluate(() => localStorage.setItem('tf.locale', 'ru'));
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
-      await page.waitForTimeout(1200);
+      await bootSettled(page); // the camp placement after a reload lands late: wait until the hero stops moving
       await page.evaluate(() => { (window as any).__tf.command({ type: 'setQuality', q: 'low' }); (window as any).__tf.goCamp(); });
       await page.waitForTimeout(1200); // goCamp settles before we move the player to the village
     }
