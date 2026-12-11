@@ -35,3 +35,18 @@ export function domesticPose(kind: DomesticActivity, t: number, seed: number): D
     case 'play': return { torsoX: .025 + beat * .03, torsoZ: wave * .06, headX: -.045, headY: slow * .21, armL: -.24 * beat, armR: -.2 * (1 - beat), elbowL: -.12, elbowR: -.12 };
   }
 }
+
+export type DomesticProp = 'bowl' | 'pail';
+/** Scene decoration only, from the actual arrived errand. Never a carried item,
+ * consumed food, water stock or collision object. Hidden during dialogue and travel. */
+export function domesticProp(n: DomesticInput, clip: string, work: string | null): DomesticProp | null {
+  if (n.cargo) return null;
+  const target = n.taskTargetId ?? '';
+  if (target.startsWith('day:water:')) {
+    if ((n.anim === 'work' && work === 'draw' && clip === 'harvest')
+      || (n.anim === 'idle' && !work && clip === 'idle')) return 'pail';
+    return null;
+  }
+  if (!work && domesticActivity(n, clip, false) === 'meal') return 'bowl';
+  return null;
+}
