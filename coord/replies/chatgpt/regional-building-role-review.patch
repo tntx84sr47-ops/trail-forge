@@ -1,0 +1,41 @@
+diff --git a/client/src/render/gfx/regional-village-buildings.ts b/client/src/render/gfx/regional-village-buildings.ts
+--- a/client/src/render/gfx/regional-village-buildings.ts
++++ b/client/src/render/gfx/regional-village-buildings.ts
+@@ -60,1 +60,3 @@
+-export function villageBuildingArt(kind:VillageBuilding,region:RegionArt,detail:'near'|'far'='near',material:WallMaterial='wood'){
++// Optional native purpose preserves every existing lab/asset caller.
++export type BarnPurpose='warehouse'|'market'|'hall';
++export function villageBuildingArt(kind:VillageBuilding,region:RegionArt,detail:'near'|'far'='near',material:WallMaterial='wood',purpose:BarnPurpose='warehouse'){
+@@ -122,4 +124,21 @@
+- }else if(kind==='barn'){
+-  for(const x of [-w*.32,w*.32])b.beam([x-.35,floor+.4,d/2+.16],[x+.35,floor+2.2,d/2+.16],.12,p.edge);
+-  b.box([0,floor+h-.55,d/2+.11],[1.1,.80,.10],p.edge);
+- }else{
++ }else if(kind==='barn'){
++  // Distinguish public buildings from storage without expanding the footprint.
++  if(purpose==='market'){
++   for(const x of [-w*.30,w*.30]){
++    b.box([x,floor+2.20,d/2+.12],[1.05,.30,.06],p.cloth);
++    for(let i=0;i<5;i++)b.box([x-.42+i*.21,floor+2.20,d/2+.16],[.105,.30,.025],i%2?p.cloth:p.edge);
++   }
++   b.box([0,floor+h-.55,d/2+.11],[1.20,.38,.10],p.edge);
++   b.ring([0,floor+h-.55,d/2+.18],.12,.025,p.iron);
++  }else if(purpose==='hall'){
++   for(const x of [-w*.32,w*.32]){
++    b.box([x,floor+h/2,d/2+.11],[.18,h,.12],p.edge);
++    b.box([x,floor+2.55,d/2+.13],[.48,.85,.06],p.cloth);
++   }
++   b.box([0,floor+h-.55,d/2+.11],[1.10,.55,.10],p.edge);
++   b.box([0,floor+h-.55,d/2+.18],[.35,.35,.035],p.iron,[0,0,Math.PI/4]);
++  }else{
++   for(const x of [-w*.32,w*.32])b.beam([x-.35,floor+.4,d/2+.16],[x+.35,floor+2.2,d/2+.16],.12,p.edge);
++   b.box([0,floor+h-.55,d/2+.11],[1.1,.80,.10],p.edge);
++  }
++ }else{
+diff --git a/client/src/world/regional-village-live.ts b/client/src/world/regional-village-live.ts
+--- a/client/src/world/regional-village-live.ts
++++ b/client/src/world/regional-village-live.ts
+@@ -26,1 +26,2 @@
+-    const g = villageBuildingArt(kind, region, 'near', wallOf(b.mat));
++    const purpose = b.villageBuildingType === 'market' ? 'market' : b.villageBuildingType === 'hall' ? 'hall' : 'warehouse';
++    const g = villageBuildingArt(kind, region, 'near', wallOf(b.mat), purpose);
