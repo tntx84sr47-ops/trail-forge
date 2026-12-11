@@ -1,0 +1,177 @@
+--- a/server/world/room-premigrate.ts
++++ b/server/world/room-premigrate.ts
+@@ -15,6 +15,12 @@
+ export const preKey = (code: string, i: number): string => `simpre:${code}:${i}`;
+ export const preInfoKey = (code: string): string => `simpre:${code}:info`;
+ export const verKey = (code: string): string => `simver:${code}`;
++const pendingKey = (code: string): string => preInfoKey(code) + ':pending';
++const preTimeKey = (code: string): string => `simpre:${code}:t`;
++export async function preCopiesReady(store: Store, code: string): Promise<boolean> {
++  return !await store.get(pendingKey(code));
++}
++interface PendingPre { saved: string; infos: PreInfo[]; build: string; older?: string | null; normalized?: true }
+ 
+ export interface PreInfo {
+   slot: number;
+@@ -40,49 +46,66 @@
+     private readonly build: string = serverBuildId(),
+   ) {}
+ 
++  private async finish(code: string, p: PendingPre): Promise<void> {
++    // Old I3 journals lack older: their slot 1 was already written before staging.
++    if (typeof p.older === 'string') await this.store.put(preKey(code, 1), p.older);
++    await this.store.put(preKey(code, 0), p.saved);
++    await this.store.put(preInfoKey(code), JSON.stringify(p.infos));
++    if (p.normalized) await this.store.put(preTimeKey(code), String(p.infos[0]!.at));
++    else await this.store.put(verKey(code), p.build);
++    if (this.store.del) await this.store.del(pendingKey(code));
++    else await this.store.put(pendingKey(code), '');
++  }
++
++  private async recover(code: string): Promise<boolean> {
++    const raw = await this.store.get(pendingKey(code));
++    if (!raw) return false;
++    const p = JSON.parse(raw) as PendingPre;
++    if (!p || typeof p.saved !== 'string' || typeof p.build !== 'string' || !Array.isArray(p.infos) ||
++        (p.older !== undefined && p.older !== null && typeof p.older !== 'string') ||
++        (p.normalized && (!p.infos[0] || !Number.isFinite(p.infos[0].at)))) {
++      throw new Error('Invalid pre-migration pending record');
++    }
++    await this.finish(code, p);
++    return true;
++  }
++
++  /** Shared ring writer: stage before changing either slot. Caller serializes the room. */
++  private async rotate(code: string, saved: string, from: string, to: string, normalized = false): Promise<void> {
++    const infos = (await this.info(code)).filter(x => x.slot + 1 < PRE_SLOTS).map(x => ({ ...x, slot: x.slot + 1 }));
++    infos.unshift({ slot: 0, from, to, at: this.now() });
++    const older = (await this.store.get(preKey(code, 0))) ?? null;
++    const p: PendingPre = { saved, infos, build: to, older, ...(normalized ? { normalized: true } : {}) };
++    await this.store.put(pendingKey(code), JSON.stringify(p));
++    await this.finish(code, p);
++  }
++
+   /** Complete an interrupted rotation before opening any new version. Sequential caller required. */
+   async beforeOpen(code: string, saved: string | undefined): Promise<boolean> {
+-    const key = preInfoKey(code) + ':pending';
+-    const finish = async (p: { saved: string; infos: PreInfo[]; build: string }) => {
+-      await this.store.put(preKey(code, 0), p.saved);
+-      await this.store.put(preInfoKey(code), JSON.stringify(p.infos));
+-      await this.store.put(verKey(code), p.build);
+-      if (this.store.del) await this.store.del(key);
+-      else await this.store.put(key, '');
+-    };
+-    const raw = await this.store.get(key);
+-    if (raw) {
+-      const p = JSON.parse(raw) as { saved: string; infos: PreInfo[]; build: string };
+-      if (!p || typeof p.saved !== 'string' || typeof p.build !== 'string' || !Array.isArray(p.infos)) {
+-        throw new Error('Invalid pre-migration pending record');
+-      }
+-      await finish(p);
+-    }
++    const recovered = await this.recover(code);
+     const last = await this.store.get(verKey(code));
+-    if (last === this.build) return !!raw;
++    if (last === this.build) return recovered;
+     if (saved === undefined) {
+       await this.store.put(verKey(code), this.build);
+-      return !!raw;
+-    }
+-    const infos = (await this.info(code)).filter((x) => x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 }));
+-    infos.unshift({ slot: 0, from: last ?? 'unknown', to: this.build, at: this.now() });
+-    // Slot 1 is written before the pending record. If that write fails, slot 0 remains
+-    // untouched, so repeating the rotation before staging is harmless.
+-    for (let i = PRE_SLOTS - 1; i > 0; i--) {
+-      const older = await this.store.get(preKey(code, i - 1));
+-      if (older !== undefined) await this.store.put(preKey(code, i), older);
++      return recovered;
+     }
+-    // The pending record pins the exact input bytes and metadata. Replaying finish()
+-    // never rotates the ring again, even after a crash following the version stamp.
+-    const pending = { saved, infos, build: this.build };
+-    await this.store.put(key, JSON.stringify(pending));
+-    await finish(pending);
++    await this.rotate(code, saved, last ?? 'unknown', this.build);
++    return true;
++  }
++
++  /** Same-build load normalization uses the same journal and provenance as build migration. */
++  async keepNormalized(code: string, saved: string): Promise<boolean> {
++    const recovered = await this.recover(code);
++    if (await this.store.get(preKey(code, 0)) === saved) return recovered;
++    const build = await this.store.get(verKey(code)) ?? 'unknown';
++    await this.rotate(code, saved, build, build, true);
+     return true;
+   }
+ 
+   /** The kept copies, newest first. */
+   async info(code: string): Promise<PreInfo[]> {
+     try {
++      if (!await preCopiesReady(this.store, code)) return [];
+       const raw = await this.store.get(preInfoKey(code));
+       const v = raw === undefined ? [] : (JSON.parse(raw) as PreInfo[]);
+       return Array.isArray(v) ? v.filter((x) => x && Number.isInteger(x.slot) && x.slot >= 0 && x.slot < PRE_SLOTS) : [];
+@@ -94,6 +117,7 @@
+   /** Put copy `slot` back as the room's world (the current one is kept under `simbad:`). The caller restarts the room. */
+   async restore(code: string, slot: number): Promise<boolean> {
+     if (!Number.isInteger(slot) || slot < 0 || slot >= PRE_SLOTS) return false;
++    if (!await preCopiesReady(this.store, code)) return false;
+     const copy = await this.store.get(preKey(code, slot));
+     if (copy === undefined) return false;
+     const current = await this.store.get('sim:' + code);
+@@ -119,5 +143,6 @@
+     await this.store.del?.(preInfoKey(code));
+     await this.store.del?.(preInfoKey(code) + ':pending');
+     await this.store.del?.(verKey(code));
++    await this.store.del?.(preTimeKey(code));
+   }
+ }
+--- a/server/world/room-daily.ts
++++ b/server/world/room-daily.ts
+@@ -11,6 +11,7 @@
+ import type { Store } from './hub.ts';
+ import type { RoomSim } from './room-sim.ts';
+ import { BACKUP_SLOTS, backupKey, hourlyCopyView } from './room-backup.ts';
++import { PreMigrate, preCopiesReady } from './room-premigrate.ts';
+ 
+ export const DAILY_EVERY_MS = 24 * 60 * 60 * 1000;
+ export const dailyKey = (code: string): string => `simday:${code}`;
+@@ -35,15 +36,7 @@
+   try {
+     if (saved === undefined || sim.loadFailed || sim.restoredFrom !== null) return false;
+     if (sim.save() === saved) return false;
+-    const newest = await store.get(preKey(code, 0));
+-    if (newest === saved) return false;
+-    for (let i = PRE_SLOTS - 1; i > 0; i--) {
+-      const older = await store.get(preKey(code, i - 1));
+-      if (older !== undefined) await store.put(preKey(code, i), older);
+-    }
+-    await store.put(preKey(code, 0), saved);
+-    await store.put(preTimeKey(code), String(now()));
+-    return true;
++    return await new PreMigrate(store, now).keepNormalized(code, saved);
+   } catch {
+     return false;
+   }
+@@ -79,9 +72,12 @@
+     const hourly = await hourlyCopyView(this.store, code);
+     const ht = hourly.at;
+     const dt = Number(await this.store.get(dailyTimeKey(code))) || null;
+-    const pt = Number(await this.store.get(preTimeKey(code))) || null;
++    const preReady = await preCopiesReady(this.store, code);
++    const info = preReady ? await new PreMigrate(this.store, this.now).info(code) : [];
++    const pt = info.find(x => x.slot === 0)?.at ?? (Number(await this.store.get(preTimeKey(code))) || null);
+     for (const id of COPY_IDS) {
+       if (id.startsWith('h') && Number(id.slice(1)) >= BACKUP_SLOTS) continue;
++      if (id.startsWith('pre') && !preReady) continue;
+       const v = id.startsWith('h') ? hourly.slots[Number(id.slice(1))] : await this.store.get(copyKey(code, id));
+       if (v === undefined) continue;
+       out.push({ id, bytes: v.length, at: id === 'day' ? dt : id === 'h0' ? ht : id === 'pre0' ? pt : null });
+@@ -104,6 +100,7 @@
+   if (!(COPY_IDS as string[]).includes(from)) return { ok: false, err: 'bad_copy' };
+   if (hub.busy) return { ok: false, err: 'room_busy' };
+   const id = from as CopyId;
++  if (id.startsWith('pre') && !await preCopiesReady(store, code)) return { ok: false, err: 'no_copy' };
+   const copy = id.startsWith('h') ? (await hourlyCopyView(store, code)).slots[Number(id.slice(1))] : await store.get(copyKey(code, id));
+   if (copy === undefined) return { ok: false, err: 'no_copy' };
+   if (!hub.loadsCleanly(copy)) return { ok: false, err: 'copy_unreadable' };
