@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 // @ts-expect-error plain .mjs script, no types
-import { decide, bodyFor, titleFor, alarm, firstRed } from '../scripts/red-alarm.mjs';
+import { decide, bodyFor, titleFor, alarm, firstRed, laneOf } from '../scripts/red-alarm.mjs';
 
 describe('S-4f65d99 red-main alarm', () => {
   it('decides per run', () => {
@@ -98,5 +98,28 @@ describe('S-a4e5b26: first red run of the streak', () => {
     const solo = { ...r(30, 'failure'), name: 'Tests' };
     expect(bodyFor(solo, firstRed([r(29, 'success'), solo], solo))).toContain('(this run)');
     expect(bodyFor(solo)).not.toContain('First red'); // older callers unchanged
+  });
+});
+
+describe('S-3297d20: the alarm names the lane of the first red PR', () => {
+  it('from the title prefix, as the team writes them', () => {
+    expect(laneOf('LIVEOPS S-a4e5b26: the red-main alarm names the first red commit (#1333)')).toBe('LIVEOPS');
+    expect(laneOf('ITEMS W2-07 stage 5: harvest festival market loop closed (#1302)')).toBe('ITEMS');
+    expect(laneOf('COMBAT S-9c30e9f: PC bow/sling hold-release (#1299)')).toBe('COMBAT');
+    expect(laneOf('WORLD S-fbcf548: village straw targets (#1232)')).toBe('WORLD');
+    expect(laneOf('FIN-4: saves of older builds load into the current build (#1294)')).toBe('LEAD');
+    expect(laneOf('lead-craft-lean: measure the real boom distance (#1301)')).toBe('LEAD');
+    expect(laneOf('ChatGPT Agent01 skin atlas (#1293)')).toBe('ChatGPT/art');
+  });
+  it('no guess for an unknown prefix', () => {
+    expect(laneOf('release checklist: acceptance sheet done (#1308)')).toBeNull();
+    expect(laneOf('coord: LIVEOPS claims S-1 (#1)')).toBeNull();
+    expect(laneOf(undefined)).toBeNull();
+  });
+  it('in the issue body under «First red», only when known', () => {
+    const run = { run_number: 2, conclusion: 'failure', head_sha: 'b'.repeat(40), html_url: 'u2', display_title: 'x', name: 'Tests' };
+    const red = { run_number: 1, conclusion: 'failure', head_sha: 'a'.repeat(40), html_url: 'u1', display_title: 'FIN-4: saves (#1294)' };
+    expect(bodyFor(run, { run: red, sure: true })).toContain('**Lane (from the PR title):** LEAD');
+    expect(bodyFor(run, { run: { ...red, display_title: 'release checklist' }, sure: true })).not.toContain('Lane (from');
   });
 });
