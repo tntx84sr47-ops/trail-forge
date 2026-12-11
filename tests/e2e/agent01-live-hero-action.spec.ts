@@ -131,14 +131,34 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
    // Multiple incremental native touch moves, as the existing fingerWalk helper uses.
    for(let i=1;i<=5;i++)await touch(cdp,'touchMove',[{...finger,y:finger.y-distance*i/5}]);
   };
-  // Same real floating-stick target and finger coordinate convention as finger-walk.
-  const origin=await page.evaluate(()=>{
+  // The floating stick covers the left 40%, but intentional clickable HUD
+  // overlays (chat peek etc.) sit above it. Pick a real free thumb location,
+  // not the previous fixed point (134,286), which the live chat dock captured.
+  const probe=()=>page.evaluate(()=>{
    const z=document.getElementById('stickZone')!,r=z.getBoundingClientRect();
-   const x=r.left+r.width*.35,y=r.top+r.height*.6,hit=document.elementFromPoint(x,y);
-   return {x,y,hit:hit===z||z.contains(hit)};
+   const points=[];
+   for(const fy of [.82,.72,.62,.52])for(const fx of [.78,.65,.48,.35,.23]){
+    const x=Math.round(r.left+r.width*fx),y=Math.round(r.top+r.height*fy);
+    const hit=document.elementFromPoint(x,y);
+    points.push({x,y,free:hit===z||!!(hit&&z.contains(hit)),hit:hit?.id||hit?.tagName});
+   }
+   const chat=document.getElementById('tf-chat-dock'),b=chat?.getBoundingClientRect();
+   return {points,chat: b?{left:b.left,top:b.top,right:b.right,bottom:b.bottom,hidden:chat?.hidden}:null};
   });
-  expect(origin.hit,'unobstructed movement zone').toBe(true);
-  const finger={x:Math.round(origin.x),y:Math.round(origin.y),id:7};
+  let finger={x:0,y:0,id:7};
+  await expect.poll(async()=>{
+   const a=await probe();
+   const candidate=a.points.find(p=>p.free);
+   if(!candidate)return false;
+   finger={x:candidate.x,y:candidate.y,id:7};
+   // Recheck after live HUD updates. No styles/overlays are disabled.
+   await page.waitForTimeout(500);
+   return page.evaluate(({x,y})=>{
+    const z=document.getElementById('stickZone')!,hit=document.elementFromPoint(x,y);
+    return hit===z||!!(hit&&z.contains(hit));
+   },finger);
+  },{timeout:30000}).toBe(true);
+  console.log('AGENT01_TOUCH_TARGET',JSON.stringify({finger,probe:await probe()}));
   const align=(anim:string,mode:string)=>expect.poll(async()=>{
    const s=await sample();return {anim:s.anim,pose:s.pose,mode:s.mode};
   },{timeout:30000}).toEqual({anim,pose:anim,mode});
@@ -161,6 +181,9 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
   finally{await touch(cdp,'touchEnd',[]);}
   await align('idle','quiet');
   // A new real finger, then OS-style cancellation, must clear movement as well.
+  const fresh=(await probe()).points.find(p=>p.free);
+  expect(fresh,'free stick target before cancellation').toBeDefined();
+  finger={x:fresh!.x,y:fresh!.y,id:7};
   try{
    await touch(cdp,'touchStart',[finger]);
    await stickOpen();
