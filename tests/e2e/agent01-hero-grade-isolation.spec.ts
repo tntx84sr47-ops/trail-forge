@@ -34,7 +34,7 @@ test('Agent01 same-scene day and dusk screen grade separation',async()=>{
    await expect.poll(async()=>Math.abs((await read()).time-hour),{timeout:30000}).toBeLessThan(.001);
    let baseline:number|undefined;
    for(const mode of ['original','no-grade','no-grade-glow'] as const){
-    const style=await page.addStyleTag({content:mode==='original'?'':mode==='no-grade'?'#tf-grade{visibility:hidden!important}':'#tf-grade,#sun-glow{visibility:hidden!important}'});
+    const style=await page.addStyleTag({content:mode==='original'?'/* original control: no CSS override */':mode==='no-grade'?'#tf-grade{visibility:hidden!important}':'#tf-grade,#sun-glow{visibility:hidden!important}'});
     try{
      await page.waitForTimeout(400);const before=await read();
      if(baseline===undefined)baseline=before.exposure;
