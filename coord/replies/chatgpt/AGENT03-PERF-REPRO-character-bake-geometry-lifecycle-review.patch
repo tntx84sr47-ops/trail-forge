@@ -1,0 +1,163 @@
+diff --git a/client/src/actors/character.ts b/client/src/actors/character.ts
+--- a/client/src/actors/character.ts
++++ b/client/src/actors/character.ts
+@@ -76,6 +76,7 @@
+  */
+ export function mergeStatic(root: THREE.Object3D, hips: THREE.Object3D, skip: THREE.Object3D[] = []) {
+   root.updateMatrixWorld(true);
++  const retiredGeometry = new Set<THREE.BufferGeometry>();
+   const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.03 });
+   const containers: THREE.Object3D[] = [hips];
+   hips.traverse((o) => {
+@@ -103,36 +104,51 @@
+     const inv = new THREE.Matrix4().copy(c.matrixWorld).invert();
+     for (const [material, list] of buckets) {
+       if (list.length < 2) continue;
+-      const geos = list.map((m) => {
+-        const g = m.geometry.clone();
+-        g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+-        const flat = g.index ? g.toNonIndexed() : g;
+-        for (const k of Object.keys(flat.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') flat.deleteAttribute(k);
+-        const n = flat.attributes.position.count;
+-        if (!flat.attributes.uv) flat.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+-        if (material === vertexMat) {
+-          const col = (m.material as THREE.MeshStandardMaterial).color;
+-          const arr = new Float32Array(n * 3);
+-          for (let i = 0; i < n; i++) {
+-            arr[i * 3] = col.r;
+-            arr[i * 3 + 1] = col.g;
+-            arr[i * 3 + 2] = col.b;
++      const temporary = new Set<THREE.BufferGeometry>();
++      let merged: THREE.BufferGeometry | null;
++      try {
++        const geos = list.map((m) => {
++          const g = m.geometry.clone();
++          temporary.add(g);
++          g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
++          const flat = g.index ? g.toNonIndexed() : g;
++          temporary.add(flat);
++          for (const k of Object.keys(flat.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') flat.deleteAttribute(k);
++          const n = flat.attributes.position.count;
++          if (!flat.attributes.uv) flat.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
++          if (material === vertexMat) {
++            const col = (m.material as THREE.MeshStandardMaterial).color;
++            const arr = new Float32Array(n * 3);
++            for (let i = 0; i < n; i++) {
++              arr[i * 3] = col.r;
++              arr[i * 3 + 1] = col.g;
++              arr[i * 3 + 2] = col.b;
++            }
++            flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+           }
+-          flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+-        }
+-        return flat;
+-      });
+-      const merged = mergeGeometries(geos, false);
++          return flat;
++        });
++        merged = mergeGeometries(geos, false);
++      } finally {
++        for (const geo of temporary) geo.dispose();
++      }
+       if (!merged) continue;
+       const mesh = new THREE.Mesh(merged, material);
+       mesh.castShadow = list.some((m) => m.castShadow);
+       for (const m of list) {
+         m.parent?.remove(m);
+-        m.geometry.dispose();
++        retiredGeometry.add(m.geometry);
+       }
+       c.add(mesh);
+     }
+   }
++  // Cloned limbs can share geometry across pivots or with an unmerged mesh.
++  // Retire only after all buckets have finished and the final rig no longer uses it.
++  root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (m.isMesh) retiredGeometry.delete(m.geometry);
++  });
++  for (const geo of retiredGeometry) geo.dispose();
+   return vertexMat;
+ }
+ 
+diff --git a/client/src/actors/hero-adult.ts b/client/src/actors/hero-adult.ts
+--- a/client/src/actors/hero-adult.ts
++++ b/client/src/actors/hero-adult.ts
+@@ -14,6 +14,7 @@
+  */
+ function bakeStatic(root: THREE.Object3D, pivots: THREE.Object3D[]) {
+   root.updateMatrixWorld(true);
++  const retiredGeometry = new Set<THREE.BufferGeometry>();
+   const boundary = new Set<THREE.Object3D>([root, ...pivots]);
+   const palette = new Set<string>();
+   const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.02 });
+@@ -43,35 +44,50 @@
+     const inv = new THREE.Matrix4().copy(b.matrixWorld).invert();
+     for (const [material, list] of buckets) {
+       if (list.length < 2 && !material.userData.bakeable) continue;
+-      const geos = list.map((m) => {
+-        const g = m.geometry.clone();
+-        g.deleteAttribute('uv');
+-        g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+-        const flat = g.index ? g.toNonIndexed() : g;
+-        const col = (m.material as THREE.MeshStandardMaterial).color;
+-        const n = flat.attributes.position.count;
+-        const arr = new Float32Array(n * 3);
+-        for (let i = 0; i < n; i++) {
+-          arr[i * 3] = col.r;
+-          arr[i * 3 + 1] = col.g;
+-          arr[i * 3 + 2] = col.b;
+-        }
+-        flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+-        return flat;
+-      });
+-      const merged = mergeGeometries(geos, false);
++      const temporary = new Set<THREE.BufferGeometry>();
++      let merged: THREE.BufferGeometry | null;
++      try {
++        const geos = list.map((m) => {
++          const g = m.geometry.clone();
++          temporary.add(g);
++          g.deleteAttribute('uv');
++          g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
++          const flat = g.index ? g.toNonIndexed() : g;
++          temporary.add(flat);
++          const col = (m.material as THREE.MeshStandardMaterial).color;
++          const n = flat.attributes.position.count;
++          const arr = new Float32Array(n * 3);
++          for (let i = 0; i < n; i++) {
++            arr[i * 3] = col.r;
++            arr[i * 3 + 1] = col.g;
++            arr[i * 3 + 2] = col.b;
++          }
++          flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
++          return flat;
++        });
++        merged = mergeGeometries(geos, false);
++      } finally {
++        for (const geo of temporary) geo.dispose();
++      }
+       if (!merged) continue;
+       const mesh = new THREE.Mesh(merged, material);
+       mesh.castShadow = true;
+       for (const m of list) {
+         m.parent?.remove(m);
+-        m.geometry.dispose();
++        retiredGeometry.add(m.geometry);
+       }
+       b.add(mesh);
+     }
+     for (const n of nested) visit(n);
+   };
+   visit(root);
++  // Cloned limbs can share geometry across pivots or with an unmerged mesh.
++  // Retire only after all buckets have finished and the final rig no longer uses it.
++  root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (m.isMesh) retiredGeometry.delete(m.geometry);
++  });
++  for (const geo of retiredGeometry) geo.dispose();
+   vertexMat.userData.palette = [...palette];
+   root.traverse((o) => {
+     const m = o as THREE.Mesh;
