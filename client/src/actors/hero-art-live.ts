@@ -13,6 +13,7 @@ import { SKIN_TONES, type HeroLook } from '@shared/hero-look.ts';
 import { mountHeroFullBody, type HeroBodyAnchors } from '../render/gfx/hero-fullbody-binding.ts';
 import type { HumanSculpt } from '../render/gfx/human-anatomy-model.ts';
 import { artDetail, artLite } from './art-lite.ts';
+import { sampleHeroMotion } from './hero-motion-continuity.mjs';
 import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
 import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
 import { wantsAuthoredLiveHead, wantsTailoredLiveOutfit } from './hero-live-head-policy.mjs';
@@ -22,7 +23,7 @@ import { installLiveSkinMaterials } from './hero-live-surface.ts';
 import { clearActorCameraFade } from '../render/gfx/companion-camera-fade.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, motionRebases: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '', regionalHairMounts: 0, regionalHairActive: 0, regionalHairError: '', regionalCapTriangles: 0, regionalGroomTriangles: 0, neckActive: 0, neckUpdates: 0, neckFallbacks: 0, neckTriangles: 0, neckEdgeError: 0, neckMs: 0, neckError: '', atlasActive: 0, atlasStatus: 'off', atlasSamples: 0, atlasEdgeCount: 0, atlasColorEdgeError: 0, atlasError: '', eyeOpticsActive: 0, eyeVertices: 0, eyeTriangles: 0, eyeLashTriangles: 0, eyeFrames: 0, eyeTargetError: 0, eyeError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
@@ -274,19 +275,26 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
 /** Once per frame after rig.update: copies the joint rotations to the weighted limbs, moves hands and cloth, swings the bag. */
 export function syncHeroArt(rig: CharacterRig, dt: number): void {
   const a = (rig.root.userData as { heroArt?: Art }).heroArt;
-  if (!a || !(dt > 0)) return;
+  if (!a || !Number.isFinite(dt) || !(dt > 0)) return;
   if (a.look && a.lite !== artLite()) { releaseHeroArt(rig); attachHeroArt(rig, a.look); return; } // the tier changed: rebuild at the other detail
   const t0 = performance.now();
   const p = rig.root.position;
-  const speed = Math.min(9, Math.hypot(p.x - a.px, p.z - a.pz) / dt);
-  const accel = (speed - a.speed) / dt;
+  let speed = Math.min(9, Math.hypot(p.x - a.px, p.z - a.pz) / dt);
+  let accel = (speed - a.speed) / dt;
   let dyaw = rig.root.rotation.y - a.yaw;
   dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-  a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
   const d = Math.min(0.1, dt);
+  let turn = dyaw / d;
+  if (a.action) {
+    const motion = sampleHeroMotion(a,p.x,p.z,rig.root.rotation.y,dt);
+    if (!motion.valid) { a.px = NaN; a.sec?.reset(); return; }
+    speed=motion.speed;accel=motion.accel;turn=motion.turn;
+    if (motion.rebase) { heroArtStats.motionRebases++; a.sec?.reset(); }
+  }
+  a.px = p.x; a.pz = p.z; a.speed = speed; a.yaw = rig.root.rotation.y;
   const action = a.action ? heroLiveAction(rig.poser?.anim ?? 'idle', rig.poser?.speed ?? speed,
     hasVisibleHeldMesh(a.action.right), hasVisibleHeldMesh(a.action.left)) : undefined;
-  a.body?.update(d, speed, accel, dyaw / d, rig.poser?.phase ?? 0, action?.grip ?? 0);
+  a.body?.update(d, speed, accel, turn, rig.poser?.phase ?? 0, action?.grip ?? 0);
   a.authored?.update(d, action?.speed ?? speed, action?.mode ?? 'quiet');
   if (action) {
     heroArtStats.actionMode = action.mode;
@@ -305,7 +313,7 @@ export function syncHeroArt(rig: CharacterRig, dt: number): void {
     }
   }
   if (a.sec) {
-    a.sec.update(speed, Math.max(-8, Math.min(8, accel)), Math.max(-4, Math.min(4, dyaw / d)), 0, d);
+    a.sec.update(speed, Math.max(-8, Math.min(8, accel)), Math.max(-4, Math.min(4, turn)), 0, d);
     const bag = a.bag ?? (a.bag = rig.root.getObjectByName('gear-bag') ?? undefined);
     if (bag) heroArtStats.bagSwing = Math.max(heroArtStats.bagSwing, Math.abs(bag.rotation.x), Math.abs(bag.rotation.z));
   }
