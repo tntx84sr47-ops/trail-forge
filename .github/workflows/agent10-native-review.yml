@@ -713,7 +713,7 @@ jobs:
       - name: Checkout exact native review fixture
         uses: actions/checkout@v4
         with:
-          ref: 50dcc55e070eb63cf83258218a6908a0bbaf9994
+          ref: dc101fbdcaa2d46e5a5ebdd415637789d8bf7ac2
           path: prop-fixture
           sparse-checkout: coord/replies/chatgpt/AGENT10-m38-native-prop-review.gd
           sparse-checkout-cone-mode: false
