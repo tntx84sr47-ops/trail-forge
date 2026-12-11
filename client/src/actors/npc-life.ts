@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
+import { npcManner, mannerWalkAllowed, type NpcManner } from './npc-manner';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
 import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, type Fidget, type GreetState } from './npc-style';
 
@@ -40,6 +41,7 @@ interface LifeState {
   bounce: number;
   lastY?: number;
   greet: GreetState;
+  manner: NpcManner;
 }
 
 export { FIDGETS, fidgetAt, type Fidget } from './npc-style';
@@ -69,7 +71,7 @@ export function npcLife(
   const look = m.userData.look as Look | undefined;
   const poser = m.userData.poser as Poser | undefined;
   if (!j || !look || !poser) return { look: 0, greetStarted: false };
-  const s: LifeState = (m.userData.life ??= { t: look.seed, look: 0, lookP: 0, fid: 0, bounce: 0, greet: { armed: true, t: 0 } });
+  const s: LifeState = (m.userData.life ??= { t: look.seed, look: 0, lookP: 0, fid: 0, bounce: 0, greet: { armed: true, t: 0 }, manner: npcManner(look.seed) });
   dt = Math.min(dt, 0.1);
   s.t += dt;
   const P = poser.snapshot();
@@ -154,7 +156,7 @@ export function npcLife(
 
   // ---- N3: greeting wave when the player walks up, dozing at deep night, open-handed talk in a dialog
   const vd = viewer ? Math.hypot(viewer.x - n.x, viewer.z - n.z) : Infinity;
-  const wave = greetStep(s.greet, vd, anim, dt);
+  const wave = greetStep(s.greet, vd, work ? 'work' : anim, dt);
   const greetStarted = takeGreetStarted(s.greet);
   if (wave > 0.001 && !work) {
     const to = (cur: number, v: number) => cur + (v - cur) * wave;
@@ -170,11 +172,12 @@ export function npcLife(
   }
   if (anim === 'talk' && !work) {
     // both hands speak: palms open toward the listener in turns, now and then a point toward the village
-    const beat = Math.sin(s.t * 2.2 + look.seed);
-    const point = Math.max(0, Math.sin(s.t * 0.37 + look.seed) - 0.75) * 4; // a short point every ~17 s
-    sLx = -0.75 + Math.max(0, -beat) * 0.35; sLy = 0.35; sLz = 0.25; eLx = -1.1 - Math.max(0, -beat) * 0.2;
-    sRx = -0.8 + Math.max(0, beat) * 0.35 - point * 0.6; sRy = -0.35 + point * 0.35; sRz = -0.25 - point * 0.2; eRx = -1.05 + point * 0.8;
-    headX += Math.sin(s.t * 3.1) * 0.04; // nods while speaking
+    const manner = s.manner;
+    const beat = Math.sin(s.t * 2.2 * manner.talkTempo + look.seed) * manner.talkAmplitude;
+    const point = Math.max(0, Math.sin(s.t * 0.37 * manner.talkTempo + look.seed) - 0.75) * 4 * manner.talkAmplitude; // a short point every ~17 s
+    sLx = -0.75 + Math.max(0, -beat) * 0.35; sLy = 0.35; sLz = 0.25 + manner.sideBias; eLx = -1.1 - Math.max(0, -beat) * 0.2;
+    sRx = -0.8 + Math.max(0, beat) * 0.35 - point * 0.6; sRy = -0.35 + point * 0.35; sRz = -0.25 - point * 0.2 + manner.sideBias; eRx = -1.05 + point * 0.8;
+    headX += Math.sin(s.t * 3.1 * manner.talkTempo + look.seed) * manner.nodAmplitude; // nods while speaking
   }
 
   // ---- walk variety: elders swing their arms less, children skip
@@ -185,6 +188,11 @@ export function npcLife(
       eLx = Math.min(eLx, -0.35);
       eRx = Math.min(eRx, -0.35);
     }
+  }
+
+  if (mannerWalkAllowed(anim, !!work, look.child, look.elder)) {
+    sLx *= s.manner.walkSwing;
+    sRx *= s.manner.walkSwing;
   }
 
   // ---- N2 work motions per tool (strike peaks where the Poser's sin(phase) = -1, so the chips stay in sync)
