@@ -3,7 +3,7 @@ import { Poser } from './pose';
 import { joint, into, mergeStatic } from './character';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { NpcState } from '@shared/index.ts';
-import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolNow, villagerYardProp, type NpcTool } from './npc-style';
+import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villagerYardProp, type NpcTool } from './npc-style';
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
 import { batchRig } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
@@ -416,8 +416,8 @@ export function createVillager(n: NpcState): THREE.Group {
 }
 
 /** N6: show the tool the current work needs and the yard pile in front of a yard worker. Called once per frame. */
-export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villagerToolNow>[0]): void {
-  const want = villagerToolNow(n);
+export function syncVillagerProps(m: THREE.Object3D, n: Parameters<typeof villagerToolIn>[0]): void {
+  const want = villagerToolIn(n);
   const tools = m.userData.tools as Partial<Record<string, THREE.Object3D>> | undefined;
   const own = m.userData.tool as THREE.Object3D;
   if (tools) for (const t of Object.values(tools)) if (t) t.visible = false;
