@@ -839,6 +839,146 @@ jobs:
           if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/native-props.log"; then exit 1; fi
           test "$(find "$OUT/frames" -name '*.png' | wc -l)" = 9
           sha256sum "$OUT/frames/"*.png | tee "$OUT/frames-hashes.log"
+      - name: Checkout exact existing ART rock repair
+        uses: actions/checkout@v4
+        with:
+          ref: c10d1f078b0ca3611e4c033d42bc9d7207b9531c
+          path: rock-repair
+          sparse-checkout: data/art-qa/m38/rock-color-repair
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Reuse existing exporter for exact rock color A-B pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          ART="$GITHUB_WORKSPACE/prop-art"
+          OLD="$GITHUB_WORKSPACE/prop-world-old"
+          REPAIR="$GITHUB_WORKSPACE/rock-repair/data/art-qa/m38/rock-color-repair"
+          test "$(git -C "$GITHUB_WORKSPACE/rock-repair" rev-parse HEAD)" = c10d1f078b0ca3611e4c033d42bc9d7207b9531c
+          test "$(git hash-object "$ART/data/art-qa/m38/golden-rock-props-audit.json")" = 759c0a01efaa623e9a5ae96bdff53f13bb5e4ccf
+          for row in "a 7c65790c051f469d70df2857251572e36ee1a6ee d1db81e829d29c3e724567558acaa67b55d93b38" "b 09282508be76228485c62f428ae1bbaa4616ae6e 16ba520b89ab64e5cfbe5cd95c56bed03f5edc37" "c 486f5c937e21df6f136478da04312aaa556ea7ca bccbdb3959446bf6cd37a169568da19736c37a44"; do
+            read -r label original corrected <<< "$row"
+            test "$(git hash-object "$OLD/client/public/assets/rocks/rock_$label.glb")" = "$original"
+            test "$(git hash-object "$REPAIR/rock_$label.glb")" = "$corrected"
+            cp "$REPAIR/rock_$label.glb" "$OLD/client/public/assets/rocks/rock_$label.glb"
+          done
+          # Only update the three existing source pins in the disposable audit copy.
+          python3 - "$ART/data/art-qa/m38/golden-rock-props-audit.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);d=json.loads(p.read_text())
+          pairs={"a":("7c65790c051f469d70df2857251572e36ee1a6ee","d1db81e829d29c3e724567558acaa67b55d93b38"),"b":("09282508be76228485c62f428ae1bbaa4616ae6e","16ba520b89ab64e5cfbe5cd95c56bed03f5edc37"),"c":("486f5c937e21df6f136478da04312aaa556ea7ca","bccbdb3959446bf6cd37a169568da19736c37a44")}
+          for k,(a,b) in pairs.items():
+              row=d["pins"]["rocks/rock_"+k]
+              assert row["sha"]==a
+              row["sha"]=b
+          p.write_text(json.dumps(d,indent=2)+"\n")
+          PY
+          cd "$ART"
+          git diff -- data/art-qa/m38/golden-rock-props-audit.json | tee "$OUT/rock-review-pins.patch"
+          test "$(git hash-object data/art-qa/m38/export-golden-props.mjs)" = 31b43e6f97e5f1ad565ad9c28d320b672e734948
+          node data/art-qa/m38/export-golden-props.mjs "$OLD" "$OUT/rock-corrected-export" 2>&1 | tee "$OUT/rock-corrected-export.log"
+          cmp "$OUT/export/golden-prop-roster.json" "$OUT/rock-corrected-export/golden-prop-roster.json"
+          cmp "$OUT/export/golden-props-summary.json" "$OUT/rock-corrected-export/golden-props-summary.json"
+          python3 - "$OUT/export/golden-props-review.gltf" "$OUT/rock-corrected-export/golden-props-review.gltf" <<'PY' | tee "$OUT/rock-binary-parity.log"
+          import base64, json, struct, sys
+          from pathlib import Path
+          a,b=[json.loads(Path(x).read_bytes()) for x in sys.argv[1:]]
+          aa,bb=a.pop("buffers"),b.pop("buffers")
+          assert a==b and len(aa)==len(bb)==34
+          expected={9:(1017,2979),10:(927,2718),11:(963,2835)}
+          results=[]
+          for i,(x,y) in enumerate(zip(aa,bb)):
+              p,q=[base64.b64decode(z["uri"].split(",",1)[1],validate=True) for z in [x,y]]
+              assert len(p)==len(q)==x["byteLength"]==y["byteLength"]
+              if i not in expected:
+                  assert p==q
+                  continue
+              allowed=set()
+              for mesh in a["meshes"]:
+                  for prim in mesh["primitives"]:
+                      cid=prim["attributes"].get("COLOR_0")
+                      if cid is None: continue
+                      ac=a["accessors"][cid];v=a["bufferViews"][ac["bufferView"]]
+                      if v["buffer"]!=i:continue
+                      assert ac["componentType"]==5126 and ac["type"]=="VEC3"
+                      start=v.get("byteOffset",0)+ac.get("byteOffset",0)
+                      stride=v.get("byteStride",12)
+                      for k in range(ac["count"]):
+                          for ch in range(3):allowed.add(start+k*stride+ch*4)
+              assert len(allowed)==2880
+              change=set()
+              count=0
+              for off in allowed:
+                  f,g=struct.unpack_from("<f",p,off)[0],struct.unpack_from("<f",q,off)[0]
+                  assert g==min(1.0,max(0.0,f))
+                  if p[off:off+4]!=q[off:off+4]:
+                      count+=1;change.update(range(off,off+4))
+              different={k for k,(u,v) in enumerate(zip(p,q)) if u!=v}
+              assert different<=change and (count,len(different))==expected[i]
+              results.append({"buffer":i,"components":count,"changed_bytes":len(different)})
+          print("M38_ROCK_EXPORT_AB_PASS "+json.dumps({"buffers":34,"unchanged":31,"changed":results,"components":2907,"changed_bytes":8532,"geometry_and_metadata_identical":True}))
+          PY
+          git restore -- data/art-qa/m38/golden-rock-props-audit.json
+          git -C "$OLD" restore -- client/public/assets/rocks/rock_a.glb client/public/assets/rocks/rock_b.glb client/public/assets/rocks/rock_c.glb
+          test -z "$(git -C "$OLD" status --porcelain)"
+          test -z "$(git -C "$ART" status --porcelain)"
+          sha256sum "$OUT/rock-corrected-export/"* | tee "$OUT/rock-corrected-hashes.log"
+      - name: Native render exact corrected rock scene with existing fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          PROJECT="$RUNNER_TEMP/prop-project"
+          CANDIDATE="$RUNNER_TEMP/rock-prop-project"
+          GODOT="$RUNNER_TEMP/prop-godot-bin/Godot_v4.5.1-stable_linux.x86_64"
+          cp -a "$PROJECT" "$CANDIDATE"
+          rm -rf "$CANDIDATE/.godot"
+          cp "$OUT/rock-corrected-export/golden-props-review.gltf" "$CANDIDATE/prop-review/golden-props-review.gltf"
+          cmp "$PROJECT/scripts/world.gd" "$CANDIDATE/scripts/world.gd"
+          cmp "$PROJECT/prop-review/test_native_props.gd" "$CANDIDATE/prop-review/test_native_props.gd"
+          "$GODOT" --headless --path "$CANDIDATE" --import 2>&1 | tee "$OUT/rock-corrected-import.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/rock-corrected-import.log"; then exit 1; fi
+          mkdir "$OUT/rock-corrected-frames"
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path "$CANDIDATE" --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 --script res://prop-review/test_native_props.gd -- "$OUT/rock-corrected-export/golden-prop-roster.json" "$OUT/rock-corrected-frames" 2>&1 | tee "$OUT/rock-corrected-native.log"
+          grep '^M38_PROP_NATIVE_RESULT ' "$OUT/rock-corrected-native.log"
+          if grep -E '(^|[[:space:]])(ERROR:|SCRIPT ERROR|SHADER ERROR|Parse Error|Compile Error|Failed to load script)' "$OUT/rock-corrected-native.log"; then exit 1; fi
+          test "$(find "$OUT/rock-corrected-frames" -name '*.png' | wc -l)" = 9
+          sha256sum "$OUT/rock-corrected-frames/"*.png | tee "$OUT/rock-corrected-frames-hashes.log"
+      - name: Checkout existing PNG comparator
+        uses: actions/checkout@v4
+        with:
+          ref: 17d8477fd86116f8893cb24236464ac346365624
+          path: prop-pixels
+          sparse-checkout: data/art/native/m37-pixel-review.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Compare actual matched rock repair captures without assuming visual improvement
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/prop-evidence"
+          node --input-type=module - "$GITHUB_WORKSPACE/prop-pixels/data/art/native/m37-pixel-review.mjs" "$OUT" <<'JS' | tee "$OUT/rock-pixel-ab.log"
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          import {pathToFileURL} from 'node:url';
+          import assert from 'node:assert/strict';
+          const [module,out]=process.argv.slice(2);
+          const {decodePng,comparePixels}=await import(pathToFileURL(module).href);
+          const rows=[];
+          for(const spot of ['golden-camp','golden-river','golden-market']){
+            const decode=(dir,role)=>decodePng(readFileSync(join(out,dir,spot+'-'+role+'.png')));
+            const pilot=comparePixels(decode('frames','pilot'),decode('rock-corrected-frames','pilot'));
+            const restore=comparePixels(decode('frames','restored'),decode('rock-corrected-frames','restored'));
+            const effect=comparePixels(decode('frames','props'),decode('rock-corrected-frames','props'));
+            assert.equal(pilot.changedPixels,0);assert.equal(restore.changedPixels,0);
+            rows.push({spot,pilotChanged:pilot.changedPixels,restoredChanged:restore.changedPixels,rockEffect:effect});
+          }
+          const result={rows,scope:'exact rock COLOR_0 clamp only; software renderer; zero effect may mean importer already clamps',visualAccepted:false,deviceAccepted:false};
+          writeFileSync(join(out,'rock-pixel-ab.json'),JSON.stringify(result,null,2)+'\n');
+          console.log('M38_ROCK_PIXEL_AB_RESULT '+JSON.stringify(result));
+          JS
       - name: Retain full actual prop export and native evidence
         if: always()
         uses: actions/upload-artifact@v4
