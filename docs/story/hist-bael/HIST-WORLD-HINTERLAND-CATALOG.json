@@ -1,0 +1,1159 @@
+{
+  "schema": "design-only-v1",
+  "period": [
+    117,
+    145
+  ],
+  "records": [
+    {
+      "id": "baelo.coastal_landing",
+      "region": "baelo",
+      "type": "transport",
+      "goods": [
+        "fish",
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "baelo.upland_farm",
+      "region": "baelo",
+      "type": "farm",
+      "goods": [
+        "grain",
+        "olives"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "baelo.woodland_camp",
+      "region": "baelo",
+      "type": "worksite",
+      "goods": [
+        "wood",
+        "acorns"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "baelo.pasture_fold",
+      "region": "baelo",
+      "type": "farm",
+      "goods": [
+        "wool",
+        "milk"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "baelo.roadside_stop",
+      "region": "baelo",
+      "type": "service",
+      "goods": [
+        "water",
+        "repair"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "baelo.stream_crossing",
+      "region": "baelo",
+      "type": "landmark",
+      "goods": [
+        "water",
+        "route"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "tingis.coastal_market",
+      "region": "tingis",
+      "type": "market",
+      "goods": [
+        "fish",
+        "imports"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "tingis.grain_estate",
+      "region": "tingis",
+      "type": "farm",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "tingis.grazing_hills",
+      "region": "tingis",
+      "type": "habitat",
+      "goods": [
+        "goats",
+        "sheep"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "tingis.caravan_stop",
+      "region": "tingis",
+      "type": "service",
+      "goods": [
+        "freight",
+        "water"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "gades.salt_supply",
+      "region": "gades",
+      "type": "worksite",
+      "goods": [
+        "salt"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "gades.fish_yard",
+      "region": "gades",
+      "type": "worksite",
+      "goods": [
+        "fish"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "gades.cargo_quay",
+      "region": "gades",
+      "type": "transport",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "gades.coastal_marsh",
+      "region": "gades",
+      "type": "habitat",
+      "goods": [
+        "birds",
+        "fish"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "hispalis.river_landing",
+      "region": "hispalis",
+      "type": "transport",
+      "goods": [
+        "oil",
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "hispalis.olive_estate",
+      "region": "hispalis",
+      "type": "farm",
+      "goods": [
+        "olives"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "hispalis.pottery_supply",
+      "region": "hispalis",
+      "type": "worksite",
+      "goods": [
+        "clay",
+        "amphorae"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "hispalis.floodplain",
+      "region": "hispalis",
+      "type": "habitat",
+      "goods": [
+        "waterbirds"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "arelate.river_transfer",
+      "region": "arelate",
+      "type": "transport",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "arelate.grain_estate",
+      "region": "arelate",
+      "type": "farm",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "arelate.timber_yard",
+      "region": "arelate",
+      "type": "worksite",
+      "goods": [
+        "wood"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "arelate.wetland",
+      "region": "arelate",
+      "type": "habitat",
+      "goods": [
+        "fish",
+        "birds"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "lugdunum.road_junction",
+      "region": "lugdunum",
+      "type": "transport",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "lugdunum.metal_workshop",
+      "region": "lugdunum",
+      "type": "worksite",
+      "goods": [
+        "tools"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "lugdunum.woodland",
+      "region": "lugdunum",
+      "type": "habitat",
+      "goods": [
+        "deer",
+        "wood"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "lugdunum.river_market",
+      "region": "lugdunum",
+      "type": "market",
+      "goods": [
+        "imports"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "ostia.grain_warehouse",
+      "region": "ostia",
+      "type": "worksite",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "ostia.ship_repair",
+      "region": "ostia",
+      "type": "worksite",
+      "goods": [
+        "wood",
+        "rope"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "ostia.river_transfer",
+      "region": "ostia",
+      "type": "transport",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "ostia.coastal_marsh",
+      "region": "ostia",
+      "type": "habitat",
+      "goods": [
+        "birds"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "roma.building_yard",
+      "region": "roma",
+      "type": "worksite",
+      "goods": [
+        "stone",
+        "lime"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "roma.suburban_garden",
+      "region": "roma",
+      "type": "farm",
+      "goods": [
+        "vegetables"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "roma.road_station",
+      "region": "roma",
+      "type": "service",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "roma.craft_quarter",
+      "region": "roma",
+      "type": "worksite",
+      "goods": [
+        "tools",
+        "cloth"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "florentia.river_farm",
+      "region": "florentia",
+      "type": "farm",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "florentia.wool_estate",
+      "region": "florentia",
+      "type": "farm",
+      "goods": [
+        "wool"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "florentia.woodland",
+      "region": "florentia",
+      "type": "habitat",
+      "goods": [
+        "boar",
+        "wood"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "florentia.road_stop",
+      "region": "florentia",
+      "type": "service",
+      "goods": [
+        "repair"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "mediolanum.grain_estate",
+      "region": "mediolanum",
+      "type": "farm",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "mediolanum.cattle_pasture",
+      "region": "mediolanum",
+      "type": "farm",
+      "goods": [
+        "milk"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "mediolanum.cart_yard",
+      "region": "mediolanum",
+      "type": "worksite",
+      "goods": [
+        "cart_parts"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "mediolanum.north_road",
+      "region": "mediolanum",
+      "type": "transport",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "altinum.reed_marsh",
+      "region": "altinum",
+      "type": "habitat",
+      "goods": [
+        "reeds",
+        "birds"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "altinum.fish_landing",
+      "region": "altinum",
+      "type": "transport",
+      "goods": [
+        "fish"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "altinum.boat_yard",
+      "region": "altinum",
+      "type": "worksite",
+      "goods": [
+        "repair"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "altinum.inland_market",
+      "region": "altinum",
+      "type": "market",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "halaesa.grain_estate",
+      "region": "halaesa",
+      "type": "farm",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "halaesa.olive_grove",
+      "region": "halaesa",
+      "type": "farm",
+      "goods": [
+        "olives"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "halaesa.vineyard",
+      "region": "halaesa",
+      "type": "farm",
+      "goods": [
+        "grapes"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "halaesa.export_landing",
+      "region": "halaesa",
+      "type": "transport",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "athenae.olive_grove",
+      "region": "athenae",
+      "type": "farm",
+      "goods": [
+        "olives"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "athenae.marble_supply",
+      "region": "athenae",
+      "type": "worksite",
+      "goods": [
+        "stone"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "athenae.apiary",
+      "region": "athenae",
+      "type": "farm",
+      "goods": [
+        "honey"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "athenae.port_market",
+      "region": "athenae",
+      "type": "market",
+      "goods": [
+        "imports"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "sparta.river_fields",
+      "region": "sparta",
+      "type": "farm",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "sparta.grazing_hills",
+      "region": "sparta",
+      "type": "farm",
+      "goods": [
+        "wool"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "sparta.rural_shrine",
+      "region": "sparta",
+      "type": "landmark",
+      "goods": [
+        "history"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "sparta.road_stop",
+      "region": "sparta",
+      "type": "service",
+      "goods": [
+        "water"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "londinium.river_quay",
+      "region": "londinium",
+      "type": "transport",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "londinium.grain_farm",
+      "region": "londinium",
+      "type": "farm",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "londinium.metal_supply",
+      "region": "londinium",
+      "type": "worksite",
+      "goods": [
+        "imported_metal"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "londinium.woodland",
+      "region": "londinium",
+      "type": "habitat",
+      "goods": [
+        "deer",
+        "wood"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "vindolanda.frontier_supply",
+      "region": "vindolanda",
+      "type": "worksite",
+      "goods": [
+        "grain",
+        "leather"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "vindolanda.pasture",
+      "region": "vindolanda",
+      "type": "farm",
+      "goods": [
+        "cattle",
+        "sheep"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "vindolanda.road_station",
+      "region": "vindolanda",
+      "type": "service",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "vindolanda.frontier_fort",
+      "region": "vindolanda",
+      "type": "landmark",
+      "goods": [
+        "history"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "local contract",
+        "discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "caesarea.grain_estate",
+      "region": "caesarea",
+      "type": "farm",
+      "goods": [
+        "grain"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "caesarea.olive_estate",
+      "region": "caesarea",
+      "type": "farm",
+      "goods": [
+        "olives"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "seasonal labor",
+        "delivery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "caesarea.coastal_landing",
+      "region": "caesarea",
+      "type": "transport",
+      "goods": [
+        "freight"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "cargo transfer",
+        "route discovery"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    },
+    {
+      "id": "caesarea.grazing_hills",
+      "region": "caesarea",
+      "type": "habitat",
+      "goods": [
+        "goats"
+      ],
+      "evidence": "H3",
+      "placement": "unlocated candidate; not an attested site",
+      "access": "existing travel and ownership rules",
+      "questHooks": [
+        "survey",
+        "seasonal observation"
+      ],
+      "sourceStatus": "pending dated regional evidence"
+    }
+  ],
+  "rules": [
+    "No coordinates until dated evidence and terrain review",
+    "No invented mines or ruins represented as historical facts",
+    "Worksites require actual inputs and access; goods are candidates not free spawns",
+    "Fort locations and dates require verification; no new combat rules",
+    "Reuse existing WORLD terrain and travel authority",
+    "Historical evidence ledger required before promotion"
+  ]
+}
