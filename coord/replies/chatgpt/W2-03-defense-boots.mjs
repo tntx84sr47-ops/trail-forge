@@ -1,0 +1,11 @@
+import {t as createGame} from './create-game-BSKN8Lva.js';
+import assert from 'node:assert/strict';
+const defs=[['trail_boots',1,100]];
+const cmd=(g,c)=>{let ok=g.command(c);g.drainEvents();return ok};
+function setup(g,hard){for(const c of [{type:'setFamily',on:true},{type:'setPin',pin:'1234'},{type:'unlockPin',pin:'1234',action:'settings'},{type:'setProfile',profile:'adult'}])cmd(g,c);if(hard){cmd(g,{type:'unlockPin',pin:'1234',action:'hardcore'});cmd(g,{type:'setFamily',on:false})}assert.equal(g.state.familyMode,!hard);}
+function equip(g,id,dur,grade){g.state.inventory.push({id,qty:1,uid:'qa-'+id,g:grade,dur});cmd(g,{type:'equipUid',uid:'qa-'+id});assert.equal(g.state.equipment.feet,id);assert.equal(g.state.equipQ.feet.uid,'qa-'+id);}
+function step(g,n){for(let i=0;i<n;i++){g.tick(1/30);g.drainEvents()}}
+function sprint(g){const p=g.state.player,x=p.position.x,z=p.position.z;const start=g.state.vitals.stamina;cmd(g,{type:'move',x:1,z:0,sprint:true});step(g,30);const distance=Math.hypot(p.position.x-x,p.position.z-z),after=g.state.vitals.stamina;cmd(g,{type:'move',x:0,z:0,sprint:false});step(g,60);return {distance,drain:start-after,recovered:g.state.vitals.stamina-after,after};}
+const rows=[];
+for(const seed of [42,43,44,2026])for(const hard of [true,false]){const g=createGame({seed});setup(g,hard);const control=sprint(g);assert(control.drain>0);assert(control.distance>0);for(const [id,mob,max] of defs)for(const [grade,dur] of [[0,max],[4,max],[4,0]]){try{const h=createGame({seed});setup(h,hard);equip(h,id,dur,grade);const a=sprint(h);const expected=process.argv.includes("--constant")?1+.04*mob:dur===0?1:1+.04*mob*(grade===4?1.22:1);assert(Math.abs(a.distance/control.distance-expected)<1e-7,`ratio ${a.distance/control.distance} expected ${expected}`);assert(Math.abs(a.drain-control.drain)<1e-7,`drain ${a.drain} expected ${control.drain}`);assert(Math.abs(a.recovered-control.recovered)<1e-7);rows.push({seed,hard,id,grade,dur,control,a,ratio:a.distance/control.distance,energyPerMetre:a.drain/a.distance,pass:true});}catch(e){rows.push({seed,hard,id,grade,dur,pass:false,error:String(e)})}}}
+console.log(JSON.stringify({pass:rows.filter(x=>x.pass).length,fail:rows.filter(x=>!x.pass).length,rows},null,2));process.exitCode=rows.some(x=>!x.pass)?1:0;
