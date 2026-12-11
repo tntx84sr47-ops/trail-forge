@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
 import { npcManner, mannerWalkAllowed, type NpcManner } from './npc-manner';
-import { domesticActivity, domesticPose } from './npc-domestic';
+import { domesticActivity, domesticPose, domesticProp } from './npc-domestic';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
 import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, type Fidget, type GreetState } from './npc-style';
 
@@ -259,6 +259,12 @@ export function npcLife(
   const vis = npcVisualDelta(m as never, look, anim, dt, !!work);
   torsoX += vis.torsoX; torsoZ += vis.torsoZ; headX += vis.headX;
   // ==== LEAD end ====
+  const props = m.userData.domesticProps as { bowl: THREE.Object3D; pail: THREE.Object3D } | undefined;
+  if (props) {
+    const prop = domesticProp(n, anim, work);
+    props.bowl.visible = prop === 'bowl';
+    props.pail.visible = prop === 'pail';
+  }
   const seat = m.userData.seat as THREE.Object3D | undefined;
   if (seat) seat.visible = anim === 'sit' || anim === 'sleep';
   j.head.rotation.set(headX, headY, 0);
