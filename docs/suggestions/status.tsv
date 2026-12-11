@@ -625,3 +625,4 @@ date	id	status	by	target	note
 2026-12-11	S-c92eff7	done	COMBAT		Fire ring on the left-thumb Fire (fire2) merged
 2026-12-11	S-36e7c79	done	claude5-liveops	LIVEOPS	the parent menu's «🩺 Сервер: состояние» button shows a dot with the last level the card read on this phone (green/amber/red, grey after 24 h; tooltip «Последняя проверка: всё хорошо, 5 мин назад»); localStorage tf_health_last
 2026-12-11	S-2b06733	claimed	claude5	COMBAT	batch 27: a person first fight — the first 6 mob wind-ups aimed at them last x1.2 (per target pid, in the sim; floors unchanged)
+2026-12-11	S-2b06733	done	COMBAT		first-fight mob wind-ups x1.2 per person merged

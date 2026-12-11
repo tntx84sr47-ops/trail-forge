@@ -4871,3 +4871,9 @@ S-4395675	S-4395675	2026-12-11	COMBAT	coord/HANDOFF.md:3188	the hotbar ammo badg
 S-4ce1eee	S-4ce1eee	2026-12-11	COMBAT	coord/HANDOFF.md:3188	left-hand mode check of the ring at 844x390
 S-a769713	S-a769713	2026-12-11	COMBAT	coord/HANDOFF.md:3188	dim fire2 with the same 0.6 while reloading — done here, confirm with LEAD that it matches their panel-open .35
 S-5ac3c4c	S-5ac3c4c	2026-12-11	LIVEOPS	coord/HANDOFF.md:3190	1) the dot could also appear on the ☰ menu button when the last read was red, so the owner notices without opening the parent menu
+S-a0bb78c	S-a0bb78c	2026-12-11	ITEMS	coord/HANDOFF.md:3191	the bag could badge «bought» vs «crafted by» (the `by` field) on tools
+S-4bd5a0a	S-4bd5a0a	2026-12-11	ITEMS	coord/HANDOFF.md:3191	next ITEMS: an audit of every other path that adds durable goods as plain units (caravan, parcels, family store)
+S-4d4e3a5	S-4d4e3a5	2026-12-11	ITEMS	coord/HANDOFF.md:3191	owner decisions from docs/econ/W2-07-HANDOFF.md still open
+S-5bf68d2	S-5bf68d2	2026-12-11	COMBAT	coord/HANDOFF.md:3193	the same for boss wind-ups in a person's first boss fight
+S-0bec9cb	S-0bec9cb	2026-12-11	COMBAT	coord/HANDOFF.md:3193	the parent panel could show 'first fight: 4/6 slower swings left'
+S-dfd1c7f	S-dfd1c7f	2026-12-11	COMBAT	coord/HANDOFF.md:3193	a hint line when the slowdown ends («they get quicker now»)

@@ -31,6 +31,7 @@ import { gentle } from './rules.ts';
 import rangedJson from '../../data/ranged.json';
 import { brainStep, BT_DEFAULT } from './mob-brain.ts';
 import { wildSpawnId } from './grounded.ts';
+import { startTele, teleOf } from './first-fight-tele.ts'; // S-2b06733
 
 export type MobKind = 'murk' | 'touched' | 'cave' | 'crew';
 export type TelegraphShape = 'circle' | 'cone' | 'strip';
@@ -103,6 +104,8 @@ export interface MobState {
   zone?: string;
   /** C-B1e: waiting for its turn at the target this tick (tree WaitTurn); the client draws a pacing, cautious stance. */
   wt?: 1;
+  /** S-2b06733 (first-fight-tele.ts): this wind-up's length when it is longer than the rule (a person's first fight). */
+  tl?: number;
 }
 
 export interface CombatState {
@@ -128,6 +131,8 @@ export interface CombatState {
   vtold?: 1;
   /** S-fbd6b06 (straw-target.ts): one straw practice target per village, placed once. */
   straw?: import('./straw-target.ts').StrawTarget[];
+  /** S-2b06733: mob wind-ups aimed at each person so far (first-fight-tele.ts; stops counting at FIRST_TELES). */
+  ftele?: Record<string, number>;
   /** S-d15d60b: the round in progress per person (target, hits, points) and each person's best round. */
   strawRound?: Record<string, { v: string; n: number; pts: number }>;
   strawBest?: Record<string, number>;
@@ -633,6 +638,7 @@ export const MODE_STEPS = {
     // (step out of it before the telegraph ends).
     m.aim = a.shape === 'circle' ? { x: target.pos.x, z: target.pos.z, yaw: m.yaw } : { x: m.x, z: m.z, yaw: m.yaw };
     setMode(m, 'telegraph');
+    const tl = startTele(state, m, def, target.id); // S-2b06733 a person's first fight: wind-ups a little slower
     env.events.push({
       type: 'mob',
       name: 'telegraph',
@@ -645,7 +651,7 @@ export const MODE_STEPS = {
       radius: a.radius,
       length: a.length,
       angle: a.angle,
-      dur: teleSeconds(state, def),
+      dur: tl,
     });
     return true;
   },
@@ -679,7 +685,8 @@ export const MODE_STEPS = {
   /** The telegraph ends: strike everyone inside the shape (Family: stamina only, rules.ts). */
   telegraph(x: ModeCtx): void {
     const { state, m, def, env, awake, tac, tc } = x;
-    if (m.t < teleSeconds(state, def)) return;
+    if (m.t < teleOf(state, m, def)) return; // S-2b06733
+    delete m.tl;
     setMode(m, 'attack');
     env.events.push({ type: 'mob', name: 'attack', uid: m.uid, mob: m.id, x: m.x, z: m.z, yaw: m.yaw });
     if (tac?.onStrike && tc) tac.onStrike(tc);

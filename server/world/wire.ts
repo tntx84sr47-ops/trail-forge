@@ -91,6 +91,7 @@ export function combatWire(c: Json | undefined): Json | undefined {
     const k = m.k as { [k: string]: Json } | undefined;
     if (k && typeof k.loot === 'string') o.k = { loot: k.loot };
     if (m.wt) o.wt = 1; // C-B1e: waiting its turn (drawn as a pacing stance)
+    if (typeof m.tl === 'number') o.tl = m.tl; // S-2b06733: a first-fight wind-up is slower (the phone times the pose by it)
     return o;
   });
   const bosses = Array.isArray(src.bosses) ? (src.bosses as { [k: string]: Json }[]) : null;

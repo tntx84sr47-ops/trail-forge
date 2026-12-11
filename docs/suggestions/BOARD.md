@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4872** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3763** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 45
-- next (P0) 0 · open 3388 · claimed 1 · done 323 · rejected 25 · dup 2
+- **4878** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3769** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 119
+- next (P0) 0 · open 3393 · claimed 1 · done 324 · rejected 25 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,9 +18,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
 | WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-11 02:06 | COMBAT S-c92eff7: Fire ring on the left-thumb Fire (#1323) |
+| COMBAT | 2026-12-11 03:54 | COMBAT claim S-2b06733 (#1327) |
 | ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
-| LIVEOPS | 2026-12-11 00:39 | LIVEOPS S-1ae49a1: the menu's version line names the save format (#1317) |
+| LIVEOPS | 2026-12-11 02:19 | LIVEOPS S-36e7c79: last-level dot on the parent menu's health button (#1325) |
 | Grok/Cursor | 2026-12-08 22:38 | Grok API run integrated; sawmill merge and ferry bell fixed (#845) |
 | ChatGPT/art | 2026-12-10 22:29 | inventory: the other ChatGPT review branches and why they are parked (#1303) |
 
@@ -47,7 +47,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4a2359a | P1 | 11 | LEAD | open | 1 | 2026-12-10 | a tap anywhere should not skip (only the button) so kids do not lose the scene by accident |
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c2642)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-920fdcf | P1 | 8 | LEAD | open | 2 | 2026-12-10 | same device-local seen list for the hotbar broken-tool flash (LEAD) |
@@ -128,7 +128,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 116
+## Waiting for the owner (Viktor) — top 40 of 117
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 29 | 170 | 1509 |
+| LEAD | 29 | 170 | 1510 |
 | WORLD | 6 | 14 | 365 |
-| COMBAT | 2 | 7 | 241 |
-| ITEMS | 16 | 25 | 375 |
-| ART | 4 | 20 | 240 |
+| COMBAT | 2 | 7 | 242 |
+| ITEMS | 16 | 26 | 376 |
+| ART | 4 | 19 | 241 |
 | AUDIO | 0 | 2 | 41 |
 | LIVEOPS | 1 | 0 | 43 |
 | Grok | 2 | 2 | 158 |
