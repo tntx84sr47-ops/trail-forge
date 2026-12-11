@@ -1,0 +1,7 @@
+diff --git a/client/src/render/world2/bridge-mesh.ts b/client/src/render/world2/bridge-mesh.ts
+--- a/client/src/render/world2/bridge-mesh.ts
++++ b/client/src/render/world2/bridge-mesh.ts
+@@ -180,1 +180,2 @@
+-      return bridgeGeometry({ x: b.x, z: b.z, y: b.y, yaw: b.yaw, length: b.length, width: Math.max(2.6, b.width - 0.8), ...look, groundAt: heightAt });
++      // Keep the visible deck rectangle aligned with bridgeDeckAt's shared width.
++      return bridgeGeometry({ x: b.x, z: b.z, y: b.y, yaw: b.yaw, length: b.length, width: b.width, ...look, groundAt: heightAt });
