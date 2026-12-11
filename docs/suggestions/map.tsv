@@ -3031,6 +3031,7 @@ S-4d4e3a5	ASK	2	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	owner decisio
 S-899f767	ASK	2	owner-ask	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	next ITEMS: owner decisions from docs/econ/W2-07-HANDOFF.md		process owner recent		coord/HANDOFF.md:3200
 S-a45140a	P3	2	work	COMBAT	open		3	2026-12-11	2026-12-11	COMBAT	e2e for the crossbow on PC in Hardcore		process x3 recent		coord/HANDOFF.md:3160 coord/HANDOFF.md:3165 coord/HANDOFF.md:3166
 S-af6fa07	P3	2	work	LIVEOPS	open		1	2026-12-11	2026-12-11	LEAD	build `server/dist` in the two-phone specs' globalSetup so nobody trips on a stale bundle		process phone recent		coord/HANDOFF.md:3163
+S-c1d17d0	P3	2	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	1) bench specs should assert on draw calls and triangles, not on software-GL frame times		process phone recent		coord/HANDOFF.md:3228
 S-8f919b6	ASK	2	owner-ask	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD decides three-mesh-bvh / recast only after the owner answers Q3 in docs/decisions/OWNER-QUESTIONS-2026-12-10.md		process owner recent		coord/HANDOFF.md:3129
 S-0155492	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	add a thermal variant: a final 60 s baseline to measure the heat drop		process phone recent		coord/HANDOFF.md:2858
 S-06584f0	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	CI could skip Tests for coord/docs-only pushes (workflow edit, needs owner OK: .github/workflows is closed to lanes)		process owner recent		coord/HANDOFF.md:2859
