@@ -27,30 +27,36 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             client/package-lock.json
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13.5'
-      - name: Verify exact private asset (fail closed)
+      - name: Verify retained exact private asset and apply typed disposal fix
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p test-results/w209-preflight
-          python -m pip install numpy==2.3.5 scipy==1.17.0 Pillow==12.3.0 trimesh==4.11.1
-          python -c 'from PIL import features; features.pilinfo()' > test-results/w209-preflight/codec.txt
-          curl --fail --location --retry 2 --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16559919542/zip" -o "$RUNNER_TEMP/w209-official.zip"
-          src="$GITHUB_WORKSPACE/_w209_source/coord/replies/chatgpt/w2-09-shrine-pilot"
-          python coord/replies/chatgpt/w2-09-host-ci/rebuild-newer.py "$src" "$RUNNER_TEMP/w209-official.zip" "$RUNNER_TEMP/w209-rebuild" | tee test-results/w209-preflight/rebuild.log
-          glb="$RUNNER_TEMP/w209-rebuild/build/out/w209-shrine-seed42.glb"
+          mkdir -p test-results
+          curl --fail --location --retry 2 --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/16569729887/zip" -o "$RUNNER_TEMP/w209-verified.zip"
+          echo "742cccd5448f3f2efdf1f6877adff3f0383f909351f86bcde06310ff29d073be  $RUNNER_TEMP/w209-verified.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/w209-verified.zip" -d test-results
+          glb="$GITHUB_WORKSPACE/test-results/w209-preflight/w209-shrine-seed42.glb"
           echo "6d315354045bdd08cd6a117a46e39374b4d62c5b34cb17482474ef635a74a1be  $glb" | sha256sum -c
-          cp "$glb" test-results/w209-preflight/w209-shrine-seed42.glb
+          src="$GITHUB_WORKSPACE/_w209_source/coord/replies/chatgpt/w2-09-shrine-pilot"
           base64 -d "$src/shrine-pilot-review.patch.gz.b64" | gzip -d > "$RUNNER_TEMP/shrine.patch"
           echo "5035af57015a3fc6a7d9b54f6ebacd445014d486e5175e0e0067fe6f3cb84b23  $RUNNER_TEMP/shrine.patch" | sha256sum -c
           git apply --check "$RUNNER_TEMP/shrine.patch"
           git apply "$RUNNER_TEMP/shrine.patch"
           git apply --check "$src/name-root.patch"
           git apply "$src/name-root.patch"
+          echo 'cb67d435422f886b05fa3e562f26d427afe1060bd6bd97be9d1807ee76f15a37  client/src/render/gfx/shrine-pilot.ts' | sha256sum -c
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('client/src/render/gfx/shrine-pilot.ts')
+          s=p.read_text()
+          old="for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const t of ts){if(t.image && typeof t.image.close==='function')images.add(t.image);t.dispose();}"
+          new="for(const g of gs)g.dispose();for(const m of ms)m.dispose();for(const t of ts){const image=t.image as {close?:()=>void}|null|undefined;if(image && typeof image.close==='function')images.add(image);t.dispose();}"
+          if s.count(old)!=1: raise RuntimeError('Unexpected disposal preimage')
+          p.write_text(s.replace(old,new))
+          PY
+          echo '5952927bf692c521cced4c14e820640c79517332de44bb60dc7d67b41392134e  client/src/render/gfx/shrine-pilot.ts' | sha256sum -c
           mkdir -p client/public/assets/review
           cp "$glb" client/public/assets/review/w209-shrine-seed42.glb
           base64 -d "$src/lead-shrine-pilot.spec.ts.gz.b64" | gzip -d > tests/e2e/lead-shrine-pilot.spec.ts
