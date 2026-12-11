@@ -51,6 +51,18 @@ export function scoreCampCamera(frames: readonly Frame[],boxes: readonly Bounds[
   }
   return blocked;
 }
+/** Deterministic whole-path candidate order; identity first. */
+export function* campCandidates(frames:readonly Frame[]):Generator<CameraAdjustment> {
+  yield identity;
+  const candidates:CameraAdjustment[]=[];
+  for(const lift of [0,.45,.90,1.35])for(const radius of [1,.85,.70])for(const deg of [0,-15,15,-30,30,-45,45,-60,60])if(radius!==1||deg!==0||lift!==0)candidates.push({radius,yaw:deg*Math.PI/180,lift});
+  candidates.sort((a,b)=>(Math.abs(a.yaw)+2*(1-a.radius)+(a.lift??0)*.6)-(Math.abs(b.yaw)+2*(1-b.radius)+(b.lift??0)*.6));
+  yield* candidates;
+  const start=frames[0];
+  if(start){const angle=Math.atan2(start.position[0]-start.target[0],start.position[2]-start.target[2]);
+    for(const radius of [4.8,4.0,3.2])for(const rise of [1.8,2.4,3.0])for(const deg of [0,-30,30,-60,60,-90,90,-120,120,180])yield {radius,yaw:0,fixed:angle+deg*Math.PI/180,rise};
+  }
+}
 export function chooseCampCamera(frames: readonly Frame[],boxes: readonly Bounds[],heightAt:(x:number,z:number)=>number) {
   const original=scoreCampCamera(frames,boxes,identity,heightAt);
   if(!original)return {adjustment:identity,original,blocked:0,clear:true};
