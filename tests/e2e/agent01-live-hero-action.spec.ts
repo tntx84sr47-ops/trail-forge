@@ -75,7 +75,7 @@ test('Agent01 live action: independent prop curl and exertion signal',async()=>{
 });
 
 test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/face aligned',async()=>{
- test.setTimeout(240000);
+ test.setTimeout(360000);
  const {browser,page,cdp}=await launch({width:956,height:440},'?jac=0&gpu=1&herohead=authored&herooutfit=tailored&heromotion=1');
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  try{
@@ -181,14 +181,29 @@ test('Agent01 real touch: walk, sprint, release and cancellation keep sim/pose/f
   finally{await touch(cdp,'touchEnd',[]);}
   await align('idle','quiet');
   // A new real finger, then OS-style cancellation, must clear movement as well.
-  const fresh=(await probe()).points.find(p=>p.free);
-  expect(fresh,'free stick target before cancellation').toBeDefined();
-  finger={x:fresh!.x,y:fresh!.y,id:7};
+  // First gesture was proven to walk and sprint; keep an explicit receipt
+  // even if the independent second gesture later fails.
+  console.log('AGENT01_TOUCH_FIRST_PASS',JSON.stringify({after:await sample(),trace:await trace()}));
+  await expect.poll(async()=> (await trace()).stickHidden,{timeout:30000}).toBe(true);
+  await expect.poll(async()=>{
+   const a=await probe(),fresh=a.points.find(p=>p.free);
+   if(!fresh)return false;
+   finger={x:fresh.x,y:fresh.y,id:8};
+   await page.waitForTimeout(500);
+   return page.evaluate(({x,y})=>{
+    const z=document.getElementById('stickZone')!,hit=document.elementFromPoint(x,y);
+    return hit===z||!!(hit&&z.contains(hit));
+   },finger);
+  },{timeout:30000}).toBe(true);
+  console.log('AGENT01_TOUCH_SECOND_TARGET',JSON.stringify({finger,probe:await probe()}));
   try{
    await touch(cdp,'touchStart',[finger]);
    await stickOpen();
    await deflect(38);
    await align('walk','quiet');
+  }catch(error){
+   console.error('AGENT01_TOUCH_SECOND_FAILURE',JSON.stringify({finger,last:await sample(),trace:await trace(),probe:await probe()}));
+   throw error;
   }finally{await touch(cdp,'touchCancel',[]);}
   await align('idle','quiet');
   const stopped=await sample();
