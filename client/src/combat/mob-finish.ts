@@ -25,7 +25,7 @@ export const BIG_CALM: Record<string, { ru: string; en: string; size: number }> 
 };
 
 /** For tests / e2e (`__tfB1.mobFinish`). */
-export const mobFinishStats = { banners: 0, last: '', bursts: 0, fading: 0 };
+export const mobFinishStats = { banners: 0, last: '', bursts: 0, fading: 0, waited: 0, stale: 0 };
 
 export function bigCalmLine(id: string, ru: boolean): string | null {
   const b = BIG_CALM[id];
@@ -43,6 +43,7 @@ export class MobFinishes {
   private readonly fin = new Finishes(MOB_FADE_FROM, MOB_FADE_TO);
   private readonly clock = new Map<string, number>();
   private sinceLine = Infinity;
+  private lastLine = '';
   lines: string[] = [];
   bursts: MobBurst[] = [];
 
@@ -61,9 +62,11 @@ export class MobFinishes {
     const t = (this.clock.get(m.uid) ?? -dt) + dt;
     this.clock.set(m.uid, t);
     const fs = this.fin.step(m.uid, 'calmed', t);
-    if (fs.banner && this.sinceLine >= BANNER_GAP) {
+    const line = bigCalmLine(m.id, ru)!;
+    if (fs.banner && (this.sinceLine >= BANNER_GAP || line !== this.lastLine)) { // S-4dcd58c: the gap holds back the same name only
       this.sinceLine = 0;
-      this.lines.push(bigCalmLine(m.id, ru)!);
+      this.lastLine = line;
+      this.lines.push(line);
     }
     if (fs.burst) this.bursts.push({ stage: fs.burst, x, z, size: big.size });
     if (fs.scale < 1) mobFinishStats.fading++;
@@ -81,6 +84,35 @@ export class MobFinishes {
     this.lines = [];
     this.bursts = [];
     return out;
+  }
+}
+
+/**
+ * S-4dcd58c — a «Calmed» line that meets a busy banner waits here instead of being dropped: at most LINE_QUEUE_MAX lines,
+ * each said within LINE_STALE_S of its calm or not at all (an old line would name a creature long gone). Pure.
+ */
+export const LINE_QUEUE_MAX = 2;
+export const LINE_STALE_S = 6;
+
+export class CalmLineQueue {
+  private q: { line: string; at: number }[] = [];
+
+  push(line: string, now: number): void {
+    this.q.push({ line, at: now });
+    while (this.q.length > LINE_QUEUE_MAX) { this.q.shift(); mobFinishStats.stale++; }
+  }
+
+  /** The line to say now (the banner is free), or null. */
+  take(now: number, blocked: boolean): string | null {
+    while (this.q.length && now - this.q[0]!.at > LINE_STALE_S) { this.q.shift(); mobFinishStats.stale++; }
+    if (blocked || !this.q.length) return null;
+    const it = this.q.shift()!;
+    if (now - it.at > 0.05) mobFinishStats.waited++;
+    return it.line;
+  }
+
+  get size(): number {
+    return this.q.length;
   }
 }
 

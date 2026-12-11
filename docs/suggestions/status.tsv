@@ -635,3 +635,4 @@ date	id	status	by	target	note
 2026-12-11	S-cefbbfb	done	COMBAT		Jacqueline cheers on a person's first big calm merged
 2026-12-11	S-4dcd58c	claimed	claude5	COMBAT	batch 29: a big-calm «Calmed» line that meets a busy banner waits (short queue, stale after a few s) instead of being dropped — COMBAT code (boss-render / mob-finish)
 2026-12-11	S-3297d20	done	claude5-liveops	LIVEOPS	the red-main alarm body names the lane of the first red PR from its title prefix (LIVEOPS/ITEMS/COMBAT/WORLD/LEAD incl. FIN-n and lead-*, ChatGPT/art, Grok/Cursor); unknown prefix → no line; text only, no @-mentions
+2026-12-11	S-4dcd58c	done	COMBAT		Calmed lines wait for a busy banner (queue) merged
