@@ -4,8 +4,8 @@ import {launch} from './helpers/touch';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 for(const regional of [false,true]){
  test('Agent01 regional hair actual live '+regional,async()=>{
-  test.setTimeout(300000);
-  const {browser,page}=await launch({width:1470,height:956},'?jac=0&gpu=1&herohead=authored'+(regional?'&herohair=regional':''));
+  test.setTimeout(360000);
+  const {browser,page}=await launch({width:956,height:440},'?jac=0&gpu=1&herohead=authored'+(regional?'&herohair=regional':''));
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   const dir='test-results/regional-hair';mkdirSync(dir,{recursive:true});
   const mode=regional?'regional':'baseline';
@@ -30,10 +30,12 @@ for(const regional of [false,true]){
     expect(await names()).toContain('authored-scalp-regional');expect(await names()).toContain('hero-regional-crop-ribbons');
    }
    await page.addStyleTag({content:'#ui-root { visibility:hidden !important; }'});
+   // Full viewport is the canvas; avoid locator actionability/stability waits under software GL.
+   expect(await page.locator('#game-canvas').count()).toBe(1);
    for(const [name,angle] of [['front',0],['profile',Math.PI/2],['rear',Math.PI],['three-quarter',Math.PI/4]] as const){
     await page.evaluate(angle=>{const tf=(window as any).__tf,p=tf.state.player,theta=p.yaw+angle,at=[p.position.x,p.position.y+.65,p.position.z];tf.camAt([at[0]+Math.sin(theta)*.84,at[1]+.04,at[2]+Math.cos(theta)*.84],at);},angle);
     await page.waitForTimeout(650);
-    await page.locator('#game-canvas').screenshot({path:dir+'/'+mode+'-'+name+'.png',timeout:30000});
+    await page.screenshot({path:dir+'/'+mode+'-'+name+'.png',timeout:60000,scale:'css'});
    }
    if(regional){
     await page.evaluate(()=>{const tf=(window as any).__tf;tf.state.heroLook={...tf.state.heroLook,hairStyle:'bun'};});
