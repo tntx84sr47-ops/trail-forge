@@ -1,0 +1,12 @@
+diff --git a/shared/villages/sim.ts b/shared/villages/sim.ts
+--- a/shared/villages/sim.ts
++++ b/shared/villages/sim.ts
+@@ -1063,5 +1063,6 @@
+       c.yaw = Math.atan2(dx, dz);
+       const spd = c.horse ? 3.2 : 2.2;
+-      c.x += Math.sin(c.yaw) * spd * dt;
+-      c.z += Math.cos(c.yaw) * spd * dt;
++      const travel = Math.min(dist, spd * dt);
++      c.x += Math.sin(c.yaw) * travel;
++      c.z += Math.cos(c.yaw) * travel;
+       c.progress = Math.min(0.99, c.progress + dt * 0.01);
