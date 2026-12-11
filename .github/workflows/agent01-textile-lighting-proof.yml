@@ -37,7 +37,7 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:4851/ >/dev/null
-          npx playwright test tests/e2e/agent01-textile-lighting-proof.spec.ts --workers=1 --reporter=line
+          npx playwright test tests/e2e/agent01-textile-lighting-proof.spec.ts tests/e2e/agent01-hero-grade-isolation.spec.ts --workers=1 --reporter=line
       - uses: actions/upload-artifact@v4
         if: always()
         with:
