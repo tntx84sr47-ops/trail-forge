@@ -17,14 +17,16 @@ import { SecondaryArtMotion } from '../render/gfx/secondary-motion.ts';
 import { sculptedFaceGroup, disposeAnatomy } from '../render/gfx/anatomy-mesh.ts';
 import { wantsAuthoredLiveHead, wantsTailoredLiveOutfit } from './hero-live-head-policy.mjs';
 import { heroLiveAction, wantsLiveAction, type HeroLiveAction } from './hero-live-action.mjs';
+import { wantsHeroSurface } from './hero-live-surface-policy.mjs';
+import { installLiveSkinMaterials } from './hero-live-surface.ts';
 
 const on = () => typeof location === 'undefined' || !/[?&]heroart=0/.test(location.search);
-export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0 };
+export const heroArtStats = { mounted: 0, heads: 0, skipped: '', bagSwing: 0, ms: 0, authoredHeads: 0, authoredActive: 0, authoredError: '', tailoredMounts: 0, tailoredActive: 0, tailoredError: '', actionMode: 'quiet', gripLeft: 0, gripRight: 0, actionFrames: 0, surfaceMounts: 0, surfaceMeshes: 0, surfaceSkinTriangles: 0, surfaceError: '' };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroArt?: unknown }).__tfHeroArt = heroArtStats;
 
 type AuthoredHead = { update: (dt: number, speed: number, mode: HeroLiveAction['mode']) => void; dispose: () => void };
 type TailoredOutfit = { sync: () => void; dispose: () => void };
-type Art = { active: boolean; action?: { right?: THREE.Object3D; left?: THREE.Object3D }; authored?: AuthoredHead; tailored?: TailoredOutfit; body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
+type Art = { active: boolean; surface?: ReturnType<typeof installLiveSkinMaterials>; action?: { right?: THREE.Object3D; left?: THREE.Object3D }; authored?: AuthoredHead; tailored?: TailoredOutfit; body?: ReturnType<typeof mountHeroFullBody>; head?: () => void; sec?: SecondaryArtMotion; bag?: THREE.Object3D; look?: HeroLook; lite?: boolean; px: number; pz: number; speed: number; yaw: number };
 
 /** Supported look of the pilot. */
 export function heroArtSupports(_look: HeroLook): boolean {
@@ -167,6 +169,14 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
       o.trousers = look.bottom === 'shorts' ? 'short' : 'long';
       art.body = mountHeroFullBody(anchors, o, artDetail());
       heroArtStats.mounted++;
+      if (typeof location !== 'undefined' && wantsHeroSurface(location.search, artLite())) {
+        try {
+          art.surface = installLiveSkinMaterials(root, look);
+          if (art.surface.meshes) heroArtStats.surfaceMounts++;
+          heroArtStats.surfaceMeshes += art.surface.meshes;
+          heroArtStats.surfaceSkinTriangles += art.surface.skinTriangles;
+        } catch (error) { heroArtStats.surfaceError = String(error); }
+      }
       requestTailoredOutfit(art, root, anchors, look);
     } catch (e) {
       heroArtStats.skipped = 'body ' + (e as Error).message;
@@ -229,7 +239,15 @@ export function releaseHeroArt(rig: CharacterRig): void {
     try { art.tailored?.dispose(); }
     finally {
       try { art.authored?.dispose(); }
-      finally { try { art.body?.dispose(); } finally { art.head?.(); } }
+      finally {
+        try {
+          if (art.surface) {
+            heroArtStats.surfaceMeshes -= art.surface.meshes;
+            heroArtStats.surfaceSkinTriangles -= art.surface.skinTriangles;
+            art.surface.dispose();
+          }
+        } finally { try { art.body?.dispose(); } finally { art.head?.(); } }
+      }
     }
   }
 }
