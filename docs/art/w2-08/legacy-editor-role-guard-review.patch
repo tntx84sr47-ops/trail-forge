@@ -1,0 +1,85 @@
+diff --git a/client/src/ui/hud.ts b/client/src/ui/hud.ts
+--- a/client/src/ui/hud.ts
++++ b/client/src/ui/hud.ts
+@@ -1854,2 +1854,11 @@
+-  function renderHeroPanel() {
+-    const look = game.state.heroLook;
++  let lastHeroEditorPlayer: string | null = null;
++  function renderHeroPanel() {
++    lastHeroEditorPlayer = game.state.player.id;
++    // ==== LEAD review W2-08: this legacy editor owns the father look, not Jacqueline's rig.
++    if (lastHeroEditorPlayer !== 'hero') {
++      const message = getLocale() === 'ru' ? 'Этот редактор меняет внешность отца. Редактор Жаклин пока недоступен.' : 'This editor changes the father’s appearance. Jacqueline’s editor is not available yet.';
++      panelEl.innerHTML = `<div class="hero-sheet"><div class="hp-head"><h3>${t('hero.title')}</h3></div><div class="hp-body"><p data-hero-role-notice>${message}</p></div><div class="hp-foot"><button type="button" class="tr-go" data-hdone="1">${t('hero.done')}</button></div></div>`;
++      panelEl.onclick = (ev) => { if ((ev.target as HTMLElement).closest('[data-hdone]')) game.command({ type: 'openPanel', panel: null }); };
++      return;
++    }
++    const look = game.state.heroLook;
+@@ -1889,3 +1898,4 @@
+-      el.addEventListener('input', () => {
+-        const input = el as HTMLInputElement;
+-        game.command({ type: 'setHeroLook', look: { [input.dataset.hs!]: Number(input.value) / 100 } });
++      el.addEventListener('input', () => {
++        if (game.state.player.id !== 'hero') return;
++        const input = el as HTMLInputElement;
++        game.command({ type: 'setHeroLook', look: { [input.dataset.hs!]: Number(input.value) / 100 } });
+@@ -1894,2 +1904,3 @@
+-    panelEl.onclick = (ev) => {
+-      const tabEl = (ev.target as HTMLElement).closest('[data-htab]') as HTMLElement | null; // ==== LEAD ==== S-79d10da
++    panelEl.onclick = (ev) => {
++      if (game.state.player.id !== 'hero') { renderHeroPanel(); return; }
++      const tabEl = (ev.target as HTMLElement).closest('[data-htab]') as HTMLElement | null; // ==== LEAD ==== S-79d10da
+@@ -4041,3 +4052,5 @@
+-        renderMenu();
+-        renderPanel();
+-      } else if (g.state.panel === 'dialog' && dlgSig !== lastDialogSig) {
++        renderMenu();
++        renderPanel();
++      } else if (g.state.panel === 'hero' && g.state.player.id !== lastHeroEditorPlayer) {
++        renderPanel();
++      } else if (g.state.panel === 'dialog' && dlgSig !== lastDialogSig) {
+diff --git a/tests/e2e/h9-hero-editor.spec.ts b/tests/e2e/h9-hero-editor.spec.ts
+--- a/tests/e2e/h9-hero-editor.spec.ts
++++ b/tests/e2e/h9-hero-editor.spec.ts
+@@ -114,2 +114,41 @@
+   await browser.close();
+ });
++
++test('H9 role boundary: Jacqueline cannot edit the father look via the legacy panel', async () => {
++  test.setTimeout(150_000);
++  const { browser, page, cdp } = await launch(undefined, '?jac=1');
++  try {
++    await page.evaluate(() => {
++      const tf = (window as any).__tf;
++      document.getElementById('tutSkip')?.click();
++      tf.command({ type: 'openPanel', panel: 'hero' });
++    });
++    await expect(page.locator('[data-hk="gender"][data-hv="male"]')).toBeVisible();
++    const before = await page.evaluate(() => ({
++      look: (window as any).__tf.state.heroLook,
++      stored: localStorage.getItem('tf.heroLook.v1')
++    }));
++    // Existing first-login fixture; not a substitute for the real title flow.
++    await page.evaluate(() => (window as any).__tf.command({ type: 'claimJacqueline' }));
++    await expect.poll(() => page.evaluate(() => (window as any).__tf.state.player.id)).toBe('jacqueline');
++    await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'hero' }));
++    await expect(page.locator('[data-hero-role-notice]')).toBeVisible();
++    await expect(page.locator('[data-hk], [data-hs]')).toHaveCount(0);
++    await tap(cdp, await centerOf(page, '[data-hdone]'));
++    await expect.poll(() => page.evaluate(() => (window as any).__tf.state.panel)).toBeNull();
++    expect(await page.evaluate(() => ({
++      look: (window as any).__tf.state.heroLook,
++      stored: localStorage.getItem('tf.heroLook.v1')
++    }))).toEqual(before);
++    await page.evaluate(() => {
++      const tf = (window as any).__tf;
++      tf.command({ type: 'setCharacter', id: 'hero' });
++      tf.command({ type: 'openPanel', panel: 'hero' });
++    });
++    await expect.poll(() => page.evaluate(() => (window as any).__tf.state.player.id)).toBe('hero');
++    await expect(page.locator('[data-hk="gender"][data-hv="male"]')).toBeVisible();
++    await expect(page.locator('[data-hero-role-notice]')).toHaveCount(0);
++  } finally {
++    await browser.close();
++  }
++});
