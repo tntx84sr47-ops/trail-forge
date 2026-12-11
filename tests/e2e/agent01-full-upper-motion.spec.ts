@@ -14,7 +14,7 @@ for(const dqs of [false,true]){
    const tf=(window as any).__tf,s=(window as any).__tfHeroArt,p=tf.state.player;
    return {upper:s.upperActive,lower:s.lowerActive,mounts:s.lowerMounts,vertices:s.lowerVertices,triangles:s.lowerTriangles,bones:s.lowerBones,waist:s.lowerWaist,ankle:s.lowerAnkleFit,boots:s.lowerBootMeshes,bootTriangles:s.lowerBootTriangles,beltTriangles:s.lowerBeltTriangles,dqs:s.lowerDqs,rigid:s.lowerDqsRigid,dqsUpdates:s.lowerDqsUpdates,dqsMs:s.lowerDqsMs,
     errors:[s.lowerError,s.upperError,s.tailoredError,s.authoredError,s.neckError,s.atlasError,s.eyeError],
-    names:tf.rigInfo().hero.names,head:s.authoredActive,neck:s.neckActive,atlas:s.atlasActive,eyes:s.eyeOpticsActive,anim:p.anim,pose:tf.joints('hero').anim,action:s.actionMode,cpuMs:s.ms,upperMotion:s.upperMotionActive,upperMotionChanged:s.upperMotionChanged,upperMotionDelta:s.upperMotionDelta,upperMotionFrames:s.upperMotionFrames,upperMotionWeights:s.upperMotionWeights,rootFit:s.neckRootActive,rootWidth:s.neckRootWidth,originalWidth:s.neckRootOriginalWidth,rootError:s.neckRootError,neckEdge:s.neckEdgeError,taper:s.neckAnatomyStrength,x:p.position.x,z:p.position.z,rebases:s.motionRebases,lastRebase:s.motionLastRebase};
+    names:tf.rigInfo().hero.names,head:s.authoredActive,neck:s.neckActive,atlas:s.atlasActive,eyes:s.eyeOpticsActive,anim:p.anim,pose:tf.joints('hero').anim,action:s.actionMode,grips:[s.gripLeft,s.gripRight],selected:tf.state.hotbar[tf.state.hotbarIndex]??null,time:tf.state.timeOfDay,poseSpeed:tf.joints('hero').speed,cpuMs:s.ms,upperMotion:s.upperMotionActive,upperMotionChanged:s.upperMotionChanged,upperMotionDelta:s.upperMotionDelta,upperMotionFrames:s.upperMotionFrames,upperMotionWeights:s.upperMotionWeights,rootFit:s.neckRootActive,rootWidth:s.neckRootWidth,originalWidth:s.neckRootOriginalWidth,rootError:s.neckRootError,neckEdge:s.neckEdgeError,taper:s.neckAnatomyStrength,x:p.position.x,z:p.position.z,rebases:s.motionRebases,lastRebase:s.motionLastRebase};
   });
   const waitMode=async(on:boolean)=>expect.poll(async()=>{const s=await read();return [s.upper,s.lower];},{timeout:60000}).toEqual(on?[1,lower?1:0]:[0,0]);
   const check=async()=>{
@@ -50,6 +50,16 @@ for(const dqs of [false,true]){
     await page.waitForTimeout(650);await page.screenshot({path:dir+'/'+mode+'-'+label+'.png',timeout:60000,scale:'css'});samples.push({label,...await read()});await check();
    }
    if(lower){
+    // The already-green isolated contour test explicitly cleared the held axe
+    // before sprinting; the joint test previously inherited the starter hotbar.
+    // First prove the contact gate, then prove free motion independently.
+    await page.evaluate(()=>{const tf=(window as any).__tf;tf.state.hotbar[tf.state.hotbarIndex]='axe';});
+    await expect.poll(async()=>(await read()).grips,{timeout:45000}).toEqual([.34,.34]);
+    await expect.poll(async()=>(await read()).upperMotionWeights,{timeout:30000}).toEqual([0,0,0,0]);
+    samples.push({label:'held-axe-excluded',...await read()});
+    await page.evaluate(()=>{const tf=(window as any).__tf;tf.state.hotbar[tf.state.hotbarIndex]=null;tf.state.timeOfDay=.5;});
+    await expect.poll(async()=>(await read()).grips,{timeout:45000}).toEqual([0,0]);
+    samples.push({label:'empty-hands-before-run',...await read()});
     const before=await read();
     await page.evaluate(()=>{const tf=(window as any).__tf;tf.camAt(null);tf.command({type:'openPanel',panel:null});tf.goCamp();(document.activeElement as HTMLElement|null)?.blur();});
     await expect.poll(async()=>{const s=await read();return Math.hypot(s.x-before.x,s.z-before.z);},{timeout:45000}).toBeGreaterThan(20);
@@ -59,9 +69,9 @@ for(const dqs of [false,true]){
     await page.keyboard.down('Shift');await page.keyboard.down('KeyW');
     try{
      await expect.poll(async()=>{const s=await read();return ['run','sprint'].includes(s.anim)&&s.pose===s.anim&&s.action==='effort'&&s.lower===1;},{timeout:45000}).toBe(true);
-     await expect.poll(async()=>{const s=await read();return s.upperMotionFrames>0&&s.upperMotionWeights.some((w:number)=>w>.001);},{timeout:45000}).toBe(true);
+     await expect.poll(async()=>{const s=await read();samples.push({label:'held-run-probe',...s});return s.grips.every((g:number)=>g===0)&&s.upperMotionFrames>0&&s.upperMotionWeights.some((w:number)=>w>.001);},{timeout:45000}).toBe(true);
      await check();samples.push({label:'run',...await read()});await page.screenshot({path:dir+'/'+mode+'-run.png',timeout:60000,scale:'css'});
-    }finally{await page.keyboard.up('KeyW');await page.keyboard.up('Shift');}
+    }finally{samples.push({label:'before-key-release',...await read()});await page.keyboard.up('KeyW');await page.keyboard.up('Shift');}
     await page.evaluate(()=>{const tf=(window as any).__tf;tf.state.heroLook={...tf.state.heroLook,shoes:'sandals'};});await waitMode(false);
     await expect.poll(async()=>(await read()).dqs,{timeout:45000}).toBe(false);
     await expect.poll(async()=>(await read()).names.includes('art-live-leather-boot'),{timeout:45000}).toBe(false);
