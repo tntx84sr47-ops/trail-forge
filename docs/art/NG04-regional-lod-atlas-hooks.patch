@@ -1,0 +1,81 @@
+diff --git a/client/src/world/regional-village-live.ts b/client/src/world/regional-village-live.ts
+--- a/client/src/world/regional-village-live.ts
++++ b/client/src/world/regional-village-live.ts
+@@ -3,32 +3,39 @@
+ import type { VillageBuildingType } from '@shared/villages/types.ts';
+ import { regionAt } from '@shared/world/regions.ts';
+-import { BUILDING_FOOTPRINT, villageBuildingArt, type VillageBuilding, type WallMaterial } from '../render/gfx/regional-village-buildings';
+-
+-// ==== L4 ==== ChatGPT regional village buildings as an opt-in preview (?regionart=1); the walls keep the REAL material of the building
+-/** Off unless ?regionart=1 (owner decision pending, docs/decisions/OWNER-BRIEF-2026-12-10.md). */
+-export const regionArtOn = (): boolean => typeof location !== 'undefined' && new URLSearchParams(location.search).get('regionart') === '1';
+-/** Village building type -> art kind. Fields, wells, palisades, gates, hearths and shrines keep the game's own meshes. */
+-const KIND: Partial<Record<VillageBuildingType, VillageBuilding>> = {
+-  house: 'house', warehouse: 'barn', market: 'barn', hall: 'barn', forge: 'forge', workshop: 'forge', tower: 'watchtower', pier: 'dock',
+-};
+-/** Collision radius of the sim (shared/world/village-solids.ts): the art is scaled to stay inside it. */
+-const HALF: Partial<Record<VillageBuildingType, number>> = { house: 2.3, warehouse: 2.6, market: 2.6, hall: 3.3, forge: 1.9, workshop: 1.9, tower: 1.8 };
+-const wallOf = (m: string): WallMaterial => (m === 'stone' ? 'stone' : m === 'metal' ? 'metal' : 'wood');
+-let paint: THREE.MeshStandardMaterial | null = null;
+-
+-/** Art mesh for a finished native village building, or null (flag off, not finished, no art for this type, error). Fresh geometry each call: the builds layer disposes it. */
+-export function regionalVillageMesh(b: PlacedBuild): THREE.Object3D | null {
+-  if (!regionArtOn() || !b.villageBuildingType) return null;
+-  const kind = KIND[b.villageBuildingType];
+-  if (!kind || (b.stage && b.stage !== 'done')) return null;
+-  try {
+-    const region = regionAt(b.x, b.z).id;
+-    const g = villageBuildingArt(kind, region, 'near', wallOf(b.mat));
+-    if (!g.attributes.color || !g.attributes.normal) { g.dispose(); return null; }
+-    paint ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide });
+-    const mesh = new THREE.Mesh(g, paint);
+-    const [w, d] = BUILDING_FOOTPRINT[kind];
+-    const half = HALF[b.villageBuildingType];
+-    const s = half ? Math.min(1, (half * 2) / Math.max(w, d)) : 1;
++import { BUILDING_FOOTPRINT, villageBuildingArt, type VillageBuilding, type WallMaterial } from '../render/gfx/regional-village-buildings';
++import { regionalVillageLod } from '../render/gfx/regional-village-lod';
++import { regionalFarImpostor } from '../render/gfx/regional-village-atlas';
++
++// ==== L4 ==== ChatGPT regional village buildings as an opt-in preview (?regionart=1); the walls keep the REAL material of the building
++/** Off unless ?regionart=1 (owner decision pending, docs/decisions/OWNER-BRIEF-2026-12-10.md). */
++export const regionArtOn = (): boolean => typeof location !== 'undefined' && new URLSearchParams(location.search).get('regionart') === '1';
++/** Village building type -> art kind. Fields, wells, palisades, gates, hearths and shrines keep the game's own meshes. */
++const KIND: Partial<Record<VillageBuildingType, VillageBuilding>> = {
++  house: 'house', warehouse: 'barn', market: 'barn', hall: 'barn', forge: 'forge', workshop: 'forge', tower: 'watchtower', pier: 'dock',
++};
++/** Collision radius of the sim (shared/world/village-solids.ts): the art is scaled to stay inside it. */
++const HALF: Partial<Record<VillageBuildingType, number>> = { house: 2.3, warehouse: 2.6, market: 2.6, hall: 3.3, forge: 1.9, workshop: 1.9, tower: 1.8 };
++const wallOf = (m: string): WallMaterial => (m === 'stone' ? 'stone' : m === 'metal' ? 'metal' : 'wood');
++let paint: THREE.MeshStandardMaterial | null = null;
++
++/** Art mesh for a finished native village building, or null (flag off, not finished, no art for this type, error). Fresh geometry each call: the builds layer disposes it. */
++export function regionalVillageMesh(b: PlacedBuild, lod: 0|1|2 = 0): THREE.Object3D | null {
++  if (!regionArtOn() || !b.villageBuildingType) return null;
++  if (lod !== 0 && new URLSearchParams(location.search).get('regionlod') !== '1') return null;
++  const kind = KIND[b.villageBuildingType];
++  if (!kind || (b.stage && b.stage !== 'done')) return null;
++  try {
++    const region = regionAt(b.x, b.z).id;
++    const [w, d] = BUILDING_FOOTPRINT[kind];
++    const half = HALF[b.villageBuildingType];
++    const s = half ? Math.min(1, (half * 2) / Math.max(w, d)) : 1;
++    if (lod === 2 && new URLSearchParams(location.search).get('regionatlas') === '1') {
++      const far = regionalFarImpostor(kind, region, wallOf(b.mat));
++      far.scale.setScalar(s); far.name = 'village-regional-art'; return far;
++    }
++    const g = lod === 0 ? villageBuildingArt(kind, region, 'near', wallOf(b.mat)) : regionalVillageLod(kind, region, lod===1?'mid':'far', wallOf(b.mat));
++    if (!g.attributes.color || !g.attributes.normal) { g.dispose(); return null; }
++    paint ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide });
++    const mesh = new THREE.Mesh(g, paint);
+     mesh.scale.setScalar(s);
+     mesh.castShadow = mesh.receiveShadow = true;
+diff --git a/client/src/world/builds.ts b/client/src/world/builds.ts
+--- a/client/src/world/builds.ts
++++ b/client/src/world/builds.ts
+@@ -152,5 +152,5 @@
+       if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||(m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
+       if(!m){m=lodHolder();m.userData.stage=b.stage;m.userData.mat=b.mat;if(changed){m.userData.g3Born=now;this.puff(b);}this.meshes.set(b.uid,m);this.group.add(m);}
+-      if(showLod(m,lod,()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?createFarImpostor(b):lod===1?createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):(regionalVillageMesh(b)??createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)))/* ==== L4 ==== ?regionart=1 */:playerMesh(b);o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;}))m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
++      if(showLod(m,lod,()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?(b.native?regionalVillageMesh(b,2):null)??createFarImpostor(b):lod===1?(b.native?regionalVillageMesh(b,1):null)??createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):(regionalVillageMesh(b)??createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)))/* ==== L4 ==== ?regionart=1 */:playerMesh(b);o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;}))m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
+       const shadows=lod===0&&d<24;if(m.userData.g3NearShadow!==shadows){m.userData.g3NearShadow=shadows;m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.castShadow=shadows;});}
+       const def=BUILDABLES.find(x=>x.id===b.id)!;const lift=(lod>0||(b.native&&b.villageBuildingType))?0:def.size[1]/2;
