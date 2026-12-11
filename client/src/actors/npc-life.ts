@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import type { NpcState } from '@shared/index.ts';
 import type { Poser } from './pose';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
-import { fidgetAt, greetStep, takeGreetStarted, villagerWork, type Fidget, type GreetState } from './npc-style';
+import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, type Fidget, type GreetState } from './npc-style';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -60,7 +60,7 @@ export type NpcLifeResult = { look: number; greetStarted: boolean };
  */
 export function npcLife(
   m: THREE.Object3D,
-  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind'>>,
+  n: Pick<NpcState, 'x' | 'z' | 'yaw' | 'role' | 'profession'> & Partial<Pick<NpcState, 'anim' | 'taskKind' | 'taskTargetId'>>,
   anim: string,
   dt: number,
   viewer?: { x: number; y?: number; z: number } | null,
@@ -74,7 +74,7 @@ export function npcLife(
   s.t += dt;
   const P = poser.snapshot();
   const k = 1 - Math.exp(-dt / 0.25);
-  const work = n.anim ? villagerWork(n as Pick<NpcState, 'anim' | 'profession' | 'taskKind'>) : null;
+  const work = n.anim ? villagerWorkForClip({ anim: n.anim, profession: n.profession, taskKind: n.taskKind, taskTargetId: n.taskTargetId }, anim) : null;
 
   // ---- look at the viewer
   let wantYaw = 0;
