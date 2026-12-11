@@ -96,6 +96,7 @@ import { watchProfileReportNote } from './ui/profile-report-note'; // ==== LIVEO
 import { headOfPage, watchUpdateReady } from './net/update-ready'; // ==== LIVEOPS ==== S-45da20b
 import { watchServerBusy } from './net/server-busy'; // ==== LIVEOPS ==== S-c9aa539
 import { localizeVillageArgs } from './ui/village-toast-args'; // ==== LIVEOPS ==== S-4fa11e9
+import { watchSaveVersionLine } from './ui/save-version-line'; // ==== LIVEOPS ==== S-1ae49a1
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { fx } from './render/fx';
@@ -322,6 +323,7 @@ watchProfileReportNote(() => game.state.parental, (k) => hud.toast(k)); // S-13e
 if (import.meta.env.PROD || (navigator.webdriver && localStorage.getItem('tf_e2e_update_check') === '1')) (window as unknown as { __tfUpdate?: unknown }).__tfUpdate = watchUpdateReady({ fetchHead: headOfPage(), toast: (k) => hud.toast(k) }); // S-45da20b
 watchServerBusy(net, (k) => hud.toast(k)); // S-c9aa539: the room server is behind → «Сервер перегружен»
 { const toast0 = hud.toast.bind(hud); hud.toast = (k, a) => toast0(k, localizeVillageArgs(k, a, game.state.villages, getLocale() === 'ru' ? 'ru' : 'en')); } // S-4fa11e9: village names in the phone's language
+watchSaveVersionLine(() => (getLocale() === 'ru' ? 'ru' : 'en')); // S-1ae49a1: «· сохранения v4» on the menu's version line
 // ==== LIVEOPS end ====
 mountInstallHint({
   force: new URLSearchParams(location.search).has('pwahint'),
