@@ -1,0 +1,123 @@
+diff --git a/client/src/main.ts b/client/src/main.ts
+index b38e994..f1f3b2b 100644
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -40,6 +40,7 @@ import {
+   createBlobShadow,
+ } from './render/terrain';
+ import { createGlbForest, updateForestLod } from './render/glb-forest';
++import { releaseForest } from './render/forest-lifetime';
+ import { setTrample, setAimTunnel, setGrassFade, updateWind } from './render/wind';
+ import { createSky } from './render/sky';
+ import { GraphicsArt } from './render/gfx/runtime';
+@@ -511,12 +512,23 @@ function treeColliderRoot(): THREE.Object3D {
+   return trees.getObjectByName('tree-colliders') ?? trees.children[0] ?? trees;
+ }
+ 
++let forestEpoch = 0;
++const forestKey = (source: typeof game): string => [source.state.seed, source.state.worldV, source.state.mapId, source.state.quality].join(':');
++
+ async function upgradeForest() {
++  const epoch = ++forestEpoch;
++  const source = game;
++  const key = forestKey(source);
+   // Volumetric GLB crowns on every quality tier; only the instance count scales (draw calls stay constant).
+   const count = isSoftware ? 70 : game.state.quality === 'ultra' ? 220 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
+   try {
+-    const next = await createGlbForest(game, count, renderer);
++    const next = await createGlbForest(source, count, renderer);
++    if (epoch !== forestEpoch || source !== game || key !== forestKey(game)) {
++      releaseForest(next);
++      return;
++    }
+     scene.remove(trees);
++    releaseForest(trees);
+     trees = next;
+     scene.add(trees);
+     colliders = [terrain, treeColliderRoot(), builds.group, camp];
+@@ -1047,6 +1059,7 @@ let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+ 
+ function rebuildWorld() {
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
++  releaseForest(trees);
+   terrain.geometry.dispose();
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);
+diff --git a/client/src/render/forest-lifetime.ts b/client/src/render/forest-lifetime.ts
+new file mode 100644
+index 0000000..19c384f
+--- /dev/null
++++ b/client/src/render/forest-lifetime.ts
+@@ -0,0 +1,20 @@
++import type * as THREE from 'three';
++
++// Only per-forest resources are registered. Shared GLB/art templates are never disposed here.
++const releases = new WeakMap<THREE.Group, () => void>();
++
++export function ownForest(root: THREE.Group, instances: readonly THREE.InstancedMesh[], geometries: readonly THREE.BufferGeometry[], materials: readonly THREE.Material[], lod?: { dispose(): void }): void {
++  releases.set(root, () => {
++    for (const mesh of new Set(instances)) mesh.dispose();
++    for (const geo of new Set(geometries)) geo.dispose();
++    for (const mat of new Set(materials)) mat.dispose();
++    lod?.dispose();
++  });
++}
++
++export function releaseForest(root: THREE.Group): void {
++  const release = releases.get(root);
++  if (!release) return;
++  releases.delete(root);
++  release();
++}
+diff --git a/client/src/render/glb-forest.ts b/client/src/render/glb-forest.ts
+index f4421a9..a407bcd 100644
+--- a/client/src/render/glb-forest.ts
++++ b/client/src/render/glb-forest.ts
+@@ -5,6 +5,7 @@ import type { Game } from '@shared/index.ts';
+ import { mapSeed, seededRng } from './rocks.ts';
+ import { applyWind } from './wind.ts';
+ import { ForestLOD, type Species } from './impostors.ts';
++import { ownForest } from './forest-lifetime';
+ import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree art
+ import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
+ 
+@@ -228,6 +229,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
+       console.warn('tree impostors', e);
+     }
+   }
++  ownForest(group, [colliders, ...species.flatMap((sp) => sp.meshes)], [trunkGeo], [trunkMat], group.userData.lod as ForestLOD | undefined);
+   return group;
+ }
+ 
+diff --git a/client/src/render/impostors.ts b/client/src/render/impostors.ts
+index 59e29f1..886cde3 100644
+--- a/client/src/render/impostors.ts
++++ b/client/src/render/impostors.ts
+@@ -226,6 +226,7 @@ export class ForestLOD {
+   }
+ 
+   dispose(): void {
++    this.mesh.dispose();
+     this.target.dispose();
+     this.mesh.geometry.dispose();
+     (this.mesh.material as THREE.Material).dispose();
+diff --git a/client/src/render/terrain.ts b/client/src/render/terrain.ts
+index 6538913..563173d 100644
+--- a/client/src/render/terrain.ts
++++ b/client/src/render/terrain.ts
+@@ -13,6 +13,7 @@ import { createHeightContext } from '@shared/terrain.ts';
+ import type { World2Model } from '@shared/world/index.ts';
+ import { bakeGround, REGION_GROUND, SDF_PER_M, SURFACE_STEP } from './world2/ground-bake';
+ import { createGradedTerrainGeometry } from './world2/terrain-stream';
++import { ownForest } from './forest-lifetime';
+ import { createRiverMeshes } from './world2/rivers-mesh';
+ import { createDivingStoneMesh } from './world2/diving-stone-mesh'; // W63
+ import { LAKE_LEAVES, lakeDriftDir } from '@shared/world/lake-leaves.ts'; // W51
+@@ -946,6 +947,7 @@ export function createTrees(game: Game, count: number): THREE.Group {
+   trunkMesh.frustumCulled = false;
+   // The crown meshes were constructed but never attached. Keep the fallback readable while GLBs load.
+   group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid);
++  ownForest(group, [trunkMesh, crownMeshA, crownMeshB, crownMeshMid], [trunkGeo, crownA, crownB, crownMid], [trunkMat, crownMatA, crownMatB, crownMatMid]);
+   group.name = 'trees';
+   return group;
+ }
