@@ -1,0 +1,186 @@
+diff --git a/client/src/main.ts b/client/src/main.ts
+index b38e994..d551e4b 100644
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -1,4 +1,5 @@
+ import { DynRes } from './render/dyn-res.ts'; // ==== LEAD ====
++import { releaseWorldPart } from './render/world-part-lifetime';
+ import { setCensus } from './debug/tri-census.ts'; // ==== LEAD ====
+ import { setCaptureRenderer } from './render/capture.ts'; // ==== LEAD ====
+ import { installLanternLights } from './render/lantern-lights.ts'; // ==== LEAD ==== S-6376c66
+@@ -40,6 +41,7 @@ import {
+   createBlobShadow,
+ } from './render/terrain';
+ import { createGlbForest, updateForestLod } from './render/glb-forest';
++import { releaseForest } from './render/forest-lifetime';
+ import { setTrample, setAimTunnel, setGrassFade, updateWind } from './render/wind';
+ import { createSky } from './render/sky';
+ import { GraphicsArt } from './render/gfx/runtime';
+@@ -511,12 +513,23 @@ function treeColliderRoot(): THREE.Object3D {
+   return trees.getObjectByName('tree-colliders') ?? trees.children[0] ?? trees;
+ }
+ 
++let forestEpoch = 0;
++const forestKey = (source: typeof game): string => [source.state.seed, source.state.worldV, source.state.mapId, source.state.quality].join(':');
++
+ async function upgradeForest() {
++  const epoch = ++forestEpoch;
++  const source = game;
++  const key = forestKey(source);
+   // Volumetric GLB crowns on every quality tier; only the instance count scales (draw calls stay constant).
+   const count = isSoftware ? 70 : game.state.quality === 'ultra' ? 220 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
+   try {
+-    const next = await createGlbForest(game, count, renderer);
++    const next = await createGlbForest(source, count, renderer);
++    if (epoch !== forestEpoch || source !== game || key !== forestKey(game)) {
++      releaseForest(next);
++      return;
++    }
+     scene.remove(trees);
++    releaseForest(trees);
+     trees = next;
+     scene.add(trees);
+     colliders = [terrain, treeColliderRoot(), builds.group, camp];
+@@ -1047,6 +1060,8 @@ let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+ 
+ function rebuildWorld() {
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
++  for (const root of [water, grass, reeds]) releaseWorldPart(root);
++  releaseForest(trees);
+   terrain.geometry.dispose();
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);
+diff --git a/client/src/render/forest-lifetime.ts b/client/src/render/forest-lifetime.ts
+new file mode 100644
+index 0000000..19c384f
+--- /dev/null
++++ b/client/src/render/forest-lifetime.ts
+@@ -0,0 +1,20 @@
++import type * as THREE from 'three';
++
++// Only per-forest resources are registered. Shared GLB/art templates are never disposed here.
++const releases = new WeakMap<THREE.Group, () => void>();
++
++export function ownForest(root: THREE.Group, instances: readonly THREE.InstancedMesh[], geometries: readonly THREE.BufferGeometry[], materials: readonly THREE.Material[], lod?: { dispose(): void }): void {
++  releases.set(root, () => {
++    for (const mesh of new Set(instances)) mesh.dispose();
++    for (const geo of new Set(geometries)) geo.dispose();
++    for (const mat of new Set(materials)) mat.dispose();
++    lod?.dispose();
++  });
++}
++
++export function releaseForest(root: THREE.Group): void {
++  const release = releases.get(root);
++  if (!release) return;
++  releases.delete(root);
++  release();
++}
+diff --git a/client/src/render/glb-forest.ts b/client/src/render/glb-forest.ts
+index f4421a9..a407bcd 100644
+--- a/client/src/render/glb-forest.ts
++++ b/client/src/render/glb-forest.ts
+@@ -5,6 +5,7 @@ import type { Game } from '@shared/index.ts';
+ import { mapSeed, seededRng } from './rocks.ts';
+ import { applyWind } from './wind.ts';
+ import { ForestLOD, type Species } from './impostors.ts';
++import { ownForest } from './forest-lifetime';
+ import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree art
+ import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
+ 
+@@ -228,6 +229,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
+       console.warn('tree impostors', e);
+     }
+   }
++  ownForest(group, [colliders, ...species.flatMap((sp) => sp.meshes)], [trunkGeo], [trunkMat], group.userData.lod as ForestLOD | undefined);
+   return group;
+ }
+ 
+diff --git a/client/src/render/impostors.ts b/client/src/render/impostors.ts
+index 59e29f1..886cde3 100644
+--- a/client/src/render/impostors.ts
++++ b/client/src/render/impostors.ts
+@@ -226,6 +226,7 @@ export class ForestLOD {
+   }
+ 
+   dispose(): void {
++    this.mesh.dispose();
+     this.target.dispose();
+     this.mesh.geometry.dispose();
+     (this.mesh.material as THREE.Material).dispose();
+diff --git a/client/src/render/terrain.ts b/client/src/render/terrain.ts
+index 6538913..56c2a05 100644
+--- a/client/src/render/terrain.ts
++++ b/client/src/render/terrain.ts
+@@ -13,6 +13,8 @@ import { createHeightContext } from '@shared/terrain.ts';
+ import type { World2Model } from '@shared/world/index.ts';
+ import { bakeGround, REGION_GROUND, SDF_PER_M, SURFACE_STEP } from './world2/ground-bake';
+ import { createGradedTerrainGeometry } from './world2/terrain-stream';
++import { ownWorldPart } from './world-part-lifetime';
++import { ownForest } from './forest-lifetime';
+ import { createRiverMeshes } from './world2/rivers-mesh';
+ import { createDivingStoneMesh } from './world2/diving-stone-mesh'; // W63
+ import { LAKE_LEAVES, lakeDriftDir } from '@shared/world/lake-leaves.ts'; // W51
+@@ -727,6 +729,7 @@ export function createWater(game: Game, sky?: SkyRig): THREE.Group {
+   lilies.frustumCulled = false;
+ 
+   group.add(mesh, lilies);
++  ownWorldPart(group, [mesh, lilies], [depthTex]);
+   return group;
+ }
+ 
+@@ -775,6 +778,7 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
+   mesh.computeBoundingSphere();
+   mesh.frustumCulled = false;
+   mesh.name = 'grass';
++  ownWorldPart(mesh, [mesh]);
+   return mesh;
+ }
+ 
+@@ -946,6 +950,7 @@ export function createTrees(game: Game, count: number): THREE.Group {
+   trunkMesh.frustumCulled = false;
+   // The crown meshes were constructed but never attached. Keep the fallback readable while GLBs load.
+   group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid);
++  ownForest(group, [trunkMesh, crownMeshA, crownMeshB, crownMeshMid], [trunkGeo, crownA, crownB, crownMid], [trunkMat, crownMatA, crownMatB, crownMatMid]);
+   group.name = 'trees';
+   return group;
+ }
+@@ -1027,6 +1032,7 @@ export function createReeds(game: Game, count: number): THREE.Group {
+   }
+   group.add(stems, tips, leaves);
+   group.name = 'reeds';
++  ownWorldPart(group, [stems, tips, leaves]);
+   return group;
+ }
+ 
+diff --git a/client/src/render/world-part-lifetime.ts b/client/src/render/world-part-lifetime.ts
+new file mode 100644
+index 0000000..9f6cb78
+--- /dev/null
++++ b/client/src/render/world-part-lifetime.ts
+@@ -0,0 +1,25 @@
++import type * as THREE from 'three';
++
++// Only factories that own every supplied resource may register it here.
++// Shared texture caches, GLB templates, and sky uniforms are never inferred by traversal.
++const releases = new WeakMap<THREE.Object3D, () => void>();
++
++export function ownWorldPart(root: THREE.Object3D, meshes: readonly THREE.Mesh[], textures: readonly THREE.Texture[] = []): void {
++  const geometries = new Set(meshes.map((mesh) => mesh.geometry));
++  const materials = new Set(meshes.flatMap((mesh) => Array.isArray(mesh.material) ? mesh.material : [mesh.material]));
++  const instances = new Set(meshes.filter((mesh): mesh is THREE.InstancedMesh => (mesh as THREE.InstancedMesh).isInstancedMesh === true));
++  const ownedTextures = new Set(textures);
++  releases.set(root, () => {
++    for (const mesh of instances) mesh.dispose();
++    for (const geometry of geometries) geometry.dispose();
++    for (const material of materials) material.dispose();
++    for (const texture of ownedTextures) texture.dispose();
++  });
++}
++
++export function releaseWorldPart(root: THREE.Object3D): void {
++  const release = releases.get(root);
++  if (!release) return;
++  releases.delete(root);
++  release();
++}

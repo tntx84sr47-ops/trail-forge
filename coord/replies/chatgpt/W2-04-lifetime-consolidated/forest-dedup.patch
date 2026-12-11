@@ -1,0 +1,41 @@
+diff --git a/client/src/render/glb-forest.ts b/client/src/render/glb-forest.ts
+index a407bcd..05d771c 100644
+--- a/client/src/render/glb-forest.ts
++++ b/client/src/render/glb-forest.ts
+@@ -10,7 +10,7 @@ import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree
+ import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
+ 
+ const loader = new GLTFLoader();
+-const partsCache = new Map<string, MeshPart[]>();
++const partsCache = new Map<string, Promise<MeshPart[]>>();
+ 
+ type MeshPart = { geo: THREE.BufferGeometry; mat: THREE.Material };
+ 
+@@ -24,9 +24,18 @@ const windBushMat = treeMat.clone();
+ applyWind(windBushMat, { height: 1.6, amp: 0.2 });
+ 
+ /** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
+-async function loadParts(url: string): Promise<MeshPart[]> {
++function loadParts(url: string): Promise<MeshPart[]> {
+   const hit = partsCache.get(url);
+   if (hit) return hit;
++  const pending = buildParts(url).catch((error: unknown) => {
++    if (partsCache.get(url) === pending) partsCache.delete(url);
++    throw error;
++  });
++  partsCache.set(url, pending);
++  return pending;
++}
++
++async function buildParts(url: string): Promise<MeshPart[]> {
+   const gltf = await loader.loadAsync(url);
+   const scene = gltf.scene;
+   scene.updateMatrixWorld(true);
+@@ -65,7 +74,6 @@ async function loadParts(url: string): Promise<MeshPart[]> {
+   if (!merged) throw new Error('merge failed ' + url);
+   for (const g of geos) if (g !== merged) g.dispose();
+   const parts = [{ geo: merged, mat: treeMat }];
+-  partsCache.set(url, parts);
+   return parts;
+ }
+ 
