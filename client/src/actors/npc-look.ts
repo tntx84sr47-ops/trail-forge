@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Poser } from './pose';
 import { limbProfile } from './npc-limb-art';
+import { residentShape } from './npc-proportion';
 import { createLimbDeformer, npcDeformEnabled } from './npc-limb-deform';
 import { midCandidate, midPose, easeMid } from './npc-mid-motion';
 import { yardArt, type YardKind } from './npc-yard-art';
@@ -205,7 +206,8 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const h1 = npcHash(key, 1);
   const h2 = npcHash(key, 2);
   const h3 = npcHash(key, 3);
-  const scale = child ? 0.62 : elder ? 0.92 : 1;
+  const shape = residentShape(n);
+  const scale = shape.scale;
   const hips = new THREE.Group();
   hips.scale.setScalar(scale);
 
@@ -513,11 +515,11 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   g.userData.yardProps = yardProps;
   g.userData.cargoMeshes = { log, rock, sack };
   g.userData.joints = { body, torso: torsoP, head: headP, armL, armR, legL, legR };
-  g.userData.look = { child, elder, female, seed: h1 * 100 };
+  g.userData.look = { child, elder, female, seed: h1 * 100, shape };
   g.userData.poser = new Poser(
     { body, torso: torsoP, torsoY: 0.9, head: headP, armL, armR, legL, legR },
     g,
-    { stride: child ? 3.6 : 2.8 }, // villagers get the ChatGPT idle/lean layers from actors/npc-visual-live.ts (ART-INT-7a, ?npcvisual=0); no persona here, or they would be applied twice
+    { stride: shape.stride }, // villagers get the ChatGPT idle/lean layers from actors/npc-visual-live.ts (ART-INT-7a, ?npcvisual=0); no persona here, or they would be applied twice
   );
   batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
   return g;
